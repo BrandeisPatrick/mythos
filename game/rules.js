@@ -203,7 +203,7 @@ export class Duel {
   begin() {
     const p = this.me;
     this.turn++; this.phase = 'main'; p.summoned = false; p.more = 0; this.studied = false; for (const s of this.side) s.called = false;
-    for (const m of p.field) if (m) { m.attacked = m.again = false; m.turned = false; }
+    for (const m of p.field) if (m) { m.attacked = m.again = m.fought = false; m.turned = false; }
     if (this.turn === 1) return this.upkeep(); // whoever starts does not draw: that makes up for the first move
     if (!p.deck.length) return this.end(1 - this.player, 'deck');
     const card = p.deck.shift();
@@ -371,7 +371,7 @@ export class Duel {
     return [...out, ...(when === 'summon' ? this.fire('come', a, m, z) : this.clash(z, t))];
   }
   // Switch between attack and defence once a turn, not on the turn it arrived and not after attacking.
-  canTurn(z) { const m = this.me.field[z]; return !!m && !m.turned && !m.attacked && this.winner === null; }
+  canTurn(z) { const m = this.me.field[z]; return !!m && !m.turned && !m.attacked && !m.fought && this.winner === null; }
   turnTo(z) {
     this.need(this.canTurn(z), 'That monster cannot change position now.');
     const m = this.me.field[z];
@@ -451,7 +451,7 @@ export class Duel {
     this.need(this.canAttack(z), 'That monster cannot attack now.');
     const m = this.me.field[z];
     this.need(target === null ? this.direct(z) : this.foe.field[target], target === null ? 'A monster is in the way.' : 'There is no monster there.');
-    this.phase = 'battle'; m.attacked = true;
+    this.phase = 'battle'; m.attacked = m.fought = true;
     return this.moment('attack', z, target);
   }
   // The blow itself, once nothing stops it any more.

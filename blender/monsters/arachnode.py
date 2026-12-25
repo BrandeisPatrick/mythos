@@ -1,9 +1,9 @@
-"""Arachnode, Rail Walker: a six-legged walking gun in black and graphite armour, with a few white marks and crimson light.
+"""Arachnode, Rail Walker: a siege engine in the shape of a black widow. Eight high legs, a sleek hood over a cluster of red lenses, a plated abdomen,
+and folded along its back a twin rail as long as itself. Its gunsight is a web: the lenses spin it out of light round the enemy, draw it tight to one
+point, and the shot goes through that point.
 
-Nothing here is soft: every shell, ram, lens and rail rides on one bone. The body is a few big `form`s: smooth closed shells through
-rounded cross-sections, with engraved lines, channels for the light and borders between two tones pressed into the surface
-itself, so that there are no plates and no gaps. `Mech` writes the clips itself, one key a frame: the six legs and their rams
-are solved from where the feet stand. (`Shell` and `Mech` come from ignis07.)
+The hood is sculpted as a field (`Field`, `nets`), the legs are one leg built eight times in a frame of its own. `Mech` writes the clips itself, one key a
+frame: a pose is the place of the body, of eight feet and of the parts of the gun, and `leg()` finds the joints.
 """
 import math
 import os
@@ -12,552 +12,217 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 import bpy
 import numpy as np
 from mathutils import Euler, Matrix, Quaternion, Vector
-from mathutils.bvhtree import BVHTree
 import forge
 from forge import *
+from forge import _stitch
+from human import cord, frame_along, sweep, ramp as stops
 
-RED = 'glow:#ff1f3c'
-
-forge.SURFACES['gloss'] = lambda p: (p.noise(3, 1) * 0, p.noise(3, 1) * 0 + 1, .001)  # even paint, no pattern at all
-
-# dark, middle, light, material, surface
-PAL = {  # Tech is the colourless deck: a black machine, colour only in its light; what lies between the shells is a middle grey
-    'O': ('#0d0f13', '#20242b', '#4a515d', 'bone', ('gloss', 1, .5)),   # black shells
-    'W': ('#2b2f37', '#525864', '#8e95a3', 'bone', ('gloss', 1, .5)),   # graphite shells
-    'P': ('#c4c8d0', '#eef1f5', '#ffffff', 'bone', ('gloss', 1, .5)),   # small white marks
-    'G': ('#33373f', '#5b616d', '#979eab', 'metal', ('gloss', 1, .5)),  # brushed frame
-    'R': ('#272a31', '#3d424c', '#5d6470', 'skin', ('gloss', 1, .5)),   # matt rubber
-    'D': ('#0c0e12', '#15181d', '#272b33', 'bone', ('gloss', 1, .5)),   # lettering
-    'V': ('#07080b', '#12141a', '#2d323c', 'gem', ('gloss', 1, .5)),    # the glass of the visor
-    'S': ('#868b96', '#d2d6de', '#ffffff', 'metal', ('gloss', 1, .5)),  # polished rod
-    'C': ('#1b1d23', '#31353d', '#565c68', 'skin', ('gloss', 1, .5)),   # power cable
-    'T': ('#d0001c', '#ea0626', '#ff1a38', RED, None),
-}
 V = lambda *a: Vector(a)
-
-
-def paint(g, key, axis=2, k=1.0, lo=None, hi=None):
-    """Smooth dark-to-light gradient of a palette colour along an axis."""
-    d, c, l, mat, surf = PAL[key]
-    p = g.v[:, axis]
-    lo, hi = p.min() if lo is None else lo, p.max() if hi is None else hi
-    t = np.clip((p - lo) / (hi - lo), 0, 1) if abs(hi - lo) > 1e-5 else np.full(len(p), .6)
-    g.col[:, :3] = np.where((t < .5)[:, None], mix(d, c, smoothstep(t, -.35, .5)), mix(c, l, smoothstep(t, .5, 1.15)))
-    if not mat.startswith('glow'):
-        g.col[:, :3] *= k
-    g.mat = mat
-    g.surf = None if surf is None else (surf[0], float(surf[1]), float(surf[2]))
-    return g
-
-
-# ---------------------------------------------------------------- flat shapes: [(x, z)...]
-
-def ccw(p):
-    p = np.asarray(p, float)
-    a = np.sum(p[:, 0] * np.roll(p[:, 1], -1) - np.roll(p[:, 0], -1) * p[:, 1])
-    return p[::-1] if a < 0 else p
-
-
-def inset(p, d):
-    e = np.roll(p, -1, 0) - p
-    e = e / np.maximum(np.linalg.norm(e, axis=1), 1e-9)[:, None]
-    n = np.stack([-e[:, 1], e[:, 0]], 1)
-    n0 = np.roll(n, 1, 0)
-    return p + (n0 + n) / np.maximum(1 + (n0 * n).sum(1), .3)[:, None] * d
-
-
-def rect(w, h, r=0.0, x=0.0, z=0.0, seg=3):
-    """Rectangle with round corners of radius r."""
-    return soft([(x - w / 2, z - h / 2), (x + w / 2, z - h / 2), (x + w / 2, z + h / 2), (x - w / 2, z + h / 2)], r, seg)
-
-
-def soft(p, r, seg=3):
-    """Round the corners of a polygon."""
-    p = ccw(p)
-    if not r:
-        return p
-    o = []
-    for i in range(len(p)):
-        a, b, c = p[i - 1], p[i], p[(i + 1) % len(p)]
-        u, w = (a - b) / np.linalg.norm(a - b), (c - b) / np.linalg.norm(c - b)
-        half = math.acos(np.clip(u @ w, -1, 1)) / 2
-        d = min(r / math.tan(half), .45 * np.linalg.norm(a - b), .45 * np.linalg.norm(c - b))
-        rr = d * math.tan(half)
-        m_ = b + (u + w) / np.linalg.norm(u + w) * rr / math.sin(half)
-        a0, a1 = b + u * d - m_, b + w * d - m_
-        for t in np.linspace(0, 1, seg + 1):
-            q = a0 * (1 - t) + a1 * t
-            o.append(m_ + q / np.linalg.norm(q) * rr)
-    return np.array(o)
-
-
-def ngon(r, n=6, x=0.0, z=0.0, a0=0.0):
-    a = np.linspace(0, 2 * np.pi, n, endpoint=False) + math.radians(a0)
-    return np.stack([x + r * np.cos(a), z + r * np.sin(a)], 1)
-
-
-# ---------------------------------------------------------------- solids
-
-def dense(p, step=.03):
-    """Even points along an outline, so that the rounding for the pictures stays smooth."""
-    o = []
-    for a, b in zip(p, np.roll(p, -1, 0)):
-        n = max(1, int(round(np.linalg.norm(b - a) / step)))
-        o += [a + (b - a) * i / n for i in range(n)]
-    return np.array(o)
-
-
-def cap(q, base, y, flip=False):
-    """Fill a flat outline with rings that shrink to its middle: no large many-sided face that could crease."""
-    c, n, v, f = q.mean(0), len(q), [], []
-    for i, t in enumerate((.93, .62, .30)):
-        r = c + (q - c) * t
-        v.append(np.column_stack([r[:, 0], np.full(n, y), r[:, 1]]))
-        k0, k1 = (base[0] if i == 0 else base[1] + (i - 1) * n), base[1] + i * n
-        f += [(k0 + j, k0 + (j + 1) % n, k1 + (j + 1) % n, k1 + j) for j in range(n)]
-    v.append(np.array([[c[0], y, c[1]]]))
-    m_ = base[1] + 3 * n
-    f += [(m_ - n + j, m_ - n + (j + 1) % n, m_) for j in range(n)]
-    return v, [t[::-1] for t in f] if flip else f
-
-
-def pan(poly, prof, key='W', deep=.012, sharp=55, lo=None, hi=None):
-    """A raised flat panel: rings [(inset, height)...] rising towards -Y from a buried foot, then a cap."""
-    p = dense(ccw(poly))
-    n, v = len(p), [np.column_stack([p[:, 0], np.full(len(p), deep), p[:, 1]])]
-    for ins, h in prof:
-        q = inset(p, ins) if ins else p
-        v.append(np.column_stack([q[:, 0], np.full(n, -h), q[:, 1]]))
-    f = [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for i in range(len(prof)) for j in range(n)]
-    cv, cf = cap(q, (len(prof) * n, (len(prof) + 1) * n), -prof[-1][1])
-    v, f = v + cv, f + cf
-    return paint(Geo(np.vstack(v), f, sharp=sharp), key, lo=lo, hi=hi)
-
-
-def slab(poly, t, key='G', b=.008, sharp=55):
-    """Free plate with both faces chamfered, centred on Y = 0."""
-    p = dense(ccw(poly))
-    n, b = len(p), min(b, t * .45)
-    q = inset(p, b)
-    v = [np.column_stack([r[:, 0], np.full(n, y), r[:, 1]]) for r, y in ((q, t / 2), (p, t / 2 - b), (p, b - t / 2), (q, -t / 2))]
-    f = [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for i in range(3) for j in range(n)]
-    c1, f1 = cap(q, (3 * n, 4 * n), -t / 2)
-    c0, f0 = cap(q, (0, 7 * n + 1), t / 2, True)
-    v, f = v + c1 + c0, f + f1 + f0
-    return paint(Geo(np.vstack(v), f, sharp=sharp), key)
-
-
-def box(sx, sy, sz, key='G', b=.012, r=0.0):
-    return slab(rect(sx, sz, r), sy, key, b)
-
-
-def lat(prof, seg=24, key='G', smooth=1):
-    """Revolve [(radius, z)...] about Z, listed from the bottom up the outside and in over the top. Open ends stay open."""
-    p = np.asarray(spline(prof, smooth) if smooth > 1 else prof, float)
-    a, v, f, start = np.linspace(0, 2 * np.pi, seg, endpoint=False), [], [], []
-    for r, z in p:
-        start.append(len(v))
-        v += [(0, 0, z)] if r < 1e-5 else [(r * math.cos(t), r * math.sin(t), z) for t in a]
-    for (r0, _), (r1, _), i, k in zip(p[:-1], p[1:], start[:-1], start[1:]):
-        for j in range(seg):
-            j2 = (j + 1) % seg
-            if r0 >= 1e-5 and r1 >= 1e-5:
-                f.append((i + j, i + j2, k + j2, k + j))
-            elif r0 >= 1e-5:
-                f.append((i + j, i + j2, k))
-            elif r1 >= 1e-5:
-                f.append((i, k + j2, k + j))
-    return paint(Geo(v, f, sharp=55), key)
-
-
-def cyl(r, h, seg=16, key='G', b=.008):
-    return lat([(0, 0), (r - b, 0), (r, b), (r, h - b), (r - b, h), (0, h)], seg, key)
-
-
-def capsule(r, h, seg=16, key='W', k=.6):
-    """Rounded bar along +Z from 0 to h."""
-    a = np.radians([90, 60, 30, 0])
-    lo = [(r * math.cos(t), r * k * (1 - math.sin(t))) for t in a]
-    return lat(lo + [(q, h - z) for q, z in lo[::-1]], seg, key)
-
-
-def out(g, x=0, z=0, h=0):
-    """Turn something built along +Z so that it stands out of a panel, at height h."""
-    return g.rot(90, 0, 0).move(x, -h, z)
-
-
-def sideways(g, x=0, y=0, z=0):
-    """Something built along +Z, laid along +X."""
-    return g.rot(0, 90, 0).move(x, y, z)
-
-
-def beam2(a, b, w, t, key='G', bev=.01, face=(0, -1, 0)):
-    """Bar from a to b with round ends, w wide, t deep."""
-    a, b = np.asarray(a, float), np.asarray(b, float)
-    L = np.linalg.norm(b - a)
-    return slab(rect(w, L, w * .3, z=L / 2), t, key, bev).aim(a, b - a, face)
-
-
-def rod(a, b, r, key='S', seg=12):
-    a, b = np.asarray(a, float), np.asarray(b, float)
-    L = np.linalg.norm(b - a)
-    return paint(lathe([(0, 0), (r, 0), (r, L), (0, L)], seg, sharp=55), key).aim(a, b - a, (.3, -1, .2))
-
-
-def hose(pts, r, key='C', rib=.05, sides=10, res=10):
-    """Thick, evenly ribbed hose with a collar at each end. Returns [hose, collar, collar]."""
-    p = spline(pts, res)
-    d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))])
-    n = max(6, int(d[-1] / rib) * 2)
-    p = np.stack([np.interp(np.linspace(0, d[-1], n), d, p[:, k]) for k in range(3)], 1)
-    g = paint(tube(p, [r if i % 2 else r * .84 for i in range(n)], sides=sides, res=1, cap='none', sharp=180), key)
-    g.hose = np.linspace(0, 1, n)
-    return [g] + [lat([(0, -.02), (r * 1.25, -.02), (r * 1.35, -.01), (r * 1.35, .04), (r * 1.2, .05), (0, .05)], 14, 'G').aim(a, b - a, (.2, -1, .3))
-                  for a, b in ((p[0], p[2]), (p[-1], p[-3]))]
-
-
-GLYPH = {'0': [(0, 0, 1, 7), (4, 0, 5, 7), (1, 0, 4, 1), (1, 6, 4, 7)], '6': [(0, 0, 1, 7), (1, 6, 5, 7), (1, 0, 5, 1), (1, 3, 5, 4), (4, 1, 5, 3)]}
-
-
-def text(s, size=.1):
-    """Lettering, `size` tall, centred on (0, 0): rectangles that touch but never overlap."""
-    u, w = size / 7, len(s) * 6.4 - 1.4
-    return [np.array([(x + i * 6.4 - w / 2, z - 3.5) for x, z in ((a, b), (c, b), (c, d), (a, d))]) * u for i, k in enumerate(s) for a, b, c, d in GLYPH[k]]
-
-
-def flatmark(polys, h, key='D'):
-    """Lettering on a flat panel at height h."""
-    return [paint(Geo([(x, -h - .003, z) for x, z in ccw(q)], [(0, 1, 2, 3)], sharp=180), key) for q in polys]
-
-
-def lamp(w, hh, x=0, z=0, h=0.0, key='T'):
-    """A light in a round-ended dark frame."""
-    return [pan(rect(w + .024, hh + .024, hh * .5 + .01, x, z), [(0, h + .006), (.004, h + .010)], 'G', -h + .003),
-            pan(rect(w, hh, hh * .45, x, z), [(0, h + .013)], key, -h)]
-
-
-def wheel(r, t, side=1, cap='O', hub='W', x=0, y=0, z=0):
-    """Joint cover facing along X: graphite rim, coloured dished cap, bright hub."""
-    if r > .1:
-        o = [lat([(r, 0), (r, t * .45), (r * .93, t * .68), (r * .80, t * .7)], 24, 'G'),
-             lat([(r * .80, t * .6), (r * .80, t * .85), (r * .74, t), (r * .50, t * 1.04), (r * .44, t * .86), (r * .3, t * .86)], 24, cap),
-             lat([(r * .36, t * .8), (r * .36, t * 1.1), (r * .28, t * 1.24), (0, t * 1.28)], 16, hub)]
-    else:
-        o = [lat([(r, 0), (r, t * .6), (r * .84, t), (r * .46, t), (r * .42, t * .7)], 18, cap), lat([(r * .44, t * .6), (r * .40, t * 1.1), (0, t * 1.2)], 14, hub)]
-    return [g.rot(0, 90 * side, 0).move(x, y, z) for g in o]
-
-
-# ---------------------------------------------------------------- frames and bones
-
-def frame4(X, Y, Z, o):
-    T = np.eye(4)
-    T[:3, 0], T[:3, 1], T[:3, 2], T[:3, 3] = X, Y, Z, o
-    return T
-
-
-def at(o, z=(0, 0, 1), face=(0, -1, 0)):
-    """Local +Z along z, local front (-Y) towards face."""
-    z = np.asarray(z, float) / np.linalg.norm(z)
-    y = -np.asarray(face, float)
-    y = y - z * y.dot(z)
-    y /= np.linalg.norm(y)
-    return frame4(np.cross(y, z), y, z, o)
-
-
-def limb(lo, hi, face=(0, -1, 0)):
-    return at(lo, np.subtract(hi, lo), face)
-
-
-def flat(o):
-    if isinstance(o, Geo):
-        yield o
-    elif o is not None:
-        for q in o:
-            yield from flat(q)
-
-
-def moved(o, T):
-    r = []
-    for g in flat(o):
-        h = g.copy()
-        h.v = h.v @ T[:3, :3].T + T[:3, 3]
-        r.append(h)
-    return r
-
-
-BIN = {}
-
-
-def put(bone, o, T=None, mirror=False):
-    """Collect parts for a bone; parts with one material and surface become one mesh."""
-    for g in flat(o):
-        if T is not None:
-            g = moved(g, T)[0]
-        BIN.setdefault((bone, g.mat, g.surf, g.sharp), []).append(g)
-        if mirror:
-            BIN.setdefault((forge._flip(bone), g.mat, g.surf, g.sharp), []).append(g.mirrored())
-
-
-def merged(gs):
-    n = np.cumsum([0] + [len(g.v) for g in gs])
-    r = Geo(np.vstack([g.v for g in gs]), [tuple(i + k for i in q) for g, k in zip(gs, n) for q in g.f],
-            np.vstack([g.col for g in gs]), gs[0].mat, gs[0].sharp)
-    r.p0, r.surf = np.vstack([g._p0() for g in gs]), gs[0].surf
-    return r
-
-
-DIRS = np.array([d / np.linalg.norm(d) for d in np.random.RandomState(1).normal(size=(24, 3))])
-
-
-def flush():
-    """Join the parts of each bone, leaving out faces that the bone's own parts hide from every side."""
-    bones, cut = {}, 0
-    for key, gs in BIN.items():
-        bones.setdefault(key[0], []).append(merged(gs))
-    for bone, gs in bones.items():
-        n = np.cumsum([0] + [len(g.v) for g in gs])
-        co = np.vstack([g.v for g in gs])
-        tree = BVHTree.FromPolygons([tuple(p) for p in co], [tuple(i + k for i in q) for g, k in zip(gs, n) for q in g.f])
-        for g in gs:
-            keep = []
-            for q in g.f:
-                p = g.v[list(q)]
-                c = p.mean(0)
-                nn = np.cross(p[1] - p[0], p[2] - p[0]) if len(q) == 3 else np.cross(p[2] - p[0], p[3] - p[1])
-                L = np.linalg.norm(nn)
-                nn = nn / L if L > 1e-12 else np.zeros(3)
-                ring_ = p if len(q) <= 6 else p[::len(q) // 6]
-                pts = [c] + [c * .15 + x * .85 for x in ring_] + ([c * .55 + x * .45 for x in ring_] if L > .004 else [])
-                dd = np.where((DIRS @ nn)[:, None] > 0, DIRS, -DIRS)
-                if any(tree.ray_cast(Vector(x + nn * .0015), Vector(d))[0] is None for x in pts for d in dd):
-                    keep.append(q)
-                else:
-                    cut += len(q) - 2
-            if not keep:
+A = lambda *a: np.array(a, float)
+unit = lambda v: np.asarray(v, float) / (np.linalg.norm(v) + 1e-12)
+sin, cos, pi = np.sin, np.cos, np.pi
+UP, FRONT = A(0, 0, 1), A(0, -1, 0)
+K0, K1, K2, K3 = '#090a0e', '#14161c', '#262a34', '#4a5162'               # black lacquer, shaded to lit
+M0, M1, M2 = '#2c323d', '#465060', '#6d798c'                              # the frame under it
+ST0, ST1, ST2 = '#5c6674', '#9aa5b5', '#e2e8f0'                           # steel
+R0, R1, R2, R3 = '#8a0418', '#ff1f3d', '#ff7a80', '#ffe8e4'               # the light
+GL = 'glow:#ff2440'
+black = lambda t: stops([(0, K0), (.45, K1), (.80, K2), (1, K3)], np.clip(t, 0, 1))
+grey = lambda t: stops([(0, M0), (.5, M1), (1, M2)], np.clip(t, 0, 1))
+steel = lambda t: stops([(0, ST0), (.5, ST1), (1, ST2)], np.clip(t, 0, 1))
+
+
+# ---------------------------------------------------------------- sculpting with fields
+
+def smin(a, b, k):
+    if not k:
+        return np.minimum(a, b)
+    h = np.maximum(k - np.abs(a - b), 0) / k
+    return np.minimum(a, b) - h * h * k / 4
+
+
+def frames(P, up):
+    """Tangent, side and up vector at every point of a path."""
+    T = np.gradient(P, axis=0)
+    T /= np.linalg.norm(T, axis=1, keepdims=True)
+    U = np.broadcast_to(np.asarray(up, float), P.shape)
+    U = U - T * (U * T).sum(1, keepdims=True)
+    U = U / np.linalg.norm(U, axis=1, keepdims=True)
+    return T, np.cross(U, T), U
+
+
+def limb(pts, r, up=(0, 0, 1), res=4):
+    """Distance to a smooth limb through pts with (side, up) radii; `up` tells which way the second radius points."""
+    P = spline(np.asarray(pts, float), res)
+    r = np.asarray(r, float)
+    r = np.full(len(pts), float(r)) if r.ndim == 0 else r
+    R = spline(np.stack([r, r], 1) if r.ndim == 1 else r, res)
+    T, S, U = frames(P, up)
+    a, b = P[:-1], P[1:]
+    ab = b - a
+    L2 = (ab ** 2).sum(1)
+
+    def d(p):
+        t = np.clip(((p[:, None] - a) * ab).sum(2) / L2, 0, 1)
+        q = p[:, None] - (a + ab * t[..., None])
+        rr = R[:-1] * (1 - t[..., None]) + R[1:] * t[..., None]
+        i = np.argmin((q ** 2).sum(2) - 0 * rr[..., 0], 1)
+        n = np.arange(len(p))
+        q, t, rr = q[n, i], t[n, i][:, None], rr[n, i]
+        s = (q * (S[i] * (1 - t) + S[i + 1] * t)).sum(1)
+        u = (q * (U[i] * (1 - t) + U[i + 1] * t)).sum(1)
+        e = np.sqrt(np.maximum((q ** 2).sum(1) - s * s - u * u, 0))
+        ra, rb = rr[:, 0], rr[:, 1]
+        rc = np.minimum(ra, rb)
+        k0 = np.sqrt((s / ra) ** 2 + (u / rb) ** 2 + (e / rc) ** 2)
+        k1 = np.sqrt((s / ra ** 2) ** 2 + (u / rb ** 2) ** 2 + (e / rc ** 2) ** 2)
+        return np.where(k1 > 1e-6, k0 * (k0 - 1) / np.maximum(k1, 1e-6), -rc)
+    c = (P.min(0) + P.max(0)) / 2
+    d.box = (c, np.linalg.norm(P - c, axis=1).max() + R.max())
+    return d
+
+
+def egg(c, r, rot=(0, 0, 0)):
+    """Distance to an ellipsoid, turned by degrees about its middle."""
+    c, r = np.asarray(c, float), np.asarray(r, float)
+    M = np.array(Euler([math.radians(a) for a in rot], 'XYZ').to_matrix())
+
+    def d(p):
+        q = (p - c) @ M
+        k0 = np.sqrt(((q / r) ** 2).sum(1))
+        k1 = np.sqrt(((q / r ** 2) ** 2).sum(1))
+        return np.where(k1 > 1e-6, k0 * (k0 - 1) / np.maximum(k1, 1e-6), -r.min())
+    d.box = (c, r.max())
+    return d
+
+
+class Field:
+    """Forms melted together one after the other. k is how softly each one joins. Everything is mirrored unless mirror=False."""
+
+    def __init__(s, mirror=True):
+        s.ops, s.mirror = [], mirror
+
+    def add(s, d, k=.03):
+        s.ops.append((1, d, k))
+        return s
+
+    def cut(s, d, k=.01):
+        s.ops.append((-1, d, k))
+        return s
+
+    def copy(s):
+        f = Field(s.mirror)
+        f.ops = list(s.ops)
+        return f
+
+    def __call__(s, p):
+        p = np.array(p, float)
+        if s.mirror:
+            p[:, 0] = np.abs(p[:, 0])
+        f = np.full(len(p), 9.0)
+        for sg, d, k in s.ops:
+            c, r = d.box
+            far = np.linalg.norm(p - c, axis=1) - r
+            i = np.nonzero(far < f + k if sg > 0 else far < k + .02)[0]
+            if not len(i):
                 continue
-            used = np.unique(np.concatenate([np.array(q) for q in keep]))
-            idx = np.zeros(len(g.v), int)
-            idx[used] = np.arange(len(used))
-            h = Geo(g.v[used], [tuple(idx[i] for i in q) for q in keep], g.col[used], g.mat, g.sharp)
-            h.p0, h.surf = g._p0()[used], g.surf
-            m.add(h, bone)
-    print(f'  {cut} hidden triangles left out')
+            e = d(p[i])
+            f[i] = smin(f[i], e, k) if sg > 0 else -smin(-f[i], e, k)
+        return f
 
 
-def pipe(b0, b1, pts, r, mirror=False, **k):
-    """Hose between two bones: it bends from one to the other."""
-    g, c0, c1 = hose(pts, r, **k)
-    n = len(g.v) // len(g.hose)
-    g.w = ('lin', [b0, b1], np.repeat(smoothstep(g.hose), n))
-    m.add(g, mirror=mirror)
-    put(b0, c0, mirror=mirror)
-    put(b1, c1, mirror=mirror)
+def nets(F, lo, hi, h, rounds=4):
+    """An even skin of quads on F = 0 (surface nets), pulled exactly onto the field. h = size of the quads."""
+    lo = np.asarray(lo, float)
+    lo[0] = -h * (math.ceil(-lo[0] / h) + .5)                 # one row of cells sits on the middle plane
+    n = np.ceil((np.asarray(hi) - lo) / h / 4).astype(int) + 1
+    ax = [lo[i] + np.arange(n[i]) * 4 * h for i in range(3)]
+    C = F(np.stack(np.meshgrid(*ax, indexing='ij'), -1).reshape(-1, 3)).reshape(n)
+    m_ = n * 4 - 3
+    near = [np.minimum((np.arange(q) + 2) // 4, k - 1) for q, k in zip(m_, n)]
+    f = C[np.ix_(*near)].astype(np.float32)
+    idx = np.nonzero(np.abs(f) < 6.5 * h)
+    p = np.stack(idx, 1) * h + lo
+    f[idx] = np.concatenate([F(p[i:i + 60000]) for i in range(0, len(p), 60000)])
+    s = f < 0
+    cn = [(i, j, k) for i in (0, 1) for j in (0, 1) for k in (0, 1)]
+    sl = lambda i, q: slice(i, q - 1 + i)
+    tot = sum(s[sl(i, m_[0]), sl(j, m_[1]), sl(k, m_[2])].astype(np.int8) for i, j, k in cn)
+    cell = np.nonzero((tot > 0) & (tot < 8))
+    num = np.full([q - 1 for q in m_], -1, np.int32)
+    num[cell] = np.arange(len(cell[0]))
+    B0 = np.stack(cell, 1)
+    val = np.stack([f[B0[:, 0] + i, B0[:, 1] + j, B0[:, 2] + k] for i, j, k in cn], 1)
+    acc, cnt = np.zeros((len(B0), 3)), np.zeros(len(B0))
+    for a in range(8):
+        for b in range(a + 1, 8):
+            if sum(x != y for x, y in zip(cn[a], cn[b])) == 1:
+                va, vb = val[:, a], val[:, b]
+                w = (va < 0) != (vb < 0)
+                t = np.where(w, va / np.where(w, va - vb, 1), 0)
+                acc += w[:, None] * (np.array(cn[a]) + (np.array(cn[b]) - cn[a]) * t[:, None])
+                cnt += w
+    v = lo + (B0 + acc / cnt[:, None]) * h
+    quads = []
+    for a in range(3):
+        b, c = (a + 1) % 3, (a + 2) % 3
+        q0 = [slice(None)] * 3
+        q1 = [slice(None)] * 3
+        q0[a], q1[a] = slice(0, -1), slice(1, None)
+        s0, s1 = s[tuple(q0)], s[tuple(q1)]
+        e = np.stack(np.nonzero(s0 != s1), 1)
+        ok = (e[:, b] > 0) & (e[:, c] > 0) & (e[:, b] < m_[b] - 1) & (e[:, c] < m_[c] - 1)
+        e = e[ok]
+        out = []
+        for db, dc in ((1, 1), (0, 1), (0, 0), (1, 0)):
+            g = e.copy()
+            g[:, b] -= db
+            g[:, c] -= dc
+            out.append(num[g[:, 0], g[:, 1], g[:, 2]])
+        q = np.stack(out, 1)
+        flip = ~s0[e[:, 0], e[:, 1], e[:, 2]]
+        q[flip] = q[flip][:, ::-1]
+        quads.append(q)
+    q = np.vstack(quads)
+    E = np.unique(np.sort(np.vstack([q[:, [i, (i + 1) % 4]] for i in range(4)]), 1), axis=0)
+    deg = np.bincount(E.ravel(), minlength=len(v))[:, None]
+    for r in range(rounds + 1):
+        if r < rounds:
+            mean = np.stack([np.bincount(E[:, 0], v[E[:, 1], c], len(v)) + np.bincount(E[:, 1], v[E[:, 0], c], len(v)) for c in range(3)], 1) / deg
+            v += (mean - v) * .55
+        for _ in range(2):
+            N, d = grad(F, v)
+            v -= N * np.clip(d, -h * .5, h * .5)[:, None]
+    return Geo(v, q, sharp=180)
 
 
-class Shell:
-    """A smooth closed form through rounded cross-sections, skinned with curved panels.
+def grad(F, v, e=.0015):
+    """Outward normals and signed distance of points."""
+    t = A((1, 1, 1), (1, -1, -1), (-1, 1, -1), (-1, -1, 1))
+    f = [F(v + q * e) for q in t]
+    d, G = sum(f) / 4, sum(a[:, None] * q for a, q in zip(f, t)) / (4 * e)
+    l = np.linalg.norm(G, axis=1)
+    return G / np.maximum(l, 1e-9)[:, None], d / np.maximum(l, .3)
 
-    rows: (z, half-width, front y, back y, middle x = 0, squareness = 2.5; 2 is an ellipse, 5 nearly a box).
-    Places on it are (u, k). u runs round it: 0 front, 2 = +x side, 4 back, -2 = -x side. k counts the rows, with
-    smooth curves between them; -1..0 and n-1..n are the domed ends, `dome` high.
-    """
 
-    STEP = 12  # degrees a surface may turn between two edge loops
+def keep_faces(g, ok):
+    """Only the faces whose points are not all ruled out."""
+    f = [q for q in g.f if ok[list(q)].any()]
+    ids = np.unique(np.concatenate([np.array(q) for q in f]))
+    mp = np.zeros(len(g.v), int)
+    mp[ids] = np.arange(len(ids))
+    h = Geo(g.v[ids], [tuple(mp[list(q)]) for q in f], g.col[ids], g.mat, g.sharp)
+    h.surf = g.surf
+    return h
 
-    def __init__(s, bone, rows, T=None, mirror=False, core='D', dome=(.03, .03), res=1, around=20, shade=None):
-        s.bone, s.T, s.mirror = bone, np.eye(4) if T is None else T, mirror
-        r = np.array([tuple(q) + (0, 2.5)[len(q) - 4:] for q in rows], float)
-        s.n, s.dome, s.res = len(r) - 1, dome, 16
-        s.tab = spline(r, s.res)
-        rate = lambda a, b, h: h * max(0, 1 - (b[1] + b[3] - b[2]) / (a[1] + a[3] - a[2])) / abs(b[0] - a[0])
-        s.t0 = [math.atan(rate(s.tab[i], s.tab[j], h)) for i, j, h in ((1, 0, dome[0]), (-2, -1, dome[1]))]  # the ends go on in the slope of the sides
-        s.ax, s.lo, s.hi = shade or (2, r[:, 0].min() - dome[0], r[:, 0].max() + dome[1])  # axis, dark end, light end
-        if core:
-            k = np.concatenate([[-.94, -.5], np.linspace(0, s.n, s.n * res + 1), s.n + np.array([.5, .94])])
-            u = np.linspace(0, 8, around, endpoint=False)
-            P, N = s.point(*np.meshgrid(u, k), normal=True)
-            g = forge._stitch(list(P - N * .003), True, 55)
-            put(bone, paint(g, core, s.ax, lo=s.lo, hi=s.hi), s.T, mirror)
 
-    def point(s, u, k, normal=False):
-        u, k = np.broadcast_arrays(np.asarray(u, float), np.asarray(k, float))
-        kk = np.clip(k, 0, s.n) * s.res
-        z, w, f, b, x, e = (np.interp(kk, np.arange(len(s.tab)), s.tab[:, i]) for i in range(6))
-        q = 1.0
-        for t0, h, kk in zip(s.t0, (-s.dome[0], s.dome[1]), (-k, k - s.n)):
-            t = t0 + (np.pi / 2 - t0) * np.clip(kk, 0, .995)
-            q = q * np.cos(t) / math.cos(t0)
-            z = z + h * (np.sin(t) - math.sin(t0)) / math.cos(t0)
-        a = -np.pi / 2 + u * np.pi / 4
-        c, d = np.cos(a), np.sin(a)
-        X = np.sign(c) * np.abs(c) ** (2 / e) * w * q + x
-        Y = np.sign(d) * np.abs(d) ** (2 / e) * (b - f) / 2 * q + (f + b) / 2
-        P = np.stack([X, Y, z], -1)
-        if not normal:
-            return P
-        h = .03
-        n = np.cross(s.point(u + h, k) - s.point(u - h, k), s.point(u, k + h) - s.point(u, k - h))
-        return P, n / np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-9)
-
-    @staticmethod
-    def _edge(q):
-        """An edge of a panel: a number, or 2 or 3 values along it for a slanted or curved edge, or a function."""
-        if callable(q):
-            return q
-        q = np.atleast_1d(np.asarray(q, float))
-        if len(q) == 3:
-            return lambda t: q[0] * (1 - t) * (1 - 2 * t) + q[1] * 4 * t * (1 - t) + q[2] * t * (2 * t - 1)
-        return lambda t: q[0] + (q[-1] - q[0]) * t
-
-    def panel(s, u0, u1, k0, k1, key='W', h=.018, gap=.014, b=.008, r=.028, step=None, deep=.005, sym=False, put_=True, tint=None):
-        """A curved panel between two u edges and two k edges, `gap` apart from its neighbours, `h` high, corners rounded by r."""
-        if sym:
-            neg = lambda q: (lambda t, q=s._edge(q): -q(t))
-            rev = lambda q: (lambda t, q=s._edge(q): q(1 - t))
-            s.panel(neg(u1), neg(u0), rev(k0), rev(k1), key, h, gap, b, r, step, deep, tint=tint)
-        step = step or s.STEP
-        a0, a1, c0, c1 = map(s._edge, (u0, u1, k0, k1))
-        A = lambda x, y: (a0(y) + (a1(y) - a0(y)) * x, c0(x) + (c1(x) - c0(x)) * y)
-        D = np.linspace(0, 1, 49)
-
-        def nodes(curves):
-            """Even spacing by how much the surface turns, and the length."""
-            best, size = None, 0
-            for P in curves:
-                e = np.diff(P, axis=0)
-                L = np.linalg.norm(e, axis=1)
-                size = max(size, L.sum())
-                t = e / np.maximum(L, 1e-9)[:, None]
-                turn = np.degrees(np.arccos(np.clip((t[1:] * t[:-1]).sum(1), -1, 1)))
-                q = np.concatenate([[0], np.cumsum(L / .30 + np.concatenate([[0], turn]) / step)])
-                if best is None or q[-1] > best[-1]:
-                    best = q
-            n = max(1, math.ceil(best[-1] - .15))
-            return np.interp(np.linspace(0, best[-1], n + 1), best, D), size
-        mid = (.08, .5, .92)
-        sn, Lu = nodes([s.point(*A(D, np.full(49, y))) for y in mid])
-        tn, Lk = nodes([s.point(*A(np.full(49, x), D)) for x in mid])
-        r = min(r, Lu * .4, Lk * .4)
-        for L, name in ((Lu, 's'), (Lk, 't')):
-            q = sn if name == 's' else tn
-            if r > .004:
-                e = r / L
-                q = np.unique(np.concatenate([[0, e, 1 - e, 1], q[(q > e * 1.7) & (q < 1 - e * 1.7)]]))
-            if name == 's':
-                sn = q
-            else:
-                tn = q
-        def graded(q):
-            """No wide column right beside a narrow one: the rounding for the pictures would fold there."""
-            q = list(q)
-            i = 0
-            while i < len(q) - 1:
-                near = [q[j + 1] - q[j] for j in (i - 1, i + 1) if 0 <= j < len(q) - 1]
-                if near and q[i + 1] - q[i] > 2.7 * min(near):
-                    q.insert(i + 1, (q[i] + q[i + 1]) / 2)
-                    i = max(i - 2, 0)
-                else:
-                    i += 1
-            return np.array(q)
-        if min(Lu, Lk) > .06:
-            sn, tn = graded(sn), graded(tn)
-        X, Y = np.meshgrid(sn, tn)
-        if r > .004:
-            x, y = X * Lu, Y * Lk
-            qx = np.maximum(np.maximum(r - x, x - (Lu - r)), 0) / r
-            qy = np.maximum(np.maximum(r - y, y - (Lk - r)), 0) / r
-            c = np.maximum(qx, qy) / np.maximum(np.hypot(qx, qy), 1e-9)
-            x = np.where((qx > 0) & (qy > 0), np.where(x < Lu / 2, r - r * qx * c, Lu - r + r * qx * c), x)
-            y = np.where((qx > 0) & (qy > 0), np.where(y < Lk / 2, r - r * qy * c, Lk - r + r * qy * c), y)
-            X, Y = x / Lu, y / Lk
-
-        def grid(pad):
-            """The panel's nodes, pulled in from its edges by pad metres."""
-            Xp, Yp = X.copy(), Y.copy()
-            for i in range(len(tn)):
-                P = s.point(*A(D, np.full(49, tn[i])))
-                q = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))])
-                p = min(pad, q[-1] * .45)
-                a, b_ = np.interp([p, q[-1] - p], q, D)
-                Xp[i] = a + (b_ - a) * X[i]
-            for j in range(len(sn)):
-                P = s.point(*A(np.full(49, sn[j]), D))
-                q = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))])
-                p = min(pad, q[-1] * .45)
-                a, b_ = np.interp([p, q[-1] - p], q, D)
-                Yp[:, j] = a + (b_ - a) * Y[:, j]
-            return s.point(*A(Xp, Yp), normal=True)
-        nt, ns = X.shape
-        P, N = grid(gap / 2 + b)
-        E, M = grid(gap / 2)
-        rim = [(0, j) for j in range(ns)] + [(i, ns - 1) for i in range(1, nt)] + [(nt - 1, j) for j in range(ns - 2, -1, -1)] + [(i, 0) for i in range(nt - 2, 0, -1)]
-        ri, rj = np.array(rim).T
-        v = [(P + N * h).reshape(-1, 3), E[ri, rj] + M[ri, rj] * (h - b * .8), E[ri, rj] - M[ri, rj] * deep]
-        f = [(i * ns + j, i * ns + j + 1, (i + 1) * ns + j + 1, (i + 1) * ns + j) for i in range(nt - 1) for j in range(ns - 1)]
-        n, o = len(rim), nt * ns
-        for j in range(n):
-            j2 = (j + 1) % n
-            f.append((o + j, o + j2, ri[j2] * ns + rj[j2], ri[j] * ns + rj[j]))
-            f.append((o + n + j, o + n + j2, o + j2, o + j))
-        g = paint(Geo(np.vstack(v), f, sharp=180), key, s.ax, lo=s.lo, hi=s.hi)
-        if tint is not None:
-            g.col[:, :3] *= tint
-        if put_:
-            put(s.bone, g, s.T, s.mirror)
-        return s if put_ else g
-
-    def speed(s, u, k, along):
-        h = .02
-        a, b_ = ((u + h, k), (u - h, k)) if along == 'u' else ((u, k + h), (u, k - h))
-        return np.linalg.norm(s.point(*a) - s.point(*b_), axis=-1) / (2 * h)
-
-    def strip(s, w, u=None, k=None, key='T', h=.010, **kw):
-        """An inlaid line w metres wide. strip(u=(from, to), k=place) runs round the form, strip(u=place, k=(from, to)) along it."""
-        kw = dict(gap=0, b=.004, r=w * .45, step=s.STEP * 1.3, **kw)
-        if np.ndim(u):
-            q = s._edge(k)
-            uu = lambda t: u[0] + (u[1] - u[0]) * t
-            side = lambda sg: (lambda t: q(t) + sg * w / 2 / s.speed(uu(np.asarray(t, float)), q(t), 'k'))
-            return s.panel(u[0], u[1], side(-1), side(1), key, h, **kw)
-        q = s._edge(u)
-        kk = lambda t: k[0] + (k[1] - k[0]) * t
-        side = lambda sg: (lambda t: q(t) + sg * w / 2 / np.maximum(s.speed(q(t) + .12, kk(np.asarray(t, float)), 'u'), .02))
-        return s.panel(side(-1), side(1), k[0], k[1], key, h, **kw)
-
-    def vent(s, u0, u1, k0, k1, n=4, key='G', glow='T', h=.016, sym=False):
-        """Glowing slot under n even bars that run round the form."""
-        s.panel(u0, u1, k0, k1, glow, .002, 0, .001, 0, deep=.001, sym=sym)
-        a, b_ = s._edge(k0), s._edge(k1)
-        for i in range(n):
-            q = [(i + .24) / n, (i + .76) / n]
-            e = [lambda t, q=q_: a(t) + (b_(t) - a(t)) * q for q_ in q]
-            s.panel(u0, u1, e[0], e[1], key, h, 0, .005, 0, step=s.STEP * 1.5, deep=0, sym=sym)
-        return s
-
-    def mark(s, polys, u, k, h=.022, key='D', turn=0):
-        """Lettering that follows the surface, centred on (u, k), `turn` degrees round."""
-        c, sn = math.cos(math.radians(turn)), math.sin(math.radians(turn))
-        U = u + np.sign(t_ := np.linspace(-1, 1, 401)) * np.abs(t_) ** 1.6 * 1.7
-        P = s.point(U, k)
-        q = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))])
-        q -= q[200]
-        sk = float(s.speed(u, k, 'k'))
-        for p in polys:
-            p = ccw(p)
-            p = np.stack([p[:, 0] * c - p[:, 1] * sn, p[:, 0] * sn + p[:, 1] * c], 1)
-            Q, N = s.point(np.interp(p[:, 0], q, U), k + p[:, 1] / sk, normal=True)
-            put(s.bone, paint(Geo(Q + N * (h + .006), [(0, 1, 2, 3)]), key), s.T, s.mirror)
-        return s
-
-    def spot(s, u, k):
-        """Frame on the surface: x to the right, z along the form, -Y outwards, for a flat detail."""
-        P, N = s.point(u, k, normal=True)
-        d = s.point(u, k + .05) - s.point(u, k - .05)
-        return s.T @ at(P, d, N)
-
-    def on(s, u, k, o):
-        put(s.bone, o, s.spot(u, k), s.mirror)
-        return s
+def march(F, p, d, far=2.0):
+    """Walk from p along d until F is reached: points and outward normals."""
+    p, d = np.array(p, float).reshape(-1, 3), np.array(d, float).reshape(-1, 3)
+    d = np.broadcast_to(d / np.linalg.norm(d, axis=1, keepdims=True), p.shape)
+    for _ in range(60):
+        p = p + d * np.clip(F(p), -.05, .10)[:, None] * .8
+    return p, grad(F, p)[0]
 
 
 # ---------------------------------------------------------------- the clips: a pose for every frame
@@ -628,6 +293,8 @@ class Pose:
         return V(*s.m.bones[b][0])
 
     def d(s, b):
+        if b is None:
+            return Matrix.Identity(4)
         if b not in s.D:
             p = s.m.bones[b][2]
             s.D[b] = s.d(p).copy() if p else Matrix.Identity(4)
@@ -675,11 +342,22 @@ class Pose:
 
 class Mech(Monster):
     poser = None  # fn(pose, clip name, frame, length)
+    card_pose = None  # the card has a pose of its own, made after the export: it defines the clip 'card'
+
+    def pose(s, clip, frame):
+        if clip == 'card' and 'card' not in s.clips and s.card_pose:
+            kept, s.clips = s.clips, {'idle': s.clips['idle']}
+            s.card_pose()
+            s._make_actions()
+            s.clips = {**kept, **s.clips}
+        super().pose(clip, frame)
 
     def _weights(s, g):
         if g.w[0] == 'lin':
             (a, b), t = g.w[1:]
             return {a: 1 - t, b: t}
+        if g.w[0] == 'map':
+            return g.w[1]
         return super()._weights(g)
 
     def _make_actions(s):
@@ -733,757 +411,1022 @@ class Mech(Monster):
         return P.d(p).inverted() if p else Matrix.Identity(4)
 
 
-m = Mech('arachnode', 'Arachnode, Rail Walker', deck='Tech', attribute='EARTH', type='Machine', level=5, atk=2100, defense=2300,
-         accent='#ff2a45', range='ranged', lore='It crossed the desert in nine nights and left no track but six small rings in the sand. '
-         'On the tenth morning a tower was missing, and the thunder arrived an hour later.')
+m = Mech('arachnode', 'Arachnode, Rail Walker', deck='Tech', attribute='EARTH', type='Machine', level=5, atk=2100, defense=2300, accent='#ff2a45', range='ranged',
+         lore='It crossed the desert in nine nights and left no track but eight small rings in the sand. '
+              'On the tenth morning a tower was missing, and the thunder arrived an hour later.')
 
-# ---------------------------------------------------------------- skeleton (rest = standing, gun level)
+# ---------------------------------------------------------------- skeleton
 
 B = m.bone
-ZH, GZ = 1.16, 1.99                    # middle of the hull, axis of the gun
-B('root', (0, 0, 0), (0, 0, .25))
-B('hull', (0, 0, ZH), (0, 0, ZH + .3), 'root')
-NECK = (0, -.92, 1.12)
-B('head', NECK, (0, -1.3, 1.12), 'hull')
-B('fang.L', (.15, -1.36, 1.02), (.12, -1.6, .92), 'head')
-TUR = (0, .12, 1.60)
-B('turret', TUR, (0, .12, 1.8), 'hull')
-PIV = (0, .16, GZ)
-B('gun', PIV, (0, -.2, GZ), 'turret')
-B('slide', (0, .1, GZ), (0, -.3, GZ), 'gun')
-RAILY = -.26
-B('rail.L', (.10, RAILY, GZ), (.10, -1.6, GZ), 'slide')
-SPA, SPC = (0, .93, 1.24), (0, 1.36, 1.44)
-B('boom', SPA, SPC, 'hull')
-B('spool', SPC, (.2, SPC[1], SPC[2]), 'boom')
-LEGS = ('a', 'b', 'c')                 # front, middle, rear
-HIPS = {'a': (.56, -.56, 1.13), 'b': (.74, .06, 1.13), 'c': (.58, .64, 1.13)}
-DIR = {'a': -46.0, 'b': 0.0, 'c': 45.0}
-COXA, FEM, TIB = .17, (.42, .56), (.34, 1.50)  # out and up of the thigh, out and down of the shin
-ANK = 1.13 + .06 + FEM[1] - TIB[1]
-LEG = {}
-for n in LEGS:
-    a = math.radians(DIR[n])
-    d = np.array([math.cos(a), math.sin(a), 0])
-    h = np.array(HIPS[n], float)
-    p0 = h + d * COXA + (0, 0, .06)
-    p1 = p0 + d * FEM[0] + (0, 0, FEM[1])
-    p2 = p1 + d * TIB[0] - (0, 0, TIB[1])
-    LEG[n] = (h, p0, p1, p2, d)
-    B(f'cox_{n}.L', h, p0, 'hull')
-    B(f'fem_{n}.L', p0, p1, f'cox_{n}.L')
-    B(f'tib_{n}.L', p1, p2, f'fem_{n}.L')
-    B(f'foot_{n}.L', p2, p2 + d * .2, f'tib_{n}.L')
-TF = lambda n: limb(LEG[n][1], LEG[n][2], tuple(-LEG[n][4] + (0, 0, .2)))      # front = upper side
-TT = lambda n: limb(LEG[n][3], LEG[n][2], tuple(LEG[n][4]))
-LF, LT = float(np.hypot(*FEM)), float(np.hypot(*TIB))
-for n in LEGS:
-    for b, T, p, q in ((f'ram1_{n}.L', TF(n), (0, .125, .20), (0, .125, .5)), (f'ram2_{n}.L', TT(n), (0, .10, LT - .44), (0, .10, LT - .2))):
-        B(b, tuple((T @ (*p, 1))[:3]), tuple((T @ (*q, 1))[:3]), ('fem_' if '1' in b else 'tib_') + n + '.L')
+B('root', (0, 0, 0), (0, 0, .3))
+B('body', (0, -.10, 1.12), (0, -.50, 1.12), 'root')
+B('head', (0, -.62, 1.06), (0, -.95, 1.02), 'body')
+B('fang.L', (.085, -.93, 1.00), (.085, -1.00, .78), 'head')
+B('palp.L', (.20, -.84, 1.00), (.24, -1.10, .92), 'head')
+B('tail', (0, .16, 1.20), (0, .80, 1.38), 'body')
+MO = A(0, .34, 1.86)                                                      # the hinge of the gun
+TILT = math.radians(15)
+RD, RU = A(0, math.cos(TILT), math.sin(TILT)), A(0, -math.sin(TILT), math.cos(TILT))      # the folded rail: along it, and up from it
+LA, LB, GAP = 1.20, 1.42, .235                                            # its two halves; the second lies folded on the first
+HB = MO + RD * LA + RU * GAP / 2
+B('mount', MO, MO + RD * .4, 'tail')
+B('flip', HB, HB - RD * .4, 'mount')
+for n, p in (('barA', 'mount'), ('barB', 'flip')):
+    o = MO + RD * .3 if n == 'barA' else HB - RD * .3 + RU * GAP / 2
+    B(n + '.L', o + A(.095, 0, 0), o + A(.095, 0, 0) + RD * .3, p)
+L1, L2, L3 = 1.08, 1.16, .74                                              # thigh, shin, foot
+CEN = A(0, -.16, 0)
+LEGS = []                                                                 # (name, side, hip, foot, way out)
+for i, (az, r, hy, hx) in enumerate(((24, 1.88, -.66, .25), (64, 1.70, -.44, .34), (106, 1.72, -.20, .35), (147, 1.92, .02, .27))):
+    a = math.radians(az)
+    LEGS.append((i, A(hx, hy, 1.09), CEN + A(math.sin(a), -math.cos(a), 0) * r))
+
+
+def bend3(H, F, lean=.24):
+    """Knee and ankle of a leg from its hip H to its foot F: the foot stands nearly upright, the knee is the highest point."""
+    d = unit((F - H) * [1, 1, 0])
+    An = F + unit(UP - d * lean) * L3
+    v = An - H
+    D = min(max(np.linalg.norm(v), .12), (L1 + L2) * .998)
+    u = v / np.linalg.norm(v)
+    x = (L1 ** 2 + D * D - L2 ** 2) / (2 * D)
+    pl = UP - u * (UP @ u)
+    return H + u * x + unit(pl) * math.sqrt(max(L1 ** 2 - x * x, 1e-6)), H + u * D, d
+
+
+for i, H, F in LEGS:
+    K_, An, d = bend3(H, F)
+    B(f'coxa{i}.L', H - d * .16, H, 'body')
+    B(f'thigh{i}.L', H, K_, f'coxa{i}.L')
+    B(f'shin{i}.L', K_, An, f'thigh{i}.L')
+    B(f'foot{i}.L', An, F, f'shin{i}.L')
 m.mirror_bones()
 
-# ---------------------------------------------------------------- big smooth forms
 
-def rl(prof, seg=36, key='G', res=4):
-    """A turned part with a flowing outline: no edge anywhere."""
-    big = max(q[0] for q in prof)
-    g = lat(prof, min(seg, 12 if big < .03 else 18 if big < .06 else 22 if big < .14 else 28 if big < .25 else 40), key, 1 if big < .05 or len(prof) > 7 else min(res, 2))
+# ---------------------------------------------------------------- the workshop
+
+def put(g, bone, mirror=False):
+    if g.mat.startswith('glow'):
+        g.col[:, :3] *= .85
+    elif g.surf is None and g.mat != 'fx':
+        g.surface('smooth')
     g.sharp = 180
+    return m.add(g, bone, mirror=mirror)
+
+
+class Frame:
+    """A place to build in: local x, y, z on given axes."""
+
+    def __init__(s, o, z, y):
+        s.o, s.z = np.asarray(o, float), unit(z)
+        y = np.asarray(y, float)
+        s.y = unit(y - s.z * (y @ s.z))
+        s.x = np.cross(s.y, s.z)
+
+    def __call__(s, g):
+        h = g.copy()
+        h.v = s.o + h.v @ np.array([s.x, s.y, s.z])
+        return h
+
+    def p(s, *a):
+        return s.o + np.asarray(a, float) @ np.array([s.x, s.y, s.z])
+
+
+def shade(g, fn=black, lo_=.12, hi_=.80, k=None):
+    """Lacquer: painted light from above, softly."""
+    n = g.normals()
+    t = lo_ + (hi_ - lo_) * smoothstep(n[:, 2] * .8 - n[:, 1] * .25, -.55, .95)
+    g.col[:, :3] = fn(t if k is None else t * k)
     return g
 
 
-def form(S, key, us=(), ks=(), nu=44, nk=26, ukeys=None, kkeys=None, put_=True, ends=(.25, .60, .90)):
-    """The whole skin of a Shell in one piece. Lines are pressed into it: (place, width, depth, bend, window).
-
-    us run along the form at u = place, ks round it at k = place. bend(u) shifts a k line; window = (from, to) in the other
-    coordinate. ukeys / kkeys: the tones between the lines, one more than there are lines, in order.
-    """
-    prof = ((-1, 0), (-.38, 1), (.38, 1), (1, 0))
-
-    def nodes(lo, hi, n, lines, closed):
-        base = np.linspace(lo, hi, n + 1)[:-1] if closed else np.linspace(lo, hi, n + 1)
-        gap = (hi - lo) / n
-        o = [(q, 0.0, 0.0, -1) for q in base if all(abs(q - l[0]) > gap * .55 for l in lines)]
-        for i, l in enumerate(lines):
-            o += [(l[0], a * l[1] / 2, d * l[2], i) for a, d in prof]
-        return sorted(o, key=lambda q: (q[0], q[1]))
-    us, ks = sorted(us, key=lambda l: l[0]), sorted(ks, key=lambda l: l[0])
-    N_ = S.n
-    un = nodes(-4, 4, nu, us, True)
-    kn = nodes(0, N_, nk, ks, False)
-    kn = [(-q, 0.0, 0.0, -1) for q in ends[::-1]] + kn + [(N_ + q, 0.0, 0.0, -1) for q in ends]
-    U0, K0 = np.array([q[0] for q in un]), np.array([q[0] for q in kn])
-    U, K = np.meshgrid(U0, K0)
-    # bent k lines take the grid lines between them along
-    if any(l[3] for l in ks if len(l) > 3):
-        for j in range(len(U0)):
-            xp = [0] + [l[0] for l in ks] + [N_]
-            fp = [0] + [(l[3](U0[j]) if len(l) > 3 and l[3] else 0) for l in ks] + [0]
-            K[:, j] += np.interp(K0, xp, fp)
-    ou, ok = np.array([q[1] for q in un]), np.array([q[1] for q in kn])
-    for j in np.nonzero(ou)[0]:
-        U[:, j] += ou[j] / np.maximum(S.speed(U[:, j], np.clip(K[:, j], 0, N_), 'u'), .10)
-    for i in np.nonzero(ok)[0]:
-        K[i] += ok[i] / np.maximum(S.speed(U[i], K[i], 'k'), .05)
-    win = lambda x, w: smoothstep(x, w[0], w[0] + .25) * smoothstep(-x, -w[1], -w[1] + .25) if w else 1.0
-    D = np.zeros_like(U)
-    for j, q in enumerate(un):
-        if q[3] >= 0:
-            D[:, j] = np.maximum(D[:, j], q[2] * win(K[:, j], us[q[3]][4] if len(us[q[3]]) > 4 else (-.2, N_ + .2)))
-    for i, q in enumerate(kn):
-        if q[3] >= 0:
-            D[i] = np.maximum(D[i], q[2] * win(U[i], ks[q[3]][4] if len(ks[q[3]]) > 4 else None))
-    P, N = S.point(U, K, normal=True)
-    P = P - N * D[..., None]
-    a, b = P.shape[:2]
-    v = np.vstack([P.reshape(-1, 3), P[0].mean(0), P[-1].mean(0)])
-    part = {}
-    ku = [sum((U0[j], ou[j]) >= (l[0], 0) for l in us) for j in range(b)]
-    kk = [sum((K0[i], ok[i]) >= (l[0], 0) for l in ks) for i in range(a)]
-    name = lambda i, j: (ukeys[ku[j] % len(ukeys)] if ukeys else kkeys[kk[i]] if kkeys else key)
-    for i in range(a - 1):
-        for j in range(b):
-            j2 = (j + 1) % b
-            part.setdefault(name(i, j), []).append((i * b + j, i * b + j2, (i + 1) * b + j2, (i + 1) * b + j))
-    for j in range(b):
-        j2 = (j + 1) % b
-        part.setdefault(name(0, j), []).append((a * b, j2, j))
-        part.setdefault(name(a - 1, j), []).append((a * b + 1, (a - 1) * b + j, (a - 1) * b + j2))
-    out_ = []
-    for k, f in part.items():
-        used = np.unique(np.concatenate([np.array(q) for q in f]))
-        idx = np.zeros(len(v), int)
-        idx[used] = np.arange(len(used))
-        g = paint(Geo(v[used], [tuple(idx[x] for x in q) for q in f], sharp=180), k, S.ax, lo=S.lo, hi=S.hi)
-        dd = np.append(D.ravel(), [0, 0])[used]
-        g.col[:, :3] *= (1 - .32 * np.clip(dd / .008, 0, 1))[:, None]
-        out_.append(g)
-        if put_:
-            put(S.bone, g, S.T, S.mirror)
-    return out_
+def strip(P, N, w, col=R1, mat=GL, lift=.0025, rise=.30, n=3):
+    """An open, slightly domed line that lies on a surface."""
+    P = np.asarray(P, float)
+    T, S, N = frame_along(P, np.broadcast_to(np.asarray(N, float), P.shape))
+    if mat == GL:
+        w = np.asarray(w, float) * 1.4                                       # light must carry as far as the figure does
+    k = np.linspace(0, 1, len(P))
+    w = np.broadcast_to(np.asarray(w, float), len(P)) * np.minimum(1, .25 + 9 * np.minimum(k, 1 - k))
+    x = np.linspace(-1, 1, n)
+    v = np.stack([P + S * (w * a)[:, None] + N * (lift + w * rise * (1 - a * a))[:, None] for a in x], 1)
+    c = len(P)
+    g = Geo(v.reshape(-1, 3), [(r * n + q, r * n + q + 1, r * n + q + n + 1, r * n + q + n) for r in range(c - 1) for q in range(n - 1)], mat=mat, sharp=180)
+    if (g.normals().reshape(c, n, 3)[:, 1] * N).sum() < 0:
+        g.f = [f[::-1] for f in g.f]
+    return g.paint(col)
 
 
-def light(S, u, k0, k1, w=.022, h=-.003):
-    """A line of light lying in its channel, along the form."""
-    S.strip(w, u=u, k=(k0, k1), h=h, deep=.012)
+def turned(prof, seg=28, res=1):
+    return lathe(prof, seg, res, 180)
 
 
-def bolts(S, u, k, r=.016, d=.034, sym=True):
-    """Two round bolts side by side."""
-    for sg in ((1, -1) if sym else (1,)):
-        for x in (-d, d):
-            S.on(u * sg, k, out(rl([(r * 1.05, -.006), (r * .9, .007), (0, .010)], 9, 'S', 1), x=x))
+def drum(r, w, bone, F, red=True, mirror=False):
+    """A joint: a steel drum across the leg with a ring of light and a bolt on each side."""
+    ax = Frame(F.o, F.x, F.z)
+    g = turned([(0, -w), (r * .50, -w), (r * .56, -w * .90), (r * .80, -w * .88), (r * .96, -w * .74), (r, -w * .55), (r, w * .55), (r * .96, w * .74), (r * .80, w * .88), (r * .56, w * .90), (r * .50, w), (0, w)], 18)
+    t = np.hypot(g.v[:, 0], g.v[:, 1]) / r
+    g.col[:, :3] = np.where((t > .9)[:, None], black(.55 + 0 * t), grey(.35 + .5 * t))
+    put(ax(g.use('gem')), bone, mirror)
+    for s in (1, -1):
+        h = ring(r * .68, r * .060, 20, 4).move(0, 0, s * w * .885)
+        put(ax(h.paint(R1).use(GL)) if red else ax(h.paint(ST1).use('metal')), bone, mirror)
+        h = turned([(r * .34, 0), (r * .34, .012), (r * .24, .022), (0, .020)], 9)
+        h.v[:, 2] *= s
+        h.f = h.f if s > 0 else [q[::-1] for q in h.f]
+        put(ax(h.move(0, 0, s * w * .99).paint(ST2).use('metal')), bone, mirror)
 
 
-# ---------------------------------------------------------------- hull: one domed back on one rim
-
-FWD = lambda z=ZH, x=0.0, y=0.0: at((x, y, z), (0, -1, 0), (0, 0, 1))   # local z = forward, local front = up
-H = FWD()
-belly = Shell('hull', [(-.98, .34, -.10, .14, 0, 2.3), (-.55, .60, -.16, .27, 0, 2.3), (.0, .70, -.18, .30, 0, 2.3), (.5, .60, -.16, .26, 0, 2.3), (.92, .34, -.10, .15, 0, 2.3)], H, core=None, shade=(1, .32, -.1))
-form(belly, 'R', ks=[(1.0, .03, .010), (3.0, .03, .010)], nu=22, nk=6)
-rim = Shell('hull', [(-1.08, .42, -.11, .08, 0, 2.2), (-.78, .75, -.145, .11, 0, 2.2), (-.30, .955, -.165, .12, 0, 2.2), (.18, .975, -.165, .12, 0, 2.2), (.62, .80, -.145, .11, 0, 2.2), (1.02, .46, -.10, .08, 0, 2.2)],
-            H, core=None, shade=(1, .14, -.16), dome=(.07, .07))
-form(rim, 'W', us=[(2.0, .024, .008), (-2.0, .024, .008)], nu=32, nk=9)
-for k in (.75, 2.05, 2.95, 4.25):
-    bolts(rim, 1.45, k)
-dome = Shell('hull', [(-.98, .36, -.18, .05, 0, 2.05), (-.74, .61, -.305, .05, 0, 2.05), (-.34, .78, -.425, .05, 0, 2.05), (.10, .81, -.46, .05, 0, 2.05), (.52, .68, -.385, .05, 0, 2.05), (.92, .40, -.24, .05, 0, 2.05)],
-             H, core=None, shade=(1, .16, -.48), dome=(.08, .08))
-CH = .046  # width of a channel of light
-form(dome, 'O', us=[(sg * u, CH, .016, None, (.05, 4.95)) for u in (.54, 1.50) for sg in (1, -1)], ks=[(1.30, .028, .009, lambda u: -.20 * math.cos(u * math.pi / 4)), (3.70, .028, .009, lambda u: -.20 * math.cos(u * math.pi / 4))],
-     nu=32, nk=20, ukeys=['O', 'O', 'W', 'O', 'O'])
-for sg in (1, -1):
-    light(dome, .54 * sg, .22, 4.78)
-    light(dome, 1.50 * sg, .22, 4.78)
-for sg in (1, -1):  # exhausts at the tail
-    T = at((.33 * sg, .93, 1.13), (.12 * sg, 1, .16), (0, 0, 1))
-    put('hull', [rl([(.085, -.08), (.105, .04), (.122, .13), (.118, .19), (.100, .212), (.082, .20), (.076, .12), (0, .10)], 30, 'G', 5), rl([(.070, .125), (.05, .135), (0, .14)], 20, 'T')], T)
-
-# ---------------------------------------------------------------- head: one skull, one sheet of glass, one brow
-
-HF = FWD(NECK[2], y=NECK[1])
-put('hull', [rl([(.17, -.12), (.190, -.02), (.182, .03), (.15, .05)], 32, 'R')], FWD(NECK[2], y=-.90))
-hd = Shell('head', [(.00, .18, -.14, .11, 0, 2.15), (.15, .32, -.235, .14, 0, 2.15), (.36, .375, -.24, .155, 0, 2.15), (.58, .30, -.16, .125, 0, 2.15), (.72, .17, -.065, .085, 0, 2.15)],
-           HF, core=None, shade=(1, .15, -.25), dome=(.03, .06))
-VS = lambda u: .62 * smoothstep(abs(u), 1.5, 3.0) * 2.6
-form(hd, 'O', ks=[(2.05, .040, .014, VS)], us=[(0, CH * .9, .012, None, (.2, 1.75))], nu=46, nk=15, ends=(.14, .30, .48, .66, .82, .95), kkeys=['O', 'V'])
-light(hd, 0, .40, 1.60, .020)
-brow = lambda a, b: (lambda t: a - b * np.abs(2 * np.asarray(t, float) - 1) ** 1.08)
-hd.panel(-1.85, 1.85, brow(2.06, 1.30), brow(2.64, 1.42), 'P', h=.050, gap=0, b=.022, r=.06, step=8)                     # the brow, one bow
-hd.panel(2.35, 5.65, lambda t: 3.55 + .55 * np.abs(2 * np.asarray(t, float) - 1) ** 2, 4.72, 'W', h=.030, gap=0, b=.020, r=.06, step=9)  # the chin
+def tubeg(P, r, col, mat, sides=10, res=4):
+    g = tube(P, r, sides=sides, res=res, sharp=180)
+    return g.paint(col).use(mat)
 
 
-def lens(r):
-    """A camera eye with depth: a rounded barrel, a dark well, a ring of light and a bright pupil under the glass."""
-    c = rl([(r * .72, r * .22), (r * .60, r * .40), (r * .34, r * .54), (0, r * .60)], 32, 'T', 4)
-    d = np.linalg.norm(c.v[:, :2], axis=1) / r
-    c.col[:, :3] = np.where((d < .42)[:, None], mix('#fff0ec', '#ff2742', smoothstep(d, .08, .40)), mix('#ff2742', '#8c0018', smoothstep(d, .42, .70)))
-    return [rl([(r * 1.04, -.03), (r * 1.10, r * .20), (r * 1.06, r * .44), (r * .94, r * .56), (r * .82, r * .48), (r * .76, r * .20)], 32, 'S' if r > .08 else 'G', 4), c]
+# ---------------------------------------------------------------- one leg, eight times
+
+def shellz(z0, z1, prof, bow, n=16, seg=14, off=0.0):
+    """A long shell along z: prof = [(t, half width, height above, height below)...], bow lifts its middle outwards (y)."""
+    t = 1 - (1 - np.linspace(0, 1, n)) ** 1.0
+    pt = np.array(prof, float)
+    a = np.linspace(0, 2 * pi, seg, endpoint=False)
+    rows = []
+    for k in t:
+        w, u, d = (np.interp(k, pt[:, 0], pt[:, i]) + off for i in (1, 2, 3))
+        y = np.where(sin(a) > 0, u, d) * sin(a)
+        rows.append(np.stack([w * np.sign(cos(a)) * np.abs(cos(a)) ** .85, y + bow * sin(pi * k), np.full(seg, z0 + (z1 - z0) * k)], 1))
+    return _stitch(rows, True, 180)
 
 
-for u, k, r in ((0, 3.05, .102), (.80, 2.84, .070), (.58, 3.58, .047), (1.38, 2.84, .053), (1.12, 3.42, .038)):
-    for sg in ((1, -1) if u else (1,)):
-        for g in lens(r):
-            hd.on(u * sg, k, out(g, h=.002))
-fang = paint(tube([(.15, -1.36, 1.03), (.23, -1.52, .96), (.22, -1.68, .88), (.115, -1.785, .835)], [.058, .062, .046, .014], sides=16, res=6, sharp=180), 'P', 1, lo=-1.3, hi=-1.75)
-put('fang.L', [fang, rl([(.064, -.03), (.078, 0), (.078, .045), (.060, .07)], 24, 'R').aim((.165, -1.39, 1.006), (.07, -.15, -.08))], mirror=True)
-
-# ---------------------------------------------------------------- turret and rail gun
-
-put('turret', [rl([(.36, -.12), (.375, -.02), (.355, .045), (.29, .068), (.12, .075), (0, .075)], 48, 'W', 1), rl([(.372, -.050), (.388, -.036), (.388, -.018), (.372, -.004)], 48, 'T', 3)], at((0, .12, 1.655), (0, 0, 1)))
-G = FWD(GZ)
-for sg in (1, -1):  # the fork that carries the gun: two rounded arms
-    arm = tube([(.285 * sg, PIV[1] + .02, GZ - .40), (.290 * sg, PIV[1] + .01, GZ - .22), (.288 * sg, PIV[1], GZ - .02), (.288 * sg, PIV[1], GZ + .06)], [(.215, .040), (.165, .046), (.125, .048), (.085, .040)], sides=18, res=2, up=(1, 0, 0), sharp=180)
-    put('turret', paint(arm, 'W'))
-    put('gun', [q.rot(0, 90 * sg, 0).move(.325 * sg, PIV[1], GZ) for q in (rl([(.098, -.01), (.100, .02), (.086, .044), (.050, .050), (.046, .040)], 22, 'O', 1), rl([(.048, .036), (.036, .050), (0, .054)], 16, 'T', 1))])
-br = Shell('slide', [(-.86, .12, -.105, .095, 0, 2.4), (-.64, .205, -.195, .155, 0, 2.5), (-.20, .240, -.220, .17, 0, 2.6), (.10, .240, -.215, .17, 0, 2.6), (.36, .195, -.150, .14, 0, 2.4)],
-           G, core=None, shade=(1, .18, -.24), dome=(.05, .05))
-SL_ = (1.72, 2.02, 2.32)
-form(br, 'O', ks=[(1.10, .028, .009, lambda u: .16 * math.cos(u * math.pi / 4))], nu=32, nk=14, kkeys=['W', 'O'])
-for k in SL_:
-    for sg in (1, -1):
-        br.strip(.026, u=tuple(sorted((1.18 * sg, 2.02 * sg))), k=k, h=.006, deep=.012)
-bolts(br, 1.55, 3.45, .015, .030)
-NP = moved([pan(rect(.27, .37, .075, seg=8), [(0, .010), (.006, .022), (.016, .029), (.030, .031)], 'P', .03), *flatmark(text('06', .150), .032)], at((0, -.02, GZ + .232), (0, -1, 0), (0, 0, 1)))
-for g in NP[:1]:
-    g.sharp = 180
-put('slide', NP)
-put('slide', [rl([(.085, -.10), (.102, -.05), (.098, -.01), (.070, .012), (0, .014)], 28, 'R')], at((0, .92, GZ), (0, 1, 0), (0, 0, 1)))
-keel = Shell('slide', [(.20, .10, .11, .22, 0, 2.3), (.70, .095, .125, .225, 0, 2.3), (1.35, .07, .13, .20, 0, 2.3), (1.52, .035, .14, .18, 0, 2.3)], G, core=None, dome=(.03, .04))
-form(keel, 'R', nu=16, nk=6)
-for i, z in enumerate((.60, 1.12)):  # two cradles hold the rails
-    w = .305 - .022 * i
-    U = [(-w, -z, GZ + .03), (-w, -z, GZ - .08), (-w * .72, -z, GZ - .175), (0, -z, GZ - .205), (w * .72, -z, GZ - .175), (w, -z, GZ - .08), (w, -z, GZ + .03)]
-    put('slide', paint(tube(U, [(.062 - .006 * i, .030)] * 7, sides=12, res=2, up=(0, 0, 1), sharp=180), 'G'))
-    for sg in (1, -1):
-        put('slide', paint(ball((.024, .036, .036), 12, 7), 'T').move((w + .016) * sg, -z, GZ - .005))
-RX = .128
-rail = Shell('rail.L', [(.24, .078, -.115, .10, 0, 2.6), (.60, .086, -.130, .105, 0, 2.6), (1.30, .074, -.110, .09, 0, 2.6), (1.72, .070, -.100, .08, 0, 2.5), (1.92, .052, -.072, .058, .006, 2.3), (2.08, .024, -.030, .026, .026, 2.1)],
-             FWD(GZ, x=RX), mirror=True, core=None, shade=(1, .10, -.13), dome=(.03, .022))
-form(rail, 'O', us=[(1.55, .060, .016, None, (.10, 4.7)), (-2.05, .022, .007, None, (.45, 2.5))], ks=[(2.95, .030, .009, lambda u: .16 * math.cos(u * math.pi / 4))], nu=20, nk=9, kkeys=['O', 'P'])
-light(rail, 1.55, .25, 4.45, .034)
-
-# ---------------------------------------------------------------- legs: smooth limbs between round matt joints
-
-for n in LEGS:
-    h, p0, p1, p2, d = LEG[n]
-    TC = at(tuple(h - d * .05), tuple(d), (0, 0, 1))
-    C = Shell(f'cox_{n}.L', [(-.04, .125, -.105, .10, 0, 2.1), (.08, .150, -.135, .125, 0, 2.1), (.18, .130, -.110, .11, 0, 2.1)], TC, True, core=None, shade=(1, .12, -.14), dome=(.04, .04))
-    form(C, 'W', nu=16, nk=4)
-    a, b = TF(n), TT(n)
-    joint = lambda r_, w_: [paint(ball((w_, r_, r_), 16, 7), 'R')] + [q.rot(0, 90 * sg, 0).move(w_ * .80 * sg, 0, 0) for sg in (1, -1)
-             for q in (rl([(r_ * .80, -.02), (r_ * .80, .018), (r_ * .66, .034), (r_ * .40, .038), (r_ * .36, .030)], 18, 'G', 1), rl([(r_ * .37, .026), (r_ * .28, .036), (0, .040)], 14, 'T', 1))]
-    put(f'cox_{n}.L', paint(ball((.122, .128, .128), 12, 6), 'R'), a, True)
-    F = Shell(f'fem_{n}.L', [(.06, .088, -.095, .088, 0, 2.15), (.20, .118, -.138, .105, 0, 2.15), (.42, .120, -.148, .105, 0, 2.15), (.62, .090, -.105, .088, 0, 2.15)], a, True, core=None, shade=(1, .12, -.15), dome=(.04, .04))
-    form(F, 'O', us=[(0, .040, .014, None, (.30, 2.75))], nu=20, nk=5)
-    light(F, 0, .48, 2.55, .020)
-    put(f'tib_{n}.L', moved(joint(.138, .118), at((0, 0, LT))), b, True)
-    S = Shell(f'tib_{n}.L', [(.06, .056, -.060, .058, 0, 2.15), (.42, .086, -.102, .072, 0, 2.15), (.88, .136, -.162, .094, 0, 2.15), (1.20, .152, -.186, .108, 0, 2.15), (1.44, .118, -.160, .100, 0, 2.15)],
-              b, True, core=None, shade=(1, .11, -.19), dome=(.03, .07))
-    form(S, 'O', us=[(0, .044, .015, None, (.75, 2.85))], ks=[(3.02, .030, .010, lambda u: -.30 * math.cos(u * math.pi / 4))], nu=20, nk=6, kkeys=['O', 'W'])
-    light(S, 0, .95, 2.62, .024)
-    bolts(S, 1.30, 3.62, .014, .026)
-    # ram on the inner side
-    A, Q = [np.array(m.bones[f'ram{i}_{n}.L'][0]) for i in (1, 2)]
-    L = np.linalg.norm(Q - A)
-    put(f'ram1_{n}.L', [rl([(0, -.055), (.034, -.045), (.042, 0), (.042, L * .54), (.034, L * .61), (0, L * .625)], 12, 'G', 1)], at(tuple(A), Q - A, (0, 0, 1)), True)
-    put(f'ram2_{n}.L', [rl([(0, -.045), (.032, -.034), (.036, .0), (.024, .05), (.020, .10), (.020, L * .66), (0, L * .67)], 10, 'S', 1)], at(tuple(Q), A - Q, (0, 0, 1)), True)
-    # round foot: one bell on a soft pad
-    g_ = -ANK
-    put(f'foot_{n}.L', [paint(ball(.092, 10, 5), 'S'),
-                        rl([(.196, g_), (.222, g_ + .012), (.224, g_ + .036), (.206, g_ + .058), (.17, g_ + .062)], 22, 'R', 1),
-                        rl([(.196, g_ + .054), (.203, g_ + .062), (.202, g_ + .074), (.192, g_ + .082)], 22, 'T', 1),
-                        rl([(.190, g_ + .074), (.180, g_ + .098), (.145, g_ + .132), (.114, g_ + .180), (.104, g_ + .226), (.094, g_ + .240), (.074, g_ + .222)], 22, 'W', 1)], at(tuple(p2), (0, 0, 1)), True)
-
-# ---------------------------------------------------------------- cable spool on its folding boom
-
-for sg in (1, -1):
-    x = .245 * sg
-    put('boom', paint(tube([(x, SPA[1], SPA[2]), (x, (SPA[1] + SPC[1]) / 2, (SPA[2] + SPC[2]) / 2 + .02), (x, SPC[1], SPC[2])], [(.030, .062), (.028, .050), (.030, .060)], sides=12, res=2, up=(0, 0, 1), sharp=180), 'W'))
-    for p in (SPA, SPC):
-        put('boom', [rl([(.070, 0), (.072, .02), (.058, .042), (0, .048)], 14, 'G', 1).rot(0, 90 * sg, 0).move(x + .012 * sg, *p[1:])])
-    put('hull', paint(ball((.055, .11, .075), 10, 6), 'R').move(.215 * sg, SPA[1] - .03, SPA[2] - .03))
-TS = np.eye(4)
-TS[:3, 3] = SPC
-SPR, SPW = .285, .185
-for sg in (1, -1):
-    fl = [rl([(.10, 0), (SPR - .020, 0), (SPR, .014), (SPR, .030), (SPR - .022, .046), (SPR - .06, .046), (SPR - .085, .036), (.12, .036), (.085, .052), (0, .058)], 30, 'O', 1),
-          rl([(SPR - .002, .012), (SPR + .010, .018), (SPR + .010, .026), (SPR - .002, .032)], 30, 'T', 1)]
-    for i in range(3):
-        a = 2 * math.pi * i / 3 + .3
-        fl.append(rl([(.046, .028), (.046, .042), (.034, .050), (0, .052)], 12, 'G', 1).move(.158 * math.cos(a), .158 * math.sin(a), 0))
-    put('spool', [g.rot(0, 90 * sg, 0).move((SPW - .03) * sg, 0, 0) for g in fl], TS)
-wind = [(.0, -.155)] + [(.185 + .030 * abs(math.sin(t * math.pi * 5)), -.155 + .31 * t) for t in np.linspace(0, 1, 25)] + [(0, .155)]
-wg = lat(wind, 20, 'C')
-wg.sharp = 180
-put('spool', wg.rot(0, 90, 0), TS)
-pipe('boom', 'slide', [(0, 1.44, 1.635), (0, 1.42, 1.86), (0, 1.22, 2.03), (0, .92, GZ)], .042, sides=12)
-flush()
-NBODY = sum(len(q) - 2 for g in m.parts for q in g.f)
-
-# ---------------------------------------------------------------- effects, built along -Y around the origin
-
-WHITE, HOT, CRIM, DEEP = '#fff4f0', '#ff7a80', '#ee0022', '#8c0016'
-FO = (0, .1, ZH)  # hidden effects wait here, inside the hull
-FXB, UPRIGHT = {}, set()  # the bones of upright effects run along +Z
+def smoothprof(p, n=30):
+    q = spline(np.array(p, float), 8)
+    return [tuple(x) for x in q]
 
 
-def fxb(name, up=False):
-    B(name, FO, tuple(np.add(FO, (0, 0, .3) if up else (0, -.3, 0))), 'root')
+TH = smoothprof([(0, .050, .050, .050), (.10, .074, .086, .074), (.35, .078, .105, .070), (.70, .062, .084, .054), (.92, .050, .062, .046), (1, .036, .040, .036)])
+SHN = smoothprof([(0, .034, .036, .036), (.10, .050, .070, .050), (.30, .054, .078, .050), (.65, .040, .052, .036), (.92, .030, .034, .028), (1, .022, .024, .022)])
+for i, H, F in LEGS:
+    b = lambda n: f'{n}{i}.L'
+    K_, An, d = bend3(H, F)
+    out = lambda P, Q: unit(np.cross(np.cross(d, UP), Q - P)) * (1 if np.cross(np.cross(d, UP), Q - P) @ UP > 0 else -1)
+    # hip: a turned collar that grows out of the hood
+    C = Frame(H - d * .20, d, UP)
+    g = turned([(.050, 0), (.115, .015), (.125, .06), (.105, .10), (.085, .13), (.090, .17), (.070, .20), (0, .21)], 18)
+    put(shade(C(g), grey, .15, .75).use('bone'), b('coxa'), True)
+    put(C(ring(.118, .010, 20, 4).move(0, 0, .055)).paint(ST1).use('metal'), b('coxa'), True)
+    # thigh
+    T = Frame(H, K_ - H, out(H, K_))
+    drum(.092, .092, b('thigh'), T, False, True)
+    g = shellz(.03, L1 - .04, [(k, w * .72, u * .62, dn * 1.05) for k, w, u, dn in TH], .035, 8, 10)
+    put(shade(T(g), grey, .10, .60).use('bone'), b('thigh'), True)
+    g = shellz(.07, L1 - .10, TH, .055, 17, 18)                             # the long shell, open below
+    keep = [q for q in g.f if g.v[list(q)][:, 1].mean() > -.004 + .055 * math.sin(pi * np.clip((g.v[list(q)][:, 2].mean() - .07) / (L1 - .17), 0, 1)) - .030]
+    g.f = keep
+    put(shade(T(g)).use('gem'), b('thigh'), True)
+    z = np.linspace(.20, L1 - .22, 14)
+    u_ = (z - .07) / (L1 - .17)
+    pf = np.array(TH)
+    wd, hu = np.interp(u_, pf[:, 0], pf[:, 1]), np.interp(u_, pf[:, 0], pf[:, 2])
+    bw = .055 * sin(pi * u_)
+    for s in (1, -1):                                                       # a line of light on each flank, a fine steel line above it
+        an = .40
+        P = np.stack([s * wd * cos(an) ** .85, bw + hu * sin(an), z], 1)
+        N = np.stack([np.full(14, s * cos(an)), np.full(14, sin(an)), 0 * z], 1)
+        put(T(strip(P, N, .0075)), b('thigh'), True)
+        an = .95
+        P = np.stack([s * wd * cos(an) ** .85, bw + hu * sin(an), z], 1)[2:-1]
+        N = np.stack([np.full(14, s * cos(an)), np.full(14, sin(an)), 0 * z], 1)[2:-1]
+        put(T(strip(P, N, .0035, ST0, 'metal', .002)), b('thigh'), True)
+    put(T(tubeg([(0, -.095, .10), (0, -.110, .30), (0, -.108, .56)], [.026, .030, .028], M1, 'bone', 8, 2)), b('thigh'), True)      # the piston under it
+    put(T(tubeg([(0, -.108, .54), (0, -.085, L1 - .08)], [.014, .014], ST2, 'metal', 7, 1)), b('thigh'), True)
+    put(T(ring(.032, .008, 12, 4).move(0, -.108, .55).paint(ST1).use('metal')), b('thigh'), True)
+    # knee: the highest point, with a cap that ends in a fin
+    S = Frame(K_, An - K_, out(K_, An))
+    drum(.108, .098, b('shin'), S, True, True)
+    cap = [(0, .050, .040, .030), (.25, .066, .060, .036), (.60, .052, .050, .030), (1, .010, .012, .010)]
+    k3 = Frame(K_ + S.y * .070 + S.z * .12, -S.z * .75 + S.y * .42, S.y)
+    g = shellz(-.02, .30, smoothprof(cap), .015, 10, 14)
+    put(shade(k3(g), black, .2, .95).use('gem'), b('shin'), True)
+    # shin
+    g = shellz(.02, L2 - .02, [(k, w * .70, u * .60, dn * 1.10) for k, w, u, dn in SHN], .030, 8, 9)
+    put(shade(S(g), grey, .10, .60).use('bone'), b('shin'), True)
+    g = shellz(.09, L2 - .08, SHN, .045, 17, 16)
+    g.f = [q for q in g.f if g.v[list(q)][:, 1].mean() > .045 * math.sin(pi * np.clip((g.v[list(q)][:, 2].mean() - .09) / (L2 - .17), 0, 1)) - .024]
+    put(shade(S(g)).use('gem'), b('shin'), True)
+    z = np.linspace(.22, L2 - .20, 14)
+    u_ = (z - .09) / (L2 - .17)
+    pf = np.array(SHN)
+    wd, hu, bw = np.interp(u_, pf[:, 0], pf[:, 1]), np.interp(u_, pf[:, 0], pf[:, 2]), .045 * sin(pi * u_)
+    for s in (1, -1):
+        an = .35
+        P = np.stack([s * wd * cos(an) ** .85, bw + hu * sin(an), z], 1)
+        put(S(strip(P, np.stack([np.full(14, s * cos(an)), np.full(14, sin(an)), 0 * z], 1), .0060)), b('shin'), True)
+    for zc in (.30, .82):                                                   # clamps hold a cable that hangs along the inside
+        u1 = (zc - .09) / (L2 - .17)
+        w1, h1, d1 = (np.interp(u1, pf[:, 0], pf[:, j]) for j in (1, 2, 3))
+        a = np.linspace(0, 2 * pi, 16, endpoint=False)
+        P = np.stack([(w1 + .008) * cos(a), .045 * math.sin(pi * u1) + np.where(sin(a) > 0, h1 + .008, d1 + .006) * sin(a), np.full(16, zc)], 1)
+        put(S(cord(P, np.stack([cos(a), sin(a), 0 * a], 1), .0105, 1, True, None, ST1, 4)), b('shin'), True)
+    put(S(tubeg([(.012, -.02, .06), (.014, -.085, .18), (.010, -.040, .32), (.010, -.088, .56), (.008, -.036, .82), (.006, -.055, .96), (.004, -.02, L2 - .03)], .0105, K2, 'skin', 5, 3)), b('shin'), True)
+    # foot: a slim blade that ends in a steel claw, two small claws beside it
+    G = Frame(An, F - An, out(K_, An) * .4 + d)
+    drum(.052, .050, b('foot'), G, False, True)
+    ft = smoothprof([(0, .024, .026, .026), (.12, .036, .052, .036), (.40, .030, .046, .030), (.80, .018, .024, .018), (1, .010, .010, .010)])
+    g = shellz(.02, L3 - .10, ft, .012, 13, 12)
+    put(shade(G(g)).use('gem'), b('foot'), True)
+    z = np.linspace(.12, L3 - .24, 9)
+    for s in (1, -1):
+        w1 = np.interp((z - .02) / (L3 - .12), np.array(ft)[:, 0], np.array(ft)[:, 1])
+        put(G(strip(np.stack([s * w1, .012 * sin(pi * (z - .02) / (L3 - .12)), z], 1), (s, .15, 0), .0045)), b('foot'), True)
+    put(G(tubeg([(0, 0, L3 - .22), (0, .004, L3 - .12), (0, 0, L3 - .012)], [.024, .019, .006], ST2, 'metal', 8, 3)), b('foot'), True)
+    put(G(ring(.026, .008, 14, 4).move(0, 0, L3 - .215).paint(R1).use(GL)), b('foot'), True)
+    for s in (1, -1):
+        put(G(tubeg([(s * .014, -.006, L3 - .20), (s * .060, .008, L3 - .13), (s * .075, .010, L3 - .015)], [.013, .012, .004], ST1, 'metal', 6, 3)), b('foot'), True)
+
+# ---------------------------------------------------------------- the hood: one long black shell, flared like a cobra's
+HO = Field()
+HO.add(egg((0, -.34, 1.165), (.400, .560, .205)), 0)
+HO.add(egg((0, -.20, 1.300), (.235, .420, .150)), .10)
+HO.add(limb([(0, -.99, 1.225), (.16, -.93, 1.235), (.33, -.72, 1.200), (.43, -.42, 1.170), (.42, -.08, 1.200)], [(.060, .036), (.062, .038), (.060, .040), (.055, .042), (.040, .036)]), .07)          # the brow, running back along the edge
+HO.add(limb([(.28, -.34, 1.27), (.36, .02, 1.36), (.40, .34, 1.49), (.40, .58, 1.61)], [(.085, .045), (.066, .032), (.040, .020), (.010, .007)]), .08)               # two swept points behind
+HO.add(limb([(0, -.98, 1.232), (0, -.72, 1.345), (0, -.40, 1.430), (0, .02, 1.440), (0, .26, 1.40)], [(.034, .022), (.046, .028), (.052, .032), (.048, .030), (.022, .016)]), .08)                  # the keel
+HO.cut(egg((0, -.92, 1.045), (.285, .300, .150)), .05)                    # the hollow the face looks out of
+for i, H_, F_ in LEGS:
+    d = unit((F_ - H_) * [1, 1, 0])
+    HO.cut(limb([H_ - d * .12, H_ + d * .14], .128), .035)                   # and the arches for the legs
+HO.cut(egg((0, -.30, .955), (.62, .90, .105)), .04)                        # flat and open below
+hood = nets(HO, (-.55, -1.10, 1.00), (.55, .66, 1.68), .0290, 5)
+shade(hood, black, .10, .92)
+put(hood.use('gem'), 'body')
+
+
+def over(pts, w, col=R1, mat=GL, lift=.003, d=(0, 0, -1), n=5, F=HO, mirror=True, bone='body', rise=.3):
+    """A line on the hood, dropped onto it from above through (x, y)."""
+    q = spline(np.array([(x, y, 0) for x, y in pts], float), n)
+    D = unit(d)
+    P, N = march(F, q * [1, 1, 0] + UP * 1.25 - D * .55, D)
+    ok = np.abs(F(P)) < .004                                                # what misses the shell is left out
+    P, N = P[ok], N[ok]
+    for _ in range(2):
+        P[1:-1] = (P[:-2] + 2 * P[1:-1] + P[2:]) / 4
+    g = strip(P, N, w, col, mat, lift, rise)
+    put(g, bone)
+    if mirror:
+        put(g.mirrored(), bone)
+
+
+over([(.075, -.86), (.115, -.55), (.115, -.20), (.150, .10), (.235, .30)], .0085)          # light along the keel, out to the points
+over([(.265, -.80), (.330, -.50), (.330, -.20), (.345, .06), (.372, .34)], .0060)
+over([(.020, -.965), (.165, -.900), (.300, -.700), (.385, -.42)], .0040, ST1, 'metal')
+over([(.118, -.62), (.215, -.66), (.300, -.60)], .0035, M2, 'bone', .001)                    # panel joints
+over([(.118, -.30), (.215, -.32), (.330, -.24)], .0035, M2, 'bone', .001)
+over([(.135, .02), (.200, .02), (.262, .00)], .0035, M2, 'bone', .001)
+for x, y in ((.165, -.63), (.265, -.605), (.165, -.325), (.275, -.27), (.225, -.02)):
+    p, n = march(HO, A(x, y + .035, 1.9), A(0, 0, -1))
+    g = turned([(.0105, 0), (.0105, .004), (.006, .0065), (0, .0065)], 12).aim(p[0], n[0], (0, 1, 0)).paint(ST1).use('metal')
+    put(g, 'body', True)
+for k in range(4):                                                        # gills in the flank of the hood
+    y = -.44 + .075 * k
+    over([(.205, y), (.262, y + .018), (.310, y + .006)], .0105, '#050609', 'bone', .001, rise=.05)
+    over([(.215, y + .013), (.262, y + .029), (.302, y + .019)], .0028, R0, GL, .002)
+# the chassis under it
+CH = Field()
+CH.add(egg((0, -.32, 1.055), (.340, .500, .115)), 0).add(egg((0, .10, 1.13), (.16, .20, .13)), .08)
+CH.add(limb([(0, -.72, .985), (0, -.30, .955), (0, .06, 1.02)], [(.11, .035), (.15, .040), (.08, .035)]), .05)
+ch_ = nets(CH, (-.45, -.95, .88), (.45, .36, 1.30), .042, 4)
+put(shade(ch_, grey, .05, .55).use('bone'), 'body')
+over([(.05, -.66), (.07, -.35), (.05, -.05)], .008, R1, GL, .003, (0, 0, 1), F=CH)
+
+# ---------------------------------------------------------------- the face: eight lenses, no expression
+FA = Field()
+FA.add(egg((0, -.70, 1.060), (.215, .230, .125)), 0).add(egg((0, -.80, 1.010), (.150, .130, .085)), .05)
+FA.add(limb([(.10, -.86, 1.135), (.185, -.76, 1.120), (.225, -.62, 1.090)], [(.028, .020), (.034, .022), (.026, .018)]), .04)
+FA.cut(limb([(0, -.93, .985), (.07, -.90, .975)], [(.030, .030), (.020, .030)]), .03)
+fa = nets(FA, (-.30, -1.02, .86), (.30, -.44, 1.24), .0215, 4)
+put(shade(fa, black, .15, .75).use('gem'), 'head')
+LENS = []
+
+
+def lens(x, z, r, lid=False, mirror=True):
+    """An eye: steel bezel, a dark well, a ring of light, a hot heart under a dome of glass."""
+    p, n = march(FA, A(x, -1.35, z), A(0, 1, 0))
+    p, n = p[0], unit(n[0] * .55 + unit(A(x * 1.6, -1, (z - 1.05) * 1.2)) * .45)
+    LENS.append((p, n, r))
+    pl = lambda g: put(g.aim(p - n * r * .30, n, UP), 'head', mirror)
+    g = turned([(r * 1.22, -.3 * r), (r * 1.30, .25 * r), (r * 1.22, .52 * r), (r * 1.06, .60 * r), (r * .96, .46 * r)], 22)
+    pl(g.grad(ST0, ST2, 'y').use('metal'))
+    pl(turned([(r * .98, .48 * r), (r * .80, .28 * r), (r * .62, .26 * r)], 22).paint('#a80a22').use('glow:#c01030'))
+    pl(ring(r * .70, r * .060, 24, 4).move(0, 0, r * .36).paint('#14020a').use('bone'))      # a dark ring in the red, like the mark of a sight
+    g = turned([(r * .46, .26 * r), (r * .42, .42 * r), (r * .26, .54 * r), (0, .58 * r)], 16)
+    t = np.hypot(g.v[:, 0], g.v[:, 1]) / (r * .46)
+    g.col[:, :3] = stops([(0, '#ffffff'), (.35, '#ffc9c0'), (.75, R1), (1, R0)], t)
+    pl(g.use('glow:#ffffff'))
+    if lid:                                                               # an armoured lid cuts across the top of the eye, lower on the inside
+        a, q = np.meshgrid(np.linspace(0, pi, 15), np.linspace(0, 1, 6))
+        X, Y = 1.42 * r * cos(a), 1.36 * r * sin(a) * (1 - q) + .16 * r * q
+        Z = r * (.10 + .86 * np.sqrt(np.clip(1 - (X / (1.5 * r)) ** 2 - (Y / (1.5 * r)) ** 2, .02, 1)))
+        t = math.radians(-24)
+        v = np.stack([X * math.cos(t) - Y * math.sin(t), -(X * math.sin(t) + Y * math.cos(t) + .10 * r), Z], -1).reshape(-1, 3)
+        i_ = np.arange(90).reshape(6, 15)
+        g = Geo(v, np.stack([i_[:-1, :-1], i_[1:, :-1], i_[1:, 1:], i_[:-1, 1:]], -1).reshape(-1, 4), sharp=180)
+        if (g.normals()[:, 2]).sum() < 0:
+            g.f = [q_[::-1] for q_ in g.f]
+        pl(shade(g, black, .3, 1.0).use('gem'))
+        pl(cord(v[75:90], (0, 0, 1), .045 * r, 1, False, None, ST1, 5))
+
+
+lens(.072, 1.078, .052, True)
+lens(.153, 1.100, .034, True)
+lens(.150, 1.030, .027)
+lens(.205, 1.075, .021)
+for n, s in (('fang.L', 1),):                                               # fangs: curved, hinged on steel drums
+    p0 = A(.088, -.900, .985)
+    g = tubeg([p0 + (0, .05, .02), p0 + (.004, -.045, .005), p0 + (.006, -.105, -.075), p0 + (-.006, -.100, -.185), p0 + (-.030, -.055, -.275)], [(.040, .044), (.046, .052), (.040, .046), (.024, .030), (.004, .005)], K1, 'gem', 12, 4)
+    put(shade(g, black, .2, 1.0), n, True)
+    P = spline(np.array([p0 + (.044, -.045, .010), p0 + (.043, -.106, -.070), p0 + (.018, -.101, -.180), p0 + (-.018, -.066, -.255)]), 6)
+    put(strip(P, (1, -.15, 0), .0055), n, True)
+    put(tubeg([p0 + (-.006, -.100, -.185), p0 + (-.030, -.055, -.275), p0 + (-.036, -.038, -.300)], [(.0255, .0315), (.010, .012), (.002, .002)], ST2, 'metal', 10, 3), n, True)
+    put(turned([(0, -.052), (.026, -.050), (.034, -.040), (.034, .040), (.026, .050), (0, .052)], 18).rot(0, 90, 0).move(*(p0 + (0, .010, .012))).paint(ST1).use('metal'), n, True)
+q0, q1, q2, q3 = A(.205, -.80, 1.00), A(.270, -.945, 1.045), A(.262, -1.060, .930), A(.215, -1.105, .800)
+for a_, b_, r0, r1 in ((q0, q1, .030, .034), (q1, q2, .032, .026), (q2, q3, .026, .008)):      # two short arms beside them, always feeling
+    put(shade(tubeg([a_, (a_ * .55 + b_ * .45) + UP * .012, b_], [r0 * .8, r0, r1 * .8], K1, 'gem', 10, 3), black, .2, .9), 'palp.L', True)
+for q in (q1, q2):
+    put(ball(.030, 10, 6).move(*q).paint(ST1).use('metal'), 'palp.L', True)
+
+# ---------------------------------------------------------------- the abdomen: five plates, each over the next
+AC = np.array([(0, .10, 1.17), (0, .34, 1.27), (0, .66, 1.36), (0, 1.02, 1.43), (0, 1.36, 1.43), (0, 1.62, 1.36), (0, 1.76, 1.28)])
+AR = np.array([.085, .285, .440, .500, .410, .220, .060])
+cq = np.linspace(0, 1, 7)
+acs, ars = spline(AC, 10), spline(AR[:, None], 10)[:, 0]
+tq = np.linspace(0, 1, len(acs))
+
+
+def abd(a, t, off=0.0):
+    """On the abdomen: a round it (0 = top, + = its left), t from the waist to the end."""
+    a, t, off = np.broadcast_arrays(*(np.asarray(q, float) for q in (a, t, off)))
+    t = np.clip(t, 0, 1)
+    c = np.stack([np.interp(t, tq, acs[:, k]) for k in range(3)], -1)
+    e = 1e-3
+    dc = np.stack([np.interp(np.minimum(t + e, 1), tq, acs[:, k]) - np.interp(np.maximum(t - e, 0), tq, acs[:, k]) for k in range(3)], -1)
+    dc /= np.linalg.norm(dc, axis=-1, keepdims=True)
+    u = np.stack([0 * t, -dc[..., 2], dc[..., 1]], -1)
+    r = np.interp(t, tq, ars) + off
+    return c + np.stack([sin(a), 0 * a, 0 * a], -1) * r[..., None] + u * (cos(a) * r * np.where(cos(a) > 0, .90, .80))[..., None]
+
+
+def abn(a, t):
+    e = 2e-3
+    N = np.cross(abd(a + e, t) - abd(a - e, t), abd(a, np.minimum(np.asarray(t) + e, .999)) - abd(a, np.maximum(np.asarray(t) - e, .001)))
+    N /= np.linalg.norm(N, axis=-1, keepdims=True) + 1e-12
+    return N * np.sign((N * (abd(a, t, .1) - abd(a, t))).sum(-1, keepdims=True))
+
+
+a_ = np.linspace(0, 2 * pi, 29)[:-1]
+g = _stitch([abd(a_, t, -.022) for t in np.linspace(.0, 1, 18)], True, 180)
+tt = np.append(np.repeat(np.linspace(0, 1, 18), 28), [0, 1]); aa = np.append(np.tile(a_, 18), [0, 0])
+hid = (cos(aa) > .10) & (tt > .10) & (tt < .93)
+g.f = [q for q in g.f if not hid[list(q)].all()]
+put(shade(g, grey, .05, .62).use('bone'), 'tail')
+PL = [(.075, .355), (.285, .540), (.475, .695), (.645, .835), (.795, .955)]
+
+
+def pla(u, s, k):
+    """Plate k: u -1..1 across, s 0..1 from its front to its rear edge, which stands clear of the next."""
+    u, s = np.broadcast_arrays(np.asarray(u, float), np.asarray(s, float))
+    t0, t1 = PL[k]
+    az = u * 2.00 * (1 - .10 * s ** 3) * (1 - .22 * (1 - s) ** 4)
+    t = t0 + (t1 - t0) * s + .030 * (cos(u * pi / 2) - .5) * s
+    return az, t, .006 + .034 * s ** 1.4 + .006 * sin(s * pi)
+
+
+def plate_pt(u, s, k, lift=0.0):
+    az, t, o = pla(u, s, k)
+    return abd(az, t, o + lift)
+
+
+for k in range(5):
+    nu, nv = 29, 9
+    U_, S_ = np.meshgrid(np.linspace(-1, 1, nu), 1 - (1 - np.linspace(0, 1, nv)) ** 1.25)
+    P = plate_pt(U_, S_, k)
+    N = abn(*pla(U_, S_, k)[:2])
+    i_ = np.arange(nu * nv).reshape(nv, nu)
+    Fq = np.stack([i_[:-1, :-1], i_[:-1, 1:], i_[1:, 1:], i_[1:, :-1]], -1).reshape(-1, 4)
+    for s in (1, -1):                                                       # outside, and a dark inside of its own
+        ed = np.minimum(1, .1 + 12 * np.minimum.reduce([1 - np.abs(U_), 1 - S_, S_ + .05]))
+        g = Geo((P + N * (s * .009 * ed)[..., None]).reshape(-1, 3), Fq, sharp=180)
+        if (g.normals() * N.reshape(-1, 3)).sum() * s < 0:
+            g.f = [q[::-1] for q in g.f]
+        if s > 0:
+            shade(g, black, .10, .90)
+            g.use('gem')
+        else:
+            g.paint(M0).use('bone')
+        put(g, 'tail')
+    u = np.linspace(-1, 1, 33)
+    E = plate_pt(u, 1.0, k)
+    put(cord(E, abn(*pla(u, 1.0, k)[:2]), .0095, 1, False, None, ST0, 4), 'tail')          # a steel lip
+    u = np.linspace(-.95, .95, 33)
+    put(strip(plate_pt(u, .84, k, .009), abn(*pla(u, .84, k)[:2]), .0058), 'tail')            # a seam of light before it
+    if k < 4:
+        for s_ in (-1, 1):
+            s = np.linspace(.10, .74, 10)
+            put(strip(plate_pt(s_ * .56, s, k, .009), abn(*pla(np.full(10, s_ * .56), s, k)[:2]), .0036, M2, 'bone', .001), 'tail')
+            for sv in (.18, .66):
+                az, t, o = pla(np.array([s_ * .62]), np.array([sv]), k)
+                put(turned([(.0115, 0), (.0115, .005), (.006, .008), (0, .008)], 12).aim(abd(az, t, o + .009)[0], abn(az, t)[0], (0, 1, 0)).paint(ST1).use('metal'), 'tail')
+for k, u0, wv, s0, s1 in ((1, .115, .200, .10, .72), (2, .115, .200, .10, .72)):      # the mark of the widow, parted by the gun
+    for s_ in (-1, 1):
+        sv = np.linspace(0, 1, 11)
+        w = .035 + wv * (sv if k == 2 else 1 - sv) ** 1.25
+        rows = np.array([[plate_pt(s_ * (u0 + w[j] * q), s0 + (s1 - s0) * sv[j], k, .0125) for q in np.linspace(0, 1, 7)] for j in range(11)])
+        i_ = np.arange(77).reshape(11, 7)
+        g = Geo(rows.reshape(-1, 3), np.stack([i_[:-1, :-1], i_[:-1, 1:], i_[1:, 1:], i_[1:, :-1]], -1).reshape(-1, 4), sharp=180)
+        if (g.normals() @ UP).sum() < 0:
+            g.f = [q[::-1] for q in g.f]
+        e = np.minimum(np.tile(np.linspace(0, 1, 7), 11), 1 - np.tile(np.linspace(0, 1, 7), 11))
+        put(g.paint(R1).tint(R2, smoothstep(e, .15, .5) * .7).use(GL), 'tail')
+for s_ in (-1, 1):                                                        # vents in the flanks
+    for k in (2, 3):
+        for j in range(4):
+            s = .16 + .15 * j
+            u = s_ * np.linspace(.66, .84, 8)
+            az, t, o = pla(u, np.full(8, s), k)
+            put(strip(abd(az, t, o + .010), abn(az, t), .0125, '#040507', 'bone', .001, .05), 'tail')
+            put(strip(abd(az, t + .006, o + .012), abn(az, t), .0030, R0, GL, .002), 'tail')
+for x, z, r in ((.075, -.02, .062), (0, .075, .050)):                       # spinnerets: nozzles that throw light instead of silk
+    o = AC[-1] + A(x, -.05, z)
+    d = unit(A(x * 2.2, 1, -.20 + z))
+    g = turned([(.55 * r, -.02), (r, .03), (r * 1.05, .10), (r * .98, .13), (r * .84, .13), (r * .74, .06), (0, .05)], 24)
+    put(shade(g.aim(o, d, UP), grey, .1, .8).use('bone'), 'tail', x > 0)
+    put(ring(r * 1.02, .008, 24, 6).move(0, 0, .118).aim(o, d, UP).paint(ST2).use('metal'), 'tail', x > 0)
+    put(turned([(r * .72, .068), (r * .40, .078), (0, .082)], 20).aim(o, d, UP).paint(R1).tint(R3, lambda v, n: 0 * v[:, 0] + .35).use(GL), 'tail', x > 0)
+for s_ in (1, -1):                                                        # cables from the hood into the abdomen
+    for j, (x0, z0, x1, sag) in enumerate(((.10, 1.30, .13, .06), (.17, 1.22, .20, .02), (.13, 1.10, .17, -.05))):
+        P = [(s_ * x0, .02, z0 - .02), (s_ * (x0 + .035), .16, z0 + sag), (s_ * (x1 + .05), .30, z0 + .06 + sag), (s_ * x1, .44, z0 + .12)]
+        g = tubeg(P, [.021, .021, .021, .021], (K2, M1, K2)[j], 'skin', 8, 4)
+        g.sharp = 180
+        g.surface('smooth')
+        m.add(g, bones=['body', 'tail'], power=3)
+
+# ---------------------------------------------------------------- the gun
+GA = Frame(MO, RD, RU)
+put(shade(turned([(.17, 0), (.165, .05), (.115, .09), (.095, .16), (.11, .20), (.10, .25)], 28).aim(abd(0., .27, .02), unit(MO - abd(0., .27, .02)), (0, 1, 0)), grey, .1, .75).use('bone'), 'tail')
+put(ring(.150, .012, 30, 6).aim(abd(0., .27, .02) + UP * .055, unit(MO - abd(0., .27, .02)), (0, 1, 0)).paint(R1).use(GL), 'tail')
+for s in (1, -1):                                                           # the fork that carries it
+    P = [abd(0., .27, .02) + A(s * .07, 0, .13), MO + A(s * .165, -.01, -.13), MO + A(s * .178, 0, 0)]
+    put(shade(tubeg(P, [(.050, .034), (.066, .026), (.060, .022)], K1, 'gem', 16, 6), black, .2, .9), 'tail')
+drum(.135, .160, 'mount', GA, True)
+g = shellz(-.20, .30, smoothprof([(0, .075, .070, .070), (.15, .130, .108, .100), (.7, .148, .116, .108), (1, .120, .090, .084)]), 0, 11, 18)          # the breech
+put(shade(GA(g)).use('gem'), 'mount')
+for z in (-.08, -.02, .04):
+    a = np.linspace(.35, pi - .35, 14)
+    put(GA(strip(np.stack([.146 * cos(a), .1155 * sin(a), np.full(14, z)], 1), np.stack([cos(a), sin(a), 0 * a], 1), .012, '#040507', 'bone', .002, .05)), 'mount')
+for z in (.32, .37, .42):                                                   # coils
+    a = np.linspace(0, 2 * pi, 28, endpoint=False)
+    P = np.stack([.160 * np.sign(cos(a)) * np.abs(cos(a)) ** .7, .092 * np.sign(sin(a)) * np.abs(sin(a)) ** .7, np.full(28, z)], 1)
+    put(GA(cord(P, np.stack([cos(a), sin(a), 0 * a], 1), .019, 1, True, None, ST1 if z != .37 else R1, 7, 'metal' if z != .37 else GL)), 'mount')
+BAR = smoothprof([(0, .044, .066, .066), (.06, .060, .082, .078), (.75, .057, .078, .073), (.94, .050, .066, .062), (1, .034, .044, .044)])
+
+
+def bar(F, z0, z1, bone, muzzle=False):
+    """One rail: a long black shell with a steel running face inside and a line of light outside. Built for its left (+x)."""
+    sx = 1 if F.x[0] > 0 else -1                                            # which way local x looks
+    g = shellz(z0, z1, BAR, 0, 12, 16)
+    g.v[:, 0] += sx * .095
+    put(shade(F(g), black, .12, .95).use('gem'), bone, True)
+    z = np.linspace(z0 + .05, z1 - .06, 7)
+    for dy, w, c, mt in ((0, .0165, ST2, 'metal'), (.034, .0048, R1, GL), (-.034, .0048, R1, GL)):
+        put(F(strip(np.stack([np.full(7, sx * (.095 - .0565)), np.full(7, dy), z], 1), (-sx, 0, 0), w, c, mt, .002, .2)), bone, True)
+    put(F(strip(np.stack([np.full(7, sx * (.095 + .0580)), np.full(7, .012), z], 1), (sx, .1, 0), .0085)), bone, True)
+    put(F(strip(np.stack([np.full(7, sx * .095), np.full(7, .0785), z], 1), (0, 1, 0), .0036, ST0, 'metal', .001)), bone, True)
+    if muzzle:
+        put(F(tubeg([(sx * .095, 0, z1 - .10), (sx * .090, 0, z1 - .02), (sx * .070, 0, z1 + .095)], [(.057, .070), (.047, .057), (.010, .015)], ST2, 'metal', 12, 4)), bone, True)
+        put(F(cord(np.stack([sx * .095 + .061 * cos(a_), .074 * sin(a_), 0 * a_ + z1 - .115], 1), np.stack([cos(a_), sin(a_), 0 * a_], 1), .009, 1, True, None, R1, 5, GL)), bone, True)
+
+
+bar(GA, .38, LA - .02, 'barA.L')
+GB = Frame(HB + RU * GAP / 2, -RD, RU)
+bar(GB, .02, LB, 'barB.L', True)
+for F, bone, zs in ((GA, 'mount', (.66, .96)), (GB, 'flip', (.18, .56, .94))):      # clamps that keep the rails apart
+    for z in zs:
+        a = np.linspace(0, 2 * pi, 28, endpoint=False)
+        w, h = .190, .100
+        P = np.stack([w * np.sign(cos(a)) * np.abs(cos(a)) ** .45, h * np.sign(sin(a)) * np.abs(sin(a)) ** .45, np.full(28, z)], 1)
+        put(F(cord(P, np.stack([cos(a), sin(a), 0 * a], 1), .0145, 1, True, None, ST1, 5)), bone)
+        for s in (1, -1):
+            put(F(ball((.020, .020, .026), 10, 6).move(s * w, 0, z).paint(K2).use('gem')), bone)
+J = Frame(HB, A(1, 0, 0), RU)                                               # the hinge between the two halves
+put(J(turned([(0, -.205), (.060, -.203), (.075, -.182), (.075, -.140), (.052, -.134), (.052, .134), (.075, .140), (.075, .182), (.060, .203), (0, .205)], 18).paint(ST1).use('metal')), 'mount')
+for s in (1, -1):
+    put(J(ring(.044, .009, 18, 4).move(0, 0, s * .204).paint(R1).use(GL)), 'mount')
+    for F, bone in ((GA, 'mount'), (GB, 'flip')):
+        z = LA if F is GA else 0.
+        P = [F.p(s * .160, 0, z - .12 if F is GA else .12), F.p(s * .160, .02 if F is GA else -.02, z - .04 if F is GA else .05), HB + A(s * .160, 0, 0)]
+        put(shade(tubeg(P, [(.021, .056), (.021, .060), (.021, .064)], K1, 'gem', 10, 3), black, .3, 1), bone)
+
+# ---------------------------------------------------------------- effects: threads of light
+FO = (0, -.2, 1.1)                                                        # hidden effects wait inside the hull
+FXB = {}
+
+
+def fxb(name):
+    B(name, FO, tuple(np.add(FO, (0, -.3, 0))))
     FXB[name] = []
-    if up:
-        UPRIGHT.add(name)
     return FXB[name]
 
 
-def spun(rows, seg=16, star=0.0, turn=0.0):
-    """Open shell of revolution along -Y. rows: (distance, radius, colour, alpha); star makes every other point stand out."""
-    a = np.linspace(0, 2 * np.pi, seg, endpoint=False) + turn
-    k = 1 + star * np.where(np.arange(seg) % 2, 1, -1)
-    v = [(r * kk * math.cos(t), -y, r * kk * math.sin(t)) for y, r, _, _ in rows for t, kk in zip(a, k)]
-    c = [(*rgb(col), al) for _, _, col, al in rows for _ in a]
-    f = [(i * seg + j, i * seg + (j + 1) % seg, (i + 1) * seg + (j + 1) % seg, (i + 1) * seg + j) for i in range(len(rows) - 1) for j in range(seg)]
-    return Geo(v, f, c, 'fx', 180)
-
-
-def needle(p, d, w, c0, c1, a0=1.0, a1=.0, at_=.3):
-    """Two crossed slim diamonds from p along the vector d."""
-    p, d = np.asarray(p, float), np.asarray(d, float)
-    n = np.cross(d, (.3, .2, .9))
-    n = n / np.linalg.norm(n) * w / 2
-    b = np.cross(d, n)
-    b = b / np.linalg.norm(b) * w / 2
-    v, c = [], []
-    for q in (n, b):
-        v += [p, p + d * at_ + q, p + d, p + d * at_ - q]
-        c += [(*rgb(c0), a0 * .6), (*rgb(c0), a0), (*rgb(c1), a1), (*rgb(c0), a0)]
-    return Geo(v, [(0, 1, 2, 3), (4, 5, 6, 7)], c, 'fx', 180)
-
-
-def puff(p, r, top='#fff4e2', low='#b7a2cc', al=.95, seg=8, rings=5, half=False):
-    if half:  # the part above the ground
-        g = lat([(r * math.cos(a), r * math.sin(a)) for a in np.radians([-14, 14, 40, 66])] + [(0, r)], seg).move(*p)
-    else:
-        g = ball(r, seg, rings).move(*p)
-    g.grad(low, top, 'z', a0=al, a1=al)
-    g.mat, g.surf = 'fx', None
+def lit(g, c0, c1, al=1.0):
+    n = g.normals()
+    t = np.clip(.5 + .5 * (n @ unit(A(-.35, -.55, .75))), 0, 1)
+    g.col[:, :3] = stops([(0, c0), (1, c1)], t)
+    g.col[:, 3] = al
     return g
 
 
-def star(n, seed, r0, r1, w, c0, c1, lift=0.0, front=None):
-    """Needles in even directions; front = narrowest angle to -Y kept free of them."""
-    rs, o = np.random.RandomState(seed), []
+def thread(P, w, c0=R3, c1=R1, a=1.0, N=(0, -1, 0)):
+    """A flat thread: white hot in the middle, red at its edges, and a second one across it, so that it shows from every side."""
+    P = np.asarray(P, float)
+    T = np.gradient(P, axis=0)
+    T /= np.linalg.norm(T, axis=1, keepdims=True) + 1e-12
+    S = np.cross(T, np.asarray(N, float))
+    S /= np.linalg.norm(S, axis=1, keepdims=True) + 1e-12
+    out = []
+    n = len(P)
+    for D in (S, np.cross(T, S)):
+        v = np.stack([P + D * w * q for q in (-1, 0, 1)], 1).reshape(-1, 3)
+        c = np.tile(np.array([[*rgb(c1), a * .55], [*rgb(c0), a], [*rgb(c1), a * .55]]), (n, 1))
+        out.append(Geo(v, [(i * 3 + j, i * 3 + j + 1, i * 3 + j + 4, i * 3 + j + 3) for i in range(n - 1) for j in (0, 1)], c, 'fx', 180))
+    return out
+
+
+def flatring(R, w, c0, c1, a0=1.0, a1=0.0, seg=48):
+    """A ring in the XZ plane: bright outside, fading inwards."""
+    a = np.linspace(0, 2 * pi, seg, endpoint=False)
+    v, c = [], []
+    for r, q, al in ((R - w, c1, a1), (R - w * .35, c0, a0), (R, c1, a0 * .8)):
+        v.append(np.stack([r * cos(a), 0 * a, r * sin(a)], 1)); c.append(np.tile([*rgb(q), al], (seg, 1)))
+    return Geo(np.vstack(v), [(k * seg + i, k * seg + (i + 1) % seg, (k + 1) * seg + (i + 1) % seg, (k + 1) * seg + i) for k in (0, 1) for i in range(seg)], np.vstack(c), 'fx', 180)
+
+
+def spikes(n, r0, r1, w, seed=1, flat=False, cols=(R3, R1)):
+    o = []
     for i in range(n):
-        z = 1 - 2 * (i + .5) / n
-        a = i * 2.39996 + seed
-        d = np.array([math.sqrt(1 - z * z) * math.cos(a), z, math.sqrt(1 - z * z) * math.sin(a) + lift])
-        L = r1 * (.65 + .35 * rs.rand() + (.25 if i % 3 == 0 else 0))
-        o.append(needle(d * r0, d * L, w * (.8 + .4 * rs.rand()), c0, c1, .95, .0))
+        if flat:
+            a = 2 * pi * i / n
+            d = A(cos(a), 0, sin(a))
+        else:
+            z = 1 - 2 * (i + .5) / n
+            a = i * 2.39996 + seed
+            d = A(math.sqrt(1 - z * z) * cos(a), z, math.sqrt(1 - z * z) * sin(a))
+        L = r1 * (1.0 if i % 3 == 0 else .58)
+        u = unit(np.cross(d, A(.31, .2, .9)))
+        q = np.cross(d, u)
+        v, c = [d * r0 * .5], [[1, 1, 1, 1]]
+        for t, k, cc, al in ((.22, 1.0, '#ffffff', 1), (.60, .42, cols[0], .95)):
+            for h in range(4):
+                v.append(d * (r0 + (L - r0) * t) + (u * cos(h * pi / 2) + q * sin(h * pi / 2)) * w * k); c.append([*rgb(cc), al])
+        v.append(d * L); c.append([*rgb(cols[1]), .8])
+        f = [(0, 1 + (h + 1) % 4, 1 + h) for h in range(4)] + [(1 + h, 1 + (h + 1) % 4, 5 + (h + 1) % 4, 5 + h) for h in range(4)] + [(5 + h, 5 + (h + 1) % 4, 9) for h in range(4)]
+        o.append(Geo(np.array(v), f, np.array(c, float), 'fx', 180))
     return o
 
 
-def hoop(r, w, col, a=.95, seg=28, y=0.0, n=0):
-    """Flat ring around the axis, bright in the middle of its width."""
-    return spun([(y, r - w / 2, col, 0), (y, r, col, a), (y, r + w / 2, col, 0)], n or seg, turn=math.pi / 6 if n == 6 else 0)
-
-
-BL = 5.05  # beam length in the model
-def ribbon(p, rows):
-    """A flat line along the points p in the XZ plane. rows: (offset in metres, colour, alpha)."""
-    p = np.asarray(p, float)
-    t = np.gradient(p, axis=0)
-    t /= np.linalg.norm(t, axis=1, keepdims=True)
-    nn = np.stack([-t[:, 1], t[:, 0]], 1)
-    k = len(rows)
-    v = [(a[0] + b[0] * o, y, a[1] + b[1] * o) for a, b in zip(p, nn) for o, _, _, y in rows]
-    return Geo(v, [(i * k + j, i * k + j + 1, i * k + k + j + 1, i * k + k + j) for i in range(len(p) - 1) for j in range(k - 1)],
-               [(*rgb(c), al) for _ in p for _, c, al, _ in rows], 'fx', 180)
-
-
-def laser(p, w=1.0):
-    """A crimson line with a hot middle, the middle on both sides of the glow."""
-    q = .030 * w
-    o = [ribbon(p, [(-q * 1.7, CRIM, .0, 0), (-q * 1.1, CRIM, .75, 0), (q * 1.1, CRIM, .75, 0), (q * 1.7, CRIM, .0, 0)])]
-    return o + [ribbon(p, [(-q * .32, '#ffc4c0', 1, y), (q * .32, '#ffc4c0', 1, y)]) for y in (-.012, .012)]
-
-
-BL = 5.0
-e = fxb('fx_beam')  # razor thin: white core, crimson edge
-for turn in (0, 90):
-    for q in (1, -1):
-        y = np.array([0, .25, 1.6, 3.2, BL - .2, BL])
-        w = np.array([.6, 1.0, .9, .9, 1.0, .4])
-        rows = ((.030, HOT, 1), (.062, CRIM, 1), (.085, CRIM, .85), (.115, DEEP, 0))
-        v = [(q * r * k, -d, 0) for d, k in zip(y, w) for r, _, _ in rows]
-        e.append(Geo(v, [(4 * i + j, 4 * i + j + 1, 4 * i + j + 5, 4 * i + j + 4) for i in range(5) for j in range(3)],
-                     [(*rgb(c), al) for _ in y for _, c, al in rows], 'fx', 180).rot(0, turn, 0))
-e.append(spun([(0, .02, WHITE, 1), (.2, .036, WHITE, 1), (BL - .2, .036, WHITE, 1), (BL, .01, WHITE, 1)], 12))
-for i in range(5):  # ring shocks along the shot
-    e = fxb(f'fx_shock{i + 1}')
-    e += [spun([(0, .80, CRIM, 0), (0, .86, CRIM, .9), (0, .92, WHITE, 1), (0, .98, CRIM, .95), (0, 1.0, CRIM, 0)], 32),
-          spun([(0, .95, HOT, .8), (.10, .82, CRIM, 0)], 32)]
-e = fxb('fx_muz')  # muzzle flash: a flat cross of blades and a cone
-for i in range(12):
-    a = i * math.pi / 6
-    L = .42 if i % 2 else .85
-    e.append(needle((.06 * math.cos(a), -.02, .06 * math.sin(a)), (L * math.cos(a), -.35 - .2 * (i % 2), L * math.sin(a)), .12, WHITE if i % 2 else HOT, CRIM, 1, .1))
-e += [ball(.15, 16, 10).paint(WHITE, 1), spun([(.05, .20, HOT, 0), (.05, .27, HOT, 1), (.05, .33, CRIM, 1), (.05, .36, CRIM, 0)], 32)]
-e = fxb('fx_orb')  # charge between the rail tips
-e += [ball(.20, 14, 8).grad(DEEP, CRIM, 'z', a0=.30, a1=.35), ball(.13, 12, 7).paint(HOT, .85), ball(.085, 10, 6).paint(WHITE, 1)]
-for ax, r in (((90, 0, 0), .27), ((35, 40, 0), .31)):
-    e.append(spun([(-.012, r, WHITE, 1), (.012, r, CRIM, 1)], 32).rot(*ax))
-e = fxb('fx_conv')
-for i in range(18):
-    z = -.35 + 1.25 * ((i * .618) % 1)
-    a = i * 2.39996
-    d = np.array([math.sqrt(max(1 - z * z, .05)) * math.cos(a), -z, math.sqrt(max(1 - z * z, .05)) * math.sin(a)])
-    r = .75 + .3 * ((i * .37) % 1)
-    e.append(needle(d * r, -d * .5, .04, CRIM if i % 3 else HOT, WHITE, .2, 1, .7))
-for i in range(3):  # light that runs up the barrel: arrowheads over the split
-    e = fxb(f'fx_run{i + 1}')
-    for s_, c, h in ((1.0, CRIM, .0), (.55, WHITE, .008)):
-        a = np.array([(-.20, .10), (0, -.12), (.20, .10), (.20, .24), (0, .02), (-.20, .24)]) * (1, s_)
-        a = a if s_ == 1 else np.array([(-.17, .135), (0, -.055), (.17, .135), (.17, .195), (0, .005), (-.17, .195)])
-        g = Geo([(x, y, h) for x, y in a], [(0, 1, 4, 5), (1, 2, 3, 4)], mat='fx').paint(c, 1)
-        e.append(g)
-e = fxb('fx_hit')
-e += star(24, 3, .10, .95, .15, HOT, CRIM) + [ball(.30, 20, 12).paint(WHITE, 1)]
-e = fxb('fx_hitring')
-e += [spun([(.0, .78, CRIM, 0), (.0, .86, CRIM, .95), (.0, .93, WHITE, 1), (.0, 1.0, CRIM, .9), (0, 1.03, CRIM, 0)], 32)]
-for i in range(12):
-    a = i * math.pi / 6
-    e.append(needle((.92 * math.cos(a), 0, .92 * math.sin(a)), (.5 * math.cos(a), 0, .5 * math.sin(a)), .06, HOT, CRIM, 1, .3))
-SIDES = (('.L', 1), ('.R', -1))
-for n in LEGS:  # sand thrown up round each foot
-    for q, _ in SIDES:
-        e = fxb(f'fx_dust_{n}{q}', True)
-        for i in range(9):  # overlapping, so that they read as one cloud
-            a = i * math.pi * 2 / 9 + .3
-            r = .30 + .04 * (i % 3)
-            e.append(puff((r * math.cos(a), r * math.sin(a), 0), .17 + .025 * (i % 2), '#dcc49c', '#a3825e', 1, 7, half=True).scale(1, 1, .62))
-for i in range(2):
-    e = fxb(f'fx_steam{i + 1}', True)
-    for j in range(4):
-        z = j / 3
-        e.append(puff((.04 * math.sin(j * 2.1), .04 * math.cos(j * 1.7), .06 + .6 * z), .06 + .08 * z, '#ffffff', '#e3cfd2', .9 - .4 * z, 10, 6))
-NLAS = 6
-for i in range(NLAS):  # one metre of laser along -Y, stretched between two knees
-    e = fxb(f'fx_las{i + 1}')
-    for turn in (0, 90):
-        e += [g.rot(90, 0, 0).rot(0, turn, 0) for g in laser([(0, 0), (0, .5), (0, 1)], .9)]
-NW, WR = 18, (.95, 1.22, 1.50, 1.79, 2.10)
-WEBC = V(0, -.12, 0)
-
-
-def bowl(g):
-    """Lift a flat web into a bowl round the walker, its front wall higher than the rest."""
-    def f(v):
-        r, x, y = np.hypot(v[:, 0], v[:, 2]), v[:, 0], v[:, 2]
-        front = np.clip(-y / np.maximum(r, 1e-6), -1, 1)
-        t = np.clip((r - WR[0]) / (WR[-1] - WR[0]), 0, 1.2)
-        return np.stack([x, y, .07 + (.80 + .62 * smoothstep(front, -.2, 1)) * t ** 1.5 + v[:, 1]], 1)
-    return g.warp(f)
-
-
-e = fxb('fx_web', True)  # the web: eighteen spokes and five rows of threads that sag between them
-ang = [math.pi * 2 * (i + .5) / NW for i in range(NW)]
-for a in ang:
-    e += [bowl(g) for g in laser([(math.cos(a) * x, math.sin(a) * x) for x in np.linspace(WR[0], WR[-1] + .08, 4)], 1.0)]
-    q = np.array([[math.cos(a) * (WR[-1] + .08), y, math.sin(a) * (WR[-1] + .08)] for y in (-.02, .02)])
-    e.append(bowl(Geo([tuple(c + .055 * np.array([math.cos(b), 0, math.sin(b)])) for c in q for b in np.arange(4) * math.pi / 2 + a], [(0, 1, 2, 3), (7, 6, 5, 4)], mat='fx').paint(WHITE, 1)))
+NR, WR = 12, (.20, .36, .52, .67, .81, .94)                                 # the web: spokes, and turns of thread that sag between them
+ws = lambda i: 1.0 + .06 * math.sin(i * 2.3)                              # no spoke is quite as long as the next
+wp = lambda i, r: A(cos(2 * pi * i / NR + .05 * math.sin(i * 1.7)), 0, sin(2 * pi * i / NR + .05 * math.sin(i * 1.7))) * r * ws(i % NR)
+e = fxb('fx_rad')
+for i in range(NR):
+    e += thread([wp(i, r) for r in (.03, .35, .70, 1.06)], .0150)
+e = fxb('fx_spi')
 for r in WR:
-    for i in range(NW):
-        p, q = [np.array([math.cos(ang[k]), math.sin(ang[k])]) * r for k in (i, (i + 1) % NW)]
-        e += [bowl(g) for g in laser([(p + (q - p) * u) * (1 - .30 * u * (1 - u)) for u in np.linspace(0, 1, 4)], .9)]
-e = fxb('fx_ripple')
-e += [spun([(0, .84, CRIM, 0), (.0, .90, CRIM, .95), (0, .96, WHITE, 1), (0, 1.0, CRIM, .9)], 48)]
-e = fxb('fx_flash')
-e += star(14, 5, .02, .65, .11, WHITE, CRIM) + [ball(.11, 12, 7).paint(WHITE, 1)]
+    for i in range(NR):
+        a, b = wp(i, r), wp((i + 1) % NR, r + (.012 if i < NR - 1 else 0))
+        q = np.linspace(0, 1, 5)
+        P = np.array([(a * (1 - x) + b * x) * (1 - .10 * math.sin(pi * x)) for x in q])
+        e += thread(P, .0115, R2, R1, .9)
+for i in range(NR):
+    for r in (WR[1], WR[3], WR[5]):
+        e.append(ball(.019, 6, 4).move(*wp(i, r)).paint('#ffffff', 1).use('fx'))
+e = fxb('fx_pane')                                                        # the quiet skin between the threads
+a = np.linspace(0, 2 * pi, NR * 2, endpoint=False)
+v, c = [], []
+for r, al, q in ((0, .04, R1), (.55, .06, R0), (.92, .17, R1), (1.0, .0, R1)):
+    v.append(np.stack([r * cos(a), 0 * a + .01, r * sin(a)], 1)); c.append(np.tile([*rgb(q), al], (NR * 2, 1)))
+e.append(Geo(np.vstack(v), [(k * 24 + i, k * 24 + (i + 1) % 24, (k + 1) * 24 + (i + 1) % 24, (k + 1) * 24 + i) for k in range(3) for i in range(24)], np.vstack(c), 'fx', 180))
+for i in range(8):                                                        # sight lines, one from every lens; one metre long, drawn out by their bone
+    e = fxb(f'fx_line{i}')
+    e += thread([(0, 0, 0), (0, -.5, 0), (0, -1, 0)], .011 if i < 4 else .015, R3, R1, .85, (0, 0, 1))
+    e = fxb(f'fx_step{i}')                                                # and a ring under every foot
+    e.append(flatring(.30, .13, R2, R1, .95, 0, 28).rot(90))
+    e.append(flatring(.40, .025, R3, R1, .9, .1, 28).rot(90))
+for i in range(4):                                                        # what runs up the barrel
+    e = fxb(f'fx_coil{i}')
+    e.append(flatring(.25, .10, '#ffffff', R1, 1, 0, 28))
+    e.append(ring(.25, .012, 28, 4).rot(90).paint(R2, 1).use('fx'))
+e = fxb('fx_core')
+e += thread([(0, 0, 0), (0, -.5, 0), (0, -1, 0)], .030, '#ffffff', R1, 1, (0, 0, 1))
+e = fxb('fx_beam')                                                        # the shot: a razor of white in red
+for r, c, al in ((.030, '#ffffff', 1), (.065, R2, .75), (.125, R1, .26)):
+    g = tube([(0, 0, 0), (0, -.02, 0), (0, -.98, 0), (0, -1, 0)], [r * .3, r, r, r * .3], sides=10, res=1, cap='none', sharp=180)
+    e.append(g.paint(c, al).use('fx'))
+e = fxb('fx_flare')
+e += spikes(12, .06, 1.1, .034, flat=True) + [ball(.10, 14, 9).paint('#ffffff', 1).use('fx'), ball(.17, 14, 9).paint(R1, .40).use('fx')]
+for i in range(3):
+    e = fxb(f'fx_shock{i}')
+    e.append(flatring(1.0, .16, R3, R1, .95, 0, 48))
+e = fxb('fx_star')
+e += spikes(30, .12, 1.6, .042) + [ball(.19, 18, 11).paint('#ffffff', 1).use('fx'), ball(.30, 18, 11).paint(R1, .38).use('fx')]
+SHR = []
+for i in range(9):                                                        # pieces of the torn web
+    e = fxb(f'fx_shred{i}')
+    SHR.append(f'fx_shred{i}')
+    a0 = .5 * (i % 3)
+    P = [A(cos(q + a0), 0, sin(q + a0)) * r for q, r in ((0, .30), (.6, .26), (1.2, .34))]
+    for q in P:
+        e += thread([q * .1, q * .55, q], .013)
+    for k in (.45, .95):
+        e += thread([P[0] * k, (P[0] + P[1]) / 2 * k * .9, P[1] * k, (P[1] + P[2]) / 2 * k * .9, P[2] * k], .011, R2)
+for i in range(2):
+    e = fxb(f'fx_floor{i}')
+    e.append(flatring(1.0, .20 - .08 * i, R2, R1, .9, 0, 56).rot(90))
+e = fxb('fx_drop')                                                        # the thread it comes down on
+e += thread([(0, 0, 0), (0, 0, .5), (0, 0, 1)], .018, '#ffffff', R1, 1, (0, -1, 0))
 for name, gs in FXB.items():
-    for g in gs:
-        g.mat, g.surf, g.sharp = 'fx', None, 180
-    m.add(merged(gs).move(*FO), name)
+    n = np.cumsum([0] + [len(g.v) for g in gs])
+    g = Geo(np.vstack([g.v for g in gs]), [tuple(i + k for i in q) for g, k in zip(gs, n) for q in g.f], np.vstack([g.col for g in gs]), 'fx', 180)
+    m.add(g.move(*FO), name)
 
-# ---------------------------------------------------------------- motion
-
-KEYS = [n + q for n in LEGS for q, _ in SIDES]
+# ---------------------------------------------------------------- posture: the whole machine as a handful of numbers
+FEET = [f'{i}{q}' for i, _, _ in LEGS for q in ('.L', '.R')]
 sgn = lambda k: 1 if k.endswith('.L') else -1
-FOOT0 = {n + q: (LEG[n][3][0] * sd, LEG[n][3][1]) for n in LEGS for q, sd in SIDES}
 
 
 def ready():
-    """Every channel of the body, in the ready stance."""
-    foot = {k: [x, y, 0, 0] for k, (x, y) in FOOT0.items()}
-    foot['a.L'][1] -= .14
-    foot['c.R'][1] += .10
-    foot['b.R'][1] -= .10
-    return dict(hull=[0, 0, -.07, 3, 0, 5], foot=foot, head=[3, 0, 6], neck=0.0, fang=0.0, turret=-3.0, gun=-2.0, slide=0.0, rail=0.0, boom=0.0, spool=0.0, fx=[])
+    """body = offset and turn of the hull; foot = offset of each foot from where it stands, and how it leans; gun: swing (0 folded .. 1 forward), pitch, flip of the front
+    half (0..1), part of the rails (metres)."""
+    return dict(at=[0, 0, 0], body=[0, 0, 0, 0, 0, 0], head=[0, 0, 0], tail=[0, 0], fang=0.0, palp=[0, 0], swing=0.0, pitch=0.0, yaw=0.0, flip=0.0, part=0.0,
+                foot={k: [0, 0, 0, .24, 1.0] for k in FEET}, fx=[])
+
+
+def aim_basis(z, y):
+    z = Vector(z).normalized()
+    y = Vector(y)
+    y = (y - z * y.dot(z)).normalized()
+    return Matrix((y.cross(z), y, z)).transposed()
+
+
+REST = {}
+for i, H, F in LEGS:
+    K_, An, d = bend3(H, F)
+    for q, s in (('.L', 1), ('.R', -1)):
+        f = A(s, 1, 1)
+        REST[f'{i}{q}'] = [x * f for x in (H, K_, An, F, d)]
+
+
+def leg(P, k, target, lean, up=1.0):
+    H0, K0, A0, F0, d0 = REST[k]
+    H = np.array(P.d('body') @ Vector(H0))
+    F = np.asarray(target, float)
+    d = unit((F - H) * [1, 1, 0])
+    An = F + unit(UP * up - d * lean) * L3                                 # up 1: it stands on its claw; -1: it holds the claw high
+    v = An - H
+    dist = np.linalg.norm(v)
+    if dist > (L1 + L2) * .998:
+        P.short[k] = max(P.short.get(k, 0), dist - L1 - L2)
+    D = min(max(dist, .12), (L1 + L2) * .998)
+    u = v / dist
+    x = (L1 ** 2 + D * D - L2 ** 2) / (2 * D)
+    pl = UP + d * .15 - u * ((UP + d * .15) @ u)
+    Kn = H + u * x + unit(pl) * math.sqrt(max(L1 ** 2 - x * x, 1e-6))
+    E = H + u * D
+    side = lambda q: np.cross(q, UP)
+    for b, p, a, c, a0, c0 in ((f'thigh{k[0]}', H, H, Kn, H0, K0), (f'shin{k[0]}', Kn, Kn, E, K0, A0), (f'foot{k[0]}', E, E, E + (F - An), A0, F0)):
+        R = aim_basis(c - a, side(d)) @ aim_basis(c0 - a0, side(d0)).transposed()
+        P.world(b + k[1:], Vector(p), R)
+    c = f'coxa{k[0]}{k[1:]}'                                                  # the collar turns with the leg, not up and down
+    R = P.d('body').to_3x3()
+    di, d0_ = R.transposed() @ Vector(d), Vector(d0)
+    P.world(c, P.d('body') @ Vector(m.bones[c][0]), R @ Matrix.Rotation(math.atan2(di.y, di.x) - math.atan2(d0_.y, d0_.x), 3, 'Z'))
+
+
+SWING = 180 - 2 * math.degrees(TILT) + math.degrees(TILT)                    # from folded back to level and forward
 
 
 def apply(P, s):
-    P.fk('hull', *s['hull'][3:], loc=s['hull'][:3])
-    P.fk('head', *s['head'], loc=(0, s['neck'], 0))
-    for q, sd in SIDES:
-        P.fk('fang' + q, 0, 0, s['fang'] * sd)
-        P.fk('rail' + q, loc=(0, 0, 0))
-    P.fk('turret', 0, 0, s['turret'])
-    P.fk('gun', s['gun'])
-    P.fk('slide', loc=(0, s['slide'], 0))
-    for q, sd in SIDES:
-        P.fk('rail' + q, 0, 0, 2.4 * sd * s['rail'], loc=(.045 * sd * s['rail'], 0, 0))
-    P.fk('boom', s['boom'])
-    P.fk('spool', s['spool'])
-    for k in KEYS:
-        n, sd = k[0], sgn(k)
-        x, y, z, tilt = s['foot'][k]
-        E = V(x, y, z + ANK)
-        q = P.d('hull').inverted() @ E - P.h('cox_' + k)
-        a0 = DIR[n] if sd > 0 else 180 - DIR[n]
-        P.fk('cox_' + k, 0, 0, (math.degrees(math.atan2(q.y, q.x)) - a0 + 180) % 360 - 180)
-        o = V(x, y, 0) - P.pt('hull', m.bones['cox_' + k][0])
-        o.z = 0
-        P.limb2('fem_' + k, 'tib_' + k, m.bones['foot_' + k][0], E, o.normalized() + V(0, 0, 1.3))
-        ax = o.normalized().cross(V(0, 0, 1))
-        P.world('foot_' + k, E, Matrix.Rotation(math.radians(tilt), 3, ax))
-        P.piston('ram1_' + k, 'ram2_' + k)
+    P.fk('root', loc=s['at'])
+    P.fk('body', *s['body'][3:], loc=s['body'][:3])
+    P.fk('head', *s['head'])
+    P.fk('tail', s['tail'][0], 0, s['tail'][1])
+    for q, sd in (('.L', 1), ('.R', -1)):
+        P.fk('fang' + q, s['fang'], 0, 0)
+        P.fk('palp' + q, s['palp'][0 if sd > 0 else 1], 0, 0)
+    P.fk('mount', SWING * s['swing'] + s['pitch'], 0, 0)
+    if s['yaw']:
+        P.D['mount'] = P.D['mount'] @ Matrix.Translation(Vector(MO)) @ Matrix.Rotation(math.radians(s['yaw']), 4, Vector(RU)) @ Matrix.Translation(-Vector(MO))
+    P.fk('flip', 180 * s['flip'], 0, 0)
+    for n in ('barA', 'barB'):
+        for q, sd in (('.L', 1), ('.R', -1)):
+            P.fk(n + q, loc=(sd * s['part'], 0, 0))
+    at_ = np.array(s['at'], float)
+    for k in FEET:
+        x, y, z, lean, up = s['foot'][k]
+        leg(P, k, REST[k][3] + (x * sgn(k), y, z) + at_, lean, up)
+    rest_ = P.pt('body', (0, -.2, 1.1))
+    for b in FXB:
+        P.world(b, rest_, Matrix.Identity(3))
     for e in s['fx']:
         b, pos, R, sc = e(P) if callable(e) else e
         P.world(b, V(*pos), R)
-        P.scale[b] = sc if np.isscalar(sc) or b not in UPRIGHT else (sc[0], sc[2], sc[1])  # sc is width, depth, height
+        P.scale[b] = sc
 
 
 def add(s, k, *d):
     s[k] = [a + b for a, b in zip(s[k], d)]
 
 
-def step(s, k, f, t0, t1, to, h=.22):
-    """Lift a foot, put it down at a new place (x, y offset), with a little toe flick."""
-    t = ramp(f, t0, t1)
-    ft = s['foot'][k]
-    u = np.clip((f - t0) / (t1 - t0), 0, 1)
-    ft[0] += to[0] * t
-    ft[1] += to[1] * t
-    ft[2] += h * math.sin(math.pi * u) ** 1.0 if 0 < u < 1 else 0
-    ft[3] += 16 * math.sin(math.pi * u) if 0 < u < 1 else 0
+# ---------------------------------------------------------------- motion
+def curves(f, **ch):
+    """Several channels at once: name={frame: value}."""
+    return {k: pchip(f, v) for k, v in ch.items()}
 
 
-def dust(s, k, f, t0, t1, size=1.0):
-    if t0 < f < t1:
-        t = (f - t0) / (t1 - t0)
-        r = size * (.45 + .85 * (1 - (1 - t) ** 2)) * (1 - .8 * float(smoothstep(t, .7, 1)))
-        s['fx'].append(('fx_dust_' + k, (s['foot'][k][0], s['foot'][k][1], .01), rot3(0, 0, 25 * sgn(k)), (r, r, max(size * .85 * (1 - float(smoothstep(t, .6, 1))) * min(1, t * 4), .02))))
+def fx(s, bone, pos, sc, R=None):
+    if np.max(sc) > .012:
+        s['fx'].append((bone, tuple(pos), R if R is not None else rot3(), sc if np.isscalar(sc) else tuple(max(float(q), 1e-4) for q in sc)))
 
 
-def steam(s, n, bone, p, f, t0, t1, size=1.0, lean=(0, 0, 0)):
-    """A plume from a point of a bone: it shoots up, then thins out."""
-    if t0 < f < t1:
-        t = (f - t0) / (t1 - t0)
-        g = float(smoothstep(t, 0, .35))
-        w = g * (1 - smoothstep(t, .45, 1)) * size
-        s['fx'].append(lambda P: (f'fx_steam{n}', P.pt(bone, p) + V(0, 0, .35 * t * t * size), rot3(*lean), (max(w, .02), max(w, .02), (.35 + .85 * t) * size * min(1, g * 1.5) * (1 - float(smoothstep(t, .8, 1))) + .02)))
+def towards(d, up=(0, 0, 1)):
+    """Turns -Y along d."""
+    y = -Vector(d).normalized()
+    z = Vector(up)
+    z = (z - y * z.dot(y)).normalized()
+    return Matrix((y.cross(z), y, z)).transposed()
+
+
+def between(s, bone, a, b, w=1.0):
+    """A line that is one metre long at rest, drawn from a to b."""
+    d = np.asarray(b, float) - np.asarray(a, float)
+    fx(s, bone, a, (w, np.linalg.norm(d), w), towards(d))
+
+
+EYES = [np.asarray(p) + np.asarray(n) * r * .5 for p, n, r in LENS]
+EYES += [p * A(-1, 1, 1) for p in EYES]
+TIP = np.array(GB.p(0, 0, LB + .10))
+TG = A(0, -6.25, 1.30)
+out_ = {k: REST[k][4] for k in FEET}
+
+
+def step(s, f, k, t0, d=(0, 0), T=7, hgt=.26, ring=True):
+    """A foot lifts at t0, reaches out by d (outwards, forwards) and is set down hard: a ring of light runs out from the claw."""
+    t = (f - t0) / T
+    q = float(smoothstep(t, .15, .9))
+    s['foot'][k][2] += hgt * math.sin(pi * min(max(t, 0), 1)) ** .8
+    s['foot'][k][0] += d[0] * abs(out_[k][0]) * q
+    s['foot'][k][1] += d[0] * out_[k][1] * q + d[1] * q
+    if ring and t >= 1:
+        u = (f - t0 - T) / 11
+        if u < 1:
+            p = REST[k][3] + (s['foot'][k][0] * sgn(k), s['foot'][k][1], 0)
+            z = (.35 + 1.35 * (1 - (1 - u) ** 2)) * (1 - .97 * float(smoothstep(u, .6, 1)))
+            fx(s, f'fx_step{FEET.index(k)}', p + A(0, 0, .015), (z, z, 1))
 
 
 def idle(s, f, L):
-    w = lambda n=1, p=0.0: math.sin(2 * math.pi * (n * f / L + p)) - math.sin(2 * math.pi * p)
-    add(s, 'hull', .022 * w(1, .1), .012 * w(2), .028 * w(2, .1), 1.0 * w(2, .3), .9 * w(1), 1.2 * w(1, .1))
-    look = lambda g: pchip(g, {0: 0, 6: 0, 18: 20, 32: 20, 48: -30, 62: -30, 78: 0, 90: 0})
-    add(s, 'head', pchip(f, {0: 0, 18: 5, 32: 5, 40: -4, 48: 4, 62: 4, 78: 0, 90: 0}), .25 * look(f), look(f))
-    s['turret'] += .45 * look(max(f - 6, 0))
-    s['gun'] += 1.6 * w(1, .3)
-    s['fang'] = 9 * (spike(f, 20, 24, 28) + spike(f, 28, 32, 36) + spike(f, 52, 56, 60))
-    s['spool'] = pchip(f, {0: 0, 30: 0, 48: 80, 52: 72, 90: 72})
-    s['boom'] = 3 * w(2, .3)
-    s['rail'] = .5 * pchip(f, {0: 0, 58: 0, 66: 1, 74: 1, 82: 0, 90: 0})
-    for k, t in (('a.R', 12), ('c.L', 54)):  # taps a foot
-        u = pchip(f, {0: 0, t: 0, t + 6: 1, t + 9: .75, t + 13: 1, t + 19: 0, 90: 0}) if t + 19 < L else 0
-        s['foot'][k][2] += .17 * u
-        s['foot'][k][3] += 14 * u
+    """It breathes on eight legs, looks from one thing to the next without haste, and one claw feels the ground."""
+    w = lambda n=1, p=0.0: math.sin(2 * pi * (n * f / L + p)) - math.sin(2 * pi * p)
+    add(s, 'body', .022 * w(1, .1), .020 * w(1, .3), .024 * w(2, .1), .9 * w(2, .3), .8 * w(1, .1), 1.6 * w(1))
+    look = pchip(f, {0: 0, 12: 0, 17: 13, 34: 13, 39: -15, 62: -15, 68: 5, 82: 5, 88: 0, L: 0})      # quick, then still
+    nod = pchip(f, {0: 0, 12: 0, 17: -3, 34: -3, 39: 5, 62: 5, 68: 0, L: 0})
+    s['head'] = [nod, 0, look]
+    s['tail'] = [2.0 * w(1, .15), 1.5 * w(1, .4)]
+    s['fang'] = 5 * w(2, .75) + 13 * (spike(f, 40, 44, 50) + spike(f, 52, 55, 62))
+    s['palp'] = [9 * w(2, .1), 9 * w(2, .6)]
+    s['pitch'] = 1.2 * w(1, .6)
+    up = pchip(f, {0: 0, 22: 0, 28: 1, 34: .8, 37: .15, 40: .75, 43: .15, 47: 0, L: 0})                 # it taps twice
+    s['foot']['0.R'][2] += .30 * up
+    s['foot']['0.R'][1] -= .16 * up
+    s['foot']['0.R'][3] -= .22 * up
+    step(s, f, '3.L', 66, T=9, hgt=.10, ring=False)
 
 
-FIRE = 36
-BRACE = {'a.L': (2, 7, (.20, -.18)), 'a.R': (4.5, 9.5, (-.20, -.30)), 'b.L': (7, 12, (.20, .02)), 'b.R': (9, 14, (-.20, .10)), 'c.L': (11, 16, (.20, .30)), 'c.R': (13, 18, (-.20, .18))}
+HIT = 45
+ORDER = ['0.L', '0.R', '3.R', '3.L', '1.R', '1.L', '2.L', '2.R']
 
 
 def attack(s, f, L):
-    k = pchip(f, {0: 0, 16: 1, 56: 1, 72: 0, L: 0})
-    kick = spike(f, FIRE - .6, FIRE + 2, FIRE + 15)
-    hot = pchip(f, {0: 0, 16: 0, FIRE - 1: 1, FIRE + 1: 0, L: 0})
-    buzz = hot * math.sin(f * 2.7)
-    back = .34 * pchip(f, {0: 0, FIRE: 0, FIRE + 3: .8, FIRE + 8: 1, L: 1})  # the whole walker skids
-    home = {'a.L': (54, 61), 'b.R': (54, 61), 'c.L': (54, 61), 'a.R': (62, 70), 'b.L': (62, 70), 'c.R': (62, 70)}
-    for q, (t0, t1, to) in BRACE.items():
-        step(s, q, f, t0, t1, to, .30)
-        dust(s, q, f, t1 - .5, t1 + 9, .7)
-        s['foot'][q][1] += back
-        step(s, q, f, *home[q], (-to[0], -to[1] - .34), .20)
-        if f > FIRE and q[0] != 'a':
-            dust(s, q, f, FIRE, FIRE + 15, 1.15 if q[0] == 'c' else .9)
-        if q[0] == 'a':  # the front feet are thrown off the ground
-            s['foot'][q][2] += .52 * spike(f, FIRE, FIRE + 3, FIRE + 11)
-            s['foot'][q][3] -= 20 * spike(f, FIRE, FIRE + 3, FIRE + 11)
-            dust(s, q, f, FIRE + 10, FIRE + 19, .8)
-    low = pchip(f, {0: 0, 5: -.03, 18: .20, FIRE - 2: .25, FIRE: .25, FIRE + 4: .14, FIRE + 12: .24, 56: .20, 72: 0, L: 0})
-    hb = back * (1 - ramp(f, 55, 70))
-    s['hull'] = [.004 * buzz, hb + .32 * kick - .03 * k, -.07 - low + .005 * buzz, 3 - 2 * k - 14 * kick, 0, 5 - 5 * k]
-    s['head'] = [3 + 4 * k + 9 * kick, 0, 6 - 6 * k]
-    s['neck'] = .10 * k + .06 * kick
-    s['fang'] = 12 * k
-    s['turret'] = -3 + 3 * k
-    s['gun'] = -2 + 5.6 * k + 1.0 * kick
-    s['slide'] = .40 * spike(f, FIRE - .6, FIRE + 1, FIRE + 15) - .03 * hot
-    s['rail'] = pchip(f, {0: 0, 15: 0, 20: 1.15, 23: 1, FIRE - 1: 1.1, FIRE + 1: 1.5, FIRE + 6: 1, 52: 1, 60: 0, L: 0}) + .08 * buzz
-    s['boom'] = 38 * pchip(f, {0: 0, 6: 0, 16: 1.06, 19: 1, 56: 1, 68: 0, L: 0}) + 8 * kick
-    s['spool'] = pchip(f, {0: 0, 8: 0, 18: 160, FIRE: 900, 50: 1060, 64: 1080, L: 1080})
-    fx = s['fx'].append
-    aim = lambda P: P.d('slide').to_3x3()
-    MZ = lambda P, y=0.0, z=0.0: P.pt('slide', (0, -2.08 - y, GZ + z))
-    for i in range(3):  # three pulses, each faster than the last
-        t0, t1 = ((18, 26), (24.5, 31), (30, 35))[i]
-        if t0 < f < t1:
-            u = ((f - t0) / (t1 - t0)) ** 1.4
-            z = min(1, 3 * u + .4, (1 - u) * 6 + .3)
-            fx(lambda P, i=i, u=u, z=z: (f'fx_run{i + 1}', P.pt('slide', (0, .10 - 2.05 * u, GZ + .20 - .05 * u)), aim(P), (z * 1.1, z * 1.1, 1)))
-    if 20 < f < FIRE:
-        o = pchip(f, {20: .05, 26: .45, 32: 1.0, 34: 1.25, FIRE - 1: .7}) * (1 + .08 * math.sin(f * 2.4))
-        fx(lambda P: ('fx_orb', MZ(P, -.02), aim(P) @ rot3(0, 23 * f, 0), (o, o, o)))
-        c = ((f - 20) / 6) % 1
-        z = 1.15 - .95 * c
-        fx(lambda P: ('fx_conv', MZ(P, -.02), aim(P) @ rot3(0, 17 * f, 0), (z, z, z)))
-    if FIRE <= f < FIRE + 8:
-        w = pchip(f, {FIRE: 1.15, FIRE + 1: 1.05, FIRE + 3: .9, FIRE + 5: .7, FIRE + 7: .22, FIRE + 8: .05})
-        fx(lambda P: ('fx_beam', MZ(P), aim0(P), (w, (MZ(P).y + 6.6) / BL, w)))
-        z = pchip(f, {FIRE: 1.0, FIRE + 1: 1.5, FIRE + 3: 1.0, FIRE + 6: .15, FIRE + 8: .03})
-        fx(lambda P: ('fx_muz', MZ(P), aim(P) @ rot3(0, 15 * f, 0), (z, z, z)))
-    end = V(0, -6.6, 1.40)
-    aim0 = lambda P: V(0, -1, 0).rotation_difference(end - MZ(P)).to_matrix()
-    for i in range(5):
-        t = f - FIRE - .7 * i
-        if 0 <= t < 11:
-            u = t / 11
-            r = (.16 + (.62 - .05 * i) * (1 - (1 - u) ** 2.2))
-            q = r * (1 - float(smoothstep(u, .72, 1)) * .95)
-            fx(lambda P, i=i, q=q: (f'fx_shock{i + 1}', V(0, -2.15, 1.72).lerp(end, .06 + .195 * i), rot3(4), (q, 1, q)))
-    if FIRE <= f < FIRE + 12:
-        z = pchip(f, {FIRE: .7, FIRE + 1: 1.5, FIRE + 4: 1.15, FIRE + 8: .7, FIRE + 12: .04})
-        fx(('fx_hit', end, rot3(0, 11 * f, 0), (z, z, z)))
-        u = (f - FIRE) / 12
-        q = (.3 + 1.25 * (1 - (1 - u) ** 2)) * (1 - .95 * float(smoothstep(u, .75, 1)))
-        fx(('fx_hitring', end + V(0, .1, 0), rot3(-20, 0, 0) @ rot3(0, 8 * f, 0), (q, 1, q)))
-    steam(s, 1, 'slide', (.17, .30, GZ + .14), f, FIRE + 6, FIRE + 26, .95, (-22, 16, 0))
-    steam(s, 2, 'slide', (-.17, .30, GZ + .14), f, FIRE + 8, FIRE + 28, .95, (-22, -16, 0))
+    """Eight legs are set, the rail swings over the head and unfolds. The lenses spin a web of light round the enemy and draw it tight; the shot goes through its middle."""
+    for i, k in enumerate(ORDER):
+        step(s, f, k, 1 + 1.7 * i, (.13, 0))
+        q = float(smoothstep(f, 68 + 1.2 * i, 76 + 1.0 * i))                    # and back again
+        s['foot'][k][2] += .16 * math.sin(pi * q)
+        s['foot'][k][0] -= .13 * abs(out_[k][0]) * q
+        s['foot'][k][1] -= .13 * out_[k][1] * q
+    kick = jolt(f, HIT, 7, 60)
+    c = curves(f, z={0: 0, 8: .05, 20: -.20, 30: -.30, HIT - 3: -.33, HIT: -.30, HIT + 3: -.40, HIT + 9: -.33, 62: -.22, 78: .03, L: 0},
+               y={0: 0, 14: .04, 30: .02, HIT - 4: -.06, HIT: -.06, HIT + 2: .34, HIT + 6: .30, 60: .10, 72: 0, L: 0},
+               pitch={0: 0, 12: 4, 22: -3, 32: 2, HIT - 1: 3, HIT + 2: -11, HIT + 7: -5, 60: 0, L: 0},
+               swing={0: 0, 6: -.03, 10: .04, 21: 1.02, 24: 1, 61: 1, 63: 1.01, 76: -.01, 79: 0, L: 0}, flip={0: 0, 17: 0, 27: 1.02, 30: 1, 54: 1, 56: 1.01, 68: 0, L: 0},
+               part={0: 0, 29: 0, 34: .040, HIT: .046, HIT + 2: .090, HIT + 8: .05, 55: 0, L: 0}, tail={0: 0, 12: -4, 24: 5, HIT: 4, HIT + 2: 13, HIT + 9: 5, 66: 0, L: 0},
+               fang={0: 0, 14: 0, 24: 26, HIT: 30, HIT + 3: -8, 60: 8, 74: 0, L: 0}, head={0: 0, 14: 0, 24: -9, HIT: -7, HIT + 3: 6, 60: 0, L: 0})
+    add(s, 'body', 0, c['y'], c['z'], c['pitch'], .7 * math.sin(f * 2.4) * spike(f, 32, 43, HIT + 1), 0)
+    s['head'] = [c['head'], 0, 0]
+    s['tail'] = [c['tail'], 0]
+    s['fang'] = c['fang']
+    s['palp'] = [-20 * float(smoothstep(f, 14, 24)) * (1 - float(smoothstep(f, 56, 70)))] * 2
+    s['swing'], s['flip'], s['part'] = c['swing'], c['flip'], c['part']
+    on = float(smoothstep(f, 14, 24)) * (1 - float(smoothstep(f, 58, 70)))       # it points at the enemy, whatever the hull does
+    M_ = MO + A(0, c['y'], c['z'])
+    s['pitch'] = on * (math.degrees(math.atan2(M_[2] - TG[2], M_[1] - TG[1])) - (c['pitch'] + c['tail']) * (1 - .55 * float(smoothstep(f, HIT, HIT + 2)) * (1 - float(smoothstep(f, HIT + 8, 58)))))
+    # the web that is a sight
+    grow = pchip(f, {0: 0, 16: .02, 24: .85, 30: 1.25, 34: 1.22, 43: .20, HIT: .16, L: .16})
+    turn = pchip(f, {0: -150, 16: -150, 30: 0, 34: 6, 43: 170, L: 200})
+    spun = pchip(f, {0: 0, 18: .04, 31: 1, L: 1})
+    if 15 < f <= HIT:
+        fx(s, 'fx_rad', TG, (grow, 1, grow), rot3(0, turn, 0))
+        fx(s, 'fx_spi', TG + (0, .02, 0), (grow * spun, 1, grow * spun), rot3(0, turn - 70 * (1 - spun), 0))
+        fx(s, 'fx_pane', TG + (0, .04, 0), (grow * spun, 1, grow * spun), rot3(0, turn, 0))
+    if 15 < f < HIT:
+        for i, p in enumerate(EYES):                                         # each lens draws at the edge of its own turn of thread
+            a = math.radians(turn * 1.6 + 45 * i + 14 * f * (1 - float(smoothstep(f, 28, 34))))
+            r = grow * spun * (.98 if i % 2 else .66) * (1 - float(smoothstep(f, 35, 43)))
+            q = TG + A(math.cos(a) * r, 0, math.sin(a) * r)
+            w = min(1.0, (f - 15) / 3) * (.75 + .25 * math.sin(f * 2.1 + i))
+            s['fx'].append(lambda P, p=p, q=q, i=i, w=w: (f'fx_line{i}', tuple(P.pt('head', p)), towards(q - np.array(P.pt('head', p))), (w, float(np.linalg.norm(q - np.array(P.pt('head', p)))), w)))
+    # power runs up the barrel
+    for i in range(4):
+        t = (f - 31 - 3.2 * i) / 7.5
+        if 0 <= t <= 1 and f < HIT + 1:
+            z = .55 + .65 * t
+            s['fx'].append(lambda P, t=t, z=z, i=i: (f'fx_coil{i}', tuple(np.array(P.pt('mount', MO + RD * .3)) * (1 - t) + np.array(P.pt('flip', TIP)) * t),
+                                                     towards(np.array(P.pt('flip', TIP)) - np.array(P.pt('mount', MO))), (z, 1, z)))
+    core = pchip(f, {0: 0, 31: 0, 42: 1.0, HIT: 1.7, HIT + 4: .6, HIT + 9: 0, L: 0})
+    if core > .03:
+        s['fx'].append(lambda P: ('fx_core', tuple(P.pt('mount', MO + RD * .35)), towards(np.array(P.pt('flip', TIP)) - np.array(P.pt('mount', MO))), (core, LA + LB - .35, core)))
+    fl = pchip(f, {0: 0, 36: 0, HIT - 1: .30, HIT: 1.25, HIT + 3: .95, HIT + 9: 0, L: 0})
+    if fl > .03:
+        s['fx'].append(lambda P: ('fx_flare', tuple(P.pt('flip', TIP)), rot3(0, 13 * f, 0), (fl, fl, fl)))
+    if HIT <= f < HIT + 10:                                                 # the shot
+        w = pchip(f, {HIT: 1.5, HIT + 1: 2.1, HIT + 4: 1.1, HIT + 7: .5, HIT + 10: .03})
+        s['fx'].append(lambda P: ('fx_beam', tuple(P.pt('flip', TIP)), towards(TG - np.array(P.pt('flip', TIP))), (w, float(np.linalg.norm(TG - np.array(P.pt('flip', TIP)))) + .9, w)))
+    for i in range(3):                                                    # rings it leaves in the air
+        t = (f - HIT - 1.2 * i) / 13
+        if 0 <= t < 1:
+            r = (.16 + (.62 - .10 * i) * (1 - (1 - t) ** 2.2)) * (1 - .97 * float(smoothstep(t, .70, 1)))
+            s['fx'].append(lambda P, i=i, r=r: (f'fx_shock{i}', tuple(np.array(P.pt('flip', TIP)) * (1 - (.12 + .27 * i)) + TG * (.12 + .27 * i)), towards(TG - np.array(P.pt('flip', TIP))), (r, 1, r)))
+    if HIT <= f < HIT + 12:
+        z = pchip(f, {HIT: .5, HIT + 2: 1.45, HIT + 6: 1.1, HIT + 12: .02})
+        fx(s, 'fx_star', TG, z, rot3(0, 15 * (f - HIT), 0))
+    for i in range(2):
+        t = (f - HIT - 2 - 4 * i) / 14
+        if 0 <= t < 1:
+            r = (.3 + 1.9 * (1 - (1 - t) ** 2)) * (1 - .97 * float(smoothstep(t, .72, 1)))
+            fx(s, f'fx_floor{i}', TG * (1, 1, 0) + (0, 0, .03 + .01 * i), (r, r, 1))
+    for i, b in enumerate(SHR):                                            # the web is torn to pieces
+        t = (f - HIT) / 20
+        if 0 <= t < 1:
+            a = 2 * pi * i / 9 + .3
+            q = 1 - (1 - t) ** 2.4
+            r = 1.9 * q * (.7 + .3 * ((i * .618) % 1))
+            z = (1.15 - .25 * (i % 3)) * (1 - .97 * float(smoothstep(t, .6, 1)))
+            fx(s, b, TG + A(math.cos(a) * r, -.6 * q * (i % 2), math.sin(a) * r * .8 - .9 * t * t), z, rot3(150 * t + 40 * i, 200 * t, 90 * t))
 
 
-BLOW = 33
-RING = {'a.L': (.50, -1.40), 'b.L': (1.38, -.62), 'c.L': (1.22, .80)}
+BLOW = 31
 
 
 def defend(s, f, L):
-    k = pchip(f, {0: 0, 11: 1, 52: 1, 64: 0, L: 0})
+    """It draws back, crosses its forelegs before its face and spins a net of light between them."""
+    k = pchip(f, {0: 0, 4: -.08, 13: 1, 49: 1, 60: -.03, L: 0})
+    kk = max(k, 0)
     hit = spike(f, BLOW - 1, BLOW + 1, BLOW + 12)
-    j = jolt(f, BLOW, 4.5, 5.0)
-    push = .12 * pchip(f, {0: 0, BLOW: 0, BLOW + 5: 1, 53: 1, 63: 0, L: 0})
-    for i, q in enumerate(('c.L', 'c.R', 'b.L', 'b.R', 'a.L', 'a.R')):
-        x, y = RING[q[0] + '.L']
-        to = (x * sgn(q) - s['foot'][q][0], y - s['foot'][q][1])
-        step(s, q, f, 1 + 1.2 * i, 6 + 1.2 * i, to, .22)
-        dust(s, q, f, 5.5 + 1.2 * i, 14 + 1.2 * i, .6)
-        step(s, q, f, 51 + 1.2 * i, 58 + 1.2 * i, (-to[0], -to[1]), .16)
-        s['foot'][q][1] += push
-        dust(s, q, f, BLOW, BLOW + 12, .8)
-    s['hull'] = [0, push + .10 * k + .06 * hit, -.07 - .46 * k - .04 * hit - .02 * j, 3 - 1 * k - 4 * hit + 1.5 * j, 0, 5 - 5 * k]
-    s['neck'] = .24 * k
-    s['head'] = [3 - 1 * k, 0, 6 - 6 * k]
-    s['fang'] = -14 * k
-    s['turret'] = -3 + 3 * k
-    s['gun'] = -2 - 7 * k - 4 * hit + 2 * j
-    s['slide'] = .34 * k + .06 * hit
-    s['boom'] = -10 * k
-    s['spool'] = -60 * k
-    fx = s['fx'].append
-    ring_ = ['a.R', 'a.L', 'b.L', 'c.L', 'c.R', 'b.R']
-    for i in range(6):
-        a, b = ring_[i], ring_[(i + 1) % 6]
-        on, off = 11 + 1.0 * min(i, 6 - i), 49 + .7 * min(i, 6 - i)
-        t = pchip(f, {on: .02, on + 3: 1, off: 1, off + 3: .02})
-        if on < f < off + 3:
-            def las(P, a=a, b=b, t=t, n=i + 1):
-                A, C = P.pt('tib_' + a, tib_at(a, 1.0)), P.pt('tib_' + b, tib_at(b, 1.0))
-                w = 1 + .8 * hit
-                return f'fx_las{n}', A, V(0, -1, 0).rotation_difference(C - A).to_matrix(), (w, max((C - A).length * t, .01), w)
-            fx(las)
-    if 12 < f < 54:  # the bowl spins up out of the ground
-        z = pchip(f, {12: .30, 16: .85, 19: 1.05, 22: 1, 48: 1, 54: .32})
-        up = pchip(f, {12: .02, 15: .15, 20: 1.12, 23: 1, 47: 1, 53: .02}) * (1 + .10 * hit)
-        fx(('fx_web', WEBC + V(0, push, 0), rot3(0, 0, pchip(f, {12: -70, 22: 0, 47: 0, 54: 40})), (z, z, up)))
-    c = V(0, -2.10 + push + .10 * hit, 1.30)
-    R = rot3(-35)
-    if BLOW - 1 <= f < BLOW + 9:
-        z = pchip(f, {BLOW - 1: .4, BLOW: 1.6, BLOW + 2: 1.3, BLOW + 9: .04})
-        fx(('fx_flash', c, R @ rot3(0, 31 * f, 0), (z, z, z)))
+    j = jolt(f, BLOW, 5, 6)
+    s['body'] = [0, .16 * k + .12 * hit, -.24 * k - .05 * hit, -9 * k - 3 * hit, 1.2 * j, 0]
+    s['head'] = [8 * kk - 5 * hit, 0, 0]
+    s['tail'] = [9 * k + 5 * hit, 0]
+    s['fang'] = 24 * kk + 8 * math.sin(f * 1.6) * kk
+    s['palp'] = [-26 * kk, -26 * kk]
+    s['pitch'] = 4 * kk
+    for q, late in (('.L', 0), ('.R', 2.5)):                                  # the forelegs go up and cross, claws high
+        u = pchip(f - late, {0: 0, 3: 0, 12: 1, 47: 1, 57: 0, L: 0})
+        ft = s['foot']['0' + q]
+        x0 = REST['0' + q][3][0] * sgn('0' + q)
+        ft[0] += (-.42 - x0) * u
+        ft[1] += (.42 + (.10 if q == '.L' else 0) + .10 * hit) * u
+        ft[2] += (2.02 + .03 * j) * u + .25 * math.sin(pi * min(u, 1)) * (1 if f < 20 else 0)
+        ft[3] += (-.24 + .30) * u
+        ft[4] += -1.95 * u
+    for i, kf in enumerate(('1.L', '1.R')):
+        step(s, f, kf, 3 + 2 * i, (.05, -.16), hgt=.18)
+        q = float(smoothstep(f, 52 + 2 * i, 60 + 2 * i))
+        s['foot'][kf][2] += .12 * math.sin(pi * q)
+        s['foot'][kf][0] -= .05 * abs(out_[kf][0]) * q
+        s['foot'][kf][1] -= (.05 * out_[kf][1] - .16) * q
+    C = A(0, -1.95 + .16 * hit, 1.36)
+    R_ = pchip(f, {0: 0, 9: .02, 16: 1.12, 19: 1.32, 22: 1.28, BLOW - 1: 1.28, BLOW + 1: 1.14, BLOW + 5: 1.36, BLOW + 10: 1.28, 48: 1.28, 56: .02, L: 0})
+    sp = pchip(f, {0: 0, 12: .04, 23: 1, L: 1})
+    T_ = lambda a: rot3(-10) @ rot3(0, a, 0)
+    if R_ > .03:
+        a = pchip(f, {0: -120, 9: -120, 23: 0, 48: 14, 56: 90, L: 90})
+        fx(s, 'fx_rad', C, (R_, 1, R_), T_(a))
+        fx(s, 'fx_spi', C + (0, .03, 0), (R_ * sp, 1, R_ * sp), T_(a - 150 * (1 - sp)))
+        fx(s, 'fx_pane', C + (0, .05, 0), (R_ * sp, 1, R_ * sp), T_(a))
+        if f < 24:                                                         # the lenses help to spin it
+            for i, p in enumerate(EYES):
+                g_ = math.radians(16 * f + 45 * i)
+                q = C + A(math.cos(g_), 0, math.sin(g_)) * R_ * (.35 + .6 * sp)
+                w = .8 * min(1, (24 - f) / 4)
+                s['fx'].append(lambda P, p=p, q=q, i=i, w=w: (f'fx_line{i}', tuple(P.pt('head', p)), towards(q - np.array(P.pt('head', p))), (w, float(np.linalg.norm(q - np.array(P.pt('head', p)))), w)))
+    H = C + (0, -.08, .10)
     if BLOW <= f < BLOW + 10:
-        z = (.2 + 1.0 * ((f - BLOW) / 10) ** .7) * (1 - .95 * float(smoothstep(f, BLOW + 7, BLOW + 10)))
-        fx(('fx_ripple', c, R, (z, 1, z)))
+        z = pchip(f, {BLOW: .3, BLOW + 1: .85, BLOW + 4: .7, BLOW + 10: .02})
+        fx(s, 'fx_star', H, z, rot3(0, 19 * f, 0))
+    for i in range(3):                                                    # the blow runs outwards along the net
+        t = (f - BLOW - 2.5 * i) / 11
+        if 0 <= t < 1:
+            r = (.15 + 1.15 * t ** .7) * (1 - .97 * float(smoothstep(t, .75, 1)))
+            fx(s, f'fx_shock{i}', H, (r, 1, r), rot3(-10))
 
 
 def summon(s, f, L):
-    """It wakes: the ring of legs opens one by one, the hull rises, and light runs up the opening rails."""
-    k = pchip(f, {0: 1, 14: 1, 20: 1.05, 37: -.13, 44: .03, 50: 0, L: 0})
-    kk = pchip(f, {0: 1, 14: 1, 36: 0, L: 0})
-    boot = pchip(f, {0: 0, 34: 0, 40: 1, 47: 1, 56: 0, L: 0})
-    for i, q in enumerate(('a.L', 'a.R', 'b.L', 'b.R', 'c.L', 'c.R')):
-        t0 = 10 + 2.6 * i
-        x, y = RING[q[0] + '.L']
-        home = list(s['foot'][q][:2])
-        s['foot'][q][:2] = [x * sgn(q), y]
-        step(s, q, f, t0, t0 + 8, (home[0] - x * sgn(q), home[1] - y), .34)
-        dust(s, q, f, t0 + 7, t0 + 17, .85)
-    s['hull'] = [0, .10 * kk, -.07 - .46 * k, 3 - 1 * kk - 7 * boot, 0, 5 - 5 * kk]
-    s['neck'] = .24 * pchip(f, {0: 1, 26: 1, 34: -.15, 40: 0, L: 0})
-    s['head'] = [3 - 1 * kk + 5 * boot, 0, 6 - 6 * kk + pchip(f, {0: 0, 30: 0, 37: 18, 46: -16, 55: 0, L: 0})]
-    s['fang'] = -14 * kk + 26 * spike(f, 36, 40, 43) + 18 * spike(f, 43, 46, 50)
-    s['turret'] = -3 + 3 * kk + pchip(f, {0: 0, 28: 0, 36: 16, 44: -4, 52: 0, L: 0})
-    s['gun'] = -2 - 7 * kk - 13 * boot
-    s['slide'] = .34 * pchip(f, {0: 1, 30: 1, 35: -.12, 39: 0, L: 0})
-    s['rail'] = 1.25 * boot
-    s['boom'] = -10 * kk + 34 * pchip(f, {0: 0, 26: 0, 36: 1, 44: 1, 56: 0, L: 0})
-    s['spool'] = -60 * kk + pchip(f, {0: 0, 26: 0, 50: 360, L: 360})
-    fx = s['fx'].append
-    aim = lambda P: P.d('slide').to_3x3()
-    for i in range(3):
-        t0 = 37 + 4 * i
-        if t0 < f < t0 + 8:
-            u = ((f - t0) / 8) ** 1.3
-            z = min(1, 3 * u + .4, (1 - u) * 6 + .3) * 1.1
-            fx(lambda P, i=i, u=u, z=z: (f'fx_run{i + 1}', P.pt('slide', (0, .10 - 2.05 * u, GZ + .20 - .05 * u)), aim(P), (z, z, 1)))
-    if 44 < f < 57:
-        z = pchip(f, {44: .05, 48: 1.0, 51: 1.0, 57: .04}) * (1 + .08 * math.sin(f * 2.4))
-        fx(lambda P: ('fx_orb', P.pt('slide', (0, -2.06, GZ)), aim(P) @ rot3(0, 23 * f, 0), (z, z, z)))
-    steam(s, 1, 'slide', (.17, .30, GZ + .14), f, 34, 54, .8, (-22, 16, 0))
-    steam(s, 2, 'slide', (-.17, .30, GZ + .14), f, 35, 55, .8, (-22, -16, 0))
+    """It comes down head first on one thread, turns in the air, lands on eight claws; the web of its card lights up under it, and the gun salutes."""
+    LAND = 25
+    c = curves(f, z={0: 2.35, 4: 1.75, 9: 1.15, 13: 1.02, 17: .98, LAND: 0, L: 0}, rx={0: 62, 12: 58, 17: 50, LAND: -4, 31: 3, 40: 0, L: 0},
+               bz={0: 0, 18: 0, LAND - 1: .05, LAND + 3: -.36, LAND + 10: .06, 44: -.02, 52: 0, L: 0}, by={0: -.15, 17: -.15, LAND: 0, L: 0},
+               rz={0: -70, 13: -8, 18: 0, L: 0}, fold={0: 1, 12: 1, 15: .92, LAND - 1: 0, L: 0},
+               swing={0: 0, 36: 0, 45: .46, 50: .44, 60: 0, L: 0}, head={0: -30, 14: -22, LAND: 8, 32: -6, 44: -8, 54: 0, L: 0}, fang={0: 30, 20: 22, LAND: -6, 32: 16, 38: 0, 44: 18, 50: 0, L: 0})
+    s['at'] = [0, 0, c['z']]
+    add(s, 'body', 0, c['by'], c['bz'] + .10 * (c['rx'] / 60), c['rx'], 0, c['rz'])
+    s['head'] = [c['head'], 0, 0]
+    s['tail'] = [-10 * c['fold'] + 12 * spike(f, LAND, LAND + 3, LAND + 14), 0]
+    s['fang'] = c['fang']
+    s['palp'] = [18 * c['fold'], 18 * c['fold']]
+    s['swing'] = c['swing']
+    o = c['fold']
+    for n, k in enumerate(FEET):                                           # the legs are gathered round the thread like a closed hand
+        ft = s['foot'][k]
+        F0 = REST[k][3]
+        late = 1.2 * (n // 2)
+        u = pchip(f - late * .6, {0: 1, 12: 1, 15: .92, LAND - 2: .04, LAND: 0, L: 0}) if f < LAND + 4 else 0.0
+        yaw = math.radians(c['rz'])
+        P_ = A(F0[0] * .46, -.10 + F0[1] * .40, .78 + .16 * (n // 2 % 2))
+        P_ = A(P_[0] * math.cos(yaw) - P_[1] * math.sin(yaw), P_[0] * math.sin(yaw) + P_[1] * math.cos(yaw), P_[2])
+        d = P_ - F0
+        ft[0] += d[0] * sgn(k) * u
+        ft[1] += d[1] * u
+        ft[2] += d[2] * u
+        ft[3] += .10 * u
+        t = f - LAND - 1 - .5 * (n % 4)
+        if 0 <= t < 12:
+            z = (.35 + 1.5 * (1 - (1 - t / 12) ** 2)) * (1 - .97 * float(smoothstep(t / 12, .6, 1)))
+            fx(s, f'fx_step{n}', F0 + A(0, 0, .015), (z, z, 1))
+    if f < 24:
+        w = 1.0 if f < 19 else (24 - f) / 5
+        end = AC[-1] + A(0, .02, .02)
+        s['fx'].append(lambda P: ('fx_drop', tuple(P.pt('tail', end)), rot3(), (w, 1, 6.5 - 2.5 * float(smoothstep(f, 18, 24)))))
+    g = pchip(f, {0: 0, LAND: .05, LAND + 8: 1.95, LAND + 11: 1.85, 46: 1.85, 58: .02, L: 0})
+    if g > .04:
+        sp = pchip(f, {0: 0, LAND + 1: .05, LAND + 12: 1, L: 1})
+        a = pchip(f, {0: -90, LAND: -90, LAND + 12: 0, 46: 8, 58: 60, L: 60})
+        flat = lambda a: rot3(90) @ rot3(0, a, 0)
+        fx(s, 'fx_rad', CEN + (0, 0, .03), (g, 1, g), flat(a))
+        fx(s, 'fx_spi', CEN + (0, 0, .035), (g * sp, 1, g * sp), flat(a - 90 * (1 - sp)))
+    for i in range(2):
+        t = (f - LAND - 1 - 4 * i) / 14
+        if 0 <= t < 1:
+            r = (.4 + 2.0 * (1 - (1 - t) ** 2)) * (1 - .97 * float(smoothstep(t, .72, 1)))
+            fx(s, f'fx_floor{i}', CEN + (0, 0, .02 + .01 * i), (r, r, 1))
 
 
-def tib_at(k, z):
-    """A rest point on the middle of a shin, z metres above its ankle along the bone."""
-    p = (TT(k[0]) @ (0, -.02, z, 1))[:3]
-    return (p[0] * sgn(k), p[1], p[2])
+def card(s, f, L):
+    """It rears over the one who holds the card: forelegs high, the long gun out over its head, its web behind it."""
+    s['body'] = [0, .10, -.06, -13, 0, 0]
+    s['head'] = [16, 0, 9]
+    s['tail'] = [10, 0]
+    s['fang'] = 24
+    s['palp'] = [-24, -14]
+    s['swing'], s['flip'], s['part'], s['pitch'] = 1, 1, .05, -1
+    s['yaw'] = 4
+    for q, x, y, z in (('0.L', .34, .05, 2.25), ('0.R', .42, .05, 2.05)):
+        s['foot'][q] = [x, y, z, .55, -1.0]
+    for i, b in enumerate(('fx_rad', 'fx_spi', 'fx_pane')):
+        fx(s, b, (-1.02 - .015 * i, 1.80 + .03 * i, 1.50), (2.2, 1, 2.2), rot3(0, 0, 28) @ rot3(0, 7, 0))
+    s['fx'].append(lambda P: ('fx_flare', tuple(P.pt('flip', TIP)), rot3(0, 12, 0), (.42, .42, .42)))
+    for i, t in enumerate((.52, .84)):
+        s['fx'].append(lambda P, t=t, i=i: (f'fx_coil{i}', tuple(np.array(P.pt('mount', MO + RD * .3)) * (1 - t) + np.array(P.pt('flip', TIP)) * t),
+                                            towards(np.array(P.pt('flip', TIP)) - np.array(P.pt('mount', MO))), (.72 + .2 * t, 1, .72 + .2 * t)))
 
 
 def poser(P, clip, f, L):
     s = ready()
-    dict(idle=idle, attack=attack, defend=defend, summon=summon)[clip](s, f, L)
+    dict(idle=idle, attack=attack, defend=defend, summon=summon, card=card)[clip](s, f, L)
     apply(P, s)
 
 
 m.poser = poser
-m.clip('idle', 90, {}, loop=True)
-m.clip('attack', 74, {}, hit=FIRE)
-m.clip('defend', 66, {}, guard=(14, 50))
-m.clip('summon', 63, {})
+m.clip('idle', 96, {}, loop=True)
+m.clip('attack', 86, {}, hit=HIT)
+m.clip('defend', 66, {}, guard=(14, 49))
+m.clip('summon', 64, {})
+m.card_pose = lambda: m.clip('card', 4, {})
 
 if __name__ == '__main__':
-    print('body triangles', NBODY, 'effects', {n: sum(len(q) - 2 for g in gs for q in g.f) for n, gs in FXB.items()})
-    n = {}
-    for g in m.parts:
-        k = g.w[1][0].split('.')[0]
-        n[k] = n.get(k, 0) + sum(len(q) - 2 for q in g.f)
-    print('by bone', sorted(n.items(), key=lambda kv: -kv[1])[:24])
-    m.finish(soft=1, ao=.16 if '--draft' not in sys.argv else 0, card=dict(clip='attack', frame=40, yaw=36, pitch=20, zoom=1.12, shift=(-.02, .0)))
+    m.finish(ao=.35 if '--draft' not in sys.argv else 0, ao_tint='#1a0a12', ao_dist=.25, soft=1, card=dict(clip='card', frame=2, yaw=24, pitch=-8, zoom=1.3))

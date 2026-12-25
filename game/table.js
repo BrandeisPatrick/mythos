@@ -621,6 +621,15 @@ $('copy').onclick = async () => { const b = $('copy'), t = net.inviteLink($('cod
 $('leave').onclick = () => { asked = ''; link?.close(); link = null; document.body.classList.remove('away'); $('room').hidden = true; label(); };
 
 tilting($('big'));
+// The opened card, tapped once more: as large as the screen allows, and it turns with the finger.
+{
+  const box = $('large'), close = () => { box.hidden = true; box.replaceChildren(); }, tilt = tilting(box); let at = [0, 0];
+  $('big').onpointerdown = box.onpointerdown = (e) => { at = [e.clientX, e.clientY]; };
+  const tapped = (e) => Math.hypot(e.clientX - at[0], e.clientY - at[1]) < 12; // turning it is not a tap
+  $('big').onclick = (e) => { const c = $('big').firstChild; if (!c || !tapped(e)) return; const big = c.cloneNode(true); big.style.transform = ''; box.replaceChildren(big, el('p', '', $('lore').textContent)); box.hidden = false; tilt?.nudge(); };
+  box.onclick = (e) => { if (tapped(e)) close(); };
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !box.hidden) { close(); e.stopImmediatePropagation(); } }, true);
+}
 $('end').onclick = () => act({ a: 'finish' });
 $('again').onclick = () => { if (pal) { if (!link) return; wish[0] = true; link.send({ a: 'again' }); return offer(); } const n = $('again').dataset.next; begin(names[ME], decks[n] ? n : names[1 - ME], undefined, 0, !!n); };
 $('other').onclick = choose;
