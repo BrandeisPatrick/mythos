@@ -1,15 +1,15 @@
-"""Blitzhorn, Breaker of Lines: one great gun and nothing else. A laced leather chamber with the shape of the ball itself, a barrel of night blue steel that opens like a horn,
+"""Blitzhorn, Breaker of Lines: one great gun and nothing else. A laced leather chamber with the shape of the ball itself, a barrel of orange steel that opens like a horn,
 two tall wheels of lacquered wood, and in its mouth the only shot it needs: a ball that leaves as a comet."""
 import os
 import sys
 sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', q) for q in ('decks', '')]
 from clockwork import *
 
-c = Clock('blitzhorn', 'Blitzhorn, Breaker of Lines', H=2.5, role='medium', attribute='EARTH', type='Machine', level=6, atk=2500, defense=1700, accent='#ffd27a', range='ranged',
+c = Clock('blitzhorn', 'Blitzhorn, Breaker of Lines', H=2.5, role='medium', attribute='EARTH', type='Machine', level=6, atk=2500, defense=1700, accent='#f47b20', range='ranged',
           lore='There was a line here once, painted white from end to end. The gun was set down behind it and given one ball. Nobody has found the line since, or the ball.')
 c.info['deck'] = 'Sports'
 IV_LO, IV, IV_HI = '#8b7c80', '#d9ccb4', '#fbf3e0'
-NV_LO, NV, NV_HI = '#0b0e28', '#1b2550', '#46609f'
+LQ_LO, LQ, LQ_HI = '#7c2a0b', '#c9561a', '#f59a50'                    # the colour of the deck: deep warm orange lacquer
 LE_LO, LE, LE_HI = '#3c1712', '#7a3a20', '#b9683a'
 PIV, EL = A(0, -.05, 1.34), math.radians(21)
 D = A(0, -math.cos(EL), math.sin(EL))
@@ -26,9 +26,9 @@ def gold(t, m=1.):
     t.paint(t.ramp(t.n[:, 2] * .7 - t.n[:, 1] * .2, [(-.9, BRASS_LO), (0, BRASS), (.9, BRASS_HI)]), m).raise_(.006, m)
 
 
-def navy(t):
-    t.paint(t.ramp(t.n[:, 2] * .85 - t.n[:, 1] * .25, [(-1, NV_LO), (.05, NV), (.75, '#2c3f7c'), (1.1, NV_HI)]))
-    return light(t, .74, '#1c0e4a', .7, .06)
+def lacquer(t):
+    t.paint(t.ramp(t.n[:, 2] * .85 - t.n[:, 1] * .25, [(-1, LQ_LO), (.05, LQ), (.75, '#e06a1c'), (1.1, LQ_HI)]))
+    return light(t, .74, '#5a1408', .7, .06)
 
 
 def wood(t, along='z'):
@@ -73,12 +73,12 @@ HORN = [(.30, 1.34), (.285, 1.5), (.262, 1.9), (.25, 2.25), (.268, 2.55), (.325,
 
 def barrel(t):
     a, r = np.arctan2(t.x, -t.y), np.hypot(t.x, t.y)
-    navy(t)
+    lacquer(t)
     w = (a / (2 * np.pi) * 10 + t.z * .55) % 1
     f = np.abs(w - .5) * 2
     on = t.soft(t.z - 1.46) * t.soft(3.12 - t.z)
-    t.shade(.45, smoothstep(f, .55, .0) * on, '#070a20').raise_(-.014, smoothstep(f, .55, .0) * on)
-    t.light(.16, np.exp(-((f - .78) / .12) ** 2) * on * smoothstep(t.n[:, 2], -.1, .7), '#a9c4ff')
+    t.shade(.45, smoothstep(f, .55, .0) * on, '#3a0e06').raise_(-.014, smoothstep(f, .55, .0) * on)
+    t.light(.16, np.exp(-((f - .78) / .12) ** 2) * on * smoothstep(t.n[:, 2], -.1, .7), '#ffd0a0')
     gold(t, t.soft(.035 - f, .02) * on * .0 + t.soft(t.z - 3.155))
     q = np.abs(((a / (2 * np.pi) * 20) % 1) - .5) * 2                          # sun rays under the lip
     ray = t.soft(((3.13 - t.z) / .30 - q) * -.05 + .0) * t.soft(t.z - 2.88) * (q < .9)
@@ -143,7 +143,7 @@ def wheelp(t):
     r = np.hypot(t.y, t.z)
     wood(t)
     k = t.soft(r - .925)
-    t.paint(t.ramp(t.n[:, 2], [(-1, '#1b1f34'), (0, '#3c4666'), (1, '#8d9ac0')]), k)          # the iron tyre
+    t.paint(t.ramp(t.n[:, 2], [(-1, '#1d181b'), (0, '#4a4143'), (1, '#b8a89f')]), k)          # the iron tyre
     a = np.arctan2(t.y, t.z)
     stud = t.soft(.017 - np.hypot(((a / (2 * np.pi) * 24) % 1 - .5) * 2 * np.pi / 24 * r, r - .865))
     gold(t, np.maximum(stud, t.soft(.010 - np.abs(r - .905))))
@@ -171,7 +171,7 @@ for s, x in (('L', 1), ('R', -1)):
     c.add(fresh(wheel_()).move(x * WX, 0, RW).use('bone').surface('smooth').brush(wheelp), 'wheel' + s)
 
 # ---------------------------------------------------------------- the carriage: two cheeks of wood that run back to one tail
-c.add(fresh(tube([(-.80, 0, RW), (.80, 0, RW)], .085, 14, 1)).use('metal').surface('smooth').brush(navy), 'body')
+c.add(fresh(tube([(-.80, 0, RW), (.80, 0, RW)], .085, 14, 1)).use('metal').surface('smooth').brush(lacquer), 'body')
 c.add(fresh(tube([(-.56, -.05, 1.34), (.56, -.05, 1.34)], .105, 16, 1, cap='flat')).use('metal').surface('smooth').brush(lambda t: gold(t)), 'body')
 
 
@@ -183,7 +183,7 @@ def cheek(t):
     gold(t, t.soft(.020 - np.hypot(y - .0, z - RW) + .11) * 1.)
     for q in (.62, 1.10, 1.62):
         k = t.band(y, q, .075)
-        t.paint(t.ramp(t.n[:, 2], [(-1, NV_LO), (0, NV), (1, NV_HI)]), k).raise_(.008, k)
+        t.paint(t.ramp(t.n[:, 2], [(-1, LQ_LO), (0, LQ), (1, LQ_HI)]), k).raise_(.008, k)
         gold(t, np.maximum(t.band(y, q - .045, .016), t.band(y, q + .045, .016)))
 
 
@@ -194,14 +194,14 @@ for x in (1, -1):
     c.add(fresh(g).use('bone').surface('smooth').brush(cheek), 'body')
 for y, z, w in ((.66, .84, .46), (1.42, .42, .28)):
     c.add(fresh(tube([(-w, y, z), (w, y, z)], .055, 10, 1, cap='flat')).use('metal').surface('smooth').brush(lambda t: gold(t)), 'body')
-c.add(fresh(block((.46, .34, .13), .8, .03, 2)).move(0, 2.12, .10).use('metal').surface('smooth').brush(navy), 'body')
+c.add(fresh(block((.46, .34, .13), .8, .03, 2)).move(0, 2.12, .10).use('metal').surface('smooth').brush(lacquer), 'body')
 c.add(fresh(tube([(.15 * math.sin(q), 2.33 + .15 * math.cos(q), .17) for q in np.linspace(0, 2 * math.pi, 19)], .030, 8, 1)).use('metal').surface('smooth').brush(lambda t: gold(t)), 'body')
 
 # ---------------------------------------------------------------- the light of the moves
 HIT = A(0, -6.2, 1.2)
 c.bone('fx_comet', (0, 0, 0), (0, 0, .4), 'root')
 c.add(ball(.42, 20, 12).use('fx:#fff0c0').paint('#fffbe8', .95), 'fx_comet')
-for r, L_, al, col in ((.41, 3.0, .8, '#ffe6a8'), (.64, 2.1, .34, '#9cc4ff')):
+for r, L_, al, col in ((.41, 3.0, .8, '#ffe6a8'), (.64, 2.1, .34, '#ffb070')):
     g = tube([(0, 0, 0), (0, L_ * .4, .0), (0, L_, -.12)], [r, r * .62, .02], 18, 4)
     g.col = np.ones((len(g.v), 4))
     c.add(g.use('fx:' + col).grad(col, col, 'y', 0, L_, al, 0.), 'fx_comet')

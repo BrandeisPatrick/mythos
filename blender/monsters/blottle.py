@@ -1,197 +1,176 @@
-"""Blottle, Imp of the Last Drop: an inkwell on a closed book, and the ink has come out to look. One smooth body of violet ink, a pen
-nib for a beak, two quills laid back like the ears of an owl, a cork for a hat, two long arms and a quill that it uses as a spear (decks/magician.py)."""
+"""Blottle, Tide of the Last Drop: ink and nothing else. A crystal inkwell has been tipped, and what ran out of it stands up as one great breaking wave; where the
+foam would be it carries a pen nib as long as a man for a blade. No face, no limbs (decks/magician.py)."""
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from magician import *
 
-m = Book('blottle', 'Blottle, Imp of the Last Drop', attribute='WATER', type='Fiend', level=4, atk=1700, defense=1400, range='ranged', reach=6.2, role='small', accent='#c39cff',
-         lore='Every contract signed with its ink has a second page. It never lies about this, but it does wait, very politely, until it has been asked.')
-BZ = .30
-m.bone('book', (0, .05, 0), (0, .05, .3), 'root')
-m.bone('glass', (0, .02, BZ), (0, .02, BZ + .4), 'book')
-CP = np.array([(0, .02, .62), (0, .03, .90), (0, .0, 1.16), (0, -.04, 1.38)])
-bb = m.chain('b', CP, 'glass')
-HD = A(0, -.06, 1.52)
-m.bone('head', (0, -.03, 1.36), (0, -.05, 1.7), bb[-1])
-AR = [A(.17, 0, 1.12), A(.44, .02, .98), A(.60, -.20, 1.02)]
-m.bone('arm1.L', AR[0], AR[1], bb[1]); m.bone('arm2.L', AR[1], AR[2], 'arm1.L'); m.bone('hand.L', AR[2], AR[2] + A(.03, -.14, 0), 'arm2.L')
-m.mirror_bones()
+m = Book('blottle', 'Blottle, Tide of the Last Drop', attribute='WATER', type='Aqua', level=4, atk=1700, defense=1400, range='ranged', reach=6.2, role='small', accent='#ffd98a',
+         lore='Somebody knocked over the inkwell in the middle of a sentence. The ink has been looking for the end of that sentence ever since, and it no longer cares whose name stands in it.')
+m.budget = 45000
+K0, K1, K2, K3 = '#07050f', '#150c30', '#33187a', '#8a5ce6'                 # ink: nearly black, violet where the light goes through
+# ---------------------------------------------------------------- the wave: one skin with a long back, a hollow face, and a lip that runs out into tongues
+BK = np.array([(1.10, .00), (.90, .30), (.74, .85), (.64, 1.50), (.42, 2.18), (-.06, 2.74), (-.78, 2.98), (-1.42, 2.72), (-1.78, 2.20)])      # back and
+FT = np.array([(-.90, .00), (-.42, .09), (.02, .38), (.26, .98), (.22, 1.66), (-.10, 2.26), (-.70, 2.54), (-1.26, 2.42), (-1.72, 2.14)])      # face, (y, z)
+sB, sF = spline(BK, 12), spline(FT, 12); vq = np.linspace(0, 1, len(sB))
+MID = (sB + sF) / 2
+m.bone('well', (0, 1.9, .5), (0, 1.9, .8), 'root')
+m.bone('pool', (0, .10, .02), (0, .10, .3), 'root')
+CP = np.array([(0, .10, .02)] + [(0, *[np.interp(v, vq, MID[:, c]) for c in (0, 1)]) for v in (.22, .38, .54, .68, .80, .90, 1.0)])
+B = m.chain('w', CP, 'root')                                                # w1..w7
+Tn = unit(A(0, -.55, -.82))
+m.bone('nib', CP[7], CP[7] + Tn * .5, B[-1])
+TONG = np.array([(-.98, .50), (-.68, .84), (-.35, .66), (0, 1.0), (.35, .70), (.68, .88), (.98, .46)])
 
 
-def cover(t):
-    x, y = t.x, t.y
-    out = np.abs(t.n[:, 2]) > .5
-    board(t, x, -y, .62, .50, None, 1.0)
-    gilt(t, t.soft(np.abs(x) + np.abs(y) - .96), .008)
-    chart(t, x, -y, .40, out * 1.0, A1, 4, 9, .8)
+def wave(u, v, face):
+    """u -1..1 across, v 0..1 from the floor to the lip."""
+    a = np.abs(u)
+    f = np.max([L * np.clip(1 - np.abs(u - c) / .21, 0, 1) ** 1.6 for c, L in TONG], 0)     # the tongues of the lip
+    end = .70 + .30 * f
+    k = v * end
+    yb, zb = np.interp(k, vq, sB[:, 0]), np.interp(k, vq, sB[:, 1])
+    yf, zf = np.interp(k, vq, sF[:, 0]), np.interp(k, vq, sF[:, 1])
+    th = np.maximum(np.sqrt(np.clip(1 - a ** 2.6, 0, 1)) * (1 - v ** 5), .15 * (1 - .6 * v ** 8))
+    y, z = (yb + (yf - yb) * th * (.0 + face), zb + (zf - zb) * th * face)
+    hgt = 1 - .46 * a ** 1.7 * smoothstep(v, 0, .4)
+    lag = .52 * a ** 2 * smoothstep(v, .15, .8)
+    wd = np.interp(v, [0, .12, .35, .65, 1], [1.34, 1.00, .80, 1.04, 1.30]) * (1 - .10 * k)
+    return np.stack([u * wd, y * (1 - .22 * a ** 2) + lag, z * hgt], -1)
 
 
-def block_(t):
-    leaf_(t); edges(t, t.z, 1.0, .040)
+U_, Vv = np.meshgrid(np.sin(np.linspace(-1, 1, 101) * pi / 2 * .98) / np.sin(pi / 2 * .98), 1 - (1 - np.linspace(0, 1, 40)) ** 1.25)
 
 
-def spine(t):
-    t.paint(t.ramp(t.z, [(-.14, D0), (.12, D2)]))
-    for x in (-.42, 0, .42):
-        gilt(t, t.band(t.x, x, .045), .010)
+def ink(t):
+    """The back nearly black, with the current as a few long lines; the hollow face lit through from behind, violet to lilac; the tongues pale at the end."""
+    u, v = t.x, t.z; a = np.abs(u); face = (t.y > .5) * 1.0
+    n = t.noise(.55, 2, 2)
+    t.paint(t.ramp(v + .08 * n + .16 * a, [(0, K0), (.45, K1), (.80, K2), (1.08, '#5a34b4')]))
+    t.paint(t.ramp(v + .10 * n - .10 * a, [(.0, K0), (.18, K1), (.40, K2), (.66, '#6a42cc'), (.88, '#a684f0')]), face)
+    for i, c in enumerate((-.84, -.58, -.41, -.16, .10, .30, .55, .80)):      # the current: drawn like hair, swelling and running out
+        d = np.abs(u - c - .06 * sin(v * 5.5 + i * 2.1) * (1 - v))
+        l0, l1 = (.10, .32, .18, .06, .24, .12, .38, .16)[i], (.86, .97, .80, .92, .84, .98, .82, .95)[i]
+        w = (.020, .012, .026, .014, .022, .012, .018, .020)[i] * np.maximum(sin(pi * np.clip((v - l0) / (l1 - l0), 0, 1)), 0) ** .8
+        t.paint(t.ramp(v, [(.1, K2), (.5, K3), (.95, '#dccaff')]), smoothstep(w - d, -.003, .005) * (w > .002) * (.9 - .35 * face)).raise_(.012 * 1, smoothstep(w - d, -.008, .008))
+    t.paint(t.ramp(v, [(.86, K3), (.96, '#e4d6ff'), (1, '#fbf6ff')]), smoothstep(v + .02 * n, .885, .965))
+    t.paint('#cdb6ff', smoothstep(np.abs(v + .015 * sin(u * 23) - .875), .012, .004) * (1 - face) * .8)
 
 
-for z in (.030, .265):
-    g = block((1.24, 1.00, .050), bevel=.018, seg=2).use('bone'); g.p0, g.sharp = g.v.copy(), 180
-    m.add(g.move(0, .05, z).brush(cover), 'book')
-g = block((1.16, .92, .19), bevel=.008, seg=1).use('cloth'); g.p0, g.sharp = g.v.copy(), 180
-m.add(g.move(0, .02, .148).brush(block_), 'book')
-g = tube([(-.62, 0, 0), (.62, 0, 0)], [(.06, .145)] * 2, 18, 2, cap='flat', sharp=180).use('bone'); g.p0 = g.v.copy()
-m.add(g.move(0, .54, .148).brush(spine), 'book')
+g = sheet(wave(U_, Vv, 0), wave(U_, Vv, 1), False, np.stack([U_, Vv], -1), mat='gem')
+g.w = None
+vv = np.tile(Vv.ravel(), 2)
+chain_w(m, g, B, np.interp(vv, [0, .10, .22, .38, .54, .68, .80, .90], [0, .2, 1, 2, 3, 4, 5, 6.5]))
+m.add(g.brush(ink))
+g = tube([(0, 1.62, .47), (0, 1.36, .42), (0, 1.12, .20), (0, .86, .07)], [(.21, .19), (.20, .15), (.26, .13), (.42, .06)], 20, 7, sharp=180).use('gem')     # what still runs out of the well
+m.add(g.brush(lambda t: t.paint(t.ramp(np.abs(t.x) / .24 + .15 * t.noise(.2, 3), [(0, K1), (.6, K2), (1, K3)]))), 'pool')
+# the pool it stands in
+a = np.linspace(0, 2 * pi, 112, endpoint=False)
+rp = 1.34 + .10 * sin(3 * a + .8) + .30 * np.clip(sin(7 * a + 1.2), 0, 1) ** 3 + .16 * np.clip(sin(5 * a + 3), 0, 1) ** 2
+R = np.array([np.stack([rp * k * sin(a) * .98, .06 - rp * k * cos(a) * 1.0, 0 * a + z], 1) for k, z in ((1.0, .0), (1.02, .022), (.97, .046), (.80, .052), (.50, .060), (.20, .070))])
+from forge import _stitch
+g = _stitch([*R, np.array([[0, .06, .072]])], True, 180).use('bone'); g.p0 = g.v.copy()
 
 
-def glass(t):
-    z = t.wz - BZ; a = np.arctan2(t.wx, -(t.wy - .02))
-    t.paint(t.ramp(z, [(0, INKV), (.25, D1), (.42, D2)])).shade(.4, t.hollow, INKV)
-    e = .16 + .045 * np.sin(a * 5) + .02 * np.sin(a * 11 + 1)                 # what has run over
-    t.paint(INKV, t.soft(z - .36 + e * .4)).raise_(.008, t.soft(z - .36 + e * .4, .01))
-    b = t.soft(.62 - np.abs(a)) * t.soft(.125 - np.abs(z - .185)) * (t.wy < 0)       # the label
-    leaf_page = np.maximum(b, 0)
-    t.paint(C1, leaf_page); script(t, a * .36, z, leaf_page * t.soft(.50 - np.abs(a)), .075, .8, 3)
-    gilt(t, (t.band(np.abs(a) * .36, .62 * .36, .020) * t.soft(.135 - np.abs(z - .185)) + t.band(np.abs(z - .185), .125, .020) * t.soft(.63 - np.abs(a))) * (t.wy < 0))
-    star_sign(t, t.wx, z - .20, .11, (t.wy > .02) * 1.0)
+def pool(t):
+    r = np.hypot(t.wx, t.wy - .06); th = np.arctan2(t.wx, -(t.wy - .06)); e = np.interp(th % (2 * pi), np.append(a, 2 * pi), np.append(rp, rp[0]))
+    k = r / e
+    t.paint(t.ramp(k, [(0, K0), (.7, K0), (.93, K1), (.97, K3), (1, K3)]))
+    for c, w in ((.60, .016), (.76, .022), (.90, .014)):
+        t.paint(K3, t.band(r, c * e, w) * .7)
+    gilt(t, t.band(r, .965 * e, .018), .003)
 
 
-g = turned([(0, 0), (.30, .0), (.345, .035), (.35, .12), (.335, .24), (.26, .33), (.205, .355), (.205, .40), (.245, .42), (.245, .455), (.20, .465), (.17, .42), (0, .42)], 34, 3, 'gem')
-m.add(g.move(0, .02, BZ).brush(glass), 'glass')
+m.add(g.brush(pool), 'pool')
+
+# ---------------------------------------------------------------- the crystal inkwell, tipped
+AX = unit(A(0, -1, -.16)); C0_ = A(0, 2.12, .56)
+g = block((1.04, 1.04, .92), taper=.90, bevel=.13, seg=1, sharp=20).move(0, 0, -.12).use('gem'); g.p0 = g.v.copy()             # a square bottle with cut corners
 
 
-def inkp(t):
-    z = t.wz
-    t.paint(t.ramp(z, [(.6, INKV), (.85, D1), (1.2, D2), (1.65, '#8f5ad8')])).shade(.5, t.hollow, INKV)
-    s, k = t.spots(.17, .024, 5, vary=.7)
-    t.paint(D3, s * smoothstep(t.n[:, 2], -.1, .4) * .8)
-    x, zz = np.abs(t.wx), z - HD[2]
-    f = smoothstep(-t.n[:, 1], .05, .3) * (z > 1.32)
-    t.paint(INKV, t.soft(.125 - np.hypot(x, (zz + .062) * 1.15)) * f)       # the ink is darkest where the nib comes out of it
-    for i in range(3):                                                       # and runs from the corners of the eyes
-        t.paint(D0, t.soft(.011 - np.abs(x - .150 - .026 * i)) * t.soft(zz + .10 + .035 * i) * (zz < .0) * f)
-    star_sign(t, t.wx, z - 1.06, .10, (t.wy < 0) * 1.0)
+def crystal_(t):
+    """Dark clear glass: a lit frame along the cut corners, a thick foot, and the rest of the ink lying in it."""
+    n = np.abs(t.n); side = np.maximum(n[:, 0], np.maximum(n[:, 1], n[:, 2]))
+    a_ = np.sort(np.abs(np.stack([t.x / .52, t.y / .52, (t.z + .12) / .46], 1)), 1); e = 1 - a_[:, 1]
+    t.paint(t.ramp(t.wz, [(0, '#1c1046'), (.55, '#3a2488'), (1.05, '#7a5ad0')]))
+    lvl = t.wz - .44 - .03 * sin(t.wx * 6)
+    t.paint(K0, t.soft(-lvl) * smoothstep(e, .10, .16) * .95); t.paint('#b99cf4', t.band(lvl, 0, .020) * (e > .12))
+    t.paint('#cdb8ff', smoothstep(np.abs(e - .145), .022, .010)).paint('#9a7ce6', smoothstep(side, .95, .90) * .8)
+    t.paint('#f4ecff', smoothstep(np.abs(t.x * .6 + t.z - .12), .045, .030) * smoothstep(np.abs(t.x + .12), .20, .16) * (lvl > .04) * .75)
 
 
-parts = [tube([(0, .02, .66), (0, .03, .82), (0, .01, 1.04), (0, -.03, 1.28), (0, -.05, 1.42)], [(.165, .165), (.170, .165), (.205, .180), (.135, .130), (.12, .12)], 24, 5), ball((.225, .225, .205), 26, 16).move(*HD),
-         tube([HD + A(0, .04, .04), HD + A(0, .22, .10), HD + A(0, .38, .07), HD + A(0, .50, -.05)], [.185, .135, .065, .010], 18, 5)]
-for q in (1, -1):
-    f = A(q, 1, 1)
-    parts += [tube([AR[0] * f + A(-q * .06, 0, .02), (AR[0] + AR[1]) / 2 * f, AR[1] * f, (AR[1] + AR[2]) / 2 * f, AR[2] * f], [.075, .056, .055, .058, .050], 14, 5),
-              ball((.075, .085, .065), 14, 9).move(*(AR[2] * f + A(q * .01, -.07, 0))),
-              ]
-    for i, x in enumerate((-.045, .0, .045)):
-        parts.append(tube([AR[2] * f + A(q * .01 + x, -.10, .02), AR[2] * f + A(q * .01 + x * 1.2, -.19, .015), AR[2] * f + A(q * .01 + x * 1.2, -.20, -.055)], .023, 8, 3))
-g = fuse(parts, .017, 4, 9000); g.p0 = g.v.copy()
-g.paint('#ffffff').skin([*bb, 'head'] + [b + s for b in ('arm1', 'arm2', 'hand') for s in ('.L', '.R')], 5)
-W = m._weights(g); x, z = g.v[:, 0], g.v[:, 2]
-for b in W:
-    if b[-2:] in ('.L', '.R'):
-        W[b] = W[b] * smoothstep(x * (1 if b[-1] == 'L' else -1), .10, .24) * smoothstep(z, 1.34, 1.26)
-W[bb[1]] = W[bb[1]] + 1e-4; tot = sum(W.values()); g.w = ('map', {b: w / tot for b, w in W.items()}, 0)
-m.add(g.brush(inkp), None)
-for q in (1, -1):
-    m.add(eye(.078, .22, iris=.80).rot(0, 0, q * 22).move(*(HD + A(q * .100, -.180, .035))), 'head')
-    m.add(lid_shell((.092, .080, .092)).rot(-26, 0, 0).rot(0, -q * 22, 0).rot(0, 0, q * 22).move(*(HD + A(q * .100, -.175, .035))).brush(lambda t: (t.paint(t.ramp(t.z, [(0, D1), (.09, D2)])), gilt(t, t.soft(.016 - t.z)))), 'head')
-# ---- the beak: a gilt nib with its slit and its hole, and the last drop hanging from it
-P = spline(np.array([HD + A(0, -.13, -.045), HD + A(0, -.27, -.055), HD + A(0, -.42, -.095), HD + A(0, -.56, -.175), HD + A(0, -.63, -.265)]), 6); k = np.linspace(0, 1, len(P))
-g = sweep(P, A(0, -.35, -1), np.interp(k, [0, .30, .48, .80, 1], [.080, .105, .100, .040, .004]), np.interp(k, [0, .5, 1], [.030, .020, .008]), .55, 16).use('metal'); g.sharp = 180
-NL_ = float(g.p0[:, 2].max())
+m.add(g.aim(C0_, AX, UP).brush(crystal_), 'well')
+g = turned([(.20, .30), (.29, .32), (.31, .38), (.29, .44), (.35, .50), (.35, .56), (.29, .60), (.21, .58), (.20, .44)], 40, 2, 'metal')
+m.add(g.aim(C0_, AX, UP).brush(lambda t: (gilt(t, 1 + 0 * t.x, 0), t.paint('#6a3a14', t.band(t.z, .44, .025) * .8))), 'well')
+
+# ---------------------------------------------------------------- the nib
+k = np.linspace(0, 1, 25); LN = 1.62
+Pn = CP[7] - Tn * .12 + A(0, .02, .02) + np.outer(k * LN, Tn) + np.outer(-.07 * sin(pi * k), A(0, -.5, .8)) * 0
+up_ = unit(np.cross(Tn, A(1, 0, 0))); up_ = up_ if up_[2] > 0 else -up_
+wn = np.interp(k, [0, .10, .30, .42, .56, .72, .88, 1], [.120, .150, .300, .340, .285, .165, .064, .004])
+g = sweep(Pn, up_, wn, .034 * (1 - .6 * k) + .002, -np.interp(k, [0, .15, .45, .8, 1], [1.05, .95, .55, .35, 0]), 24).use('metal'); g.p0 = np.stack([g.v[:, 0], 0 * g.t, g.t * LN], 1)
 
 
-def beak(t):
-    v = t.z / NL_
-    gilt(t, 1 + 0 * t.x, 0); t.shade(.35, smoothstep(v, .15, 0), INKV)
-    t.paint(INKV, np.maximum(t.soft(.0065 - np.abs(t.x)) * (v > .46), t.soft(.022 - np.hypot(t.x, t.z - .45 * NL_))))
-    t.paint(D2, t.band(v, .24, .05)); t.paint(INKV, t.soft((v - .90) * NL_))
+def nibp(t):
+    x, z = np.abs(t.x), t.z; w = np.interp(z / LN, k, wn)
+    t.paint(t.ramp(z / LN, [(0, '#8a4c18'), (.25, '#d8932e'), (.6, '#f6bc54'), (1, '#fff0c0')])).shade(.4, t.hollow, '#5a2414')
+    t.paint('#2a0e14', t.soft(.011 - x) * (z > .60)).raise_(-.010, t.soft(.012 - x) * (z > .60))                    # the slit
+    r = np.hypot(t.x, (z - .56) * .85)
+    t.paint('#2a0e14', t.soft(.060 - r)); t.paint('#fff2c0', t.soft(.036 - r)); t.paint('#7a4014', t.band(r, .085, .014))
+    e = w - x
+    t.paint('#7a4014', t.band(e, .050, .012) * (z > .16) * (z < 1.08)).raise_(-.006, t.band(e, .050, .014) * (z > .16) * (z < 1.08))
+    for s_ in (1, -1):                                                       # two tendrils engraved on the shoulders
+        rr = np.hypot(t.x - s_ * .150, z - .42); th = np.arctan2(z - .42, (t.x - s_ * .15) * s_)
+        sp = np.abs(((rr / .040 - th / (2 * pi)) % 1) - .5)
+        t.paint('#7a4014', t.soft((sp - .32) * .040) * t.soft(.080 - rr))
+    t.paint('#4a1c6a', t.soft(.12 - z)); t.paint('#7a4014', t.band(z, .14, .014)); t.paint('#7a4014', t.band(z, .19, .010))
 
 
-m.add(g.brush(beak), 'head')
-dp = turned([(0, -.050), (.026, -.036), (.032, -.014), (.020, .016), (.006, .046), (0, .060)], 14, 2, 'gem')
-m.add(dp.move(*(P[-1] + A(0, 0, -.035))).brush(lambda t: t.paint(t.ramp(t.z, [(-.05, D2), (.05, INKV)]))), 'head')
-for q in (1, -1):                                                           # two quills laid back
-    P = spline(np.array([HD + A(q * .12, .06, .14), HD + A(q * .19, .20, .27), HD + A(q * .27, .40, .36), HD + A(q * .36, .62, .36)]), 6); k = np.linspace(0, 1, len(P))
-    g = sweep(P, A(q * .9, -.3, .8), .085 * np.interp(k, [0, .12, .5, .85, 1], [.22, .62, 1, .66, .03]) * (1 - .12 * (np.arange(len(P)) % 6 == 3)), .010, .2, 12).use('cloth')
+m.add(g.brush(nibp), 'nib')
 
-    def ear(t, L=float(g.p0[:, 2].max())):
-        v = t.z / L
-        t.paint(t.ramp(v, [(0, D1), (.40, D2), (.62, C1), (1, C2)])); t.shade(.30, smoothstep(np.abs((((t.z - np.abs(t.x) * .9) / .060) % 1) - .5) * 2, .70, .95), D0); gilt(t, t.band(t.x, 0, .014))
-    m.add(g.brush(ear), 'head')
-ck = turned([(0, 0), (.085, 0), (.105, .10), (.10, .115), (0, .115)], 20, 1, 'cloth').rot(-8, 12, 0).move(*(HD + A(.02, .03, .20)))
-m.add(ck.brush(lambda t: (leaf_(t, .4 + 0 * t.x), t.paint('#b07a4a', .75), gilt(t, t.band(t.z, .035, .018)))), 'head')
-# ---- the quill: a feather of paper with a nib of gilt, held like a spear
-G0_ = AR[2] * [-1, 1, 1] + A(-.01, -.12, -.01)
-QD = unit(A(-.10, -.30, 1))
-qp = lambda s, b=0.0: G0_ + QD * s + A(0, 1, .3) * b
-m.add(tube([qp(-.66), qp(-.55), qp(0), qp(.55), qp(1.05, .10)], [.004, .020, .020, .017, .008], 10, 4, sharp=180).use('cloth').brush(lambda t: leaf_(t, .8 + 0 * t.x)), 'hand.R')
-nib = tube([qp(-.50), qp(-.60), qp(-.74), qp(-.84)], [.024, .040, .026, .002], 10, 4, sharp=180).use('metal')
-m.add(nib.brush(lambda t: gilt(t, 1 + 0 * t.x, 0)), 'hand.R')
-P = np.array([qp(.16), qp(.45, .01), qp(.80, .05), qp(1.10, .14), qp(1.30, .26)]); P = spline(P, 6)
-k = np.linspace(0, 1, len(P))
-g = sweep(P, A(.2, -1, -.2), .165 * np.interp(k, [0, .12, .5, .85, 1], [.10, .75, 1, .62, .02]) * (1 - .10 * (np.arange(len(P)) % 6 == 3)), .010, .18, 14).use('cloth')
+# ---------------------------------------------------------------- effects
+HIT = 34
+END = A(0, -6.1, 1.0)
+CC = ('#d8c0ff', K3, K1)
+fx_cut(m, 'fx_cut', A(0, -1.6, 1.4), A(1, 0, .15), A(0, -1, -.2), 1.7, .55, 85, CC, .95)
+SH = [fx_drops(m, f'fx_shot{i}', A(0, -1.9, 1.2), 5, .42, .085, 3 + i, (K1, K3), A(0, -1, 0)) for i in range(4)]
+fx_drops(m, 'fx_splash', END, 14, 1.35, .11, 8, (K1, K3), A(0, .1, .6))
+fx_ring(m, 'fx_ring', END * [1, 1, 0] + UP * .05, UP, 1.5, .30, ('#d8c0ff', K2), .85)
+fx_star(m, 'fx_star', END, A(0, .8, .5), 1.0, .9)
+fx_ring(m, 'fx_pool', (0, .16, .09), UP, 1.7, .24, ('#d8c0ff', K2), .75)
+fx_mist(m, 'fx_wall', A(0, -1.25, .75), 1.25, 13, 6, (K0, K2, K3), .95, .85)
+
+# ---------------------------------------------------------------- moves
 
 
-def plume(t):
-    v = t.z / t.z.max()
-    t.paint(t.ramp(v, [(0, D2), (.35, '#8f5ad8'), (.6, C1), (1, C2)]))
-    t.shade(.30, smoothstep(np.abs((((t.z - np.abs(t.x) * .9) / .070) % 1) - .5) * 2, .70, .95), D0)
-    gilt(t, t.band(t.x, 0, .018))
-
-
-m.add(g.brush(plume), 'hand.R')
-
-# ---------------------------------------------------------------- effects and moves
-HIT = 32
-C_ = A(0, -.9, 1.1); END = A(0, -6.0, 1.2)
-DR = []
-for i in range(5):
-    n = fx_bone(m, f'fx_drop{i}', C_); DR.append(n); s = (1.25, .85, .85, .7, .7)[i]; q = np.linspace(0, 1, 11)
-    g = tube(C_ + np.stack([.03 * sin(q * 7), -.16 * s + q * .85 * s, 0 * q], 1), list(.135 * s * np.sin(pi * np.clip(q * .84 + .10, 0, 1)) ** .8 * (1 - q) ** .7 * (q > 0)), 12, 1, sharp=180)
-    g.col[:, :3] = ramp([(0, D3), (.3, D2), (1, INKV)], smoothstep(g.v[:, 1], C_[1] - .15, C_[1] + .5)); g.col[:, 3] = .97
-    m.add(g.use('fx'), n)
-fx_drops(m, 'fx_splat', END, 15, 1.2, .085, 3, (INKV, D2))
-fx_mist(m, 'fx_burst', END, .95, 8, 5, (INKV, D1, D2), .9, .5)
-fx_star(m, 'fx_star', END, A(0, .8, .5), .85, .8)
-fx_ring(m, 'fx_ring', END * [1, 1, 0] + UP * .04, UP, 1.15, .2, (D3, D1), .8)
-fx_ring(m, 'fx_pool', (0, .05, .03), UP, 1.05, .16, (A2, D2), .7)
-fx_star(m, 'fx_ward', A(0, -.95, 1.0), A(0, -1, .2), .80, .8)
-fx_drops(m, 'fx_up', A(0, .02, .8), 10, .75, .05, 6, (INKV, D2), (0, 0, .6))
-
-
-def P_(lean=0, rise=0, tw=0, head=(0, 0, 0), L=None, R=None, sq=1.0, book=None, y=0):
-    P = {'b1': dict(rot=(lean * .4, 0, tw * .3), loc=(0, y, rise), scale=(1 / sq ** .5, sq, 1 / sq ** .5)), 'b2': (lean * .4, 0, tw * .4), 'b3': (lean * .3, 0, tw * .3), 'head': head}
-    for s, v in (('.L', L), ('.R', R)):
-        for b, r in zip(('arm1', 'arm2', 'hand'), v or ((0, 0, 0),) * 3):
-            P[b + s] = r
-    if book:
-        P['book'] = book
+def P_(a=0, curl=0, side=0, nib=0, tw=0):
+    """a bends the root of the wave (+ forward), curl the crest."""
+    s = (.7, 1.0, 1.0)
+    P = {B[i + 1]: (a * s[i], side * s[i], tw * .3) for i in range(3)}
+    P.update({b: (curl, side * .5, tw * .2) for b in B[4:]}); P['nib'] = (nib, 0, 0)
     return P
 
 
-m.stance({'arm1.L': (0, 16, 0), 'arm2.L': (0, 0, 20), 'head': (4, 0, 0)})
-m.move('idle', 84, {0: P_(), 28: P_(-3, .02, 6, (0, 8, 10), ((0, -8, 0), (0, 0, -20), (0, 0, 0)), sq=1.05), 56: P_(3, -.01, -6, (0, -8, -10), sq=.97), 84: P_()}, None, (), loop=True, step=3)
-TH = ((0, -58, 40), (0, 0, 30), (0, 0, 0)); TF = ((0, 10, 78), (0, 0, -10), (30, 0, 0))
-K = {0: P_(), 11: P_(14, -.16, -20, (-6, 0, 10), sq=.80), 21: P_(-26, .16, -34, (12, 0, 26), ((0, -30, -30), (0, 0, -30), (0, 0, 0)), ((30, 60, -50), (-40, 0, 0), (0, 0, 0)), 1.16), 26: P_(-28, .18, -36, (12, 0, 28), ((0, -32, -30), (0, 0, -30), (0, 0, 0)), ((34, 64, -54), (-40, 0, 0), (0, 0, 0)), 1.18),
-     30: P_(34, .02, 30, (-18, 0, -22), ((0, 10, 40), (0, 0, 0), (0, 0, 0)), ((-20, 10, 60), (20, 0, 0), (30, 0, 0)), 1.05), 40: P_(30, 0, 26, (-16, 0, -20), ((0, 10, 36), (0, 0, 0), (0, 0, 0)), ((-18, 10, 54), (18, 0, 0), (26, 0, 0))), 52: P_(4, -.05, 4, sq=.92), 66: P_()}
-for i, n in enumerate(DR):
-    b = 2 * pi * i / 5 + .4; o = A(.55 * cos(b), 0, .40 * sin(b)) * (i > 0); st = 27 + i
-    show(K, n, (st, .25, (0, .3, .4)), (st + 2, 1.0, tuple(o * .8 + A(0, -.8, .25))), (HIT + i - 1, 1.1, tuple(o * .5 + A(0, -4.8, .1))), (HIT + 1 + i, 0, tuple(A(0, -5.0, .1))))
-show(K, 'fx_splat', (HIT, .2), (HIT + 6, 1.0), (HIT + 13, 1.12, (0, 0, -.35)), (HIT + 17, 0, (0, 0, -.6)))
-show(K, 'fx_burst', (HIT, .3), (HIT + 6, 1.0), (HIT + 14, 1.1), (HIT + 18, 0)); show(K, 'fx_ring', (HIT + 1, .2), (HIT + 8, 1.05), (HIT + 12, 1.2), (HIT + 15, 0)); show(K, 'fx_star', (HIT + 1, .2), (HIT + 6, 1.0), (HIT + 11, 1.1), (HIT + 14, 0))
-m.move('attack', 66, K, None, (), hit=HIT)
-IN = P_(0, -.07, 0, (4, 0, 0), ((0, 52, 40), (0, 0, 60), (0, 0, 0)), ((0, -52, -40), (0, 0, -60), (0, 0, 0)), .36)          # back into the bottle up to the eyes
-I2 = P_(0, -.10, 0, (6, 0, 0), ((0, 52, 40), (0, 0, 60), (0, 0, 0)), ((0, -52, -40), (0, 0, -60), (0, 0, 0)), .32, dict(loc=(0, .10, 0)))
-K = {0: P_(), 5: P_(-6, .06, sq=1.10), 12: IN, 26: IN, 30: I2, 38: IN, 46: IN, 54: P_(-8, .08, sq=1.12), 64: P_()}
-show(K, 'fx_ward', (9, .3, (0, .3, -.3)), (15, 1.0, (0, 0, -.3)), (27, .97, (0, 0, -.3)), (31, 1.1, (0, 0, -.3)), (38, 1.0, (0, 0, -.3)), (46, 1.0, (0, 0, -.3)), (53, 0, (0, 0, -.3))); show(K, 'fx_pool', (9, .3), (16, 1.0), (46, 1.05), (55, 0)); show(K, 'fx_up', (47, .3), (53, 1.0), (59, 1.1, (0, 0, -.2)), (63, 0, (0, 0, -.4)))
-m.move('defend', 64, K, None, (), guard=(12, 47))
-Z = P_(0, -.62, 0, (0, 0, 0), ((0, 60, 40), (0, 0, 60), (0, 0, 0)), ((0, -60, -40), (0, 0, -60), (0, 0, 0)), .30); Z['head'] = dict(rot=(0, 0, 0), scale=.35)
-Z['hand.R'] = dict(rot=(0, 0, 0), scale=.02); Z2 = {**Z, 'glass': (0, 0, 8)}; Z3 = {**Z, 'glass': (0, 0, -8)}
-TA = P_(-14, .24, 0, (10, 0, 0), ((0, -60, -20), (0, 0, -30), (0, 0, 0)), ((0, 60, 20), (0, 0, 30), (0, 0, 0)), 1.25); TA['head'] = dict(rot=(10, 0, 0), scale=1.0); TA['hand.R'] = dict(rot=(0, 0, 0), scale=1.0)
-K = {0: Z, 10: Z, 14: Z2, 18: Z3, 22: Z, 32: TA, 42: P_(6, -.05, 0, (-4, 0, 0), sq=.92), 60: P_()}
-show(K, 'fx_up', (22, .3), (30, 1.15), (38, 1.25, (0, 0, -.15)), (43, 0, (0, 0, -.4))); show(K, 'fx_pool', (2, .3), (14, 1.0), (32, 1.25), (38, 0))
-m.move('summon', 60, K, None, ())
+m.stance(P_(0, 0, 0, 0))
+SOFT = [dict(bones=B[2:], w=.34, gain=.4, amp=1.4, phase=.3, most=7)]
+m.move('idle', 90, {0: P_(), 22: P_(-2, 1.5, 2.2), 45: P_(-3.5, 4, 0, 3), 68: P_(-1, 1.5, -2.2), 90: P_()}, None, SOFT, loop=True, step=3)
+K = {0: P_(), 14: P_(-13, -8, 0, -10), 23: P_(-16, -10, 0, -16), 30: {**P_(11, 1, 0, 6), 'pool': dict(scale=(1.06, 1, 1.06))}, 34: P_(12, 1, 0, 0), 46: P_(8, 1, 0, 2), 58: P_(-2, 0), 72: P_()}
+show(K, 'fx_cut', (26, .4, (0, .5, .6), (-30, 0, 0)), (30, 1.0, (0, 0, 0), (0, 0, 0)), (34, 1.1, (0, -.3, -.2), (14, 0, 0)), (39, 0, (0, -.5, -.3), (20, 0, 0)))
+for i, n in enumerate(SH):
+    o = A((i - 1.5) * .28, 0, .22 * (i % 2))
+    show(K, n, (28 + i, .3, tuple(o)), (31 + i, 1.0, tuple(o * 1.4 + A(0, -1.6, .15))), (HIT + i, 1.1, tuple(o + A(0, -4.0, -.1))), (HIT + 2 + i, 0, tuple(A(0, -4.3, -.2))))
+show(K, 'fx_splash', (HIT, .2), (HIT + 6, 1.0), (HIT + 13, 1.12, (0, 0, -.25)), (HIT + 18, 0, (0, 0, -.5))); show(K, 'fx_ring', (HIT + 1, .2), (HIT + 9, 1.05), (HIT + 15, 1.2), (HIT + 19, 0))
+show(K, 'fx_star', (HIT, .2, (0, 0, 0), (0, 0, 0)), (HIT + 6, 1.0, (0, 0, 0), (0, 24, 0)), (HIT + 13, 1.05, (0, 0, 0), (0, 44, 0)), (HIT + 17, 0, (0, 0, 0), (0, 55, 0)))
+m.move('attack', 72, K, None, SOFT, hit=HIT)
+G_ = {**P_(-1, 5, 0, 16), 'w1': dict(rot=(-1, 0, 0), scale=(1.14, 1.06, 1.06)), 'pool': dict(scale=(1.10, 1, 1.10))}      # the wave closes over itself like a shell
+K = {0: P_(), 7: P_(-4, -2), 15: G_, 29: G_, 33: P_(-6, 3, 0, 10), 40: G_, 48: G_, 68: P_()}
+show(K, 'fx_wall', (11, .3, (0, .3, -.4)), (18, 1.0), (32, 1.05), (48, 1.0), (56, 0, (0, .2, -.5))); show(K, 'fx_pool', (9, .3), (17, 1.0), (48, 1.05), (57, 0))
+m.move('defend', 68, K, None, SOFT, guard=(15, 48))
+S_ = lambda s, a=0, c=0, n=0, z=1: {**P_(a, c, 0, n), 'w1': dict(scale=(s, s, s)), 'pool': dict(scale=(z, 1, z))}
+K = {0: {**S_(.02, 20, 20, 0, .03), 'well': dict(rot=(-70, 0, 0), loc=(0, .2, 1.9))}, 9: {**S_(.02, 20, 20, 0, .03), 'well': dict(rot=(-75, 0, 0), loc=(0, 0, .16))}, 16: {**S_(.03, 20, 20, 0, .08), 'well': dict(rot=(4, 0, 0))}, 20: {'well': dict(rot=(-3, 0, 0))}, 24: {**S_(.10, 20, 18, 0, .75), 'well': dict(rot=(0, 0, 0))},
+     37: S_(.92, -14, -8, -10, 1.08), 46: S_(1.04, 4, 2, 8, 1.0), 57: S_(1, -3, 0, 0), 72: S_(1)}
+show(K, 'fx_pool', (20, .3), (32, 1.0), (42, 1.15), (48, 0)); show(K, 'fx_splash', (24, .2, (0, 6.0, -.6)), (33, .85, (0, 6.0, -.4)), (41, .95, (0, 6.0, -.7)), (46, 0, (0, 6.0, -1.0)))
+m.move('summon', 72, K, None, SOFT)
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='idle', frame=28, yaw=24, pitch=5, zoom=.92), ao_tint='#2c1a55', soft=1)
+    m.finish(card=dict(clip='idle', frame=0, yaw=60, pitch=3, zoom=1.0), ao_tint='#2c1a55', soft=1)

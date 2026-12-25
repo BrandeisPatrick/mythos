@@ -5,19 +5,19 @@ import sys
 sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', q) for q in ('decks', '')]
 from sports_things import *
 
-c = Thing('jabberclaw', 'Jabberclaw, Bell of the First Round', H=2.9, role='small', attribute='EARTH', level=3, atk=1300, defense=1900, accent='#ffd27a', range='melee', reach=3.5,
+c = Thing('jabberclaw', 'Jabberclaw, Bell of the First Round', H=2.9, role='small', attribute='EARTH', level=3, atk=1300, defense=1900, accent='#f47b20', range='melee', reach=3.5,
           lore='The gym was sold, the lights went out, and nobody took the ring down. It still rings for the first round every night, and it has never had to ring for the second.')
 c.bone('body', (0, 0, .30), (0, 0, .7), 'root')
 B, PX, TOP = 1.20, 1.02, .46                                                 # half the platform, where the posts stand, height of the canvas
 
 
 def skirt(t):
-    navy(t)
+    lacquer(t)
     x = np.abs(t.n[:, 0]) > np.abs(t.n[:, 1])
     u = np.where(x, t.wy, t.wx)
     side = np.maximum(np.abs(t.n[:, 0]), np.abs(t.n[:, 1])) > .7
     k = np.cos(u / .15 * 2 * np.pi)
-    t.shade(.35, smoothstep(k, .2, -.9) * side, NV_LO).raise_(.010, k * side)
+    t.shade(.35, smoothstep(k, .2, -.9) * side, LQ_LO).raise_(.010, k * side)
     e = t.soft(.058 - np.abs(((u / .30) % 1) - .5) * .30 * 1.0 - np.abs(t.wz - .21) * .55) * side
     ivory(t, e)
     gold(t, np.maximum(t.band(t.wz, .055, .035), t.band(t.wz, .365, .025)) * side)
@@ -29,13 +29,13 @@ def canvas(t):
     r = np.hypot(x, y)
     n = t.noise(.07, 4, 2)
     t.paint(t.ramp(n * .2 + .5, [(0, '#c5b69e'), (1, IV_HI)])).raise_(.003, np.sin(x * 260) * np.sin(y * 260))
-    navy(t, t.soft(.60 - r))
+    lacquer(t, t.soft(.60 - r))
     gold(t, np.maximum(t.soft(.014 - np.abs(r - .60)), t.soft(.008 - np.abs(r - .645))))
     a = np.arctan2(x, -y)
     s = np.abs((a / (2 * np.pi) * 8) % 1 - .5) * 2
     gold(t, t.soft(.16 + .32 * np.clip(s - .5, 0, .5) * 2 - r))
     e = np.minimum(1.06 - np.abs(x), 1.06 - np.abs(y))
-    orange(t, t.soft(.030 - np.abs(e - .02)))
+    lacquer(t, t.soft(.030 - np.abs(e - .02)))
     t.shade(.35, smoothstep(.16 - e, 0, .16), '#5a3a4a').shade(.4, t.hollow, '#3a2038')
 
 
@@ -45,16 +45,16 @@ put(c, firm(block((2.26, 2.26, .05), 1., .014, 1), 3).move(0, 0, TOP + .003), ca
 
 # ---------------------------------------------------------------- posts and pads
 for i, (x, y) in enumerate(((1, -1), (1, 1), (-1, 1), (-1, -1))):
-    col = orange if i % 2 == 0 else navy
+    col = lacquer if i % 2 == 0 else ivory
     at_ = A(x * PX, y * PX, 0)
     put(c, lathe([(0, TOP), (.115, TOP), (.12, TOP + .05), (.072, TOP + .10), (.066, 1.62), (.10, 1.66), (.105, 1.74), (.06, 1.80), (.0, 1.81)], 20, 1, 50).move(*at_), solid(gold), 'body', 'metal')
     q = -unit(A(x, y, 0))
 
     def pad(t, col=col):
-        hide(t, *(((OR_LO, OR, OR_HI),) if col is orange else ((NV_LO, NV, NV_HI),)))
+        hide(t, *(((LQ_LO, LQ, LQ_HI),) if col is lacquer else ((IV_LO, IV, IV_HI),)))
         k = np.abs(((t.wz - .60) / .30) % 1 - .5) * .30
-        t.shade(.6, t.soft(.008 - k), '#1a0810').raise_(.014, smoothstep(k, 0, .06))
-        ivory(t, np.maximum(t.band(t.wz, .66, .035), t.band(t.wz, 1.49, .035)))
+        t.shade(.6, t.soft(.008 - k), '#4a1810').raise_(.014, smoothstep(k, 0, .06))
+        (ivory if col is lacquer else lacquer)(t, np.maximum(t.band(t.wz, .66, .035), t.band(t.wz, 1.49, .035)))
         light(t, .8, '#2a1030', .7, .10)
     g = tube([(0, 0, .58), (0, 0, .62), (0, 0, 1.08), (0, 0, 1.53), (0, 0, 1.57)], [(.13, .085), (.165, .115), (.165, .115), (.165, .115), (.13, .085)], 20, 3, cap='flat', up=tuple(q), sharp=60)
     put(c, g.move(*(at_ + q * .10)), pad, 'body', 'skin')
@@ -66,7 +66,7 @@ SIDE = [((0, -1, 0), 'f'), ((1, 0, 0), 'l'), ((0, 1, 0), 'b'), ((-1, 0, 0), 'r')
 def rope(t):
     k = np.round((t.wz - .84) / .25)
     ivory(t)
-    navy(t, (k == 1) * 1.)
+    lacquer(t, (k == 1) * 1.)
     a = np.arctan2(t.wz - .84 - k * .25, np.where(np.abs(t.n[:, 0]) > np.abs(t.n[:, 1]), t.n[:, 0], t.n[:, 1]))
     u = np.where(np.abs(t.wx) > .99, t.wy, t.wx)
     w = np.abs((u / .075 + a / (2 * np.pi)) % 1 - .5) * 2
@@ -89,7 +89,7 @@ for n, s in SIDE:
 for x, y in ((1, 1), (1, -1)):
     P = [A(x * PX, y * PX, 1.74), A(x * PX * 1.02, y * PX * 1.02, 2.10), A(x * .80, y * .80, 2.52), A(x * .40, y * .40, 2.76), A(0, 0, 2.83)]
     P = P + [p * A(-1, -1, 1) for p in P[-2::-1]]
-    put(c, tube(P, [(.055, .070)] * 9, 8, 4, up=(x, -y, 0), sharp=60), lambda t: (navy(t), gold(t, t.soft(.030 - np.abs((t.z % .55) - .27))), shine(t, .9)), 'body', 'metal')
+    put(c, tube(P, [(.055, .070)] * 9, 8, 4, up=(x, -y, 0), sharp=60), lambda t: (lacquer(t), gold(t, t.soft(.030 - np.abs((t.z % .55) - .27))), shine(t, .9)), 'body', 'metal')
 put(c, lathe([(0, 2.72), (.13, 2.73), (.17, 2.80), (.13, 2.90), (.05, 2.95), (.035, 3.06), (.075, 3.13), (.05, 3.21), (0, 3.24)], 28, 3, 180), solid(gold), 'body', 'metal')
 HB = A(0, 0, 2.74)
 c.bone('bell', HB, HB - A(0, 0, .5), 'body')
@@ -101,7 +101,7 @@ def bell(t):
     a, r = np.arctan2(t.wx, -t.wy), np.hypot(t.wx, t.wy)
     for z, w in ((1.70, .025), (1.76, .012), (2.18, .020), (2.23, .010)):
         t.paint(BRASS_HI, t.band(t.wz, z, w)).raise_(.008, t.band(t.wz, z, w))
-    navy(t, t.band(t.wz, 1.90, .15))
+    lacquer(t, t.band(t.wz, 1.90, .15))
     u = ((a / (2 * np.pi) * 12) % 1 - .5) * 2 * np.pi / 12 * r
     gold(t, t.soft(.055 - np.abs(u) * .9 - np.abs(t.wz - 1.90)))
     gold(t, np.maximum(t.band(t.wz, 1.815, .014), t.band(t.wz, 1.985, .014)))

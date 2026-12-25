@@ -21,7 +21,7 @@ No retelling of the known heroes and no people.
 | --- | --- | --- | --- | --- |
 | tholodon | a round temple and nothing else: steps, twelve columns, a light in a bronze cage, a crown on the roof; twelve gates close when it defends | 3, 1000 / 2100 | a wall | sphyrra |
 | strixaspis | owl whose face is a shield, on an Ionic capital | 4, 1600 / 1500 | a disc with a crest; swoops | gargolet |
-| aurippos | winged horse, rearing | 4, 1800 / 1200 | wide wings; quick attacker | zephrax |
+| aurippos | a winged horse that breaks out of a raw block of marble: in front it leaps, behind it is still uncut stone, a seam of gold between | 4, 1800 / 1200 | wide wings; quick attacker | zephrax |
 | amphorax | octopus in a painted amphora, turned over; the potter's eyes are its eyes | 5, 2100 / 2200 | a jar on eight arms | vipera |
 | trileon | lion of three broken statues: marble, column drum, olive bronze | 5, 2200 / 2000 | a mane and a drum; leaps | hoplyon |
 | asterax | the labyrinth itself: three square walls of marble round a shaft of light, two huge bronze horns out of its sides; the walls rise, the horns gore | 6, 2500 / 1900 | wide horns, wide axe | gorrath |

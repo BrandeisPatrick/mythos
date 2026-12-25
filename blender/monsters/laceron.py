@@ -1,10 +1,10 @@
-"""Laceron, Hound of the Last Lap: a bobsleigh built as a battering ram. A hull of night blue lacquer on two long steel runners, a golden spearhead with four wings for a bow, an empty cockpit of orange leather, and a rocket at the stern. Its boast: it only knows the straight line."""
+"""Laceron, Hound of the Last Lap: a bobsleigh built as a battering ram. A hull of orange lacquer on two long steel runners, a golden spearhead with four wings for a bow, an empty cockpit of ivory leather, and a rocket at the stern. Its boast: it only knows the straight line."""
 import os
 import sys
 sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', q) for q in ('decks', '')]
 from sports_things import *
 
-c = Thing('laceron', 'Laceron, Hound of the Last Lap', H=1.7, role='small', attribute='WIND', level=4, atk=1800, defense=1100, accent='#ffd27a', range='melee', reach=3.4,
+c = Thing('laceron', 'Laceron, Hound of the Last Lap', H=1.7, role='small', attribute='WIND', level=4, atk=1800, defense=1100, accent='#f47b20', range='melee', reach=3.4,
           lore='They built it for the last lap and took the brake out to save weight. It has won every race since, and has not come back from one of them yet.')
 c.bone('body', (0, .1, .55), (0, .1, .95), 'root')
 
@@ -54,7 +54,7 @@ def hull(t):
     x, y, z = t.wx, t.wy, t.wz
     ax = np.abs(x)
     zc, hw, hh = (np.interp(y, Q[:, 0], Q[:, i]) for i in (1, 2, 3))
-    navy(t)
+    lacquer(t)
     top = t.n[:, 2]
     s1 = t.soft(.085 - .02 * y - np.abs(x)) * (z > zc) * (y < .1)               # one ivory stripe over the bow, one along each flank that rises to the stern
     ivory(t, s1)
@@ -63,9 +63,9 @@ def hull(t):
     fl = (ax > hw * .55) * 1.
     ivory(t, t.soft(.055 * np.clip((y + 1.35) * 1.2, 0, 1) - np.abs(e)) * fl)
     gold(t, t.soft(.008 - np.abs(np.abs(e) - .076 * np.clip((y + 1.35) * 1.2, 0, 1))) * fl * (y > -1.3))
-    orange(t, t.soft(.018 - np.abs(e - .125)) * fl * t.soft(y + .2) * t.soft(1.35 - y))
+    dark(t, t.soft(.018 - np.abs(e - .125)) * fl * t.soft(y + .2) * t.soft(1.35 - y))
     for q in (-1.02, -.30, 1.34):                                             # joints of the plates with rivets
-        t.shade(.6, t.soft(.006 - np.abs(y - q)), '#05070f').raise_(-.006, t.soft(.008 - np.abs(y - q)))
+        t.shade(.6, t.soft(.006 - np.abs(y - q)), '#3a0e06').raise_(-.006, t.soft(.008 - np.abs(y - q)))
         a = np.arctan2(x / hw, (z - zc) / hh) * 7
         gold(t, t.soft(.012 - np.hypot(y - q - .040, ((a / np.pi * 2) % 1 - .5) * .11)))
     shine(t, .72)
@@ -76,9 +76,9 @@ put(c, skin_(V), hull, 'body', 'bone')
 
 
 def tub(t):
-    hide(t, ('#4a1808', '#b04a16', '#e88a3c'), .025)
+    hide(t, (IV_LO, IV, IV_HI), .025)
     k = np.abs((t.wy / .16) % 1 - .5) * .16
-    t.shade(.6, t.soft(.010 - k), '#2a0a08').raise_(.014, smoothstep(k, 0, .06))
+    t.shade(.6, t.soft(.010 - k), '#6a4a48').raise_(.014, smoothstep(k, 0, .06))
     t.shade(.6, smoothstep(.95 - t.wz, .0, .5), '#1a0810')
 
 
@@ -104,7 +104,7 @@ for deg in (0, 90):                                                           # 
     g = fresh(plate(o, .05, .055, rings=4, res=2).rot(-90, 0, 0))
     g.v[:, 0] *= .92 if deg else 1.
     put(c, g.rot(0, deg, 0).move(0, 0, .64), blade, 'body', 'metal')
-put(c, tube([(0, -.9, .645), (0, -1.3, .64), (0, -1.8, .64), (0, -2.50, .64)], [.30, .20, .10, .012], 20, 4, sharp=180), lambda t: (navy(t), ivory(t, t.soft(.05 - np.abs((t.wy + 1.35) % .5 - .25) + .02) * 0.), gold(t, t.band(t.wy, -1.42, .05)), gold(t, t.soft(-1.95 - t.wy)), shine(t, .9)), 'body', 'metal')
+put(c, tube([(0, -.9, .645), (0, -1.3, .64), (0, -1.8, .64), (0, -2.50, .64)], [.30, .20, .10, .012], 20, 4, sharp=180), lambda t: (lacquer(t), ivory(t, t.soft(.05 - np.abs((t.wy + 1.35) % .5 - .25) + .02) * 0.), gold(t, t.band(t.wy, -1.42, .05)), gold(t, t.soft(-1.95 - t.wy)), shine(t, .9)), 'body', 'metal')
 g = lathe([(.40, -.10), (.44, -.07), (.44, .07), (.40, .10), (.30, .10), (.30, -.10), (.40, -.10)], 40, 1).rot(90, 0, 0).scale(.88, 1, .74).move(0, -1.02, .655)
 put(c, g, solid(gold), 'body', 'metal')
 
@@ -141,7 +141,7 @@ for i, x in enumerate((.56, -.56)):                                          # t
     c.bone(f'fx_line{i}', (x, 0, .02), (x, 0, .3), 'root')
     v = [(x + u * w, y, .025) for y, w in ((0, .05), (3.2, .11)) for u in (-1, 0, 1)]
     g = Geo(np.array(v, float), [(0, 1, 4, 3), (1, 2, 5, 4)], np.array([(1, 1, 1, a) for a in (0, .95, 0, 0, 0, 0)], float), mat='fx')
-    c.add(g.use('fx:#cfeaff').paint('#cfeaff'), f'fx_line{i}')
+    c.add(g.use('fx:#cfeaff').paint('#ffe9c8'), f'fx_line{i}')
 c.ready()
 
 b = lambda y=0, x=0, z=0, r=0, up=0: {'body': dict(rot=(x, r, z), loc=(0, y, up))}

@@ -18,9 +18,9 @@ def arm(k, e, w, b):
     E_ = SH[k] + V3(*e)
     W_ = E_ + V3(*w)
     return E_, W_, unit(b)
-ARM = {'.UL': arm('.UL', (.40, -.34, .20), (-.02, -.54, -.10), (-.22, -1., -.06)), '.UR': arm('.UR', (-.44, .10, .36), (.06, -.20, .52), (.30, -.92, .02)),
-       '.LL': arm('.LL', (.50, .24, .10), (.30, -.10, -.46), (.42, -.55, -.62)), '.LR': arm('.LR', (-.20, .06, -.50), (-.06, .06, -.54), (-.42, .86, -.14))}
-BL = 1.26
+ARM = {'.UL': arm('.UL', (.42, -.26, .24), (.26, -.38, .26), (.82, -.42, .42)), '.UR': arm('.UR', (-.46, .04, .32), (-.02, -.22, .52), (-.50, -.40, .78)),      # the four blades stand like a star
+       '.LL': arm('.LL', (.50, .16, .02), (.32, -.20, -.42), (.66, -.36, -.62)), '.LR': arm('.LR', (-.34, .02, -.42), (-.24, -.06, -.46), (-.90, -.34, -.24))}
+BL = 1.58
 m.bone('root', (0, 0, 0), (0, 0, .25))
 m.bone('body', PEL, at(0, 0, .5), 'root')
 m.bone('head', NECK, HO, 'body')
@@ -97,7 +97,7 @@ for k, (E_, W_, b) in ARM.items():
     m.add(ring(.115, .010, 26, 8).aim(W_ - b * .030, b).use('metal').brush(lambda t: iron(t, .2, 2.8, BRASS)), 'sword' + k)
     P = W_ + b * .02
     pth = [P, P + b * BL * .3, P + b * BL * .7 - dn * .012, P + b * BL - dn * .05]
-    long_blade(m, 'sword' + k, pth, [.034, .040, .030, 0], dn if abs(dn[2]) > .3 else side, .2, 2.8, .16, 4, (.02, .66), 1.1)
+    long_blade(m, 'sword' + k, pth, [.050, .060, .046, 0], unit(V3(0, -.78, .62) - b * (V3(0, -.78, .62) @ b)), .2, 2.8, .16, 4, (.02, .66), 1.1)
     TIP[k] = pth[-1]
 
 # ---- legs that only just reach the floor
@@ -199,4 +199,4 @@ m.act('hit', 42, move={'body': dict(loc={0: Z, 5: (0, .34, .02), 15: (0, .18, -.
 m.act('defeat', 92, move={'body': dict(loc={0: Z, 10: (0, 0, .08), 24: Z, 40: (0, -.10, -1.02), 44: (0, -.10, -.96), 48: (0, -.12, -1.04)}, rot={0: Z, 10: (-12, 0, 0), 24: (0, 14, 0), 40: (34, 6, 0), 50: (40, 4, 0)})}, cut={'UL': 7, 'LL': 11, 'LR': 14, 'UR': 18, 'knee': 20, 'head': 22, 'back': 27}, grip={'*': {0: 1, 6: 1, 24: .03}, 'arm1.UL': {0: 1, 6: 1, 9: .03}, 'arm2.UL': {0: 1, 6: 1, 9: .03}}, end=False)
 
 if __name__ == '__main__':
-    m.finish(ao=.45, ao_tint='#0a0612', card=dict(clip='idle', frame=20, yaw=18, pitch=-8, zoom=1.45, fov=40), soft=0)
+    m.finish(ao=.45, ao_tint='#0a0612', card=dict(clip='idle', frame=8, yaw=6, pitch=-4, zoom=1.12, fov=40), soft=0)

@@ -1,4 +1,5 @@
-"""Sports, fourth round: sport as grand things and machines. No eyes, no limbs; each has one outline and one boast. Navy, ivory, gold, real leather, wood and steel, one light.
+"""Sports, fourth round: sport as grand things and machines. No eyes, no limbs; each has one outline and one boast. Deep orange lacquer (the colour of the deck), ivory, gold, real leather, wood and steel,
+one warm white light; navy only as a thin line.
 Built on the workshop of clockwork.py (board, fresh, join, gears, light, moves); here are the colours and parts these things share.
 
     from sports_things import *
@@ -7,9 +8,8 @@ Built on the workshop of clockwork.py (board, fresh, join, gears, light, moves);
 from clockwork import *
 
 IV_LO, IV, IV_HI = '#8b7c80', '#d9ccb4', '#fbf3e0'
-NV_LO, NV, NV_HI = '#0b0e28', '#1b2550', '#46609f'
+LQ_LO, LQ, LQ_HI = '#7c2a0b', '#c9561a', '#f59a50'                    # the colour of the deck: deep warm orange lacquer
 LE_LO, LE, LE_HI = '#3c1712', '#7a3a20', '#b9683a'
-OR_LO, OR, OR_HI = '#8a3208', '#dd6a1c', '#ffb060'
 PHI = (1 + 5 ** .5) / 2
 ICO = np.array([unit(q) for a in (1, -1) for b in (PHI, -PHI) for q in ((0, a, b), (a, b, 0), (b, 0, a))])
 
@@ -33,7 +33,7 @@ class Thing(Clock):
             card = dict(card, size=300)
         super().finish(card=card, **kw)
 
-    def comet(s, n='fx_comet', r=.42, L=3.0, cols=('#fff0c0', '#ffe6a8', '#9cc4ff')):
+    def comet(s, n='fx_comet', r=.42, L=3.0, cols=('#fff0c0', '#ffe6a8', '#ffb070')):
         """A ball of light that flies towards -y with its tail behind it. Modelled in the origin."""
         s.bone(n, (0, 0, 0), (0, 0, .4), 'root')
         s.add(ball(r, 20, 12).use('fx:' + cols[0]).paint('#fffbe8', .95), n)
@@ -75,16 +75,17 @@ def ivory(t, m=1.):
     return t.paint(t.ramp(t.n[:, 2] * .8, [(-1, IV_LO), (0, IV), (1, IV_HI)]), m)
 
 
-def navy(t, m=1.):
-    return t.paint(t.ramp(t.n[:, 2] * .85 - t.n[:, 1] * .25, [(-1, NV_LO), (.05, NV), (.75, '#2c3f7c'), (1.1, NV_HI)]), m)
+def lacquer(t, m=1.):
+    return t.paint(t.ramp(t.n[:, 2] * .85 - t.n[:, 1] * .25, [(-1, LQ_LO), (.05, LQ), (.75, '#e06a1c'), (1.1, LQ_HI)]), m)
 
 
-def orange(t, m=1.):
-    return t.paint(t.ramp(t.n[:, 2] * .85, [(-1, OR_LO), (.05, OR), (1.1, OR_HI)]), m)
+def dark(t, m=1.):
+    """Navy, only for a thin line or a small sign."""
+    return t.paint(t.ramp(t.n[:, 2] * .85, [(-1, '#0b0e28'), (.05, '#1b2550'), (1.1, '#46609f')]), m)
 
 
 def iron(t, m=1.):
-    return t.paint(t.ramp(t.n[:, 2] * .8 - t.n[:, 1] * .3, [(-1, '#171b2e'), (0, '#3a4564'), (1, '#9aa8cc')]), m)
+    return t.paint(t.ramp(t.n[:, 2] * .8 - t.n[:, 1] * .3, [(-1, '#1d181b'), (0, '#4a4143'), (1, '#b8a89f')]), m)
 
 
 def hide(t, cols=(LE_LO, LE, LE_HI), size=.022):
@@ -98,7 +99,7 @@ def oak(t, along='z', seed=0):
     return walnut(t, along, .8, seed, None, '#4a1c14', '#8a4526', '#c47a42')
 
 
-shine = lambda t, low=.72: light(t, low, '#1c0e4a', .7, .06)
+shine = lambda t, low=.72: light(t, low, '#5a1408', .7, .06)
 
 
 def solid(fn, low=.74):
