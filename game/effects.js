@@ -18,7 +18,7 @@ export const EFFECTS = Object.fromEntries(Object.entries({
   jabberclaw: 'main twice 0 life 500', fairquill: 'fall burn 600', volanta: 'come past', laceron: 'stand double', bullmitt: 'win draw 1', blitzhorn: 'stand pierce', courtoise: 'stand hard', stadiodon: 'stand aura 200',
   // Myth
   gargolet: 'fall call 1800', heliandros: 'main tire 0 card', vipera: 'flip kill 2400', gorrath: 'stand hard', solhart: 'stand aura 200', anubrax: 'main kill 2500 life 1000', zephrax: 'stand double', hoplyon: 'stand aura 100', sphyrra: 'flip draw 1', petasyr: 'come draw 1', heliantheon: 'stand aura 300',
-  tholodon: 'stand hard', strixaspis: 'flip tire', aurippos: 'stand double', amphorax: 'flip draw 1', trileon: 'fall call 1800', asterax: 'stand pierce', cerbaros: 'stand dread 200', stylodrax: 'main tire 0 rest',
+  tholodon: 'fall draw 1', strixaspis: 'flip tire', aurippos: 'stand double', amphorax: 'flip draw 1', trileon: 'fall call 1800', asterax: 'stand pierce', cerbaros: 'stand dread 200', stylodrax: 'main tire 0 rest',
   // Undead
   skullip: 'stand double', ossuard: 'fall raise', cairnhound: 'stand lord 300', threnold: 'stand toll 400', umbrisse: 'come drop', foliander: 'flip token 2', loamund: 'come token 2', obsequia: 'main kill 2000 give', necrolance: 'turn token 1', mothilde: 'fall raise', selvedine: 'stand double', catafalco: 'stand lord 300', threnumbra: 'turn token 1',
   // Puppet
@@ -101,8 +101,8 @@ export const DO = {
   row: (d, p, n, m, z, x, at) => { const l = at === undefined ? d.behind(1 - p).slice(0, n) : [at]; return l.length ? d.blow(1 - p, l) : []; },
   kill: (d, p, n, m, z, x, at) => { const t = best(d, p, at, n); return t < 0 ? [] : [d.destroy(1 - p, t, 'effect')]; },
   return: (d, p, n, m, z, x, at) => { const t = best(d, p, at); return t < 0 ? [] : [d.bounce(1 - p, t)]; },
-  call: (d, p, n) => { const s = d.side[p], i = d.free(p) === undefined ? -1 : s.deck.findIndex((c) => c.type === 'monster' && !d.tier(c) && d.info(c).atk <= n); return i < 0 ? [] : [d.rise(p, s.deck.splice(i, 1)[0], 'def', 'deck')]; },
-  raise: (d, p, n, m) => { const g = d.side[p].grave, i = d.free(p) === undefined ? -1 : g.reduce((b, c, q) => (c.type === 'monster' && c.id !== m?.id && !d.tier(c) && (b < 0 || d.info(c).defense > d.info(g[b]).defense) ? q : b), -1); return i < 0 ? [] : [d.rise(p, g.splice(i, 1)[0], 'def', 'grave')]; },
+  call: (d, p, n) => d.bid(p, 'deck', n),
+  raise: (d, p, n, m) => d.bid(p, 'grave', undefined, m?.id),
   tire: (d, p, n, m, z, x, at) => { const t = best(d, p, at); if (t < 0) return []; d.side[1 - p].field[t].stuck = p === d.player ? 1 : 2; return [{ e: 'tire', p: 1 - p, z: t }]; },
   weaken: (d, p, n) => { const f = d.side[1 - p].field.filter((m) => m && !m.hidden); for (const m of f) m.plus = (m.plus ?? 0) - n; return f.length ? [{ e: 'boost', p: 1 - p, by: -n }] : []; },
   drop: (d, p) => { const h = d.side[1 - p].hand; if (!h.length) return []; const [card] = h.splice(Math.floor(d.rnd() * h.length), 1); d.side[1 - p].grave.push(card); return [{ e: 'drop', p: 1 - p, card }]; },
