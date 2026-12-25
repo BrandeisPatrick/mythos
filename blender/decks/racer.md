@@ -1,6 +1,6 @@
 # Racer: the team NOXARO, flying race cars of the future, every one alive
 
-**State on 25 December: the owner is choosing.** The files of the eight slugs are the **wheeled** cars (`racer.webp`). The finished **flying** fleet described
+**State on 25 December:** the **flying** fleet of the future is in the game (`racer.webp`). The steampunk sisters coppermane and brassara wait for the owner's choice (`racer_choice.webp`); the older wheeled cars are only in the history (460e3ed).
 below is kept in commit `101303e6` (`racer_flying.webp`); this puts it in place:
 `git checkout 101303e6 -- $(for s in kartouche gravelope monopard driftara quartermane endurion behemotor torquebull; do echo blender/monsters/$s.py assets/monsters/$s/$s.json assets/monsters/$s/${s}_art.png assets/monsters/$s/${s}_web.glb; done)`.
 `racer_choice.webp` compares two flying pilots of the same car: driftara of the future and brassara, steampunk. The wheeled cars still say REDLINE, a real product name: if they win, set the word to `TEAM` and rebuild.

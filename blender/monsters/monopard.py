@@ -1,12 +1,12 @@
-"""Monopard, Hunter in the Slipstream: a formula car. A needle of a nose, bare wheels on visible arms, a front wing that opens like a jaw; it lies low like a
-hunting cat and the rosettes on its back are painted in the team's cream.
+"""Monopard, Hunter in the Slipstream: a formula glider. A needle with an open cockpit between four lift rings; the two in front are paws with claws of
+light. It lies low like a hunting cat, with the rosettes of a leopard on its back.
 """
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from racer import *
 
-c = Car('monopard', 'Monopard, Hunter in the Slipstream', yf=-1.08, yr=1.22, track=(.80, .78), R=(.38, .40), wide=(.32, .42), pitch=4, rise=.06, number='7',
+c = Car('monopard', 'Monopard, Hunter in the Slipstream', yf=-1.08, yr=1.22, track=(.92, .86), R=(.30, .38), wide=(.2, .2), pitch=16, rise=.24, fly=True, info_h=(.34, .40), number='7',
         head=-.80, hip=((.24, -.62, .52), (.30, .62, .50)), knee=(.20, .16), attribute='WIND', level=4, atk=1900, defense=800, reach=3.8,
         lore='It hunts where the air has already been broken. The one in front hears nothing, sees a red dot in the mirror, and then the mirror is gone.')
 # ---- one hull from nose to gearbox
@@ -59,7 +59,7 @@ def livery(t):
     a = np.abs(t.x)
     k = t.soft(-1.02 - t.y - a * 1.2 + .34 * (1 - np.clip(a / .10, 0, 1)), .006)
     t.paint(WHITE, t.soft(-.985 - t.y - a * 1.2 + .34 * (1 - np.clip(a / .10, 0, 1)))); black(t, k)
-    n = hood.text(c.number, (0, .02), .24, .16, .2, .1)
+    n = view(t, 'deck', -1.30).text(c.number, (0, -.02), .24, .16, .2, .1)
     t.paint(WHITE, n)
     # cockpit opening
     q = hood.poly([(-.17, .86), (-.21, 1.05), (-.17, 1.32), (.17, 1.32), (.21, 1.05), (.17, .86)])
@@ -101,37 +101,11 @@ c.put(tube([(-.23, .10, .84), (-.25, -.12, .93), (-.17, -.36, .965), (0, -.45, .
       paint=lambda t: (black(t, 1.), t.paint(LIME, t.soft(-.34 - t.y)), white(t, t.band(t.y, -.33, .03))))
 
 
-# ---- front wing: the jaw
-def wingcurve(q):
-    a = abs(q)
-    return A(q * .92, -2.02 + .20 * a ** 2 + 0, .20 + .035 * a ** 2)
-
-
-rows = []
-for q in np.linspace(-1, 1, 33):
-    p = wingcurve(q)
-    rows.append([p + A(0, dy, dz) for dy, dz in ((-.13, .0), (-.10, .035), (.06, .055), (.22, .105), (.24, .095), (.08, .02), (-.08, -.012), (-.13, .0))])
-g = loft(rows, closed=False, sharp=60)
-g.f = [q[::-1] for q in g.f]
-for q in (1, -1):
-    p = wingcurve(q)
-    g = g + block((.035, .46, .20), bevel=.014).move(p[0], p[1] + .06, p[2] + .05)
-c.jaw(-1.55, .36, 20)
-
-
-def fwing(t):
-    lacquer(t, .1, .35)
-    V = view(t, 'hood', -1.86)
-    e = t.soft(np.abs(t.x) - .60)
-    white(t, e * t.soft(.88 - np.abs(t.x)))
-    chequers(t, View(t, t.x, V.v - .20 * (np.abs(t.x) / .92) ** 2 + .16, V.seen), .055, .05, 2, t.soft(np.abs(t.x) - .60) * t.soft(.88 - np.abs(t.x)))
-    black(t, V.text('REDLINE', (0, -.13), .11, .10))
-    black(t, smoothstep(-t.n[:, 2], .2, .5))
-
-
-c.put(g.use('bone'), 'jaw', paint=fwing)
-for q in (1, -1):
-    c.put(block((.03, .26, .20), bevel=.01).move(q * .13, -1.80, .30).use('skin'), 'jaw', paint=lambda t: black(t, 1.))
+# ---- a narrow jaw under the needle
+jw = cv((-2.04, .13), (-1.7, .22), (-1.40, .24))
+J = c.shell(lambda y: [(0, .20), (jw(y) * .7, .20), (jw(y), .23), (jw(y) + .01, .28), (jw(y) - .02, .33), (jw(y) - .05, .325), (jw(y) * .5, .28), (0, .28)], -2.04, -1.30, 16, nose=(.14, 2.6, .27), tail=(.08, 2.5, .26), res=3)
+c.jaw(-1.25, .34, 24)
+c.put(J, 'jaw', paint=lambda t: (lacquer(t, .15, .4), black(t, t.soft(.245 - t.z)), t.paint(CYAN, t.band(t.z, .255, .016)), t.paint('#1a0508', t.soft(t.n[:, 2] - .5, .05) * t.soft(.15 - np.abs(t.x)))))
 c.maw(.17, -1.70, .28, .44, slat=.04)
 c.teeth([(-.20, -1.72, .40), (-.15, -1.90, .405), (0, -1.985, .41), (.15, -1.90, .405), (.20, -1.72, .40)], 8, .085, .062, big=lambda k: .75 + .6 * math.exp(-((k - .5) / .2) ** 2))
 
@@ -140,7 +114,7 @@ c.teeth([(-.20, -1.72, .40), (-.15, -1.90, .405), (0, -1.985, .41), (.15, -1.90,
 def rwing(t):
     lacquer(t, .7, 1.2)
     V = view(t, 'deck', 1.62)
-    black(t, V.text('REDLINE', (0, .0), .15, .115)); black(t, t.soft(t.y - 1.74) * (np.abs(t.x) < .7))
+    black(t, V.text(TEAM, (0, .0), .15, .115)); black(t, t.soft(t.y - 1.74) * (np.abs(t.x) < .7))
     s = view(t, 'side')
     roundel(t, s, (1.60, .84), .13, c.number)
 
@@ -157,7 +131,16 @@ for q in (1, -1):                                                              #
 
 
 # ---- the visible suspension: two thin blades to each front wheel besides the leg
-c.wheels('GUMMOR', ('slick', 'slick'), leg=.050, seg=44)
+c.rings(arm=.06, blades=5, H=(.16, .20))
+CL = []
+for n, q in (('FL', 1), ('FR', -1)):                                            # three claws of light on each front ring
+    for i, x in enumerate((-.17, .02, .21)):
+        p = A(q * (.92 + x), -1.34 + abs(x) * .12, .33)
+        g = flame([p, p + A(q * x * .3, -.26, .05), p + A(q * x * .2, -.52, -.02), p + A(-q * .03, -.76, -.14)], [.075, .070, .045, .004], .045, 5)
+        def claw(t, y=p[1]):
+            k = np.clip((y - t.y) / .72, 0, 1); t.paint(t.ramp(k, [(0, BLACK), (.16, BLACK), (.24, CYAN0), (.5, '#58dcf0'), (.8, CYAN), (1, '#ffffff')]))
+        c.put(g, f'hub{n}', paint=claw, mat='glow:' + CYAN)
+JET = [c.plasma('main', (0, 1.50, .44), (0, 1, 0), .8, .13)]
 c.effects(-4.1, R=.30, arc=1.5)
 
 c.stance({})
@@ -177,4 +160,4 @@ c.burn(K, 16, None, 18, 1.0, 1., .3)
 c.drive('summon', 58, {0: dict(y=4.0, x=.6, yaw=-12, lid=.5, h=-.04), 14: dict(y=.75, x=.30, yaw=-26, r=-6, steer=22, lid=.5), 22: dict(y=-.10, x=.0, yaw=10, r=4, h=-.06, p=-3, steer=-8, lid=.8), 30: dict(y=0, yaw=0, r=0, p=7, hp=9, jaw=.6, steer=0, lid=0), 38: dict(p=9, hp=14, ff=.4, jaw=1, h=.03, hr=6), 48: dict(p=-1, hp=-2, ff=0, jaw=.1, h=-.02, hr=0)}, K)
 
 if __name__ == '__main__':
-    c.finish(card=dict(clip='summon', frame=38, yaw=34, pitch=18, zoom=1.08, shift=(-.05, 0)), ao_tint='#1c2a20')
+    c.finish(card=dict(clip='summon', frame=38, yaw=20, pitch=26, zoom=1.1, shift=(-.06, 0)), ao_tint='#1c2a20')
