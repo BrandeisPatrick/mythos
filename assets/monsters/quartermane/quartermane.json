@@ -1,34 +1,34 @@
 {
   "slug": "quartermane",
   "name": "Quartermane, Lion of the Boulevard",
-  "lore": "He lies along the boulevard and lets the lights change twice. On the third green he gets up, and the street remembers the length of a quarter mile by the width of his shadow.",
+  "lore": "He lies along the boulevard and lets the lights change twice. On the third green he opens his fan, and the street remembers the length of a quarter mile by the width of his shadow.",
   "attribute": "FIRE",
   "level": 5,
   "atk": 2300,
   "defense": 1500,
   "reach": 3.6,
-  "type": "Machine",
+  "accent": "#7fdcff",
   "deck": "Racer",
-  "accent": "#c6e61e",
+  "type": "Machine",
   "range": "melee",
   "model": "quartermane.glb",
   "art": "quartermane_art.png",
-  "tris": 32244,
-  "bones": 58,
+  "tris": 25202,
+  "bones": 50,
   "size": [
-    3.56,
-    4.52,
-    2.2
+    3.79,
+    5.67,
+    2.82
   ],
   "min": [
-    -1.78,
-    -2.2,
+    -1.89,
+    -3.29,
     0.34
   ],
   "max": [
-    1.78,
-    2.32,
-    2.54
+    1.91,
+    2.38,
+    3.17
   ],
   "clips": {
     "idle": {
@@ -36,16 +36,16 @@
       "loop": true
     },
     "attack": {
-      "seconds": 2.4,
+      "seconds": 2.533,
       "loop": false,
-      "hit": 1.267
+      "hit": 1.333
     },
     "defend": {
-      "seconds": 2.067,
+      "seconds": 2.133,
       "loop": false,
       "guard": [
-        0.5,
-        1.467
+        0.567,
+        1.533
       ]
     },
     "summon": {
@@ -54,8 +54,11 @@
     }
   },
   "_warn": [
-    "fx part on bone ['jet_main']: it will be visible all the time",
-    "fx part on bone ['jet_main']: it will be visible all the time",
-    "fx part on bone ['jet_main']: it will be visible all the time"
+    "fx part on bone ['jet_mL']: it will be visible all the time",
+    "fx part on bone ['jet_mL']: it will be visible all the time",
+    "fx part on bone ['jet_mL']: it will be visible all the time",
+    "fx part on bone ['jet_mR']: it will be visible all the time",
+    "fx part on bone ['jet_mR']: it will be visible all the time",
+    "fx part on bone ['jet_mR']: it will be visible all the time"
   ]
 }

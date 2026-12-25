@@ -1,129 +1,156 @@
-"""Galerin, the swift form of the hero: blades of wind on forearms and heels, a crest swept back."""
+"""Galerin, the swift form of the hero. One idea: two fans as wide as he is tall, night violet and pale mint; what he fans away does not come back."""
 import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from decks.hero import *
+from decks.hero_armour import *
 
-m = Hero('galerin', 'Galerin, Swift Form', 'swift', H=2.15, level=5, atk=2300, defense=1500, reach=3.4,
+m = Hero('galerin', 'Galerin, Swift Form', 'swift', H=2.3, level=5, atk=2300, defense=1500, reach=3.4,
+         build=dict(mix=.68, wide=.94, legs=1.17, jaw=.25, heads=8.2, arm=1.02),
          lore='The guards at the north gate swear that nobody passed. Then the banners turned, all at once, towards the south.')
-U = m.U
-m.body(hands=(150, 150), scarf=1.12, stretch=True)
-TIP = ('#c9d8b0', '#f4ffe0', '#ffffff')
-
-# ---- the crest: one long blade from the brow, far out behind the head
-H0 = m.HC / U
-P = (np.array([(0, -.52, .22), (0, -.40, .52), (0, .04, .70), (0, .72, .62), (0, 1.55, .56)]) + H0) * U
-
-
-def crest_art(t, S):
-    for a in (.35, .62):                                             # two cuts that follow the wind
-        cut(t, t.band(np.abs(S.x) - (S.z - a * S.L) * .32, .06 * U, .035 * U) * t.soft(S.d - .10 * U) * (S.v > a - .02), .006, .6)
+ANG[0], LOD[0] = False, .85
+U, P_ = m.U, m.P
+VI = ('#120a26', '#2c1b58', '#5a4596')                               # night violet
+MI = ('#5fae9e', '#b9ecdc', '#f4fffa')                               # pale mint
+LINE = '#c9f2e4'
+m.shoe, m.trim_, m.c2, m.star = VI, MI[1], VI, .55
+m.body(hands=(150, 150), thigh=False, out=.27, clasp=1.08, scarf=.0, hand=1.08, slim=.90, yoke=False, wraps=False)
+ZN, ZH, ZW, CY = P_['neck'][2], P_['hips'][2], P_['waist'][2], P_['hips'][1]
+shade = lambda t, k=.45: t.shade(k, sstep(t.hollow, .2, .85), '#120a26')
 
 
-m.shell_('ar_crest', 'head', blade(P, (0, -.7, 1), [(0, .06 * U), (.20, .38 * U), (.5, .36 * U), (.8, .22 * U), (1, .01 * U)], th=.05 * U, cup=.75, ridge=.10 * U, nu=10, nv=20,
-                                   art=lacquer(m, both=True, tip=TIP, tw=.065, art=crest_art)), frm=A(0, 1.7, .7) * m.H, away=(0, 0, 1))
-for q in (1, -1):                                                    # two cheek blades that carry the line on
-    P = np.array([m.hd(q * 1.02, -.12, .06), m.hd(q * 1.45, .12, .13), m.hd(q * 1.95, .25, .26), m.hd(q * 2.35, .34, .62)])
-    m.shell_('ar_crest', 'head', blade(P, (q, 0, .1), [(0, .05 * U), (.35, .15 * U), (.7, .12 * U), (1, .01 * U)], th=.035 * U, ridge=.03 * U, nu=6, nv=12, art=lacquer(m, both=True, tip=TIP, line=False, tw=.05)))
-
-# ---- blades on the outside of the forearms, swept back past the elbow; heel blades
-for q, n in ((1, '.L'), (-1, '.R')):
-    wr, el = (m.P[k] * [q, 1, 1] / U for k in ('wrist', 'elbow'))
-    d = unit(el - wr); o = unit(A(q * .75, .30, .55) - d * (A(q * .75, .30, .55) @ d))
-    P = np.array([wr + o * .20 - d * .10, wr + d * .55 + o * .34, el + o * .52 + d * .10, el + o * .78 + d * 1.05, el + o * 1.28 + d * 2.05])
-    side = unit(np.cross(d, o))
-    g = blade(P * U, side * q, [(0, .08 * U), (.25, .44 * U), (.6, .54 * U), (1, .01 * U)], [(0, .05 * U), (.3, .10 * U), (.7, .06 * U), (1, .01 * U)], th=.05 * U, cup=.1, ridge=.06 * U, nu=8, nv=18, art=lacquer(m, both=True, tip=TIP, tw=.07))
-    g.nrm = o
-    m.shell_('ar_blade' + n, 'fore' + n, g, frm=A(q * 1.7, 1.0, .5) * m.H, away=side * q)
-
-    def cuff(u, v, n=n):
-        au = np.abs(u); t0 = .16 + .30 * au ** 1.2; t1 = .92 - .06 * au
-        return m.limb_('fore' + n, u * 1.7 + 2.0, t0 + (t1 - t0) * v, (.075 + .05 * (1 - au)) * U)
-    m.shell_('ar_blade' + n, 'fore' + n, slate(outward(cuff, o), 12, 10, .04 * U, lacquer(m, line=False, tw=.06), bevel=.08))
-
-    kn, an = (m.P[k] * [q, 1, 1] / U for k in ('knee', 'ankle'))
-    P = np.array([an + A(q * .10, .10, .05), an + A(q * .30, .50, .40), an + A(q * .72, 1.12, .95), an + A(q * 1.35, 2.05, 1.62)])
-    g = blade(P * U, (q * -.35, -.35, 1), [(0, .06 * U), (.3, .33 * U), (.6, .30 * U), (1, .01 * U)], [(0, .05 * U), (.3, .24 * U), (.6, .16 * U), (1, .01 * U)], th=.045 * U, ridge=.05 * U, nu=8, nv=16, art=lacquer(m, both=True, tip=TIP, tw=.065))
-    m.shell_('ar_heel' + n, 'shin' + n, g, frm=A(q * 1.5, 1.2, .1) * m.H, away=(q, 0, 0))
-
-    def shin(u, v, n=n):
-        au = np.abs(u); t0 = -.18 + .34 * au ** 1.1; t1 = 1.0 - .30 * au
-        return m.limb_('shin' + n, u * 3.05, t0 + (t1 - t0) * v, (.135 + .07 * np.exp(-((v - .04) / .12) ** 2)) * U)
-    m.shell_('ar_heel' + n, 'shin' + n, slate(outward(shin, FRONT), 14, 14, .04 * U, lacquer(m, tw=.065), bevel=.07))
-
-    # shoulders: one small shell, laid back like a wing case of wind
-    c = m.P['shoulder'] * [q, 1, 1] / U
-    P = c + np.array([(-.10 * q, -.46, .16), (q * .34, -.16, .44), (q * .78, .30, .46), (q * 1.30, .95, .52)])
-    m.shell_('ar_sho' + n, 'upper' + n, blade(P * U, (q * .75, 0, 1), [(0, .10 * U), (.35, .56 * U), (.65, .44 * U), (1, .01 * U)], th=.06 * U, cup=.5, ridge=.05 * U, nu=8, nv=14, art=lacquer(m, both=True, tip=TIP, tw=.07)), frm=A(q * 1.6, .9, .8) * m.H, away=(q * .6, 0, 1))
-# ---- the fin: one great lime shell from the nape to the waist, its keel standing up, its tip beyond the body
-yb = lambda z: m._chest(np.array([pi]), np.array([z]), 0.)[0] / U
-P = np.array([yb(134) + [0, .20, .10], yb(124) + [0, .30, 0], yb(112) + [0, .34, 0], yb(100) + [0, .72, -.10], yb(94) + [0, 1.55, -.42]])
+def gust(t, x, z, on, c, w=.05, R=1., curls=((0., 0., 1., 0.),)):
+    """Wind as one drawn line: it comes in long, rolls up once and lets go. curls: (x, z, size, turn) in heads."""
+    for cx, cz, k, tr in curls:
+        X, Z = x / U - cx, z / U - cz; r = np.hypot(X, Z); a = (np.arctan2(Z, X) - tr) % (2 * pi)
+        for j in range(3):                                           # a spiral of three rounds, opening outwards
+            q = (a + 2 * pi * j) / (6 * pi); rr = k * (.12 + .88 * q ** 1.25)
+            t.paint(c, on * t.soft((w * (.45 + .75 * q) * k * np.minimum(1, (1 - q) * 9) - np.abs(r - rr)) * U))
 
 
-def fin_art(t, S):
-    for a in (.24, .44, .64):
-        cut(t, t.band(np.abs(S.x) * .55 - (S.z - a * S.L), 0, .035 * U) * t.soft(S.d - .20 * U), .007, .65)
-    e = emblem('swift', S.x / (.34 * U), -(S.z - .36 * S.L) / (.34 * U)) * .34 * U
-    t.paint(BLACK, t.soft(e + .06 * U)); t.paint(WHITE_L, t.soft(e))
+# ---- the cloth: a mint jacket laid over the breast, wide pleated night-violet trousers down to the ankles
+def body(t):
+    z, x = t.wz, t.wx; fr = t.wy < P_['chest'][1]
+    t.paint(tone3(t, MI)); t.shade(.20, sstep(np.abs(x), .3 * U, .9 * U), '#4a7a9a')
+    for s_, k in ((1, 0), (-1, 1)):                                  # two collars, one over the other
+        d = np.abs(x - s_ * .62 * (z - ZW) * .42) - .085 * U; on = fr * t.soft(z - ZW) * (1 if k else (x * s_ > -.02 * U))
+        t.paint(tone3(t, VI), on * t.soft(-d)); t.paint(MI[2], on * t.soft(.018 * U - np.abs(d + .0)))
+    s_ = t.band(z, ZW - .06 * U, .62 * U); t.paint(tone3(t, VI), s_).raise_(.014, s_)
+    for k in (-.18, 0., .18):
+        t.paint(LINE, t.band(z, ZW - .06 * U + k * U, .030 * U))
+    shade(t)
 
 
-m.shell_('ar_fin', 'chest', blade(P * U, (0, 1, .25), [(0, .22 * U), (.22, .86 * U), (.45, .72 * U), (.70, .46 * U), (1, .01 * U)], th=.07 * U, cup=.30, ridge=.26 * U, nu=10, nv=20, art=lacquer(m, both=True, tip=TIP, tw=.09, art=fin_art)), frm=A(0, 1.9, .5) * m.H, away=(0, 1, .2))
-m.lines_(); m.hit_ring(R=.7, c=('#f2ffd0', '#b4de2e'))
-
-# ---- light: two arcs of wind for the cut, and the wall of wind of his guard
-for i, (r, w, a) in enumerate(((3.0, .55, 118), (2.6, .30, 92))):
-    m.bone(f'fx_cut{i}', (0, 0, 0), (0, 0, .2))
-    m.add(crescent(r * U, -a / 2, a / 2, w * U, ('#fbffe8', '#d8f77a', '#8fc01e'), 48, .85).use('fx'), f'fx_cut{i}', fx=True)
-for i in range(3):
-    m.bone(f'fx_wind{i}', (0, 0, 0), (0, 0, .2))
-    m.add(crescent((1.75 - .12 * i) * U, -105, 105, (.62 - .06 * i) * U, ('#fbffe8', '#d8f77a', '#8fc01e'), 48, .75).use('fx'), f'fx_wind{i}', fx=True)
-HANDS = ((1.25, .15, -.55), (-.62, -1.35, .12))
+def skirt(t):
+    a = m.turned(t, CY); z = t.wz; q = np.clip((ZH - z) / ZH, 0, 1); out = t.col[:, 0] > .3
+    t.paint(t.ramp(q, [(0, VI[1]), (.55, VI[1]), (1, VI[0])])); f = np.cos(a * 11); t.shade(.60, sstep(-f, .1, 1.), '#0a0518'); t.light(.16, sstep(f, .75, 1.), '#a99ae0')
+    x = np.where(np.abs(a) < pi / 2, a, (np.abs(a) - pi) * np.sign(a) * -1) * .95 * np.median(np.hypot(t.wx, t.wy - CY))
+    gust(t, np.abs(x) * np.sign(x), z, out * 1., MI[1], .055, curls=((.75, .98, .62, .6), (-.62, 1.30, .46, 2.4), (.05, .72, .34, 4.)))
+    t.paint(LINE, t.band(z, .34 * U, .030 * U)); t.paint(VI[0], ~out * 1.); shade(t)
 
 
-def low(b=0.):
-    p = m.guardpose(b, .72, 1.45, 34, 13, hands=HANDS)
-    return p
+def sleeve(t, S, nm, q):
+    t.paint(tone3(t, MI)); t.shade(.25, np.exp(-((S.u - .5) / .25) ** 2), '#4a7a9a')
+    if nm == 'fore':
+        t.paint(tone3(t, VI), t.soft((S.v - .84) * S.L)); t.paint(LINE, t.band(S.v * S.L, .80 * S.L, .030 * U))
+    t.paint(VI[0], 1 - S.out); shade(t)
 
 
-READY = low(); m.stance(READY)
-m.play('idle', 72, {0: READY, 36: low(1)}, loop=True, step=3)
+m.coat_(body, skirt, sleeve, length=4.72, flare=1.00, off=.15, prefix='sk', pleats=11, cuff=.42, deep=.075)
+for q, n in ((1, '.L'), (-1, '.R')):                                 # a round shoulder closes the sleeve
+    g = pod([(-.62 * U, .30 * U, .30 * U), (-.35 * U, .50 * U, .50 * U), (0, .56 * U, .56 * U), (.28 * U, .44 * U, .44 * U), (.44 * U, .20 * U, .20 * U), (.47 * U, .02 * U, .02 * U)], 20, 2., 2, .01 * U)
+    g.v = g.v + P_['shoulder'] * [q, 1, 1] + A(q * .06, 0, -.10) * U; g.mat = 'cloth'; m.add(g.brush(lambda t: t.paint(tone3(t, MI))), 'upper' + n)
 
 
-def arms(p, r, l):
-    c = m._D(p, 'chest') @ Vector(m.P['chest'])
-    m.place(p, 'arm.R', c + Vector(r) * U, (-1, .5, .2)); m.place(p, 'arm.L', c + Vector(l) * U, (1, .5, .1)); return p
+# ---- the head: a smooth violet cowl shell, one pale band round the brow whose two ends fly behind him
+def cap(u, v):
+    au = np.abs(u); phi = 19 + 30 * sstep(au, .0, .60) * (1 - v) - 40 * sstep(au, .60, .98) * (1 - v) + 170 * v
+    az, el = m.over(u * (1.26 - .10 * v), phi)
+    return az, el, .050 + .07 * np.exp(-((v - .02) / .07) ** 2) * (1 - .5 * au)
 
 
-# ---- attack: he sinks, is there, and draws one cut across with the blade of the right arm; the blade of the left follows
-K, HIT = {}, 25
-COIL = arms(m.fight(-1, .70, 1.25, 58, 24, (0, .35)), (.75, -.95, -.10), (1.10, .55, -.40))
-DASH = arms(m.fight(1, .55, 1.35, 30, 34, (0, -2.6)), (.95, -.85, .00), (1.05, .75, .10))
-CUT = arms(m.fight(-1, .72, 1.40, -46, 18, (0, -5.4)), (-1.55, -.95, .55), (.85, -1.15, -.20))
-SLIDE = arms(m.fight(-1, .80, 1.45, -62, 16, (0, -6.0)), (-1.75, -.10, .70), (.45, -1.45, .05))
-BACK = m.fight(-1, .30, 1.0, 20, 8, (0, -2.6))
-o = A(0, -6.0, m.P['chest'][2] / U - .75) * U
-for i, (f, dz, tilt) in enumerate(((HIT - 2, .30, 40), (HIT + 2, -.35, -36))):
-    s_ = -1 if i else 1
-    p = tuple(o + A(0, 0, dz) * U)
-    # it opens to the front (-y) and sweeps from his left to his right
-    show(K, f'fx_cut{i}', (f, .55, p, (0, tilt, 180 + 70 * s_)), (f + 3, 1.0, p, (0, tilt, 180 + 6 * s_)), (f + 7, 1.12, p, (0, tilt, 180 - 26 * s_)), (f + 11, .8, p, (0, tilt, 180 - 40 * s_)))
-m.play('attack', 60, {9: COIL, 17: DASH, HIT: CUT, 32: SLIDE, 46: BACK}, K, step=1, hit=HIT)
+m.cap_(cap, m.plate(VI, trim=MI[1], tw=.11), nu=22, nv=14)
+for k, q in enumerate((1, .35)):
+    p0 = m.hd(pi, .10, .06) / U
+    P = p0 + np.array([(0, 0, 0), (.45 * q, .55, .10), (1.05 * q, 1.15, -.08 - .25 * k), (1.75 * q, 1.75, -.30 - .5 * k), (2.35 * q, 2.35, -.35 - .8 * k)])
+    m.ribbon_(f'band{k}', P * U, A(-.4, -.1, 1), [(0, .07 * U), (.2, .11 * U), (1, .16 * U)], lambda t, S: t.paint(tone3(t, MI)).paint(tone3(t, VI), t.soft((S.v - .92) * S.L)), slant=.2, lag=k * 1.3, nb=3, parent='head')
 
-# ---- defend: he turns low on the spot, and three rings of wind go round him
-K, GA, GB = {}, 11, 42
+# ---- the fans: thirteen folds each, the wind drawn across them
+RF, SP = 3.35, 1.36
 
 
-def lee(b=0.):
-    return arms(m.fight(-1, .66 + .03 * b, 1.2, 30, 16 + b, (0, .10 * b)), (.30, -1.45, .42), (-.25, -1.65, .10))
+def fan_fn(u, v):
+    th = u * SP; r = .42 + (RF - .42) * v
+    return np.stack([.055 * r / RF * np.where((np.round((u + 1) * 13) % 2) > .5, 1., -1.) * 1.6, -np.sin(th) * r, np.cos(th) * r], -1) * U
 
 
-for i in range(3):
-    p = (0, -.2 * U, (1.3 + 1.75 * i) * U); a0 = 120 * i
-    rot = lambda k: (24 * (1 - i) + 6, 0, a0 + 420 * k)
-    ks = [(GA - 4 + i, .3, p, rot(0))] + [(int(GA + i + (GB - GA) * j / 12), 1.0 + .10 * i, p, rot((j + 1) / 14)) for j in range(13)] + [(GB + 5 + i, .3, p, rot(1))]
-    show(K, f'fx_wind{i}', *ks)
-m.play('defend', 56, {GA: lee(), 27: lee(), 30: lee(2), 35: lee(), GB: lee()}, K, step=2, guard=(GA, GB))
+def fan_art(q):
+    def art(t, S):
+        th = np.arctan2(-t.py_, t.pz_); r = np.hypot(t.py_, t.pz_) / U; y, z = t.py_ * q, t.pz_
+        t.paint(t.ramp(r / RF, [(0, VI[0]), (.42, VI[1]), (.70, '#4b3a86'), (1, '#7f8fc4')]))
+        f = ((th / SP + 1) * 6.5) % 1; t.shade(.40, (f > .5) * 1., '#0a0518'); t.paint(LINE, t.soft((.018 * U - np.abs(np.abs(f - .5) - .5) * r * U * SP / 6.5)) * t.soft((1.25 - r) * U))
+        gust(t, y, z, np.ones(len(y)), MI[1], .060, curls=((.30, 2.18, .92, .3), (-1.45, 1.75, .70, 2.2), (1.72, 1.35, .60, 5.)))
+        t.paint(tone3(t, MI), t.soft((r - RF + .24) * U)); t.paint(VI[1], t.band(r * U, (RF - .33) * U, .045 * U)); t.paint(tone3(t, MI), t.soft((.62 - r) * U)); shade(t, .3)
+    return art
 
-m.entrance(order=['ar_heel.L', 'ar_heel.R', 'ar_blade.L', 'ar_blade.R', 'ar_sho.L', 'ar_sho.R', 'ar_fin', 'ar_crest'], stag=3)
-m.defeat()
-m.make(dict(clip='idle', frame=0, yaw=34, pitch=5, zoom=.98))
+
+for q, n, nm in ((-1, '.R', 'ar_fanR'), (1, '.L', 'ar_fanL')):
+    us = np.linspace(-1, 1, 27)
+    g = slate(outward(fan_fn, (1, 0, 0)), 26, 9, .035 * U, None, bevel=.02, sharp=24, mat='bone', us=us)
+    loc = g.v.copy(); fa = fan_art(q)
+
+    def art(t, g=g, fa=fa):
+        S = Sheet(t, g); th_ = S.u * SP; r_ = (.42 + (RF - .42) * S.v) * U; t.py_, t.pz_ = -np.sin(th_) * r_, np.cos(th_) * r_; fa(t, S)
+    m.hand_(nm, g, art, q, frm=A(q * 1.8, -.6, 1.0) * m.H, away=m.frame(q)[1][0])
+    m.hand_(nm, pod([(-.42 * U, .05 * U, .07 * U), (-.30 * U, .085 * U, .10 * U), (.40 * U, .075 * U, .12 * U), (.62 * U, .05 * U, .22 * U)], 12, 2.4, 1, .02 * U), lambda t: t.paint(tone3(t, VI)).paint(LINE, t.soft((-.30 * U - t.z))), q)
+m._grow2 = ['band0a1', 'band1a1']
+m.lines_(); m.hit_ring(R=.8, c=('#ffffff', '#8fd8c4')); m.ward_(1.6)
+for i, (r, w, a) in enumerate(((3.6, .75, 120), (3.0, .40, 96))):
+    m.bone(f'fx_cut{i}', (0, 0, 0), (0, 0, .2)); m.add(crescent(r * U, -a / 2, a / 2, w * U, ('#ffffff', '#c4f2e4', '#6a5cc0'), 44, .85).use('fx'), f'fx_cut{i}', fx=True)
+
+
+def hold2(p, q, at, along, nrm, pole=None):
+    """A fan: its middle rib along `along`, its face towards nrm."""
+    z = unit(along); x = unit(np.asarray(nrm, float) - z * (np.asarray(nrm, float) @ z)); y = np.cross(z, x)
+    m.wield(p, at, z, -y, q, pole or (q, .5, -.4)); return p
+
+
+# he stands: one fan high behind the shoulder like a dark moon, one low at his side
+def ready(b=0.):
+    p = m.fight(-1, .02 + .012 * b, .74, 32, -2 + .8 * b)
+    hold2(p, -1, (-1.42, .10, 5.05 + .03 * b), (-.42, .10, .90), (.62, -.76, .22), (-1, .5, -.6)); hold2(p, 1, (1.62, -.35, 3.62 + .03 * b), (.88, -.20, -.18), (.45, -.80, .42), (1, .6, 0))
+    p['head'] = (-1, 0, -18); return p
+
+
+READY = ready(); m.stance(READY)
+m.play('idle', 120, {0: READY, 60: ready(1)}, loop=True, step=3)
+
+# ---- attack: he turns once on the spot, is there, and the fans pass like two doors
+K, HIT = {}, 27
+WIND = hold2(hold2(m.fight(-1, .14, .9, 62, 2, (0, .2)), -1, (.35, -1.35, 5.2), (.75, -.35, .55), (.2, -.8, -.5)), 1, (1.65, .60, 4.4), (.80, .55, .15), (.5, -.75, .4))
+DASH = hold2(hold2(m.fight(1, .20, 1.0, 20, 16, (0, -2.6)), -1, (.10, -3.75, 5.0), (.85, .10, .40), (.1, -.6, -.75)), 1, (1.55, -2.0, 4.3), (.85, .45, .1), (.3, -.5, .8))
+CUT = hold2(hold2(m.fight(-1, .42, 1.2, -44, 10, (0, -5.2)), -1, (-1.70, -5.9, 4.9), (-.75, -.65, .15), (.1, -.1, 1)), 1, (.55, -6.7, 4.5), (-.20, -.95, .10), (0, .1, 1))
+SLIDE = hold2(hold2(m.fight(-1, .48, 1.25, -56, 9, (0, -5.7)), -1, (-1.85, -5.6, 5.0), (-.95, -.15, .28), (.2, -.2, 1)), 1, (-.10, -7.1, 4.6), (-.75, -.62, .15), (0, .1, 1))
+BACK = hold2(hold2(m.fight(-1, .10, .85, 26, 2, (0, -2.4)), -1, (-1.45, -2.4, 4.9), (-.55, -.2, .8), (.6, -.7, .3)), 1, (1.60, -2.8, 3.9), (.88, -.25, 0), (.4, -.8, .45))
+o = A(0, -5.7, 4.3) * U
+for i, (f, dz, tl) in enumerate(((HIT - 2, .3, 24), (HIT + 2, -.3, -20))):
+    s_ = -1 if i else 1; p = tuple(o + A(0, 0, dz) * U)
+    show(K, f'fx_cut{i}', (f, .55, p, (0, tl, 180 + 70 * s_)), (f + 3, 1.0, p, (0, tl, 180 + 6 * s_)), (f + 7, 1.12, p, (0, tl, 180 - 26 * s_)), (f + 11, .8, p, (0, tl, 180 - 40 * s_)))
+m.play('attack', 66, {10: WIND, 19: DASH, HIT: CUT, 35: SLIDE, 50: BACK}, K, step=1, hit=HIT)
+
+# ---- defend: both fans close before him to one round shield
+K, GA, GB = {}, 12, 44
+
+
+def close(b=0.):
+    p = m.fight(-1, .12 + .03 * b, .85, 14, 4 + b, (0, .10 * b))
+    return hold2(hold2(p, -1, (-.25, -1.75 + .05 * b, 4.15), (-.04, -.10, 1), (.05, -1, -.1), (-1, .2, -.6)), 1, (.25, -2.15 + .05 * b, 4.60), (.04, -.42, -1), (.05, -1, .42), (1, .2, .1))
+
+
+at = tuple(A(0, -3.4, 4.5) * U)
+show(K, 'fx_ward', (GA - 1, .3, at, (0, 0, -40)), (GA + 4, 1.0, at), (28, 1.05, at, (0, 0, 0)), (GB, 1.0, at), (GB + 5, .3, at))
+m.play('defend', 58, {GA: close(), 26: close(), 29: close(2.5), 34: close(), GB: close()}, K, step=2, guard=(GA, GB))
+
+K = m.unfold({}, 18, 38, extra=m._grow2)
+m.entrance(L=78, order=['ar_crest', 'ar_fanR', 'ar_fanL'], first=28, stag=7, fly=18, keys=K)
+m.defeat(L=62, stag=3)
+m.make(dict(clip='idle', frame=0, yaw=30, pitch=-4, zoom=1.05, fov=32))

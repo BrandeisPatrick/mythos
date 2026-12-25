@@ -3,32 +3,32 @@
   "name": "Springald, the Lid Never Holds",
   "deck": "Puppet",
   "attribute": "WIND",
-  "type": "Trickster",
+  "type": "Machine",
   "level": 4,
   "atk": 1700,
   "defense": 1400,
   "range": "melee",
   "reach": 3.3,
-  "accent": "#ffd98a",
-  "lore": "Count to three, and it comes out at two. The box was locked, nailed and tied with a cord; it signed the knot.",
+  "accent": "#c86aff",
+  "lore": "Somebody still turns the crank. The box plays nothing, the lid lifts by itself, and what stands up in it has forgotten to bring a face.",
   "model": "springald.glb",
   "art": "springald_art.png",
-  "tris": 20230,
-  "bones": 31,
+  "tris": 29876,
+  "bones": 41,
   "size": [
-    1.32,
-    0.99,
-    2.2
+    1.48,
+    2.42,
+    4.07
   ],
   "min": [
-    -0.67,
-    -0.39,
-    -0.01
+    -0.94,
+    -1.6,
+    0.01
   ],
   "max": [
-    0.65,
-    0.61,
-    2.19
+    0.54,
+    0.82,
+    4.07
   ],
   "clips": {
     "idle": {
@@ -44,12 +44,12 @@
       "seconds": 2.2,
       "loop": false,
       "guard": [
-        0.5,
+        0.433,
         1.467
       ]
     },
     "summon": {
-      "seconds": 2.4,
+      "seconds": 2.6,
       "loop": false
     },
     "hit": {
@@ -57,7 +57,7 @@
       "loop": false
     },
     "defeat": {
-      "seconds": 2.8,
+      "seconds": 2.933,
       "loop": false
     }
   },
