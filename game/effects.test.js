@@ -55,6 +55,15 @@ test('what servants bring: they are called, made stronger, and mourned', () => {
   const f = yard(); f.me.field[0] = imp(); f.me.field[1] = mon('knellis'); f.me.hand = [a = hand('mortiva')]; f.summon(a.id, { tributes: [0] }); assert.equal(f.foe.life, RULES.life, 'not for one that is given up');
   assert.equal(effectText('mortiva'), 'When you summon it: 2 servants rise on your side.'); assert.equal(effectSign('necrolance').line, '"+1 servant"');
 });
+test('the computer can weigh every power that is started, whichever deed it has', () => {
+  const was = { ...EFFECTS.verdorm }; let used = 0;
+  for (const deed of Object.keys(DO)) for (const cost of ['life', 'rest', 'card', 'give']) {
+    Object.assign(EFFECTS.verdorm, { when: 'main', deed, n: deed === 'token' || deed === 'draw' ? 1 : 1500, cost, pay: cost === 'life' ? 500 : 0 }); const d = duel(); d.side[0].style = 'Undead'; d.minds = [() => null, () => null];
+    d.me.hand = [hand('boss')]; d.me.grave = [hand('weak')]; d.foe.hand = [hand('small')]; d.me.field[0] = mon('verdorm'); d.me.field[1] = mon('weak'); d.foe.field[0] = mon('small'); d.foe.field[1] = mon('weak', { hidden: true, pos: 'def' }); d.foe.back[0] = card('pit');
+    for (let i = 0; i < 12 && d.player === 0 && d.winner === null; i++) { const f = think(d), ev = f ? f() : d.finish(); used += ev.some?.((e) => e.main) ?? 0; }
+  }
+  Object.assign(EFFECTS.verdorm, was); assert.ok(used > 10, `${used} times`);
+});
 test('aura and dread reach the others only while the monster lies open', () => {
   const d = duel(), a = mon('small'), m = mon('maridelle'), t = mon('tyrannode', { hidden: true, pos: 'def' }); d.me.field[0] = a; d.me.field[1] = m; d.foe.field[0] = t;
   assert.equal(d.atk(0, a), 2000); assert.equal(d.atk(0, m), by.maridelle.atk); t.hidden = false; assert.equal(d.atk(0, a), 1800); assert.equal(d.atk(0, m), by.maridelle.atk - 200);
