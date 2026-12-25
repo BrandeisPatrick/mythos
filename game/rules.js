@@ -915,6 +915,7 @@ export function reply(d, { p, when, z, t, may, kind }) {
   if (when === 'fall') return at('sign'); if (when === 'set') return at('bolt'); if (when === 'spell' && at('bolt') !== null) return at('bolt');
   if (when === 'spell') return harm(d, a, kind) >= paid ? at('deny') : null;
   if (when === 'open') { // a card of the other side that has just been opened, against a monster of yours or against your own answer
+    if (d.chain.when === 'fall') return 1.8 >= paid ? at('deny') : null; // for or against a hero who gets up
     const c = d.chain, x = c.when === 'attack' ? d.strike(d.player, m) - (c.t === null ? 0 : d.power(1 - d.player, d.foe.field[c.t])) : 0, wins = mine && c.when === 'attack' && x >= d.foe.life && (c.t === null || d.foe.field[c.t].pos === 'atk');
     const loss = c.when === 'spell' ? (mine ? harm(d, p, c.card.kind) : 0) : c.when === 'set' ? 1 : mine ? (kind === 'hush' ? 1.2 : dear(d, p, m)) : dear(d, a, m) - 0.3;
     return wins || loss >= paid ? at('deny') : null;

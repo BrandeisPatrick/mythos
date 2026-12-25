@@ -109,3 +109,6 @@ test('Last Stand, once set: when the hero is destroyed he may get up at once, in
   d = set(); d.finish(); d.me.field[0] = mon('big'); d.me.back[2] = spell('deny'); d.me.hand = [hand('low')]; d.do({ a: 'attack', z: 0, t: 1 }); d.do({ a: 'answer', z: 0 }); assert.equal(d.ask.p, 1); d.do({ a: 'answer', z: 2 }); assert.ok(d.foe.field.every((x) => !x), 'and it can be stopped');
 });
 test('only a card that can answer something is set', () => { for (const [way, no, yes] of [['Hero', ['make', 'way', 'field', 'mend', 'draw', 'burn'], ['sign', 'mirror', 'deny', 'equip']], ['Kitchen', ['make', 'sign', 'gale', 'revive'], ['dusk', 'bolt', 'hush', 'pit']]]) { const d = duel(way); for (const [l, ok] of [[no, false], [yes, true]]) for (const k of l) { const c = spell(k); d.me.hand = [c]; assert.equal(d.canSet(c), ok, `${way} ${k}`); } } });
+test('the computer weighs a word against a hero who gets up', () => {
+  for (const n of [1, 4]) { const d = duel('Hero', [reply, reply]); d.me.back[0] = spell('sign'); d.me.back[1] = spell('deny'); d.me.hand = [hand('low'), hand('low'), hand('low')]; d.me.field[1] = mon('masquerin'); d.finish(); d.me.back[2] = spell('deny'); d.me.hand = Array.from({ length: n }, () => hand('low')); d.me.field[0] = mon('big'); assert.ok(kinds(d.do({ a: 'attack', z: 0, t: 1 })).includes('snare')); assert.equal(d.chain, null); }
+});
