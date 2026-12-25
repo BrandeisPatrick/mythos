@@ -90,12 +90,12 @@ head(m, fr, el=dict(E, eye='#ffe14d', k1='#ff9a2a'), wide=1.10, high=1.04, snout
 AH = horn((IV0, IV1, IV2, IV2), 6)
 K = fr.k
 for q in (1, -1):
-    m.add(curve_horn([fr(q * .10, -.10, .22), fr(q * .20, -.30, .46), fr(q * .24, -.60, .74), fr(q * .42, -.86, 1.02), fr(q * .50, -1.20, 1.14)], .060 * K, 12, 6).brush(AH), 'head')
-    m.add(curve_horn([fr(q * .21, -.36, .52), fr(q * .30, -.30, .72), fr(q * .34, -.38, .96)], .042 * K, 10, 6).brush(AH), 'head')
-    m.add(curve_horn([fr(q * .30, -.70, .84), fr(q * .54, -.78, .96), fr(q * .74, -.94, 1.00)], .038 * K, 10, 6).brush(AH), 'head')
+    m.add(curve_horn([fr(q * .10, -.10, .22), fr(q * .20, -.30, .46), fr(q * .24, -.60, .74), fr(q * .42, -.86, 1.02), fr(q * .50, -1.14, 1.10)], .092 * K, 12, 6).brush(AH), 'head')
+    m.add(curve_horn([fr(q * .21, -.36, .52), fr(q * .30, -.30, .72), fr(q * .34, -.38, .92)], .066 * K, 10, 6).brush(AH), 'head')
+    m.add(curve_horn([fr(q * .30, -.70, .84), fr(q * .54, -.78, .96), fr(q * .72, -.92, .98)], .060 * K, 10, 6).brush(AH), 'head')
     ww = [fr(q * .10, .88, .07), fr(q * .32, 1.02, .17), fr(q * .58, .98, .08), fr(q * .80, .68, -.06), fr(q * .96, .28, -.02), fr(q * 1.16, -.14, .16)]
     n = m.chain('wh' + ('l' if q > 0 else 'r'), [ww[0], ww[2], ww[3], ww[5]], 'head')
-    g = tube(ww, [.030, .028, .025, .021, .015, .003], 8, 7, sharp=180)
+    g = tube(ww, [.048, .048, .044, .038, .028, .004], 8, 7, sharp=180)
     z = g.p0[:, 2] / g.p0[:, 2].max() * 3
     g.w = ('map', {b: np.clip((1 if i == 0 else sm(z, i - .4, i + .4)) - (0 if i == 2 else sm(z, i + .6, i + 1.4)), 0, 1) for i, b in enumerate(n)}, 0)
     m.add(g.grad(E['k1'], '#ffe27a', 'z').use('skin').surface('smooth').brush(horn((C2, '#ff9a4a', '#ffe27a'), .001)))

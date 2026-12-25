@@ -4,12 +4,25 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from shark import *
 
+palette('#1c72c6', '#134690', '#83cdf2')
+
 hull = Hull([(-1.42, 1.32, .12, .11, .09, 2), (-1.18, 1.30, .20, .19, .17, 2), (-.9, 1.28, .29, .29, .27, 2.05), (-.5, 1.27, .37, .37, .37, 2.05), (-.05, 1.27, .38, .38, .38, 2), (.4, 1.29, .29, .31, .27, 2),
              (.8, 1.33, .165, .19, .15, 2), (1.10, 1.37, .10, .12, .09, 2), (1.40, 1.42, .06, .09, .06, 2)], nose=.24)
 m = Shark('threscia', 'Threscia, Scythe of the Shoal', hull, [-.62, -.30, .05, .38, .70, .98, 1.40], jaw=dict(y0=-1.15, y1=-.82, w=.20, fade=.6),
           type='Thresher', level=6, atk=2300, defense=2000, accent='#ff6a3a', range='ranged',
           lore='The herring call it weather. One moment the water is clear, the next there is a sound like a sail tearing, and the shoal is smaller.')
-m.style = dict(yaw=5, tail=9, curve=13, droop=2, lag=.5, gape=9, fins=dict(pec1=1, pec2=1.5))
+m.style = dict(yaw=5, tail=9, curve=13, droop=2, lag=.5, gape=15, fins=dict(pec1=1, pec2=1.5))
+
+
+def current(t, back):
+    """The current it swims in: broad bands of lighter water that wind once around the back and run together in the tail."""
+    for i in range(4):
+        a = t.x - (1.02 - .78 * smoothstep(t.y, -.75 + .30 * i, .85 + .22 * i)) - .05 * np.sin(t.y * 6 + i)
+        w = (.060 - .006 * i) * smoothstep(t.y, -.80 + .30 * i, -.25 + .30 * i)
+        m_ = t.soft(w - np.abs(a), .012) * back * (t.wx * (1 if i % 2 else -1) > -.03)
+        m_ = m_ * smoothstep(np.hypot(t.wx, t.y + .40), .19, .24)
+        t.paint('#8fdcf2', m_ * .75).raise_(.004, m_)
+        t.paint('#f0fbff', t.soft(.011 - np.abs(a - w * .8)) * back * smoothstep(np.hypot(t.wx, t.y + .40), .19, .24) * (w > .02) * (t.wx * (1 if i % 2 else -1) > -.03))
 
 
 def shimmer(t, back):
@@ -18,13 +31,14 @@ def shimmer(t, back):
     for size, every, seed, lo, hi in ((.030, .16, 4, -.10, .16), (.017, .11, 9, .06, .34)):
         p, k = t.spots(every, size, seed, on=(t.wx * 0, y, v * .42), vary=.6)
         t.light(.62, p * back * (v > lo) * (v < hi) * (k > .25), '#dff0fc')
+    current(t, back)
     p = t.soft(.17 - np.hypot((y + .02) * .75, (v + .16) * .42) + t.noise(.12, 5, 1) * .03, .015) * (y > -.42)
     t.light(.8, p, MILK)
 
 
-skin = coat(line=lambda y: -.06 + .05 * np.sin(y * 6) - .10 * np.exp(-((y - .15) / .2) ** 2), wobble=.09, every=.18, pattern=shimmer, cape=(.60, 2.2, .12), gill=dict(y=-.66, step=.052, low=-.46, high=.26, width=.016),
-            mark=dict(at=(0, -.40), size=.34), seam=(-.3, 1.3, .24), eyes=(.245, -1.03, 1.40, .075), nose=(-1.30, -.30, .045))
-m.body(skin, fine=.028, coarse=.055, cols=60, up=.08, down=.05, head=-.5, inset=.018)
+skin = coat(line=lambda y: -.06 + .05 * np.sin(y * 6) - .10 * np.exp(-((y - .15) / .2) ** 2), wobble=.09, every=.18, pattern=shimmer, gill=dict(y=-.66, step=.052, low=-.46, high=.26, width=.016),
+            mark=dict(at=(0, -.40), size=.34), seam=(-.3, 1.3, .24), eyes=(*hull.at(-1.03, .36)[0], .070), nose=(-1.30, -.30, .045))
+m.body(skin, fine=.028, coarse=.055, cols=60, up=.08, down=.05, head=-.5, inset=.018, chin=.06)
 m.gums(.014)
 m.teeth((14, 12), (.045, .038), wide=.75)
 m.eye(-1.03, .36, .070, brow=15, sink=.78, pupil=.30)
@@ -38,10 +52,24 @@ m.fin('pelv', [(.10, .50, 1.12), (.25, .60, 1.02), (.32, .72, .97)], [(.08, .76,
 # the tail: a scythe of five bones, longer than the body, with bands that grow wider to the tip
 pts = [(0, 1.10, 1.42), (0, 1.52, 1.72), (0, 1.98, 2.10), (0, 2.46, 2.42), (0, 2.96, 2.60), (0, 3.42, 2.64)]
 whip = m.finbones('whip', pts, m.tail[-1], '')
-bands = lambda t, e: [t.shade(.62, b, '#0a2560').light(.35, np.exp(-((np.abs(t.y - c) - w - .010) / .006) ** 2), '#b4dcff')
-                      for c, w in ((.30, .016), (.43, .021), (.57, .027), (.72, .033)) for b in [smoothstep(w - np.abs(t.y - c), -.003, .003)]]
+
+
+def water(t):
+    """The scythe is a wave that has not yet broken: deep blue where it leaves the body, green light within, a crest of foam along the back edge."""
+    c, u = t.x, t.y
+    t.paint(t.ramp(u, [(0, PAL['main']), (.22, '#1f7fd0'), (.55, '#3fb4de'), (.85, '#9be6f0'), (1, '#e8fbff')]))
+    t.shade(.35, 1 - smoothstep(c, .0, .22), PAL['deep'])
+    for i in range(3):          # lines of flow
+        t.light(.45, np.exp(-((c - (.25 + .17 * i) - .05 * np.sin(u * 14 + i)) / .022) ** 2) * smoothstep(u, .08, .3), '#dff8ff')
+    crest = c - (.80 - .10 * np.abs(np.sin(u * 26)) - .10 * u)
+    foam = smoothstep(crest, -.012, .012) * smoothstep(u, .14, .26)
+    t.shade(.35, np.exp(-((crest + .03) / .03) ** 2) * smoothstep(u, .14, .26), '#0f5a9c')
+    t.paint('#f6fdff', foam).raise_(.005, foam)
+    t.shade(.4, t.hollow, PAL['deep'])
+
+
 m.fin('whip', [(0, 1.00, 1.44), (0, 1.40, 1.80), (0, 1.86, 2.20), (0, 2.38, 2.53), (0, 2.92, 2.71), (0, 3.46, 2.68)], [(0, 1.36, 1.36), (0, 1.66, 1.62), (0, 2.12, 1.99), (0, 2.58, 2.28), (0, 3.02, 2.48), (0, 3.49, 2.64)],
-      .11, finish_fin(tip=CORAL, tip_at=.87, rays=1, pattern=bands), whip, hold=.12, res=8, chord=12, flare=1.5)
+      .11, water, whip, hold=.12, res=8, chord=12, flare=1.5)
 m.fin('flukeL', [(0, 1.06, 1.36), (0, 1.26, 1.16), (0, 1.48, 1.02)], [(0, 1.38, 1.38), (0, 1.42, 1.22), (0, 1.55, 1.04)], .07, finish_fin(tip=CORAL, tip_at=.76), hold=.2)
 m.style['soft'] = [(b, 3.2 + .45 * i, 5 + 2.2 * i) for i, b in enumerate(whip)]
 m.style['hold'] = {'head': (-4, 0, 0), 'neck': (-3, 0, 0)}

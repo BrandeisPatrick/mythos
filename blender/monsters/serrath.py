@@ -4,8 +4,10 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from shark import *
 
-hull = Hull([(-1.72, 1.06, .055, .022, .02, 2.6), (-1.25, 1.05, .088, .028, .024, 2.6), (-.86, 1.04, .13, .042, .034, 2.5), (-.68, 1.03, .20, .09, .06, 2.2), (-.46, 1.02, .275, .165, .12, 2.1),
-             (-.08, 1.01, .29, .205, .17, 2.1), (.34, 1.01, .23, .19, .15, 2), (.85, 1.03, .135, .125, .10, 2), (1.36, 1.06, .055, .055, .045, 2)], nose=.10, flat=False)
+palette('#1a86b4', '#0f5684', '#67c8dc')
+
+hull = Hull([(-1.72, 1.06, .055, .022, .02, 2.6), (-1.25, 1.05, .088, .028, .024, 2.6), (-.86, 1.04, .13, .042, .034, 2.5), (-0.68, 1.03, 0.236, 0.106, 0.071, 2.2), (-0.46, 1.02, 0.363, 0.218, 0.158, 2.1),
+             (-0.08, 1.01, 0.383, 0.271, 0.224, 2.1), (0.34, 1.01, 0.304, 0.251, 0.198, 2), (0.85, 1.03, 0.178, 0.165, 0.132, 2), (1.36, 1.06, 0.073, 0.073, 0.059, 2)], nose=.10, flat=False)
 m = Shark('serrath', 'Serrath, Saw of the Shallows', hull, [-.42, -.16, .12, .42, .74, 1.05, 1.36], jaw=dict(y0=-.70, y1=-.47, w=.155, fade=.5), fore=(-.84, -1.28),
           type='Sawshark', level=4, atk=1800, defense=1200, accent='#ff6a3a', range='melee', reach=3.4,
           lore='The carpenters of the coast once asked to borrow its saw. They got it back through the keel.')
@@ -13,28 +15,29 @@ m.style = dict(yaw=5, tail=12, curve=16, droop=-1, lag=.62, gape=9, fins=dict(pe
 
 
 def spots(t, back):
-    """The saw: pale steel with a blue spine and a coral hem. The body: saddles in pairs with a light rim, spots between them."""
-    y = t.y
+    """The saw is an old cutter's blade: brass with one engraved wave and a coral hem. On the body three broad saddles, cut like fronds of kelp."""
+    y, v = t.y, t.x
     blade = smoothstep(-y, .74, .84)
     x = np.abs(t.wx)
     w = pchip([-1.72, -1.25, -.86, -.68], [.055, .088, .13, .20], y)
-    t.paint(t.ramp(x / w, [(0, '#1c56ac'), (.3, '#3f86dc'), (.45, '#cfe6f8'), (.72, '#eef7fc'), (1, '#b9d6ee')]), blade)
-    q = t.soft(.012 - np.abs(x - w * .36)) * blade
-    t.paint(INK, q * .8).raise_(-.004, q)
-    t.paint(CORAL, t.soft(x - w * .86) * blade)
-    s = np.zeros(len(y), np.float32)
-    for i, c in enumerate((-.30, .06, .42, .78, 1.12)):
-        d = np.abs(y - c - .06 * np.cos(x * 9)) - (.085 - .010 * i) * np.sqrt(np.clip((t.x + .05) / .55, 0, 1))
-        s = np.maximum(s, t.soft(-d, .008))
-        t.light(.42, np.exp(-((d - .018) / .012) ** 2) * back * (t.x > .02), '#bfe2ff')
-    t.shade(.78, s * back * (1 - blade), '#0a2560').raise_(.004, s * back)
-    p, _ = t.spots(.13, .020, 4, on='w', vary=.3)
-    t.light(.55, p * back * (1 - s) * (1 - blade) * (y > -.4) * (t.x > .08), '#cfeaff')
+    t.paint(t.ramp(x / w, [(0, '#b9742c'), (.35, '#e2a645'), (.62, '#ffe0a0'), (.8, '#e0a040'), (1, '#a8602a')]), blade)
+    q = t.soft(.011 - np.abs(t.wx - w * .34 * np.sin(y * 30))) * blade
+    t.paint('#5a2f16', q * .85).raise_(-.004, q)
+    t.paint(CORAL, t.soft(x - w * .88) * blade)
+    for i, c in enumerate((-.22, .34, .88)):
+        u = np.clip((v + .12) / 1.05, 0, 1)
+        lobes = .030 * np.sin(u * 21 + i) + .020 * np.sin(u * 9 + 2 * i)
+        d = np.abs(y - c - .10 * np.sin(u * 3 + i)) - (.135 - .022 * i) * u ** .7 - lobes * (y > c) + lobes * (y <= c)
+        f = t.soft(-d, .010) * back * (1 - blade) * (v > -.10)
+        t.paint(t.ramp(u, [(0, '#1f8f86'), (.6, '#12605f'), (1, '#0c4450')]), f * .92).raise_(.005, f)
+        rib = t.soft(.010 - np.abs(y - c - .10 * np.sin(u * 3 + i))) * f
+        t.light(.40, rib, '#8fe0c8')
 
 
+SOCKET = (*hull.at(-.60, .52)[0], .040)
 skin = coat(line=lambda y: -.16 + .10 * smoothstep(y, .3, 1.2), wobble=.05, every=.16, pattern=spots, gill=dict(y=-.36, step=.042, low=-.45, high=.30, width=.014),
-            mark=dict(at=(0, -.11), size=.26), eyes=(.150, -.60, 1.105, .036), nose=(-.72, -.6, .03))
-m.body(skin, fine=.026, coarse=.05, cols=56, up=.05, down=.035, head=-.3)
+            mark=dict(at=(0, -.11), size=.26), eyes=SOCKET, nose=(-.72, -.6, .03))
+m.body(skin, fine=.028, coarse=.055, cols=52, up=.05, down=.045, head=-.3, chin=.05)
 m.gums(.010)
 m.teeth((12, 12), (.026, .022), wide=.8)
 m.eye(-.60, .52, .040, sink=.74, brow=20, look=(0, -.4, .25))
@@ -53,18 +56,18 @@ for q in (1, -1):
 tooth = lambda t: t.paint(t.ramp(np.abs(t.wx), [(.05, '#d8b48e'), (.12, '#fdf6e6'), (.2, '#ffffff')]))
 web(out, len(k.v), 8)
 m.ride(out.use('bone').surface('smooth').paint(IVORY).brush(tooth))
-barb = tube([(.055, -1.16, 1.03), (.085, -1.12, .93), (.10, -1.02, .84), (.11, -.90, .80)], [.014, .013, .010, .004], 8, 5, sharp=180)
+barb = tube([(.055, -1.13, 1.035), (.080, -1.10, .97), (.095, -1.05, .915), (.10, -.99, .885)], [.030, .023, .014, .005], 8, 5, sharp=180)
 m.ride(barb.use('bone').surface('smooth').paint(CORAL).brush(lambda t: t.paint(t.ramp(t.wz, [(.8, '#ffb48a'), (.9, CORAL), (1.02, '#2a63b8')]))), y=-1.15, mirror=True)
 
-pec = m.finbones('pec', [(.24, -.14, .95), (.52, .02, .90), (.76, .20, .87)], 'chest')
-m.fin('pec', [(.17, -.24, .97), (.42, -.15, .92), (.66, .01, .88), (.80, .17, .86)], [(.17, .16, .97), (.36, .26, .93), (.56, .32, .89), (.73, .32, .86)], .06, finish_fin(under=MILK, tip=CORAL, tip_at=.84, rays=1), pec, mirror=True)
+pec = m.finbones('pec', [(.30, -.14, .95), (.62, .04, .89), (.92, .26, .85)], 'chest')
+m.fin('pec', [(.24, -.28, .97), (.52, -.18, .92), (.80, .02, .87), (.97, .22, .845)], [(.24, .22, .97), (.46, .34, .93), (.70, .42, .88), (.89, .41, .85)], .07, finish_fin(under=MILK, tip=CORAL, tip_at=.84, rays=1), pec, mirror=True)
 fin = finish_fin(tip=CORAL, tip_at=.74, rays=1)
-d1 = m.finbones('dors', [(0, .30, 1.17), (0, .46, 1.44)], 'tail1', '')
-m.fin('dors', [(0, .14, 1.16), (0, .28, 1.32), (0, .43, 1.47)], [(0, .46, 1.14), (0, .43, 1.24), (0, .53, 1.46)], .055, fin, d1)
-m.fin('dors2', [(0, .74, 1.12), (0, .86, 1.24), (0, .99, 1.36)], [(0, 1.00, 1.08), (0, .97, 1.17), (0, 1.06, 1.35)], .045, fin)
+d1 = m.finbones('dors', [(0, .30, 1.22), (0, .48, 1.58)], 'tail1', '')
+m.fin('dors', [(0, .10, 1.22), (0, .27, 1.43), (0, .45, 1.63)], [(0, .50, 1.18), (0, .47, 1.33), (0, .58, 1.62)], .07, fin, d1)
+m.fin('dors2', [(0, .72, 1.17), (0, .87, 1.33), (0, 1.02, 1.49)], [(0, 1.04, 1.11), (0, 1.01, 1.24), (0, 1.11, 1.48)], .055, fin)
 m.fin('pelv', [(.09, .42, .92), (.21, .50, .87), (.27, .58, .85)], [(.07, .64, .95), (.17, .62, .89), (.26, .64, .85)], .035, finish_fin(under=MILK), mirror=True)
 fl = [m.bone('flukeU', (0, 1.30, 1.08), (0, 1.68, 1.24), m.tail[-1]), m.bone('flukeL', (0, 1.30, 1.03), (0, 1.5, .95), m.tail[-1])]
-m.fin('fluke', [(0, 1.40, .90), (0, 1.27, .97), (0, 1.16, 1.06), (0, 1.30, 1.16), (0, 1.56, 1.27), (0, 1.84, 1.36)], [(0, 1.45, .89), (0, 1.44, .97), (0, 1.47, 1.04), (0, 1.58, 1.10), (0, 1.76, 1.18), (0, 1.90, 1.31)],
+m.fin('fluke', [(0, 1.42, .84), (0, 1.26, .94), (0, 1.14, 1.06), (0, 1.30, 1.21), (0, 1.60, 1.38), (0, 1.94, 1.52)], [(0, 1.48, .83), (0, 1.47, .94), (0, 1.50, 1.03), (0, 1.62, 1.11), (0, 1.84, 1.23), (0, 2.01, 1.45)],
       .07, finish_fin(both_ends=True, tip=CORAL, tip_at=.84, rays=1), fl, both_ends=True, spread=.42)
 m.style['soft'] = [('flukeU', 4.2, 12), ('flukeL', 4.0, 6)]
 m.style['hold'] = {'head': (-5, 0, 0), 'snout1': (-2, 0, 0)}

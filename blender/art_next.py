@@ -11,12 +11,14 @@ import art as kit
 import art_ways
 import emblems
 from art import *
+from art import spot_of  # noqa: F401
 from art import GRADE, TAU  # noqa: F401
 from art_fields import bare, disc, shape, stand, trim
 from art_signs import at_view, paint, facing, math_, uv_of, ribbon, smoke, curve
 from art_ways import coin, frame, freeze
 
 V3 = Vector
+PULL, HIT = {'hand.L': (.35, -.55), 'hand.R': (-.35, -.55), 'head': (0, -.7)}, (.80, .6); TUG, SMALL = .5, ('paladrel', 'idle', 1.6, -14, 1.55)
 VICTIM, POSE, TURN = 'hoplyon', .1, 40
 BRIGHT = dict(finish=.55, vignette=.22, contrast=1.04, bloom=.30)
 
@@ -180,3 +182,85 @@ def sign_starship():
     rocks(22, hit + d * .25, 1.5, .11, mat=solid('#4a3a44', .8), seed=4, lo=-9, away=d * 1.4 + V3((0, 0, .2))); halo(hit + d * .1, 1.25, '#ffa050', 1.7, 1.8)
     lamp('AREA', (-4, -5, 5), '#ffffff', 5.0, to=(0, 0, 1.4), size=2); lamp('AREA', (3.5, 3.5, 4.5), '#7cc4ff', 7, to=(0, 0, 1.7), size=1.6); lamp('POINT', hit + d * .5, '#ff9a50', 1.0, size=.3)
     frame(.08, -.05)
+
+
+# ------------------------------------------------------------------ Puppet
+def house(at, k=1.0):
+    """The set in its own light: the painted night and the velvet are bright, so that the fighters stand out before them."""
+    x, y, z = at; lamp('AREA', (x, y + 12, z + 14), '#ffe0c0', 60 * k, to=(x, y + 26, z + 6), size=12); lamp('AREA', (x, y + 21, z + 3), '#ffd0b0', 30 * k, to=(x, y + 34, z + 9), size=8)
+
+
+def cross(at, size=1.0, turn=0.0, tilt=(0, 0), wood=None):
+    """The control cross; gives back where its four threads start."""
+    R = Euler((math.radians(tilt[0]), math.radians(tilt[1]), math.radians(turn))).to_matrix(); at = V3(at); w = wood or solid('#a06c40', .5); g = solid('#d9a548', .3, .9)
+    for l, a, z in ((1.0, 0, 0), (.62, 90, .11)):
+        bpy.ops.mesh.primitive_cube_add(size=1, location=at + R @ V3((0, 0, z * size))); o = bpy.context.object; o.scale = (l * 2 * size, .16 * size, .10 * size); o.rotation_euler = (R @ Matrix.Rotation(math.radians(a), 3, 'Z')).to_euler(); o.data.materials.append(w); bpy.ops.object.transform_apply(location=False, rotation=False, scale=True); b = o.modifiers.new('b', 'BEVEL'); b.width, b.segments = .03 * size, 3
+    out = [at + R @ (V3(q) * size) for q in ((-.92, 0, -.05), (.92, 0, -.05), (0, -.54, .06), (0, .54, .06))]
+    for q in out: bpy.ops.mesh.primitive_uv_sphere_add(radius=.055 * size, location=q, segments=16, ring_count=8); bpy.context.object.data.materials.append(g); bpy.ops.object.shade_smooth()
+    return out
+
+
+def thread_(a, b, r=.011, color='#ffe9c4', power=1.6, sag=0.0):
+    a, b = V3(a), V3(b); bare(tube([a.lerp(b, t) + V3((0, 0, -sag * math.sin(math.pi * t))) for t in np.linspace(0, 1, 16)], r, shine(color, power), 8))
+
+
+@art
+def way_puppet():
+    """Pulled Strings: the crest is the cross in the puppeteer's hand; its threads have caught the rival's warrior in the middle of his blow and tear his arms up."""
+    scene('puppet', sky=2.2, dark=1.0, at=(0, 3, -.6)); house((0, 3, -.6), .62); GRADE.update(BRIGHT); camera((.7, -5.9, .75), (.05, 0, 2.05), lens=36, focus=(0, 0, 1.8), f=7, roll=-4)
+    h = freeze(hero('sigrune', 'attack', TUG, face=-16, size=1.72, glow=.4, dark=1.15)); stand(h, .20, .35, -1.0); art_ways.bend(h, 'head', (1, 0, 0), -20)
+    c = badge('puppet', (-.42, -.65, 3.28), .74, face=6, tilt=18, spin=-8, glow=.25)
+    for n, (x, y) in PULL.items(): thread_(c.matrix_world @ V3((x, y, .1)), spot_of(h, n))
+    lamp('SPOT', (-2.6, -4.5, 7.5), '#ffe2b4', 30, to=(.2, 0, 1.6), size=.3, angle=34); lamp('AREA', (3.5, 2.5, 4.5), '#ff9a6a', 7, to=(.3, .2, 1.8), size=1.6); lamp('AREA', (-3.5, -4.5, 2.5), '#ffe8d8', 3.0, to=(0, 0, 1.7), size=2); lamp('AREA', (.5, -4.5, 4.5), '#ffffff', 1.6, to=(-.35, -.7, 3.2), size=1)
+    frame(.04)
+
+
+@art
+def sign_puppet():
+    """The Show Goes On: in the light of the stage two of the rival's own fighters are made to strike each other; the threads go up into the dark."""
+    scene('puppet', sky=2.2, dark=1.0, at=(0, 3, -.6)); house((0, 3, -.6), .62); GRADE.update(BRIGHT); camera((-.10, -6.7, .8), (.12, 0, 1.95), lens=36, focus=(0, 0, 1.6), f=8, roll=3)
+    a = hero('tarrok', 'attack', HIT[0], face=60, size=1.22, glow=.4, dark=1.05); b = hero('parryx', 'defend', HIT[1], face=-62, size=1.28, glow=.5, dark=1.1); stand(a, -1.0, .45, -.6); stand(b, 1.42, .0, -.6)
+    for h, x, t in ((a, -1.2, 14), (b, 1.25, -12)):
+        e = cross((x, .0, 4.12), .72, t, (24, t * .8))
+        for q, n in zip(e, ('hand.L', 'hand.R', 'head', 'spine')) if h is a else zip(e, ('hand.R', 'hand.L', 'head', 'spine')):
+            try: thread_(q, spot_of(h, n))
+            except StopIteration: pass
+    halo((.12, .1, 2.0), .75, '#ffd08a', 1.3, 2.0); sparks(26, (-.5, -.5, 1.5), (.8, .5, 2.6), '#ffd08a', .014, 6, 3, (0, 0, 1), .8, 4, near=2)
+    lamp('SPOT', (0, -4.0, 8.5), '#ffe6c0', 40, to=(0, 0, 1.4), size=.3, angle=36); lamp('AREA', (4, 3, 4), '#ff8f7a', 7, to=(.6, 0, 1.8), size=1.6); lamp('AREA', (-4, 3, 4), '#9aa4ff', 7, to=(-.8, 0, 1.8), size=1.6); lamp('AREA', (-1, -6, 3), '#fff0e0', 3.0, to=(0, 0, 1.6), size=2)
+    frame(.05)
+
+
+def face_cloth(at, w, h, high=1.0, folds=15, n=(360, 260)):
+    """A closed curtain, and something behind it that leans its great face into the velvet: brow, sockets, nose and a slow smile."""
+    X, Z = np.meshgrid(np.linspace(-1, 1, n[0]), np.linspace(0, 1, n[1])); x, z = X * w / 2, Z * h; cx, cz, a, b = 0.0, h * .56, h * .30, h * .38; u, v = (x - cx) / a, (z - cz) / b; g = lambda p, q, r, t: np.exp(-(((u - p) / r) ** 2 + ((v - q) / t) ** 2))
+    d = np.hypot(u * (1 + .22 * np.clip(-v, 0, 1)), v); oval = np.exp(-(d / .92) ** 4); skirt = np.exp(-(d / 1.45) ** 2); m = .30 * oval + .46 * skirt + .14 * (g(-.40, .34, .30, .10) + g(.40, .34, .30, .10)) - .34 * (g(-.38, .10, .21, .13) + g(.38, .10, .21, .13)) + .30 * g(0, -.08, .10, .26) + .12 * g(0, -.24, .17, .09)
+    lip = -.47 + .20 * u ** 2 * 2.2; line = np.exp(-((v - lip) / .045) ** 2) * (np.abs(u) < .55) * np.clip((.55 - np.abs(u)) * 6, 0, 1); m += -.24 * line + .10 * (g(-.52, -.26, .16, .14) + g(.52, -.26, .16, .14)); free = 1 - .90 * np.clip(np.exp(-(d / 1.12) ** 6) * 1.15, 0, 1)
+    y = -m * high * h * .20 - .42 * free * np.cos(X * math.pi * folds) * (.7 + .3 * (1 - Z)); V = np.stack([at[0] + x, at[1] + y, at[2] + z], -1).reshape(-1, 3); W, H = n; F = [(j * W + i, j * W + i + 1, (j + 1) * W + i + 1, (j + 1) * W + i) for j in range(H - 1) for i in range(W - 1)]
+    mat = solid('#8a2048', .62); nt, N, L = nodes(mat); p = next(q for q in nt.nodes if q.type == 'BSDF_PRINCIPLED'); g_, s_, c_, k = N('ShaderNodeNewGeometry'), N('ShaderNodeSeparateXYZ'), N('ShaderNodeMix'), N('ShaderNodeMath'); L(g_.outputs['Position'], s_.inputs[0]); k.operation = 'LESS_THAN'; k.inputs[1].default_value = at[2] + h * .055; L(s_.outputs['Z'], k.inputs[0]); c_.data_type = 'RGBA'; c_.inputs[6].default_value, c_.inputs[7].default_value = rgb('#8a2048'), rgb('#dba03c'); L(k.outputs[0], c_.inputs[0]); L(c_.outputs[2], p.inputs['Base Color']); p.inputs['Sheen Weight'].default_value = .25; p.inputs['Sheen Tint'].default_value = rgb('#ff8a9a')
+    return mesh(V, F, mat, name='velvet')
+
+
+
+def marionette(at, k=1.0):
+    """A small one of turned wood, as long as the deck's own figures are not there: it looks up at the great face."""
+    wood, joint_, wine, white, dark = solid('#e2b98a', .42), solid('#d9a548', .3, .9), solid('#a8325e', .6), solid('#fbf1dc', .4), solid('#3a1a2a', .5); at = V3(at); P = lambda x, y, z: at + V3((x, y, z)) * k
+    def ball(p, r, m, s=(1, 1, 1)): bpy.ops.mesh.primitive_uv_sphere_add(radius=r * k, location=P(*p), segments=32, ring_count=20); o = bpy.context.object; o.scale = s; o.data.materials.append(m); bpy.ops.object.shade_smooth(); return o
+    def limb(a, b, r0, r1, m=wood): tube([P(*a).lerp(P(*b), t) for t in np.linspace(0, 1, 9)], [k * (r0 + (r1 - r0) * t) * (1 - .28 * math.cos(math.pi * (t * 2 - 1)) ** 8 * 0 + .18 * math.sin(math.pi * t)) for t in np.linspace(0, 1, 9)], m, 20)
+    knee, foot, hand = {}, {}, {}
+    for s_ in (-1, 1):
+        limb((s_ * .13, 0, .78), (s_ * .17, -.04, .46), .075, .06); limb((s_ * .17, -.04, .44), (s_ * .19, .02, .12), .062, .05); ball((s_ * .17, -.04, .45), .066, joint_); ball((s_ * .20, -.07, .06), .10, dark, (.8, 1.45, .6))
+    limb((0, 0, .72), (0, 0, 1.28), .20, .15, wine); ball((0, 0, .98), .205, joint_, (1, 1, .16)); tube([P(.36 * math.cos(a) * 1.0, .30 * math.sin(a), 1.24 + .03 * math.cos(a * 8)) for a in np.linspace(0, TAU, 80)], .055 * k, white, 10); tube([P(.25 * math.cos(a), .21 * math.sin(a), 1.29 + .03 * math.cos(a * 8 + 2)) for a in np.linspace(0, TAU, 80)], .05 * k, white, 10)
+    for s_, e, h_ in ((-1, (-.42, -.02, 1.28), (-.52, .06, 1.66)), (1, (.38, -.05, .98), (.56, -.16, .80))): limb((s_ * .19, 0, 1.18), e, .06, .05); limb(e, h_, .052, .042); ball(e, .058, joint_); ball(h_, .072, wood); ball((s_ * .19, 0, 1.18), .078, joint_); hand[s_] = h_
+    ball((0, .02, 1.56), .245, wood, (1, 1, 1.08)); limb((0, .06, 1.72), (.05, .16, 2.10), .20, .02, wine); ball((.05, .16, 2.12), .05, joint_); ball((-.02, -.215, 1.58), .045, wine)
+    for s_ in (-1, 1): ball((s_ * .095, -.205, 1.645), .034, dark)
+    for p in (hand[-1], hand[1], (0, .06, 1.80)): thread_(P(*p), P(p[0] * 1.3, p[1] + .2, 6.5), .009)
+
+
+@art
+def field_puppet():
+    """Hallowed Ground: the curtain of the Midnight Theatre is closed, but the master of the house leans his great face into the velvet; before it a small one stands in the light of the ramp."""
+    scene('puppet', sky=1.6, dark=.9); GRADE.update(BRIGHT); trim(lambda x, y, z: y < 22 or abs(x) > 17 or z > 13.5); camera((.6, -9.2, .9), (.3, 0, 3.7), lens=29, focus=(-1.2, -4.2, 1.2), f=9)
+    face_cloth((1.6, 14.6, -.05), 38, 19.5); lamp('AREA', (-14, 5, 15), '#ffdcae', 75, to=(1.6, 14, 10), size=2.0); lamp('AREA', (15, 5, 2), '#6a5cff', 26, to=(2.5, 14, 9), size=4); lamp('SPOT', (-3.5, -7.5, 9), '#ffe9c8', 30, to=(-1.3, -4.2, .8), size=.3, angle=26)
+    if SMALL: h = hero(SMALL[0], SMALL[1], SMALL[2], face=SMALL[3], size=SMALL[4], glow=.6); stand(h, -.95, -4.3, .12); lamp('AREA', (-3.2, -8.0, 3.2), '#fff0d8', 3.6, to=(-.9, -4.3, 1.5), size=1.2); lamp('AREA', (1.6, -2.4, 3.6), '#ffc890', 5, to=(-.9, -4.3, 1.7), size=1)
+    else: marionette((-1.35, -4.2, .02), 1.0)
+    frame(.05)

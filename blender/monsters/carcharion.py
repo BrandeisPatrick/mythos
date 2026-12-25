@@ -1,8 +1,11 @@
-"""Carcharion, White Verdict: the great white. A barrel of muscle, a ragged water line, the scar of a rope, and jaws that slide forward when they close."""
+"""Carcharion, White Verdict: the great white. A barrel of muscle, a ragged water line breaking
+over its back like surf, old harpoon scars healed with gold, and jaws that slide forward when they close."""
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from shark import *
+
+palette('#2368c8', '#17489a', '#74b4f0')
 
 hull = Hull([(-1.78, 1.22, .15, .12, .09, 2), (-1.45, 1.18, .25, .21, .17, 2), (-1.1, 1.15, .36, .32, .30, 2.1), (-.6, 1.14, .465, .43, .43, 2.1), (-.1, 1.14, .49, .47, .45, 2.05),
              (.5, 1.15, .39, .39, .34, 2), (1.0, 1.17, .23, .25, .20, 2), (1.45, 1.19, .12, .115, .10, 2), (1.8, 1.2, .085, .05, .05, 2)], nose=.26,
@@ -10,22 +13,38 @@ hull = Hull([(-1.78, 1.22, .15, .12, .09, 2), (-1.45, 1.18, .25, .21, .17, 2), (
 m = Shark('carcharion', 'Carcharion, White Verdict', hull, [-.72, -.35, .05, .48, .9, 1.3, 1.78], jaw=dict(y0=-1.46, y1=-.95, w=.315),
           type='Great White', level=6, atk=2400, defense=1800, accent='#ff6a3a', range='melee', reach=3.6,
           lore='It circles a ship three times before it judges. No crew has ever asked what the fourth circle is for.')
-m.style = dict(yaw=5, tail=11, curve=14, droop=-1.5, lag=.6, gape=13, fins=dict(pec1=1, pec2=1.4))
+m.style = dict(yaw=5, tail=11, curve=14, droop=-1.5, lag=.6, gape=25, fins=dict(pec1=1, pec2=1.4))
 S = -.62
 
 
+LINE = lambda y: .40 + .11 * np.sin(y * 5.2 + 1) - .50 * smoothstep(-y, .95, 1.45) - .25 * smoothstep(y, .7, 1.6)
+
+
+def surf(t, back):
+    """The white of the flank breaks over the back: a second line of foam runs ahead of it, with a few round flecks thrown upwards."""
+    d = t.x - LINE(t.y) + t.noise(.26, 11, 2, on='w') * .17
+    on = back * smoothstep(t.y, -.98, -.75) * smoothstep(-t.y, -1.6, -1.2)
+    ahead = t.soft((.048 + .034 * t.noise(.2, 5, 1, on='w')) - np.abs(d - .19 - .06 * np.sin(t.y * 9)), .008)
+    t.light(.35, smoothstep(.17 - d, 0, .12) * on, '#bfe2fb')
+    t.paint('#f4fbff', ahead * on * .92).raise_(.005, ahead * on)
+    p, k = t.spots(.19, .034, 6, on='w', vary=.7, jitter=.9)
+    t.paint('#eaf7ff', p * on * (d > .24) * (d < .56) * (k > .35) * .9)
+
+
 def scar(t, back):
+    surf(t, back)
     for i, (a, b) in enumerate((((-.02, .92), (.16, .28)), ((.07, .95), (.25, .33)), ((.16, .97), (.33, .42)))):
         d = np.abs(t.y - (a[0] + (a[1] - t.x) * .27)) - .012 * np.sin(np.clip((t.x - b[1]) / (a[1] - b[1]), 0, 1) * math.pi)
         q = t.soft(-d) * (t.x > b[1]) * (t.x < a[1]) * (t.wx > 0)
-        t.light(.65, q, '#cfe6fb').raise_(-.006, q)
+        t.shade(.5, t.soft(.020 - d - .012) * (t.x > b[1]) * (t.x < a[1]) * (t.wx > 0), '#0a2560')
+        t.paint(GOLD, q).raise_(-.005, q)
 
 
-skin = coat(line=lambda y: -.10 + .05 * np.sin(y * 5.2 + 1) + .12 * smoothstep(y, .2, 1.4) - .10 * np.exp(-((y + .62) / .16) ** 2), wobble=.10, every=.20, pattern=scar,
-            gill=dict(y=-.76, step=.078, low=-.50, high=.30, width=.022), mark=dict(at=(0, -.42), size=.40), seam=(-.4, 1.7, .22), eyes=(.285, -1.34, 1.24, .055), nose=(-1.62, -.35, .06), cape=(.66, 2.4, .10))
-m.body(skin, fine=.032, coarse=.07, cols=64, up=.13, down=.07)
+skin = coat(line=LINE, wobble=.17, every=.26, pattern=scar,
+            gill=dict(y=-.76, step=.078, low=-.46, high=.62, width=.026), mark=dict(at=(0, -.42), size=.40), seam=(-.4, 1.7, .22), eyes=(.285, -1.34, 1.24, .055), nose=(-1.62, -.35, .06))
+m.body(skin, fine=.032, coarse=.07, cols=64, up=.13, down=.09, chin=.12)
 m.gums(.022)
-m.teeth((16, 14), (.10, .08), wide=.72)
+m.teeth((14, 12), (.135, .10), wide=.78)
 m.eye(-1.34, .30, .052, brow=22)
 
 pec = m.finbones('pec', [(.36, -.30, 1.0), (.75, -.02, .86), (1.12, .30, .74)], 'chest')
@@ -59,7 +78,7 @@ m.swim('attack', 66, {
                  rot=[(0, Z), (14, (16, 0, -12)), (22, (-26, 0, 6)), (H, (-4, 0, 0)), (31, (8, 0, 0)), (40, (3, 0, 12)), (54, (0, 0, -4)), (66, Z)]),
     'head': dict(rot=[(0, Z), (14, (8, 0, -14)), (23, (-26, 0, 4)), (H, (8, 0, 0)), (31, (6, 0, 16)), (35, (6, 0, -16)), (39, (4, 0, 12)), (46, Z), (66, Z)]),
     'neck': dict(rot=[(0, Z), (14, (4, 0, -8)), (23, (-10, 0, 0)), (H, (4, 0, 0)), (31, (0, 0, 8)), (35, (0, 0, -8)), (44, Z), (66, Z)]),
-    'jaw': dict(rot=[(0, Z), (12, (-8, 0, 0)), (22, (40, 0, 0)), (24, (42, 0, 0)), (H, (-5, 0, 0)), (39, (-6, 0, 0)), (48, (4, 0, 0)), (66, Z)], loc=[(0, Z), (15, Z), (23, (0, -.06, 0)), (H, (0, -.07, .01)), (40, Z), (66, Z)]),
+    'jaw': dict(rot=[(0, Z), (12, (-16, 0, 0)), (22, (26, 0, 0)), (24, (28, 0, 0)), (H, (-15, 0, 0)), (39, (-15, 0, 0)), (48, (4, 0, 0)), (66, Z)], loc=[(0, Z), (15, Z), (23, (0, -.06, 0)), (H, (0, -.07, .01)), (40, Z), (66, Z)]),
     'gum': dict(loc=[(0, Z), (15, Z), (23, (0, -.08, -.05)), (H, (0, -.05, -.03)), (40, Z), (66, Z)]),
     **{b: dict(rot=[(0, Z), (14, (0, 0, 9 * (1 if i < 3 else -.4))), (22, (4, 0, -7)), (H, (-5, 0, 3)), (36, (2, 0, -2)), (66, Z)]) for i, b in enumerate(m.tail)},
     'pec1.L': dict(rot=[(0, Z), (14, (0, -16, 0)), (23, (0, 20, 14)), (36, (0, -12, 0)), (66, Z)]), 'pec1.R': dict(rot=[(0, Z), (14, (0, 16, 0)), (23, (0, -20, -14)), (36, (0, 12, 0)), (66, Z)]),
@@ -77,4 +96,4 @@ m.swim('defend', 60, {
 rise(m)
 
 if __name__ == '__main__':
-    m.done(clip='attack', frame=21, yaw=44, pitch=12)
+    m.done(clip='attack', frame=20, yaw=50, pitch=30)
