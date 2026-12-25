@@ -18,7 +18,7 @@ const WAY = {
   Dragon: '"1 tribute" | "Bosses cost 1 tribute"', Magician: 'atk+# | atk+# "per spell"', Fish: '"Refill" | "Fallen are replaced"', Tech: 'atk+# | atk+# def+# "each turn"', Sports: '"Swap" | "Swap after attacks"', Myth: 'def+# | def+# "in defence"',
   Undead: '"Servants" | "Servants until you have #"', Garden: 'heart+# | heart+# "per monster"', Dino: 'atk+# | atk+# "and pierce"', Shadow: '"Ambush" | "Flip: destroy one"', Candy: '"Theirs"! atk-#! | "Theirs"! atk-#! "in battle"!', Clockwork: 'atk+# | atk+# "when resting"',
   Arcade: '"2 lives" | "Monsters: 2 lives"', Racer: 'atk+# | atk+# "when summoned"', Band: 'atk+# | atk+# "per victory"', Western: '"Coin toss" | "Heads:" atk+#',
-  Topology: 'atk+# | atk+# "per neighbour" "+1 summon"', Trooper: '"Next one" | "The next one drops in"', Bird: '"Fly past" | "Small ones fly past"', Starship: '"Rival"! heart-#! | "Rival"! heart-#! "per resting monster"!', Puppy: '"+1 friend" | "A friend comes along"',
+  Topology: 'atk+# | atk+# "per neighbour" "+1 set"', Trooper: '"Next one" | "The next one drops in"', Bird: '"Fly past" | "Small ones fly past"', Starship: '"Rival"! heart-#! | "Rival"! heart-#! "per resting monster"!', Puppy: '"+1 friend" | "A friend comes along"',
   Egypt: '"Rival"! heart-#! | "Rival"! heart-#! "per fallen"!', Norse: 'atk+# | atk+# "per 1000 life lost"', Puppet: '"Turn one"! | "Turn a rival monster"!',
 };
 const MAKE = { Hero: '"Change" | "Change form"', Kitchen: '"Stack" | "Stack a sandwich"' };

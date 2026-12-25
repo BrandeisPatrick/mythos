@@ -239,8 +239,8 @@ test('Clockwork: for one turn the rival can only set', () => {
   const { d, play } = sign('Clockwork'), a = inHand('small'); play(); d.finish(); d.me.hand = [a]; const was = d.check(); assert.throws(() => d.do({ a: 'summon', id: a.id })); assert.equal(d.check(), was); d.do({ a: 'summon', id: a.id, hidden: true }); assert.ok(d.me.field.find(Boolean).hidden);
   d.finish(); d.finish(); const b = inHand('small'); d.me.hand = [b]; d.do({ a: 'summon', id: b.id }); assert.equal(d.me.field.filter((m) => m && !m.hidden).length, 1, 'one turn only');
 });
-test('Topology: one more small one a turn, only right beside another', () => {
-  const d = styled('Topology'), l = ['small', 'small', 'small', 'mid'].map(inHand); d.me.hand = [...l]; d.summon(l[0].id, { zone: 0 }); assert.equal(d.canSummon(l[3]), false, 'no bigger one'); assert.deepEqual([1, 2, 3].map((z) => d.fits(l[1], z)), [true, false, false]); assert.throws(() => d.do({ a: 'summon', id: l[1].id, to: 3 })); d.do({ a: 'summon', id: l[1].id, to: 1 }); assert.equal(d.atk(0, d.me.field[0]), 1800 + STYLES.Topology.n); assert.equal(d.canSummon(l[2]), false, 'once');
+test('Topology: one more small one a turn is set, only right beside another', () => {
+  const d = styled('Topology'), l = ['small', 'small', 'small', 'mid'].map(inHand); d.me.hand = [...l]; d.summon(l[0].id, { zone: 0 }); assert.equal(d.canSummon(l[3]), false, 'no bigger one'); assert.deepEqual([1, 2, 3].map((z) => d.fits(l[1], z)), [true, false, false]); assert.throws(() => d.do({ a: 'summon', id: l[1].id, to: 3, hidden: true })); assert.throws(() => d.do({ a: 'summon', id: l[1].id, to: 1 }), undefined, 'not face-up'); d.do({ a: 'summon', id: l[1].id, to: 1, hidden: true }); assert.equal(d.atk(0, d.me.field[0]), 1800 + STYLES.Topology.n); assert.equal(d.canSummon(l[2]), false, 'once');
   const e = styled('Topology'); e.me.back[4] = null; e.me.hand = ['small', 'small'].map(inHand); const [x, y] = e.me.hand; e.summon(x.id); assert.equal(e.canSummon(y), false, 'only with the spell on the table');
 });
 test('Arcade: one more life. Band: loud together, for one turn. Western: all or nothing', () => {
@@ -439,7 +439,7 @@ test('every deck has its signs, its colours and its place, and the log tells wha
 const moves = (d) => { // a legal move of any kind, as plain data
   const z = d.me.field.map((m, i) => i), of = (a) => a[Math.floor(dice() * a.length)], all = [];
   for (const c of d.me.hand) {
-    if (c.type === 'monster' && d.canSummon(c)) all.push({ a: 'summon', id: c.id, hidden: d.me.barred || dice() < 0.4, tributes: z.filter((i) => d.me.field[i]).slice(0, d.cost(c)) });
+    if (c.type === 'monster' && d.canSummon(c)) all.push({ a: 'summon', id: c.id, hidden: !d.openly(c) || dice() < 0.4, tributes: z.filter((i) => d.me.field[i]).slice(0, d.cost(c)) });
     if (c.type === 'spell' && d.canPlay(c)) all.push({ a: 'play', id: c.id, ...(d.aims(c) ? { z: of(d.aims(c)) } : {}) });
   }
   for (const i of z) {
