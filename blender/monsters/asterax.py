@@ -120,8 +120,7 @@ g = lathe([(0, -.02), (.105, -.02), (.118, 0), (.110, .022), (.06, .034), (0, .0
 
 def buckle(t):
     bronze(t, z0 - .1, z0 + .1)
-    d, bud = fan(t.x, t.y, .080, 5)
-    gold(t, np.maximum(t.soft(d), t.soft(bud)), .008)
+    capital_on(t, t.x, t.y, .080, ground=True)
 
 
 p_ = m.torso(0., BZ, .115 * U)
@@ -275,8 +274,7 @@ def blade(t):
     gold(t, t.soft(.007 - np.abs(x - .425 + .55 * z * z)), .006)
     d = t._way(x, z, np.array([(.05, .055), (.16, .07), (.27, .16), (.33, .22), (.36, .10), (.37, 0), (.36, -.10), (.33, -.22), (.27, -.16), (.16, -.07), (.05, -.055)]), False, 5)[0]
     gold(t, t.soft(.007 - d), .006)
-    d, bud = fan(z, x - .270, .086, 5)                                              # a palmette that opens towards the edge
-    gold(t, np.maximum(t.soft(d), t.soft(bud)), .006)
+    capital_on(t, x - .262, z, .092, ground=True)
 
 
 m.add(bl.aim(W(0, 0, 1.12), gx, gn).use('metal').paint(B2).surface('smooth').brush(blade), 'axe')

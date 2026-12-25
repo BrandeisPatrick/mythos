@@ -365,35 +365,46 @@ def frieze(t, u, v, at, h, kind='key', around=None, where=1., ground=(B0, B1), i
     return on
 
 
-def fan(x, y, r, n=7):
-    """The heart of the family's sign, a palmette: n leaves that open like a hand, on two small buds. -> how deep inside a leaf, how deep inside a bud (minus = outside)."""
-    y = y + r * .62
-    R, th = np.hypot(x, y), np.arctan2(x, y)
-    d = np.full(len(x), -9., np.float32)
-    for i in range(n):
-        q = i - (n - 1) / 2
-        L = r * (1.55 - .095 * q * q)
-        e = th - q * math.radians(168 / n)
-        al, ac = R * cos(e), np.abs(R * sin(e))
-        k = np.clip((al - r * .20) / (L - r * .20), 0, 1)
-        w = r * .165 * sin(pi * k ** 1.25) ** .8
-        d = np.maximum(d, np.where((al > r * .20) & (al < L), w - ac, -9.))
-    bud = r * .15 - np.minimum(np.hypot(x - r * .19, y + r * .06), np.hypot(x + r * .19, y + r * .06))
-    return d, bud
+def capital(x, y, r):
+    """The heart of the family's sign, the head of an Ionic column: a slab, two scrolls that roll to the outside, a fluted neck. -> how deep inside the shape, how near to a drawn line (minus = away)."""
+    X = np.abs(x)
+    slab = np.minimum(r * .92 - X, r * .11 - np.abs(y - r * .66))
+    cx, cy, R = X - r * .60, y - r * .08, r * .40
+    q = np.hypot(cx, cy)
+    band = np.minimum(r * .62 - X, r * .20 - np.abs(y - r * .30 + r * .07 * (1 - np.minimum(X / (r * .6), 1) ** 2)))
+    neck = np.minimum(r * (.40 - .06 * (y / r + .4)) - X, np.minimum(y + r * .92, r * .15 - y))
+    solid = np.maximum.reduce([slab, R + r * .02 - q, band, neck])
+    th = (np.arctan2(cy, cx) / (2 * pi) - .25) % 1                                # the line of a scroll starts on top and winds inwards, one turn and a half
+    ln = np.full(len(x), 9.)
+    for j in range(3):
+        k = 1 - th + j
+        ln = np.where(k < 1.75, np.minimum(ln, np.abs(q - R * (1 - k / 2.05))), ln)
+    ln = np.minimum(ln, np.maximum(q - r * .035, 0))
+    ln = np.minimum(ln, np.where((X < r * .60), np.abs(y - r * .08 + r * .13 * (1 - (X / (r * .6)) ** 2) - r * .0), 9.) + np.where(q < R, 9., 0.))
+    ln = np.minimum(ln, np.where((y < -r * .12) & (y > -r * .86) & (X < r * .33), np.abs(np.abs(X - r * .0) - r * .15), 9.) + np.where(q < R + r * .03, 9., 0.))
+    return solid, -ln
+
+
+def capital_on(t, x, y, r, on=1., ground=False):
+    """Paints it: olive with lines of gold; on an olive ground the other way round."""
+    solid, ln = capital(x, y, r)
+    if ground:
+        gold(t, t.soft(solid) * on, .008)
+        t.paint(B0, t.soft(ln + r * .032) * t.soft(solid - r * .05) * on)
+    else:
+        t.shade(.6, t.soft(solid + r * .12, .010) * on, '#9886b8')
+        gold(t, t.soft(solid + r * .035) * on, .006)
+        t.paint(t.ramp(y / r, [(-.9, B0), (.8, B1)]), t.soft(solid - r * .035) * on)
+        gold(t, t.soft(ln + r * .036) * t.soft(solid) * on, .004)
+    return t.soft(solid) * on
 
 
 def sign(t, c, n, r=.13, up=UP, depth=.30):
-    """The sign of the family: an open palmette, leaves of olive with an edge of gold on two golden buds. No ring round it, no wreath, no winding line. On the left and right shoulder."""
+    """The sign of the family: the head of an Ionic column, olive and gold, standing free. No ring round it, no wreath, no winding line. On the left and right shoulder."""
     n = unit(n); up = np.asarray(up, float); up = unit(up - n * (up @ n)); s = np.cross(up, n)
     q = t.w - np.asarray(c, float)
     on = sst(t.n @ n, .05, .3) * (np.abs(q @ n) < depth)
-    if np.max(on * (np.linalg.norm(q, axis=1) < r * 1.2)) <= 0:
-        return on * 0
-    d, bud = fan(q @ s, q @ up, r * 1.12)
-    t.shade(.6, t.soft(d + r * .13, .010) * on, '#9886b8')
-    gold(t, np.maximum(t.soft(d + r * .060), t.soft(bud)) * on, .006)
-    t.paint(t.ramp((q @ up) / r, [(-.6, B0), (.9, B2)]), t.soft(d - r * .012) * on)
-    return t.soft(d) * on
+    return capital_on(t, q @ s, q @ up, r, on)
 
 
 def bronze(t, lo_, hi_, seed=0):

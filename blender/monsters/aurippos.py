@@ -221,10 +221,10 @@ m.plant = {}
 m.soft = [dict(bones=TL, w=.42, gain=.9, amp=4, axis=(1, 0, 0), most=30)]
 
 
-def pose(rear=0, neck=0, neck2=0, head=0, turn=0, wing=0, wing2=0, wing3=0, sweep=0, at=(0, 0, 0), chest=0, arm=0, fore=0, shank=0, armR=None, foreR=None, shankR=None, tail=0):
-    """rear > 0: comes down, in degrees; wing > 0: raised."""
+def pose(rear=0, neck=0, neck2=0, head=0, turn=0, wing=0, wing2=0, wing3=0, sweep=0, at=(0, 0, 0), chest=0, arm=0, fore=0, shank=0, armR=None, foreR=None, shankR=None, tail=0, open_=1):
+    """rear > 0: comes down, in degrees; wing > 0: raised; open_: 1 = the wings lean back in a V, seen whole from above, 0 = they stand upright."""
     p = {'hips': dict(rot=(rear, 0, turn * .3), loc=at), 'chest': (chest, 0, turn * .3), 'neck1': (neck, 0, turn * .4), 'neck2': (neck2, 0, turn * .4), 'head': (head, 0, turn * .3), TL[0]: (tail - rear * .8, 0, 0)}
-    p.update(both('wing1', 0, -wing - 20, -sweep - 26)); p.update(both('wing2', 0, -wing2, -sweep * .6)); p.update(both('wing3', 0, -wing3, -sweep * .6))
+    p.update(both('wing1', 45 * open_, -wing - 20 + 8 * open_, -sweep - 26 + 16 * open_)); p.update(both('wing2', 0, -wing2, -sweep * .6)); p.update(both('wing3', 0, -wing3, -sweep * .6))
     for n, a, b_, c in (('.L', arm, fore, shank), ('.R', arm if armR is None else armR, fore if foreR is None else foreR, shank if shankR is None else shankR)):
         p['arm' + n], p['fore' + n], p['shank' + n] = (a, 0, 0), (b_, 0, 0), (c, 0, 0)
     return p
@@ -242,7 +242,7 @@ g = wreath(.95, 22, .24, .8) + disc_ring(.86, .80, 48, GF[1], GF[2], .30, .05)
 m.add(g.aim((0, -1.05, 1.15), (0, -1, .1)), 'fx_shield')
 dust = Dust(m, 'chip', 10, .055, 3)
 STILL = pose()
-FOLD = pose(wing=22, sweep=-70, wing2=10, neck=6)
+FOLD = pose(wing=22, sweep=-70, open_=0, wing2=10, neck=6)
 wb = lambda a: dict(wing=a, wing2=a * .6, wing3=a * .5)
 m.stance({})
 m.move('idle', 90, {0: STILL, 22: pose(rear=2, neck=2, head=-3, **wb(10), arm=-4, fore=6, armR=5, foreR=-4), 45: pose(rear=0, neck=-2, head=3, turn=6, **wb(-6), arm=4, fore=-6, armR=-4, foreR=6),
@@ -259,13 +259,13 @@ show(K, 'fx_w0', (28, .2, tuple(AT)), (33, 1.0, tuple(AT)), (42, 1.25, tuple(AT)
 show(K, 'fx_g0', (28, .2, tuple(AT)), (36, 1.5, tuple(AT)), (41, .05, tuple(AT)))
 dust.go(K, 28, AT, 18, .9, 1.0)
 m.move('attack', 66, K, F_, hit=29)
-K = {0: STILL, 9: pose(rear=6, at=(0, .06, -.06), neck=8, **wb(20)), 16: pose(rear=10, at=(0, .10, -.10), neck=16, head=10, wing=-4, wing2=-10, wing3=-14, sweep=78, arm=-10, fore=20),
-     38: pose(rear=10, at=(0, .12, -.10), neck=16, head=10, wing=-4, wing2=-10, wing3=-14, sweep=80, arm=-10, fore=20), 50: pose(rear=2, **wb(8)), 60: STILL}
+K = {0: STILL, 9: pose(rear=6, at=(0, .06, -.06), neck=8, **wb(20)), 16: pose(rear=10, at=(0, .10, -.10), neck=16, head=10, wing=-4, wing2=-10, wing3=-14, sweep=78, open_=0, arm=-10, fore=20),
+     38: pose(rear=10, at=(0, .12, -.10), neck=16, head=10, wing=-4, wing2=-10, wing3=-14, sweep=80, open_=0, arm=-10, fore=20), 50: pose(rear=2, **wb(8)), 60: STILL}
 show(K, 'fx_shield', (11, .2), (17, 1), (36, 1.04), (43, .05))
 show(K, 'fx_w1', (11, .3), (18, 1.1), (36, 1.15), (43, .05))
 m.move('defend', 60, K, guard=(15, 38))
 # summon: a spring breaks out of the ground, the horse rises from it folded in its wings and opens them
-fold = dict(wing=-30, wing2=-30, wing3=-34, sweep=70)
+fold = dict(wing=-30, wing2=-30, wing3=-34, sweep=70, open_=0)
 K = {0: pose(rear=36, at=(0, .15, -.52), neck=30, neck2=18, head=10, arm=30, fore=50, shank=60, **fold), 12: pose(rear=36, at=(0, .15, -.50), neck=30, neck2=18, head=10, arm=30, fore=50, shank=60, **fold),
      28: pose(rear=-6, at=(0, .02, .02), neck=-4, head=-10, arm=-20, fore=-6, **wb(40)), 36: pose(rear=-4, neck=-6, head=-14, arm=-16, armR=10, **wb(20)), 46: pose(rear=0, **wb(-10)), 58: STILL}
 show(K, 'fx_w0', (2, .2), (12, 1.0), (26, 1.2), (36, 1.35), (42, .05))

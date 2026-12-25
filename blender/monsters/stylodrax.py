@@ -161,13 +161,15 @@ TIP = spline([A(.26, .98, 1.72), A(.72, 1.08, 1.62), A(1.28, 1.06, 1.74), A(1.84
 
 
 def gable(t):
-    quills(t, .33, 1.35, .905, 4, .56, back=(M1, M2))
+    quills(t, .33, 1.35, .905, 4, .56)
     f_, y = t.x, t.z
-    joint(t, A(1.35, .4, 2.5), (1, .2, .55), .80, .070, 7); joint(t, A(-1.0, .3, 2.6), (1, -.2, -.5), .70, .065, 8)
-    # a great palmette stands in the middle of the gable, drawn on both sides
-    d, bud = fan(np.abs(t.wx) - 1.16, t.wz - 2.60, .34, 7)
-    gold(t, np.maximum(t.soft(d + .020), t.soft(bud)), .009)
-    t.paint(t.ramp(t.wz, [(2.35, B0), (2.95, B2)]), t.soft(d - .004))
+    bk = (t.y > .5) * 1.                                                           # the back is olive, as its own player and the rival see it from above
+    t.paint(t.ramp(y, [(0, B0), (.5, B1), (.9, B1)]), .93 * bk * sst(y, .915, .895))
+    t.light(.30, sst(np.abs(f_ % 1 - .5), .30, .0) * bk * sst(y, .54, .60) * sst(y, .915, .895), B3)
+    free = sst(np.hypot(np.abs(t.wx) - 1.16, t.wz - 2.62), .30, .36)
+    joint(t, A(1.35, .4, 2.5), (1, .2, .55), .80, .070, 7, free); joint(t, A(-1.0, .3, 2.6), (1, -.2, -.5), .70, .065, 8, free)
+    # the head of a column stands in the middle of the gable, drawn on both sides
+    capital_on(t, np.abs(t.wx) - 1.16, t.wz - 2.62, .27, bk, ground=True); capital_on(t, np.abs(t.wx) - 1.16, t.wz - 2.62, .27, 1 - bk)
 
 
 m.add(wing_sheet(LEAD, TIP, 7, .10, (0, -1, 0), .05, .11, 71, 10, gable), bones=['wing1.L', 'wing2.L'], power=5, mirror=True)
@@ -203,12 +205,12 @@ acro(TA[-1] + A(.02, 0, .12), A(.1, 0, 1), .19, TL[-1], False)
 m.soft = [dict(bones=TL[1:], w=.40, gain=.7, amp=4, axis=(0, 0, 1), most=22)]
 
 
-def ps(at=(0, 0, 0), hips=0, turn=0, chest=0, neck=(0, 0, 0, 0), yaw=0, head=0, jaw=0, wing=0, fold=0, sweep=0, tail=0):
-    """neck: degrees for its four bones, + = down; wing + = raised, fold + = the outer half closes, sweep + = to the front."""
+def ps(at=(0, 0, 0), hips=0, turn=0, chest=0, neck=(0, 0, 0, 0), yaw=0, head=0, jaw=0, wing=0, fold=0, sweep=0, tail=0, open_=1):
+    """neck: degrees for its four bones, + = down; wing + = raised, fold + = the outer half closes, sweep + = to the front; open_: 1 = the gables lean back in a V, seen whole from above, 0 = they stand upright."""
     p = {'hips': dict(rot=(hips, 0, turn), loc=at), 'chest': (chest, 0, 0), 'head': (head, 0, yaw * .4), 'jaw': (jaw, 0, 0), TL[0]: (tail, 0, 0)}
     for n_, v in zip(NB, neck):
         p[n_] = (v, 0, yaw * .2)
-    p.update(both('wing1', 0, -wing, -sweep)); p.update(both('wing2', 0, fold, -sweep * .3))
+    p.update(both('wing1', 33 * open_, -wing - 2 * open_, -sweep)); p.update(both('wing2', 0, fold, -sweep * .3))
     return p
 
 
@@ -238,16 +240,16 @@ for i, n in enumerate(FIRE):
 show(K, 'fx_w0', (28, .2, tuple(AT)), (36, 1.4, tuple(AT)), (50, 1.7, tuple(AT)), (57, .05, tuple(AT))); show(K, 'fx_g0', (29, .2, tuple(AT)), (39, 2.0, tuple(AT)), (45, .05, tuple(AT)))
 dust.go(K, 30, AT, 20, 1.1, 1.4)
 m.move('attack', 80, K, FT, hit=30)
-G = ps(at=(0, .20, -.34), hips=2, chest=6, neck=(-6, -14, -8, 26), head=22, jaw=-10, wing=-30, fold=34, sweep=62, tail=-8)
-K = {0: ST, 13: G, 26: ps(at=(0, .26, -.36), hips=2, chest=6, neck=(-6, -14, -8, 28), head=24, jaw=-10, wing=-31, fold=36, sweep=65, tail=-10), 42: G, 56: ps(wing=8, fold=-6), 70: ST}
+G = ps(at=(0, .20, -.34), hips=2, chest=6, neck=(-6, -14, -8, 26), head=22, jaw=-10, wing=-30, fold=34, sweep=62, tail=-8, open_=0)
+K = {0: ST, 13: G, 26: ps(at=(0, .26, -.36), hips=2, chest=6, neck=(-6, -14, -8, 28), head=24, jaw=-10, wing=-31, fold=36, sweep=65, tail=-10, open_=0), 42: G, 56: ps(wing=8, fold=-6), 70: ST}
 show(K, 'fx_shield', (13, .2), (20, 1), (41, 1.03), (48, .05)); show(K, 'fx_w1', (13, .4), (22, 1.9), (41, 1.95), (48, .05))
 m.move('defend', 70, K, guard=(16, 43))
 # summon: a fallen temple, wings shut like a roof over the body; the columns stand up one after the other
 LIE = {'f.L': {0: (.04, -.36, 0, 0), 24: (.04, -.36, 0, 0), 30: (.02, -.2, .12, 8), 36: (0, 0, 0, 0), 72: (0, 0, 0, 0)}, 'h.L': {0: (.05, -.22, 0, 0), 27: (.05, -.22, 0, 0), 33: (0, -.1, .08, 0), 39: (0, 0, 0, 0), 72: (0, 0, 0, 0)}}
 LIE['f.R'] = {k_ + (3 if 20 < k_ < 70 else 0): (-v[0], *v[1:]) for k_, v in LIE['f.L'].items()}; LIE['h.R'] = {k_ + (3 if 20 < k_ < 70 else 0): (-v[0], *v[1:]) for k_, v in LIE['h.L'].items()}
-Z0 = ps(at=(0, .05, -.74), chest=4, neck=(34, 40, 34, 10), head=-4, jaw=-24, wing=-34, fold=26, sweep=10, tail=-14)
+Z0 = ps(at=(0, .05, -.74), chest=4, neck=(34, 40, 34, 10), head=-4, jaw=-24, wing=-34, fold=26, sweep=10, tail=-14, open_=0)
 CALL = ps(at=(0, .06, .02), hips=-4, chest=-6, neck=(-12, -10, -6, -2), head=-14, jaw=18, wing=18, fold=-18)
-K = {0: Z0, 12: Z0, 24: ps(at=(0, .05, -.70), chest=2, neck=(6, 8, 4, 0), head=0, jaw=-14, wing=-32, fold=24, sweep=10, tail=-8), 40: ps(at=(0, .02, -.02), neck=(-2, -2, 0, 0), wing=4, fold=0), 49: CALL, 58: CALL, 72: ST}
+K = {0: Z0, 12: Z0, 24: ps(at=(0, .05, -.70), chest=2, neck=(6, 8, 4, 0), head=0, jaw=-14, wing=-32, fold=24, sweep=10, tail=-8, open_=0), 40: ps(at=(0, .02, -.02), neck=(-2, -2, 0, 0), wing=4, fold=0), 49: CALL, 58: CALL, 72: ST}
 show(K, 'fx_w0', (3, .5), (15, 1.9), (40, 2.05), (50, 2.6), (57, .05)); show(K, 'fx_g1', (46, .3), (58, 2.8), (63, .05))
 dust.go(K, 26, (0, -.2, .2), 22, 1.8, 2.0)
 m.move('summon', 72, K, LIE)
