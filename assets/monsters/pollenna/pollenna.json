@@ -6,42 +6,42 @@
   "level": 4,
   "atk": 1600,
   "defense": 1800,
-  "accent": "#ffd84a",
+  "range": "ranged",
   "deck": "Garden",
   "role": "small",
-  "range": "ranged",
+  "accent": "#ffd84a",
   "lore": "She danced for the wind once, and it has followed her from meadow to meadow ever since. With every turn a seed leaves her crown, and where it lands the next dancer is already counting the beat.",
   "model": "pollenna.glb",
   "art": "pollenna_art.png",
-  "tris": 119629,
-  "bones": 94,
+  "tris": 111139,
+  "bones": 119,
   "size": [
-    1.58,
-    1.04,
-    2.25
+    1.65,
+    1.49,
+    2.45
   ],
   "min": [
-    -0.76,
-    -0.55,
-    0.19
+    -0.79,
+    -0.57,
+    0.06
   ],
   "max": [
-    0.83,
-    0.5,
-    2.44
+    0.86,
+    0.92,
+    2.51
   ],
   "clips": {
     "idle": {
-      "seconds": 3.2,
+      "seconds": 4.0,
       "loop": true
     },
     "attack": {
-      "seconds": 2.4,
+      "seconds": 2.667,
       "loop": false,
-      "hit": 1.367
+      "hit": 1.433
     },
     "defend": {
-      "seconds": 2.267,
+      "seconds": 2.333,
       "loop": false,
       "guard": [
         0.5,
@@ -49,9 +49,42 @@
       ]
     },
     "summon": {
-      "seconds": 2.133,
+      "seconds": 2.267,
       "loop": false
     }
   },
-  "_warn": []
+  "_warn": [
+    "fx part on bone ['sashL5']: it will be visible all the time",
+    "fx part on bone ['sashL5']: it will be visible all the time",
+    "fx part on bone ['sashL5']: it will be visible all the time",
+    "fx part on bone ['sashL5']: it will be visible all the time",
+    "fx part on bone ['sashL5']: it will be visible all the time",
+    "fx part on bone ['sashR5']: it will be visible all the time",
+    "fx part on bone ['sashR5']: it will be visible all the time",
+    "fx part on bone ['sashR5']: it will be visible all the time",
+    "fx part on bone ['sashR5']: it will be visible all the time",
+    "fx part on bone ['sashR5']: it will be visible all the time",
+    "fx part on bone ['hd0']: it will be visible all the time",
+    "fx part on bone ['hd1']: it will be visible all the time",
+    "fx part on bone ['hd2']: it will be visible all the time",
+    "fx part on bone ['hd3']: it will be visible all the time",
+    "fx part on bone ['hd4']: it will be visible all the time",
+    "fx part on bone ['hd5']: it will be visible all the time",
+    "fx part on bone ['rib0']: it will be visible all the time",
+    "fx part on bone ['rib1']: it will be visible all the time",
+    "fx part on bone ['rib2']: it will be visible all the time",
+    "fx part on bone ['rib3']: it will be visible all the time",
+    "fx part on bone ['rib4']: it will be visible all the time",
+    "fx part on bone ['rib5']: it will be visible all the time",
+    "fx part on bone ['rib6']: it will be visible all the time",
+    "fx part on bone ['rib7']: it will be visible all the time",
+    "fx part on bone ['rib8']: it will be visible all the time",
+    "fx part on bone ['rib9']: it will be visible all the time",
+    "fx part on bone ['rib10']: it will be visible all the time",
+    "fx part on bone ['rib11']: it will be visible all the time",
+    "fx part on bone ['rib12']: it will be visible all the time",
+    "fx part on bone ['rib13']: it will be visible all the time",
+    "fx part on bone ['clock']: it will be visible all the time",
+    "fx part on bone ['wish']: it will be visible all the time"
+  ]
 }
