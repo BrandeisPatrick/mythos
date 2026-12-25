@@ -433,8 +433,28 @@ export function createWorld(canvas) {
   }
   // How a monster stands while nothing happens: the rival's look at you, your own show their side and face too, turned towards the middle.
   const rest = (s) => { if (s.p) return 0; const L = s.info.look, k = L ? scaleOf(s.info) : 0; let a = 0.95; while (L && a > 0.36 && (L.wide * Math.cos(a) + L.deep * Math.sin(a)) * k > 3.9) a -= 0.05; return Math.PI + (s.at.x > 0.1 ? a : -a); }; // long bodies look more straight ahead, or they lie across their neighbours
+  // Everything the graphics card needs for a monster is made while it is still on its way: programs beside the running picture, its shapes and
+  // pictures one by one between two pictures. now: it is being played, nothing is spread out any more. A finished one waits in `made` for its entrance.
+  const made = new Map(), chores = [], corner = new THREE.WebGLRenderTarget(1, 1), stagehand = new THREE.Scene(), dummy = new THREE.Mesh(undefined, new THREE.MeshBasicMaterial()); dummy.frustumCulled = false; stagehand.add(dummy);
+  let odd = false; // the last picture carried such a load: it says nothing about the device
+  const chore = (f) => new Promise((ok, no) => { chores.push(() => { try { ok(f()); } catch (e) { no(e); } }); if (!on) work(true); });
+  function work(all) { while (chores.length) { odd = true; chores.shift()(); if (!all) break; } }
+  function upload(m) {
+    const maps = new Set(), shapes = new Set(); m.root.traverse((o) => { if (o.isMesh) { shapes.add(o.geometry); for (const k of ['map', 'normalMap']) if (o.material[k]) maps.add(o.material[k]); } });
+    return Promise.all([...[...maps].map((t) => chore(() => renderer.initTexture(t))), chore(() => { const was = renderer.getRenderTarget(); renderer.setRenderTarget(corner); for (const g of shapes) { const { start, count } = g.drawRange; g.setDrawRange(0, 3); dummy.geometry = g; renderer.render(stagehand, camera); g.setDrawRange(start, count); } renderer.setRenderTarget(was); })]);
+  }
+  function prepare(card, now) {
+    let p = made.get(card.slug); if (!p) {
+      p = raise(card).then(async (m) => {
+        const was = renderer.getRenderTarget(); renderer.setRenderTarget(composer.renderTarget1); odd = true; const programs = renderer.compileAsync(m.root, camera, scene); renderer.setRenderTarget(was);
+        await Promise.all([Promise.race([programs, new Promise((ok) => setTimeout(ok, 1200))]), upload(m)]); return m;
+      }); made.set(card.slug, p); p.catch(() => { if (made.get(card.slug) === p) made.delete(card.slug); });
+    }
+    if (now) { made.delete(card.slug); work(true); } return p;
+  }
+  const undress = (m) => m.root.traverse((o) => { if (o.isMesh) { o.material.dispose(); o.customDepthMaterial?.dispose(); o.skeleton?.dispose(); } });
   function enter(s) {
-    s.body = raise(s.info).then((m) => {
+    s.body = prepare(s.info, true).then((m) => {
       if (s.gone) return null;
       s.m = m; m.home = s.at.clone(); m.face = rest(s); m.root.position.copy(m.home); m.root.rotation.y = m.face; m.root.visible = false; scene.add(m.root);
       s.up = (s.tile?.landed ?? Promise.resolve()).then(() => { if (!s.gone) { s.ready = m.root.visible = true; summon(s); } }); return m;
@@ -571,9 +591,9 @@ export function createWorld(canvas) {
 const each = cards.map((c) => new Promise((ok) => { const look = () => { const p = files.get(c.slug); if (p) p.then(ok, ok); else if (queue.includes(c)) setTimeout(look, 150); else ok(); }; look(); }));
     pull(); return { first: each[0] ?? Promise.resolve(), all: Promise.all(each) };
   }
-  async function pull() { if (pulling) return; pulling = true; while (queue.length) { const c = queue.shift(); if (!files.has(c.slug) || !files.get(c.slug).done) await file(c).catch(() => {}); } pulling = false; }
+  async function pull() { if (pulling) return; pulling = true; while (queue.length) { const c = queue.shift(); if (!files.has(c.slug) || !files.get(c.slug).done) await file(c).catch(() => {}); if (files.has(c.slug) && !made.has(c.slug) && !field.flat().some((s) => s?.info?.slug === c.slug)) await prepare(c).catch(() => {}); } pulling = false; }
   let kept = null; // whoever else is still turning to ash goes when it is over, see leave()
-  function keep(slugs) { kept = new Set(slugs); const stay = new Set([...slugs, ...field.flat().map((s) => s?.info?.slug), ...[...going].map((m) => m.card.slug)]); for (const k of [...files.keys()]) if (!stay.has(k)) forget(k); }
+  function keep(slugs) { kept = new Set(slugs); const stay = new Set([...slugs, ...field.flat().map((s) => s?.info?.slug), ...[...going].map((m) => m.card.slug)]); for (const k of [...files.keys()]) if (!stay.has(k)) { made.get(k)?.then(undress, () => {}); made.delete(k); forget(k); } }
   function reset() { table++; seals.clear(); home(true); }
   function home(now) { mode = 'board'; waiting = false; rite = -1; lit = null; star = null; go(seat, 2.6); if (now) { cam.pos.copy(want.pos); cam.look.copy(want.look); back(); } else after(0.3, () => mode === 'board' && back()); }
   const back = () => { for (const s of field.flat()) if (s) s.away = false; }; // whoever stood in the way turns up again when the camera is out of his reach
@@ -781,12 +801,14 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     const drift = calm ? 0 : mode === 'board' ? 0.12 : 0.05;
     camera.position.copy(cam.pos).add(S.set(Math.sin(clock * 0.3) * drift + Math.sin(clock * 71) * cam.shake, Math.cos(clock * 93) * cam.shake, 0)); camera.lookAt(cam.look); camera.updateMatrixWorld(); lamp.position.copy(camera.position).add(S.set(-6, 9, 0)); lamp.target.position.copy(cam.look); lamp.target.updateMatrixWorld();
     // Small in the picture: the far body does. A little play between the two, so that nothing flickers.
-    const dots = renderer.getPixelRatio() * H / (2 * Math.tan(camera.fov * Math.PI / 360)); for (const m of [...field.flat().map((s) => s?.m), ...going]) if (m) { const high = Math.max(m.tall, m.wide * 0.7) * dots / camera.position.distanceTo(m.root.position); m.which.far = high < (m.which.far ? FAR * 1.1 : FAR); }
+    const dots = renderer.getPixelRatio() * H / (2 * Math.tan(camera.fov * Math.PI / 360)); for (const m of [...field.flat().map((s) => s?.m), ...going]) if (m) { const high = Math.max(m.tall, m.wide * 0.7) * dots / camera.position.distanceTo(m.root.position); m.which.far = high < (m.which.far ? 1.1 : 1) * (spare ? 1.6 : 1) * FAR; }
     vfx.step(dt, camera); seals.step(clock, mode === 'close', camera.position, dt, rite); aimSun();
     canvas.style.opacity = 1 - veil;
   }
   let on = false, last = 0, tick = null, late = 0, seen = 0, spare = 0, shot = 0, hurry = false;
-  function thrift(n) { spare = n; bloom.enabled = n < 1; if (dust) dust.visible = n < 2; renderer.shadowMap.autoUpdate = n < 3; const s = [1, 1, 1, 1, 0.82, 0.7, 0.6][n]; if (s !== sharp) { sharp = s; resize(); } }
+  let calmed = 0, patience = 10, climbed = -99;
+  // The steps, least visible first: coarser bodies a little nearer, no soft glow; no specks; shadows every other picture; then sharpness, at last without smoothed edges.
+  function thrift(n) { spare = n; bloom.enabled = n < 1; const k = n > 4 ? (small ? 0 : 2) : small ? 2 : 4, b = composer.renderTarget1; if (b.samples !== k) { b.samples = k; b.dispose(); } if (dust) dust.visible = n < 2; renderer.shadowMap.autoUpdate = n < 3; const s = [1, 1, 1, 1, 0.82, 0.7, 0.6][n]; if (s !== sharp) { sharp = s; resize(); } }
   // Close to a monster the shadows are drawn for it alone: four times as fine at the same cost.
   let lit = null, near = null;
   function aimSun() {
@@ -795,13 +817,17 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
   }
   function loop(t) {
     if (!on) return;
-    requestAnimationFrame(loop);
+    requestAnimationFrame(loop); if (small && t - last < 10.5) return; // sixty pictures a second are enough for a phone, also on a faster screen
     const real = (t - last) / 1000; last = t;
     for (let r = Math.min(real, 0.25) * speed; r > 1e-4; r -= 0.05) step(Math.min(r, 0.05)); // a slow device drops pictures, but the show keeps its pace
     // A slow device gives up what surrounds the monsters first (soft glow, drifting specks, a new shadow for every picture), and only then sharpness.
-    if (auto && document.visibilityState === 'visible' && real < 0.5) { late += real; if (++seen === 45) { if (late / seen > 0.027 && spare < 6) thrift(spare + 1); seen = late = 0; } }
+    // What a monster in preparation costs does not count. After ten calm seconds a step comes back; if that was too much, the next try waits twice as long.
+    if (auto && document.visibilityState === 'visible' && real < 0.5 && !odd) { late += real; if (++seen === 45) {
+      const mean = late / seen; seen = late = 0; if (mean > 0.027) { calmed = 0; if (spare < 6) { if (clock - climbed < 8) patience = Math.min(160, patience * 2); thrift(spare + 1); } }
+      else if (mean < 0.0195) { calmed += mean * 45; if (calmed > patience && spare > 0) { calmed = 0; climbed = clock; thrift(spare - 1); } } else calmed = 0;
+    } } odd = false;
     if (renderer.shadowMap.autoUpdate === false) renderer.shadowMap.needsUpdate = ++shot % 2 === 0;
-    composer.render(); tick?.();
+    composer.render(); tick?.(); if (chores.length) work(real > 0.1);
   }
   const P = V();
   const project = (v) => { P.copy(v).project(camera); return [(P.x + 1) / 2 * W, (1 - P.y) / 2 * H]; };
@@ -817,7 +843,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     draw() { composer.render(); },
     async go(s, dt = 1 / 30) { for (let t = 0; t < s; t += dt) { step(dt); await null; await new Promise((ok) => setTimeout(ok)); } }, // for automated checks
     set speed(x) { speed = x; },
-    quality(x) { auto = x === 'auto'; seen = late = 0; thrift(x === 'low' ? 4 : 0); }, get spare() { return spare; },
+    quality(x) { auto = x === 'auto'; seen = late = 0; calmed = 0; patience = 10; thrift(x === 'low' ? 6 : 0); }, get spare() { return spare; },
     // Runs to the end of the scene that is being watched. A scene is a chain of steps, each begun by the one before: hence a breath in between.
     async skip() {
       if (hurry) return; hurry = true; const left = watch();
