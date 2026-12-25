@@ -365,35 +365,35 @@ def frieze(t, u, v, at, h, kind='key', around=None, where=1., ground=(B0, B1), i
     return on
 
 
-def meander_square(x, y, r, px):
-    """The heart of the family's sign: one line that winds into a square."""
-    P = np.array([(-.62, -.62), (.62, -.62), (.62, .62), (-.38, .62), (-.38, -.36), (.36, -.36), (.36, .36), (-.12, .36), (-.12, -.10), (.12, -.10)]) * r
-    s = Tex.__new__(Tex)
-    s.px = px
-    return s._way(x, y, P, False, 1)[0]
+def fan(x, y, r, n=7):
+    """The heart of the family's sign, a palmette: n leaves that open like a hand, on two small buds. -> how deep inside a leaf, how deep inside a bud (minus = outside)."""
+    y = y + r * .62
+    R, th = np.hypot(x, y), np.arctan2(x, y)
+    d = np.full(len(x), -9., np.float32)
+    for i in range(n):
+        q = i - (n - 1) / 2
+        L = r * (1.55 - .095 * q * q)
+        e = th - q * math.radians(168 / n)
+        al, ac = R * cos(e), np.abs(R * sin(e))
+        k = np.clip((al - r * .20) / (L - r * .20), 0, 1)
+        w = r * .165 * sin(pi * k ** 1.25) ** .8
+        d = np.maximum(d, np.where((al > r * .20) & (al < L), w - ac, -9.))
+    bud = r * .15 - np.minimum(np.hypot(x - r * .19, y + r * .06), np.hypot(x + r * .19, y + r * .06))
+    return d, bud
 
 
 def sign(t, c, n, r=.13, up=UP, depth=.30):
-    """The sign of the family: a wreath of laurel round one winding line, gold on dark glaze. On the left and right shoulder of every member."""
+    """The sign of the family: an open palmette, leaves of olive with an edge of gold on two golden buds. No ring round it, no wreath, no winding line. On the left and right shoulder."""
     n = unit(n); up = np.asarray(up, float); up = unit(up - n * (up @ n)); s = np.cross(up, n)
     q = t.w - np.asarray(c, float)
-    x, y = q @ s, q @ up
-    R = np.hypot(x, y)
-    on = t.soft(r - R) * sst(t.n @ n, .05, .3) * (np.abs(q @ n) < depth)
-    if np.max(on) <= 0:
-        return on
-    t.paint(t.ramp(R / r, [(0, B1), (.9, B0)]), on)
-    m = np.maximum(t.soft(r * .055 - np.abs(R - r * .93)), t.soft(r * .062 - meander_square(x, y, r * .50, t.px)))
-    a = (np.arctan2(x, -y) / (2 * pi)) * 1.0
-    k = 7                                                                       # leaves up both sides, open at the top
-    th = np.abs(a) * 2
-    j = th * k; c_ = np.floor(j) + .5
-    al, ac = (j - c_) / k * pi * r * .70, R - r * .70
-    a_ = al * cos(.45) + ac * sin(.45); b_ = -al * sin(.45) + ac * cos(.45)
-    leaf_ = t.soft(r * .085 * (1 - np.minimum(np.abs(a_) / (r * .17), 1) ** 2) - np.abs(b_)) * (np.abs(a_) < r * .17) * (th < .93)
-    gold(t, np.maximum(m, leaf_) * on, .006)
-    t.shade(.7, t.soft(r * 1.08 - R, .012) * (1 - on) * sst(t.n @ n, .05, .3) * (np.abs(q @ n) < depth), '#9886b8')
-    return on
+    on = sst(t.n @ n, .05, .3) * (np.abs(q @ n) < depth)
+    if np.max(on * (np.linalg.norm(q, axis=1) < r * 1.2)) <= 0:
+        return on * 0
+    d, bud = fan(q @ s, q @ up, r * 1.12)
+    t.shade(.6, t.soft(d + r * .13, .010) * on, '#9886b8')
+    gold(t, np.maximum(t.soft(d + r * .060), t.soft(bud)) * on, .006)
+    t.paint(t.ramp((q @ up) / r, [(-.6, B0), (.9, B2)]), t.soft(d - r * .012) * on)
+    return t.soft(d) * on
 
 
 def bronze(t, lo_, hi_, seed=0):

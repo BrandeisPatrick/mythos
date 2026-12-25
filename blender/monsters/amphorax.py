@@ -43,13 +43,17 @@ def pot(t):
     gold(t, t.soft(.024 * (1.1 - .7 * br[1]) - br[0]) * front, .010)
     bk = t.soft(.050 * np.clip((v + .20) / .24, 0, 1) - np.abs(u)) * (v < .05) * front
     gold(t, bk, .010)
-    # on the back: a sun with an octopus's eight arms, so that its own player has something to look at
-    ub = ((a + .0) % 1 - .5) * g; rr = np.hypot(ub, v); an = np.arctan2(v, ub)
-    back = np.abs(ub) < .5
-    w = np.abs((((an + 1.6 * rr / .30 * .9) / (2 * pi) * 8) % 1) - .5) / 8 * 2 * pi * rr
-    arm = t.soft(.034 * (1 - (rr - .07) / .26) - w) * (rr > .06) * (rr < .32)
-    t.paint(M3, np.maximum(arm, t.soft(.095 - rr)) * back).raise_(.006, np.maximum(arm, t.soft(.095 - rr)) * back)
-    gold(t, np.maximum(t.soft(.010 - np.abs(rr - .345)), t.soft(.0085 - meander_square(ub, v, .055, t.px))) * back, .008)
+    # on the back: an octopus as the painters of Crete drew it, body up, arms hanging and curling, so that its own player has something to look at
+    ub = ((a + .0) % 1 - .5) * g; back = np.abs(ub) < .56; X = np.abs(ub)
+    ink = t.soft(1 - np.hypot(X / .092, (v - .115) / .105), .05)
+    ink = np.maximum(ink, t.soft(1 - np.hypot(X / .070, (v - .005) / .050), .08))
+    for P_ in ([(.03, .0), (.05, -.10), (.035, -.19), (.075, -.225), (.105, -.19), (.085, -.165)], [(.05, .0), (.13, -.06), (.155, -.15), (.205, -.20), (.245, -.165), (.215, -.135)],
+               [(.055, .01), (.16, .005), (.25, -.06), (.33, -.09), (.375, -.045), (.335, -.015)], [(.05, .025), (.14, .07), (.22, .13), (.31, .13), (.335, .075), (.285, .065)]):
+        d, k = t._way(X, v, np.array(P_), False, 6)
+        ink = np.maximum(ink, t.soft(.021 * (1 - .68 * k) - d))
+    t.paint(M3, ink * back).raise_(.006, ink * back)
+    pe = np.hypot(X - .040, v - .040)
+    gold(t, t.soft(.026 - pe) * back, .006); t.paint(B0, t.soft(.012 - pe) * back)
     joint(t, J((.35, -.25, 1.25)), (.5, .3, 1), .42, .050, 2, np.abs(v) > .02); joint(t, J((-.40, .28, .60)), (.6, -.5, .8), .46, .046, 5)
     chip(t, J((.215, -.02, 1.55)), .11, 6); chip(t, J((-.30, -.06, .05)), .10, 7)
     t.shade(.5, sst(t.hollow, .3, .8), B0)
