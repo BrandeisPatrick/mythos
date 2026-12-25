@@ -1,3 +1,4 @@
+import { pt } from '../game/points.js';
 import { monsterSigns, spellSigns } from './signs.js';
 import { INK, PLATE, dress, facts, figure, fineSize, nameSize, place, rich, runs, split, stage, stones, textSize } from './print.js';
 // Shared by the game and the arena page: card frames and the card picture itself.
@@ -55,7 +56,7 @@ function card(x, art) {
 }
 export function monsterCard(c, atk = c.atk, def = c.defense) {
   const e = card(c, { src: c.card && `${BASE}${c.slug}/${c.card}`, bg: scene(c.deck, c.level >= 7), near: c.near }), n = el('span', 'nums'); e.dataset.slug = c.slug;
-  n.append(el('em', atk > c.atk ? 'up' : '', atk), el('em', def > c.defense ? 'up' : '', def)); e.append(n);
+  n.append(el('em', atk > c.atk ? 'up' : '', pt(atk)), el('em', def > c.defense ? 'up' : '', pt(def))); e.append(n);
   const own = monsterSigns(c.slug); if (own) { const small = monsterSigns(c.slug, true); own.classList.add('full'); small.classList.add('brief'); oneLine(small); e.append(own, small); }
   return e;
 }
