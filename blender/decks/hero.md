@@ -22,7 +22,7 @@ One fighter, seven armours. Nobody has seen the face. A spell turns the clasp, l
 | cinderin (cover) | ember, ranged | 5 | 2200 / 1700 | wine red, old gold | new: a hooded archer in a long coat, a bow taller than he is; embers painted on the hem |
 | masquerin | the hero | 4 | 1600 / 1400 | white, black | first version, waits for the owner's word on the covers |
 | galerin | swift | 5 | 2300 / 1500 | lime, black | first version, waits |
-| alarin | wing | 6 | 2400 / 1900 | turquoise, black | first version, waits |
+| alarin | wing | 6 | 2400 / 1900 | snow, midnight blue | new: great wings folded like a cloak, they close to a bud in defence and open to fly |
 
 **What the owner's answers mean for this deck** (`_JUDGE.md`). One bold idea for each hero, a closed outline, a long coat or cape, one huge weapon, a calm stance, two colours. More plates and blades alone did not help: the armoured round of 25 December (commit 98b621d) was "meh".
 **Two workshops.** `hero.py` is the first kit and stays as it was. `hero_armour.py` is the second: long coats (`coat_`, `mantle_`), one-piece weapons (`sword`, `hand_`), cloth that unfolds when he changes (`unfold`), and the armour of that round.

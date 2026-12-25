@@ -158,4 +158,4 @@ m.clip('defend', 72, keys({8: G, 14: H(), 46: H(), 60: H(0, -.05)}, m.burst(9, 3
 m.clip('summon', 68, keys(m.gather(52, body, far=2.4, fly=10), {0: H(), 50: H(), 58: H(.05, .02, -4, -4, -14, 0, (-40, -36, -30, -16), 24), 62: H(.05, .02, -4, -4, -14, 0, (-38, -34, -28, -16), 20)}))
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='idle', frame=0, yaw=36, pitch=3, zoom=1.15))
+    m.finish(card=dict(clip='idle', frame=0, yaw=40, pitch=4, zoom=1.14, shift=(-.09, 0)))
