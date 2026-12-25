@@ -210,7 +210,7 @@ function bendable(m, parts, limb) {
 }
 // On its guard: whoever stands in defence breathes in the pose with which it meets a blow, without the shield of light. Made of two clips: the idle one, drawn towards a moment of the other.
 function guarded(gltf, card) {
-  const idle = gltf.animations.find((c) => c.name === 'idle'), def = gltf.animations.find((c) => c.name === 'defend'), at = card.clips?.defend?.guard; if (!idle || !def || !at) return null;
+  const idle = gltf.animations.find((c) => c.name === 'idle'), def = gltf.animations.find((c) => c.name === 'defend'), at = card.clips?.defend?.guard; if (gltf.animations.some((c) => c.name === 'stance')) return null; /* it brings its own */ if (!idle || !def || !at) return null;
   const t = at[0] + Math.min(0.2, (at[1] - at[0]) / 2), k = 0.72, there = new Map(def.tracks.map((q) => [q.name, q.createInterpolant().evaluate(t).slice()])), a = new THREE.Quaternion(), b = new THREE.Quaternion(), tracks = [];
   const blend = (v, w) => { if (w.length === 4) { a.fromArray(v).slerp(b.fromArray(w), k); return a.toArray(); } return Array.from(v, (x, i) => x + (w[i] - x) * k); };
   for (const q of idle.tracks) { const n = q.getValueSize(), w = there.get(q.name); there.delete(q.name); if (!w || /^fx/.test(q.name)) { tracks.push(q); continue; } const v = new Float32Array(q.values.length); for (let i = 0; i < v.length; i += n) v.set(blend(q.values.slice(i, i + n), w), i); tracks.push(new q.constructor(q.name, q.times, v, n === 4 ? undefined : q.getInterpolation())); }
@@ -221,7 +221,7 @@ function play(m, name, fade = 0.15) { // quickly into a blow, slowly back to res
   if (!calm) fade = name === 'attack' && fade ? 0.09 : name === 'idle' && fade >= 0.45 ? 0.6 : fade;
   if (name === 'idle' && m.wary && m.clips.stance) name = 'stance';
   const a = m.clips[name]; if (!a) return 0;
-  a.reset(); a.setLoop(name === 'idle' || name === 'stance' ? THREE.LoopRepeat : THREE.LoopOnce); a.clampWhenFinished = true; a.setEffectiveWeight(1).play();
+  a.reset(); a.setLoop(name === 'idle' || name === 'stance' ? THREE.LoopRepeat : THREE.LoopOnce); a.clampWhenFinished = true; a.setEffectiveWeight(1).play(); m.motion?.begin(a);
   if (m.now && m.now !== a) m.now.crossFadeTo(a, fade, false);
   m.now = a; return a.getClip().duration;
 }
@@ -579,9 +579,14 @@ export function createWorld(canvas) {
   function enter(s) {
     s.body = prepare(s.info, true).then((m) => {
       if (s.gone) return null;
-      s.m = m; drive(s); fit(s, false); m.u.uWrap.value = +!!s.wrap; m.wary = s.pos === 'def'; m.home = s.at.clone(); m.face = rest(s); if (m.motion) m.motion.gaze = s.p ? 0 : Math.PI; m.root.position.copy(m.home); m.root.rotation.y = m.face; m.root.visible = false; scene.add(m.root);
+      s.m = m; drive(s); fit(s, false); m.u.uWrap.value = +!!s.wrap; m.wary = s.pos === 'def'; m.home = s.at.clone(); m.face = rest(s); if (m.motion) { m.motion.gaze = s.p ? 0 : Math.PI; m.motion.onland = () => { if (m.root.visible && !s.gone) lands(m); }; } m.root.position.copy(m.home); m.root.rotation.y = m.face; m.root.visible = false; scene.add(m.root);
       s.up = (s.tile?.landed ?? Promise.resolve()).then(() => { if (!s.gone) { s.ready = m.root.visible = true; summon(s); } }); return m;
     }).catch((e) => { console.warn('no model for', s.info.slug, e.message); s.failed = true; return null; });
+  }
+  // A great one sets down: dust, and those beside it give way a little. The camera stays as it is.
+  function lands(m) {
+    const at = m.root.position; vfx.dust(at, m.wide * 0.42, clamp(m.tall / 3.4, 0.7, 1.5));
+    for (const s of field.flat()) if (s?.m && s.m !== m && s.ready) { const x = s.m.root.position.x - at.x, z = s.m.root.position.z - at.z, far = Math.hypot(x, z); if (far > 0.1 && far < 7) s.m.motion?.push(x, z, 0.32 * (1 - far / 8)); }
   }
   function summon(s) {
     const m = s.m, long = Math.max(play(m, m.clips.summon ? 'summon' : 'idle', 0), 1.3);
@@ -597,8 +602,9 @@ export function createWorld(canvas) {
     if (!s.m) return;
     const m = s.m; going.add(m); ring(m.root.position, m.glow, m.wide * 0.6); sparks(m.root.position, m.tall, m.glow, 40);
     // One that has learnt how to fall (clip 'defeat') sinks down first and dissolves on the way: a second and a half in all.
-    const down = calm ? null : m.clips.defeat, wait = down ? 0.65 : 0; if (down) { m.bend = null; m.mixer.timeScale = Math.max(down.getClip().duration / 1.3, 1); play(m, 'defeat', 0.12); }
-    tween(0.9 + wait, (t) => { m.u.uGone.value = m.u.uFell.value = Math.max(0, (t * (0.9 + wait) - wait) / 0.9); }).then(() => { going.delete(m); scene.remove(m.root); m.mixer.stopAllAction(); m.root.traverse((o) => { if (o.isMesh) { o.material.dispose(); o.customDepthMaterial?.dispose(); o.skeleton?.dispose(); } }); if (kept && !kept.has(m.card.slug)) keep(kept); });
+    const down = calm ? null : m.clips.fall ?? m.clips.defeat, wait = down ? 0.65 : 0; if (down) { m.bend = null; m.mixer.timeScale = Math.max(down.getClip().duration / 1.3, 1); play(m, m.clips.fall ? 'fall' : 'defeat', 0.12); }
+    const late = !down && m.motion?.fall() ? 0.3 : 0; // whoever has no clip for it gives way first (motion.js), then the ash; it takes no longer than before
+    tween(0.9 + wait, (t) => { m.u.uGone.value = m.u.uFell.value = Math.max(0, (t * (0.9 + wait) - wait - late) / (0.9 - late)); }).then(() => { going.delete(m); scene.remove(m.root); m.mixer.stopAllAction(); m.root.traverse((o) => { if (o.isMesh) { o.material.dispose(); o.customDepthMaterial?.dispose(); o.skeleton?.dispose(); } }); if (kept && !kept.has(m.card.slug)) keep(kept); });
   }
 
   // ---- glass: what guards a player, and how it breaks
