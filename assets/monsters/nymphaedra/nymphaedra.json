@@ -1,56 +1,56 @@
 {
   "slug": "nymphaedra",
   "name": "Nymphaedra, Lotus Warden",
-  "attribute": "WATER",
-  "type": "Plant",
   "deck": "Garden",
   "role": "small",
+  "attribute": "WATER",
+  "type": "Plant",
   "level": 3,
   "atk": 1000,
   "defense": 2100,
+  "accent": "#8fe9ff",
   "range": "melee",
   "reach": 3.2,
-  "accent": "#8fe9ff",
   "lore": "The pond has had no owner since the monastery drowned, yet every spring its lilies are counted. Those who come to take one hear the water close behind them.",
   "model": "nymphaedra.glb",
   "art": "nymphaedra_art.png",
-  "tris": 119705,
+  "tris": 31714,
   "bones": 78,
   "size": [
-    1.51,
-    1.46,
-    2.56
+    1.62,
+    1.55,
+    2.26
   ],
   "min": [
-    -0.67,
-    -0.8,
-    0.04
+    -0.75,
+    -0.83,
+    0.02
   ],
   "max": [
-    0.84,
-    0.66,
-    2.6
+    0.88,
+    0.72,
+    2.27
   ],
   "clips": {
     "idle": {
-      "seconds": 3.0,
+      "seconds": 3.2,
       "loop": true
     },
     "attack": {
       "seconds": 2.067,
       "loop": false,
-      "hit": 0.9
+      "hit": 0.867
     },
     "defend": {
-      "seconds": 2.133,
+      "seconds": 2.067,
       "loop": false,
       "guard": [
-        0.467,
-        1.533
+        0.4,
+        1.433
       ]
     },
     "summon": {
-      "seconds": 2.067,
+      "seconds": 2.133,
       "loop": false
     }
   },

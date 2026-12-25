@@ -66,7 +66,7 @@ def ridges(t, n=6, amount=.42, tint='#d9708f', ang=None):
     return v
 
 
-def cream(lo=0., hi=1., n=6, low='#f7c3c9', top='#fffaf0', amount=.42, tint='#dd7f98'):
+def cream(lo=0., hi=1., n=6, low='#ecc9a0', top='#fffaf0', amount=.62, tint='#c98f5c'):
     def fn(t):
         t.paint(t.ramp(t.wz, [(lo, low), (lo + (hi - lo) * .5, CREAM), (hi, top)]))
         t.shade(.55, t.hollow, tint)
@@ -340,7 +340,7 @@ def fist(s=.13):
     p.append(tube([(.05, -.42, .30), (.55, -.60, .42), (.90, -.30, .62), (.98, .05, .72)], [.26, .25, .23, .18], 10, 3))
     p.append(tube([(0, 0, -.45), (0, 0, .2)], [.42, .5], 14, 3))
     g = fuse(p, voxel=.075, smooth=4, tris=1500)
-    return icing(g.scale(s), dipped())
+    return g.scale(s)
 
 
 def boot(s=.16, long=1.9):
@@ -349,7 +349,7 @@ def boot(s=.16, long=1.9):
          tube([(0, .35, -.55), (0, -.3, -.5), (0, -long + .55, -.56)], [(.66, .42), (.8, .52), (.74, .42)], 16, 4)]
     g = fuse(p, voxel=.09, smooth=5, tris=1300)
     g.v[:, 2] = np.maximum(g.v[:, 2], -1.0)
-    return icing(g.scale(s), dipped())
+    return g.scale(s)
 
 
 EYE = [(-1, .02), (-.55, .3), (.1, .4), (.72, .36), (1.02, .12), (.62, -.22), (0, -.34), (-.6, -.24)]
@@ -389,8 +389,45 @@ def biped(m, hip, foot, shoulder, elbow, wrist, chest=None, knee=-.05, trunk='bo
     return mid
 
 
+def cookie(chips=True):
+    """Matt biscuit feet: gold, a baked edge below, a few chocolate chips."""
+    def fn(t):
+        up = t.n[:, 2]
+        t.paint(t.ramp(up, [(-1, '#8a4a1c'), (-.1, '#c98540'), (.8, '#efbe78')]))
+        if chips:
+            k, _ = t.spots(.11, .017, 5, vary=.6, jitter=.9)
+            t.paint('#5a2a1c', k).raise_(.006, k)
+        t.shade(.45, t.hollow, '#7a3420')
+    return fn
+
+
+def marzipan(main=DEEP, deep=WINE, light='#ff9cc8'):
+    """Matt gloves in one colour."""
+    def fn(t):
+        t.paint(t.ramp(t.n[:, 2] - t.n[:, 1] * .25, [(-.9, deep), (0, main), (.9, light)])).shade(.5, t.hollow, deep)
+    return fn
+
+
+def rolled(low='#a85f26', mid='#dd9d4e', top='#f8d08a', line='#8a4a20'):
+    """A wafer roll, on any tube: the seam winds round it."""
+    def fn(t):
+        t.paint(t.ramp(t.n[:, 2], [(-1, low), (0, mid), (1, top)]))
+        s = t.stripes(t.z / .20 + np.arctan2(t.y, t.x) / (2 * np.pi), 1, .36)
+        t.paint(line, s * .7).raise_(-.006, s).shade(.4, t.hollow, '#7a3420')
+    return fn
+
+
+def berry_half(t, u, v, r):
+    """Half a strawberry painted flat, its point towards lower u."""
+    d = np.hypot(u * .82, v * (1.12 - .19 * u / r)) - r
+    on = t.soft(-d, .004)
+    t.shade(.45, t.soft(r * .18 - d, .015), WINE)
+    t.paint(t.ramp(-d / r, [(0, '#d01c38'), (.3, '#f2485c'), (.55, '#ff9aa4'), (.9, '#ffe6e2')]), on)
+    return t.raise_(.014, on * np.sqrt(np.clip(-d / r, 0, 1)))
+
+
 def limbs(m, hip, foot, shoulder, elbow, wrist, arm=(.1, .085, .08), leg=(.13, .1, .09), hand=.13, shoe=.16, knee=-.05, n=6,
-          lo=.1, hi=1.2, root=.06):
+          lo=.1, hi=1.2, root=.06, glove=None):
     arm, leg = (arm[0], arm[1], min(arm[2], hand * .56)), (leg[0], leg[1], min(leg[2], shoe * .60))      # they end inside glove and boot
     mid = ((hip[0] + foot[0]) / 2, knee, (hip[1] + foot[1]) / 2)
     paint = cream(lo, hi, n)
@@ -403,8 +440,8 @@ def limbs(m, hip, foot, shoulder, elbow, wrist, arm=(.1, .085, .08), leg=(.13, .
     cuff = border(arm[2] * 1.02, arm[2] * .60, 9)
     d = d / np.linalg.norm(d)
     m.add(whip(cuff, bordered(9)).aim((wrist[0] - d[0] * hand * .5, 0, wrist[1] - d[1] * hand * .5), (d[0], 0, d[1]), (0, 0, 1)), 'arm2.L', mirror=True)
-    m.add(fist(hand).aim((wrist[0], 0, wrist[1]), (d[0], 0, d[1]), (0, 0, 1)), 'hand.L', mirror=True)
-    m.add(boot(shoe).move(foot[0], 0, foot[1]), 'foot.L', mirror=True)
+    m.add(whip(fist(hand), glove or marzipan()).aim((wrist[0], 0, wrist[1]), (d[0], 0, d[1]), (0, 0, 1)), 'hand.L', mirror=True)
+    m.add(dough(boot(shoe), cookie()).move(foot[0], 0, foot[1]), 'foot.L', mirror=True)
 
 
 def grip(wrist, elbow, hand):
@@ -421,9 +458,13 @@ def beads(path, r, bead, sides=16, per=8, cap='round', deep=.84):
     s = np.linspace(0, d[-1], n * per + 1)
     rr = np.interp(s / d[-1], np.linspace(0, 1, len(np.atleast_1d(r))), np.atleast_1d(r)) if np.ndim(r) else np.full(len(s), float(r))
     k = np.arange(len(s)) % per / per * 2 - 1
+    if np.ndim(r):                                              # smaller puffs stand closer together
+        w = np.concatenate([[0], np.cumsum((rr[1:] + rr[:-1]) / 2)])
+        s = np.interp(np.linspace(0, 1, len(s)), np.linspace(0, 1, len(s)), w / w[-1] * d[-1])
     rr = rr * np.sqrt(1 - (deep * k) ** 2)
     g = tube(np.stack([np.interp(s, d, q[:, i]) for i in range(3)], 1), rr, sides, 1, cap, sharp=180)
     g.bead = d[-1] / n
+    g.p0[:, 2] = np.interp(g.p0[:, 2], s, np.arange(len(s)) / per * g.bead)
     return g
 
 

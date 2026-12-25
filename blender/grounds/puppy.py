@@ -44,7 +44,7 @@ def build(G):
     cream, brass = plain('cream', '#e4d4b0', 0, 0.45), plain('brass', '#e8b850', 0.6, 0.35); R = 14.4
     G.floor(paint('lawn', lawn, 0.95), MID('panel', '#787060', '#6a6456'), cream, layout='rock', shape=circle(R, 96), rim=False); d, m = carve(G, cream, paw(0.98)); G.add(d, MID('disc', '#8a4638', '#7c3e32'), 'floor', False); G.add(m, cream, 'floor', False, ink=True)
     # Round it lies a collar of red leather, with a seam, studs of brass and a round tag at the front.
-    red = paint('leather', lambda t: t.mix(t.mix('#8c2c2c', '#9c3832', t.noise(0.5).ease(0.35, 0.65)), '#f4dcb0', t.line(t.angle * 150 / T, 0.32, 0.2) * ((t.r - 13.35).abs().ease(0.035, 0.02)).max((t.r - 15.35).abs().ease(0.05, 0.03)) * t.nz.ease(0.6, 0.9)), 0.5); f = Geo(); f.band(circle(R + 0.1, 160), circle(13.1, 160), -0.2, 0.03, 0.05); G.add(f, red, 'floor', ink=True); s = Geo(); [s.lathe([(0.24, 0), (0.22, 0.07), (0.13, 0.12), (0.01, 0.14)], (*polar(14.1, (i + 0.5) * T / 32)[:2], 0.02), 16) for i in range(32)]; G.add(s, brass, 'floor', ink=True)
+    red = paint('leather', lambda t: t.mix(t.mix('#7c2a2c', '#8c3430', t.noise(0.5).ease(0.35, 0.65)), '#f4dcb0', t.line(t.angle * 150 / T, 0.32, 0.2) * ((t.r - 13.35).abs().ease(0.035, 0.02)).max((t.r - 15.35).abs().ease(0.05, 0.03)) * t.nz.ease(0.6, 0.9)), 0.5); f = Geo(); f.band(circle(R + 0.1, 160), circle(13.1, 160), -0.2, 0.03, 0.05); G.add(f, red, 'floor', ink=True); s = Geo(); [s.lathe([(0.24, 0), (0.22, 0.07), (0.13, 0.12), (0.01, 0.14)], (*polar(14.1, (i + 0.5) * T / 32)[:2], 0.02), 16) for i in range(32)]; G.add(s, brass, 'floor', ink=True)
     c = Drawn(); a = np.linspace(0, T, 97)[:-1]; prof = [(R - 0.1, 0.03), (15.2, 0.03), (15.62, -0.12), (15.75, -0.5), (15.75, -1.5), (15.4, -2.1)]; c.grid([np.stack([r * np.cos(a), r * np.sin(a), a * 0 + z], -1) for r, z in prof][::-1], (False, True)); lay(G, c, red, sharp=60); b = Drawn()
     for sg in (-1, 1): b.tube([(15.8 * math.cos(q), sg * abs(15.8 * math.sin(q)), z) for q, z in ()] or [(sg * 1.5, -15.9, -0.2), (sg * 1.5, -16.05, -1.7)], 0.22, 8)
     b.lathe([(1.5, 0), (1.62, 0.1), (1.62, 0.3), (1.45, 0.4), (0.02, 0.44)], (0, -17.6, -1.7), 32)
@@ -58,6 +58,7 @@ def build(G):
             p = [np.array([0, h + gable + 0.05]), np.array([hw, h + 0.05]) + e * over]; q = p[1:] + p[:1]; P = [q[1], q[1] + n * 0.5, q[0] + n * 0.5, q[0]]; P = [(sg * u, v) for u, v in P]; slab(Ro, P[::-1] if sg > 0 else P, -hd - over, hd + over, 0.12); P = [p[0] - n * 0.12, p[1] - n * 0.12, p[1] + n * 0.62, p[0] + n * 0.62]; P = [(sg * u, v) for u, v in P]; slab(Tr, P if sg > 0 else P[::-1], -hd - over - 0.25, -hd - over + 0.1, 0.08)
         dw = w * door; dh = h * tall + dw * 0.25; A = arch(dw, dh); slab(Da, arch(dw * 0.99, dh * 0.99), -hd - 0.12, -hd + 0.1, 0.03); O = np.array(arch(dw + 0.9, dh + 0.45)); I = np.array(A); fr = lambda Q, yy: np.c_[Q[:, 0], np.full(len(Q), yy), Q[:, 1]]; Tr.grid([fr(I, -hd), fr(I, -hd - 0.4), fr(I * 1.02, -hd - 0.5), fr(O * 0.985, -hd - 0.5), fr(O, -hd - 0.4), fr(O, -hd)], (False, True))
         for g, q in zip((W, Ro, Tr, Da), ks): turnto(g, q, (x, y, z), face)
+    house(-15, -36, -1.8, 9.0, 7.0, 5.4, 4.4, face=T / 4 - 0.35, door=0.46, over=0.8); house(13.5, -38, -1.8, 6.6, 5.5, 4.2, 3.6, face=T / 4 + 0.3, door=0.46, over=0.7)  # two of the pack live behind you
     X, Y = 0, 28; house(X, Y, -1.6, 13.5, 10, 7.0, 6.2, door=0.46, over=1.1, tall=0.55)
     for sg in (-1, 1): Tr.box((sg * 10.4, 26.5, -1.6), (5.4, 5.4, 0.7), 0, 0.15); W.box((sg * 10.4, 26.5, -1.0), (4.7, 4.7, 8.6), 0, 0.12); Tr.box((sg * 10.4, 26.5, 7.4), (6.0, 6.0, 0.8), 0, 0.15); house(sg * 10.4, 26.5, 8.1, 4.4, 4.2, 2.6, 2.6, door=0.42, over=0.6)
     B = Drawn(); q = Drawn(); q.lathe([(1.95, 0), (1.9, 0.3), (0.02, 0.34)], (0, 0, 0), 32); q.v = [(x, 22.95 - z, 9.0 + y) for x, y, z in q.v]; lay(G, q, red); q = Drawn(); a = np.linspace(0, T, 33)[:-1]; q.tube(np.stack([1.95 * np.cos(a), a * 0 + 22.72, 9.0 + 1.95 * np.sin(a)], -1).tolist() + [(1.95, 22.72, 9.0)], 0.2, 8); lay(G, q, brass); bone(B, (0, 22.5, 9.0), 1.9, 0.34); bone(B, (0, 28, 13.6), 3.2, 0.4, 0, T / 4); path = Drawn()
@@ -70,7 +71,7 @@ def build(G):
     F = Drawn(); H = Drawn(); n = 74
     for i in range(n):
         a = (i + 0.5) * T / n; x, y = 31 * math.cos(a), 33 * math.sin(a)
-        if y > 20 and abs(x) < 15: continue
+        if y > 20 and abs(x) < 15 or y < -28 and (abs(x + 15) < 5.4 or abs(x - 13.5) < 4.4): continue
         q = len(F.v); h = 5.4 + 0.5 * math.sin(i * 1.7); w = 1.0; slab(F, [(-w, 0), (w, 0), (w, h - 0.9), (w * 0.5, h - 0.25), (0, h), (-w * 0.5, h - 0.25), (-w, h - 0.9)], -0.2, 0.2, 0.09); turnto(F, q, (x, y, -1.8), math.atan2(-y, -x))
     for z in (0.0, 2.0):
         for a0, a1 in ((T / 4 + 0.52, T * 1.25 - 0.52),): a = np.linspace(a0, a1, 60); F.tube(np.stack([31.6 * np.cos(a), 33.6 * np.sin(a), a * 0 + z], -1), 0.3, 6)
@@ -83,6 +84,7 @@ def build(G):
     for o in (-1.0, 1.0): S.tube([(sx + o * 0.85, sy - o * 0.5, top), (sx + o * 0.85, sy - o * 0.5, 0.7)], 0.09, 6)
     lay(G, S, plain('rope', '#e8d8b0', 0, 0.9), move=dict(do='swing', at=[sx, sy, top], axis=[0.5, 0.86, 0], amp=0.12, speed=0.9)); S = Drawn(); S.box((sx, sy, 0.45), (2.7, 0.95, 0.26), -0.53, 0.08); lay(G, S, red, move=dict(do='swing', at=[sx, sy, top], axis=[0.5, 0.86, 0], amp=0.12, speed=0.9))
     t_.tube([(24.5, 12.5, -2), (24.2, 12.8, 3), (24.8, 13, 7)], [1.2, 0.8, 0.5], 10, smooth=3); [L.blob(p, (w, w, w * 0.75), i + 7, 0.13, 10, 1.4) for i, (p, w) in enumerate([((24.8, 13.2, 9.2), 4.2), ((21.8, 11.8, 7.4), 2.6), ((27.6, 12.4, 7.2), 2.8)])]
+    t_.tube([(-1.0, -38, -2), (-1.4, -38, 4), (-0.6, -38, 8)], [1.7, 1.1, 0.7], 10, smooth=3); [L.blob(p, (w, w, w * 0.72), i + 11, 0.13, 10, 1.4) for i, (p, w) in enumerate([((-0.8, -38.4, 11.2), 5.4), ((-5.2, -37.2, 8.6), 3.4), ((3.8, -37.4, 9.0), 3.6)])]
     # What the pack plays with: balls, a bowl, a bone.
     stripes = lambda t: t.mix(t.mix('#d8483c', '#f05c48', (t.nz + 0.5).ease(0, 1)), '#fff4e0', ((t.nx * 0.55 + t.nz * 0.83).abs()).ease(0.30, 0.27)); G1 = Drawn(); ball(G1, (18.6, 7.4, 0.5), 2.3, 24); ball(G1, (-20.5, -14.5, -0.3), 1.7, 16); lay(G, G1, paint('ball', stripes, 0.4), sharp=89)
     G2 = Drawn(); ball(G2, (15.9, 10.6, -0.55), 1.2, 16); ball(G2, (-17.0, 3.2, -0.6), 1.2, 16); ball(G2, (20.6, -11.0, -0.4), 1.5, 16); lay(G, G2, paint('ball2', lambda t: t.mix(t.mix('#58a8dc', '#84ccf4', (t.nz + 0.5).ease(0, 1)), '#fff8e8', ((t.nx * 0.8 - t.ny * 0.6 + t.nz * 0.2).abs() - 0.42).abs().ease(0.09, 0.06)), 0.6), sharp=89)

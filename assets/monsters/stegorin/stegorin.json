@@ -2,51 +2,51 @@
   "slug": "stegorin",
   "name": "Stegorin, Ridge Warden",
   "deck": "Dino",
+  "type": "Dinosaur",
   "role": "small",
   "attribute": "EARTH",
-  "type": "Dinosaur",
   "level": 3,
   "atk": 1200,
   "defense": 2000,
-  "accent": "#35c9bd",
+  "accent": "#e0801e",
   "range": "melee",
   "reach": 3.0,
-  "lore": "The hill folk painted one sign on his plates for every winter he kept the ridge. Armies have read them from below, and gone home by the longer road.",
+  "lore": "Every plate on his back keeps the colour of one evening. Armies have read them from below, and gone home by the longer road.",
   "model": "stegorin.glb",
   "art": "stegorin_art.png",
-  "tris": 117360,
-  "bones": 82,
+  "tris": 40128,
+  "bones": 34,
   "size": [
-    0.91,
-    3.86,
-    1.67
+    1.14,
+    4.08,
+    1.76
   ],
   "min": [
-    -0.46,
-    -1.56,
-    -0.0
+    -0.72,
+    -1.5,
+    -0.01
   ],
   "max": [
-    0.46,
-    2.3,
-    1.67
+    0.42,
+    2.57,
+    1.75
   ],
   "clips": {
     "idle": {
-      "seconds": 3.0,
+      "seconds": 3.2,
       "loop": true
     },
     "attack": {
-      "seconds": 2.467,
+      "seconds": 2.533,
       "loop": false,
-      "hit": 1.0
+      "hit": 1.133
     },
     "defend": {
-      "seconds": 2.267,
+      "seconds": 2.333,
       "loop": false,
       "guard": [
-        0.433,
-        1.567
+        0.467,
+        1.633
       ]
     },
     "summon": {

@@ -13,7 +13,7 @@ CY = m.P['chest'][2]
 
 # ---- the drum on the back lies across: a barrel of rounds
 R, HW = .60 * U, .92 * U
-DC = A(0, 1.22 * U, CY + .36 * U)
+DC = A(0, 1.36 * U, CY + .42 * U)
 g = pod([(-HW, .80 * R, .80 * R), (-.86 * HW, R, R), (.86 * HW, R, R), (HW, .80 * R, .80 * R)], 44, 2.0, 1, .03 * U, None, (0, 0))
 
 
@@ -32,12 +32,12 @@ def drum(t):
     h, d = Stencil(t, (.36 * U, .1 * U, 0), (0, 0, -1), (-1, 0, 0), size=U).hazard(1.05, .13, .16)
     t.paint(YELLOW, h); t.paint(INK, d)
     r = np.hypot(t.x, t.y)
-    t.paint(t.ramp(r / R, [(0, YELLOW), (.20, YELLOW), (.21, INK), (.27, INK), (.28, BONE), (.55, BONE), (.56, OLIVE_D), (1, OLIVE)]), end)
+    t.paint(t.ramp(r / R, [(0, YELLOW), (.34, YELLOW), (.35, INK), (.41, INK), (.42, BONE), (.55, BONE), (.56, OLIVE_D), (1, OLIVE)]), end)
     for e in (.27, .55):
         groove(t, end * t.band(r, e * R, .012))
 
 
-g.v = g.v @ np.array([[0, 0, -1], [0, 1, 0], [1, 0, 0]])                               # its axis along x, its -x upwards
+g.v = g.v * 1.28 @ np.array([[0, 0, -1], [0, 1, 0], [1, 0, 0]])                               # its axis along x, its -x upwards
 m.add(g.move(*DC).use('bone').brush(drum), 'chest')
 m.pack(w=.46, h=.90, d=.22, z=-.16, y=.62, num=False)
 
@@ -57,13 +57,14 @@ def recp(t):
     p = t.band(t.x, 0, .10 * U) * (t.y > 0); t.paint(YELLOW, p * t.band(t.z, .0 * U, .9 * U))
 
 
+rec.v = (rec.v - [0, 0, .28 * U]) * [1.45, 1, 1.45] + [0, 0, .42 * U]                    # thickened after the paint was laid out
 m.gun(rec.use('bone'), recp)
 B0, B1 = 1.05 * U, 3.05 * U
 bar = barrel([(B0, .20 * U, .20 * U), (B0 + .10 * U, .25 * U, .25 * U), (B1 - .75 * U, .25 * U, .25 * U), (B1 - .70 * U, .18 * U, .18 * U), (B1 - .42 * U, .18 * U, .18 * U), (B1 - .38 * U, .33 * U, .28 * U, 0, 0, 3.6), (B1, .33 * U, .28 * U, 0, 0, 3.6)], 30, 2.0, 1, .03 * U, (0, 1)).move(0, 0, .30 * U)
 
 
 def barp(t):
-    steel(t)
+    steel(t); t.paint(t.ramp(t.n[:, 2], [(-1, '#33352d'), (1, '#6d7163')]))
     a = np.arctan2(t.x, t.y)
     for i in range(4):                                                                   # long cooling slots, staggered
         c = (B0 + (.32 + .36 * i) * U)
@@ -79,15 +80,16 @@ def barp(t):
     inside(t)
 
 
+bar.v = (bar.v - [0, 0, .30 * U]) * [1.42, 1, 1.42] + [0, 0, .44 * U]
 m.gun(bar.use('metal'), barp)
 HA = .82 * U                                                                             # the bail handle on top, for the left hand
-m.gun(tube([(0, .02 * U, .45 * U), (0, -.12 * U, .80 * U), (0, -.45 * U, .86 * U), (0, -.95 * U, .86 * U), (0, -1.18 * U, .80 * U), (0, -1.28 * U, .45 * U)], .055 * U, 12, 5).paint(DARK).use('metal'))
+m.gun(tube([(0, .02 * U, .70 * U), (0, -.12 * U, 1.04 * U), (0, -.45 * U, 1.10 * U), (0, -.95 * U, 1.10 * U), (0, -1.18 * U, 1.04 * U), (0, -1.28 * U, .60 * U)], .055 * U, 12, 5).paint(DARK).use('metal'))
 m.gun(tube([(0, .04 * U, .10 * U), (0, .0, -.32 * U)], [(.07 * U, .10 * U), (.065 * U, .09 * U)], 14, 3).paint(DARK).use('metal'))
-m.clasp((0, -.70 * U, .86 * U), (0, -1, 0), (-1, 0, 0), (.9, .5, -.4))
+m.clasp((0, -.70 * U, 1.10 * U), (0, -1, 0), (-1, 0, 0), (.9, .5, -.4))
 
 # ---- the belt of rounds from the drum to the gun
-a, b = DC + A(-HW * .72, -.10 * U, -.45 * U), m.gun_at((-.24 * U, .10 * U, .30 * U))
-P = spline(np.array([a + A(.05, .02, .15) * U, a, (a * .55 + b * .45) + A(-.50, .25, -.35) * U, b + A(-.36, .10, -.12) * U, b + A(.02, 0, 0) * U]), 9)
+a, b = DC + A(-HW * .72, -.10 * U, -.66 * U), m.gun_at((-.24 * U, .10 * U, .30 * U))
+P = spline(np.array([a + A(.05, .02, .25) * U, a, (a * .55 + b * .45) + A(-.50, .25, -.35) * U, b + A(-.36, .10, -.12) * U, b + A(.02, 0, 0) * U]), 9)
 N = np.tile(A(-1, .2, 0), (len(P), 1))
 belt = sweep(P, N, .13 * U, .035 * U, 0, 14, sq=.6)
 Lb = belt.p0[:, 2].max()
@@ -104,8 +106,8 @@ w = smoothstep(belt.t, .12, .95)
 weigh(belt, chest=1 - w, hand_R=w)
 m.add(belt.use('metal').brush(beltp))
 
-MZ = (0, -(B1 + .03 * U), .30 * U)
-m.muzzle(MZ, .17 * U / .3, .60)
+MZ = (0, -(B1 + .03 * U), .44 * U)
+m.muzzle(MZ, .16, .46)
 for i in range(3):
     m.round_(f'slug{i}', .05, .55)
 m.dust(9, r=.15)
@@ -118,7 +120,7 @@ def aim(p, at, fwd, up=(0, 0, 1)):
 
 def ready(b=0.):
     p = m.fight(1, .12 + .02 * b, 1.0, 30, 2 + 1.2 * b)
-    return aim(p, (-.86, -.10, 4.02 + .02 * b), (.30, -1, -.10 - .01 * b))
+    return aim(p, (-1.16, -.62, 4.05 + .02 * b), (.74, -.70, .10 - .01 * b))
 
 
 READY = ready(); m.stance(READY)
