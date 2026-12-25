@@ -911,7 +911,7 @@ head(weather(bd, 'basalt'), 'jaw')
 head(band([(0, -.602, -.245), (0, -.605, -.285)], [.06, .058], 18), 'jaw')
 
 # Horns: a smooth matching pair in two gold bands with the key pattern.
-hp = np.array([(.11, -.01, .15), (.27, .02, .2), (.48, .0, .23), (.68, -.1, .33), (.77, -.3, .57), (.68, -.5, .86)])
+hp = np.array([(.11, -.01, .15), (.25, .03, .21), (.39, .10, .30), (.50, .24, .49), (.50, .40, .75), (.37, .50, 1.04)])
 hr = np.array([.115, .124, .11, .085, .054, 0])
 p, r = spline(hp, 7), np.maximum(spline(hr[:, None], 7)[:, 0], 0)
 r[-1] = 0
@@ -1003,7 +1003,8 @@ for i in range(-3, 4):
 
 # Fists and maul: where the right fist is, which way the maul's head points, its front, which way the elbows go.
 # Hooves: x, y, height, heel lift, turn.
-MAUL0 = (-.76, -.9, 1.23, -.92, -.1, .38, 0, -1, 0, 1, .55, -.6)
+_u = np.array((-.30, -.19, .93)) / np.linalg.norm((-.30, -.19, .93))
+MAUL0 = (-.46, -.93, 1.72, *_u, 0, -1, 0, .55, .5, -1)                   # at rest it stands upright before him, close to the body, like a pillar of his gate
 FL, FR = (.62, -.16, 0, 0, 14), (-.62, .22, 0, 0, -20)
 m.stance({'hips': dict(loc=(0, .04, -.06), rot=(4, 0, 0)), 'spine': (4, 0, 0), 'chest': (5, 0, -9), 'neck': (0, 0, 7), 'head': (-11, 0, 11),
           **both('shoulder', 0, -3, -6)})
@@ -1015,6 +1016,7 @@ m.ik('hang', ('hang', 'hang', 'hang'))
 m.hang = [dict(bones=[b], spring=.02, limit=38, thigh=.3) for b in ('tasA.L', 'tasA.R', 'tasB.L', 'tasB.R', 'tasC.L', 'tasC.R', 'tasF')]
 m.hang += [dict(bones=['nosering'], limit=60), dict(bones=tail, spring=.004)]
 grip = lambda p, d, elbow=(1, .55, -.6), face=(0, -1, 0): (*p, *np.array(d) / np.linalg.norm(d), *face, *elbow)
+rest = lambda dx=0, dy=0, dz=0, tilt=0: grip((-.46 + dx, -.93 + dy, 1.72 + dz), (-.30 + tilt, -.19, .93), (.55, .5, -1))
 
 HIT = 30
 swing = {
@@ -1030,21 +1032,21 @@ swing = {
     32: grip((.0, -2.0, .98), (.0, -.93, -.35), (1, .4, .1)),
     42: grip((.0, -2.0, .95), (.0, -.93, -.35), (1, .4, .1)),
     52: grip((-.25, -1.35, 1.3), (-.35, -.9, .02), (1, .5, -.2)),
-    62: grip((-.7, -.98, 1.28), (-.86, -.35, .3)),
+    62: grip((-.56, -1.06, 1.50), (-.44, -.30, .85)),
     72: MAUL0,
 }
 m.tracks = {
-    'idle': {'maul': {0: MAUL0, 22: grip((-.76, -.89, 1.265), (-.92, -.12, .42)), 46: grip((-.75, -.89, 1.29), (-.93, -.14, .4)),
-                      66: grip((-.77, -.91, 1.215), (-.92, -.09, .36)), 84: MAUL0},
+    'idle': {'maul': {0: MAUL0, 22: rest(.02, .05, .05, -.01), 46: rest(.04, .09, .10, -.02),
+                      66: rest(-.01, -.01, -.02, -.01), 84: MAUL0},
              'foot.L': {0: FL}, 'foot.R': {0: FR}},
     'attack': {'maul': swing,
                'foot.L': {0: FL, 17: FL, 23: (.62, -.45, .3, -8, 12), 26: (.63, -.86, .16, -8, 11), 28: (.64, -1.12, 0, 0, 10), 49: (.64, -1.12, 0, 0, 10), 56: (.63, -.6, .16, 12, 12), 62: FL, 72: FL},
                'foot.R': {0: FR, 21: FR, 25: (-.62, .02, .1, 26, -20), 28: (-.64, -.34, 0, 22, -20), 31: (-.64, -.34, 0, 18, -20), 42: (-.64, -.34, 0, 14, -20),
                           49: (-.63, -.02, .12, 8, -20), 54: FR, 72: FR}},
-    'defend': {'maul': {0: MAUL0, 6: grip((-.66, -.98, 1.5), (-.95, -.05, .3)),
-                        12: grip((-.42, -1.12, 1.62), (-1, -.04, .1), (.8, .25, -1)), 27: grip((-.42, -1.12, 1.6), (-1, -.04, .1), (.8, .25, -1)),
-                        30: grip((-.42, -.88, 1.56), (-1, .06, .16), (.9, .4, -1)), 38: grip((-.42, -1.08, 1.63), (-1, -.04, .1), (.8, .25, -1)),
-                        48: grip((-.42, -1.1, 1.61), (-1, -.04, .1), (.8, .25, -1)), 56: grip((-.7, -.98, 1.45), (-.94, -.08, .3)), 64: MAUL0},
+    'defend': {'maul': {0: MAUL0, 4: grip((-.38, -.84, 1.82), (-.40, -.08, .92)), 8: grip((-.36, -1.0, 1.72), (-.48, -.05, .87)),
+                        12: grip((-.36, -1.12, 1.60), (-.52, -.04, .85)), 27: grip((-.36, -1.12, 1.58), (-.52, -.04, .85)),
+                        30: grip((-.38, -.88, 1.54), (-.55, .10, .83)), 38: grip((-.36, -1.08, 1.61), (-.52, -.04, .85)),
+                        48: grip((-.36, -1.10, 1.59), (-.52, -.04, .85)), 56: grip((-.42, -.96, 1.66), (-.38, -.08, .93)), 64: MAUL0},
                'foot.L': {0: FL},
                'foot.R': {0: FR, 5: (-.66, .1, .34, -6, -22), 9: (-.7, .2, 0, 0, -24), 50: (-.7, .2, 0, 0, -24), 55: (-.65, .22, .1, 6, -22), 59: FR, 64: FR}}}
 
@@ -1151,19 +1153,40 @@ for i, (x, y, h) in enumerate(SPK):
     spike(f'spike{i}', x, y, h, 40 * (-1) ** i)
 
 
-def puffs(name, at, r, n, seed, col=('#94683c', '#f3d6a4'), spread=1.0):
+def puffs(name, at, r, n, seed, col=('#94683c', '#f3d6a4'), spread=1.0, out=None):
+    """Dust as thin torn sheets: low curved veils, ragged above, that melt away at both ends and upwards, over a flat ring on the
+    ground. out: the way they are blown; without it they stand all round."""
     rs = np.random.RandomState(seed)
     fx_bone(name, at)
-    for i in range(n):
-        s = r * rs.uniform(.75, 1.15)
-        g = ball((s, s, s * .85), 14, 8).use('fx').grad(*col).tint('#fff8e6', lambda v, n: .7 * smoothstep(n[:, 2] - .5 * n[:, 0], .75, 1.1))
-        g.col[:, 3] = .86
-        fxadd(g.move(*(np.array(at) + rs.uniform(-1, 1, 3) * (r * spread, r * spread, r * .35))), name)
+    o = np.array((at[0], at[1], 0.0))
+    R = r * 1.5 * spread ** .7
+    turn0, sweep = (0, 2 * np.pi) if out is None else (math.atan2(out[1], out[0]) - .95, 1.9)
+    k = 2 * n + (2 if out is None else 0)
+    for i in range(k):
+        mid = turn0 + sweep * (i + .5) / k + rs.uniform(-.12, .12)
+        wide, rad, h, ph = sweep / k * rs.uniform(1.1, 1.7), R * rs.uniform(.65, 1.1), r * rs.uniform(1.0, 1.9), rs.uniform(0, 6)
+        v, c, al = [], [], []
+        for t in np.linspace(0, 1, 9):
+            a, side = mid + wide * (t - .5), math.sin(math.pi * t) ** .7
+            top = h * (.35 + .65 * side) * (1 + .26 * math.sin(18 * t + ph) + .16 * math.sin(33 * t + ph))
+            for q, e in ((0, .55), (.3, 1), (.66, .6), (1, 0)):
+                rr = rad + .55 * h * q ** 1.6 + .1 * R * math.sin(3 * t + ph)
+                v.append(o + (rr * math.cos(a), rr * math.sin(a), .02 + top * q)); c.append(mix(col[0], col[1], q ** .7)); al.append(.62 * e * side)
+        g = Geo(np.array(v), [(b * 4 + j, b * 4 + 4 + j, b * 4 + 5 + j, b * 4 + 1 + j) for b in range(8) for j in range(3)], mat='fx')
+        g.col[:, :3] = [rgb(x)[:3] if isinstance(x, str) else np.asarray(x).reshape(-1)[:3] for x in c]
+        g.col[:, 3] = al
+        fxadd(g, name)
+    if out is None:
+        a = np.linspace(0, 2 * np.pi, 28, endpoint=False)
+        g = Geo(np.vstack([np.stack([q * np.cos(a), q * np.sin(a), 0 * a + .02], 1) for q in (R * .5, R * .95, R * 1.35, R * 1.75)]) + o,
+                [(j * 28 + q, j * 28 + (q + 1) % 28, (j + 1) * 28 + (q + 1) % 28, (j + 1) * 28 + q) for j in range(3) for q in range(28)], mat='fx').paint(col[1])
+        g.col[:, 3] = np.repeat((0, .30, .38, 0), 28)
+        fxadd(g, name)
 
 
 DUST = [(1, 0), (-1, 0), (.75, .7), (-.75, .7), (.8, -.7), (-.8, -.7)]
 for i, (x, y) in enumerate(DUST):
-    puffs(f'dust{i}', IMP + (x * .7, y * .7, .22), .32, 3, 20 + i)
+    puffs(f'dust{i}', IMP + (x * .5, y * .5, .22), .34, 2, 20 + i, out=(x, y))
 puffs('dust6', (0, -5.2, .2), .3, 4, 31, spread=2.2)
 puffs('dust7', (0, -6.8, .25), .36, 4, 32, spread=2.0)
 
@@ -1205,11 +1228,11 @@ def wall(name, x, w, h, ang, tops):
         fxadd(g.rot(0, 0, ang).move(x, WY + .12 * (ang != 0), -.04), name)
 
 
-wall('wallC', 0, 1.2, 1.42, 0, (1.0, 1.1, 1.0))
-wall('wallL', 1.08, .86, 1.18, 24, (1.05, 1.02, .97))
-wall('wallR', -1.08, .86, 1.18, -24, (.97, 1.02, 1.05))
-puffs('wdust0', (.8, WY - .3, .15), .26, 3, 50, spread=2.4)
-puffs('wdust1', (-.8, WY - .3, .15), .26, 3, 51, spread=2.4)
+wall('wallC', 0, 1.0, 1.42, 0, (1.0, 1.1, 1.0))
+wall('wallL', .905, .74, 1.18, 24, (1.05, 1.02, .97))
+wall('wallR', -.905, .74, 1.18, -24, (.97, 1.02, 1.05))
+puffs('wdust0', (.8, WY - .3, .15), .20, 3, 50, spread=2.0, out=(.6, -1))
+puffs('wdust1', (-.8, WY - .3, .15), .20, 3, 51, spread=2.0, out=(-.6, -1))
 puffs('stamp', (-.7, -.1, .1), .17, 3, 52, spread=2)
 for i, (x, z) in enumerate(((.35, 1.1), (-.4, 1.2), (.75, .8), (-.8, .9))):
     chips(f'wchip{i}', (x, WY - .3, z), .08, 2, 60 + i)
@@ -1323,7 +1346,7 @@ m.clip('defend', 64, k, guard=(14, 48))
 m.tracks['summon'] = {
     'maul': {0: grip((-.16, -1.12, .98), (.06, -.86, -.46), (1, .4, .1)), 14: grip((-.16, -1.12, 1.0), (.06, -.86, -.44), (1, .4, .1)),
              21: grip((-.42, -1.02, 1.7), (-.5, -.6, .5), (1, .4, -.2)), 28: grip((-.52, -.78, 2.34), (-.62, .06, .78), (1, .3, -.3)), 38: grip((-.52, -.80, 2.32), (-.64, .04, .76), (1, .3, -.3)),
-             45: grip((-.74, -.94, 1.14), (-.92, -.14, .30)), 52: grip((-.77, -.89, 1.27), (-.92, -.08, .40)), 62: MAUL0},
+             45: grip((-.56, -1.0, 1.44), (-.40, -.10, .91)), 52: rest(-.01, 0, .02, -.02), 62: MAUL0},
     'foot.L': {0: (.66, -.30, 0, 0, 16), 28: (.66, -.30, 0, 0, 16), 38: (.66, -.30, 0, 0, 16), 42: (.63, -.24, .20, 6, 14), 45: FL, 62: FL},
     'foot.R': {0: (-.66, .46, .0, 24, -20), 20: (-.66, .46, 0, 20, -20), 26: (-.64, .32, .16, 8, -20), 30: FR, 62: FR}}
 bow = {'hips': dict(loc=(0, .06, -.44), rot=(24, 0, 0)), 'spine': (14, 0, 0), 'chest': (16, 0, 4), 'neck': (4, 0, -2), 'head': (12, 0, -4), **both('shoulder', 0, 8, -16), 'jaw': (0, 0, 0), **both('ear', 0, 0, 14)}
@@ -1361,4 +1384,4 @@ if __name__ == '__main__':
         q = g.w[1][0][:7].rstrip('0123456789') if g.fx else g.w[1][0].split('.')[0]
         n[q] = n.get(q, 0) + sum(len(f) - 2 for f in g.f)
     print('tris by bone', sorted(n.items(), key=lambda kv: -kv[1])[:16], 'fx', sum(sum(len(f) - 2 for f in g.f) for g in m.parts if g.fx))
-    m.finish(ao=.45, card=dict(clip='card', frame=10, yaw=24, pitch=-4, zoom=1.36))
+    m.finish(ao=.45, card=dict(clip='card', frame=10, yaw=24, pitch=-4, zoom=1.24, shift=(0, .02)))
