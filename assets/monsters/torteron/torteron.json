@@ -13,43 +13,43 @@
   "lore": "It was baked for the wedding of two kingdoms that went to war before the cake was cut. It has carried the feast ever since, and no guest who raised a fork against it has been seen again.",
   "model": "torteron.glb",
   "art": "torteron_art.png",
-  "tris": 62396,
+  "tris": 62702,
   "bones": 35,
   "size": [
-    5.18,
-    6.15,
-    4.17
+    7.03,
+    4.43,
+    5.93
   ],
   "min": [
-    -2.61,
-    -3.03,
-    0.0
+    -4.03,
+    -1.67,
+    -0.0
   ],
   "max": [
-    2.58,
-    3.12,
-    4.17
+    3.0,
+    2.76,
+    5.93
   ],
   "clips": {
     "idle": {
-      "seconds": 3.333,
+      "seconds": 3.667,
       "loop": true
     },
     "attack": {
-      "seconds": 2.867,
+      "seconds": 2.933,
       "loop": false,
-      "hit": 1.3
+      "hit": 1.333
     },
     "defend": {
-      "seconds": 2.133,
+      "seconds": 2.2,
       "loop": false,
       "guard": [
         0.3,
-        1.6
+        1.667
       ]
     },
     "summon": {
-      "seconds": 2.2,
+      "seconds": 2.267,
       "loop": false
     }
   },
