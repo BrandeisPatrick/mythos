@@ -1,7 +1,7 @@
 {
   "slug": "grilled_cheese",
   "name": "Grilled Cheese",
-  "role": "recipe",
+  "role": "fusion",
   "needs": [
     "bun",
     "cheddar"
@@ -9,7 +9,7 @@
   "attribute": "LIGHT",
   "type": "Food",
   "level": 4,
-  "atk": 1700,
+  "atk": 2100,
   "defense": 1700,
   "accent": "#ffa53a",
   "range": "melee",

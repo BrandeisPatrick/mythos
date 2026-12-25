@@ -1,11 +1,11 @@
 {
   "slug": "fillet",
   "name": "Crispy Fillet",
-  "role": "normal",
+  "role": "small",
   "attribute": "WATER",
   "type": "Food",
   "level": 3,
-  "atk": 1300,
+  "atk": 1600,
   "defense": 900,
   "accent": "#ffc86a",
   "range": "melee",

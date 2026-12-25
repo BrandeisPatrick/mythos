@@ -377,7 +377,7 @@ class Stack(Monster):
         return [dict(bone=f'fx_st{i + 1}', start=f, peak=f + 20, hold=f + 24, end=f + 42) for i, f in t]
 
     def done(s, **card):
-        want = {'idle', 'attack', 'defend', 'summon', 'defeat'} | ({'apart'} if s.info.get('role') == 'recipe' else set()); assert want <= set(s.clips), f'{s.slug}: missing {want - set(s.clips)}'
+        want = {'idle', 'attack', 'defend', 'summon', 'defeat'} | ({'apart'} if s.info.get('role') == 'fusion' else set()); assert want <= set(s.clips), f'{s.slug}: missing {want - set(s.clips)}'
         import battle
         battle.soften = lambda *a, **k: None
         s.finish(card=dict(clip='idle', frame=0, **card), ao=.62, ao_tint='#3a1408', ao_dist=.55)

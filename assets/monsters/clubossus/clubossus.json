@@ -1,7 +1,7 @@
 {
   "slug": "clubossus",
   "name": "Clubossus",
-  "role": "recipe",
+  "role": "fusion",
   "needs": [
     "bun",
     "cheddar",
@@ -13,7 +13,7 @@
   "attribute": "FIRE",
   "type": "Food",
   "level": 8,
-  "atk": 3100,
+  "atk": 3000,
   "defense": 2700,
   "accent": "#ffa53a",
   "range": "melee",
