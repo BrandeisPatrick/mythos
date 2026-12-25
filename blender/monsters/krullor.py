@@ -102,7 +102,7 @@ for x, y, s_, tx, ty in ((-.115, -.02, .118, 20, -34), (.12, -.03, .112, 20, 34)
     b = ball((s_, s_, s_ * .92), 20, 12)
     m.add(icing(b, blue).rot(tx, ty, 0).move(x, .10 + y, Z + RR + r_ + .20 + (.05 if x == 0 else 0)), 'body')
 
-limbs(m, HIP, FOOT, SH, EL, WR, arm=(.20, .165, .15), leg=(.20, .165, .15), hand=H, shoe=S, n=7, lo=.2, hi=1.7, root=.20)
+limbs(m, HIP, FOOT, SH, EL, WR, arm=(.20, .165, .15), leg=(.20, .165, .15), hand=H, shoe=S, n=7, lo=.2, hi=1.7, root=.20, glove=marzipan(FRUIT, WET, LITE))
 
 burst(m, 'fx_burst', (0, -2.7, 1.25), 18, 1.0, .075, (FRUIT, CREAM, PINK, '#ffd45e'))
 for r0, w in ((.62, .085), ):

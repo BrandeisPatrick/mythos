@@ -4,7 +4,7 @@
 
 ## Building rule
 1. The **cake is the trunk**, large, whole and correctly built (paper, sponge, cream, glaze, fruit in their real order). It is recognisable from above, for there the camera is.
-2. **Limbs are piped**: ropes of whipped cream from a star nozzle, slightly twisted. **Hands and feet are dipped** in glaze up to the wrist and ankle, with a running edge.
+2. **Limbs are cake things, matt:** ropes of vanilla cream from a star nozzle, sponge with pores, wafer rolls; feet are cookies, hands marzipan gloves. Never pink and shiny together: that looks like flesh. The glaze is the one large glossy thing.
 3. Glaze is a shape of its own (`drape`), so its drips stand in the outline. Pores, layers, pleats, seeds, piping, pearls and threads are **painted**.
 4. Proud: chest out, wide stance, weight on both feet. No smile, no mouth unless it is a jaw that bites.
 
@@ -12,7 +12,7 @@
 Matt (`dough()`): sponge, crust, biscuit | satin (`whip()`): cream, fondant, macaron shells, paper | shiny (`icing()`): glaze, fruit, jam. Marchipane alone adds metal, her blade; Confectra alone sugar glass, her hood. All painted parts stay without the game's grain.
 
 ## Colours
-Pink `#ff9fc8` 60 % (deep `#d94f8e`, light `#ffd3e6`), cream `#fff1df` 30 %, one fruit 10 %. Baked parts are gold `#d99a4e`, never grey or dark brown in large areas.
+Pink `#ff9fc8` 60 % (deep `#d94f8e`, light `#ffd3e6`), cream `#fff1df` 30 %, one fruit 10 %. A second glaze or cover keeps the eight apart: chocolate (Rouladon, brow), blueberry (Krullor, gloves), mint (Macarella, one macaron), lemon cream (Crostaceus), white fondant (Marchipane, chest), bare gold and cream rows (Confectra). Baked parts are gold `#d99a4e`, never grey or dark brown in large areas.
 
 ## Sign of the family
 The **Crown of Kisses**: a scalloped cream medallion with three piped kisses in the fruit colour. Painted high on the back (or on top, where there is no back), once more on shield or chest.
