@@ -9,7 +9,7 @@
   "atk": 1900,
   "defense": 800,
   "range": "melee",
-  "reach": 3.6,
+  "reach": 3.1,
   "accent": "#7fdcff",
   "lore": "It has never once stopped at a gate, and it has never once been asked to open one twice. The message is always the same length: two strokes.",
   "model": "ronix.glb",
