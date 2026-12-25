@@ -12,29 +12,41 @@ from topology import *
 from topology import _Ops  # noqa: F401
 
 THICK = .170                                                    # metres: every line is as thick as every other
-LEAN = 70                                                       # how far the plane lies back: both players look into the loops from the table's camera
+LEAN = 76                                                       # how far the plane lies back: both players look into the loops from the table's camera
 
 
-def rosette(w, n, R, a, h, zf=None, start=None, b=0.):
-    """w rounds, n loops at the outer edge. The parameter runs 0..1; at 0 the line is at the top of its highest loop, and it runs counter-clockwise."""
+def rosette(w, n, R, a, h, zf=None, start=None, b=0., cup=0.):
+    """w rounds, n loops at the outer edge. The parameter runs 0..1; at 0 the line is at the top of its highest loop, and it runs counter-clockwise.
+    cup: metres by which the outer ends of the loops rise out of the plane, like the petals of a flower."""
     zf = zf or n
     ph = PI / 2 if start is None else start
 
-    def f(u, a=a, h=h, R=R):
+    def f(u, size=1., wide=1., high=1.):
         t = TAU * np.asarray(u, float)
-        q = 1 + a * np.cos(n * t) + b * np.cos(2 * n * t)
-        return np.stack([R * q * np.cos(w * t + ph), R * q * np.sin(w * t + ph), h * np.sin(zf * t)], -1)
+        q = size * (1 + wide * (a * np.cos(n * t) + b * np.cos(2 * n * t)))
+        up = cup * (.5 + .5 * np.cos(n * t)) ** 1.2
+        return np.stack([R * q * np.cos(w * t + ph), R * q * np.sin(w * t + ph), high * h * np.sin(zf * t) + up], -1)
     f.loops = n
     return f
 
 
 def figure8(R=1.15):
     """The figure-eight knot with the symmetry S4: x + iy = q(t) e^(3it), z changes its sign with every quarter. Found by search: the strands stay 3.2 thicknesses apart."""
-    def f(u, a=.721, h=.488, R=R):
+    def f(u, size=1., wide=1., high=1.):
         t = TAU * np.asarray(u, float)
-        q = 1 + a * np.cos(4 * t) + .085 * np.cos(8 * t)
-        return np.stack([R * q * np.cos(3 * t + PI / 2), R * q * np.sin(3 * t + PI / 2), R * (h * np.sin(2 * t + 2.383) + .08 * np.sin(6 * t + .868))], -1)
+        q = size * (1 + wide * (.721 * np.cos(4 * t) + .085 * np.cos(8 * t)))
+        return np.stack([R * q * np.cos(3 * t + PI / 2), R * q * np.sin(3 * t + PI / 2), high * R * (.488 * np.sin(2 * t + 2.383) + .08 * np.sin(6 * t + .868))], -1)
     f.loops = 4
+    return f
+
+
+def link(side, R=.80, d=.52):
+    """One of two rings that hang in each other, side by side; each leans a little, so that it passes over the other here and under it there."""
+    def f(u, size=1., wide=1., high=1.):
+        t = TAU * np.asarray(u, float) + PI / 2
+        x, y = R * np.cos(t), R * np.sin(t)
+        return np.stack([size * (x + side * d * wide), size * y, -side * y * .42 * high], -1)
+    f.loops = 1
     return f
 
 
@@ -68,35 +80,45 @@ class Loop:
 class Line(Topo):
     """curves: one or two functions (u) -> plane coordinates. flat: (side, back) of the section, for a line drawn flat like a ribbon."""
 
-    def __init__(s, slug, name, curves, lift=None, half=0, flat=(1., 1.), lean=LEAN, rise=.80, ahead=.62, **info):
+    def __init__(s, slug, name, curves, lift=None, half=0, flat=(1., 1.), lean=LEAN, rise=.80, ahead=.62, thick=THICK, head=.70, grown=1., wears='swept', open_=0., heart=None, **info):
         super().__init__(slug, name, **info)
+        s.r, s.K, s.grown, s.wears, s.open = thick, head, grown, wears, open_
         STYLE['line'], STYLE['scales'] = .026, True             # one hand draws all of them
         l = math.radians(lean)
         s.E1, s.E2, s.E3 = np.array((1., 0, 0)), np.array((0, math.sin(l), math.cos(l))), np.array((0, -math.cos(l), math.sin(l)))
         s.curves, s.half, s.flat = curves, half, flat
         s.C = np.zeros(3)
         low = min((s.world(c, np.linspace(0, 1, 400)))[:, 2].min() for c in curves)
-        s.C = np.array((0, .15, -low + THICK + (.16 if lift is None else lift)))
+        s.C = np.array((0, .15, -low + s.r + (.16 if lift is None else lift)))
         s.bone('body', s.C, s.C + (0, 0, .3), 'root')
         s.loops, s.ats = [], []
         s.rise, s.ahead = rise, ahead
         for i, c in enumerate(curves):
             s._body(i, s.loop(i))
         s._neck()
+        if heart:
+            s._heart(*heart)
 
-    def world(s, c, u, **kw):
+    def world(s, c, u, lean=0., drop=0., **kw):
+        """lean: degrees by which the plane lies further back; drop: metres down."""
         p = c(u, **kw)
-        return s.C + p[:, :1] * s.E1 + p[:, 1:2] * s.E2 + p[:, 2:] * s.E3
+        q = turn(x=-lean)
+        return s.C - (0, 0, drop) + (p[:, :1] * s.E1 + p[:, 1:2] * s.E2 + p[:, 2:] * s.E3) @ q.T
 
-    def loop(s, i, m=1600, **kw):
-        return Loop(s.world(s.curves[i], np.arange(m) / m, **kw), s.E3, s.half)
+    def loop(s, i, m=1200, **kw):
+        """The line i at this moment. size, wide, high: numbers or functions of the place u, that change the curve there."""
+        u = np.arange(m) / m
+        for n in ('size', 'wide', 'high'):
+            if callable(kw.get(n)):
+                kw[n] = kw[n](u)
+        return Loop(s.world(s.curves[i], u, **kw), turn(x=-kw.get('lean', 0.)) @ s.E3, s.half)
 
     # -- the body: a tube without beginning, on a ring of bones
     def _body(s, i, w):
         s.loops.append(w)
         nm, L = 'ab'[i], w.L
         turn_ = np.linalg.norm(np.diff(w.T, axis=0), axis=1).sum()       # radians in all: a bone at least every 25 degrees
-        n = int(max(L / .42, turn_ / math.radians(25)))
+        n = int(max(L / .42, turn_ / math.radians(25)) if L < 30 else max(L / .50, turn_ / math.radians(30)))
         at = np.arange(n) * L / n
         P, F = w.at(at)
         for k in range(n):
@@ -104,7 +126,7 @@ class Line(Topo):
         s.spines[nm] = (w, at, P, F)
         squares = int(round(L / .34 / 3)) * 3                             # the net: whole squares, so that the line may run on by three of them and look the same
         s.step = getattr(s, 'step', []) + [3 * L / squares]
-        rx, ry = THICK * s.flat[0], THICK * s.flat[1]
+        rx, ry = s.r * s.flat[0], s.r * s.flat[1]
         rings_ = int(L / .105)
         g = sweep(w, lambda q: np.stack([np.full(len(q), rx), np.full(len(q), ry)], 1), 0, L, rings_, 18)
         g.way_s = g.p0[:, 2].copy()
@@ -144,9 +166,9 @@ class Line(Topo):
         """Outside white, inside violet, between them the seam of light. The scales are large and smooth, the lines of the net quiet."""
         def fn(t):
             a, v = t.z, np.arctan2(t.x, t.y)
-            y = v * THICK                                                 # metres from the seam, the outside is positive
+            y = v * s.r                                                 # metres from the seam, the outside is positive
             if s.half:
-                y = np.where(np.abs(v) < PI / 2, v, (wrap(v - PI))) * THICK * 1.2      # both faces alike, so that it closes after half a turn
+                y = np.where(np.abs(v) < PI / 2, v, (wrap(v - PI))) * s.r * 1.2      # both faces alike, so that it closes after half a turn
             if i == 1:
                 y = -y                                                    # the second ring has the colours of the first the other way round
             white = t.soft(y, .004)
@@ -166,26 +188,42 @@ class Line(Topo):
         return fn
 
     # -- neck and head: they grow out of the line at the top of its highest loop, the same for all
-    def neck_way(s, root=None):
+    def neck_way(s, root=None, out=(0, 0, 0), dip=0.):
+        """out: metres the head is further; dip: degrees it looks down."""
         P, F = (s.loops[0].at(0.) if root is None else root)
         T = F[:, 1]                                                       # the line runs on along T; the neck leaves it against that, upwards and to the front
-        H = P + np.array((-T[0] * .34, -s.ahead, s.rise))
-        HD = unit(np.array((-T[0] * -.10, 1., -.12)))                      # from the skull into the neck
-        body = hermite(H, HD * 1.25, P + T * .42 - F[:, 2] * .02, unit(T + np.array((0, 0, -.10))) * 2.0)
+        H = P + np.array((-T[0] * .34, -s.ahead, s.rise)) + out
+        HD = unit(turn(x=dip) @ unit(np.array((-T[0] * -.10, 1., -.12))))                      # from the skull into the neck
+        far = max(.8, min(1.7, np.linalg.norm(H - P) / 1.03))
+        body = hermite(H, HD * 1.25 * far, P + T * .42 - F[:, 2] * .02, unit(T + np.array((0, 0, -.10))) * 2.0 * far)
         return Way(np.stack([H - HD * q for q in np.linspace(1.2, 0, 30)]), body, smooth=40)
 
     def _neck(s):
         w = s.neck = s.neck_way()
         L = w.L
         s.spine(w, 12, 0, L - .02, name='n')
-        rad = lambda q: THICK * (.90 + .14 * np.exp(-((q - L * .45) / .4) ** 2)) * (1 - .60 * smoothstep(q, L - .55, L))
+        rad = lambda q: s.r * (.90 + .14 * np.exp(-((q - L * .45) / .4) ** 2)) * (1 + .22 * min(1, s.K - .5) * smoothstep(q, L * .2, L * .6)) * (1 - .60 * smoothstep(q, L - .55, L))
         s.neck_rad = rad
         s.along(sweep(w, rad, -.05, L, int(L / .08), 18, tail=.10).brush(s.skin(.34, neck=True)), 'n')
-        lames(s, w, rad, .10, 3, .30, name='n', size=.8)
+        if s.grown > .4:                                                  # the young have no collar yet
+            lames(s, w, rad, .10, 2 if s.grown < .8 else 3 if s.grown < 1.3 else 4, .43 * s.K, name='n', size=1.15 * s.K)
         P, F = w.at(0.)
         s.F0 = np.array(F)
-        s.put_head(P, F, 'body', .70, wears='swept', keen=True, pale=True)
-        s.stance({'jaw': (0, 0, 0)})
+        s.put_head(P, F, 'body', s.K, wears=s.wears, keen=True, pale=True, grown=s.grown)
+        s.stance({'jaw': (s.open, 0, 0)})
+
+    def _heart(s, R, up):
+        """The point at rest: a ball of light that every loop goes round."""
+        at = s.C + s.E3 * up
+        s.bone('heart', at, at + (0, 0, .3), 'body')
+
+        def ember(t):
+            lon, lat = np.arctan2(t.y, t.x), np.arcsin(np.clip(t.z / R, -1, 1))
+            lines, *_ = net(t, lon, lat, TAU / 8, PI / 4, .030, R * np.cos(lat), R)
+            t.paint(t.ramp(t.z, [(-R, '#0fae86'), (0, MINT), (R, '#d2fff0')])).paint('#0b6f66', lines)
+        g = ball(R, 24, 16).use('glow:' + MINT, 180).brush(ember)
+        g.p0 = g.v.copy()
+        s.add(g.move(*at), 'heart')
 
     def lay(s, i, glide=0., loop=None, thick=None):
         """Keys for the ring of bones i, `glide` metres further along its line (or on another loop, by shares of its length)."""
@@ -203,8 +241,189 @@ class Line(Topo):
             out[f'{nm}{k}'] = q
         return out
 
+    # -- the life of the line ---------------------------------------------------------------------------------------------------------------
+    def now(s, glide=0., x=0., out=(0, 0, 0), dip=0., jaw=0., ear=0., body=None, thick=None, drawn=None, head=1., heart=1., **curve):
+        """One moment. glide: metres the line has run on; x: the beat of its breath; thick(u): how full it is; drawn: the share of the line that is there (summon, tie)."""
+        k, tips = {}, drawn if isinstance(drawn, (list, tuple)) else [drawn] * len(s.curves)
+        for i in range(len(s.curves)):
+            w = s.loop(i, **curve)
+            at = s.spines['ab'[i]][1]
+            u = at / s.loops[i].L
+            full = 1 + .045 * np.sin(TAU * (x - 2 * u)) if thick is None else thick(u) * np.ones(len(u))
+            g = tips[i]
+            if g is not None and g < 1:                                   # not yet closed: both ends run out into nothing
+                g = max(g, 1e-3)
+                full = full * np.minimum(1, np.maximum(np.minimum(u, 1 - u - 1 / len(u)), 0) * g * w.L / .55) ** .7 + 1e-3
+                k |= s.lay(i, 0., _Part(w, g), full)
+            else:
+                k |= s.lay(i, glide * (-1) ** i, w, full)
+            if i == 0:
+                root = w.at(0.)
+        n = s.neck_way(root, out, dip)
+        nm, at, P0, F0 = s.neck, *s.spines['n'][1:]
+        k |= m_lay(at / nm.L * n.L, n, at, P0, F0, max(head, 1e-3))
+        P, F = n.at(0.)
+        k |= s.rigid_key('head', P, F, s.F0)
+        k['head']['scale'] = max(head, 1e-3)
+        k['jaw'] = (jaw * (.5 if s.open else 1.), 0, 0)
+        k |= both('ear', 0, 0, ear)
+        if body:
+            k['body'] = body
+        if 'heart' in s.bones:
+            k['heart'] = dict(rot=(0, 0, 90 * x), scale=max((.94 + .06 * math.sin(TAU * x)) * heart, 1e-3))       # an eighth of a turn is the same as none
+        return k
 
-def draft(m, **card):
-    """A look at the figure before it has its clips."""
-    m.clip('idle', 10, {0: {}, 10: {}}, loop=True)
-    m.finish(ao=.35, ao_dist=.45, texture=1024, out=os.path.join(forge.ROOT, 'build', 'line'), card=None)
+    def life(s, beat=1., reach=1.6, seconds=5.):
+        """All clips. beat: how heavy he is (1 the light ones, above 1 the great ones are slower)."""
+        bump = lambda u, c, w: np.exp(-((((u - c + .5) % 1) - .5) / w) ** 2)
+        S = s.step[0]
+        N = len(s.curves)
+        fr = lambda q: int(round(q * beat / 2)) * 2
+        sin = lambda q: math.sin(TAU * q)
+        # idle: the line runs on through its own loops, for ever
+        LI = int(round(seconds * beat * 30 / 5)) * 5
+
+        def idle(f):
+            x = f / LI
+            return s.now(S * x, x, out=(.07 * sin(x), .05 * sin(x + .2), .06 * sin(2 * x)), dip=3 * sin(x + .1), jaw=1.5 - 1.5 * math.cos(TAU * x), ear=5 * sin(x),
+                         size=1 + .018 * sin(x), body=dict(loc=(0, 0, .05 * sin(x - .15)), rot=(1.6 * sin(x), 1.2 * sin(x + .25), 0)))
+        s.bake('idle', idle, LI, 5, loop=True)
+
+        def stance(f):                                                    # on guard: drawn together, turned to the enemy, still running
+            x = f / LI
+            return s.now(S * x, x, out=(.03 * sin(x), .26, -.16 + .03 * sin(2 * x)), dip=-16 + 2 * sin(x), ear=14, size=.90 + .012 * sin(x), wide=.94,
+                         body=dict(loc=(0, .1, .16 + .03 * sin(x)), rot=(24 + 1.5 * sin(x), 0, 0)))
+        s.bake('stance', stance, LI, 5, loop=True)
+
+        # attack: a wave of light and muscle runs once round the line, each loop pulls tight as it passes, and then the head shoots out
+        LA, A0, A1, HIT = fr(68), fr(3), fr(26), fr(31)
+        wave = lambda f: float(np.interp(f, (A0, A1), (0., 1.)))
+        go = lambda f: float(kf(f, (0, 0), (A0, 1), (A1, 1), (fr(33), 0)))
+
+        def attack(f):
+            c, on = wave(f), go(f)
+            tight = float(kf(f, (0, 0), (A1, 1), (fr(36), .85), (LA, 0)))
+            shoot = float(kf(f, (0, 0), (fr(12), -.32), (fr(24), -.40), (HIT, 1), (fr(38), .92), (LA - 4, 0)))
+            passed = lambda u: tight * smoothstep(c - u, -.03, .05) if f < A1 else tight * np.ones_like(u)
+            return s.now(float(kf(f, (0, 0), (HIT, .9 * S), (LA, 0))), f / LA, out=(0, -reach * max(shoot, 0) - .9 * min(shoot, 0), -.30 * max(shoot, 0) - .3 * min(shoot, 0)),
+                         dip=float(kf(f, (0, 0), (fr(22), -10), (HIT, 9), (LA - 6, 0))), jaw=float(kf(f, (0, 0), (fr(24), 4), (fr(28), 26), (HIT + 1, 0), (LA, 0))),
+                         ear=float(kf(f, (0, 0), (fr(22), 16), (HIT, 24), (LA - 6, 0))), thick=lambda u: 1 + .42 * on * bump(u, c, .045) + .045 * np.sin(TAU * (f / LA - 2 * u)),
+                         size=lambda u: 1 - .13 * passed(u) + .05 * on * bump(u, c, .06), wide=1.,
+                         body=dict(loc=(0, float(kf(f, (0, 0), (fr(20), .35), (HIT, -.95), (fr(38), -.9), (LA - 2, 0))), float(kf(f, (0, 0), (fr(20), .12), (HIT, .06), (LA - 4, 0)))),
+                                   rot=(float(kf(f, (0, 0), (fr(20), -9), (HIT, 15), (fr(40), 10), (LA - 2, 0))), 0, 0)))
+
+        def spark(f, i):
+            c = wave(f)
+            if not A0 < f < A1:
+                return dict(scale=forge.HIDDEN)
+            tight = float(kf(f, (0, 0), (A1, 1)))
+            w = s.loop(i, size=lambda u: 1 - .13 * tight * smoothstep(c - u, -.03, .05) + .05 * bump(u, c, .06))
+            P, F = w.at(c * w.L)
+            r = Matrix((F @ s.spark0[i][1].T).tolist()).to_euler('XYZ')
+            b = s.key_body(attack_body(f))
+            P = b[0] @ (P - s.C) + s.C + b[1]
+            r = Matrix((b[0] @ F @ s.spark0[i][1].T).tolist()).to_euler('XYZ')
+            return dict(rot=tuple(math.degrees(q) for q in r), loc=tuple(P - s.spark0[i][0]), scale=float(np.interp(c, (0, .06, .92, 1), (.2, 1, 1.15, .3))))
+        attack_body = lambda f: attack(f)['body']
+        s.spark0 = []
+        for i in range(N):
+            P, F = s.loops[i].at(0.)
+            s.spark0.append((P, F))
+            q = np.linspace(-1, 1, 9)
+            g = tube([P + F[:, 1] * .34 * z for z in q], [.03 + .235 * math.sqrt(max(0, 1 - z * z)) for z in q], 14, 1, cap='none', up=F[:, 2], sharp=180).paint('#b8ffe9').use('fx:' + MINT)
+            z = (g.v - P) @ F[:, 1] / .34
+            g.col[:, 3] = .80 * (1 - z * z)
+            m_fx = f'fx_spark{i}'
+            s.bone(m_fx, P, P + (0, 0, .3), 'root')
+            s.add(g, m_fx)
+
+        def attack_all(f):
+            k = attack(f)
+            for i in range(N):
+                k[f'fx_spark{i}'] = spark(f, i)
+            return k
+        mouth = s.neck.at(0.)[0] + (0, -reach - 2.1, -.45)
+        for i in range(2):
+            s.light(f'fx_ring{i}', hoop(.55, .030 - .008 * i) + veil(.55, .7), mouth + (0, -.3 * i, 0))
+        s.bake('attack', attack_all, LA, 1, hit=HIT, fx=[dict(bone=f'fx_ring{i}', start=HIT - 1 + 3 * i, peak=HIT + 5 + 4 * i, end=HIT + 17 + 4 * i, hold=HIT + 9 + 4 * i, scale=1.2 - .3 * i) for i in range(2)])
+
+        # guard: the knot pulls tight and stands up before its head like a shield
+        LG = 60
+
+        def defend(f):
+            g = float(kf(f, (0, 0), (12, 1), (42, 1), (58, 0)))
+            jolt = float(kf(f, (0, 0), (10, 0), (15, 1), (24, 0)))
+            return s.now(float(kf(f, (0, 0), (14, .5 * S), (40, .5 * S), (LG, 0))), f / LG, out=(0, .42 * g, -.30 * g), dip=-30 * g, ear=20 * g, size=1 - .17 * g - .03 * jolt, wide=1 - .06 * g,
+                         thick=lambda u: 1 + .07 * g + .05 * jolt, body=dict(loc=(0, -.10 * g, .30 * g), rot=(40 * g, 0, 0)))
+        ways = [tube((c(np.linspace(0, 1, 120 if N == 1 else 60)) * (.95, .95, 1)) @ np.array([(1, 0, 0), (0, 0, 1), (0, -1, 0)]), .024, 5, 1, cap='none').paint(MINT, .8).use('fx:' + MINT) for c in s.curves]
+        g = ways[0]
+        for q in ways[1:]:
+            g = g + q
+        if 'heart' in s.bones:                                            # his would be too much of a tangle: two calm rings
+            g = hoop(1.55, .030) + hoop(1.15, .022) + veil(1.55, .74, alpha=.25)
+        s.light('fx_guard', g, s.C + (0, -1.25 - .5 * s.K * (s.K > 1.3), .55))                     # the knot itself, drawn in light
+        s.bake('defend', defend, LG, 2, guard=(12, 42), fx=[dict(bone='fx_guard', start=6, peak=14, end=52, hold=40)])
+
+        # summon: a thread draws the figure into the air, closes, and fills with life; then the head grows out of it
+        LS = fr(66)
+
+        def summon(f):
+            t = lambda a, b: float(np.interp(f, (fr(a), fr(b)), (0, 1)))
+            g = [smoothstep(t(0 + 10 * i, 36 + 6 * i), 0, 1) for i in range(N)]
+            fill = float(kf(f, (0, .30), (fr(28), .34), (fr(46), 1.12), (fr(54), 1)))
+            return s.now(0., f / LS, drawn=[1. if q >= .999 else q for q in g], thick=lambda u: fill, head=float(kf(f, (0, 0), (fr(36), 0), (fr(52), 1.06), (LS - 4, 1))),
+                         out=(0, .3 * (1 - t(38, 56)), -.45 * (1 - smoothstep(t(38, 58), 0, 1))), heart=float(kf(f, (0, 0), (fr(34), 0), (fr(48), 1.15), (LS - 4, 1))), size=float(kf(f, (0, 1.12), (fr(36), 1.10), (fr(46), .93), (LS - 2, 1))),
+                         ear=float(kf(f, (0, -20), (fr(44), -20), (fr(56), 8), (LS, 0))), body=dict(loc=(0, 0, .35 * (1 - smoothstep(t(30, 58), 0, 1))), rot=(0, 0, 0)))
+        s.bake('summon', summon, LS, 2)
+
+        # tie: loose and wide the line threads through itself, then the loops pull tight one after the other
+        LT_ = fr(56)
+
+        def tie(f):
+            lit = float(kf(f, (0, .02), (fr(20), .3), (fr(44), 1)))
+            g = float(kf(f, (0, .12), (fr(28), 1)))
+            c = float(np.interp(f, (fr(24), fr(42)), (0, 1.1)))
+            loose = float(kf(f, (0, .30), (fr(26), .24), (fr(44), 0)))
+            back = float(kf(f, (0, 0), (fr(42), 1), (LT_, 0)))
+            return s.now(0., f / LT_, drawn=None if g >= .999 else g, thick=lambda u: 1 + .25 * bump(u, c, .06) * (fr(24) < f < fr(42)),
+                         size=lambda u: 1 + loose - .10 * back * smoothstep(c - u, -.03, .06), out=(0, .10 * back, .12 * back), ear=16 * back, high=1 + loose, heart=lit,
+                         head=float(kf(f, (0, .75), (fr(20), 1))), body=dict(loc=(0, 0, .25 * loose / .3), rot=(0, 0, float(kf(f, (0, -50), (fr(34), 0))))))
+        s.bake('tie', tie, LT_, 2)
+        s.bake('untie', lambda f: tie(LT_ - f), LT_, 2)                  # and slides apart again
+
+        # defeat: the knot slips open and the line comes to rest on the floor
+        floor = s.C[2] - s.r * 1.05 - max(np.abs(c(np.linspace(0, 1, 400))[:, 2]).max() for c in s.curves)
+
+        def defeat(f):
+            g, late = float(kf(f, (0, 0), (30, 1))), float(kf(f, (4, 0), (38, 1)))
+            return s.now(.9 * S * late, 0., lean=(90 - LEAN) * g, drop=floor * float(kf(f, (0, 0), (6, -.06), (26, 1), (31, .95), (36, 1))), size=1 + .13 * late, wide=1 - .35 * late,
+                         thick=lambda u: 1 - .06 * late, heart=1 - .75 * late, out=(0, -.30 * late, -(s.rise - .10) * late), dip=float(kf(f, (0, 0), (6, -16), (28, 14), (38, 6))), jaw=float(kf(f, (0, 0), (8, 14), (30, 4))), ear=-18 * late)
+        s.bake('defeat', defeat, 40, 2)
+
+    def key_body(s, b):
+        return np.array(Euler([math.radians(q) for q in b.get('rot', (0, 0, 0))], 'XYZ').to_matrix()), np.array(b.get('loc', (0, 0, 0)), float)
+
+
+class _Part:
+    """The first share g of a loop, for a line that is still being drawn."""
+
+    def __init__(s, w, g):
+        s.w, s.L, s.g = w, w.L * g, g
+
+    def at(s, x):
+        return s.w.at(x)
+
+
+def m_lay(sigma, way, at, P0, F0, size=1.):
+    P, F = way.at(sigma)
+    out = {}
+    for k in range(len(at)):
+        e = Matrix((F[k] @ F0[k].T).tolist()).to_euler('XYZ')
+        out[f'n{k}'] = dict(rot=tuple(math.degrees(a) for a in e), loc=tuple(P[k] - P0[k]), scale=(size, 1., size))
+    return out
+
+
+def done(m, beat=1., reach=1.6, **card):
+    m.life(beat, reach)
+    out = os.path.join(forge.ROOT, 'build', 'line') if '--try' in sys.argv else None
+    m.finish(ao=.35, ao_dist=.45, texture=1024 if out else 2048, out=out, card=None if out else dict(dict(clip='idle', frame=0, yaw=16, pitch=34, zoom=1.10, fov=36), **card))

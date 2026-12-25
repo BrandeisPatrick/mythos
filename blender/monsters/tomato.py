@@ -4,7 +4,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from diner import *
 
-m = Stack('tomato', 'Ripe Tomato', [cap_(False), (slice_(), dict(at=(.05, -.13), tilt=(4, 0))), (slice_(name='tomato', seed=1), dict(at=(-.05, -.30), tilt=(8, 2), up=.03)), (cap_(True), dict(at=(.0, .18), tilt=(-15, 0), up=.05))], role='normal', attribute='WATER', type='Food', level=2, atk=1100, defense=900, accent='#ff5a3a', range='melee', reach=3.0,
+m = Stack('tomato', 'Ripe Tomato', [cap_(False), (slice_(), dict(at=(.05, -.13), tilt=(4, 0))), (slice_(name='tomato', seed=1), dict(at=(-.05, -.30), tilt=(8, 2), up=.03)), (cap_(True), dict(at=(.0, .18), tilt=(-15, 0), up=.05))], role='small', attribute='WATER', type='Food', level=2, atk=1300, defense=1000, accent='#ff5a3a', range='melee', reach=3.0,
           lore='It took the whole of August to get this red, and one good knife to show it.')
 W = 2 * math.pi / 96
 m.act('idle', 96, lambda f: (0, 0, 0, .9 * math.sin(W * f), 1.3 * math.sin(W * f + 1.3), 1.5 * math.sin(W * f)), press=lambda f: 20 + 26 * math.sin(W * f), cycles=4, loop=True, step=4)

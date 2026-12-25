@@ -1,4 +1,35 @@
-# Kitchen (deck 'Kitchen')
+# Kitchen
+
+**You are the chef of the last kitchen on the road: gather, cook, serve.** (Story and rules: docs/STORIES.md)
+
+Six parts, and dishes that are nothing but these parts, stacked. Each part is built once, by one function in `diner.py`, and is the very same object alone and inside a dish.
+
+| Slug | Card | Made of |
+|---|---|---|
+| bun | Golden Bun | `bread_low`, `bread_top` |
+| cheddar | Aged Cheddar | `block_` with `cheese_` melting over it (dishes take the slice) |
+| patty | Flame Patty | `meat_` |
+| fillet | Crispy Fillet | `fish_` |
+| lettuce | Crisp Lettuce | `salad_`, twice (dishes take the outer ring) |
+| tomato | Ripe Tomato | `cap_`, two `slice_`, `cap_` (dishes take slices) |
+| grilled_cheese | Grilled Cheese | bun, cheese |
+| burger | House Burger | bun, meat |
+| fish_sandwich | Fish Sandwich | bun, salad, fish |
+| garden_club | Garden Club | bun, salad, two slices of tomato |
+| cheeseburger | Cheeseburger | bun, meat, cheese |
+| clubossus | Clubossus | everything |
+
+- **A new dish** is one line: a list of parts for `Stack(...)`, then `dish_moves(m)`.
+- **Motion** is simulated (`Stack.act`): every layer has weight, rests on the one below, lags and gives way; cheese corners and leaves have bones of their own. Drive the whole (`drive`), press the lid (`press`), lead single layers (`free`), bend edges (`bend`).
+- **Clips:** idle, summon, attack, defend, defeat; dishes also `apart` (taken to pieces, every layer lands on its own place, for the un-fusion).
+- **Look:** food photography. No faces, no animals, no machines, no weapons. Rich surface, few shapes.
+- Levels, ATK and DEF belong to the rules; the numbers in the scripts are only a start.
+
+Everything below is history (the decks before this one).
+
+---
+
+# Kitchen before (deck 'Kitchen')
 
 > **Round three (after the owner's answers, see `_JUDGE.md`; it wins over everything below).** Two ways only: a real, whole creature, or superb food that is only food.
 > Never a face or limbs on food, no coral skin, no round eyes. Baked browns, black iron, oven light as the one core of light; coral hardly at all.
