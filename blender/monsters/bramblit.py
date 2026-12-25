@@ -1,4 +1,4 @@
-"""Bramblit, Thorn Hare: a plump hare in a coat of rose leaves, the small melee monster of the Garden deck.
+"""Briarlop, Thorn Hare: a plump hare in a coat of rose leaves, the small melee monster of the Garden deck.
 
 The flesh is one distance field, meshed as even quads; the coat is a set of leaves laid on that field. `Stage` poses the
 body from goals and lets ears, coat and tail trail on springs.
@@ -678,7 +678,7 @@ PINK = '#ff9db4'
 THORN0, THORN1 = '#d42a55', '#ffe9c4'
 VINE, VINE2 = '#2c7a35', '#58ad3f'
 
-m = Garden('bramblit', 'Bramblit, Thorn Hare', deck='Garden', role='small', attribute='EARTH', type='Plant', level=3,
+m = Garden('bramblit', 'Briarlop, Thorn Hare', deck='Garden', role='small', attribute='EARTH', type='Plant', level=3,
             atk=1400, defense=2000, accent='#ff5f86', range='melee', reach=3.6,
             lore='The gardener planted one rose to keep the hares away. By midsummer the rose had grown ears, '
                  'and it has kept the gardener away ever since.')

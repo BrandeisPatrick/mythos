@@ -1,4 +1,4 @@
-"""Gekkora, Thousand Kunai: an old chameleon master of the ninja arts, the medium ranged monster of the Shadow deck.
+"""Yamorai, Thousand Kunai: an old chameleon master of the ninja arts, the medium ranged monster of the Shadow deck.
 
 Order: helpers, skeleton, body, clothes, limbs, head, scroll, tail, log, effects, posing, clips.
 Scroll sheet, knives, log and paper charms are solid parts on fx_ bones, so that they shade like the figure itself.
@@ -458,7 +458,7 @@ def where_on(path, v, k=24):
     i = np.array([np.argmin(((P - q) ** 2).sum(1)) for q in v])
     return d[i] / d[-1]
 
-m = Monster('gekkora', 'Gekkora, Thousand Kunai', deck='Shadow', role='medium', attribute='WIND', type='Reptile', level=6,
+m = Monster('gekkora', 'Yamorai, Thousand Kunai', deck='Shadow', role='medium', attribute='WIND', type='Reptile', level=6,
             atk=2300, defense=1900, accent='#5cf0c8', range='ranged',
             lore='No pupil of his has ever failed the final test, which is to find the master. '
                  'None has ever passed it either, and the scroll on his back grows longer by one name each spring.')
