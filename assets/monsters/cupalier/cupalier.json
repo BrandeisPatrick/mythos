@@ -1,0 +1,58 @@
+{
+  "slug": "cupalier",
+  "name": "Cupalier, Squire of the First Bite",
+  "deck": "Candy",
+  "role": "small",
+  "attribute": "EARTH",
+  "type": "Warrior",
+  "level": 3,
+  "atk": 1300,
+  "defense": 1800,
+  "accent": "#ff9fc8",
+  "range": "melee",
+  "reach": 3.2,
+  "lore": "He was set out for a prince who never came down to breakfast. He has kept the plate ever since, and no fly, fork or king has crossed its rim.",
+  "model": "cupalier.glb",
+  "art": "cupalier_art.png",
+  "tris": 41672,
+  "bones": 22,
+  "size": [
+    2.02,
+    1.53,
+    2.31
+  ],
+  "min": [
+    -1.03,
+    -0.91,
+    -0.0
+  ],
+  "max": [
+    0.99,
+    0.62,
+    2.31
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.4,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 1.933,
+      "loop": false,
+      "hit": 0.6
+    },
+    "defend": {
+      "seconds": 1.8,
+      "loop": false,
+      "guard": [
+        0.267,
+        1.333
+      ]
+    },
+    "summon": {
+      "seconds": 1.933,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

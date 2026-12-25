@@ -1,5 +1,7 @@
 # Direction from the project owner (wins over everything below)
 
+**`DECKS.md` is newer and wins over this whole file**: one idea for each deck, few shapes, detail painted into the texture. Where a text below asks for layers of plates, trims and gems, paint them.
+
 1. **Cool, like the monsters on classic Yu-Gi-Oh cards.** The feeling of those cards: menace and pride, a dramatic pose seen a little from below,
    layered armour with contrasting trim, big shoulders, long coats and capes in motion, ornate weapons, narrow serious eyes, a strong light and
    an aura. Never cute, never a toy, never a doll. Small monsters are cool too: a sly, wild or dangerous look, no giant baby eyes, no plush.

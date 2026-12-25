@@ -1,0 +1,56 @@
+{
+  "slug": "dawnkeel",
+  "name": "Dawnkeel, Flagship of the Dawn Yard",
+  "deck": "Starship",
+  "attribute": "LIGHT",
+  "type": "Machine",
+  "accent": "#ffb468",
+  "level": 8,
+  "atk": 3000,
+  "defense": 2700,
+  "lore": "The yard laid one keel for every morning, and this was the last. Where it hangs above the horizon the night shift goes home, and nobody asks who won.",
+  "range": "ranged",
+  "model": "dawnkeel.glb",
+  "art": "dawnkeel_art.png",
+  "tris": 63760,
+  "bones": 17,
+  "size": [
+    3.34,
+    5.18,
+    2.19
+  ],
+  "min": [
+    -1.65,
+    -2.9,
+    0.82
+  ],
+  "max": [
+    1.69,
+    2.28,
+    3.02
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 4.333,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.867,
+      "loop": false,
+      "hit": 1.433
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.3,
+        1.433
+      ]
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
