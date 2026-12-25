@@ -1,4 +1,4 @@
-"""Snaptrix, Flytrap Matron: the hunting flower as a lady of the court. Tall and narrow in the waist, a gown of layered pitcher leaves, deep green outside and
+"""Snaptrix, Countess of the Flytraps: the hunting flower as a lady of the court. Tall and narrow in the waist, a gown of layered pitcher leaves, deep green outside and
 wine red within; before her face a smooth, eyeless mask of dark red lacquer with one seam of gold; behind it a high collar that is a trap, half closed, its veins
 lit from inside. Two smaller traps on slender stems look about behind her like hounds, and a train of roots follows her over the ground.
 """
@@ -16,9 +16,9 @@ def torus(*a, **k):
     return g
 
 
-m = Human('snaptrix', 'Snaptrix, Flytrap Matron', H=2.32, build='f', deck='Garden', role='medium', attribute='EARTH', type='Plant', level=5, atk=2000, defense=2300,
+m = Human('snaptrix', 'Snaptrix, Countess of the Flytraps', H=2.32, build='f', deck='Garden', role='medium', attribute='EARTH', type='Plant', level=5, atk=2000, defense=2300,
           accent='#ffb545', range='ranged', reach=5.9,
-          lore='She has outlived four conservatories and every gardener who tended her. Guests are always welcome at her court, and none has yet been seen to leave it.')
+          lore='At court she is known for her manners, her collar and her appetite. Invitations to her table are written in nectar, and it is considered rude to have plans for the following day.')
 m.budget = 120000
 _add = m.add
 
