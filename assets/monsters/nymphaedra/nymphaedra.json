@@ -1,6 +1,6 @@
 {
   "slug": "nymphaedra",
-  "name": "Nymphaedra, Lotus Warden",
+  "name": "Nymphaedra, Crown of the Black Pond",
   "deck": "Garden",
   "role": "small",
   "attribute": "WATER",
@@ -8,28 +8,28 @@
   "level": 3,
   "atk": 1000,
   "defense": 2100,
-  "accent": "#8fe9ff",
+  "accent": "#38e8c0",
   "range": "melee",
   "reach": 3.2,
-  "lore": "The pond has had no owner since the monastery drowned, yet every evening one flower closes and every morning it is a little nearer to the gate. Those who come to pick it hear the water close behind them.",
+  "lore": "Every morning the light in the pond is a little nearer to the gate.",
   "model": "nymphaedra.glb",
   "art": "nymphaedra_art.png",
-  "tris": 28004,
-  "bones": 57,
+  "tris": 24854,
+  "bones": 67,
   "size": [
-    2.86,
-    2.83,
-    1.76
+    2.91,
+    3.04,
+    2.07
   ],
   "min": [
-    -1.43,
-    -1.43,
-    0.06
+    -1.46,
+    -1.55,
+    0.08
   ],
   "max": [
-    1.43,
-    1.4,
-    1.82
+    1.46,
+    1.5,
+    2.15
   ],
   "clips": {
     "idle": {
@@ -37,20 +37,20 @@
       "loop": true
     },
     "attack": {
-      "seconds": 2.467,
+      "seconds": 2.667,
       "loop": false,
-      "hit": 0.9
+      "hit": 1.0
     },
     "defend": {
-      "seconds": 2.333,
+      "seconds": 2.4,
       "loop": false,
       "guard": [
-        0.433,
-        1.733
+        0.4,
+        1.767
       ]
     },
     "summon": {
-      "seconds": 2.467,
+      "seconds": 2.6,
       "loop": false
     }
   },

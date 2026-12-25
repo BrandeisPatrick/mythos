@@ -1,38 +1,31 @@
-"""Axivorn, Dragon of Two Poles: a slim dragon of dark steel in one long curve. Its head is one pole, the tip of its tail the other; an arc of light leaps between them and closes the ring."""
+"""Axivorn, Dragon of Sixteen Swords: a dragon of dark steel throws open its wings, and every feather is a sword that obeys it: they fly out, stand as a wall, and come home."""
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from tech import *
 
-m = Whole('polarion', 'Axivorn, Dragon of Two Poles', centre=(0, .3, 1.8), level=8, atk=3000, defense=2600, attribute='LIGHT', range='ranged',
-          lore='The dock keeps a chart of the sky with a hole in the middle, where every compass on the station points. Once a year the hole looks back.')
-# ================================================================ the curve, from the nape of the neck round over the ground and up to the tip of the tail
-WAY = [(0, -1.28, 2.05), (.04, -1.12, 1.66), (.22, -.98, 1.20), (.50, -.72, .84), (.74, -.22, .70), (.78, .42, .68), (.52, 1.04, .74), (.02, 1.46, 1.04), (-.42, 1.62, 1.62), (-.60, 1.52, 2.32),
-       (-.52, 1.16, 3.00), (-.30, .54, 3.48), (-.12, -.12, 3.70), (-.02, -.62, 3.66), (0, -.92, 3.52)]
-RAD = [.215, .215, .235, .285, .325, .330, .310, .285, .255, .225, .195, .165, .135, .108, .088]
-C0, NB = A(0, .22, 2.1), 20                                                  # the middle of the ring: backs turn towards it, bellies away
-P = spline(WAY, 24)
-d_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
-S_ = np.linspace(0, d_[-1], 300)
-P = np.stack([np.interp(S_, d_, P[:, j]) for j in range(3)], 1)
-R = np.interp(S_, np.interp(np.arange(len(WAY)) * 24, np.arange(len(d_)), d_), RAD)
-LEN = d_[-1]
-T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True)
-up_ = (C0 - P) * A(.35, 1, 1) + A(0, 0, .5) * np.clip(1.2 - P[:, 2:3], 0, 1)
-U = up_ - (up_ * T).sum(1, keepdims=True) * T; U /= np.linalg.norm(U, axis=1, keepdims=True)
-for _ in range(30):                                                          # no sudden turns of the back
-    U[1:-1] = (U[:-2] + U[1:-1] * 2 + U[2:]) / 4
-    U -= (U * T).sum(1, keepdims=True) * T; U /= np.linalg.norm(U, axis=1, keepdims=True)
-V_ = np.cross(T, U)
-idx = lambda s: np.interp(s, S_, np.arange(300))
+K_ = .84
+m = Winner('polarion', 'Axivorn, Dragon of Sixteen Swords', K_, type_='Magnetic Dragon', centre=(0, .3, 1.4), level=8, atk=3000, defense=2600, attribute='LIGHT', range='ranged',
+           lore='Every blade was once carried against it. It keeps them polished.')
+# ================================================================ the way of the body, from the nape over the back to the tip of the tail
+SPINE = [(0, -1.18, 2.10), (0, -.86, 1.98), (0, -.52, 1.66), (0, -.08, 1.46), (0, .45, 1.36), (.06, .95, 1.24), (.30, 1.55, 1.12), (.42, 2.15, 1.40), (.20, 2.62, 2.0), (-.15, 2.70, 2.72), (-.35, 2.40, 3.25)]
+SR = [.20, .21, .28, .42, .38, .32, .24, .175, .13, .09, .05]
+N, M_, NB, BASE, PL = 156, 24, 16, 6, .20
+_p = spline(SPINE, 30); _d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(_p, axis=0), axis=1))]; S_ = np.linspace(0, _d[-1], N); LEN = S_[-1]
+P = np.stack([np.interp(S_, _d, _p[:, j]) for j in range(3)], 1); T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True)
+R = np.interp(S_, np.interp(np.arange(len(SR)) * 30, np.arange(len(_d)), _d), SR)
+U = np.stack([unit(A(0, -t[2], t[1]) + A(0, 0, .4)) if s < LEN * .80 else unit(A(0, 1, .2)) for t, s in zip(T, S_)])
+for _ in range(40):
+    U[1:-1] = (U[:-2] + 2 * U[1:-1] + U[2:]) / 4
+U -= (U * T).sum(1, keepdims=True) * T; U /= np.linalg.norm(U, axis=1, keepdims=True); V = np.cross(T, U)
+
+
 def on(s, q=P):
-    i = idx(s); a = int(min(i, 298)); k = i - a
-    return q[a] * (1 - k) + q[a + 1] * k
+    x = float(np.interp(s, S_, np.arange(N))); i = int(min(x, N - 2))
+    return q[i] * (1 - x + i) + q[i + 1] * (x - i)
 
 
-# ---- bones along it: the body rests on bone number BASE, neck and tail grow from there
 KN = [LEN * i / NB for i in range(NB + 1)]
-BASE = 7
 m.bone('hips', on(KN[BASE]), on(KN[BASE]) + A(0, 0, .3), 'rig')
 for i in range(BASE - 1, -1, -1):
     m.bone(f's{i}', on(KN[i + 1]), on(KN[i]), 'hips' if i == BASE - 1 else f's{i + 1}')
@@ -42,98 +35,45 @@ NECK, TAIL = [f's{i}' for i in range(BASE - 1, -1, -1)], [f's{i}' for i in range
 
 
 def along(s):
-    """Soft weights by the way along the body: every point belongs to the two bones it lies between."""
-    x = np.asarray(s) / LEN * NB - .5
-    a = np.clip(np.floor(x).astype(int), 0, NB - 1); b = np.clip(a + 1, 0, NB - 1); k = np.clip(x - a, 0, 1); k = k * k * (3 - 2 * k)
-    W = np.zeros((NB, len(x)))
+    x = np.atleast_1d(np.asarray(s, float)) / LEN * NB - .5
+    a = np.clip(np.floor(x).astype(int), 0, NB - 1); b = np.clip(a + 1, 0, NB - 1); k = np.clip(x - a, 0, 1); k = k * k * (3 - 2 * k); W = np.zeros((NB, len(x)))
     np.add.at(W, (a, np.arange(len(x))), 1 - k); np.add.at(W, (b, np.arange(len(x))), k)
     return {f's{i}': W[i] for i in range(NB)}
 
 
-# ================================================================ the body: plates that overlap towards the tail, a ribbed belly
-PLATE = .205
-M_ = 36
-rows, own = [], []
-for i in range(300):
-    s = S_[i]
-    f = (s / PLATE) % 1
-    r = R[i] * (1 + .045 * f ** 1.5 - .012)
-    a = np.linspace(0, 2 * np.pi, M_, endpoint=False)
-    back = np.exp(-(np.angle(np.exp(1j * a)) / .55) ** 2)
-    rows.append(P[i] + np.outer(np.sin(a) * r * .93, V_[i]) + np.outer(np.cos(a) * r * (1 + .10 * back), U[i]))
-    own.append(np.stack([np.angle(np.exp(1j * a)), np.full(M_, s), np.full(M_, R[i])], 1))
-v = np.vstack(rows)
-f = [(i * M_ + j, i * M_ + (j + 1) % M_, (i + 1) * M_ + (j + 1) % M_, (i + 1) * M_ + j) for i in range(299) for j in range(M_)] + [tuple(range(M_)), tuple(299 * M_ + j for j in range(M_))[::-1]]
-g = outward(Geo(v, f, sharp=180)); g.p0 = np.vstack(own)
+# ================================================================ the skin of plates
+ang = np.linspace(0, 2 * np.pi, M_, endpoint=False); rows, own = [], []
+for i in range(N):
+    r = R[i] * (1 + .05 * ((S_[i] / PL) % 1) ** 1.5)
+    rows.append(P[i] + np.outer(np.sin(ang) * r * .92, V[i]) + np.outer(np.cos(ang) * r * 1.06, U[i])); own.append(np.stack([np.abs(np.angle(np.exp(1j * ang))), np.full(M_, S_[i]), np.full(M_, R[i])], 1))
+f = [(i * M_ + j, i * M_ + (j + 1) % M_, (i + 1) * M_ + (j + 1) % M_, (i + 1) * M_ + j) for i in range(N - 1) for j in range(M_)] + [tuple(range(M_)), tuple((N - 1) * M_ + j for j in range(M_))[::-1]]
+g = outward(Geo(np.vstack(rows), f, sharp=180)); g.p0 = np.vstack(own)
 
 
 def hide(t):
-    a, s, r = t.x, t.y, t.z                                                  # a: angle from the back; near the seam under the belly it jumps, so only |a| is used
-    w = np.abs(a)
-    steel(t, [(-1, '#060a13'), (-.4, '#0d1727'), (.1, '#17263d'), (.55, '#2d4a70'), (1, '#5a80aa')])
-    q = (s / PLATE) % 1
-    side = t.soft((2.05 - w) * r)
-    belly = 1 - side
-    # belly: narrow ribs of blue-white steel
-    rib = np.abs((s / (PLATE / 2)) % 1 - .5) * PLATE / 2
-    t.paint(t.ramp(t.n[:, 2], [(-1, '#22344f'), (-.2, '#4c6a8d'), (.4, '#93abc5'), (1, '#c9d8e6')]), belly)
-    t.paint('#0a1424', belly * t.soft(rib - PLATE / 4 + .010)).raise_(-.006, belly * t.soft(rib - PLATE / 4 + .012))
-    e = (w - 2.05) * r
-    t.paint('#050912', t.soft(.020 - np.abs(e))).paint(CYAN, t.soft(.007 - np.abs(e)) * t.soft(.42 - np.abs(q - .5)))
-    # back: big plates whose rims bend towards the head on the spine; the light lies under the rims
-    k = (s / PLATE + .55 * np.clip(1 - w / 1.2, 0, 1)) % 1
-    d = np.minimum(k, 1 - k) * PLATE
-    t.shade(.55, side * t.soft(.05 - k * PLATE, .03), '#040a1c')
-    t.paint('#050912', side * t.soft(.011 - d)).raise_(-.007, side * t.soft(.012 - d))
-    t.light(.22, side * t.soft(.012 - np.abs((1 - k) * PLATE - .024)), '#a9d8ff')
-    tone = np.floor(s / PLATE + .55 * np.clip(1 - w / 1.2, 0, 1))
-    t.shade(.16, side * (tone % 2))
-    t.paint(CYAN, side * t.soft(.0065 - np.abs(k * PLATE - .001) * 1.) * t.soft((.50 - np.abs(w - 1.35)) * r))
-    # white flank plates at the shoulder and at the root of the tail pole
-    sh = t.soft((.42 - np.abs(w - 1.30)) * r) * (np.abs(s / LEN - .245) < .055)
-    t.paint(t.ramp(t.n[:, 2], IVORY), sh * t.soft(d - .012))
-    pole = np.maximum(t.soft(s - LEN + .50), t.soft(.20 - s))
-    t.paint(t.ramp(t.n[:, 2], GUNMETAL), pole)
-    z = np.minimum(np.abs(((s - LEN) / .085) % 1 - .5) * .085, 9)
-    t.paint(CYAN, t.soft(.010 - z) * t.soft(s - LEN + .47))                  # the last hand's breadths are wound like a coil
+    w, s, r = t.x, t.y, t.z; dark(t); bel = t.soft((w - 2.05) * r)
+    t.paint(t.ramp(t.n[:, 2], [(-1, '#22344f'), (0, '#5b789c'), (1, '#c9d8e6')]), bel); q = np.abs((s / (PL / 2)) % 1 - .5) * PL / 2; t.paint('#0a1424', bel * t.soft(q - PL / 4 + .010)).raise_(-.006, bel * t.soft(q - PL / 4 + .012))
+    k = (s / PL + .55 * np.clip(1 - w / 1.2, 0, 1)) % 1; d = np.minimum(k, 1 - k) * PL; tone = np.floor(s / PL + .55 * np.clip(1 - w / 1.2, 0, 1))
+    t.shade(.20, (1 - bel) * (tone % 2)); t.shade(.5, (1 - bel) * t.soft(.05 - k * PL, .03), '#040a1c')
+    t.paint('#050912', (1 - bel) * t.soft(.012 - d)).raise_(-.007, (1 - bel) * t.soft(.012 - d)); t.light(.25, (1 - bel) * t.soft(.012 - np.abs((1 - k) * PL - .024)), '#a9d8ff')
+    e = (w - 2.05) * r; t.paint('#050912', t.soft(.019 - np.abs(e))); t.paint(CYAN, t.soft(.008 - np.abs(e)))
 
 
 m.mix(plain_(g), hide, **along(np.repeat(S_, M_)))
+for i in range(6, N - 6, 8):                                                # one row of swept blades along the back
+    h = .11 + R[i] * .78; b = P[i] + U[i] * R[i] * .98
+    g = wing([b, b + U[i] * h * .6 + T[i] * h * .4, b + U[i] * h + T[i] * h * 1.25], [(.11, .11), (.075, .075), (.003, .003)], [.055, .035, .004], up=tuple(V[i]), along=tuple(T[i]), tip=0, N=9, K=4)
+    m.put(plain_(g), f's{min(int(S_[i] / LEN * NB), NB - 1)}', art=lambda t: (dark(t), t.paint(t.ramp(t.n[:, 2] * .4 + .5, IVORY), t.soft(t.x - .13))))
 
-# ================================================================ one crest along the back: low, long, cut into swept points
-cr, cu, cs, n = [], [], [], 300
-s = np.linspace(LEN * .015, LEN * .93, n)
-h_ = np.interp(s / LEN, [0, .04, .20, .50, .80, 1], [.02, .22, .30, .22, .15, .02])
-tooth = 1 - ((s / .29) % 1)
-h_ = h_ * (.40 + .60 * tooth ** .8)
-for i in range(n):
-    p, u, w, tt, r = on(s[i]), on(s[i], U), on(s[i], V_), on(s[i], T), np.interp(s[i], S_, R)
-    b = p + u * r * .98
-    tip = b + u * h_[i] + tt * h_[i] * .55
-    mid = b * .45 + tip * .55
-    for q, th in ((b, .030), (mid, .017), (tip, .003)):
-        cr += [q + w * th, q - w * th]
-    cu += [(0, s[i], 0)] * 2 + [(.55, s[i], h_[i])] * 2 + [(1, s[i], h_[i])] * 2
-    cs += [s[i]] * 6
-o = [0, 2, 4, 5, 3, 1]
-f = [(i * 6 + o[j], i * 6 + o[(j + 1) % 6], (i + 1) * 6 + o[(j + 1) % 6], (i + 1) * 6 + o[j]) for i in range(n - 1) for j in range(6)] + [tuple(o), tuple((n - 1) * 6 + j for j in o)[::-1]]
-g = outward(Geo(np.array(cr), f, sharp=60)); g.p0 = np.array(cu)
+g = wing([P[-1] - T[-1] * .12, P[-1] + T[-1] * .10, P[-1] + T[-1] * .34, P[-1] + T[-1] * .62], [(.05, .05), (.11, .15), (.08, .11), (.003, .003)], [.08, .07, .045, .004], up=(1, 0, 0), along=tuple(np.cross(T[-1], (1, 0, 0))), tip=0, N=16, K=5)      # the tail ends in a blade
+m.put(plain_(g), TAIL[-1], art=lambda t: (dark(t), t.paint(t.ramp(t.n[:, 2] * .4 + .5, IVORY), t.soft(np.abs(t.y) - .05)), t.paint(CYAN, t.soft(.009 - np.abs(t.y)) * t.soft(t.x - .15))))
 
-
-def crest(t):
-    t.paint(t.ramp(t.x, [(0, '#0d1a30'), (.45, '#1f4a78'), (.85, '#4fb4dc'), (1, '#d2f4fc')]))
-    t.paint('#081226', t.soft(.012 - np.abs((t.y / .29) % 1) * .29))
-    t.paint(CYAN_HI, t.soft(t.x - .90, .04))
-
-
-m.mix(plain_(g), crest, **along(np.array(cs)))
-
-# ================================================================ the head: a long wedge, brows that sweep back into horns, a jaw a hand's breadth open
+# ================================================================ the head
 HB = A(0, -1.30, 2.12)
 m.bone('head', HB, HB + A(0, -.6, .02), 's0')
 m.bone('jaw', HB + A(0, -.12, -.10), HB + A(0, -.8, -.20), 'head')
 rows_ = [(-.98, .045, .045, .030, .015), (-.90, .095, .050, .060, .030), (-.70, .125, .055, .075, .040), (-.46, .160, .065, .105, .050), (-.26, .215, .080, .160, .060), (-.02, .250, .085, .200, .085), (.18, .215, .070, .185, .120), (.36, .130, .040, .120, .110)]
-g = hull(rows_, nose=.06, tail=.10, n=2.6, m=1.5, lip=.03, N=56, K=28, B=14)
+g = hull(rows_, nose=.06, tail=.10, n=2.6, m=1.5, lip=.03, N=38, K=17, B=9)
 
 
 def skull(t):
@@ -152,7 +92,7 @@ def skull(t):
 
 m.put(plain_(g.move(*HB)), 'head', art=skull)
 rows_ = [(-.90, .035, -.055, .012, .025), (-.82, .080, -.060, .015, .045), (-.60, .108, -.070, .018, .060), (-.36, .140, -.080, .020, .080), (-.12, .175, -.085, .022, .100), (.06, .150, -.085, .02, .090)]
-g = hull(rows_, nose=.08, tail=.12, n=2.6, m=1.5, lip=.02, N=40, K=18, B=18)
+g = hull(rows_, nose=.08, tail=.12, n=2.6, m=1.5, lip=.02, N=26, K=11, B=10)
 
 
 def jaw_(t):
@@ -187,120 +127,124 @@ for pts, ch, th in ((((.120, -.34, .165), (.215, -.10, .245), (.300, .34, .330),
                     (((.190, .02, -.050), (.255, .22, -.110), (.300, .44, -.120)), [(.065, .055), (.045, .042), (.008, .008)], [.038, .030, .008])):
     w = [HB + A(*q) for q in pts]
     L = sum(np.linalg.norm(b - a) for a, b in zip(w[:-1], w[1:]))
-    g = wing(w, ch, th, up=(.55, 0, .85), along=(.8, .25, -.55), tip=.05, root=.12, N=26, K=9)
+    g = wing(w, ch, th, up=(.55, 0, .85), along=(.8, .25, -.55), tip=.05, root=.12, N=16, K=6)
     m.put(plain_(g), 'head', True, lambda t, L=L: horn(t, L))
 
-# ---- the pole on the brow: a pearl of light in a claw between the horns
-HP = HB + A(0, .10, .42)
-def claw3(c, d, r, bone, n=3, a0=0.):
-    d = unit(d); e = unit(np.cross(d, (1, 0, 0))); k = np.cross(d, e)
-    for i in range(n):
-        q = 2 * np.pi * i / n + a0
-        o = e * np.cos(q) + k * np.sin(q)
-        g = wing([c - d * r * 2.0 + o * r * .5, c - d * r * .6 + o * r * 1.35, c + d * r * .5 + o * r * 1.40, c + d * r * 1.5 + o * r * .75], [(.030, .030), (.036, .036), (.028, .028), (.006, .006)], [.034, .034, .026, .006], up=tuple(o), along=tuple(np.cross(d, o)), tip=.05, root=.1, N=20, K=7)
-        m.put(plain_(g), bone, art=lambda t: (steel(t, GUNMETAL), t.paint(t.ramp(t.n[:, 2], IVORY), t.soft(t.x - .20)), t.paint(CYAN, t.soft(.007 - np.abs(t.x - .19)))))
+
+# ================================================================ four strong legs
+def talon(foot, d, bone):
+    s_ = unit(np.cross(d, (0, 0, 1))); dn = A(0, 0, -1)
+    for a, l in ((-.55, 1), (0, 1.12), (.55, 1), (np.pi, .7)):
+        e = d * np.cos(a) + s_ * np.sin(a); o = A(*foot) + e * .05
+        g = wing([o, o + e * .13 * l + A(0, 0, .035), o + e * .27 * l + A(0, 0, .01), o + e * .35 * l + dn * .10], [(.045, .045), (.050, .050), (.036, .036), (.003, .003)], [.075, .065, .045, .005], up=tuple(s_ if abs(np.sin(a)) < .9 else d), along=(0, 0, 1), tip=0, N=9, K=4, curl=True)
+        m.put(plain_(g), bone, art=lambda t: (dark(t), t.paint(t.ramp(t.n[:, 2] * .6 + .3, IVORY), t.soft(t.x - .14))))
 
 
-claw3(HP, (0, .15, 1), .088, 'head', 3, .5)
-g = turned_on([(0, 0), (0, .10), (.06, .085), (.14, .05), (.16, 0)], HP - A(0, .02, .27), (0, .08, 1), 24)
-m.put(plain_(g), 'head', art=lambda t: (steel(t, GUNMETAL), t.paint(CYAN, t.soft(.008 - np.abs(t.z - .055)))))
-# ---- the pole on the tail: two prongs like the ends of a horseshoe magnet, the light between them
-TT, TD = P[-1], T[-1]
-TP = TT + TD * .20
-for q in (1, -1):
-    s2 = A(1, 0, 0) * q
-    g = wing([TT - TD * .10 + s2 * .03, TT + TD * .10 + s2 * .145, TT + TD * .30 + s2 * .150, TT + TD * .50 + s2 * .075], [(.050, .050), (.060, .060), (.048, .048), (.010, .010)], [.060, .060, .046, .010], up=tuple(s2), along=tuple(np.cross(TD, s2)), tip=.05, root=.1, N=24, K=8)
-    m.put(plain_(g), TAIL[-1], art=lambda t: (steel(t, GUNMETAL), t.paint(t.ramp(t.n[:, 2], IVORY), t.soft(t.x - .34)), t.paint(CYAN, t.soft(.008 - np.abs(t.x - .325)))))
-for name, c, b, r in (('p0', HP, 'head', .080), ('p1', TP, TAIL[-1], .090)):
-    m.bone('fx_' + name, c, c + A(0, 0, .2), b); m.links['fx_' + name] = None
-    m.add(egg(r, c, 22, 13).use(LIGHT).paint('#effcff'), 'fx_' + name)
-    h = egg(r * 1.75, c, 20, 11); h.paint(CYAN); h.col[:, 3] = .22
-    m.add(h.use('fx'), 'fx_' + name)
+LEGS = [('fl', 1, .30, (.60, -.62)), ('fr', -1, .30, (.60, -.42)), ('hl', 1, .545, (.66, .86)), ('hr', -1, .545, (.62, 1.12))]
+for n_, q, s0, (fx, fy) in LEGS:
+    s1 = LEN * s0; i = int(s0 * N); fore = n_[0] == 'f'; o = P[i] + A(q * R[i] * .60, 0, -R[i] * .25); ft = A(q * fx, fy, .13); kn = (o + ft) / 2 + A(q * .20, .20 if fore else -.16, .06)
+    u, l, e = n_ + 'u', n_ + 'l', n_ + 'f'; m.bone(u, o, kn, f's{min(int(s0 * NB), NB - 1)}'); m.bone(l, kn, ft, u); m.bone(e, ft, ft + A(0, -.25, -.05), l); m.ik(e, (u, l, e))
+    m.put(plain_(pebble([o, (o + kn) / 2, kn], [(.19, .24), (.155, .19), (.10, .11)], 2.8, 20, 5)), u, art=lambda t: (dark(t), groove(t, t.z - .26, .012, True)))
+    m.put(plain_(pebble([kn, (kn + ft) / 2, ft], [(.10, .11), (.082, .088), (.075, .075)], 2.8, 18, 5)), l, art=lambda t: (steel(t, IVORY), groove(t, t.z - .10, .012), groove(t, t.z - .34, .010)))
+    m.put(plain_(egg((.11, .13, .075), ft + A(0, -.03, -.05), 18, 10)), e, art=lambda t: steel(t, GUNMETAL)); talon(ft + A(0, -.04, -.055), A(q * .10, -.995, 0), e)
 
-# ---- the arc: one strong thread and two thin ones that wind round it; one half hangs on each pole
-m.bone('fx_a0', HP, HP + A(0, 0, .2), 'head'); m.bone('fx_a1', TP, TP + A(0, 0, .2), TAIL[-1])
-m.links['fx_a0'] = m.links['fx_a1'] = None
-bow = lambda k: HP * (1 - k) + TP * k + A(0, -.30, 0) * np.sin(np.pi * k)
-ks = np.linspace(0, 1, 15)
-def thread(off, r, colour, alpha=None, seg=9):
-    pts = [bow(k) + off(k) * np.sin(np.pi * k) ** .7 for k in ks]
-    g = tube(pts, [r * (.55 + .45 * abs(2 * k - 1)) for k in ks], sides=seg, res=4, sharp=180)
-    k = np.clip(((g.v - HP) @ (TP - HP)) / ((TP - HP) @ (TP - HP)), 0, 1)
-    k = smoothstep(k, .15, .85)
-    g.paint(colour)
-    if alpha:
-        g.col[:, 3] = alpha
-    m.mix(g.use('fx'), fx_a0=1 - k, fx_a1=k).fx = True                       # no ink line: when it goes out nothing may stay
+# ================================================================ the wings: two arms, eight swords on each
+SW, JO = [], {}
+CH = f's{int(.25 * NB)}'
+for q, s_ in ((1, '.L'), (-1, '.R')):
+    f = A(q, 1, 1); s0, el, wr = A(.24, -.12, 1.68) * f, A(.95, .10, 2.66) * f, A(1.55, -.05, 3.09) * f; JO['wa' + s_], JO['wb' + s_] = s0, el
+    m.bone('wa' + s_, s0, el, CH); m.bone('wb' + s_, el, wr, 'wa' + s_)
+    m.put(plain_(pebble([s0, (s0 + el) / 2 + A(0, .03, -.04), el], [(.16, .21), (.125, .155), (.088, .105)], 3, 20, 6)), 'wa' + s_, art=lambda t: (dark(t), groove(t, t.z - .30, .013, True), groove(t, t.z - .95, .013, True), coils(t, t.z, (.56, .66, .76))))
+    m.put(plain_(pebble([el, (el + wr) / 2, wr], [(.10, .115), (.085, .10), (.062, .072)], 3, 18, 5)), 'wb' + s_, art=lambda t: (steel(t, GUNMETAL), groove(t, t.z - .35, .012, True)))
+    for k in range(8):
+        z = k / 7; o = (wr * (1 - z / .45) + el * (z / .45)) if z < .45 else (el * (1 - (z - .45) / .55) + (s0 * .55 + el * .45) * ((z - .45) / .55))
+        an = np.radians(74 - 112 * z ** .9); Lk = 1.95 - .85 * z ** 1.3; d = unit(A(q * np.cos(an), .16 + .25 * z, np.sin(an))); w = unit(np.cross(d, (0, 1, 0))) * q; o = o + A(0, .02 * k, 0)
+        b = f'k{k}{s_}'; par = ('wb' if z < .45 else 'wa') + s_; m.bone(b, o, o + d * .4, par); SW.append((b, o, d, Lk, par, q, k))
+        g = wing([o, o + d * Lk * .12, o + d * Lk * .45 + w * .03, o + d * Lk * .80 + w * .02, o + d * Lk], [(.035, .035), (.090, .105), (.090, .130), (.070, .105), (.002, .002)], [.055, .065, .055, .036, .004], up=(0, 1, 0), along=tuple(w), tip=0, N=17, K=5)
 
+        def sword(t, Lk=Lk):
+            dark(t); t.paint(t.ramp(t.n[:, 2] * .3 + .55, IVORY), t.soft(t.y - .035)); t.paint('#050912', t.soft(.008 - np.abs(t.y - .030))); t.paint(CYAN, t.soft(.009 - np.abs(t.y + .015)) * t.soft(t.x - .24) * t.soft(Lk * .72 - t.x)); groove(t, t.x - .16, .012); groove(t, t.x - .20, .008); groove(t, (t.x - Lk * .42) + t.y * .8, .007, on=t.soft(.03 - t.y))
+        m.put(plain_(g), b, art=sword); m.put(plain_(egg(.078, o, 10, 6)), b, art=lambda t: (steel(t, GUNMETAL), t.paint(CYAN, t.soft(.012 - np.abs(np.hypot(t.x, t.z) - .04)))))
 
-jag = lambda k: A(.030 * np.sin(k * 23), .034 * np.sin(k * 17 + 1), 0)
-thread(jag, .030, '#effcff')
-thread(jag, .085, CYAN, .26, 12)
-for q in (0, np.pi):
-    thread(lambda k, q=q: A(.095 * np.cos(k * 15 + q), .095 * np.sin(k * 15 + q), .03 * np.sin(k * 31 + q)), .011, '#9fefff')
-
-# ================================================================ four short strong legs with real claws
-FEET = [('fl', 1, .19, (.62, -.62), (.95, -.86)), ('fr', -1, .24, (.40, -.52), (.02, -.62)), ('hl', 1, .40, (1.02, .66), (1.22, .36)), ('hr', -1, .445, (.40, .86), (.10, .62))]
-for n_, q, s0, _, foot in FEET:
-    s1 = LEN * s0
-    root_ = on(s1) + on(s1, V_) * q * (1 if (on(s1, V_) * q)[0] * q > 0 else -1) * np.interp(s1, S_, R) * .55 - A(0, 0, .02)
-    k = int(s1 / LEN * NB)
-    an = A(foot[0], foot[1] + .10, .13)
-    kn = (root_ + an) / 2 + A(q * .16, (.16 if n_[0] == 'f' else -.18), .10)
-    up1, lo1, ft = n_ + 'u', n_ + 'l', n_ + 'f'
-    m.bone(up1, root_, kn, f's{k}'); m.bone(lo1, kn, an, up1); m.bone(ft, an, an + A(0, -.2, -.05), lo1)
-    m.ik(ft, (up1, lo1, ft))
-    g = pebble([root_, root_ * .5 + kn * .5, kn], [(.185, .215), (.160, .180), (.105, .112)], 2.6, 22, 6)
-    m.put(plain_(g), up1, art=lambda t: (steel(t), t.paint(CYAN, t.soft(.008 - np.abs(t.z - .27)))))
-    g = pebble([kn, kn * .5 + an * .5, an], [(.105, .112), (.088, .096), (.074, .078)], 2.6, 20, 6)
-    m.put(plain_(g), lo1, art=lambda t, L=g.L: (steel(t, GUNMETAL), t.paint(t.ramp(t.n[:, 2], IVORY), t.soft(-t.n[:, 1] - .15, .1) * t.soft(t.z - .05) * t.soft(L - .04 - t.z))))
-    g = pebble([an + A(0, .05, -.01), an + A(0, -.06, -.045), an + A(0, -.15, -.07)], [(.086, .074), (.112, .066), (.096, .042)], 2.8, 20, 5)
-    m.put(plain_(g), ft, art=lambda t: steel(t, GUNMETAL))
-    for a in (-32, 0, 32, 180):
-        d = A(np.sin(np.radians(a)), -np.cos(np.radians(a)), 0)
-        c0 = an + A(0, -.07 if a != 180 else .03, -.06) + d * .06
-        g = tube([c0, c0 + d * .10 + A(0, 0, .015), c0 + d * .19 + A(0, 0, -.055)], [.036, .030, 0], sides=10, res=4, sharp=80)
-        m.put(g.use('bone').surface('smooth').paint('#eef2f4'), ft, art=lambda t: t.paint(t.ramp(t.n[:, 2] + .2, [(-1, '#31435c'), (0, '#8fa4bb'), (1, '#f6f5ef')])))
-
-# ================================================================ light of the breath
-GAP = A(0, -1.93, 2.66)
-m.beam('ray', tuple(GAP), (0, -7.0, 1.4), .28, parent='root', c=('#f2fdff', '#7fe6fb', '#2fa9d6'))
-MID = bow(.5)                                                                # the ball grows in the middle of the arc and goes with the head
-m.bone('fx_ball', MID, MID + A(0, 0, .2), 'head')
-m.add(egg(.24, MID, 24, 14).use('fx').paint('#effcff'), 'fx_ball')
-h = egg(.40, MID, 22, 12); h.paint(CYAN); h.col[:, 3] = .30
-m.add(h.use('fx'), 'fx_ball')
-m.halo('gate', tuple(GAP), .62, c=CYAN, w=.09)
-m.halo('hit0', (0, -6.6, 1.4), 1.0, c=CYAN, disc=.30)
-m.halo('hit1', (0, -6.5, 1.4), 1.7, c=CYAN, w=.05, a=.6)
-m.bubble((1.9, 2.2, 2.2), (0, .1, 1.95))
+# ================================================================ lights of the clips
+RY = -7.0 / K_
+for i, x in enumerate((-.9, -.3, .3, .9)):                                   # what the blades leave in the air
+    m.beam(f't{i}', (x, -1.6, 2.5 - .3 * abs(x)), (x * .7, RY + .4, 1.9 - .3 * abs(x)), .07, parent='root', c=('#f2fdff', '#7fe6fb', '#2fa9d6'))
+m.halo('hit0', (0, RY, 1.8), 1.5, c=CYAN, disc=.35); m.halo('hit1', (0, RY, 1.8), 2.5, c=CYAN, w=.06, a=.7)
+m.halo('ring', (0, .3, .10), 2.6, d=(0, 0, 1), c=CYAN, w=.06); m.bubble((2.6, 2.8, 2.6), (0, .1, 1.9))
 
 # ================================================================ moves
 m.stance({'rig': dict(loc=(0, 0, 0))})
-X = lambda bones, a, ax=0: {b: tuple(a if i == ax else 0 for i in range(3)) for b in bones}
-neck = lambda a, z=0: {b: (a, 0, z) for b in NECK[3:]}
-tail = lambda a, z=0: {b: (a, 0, z) for b in TAIL[4:]}                        # + bows the tail further over the head
-w_ = lambda a, c=1: [dict(bones=TAIL[3:], axis='z', amp=a, cycles=c, lag=.09), dict(bones=TAIL[3:], axis='x', amp=a * .5, cycles=c, lag=.09, phase=.25)]
-hd = lambda rx=0, rz=0, jaw=0: {'head': (rx, 0, rz), 'jaw': (jaw, 0, 0)}
-m.play('idle', 130, {32: add_pose({'hips': dict(loc=(0, 0, .02))}, neck(.8, .8), hd(0, 3, 3)), 65: add_pose({'hips': dict(loc=(0, 0, -.03))}, neck(-.6), hd(1, 0, 0)), 98: add_pose({'hips': dict(loc=(0, 0, .02))}, neck(.6, -.8), hd(0, -3, 3))},
-       wave=w_(1.6), loop=True, light={32: 1.15, 65: .9, 98: 1.15})
-feet = [f'{n_}f' for n_, *_ in FEET]
-m.play('attack', 88, {
-    14: add_pose({'hips': dict(loc=(0, .18, -.10), rot=(-3, 0, 0))}, neck(-3), tail(-1.4), hd(6, 0, -2)),
-    26: add_pose({'hips': dict(loc=(0, .24, -.12), rot=(-4, 0, 0))}, neck(-4), tail(-1.8), hd(8, 0, 6)),
-    36: add_pose({'hips': dict(loc=(0, .20, -.10), rot=(-3, 0, 0))}, neck(-3.4), tail(-1.4), hd(6, 0, 12)),
-    41: add_pose({'hips': dict(loc=(0, -.26, -.08), rot=(4, 0, 0))}, neck(2.4), tail(1.6), hd(-4, 0, 22)),
-    54: add_pose({'hips': dict(loc=(0, -.22, -.07), rot=(3, 0, 0))}, neck(2.0), tail(1.3), hd(-3, 0, 18)),
-    70: add_pose({'hips': dict(loc=(0, -.02, .01))}, neck(-.4), tail(-.2), hd(0, 0, 2))},
-    fxk={'ball': {12: 0, 24: .7, 36: 1.25, 40: 1.5, 48: .8, 56: 0}, 'gate': {39: 0, 43: 1.5, 51: 0}, 'ray': {38: 0, 41: (1, 1, 1), 50: (.9, 1, .9), 58: (.02, 1, .02), 59: 0},
-         'hit0': {40: 0, 45: 1, 56: 1.2, 64: 0}, 'hit1': {42: 0, 52: 1, 63: 1.15, 70: 0}}, light={14: 1.3, 26: 1.6, 38: 1.9, 44: .5, 58: .7, 72: 1.1}, hit=42, wave=w_(1.2))
-m.play('defend', 66, {10: add_pose({'hips': dict(loc=(0, .10, -.14))}, neck(-3), tail(2.0), hd(10, 0, -2)), 43: add_pose({'hips': dict(loc=(0, .10, -.14))}, neck(-3), tail(2.0), hd(10, 0, -2))},
-       fxk={'shield': {4: 0, 11: 1.03, 15: 1., 28: 1.015, 41: 1., 48: 0}}, guard=(9, 43), light={10: 1.3, 43: 1.3}, wave=w_(1.))
-m.play('summon', 66, {0: add_pose({'rig': dict(loc=(0, 1.6, 3.2), rot=(24, 0, 0))}, neck(4, 2), tail(-3.4, 2), hd(0, 0, 0)), 18: add_pose({'rig': dict(loc=(0, .7, 1.4), rot=(12, 0, 0))}, neck(1, -2), tail(-2.6, -2)),
-                      32: add_pose({'rig': dict(loc=(0, 0, 0)), 'hips': dict(loc=(0, 0, -.14))}, neck(-2), tail(-1.6), hd(4, 0, 0)), 45: add_pose({'hips': dict(loc=(0, 0, .04))}, neck(-2.6), tail(.8), hd(-14, 0, 22)), 54: add_pose(neck(-1.6), hd(-8, 0, 16))},
-       light={0: 0, 32: 0, 41: .3, 47: 1.8}, ik={k: {0: 0., 24: 0., 31: 1.} for k in feet}, wave=w_(2.))
-lie = add_pose({'hips': dict(loc=(0, .05, -.23))}, X(NECK[1:], 9.5), X(TAIL[:6], -19), {b: (-7.5, 0, 5) for b in TAIL[6:]}, hd(-22, 0, 4))
-m.play('defeat', 50, {0: {}, 9: add_pose(neck(-2.5), hd(-10, 0, 14)), 20: add_pose({'hips': dict(loc=(0, 0, -.18))}, X(NECK[1:], 4), X(TAIL[:6], -7), X(TAIL[6:], -3), hd(0, 6, 6)), 32: lie, 37: add_pose(lie, {'hips': dict(loc=(0, 0, .02))}), 41: lie, 50: lie}, light={7: 1.3, 11: .5, 13: 0, 50: 0})
+rotm = lambda r: np.array(Euler([np.radians(a) for a in r]).to_matrix())
+
+
+def go(sw, at, to, pose, roll=0.):
+    """Where a sword must be keyed so that its hilt stands at `at` and it points along `to`, whatever its wing does just then (hips may only be moved, the wings turned)."""
+    b, o, d, Lk, par, q, k = sw; s_ = par[2:]
+    X, M = A(*at) - A(*pose.get('hips', {}).get('loc', (0, 0, 0))), np.eye(3); e = A(*to)
+    for j in ('wa' + s_,) + (('wb' + s_,) if par[:2] == 'wb' else ()):
+        r = rotm(pose.get(j, (0, 0, 0))); X = JO[j] + r.T @ (X - JO[j]); e = r.T @ e
+    return {b: dict(loc=tuple(X - o), rot=towards(d, e, roll))}
+
+
+def arms(a=(0, 0, 0), b=(0, 0, 0)):
+    """a, b: upper and lower arm of the left wing about x, y, z; the right one as in a mirror."""
+    M = lambda r: (r[0], -r[1], -r[2])
+    return {'wa.L': tuple(a), 'wa.R': M(a), 'wb.L': tuple(b), 'wb.R': M(b)}
+
+
+fan = lambda a, up=0.: {b: about((0, 1, 0), q * (a * (k - 3.5) / 3.5 + up)) for b, o, d, L, par, q, k in SW}      # + spreads the feathers
+neck = lambda a, z=0: {b: (a, 0, z) for b in NECK[2:]}
+tail_ = lambda a, z=0: {b: (a, 0, z) for b in TAIL[3:]}
+hd = lambda x=0, jaw=0, z=0: {'head': (x, 0, z), 'jaw': (jaw, 0, 0)}
+hp = lambda y=0, z=0, rx=0: {'hips': dict(loc=(0, y, z), rot=(rx, 0, 0))}
+wag = lambda a, n=1: [dict(bones=TAIL[3:], axis='z', amp=a, cycles=n, lag=.09), dict(bones=TAIL[3:], axis='x', amp=a * .5, cycles=n, lag=.09, phase=.25)]
+m.play('idle', 130, {32: add_pose(hp(0, .02), arms((0, 5, 3), (0, 4, 2)), fan(-3), neck(1), hd(0, 4, 4)), 65: add_pose(hp(0, -.03), arms((0, -4, -2), (0, -5, -2)), fan(4), neck(-1), hd(1, 0)), 98: add_pose(hp(0, .02), arms((0, 5, 3), (0, 4, 2)), fan(-3), neck(1), hd(0, 4, -4))}, wave=wag(2), loop=True, light={32: 1.1, 65: .95, 98: 1.1})
+feet = [n_ + 'f' for n_, *_ in LEGS]
+# ---- attack: the wings go back, the swords leave them, fly as one volley, and come home
+ORD = sorted(range(16), key=lambda i: (SW[i][6], SW[i][5]))
+K = {12: add_pose(hp(.12, -.08, -3), arms((-10, 14, 22), (-6, 10, 12)), fan(6), neck(-4), hd(8, 6)), 22: add_pose(hp(.18, -.10, -4), arms((-14, 20, 34), (-8, 12, 18)), fan(8), neck(-5), hd(10, 16)), 28: add_pose(hp(-.10, 0, 0), arms((8, -6, -26), (6, -4, -12)), neck(3), hd(-4, 26)), 46: add_pose(hp(-.08, 0, 0), arms((6, -4, -20), (4, -2, -8)), neck(2), hd(-2, 16)), 66: add_pose(hp(0, 0, 0), arms(), neck(0), hd(0, 2))}
+A28, A46 = {**arms((8, -6, -26), (6, -4, -12)), 'hips': dict(loc=(0, -.10, 0))}, {**arms((6, -4, -20), (4, -2, -8)), 'hips': dict(loc=(0, -.08, 0))}
+for r_, i in enumerate(ORD):
+    sw = SW[i]; b, o, d, L, par, q, k = sw; x = q * (.18 + .21 * (k % 4)); z = 2.55 - .38 * (k // 4) - .10 * (k % 4)
+    P1 = go(sw, (x * 1.6, -1.2, z + .45), (0, -1, -.04), A28, 90 * q); P2 = go(sw, (x, RY + L * .55, z - .55), (0, -1, -.10), A28, 90 * q); P3 = go(sw, (x, RY + L * .50, z - .55), (0, -1, -.10), A46, 90 * q)
+    t0 = 26 + (r_ // 4)
+    for f_, p in ((t0 + 2, P1), (t0 + 8, P2), (46, P3)):
+        K[f_] = add_pose(K.get(f_, {}), p)
+    P4 = go(sw, (q * (1.5 + .2 * k), -1.6, 3.4 - .2 * k), tuple(unit(d + A(0, -.6, 0))), {}); K[60] = add_pose(K.get(60, {}), P4); K[68 + r_ // 5] = add_pose(K.get(68 + r_ // 5, {}), {b: dict(loc=(0, 0, 0), rot=(0, 0, 0))})
+K = dict(sorted(K.items()))
+m.play('attack', 84, K, fxk={f't{i}': {28 + i % 2: 0, 32 + i % 2: (1, 1, 1), 40: (.6, 1, .6), 46: (.02, 1, .02), 47: 0} for i in range(4)} | {'hit0': {33: 0, 37: 1, 46: 1.2, 54: 0}, 'hit1': {35: 0, 44: 1, 53: 1.15, 59: 0}}, light={12: 1.2, 26: 1.5, 46: 1.}, hit=35, wave=wag(2))
+# ---- defend: sixteen swords stand as a wall before it, points down
+G = add_pose(hp(.10, -.12, 2), neck(-3), hd(8, 0)); GA = {**arms((0, -6, -18), (0, -4, -10)), 'hips': dict(loc=(0, .10, -.12))}
+W_ = add_pose({k: v for k, v in GA.items() if k != 'hips'}, G)
+for r_, sw in enumerate(sorted(SW, key=lambda s: s[5] * (8 - s[6]))):
+    x = (r_ - 7.5) * .235; W_ = add_pose(W_, go(sw, (x, -2.05 + .07 * x * x, .22 + sw[3]), (0, 0, -1), GA, 0))
+m.play('defend', 70, {12: W_, 46: W_}, fxk={'shield': {4: 0, 13: 1.03, 17: 1., 30: 1.015, 44: 1., 51: 0}}, guard=(11, 46), light={12: 1.3, 46: 1.3}, wave=wag(1.5))
+# ---- in the ground: a ring of swords round the dragon
+def ring_(sw, pose, h=0., r=1.95, lean=.16):
+    b, o, d, L, par, q, k = sw; a = np.radians(90 - q * (14 + 21.5 * k)); e = A(np.cos(a), np.sin(a), 0); at_ = A(0, .35, 0) + e * r * A(1, 1.12, 1) + A(0, 0, L - .24 + h) + e * lean * .8
+    return go(sw, at_, tuple(unit(A(0, 0, -1) - e * lean * (1 + .5 * np.sin(k * 3 + q)))), pose, 25 * k)
+
+
+FO = arms((0, 26, 30), (0, 30, 20)); tiny = lambda P_: {b: {**v, 'scale': .02} for b, v in P_.items()}
+S0 = {0: add_pose({'rig': dict(loc=(0, 2.2, 5.6), rot=(16, 0, 0))}, FO, neck(4), tail_(-3)), 14: add_pose({'rig': dict(loc=(0, .5, 1.5), rot=(8, 0, 0))}, FO, neck(1), tail_(-2)), 22: add_pose({'rig': dict(loc=(0, 0, 0))}, FO, hp(0, -.16, 2), neck(-3), hd(6, 0)), 30: add_pose(FO, hp(0, -.02), neck(0), hd(0, 0)), 40: add_pose(FO, hp(0, -.05), neck(1), hd(2, 0)),
+      54: add_pose(arms((0, -8, -6), (0, -8, -4)), hp(0, .05), neck(-4), hd(-10, 26)), 64: add_pose(arms((0, 3, 2), (0, 2, 0)), hp(0, 0), neck(-2), hd(-5, 14))}
+S0[0] = {**S0[0], **{sw[0]: dict(loc=(0, 0, 0), scale=.02) for sw in SW}}
+for r_, i in enumerate(ORD):
+    sw = SW[i]; t0 = 22 + r_ // 2
+    for f_, p in ((20, {b: {**v, 'scale': .02} for b, v in ring_(sw, FO, 6).items()}), (t0, {b: {**v, 'scale': 1.} for b, v in ring_(sw, FO, 6).items()}), (t0 + 5, {b: {**v, 'scale': 1.} for b, v in ring_(sw, FO).items()}), (41 + r_ // 4, {b: {**v, 'scale': 1.} for b, v in ring_(sw, FO).items()}), (52 + r_ // 4, {sw[0]: dict(loc=(0, 0, 0), rot=(0, 0, 0), scale=1.)})):
+        S0[f_] = {**S0.get(f_, {}), **p}
+m.play('summon', 78, dict(sorted(S0.items())), ik={k: {0: 0., 15: 0., 21: 1.} for k in feet}, fxk={'ring': {30: 0, 36: 1, 46: 1.2, 52: 0}}, light={0: .8, 36: 1.2, 54: 1.6}, wave=wag(2))
+# ---- defeat: the swords no longer obey; they fall and stay in the ground round it
+DN = arms((0, 34, 26), (0, 44, 18)); H_ = -.50; DP = {**DN, 'hips': dict(loc=(0, .05, H_))}
+low = add_pose(DN, {'hips': dict(loc=(0, .05, H_))}, {b: (9, 0, 2) for b in NECK[2:]}, {b: (-9, 0, 4) for b in TAIL[2:]}, hd(-12, 0, 6))
+D0 = {0: {}, 8: add_pose(hp(.05, .04, -2), arms((0, -8, -4), (0, -6, 0)), fan(6), neck(-4), hd(-10, 24)), 18: add_pose(hp(.05, -.10, 0), arms((0, 8, 6), (0, 10, 6)), neck(1), hd(2, 8)), 32: low, 37: add_pose(low, {'hips': dict(loc=(0, 0, .03))}), 42: low, 58: low}
+for r_, i in enumerate(ORD):
+    sw = SW[i]; t0 = 12 + r_ // 2
+    D0[t0] = add_pose(D0.get(t0, {}), {sw[0]: dict(loc=(0, 0, 0), rot=(0, 0, 0))})
+    for f_ in (32, 37, 42, 58):
+        D0[f_] = {**D0[f_], **ring_(sw, DP if f_ != 37 else {**DP, 'hips': dict(loc=(0, .05, H_ + .03))}, 0, 1.85, .22)}
+m.play('defeat', 58, dict(sorted(D0.items())), light={8: 1.6, 14: .4, 17: 0, 58: 0})
 
 if __name__ == '__main__':
-    m.finish(ao=.3, card=dict(clip='idle', frame=32, yaw=-58, pitch=2, zoom=1.0, fov=38))
+    m.finish(ao=.3, card=dict(clip='idle', frame=32, yaw=34, pitch=3, zoom=1.42, fov=36, shift=(.065, .01)))

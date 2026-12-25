@@ -1197,3 +1197,42 @@ def plate(m, q, P, nrm, W, bone, **k):
     """An armour plate given for the left side; q = -1 puts it on the right."""
     f = A_(q, 1, 1)
     m.add(armour([A_(*p) * f for p in P], A_(*nrm) * f, W, **k), bone if bone in m.bones else bone + ('.L' if q > 0 else '.R'))
+
+
+# ================================================================ third generation: one plant, one danger (drafts in garden_drafts.py)
+BARKD = ('#0d0705', '#33211a', '#7a5a40')
+matt = lambda g: g.paint('#ffffff').use('cloth').surface('smooth')
+around = lambda a, X, Y: X * sin(a) + Y * cos(a)
+
+
+def alight(g, core, rim, at, r):
+    """A glowing body: core at `at`, rim at the distance r."""
+    g.col[:, :3] = mix(core, rim, smoothstep(np.linalg.norm(g.v - A_(*at), axis=1), 0, r))
+    return g.use('glow:' + rim)
+
+
+def fibre(cols=BARKD, size=.05, stretch=9):
+    """Bark, root or stem: fibres along the part, dark hollows."""
+    def fn(t):
+        f = t.noise(size, 3, 2, on=None, stretch=(1, 1, stretch))
+        t.paint(cols[1]).light(.35, smoothstep(-f, .1, .8), cols[2]).shade(.75, smoothstep(f, .1, .7), cols[0]).raise_(.012, smoothstep(-f, -.2, .6)).shade(.6, smoothstep(t.hollow, .3, .95), cols[0])
+    return fn
+
+
+def thorn(m, p, n, L, r, bone, bend=(0, 0, 0), cols=('#5a1e08', '#f0981e', '#ffe9a8'), sides=7, res=3):
+    """One thick thorn from p along n: dark at the root, light at the point."""
+    p, n = A_(*p), unit(n); b = A_(*bend)
+    g = tube([p - n * r, p + n * L * .35 + b * .1, p + n * L * .7 + b * .45, p + n * L + b], [r, r * .78, r * .45, .002], sides, res, sharp=180)
+    z = np.clip(np.linalg.norm(g.v - p, axis=1) / L, 0, 1)
+    g.col[:, :3] = mix(cols[0], cols[1], smoothstep(z, .04, .36)) * (1 - smoothstep(z, .5, 1.)[:, None]) + rgb(cols[2]) * smoothstep(z, .5, 1.)[:, None]
+    return m.add(g.use('bone').surface('smooth'), bone)
+
+
+def roots(m, O, bone, n=6, L=1., r=.24, turn=.3, cols=BARKD, trunk=None):
+    """The claw of root that holds the ground, one melted piece."""
+    P = [trunk] if trunk is not None else [ball((r * 1.3, r * 1.3, r)).move(O[0], O[1], O[2] + r * .7)]
+    for i in range(n):
+        a = 2 * pi * i / n + turn; d = A_(sin(a), -cos(a), 0); l_ = L * (1 - .14 * (i % 2)); o = A_(*O) + UP * r * .9
+        P.append(tube([o, o + d * l_ * .4 + UP * r * .4, o + d * l_ * .8 - UP * r * .5, o + d * l_ - UP * r * .85], [r, r * .7, r * .4, r * .08], 10, 4))
+    g = fuse(P, voxel=r * .17, smooth=3, tris=1700); g.f = list({tuple(sorted(q)): q for q in g.f}.values()); g.v[:, 2] = np.maximum(g.v[:, 2], 0)
+    return m.add(matt(g).brush(fibre(cols, .05)), bone)
