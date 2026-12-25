@@ -1,0 +1,58 @@
+{
+  "slug": "carillette",
+  "name": "Carillette, Music-Box Dancer",
+  "deck": "Clockwork",
+  "role": "small",
+  "attribute": "LIGHT",
+  "type": "Machine",
+  "level": 4,
+  "atk": 1700,
+  "defense": 1300,
+  "accent": "#ffb3c4",
+  "range": "melee",
+  "reach": 3.0,
+  "lore": "Her box was opened once at every coronation, and once too often. The tune is eleven notes long; nobody she has danced for could say what the twelfth would have been.",
+  "model": "carillette.glb",
+  "art": "carillette_art.png",
+  "tris": 119703,
+  "bones": 102,
+  "size": [
+    2.01,
+    1.75,
+    2.35
+  ],
+  "min": [
+    -1.01,
+    -0.88,
+    -0.0
+  ],
+  "max": [
+    1.0,
+    0.88,
+    2.35
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.667,
+      "loop": false,
+      "hit": 1.367
+    },
+    "defend": {
+      "seconds": 2.333,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.6
+      ]
+    },
+    "summon": {
+      "seconds": 2.067,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
