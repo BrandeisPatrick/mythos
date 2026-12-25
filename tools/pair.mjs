@@ -19,11 +19,14 @@ const step = () => {
   return 'click';
 };
 try {
-  const A = await open(); await A.click('#friend'); await A.click('#decks button'); await A.click('#play'); await A.waitForFunction(() => document.getElementById('code').textContent.length === 5, null, { timeout: 8000 });
-  const code = await A.textContent('#code'); await A.screenshot({ path: path.join(root, 'build/sheets/pair_room.png') });
+  const A = await open(); await A.click('#decks button'); await A.click('#friend'); need(await A.evaluate(() => document.getElementById('code').textContent.length === 5 && document.querySelectorAll('#qr path').length === 1), 'one tap makes the room, its link and its picture');
+  const code = await A.textContent('#code'); await A.waitForTimeout(300); await A.screenshot({ path: path.join(root, 'build/sheets/pair_room.png') });
+  const says = (p, id, x) => p.waitForFunction(([id, x]) => document.getElementById(id).textContent.includes(x), [id, x], { timeout: 15000 });
+  { const p = await open(`#room-${code}`); await says(A, 'waits', 'choosing a deck'); await says(p, 'guest', 'is waiting for you'); need(await p.evaluate(() => document.getElementById('rival').title === 'Dragon'), 'the friend sees who invites, the host sees that he is there'); await p.close(); await says(A, 'waits', 'has left'); need(true, 'the host sees that he has left'); }
+  { const p = await open('#room-AAAAA'); await says(p, 'guest', 'not here yet'); await p.click('#friend'); need(await p.evaluate(() => document.getElementById('guest').hidden && !location.hash), 'an invitation nobody answers can be put away'); await p.close(); }
   const B = await open(`#room-${code}`); await B.click('#decks button:nth-child(3)'); await B.click('#play');
   for (const p of [A, B]) await p.waitForFunction(() => game.d && !document.body.classList.contains('choosing'), null, { timeout: 8000 });
-  for (const p of [A, B]) await p.click('#ready');
+  for (const p of [A, B]) await p.evaluate(() => document.getElementById('ready').click());
   need(await A.evaluate(() => game.me) === 0 && await B.evaluate(() => game.me) === 1, `both are in the duel, room ${code}`);
   let n = 0; for (; n < 900; n++) { const r = [await A.evaluate(step), await B.evaluate(step)]; if (r.every((x) => x === 'done')) break; if (r.every((x) => x === 'wait' || x === 'done')) await new Promise((ok) => setTimeout(ok, 25)); }
   const [x, y] = [await A.evaluate(() => [game.d.winner, game.d.check(), game.d.turn]), await B.evaluate(() => [game.d.winner, game.d.check(), game.d.turn])];
