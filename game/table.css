@@ -300,6 +300,10 @@ h2{font:700 26px/1.1 var(--big);margin:0;text-align:center;text-wrap:balance}
 @media(max-height:480px){.act:has(span){width:58px;height:58px}.act:has(span)::before{inset:15% 32% 49%}.act span{font-size:12.5px}}
 /* one card, as large as the screen allows */
 #large{position:fixed;inset:0;z-index:55;display:grid;place-content:center;justify-items:center;align-items:center;gap:18px 34px;padding:16px;background:#e9eef8b3;-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);cursor:pointer;touch-action:none;animation:large .22s ease-out}
-#large[hidden]{display:none}#large .card{--w:min(78vw,calc((100dvh - 150px)*.686),520px)}#large p{margin:0;max-width:min(80vw,520px);font-size:19px;line-height:1.3;text-align:center;text-wrap:balance;color:#1b2036}#large p:empty{display:none}
-@media(orientation:landscape) and (max-height:560px){#large{grid-template-columns:auto minmax(0,300px)}#large:has(p:empty){grid-template-columns:auto}#large .card{--w:calc((100dvh - 28px)*.686)}#large p{text-align:left}}
+#large[hidden]{display:none}#large .card{--w:min(78vw,calc((100dvh - 150px)*.686),520px)}#large:has(h3) .card{--w:min(78vw,calc((100dvh - 320px)*.686),520px)}
+#large>.tale{display:grid;gap:10px;max-width:min(88vw,520px);padding:15px 20px 17px;border-radius:24px;background:linear-gradient(#ffffff80,#fff0 46%),rgb(255 255 255/.62);border:1px solid var(--edge);box-shadow:var(--air);color:#1b2036;text-align:center}#large p{margin:0;font-size:18px;line-height:1.28;text-wrap:balance}
+#large h3{margin:0;font:750 19px/1.05 var(--big);font-variant-caps:all-small-caps;letter-spacing:.05em;color:#4a5070}#large p+h3{border-top:1px solid #1b203626;padding-top:9px}#large .lore{margin-top:-5px}.lore,#lore.tale{font-style:italic}
+@media(orientation:landscape){#large{grid-auto-flow:column}#large .card,#large:has(h3) .card{--w:min(calc((100dvh - 28px)*.686),48vw,520px)}#large>.tale{max-width:360px;text-align:left;padding:18px 22px 20px}#large p{text-wrap:pretty}}
+@media(orientation:landscape) and (min-width:1100px) and (min-height:700px){#large>.tale{max-width:430px;padding:22px 28px 25px;gap:13px}#large p{font-size:21px}#large h3{font-size:22px}}
+@media(max-height:560px),(max-width:600px){#large>.tale{gap:8px;padding:13px 17px 15px}#large p{font-size:17px;line-height:1.22}#lore.tale{font-size:15px;line-height:1.16}}
 @keyframes large{from{opacity:0;scale:.96}}#big .card{cursor:zoom-in}#info.open #big{pointer-events:auto}
