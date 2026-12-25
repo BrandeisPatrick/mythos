@@ -13,7 +13,7 @@ Each ship has its own large blue field: spine of vigilette, bombarque and corvan
 | Materials | lacquered shell (`bone`), heat-tinted engine bell and guns (`metal`), dark glass of the eye (`gem`); lit parts `glow` |
 | Colours | pearl white `#eceae4` (60), orange `#f0802a` (30), dark blue `#1f3a72` (10 to 15, on top); window light `#ffd890` |
 | Sign of the family | half a sun with five rays over a water line, under it a keel of three shorter bars; orange on the blue spine, read from behind the ship |
-| Eyes | one eye, the bridge: a globe of blue glass that turns, a ring of sixteen lit panes as its iris, an orange-rimmed lid that blinks and frowns. Curious and round on vigilette, velocyne and remendra, a dark pupil with a flat slit of light under a low lid on the fighting ships |
+| Eyes | one eye, the bridge: a globe of blue glass that turns, a ring of sixteen lit panes as its iris, an orange-rimmed lid that blinks and frowns. hangarde's is drawn out to a flat visor. Curious and round on vigilette, velocyne and remendra, a dark pupil with a flat slit of light under a low lid on the fighting ships |
 | Engine | a barrel with an orange collar, a blue roof and vents at its sides, a pointed orange nose where it stands free, a bell tinted straw, copper, violet and blue by heat, a bowl of warm light, a short soft flame |
 | Windows | a narrow dark blue ribbon over the sweeping edge, small lit panes, a few of them dark |
 | Number | the ship's place in the fleet, 01 to 08, dark blue on pearl or pearl on orange |
@@ -31,6 +31,6 @@ Each ship has its own large blue field: spine of vigilette, bombarque and corvan
 | 05 | hangarde | carrier | 6, 2200 / 2300 | long flat deck, two fighters on it | brings others |
 | 06 | corvantis | corvette | 6, 2400 / 1900 | dagger, two sails in a V, big twin gun | guards |
 | 07 | tridorne | battle cruiser | 7, 2800 / 2400 | three-pronged fork | breaks lines |
-| 08 | dawnkeel | flagship | 8, 3000 / 2700 | broad hull, bow gun, broadside of eight, three decks, a heavy arch with five rays: the sign of the yard | the ace |
+| 08 | dawnkeel | flagship | 8, 3000 / 2700 | broad hull, bow gun, four heavy side guns, three decks, a heavy arch with five rays: the sign of the yard | the ace |
 
 The deck is new and replaces no older monster.

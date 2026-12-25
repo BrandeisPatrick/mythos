@@ -14,16 +14,16 @@ SIDES = ((1, '.L'), (-1, '.R'))
 
 # ================================================================ the line of the body: tail (s = 0) to the back of the head
 a0 = math.radians(-62)                                                    # where the tail ends, seen from above (0 = front, + = its left)
-k = np.linspace(0, 1, 15)
-ang = a0 - 2 * pi * 1.30 * k
-rad = np.interp(k, [0, .12, .5, .80, 1], [1.95, 1.74, 1.56, 1.34, 1.02])
-hgt = np.interp(k, [0, .10, .30, .62, .76, .90, 1], [.10, .17, .34, .38, .50, .86, 1.06])
+k = np.linspace(0, 1, 22)
+ang = a0 - 2 * pi * 2.03 * k
+rad = np.interp(k, [0, .10, .40, .56, .82, 1], [2.10, 1.95, 1.86, 1.42, 1.12, .92])
+hgt = np.interp(k, [0, .08, .25, .45, .60, .78, .90, 1], [.10, .17, .33, .37, .55, .68, .98, 1.22])
 COIL = np.stack([rad * sin(ang), -rad * cos(ang) + .10, hgt], 1)
-NECK = np.array([(.30, .78, 1.22), (.06, .92, 1.72), (0, .78, 2.32), (0, .30, 2.78), (0, -.32, 2.86)])
+NECK = np.array([(.28, .78, 1.42), (.06, .92, 1.98), (0, .74, 2.62), (0, .20, 3.10), (0, -.52, 3.16)])
 C = spline(np.vstack([COIL, NECK]), 14)
 D_ = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))])
 LEN = D_[-1]
-S_NECK = float(np.interp(14 * 14, np.arange(len(C)), D_))                  # where the neck begins to rise
+S_NECK = float(np.interp(21 * 14, np.arange(len(C)), D_))                  # where the neck begins to rise
 at_s = lambda s: np.stack([np.interp(s, D_, C[:, i]) for i in range(3)], -1)
 RAD = lambda s: np.interp(s / LEN, [0, .02, .10, .28, .55, .74, .86, .95, 1], [.012, .05, .15, .305, .375, .355, .315, .270, .245])
 
@@ -37,7 +37,7 @@ def back_(P, T):
     return N / np.linalg.norm(N, axis=1, keepdims=True)
 
 
-n_ = 156
+n_ = 190
 s_ = np.linspace(0, 1, n_) ** .92 * LEN
 P = at_s(s_); P[1:-1] = (P[:-2] + 2 * P[1:-1] + P[2:]) / 4
 T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True)
@@ -60,7 +60,7 @@ body.p0 = np.vstack(P0)
 body.u = body.p0[:, 2].copy()
 
 # ---- bones: heads along the line, one every 60 cm; weights by the way along it
-NB = 26
+NB = 30
 SB = np.linspace(0, LEN, NB + 1)
 BN = []
 for i in range(NB):
@@ -88,8 +88,8 @@ def on_body(s, a, off=0.):
     return p + d * (float(RAD(s)) + off), d, t
 
 
-SK0, SK1 = '#18242e', '#33495a'
-BAND = .265                                                               # half the width of the great band
+SK0, SK1 = '#152636', '#25486a'
+BAND = .300                                                               # half the width of the great band
 
 
 def hide(t):
@@ -98,11 +98,11 @@ def hide(t):
     aa = np.abs(a)
     arc = aa * R                                                          # metres down from the back
     big = np.interp(s / LEN, [0, .10, .30, .80, .90, 1], [.15, .45, 1, 1, .72, .62])
-    t.paint(t.ramp(aa, [(0, SK0), (.55, SK1), (1.35, ICE1), (2.2, ICE2), (3.1, ICE3)]))
+    t.paint(t.ramp(aa, [(0, SK1), (.8, SK1), (1.5, ICE1), (2.2, ICE2), (3.1, ICE3)]))
     neck = smoothstep(s, S_NECK - .3, S_NECK + .6)
     # scales on the back, large and calm, fading into the flank
     r, rim, k = t.scales(a * R, -s, .135, 1.25)
-    q = smoothstep(aa, 1.05, .55) * (1 - neck) + neck * smoothstep(aa, 1.9, 1.3)
+    q = smoothstep(aa, 2.2, 1.7)
     t.shade(.60 * q, rim, NIGHT).light(.30, q * smoothstep(r, .55, .95), ICE2).shade(.20 * q, k, NIGHT).raise_(.014, r * q)
     # belly plates
     b = smoothstep(aa, 2.22, 2.30)
@@ -110,12 +110,13 @@ def hide(t):
     t.paint(t.ramp(f, [(0, ICE1), (.18, ICE3), (1, ICE4)]), b).shade(.6, b * smoothstep(f, .12, 0), NIGHT).raise_(.012, b * smoothstep(f, 0, .25))
     # the endless interlace on both flanks
     half = BAND * big
-    y = (aa - 1.50) * R
+    y = a * R
     on = t.soft(half - np.abs(y)) * smoothstep(s, .9, 1.0) * smoothstep(s, S_NECK + .55, S_NECK + .50)
     warp = np.interp(s, np.linspace(0, LEN, 200), np.concatenate([[0], np.cumsum(np.diff(np.linspace(0, LEN, 200)) / np.interp((np.linspace(0, LEN, 200)[1:]) / LEN, [0, .10, .30, .80, .90, 1], [.15, .45, 1, 1, .72, .62]))]))
     kn = plait(t, warp, y / np.maximum(big, .1), BAND - .040, 3, period=1.02, w=.047)
     lay(t, kn, (PALE1, PALE), IR0, on, .020)
-    t.paint(LIGHT, kn.line * on * .85).paint(LIGHT1, kn.line ** 2 * on * .5)
+    gl = kn.m * (1 - smoothstep(np.abs(kn.h - 1), .10, .22)) * on
+    t.paint(LIGHT, np.maximum(kn.line * on, gl * .7)).paint(LIGHT1, kn.line ** 1.5 * on * .8)
     for e in (-1, 1):
         l = t.band(y, e * (half - .012), .026) * smoothstep(s, .9, 1.0) * smoothstep(s, S_NECK + .55, S_NECK + .50)
         t.paint(PALE, l).raise_(.012, l)
@@ -125,7 +126,7 @@ def hide(t):
         t.paint(PALE, l).raise_(.012, l)
     for i in range(3):                                                   # marks of light up the neck
         s0 = S_NECK + .92 + .46 * i
-        P_ = Pad(t, y, s - s0, (np.abs(s - s0) < .3) * 1.)
+        P_ = Pad(t, (aa - 1.55) * R, s - s0, (np.abs(s - s0) < .3) * 1.)
         mk = lambda w: mark(t, P_, (0, 3, 2)[i], .0, 0, .34, 0, w)
         shine(t, mk(.034), mk(.080))
     t.shade(.6, t.hollow, NIGHT)
@@ -135,7 +136,7 @@ body.w = ('map', along(body.u), 0)
 m.add(body.paint('#ffffff').brush(hide))
 
 # ================================================================ the crest: one long fin from the head down to the ring
-sF = np.linspace(S_NECK + .45, LEN - .05, 46)
+sF = np.linspace(S_NECK + .75, LEN - .05, 46)
 qF = np.linspace(0, 1, 46)
 hF = .50 * sin(pi * np.clip(qF, 0, 1) ** 1.05) ** .7 * (1 + .10 * np.abs(sin(qF * pi * 7)))
 V, P0 = [], []
@@ -185,10 +186,11 @@ HS = Skin(skull)
 def face(t):
     x, y, z = np.abs(t.x), t.y, t.z
     up = t.n[:, 2]
-    t.paint(t.ramp(z + .10 * up, [(-.25, ICE4), (-.06, ICE3), (.08, ICE1), (.22, SK1), (.42, SK0)]))
+    t.paint(t.ramp(z + .10 * up, [(-.25, ICE4), (-.06, ICE3), (.08, ICE1), (.24, ICE1), (.42, ICE2)]))
     r, rim, k = t.scales(np.arctan2(t.x, z + .05) * .30, y, .085, 1.2)
     q = smoothstep(y, -.62, -.40) * smoothstep(up, -.2, .3)
     t.shade(.6 * q, rim, NIGHT).light(.30, q * smoothstep(r, .55, .95), ICE2).raise_(.010, r * q)
+    t.paint(ICE4, smoothstep(up, .35, .75) * smoothstep(x, .16, .06) * smoothstep(y, -.40, -.60)).paint(ICE4, smoothstep(up, .3, .7) * smoothstep(np.abs(x - .185), .10, .04) * smoothstep(np.abs(y + .50), .24, .16))      # pale ridge of the nose, pale brows
     P_ = Pad(t, -y, z, np.abs(t.n[:, 0]) > .15)                           # the carver's lines: brow, lip, the roll of the snout
     ln = np.maximum.reduce([P_.line([(.10, .02), (.32, .10), (.52, .15), (.72, .14), (.96, .13), (1.15, .17)], .030, taper=.6), P_.line([(.42, -.045), (.70, -.028), (1.0, -.020), (1.22, .0)], .030, taper=.3)])
     t.paint(PALE, ln).raise_(.010, ln)
@@ -233,14 +235,14 @@ on_head(dens(jaw.paint('#ffffff').brush(jaw_), 1.2), 'jaw')
 for q, n in SIDES:
     p, nn = HS.ray((q * .10, -.62, .165), (q * 1, -.42, .22))
     m.bone('eye' + n, HEAD0 + p, HEAD0 + p + nn * .1, 'head')
-    m.add(eye_(HEAD0 + p + nn * .006, nn, (q * .4, 1, .50), .105, .042), 'eye' + n)
+    m.add(eye_(HEAD0 + p + nn * .006, nn, (q * .4, 1, .62), .085, .030), 'eye' + n)
     for y, x, l, r in ((-1.13, .100, .210, .036), (-.95, .125, .120, .028), (-.80, .145, .105, .026), (-.66, .165, .090, .024)):
         on_head(tube([(q * x, y, -.02), (q * x * 1.05, y - .015, -.02 - l * .55), (q * x * .98, y + .025, -.02 - l)], [r, r * .8, .003], 8, 3, sharp=180).paint('#eef4f2').use('bone'))
     for y, x, l, r in ((-1.06, .072, .170, .032), (-.86, .105, .100, .026), (-.70, .130, .090, .024)):
         on_head(tube([(q * x, y, -.11), (q * x * 1.10, y - .01, -.11 + l * .55), (q * x * 1.04, y + .02, -.11 + l)], [r, r * .8, .003], 8, 3, sharp=180).paint('#eef4f2').use('bone'), 'jaw')
 
 # ---- horns like the stems of two ships: back, out, and rolled at the end
-hn = spline(np.array([(.200, -.22, .235), (.30, .06, .38), (.42, .40, .47), (.50, .74, .62), (.50, .98, .88), (.46, 1.00, 1.16), (.42, .84, 1.30), (.40, .69, 1.22), (.40, .74, 1.08)]), 5)
+hn = spline(np.array([(.170, -.22, .20), (.29, .02, .36), (.43, .32, .42), (.54, .60, .30), (.58, .72, .06), (.58, .58, -.14), (.60, .38, -.12), (.62, .32, .03)]), 5)
 hs = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(hn, axis=0), axis=1))])
 
 
@@ -249,15 +251,15 @@ def horn(t):
     a = np.arctan2(t.x, t.y)
     r = np.interp(s, [0, hs[-1]], [.115, .05])
     t.paint(t.ramp(s / hs[-1], [(0, IR1), (.25, IR2), (.6, ICE1), (1, ICE4)]))
-    for s0, h_ in ((.30, .10), (.98, .085)):
+    for s0, h_ in ((.34, .12),):
         belt(t, a * .105, s - s0, h_, 3, count=(2, 2 * pi * .105), line=.018, deep=.012)
-    v = t.stripes(s + .03 * np.cos(a), .16, .10) * smoothstep(s, 1.10, 1.2)
+    v = t.stripes(s + .03 * np.cos(a), .16, .10) * smoothstep(s, .55, .65)
     t.shade(.6, v, NIGHT).raise_(-.008, v)
     t.light(.25, np.exp(-((a - 0) / .5) ** 2), ICE4)
 
 
 for q, _ in SIDES:
-    g = tube(hn * [q, 1, 1], np.interp(hs / hs[-1], [0, .15, .7, .92, 1], [.150, .122, .080, .050, .034]), 18, 1, sharp=180).paint('#ffffff').use('bone').brush(horn)
+    g = tube(hn * [q, 1, 1], np.interp(hs / hs[-1], [0, .15, .7, .92, 1], [.185, .168, .115, .065, .030]), 18, 1, sharp=180).paint('#ffffff').use('bone').brush(horn)
     m.add(dens(g.move(*HEAD0), 1.3), 'head')
     BB = spline(np.array([(.235, -.52, -.05), (.36, -.52, -.24), (.40, -.38, -.52), (.33, -.30, -.82), (.38, -.42, -1.06)]), 4)      # a long lip thread on each side
     m.bone('barb1' + n if 0 else f'barb1{_}', HEAD0 + BB[0] * [q, 1, 1], HEAD0 + BB[8] * [q, 1, 1], 'head'); m.bone(f'barb2{_}', HEAD0 + BB[8] * [q, 1, 1], HEAD0 + BB[-1] * [q, 1, 1], f'barb1{_}')
@@ -296,7 +298,7 @@ def frame(p, t):
     return np.stack([np.cross(n, t), t, n], 1)
 
 
-S_JOIN = SB[16]                                                          # bones up to here follow the ring, the others the neck
+S_JOIN = SB[int(round((S_NECK - 2.4) / LEN * NB))]                                                          # bones up to here follow the ring, the others the neck
 KN = [i for i in range(NB) if SB[i] >= S_JOIN - 1e-6]
 REST = [at_s(s) for s in (S_JOIN, S_JOIN + (LEN - S_JOIN) * .33, S_JOIN + (LEN - S_JOIN) * .67, LEN)]
 tan_ = lambda s: unit(at_s(min(s + .05, LEN)) - at_s(max(s - .05, 0)))
@@ -335,7 +337,7 @@ def lay_out(slide, neck, head, lift=None):
             p = pt(SB[i]); t = unit(pt(min(SB[i] + .12, LEN)) - pt(max(SB[i] - .12, S_JOIN)))
             a.put(BN[i], p, Matrix((frame(p, t) @ FR0[i].T).tolist()).to_quaternion())
         h = np.asarray(head(f), float)
-        a.put('head', Q[-1], quat(tuple(h)), 1.22)
+        a.put('head', Q[-1], quat(tuple(h)), 1.5)
     return live
 
 
@@ -355,7 +357,7 @@ Z9 = (0,) * 9
 HD = (10, 0, 0)                                                          # it looks down on you
 X = effects(m, hit=(0, -6.1, 1.0), ward=(0, -2.35, 1.75), R=1.75, big=1.5, ice=7, flakes=7, mouth=MOUTH, L=2.3)
 m.stance({})
-S_FRONT = float(np.interp(-2 * pi, ang[::-1], np.interp(np.arange(15) * 14, np.arange(len(C)), D_)[::-1]))      # the place of the ring that lies in front
+S_FRONT = float(np.interp(-4 * pi, ang[::-1], np.interp(np.arange(22) * 14, np.arange(len(C)), D_)[::-1]))      # the place of the ring that lies in front
 if '--look' in sys.argv:
     for n, e in (('idle', dict(loop=True)), ('attack', dict(hit=5)), ('defend', dict(guard=(1, 9)))):
         play(n, 10, {0: {}}, 0, {0: Z9, 10: Z9}, {0: HD, 10: HD}, **e)
