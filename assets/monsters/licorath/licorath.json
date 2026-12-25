@@ -1,0 +1,58 @@
+{
+  "slug": "licorath",
+  "name": "Licorath, Ribbon Rake",
+  "deck": "Candy",
+  "role": "small",
+  "attribute": "DARK",
+  "type": "Warrior",
+  "level": 4,
+  "atk": 1700,
+  "defense": 1300,
+  "accent": "#ff8fc8",
+  "range": "melee",
+  "reach": 3.5,
+  "lore": "He owes a dance to every widow in the kingdom, and he is the reason for most of them. No one has ever found the end of his ribbon; several have felt it.",
+  "model": "licorath.glb",
+  "art": "licorath_art.png",
+  "tris": 92463,
+  "bones": 120,
+  "size": [
+    1.36,
+    1.64,
+    1.85
+  ],
+  "min": [
+    -0.89,
+    -0.82,
+    0.0
+  ],
+  "max": [
+    0.48,
+    0.82,
+    1.85
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.467,
+      "loop": false,
+      "hit": 1.133
+    },
+    "defend": {
+      "seconds": 2.267,
+      "loop": false,
+      "guard": [
+        0.533,
+        1.633
+      ]
+    },
+    "summon": {
+      "seconds": 2.067,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
