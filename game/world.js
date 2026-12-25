@@ -121,9 +121,14 @@ function dress(o, u, el, dark, slug) {
     // Veils and light go up in ash with the body when it falls (uFell); while it comes out of its card they are there from the first moment, as its entrance is made of them.
     o.material.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, u);
-      s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vAt;\nvoid main() {').replace('#include <project_vertex>', '#include <project_vertex>\nvAt = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-      s.fragmentShader = s.fragmentShader.replace('void main() {', `varying vec3 vAt; uniform float uFell, uTall, uFade;\n${NOISE}\nvoid main() { ${THIN}
-      if (uFell > 0. && uFell * 1.25 - (n3(vAt * 5.) * .6 + n3(vAt * 17.) * .25 + clamp(vAt.y / uTall, 0., 1.) * .3) > 0.) discard;`).replace('#include <color_fragment>', TAME);
+      s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vAt, vSide, vEye;\nvoid main() {').replace('#include <project_vertex>', `#include <project_vertex>\nvAt = (modelMatrix * vec4(transformed, 1.0)).xyz; vEye = mvPosition.xyz;
+#ifdef USE_SKINNING
+vSide = transformedNormal;
+#else
+vSide = mvPosition.xyz;
+#endif`);
+      s.fragmentShader = s.fragmentShader.replace('void main() {', `varying vec3 vAt, vSide, vEye; uniform float uFell, uTall, uFade;\n${NOISE}\nvoid main() { ${THIN}
+      if (uFell > 0. && uFell * 1.25 - (n3(vAt * 5.) * .6 + n3(vAt * 17.) * .25 + clamp(vAt.y / uTall, 0., 1.) * .3) > 0.) discard;`).replace('#include <color_fragment>', TAME + '\ndiffuseColor.a *= smoothstep(.04, .88, abs(dot(normalize(vSide), normalize(vEye)))); // clouds and light run out softly at their rim');
     };
     o.material.customProgramCacheKey = () => 'fx';
     o.renderOrder = 5; return;
@@ -1023,7 +1028,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
       const front = [block(m, stand), room_[1]], hide = (c) => { const [p, q] = front.map((x) => span(c, x)), [f, h] = p[4] < q[4] ? [p, q] : [q, p]; return Math.max(0, Math.min(f[2], h[2]) - Math.max(f[0], h[0])) * Math.max(0, Math.min(f[3], h[3]) - Math.max(f[1], h[1])) / Math.max(1e-4, (h[2] - h[0]) * (h[3] - h[1])); };
       const mid = end.clone().lerp(stand, 0.5), across = (c) => { const x = c.pos.x - mid.x, z = c.pos.z - mid.z; return Math.abs(x * dir.x + z * dir.z) / Math.hypot(x, z); }; // 0: both in profile, 1: one of them only from behind
       for (const y of [0.4, -0.4, 0.22, -0.22, 0.56, -0.56, ...(melee ? [] : [0.74, -0.74])]) for (const up of [0, 0.1]) { const o = lean_(y, (tall ? 0.74 : 0.6) + up), bad = (t ? hide(o) : 0) + 0.7 * across(o) + 0.25 * Math.abs(y) + 0.4 * up; if (bad < best - 0.02) { best = bad; c = o; } }
-      mode = 'close'; { const two = room_.map((q) => span(c, q)); for (const s of field.flat()) if (s?.m) { const o = span(c, block(s.m)); s.away = s !== A && s !== B && two.some((q) => o[4] < q[4] - 0.3 && Math.max(0, Math.min(q[2], o[2]) - Math.max(q[0], o[0])) * Math.max(0, Math.min(q[3], o[3]) - Math.max(q[1], o[1])) > 0.18 * (q[2] - q[0]) * (q[3] - q[1])); } } // only whoever really stands before them fades
+      mode = 'close'; { const spot_ = end.clone().addScaledVector(dir, -shield), two = [...room_, ...(t ? [[-1, 1].flatMap((v) => [0.3, 2].map((y) => spot_.clone().addScaledVector(V(c.pos.z - c.look.z, 0, c.look.x - c.pos.x).normalize(), v * 1.1).setY(y)))] : [])].map((q) => span(c, q)); /* the two, and the place where they meet */ for (const s of field.flat()) if (s?.m) { const o = span(c, block(s.m)); s.away = s !== A && s !== B && two.some((q) => o[4] < q[4] - 0.3 && Math.max(0, Math.min(q[2], o[2]) - Math.max(q[0], o[0])) * Math.max(0, Math.min(q[3], o[3]) - Math.max(q[1], o[1])) > 0.18 * (q[2] - q[0]) * (q[3] - q[1])); } } // only whoever really stands before them fades
       go(c, 3);
     }
     { const keep = 0.9 * k, ratio = Math.min(blowAt > reach - shield * 0.5 + 0.05 ? (reach - shield * 0.5 - keep) / (blowAt - keep) : 1, inside > reach - shield * 0.8 + 0.05 ? (reach - shield * 0.8 - keep) / (inside - keep) : 1); if (ratio < 1) m.bend = { dir, keep, ratio: Math.max(0.2, ratio) }; }
