@@ -12,22 +12,22 @@
   "lore": "The maze was built to hold it. Centuries later the walls still move out of its way, and every path they open leads under its maul.",
   "model": "gorrath.glb",
   "art": "gorrath_art.png",
-  "tris": 118436,
+  "tris": 115194,
   "bones": 85,
   "size": [
-    4.12,
-    2.8,
-    3.31
+    2.98,
+    2.62,
+    3.88
   ],
   "min": [
-    -2.65,
-    -1.8,
+    -1.51,
+    -1.63,
     -0.05
   ],
   "max": [
     1.47,
     1.0,
-    3.26
+    3.83
   ],
   "clips": {
     "idle": {
