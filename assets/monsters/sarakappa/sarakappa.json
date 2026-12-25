@@ -14,30 +14,30 @@
   "lore": "He challenges everyone who wants to cross, and he always bows first, for the water in his dish is polite as well. Bow back and he has already lost; most travellers remember this on the other bank.",
   "model": "sarakappa.glb",
   "art": "sarakappa_art.png",
-  "tris": 27514,
-  "bones": 29,
+  "tris": 30819,
+  "bones": 48,
   "size": [
-    1.37,
-    1.32,
-    1.7
+    2.07,
+    1.47,
+    2.44
   ],
   "min": [
-    -0.69,
-    -0.78,
+    -1.3,
+    -0.93,
     0.0
   ],
   "max": [
-    0.69,
+    0.76,
     0.54,
-    1.71
+    2.44
   ],
   "clips": {
     "idle": {
-      "seconds": 2.8,
+      "seconds": 3.0,
       "loop": true
     },
     "attack": {
-      "seconds": 2.333,
+      "seconds": 2.467,
       "loop": false,
       "hit": 1.2
     },
@@ -50,7 +50,7 @@
       ]
     },
     "summon": {
-      "seconds": 2.2,
+      "seconds": 2.333,
       "loop": false
     }
   },
