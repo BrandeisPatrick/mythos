@@ -201,5 +201,11 @@ the twenty places, `G.edge` the side of the platform, `G.ground` the land or sea
 - `G.tone` sets how light the floor is. The kit measures it and sets the lamps to match, so lamp strengths only matter relative to each other.
 - Nothing stands inside |x| < 10.5, |y| < 8.8, and nothing tall in front (y < -9) unless it is beyond |x| = 14 or behind the player's camera (y < -29); `far()` sees to that.
 - The low battle cameras look at the horizon from every side, so big, dark, hazy shapes (`G.haze`) belong all round at 25 to 40 metres.
-- Keep a ground under 2 MB and 60,000 triangles. Above 65,535 vertices the file grows by another 300 KB. `Geo.box` with `r=0` makes a plain block of twelve triangles for lights and small cubes.
+- Fights are filmed in the middle from 1 to 3 m above the floor, 7 to 11 m away: check the horizon there from both sides, and keep props out of a circle of 12 m.
+- `G.floor(places=False)` leaves out the framed places; `blender/floors.py` then paints wear, light and the deck's emblem over the slabs.
+- Keep a ground under 2 MB and near 60,000 triangles. `Geo.box` with `r=0` makes a plain block of twelve triangles for lights and small cubes. `tools/ground.mjs` packs the file at the end.
+- One or two things move on every ground, slowly, and stand still with reduced motion. Mark a shape with `G.add(..., move=dict(do=...))`: `turn` and `swing` (`at`, `axis`, `speed`: wheels, rings,
+  pendulums), `sway` (cloth, leaves; `Geo.mark` or `grid(t=)` says how loose each point is), `bob`, `pulse` (lamps), `crowd`. `G.flame`, `falls` and `crags(flow=)` make shapes of the part `live`, which the game
+  draws without a picture. `G.info['flow']` lets the land drift (`water`, `lava`, `mist`, `fog`). Every distinct move costs one draw call, so give things that belong together the same one. `game/life.js` does the rest.
+- `G.lift` raises shadows that would be nearly black: `prop=(0.05, 0.6)` brightens everything darker than 0.05.
 - `clockwork`, `candy` and `arcade` in `blender/grounds/` are examples of themes in their own file.

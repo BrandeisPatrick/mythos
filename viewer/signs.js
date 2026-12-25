@@ -20,14 +20,15 @@ const WAY = {
 const node = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 
 // The same as plain pieces, for painting them on the cards of the 3D table: [{ word | sign, text, them }].
-export const pieces = (s, deck) => [...lineOf(s, deck).split('|')[0].matchAll(TOKEN)].map(([, words, sign, tail, mark]) => ({ sign, text: (words ?? tail).replace('#', s.n).replace('-', '−'), them: !!mark }));
+const cutUp = (line, n) => [...line.matchAll(TOKEN)].map(([, words, sign, tail, mark]) => ({ sign, text: (words ?? tail).replace('#', n).replace(/-(?=\d)/, '−'), them: !!mark }));
+export const pieces = (s, deck) => cutUp(lineOf(s, deck).split('|')[0], s.n), monsterPieces = (slug) => { const f = effectSign(slug); return f ? cutUp(f.line, f.n) : []; };
 const TOKEN = /(?:"([^"]+)"|([a-z]+)([^\s!]*))(!?)/g, lineOf = (s, deck) => s.kind === 'way' ? WAY[deck] : s.kind === 'sign' ? SIGN[deck] : SAY[s.kind];
 
 // A row of them. say: the sentence it stands for.
 export function signs(line, n = '', say = '') {
   const row = node('span', 'fx');
   for (const [, words, name, tail, mark] of line.matchAll(TOKEN)) {
-    const e = node('span', words ? 'w' : `s ${name}`, (words ?? tail).replace('#', n).replace('-', '−'));
+    const e = node('span', words ? 'w' : `s ${name}`, (words ?? tail).replace('#', n).replace(/-(?=\d)/, '−'));
     if (name) e.style.setProperty('--m', `var(--i-${name})`);
     if (mark) e.classList.add('them');
     row.append(e);

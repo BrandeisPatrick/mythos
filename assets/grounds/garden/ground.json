@@ -18,11 +18,11 @@
  ],
  "specks": {
   "n": 130,
-  "color": "#fff6b8",
+  "color": "#ffd4dc",
   "light": 0.9,
-  "speed": 0.2,
-  "size": 0.075,
-  "sway": 1.2
+  "speed": -0.3,
+  "size": 0.1,
+  "sway": 1.5
  },
  "sun": {
   "from": [
@@ -33,5 +33,9 @@
   "color": "#fff2d0",
   "power": 3.42
  },
- "tris": 63988
+ "haze": [
+  "#8cb478",
+  0.6
+ ],
+ "tris": 62252
 }
