@@ -93,7 +93,7 @@ const FRAGMENT = `
 // The picture of the skin, cleaned while it is drawn: what differs only a little from its surroundings is grain and goes, what differs much is a drawn motif and stays sharp.
 const CLEAN = `
   #ifdef USE_MAP
-  { vec3 sharp = sqrt(texture2D(map, vMapUv).rgb), soft = sqrt(texture2D(map, vMapUv, 2.4).rgb), d = sharp - soft; float far = max(abs(d.r), max(abs(d.g), abs(d.b))); sharp = soft + d * mix(.25, 1., smoothstep(.05, .17, far)); diffuseColor.rgb *= sharp * sharp; }
+  { vec3 sharp = sqrt(texture2D(map, vMapUv).rgb), soft = sqrt(texture2D(map, vMapUv, 3.).rgb), d = sharp - soft; float far = max(abs(d.r), max(abs(d.g), abs(d.b))); sharp = soft + d * mix(.12, 1., smoothstep(.09, .24, far)); diffuseColor.rgb *= sharp * sharp; }
   #endif
 `;
 const SAMPLE = `
@@ -110,8 +110,8 @@ const FILM = (kind) => `{
   paint = mix(paint, paint * 1.22 + .035, smoothstep(.2, .5, bend * open) * .55 * (.4 + .6 * fine));                 // edges caught by the light
   paint = paint * .95 + .006 + (1. - fine) * (sqrt(paint) * .035 + paint * .06);                                 // seen small a body needs to be lighter                                   // black is never quite black, white leaves room for a highlight
   // the shape for light and shade is a broad one: the body, not every dent
-  vec3 n = normalize(form + normal * mix(.12, .3, fine)), crisp = normalize(form * .35 + normal);
-  float d = dot(n, L) - hollow * .5 + tone * .05 - .07, w = max(vShine.z, fwidth(d) * 1.4), sunny = smoothstep(.25, .75, sunlit);
+  vec3 n = normalize(form + normal * mix(.1, .2, fine)), crisp = normalize(form * .35 + normal);
+  float d = dot(n, L) - hollow * .5 + tone * .03 - .2, w = max(vShine.z, fwidth(d) * 1.4), sunny = smoothstep(.25, .75, sunlit);
   float light = smoothstep(-w, w, d) * mix(1. - .8 * fine, 1., sunny), more = smoothstep(.62 - w, .62 + w * 1.5, d) * light, deep = smoothstep(.36, .56, hollow + (1. - light) * max(-d, 0.) * .4);
   vec3 dusk = shaded(paint, vTint.rgb * uDusk), lit = paint * uLit, film;${kind === 'metal' ? `
   float gold = smoothstep(.12, .4, (paint.r - paint.b) / max(top(paint), .05)); dusk = mix(dusk, paint * vec3(.62, .3, .2) * uDusk, gold); // gold and copper turn to a burnt orange, never to olive` : ''}
