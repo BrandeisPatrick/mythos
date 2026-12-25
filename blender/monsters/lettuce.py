@@ -4,7 +4,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from diner import *
 
-m = Stack('lettuce', 'Crisp Lettuce', [(salad_(), dict(up=.10)), (salad_(4, 9), dict(turn=38, up=-.10))], pivot=.1, role='normal', attribute='EARTH', type='Food', level=2, atk=700, defense=1300, accent='#a8d84a', range='melee', reach=3.0,
+m = Stack('lettuce', 'Crisp Lettuce', [(salad_(), dict(up=.10)), (salad_(4, 9), dict(turn=38, up=-.10))], pivot=.1, role='small', attribute='EARTH', type='Food', level=2, atk=900, defense=1500, accent='#a8d84a', range='melee', reach=3.0,
           lore='Picked behind the kitchen with the dew still on it, and it snaps when you break it.')
 m.stance({b: tuple(np.array((d[1], -d[0], 0)) * (20, 46)[i]) for i, l in enumerate(m.L) for b, d in l['flaps']})      # an open head: the outer leaves lean out, the inner ones stand
 W = 2 * math.pi / 96

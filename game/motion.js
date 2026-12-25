@@ -18,6 +18,7 @@ const LOOSE = [
   [/^(pec2|dors\d|fluke[U]?|fin|lobe|fan\d?|tfan\d?)$/, 3.2, 0.32, 0.2, 0.02],
   [/^(hair|mane|beard|crest|wattle|whl|whr|wisk|lick|mantle)\d?$|^(tuft|man)\d_\d+$|^(plume|low[23])$/, 2.7, 0.3, 0.28, 0.035],
   [/^ear$/, 4.6, 0.28, 0.34, 0], [/^(jaw|jw|jaw[CLR])$/, 6, 0.42, 0.09, 0],
+  [/^(cheese|salad)\d_\d$/, 2.4, 0.26, 0.22, 0.02], // what hangs over the edge of a dish
   [/^(pt|ray)\d+_\d+$|^(petal|leaf)\d+$|^leafa$/, 3.6, 0.32, 0.13, 0.018], [/^(cane\d+|twig\d)$/, 1.5, 0.3, 0.05, 0.014],
   [/^(arm|thread)\d+_\d+$|^tong(ue)?\d?$|^trunk[1-4]$/, 2, 0.36, 0.24, 0.05], [/^(link\d|weight|clapper|lamp)$/, 1.7, 0.2, 0.3, 0], [/^(flame|wisp)$/, 2.6, 0.32, 0.28, 0.06],
 ];
@@ -28,6 +29,9 @@ const OWN = { pavorion: [/^rib\d$/, 3, 0.34, 0.16, 0.02], drakhavn: [/^w[12]$/, 
 const CARRIES = /^(hips|root|rig|body|base|rump|loin|croup|withers|hop|pack|core|hull)$/; // what legs hang on besides the trunk
 // How much a deck gives way: flesh and cloth wholly, machines hardly (they only take a recoil), and which loose parts a machine has at all.
 const SOFT = { Fish: 0.62, Tech: 0.3, Starship: 0.3, Racer: 0.3, Trooper: 0.35, Clockwork: 0.35, Topology: 0.5, Pixel: 0.45, Puppet: 0.75 }, HARD = new Set(['Tech', 'Starship', 'Racer', 'Trooper', 'Clockwork']), STILL = /^(cape|thread|arm\d+_\d|tail\d|lobe|jaw)/;
+// Dishes: layers that lie on one another, each on a bone of its own; and how much a soft body quivers (1: a bun, less: cake).
+const LAYER = /^(low|meat|cheese|salad|tomato|fish|top|crown)\d$/, CAKE = { macarella: 0.6, cupalier: 0.45, crostaceus: 0.5, confectra: 0.5, rouladon: 0.7, krullor: 0.6, torteron: 0.4, clubossus: 0.8, submoray: 0.5, emmentail: 0.4, mantamelt: 0.4 };
+const ARM = /^(upper|arm1|uarm|up|warm)$/; // hangs down when its owner falls
 const PART = /_\d+$/; // the Pixel deck: single blocks that sit on a bone, they must not come loose from it
 const TAU = Math.PI * 2, clamp = (x, a, b) => (x < a ? a : x > b ? b : x), wrap = (a) => { a %= TAU; return a > Math.PI ? a - TAU : a < -Math.PI ? a + TAU : a; };
 const bare = (n) => n.replace(/([a-z\d])[LR]$/, '$1').replace(/^([a-z]+\d*)[LR](_\d+)$/, '$1$2');
@@ -67,12 +71,17 @@ export function rig(gltf, card, body) {
   const need = new Set(), add = (b) => { for (let x = b; x && x !== body; x = x.parent) need.add(x); }, kind = new Map();
   for (const b of bones) { if (trunk(b) && b !== heart) kind.set(b, 'trunk'); else { const l = loose(b); if (l && !legs.some((g) => g.includes(b))) kind.set(b, l); } } kind.set(heart, 'heart');
   if (mode === 'float') for (const b of props) if (/^(blade|sword)/.test(b.name)) kind.set(b, 'near'); // its sword, its lamp: floats along
+  // The layers of a dish, from the lowest up; the lowest stays where it lies.
+  const layers = deck === 'Kitchen' ? kids(heart).filter((b) => LAYER.test(bare(b.name))).sort((a, b) => a.position.y - b.position.y) : [], jelly = layers.length || (deck === 'Kitchen' && kids(heart).some((b) => /^block\d$/.test(b.name))) ? 1 : CAKE[card.slug] ?? 0;
+  layers.forEach((b, i) => { if (i) kind.set(b, 'layer'); }); for (const b of bones) if (!kind.has(b) && /[LR]$/.test(b.name) && ARM.test(bare(b.name)) && kids(b).length && !legs.some((l) => l.includes(b))) kind.set(b, 'arm');
   for (const b of kind.keys()) add(b); for (const l of legs) l.forEach(add);
   const order = []; body.traverse((o) => { if (need.has(o)) order.push(o); }); const at = new Map(order.map((o, i) => [o, i])), depth = (b) => { let n = 0; for (let x = b.parent; x && x !== body; x = x.parent) if (kind.get(x) === 'trunk') n++; return n; }, chain = (b) => { let n = 0; for (let x = b.parent; x && x !== body && Array.isArray(kind.get(x)) && kind.get(x) === kind.get(b); x = x.parent) n++; return n; };
   const deep = Math.max(1, ...order.map((b) => (kind.get(b) === 'trunk' ? depth(b) + 1 : 0)));
   const nodes = order.map((b, i) => {
     const q = kind.get(b), n = { name: b.name, up: b.parent === body ? -1 : at.get(b.parent), kind: 0, leg: -1, c: false }; if (!q) return n;
     if (q === 'heart') n.kind = 1; else if (q === 'near') n.kind = 4;
+    else if (q === 'layer') { const i = layers.indexOf(b); n.kind = 5; n.high = i / Math.max(1, layers.length - 1); n.top = i === layers.length - 1; }
+    else if (q === 'arm') { const t = kids(b)[0].position; n.kind = 6; n.tip = [t.x, t.y, t.z]; }
     else if (q === 'trunk') { const d = depth(b); n.kind = 2; n.d = d; n.head = HEAD.test(bare(b.name)); n.chest = bare(b.name) === 'chest' || (!!pile && d === 0); n.share = (n.head ? 1.5 : 1) / (deep + 0.5) * (pile ? 0.65 : 1); n.rate = Math.max(8.5, 15 - 7 * d / deep); }
     else {
       let long = chain(b) + 1; for (let x = b; (x = kids(x).find((y) => kind.get(y) === q)); ) long++; const j = chain(b), next = kids(b), far_ = far.get(b.name) ?? 0; n.kind = 3; n.f = q[1] * (1 - 0.06 * Math.min(j, 5)); n.z = q[2]; n.max = q[3] * (deck === 'Topology' || deck === 'Pixel' ? 0.6 : 1) * (low.get(b.name) < 0 && q[3] > 0.2 ? 0.6 : 1) * Math.min(1, (deck === 'Fish' ? 2 : 3) / long) * (hard ? 0.6 : 1); n.wind = q[4]; n.j = j;
@@ -82,10 +91,11 @@ export function rig(gltf, card, body) {
     return n;
   });
   legs.forEach((l, i) => { const [a, b, c] = l.map((x) => at.get(x)); nodes[a].leg = i; for (let x = c; x >= 0; x = nodes[x].up) nodes[x].c = true; l.at_ = [a, b, c]; });
+  const lands = arrival(gltf, mixer, heart, body);
   mixer.stopAllAction(); mixer.uncacheRoot(body); body.updateMatrixWorld(true);
   const quads = legs.some((l) => { for (let x = nodes[l.at_[0]].up; x >= 0; x = nodes[x].up) if (nodes[x].kind === 2) return true; return false; });
   for (const n of nodes) if (n.kind === 2 && n.c) n.share *= 0.3; // a chest that stands on legs of its own cannot give way much
-  return (gltf.rig_ = { nodes, deep, legs: legs.map((l) => l.at_), mode, heart: at.get(heart), size: Math.min(tall, 4.5), quads, gown: tops.some((b) => /^gown/.test(b.name)), hard, soft: SOFT[deck] ?? 1, clips: curves(gltf, card), living: !hard && deck !== 'Topology' && deck !== 'Kitchen' && deck !== 'Pixel', tall });
+  return (gltf.rig_ = { nodes, deep, legs: legs.map((l) => l.at_), mode, heart: at.get(heart), size: Math.min(tall, 4.5), quads, gown: tops.some((b) => /^gown/.test(b.name)), hard, soft: SOFT[deck] ?? 1, clips: { ...curves(gltf, card), summon: lands }, jelly, living: !hard && deck !== 'Topology' && deck !== 'Kitchen' && deck !== 'Pixel', tall });
 }
 
 // ---- time: which moment of a clip is shown at which moment. Every clip is a chain of even pushes, as fast at its end as at its start; so the wind-up is stretched
@@ -97,6 +107,21 @@ function curves(gltf, card) {
   let top = n - 1; for (let i = Math.max(1, n - 11); i <= n; i++) if (fast[i] > fast[top]) top = i; let p = top; while (p > 1 && fast[p] > fast[top] * 0.22 && (n - p) * step < 0.42) p--;
   const P = Math.min((p - 1) * step, H - 0.1); return P > 0.15 ? { attack: { H, P, E: clip.duration } } : { attack: { H, P: 0, E: clip.duration } };
 }
+// When a monster has come to stand in its entrance: { T, E, falls }. falls: it came down from above.
+function arrival(gltf, mixer, heart, body) {
+  const clip = gltf.animations.find((c) => c.name === 'summon'); if (!clip) return null; mixer.stopAllAction(); const a = mixer.clipAction(clip).play(), y = [], E = clip.duration, step = 0.1;
+  for (let t = 0; t < E; t += step) { a.time = t; mixer.update(0); heart.updateWorldMatrix(true, false); y.push(heart.matrixWorld.elements[13]); }
+  const end = y.at(-1), drop = y[0] - end; let i = 0; if (drop > 0.8) { while (i < y.length - 1 && y[i] > end + drop * 0.12) i++; } else { i = y.length - 1; while (i > 0 && Math.abs(y[i] - end) < 0.12) i--; i++; }
+  return { T: clamp(i * step, 0.5, E - 0.5), E, falls: drop > 0.8 };
+}
+// The entrance of a great one: it hangs in the air for a moment, comes down ever faster, and its weight is there. The landing never comes before its body is whole.
+const landing = (c) => clamp(c.T, 1.05, Math.max(1.05, c.E - 0.75));
+function comes(c, t) {
+  const L = landing(c); if (t >= L) return c.T + (c.E - c.T) * ((t - L) / Math.max(0.01, c.E - L)); if (!c.falls) return t * c.T / L;
+  const h = L - 0.42, S = c.T * 0.16; return t < h ? S * (1 - (1 - t / h) ** 2) : S + (c.T - S) * ((t - h) / 0.42) ** 1.9;
+}
+const lifted = (c, t) => { const L = landing(c), u = t - (L - 0.55); if (c.falls || u <= 0 || t >= L) return 0; if (u < 0.3) return smooth_(u / 0.3); return u < 0.42 ? 1 : 1 - ((u - 0.42) / 0.13) ** 2; }; // who comes out of the ground rises a little too far and then sets down
+const smooth_ = (x) => x * x * (3 - 2 * x);
 function shown(c, t, speed) {
   const { H, P, E } = c;
   if (t < H) { if (!P) return t; const d = Math.min(H - P, Math.max(0.12 * speed, (H - P) * 0.55)), s = H - d; if (t < s) { const u = 1 - t / s; return P * (1 - u ** 1.35); } return P + (H - P) * ((t - s) / d) ** 1.45; }
@@ -119,9 +144,9 @@ const spring = (w, z, dt) => { const e = Math.exp(-z * w * dt), q = w * Math.sqr
 // ---- one monster
 // m: { root, mixer, clips, now, k }. level: 0 only the time of its clips (weak devices, or so far away that nobody sees more), 1 the body, 2 also what is loose.
 export function move(m, plan, body) {
-  const { nodes, legs, mode, heart, soft, hard, size, clips, living } = plan, N = nodes.length, k = m.k, all = new Map(); body.traverse((x) => { if (!all.has(x.name)) all.set(x.name, x); }); const bones = nodes.map((n) => all.get(n.name));
+  const { nodes, legs, mode, heart, soft, hard, size, clips, living, jelly } = plan, N = nodes.length, k = m.k, all = new Map(); body.traverse((x) => { if (!all.has(x.name)) all.set(x.name, x); }); const bones = nodes.map((n) => all.get(n.name));
   const F = (n) => new Float64Array(N * n), base = F(4), L = F(4), Q = F(4), P = F(3), S = F(1), cQ = F(4), cP = F(3), o = F(3), ov = F(3), was = F(3), wv = F(3), lag = F(4), lagv = F(4), done = new Uint8Array(N), phase = Float64Array.from(nodes, (n) => (n.j ?? 0) * -0.7 + (n.name.charCodeAt(n.name.length - 1) % 7) * 0.35);
-  let held = false, fresh = true, last = null, clock = Math.random() * 50, tight = 0, chest = nodes.findIndex((n) => n.chest), wide = 1; if (plan.quads) chest = -1;
+  let held = false, fresh = true, landed = true, lift = 0, down = -1, blowX = 0, blowZ = 0, blowAt = -9, quiver = 3 + Math.random() * 6, last = null, clock = Math.random() * 50, tight = 0, chest = nodes.findIndex((n) => n.chest), wide = 1; if (plan.quads) chest = -1;
   const at = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, yaw: 0, w: 0, hy: 0, hv: 0 }, tilt = new Float64Array(6), short = [0, 0, 0], press = [0, 0], pace = 0.9 + Math.random() * 0.22, breath = (2.05 - Math.min(size, 4.5) * 0.17) * (0.93 + Math.random() * 0.14);
   // What it does while it waits, each in its own time: [place, speed, goal]
   const weight = [0, 0, 0], look = [0, 0, 0], nod = [0, 0, 0]; let side = Math.random() < 0.5 ? 1 : -1, nextWeight = Math.random() * 4, nextLook = 3 + Math.random() * 9, glance = 0, until = 0, shake = -1, rest = 0;
@@ -129,18 +154,23 @@ export function move(m, plan, body) {
   const heads = nodes.filter((n) => n.head).length, necks = nodes.filter((n) => n.kind === 2 && !n.head && /neck|nape|side|^n[ab]?\d|rise/.test(n.name)).length;
 
   function back() { if (!held) return; held = false; for (let i = 0, j = 0; i < N; i++, j += 4) if (nodes[i].kind || done[i]) { const q = bones[i].quaternion; q._x = base[j]; q._y = base[j + 1]; q._z = base[j + 2]; q._w = base[j + 3]; } bones[heart].position.set(home[0], home[1], home[2]); if (chest >= 0) bones[chest].scale.setScalar(wide); for (const i of near) bones[i].position.set(o0[i * 3], o0[i * 3 + 1], o0[i * 3 + 2]); }
-  const home = [0, 0, 0], o0 = F(3), near = nodes.flatMap((n, i) => (n.kind === 4 ? [i] : []));
+  const home = [0, 0, 0], o0 = F(3), near = nodes.flatMap((n, i) => (n.kind === 4 || n.kind === 5 ? [i] : []));
   const run = m.mixer.update.bind(m.mixer); m.mixer.update = (dt) => { back(); return run(dt); }; // the clips always find the bones as they left them
 
+  const R_ = m.root.rotation, foot = body.position.y, set = (y) => { lift = y; body.position.y = foot + y; };
   return {
-    level: 2, gaze: null, plan,
+    level: 2, gaze: null, plan, onland: null, // onland: called when a great one sets down in its entrance
+    begin(a) { last = null; if (a.getClip().name === 'summon') { landed = m.rank !== 'ace' || !clips.summon; } else { landed = true; set(0); } },
+    // It is destroyed and falls the way the blow went. How long it may take is up to the caller. False: too far away, nothing is shown.
+    fall() { if (this.level < 1) return false; if (clock - blowAt > 1.2) { blowX = -Math.sin(m.root.rotation.y); blowZ = -Math.cos(m.root.rotation.y); } down = 0; return true; },
     // A blow or a push: x, z the way it goes, how: 1 for an ordinary one. head: how much of it whips on in the head.
-    push(x, z, how = 1) { const l = Math.hypot(x, z) || 1, g = how / l; for (let i = 0; i < N; i++) { const n = nodes[i]; if (n.kind === 2) { const s = g * 11 * n.share * soft * (n.head ? 1.25 : 1); ov[i * 3] += z * s; ov[i * 3 + 2] -= x * s; ov[i * 3 + 1] += (n.head ? 0.5 : 0.25) * s * side; } else if (n.kind === 3) { const s = g * 2.2 * Math.sqrt(k); ov[i * 3] += x * s; ov[i * 3 + 1] += 0.35 * Math.abs(s); ov[i * 3 + 2] += z * s; } } tilt[3] += z * g * 2.6 * soft; tilt[5] -= x * g * 2.6 * soft; if (!hard) press[1] -= 0.75 * Math.abs(how); side = -side; },
+    push(x, z, how = 1) { blowX = x; blowZ = z; blowAt = clock; const l = Math.hypot(x, z) || 1, g = how / l; for (let i = 0; i < N; i++) { const n = nodes[i]; if (n.kind === 2) { const s = g * 11 * n.share * soft * (n.head ? 1.25 : 1); ov[i * 3] += z * s; ov[i * 3 + 2] -= x * s; ov[i * 3 + 1] += (n.head ? 0.5 : 0.25) * s * side; } else if (n.kind === 3) { const s = g * 2.2 * Math.sqrt(k); ov[i * 3] += x * s; ov[i * 3 + 1] += 0.35 * Math.abs(s); ov[i * 3 + 2] += z * s; } } tilt[3] += z * g * 2.6 * soft; tilt[5] -= x * g * 2.6 * soft; if (!hard) press[1] -= (0.75 + jelly * 0.45) * Math.abs(how); side = -side; },
     squeeze(v) { if (!hard) press[1] += v; },
     forget() { fresh = true; },
     before(dt) { // the time of the clip
       const a = m.now; if (!a) return; const name = a.getClip().name; if (a !== last) { last = a; a.at_ = a.time; a.sp_ = clamp(m.mixer.timeScale || 1, 0.6, 2.2); }
       if (name === 'attack' && clips.attack) { const c = clips.attack, sp = m.mixer.timeScale || 1, t = a.at_ + dt * sp; if (a.at_ < c.E && dt > 0 && sp > 0) { a.timeScale = Math.max(0, shown(c, Math.min(t, c.E), a.sp_) - a.time) / (dt * sp); a._effectiveTimeScale = a.timeScale; } a.at_ = t; const u = t - c.H; tight = u > -0.2 && u < 0.04 ? 1 : 0; }
+      else if (name === 'summon' && !landed) { const c = clips.summon, t = a.at_ + dt * (m.mixer.timeScale || 1); if (dt > 0) a.timeScale = a._effectiveTimeScale = Math.max(0, comes(c, Math.min(t, c.E)) - a.time) / (dt * (m.mixer.timeScale || 1)); a.at_ = t; set(lifted(c, t) * Math.min(0.34, m.tall * 0.09)); tight = 0; if (t >= landing(c)) { landed = true; set(0); a.timeScale = (c.E - c.T) / Math.max(0.1, c.E - landing(c)); if (this.level > 0) { press[1] -= hard ? 0 : 0.95 + jelly * 0.4; tilt[3] += Math.cos(R_.y) * 0.5 * soft; tilt[5] -= Math.sin(R_.y) * 0.5 * soft; } this.onland?.(); } }
       else { tight = 0; if (name === 'idle' || name === 'stance') a.timeScale = a._effectiveTimeScale = pace; }
     },
     after(dt) {
@@ -151,9 +181,11 @@ export function move(m, plan, body) {
       const jump = fresh, vx = (rp.x - at.x) / dt, vy = (rp.y - at.y) / dt, vz = (rp.z - at.z) / dt, w = wrap(yaw - at.yaw) / dt, dx = clamp(vx - at.vx, -14, 14), dz = clamp(vz - at.vz, -14, 14), dw = clamp(w - at.w, -9, 9); at.x = rp.x; at.y = rp.y; at.z = rp.z; at.vx = vx; at.vy = vy; at.vz = vz; at.yaw = yaw; at.w = w; fresh = false;
 
       // pressed together when it lands, takes off or is hit, and long again after it: five parts in a hundred at most
-      spring(hard ? 24 : 17 - size, 0.34, dt); { const p = press[0], v = press[1]; press[0] = clamp(A_ * p + B_ * v, -0.055, 0.045); press[1] = C_ * p + D_ * v; }
-      { const b = chest >= 0 || !living ? 0 : Math.sin(clock * breath) * 0.012 * rest, y = 1 + press[0] + b, x = 1 / Math.sqrt(y); R.scale.set(x, y, x); }
+      if (jelly && idle && clock > quiver) { quiver = clock + 5 + Math.random() * 7; press[1] -= 0.3 * jelly; } // now and then a soft body quivers
+      spring(hard ? 24 : jelly ? 15 - size : 17 - size, jelly ? 0.34 - 0.14 * jelly : 0.34, dt); { const p = press[0], v = press[1]; press[0] = clamp(A_ * p + B_ * v, -0.055 - 0.04 * jelly, 0.045 + 0.02 * jelly); press[1] = C_ * p + D_ * v; }
+      { const b = chest >= 0 || !living ? 0 : Math.sin(clock * breath) * 0.012 * rest, y = 1 + press[0] + b - (down >= 0 && !hard && mode === 'stands' ? 0.16 * Math.min(1, down / 0.5) ** 2 : 0), x = 1 / Math.sqrt(y); R.scale.set(x, y, x); }
       if (this.level < 1) return;
+      if (down >= 0) down += dt; const sag = down < 0 ? 0 : Math.min(1, down / 0.38) ** 1.7, bl = Math.hypot(blowX, blowZ) || 1, bx_ = blowZ / bl, bz_ = -blowX / bl; // about this line it falls over
 
       // while it waits: from one leg to the other, a look about, now and then a shake of the head
       if (living) {
@@ -175,7 +207,7 @@ export function move(m, plan, body) {
       const Hz = mode === 'float' ? Math.sin(clock * breath * 0.61) * size * k * 0.012 * rest : 0, side_ = mode === 'float' ? Math.sin(clock * breath * 0.37 + 1) * size * k * 0.012 * rest : 0;
       for (let i = 0, j = 0, t = 0; i < N; i++, j += 4, t += 3) {
         const n = nodes[i], b = bones[i], u = n.up, p = b.position; let qx, qy, qz, qw, px, py, pz, s;
-        if (u < 0) { qx = r._x; qy = r._y; qz = r._z; qw = r._w; px = rp.x; py = rp.y; pz = rp.z; s = k; } else { const e = u * 4, f = u * 3; qx = Q[e]; qy = Q[e + 1]; qz = Q[e + 2]; qw = Q[e + 3]; px = P[f]; py = P[f + 1]; pz = P[f + 2]; s = S[u]; }
+        if (u < 0) { qx = r._x; qy = r._y; qz = r._z; qw = r._w; px = rp.x; py = rp.y + lift; pz = rp.z; s = k; } else { const e = u * 4, f = u * 3; qx = Q[e]; qy = Q[e + 1]; qz = Q[e + 2]; qw = Q[e + 3]; px = P[f]; py = P[f + 1]; pz = P[f + 2]; s = S[u]; }
         S[i] = s * b.scale.x;
         if (n.c) { if (u < 0) { mul(qx, qy, qz, qw, base[j], base[j + 1], base[j + 2], base[j + 3]); spin(qx, qy, qz, qw, p.x * s, p.y * s, p.z * s); cP[t] = px + cx; cP[t + 1] = py + cy; cP[t + 2] = pz + cz; } else { const e = u * 4, f = u * 3; mul(cQ[e], cQ[e + 1], cQ[e + 2], cQ[e + 3], base[j], base[j + 1], base[j + 2], base[j + 3]); spin(cQ[e], cQ[e + 1], cQ[e + 2], cQ[e + 3], p.x * s, p.y * s, p.z * s); cP[t] = cP[f] + cx; cP[t + 1] = cP[f + 1] + cy; cP[t + 2] = cP[f + 2] + cz; } cQ[j] = ax; cQ[j + 1] = ay; cQ[j + 2] = az; cQ[j + 3] = aw; }
         if (done[i]) continue; // a knee or a foot: its hip has seen to it
@@ -190,13 +222,20 @@ export function move(m, plan, body) {
           for (let q = t; q < t + 3; q++) { const d = o[q], v = ov[q]; o[q] = clamp(A_ * d + B_ * v, -lim, lim); ov[q] = C_ * d + D_ * v; }
           let ex = o[t], ey = o[t + 1], ez = o[t + 2]; const roll = n.head ? shook : -sway * 0.075 / plan.deep, pitch = lungs * (n.head ? 0.03 : n.chest ? -0.045 : 0) + (n.head ? dip : 0); // to the side about its line of sight, up and down across it
           ex += fx * roll + fz * pitch; ez += fz * roll - fx * pitch; ey += n.head ? see * (necks ? 0.55 : 0.85) : necks && /neck|nape|side|^n[ab]?\d|rise/.test(n.name) ? see * 0.4 / Math.max(1, necks / Math.max(1, heads)) : 0;
+          if (down >= 0) { const g = Math.min(1, Math.max(0, down - 0.03 * n.d) / 0.38), f = g * g * n.share * (hard ? 0.5 : 1.25); ex += bx_ * f; ez += bz_ * f; } // one after the other, the head last
           turnBy(ex, ey, ez); mul(ax, ay, az, aw, bx, by, bz, bw);
         } else if (i === heart) { // the hips or the whole body
-          mul(qx, qy, qz, qw, L[j], L[j + 1], L[j + 2], L[j + 3]); const bx = ax, by = ay, bz = az, bw = aw; let ex = tilt[0], ez = tilt[2]; const roll = mode === 'legs' ? sway * 0.058 : mode === 'float' && living ? sway * 0.035 : 0; ex += fx * roll; ez += fz * roll;
+          mul(qx, qy, qz, qw, L[j], L[j + 1], L[j + 2], L[j + 3]); const bx = ax, by = ay, bz = az, bw = aw; let ex = tilt[0], ez = tilt[2]; if (sag) { const f = sag * (hard ? 0.3 : mode === 'legs' ? 0.62 : mode === 'float' ? 0.6 : mode === 'hung' ? 0 : 0.2); ex += bx_ * f; ez += bz_ * f; Y -= sag * Math.max(0, Y - rp.y) * (mode === 'legs' ? 0.5 : mode === 'float' ? 0.5 : 0); } const roll = mode === 'legs' ? sway * 0.058 : mode === 'float' && living ? sway * 0.035 : 0; ex += fx * roll; ez += fz * roll;
           X += fz * (shift + side_); Z -= fx * (shift + side_); Y += sink + Hz; if (mode === 'legs') { X += short[0]; Y += short[1]; Z += short[2]; const e = Math.exp(-9 * dt); short[0] *= e; short[1] *= e; short[2] *= e; } turnBy(ex, 0, ez); mul(ax, ay, az, aw, bx, by, bz, bw);
           { const v = (Y - (Number.isFinite(at.hv) ? at.hy : Y)) / dt, a = Number.isFinite(at.hv) ? v - at.hv : 0; at.hy = Y; at.hv = v; if (!hard) press[1] -= clamp(a, -8, 8) * 0.062; } // its own weight presses it together
         } else if (n.kind === 4) { // floats beside it
           mul(qx, qy, qz, qw, L[j], L[j + 1], L[j + 2], L[j + 3]); const bx = ax, by = ay, bz = az, bw = aw; pull(t, X, Y, Z, dt, 7.5 * (1 + tight * 2), 0.42, 0.3 * k * soft, 1, 0.3); X += o[t]; Y += o[t + 1]; Z += o[t + 2]; ax = bx; ay = by; az = bz; aw = bw;
+        } else if (n.kind === 5) { // a layer of a dish: the higher it lies, the later it comes; it slides and tips a little and never sinks into the one below
+          mul(qx, qy, qz, qw, L[j], L[j + 1], L[j + 2], L[j + 3]); const bx = ax, by = ay, bz = az, bw = aw, max = (0.03 + 0.075 * n.high) * k; pull(t, X, Y, Z, dt, (3.1 - 0.9 * n.high) * TAU, 0.24, max, 0.45, 0.25); X += o[t]; Y += Math.max(0, o[t + 1]) * 0.5; Z += o[t + 2];
+          const f = (n.top ? 1.5 : 0.7) / k; let ex = o[t + 2] * f, ez = -o[t] * f; if (n.top) { ex += fz * press[0] * 1.1; ez -= fx * press[0] * 1.1; } if (sag) { const g = Math.min(1, Math.max(0, down - 0.06 * (1 - n.high)) / 0.4) ** 1.7 * n.high; X -= bz_ * g * 0.75 * k; Z += bx_ * g * 0.75 * k; Y -= g * Math.max(0, Y - rp.y) * 0.45; ex += bx_ * g * 0.5; ez += bz_ * g * 0.5; } // when it falls the layers slide off one another
+          turnBy(ex, 0, ez); mul(ax, ay, az, aw, bx, by, bz, bw);
+        } else if (n.kind === 6) { // an arm: only a fall changes it, then it hangs
+          mul(qx, qy, qz, qw, L[j], L[j + 1], L[j + 2], L[j + 3]); if (sag) { const bx = ax, by = ay, bz = az, bw = aw; spin(bx, by, bz, bw, n.tip[0], n.tip[1], n.tip[2]); const l = 1 / Math.max(1e-6, Math.sqrt(cx * cx + cy * cy + cz * cz)), g = sag * 0.6; let ex = cx * l * (1 - g), ey = cy * l * (1 - g) - g, ez = cz * l * (1 - g); const e = 1 / Math.max(1e-6, Math.sqrt(ex * ex + ey * ey + ez * ez)); between(cx * l, cy * l, cz * l, ex * e, ey * e, ez * e); mul(ax, ay, az, aw, bx, by, bz, bw); }
         } else if (n.kind === 3 && this.level > 1) { // loose: its end is a weight on a spring
           mul(qx, qy, qz, qw, L[j], L[j + 1], L[j + 2], L[j + 3]); const bx = ax, by = ay, bz = az, bw = aw, g = S[i]; spin(bx, by, bz, bw, n.tip[0] * g, n.tip[1] * g, n.tip[2] * g); const l = Math.sqrt(cx * cx + cy * cy + cz * cz);
           if (l > 0.004) {
@@ -209,7 +248,7 @@ export function move(m, plan, body) {
 
         Q[j] = ax; Q[j + 1] = ay; Q[j + 2] = az; Q[j + 3] = aw; P[t] = X; P[t + 1] = Y; P[t + 2] = Z;
         if (n.leg >= 0) stand(legs[n.leg], i);
-        if (i === heart || n.kind === 4) { // back into the measure of its parent
+        if (i === heart || n.kind === 4 || n.kind === 5) { // back into the measure of its parent
           spin(-qx, -qy, -qz, qw, X - px, Y - py, Z - pz); b.position.set(cx / s, cy / s, cz / s); }
         if (n.kind || done[i]) put(i, qx, qy, qz, qw);
       }

@@ -1,11 +1,11 @@
 {
   "slug": "fillet",
   "name": "Crispy Fillet",
-  "role": "normal",
+  "role": "small",
   "attribute": "WATER",
   "type": "Food",
   "level": 3,
-  "atk": 1300,
+  "atk": 1600,
   "defense": 900,
   "accent": "#ffc86a",
   "range": "melee",
@@ -14,22 +14,22 @@
   "deck": "Kitchen",
   "model": "fillet.glb",
   "art": "fillet_art.png",
-  "tris": 2976,
-  "bones": 7,
+  "tris": 4976,
+  "bones": 8,
   "size": [
-    2.56,
-    2.96,
-    0.59
+    3.56,
+    2.83,
+    1.13
   ],
   "min": [
-    -1.37,
-    -1.5,
+    -1.42,
+    -1.35,
     -0.02
   ],
   "max": [
-    1.19,
-    1.45,
-    0.57
+    2.14,
+    1.48,
+    1.11
   ],
   "clips": {
     "idle": {

@@ -1,0 +1,62 @@
+{
+  "slug": "skyhook",
+  "name": "Skyhook, the Centre",
+  "deck": "Sports",
+  "type": "Warrior",
+  "role": "medium",
+  "attribute": "WIND",
+  "level": 6,
+  "atk": 2400,
+  "defense": 1700,
+  "range": "melee",
+  "reach": 3.2,
+  "lore": "The basket was hung higher, twice. After the third game they gave up and left it where it was.",
+  "accent": "#f47b20",
+  "model": "skyhook.glb",
+  "art": "skyhook_art.png",
+  "tris": 23982,
+  "bones": 41,
+  "size": [
+    1.03,
+    0.75,
+    3.73
+  ],
+  "min": [
+    -0.52,
+    -0.48,
+    0.01
+  ],
+  "max": [
+    0.51,
+    0.28,
+    3.75
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 3.467,
+      "loop": false,
+      "hit": 1.2
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.4,
+        1.533
+      ]
+    },
+    "fall": {
+      "seconds": 2.2,
+      "loop": false
+    },
+    "summon": {
+      "seconds": 3.067,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

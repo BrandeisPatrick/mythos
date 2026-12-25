@@ -6,10 +6,9 @@ const WAIT = { // who waits for the rest of a deck that is still being built, wi
   masquerin: 'Hero small', galerin: 'Hero form', murarin: 'Hero form', lancerin: 'Hero form', alarin: 'Hero form', cinderin: 'Hero form', aurorin: 'Hero form',
   lodegar: 'Tech small', medusync: 'Tech small', coilopter: 'Tech small', palmagon: 'Tech small', solenake: 'Tech small', repulsar: 'Tech medium', fluxara: 'Tech medium', polarion: 'Tech ace',
   quartowl: 'Magician small', vellumyr: 'Magician small', blottle: 'Magician small', markadder: 'Magician small', chaptelain: 'Magician small', snaptome: 'Magician medium', foldenburg: 'Magician medium', folianix: 'Magician ace',
-  jabberclaw: 'Sports small', fairquill: 'Sports small', volanta: 'Sports small', laceron: 'Sports small', helikar: 'Sports small', blitzhorn: 'Sports medium', courtoise: 'Sports medium', stadiodon: 'Sports ace',
   aurippos: 'Myth small', tholodon: 'Myth small', strixaspis: 'Myth small', trileon: 'Myth small', amphorax: 'Myth small', asterax: 'Myth medium', cerbaros: 'Myth medium', stylodrax: 'Myth ace',
-  holdfast: 'Sports small', sprinter: 'Sports small', kickstar: 'Sports small', batter: 'Sports small', boxer: 'Sports small', quarterback: 'Sports medium', centre: 'Sports medium', captain: 'Sports ace',
-  figure_eight: 'Topology fusion', fivefold: 'Topology fusion',
+  holdfast: 'Sports small', quickstep: 'Sports small', kickstar: 'Sports small', longshot: 'Sports small', hardknock: 'Sports small', farthrow: 'Sports medium', skyhook: 'Sports medium', overtime: 'Sports ace',
+  tetranyx: 'Topology fusion', pentavyrn: 'Topology fusion',
   bun: 'Kitchen small', cheddar: 'Kitchen small', patty: 'Kitchen small', fillet: 'Kitchen small', lettuce: 'Kitchen small', tomato: 'Kitchen small',
   grilled_cheese: 'Kitchen fusion', burger: 'Kitchen fusion', fish_sandwich: 'Kitchen fusion', garden_club: 'Kitchen fusion', cheeseburger: 'Kitchen fusion',
 };

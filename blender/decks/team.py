@@ -56,8 +56,8 @@ def crest(t, x, y, s, area):
 
 class Player(Folk):
     def __init__(s, slug, name, number, H=2.45, build='m', **info):
-        b = dict(m=dict(mix=1.0, wide=1.09, legs=1.05, jaw=.4, heads=7.75, arm=1.03), f=dict(mix=.12, wide=1.03, legs=1.07, jaw=.1, heads=7.75, arm=1.0),
-                 big=dict(mix=1.12, wide=1.17, legs=1.02, jaw=.8, heads=7.9, arm=1.07)).get(build, build)
+        b = build if isinstance(build, dict) else dict(m=dict(mix=1.0, wide=1.09, legs=1.05, jaw=.4, heads=7.75, arm=1.03), f=dict(mix=.12, wide=1.03, legs=1.07, jaw=.1, heads=7.75, arm=1.0),
+                 big=dict(mix=1.12, wide=1.17, legs=1.02, jaw=.8, heads=7.9, arm=1.07))[build]
         info.setdefault('accent', '#f47b20')
         super().__init__(slug, name, H=H, build=b, deck='Sports', type=info.pop('type', 'Warrior'), **info)
         s.number = str(number)
@@ -86,7 +86,7 @@ class Player(Folk):
         return t.wx * s.xk, t.wy * s.xk, np.interp(t.wz, s._zm, s._zz)
 
     # ================================================================ the kit
-    def kit(s, sleeve=.43, trousers=43, bulk=1., pads=True, shins=True, gloves=(DK0, DK1, DK2, DK3), hem=.62, helmet=True, caps=True, hands=True, band=False, socks=None, jersey=(OG0, OG1, OG2, OG3), yoke=(CR0, CR1, CR2, CR3), pants=(CR0, CR1, CR2, CR3), extra=None):
+    def kit(s, sleeve=.43, trousers=43, bulk=1., pads=True, shins=True, gloves=(DK0, DK1, DK2, DK3), hem=.62, helmet=True, caps=True, hands=True, band=False, feet=True, socks=None, jersey=(OG0, OG1, OG2, OG3), yoke=(CR0, CR1, CR2, CR3), pants=(CR0, CR1, CR2, CR3), extra=None):
         U = s.U
         X = s.cm
 
@@ -101,7 +101,7 @@ class Player(Folk):
                 q = np.clip(s._wrist(t), -9, 9)
                 dyed(t, (CR0, CR1, CR2, CR3), low=.35, m_=t.soft((3.1 - np.abs(q + 4.2)) / 100))
                 dyed(t, (OG0, OG1, OG2, OG3), low=.35, m_=t.soft((.8 - np.abs(q + 4.2)) / 100))
-        s.shell(lambda c: lo(c.headless, 140.5 - c.z, c.z - 5, 99 if hands else -c.hand - 1.5), .014, brush=under, share=.30, relax=2)
+        s.shell(lambda c: lo(c.headless, 140.5 - c.z, c.z - (5 if feet else 24), 99 if hands else -c.hand - 1.5), .014, brush=under, share=.30, relax=2)
 
         def shirt(t):
             x, y, z = X(t)
@@ -181,7 +181,7 @@ class Player(Folk):
             for q in (36.5, 33.5):
                 dyed(t, yoke, low=.55, m_=t.soft((.85 - np.abs(z - q)) / 100))
             t.shade(.5, t.hollow, SH)
-        s.shell(lambda c: lo(c.leg, (socks or trousers + 4) - c.z, c.z - 9), .030, brush=sock, share=.25)
+        s.shell(lambda c: lo(c.leg, (socks or trousers + 4) - c.z, c.z - (9 if feet else 24)), .030, brush=sock, share=.25)
         if shins:
             def guard(t):
                 x, y, z = X(t)
@@ -198,7 +198,8 @@ class Player(Folk):
                 q = np.abs((z / 3.4) % 1 - .5) * 3.4
                 t.shade(.6, t.soft((.20 - q) / 100), DK0).raise_(.010, smoothstep(q, 0, 1.2))
             s.shell(lambda c: lo(c.leg, 52.5 - c.z, c.z - 41, 2.6 - c.y), .115, brush=knee, share=.4, mat='skin', relax=8)
-        s.boots()
+        if feet:
+            s.boots()
         s.belt(z=97, w=.13, off=.075, col=DK1, trim=AU1, thick=.035)
         if helmet:
             s.helmet(bulk)
@@ -345,6 +346,96 @@ class Player(Folk):
         g.col[:, 3] = np.repeat([0, al, 0], len(g.v) // 3)
         s.add((g.rot(90, 0, 0) if up else g).move(*at), name, fx=True)
 
+    def comet(s, name='fx_comet', r=.24, L=2.6, cols=('#ffe6a8', '#ff8a2a', '#d8480e')):
+        """A ball of light in flight towards -y, its tail behind it; modelled in the origin."""
+        s.bone(name, (0, 0, 0), (0, 0, .2), 'root')
+        s.add(ball(r, 20, 14).use('fx').paint('#fffbe8', alpha=.95), name, fx=True)
+        for r_, L_, al, c0, c1 in ((r, L, .8, cols[0], cols[1]), (r * 1.6, L * .65, .32, cols[1], cols[2])):
+            g = tube([(0, 0, 0), (0, L_ * .4, -.02), (0, L_, -.06)], [r_, r_ * .62, .01], 16, 4)
+            k = np.clip(g.v[:, 1] / L_, 0, 1)
+            g.col = np.ones((len(g.v), 4)); g.col[:, :3] = mix(c0, c1, k); g.col[:, 3] = al * (1 - k)
+            s.add(g.use('fx'), name, fx=True)
+
+    def fly(s, a, b, f0, f1, high=.8, s0=.8, s1=1.3, name='fx_comet', n=6):
+        """Keys of a flight from a to b in an arc `high` metres above the straight line; the tail follows the path."""
+        a, b, K = A(*a), A(*b), {max(f0 - 1, 0): {name: dict(scale=HIDDEN, loc=tuple(a))}}
+        for i in range(n + 1):
+            u = i / n
+            d = (b - a) + A(0, 0, 4 * high * (1 - 2 * u))
+            K[round(f0 + (f1 - f0) * u)] = {name: dict(loc=tuple(a + (b - a) * u + A(0, 0, 4 * high * u * (1 - u))), scale=s0 + (s1 - s0) * u, rot=(math.degrees(math.atan2(-d[2], -d[1])), 0, math.degrees(math.atan2(d[0], -d[1]))))}
+        K[f1 + 2] = {name: dict(scale=.1, loc=tuple(b))}; K[f1 + 3] = {name: dict(scale=HIDDEN, loc=tuple(b))}
+        return K
+
+    def cloth_tail(s, name, root, back, L, w0, w1, paint, parent='head', nv=12, side=0., amp=1., most=34, fall=.75):
+        """A hanging strip (scarf, ribbon): from `root` it goes back and falls; it swings on two bones."""
+        root = A(*root)
+
+        def pos(u, k, o):
+            u, k = np.broadcast_arrays(np.asarray(u, float), np.asarray(k, float))
+            w = w0 + (w1 - w0) * k
+            y = back * (1 - (1 - k) ** 1.7)
+            z = -L * fall * k ** 1.35
+            x = side * k + u * w * .5
+            return np.stack([root[0] + x, root[1] + y + o + .10 * w * np.cos(u * 2.2 + k * 5), root[2] + z + 0 * u - .16 * w * u * np.sin(k * 4)], -1)
+        g = leaf_sheet(pos, 7, nv, .012)
+        s.add(hang(s, g.brush(lambda t: paint(t, t.x, t.z, t.y > .5)), pos, parent, xs=(0.,), name=name, w=.36, gain=1.0, amp=amp, most=most, from_=.02))
+
+    # ---- strides
+    def stride(s, y, q, low=.12, lean=20, big=1., up=0., arms=None, x=0.):
+        """Running, the foot q (1 left) lands in front."""
+        f = {q: (x + q * .10, y - .52 * big, q * 4, up * .4, -10), -q: (x - q * .10, y + .62 * big, -q * 4, .16 + up, 62)}
+        a_ = arms or {}
+        A1 = lambda k: ((k * .30, (-.42 if k != q else .30) * min(big, 1.1), 1.30 if k != q else 1.14), (0, -.35, 1), (-k, 0, 0), (k * .45, 1, -.2))
+        return s.fig(low, (x, y), up, lean, q * 1.5, -q * 13, q * 26, (0, 0, 0), f[1], f[-1], a_.get('hl', A1(1)), a_.get('hr', A1(-1)))
+
+    def drive(s, y, q, low=.05, lean=20, big=1., up=.04, arms=None, x=0.):
+        """Between two strides: the leg -q swings through with a high knee, q pushes off behind."""
+        f = {q: (x + q * .10, y + .46 * big, q * 4, up, 48), -q: (x - q * .11, y - .34 * big, -q * 4, .44 * big + up, 12)}
+        a_ = arms or {}
+        A1 = lambda k: ((k * .32, (.22 if k != q else -.34), 1.18 if k != q else 1.28), (0, -.35, 1), (-k, 0, 0), (k * .5, 1, -.2))
+        return s.fig(low, (x, y), up, lean, -q * 2, q * 6, -q * 10, (0, 0, 0), f[1], f[-1], a_.get('hl', A1(1)), a_.get('hr', A1(-1)))
+
+    def retreat(s, y0, f0, f1, arms=None, low=.10, lean=8, x=.16, step=.46):
+        """Back to his place in small steps, eyes on the rival: {frame: pose}."""
+        n = max(2, int(math.ceil(abs(y0) / step)))
+        out = {}
+        for i in range(1, n):
+            y, q = y0 * (1 - i / n), 1 if i % 2 else -1
+            d = abs(y0) / n * .5
+            ft = {q: (q * x, y + d, q * 10, .0, 14), -q: (-q * x, y - d * .6, -q * 10, .06, 6)}
+            a_ = arms(i) if arms else {}
+            A1 = lambda k: ((k * .36, -.16 - k * q * .10, 1.14), (0, -.5, 1), (-k, 0, 0), (k * .5, 1, -.2))
+            out[round(f0 + (f1 - f0) * i / n)] = s.fig(low, (q * .03, y), 0, lean, q * 2, -q * 4, q * 7, (0, 0, 0), ft[1], ft[-1], a_.get('hl', A1(1)), a_.get('hr', A1(-1)))
+        return out
+
+    def wear(s, g, q, bone, k=1., back=0.):
+        """Put a glove (palm +x, fingers +z, thumb -y, wrist in the origin) on the hand q; back: metres towards the elbow."""
+        n = 'L' if q > 0 else 'R'
+        _, th, pn = s.grip[q]
+        wr = s.P['wrist'] * A(q, 1, 1)
+        d = unit(s.V[list(s.sets[9 if q > 0 else 10])].mean(0) - wr)
+        x = unit(pn - d * (pn @ d))
+        y = -unit(th - d * (th @ d) - x * (th @ x))
+        o, R = g.copy(), np.array([x, y, d])
+        o.p0 = np.array(g.v, float)
+        o.v = (np.array(g.v, float) * k) @ R + wr - d * back
+        if np.linalg.det(R) < 0:
+            o.f = [f[::-1] for f in o.f]
+        return s.add(o, f'{bone}.{n}')
+
+    def held(s, name, q=-1, off=0., drop=()):
+        """live(): what he carries stands in his hand and points along the thumb; its size and extra turn come from the keys."""
+        ga, ax_, pn = s.grip[q]
+        ga = A(*ga) + A(*pn) * off
+        h = 'hand.R' if q < 0 else 'hand.L'
+
+        def live(a, f):
+            R = a.d(h).to_quaternion()
+            z = (R @ Vector(unit(ax_))).normalized()
+            o = max([0.] + [(f0 - f) * .16 for f0 in drop if f0 - 14 <= f <= f0])                       # it falls into the hand
+            a.put(name, a.at(h, ga) + Vector((0, 0, o)), Vector((0, 0, 1)).rotation_difference(z), a.P[name][2] if name in a.P else None)
+        return live
+
     def flash(s, name, at, R=1.):
         """The hit: a star of eight broad rays, the sign of the team."""
         s.bone(name, at, A(*at) + A(0, 0, .3), 'root')
@@ -410,6 +501,37 @@ def S(bone, *k):
         out[q[0]] = {bone: dict(scale=q[1], loc=q[2] if len(q) > 2 else (0, 0, 0))}
     out[k[-1][0] + 1] = {bone: dict(scale=HIDDEN, loc=k[-1][2] if len(k[-1]) > 2 else (0, 0, 0))}
     return out
+
+
+def plate(t):
+    dyed(t, (CR0, CR1, CR2, CR3), low=-.05)
+    q = t.y                                                                    # 0 at the crown, 1 at the rim
+    dyed(t, (OG0, OG1, OG2, OG3), m_=t.soft((.13 - np.abs(q - .66)) * .3))
+    t.paint(DK1, t.soft((.022 - np.abs(np.abs(q - .66) - .16)) * .3) + t.soft((q - .955) * .3))
+    n = t.noise(.06, 5, 2)
+    t.shade(.16, smoothstep(n, .55, 1.1), CR0).shade(.5, t.hollow, SH)
+
+
+def dome(c, r, tilt, lap, n=24, nv=10, th=.022):
+    """A shell of an egg: crown up, the rim rolled; p0.y runs from the crown to the rim."""
+    v, f, p = [], [], []
+    for k, o in ((0, 0.), (1, -th)):
+        for j in range(nv + 1):
+            e = lap * j / nv
+            for i in range(n):
+                a = 2 * pi * i / n
+                flare = .10 * smoothstep(j / nv, .75, 1.)
+                v.append(((r[0] + o) * sin(e) * cos(a) * (1 + flare), (r[1] + o) * sin(e) * sin(a) * (1 + flare), (r[2] + o) * cos(e))); p.append((a, j / nv, k))
+    N = (nv + 1) * n
+    for j in range(nv):
+        for i in range(n):
+            a, b = j * n + i, j * n + (i + 1) % n
+            f.append((a, a + n, b + n, b)); f.append((N + a, N + b, N + b + n, N + a + n))
+    for i in range(n):
+        a, b = nv * n + i, nv * n + (i + 1) % n
+        f.append((a, N + a, N + b, b))
+    g = Geo(np.array(v), f, sharp=180); g.p0 = np.array(p, float)
+    return g.rot(0, tilt, 0).move(*c)
 
 
 def ball_paint(t):

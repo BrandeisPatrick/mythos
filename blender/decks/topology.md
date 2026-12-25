@@ -1,3 +1,25 @@
+# The ladder (newest, wins over everything below; story: docs/STORIES.md)
+
+Every dragon is **one endless line**, and its loops are its rank. All seven come from `blender/decks/line.py`; the monster files only name the curve and the size of head and line.
+
+| Loops | Dragon | Curve | Level | Head |
+|---|---|---|---|---|
+| 1 | torulon | ring | 3 | young, stubs of horns |
+| 1 | strophane | ring drawn flat, with half a twist: one side only | 3 | young |
+| 2 | catenyx | two linked rings, running opposite ways | 4 | short horns, first collar |
+| 3 | trefyrn | trefoil | 5 | grown horns |
+| 4 | tetranyx (new) | the figure-eight knot, in the form with four equal loops | 6 | long horns |
+| 5 | pentavyrn (new) | star knot | 7 | three horns |
+| 7 | nodurath | great braid, 14 crossings, the loops rise like petals round a light | 8 | crown of four, open jaws, high neck |
+
+Outside white, inside violet, the seam of light between them. Clips: `idle` and `stance` (the line runs on through its loops for ever: it moves by whole squares of its net, so the round closes unseen), `attack` (a wave of light runs round, each loop pulls
+tight, the head shoots out), `defend`, `summon` (a thread draws the figure and closes), `tie` / `untie`, `defeat`. Picture: `topology_ladder.webp`.
+
+**Until the deck is switched over** the five rebuilt dragons wait in `assets/monsters/_topology/<slug>/` (the packer passes over names with `_`), and the two new ones stand in `tools/rest.txt`. To switch: move the five folders over the old ones, take the two
+new names out of rest.txt and put bitorvane, sellaphyr and ampulvora in. A build from Blender writes to `assets/monsters/<slug>/` as always; `--try` writes to `build/line/`.
+
+---
+
 # Topology
 
 **One idea:** a dragon whose body *is* one famous shape of mathematics, computed from its formula, not modelled after a picture.

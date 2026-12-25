@@ -152,7 +152,7 @@ export const LIKE = { Pixel: 'Arcade' }; // in a duel such a deck simply is the 
 export const NEEDS = { glacendra: ['rimelda', 'frostvane'], kaishenar: ['kaivorn', 'shenlao'], ashkarion: ['dravenna', 'cindermaw'],
   grilled_cheese: ['bun', 'cheddar'], burger: ['bun', 'patty'], fish_sandwich: ['bun', 'fillet', 'lettuce'], garden_club: ['bun', 'tomato', 'lettuce'], cheeseburger: ['bun', 'patty', 'cheddar'], clubossus: ['bun', 'cheddar', 'patty', 'fillet', 'lettuce', 'tomato'] };
 // The loops of the knotted dragons. Two side by side become the one with as many as both together; from two loops on he waits beside the deck, and up to three he is in it as well.
-export const LOOPS = { torulon: 1, strophane: 1, catenyx: 2, trefyrn: 3, figure_eight: 4, fivefold: 5, nodurath: 6 };
+export const LOOPS = { torulon: 1, strophane: 1, catenyx: 2, trefyrn: 3, tetranyx: 4, pentavyrn: 5, nodurath: 6 };
 export const knit = (c, i, l) => { const needs = NEEDS[c.slug]; return needs?.every((slug) => l.some((x) => x.slug === slug)) ? { ...c, needs } : c; }; // for a whole list: l.map(knit)
 const PLAIN = { mix: [9, 3, 4], spells: { field: 2, equip: 2, smite: 1, mend: 1, burn: 1, mirror: 1 } };
 
@@ -455,7 +455,7 @@ export class Duel {
   worn(zones) { return zones.some((z) => this.me.field[z]?.attacked || this.me.field[z]?.tired) ? { tired: true } : {}; } // whatever is made of one that has attacked counts as having attacked
   get late() { return this.phase === 'battle' ? { late: this.turn } : {}; }
   // A card goes back to the hand or the deck; a fused monster always to its own place, and a servant is gone.
-  stow(p, where, c) { const s = this.side[p]; (c.type === 'monster' && this.info(c).extra ? s.extra : s[where]).push(c); }
+  stow(p, where, c) { const s = this.side[p]; if (c.type === 'monster' && (this.info(c).extra || LOOPS[c.slug] > 3)) s.extra.push({ ...c, extra: true }); else s[where].push(c); }
   bounce(p, z) { const { hidden, token } = this.side[p].field[z], e = this.destroy(p, z, 'return'), g = this.side[p].grave; if (!token) for (const c of [g.pop(), ...(e.under ? [g.pop()] : [])]) this.stow(p, 'hand', c); return hidden ? { ...e, hidden } : e; }
   // Fusion: two of your open monsters whose levels together reach that of the fused one, or the very two it is made of, become it. That is no normal summon.
   // Which zones may (still) be chosen for it, one of them already given or none.

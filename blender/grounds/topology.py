@@ -23,27 +23,20 @@ def build(G):
     k = Sky(); k.fade((-1, '#a99ae0'), (-0.1, '#d8ccf6'), (0.0, '#cbb9fa', 0.9), (0.1, '#b6a0f4', 0.88), (0.3, '#9a82ea', 0.85), (0.6, '#8570dc', 0.8), (1, '#6c58c8', 0.8)); k.light((-14, 16, 13), '#fff6ff', 2.2, 0.16, 1.3, 8)
     k.clouds('#ffffff', '#c4b4f2', 0.42, 1.2, 0.02, 0.75, 14, 3.4); d = k.d  # far loops of light in the sky, faint
     for c, r, w, a in (((0.35, 0.8, 0.42), 0.62, 0.016, 0.34), ((-0.1, 0.86, 0.5), 0.72, 0.01, 0.26), ((-0.5, -0.75, 0.42), 0.6, 0.016, 0.32), ((0.2, -0.86, 0.4), 0.7, 0.01, 0.26)): c = np.array(c, np.float32) / np.linalg.norm(c); k.lay(lin('#f6f0ff') * 0.95, a * stroke(np.arccos(np.clip(d @ c, -1, 1)) - r, w, 0.6))
-    G.panorama(k, 0.9); G.sun((-6, -11, 17), '#fff4f4', 2.6); G.haze = ('#d8ccfa', 0.3); G.calm = 0.45; G.tone = 0.068; G.lift = dict(floor=(0.03, 0.6), land=(0.4, 0.45), prop=(0.22, 0.6))
-    slab, white, violet, inlay, glow = stone('slab', '#6f6a86', '#5f5a78', 0.35, 0.5, 0.03, cracks=0), plain('pearl', '#ece6fb', 0, 0.35), plain('violet', '#9a82ee', 0, 0.3), plain('inlay', '#cdbcff', 0, 0.35), plain('glow', '#c8b4ff', glow=0.8)
+    G.panorama(k, 0.9); G.sun((-10, -7, 14), '#fff4f4', 3.0, 0.1); G.haze = ('#d8ccfa', 0.3); G.calm = 0.88; G.lift = dict(floor=(0, 1), land=(0.3, 0.6), prop=(0.18, 0.7))
+    white, violet, glow = soft('pearl', '#c8bee6', '#e4ddf6', '#faf8ff', 'marble', 0.3, bump=0.1), soft('violet', '#7c6cb4', '#9a8ad0', '#bdb0ea', rough=0.3, bump=0.1), plain('glow', '#e8e0ff', glow=0.8)
     # The table: a soft outline with three swells, a trefoil in its middle, and at the sides the lines of a map that has no edge.
-    a = np.linspace(0, T, 160, endpoint=False); P = (14.35 + 0.55 * np.cos(3 * (a - T / 4)))[:, None] * np.stack([np.cos(a), np.sin(a)], -1); G.floor(slab, MID('panel', '#56526a', '#4b475e'), inlay, star=0, layout='rings', step=1.9, shape=P, rim=False, lines=False); bpy.data.materials['joint'].node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = rgb('#3a3454'); m, e = Geo(), Geo(); st = lambda q, w, g=m, z=0.022: g.band(inset(q, -w), inset(q, w), -0.1, z, 0.005)
-    for q, w in ((0.35, 0.09), (0.75, 0.03)): st(inset(P, q), w)
-    K = knot(240, 0.72, 0.36)
-    for s0 in range(3):  # the knot lies over and under itself: where it dives, the line stops short
-        i = np.arange(-38, 39) + 80 * s0 + 20; q = K[i % 240][:, :2]; t = np.gradient(q, axis=0); t /= np.linalg.norm(t, axis=1, keepdims=True); o = np.stack([-t[:, 1], t[:, 0]], -1); k0 = len(m.v); m.grid([[(*(p + n * w), z) for w, z in ((0.1, -0.1), (0.1, 0.03), (-0.1, 0.03), (-0.1, -0.1))] for p, n in zip(q, o)])
-    for sg in (-1, 1):  # beside the field the lines of one map: two hills, the pass between them, and the line that goes round both
-        f, x0 = 3.6, sg * 11.2; t = np.linspace(0, T, 120, endpoint=False)
-        for b, w in ((0.62, 0.03), (0.86, 0.03), (1.035, 0.05), (1.075, 0.025)):
-            c2 = np.cos(2 * t); root = np.sqrt(np.maximum(b ** 4 - np.sin(2 * t) ** 2, 0))
-            if b > 1: r = f * np.sqrt(c2 + root); st(np.stack([x0 + r * np.sin(t) * 1.05, r * np.cos(t)], -1)[::-1], w)
-            else:
-                lim = 0.5 * math.asin(b * b) * 0.9999; h = lim * np.sin(np.linspace(-math.pi / 2, math.pi / 2, 40)); ro = np.sqrt(np.maximum(b ** 4 - np.sin(2 * h) ** 2, 0)); q = np.r_[np.stack([f * np.sqrt(np.cos(2 * h) + ro), h], -1), np.stack([f * np.sqrt(np.cos(2 * h) - ro), h], -1)[-2:0:-1]]
-                for up in (-1, 1): P2 = np.stack([x0 + q[:, 0] * np.sin(q[:, 1]) * 1.05, up * q[:, 0] * np.cos(q[:, 1])], -1); st(P2[::-1] if up > 0 else P2, w)
-    G.add(m, inlay, 'floor', ink=True); G.edge(white, violet, 0.9, 1, 0.12); q = Skin(); spin(q, [(11.5, -7.4), (9.2, -6.4), (7.8, -5.2), (7.4, -3.9), (8.6, -2.7), (12.4, -1.7), (14.6, -0.85)], n=56, cap=False)
+    a = np.linspace(0, T, 160, endpoint=False); P = (14.35 + 0.55 * np.cos(3 * (a - T / 4)))[:, None] * np.stack([np.cos(a), np.sin(a)], -1); K = knot(240, 0.72, 0.36)[:, :2]; L_ = lambda q, w, **kw: dict(P=np.round(q, 3).tolist(), w=w, **kw)
+    trefoil = [L_(K[(np.arange(-36, 37, 3) + 80 * s0 + 20) % 240], 0.1) for s0 in range(3)]; hills = []  # the knot lies over and under itself: where it dives, the line stops short
+    for sg in (-1, 1):  # beside the field two hills and the line that goes round both
+        t = np.linspace(0, T, 80, endpoint=False)
+        for b, w in ((1.035, 0.035), (1.12, 0.02)): r = 3.2 * np.sqrt(np.cos(2 * t) + np.sqrt(np.maximum(b ** 4 - np.sin(2 * t) ** 2, 0))); hills.append(L_(np.stack([sg * 12.0 + r * np.sin(t) * 0.8, r * np.cos(t)], -1), w, ring=True, up=-0.014))
+    G.quiet(k=0.35, keep=('ribbon', 'hall', 'hallwall')); G.tone = tones.FAMILY['topology']['tone']; G.floor(None, None, None, shape=P, finish=tones.floor_of('topology', sign=dict(any=trefoil), marks=hills))
+    G.edge(white, violet, 0.9, 1, 0.12); q = Skin(); spin(q, [(11.5, -7.4), (9.2, -6.4), (7.8, -5.2), (7.4, -3.9), (8.6, -2.7), (12.4, -1.7), (14.6, -0.85)], n=56, cap=False)
     put(G, q, skin('stem', lambda u, v: (lay(lay(paint(u, '#e8e0fa'), VIOLET, 0.5 * (1 - u)), '#a48ef0', 0.7 * np.maximum(stroke(every(u, 7) * 7, 0.05), stroke(every(v, 42) * 42, 0.05))), None), (512, 1024)))
     # Below: a white floor that rises into the hall without a corner, with the lines of its height.
     def map_(x, y):
-        h = fbm(np.stack([x * 0.055, y * 0.055, x * 0], -1).astype(np.float32), 2, 8); l = np.abs((h * 11) % 1 - 0.5); g = np.stack(np.gradient(h * 11), -1); w = np.linalg.norm(g, axis=-1) + 1e-4; r = np.hypot(x, y); c = lay(paint(x, '#ddd2f8'), '#bfb0f0', ease(h, -0.4, 0.4)); return np.concatenate([lay(c, '#a892ee', 0.8 * (1 - ease((0.5 - l) / w, 0.9, 2.1)) * (1 - ease(r, 30, 40))), np.ones(x.shape + (1,), np.float32)], -1)
+        h = fbm(np.stack([x * 0.055, y * 0.055, x * 0], -1).astype(np.float32), 2, 8); l = np.abs((h * 11) % 1 - 0.5); g = np.stack(np.gradient(h * 11), -1); w = np.linalg.norm(g, axis=-1) + 1e-4; r = np.hypot(x, y); c = lay(paint(x, '#ece6fa'), '#d2c8f2', ease(h, -0.4, 0.4)); return np.concatenate([lay(c, '#b8a8ec', 0.6 * (1 - ease((0.5 - l) / w, 0.9, 2.1)) * (1 - ease(r, 30, 40))), np.ones(x.shape + (1,), np.float32)], -1)
     G.ground(painted(plain('hall', '#d8ccf6', 0, 0.5), 46, map_, 1400), lambda x, y, r, a: -7.0 + 0.7 * swell(x, y, 0.09) + 9.0 * ease(r, 24, 52) ** 1.3, r0=6)
     # The hall: columns that open at the foot and at the head, so that only round openings are left between them.
     n = 14; R = 37.5; S = T * R / n; H0, H1 = -7.0, 9.6; g = Skin(); hs = (1 - np.cos(np.linspace(0, math.pi, 15))) / 2

@@ -82,3 +82,20 @@ The owner called seven of nine cool; the plain boxing ring and the plain shuttle
 
 - **volanta**: the shuttlecock drills. Dark steel, red hot in its grooves, fourteen forged blades for feathers, a flame behind. Drill and blades turn against each other; it bores for half a second in its target, and comes out of the ground nose first.
 - **jabberclaw**: a siege crane whose wrecking ball is the spiked ring bell. The cart brakes and the bell flies on by itself; chain, bell, clapper and counterweight are pendulums of their own. As a guard the bell spins on its chain.
+
+## Sixth round: one team
+
+The sheets above are the old nine; they stay on the table until the deck is switched to the draft. The new deck is **one team of eight** in one kit (orange, cream, dark; a number on the back, one crest, one closed helmet with a polished visor). You draft them, put them on the pitch, swap from the bench, and build up to the captain. Shared kit, poses and effects: `team.py`; picture: `team.webp`. Level, ATK and DEF are stand-ins until the draft rule is set. Each has its own outline, also from above at 45 degrees.
+
+| No. | Slug | Position | Outline | Attack | Guard |
+| --- | --- | --- | --- | --- | --- |
+| 1 | holdfast | Goalkeeper, small | wide and low, two gloves like shields | leaps out and punches | the save |
+| 7 | quickstep | Sprinter, small | slender, running blades, long stride, two ribbons | sprint and shoulder | the dodge |
+| 9 | kickstar | Striker, small | ball under the sole, hand on the hip | free kick | the ball as a shield |
+| 4 | longshot | Batter, small | a huge bat over the shoulder | home run | the bunt |
+| 3 | hardknock | Boxer, small | gloves larger than his head, low guard | jab, then uppercut | the cover |
+| 8 | farthrow | Quarterback, medium | huge shoulder pads, arm drawn back | long pass | the shoulder as a door |
+| 5 | skyhook | Centre, medium | very tall and thin, a ball on the fingertips | dunk | the block |
+| 10 | overtime | Captain, ace | largest; crest, half cape, armband, glowing number, cup and star | calls the seven others, then volleys the star | the star as a wall |
+
+Clips: idle, attack, defend, summon (out of the tunnel) and **fall** (down on one knee, the helmet sinks). Every ball of the team is light.
