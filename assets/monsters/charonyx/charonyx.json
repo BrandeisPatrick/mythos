@@ -13,26 +13,26 @@
   "lore": "He takes one coin for the crossing, and he has never once been asked for the way back. On nights without wind the river comes to him, and those who hear the oar have already paid.",
   "model": "charonyx.glb",
   "art": "charonyx_art.png",
-  "tris": 115324,
-  "bones": 67,
+  "tris": 119809,
+  "bones": 118,
   "size": [
-    2.79,
-    4.79,
-    3.88
+    1.87,
+    3.08,
+    4.25
   ],
   "min": [
-    -1.39,
-    -2.4,
-    0.0
+    -1.2,
+    -1.49,
+    -0.0
   ],
   "max": [
-    1.39,
-    2.4,
-    3.88
+    0.67,
+    1.59,
+    4.25
   ],
   "clips": {
     "idle": {
-      "seconds": 2.667,
+      "seconds": 3.0,
       "loop": true
     },
     "attack": {
