@@ -1,0 +1,70 @@
+{
+  "slug": "clubossus",
+  "name": "Clubossus, the Whole Feast",
+  "deck": "Kitchen",
+  "role": "recipe",
+  "needs": [
+    "loafric",
+    "emmentail",
+    "tomatoad",
+    "porkullis"
+  ],
+  "attribute": "LIGHT",
+  "type": "Beast",
+  "level": 8,
+  "atk": 3100,
+  "defense": 2700,
+  "accent": "#ff6a4d",
+  "range": "melee",
+  "reach": 4.8,
+  "lore": "Four called for him and all four were in him. While the pick stands he cannot fall apart; so nobody asked what happens when he draws it.",
+  "model": "clubossus.glb",
+  "art": "clubossus_art.png",
+  "tris": 72890,
+  "bones": 30,
+  "size": [
+    4.35,
+    3.0,
+    3.39
+  ],
+  "min": [
+    -2.17,
+    -1.77,
+    -0.07
+  ],
+  "max": [
+    2.17,
+    1.23,
+    3.32
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.8,
+      "loop": false,
+      "hit": 1.267
+    },
+    "defend": {
+      "seconds": 2.133,
+      "loop": false,
+      "guard": [
+        0.3,
+        1.6
+      ]
+    },
+    "summon": {
+      "seconds": 3.4,
+      "loop": false
+    },
+    "defeat": {
+      "seconds": 2.2,
+      "loop": false
+    }
+  },
+  "_warn": [
+    "stance goes 0.07 m below the ground"
+  ]
+}
