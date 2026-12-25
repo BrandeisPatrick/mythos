@@ -58,7 +58,7 @@ for q, n in ((1, 'L'), (-1, 'R')):                                              
         v = np.vstack([p + np.outer(Y * L_, d) + np.outer((.08 + .42 * Y) * w_, ax) for w_ in (-1, -.5, 0, .5, 1)])
         al = np.concatenate([a * .60 * smoothstep(Y, 0, .10) * (1 - .7 * smoothstep(Y, .6, 1)) for a in (0, .45, 1, .45, 0)])
         f = [(j * 15 + i, j * 15 + i + 1, (j + 1) * 15 + i + 1, (j + 1) * 15 + i) for j in range(4) for i in range(14)]
-        c.add(Geo(v, f, np.column_stack([np.tile(rgb('#b8ecff'), (75, 1)), al]), mat='fx', sharp=180), b)
+        c.add(Geo(v, f, np.column_stack([np.tile(rgb(lit('#b8ecff')), (75, 1)), al]), mat='fx', sharp=180), b)
 c.stance({})
 c.keep = dict(r=8)
 c.drive('idle', 96, {0: {}, 24: dict(z=.06, r=-5, p=.8), 48: dict(z=-.02, r=2, p=-.6), 72: dict(z=.06, r=6)}, loop=True)
@@ -77,4 +77,4 @@ c.gust(K, 1, c.jets, 2.2, 20)
 c.drive('summon', 62, {0: dict(y=4.0, z=2.0, p=-16, r=34), 18: dict(y=1.0, z=.55, p=-6, r=26), 30: dict(y=-.2, z=.10, p=12, r=-4), 42: dict(y=0, z=.16, p=5), 54: dict(z=.0, p=-1)}, K)
 
 if __name__ == '__main__':
-    c.finish(card=dict(clip='summon', frame=18, yaw=26, pitch=-4, zoom=1.2, fov=46), ao_tint='#0a1422')
+    c.finish(card=dict(clip='summon', frame=18, yaw=26, pitch=-4, zoom=1.2, fov=46), ao_tint=hull('#0a1422'))
