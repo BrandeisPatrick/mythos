@@ -268,7 +268,7 @@ m.bone('fx_arc', (0, -2.9, 1.1), (0, -2.9, 1.5), 'root')
 m.bone('fx_ring', (0, -3.0, 0), (0, -3.0, .3), 'root')
 g = sweep_arc(.62, .98, -10, 95, LAMP, .8) + sweep_arc(.62, .98, 85, 190, LAMP, .8)
 m.add(g.rot(-30, 0, 0).move(0, -2.95, .75), 'fx_arc')
-m.add(ripple(.95, .18), 'fx_ring')
+m.add(ripple(.95, .18).move(0, -3.0, 0), 'fx_ring')
 drapes(m, 2.1, 2.1, -1.62, .04, n=4)
 
 m.stance({})
