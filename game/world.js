@@ -530,7 +530,8 @@ export function createWorld(canvas) {
         if (!m.hidden && !s.body) enter(s);
       }
       const b = d.side[p].back[z];
-      if (!!b !== !!behind[p][z]) { if (b) { behind[p][z] = lay(p && !b.up ? null : open(d, p, b), spot(p, z, true), p, { hidden: !b.up, from: fly ? sky(p) : null }); behind[p][z].sealed = b.up && b.kind === 'sign'; behind[p][z].no = b.id; } else { const o = behind[p][z]; if (fly && (falls(d, o.no) || o.no === undefined)) gone(o.no, p, o.at.clone().setY(0.3)); if (fly && falls(d, o.no)) { scene.remove(o); o.dispose(); } else burn(o); behind[p][z] = null; } }
+      if (b?.up && behind[p][z] && !behind[p][z].open) { const o = behind[p][z]; if (p) { const x = lay(open(d, p, b), spot(p, z, true), p, { hidden: true }); x.no = o.no; scene.remove(o); o.dispose(); behind[p][z] = x; } behind[p][z].open = true; behind[p][z].sealed = b.kind === 'sign'; turnCard(behind[p][z], p, { hidden: false }); } // a set card that stays is turned up where it lies
+      if (!!b !== !!behind[p][z]) { if (b) { behind[p][z] = lay(p && !b.up ? null : open(d, p, b), spot(p, z, true), p, { hidden: !b.up, from: fly ? sky(p) : null }); behind[p][z].sealed = b.up && b.kind === 'sign'; behind[p][z].no = b.id; behind[p][z].open = !!b.up; } else { const o = behind[p][z]; if (fly && (falls(d, o.no) || o.no === undefined)) gone(o.no, p, o.at.clone().setY(0.3)); if (fly && falls(d, o.no)) { scene.remove(o); o.dispose(); } else burn(o); behind[p][z] = null; } }
     }
     bury(d, fly); laid = true; awake();
     nearer();

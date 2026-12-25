@@ -388,7 +388,7 @@ async function act(move) {
   pick = null; still();
   const shown = show(ev); save(); await shown; if (g !== game) return; // saved at once: a reload takes no move back
   if (!(await replies(g))) return;
-  busy = false; back(); meant(); draw();
+  busy = false; back(); const end = soon; ready_(false); if (end && mine()) { draw(); return endTurn(); } meant(); draw();
   if (d.player !== ME) rival();
 }
 // While something is shown, nothing looks as if it could be tapped.
@@ -399,10 +399,10 @@ function still() {
 }
 // A card that was set may answer a blow or an arrival. Its owner decides and the duel waits. False: the duel was left meanwhile.
 let chance = null; // { when, z, t, may, i: the card looked at, ok(zone or null) }
-const decide = () => new Promise((ok) => { chance = { ...d.ask, i: d.ask.may[0], pay: false, ok: (z, id) => { chance = null; $('banner').replaceChildren(); ok([z, id]); } }; if (chance.kind) { const f = spellFace(chance.kind, 1 - ME), c = { p: 1 - ME, card: { type: 'spell', kind: chance.kind } }; f.onclick = () => see(c); $('banner').replaceChildren(f); } draw(); }); // the card in question stays in sight
+const decide = () => new Promise((ok) => { ready_(false); chance = { ...d.ask, i: d.ask.may[0], pay: false, ok: (z, id) => { chance = null; $('banner').replaceChildren(); ok([z, id]); } }; if (chance.kind) { const f = spellFace(chance.kind, 1 - ME), c = { p: 1 - ME, card: { type: 'spell', kind: chance.kind } }; f.onclick = () => see(c); $('banner').replaceChildren(f); } draw(); }); // the card in question stays in sight
 // Several could come from the deck or the graveyard: one touch chooses who. This question cannot be put away.
 const choosing = () => $('pile').classList.contains('elect');
-const elect = (ids) => new Promise((ok) => {
+const elect = (ids) => new Promise((ok) => { ready_(false);
   const q = d.side[ME], l = ids.map((id) => [...q.deck, ...q.grave].find((c) => c.id === id)).filter((c, i, a) => c && a.findIndex((x) => x.slug === c.slug) === i);
   if (look) see(null); $('log').hidden = true; $('whose').replaceChildren(el('b', '', 'Who comes?')); $('cards').classList.remove('none'); $('pile').style.setProperty('--f', DECK[names[ME]][0]);
   $('cards').replaceChildren(...l.map((c) => { const b = el('button'); b.append(face(c, ME)); b.setAttribute('aria-label', d.cards[c.slug].name); b.onclick = () => { $('pile').classList.remove('elect'); $('pile').hidden = true; ok([null, c.id]); }; return b; }));
@@ -627,7 +627,7 @@ const star = (n) => fused[n].findLast((c) => HEAD[c.slug]) ?? decks[n].at(-1); /
 const whole = (n) => buildDeck([...decks[n], ...fused[n]], n);
 const minds = () => { d.choice = true; d.minds = pal ? ['ask', 'ask'] : ME ? [reply, 'ask'] : ['ask', reply]; }; // who is asked, and who decides by itself
 function begin(mine, theirs, seed, me = 0, greet = false, moves = null) { // moves: what was played before the page was loaded again
-  game++; used(); prize = null; chance = null; ahead = []; was = [[], []]; ME = me; names = me ? [theirs, mine] : [mine, theirs]; pick = null; seen = new Set(); busy = false; inbox = []; gone = ''; pal = !!link; if (pal) asked = ''; wish = [false, false]; $('again').disabled = false; $('again').classList.remove('lit');
+  game++; ready_(false); used(); prize = null; chance = null; ahead = []; was = [[], []]; ME = me; names = me ? [theirs, mine] : [mine, theirs]; pick = null; seen = new Set(); busy = false; inbox = []; gone = ''; pal = !!link; if (pal) asked = ''; wish = [false, false]; $('again').disabled = false; $('again').classList.remove('lit');
   seed ??= Math.floor(Math.random() * 2 ** 31); d = new Duel(cards, whole(names[0]), whole(names[1]), seed, names); d.seed = seed; minds();
   log.start(); const first = d.begin(); log.note([{ e: 'turn', p: d.player }, ...(Array.isArray(first) ? first.filter((e) => e.e !== 'turn') : [])]); arena = names[ME]; let end = null; // you play on the home ground of your own deck
   if (moves && !net.replay(d, moves, (ev) => { log.note(ev); end = ev.find((e) => e.e === 'win') ?? end; })) return lost('The two duels no longer match.');
@@ -967,6 +967,18 @@ function drop(e, ok) {
   if (c.type === 'spell') return playable(c) ? playSpell(c) : act({ a: 'set', id: c.id });
   summon(c, false, g.hit ? +g.hit.dataset.land : undefined);
 }
+// A tap counts even when the button under the finger is drawn anew between touching and letting go (an iPhone would drop it),
+// and the end of the turn is remembered while your own last move is still being shown. Touched again, it is forgotten.
+let under = null, clicked = 0, helped = null, soon = false;
+const ready_ = (on) => { soon = on; $('end').classList.toggle('soon', on); };
+const way_ = (b) => { if (b.id) return `#${b.id}`; const k = ['z', 'id', 'back', 'slug', 'land', 'act'].find((x) => b.dataset[x] !== undefined), o = b.parentElement?.closest('[id]'); return k && o ? `#${o.id} [data-${k}="${b.dataset[k]}"]` : null; };
+addEventListener('pointerdown', (e) => { const b = e.target.closest?.('#table button'); under = { b, q: b && way_(b), x: e.clientX, y: e.clientY }; }, true);
+addEventListener('click', (e) => { if (!e.isTrusted) return; const b = e.target.closest?.('button'), q = b && way_(b); if (helped && helped.q === q && Date.now() - helped.t < 400) { e.stopPropagation(); e.preventDefault(); } else if (b) clicked = Date.now(); helped = null; }, true);
+addEventListener('pointerup', (e) => {
+  const u = under, t = Date.now(); under = null; if (!d || !u || drag?.on || Math.hypot(e.clientX - u.x, e.clientY - u.y) > 12) return;
+  if (busy && d.player === ME && d.winner === null && !chance && !fast) { const r = $('end').getBoundingClientRect(); if (e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom && getComputedStyle($('end')).visibility === 'visible') return ready_(!soon); if (u.b) ready_(false); }
+  if (u.q && !u.b.isConnected) setTimeout(() => { const n = document.querySelector(u.q); if (clicked >= t || !n || n.disabled) return; helped = { q: u.q, t: Date.now() }; n.click(); }, 60);
+}, true);
 addEventListener('pointerup', (e) => drop(e, true)); addEventListener('pointercancel', (e) => drop(e, false));
 addEventListener('click', (e) => { if (dragged) { e.stopPropagation(); e.preventDefault(); } }, true);
 $('mat').onclick = (e) => { if (e.target !== $('mat')) return; if (pick && mine()) { pick = null; draw(); } else if (look) see(null); }; // the empty table lets go

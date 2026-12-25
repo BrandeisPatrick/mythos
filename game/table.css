@@ -102,7 +102,7 @@ h2{font:700 var(--title)/1 var(--big);margin:0;text-wrap:balance}
 #end{position:relative;width:var(--end);height:var(--end);border-radius:var(--r);display:grid;place-items:center;color:var(--paper);background:var(--ink);transition:scale var(--quick),background .2s ease-out,color .2s ease-out}
 #end::before{content:"";width:28px;height:28px;background:currentColor;opacity:.72;-webkit-mask:var(--i-wait) center/contain no-repeat;mask:var(--i-wait) center/contain no-repeat}
 .yours #end{color:var(--ink);background:var(--paper)}.yours.done #end{color:var(--ft);background:var(--f)}.yours #end::before{display:none}
-#end span{display:none;font-weight:700;font-size:var(--body);line-height:1.05;text-align:center}.yours #end span{display:block}#end:disabled{cursor:default}
+#end span{display:none;font-weight:700;font-size:var(--body);line-height:1.05;text-align:center}.yours #end span{display:block}#end:disabled{cursor:default;pointer-events:none}#end.soon{color:var(--ft)!important;background:var(--f)!important}
 
 /* ------------------------------------------------------------ hand: held like cards, a little fanned, one over the other. --room: how much there is of the screen; --t: how far a card is from the middle */
 #hand{--room:calc(100vw - 556px - var(--sl) - var(--sr));--max:116px;--min:74px;--w:clamp(var(--min),calc(var(--room)/(var(--n,5)*.93 + .07)),var(--max));position:absolute;left:calc(302px + var(--sl));right:calc(222px + var(--sr));bottom:0;touch-action:pan-x;display:flex;justify-content:safe center;padding:16px 16px calc(14px + var(--sb));min-height:calc(var(--max)*1.458 + 30px + var(--sb));z-index:1;pointer-events:none;transition:transform .2s}
