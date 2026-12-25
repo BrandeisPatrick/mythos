@@ -104,13 +104,13 @@ def way_pixel():
 @art
 def sign_pixel():
     """One More Life: the grey one is still down on the floor when the new one stands up out of him, block by block, bigger than before."""
-    stage(None, sky=.36); backdrop('#7ce0f0', '#141c60', '#3458b8')
+    stage(None, sky=.36); backdrop('#ffc0e8', '#2a2488', '#b070e8')
     camera((-.4, -5.4, .9), (-.08, 0, 1.62), lens=40, focus=(.4, -.1, 2.0), f=6, roll=-5); W.frame(.05)
-    a = actor('voxalier', 'attack', 1.1, -.98, -.2, -.02, face=26, size=.50, glow=.03); S.dissolve(a, .7, 1.8, '#35d0f2', 3, sign=-1, scale=3); S.fade_to(a, '#6a7080', .9)
-    b = actor('voxalier', 'idle', .5, .62, .6, .12, face=-20, size=.80, glow=1.2); g = np.random.RandomState(4); sets = {0: [], 1: [], 2: []}
-    for k in range(130): q = g.uniform(0, 1); p = np.array((-.85, -.5, .7)) * (1 - q) + np.array((.6, .3, 1.1)) * q + g.normal(0, .14 + .20 * math.sin(math.pi * q), 3) + np.array((0, 0, .55 * math.sin(math.pi * q))); sets[(0, 0, 1, 0, 2)[k % 5]].append((V3(np.round(p / .11) * .11), .10 * g.choice((.6, 1, 1)), Matrix.Identity(3)))
-    for k, c in ((0, solid('#35c4ec', .3, 0, '#35d0f2', .4)), (1, solid('#f4fbff', .4, 0, '#d8f6ff', .3)), (2, solid('#ff5a86', .3, 0, '#ff3a70', .5))): W.cubes(sets[k], c)
+    a = actor('voxalier', 'attack', 1.1, -1.0, -.2, -.02, face=52, size=.44, glow=.03); S.dissolve(a, .8, 1.7, '#3cff7a', 3, sign=-1, scale=3); S.fade_to(a, '#6a7080', .9)
+    b = actor('voxalier', 'idle', .0, .92, .8, -.02, face=-58, size=.92, glow=1.1); g = np.random.RandomState(4); sets = {0: [], 1: [], 2: []}
+    for k in range(84): q = g.uniform(0, 1); p = np.array((-.85, -.5, .7)) * (1 - q) + np.array((.6, .3, 1.1)) * q + g.normal(0, .14 + .20 * math.sin(math.pi * q), 3) + np.array((0, 0, .55 * math.sin(math.pi * q))); sets[(0, 0, 1, 0, 2)[k % 5]].append((V3(np.round(p / .11) * .11), .10 * g.choice((.6, 1, 1)), Matrix.Identity(3)))
+    for k, c in ((0, solid('#34e874', .3, 0, '#3cff7a', .4)), (1, solid('#f4fff8', .4, 0, '#d8ffe4', .3)), (2, solid('#ff5a86', .3, 0, '#ff3a70', .5))): W.cubes(sets[k], c)
     picture_(HEART, (-1.0, .9, 2.75), .10, {'X': solid('#ff4a7c', .3, 0, '#ff3a70', .55)}); picture_(('..X..', '..X..', 'XXXXX', '..X..', '..X..'), (-1.82, .9, 2.75), .085, {'X': solid('#ffffff', .4, 0, '#ffffff', .4)})
-    sweep([(-1.3, -.4, .4), (-.6, -.3, 1.2), (.2, .1, 1.3), (.9, .4, 2.2), (1.0, .7, 3.4)], [.3, .5, .6, .6, .2], '#35d0f2', 1.3, '#e0fbff', 3)
+    sweep([(-1.3, -.4, .4), (-.6, -.3, 1.2), (.2, .1, 1.3), (.9, .4, 2.2), (1.0, .7, 3.4)], [.3, .5, .6, .6, .2], '#3cff7a', 1.3, '#e0ffe8', 3)
     tiles(lambda X, Y: 0, [solid(c, .5) for c in ('#2a5cb8', '#244fa4', '#3068c8')], (-9, 9), (-4, 9), .5); S.key((-3.4, -4.4, 3.6), '#fff4ec', 2.2, (0, 0, 1.7), 1.8); S.key((3.6, -3.8, 3.2), '#d0f4ff', 2.0, (.7, .3, 2.1), 1.8); lamp('SPOT', (.6, 5, 5.6), '#8af0ff', 16, to=(.4, .5, 2.1), size=.4, angle=54); GRADE.update(vignette=.32, sat=1.1)
 

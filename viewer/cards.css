@@ -1,10 +1,13 @@
 /* Cards, and the letters and signs of the whole game. */
-/* The letters: Eczar for names and great words, Asap for figures and everything else. Both are cut for the game (open licence, assets/fonts): only the
+/* The letters: Alegreya on the printed cards (small capitals for names and words, roman for sentences; tools/fonts.py), and for the great words of the page; Asap for everything else there. All are cut for the game (open licences, assets/fonts): only the
    letters it needs, figures of one height and one width, and capitals that stand in the middle of their line. */
-@font-face{font-family:Eczar;font-weight:700 800;font-display:swap;src:url(../assets/fonts/eczar-750.woff2) format("woff2")}
+@font-face{font-family:"Alegreya SC";font-weight:700 900;font-display:swap;src:url(../assets/fonts/alegreya-sc-800.woff2) format("woff2")}
+@font-face{font-family:Alegreya;font-weight:400 600;font-display:swap;src:url(../assets/fonts/alegreya-500.woff2) format("woff2")}
+@font-face{font-family:Alegreya;font-weight:700 900;font-display:swap;src:url(../assets/fonts/alegreya-800.woff2) format("woff2")}
+@font-face{font-family:Alegreya;font-weight:400 600;font-style:italic;font-display:swap;src:url(../assets/fonts/alegreya-500i.woff2) format("woff2")}
 @font-face{font-family:Asap;font-weight:500;font-display:swap;src:url(../assets/fonts/asap-500.woff2) format("woff2")}
 @font-face{font-family:Asap;font-weight:700;font-display:swap;src:url(../assets/fonts/asap-700.woff2) format("woff2")}
-:root{--big:Eczar,Georgia,serif;--text:Asap,"Segoe UI",system-ui,sans-serif}
+:root{--caps:"Alegreya SC",Georgia,serif;--book:Alegreya,Georgia,serif;--big:var(--caps);--text:Asap,"Segoe UI",system-ui,sans-serif}
 /* the signs, one picture each (also used by game/table.css) */
 :root{
   --i-atk:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M20.500 3.500l-1 5.200-9 9-4.200-4.200 9-9zM4 13l7 7M7 17l-3.500 3.500%22/%3E%3C/svg%3E");
@@ -62,38 +65,39 @@
   box-shadow:var(--ring,0 0 #0000),0 0 0 .5px #6a624f66,calc(var(--px,0)*var(--q)*-.05) calc(var(--q)*.035 + var(--py,0)*var(--q)*-.04) 0 #d9d0bb,calc(var(--px,0)*var(--q)*-.1) calc(var(--q)*.07 + var(--py,0)*var(--q)*-.08) 0 #b9ae96,0 calc(var(--q)*.1) calc(var(--q)*.12) rgb(14 18 40/.42),var(--cast,0 calc(var(--q)*.3) calc(var(--q)*.7) rgb(14 18 40/.28))}/* the thickness of the board, then the shadow close to it and the one far off */
 .card>*{position:absolute;margin:0;box-sizing:border-box}.card u{text-decoration:none}.card .frame{inset:0;background-size:100% 100%}
 .card .win{overflow:hidden;background:#20243a 50% 62%/cover no-repeat;background-position:calc(50% + var(--px,0)*24%) calc(62% + var(--py,0)*18%)}.card .win>*{position:absolute}
-.card .band{background:var(--f);color:var(--ft);display:flex;align-items:center;justify-content:space-between;padding:0 calc(var(--q)*.16);font-size:calc(var(--q)*.24);font-weight:700;white-space:nowrap}
+.card .band{background:var(--f);color:var(--ft);display:flex;align-items:center;justify-content:flex-start;gap:.34em;padding:0 calc(var(--q)*.18);font:800 calc(var(--q)*.34)/1 var(--caps);letter-spacing:.03em;white-space:nowrap}.card .band .of::before{content:"\b7";margin-right:.34em}
+.card .crest{background:50%/112% no-repeat;border-radius:50%;filter:drop-shadow(0 calc(var(--q)*.03) calc(var(--q)*.05) #0009)}.card .water{background:50%/auto 175% no-repeat;opacity:.13;mix-blend-mode:multiply}
 .card .hero{position:absolute;transform:translate(calc(var(--px,0)*-2.5%),calc(var(--py,0)*-2%))}
 .card:is(.boss,.fused) .hero{filter:drop-shadow(calc(var(--q)*.03) calc(var(--q)*.05) calc(var(--q)*.05) rgb(6 8 20/.6))}
 .card .step{overflow:hidden}
 .card .art{inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 36%;transform:scale(1.06) translate(calc(var(--px,0)*-2%),calc(var(--py,0)*-2%))}
 .card .emb{inset:14% 0;width:100%;height:72%;object-fit:contain;filter:drop-shadow(0 calc(var(--q)*.1) calc(var(--q)*.2) #0b1024b3)}
-.card .name{display:flex;align-items:center;color:var(--ink);font:700 calc(var(--q)*var(--fit,.5))/1 var(--big);white-space:pre;letter-spacing:.005em}
+.card .name{display:flex;align-items:center;color:var(--ink);font:800 calc(var(--q)*var(--fit,.5))/1 var(--caps);white-space:pre;letter-spacing:.01em}
 .card:not(.plain,.sign) .name{text-shadow:0 calc(var(--q)*.02) calc(var(--q)*.02) #0009}.card.sign .name{text-shadow:0 .5px 0 #fff}
 .card.effect.gilt .name{color:#ffd98a}
 .card :is(.gem,.frame){background-repeat:no-repeat}.card .lv{width:1px;height:1px;overflow:hidden}
-.card .nums{display:flex;align-items:center;color:#fff;font-weight:700;font-size:calc(var(--q)*.46);font-variant-numeric:lining-nums tabular-nums}
+.card .nums{display:flex;align-items:center;color:#fff;font:800 calc(var(--q)*.52)/1 var(--caps)}
 .card .nums em{flex:1;justify-content:center}.card .nums em,.pair em{font-style:normal;display:flex;align-items:center;gap:.24em}.card .nums em+em{box-shadow:calc(var(--q)*-.03) 0 #ffffff3d}
 .card .nums em::before,.pair em::before{content:"";width:.86em;height:.86em;background:currentColor;-webkit-mask:var(--i-atk) center/contain no-repeat;mask:var(--i-atk) center/contain no-repeat}
 .card .nums em+em::before,.pair em+em::before{-webkit-mask-image:var(--i-def);mask-image:var(--i-def)}.card .nums .up{color:#92f2b6}
 /* the text: the sentence where a card is read, signs where it is looked at, one word in the hand */
 .fx{display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.12em .42em;font-weight:700;line-height:1;font-variant-numeric:lining-nums tabular-nums}
 .fx .s{position:relative;display:inline-flex;align-items:center;gap:.1em}.fx .s::before{content:"";flex:none;width:1.2em;height:1.2em;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
-.fx .them{color:#a81f18}.fx .w{text-align:center;text-wrap:balance}.fx .when{opacity:.72;font-weight:500;display:inline-flex;align-items:center}
-.card .fx{font-size:calc(var(--q)*.42);gap:.16em .5em;padding:0 4%}.card .brief,.card .full{display:none}
-.card .say{display:flex;align-items:center;padding:0 calc(var(--q)*.21);font-size:calc(var(--q)*var(--say,.3));font-weight:500;line-height:1.17;text-wrap:pretty}.card .tale{color:#4b4436}
-.card .foot{display:flex;align-items:center;justify-content:flex-end;gap:calc(var(--q)*.08);font-size:calc(var(--q)*.17);font-weight:700;letter-spacing:.06em;color:#ffffffc9}.card :is(.foot) span{margin-right:auto}.card:is(.plain,.sign,.fused) .foot{color:#3d2c0ce0}.card .foot .gem{width:calc(var(--q)*.24);height:calc(var(--q)*.24)}
+.fx .them{color:#a81f18}.card .them{color:#9b170f}.fx .w{text-align:center;text-wrap:balance}.fx .when{opacity:.72;font-weight:500;display:inline-flex;align-items:center}
+.card .fx{font:800 calc(var(--q)*.39)/1 var(--caps);gap:.16em .5em;padding:0 4%}.card .brief,.card .full{display:none}
+.card .say{display:flex;align-items:center;padding:0 calc(var(--q)*.25);font:500 calc(var(--q)*var(--say,.3))/1.12 var(--book);text-wrap:pretty}.card .tale{color:#4b4436;font-style:italic}.card :is(.say,.fine) b{font-weight:800}.card .head{color:#7d1a10}.card.field .head,.card.spell .head{color:#154d44}.card .fine,.card .rule{display:none}
+.card .foot{display:flex;align-items:center;justify-content:flex-end;gap:calc(var(--q)*.08);font:800 calc(var(--q)*.23)/1 var(--caps);letter-spacing:.06em;color:#ffffffd9}.card .holo{width:calc(var(--q)*.34);height:calc(var(--q)*.24);border-radius:calc(var(--q)*.05);background:radial-gradient(circle,#fffffff0 0 14%,#fff0 17% 26%,#ffffffd0 28% 34%,#fff0 37%),conic-gradient(from calc(20deg + var(--px,0)*160deg + var(--py,0)*120deg),#7fd3ff,#ff9ee2,#ffd76b,#7ff0b4,#8fb2ff,#d99bff,#ffd76b,#7ff0d8,#7fd3ff);box-shadow:inset 0 0 0 calc(var(--q)*.018) #ffffffb0,0 0 0 calc(var(--q)*.012) #0005}.card :is(.foot) span{margin-right:auto}.card:is(.plain,.sign,.fused) .foot{color:#2a1e08}.card .foot .gem{width:calc(var(--q)*.34);height:calc(var(--q)*.34)}
 /* Foil: under the figure lie fine rays of metal whose colours wander as the card is tilted; the gold of the frame catches the same light. At rest it is quiet. */
 .card .foil{inset:0;opacity:calc(.2 + var(--tilt,0)*.42);mix-blend-mode:hard-light;background:conic-gradient(from calc(var(--px,0)*70deg + var(--py,0)*50deg) at 50% 58%,#ff7d93,#ffd977,#8dffb0,#6fd0ff,#b892ff,#ff7d93,#ffd977,#8dffb0,#6fd0ff,#b892ff,#ff7d93);-webkit-mask:repeating-conic-gradient(from calc(var(--px,0)*-16deg) at 50% 58%,#000 0 2.2deg,#0003 3.4deg 5deg,#000 6deg);mask:repeating-conic-gradient(from calc(var(--px,0)*-16deg) at 50% 58%,#000 0 2.2deg,#0003 3.4deg 5deg,#000 6deg)}
 .card .metal{inset:0;background:linear-gradient(112deg,#fff0 36%,#fffbe6d9 47%,#ffe9b0b3 52%,#fff0 64%) calc(50% + var(--px,0)*90%) calc(50% + var(--py,0)*60%)/280% 280%;-webkit-mask:var(--gm) 0 0/100% 100%;mask:var(--gm) 0 0/100% 100%}
 .card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,#fff0 38%,#ffffff5c 48%,#ffffff1f 54%,#fff0 64%) calc(50% + var(--px,0)*110%) calc(50% + var(--py,0)*70%)/300% 300%;opacity:calc(.12 + var(--tilt,0)*.8)}/* the varnish */
 .card.back{background:url(../assets/cards/back.webp) 0 0/100% 100%}
-@container card (max-width:259px){.card .say:not(.tale){display:none}.card .full{display:inline-flex}}
-@container card (max-width:199px){.card .foot{display:none}}
+@container card (max-width:199px){.card .say:not(.tale){display:none}.card .full{display:inline-flex}}
 @container card (max-width:170px){
-  .card :is(.full,.say,.metal){display:none}.card .brief{display:inline-flex;flex-wrap:nowrap;font-size:calc(var(--q)*.78);letter-spacing:-.015em;gap:.1em .22em;padding:0;white-space:nowrap}.card .brief:has(.w+.s){font-size:calc(var(--q)*.7)}
-  .card:not(.plain,.effect,.boss,.fused) .brief{font-size:calc(var(--q)*.98)}.card:not(.plain,.effect,.boss,.fused) .brief:has(.w+.s){flex-wrap:wrap}
-  .card .band{font-size:0}.card .name{font-size:calc(var(--q)*var(--fits,.6));flex-wrap:wrap;align-content:center}
-  .card .nums{font-size:calc(var(--q)*.98);letter-spacing:-.01em}.card .nums em::before{display:none}.card .nums em+em{font-weight:500;color:#dfe4f2}.card .nums em+em.up{color:#92f2b6}
+  .card :is(.full,.say,.metal){display:none}.card .brief{display:inline-flex;flex-wrap:nowrap;font-size:calc(var(--q)*.68);letter-spacing:0;gap:.1em .22em;padding:0;white-space:nowrap}.card .brief:has(.w+.s){font-size:calc(var(--q)*.6)}
+  .card .fine{display:flex;align-items:center;justify-content:center;text-align:center;font:500 calc(var(--q)*var(--fine,.27))/1.1 var(--book);text-wrap:balance}.card .fine.tale{font-style:italic}.card .rule{display:block;background:linear-gradient(90deg,#0000,#8a6b3a 18% 82%,#0000) 50%/100% 18% no-repeat}.card .rule::after{content:"";position:absolute;left:50%;top:50%;width:calc(var(--q)*.13);height:calc(var(--q)*.13);background:#8a6b3a;box-shadow:0 0 0 calc(var(--q)*.04) #f4edde;transform:translate(-50%,-50%) rotate(45deg)}
+  .card:not(.plain,.effect,.boss,.fused) .brief{font-size:calc(var(--q)*.8)}.card:not(.plain,.effect,.boss,.fused) .brief:has(.w+.s){font-size:calc(var(--q)*.66)}
+  .card .band{font-size:calc(var(--q)*.35)}.card .band .of{display:none}.card .name{font-size:calc(var(--q)*var(--fits,.6));flex-wrap:wrap;align-content:center}
+  .card .nums{font-size:calc(var(--q)*.84)}.card .nums em{gap:.12em}.card .nums em::before{width:.62em;height:.62em;opacity:.8}.card .nums em+em{color:#d3daee}.card .nums em+em.up{color:#92f2b6}
   .card .hero{filter:none!important}.card .foil{opacity:.26}.card::after{opacity:.16}
 }

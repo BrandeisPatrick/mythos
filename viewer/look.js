@@ -1,5 +1,5 @@
 import { monsterSigns, spellSigns } from './signs.js';
-import { INK, PLATE, dress, facts, figure, nameSize, place, rich, split, stage, stones, textSize } from './print.js';
+import { INK, PLATE, dress, facts, figure, fineSize, nameSize, place, rich, runs, split, stage, stones, textSize } from './print.js';
 // Shared by the game and the arena page: card frames and the card picture itself.
 export const ELEMENT = { // the two background colours behind the art
   FIRE: ['#ffb35c', '#7a1a1c'], DARK: ['#c9a4f5', '#2c1a4f'], LIGHT: ['#fff6d0', '#c98f2a'],
@@ -39,14 +39,17 @@ const picture = (src, cls = '') => { const im = new Image(); im.alt = ''; im.cla
 // The printed card (print.js says what stands where, cards.css how it is inked): picture, frame, name, element, stones, line of the deck, text, values.
 function card(x, art) {
   dress(); const q = facts(x), e = el('div', `card ${q.kind}`), [f, ft] = DECK[q.deck] ?? [PLATE[q.kind], '#fff'], [g1, g2] = ELEMENT[x.attribute] ?? ['#fff', '#0000'], win = el('i', 'win'), name = el('b', 'name'), band = el('span', 'band'), seal = el('u', `gem elt ${q.sign}`);
-  e.style.cssText = `--f:${f};--ft:${ft};--g1:${g1};--g2:${g2};--ink:${INK[q.kind]};--plate:${PLATE[q.kind]};--fit:${nameSize(q.name, q.kind).toFixed(3)};--fits:${nameSize(q.name, q.kind, true).toFixed(3)};--say:${textSize(q.text, q.kind).toFixed(3)}`;
-  split(q.name).forEach((w, i, l) => name.append(el('span', '', w + (i < l.length - 1 ? ' ' : '')))); if (q.gilt) e.classList.add('gilt'); band.append(el('span', '', q.line), el('span', '', titleOf(q.deck)));
+  e.style.cssText = `--f:${f};--ft:${ft};--g1:${g1};--g2:${g2};--ink:${INK[q.kind]};--plate:${PLATE[q.kind]};--fit:${nameSize(q.name, q.kind).toFixed(3)};--fits:${nameSize(q.name, q.kind, true).toFixed(3)};--say:${textSize(q.text, q.kind).toFixed(3)};--fine:${fineSize(q.text, q.kind).toFixed(3)}`;
+  split(q.name).forEach((w, i, l) => name.append(el('span', '', w + (i < l.length - 1 ? ' ' : '')))); if (q.gilt) e.classList.add('gilt'); band.append(el('span', '', q.line)); const of = x.slug ? q.sort : q.deck && titleOf(q.deck); if (of && (q.line + of).length < 20) band.append(el('span', 'of', of));
   if (rich(q.kind)) win.append(el('u', 'foil')); if (art.bg) win.style.backgroundImage = `${x.halo ? `radial-gradient(56% 60% at 50% 46%,rgb(255 255 255/${x.halo}),rgb(255 255 255/${(x.halo * 0.45).toFixed(2)}) 55%,#fff0),` : ''}url(${new URL(art.bg, document.baseURI)})`; const im = art.src && picture(art.src, x.slug ? 'hero' : art.bg ? 'emb' : 'art'), over = x.slug && rich(q.kind);
   if (im && x.slug) { const seat = () => { const [l, b, r, t] = figure(art.near, im.naturalWidth, im.naturalHeight, q.kind), [L, B, R, T] = over ? stage(q.kind) : place(q.kind).win.map((v, i) => v + (i < 2 ? -0.06 : 0.06)), w = R - L, h = T - B, p = (v) => `${(v * 100).toFixed(2)}%`; Object.assign(im.style, { left: p((l - L) / w), top: p((T - t) / h), width: p((r - l) / w), height: p((t - b) / h) }); }; if (im.complete && im.naturalWidth) seat(); else im.onload = seat; }
   const step = el('i', 'step'); if (over && im) step.append(im); if (im && !over) win.append(im); e.append(win, band, el('u', 'frame'), ...(im && over ? [step] : []), name, seal); // the great ones step out of their window
   if (rich(q.kind)) { const g = el('u', 'metal'); g.style.setProperty('--gm', `url(${new URL(`assets/cards/${q.kind}_m.webp`, document.baseURI)})`); e.append(g); }
-  if (x.slug) { e.classList.add(`lv${x.level}`); const lv = el('u', 'lv'); lv.setAttribute('role', 'img'); lv.setAttribute('aria-label', `Level ${x.level}`); e.append(lv, ...stones(x.level, q.kind).map((s, i) => el('u', `gem st${i} ${s[3] ? 'gold' : 'stone'}`))); }
-  const foot = el('span', 'foot'); foot.append(el('span', '', q.no), el('u', `gem ${q.stamp}`), el('u', 'gem mark')); e.append(el('span', `say${q.tale ? ' tale' : ''}`, q.text), foot); return e;
+  if (x.slug) { e.classList.add(`lv${x.level}`); if (x.side && rich(q.kind)) e.classList.add(`side${x.side}`); const lv = el('u', 'lv'); lv.setAttribute('role', 'img'); lv.setAttribute('aria-label', `Level ${x.level}`); e.append(lv, ...stones(x.level, q.kind).map((s, i) => el('u', `gem st${i} ${s[3] ? 'gold' : 'stone'}`))); }
+  const foot = el('span', 'foot'); foot.append(el('span', '', q.no), el('u', `gem ${q.stamp}`), el('u', 'holo'));
+  const print = (cls) => { const o = el('span', `${cls}${q.tale ? ' tale' : ''}`), p = el('span'); for (const r of runs(q.text)) p.append(r.b ? el('b', r.head ? 'head' : '', r.t) : r.t); o.append(p); return o; };
+  const crest = q.crest && `url(${new URL(emblemOf(q.crest), document.baseURI)})`; if (crest) { const w = el('u', 'water'), c = el('u', 'crest'); w.style.backgroundImage = c.style.backgroundImage = crest; e.append(w, c); }
+  e.append(print('say'), foot); if (q.text && (q.tale || !x.slug)) { const f = print('fine'); f.setAttribute('aria-hidden', 'true'); e.append(f); if (!x.slug) e.append(el('u', 'rule')); } return e;
 }
 export function monsterCard(c, atk = c.atk, def = c.defense) {
   const e = card(c, { src: c.card && `${BASE}${c.slug}/${c.card}`, bg: scene(c.deck, c.level >= 7), near: c.near }), n = el('span', 'nums'); e.dataset.slug = c.slug;

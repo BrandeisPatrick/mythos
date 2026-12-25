@@ -796,8 +796,8 @@ function take(name, first) {
   ground(name); pose(); hue(name);
 }
 // The name as large as the sheet allows: how wide it is, in its own letter size.
-const ruler = document.createElement('canvas').getContext('2d'), fill = (word) => { ruler.font = `750 100px Eczar`; $('ask').style.setProperty('--long', (ruler.measureText(titleOf(word)).width / 100 + 0.04).toFixed(3)); };
-document.fonts?.load('750 100px Eczar').then(() => { if (chosen) fill(chosen); }, () => {});
+const ruler = document.createElement('canvas').getContext('2d'), fill = (word) => { ruler.font = `800 100px "Alegreya SC"`; $('ask').style.setProperty('--long', (ruler.measureText(titleOf(word)).width / 100 + 0.04).toFixed(3)); };
+document.fonts?.load('800 100px "Alegreya SC"').then(() => { if (chosen) fill(chosen); }, () => {});
 let begun = false; // begun: the page has opened, with whatever it opened
 const hue = (name) => { try { localStorage['mythos-hue'] = DECK[name].slice(0, 2).join(' '); } catch {} }; // the next visit begins in this colour, before any script
 // How a deck compares with the others: force, walls and tricks, one to five.
