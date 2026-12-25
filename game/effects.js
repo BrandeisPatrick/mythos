@@ -32,7 +32,7 @@ export const EFFECTS = Object.fromEntries(Object.entries({
 
 const WHEN = { come: 'When you summon it', flip: 'When it is turned over', win: 'When it destroys a monster in battle', hurt: 'When its attack takes life', fall: 'When it falls in battle', turn: 'When your turn begins' };
 const DEED = {
-  draw: () => 'draw a card', burn: (n) => `your rival loses ${n} life`, heal: (n) => `you gain ${n} life`, row: (n) => (n > 1 ? 'destroy all cards behind your rival’s monsters' : 'destroy a card behind your rival’s monsters'),
+  draw: (n) => (n > 1 ? `draw ${n} cards` : 'draw a card'), burn: (n) => `your rival loses ${n} life`, heal: (n) => `you gain ${n} life`, row: (n) => (n > 1 ? 'destroy all cards behind your rival’s monsters' : 'destroy a card behind your rival’s monsters'),
   kill: (n) => `destroy your rival’s strongest monster with ${n} ATK or less`, return: () => 'your rival’s strongest monster goes back to the hand', call: (n) => `a small monster with ${n} ATK or less comes from your deck`,
   raise: () => 'another small fallen monster comes back', tire: () => 'your rival’s strongest monster cannot attack next turn', weaken: (n) => `all face-up rival monsters lose ${n} ATK`, drop: () => 'your rival loses a card from the hand',
   grow: (n) => `it gains ${n} ATK`, avenge: () => 'the monster that beat it falls as well',
@@ -43,7 +43,7 @@ export const effectText = (slug) => { const f = EFFECTS[slug]; return !f ? '' : 
 const MOMENT = { come: 'Summoned', flip: 'Turned over', win: 'Victory', hurt: 'Damage', fall: 'Fallen', turn: 'Each turn' };
 const WORD = {
   draw: '"Draw #"', burn: 'heart-#!', heal: 'heart+#', row: '"Clear one"!', kill: '"Destroy"!', return: '"Return"!', call: '"Reinforce"', raise: '"Revive"', tire: '"No attack"!', weaken: 'atk-#!', drop: '"Discard"!', grow: 'atk+#',
-  avenge: '"Avenge"!', aura: '"Others" atk+#', dread: '"Rivals"! atk-#!', hard: '"Tough"', pierce: '"Pierce"',
+  avenge: '"Avenge"!', aura: '"Team" atk+#', dread: '"Rival"! atk-#!', hard: '"Tough"', pierce: '"Pierce"',
 };
 export function effectSign(slug) { const f = EFFECTS[slug]; return f ? { moment: MOMENT[f.when] ?? '', line: f.deed === 'row' && f.n > 1 ? '"Clear row"!' : WORD[f.deed], n: f.n } : null; }
 
