@@ -610,7 +610,7 @@ def skull(R=.36, seg=44, rows_=30, jaw=1., eyes=(.40, .02), wide=.24, high=.26, 
     return rings(out, True).paint('#ffffff').use('bone')
 
 
-def skull_(R, eyes=(.40, .02), wide=.24, high=.26, teeth=True):
+def skull_(R, eyes=(.40, .02), wide=.24, high=.26, teeth=True, dark=INK0, deep=TEAL0):
     """Its painter: ivory, dark sockets with a breath of teal, nose, a row of teeth, one seam over the dome."""
     def fn(t):
         q = np.stack([t.x, t.y, t.z], 1) / R
@@ -619,8 +619,8 @@ def skull_(R, eyes=(.40, .02), wide=.24, high=.26, teeth=True):
         bone(t, el, -1.3, .7)
         d = np.hypot((ax - eyes[0]) / wide, (el - eyes[1]) / high)
         t.shade(.55, np.exp(-np.maximum(d - .9, 0) ** 2 / .06), PLUM)
-        t.paint(INK0, t.soft((1.02 - d) * R * wide))
-        t.paint(TEAL0, np.exp(-(d / .55) ** 2) * .8)
+        t.paint(dark, t.soft((1.02 - d) * R * wide))
+        t.paint(deep, np.exp(-(d / .55) ** 2) * .8)
         t.paint(INK0, t.soft((1 - np.hypot(ax / (.080 * (1 + (-.40 - el) * 1.5)), (el + .40) / .12)) * R * .1) * (ax < .5))
         if teeth:
             m = (ax < .40) * (np.abs(el + .865) < .085)                    # small teeth, a straight shut mouth

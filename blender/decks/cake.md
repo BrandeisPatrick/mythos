@@ -12,7 +12,7 @@
 Matt (`dough()`): sponge, crust, biscuit | satin (`whip()`): cream, fondant, macaron shells, paper | shiny (`icing()`): glaze, fruit, jam. Confectra alone sugar glass, her hood. All painted parts stay without the game's grain.
 
 ## Colours
-Pink `#ff9fc8` 60 % (deep `#d94f8e`, light `#ffd3e6`), cream `#fff1df` 30 %, one fruit 10 %. A second glaze or cover keeps the eight apart: chocolate (Rouladon, brow), blueberry (Krullor, gloves), mint (Macarella, one macaron), lemon cream (Crostaceus), white fondant (Marchipane, half of all tiers), bare gold and cream rows (Confectra). Baked parts are gold `#d99a4e`, never grey or dark brown in large areas.
+Pink `#ff9fc8` 60 % (deep `#d94f8e`, light `#ffd3e6`), cream `#fff1df` 30 %, one fruit 10 %. A second glaze or cover keeps the eight apart: chocolate (Rouladon, brow), blueberry (Krullor, gloves), mint (Macarella, one macaron), lemon cream (Crostaceus), dark chocolate and white fondant (Marchipane), bare gold and cream rows (Confectra). Baked parts are gold `#d99a4e`, never grey or dark brown in large areas.
 
 ## Sign of the family
 The **Crown of Kisses**: a scalloped cream medallion with three piped kisses in the fruit colour. Painted high on the back (or on top, where there is no back), once more on shield or chest.
