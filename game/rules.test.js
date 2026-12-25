@@ -268,6 +268,7 @@ test('Candy: who battles it sticks and weakens. Clockwork: patience pays', () =>
   assert.equal(d.atk(0, d.me.field[0]), 2900 - STYLES.Candy.n); next(d); assert.equal(d.canAttack(0), false); next(d); assert.equal(d.canAttack(0), true);
   d = styled('Candy'); d.me.field[0] = mon('small'); d.foe.field[0] = mon('wall', { pos: 'def' }); d.attack(0, 0); d.finish(); d.foe.field[0] && (d.me.field[0].pos = 'atk'); assert.equal(d.canAttack(0), false); next(d); assert.equal(d.canAttack(0), true);
   d = styled('Clockwork'); d.me.field[0] = mon('small'); d.me.field[1] = mon('small'); d.attack(0); d.finish(); assert.equal(d.atk(0, d.foe.field[0]), 1800); assert.equal(d.atk(0, d.foe.field[1]), 1800 + STYLES.Clockwork.n);
+  d = styled('Clockwork'); d.me.field[0] = mon('small', { hidden: true, pos: 'def' }); d.finish(); assert.equal(d.foe.field[0].plus, STYLES.Clockwork.n, 'a set one winds up as well');
 });
 test('Arcade: one extra life. Racer: fast for one turn. Band: once more. Western: heads or tails', () => {
   let d = styled(null, 'Arcade'); d.me.field[0] = mon('boss'); d.me.field[1] = mon('boss'); d.foe.field[0] = mon('small'); d.attack(0, 0); assert.ok(d.foe.field[0]); assert.equal(d.foe.life, 6900); assert.equal(d.atk(1, d.foe.field[0]), 1800 + STYLES.Arcade.n); d.attack(1, 0); assert.equal(d.foe.field[0], null);
