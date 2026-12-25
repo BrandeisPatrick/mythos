@@ -23,7 +23,7 @@ const ROWS = {
   speed: ['Speed', 'speed', [[1, '1×'], [1.5, '1.5×'], [2, '2×']]],
   fx: ['Sound', 'sound', [[0, 'Off'], [0.45, 'Soft'], [0.8, 'Full']]],
   music: ['Music', 'music', [[0, 'Off'], [0.5, 'Soft'], [0.8, 'Full']]],
-  gfx: ['Graphics', 'gfx', [['auto', 'Auto', 'Fits your device by itself'], ['low', 'Low', 'Smooth and cool'], ['mid', 'Medium'], ['high', 'High']]],
+  gfx: ['Graphics', 'gfx', [['auto', 'Auto', 'Fits your device by itself'], ['low', 'Low', 'Smooth and cool'], ['mid', 'Mid', 'Medium'], ['high', 'High']]],
 };
 const set = { foe: 'auto', cam: 'smart', speed: 1, gfx: 'auto', fx: 0.8, music: 0.5 };
 for (const [k, [, , l]] of Object.entries(ROWS)) { let v; try { v = localStorage[`mythos-${k}`]; } catch {} const f = l.find((x) => String(x[0]) === v); if (f) set[k] = f[0]; }
@@ -936,7 +936,7 @@ addEventListener('pointerdown', (e) => {
 let ban = null; // the card that forbids your attacks this turn
 function lift() {
   const c = drag.card; if (!mine() || (c && !playable(c) && !settable(c))) return false;
-  if (!c && !d.canAttack(drag.z)) { const b = drag.b; if (d.me.field[drag.z]?.pos === 'atk') { b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); if (d.me.hushed && ban && !$('banner').firstChild) card(face(ban, 1 - ME), 1100); } return false; } // it shakes its head, and the card that forbids it is shown
+  if (!c && !d.canAttack(drag.z)) { const b = drag.b; if (d.me.field[drag.z]?.pos === 'atk') { b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); if (d.me.hushed && ban && !$('banner').firstChild) { const f = face(ban, 1 - ME); $('banner').replaceChildren(f); setTimeout(() => f.remove(), 1500); } } return false; } // it shakes its head, and the card that forbids it is shown
   drag.on = true;
   if (c) { pick = { id: c.id, card: c }; if (c.type === 'monster' ? needs(c) : playable(c) && (d.aims(c) || d.marks(c)?.length > 1)) Object.assign(pick, c.type === 'monster' ? { mode: 'tribute', give: [], hidden: false } : { mode: 'aim' }); $('ghost').replaceChildren(face(c, ME)); $('ghost').hidden = false; draw(); }
   else { const left = !!pick?.mode; pick = { z: drag.z }; if (left) { hand(); for (const b of $('mat').querySelectorAll('#f0 .aim,#b0 .aim,#b1 .aim')) b.classList.remove('aim'); } row(1 - ME); tell(); for (const b of $('f0').children) if (b.dataset.z) b.setAttribute('aria-pressed', b === drag.b); settle(); } // the row the finger is on stays as it is
