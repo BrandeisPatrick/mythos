@@ -13,11 +13,11 @@
   "lore": "She asks every traveller the same three signs and has never told anyone they were wrong. The road behind her is paved with those who answered quickly.",
   "model": "sphyrra.glb",
   "art": "sphyrra_art.png",
-  "tris": 117050,
-  "bones": 51,
+  "tris": 117566,
+  "bones": 56,
   "size": [
     1.59,
-    2.18,
+    2.17,
     1.33
   ],
   "min": [
@@ -27,7 +27,7 @@
   ],
   "max": [
     1.09,
-    1.18,
+    1.17,
     1.33
   ],
   "clips": {
