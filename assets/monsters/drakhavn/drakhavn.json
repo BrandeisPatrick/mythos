@@ -1,0 +1,57 @@
+{
+  "slug": "drakhavn",
+  "name": "Drakhavn, the Ship that Woke",
+  "deck": "Norse",
+  "attribute": "WIND",
+  "type": "Dragon",
+  "level": 8,
+  "role": "ace",
+  "atk": 3100,
+  "defense": 2500,
+  "accent": "#5fe3e8",
+  "range": "ranged",
+  "lore": "They buried the king in his ship, with his shields, under a hill, so that he would have something to sail in. Nobody had asked the ship. One winter night, when the sky was green, it got up and left. The king was not on board.",
+  "model": "drakhavn.glb",
+  "art": "drakhavn_art.png",
+  "tris": 46026,
+  "bones": 57,
+  "size": [
+    6.17,
+    6.01,
+    4.04
+  ],
+  "min": [
+    -3.08,
+    -3.42,
+    0.0
+  ],
+  "max": [
+    3.08,
+    2.59,
+    4.05
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 4.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.933,
+      "loop": false,
+      "hit": 1.467
+    },
+    "defend": {
+      "seconds": 2.4,
+      "loop": false,
+      "guard": [
+        0.567,
+        1.733
+      ]
+    },
+    "summon": {
+      "seconds": 2.933,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
