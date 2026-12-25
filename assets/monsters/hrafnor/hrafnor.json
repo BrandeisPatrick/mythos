@@ -1,0 +1,58 @@
+{
+  "slug": "hrafnor",
+  "name": "Hrafnor, Messenger of the Black Fell",
+  "deck": "Norse",
+  "attribute": "WIND",
+  "type": "Winged Beast",
+  "level": 4,
+  "role": "small",
+  "atk": 1800,
+  "defense": 1200,
+  "accent": "#8fdcff",
+  "range": "melee",
+  "reach": 3.4,
+  "lore": "He flies out every morning to see what the world has done, and is back by breakfast with all of it. What he does not say is worth more than what he does. He has never been asked twice.",
+  "model": "hrafnor.glb",
+  "art": "hrafnor_art.png",
+  "tris": 26986,
+  "bones": 40,
+  "size": [
+    3.27,
+    2.16,
+    1.77
+  ],
+  "min": [
+    -1.64,
+    -0.98,
+    -0.0
+  ],
+  "max": [
+    1.64,
+    1.17,
+    1.76
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.467,
+      "loop": false,
+      "hit": 1.1
+    },
+    "defend": {
+      "seconds": 2.067,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.467
+      ]
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

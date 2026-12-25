@@ -6,7 +6,7 @@ import dino
 from dino import *
 
 m = Dino('domelet', 'Domelet, Gate Breaker', role='small', attribute='EARTH', level=4, atk=1700, defense=1400, accent='#ffc04a', range='melee', reach=3.6,
-         lore='The masons of the old kingdom polished his skull for a year, so that the gates would know who came. Not one of them was ever closed again.')
+         lore='A sea shell lies in the amber of his brow, and nobody has told him that the sea is gone. He knocks at every gate to ask. Not one of them was ever closed again.')
 
 # ---------------------------------------------------------------- skeleton
 m.bone('root', (0, 0, 0), (0, 0, .3))
@@ -27,14 +27,14 @@ m.mirror_bones()
 
 # ---------------------------------------------------------------- one skin
 spine = Limb([(0, -.60, 1.46), (0, -.52, 1.36), (0, -.42, 1.19), (0, -.20, 1.07), (0, .02, 1.02), (0, .24, 1.03), *TAIL[1:]],
-             [(.105, .11), (.105, .115), (.145, .14, .15), (.235, .20, .24), (.265, .21, .26), (.235, .20, .20), (.150, .145), (.105, .11), (.072, .078), (.044, .048), .010], k=.06, bones=None)
+             [(.125, .125), (.145, .155, .16), (.195, .195, .22), (.260, .225, .27), (.270, .215, .265), (.235, .20, .20), (.150, .145), (.105, .11), (.072, .078), (.044, .048), .010], k=.06, bones=None)
 shape = Limb(spine.path[1:], spine.rad[1:], k=.10, bones=['neck', 'chest', 'hips', *tail[1:]])
 arm = Limb([(.15, -.36, 1.06), (.22, -.31, .92), (.27, -.24, .80), (.25, -.34, .73), (.23, -.43, .685)], [.085, .066, .048, .042, .032], k=.07, bones=['arm1.L', 'arm2.L'], up=(0, -1, 0))
 hand = Ell((.225, -.465, .660), (.034, .046, .030), k=.03, bones=['hand.L'])
 FING = [((.255, -.545, .625), .018), ((.222, -.560, .612), .019), ((.190, -.535, .618), .017)]
 fingers = [Limb([(.225, -.465, .660), (V(*p) + V(.225, -.465, .660)) / 2 + V(0, -.01, .012), p], [r * 1.1, r, r * .85], k=.02, bones=['hand.L']) for p, r in FING]
 skull = Ell((0, -.70, 1.46), (.155, .22, .125), k=.07, bones=['head'])
-dome = Ell((0, -.735, 1.555), (.165, .215, .165), rot=(-12, 0, 0), k=.045, bones=['head'])
+dome = Ell((0, -.735, 1.545), (.160, .208, .150), rot=(-12, 0, 0), k=.045, bones=['head'])
 snout = Limb([(0, -.78, 1.42), (0, -.93, 1.385), (0, -1.045, 1.335), (0, -1.075, 1.30)], [(.125, .085, .07), (.082, .068, .05), (.050, .045, .035), (.026, .02, .03)], k=.06, bones=['head'], up=(0, -.3, .95))
 cheek = Limb([(.105, -.62, 1.40), (.115, -.75, 1.375), (.075, -.90, 1.345)], [.052, .045, .03], k=.05, bones=['head'])
 brow = Limb([(.085, -.895, 1.475), (.166, -.80, 1.515), (.180, -.68, 1.520), (.12, -.55, 1.50)], [.026, .036, .038, .035], k=.03, bones=['head'])
@@ -45,12 +45,12 @@ gape = Limb([(0, -.60, 1.325), (0, -.85, 1.318), (0, -1.10, 1.272)], [(.075, .03
 trunk = [shape, skull, dome, snout]
 body = Body(shape, skull, snout, dome, *two(arm, hand, *fingers, *leg.prims, cheek, brow, *knobs, *eye.flesh()), *two(*eye.hole()), *two(nos), gape)
 at_head = lambda p: smoothstep((V(0, -.60, 1.42) - p) @ unit(V(0, 1, -.25)), -.03, .08)
-parts = skin(body, .034, [(.0120, (-.4, -1.3, 1.1), (.4, -.50, 1.95), lambda p: (V(0, -.52, 1.42) - p) @ unit(V(0, 1, -.35))),
-                          (.015, (0, -.35, -.05), (.6, .4, .20)), (.014, (0, -.7, .5), (.4, -.36, .74))], tau=.03, rigid=[('head', at_head)])
+parts = skin(body, .046, [(.0165, (-.4, -1.3, 1.1), (.4, -.50, 1.95), lambda p: (V(0, -.52, 1.42) - p) @ unit(V(0, 1, -.35))),
+                          (.023, (0, -.35, -.05), (.6, .4, .20)), (.021, (0, -.7, .5), (.4, -.36, .74))], tau=.03, rigid=[('head', at_head)])
 
 jaw = Limb([(0, -.60, 1.345), (0, -.78, 1.315), (0, -.93, 1.285), (0, -1.035, 1.262)], [(.095, .035, .055), (.085, .024, .046), (.055, .020, .036), (.022, .018, .02)], k=.03, bones=['jaw'], up=(0, .15, 1))
 jbody = Body(jaw, Ell((0, -.66, 1.31), (.10, .10, .04), k=.04, bones=['jaw']), Limb([(0, -.70, 1.355), (0, -.95, 1.312)], [(.055, .022, .02), (.035, .014, .02)], k=.02, bones=['jaw'], cut=True))
-jparts = skin(jbody, .0105, tau=.03)
+jparts = skin(jbody, .014, tau=.03)
 limbs = [arm, leg.thigh, *leg.toes]
 
 
@@ -64,7 +64,7 @@ def hide(t):
     at = smoothstep(-t.wy, .50, .62) * (t.wz > 1.2)
     b = 1 - at
     h.pebbles(.036, b * (1 - smoothstep(h.b, .55, .75)) * .8, .002)
-    h.dapples(.135, .034, SAND, 5, 10, 88, b * (h.s > .45), ring=BARK)
+    h.dapples(.21, .056, SAND, 5, 6, 66, b * (h.s > .45), ring=UMBER, vary=.55)
     h.bosses([(0, .125, .030), (17, .125, .024)], TAWNY, 2, .010, b * (h.s > .3) * (h.s < 2.3))
     h.belly(.085, 142, b)
     h.rings(leg.thigh, .10, .42, UMBER, .52, .98)
@@ -79,19 +79,14 @@ def hide(t):
     rr = np.linalg.norm(r, axis=1)
     up = np.degrees(np.arccos(np.clip(r[:, 2] / np.maximum(rr, 1e-6), -1, 1))) / 78
     on = (1 - smoothstep(rr, 1.10, 1.22)) * (t.wz > 1.46)
-    t.paint(t.ramp(up, [(0, '#d9552c'), (.35, BRICK), (.62, '#7d2415')]), t.soft((.62 - up) * .18, .003) * on)
-    t.paint(CREAM, t.band(up, .69, .13, .02) * on)
-    t.paint(UMBER, t.band(up, .80, .10, .02) * on)
-    t.paint(t.ramp(up, [(.85, OCHRE), (1.05, CHESTNUT)]), t.edge(up, .86, .02) * (1 - smoothstep(up, .98, 1.12)) * on)
-    t.light(.30, np.exp(-((up - .28) / .12) ** 2) * on, '#ffcf9a')
-    t.raise_(.004, t.soft((.62 - up) * .18, .01) * on)
+    t.paint(UMBER, (1 - smoothstep(up, 1.0, 1.25)) * on * .9)
     for p in KN:
         for sg in (1, -1):
             d = np.linalg.norm(t.w - V(p[0] * sg, p[1], p[2]).astype(np.float32), axis=1) / p[3]
             t.shade(.5, np.exp(-((d - 1.35) / .25) ** 2), '#3a140c').paint(t.ramp(d, [(.5, SAND), (1.1, '#a5673a')]), 1 - smoothstep(d, 1.1, 1.3))
     k = beak(t, .985)
     t.paint(t.ramp(-t.wy, [(.98, '#6b4a34'), (1.08, HORN)]), k).raise_(.004, k)
-    inside = (t.wz < 1.350) * (h.x < .075) * (t.n[:, 2] < -.3) * (t.wy < -.60) * (h.limb < .5)
+    inside = (t.wz < 1.350) * (h.x < .075) * (t.n[:, 2] < -.3) * (t.wy < -.64) * (t.wz > 1.295) * (h.limb < .5) * at
     t.paint(MOUTH, inside)
     nn = np.linalg.norm((t.w * [np.sign(t.wx), 1, 1][0] if False else np.stack([h.x, t.wy, t.wz], 1)) - V(.050, -1.020, 1.372).astype(np.float32), axis=1)
     t.shade(.85, 1 - smoothstep(nn, .012, .024), '#160806')
@@ -110,6 +105,24 @@ def under(t):
 
 m.hide(parts, hide)
 m.hide(jparts, under)
+R3 = V(.176, .226, .178)
+g = ball(1, 40, 24, sharp=180)
+g.p0 = g.v * R3
+g.v = (g.v * R3) @ np.array(dome.M).T + V(0, -.735, 1.558)
+g.dense = 2.0
+
+
+def resin(t):
+    """The dome: polished amber, and in it, seen from above, an old coiled shell."""
+    up = np.degrees(np.arccos(np.clip(t.z / R3[2], -1, 1)))
+    r = np.radians(up) * .19
+    k = r / np.maximum(np.hypot(t.x, t.y), 1e-5)
+    x, y = t.x * k, t.y * k                                                # rolled out flat from the crown
+    amber(t, 1 - smoothstep(up, 50, 112), x, y, .34, 3, cut_in(ammonite(x, y + .015, .155), .012), .7)
+    t.paint(UMBER, t.band(up, 97, 6, 2)).paint(CREAM, t.band(up, 103, 6, 2)).paint(UMBER, t.edge(up, 106, 2))
+
+
+m.add(g.paint('#ffffff').use('gem').surface('smooth').brush(resin), 'head')
 eye.add()
 leg.add()
 for p, r in FING:
@@ -119,7 +132,7 @@ teeth(m, 'head', [(.052, -.97, 1.325), (.080, -.86, 1.345), (.085, -.72, 1.352)]
 
 # ================================================================ motion
 LEGS = [('foot' + s, tuple(b + '.' + s for b in ('leg1', 'leg2', 'foot', 'toe'))) for s in 'LR']
-base = {b: (0, 0, z) for b, z in zip(tail, (2, 5, 8, 10, 10, 8))}
+base = {b: (0, 0, z) for b, z in zip(tail, (1, 2, 3, 3, 3, 2))}
 dust(m, 'fx_dust', .55, 7)
 dust(m, 'fx_dust2', .45, 6)
 sweep(m, 'fx_hit', (0, -1.35, 1.0), .34, .62, 20, 160, CREAM, .7, (62, 0, 0))
@@ -186,4 +199,4 @@ for f, a in ((0, .5), (20, .5), (24, 1), (36, 1), (40, .3), (52, 0)):
 mo.clip('summon', SL, K, after=settle(m, tail, IDLE[0], SL), fx=[dict(bone='fx_dust', start=19, peak=25, hold=26, end=35, loc=(-.25, 0, 0), scale=1.2)])
 
 if __name__ == '__main__':
-    dino.finish(m, clip='attack', frame=26, yaw=40, pitch=6, zoom=1.2)
+    dino.finish(m, clip='summon', frame=42, yaw=42, pitch=10, zoom=1.2)

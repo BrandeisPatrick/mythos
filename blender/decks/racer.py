@@ -33,6 +33,8 @@ RED, RED0, RED1 = '#d8231f', '#6e0b14', '#f4553a'                      # only sm
 BLACK, COAL = '#15161a', '#2b2e35'
 STEEL, STEEL0 = '#dfe3e6', '#7b8490'
 EMBER, AMBER = '#ff5a1e', '#ffb347'
+CYAN, CYAN0 = '#a8f6ff', '#1c8fb0'                                              # the light of the flyers
+TEAM = 'NOXARO'
 UP = (0, 0, 1)
 A = lambda *q: np.array(q, float)
 
@@ -334,6 +336,43 @@ def wheel(R, W, side=1, word='GUMMOR', tread='slick', band=.67, rim='cream', spo
     return [ty, dz] + [face(g.use('metal').surface('smooth').brush(pr)) for g in (star, nut, lip)]
 
 
+# ================================================================ flying: lift rings
+def light(t, m=1.):
+    """The light of the flyers: white in the middle, cyan at the rim (m 0..1 = how near the middle)."""
+    return t.paint(t.ramp(m, [(0, CYAN0), (.35, '#4fd8ee'), (.7, CYAN), (1, '#ffffff')]))
+
+
+def lift_ring(R, H, blades=7, seg=40):
+    """(nacelle, its painter, turbine, its painter) about the z axis: a smooth ring with a turbine of light in it."""
+    r0 = R * .70
+    prof = [(r0, -H * .30), (R * .78, -H * .5), (R * .92, -H * .34), (R, 0), (R * .95, H * .30), (R * .84, H * .5), (R * .74, H * .42), (r0, H * .12)]
+    q = spline(np.array(prof + prof[:1]), 2)[:-1]
+    g = ring(0, 1, seg, section=q, sharp=180)
+
+    def shell(t):
+        r = np.hypot(t.x, t.y)
+        lacquer(t, -H * .8, H * .6)
+        black(t, t.soft(r0 * 1.10 - r) + t.soft(-H * .20 - t.z, .01))
+        a = np.arctan2(t.y, t.x)
+        k = t.band(t.z, -H * .20, .022) * t.soft(r - R * .8)
+        t.paint(CYAN, k)
+        t.paint(BLACK, t.stripes(a * R, 2 * math.pi * R / 3, .16) * t.soft(t.z - H * .02) * t.soft(r - R * .80))
+
+    def fan(t):
+        r, a = np.hypot(t.x, t.y) / r0, np.arctan2(t.y, t.x)
+        w = np.abs(((a / (2 * math.pi) * blades + r * .55) % 1) - .5) * 2
+        light(t, np.clip(1.25 - w * 1.1, 0, 1) * smoothstep(r, .15, .4) * .8 + .1)
+        t.paint('#0b2a36', smoothstep(w, .72, .86) * smoothstep(r, .24, .30))
+        t.paint(BLACK, t.soft(.26 - r, .02)); t.paint(LIME, t.soft(.13 - r, .02))
+    d = lathe([(0, H * .12), (r0 * .25, H * .10), (r0 * 1.02, 0), (r0 * 1.02, -H * .06), (0, -H * .10)], 28, 1, 180)
+    return g, shell, d, fan
+
+
+def flame(path, w, thick=.05, res=6):
+    """One lock of a mane or a fin: a flat blade along a curve, broad at the root, a point at the end. path in the flat frame; w: half widths, thin across x."""
+    return tube(path, [(thick * (.35 + .65 * k / max(w)), k) for k in w], 12, res, up=(1, 0, 0), sharp=180)
+
+
 # ================================================================ effects
 def puff(R, seed, c0='#a89a90', c1='#fbf4ea', alpha=.62):
     """A round cloud of tyre smoke: balls melted into one soft skin, warm grey below, cream above, half clear."""
@@ -370,12 +409,15 @@ SPOTS = {'FL': (1, 0), 'FR': (-1, 0), 'RL': (1, 1), 'RR': (-1, 1)}
 
 
 class Car(Monster):
-    def __init__(s, slug, name, yf, yr, track, R, wide, pitch=8, rise=0., head=None, number='7', lore='', hip=None, knee=(.16, .16), paw=(0, 0, 0), **info):
+    def __init__(s, slug, name, yf, yr, track, R, wide, pitch=8, rise=0., head=None, number='7', lore='', hip=None, knee=(.16, .16), paw=(0, 0, 0), fly=False, hoof=False, info_h=None, skew=(0, 0, 0), **info):
         """yf, yr: axles; track, R, wide: (front, rear) half track, wheel radius, tyre width; pitch, rise: the posture on the hind wheels.
         paw: how far the front wheels are lifted in the posture (out, along, up), like fists.
         hip: ((x, y, z), (x, y, z)) where front and rear legs leave the body, in the flat frame."""
         info.setdefault('deck', 'Racer'); info.setdefault('type', 'Machine'); info.setdefault('accent', LIME); info.setdefault('range', 'melee')
+        """fly=True: lift rings instead of wheels. track, yf, yr, R then say where the rings sit, height[k] how high; they belong to the body and lean with it."""
         super().__init__(slug, name, lore=lore, **info)
+        s.fly, s.hoof, height = fly, hoof, info_h or R
+        s.tilt = [(0, 0, 0), (0, 0, 0)]
         s.yf, s.yr, s.track, s.R, s.wide, s.pitch, s.rise, s.number = yf, yr, track, R, wide, pitch, rise, number
         s.Rot = euler(-pitch)
         s.piv = A(0, yr, R[1])
@@ -387,7 +429,11 @@ class Car(Monster):
         s.bone('head', P(0, yh, R[1] + .2), P(0, yh - .6, R[1] + .15), 'chest')
         s.hub, s.legs = {}, {}
         for n, (q, k) in SPOTS.items():
-            h = A(q * track[k], (yf, yr)[k], R[k]) + (A(q * paw[0], paw[1], paw[2]) if k == 0 else 0)
+            h = A(q * track[k], (yf, yr)[k], height[k]) + (A(q * paw[0], paw[1], paw[2]) if k == 0 else 0)
+            if n == 'FR':
+                h = h + A(*skew)
+            if fly:
+                h = P(*h)
             hp = A(*(hip[k] if hip else (track[k] - wide[k] / 2 - .16, (yf + .42, yr - .42)[k], R[k] + .16)))
             hp[0] *= q
             a = P(*hp)
@@ -426,6 +472,8 @@ class Car(Monster):
                 t.n = (t.n @ s.Rot).astype(np.float32)
                 paint(t)
             g.brush(fn)
+        if g.mat == 'bone' and g.grain is None:
+            g.tile('leather', plain=True)                                     # satin: one soft highlight, the paint carries the look
         if bone is None and bones is None:
             bones = ['hips', 'chest', 'head']
         return s.add(g, bone, bones, power, mirror)
@@ -509,7 +557,7 @@ class Car(Monster):
         g.p0 = g.v.copy()
         return g.surface('smooth')
 
-    def eye(s, body, outline, frm=(0, -1, 0), pupil=None, lid=None, bone='head', col='#ffd88a', dome=.03, plane=(0, 2), r=None, slide=(0, 0, 0)):
+    def eye(s, body, outline, frm=(0, -1, 0), pupil=None, lid=None, bone='head', col='#ffd88a', dome=.03, plane=(0, 2), r=None, slide=(0, 0, 0), dial=False, lidpaint=None, lift=.022, lidbody=None):
         """A headlight that looks at you: a lit lens with a dark pupil under a lid of body colour. outline on the left half; both sides are made.
         pupil: (u, v) of its middle; lid: outline of the brow over it."""
         L = s.patch(body, outline, frm, .010, dome)
@@ -525,11 +573,19 @@ class Car(Monster):
             t.paint(t.ramp(d / r, [(0, '#fff2c8'), (1.6, '#ffe2a0'), (3, '#ff9e3c'), (4.5, '#b8380e')]))
             t.paint('#ff7a1a', t.band(d, r * 1.12, r * .34))
             t.paint('#160507', t.soft(r - d))
+            if dial:                                                            # a pressure gauge: cream face, marks, a red end of the scale; the needle's hub is the pupil
+                R_ = np.ptp(o[:, 0]) / 2
+                th = np.arctan2(v - c[1], u - c[0])
+                t.paint(t.ramp(d / R_, [(0, '#fff6d8'), (.8, '#ffe2a0'), (1, '#c87a2a')]))
+                t.paint('#2a1408', t.stripes(th * R_, R_ * math.pi / 8, .16) * t.soft(d - R_ * .68) * t.soft(R_ * .90 - d))
+                t.paint(RED, t.soft(d - R_ * .72) * t.soft(R_ * .88 - d) * (th < -.2) * (th > -1.1))
+                t.paint('#2a1408', View(t, u, v, np.ones(len(u))).ink([[c, c + A(.62, -.42) * R_]], R_ * .11))
+                t.paint('#160507', t.soft(r - d))
             t.paint('#fffbe8', t.soft(r * .34 - np.hypot(u - c[0] + r * .3, v - c[1] - r * .38)))
         s.put(L, bone, paint=lens, mirror=True, mat='glow:' + col)
         if lid is not None:
             q = np.asarray(lid, float)
-            g = s.patch(body, lid, frm, .022 + dome * .8, dome * .6, sink=.02)
+            g = s.patch(lidbody or body, lid, frm, lift + dome * .8, dome * .6, sink=.02)
             e = g.v[np.argmin(np.abs(g.v[:, b] - q[:, 1].max()) + .3 * np.abs(g.v[:, a] - q[:, 0].mean()))]
             down = A(0, 0, 0); down[b] = -1
             down = down + A(*[0 if k == b else x for k, x in enumerate(slide)])
@@ -541,7 +597,7 @@ class Car(Monster):
             def skin(t):
                 lacquer(t)
                 t.shade(.6, smoothstep(t.z, q[:, 1].min() + .035, q[:, 1].min()), '#1c3a10')
-            s.put(g, 'lid.L', paint=skin, mirror=True, mat='bone')
+            s.put(g, 'lid.L', paint=lidpaint or skin, mirror=True, mat='bone')
 
     def socket(s, t, grow=.022, col='#120608'):
         """Paints the dark hollow round every eye on the body."""
@@ -561,7 +617,7 @@ class Car(Monster):
             q = A(*[np.interp(k * d[-1], d, p[:, j]) for j in range(3)]) + A(0, .045, 0)
             hh = h * (1 if big is None else big(abs(k * 2 - 1)))
             e = A(0, lean * hh, -hh if down else hh)
-            g = tube([q - e * .12, q + e * .2, q + e * .65, q + e], [(w * .5, w * .42), (w * .46, w * .38), (w * .24, w * .20), (.004, .004)], 8, 3)
+            g = tube([q - e * .12, q + e * .2, q + e * .65, q + e], [(w * .5, w * .42), (w * .46, w * .38), (w * .24, w * .20), (.004, .004)], 7, 2)
             out = g if out is None else out + g
 
         def ivory(t):
@@ -579,25 +635,40 @@ class Car(Monster):
                 s.add(g, f'wheel{n}')
             if not legs:
                 continue
-            a, b, c = s.legs[n]
-            r = leg
+            s.leg(n, leg)
 
-            def steel(t):
-                t.paint(t.ramp(t.n[:, 2] * .5 + .5, [(0, '#2a2d34'), (.6, '#8e97a2'), (1, '#eef1f2')])).shade(.5, t.hollow, '#2a1a38')
+    def leg(s, n, leg=.075):
+        """One leg: a steel upper arm, a damper with a red spring."""
+        a, b, c = s.legs[n]
+        r = leg
 
-            def strut(t):                                                       # lower leg: a damper with a red spring
-                L = np.linalg.norm(c - b)
-                k = t.stripes(t.z + t.around() * .12, .07, .52) * (t.z > L * .16) * (t.z < L * .72)
-                t.paint(t.ramp(t.n[:, 2] * .5 + .5, [(0, '#17181c'), (1, '#4a4f5a')]))
-                t.paint(t.ramp(t.n[:, 2] * .5 + .5, [(0, RED0), (.6, RED), (1, RED1)]), k).raise_(.012, k)
-            s.add(tube([a, (a + b) / 2, b], [(r * .9, r * 1.35), (r * .8, r * 1.1), (r * .75, r * .95)], 14, 3).use('metal').surface('smooth').brush(steel), f'up{n}')
-            s.add(tube([b, (b + c) / 2, c], [r * .95, r * 1.0, r * .85], 14, 4).use('skin').surface('smooth').brush(strut), f'lo{n}')
-            s.add(ball((r * .8, r * 1.35, r * 1.35), 14, 8).move(*b).use('metal').surface('smooth').brush(steel), f'lo{n}')
-            s.add(lathe([(0, -.06), (r * 1.3, -.05), (r * 1.3, .05), (0, .06)], 16).rot(y=90).move(*c).use('metal').surface('smooth').brush(steel), f'hub{n}')
+        def steel(t):
+            t.paint(t.ramp(t.n[:, 2] * .5 + .5, [(0, '#2a2d34'), (.6, '#8e97a2'), (1, '#eef1f2')])).shade(.5, t.hollow, '#2a1a38')
+
+        def strut(t):                                                       # lower leg: a damper with a red spring
+            L = np.linalg.norm(c - b)
+            k = t.stripes(t.z + t.around() * .12, .07, .52) * (t.z > L * .16) * (t.z < L * .72)
+            t.paint(t.ramp(t.n[:, 2] * .5 + .5, [(0, '#17181c'), (1, '#4a4f5a')]))
+            t.paint(t.ramp(t.n[:, 2] * .5 + .5, [(0, RED0), (.6, RED), (1, RED1)]), k).raise_(.012, k)
+        s.add(tube([a, (a + b) / 2, b], [(r * .9, r * 1.35), (r * .8, r * 1.1), (r * .75, r * .95)], 14, 3).use('metal').surface('smooth').brush(steel), f'up{n}')
+        s.add(tube([b, (b + c) / 2, c], [r * .95, r * 1.0, r * .85], 14, 4).use('skin').surface('smooth').brush(strut), f'lo{n}')
+        s.add(ball((r * .8, r * 1.35, r * 1.35), 14, 8).move(*b).use('metal').surface('smooth').brush(steel), f'lo{n}')
+        s.add(lathe([(0, -.06), (r * 1.3, -.05), (r * 1.3, .05), (0, .06)], 16).rot(y=90).move(*c).use('metal').surface('smooth').brush(steel), f'hub{n}')
+
+    def finish(s, **kw):
+        if '--count' in sys.argv:
+            import collections
+            n = collections.Counter()
+            for g in s.parts:
+                n[('fx ' if g.fx else '') + g.w[1][0] + ' ' + g.mat[:6]] += sum(len(f) - 2 for f in g.f)
+            print('COUNT', n.most_common(14))
+        super().finish(**kw)
 
     # ---- parts every car has
     def arch(s, y, base, gap=(.10, .09)):
         """The lower edge of a body: lifted to a round arch over each wheel."""
+        if s.fly or s.hoof:                                                    # no wheels, no arches: one poured form
+            return base
         for y0, R, g in zip((s.yf, s.yr), s.R, gap):
             d, r = abs(y - y0), R + g
             if d < r:
@@ -636,10 +707,55 @@ class Car(Monster):
         L = s.patch(body, outline, frm, lift, dome)
         o = np.asarray(outline, float); lo, hi = o.min(0), o.max(0)
 
-        def fn(t):
+        def fn(t):                                                              # a second pair of eyes: red, with a dark slit
             u, v = (np.abs(t.x) - lo[0]) / (hi[0] - lo[0]), (t.z - lo[1]) / (hi[1] - lo[1])
-            t.paint(t.ramp(1 - np.abs(v - .5) * 2, [(0, '#6a0a08'), (1, '#ff5a36')])).paint('#1a0406', t.band((u * bars) % 1, 0, .10) + t.band((u * bars) % 1, 1, .10))
+            d = np.hypot((u - .45) * 1.1, (v - .5) * .8)
+            t.paint(t.ramp(d, [(0, '#ffd0a0'), (.22, '#ff5a36'), (.6, '#8a0c0a')])).paint('#1a0406', t.soft(.11 * (hi[0] - lo[0]) - np.abs(np.abs(t.x) - lo[0] - .45 * (hi[0] - lo[0]))))
         return s.put(L, bone, paint=fn, mirror=mirror, mat='glow:' + col)
+
+    def rings(s, arm=.10, blades=7, H=(.20, .24), which=(0, 1), tilt=((0, 0, 0), (0, 0, 0)), arms=True):
+        """Lift rings in place of wheels, each on one smooth wing blade. which: 0 front, 1 rear pair; tilt: how a pair is turned (left side, the right one mirrors it)."""
+        s.tilt = list(tilt)
+        for n, (q, k) in SPOTS.items():
+            if k not in which:
+                continue
+            turn = euler(tilt[k][0], q * tilt[k][1], q * tilt[k][2])
+            g, shell, d, fan = lift_ring(s.R[k], H[k], blades)
+            c = (s.hub[n] - s.piv - A(0, 0, s.rise)) @ s.Rot + s.piv if s.fly else s.hub[n]
+            for part, fn, b in ((g, shell, f'hub{n}'), (d, fan, f'wheel{n}')):
+                part.p0 = part.v.copy()
+                part.v = part.v @ turn.T + c
+                part.v = s.at(part.v) if s.fly else part.v
+                part.use('bone' if part is g else 'glow:' + CYAN)
+                if part is g:
+                    part.surface('smooth').tile('leather', plain=True)
+                s.add(part.brush(fn), b)
+            if not arms:
+                continue
+            a, e = s.legs[n][0], s.legs[n][2]
+
+            def blade(t):
+                lacquer(t, .2, .9); black(t, t.soft(-.1 - t.n[:, 2], .05)); t.paint(CYAN, t.band(t.z, .5, .0))
+            u = s.Rot @ A(0, 0, 1)
+            w = e + (s.hub[n] - e) * .15
+            mid = (a + w) / 2 + u * .04
+            s.add(tube([a, mid, w], [(arm * 1.9, arm * .62), (arm * 1.5, arm * .5), (arm * 1.7, arm * .45)], 12, 4, up=u, sharp=180).use('bone').surface('smooth').tile('leather', plain=True)
+                  .brush(lambda t: (t.paint(t.ramp(t.n[:, 2] * .5 + .5, [(0, '#0c0d10'), (.55, '#22252b'), (.8, '#8aa610'), (1, LIME)])))), f'hub{n}')
+
+    def plasma(s, tag, p, d, L, w, n=1, bone=None):
+        """A soft tongue of light behind an engine, always lit: a glowing cone, white at the root. On its own bone, so that it can grow."""
+        d = A(*d); d /= np.linalg.norm(d)
+        a, r = s.at(p), s.Rot @ d
+        b = s.bone('jet_' + tag, a, a + r * L, bone or 'hips')
+        g = lathe([(w, 0), (w * 1.12, L * .16), (w * .96, L * .42), (w * .66, L * .70), (w * .30, L * .92), (0, L)], 18, 2, 180)
+
+        def fn(t):
+            light(t, 1 - np.clip(t.z / L, 0, 1) ** .8)
+        g.brush(fn).use('glow:' + CYAN)
+        g.p0 = g.v.copy()
+        g.aim(a, r)
+        s.add(g, b)
+        return b
 
     # ---- driving
     DEF = dict(x=0, y=0, z=0, yaw=0, p=0, r=0, h=0, sx=0, sy=0, tw=0, bp=0, by=0, hp=0, hy=0, hr=0, jaw=0, lid=0, steer=0, spinF=0, spinR=0, ff=0, rf=0, pv=0,
@@ -654,11 +770,15 @@ class Car(Monster):
         T = {}
         for q, d in s.DEF.items():
             fr = {f: k[q] for f, k in keys.items() if q in k}
+            d = 1 if s.fly and q in ('ff', 'rf') else d
             fr.setdefault(0, d); fr.setdefault(L, fr[0] if kw.get('loop') else d)
             x = sorted(fr)
             T[q] = pchip(x, [fr[i] for i in x])
         frames = sorted(set(range(0, L + 1, step)) | {L} | set(keys))
         val = {f: {q: float(T[q](f)) for q in T} for f in frames}
+        if s.fly:
+            for e in val.values():
+                e['ff'] = e['rf'] = 1
         # rolling
         roll = {n: [0.] for n in SPOTS}
         for a, b in zip(frames[:-1], frames[1:]):
@@ -671,12 +791,26 @@ class Car(Monster):
                 roll[n].append(roll[n][-1] + math.degrees((ground(b) - ground(a)) @ h / s.R[k]))
         K = {f: {} for f in frames}
         for n, (q, k) in SPOTS.items():
+            if s.fly or s.hoof:                                                           # the turbine turns all the time, faster with spinF, spinR
+                ax = Vector((s.Rot if s.fly else np.eye(3)) @ euler(s.tilt[k][0], q * s.tilt[k][1], q * s.tilt[k][2]) @ A(0, 0, 1)); n0 = max(1, round(L / 15)); top = round(val[L]['spinF' if k == 0 else 'spinR'])
+                for f in frames:
+                    a = 2 * math.pi * (n0 * f / L + val[f]['spinF' if k == 0 else 'spinR'] + (0 - (val[L]['spinF' if k == 0 else 'spinR'] - top)) * f / L)
+                    K[f][f'wheel{n}'] = dict(rot=tuple(math.degrees(v) for v in Quaternion(ax, q * a).to_euler('XYZ')))
+                continue
             sp = 'spinF' if k == 0 else 'spinR'
             tot = [roll[n][i] + val[f][sp] * 360 for i, f in enumerate(frames)]
             miss = round(tot[-1] / 360) * 360 - tot[-1]
             for i, f in enumerate(frames):
                 w = smoothstep(f, 0, L)
                 K[f][f'wheel{n}'] = dict(rot=(tot[i] + miss * float(w), 0, 0))
+        hull, low = {}, {}
+        if s.fly:                                                              # where the body is lowest, frame by frame
+            for g in s.parts:
+                b = g.w[1][0]
+                b = {'hub': 'hips' if b[3:4] == 'R' else 'chest'}.get(b[:3], b)
+                if not g.fx and b in ('hips', 'chest', 'head', 'jaw'):
+                    hull.setdefault(b, []).append(g.v[::3])
+            hull = {b: np.vstack(v) for b, v in hull.items()}
         for f in frames:
             e = val[f]
             tr = math.sin(f * 2 * math.pi / 6) * shake if shake else 0
@@ -703,6 +837,11 @@ class Car(Monster):
                 G[b] = (R_, Op + Rp @ (h + np.asarray(loc)) - R_ @ h)
             go('hips', K[f]['hips']['rot'], loc)
             go('chest', K[f]['chest']['rot'])
+            go('head', K[f]['head']['rot'])
+            if 'jaw' in K[f]:
+                go('jaw', K[f]['jaw']['rot'])
+            if s.fly:
+                low[f] = min(((R_ @ v.T)[2] + O_[2]).min() for b, v in hull.items() for R_, O_ in (G[b],))
             for n, (q, k) in SPOTS.items():
                 a, kn, end = s.legs[n]
                 par = 'chest' if k == 0 else 'hips'
@@ -731,6 +870,13 @@ class Car(Monster):
                 K[f][f'up{n}'] = dict(rot=deg(Rp.T @ r1))
                 K[f][f'lo{n}'] = dict(rot=deg(r1.T @ r2))
                 K[f][f'hub{n}'] = dict(rot=deg(r2.T @ r3))
+        if s.fly:                                                              # a flyer never dips into the ground: it is lifted over it in good time
+            need = np.array([max(0., .06 - low[f]) for f in frames])
+            fr = np.array(frames, float)
+            up = np.array([max(n * math.exp(-((f - g) / 5) ** 2) for n, g in zip(need, fr)) for f in fr])
+            for f, u in zip(frames, up):
+                x, y, z = K[f]['root']['loc']
+                K[f]['root']['loc'] = (x, y, z + float(u) * min(1, f / 3 if name != 'summon' else 1, (L - f) / 3))
         for f, pose in (extra or {}).items():
             K.setdefault(f, {}).update(pose)
         s.clip(name, L, K, **kw)
@@ -775,6 +921,12 @@ class Car(Monster):
         spark_out(K, s.f_sp, f)
         show(K, 'fx_arc', (f, .5 * size, (0, 0, 0)), (f + 4, 1.05 * size, (0, 0, 0)), (f + 13, 0, (0, -.1, 0)))
         show(K, 'fx_arc2', (f + 1, .5 * size, (0, 0, 0)), (f + 6, 1.12 * size, (0, 0, 0)), (f + 16, 0, (0, -.1, 0)))
+
+    def gust(s, K, f0, bones, size=1.6, life=10):
+        """The jets flare up."""
+        for b in bones:
+            for f, x in ((f0, 1), (f0 + 3, size), (f0 + life, size * .8), (f0 + life + 5, 1)):
+                K.setdefault(f, {})[b] = dict(scale=(1 + (x - 1) * .3, x, 1 + (x - 1) * .3))
 
     def screen(s, K, f0, life=26, size=1.):
         """The wall of smoke rolls up in front."""

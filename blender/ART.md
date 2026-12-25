@@ -144,3 +144,14 @@ The scene in the source and in the rows below is newer than the picture in `asse
 | way_candy | Honeyed Chains: attackers −500 | honey runs over the medal and hardens into chains; Ronix hangs in them in the middle of his lunge and does not come through. He is black now: keep the place behind him pale rose, so that he reads small |
 | way_clockwork | Gathering Hour: +600 for those who wait | the medal is a flywheel; Pistonne crouches behind it, spring pressed tight, the hand just before twelve |
 | way_arcade | Twice Risen: two lives each | the emblem is a heart already, no other hearts: large and from the front, one half grey and falling apart, the other lit; Blockard stands behind it and presses the two together with both hands |
+
+### Egypt and Norse — `art_egypt_norse.py`
+Columns, ships and beasts come from `grounds/egypt.py` and `grounds/norse.py`, signs and knots from `frieze.py`. The battlegrounds themselves are packed for the web and cannot be read by Blender; `under(deck)` gives their sky.
+| file | card and effect | scene |
+|---|---|---|
+| field_egypt | Hallowed Ground: +500 | the painted wall: small Khepsol rolls his ball into the beam of the first sun; behind him, as a relief before the second, the king he may become: Khepharon |
+| way_egypt | Sleeper's Curse: who beats one of them pays with life | Dravenna has just cracked the seal; Mantepher's spirit rises over her, and she turns to sand from the feet up |
+| sign_egypt | The Weighing: the strongest of each side falls | a great scale before the sun, Khepharon behind it; Hollowmere and Cindermaw crumble in the bowls and run out as sand |
+| field_norse | Hallowed Ground: +500 | Ambolt beside the rib of an old ship; the northern lights are Verdorm |
+| way_norse | Blood of Winter: the more life lost, the stronger the blow | red winter sun; the seal is split, Vargrim storms past it |
+| sign_norse | The Long Winter: every monster falls | the frozen wave: Hollowmere is ice already, Cindermaw up to the hips |

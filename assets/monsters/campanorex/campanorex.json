@@ -1,0 +1,57 @@
+{
+  "slug": "campanorex",
+  "name": "Campanorex, the Tower That Took Wing",
+  "deck": "Clockwork",
+  "role": "ace",
+  "attribute": "FIRE",
+  "type": "Machine Dragon",
+  "level": 8,
+  "atk": 3000,
+  "defense": 2500,
+  "accent": "#ffc45a",
+  "range": "ranged",
+  "lore": "The city built the tower higher every century so that everyone could see the hour. On the last night of the last one it looked down, struck thirteen, and left.",
+  "model": "campanorex.glb",
+  "art": "campanorex_art.png",
+  "tris": 47312,
+  "bones": 48,
+  "size": [
+    6.1,
+    4.36,
+    4.52
+  ],
+  "min": [
+    -3.05,
+    -2.29,
+    0.01
+  ],
+  "max": [
+    3.05,
+    2.07,
+    4.52
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 4.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 3.0,
+      "loop": false,
+      "hit": 1.533
+    },
+    "defend": {
+      "seconds": 2.333,
+      "loop": false,
+      "guard": [
+        0.533,
+        1.667
+      ]
+    },
+    "summon": {
+      "seconds": 3.333,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

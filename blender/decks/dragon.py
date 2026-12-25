@@ -177,11 +177,14 @@ def ferns(el, at=.52):
     """Frost that grows in from the rim of a wing: one fern to a panel, only on its outer half."""
     def fn(t, a, u, P, mm):
         x = np.abs(a - .5)
+        b = sm(u + .10 * cos((a - .5) * 2 * pi) * -1 + t.noise(.30, 9, 2) * .03, at + .02, at + .30)    # the outer third is clear ice
+        t.paint(t.ramp(u, [(at, el['k1']), (at + .18, el['k2']), (.95, el['k3'])]), b)
+        t.shade(.5, sm(mm, .07, .0) * b, el['k0'])
         st = sm(x, .020, .010) * sm(u, at, at + .05) * sm(u, .97, .93)
         y = (u * 9 + x * 5.5) % 1
         br = sm(np.abs(y - .5), .14, .07) * sm(x, .03 + .36 * sm(u, at, .74), .0) * sm(u, at + .03, at + .08) * (x < .32)
-        t.paint(el['k3'], np.maximum(st, br) * .9).raise_(.005, np.maximum(st, br))
-        t.paint(el['k2'], sm(u, .84, .99) * .75 * (1 - np.maximum(st, br)))
+        t.paint(t.ramp(u, [(at + .1, el['k3']), (at + .32, el['k1'])]), np.maximum(st, br) * .85).raise_(.005, np.maximum(st, br))
+        return None
     return fn
 
 
@@ -914,7 +917,8 @@ def mail(skin, el, cols=('#3c0a1c', '#7a1226', '#a81e2c', '#cf3a34'), front=None
         t.paint(t.ramp(k, [(.05, cols[0]), (.4, cols[1]), (.7, cols[2]), (1, cols[3])]))
         t.shade(.5, sm(t.hollow, .25, .85), '#3a0430')
         r, rim, n = tiles(t, c.aa * c.N / (2 * pi), c.v / scale, 3)
-        t.shade(.62, rim * c.edge, '#2a0424').light(.24, sm(r, .6, .95) * c.edge, '#ff9c84').shade(.2, (n > .75) * c.edge, '#3a0430').raise_(.007, r * c.edge)
+        q = c.edge * np.where(c.k == 1, .30, 1.)                                             # the arms stay calm
+        t.shade(.62, rim * q, '#2a0424').light(.24, sm(r, .6, .95) * q, '#ff9c84').shade(.2, (n > .75) * q, '#3a0430').raise_(.007, r * q)
         if front:
             m_ = t.soft((c.aa - .74 * pi) * c.r, .005) * (c.k == 0) * (1 if low is None else t.wz > low)
             y = (c.v * .5 - .12 * cos((c.aa - pi) * 2)) % 1
@@ -1083,7 +1087,7 @@ def dragon_shoe(m, el, claws=True):
         g.surface('smooth').brush(paint)
 
 
-def dome(m, q, el, r=.46, layers=2, drop=.0, over=None, flat=.80, sharp_=.0):
+def dome(m, q, el, r=.46, layers=2, drop=.0, over=None, flat=.80, cols=(C0, C1, C2, C3)):
     """A shoulder guard: one great scale over a smaller one, painted, with the sign of the family on its top."""
     U, n = m.U, '.L' if q > 0 else '.R'
     c = m.P['shoulder'] * [q, 1, 1]
@@ -1102,13 +1106,13 @@ def dome(m, q, el, r=.46, layers=2, drop=.0, over=None, flat=.80, sharp_=.0):
 
         def paint(t, e=e, o=o, R=R, top=top, i=i):
             h = (t.w - o) @ e / (R * flat)
-            t.paint(t.ramp(h, [(.25, C0), (.5, C1), (.75, C2), (1, C3)]))
+            t.paint(t.ramp(h, [(.25, cols[0]), (.5, cols[1]), (.75, cols[2]), (1, cols[3])]))
             v = (h - .30) * R
             t.shade(.8, t.band(v, .030 * U, .020 * U, .004), INK)
             b = t.soft(.024 * U - v, .004)
             t.paint(t.ramp(t.n[:, 2], [(-.5, el['k1']), (.7, el['k3'])]), b).raise_(.006, b)
             if i == 0:
-                sign(t, top, e, up=(0, 1, .0), size=r * U * .95, col=el['k3'], edge=el['deep'], mirror=False)
+                sign(t, top, e, up=(0, 1, .0), size=r * U * .95, col=el['k3'] if cols[2] == C2 else C2, edge=el['deep'], mirror=False)
             t.light(.2, t.band(h, .82, .10, .05), '#ffb8a0')
             if over:
                 over(t, h)
@@ -1147,14 +1151,14 @@ def greave_art(m, el):
     return fn
 
 
-def armour(m, el, trim=None, mail_n=17, legs=True, col=GOLD1, keel=1.0, off_=0.0, shoulders=.48, layers=2):
+def armour(m, el, trim=None, mail_n=17, legs=True, col=GOLD1, keel=1.0, off_=0.0, shoulders=.48, layers=2, cols=(C0, C1, C2, C3), over=None):
     """Scale mail from neck to sole, breastplate, vambraces, greaves, gloves, dragon shoes, gorget, shoulder scales: ten pieces, all painted."""
     P, trim = m.P, trim or el['k2']
     SK = m.axes(mail_n)
     m.shell((lambda c: lo(c.headless, 140.6 - c.z, (1.04 - c.sh) * 37)) if legs else (lambda c: lo(c.headless, 140.6 - c.z, c.z - 88)), .010, C2, None, mat='skin', relax=1, art=mail(SK, el, front=(el['k0'], el['k1'], el['k2']), low=m.M(A(0, 0, .985))[2]))
     bust = lambda c: 131.5 - c.z - .15 * np.maximum(c.ax - 8.0, 0) ** 1.35
-    m.shell(lambda c: lo(c.z - 109.5 + .5 * np.maximum(9 - c.ax, 0) * (c.y < 0), bust(c), c.trunk + 1), .040 + off_, C2, trim, mat='bone', relax=14, trim_r=.012, art=lacquer(el, over=breast_art(m, el, col, keel)))
-    m.shell(lambda c: lo((c.fo - .16) * 24, (1.02 - c.fo) * 24, c.arm), .034 + off_, C2, trim, mat='bone', lift=lambda c: .06 * smoothstep(c.fo, .55, .16), art=lacquer(el, lo_=P['wrist'][2], hi_=P['elbow'][2]))
+    m.shell(lambda c: lo(c.z - 109.5 + .5 * np.maximum(9 - c.ax, 0) * (c.y < 0), bust(c), c.trunk + 1), .040 + off_, C2, trim, mat='bone', relax=14, trim_r=.012, art=lacquer(el, cols, over=over or breast_art(m, el, col, keel)))
+    m.shell(lambda c: lo((c.fo - .16) * 24, (1.02 - c.fo) * 24, c.arm), .034 + off_, C2, trim, mat='bone', lift=lambda c: .06 * smoothstep(c.fo, .55, .16), art=lacquer(el, cols, lo_=P['wrist'][2], hi_=P['elbow'][2]))
     m.gaunt = lacquer(el, cols=(el['deep'], C0, C1, C2))
     m.shell(lambda c: lo(c.hand + 1.5, 60), .018, C0, None, mat='skin', relax=1, art=m.gaunt)
     if legs:
@@ -1162,7 +1166,7 @@ def armour(m, el, trim=None, mail_n=17, legs=True, col=GOLD1, keel=1.0, off_=0.0
         dragon_shoe(m, el)
     m.gorget((C0, C2), 1, trim, point=2.6)
     for q in (1, -1):
-        dome(m, q, el, shoulders, layers)
+        dome(m, q, el, shoulders, layers, cols=cols)
 
 
 def scale_kilt(m, el, z0=99.5, length=1.35, flare=.42, gap=1.0, hem=None, rows=.20, n=18, over=None, trim=None, **kw):

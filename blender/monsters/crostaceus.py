@@ -53,7 +53,7 @@ m.add(dough(crustg, flute).move(0, 0, Z), 'hips')
 def orchard(t):
     """Pink cream, on it an outer ring of kiwi, an inner ring of strawberry halves, in the middle the sign as a sugar plate; a clear glaze over all."""
     x, y, q = t.x, t.y, np.hypot(t.x, t.y)
-    t.paint(t.ramp(q, [(0, '#ffb9d6'), (.6, PINK), (.95, '#f07fae')]))
+    t.paint(t.ramp(q, [(0, '#fff0b0'), (.6, '#ffdc78'), (.95, '#eeb04a')]))
     sw = t.stripes(np.arctan2(y, x) + q * 3.0, 2 * np.pi / 14, .45, soft=.03)
     t.light(.22, sw, '#fff0f8')
     n = 11
@@ -94,14 +94,14 @@ ep, en = land(bod, (.21, -.70, .845), fc)
 eyes(m, 'hips', ep + en * .004, tuple(en * .7 + np.array(fc) * .3 + (0, 0, .15)), .125, -20, socket=1.1)
 
 # ---- legs and claws
-cr = cream(.3, 1.2, 6, '#ff9cc2', '#fff7f2', .55, '#f0659c')
+cr = cream(.3, 1.2, 6)
 for k, an, far, _ in LEGS:
     p = KN[k]
     c, s = math.cos(math.radians(an)), math.sin(math.radians(an))
-    m.add(whip(rope([p[0], p[1], np.array(p[1]) * .4 + np.array(p[2]) * .6, p[2]], [.12, .135, .11, .085], 6, .18, 60), cr), bones=[f'{k}1.L', f'{k}2.L'], power=8, mirror=True)
+    m.add(dough(rope([p[0], p[1], np.array(p[1]) * .4 + np.array(p[2]) * .6, p[2]], [.12, .135, .11, .085], 6, .0, 0), rolled()), bones=[f'{k}1.L', f'{k}2.L'], power=8, mirror=True)
     m.add(whip(border(.085, .055, 9), bordered(9)).aim(np.add(p[2], (0, 0, .03)), np.subtract(p[1], p[2]), (0, -1, 0)), f'{k}2.L', mirror=True)
     tip = tube([np.add(p[2], np.subtract(p[1], p[2]) * .10), p[2], (far * c * 1.05, far * s * 1.05, .22), (far * c * 1.06, far * s * 1.06, .0)], [.075, .105, .085, .012], 16, 4)
-    m.add(icing(tip, dipped()), f'{k}3.L', mirror=True)
+    m.add(whip(tip, marzipan()), f'{k}3.L', mirror=True)
 ar = rope([SH - (.14, -.14, 0), SH, EL, WR], [.10, .15, .135, .12], 7, .18, 60)
 m.add(whip(ar, cr), bones=['arm1.L', 'arm2.L'], power=8, mirror=True)
 m.add(whip(border(.135, .085, 11), bordered(11)).aim(WR + (0, .03, -.01), WR - EL, (0, 0, 1)), 'arm2.L', mirror=True)
@@ -117,8 +117,8 @@ def pincer(t):
     t.paint(t.ramp(t.n[:, 2], [(-1, WET), (0, FRUIT), (1, LITE)]), e).raise_(.008, e)
 
 
-m.add(icing(palm.move(*WR), pincer), 'hand.L', mirror=True)
-m.add(icing(fing.move(*WR), pincer), 'claw.L', mirror=True)
+m.add(whip(palm.move(*WR), pincer), 'hand.L', mirror=True)
+m.add(whip(fing.move(*WR), pincer), 'claw.L', mirror=True)
 
 burst(m, 'fx_burst', (0, -3.0, 1.1), 18, 1.05, .08, (FRUIT, CREAM, PINK, '#f2485c'))
 doily(m, 'fx_ward', (0, -1.75, 1.15), 1.35, n=18)

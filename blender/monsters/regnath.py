@@ -6,7 +6,7 @@ import dino
 from dino import *
 
 m = Dino('regnath', 'Regnath, Last of the Tyrants', role='ace', attribute='EARTH', level=7, atk=3200, defense=1800, accent='#e0801e', range='melee', reach=4.2,
-         lore='The herds do not listen for his roar, for he does not waste it. They listen for the birds, and for the moment when the birds have nothing more to say.')
+         lore='Every wound he ever took has closed in amber, and the teeth that made it stand in his crown. The herds do not listen for his roar. They listen for the birds, and for the moment when the birds have nothing more to say.')
 
 # ---------------------------------------------------------------- skeleton
 m.bone('root', (0, 0, 0), (0, 0, .4))
@@ -26,7 +26,7 @@ m.mirror_bones()
 
 # ---------------------------------------------------------------- one skin
 spine = Limb([(0, -1.62, 2.82), (0, -1.36, 2.62), (0, -.95, 2.28), (0, -.45, 2.04), (0, .05, 2.00), (0, .50, 2.08), *TAIL],
-             [(.30, .30, .28), (.34, .35, .38), (.46, .40, .52), (.57, .44, .64), (.54, .44, .56), (.45, .44, .44), (.37, .38, .40), (.265, .29, .29), (.185, .205, .20), (.120, .135, .13), (.070, .08), .016], k=.2, bones=None)
+             [(.34, .34, .33), (.40, .42, .46), (.53, .47, .60), (.61, .47, .69), (.54, .44, .56), (.45, .44, .44), (.37, .38, .40), (.265, .29, .29), (.185, .205, .20), (.120, .135, .13), (.070, .08), .016], k=.2, bones=None)
 shape = Limb(spine.path, spine.rad, k=.2, bones=['neck', 'chest', 'hips', *tail])
 upper = Limb([(0, -1.52, 2.83), (0, -1.84, 2.85), (0, -2.14, 2.80), (0, -2.44, 2.755), (0, -2.70, 2.71), (0, -2.83, 2.675)],
              [(.31, .29, .24), (.305, .27, .24), (.225, .255, .19), (.190, .235, .155), (.165, .200, .13), (.110, .125, .085)], k=.12, bones=['head'], up=(0, .05, 1))
@@ -42,11 +42,11 @@ fingers = [Limb([(.40, -.92, 1.50), (V(*p) + V(.40, -.92, 1.50)) / 2 + V(0, -.02
 trunk = [shape, upper, cheek]
 body = Body(shape, upper, *two(*leg.prims, arm, *fingers, cheek, brow, ridge, *eye.flesh()), *two(fen), *two(*eye.hole()), *two(nos), gape)
 cut = lambda p: (V(0, -1.42, 2.70) - p) @ unit(V(0, 1, .25))
-parts = skin(body, .070, [(.026, (-.7, -3.2, 2.2), (.7, -1.0, 3.4), cut), (.034, (0, -.5, -.05), (1.1, .85, .34)), (.026, (.2, -1.2, 1.3), (.7, -.62, 1.62))], tau=.07,
-             rigid=[('head', lambda p: smoothstep(cut(p), -.08, .16) * (p[:, 2] > 2.2))])
+parts = skin(body, .086, [(.032, (-.7, -3.2, 2.2), (.7, -1.0, 3.4), cut), (.048, (0, -.5, -.05), (1.1, .85, .34)), (.032, (.2, -1.2, 1.3), (.7, -.62, 1.62))], tau=.07,
+             rigid=[('head', lambda p: smoothstep(cut(p), -.10, .26) * smoothstep(p[:, 2], 1.95, 2.40))])
 jaw = Limb([(0, -1.50, 2.60), (0, -1.84, 2.49), (0, -2.22, 2.445), (0, -2.56, 2.445), (0, -2.78, 2.480)], [(.24, .14, .18), (.220, .075, .175), (.175, .060, .135), (.150, .055, .115), (.095, .045, .070)], k=.06, bones=['jaw'], up=(0, .1, 1))
 jbody = Body(jaw, Limb([(0, -1.80, 2.590), (0, -2.20, 2.530), (0, -2.70, 2.545)], [(.140, .06, .055), (.115, .05, .050), (.080, .05, .035)], k=.035, bones=['jaw'], cut=True))
-jparts = skin(jbody, .024, tau=.05)
+jparts = skin(jbody, .029, tau=.05)
 limbs = [leg.thigh, arm, *leg.toes, *fingers]
 LIP = V(0, -2.20, 2.63)
 
@@ -57,7 +57,7 @@ def hide(t):
     at = smoothstep(cut(t.w.astype(float)), -.10, .12) * (t.wz > 2.2)
     b = 1 - at
     h.pebbles(.062, b * (1 - smoothstep(h.b, .6, .8)) * .9, .004)
-    h.stripes(.46, 116, .54, UMBER, 4, .14, .06, b * smoothstep(h.s, .30, .55) * (h.s < 5.1), .30, limbs=smoothstep(t.wz, 1.25, 1.55) * (t.wy > -.45))
+    h.stripes(.66, 122, .50, '#1c0c06', 4, .14, .07, b * smoothstep(h.s, .30, .55) * (h.s < 5.1), .26, amount=.97, limbs=smoothstep(t.wz, 1.25, 1.55) * (t.wy > -.45))
     h.rings(spine, .26, .5, UMBER, .82, 1.0)
     h.bosses([(0, .20, .050), (15, .24, .042)], '#a5602e', 2, .016, b * (h.s > .35) * (1 - smoothstep(h.s, 4.4, 5.0)), .6)
     h.belly(.16, 140, b)
@@ -109,9 +109,48 @@ bell = lambda a, b, at, w: (lambda u: a + (b - a) * math.exp(-((u - at) / w) ** 
 teeth(m, 'head', [(.034, -2.865, 2.625), (.100, -2.800, 2.615), (.148, -2.57, 2.608), (.180, -2.25, 2.608), (.215, -1.95, 2.612)], 11, bell(.055, .135, .40, .28), .22, True, .18, .06)
 teeth(m, 'jaw', [(.030, -2.790, 2.515), (.085, -2.725, 2.520), (.128, -2.48, 2.510), (.152, -2.20, 2.508), (.178, -1.95, 2.530)], 10, bell(.045, .090, .30, .28), .24, False, .14, .08)
 
+# ---------------------------------------------------------------- the crown: one crest of amber from the brow down the neck, with the teeth of his rivals in it
+top = lambda y: max((float(p[2]) for g in parts for p in g.v[(np.abs(g.v[:, 0]) < .05) & (np.abs(g.v[:, 1] - y) < .05)]), default=2.5)
+CR = [(-2.36, .03, .0), (-2.18, .20, .10), (-1.98, .36, .22), (-1.74, .44, .32), (-1.48, .42, .40), (-1.20, .33, .42), (-.92, .22, .36), (-.66, .11, .26), (-.44, .02, .1)]
+FT = [(0, y, top(y) - .05) for y, _, _ in CR]
+crest = sheet(body, FT, [(0, y + back_, z + .05 + H) for (_, y, z), (_, H, back_) in zip(FT, CR)], .090, 9, .12, .19)
+yy = np.linspace(-2.6, -.2, 60)
+_, names, W_ = cling(parts, np.column_stack([yy * 0, yy, np.interp(yy, [p[1] for p in FT], [p[2] for p in FT])]))
+gs = np.exp(-.5 * ((yy[:, None] - yy[None]) / .16) ** 2)                    # a soft pull along the crest: it bends as one bow
+W_ = gs @ W_ / gs.sum(1, keepdims=True)
+crest.w = ('fixed', names, np.stack([np.interp(crest.v[:, 1], yy, W_[:, i]) for i in range(len(names))], 1))
+
+
+def crown(t):
+    L = t.x / float(t.x.max())
+    h = np.interp(L, np.linspace(0, 1, len(CR)), [q[1] for q in CR]) + .05
+    y = t.y * h
+    fang = np.full(len(t.x), -.05, np.float32)
+    for at_, s, lean in ((.30, .25, .15), (.46, .30, -.1), (.63, .26, .2), (.78, .16, 0)):
+        u = (y - .035) / s
+        x_ = t.x - at_ * float(t.x.max()) - lean * y - .10 * s * u ** 2
+        fang = np.maximum(fang, np.where((u > 0) & (u < 1), .17 * s * (1 - u) ** .7 * (.75 + .25 * smoothstep(u, 0, .15)) - np.abs(x_), -.05))
+    amber(t, smoothstep(t.y, .02, .40) * (1 - .55 * smoothstep(t.y, .80, 1)) * smoothstep(L, 0, .15) * (1 - smoothstep(L, .85, 1)), t.x, y, .5, 9, cut_in(fang, .022), .8)
+    rib = np.cos(t.x / .19 * 2 * np.pi)
+    t.shade(.30, smoothstep(-rib, .5, 1), '#6a1e06').raise_(.008, smoothstep(rib, -.4, .7))
+    t.paint(UMBER, 1 - smoothstep(t.y, .03, .12)).paint(BRICK, t.edge(t.y, .90, .03) * .9)
+
+
+m.add(crest.use('gem').brush(crown))
+# old wounds that healed in amber: the light of the boss
+SCARS = [('head', [(.06, -2.62, 2.98), (.15, -2.52, 2.90), (.195, -2.42, 2.80), (.215, -2.30, 2.70)]), ('head', [(.03, -2.48, 3.03), (.13, -2.38, 2.97), (.20, -2.28, 2.86)]),
+         ('chest', [(.42, -.62, 2.42), (.55, -.44, 2.20), (.60, -.30, 1.92)]), ('chest', [(.40, -.40, 2.44), (.54, -.22, 2.22), (.60, -.10, 1.96)]), ('chest', [(.38, -.18, 2.46), (.53, .0, 2.24), (.58, .10, 2.02)])]
+for bone, path in SCARS:
+    p, nrm = body.pull(spline(np.array(path, float), 6), 6)
+    k = np.sin(np.pi * np.linspace(.04, .96, len(p))) ** .7 * (.017 if bone == 'head' else .024)
+    for r_, up_, col, mat_ in ((2.0, -.25, UMBER, 'skin'), (1.0, .30, '#ff9d1e', 'glow:#ff9a2a')):
+        g = tube(p + nrm * (k * up_)[:, None], [(q * r_, q * .75) for q in k], sides=8, res=1, up=(0, 0, 1), sharp=180)
+        g.w = cling(parts, g.v)
+        m.add(g.paint(col).use(mat_).surface('smooth'))
+
 # ================================================================ motion
 LEGS = [('foot' + s, tuple(b + '.' + s for b in ('leg1', 'leg2', 'foot', 'toe'))) for s in 'LR']
-base = {'jaw': (2, 0, 0), **{b: (0, 0, z) for b, z in zip(tail, (4, 7, 9, 10, 10, 8))}}
+base = {'jaw': (15, 0, 0), 'hips': (5, 0, 0), 'neck': (9, 0, 0), 'head': dict(rot=(-12, 0, 0), scale=1.24), **{b: (x, 0, z) for b, x, z in zip(tail, (9, 4, 1, 0, -2, -2), (3, 5, 7, 8, 8, 6))}}
 for n in range(4):
     dust(m, f'fx_dust{n}', .9, 8)
 sweep(m, 'fx_hit', (0, -3.6, 1.9), .80, 1.25, 30, 150, CREAM, .6, (15, 0, 0))
@@ -124,7 +163,7 @@ foot = lambda W, b, f: (W[f][b][1][0], W[f][b][1][1], 0)
 def idle(f):
     w = 2 * math.pi * f / 108
     return {'hips': dict(loc=(.035 * math.sin(w), 0, .020 * math.sin(2 * w)), rot=(0, 1.4 * math.sin(w), 0)), 'chest': (1.0 * math.sin(2 * w - .5), 0, 1.0 * math.sin(w)), 'neck': (1.8 * math.sin(2 * w - 1), 0, 4 * math.sin(w - .4)),
-            'head': (-1.8 * math.sin(2 * w - 1.4), 3 * math.sin(w - .8), 7 * math.sin(w - .6)), 'jaw': (2 + 2 * math.sin(2 * w - .3), 0, 0), **both('arm1', 5 * math.sin(2 * w - .8)), **both('arm2', -6 * math.sin(2 * w - 1.1)),
+            'head': (-1.8 * math.sin(2 * w - 1.4), 3 * math.sin(w - .8), 7 * math.sin(w - .6)), 'jaw': (2.5 * math.sin(2 * w - .3), 0, 0), **both('arm1', 5 * math.sin(2 * w - .8)), **both('arm2', -6 * math.sin(2 * w - 1.1)),
             **{b: (1.2 * math.sin(2 * w - .5 * i), 0, 4.5 * math.sin(w - .45 * i)) for i, b in enumerate(tail)}}
 
 
@@ -136,8 +175,8 @@ IDLE = mo.clip('idle', 108, K, live=idle, loop=True)
 # attack: he draws himself up, takes two long steps and closes his jaws
 K, HIT = K0(), 37
 K.body(10, 0, .20, .08, -9); K.body(17, 0, .30, .06, -11); K.body(23, 0, -.10, -.10, 2); K.body(30, 0, -.95, -.14, 10); K.body(HIT, 0, -1.65, -.14, 10); K.body(42, 0, -1.68, -.13, 9); K.body(49, 0, -1.55, -.08, 2); K.body(60, 0, -.90, -.03, 0); K.body(72, 0, -.12, -.02, 0); K.body(80)
-K.at(10, neck=(-12, 0, 0), head=(-4, 0, 0), jaw=(6, 0, 0)); K.at(18, neck=(-18, 0, 6), head=(6, 0, 4), jaw=(26, 0, 0)); K.at(28, neck=(2, 0, 4), head=(-6, 6, 3), jaw=(34, 0, 0)); K.at(34, neck=(20, 0, 0), head=(-18, 8, 0), jaw=(38, 0, 0))
-K.at(HIT, neck=(18, 0, 0), head=(-10, 8, 0), jaw=(1, 0, 0)); K.at(41, neck=(22, 0, -4), head=(-14, -10, -8), jaw=(0, 0, 0)); K.at(45, neck=(12, 0, 4), head=(-10, 10, 8), jaw=(1, 0, 0)); K.at(53, neck=(-4, 0, 0), head=(0, 0, 0), jaw=(12, 0, 0)); K.at(66, neck=(0, 0, 0), jaw=(0, 0, 0))
+K.at(10, neck=(-12, 0, 0), head=(-4, 0, 0), jaw=(-2, 0, 0)); K.at(18, neck=(-18, 0, 6), head=(6, 0, 4), jaw=(14, 0, 0)); K.at(28, neck=(2, 0, 4), head=(-6, 6, 3), jaw=(20, 0, 0)); K.at(34, neck=(20, 0, 0), head=(-18, 8, 0), jaw=(22, 0, 0))
+K.at(HIT, neck=(18, 0, 0), head=(-10, 8, 0), jaw=(-12, 0, 0)); K.at(41, neck=(22, 0, -4), head=(-14, -10, -8), jaw=(-13, 0, 0)); K.at(45, neck=(12, 0, 4), head=(-10, 10, 8), jaw=(-12, 0, 0)); K.at(53, neck=(-4, 0, 0), head=(0, 0, 0), jaw=(3, 0, 0)); K.at(66, neck=(0, 0, 0), jaw=(0, 0, 0))
 K.step(17, 25, 'R', 0, -1.20, .42, 34); K.step(26, 35, 'L', 0, -2.15, .42, 34); K.plant(33, 'R', -1.20, 0, 0, 14, -14); K.plant(HIT + 2, 'R', -1.20, 0, 0, 22, -22); K.plant(46, 'R', -1.20)
 K.step(48, 57, 'L', -2.15, -.95, .26, 14); K.step(56, 65, 'R', -1.20, 0, .24, 14); K.step(64, 74, 'L', -.95, 0, .22, 12)
 for f, a in ((17, 20), (30, -10), (HIT, 30), (50, 0)):
@@ -155,7 +194,7 @@ mo.clip('attack', 82, K, hit=HIT, fx=[dict(bone='fx_dust0', start=24, peak=30, h
 K = K0()
 for f, y, z, p, r_, yw in ((7, .08, .04, -4, 0, 0), (15, .10, -.24, 4, 5, 20), (27, .10, -.25, 4, 5, 20), (31, .34, -.28, 1, 9, 24), (40, .14, -.24, 4, 5, 20), (52, .10, -.24, 4, 5, 20), (63, 0, .02, -3, 0, 0), (72, 0, 0, 0, 0, 0)):
     K.body(f, 0, y, z, p, r_, yw)
-K.at(15, neck=(18, 0, -14), head=(4, 6, -12), jaw=(18, 0, 0)); K.at(28, neck=(18, 0, -14), head=(4, 6, -12), jaw=(20, 0, 0)); K.at(31, neck=(8, 0, -20), head=(-2, 10, -16), jaw=(6, 0, 0)); K.at(40, neck=(18, 0, -14), head=(4, 6, -12), jaw=(24, 0, 0)); K.at(52, neck=(18, 0, -14), head=(4, 6, -12), jaw=(16, 0, 0)); K.at(64, neck=(-6, 0, 0), head=(-2, 0, 0), jaw=(10, 0, 0))
+K.at(15, neck=(18, 0, -14), head=(4, 6, -12), jaw=(8, 0, 0)); K.at(28, neck=(18, 0, -14), head=(4, 6, -12), jaw=(9, 0, 0)); K.at(31, neck=(8, 0, -20), head=(-2, 10, -16), jaw=(-2, 0, 0)); K.at(40, neck=(18, 0, -14), head=(4, 6, -12), jaw=(12, 0, 0)); K.at(52, neck=(18, 0, -14), head=(4, 6, -12), jaw=(6, 0, 0)); K.at(64, neck=(-6, 0, 0), head=(-2, 0, 0), jaw=(2, 0, 0))
 K.step(5, 14, 'L', 0, -.35, .20, 14, 0, .10); K.step(7, 16, 'R', 0, .32, .18, 14, 0, .10); K.plant(52, 'L', -.35, 0, .10); K.plant(54, 'R', .32, 0, .10); K.step(53, 63, 'L', -.35, 0, .18, 12, .10); K.step(58, 68, 'R', .32, 0, .18, 12, .10)
 K.chain(15, tail, (-3, -2, 0, 0, 2, 2), (-10, -8, -6, -4, -2, 0)); K.chain(31, tail, (6, 4, 2, 0, 0, 0), (-12, -9, -6, -4, 0, 0)); K.chain(52, tail, (-3, -2, 0, 0, 2, 2), (-10, -8, -6, -4, -2, 0)); K.chain(66, tail, 0, 0)
 for f, a in ((8, 0), (15, .3), (29, .3), (31, .95), (38, .3), (52, .3), (61, 0)):
@@ -166,7 +205,7 @@ mo.clip('defend', 74, K, guard=(15, 51), fx=[dict(bone='fx_dust0', start=13, pea
 # summon: one step out of the ferns, the whole beast settles on it, then the head comes up and he roars
 K, SL = K0(), 66
 K.body(0, 0, .75, -.10, 8); K.body(12, 0, .40, .04, 5); K.body(20, 0, .0, -.22, 6); K.body(28, 0, 0, -.06, 0); K.body(38, 0, .04, .06, -10); K.body(50, 0, .02, .02, -8); K.body(61, 0, 0, 0, 0)
-K.at(0, neck=(22, 0, 0), head=(8, 0, 0), jaw=(0, 0, 0)); K.at(18, neck=(24, 0, 0), head=(10, 0, 0)); K.at(27, neck=(6, 0, -8), head=(0, 0, -8), jaw=(2, 0, 0)); K.at(37, neck=(-16, 0, 0), head=(-12, 0, 0), jaw=(30, 0, 0)); K.at(43, neck=(-14, 0, 5), head=(-12, 5, 4), jaw=(36, 0, 0)); K.at(50, neck=(-12, 0, -4), head=(-9, -4, -3), jaw=(32, 0, 0)); K.at(60, neck=(0, 0, 0), head=(0, 0, 0), jaw=(0, 0, 0))
+K.at(0, neck=(22, 0, 0), head=(8, 0, 0), jaw=(-13, 0, 0)); K.at(18, neck=(24, 0, 0), head=(10, 0, 0)); K.at(27, neck=(6, 0, -8), head=(0, 0, -8), jaw=(-11, 0, 0)); K.at(37, neck=(-16, 0, 0), head=(-12, 0, 0), jaw=(16, 0, 0)); K.at(43, neck=(-14, 0, 5), head=(-12, 5, 4), jaw=(21, 0, 0)); K.at(50, neck=(-12, 0, -4), head=(-9, -4, -3), jaw=(18, 0, 0)); K.at(60, neck=(0, 0, 0), head=(0, 0, 0), jaw=(0, 0, 0))
 K.plant(0, 'L', .95, .10, 0, 20, 10); K.plant(9, 'L', .30, .42, 0, 12, 20); K.plant(15, 'L', .02, .12, 0, -8, 0); K.plant(18, 'L', 0); K.plant(0, 'R')
 K.chain(0, tail, (5, 3, 0, 0, 0, 0)); K.chain(20, tail, (-10, -8, -5, -2, 0, 0)); K.chain(38, tail, (9, 6, 2, -2, -4, -5)); K.chain(56, tail, 0)
 for f, a in ((37, 25), (50, 22), (60, 0)):

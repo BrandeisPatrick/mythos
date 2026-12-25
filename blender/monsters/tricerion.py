@@ -6,7 +6,7 @@ import dino
 from dino import *
 
 m = Dino('tricerion', 'Tricerion, Sunfrill King', role='ace', attribute='FIRE', level=7, atk=2700, defense=2500, accent='#ffb238', range='melee', reach=4.3,
-         lore='The old herds set their calendar by the turning of his head. On the one morning he slept late, the sun waited.')
+         lore='The herds set their calendar by the light that falls through his frill. On the one morning he slept late, the sun waited.')
 
 # ---------------------------------------------------------------- skeleton
 m.bone('root', (0, 0, 0), (0, 0, .3))
@@ -30,7 +30,7 @@ spine = Limb([(0, -1.50, 1.76), (0, -1.12, 1.64), (0, -.62, 1.46), (0, .10, 1.42
 shape = Limb(spine.path, spine.rad, k=.2, bones=['neck', 'chest', 'hips', *tail])
 upper = Limb([(0, -1.45, 1.76), (0, -1.82, 1.66), (0, -2.16, 1.50), (0, -2.44, 1.33), (0, -2.64, 1.14), (0, -2.70, 1.02)],
              [(.33, .28, .30), (.285, .26, .24), (.190, .225, .17), (.120, .180, .13), (.058, .105, .08), (.022, .05, .03)], k=.12, bones=['head'], up=(0, -.45, .9))
-cheek = Limb([(.20, -1.75, 1.52), (.33, -1.58, 1.42), (.45, -1.44, 1.29)], [.13, .115, .050], k=.12, bones=['head'])
+cheek = Limb([(.20, -1.75, 1.52), (.33, -1.58, 1.42), (.41, -1.50, 1.34)], [.13, .115, .075], k=.12, bones=['head'])
 brow = Limb([(.16, -2.02, 1.86), (.275, -1.88, 1.875), (.30, -1.70, 1.87), (.26, -1.50, 1.88)], [.06, .085, .085, .07], k=.07, bones=['head'])
 boss = Ell((.215, -1.74, 1.93), (.125, .145, .11), k=.10, bones=['head'])
 nosb = Ell((0, -2.33, 1.58), (.075, .13, .07), rot=(28, 0, 0), k=.07, bones=['head'])
@@ -40,26 +40,26 @@ gape = Limb([(0, -1.66, 1.375), (0, -2.05, 1.265), (0, -2.40, 1.125), (0, -2.62,
 trunk = [shape, upper, boss]
 body = Body(shape, upper, nosb, *two(*hind.prims, *fore.prims, cheek, boss, brow, rim_, *eye.flesh()), *two(*eye.hole()), *two(nos), gape)
 cut = lambda p: (V(0, -1.36, 1.7) - p) @ unit(V(0, 1, -.35))
-parts = skin(body, .070, [(.026, (-.8, -3.2, .8), (.8, -1.05, 2.5), cut), (.036, (0, .3, -.05), (1.1, 1.25, .30)), (.036, (0, -1.3, -.05), (1.1, -.55, .28))], tau=.07,
+parts = skin(body, .086, [(.034, (-.8, -3.2, .8), (.8, -1.05, 2.5), cut), (.050, (0, .3, -.05), (1.1, 1.25, .30)), (.050, (0, -1.3, -.05), (1.1, -.55, .28))], tau=.07,
              rigid=[('head', lambda p: smoothstep(cut(p), -.10, .16) * (p[:, 2] > .8))])
 jaw = Limb([(0, -1.52, 1.40), (0, -1.90, 1.27), (0, -2.25, 1.13), (0, -2.50, 1.02), (0, -2.60, .985)], [(.20, .10, .16), (.155, .055, .13), (.095, .045, .10), (.045, .045, .06), (.02, .03, .03)], k=.05, bones=['jaw'], up=(0, -.3, .95))
 jbody = Body(jaw, Limb([(0, -1.75, 1.36), (0, -2.35, 1.135)], [(.10, .04, .03), (.045, .02, .03)], k=.03, bones=['jaw'], cut=True, up=(0, -.3, .95)))
-jparts = skin(jbody, .022, tau=.05)
+jparts = skin(jbody, .029, tau=.05)
 limbs = [hind.thigh, fore.thigh, *hind.toes, *fore.toes]
 
 # ---------------------------------------------------------------- the frill, one dished shield with a soft wavy rim
-FC, FN = V(0, -1.40, 2.02), unit(V(0, -.82, .57))
+FC, FN = V(0, -1.32, 2.06), unit(V(0, -.60, .80))
 WAVES = 17
 
 
 def rim(a):
     q = (a + 90) % 360 - 90                             # -90 below, 90 on top
-    R = 1.02 - .10 * smoothstep(q, 60, 90) * smoothstep(-q, -120, -90) - .40 * (smoothstep(-q, 5, 80) + smoothstep(q, 185, 260))
+    R = 1.12 - .08 * smoothstep(q, 60, 90) * smoothstep(-q, -120, -90) - .40 * (smoothstep(-q, 5, 80) + smoothstep(q, 185, 260))
     w = abs(math.sin(math.radians((q + 8) / 196 * 180 * WAVES))) if -8 < q < 188 else 0
     return R * (1 + .075 * w ** .8)
 
 
-frill = shield(FC, FN, rim, lambda r, a: -.30 * r ** 2 + .16 * r ** 3 + .05 * r ** 2 * math.cos(math.radians(2 * a)) - .0 * r, .085, 18, 204)
+frill = shield(FC, FN, rim, lambda r, a: -.30 * r ** 2 + .16 * r ** 3 + .05 * r ** 2 * math.cos(math.radians(2 * a)) - .0 * r, .085, 13, 160)
 
 
 def frill_paint(t):
@@ -67,17 +67,21 @@ def frill_paint(t):
     a = np.degrees(np.arctan2(t.y, t.x))
     front = t.z > 0
     q = (a + 90) % 360 - 90
-    lim = 1.02 - .10 * smoothstep(q, 60, 90) * smoothstep(-q, -120, -90) - .40 * (smoothstep(-q, 5, 80) + smoothstep(q, 185, 260))
+    lim = 1.12 - .08 * smoothstep(q, 60, 90) * smoothstep(-q, -120, -90) - .40 * (smoothstep(-q, 5, 80) + smoothstep(q, 185, 260))
     u = r / lim
-    t.paint(t.ramp(u, [(0, BARK), (.35, CHESTNUT), (.72, TAWNY), (.92, SAND)]), front)
-    t.paint(t.ramp(u, [(0, BARK), (.8, CHESTNUT), (1, TAWNY)]), ~front)
-    ribs = np.cos(np.radians(q) * 26 + t.noise(.3, 2, 1, 'w'))
-    t.shade(.16, smoothstep(ribs, .2, 1) * smoothstep(u, .35, .6) * (1 - smoothstep(u, .84, .9)), '#6a2a14')
-    t.raise_(.005, smoothstep(ribs, -.6, .8) * smoothstep(u, .4, .7) * (1 - smoothstep(u, .84, .9)))
-    for sg in (1, -1):                                  # one false eye on each wing of the frill
-        eyespot(t, np.where(front, t.x, 9), t.y, (.50 * sg, .30), .285)
-    t.paint(BRICK, t.band(u, .905, .050, .006) * front)
-    t.paint(UMBER, t.band(u, .950, .030, .006))
+    # stained glass that grew: panes of amber between dark ribs, brightest half way out
+    n = 13
+    w = q + 5 * np.sin(u * 5 + 1) + t.noise(.5, 7, 1) * 3
+    pn = np.abs((w / 180 * n) % 1 - .5) * 2
+    lead = smoothstep(pn, .86, .97) * smoothstep(u, .28, .40)
+    heart = np.sin(np.pi * np.clip((u - .20) / .80, 0, 1)) ** .8 * (1 - .55 * pn ** 3)
+    amber(t, heart, t.x, t.y, .75, 4, None, .8)
+    t.paint(UMBER, lead * .92).raise_(.007, 1 - lead)
+    for ring_ in (.60,):
+        t.paint(UMBER, t.band(u + .02 * np.cos(np.radians(w) * n), ring_, .018, .006) * .85)
+    for sg in (1, -1):                                  # one false eye on each wing of the frill, the same from before and behind
+        eyespot(t, t.x, t.y, (.60 * sg, .33), .355)
+    t.paint(BRICK, t.band(u, .905, .050, .006)).paint(UMBER, t.band(u, .950, .030, .006))
     k = (q + 8) / 196 * WAVES
     on = t.edge(u, .966, .006) * (q > -8) * (q < 188)
     t.paint(CREAM, on)
@@ -86,7 +90,7 @@ def frill_paint(t):
 
 
 frill.brush(frill_paint)
-m.add(frill, 'head')
+m.add(frill.use('gem'), 'head')
 
 
 def hide(t):
@@ -95,7 +99,7 @@ def hide(t):
     at = smoothstep(cut(t.w.astype(float)), -.05, .10) * (t.wz > .8)
     b = 1 - at
     h.pebbles(.075, b * (1 - smoothstep(h.b, .6, .8)) * .85, .004)
-    h.bosses([(0, .30, .070), (20, .36, .085), (44, .40, .085), (68, .40, .070), (90, .34, .050)], '#b06d38', 2, .020, b * (h.s > .5) * (1 - smoothstep(h.s, 3.9, 4.6)), .7)
+    h.bosses([(0, .30, .070), (20, .36, .085), (44, .40, .085), (70, .52, .060)], '#b06d38', 2, .020, b * (h.s > .5) * (1 - smoothstep(h.s, 3.9, 4.6)), .7)
     h.belly(.15, 142, b)
     h.rings(spine, .24, .5, UMBER, .80, 1.0)
     h.light(.12)
@@ -108,8 +112,6 @@ def hide(t):
     t.paint(t.ramp(t.wz, [(1.0, HORN2), (1.12, '#7a573c'), (1.40, HORN)]), k).raise_(.008, k)
     t.light(.35, k * np.exp(-((t.wz - 1.30) / .05) ** 2), CREAM)
     x = np.stack([h.x, t.wy, t.wz], 1)
-    d = np.linalg.norm((x - V(.45, -1.44, 1.29).astype(np.float32)), axis=1)
-    t.paint(t.ramp(d, [(.02, CREAM), (.09, TAWNY)]), 1 - smoothstep(d, .065, .085))
     inside = (t.n[:, 2] < -.25) * (h.x < .17) * (t.wy < -1.60) * (t.wz < 1.44 - (-t.wy - 1.6) * .33) * at
     t.paint(MOUTH, inside)
     t.shade(.9, 1 - smoothstep(np.linalg.norm((x - V(.142, -2.375, 1.405).astype(np.float32)) / V(.05, .062, .04).astype(np.float32), axis=1), .7, 1.12), '#120604')
@@ -134,6 +136,7 @@ hind.add()
 fore.add()
 BONEY = ('#4a3426', '#b08a5c', '#fff3d6')
 m.add(claw([(.205, -1.70, 1.93), (.270, -1.86, 2.16), (.345, -2.18, 2.44), (.390, -2.56, 2.60), (.405, -2.90, 2.66)], [.125, .112, .082, .045, .006], BONEY, 24, 8), 'head', mirror=True)
+m.add(claw([(.35, -1.55, 1.40), (.43, -1.48, 1.31), (.50, -1.42, 1.22)], [.085, .060, .006], BONEY, 14, 5), 'head', mirror=True)
 m.add(claw([(0, -2.31, 1.56), (0, -2.40, 1.74), (0, -2.50, 1.88), (0, -2.60, 1.97)], [(.066, .095), (.058, .076), (.034, .042), .005], BONEY, 20, 6), 'head')
 
 # ================================================================ motion
@@ -163,7 +166,7 @@ IDLE = mo.clip('idle', 96, K, live=idle, loop=True)
 K, HIT = K0(), 38
 K.body(8, 0, .10, .02, -3); K.body(14, 0, .22, -.06, 3); K.body(23, 0, .32, -.13, 5); K.body(28, 0, -.25, .06, -3); K.body(33, 0, -1.10, -.05, 5); K.body(HIT, 0, -1.75, -.02, -2); K.body(43, 0, -1.80, .02, -5); K.body(50, 0, -1.60, -.02, 0); K.body(60, 0, -.85, -.01, 1); K.body(70, 0, -.10, -.01, 0); K.body(76)
 K.at(8, neck=(-8, 0, 0), head=(-10, 0, 0), jaw=(8, 0, 0)); K.at(16, neck=(10, 0, 4), head=(14, 4, 4), jaw=(0, 0, 0)); K.at(24, neck=(16, 0, 0), head=(20, 0, 0)); K.at(35, neck=(16, 0, 0), head=(16, 0, 0))
-K.at(HIT, neck=(2, 0, 0), head=(-8, 0, 0), jaw=(12, 0, 0)); K.at(42, neck=(-14, 0, 0), head=(-22, 0, 0), jaw=(20, 0, 0)); K.at(48, neck=(-10, 0, 0), head=(-14, 4, 0), jaw=(12, 0, 0)); K.at(60, neck=(0, 0, 0), head=(0, -3, 0), jaw=(2, 0, 0)); K.at(68, head=(0, 0, 0))
+K.at(HIT, neck=(2, 0, 0), head=(-8, 0, 0), jaw=(12, 0, 0)); K.at(42, neck=(-10, 0, 0), head=(-14, 0, 0), jaw=(20, 0, 0)); K.at(48, neck=(-7, 0, 0), head=(-9, 4, 0), jaw=(12, 0, 0)); K.at(60, neck=(0, 0, 0), head=(0, -3, 0), jaw=(2, 0, 0)); K.at(68, head=(0, 0, 0))
 K.plant(6, 'FR'); K.plant(9, 'FR', -.12, .20, 0, 14, 16); K.plant(12, 'FR', -.12, .01); K.plant(16, 'FR', .26, .0, 0, 14, -14); K.plant(19, 'FR', -.05, .16, 0, 10, 14); K.plant(22, 'FR', .02)
 K.step(23, 29, 'FR', .02, -1.10, .34, 26); K.step(24, 31, 'FL', 0, -1.25, .34, 26); K.step(31, 37, 'FR', -1.10, -1.95, .28, 26); K.step(32, HIT + 1, 'FL', -1.25, -2.05, .28, 26)
 K.step(25, 32, 'L', 0, -1.05, .30, 30); K.step(27, 34, 'R', 0, -.95, .30, 30); K.step(34, 41, 'L', -1.05, -1.75, .22, 24); K.step(35, 42, 'R', -.95, -1.60, .22, 24)

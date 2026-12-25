@@ -17,9 +17,9 @@ import forge as _kit
 from brush import Tex
 
 # ---------------------------------------------------------------- the three colours of the family and their steps
-M0, M1, M2, M3 = '#a5671f', '#dba650', '#f0cf8c', '#fff0cc'      # honey marble, deep to light
-B0, B1, B2, B3 = '#2b150c', '#5a3016', '#94582a', '#d9995a'      # bronze and the dark glaze of the friezes
-O0, O1, O2, O3 = '#7a4408', '#c8861a', '#e0a92e', '#ffe59a'      # gold
+M0, M1, M2, M3 = '#bfb0cc', '#dccfdc', '#f4eee8', '#fffdf8'      # white marble: violet and rose in the shade, warm white in the light
+B0, B1, B2, B3 = '#262e1a', '#47522a', '#737d42', '#b9bd86'      # olive: the glaze of the friezes and old bronze with its green skin
+O0, O1, O2, O3 = '#a3640e', '#cf8f1e', '#e0a92e', '#ffe59a'      # gold
 L0, L1, L2 = '#3a4a1c', '#73853a', '#b4bd6a'                      # olive and laurel, the accent
 EYE = 'glow:#ffb52e'
 SIDES = ((1, '.L'), (-1, '.R'))
@@ -94,7 +94,7 @@ class Stone:
                 d[i] = -smin(-d[i], q, k) if cut else smin(d[i], q, k)
         return d
 
-    def mesh(s, voxel=.02, tris=20000, paint=None, mat='bone', col=M2, ground=None):
+    def mesh(s, voxel=.02, tris=20000, paint=None, mat='stone', col=M2, ground=None):
         lo_ = np.min([a for _, a, _, _, c, _ in s.ops if not c], 0) - .08
         hi_ = np.max([b for _, _, b, _, c, _ in s.ops if not c], 0) + .08
         n = np.ceil((hi_ - lo_) / voxel).astype(int) + 1
@@ -207,29 +207,61 @@ def gold(t, m, relief=.006, dark=.55):
     return t
 
 
-def marble(t, lo_=0., hi_=2., seed=1, vein=1., deep=M0, mid=M1, light=M2, top=M3):
-    """Honey marble: deep and warm below, light above; hollows glow like amber; soft veins drawn with the brush."""
-    z = (t.wz - lo_) / (hi_ - lo_) + .10 * t.noise(.55, seed, 2, 'w')
-    t.paint(t.ramp(z, [(-.05, deep), (.28, mid), (.66, light), (1.05, top)]))
-    bed = lambda P: P @ unit(A(.55, .35, 1.)) + .30 * t.noise(.75, seed + 5, 2, (P[:, 0], P[:, 1], P[:, 2]))
-    q = bed(t.w)
-    s1 = np.cross(t.n, A(.31, .87, .39)); s1 /= np.linalg.norm(s1, axis=1, keepdims=True) + 1e-6
-    steep = np.hypot(bed(t.w + s1 * .01) - q, bed(t.w + np.cross(t.n, s1) * .01) - q) / .01     # where a bed runs flat under the skin it must not spread to a blot
-    q = q + .05 * t.noise(.16, seed + 6, 2, 'w')
-    a = np.abs((q / .36 + seed * .37) % 1 - .5) * .36 / np.clip(steep, .12, 1.2)                          # metres to the next vein: they run across the block, never dense
-    b, c = t.noise(.55, seed + 3, 1, 'w'), t.noise(.8, seed + 9, 1, 'w')
-    k = sst(b, -.9, .1)
-    v1 = 1 - sst(a / (.005 + .011 * k), .3, 1.6)                               # the sharp vein
-    v2 = (1 - sst(a, .0, .085)) * k                                            # its cloud
-    q2 = t.w @ unit(A(-.7, .5, .6)) + .26 * t.noise(.5, seed + 15, 2, 'w')
-    a2 = np.abs((q2 / .38 + seed * .21) % 1 - .5) * .38
-    v3 = (1 - sst(a2, .003, .011)) * sst(c, -.1, .4)                           # thin ones across
-    t.paint('#b87a34', v2 * .30 * vein).paint('#7d4a1c', v1 * .85 * vein).paint('#94602a', v3 * .7 * vein)
-    t.paint('#fff6de', np.exp(-((a - .05) / .018) ** 2) * k * .34 * vein)
-    t.shade(.50, sst(-t.n[:, 2], .15, .95), '#c27a24')
-    t.shade(.75, sst(t.hollow, .18, .75), '#b8701c')
-    t.light(.30, sst(t.n[:, 2], .45, .95) * (1 - t.hollow), '#fff8e6')
+def marble(t, lo_=0., hi_=2., seed=1, vein=1., deep=M0, mid=M1, light=M2, top=M3, cut=.16):
+    """White marble, matt: violet below, warm white above, a few fine grey veins, and the flat planes a chisel leaves (cut: their size)."""
+    z = (t.wz - lo_) / (hi_ - lo_) + .06 * t.noise(.55, seed, 2, 'w')
+    t.paint(t.ramp(z, [(-.05, mix(deep, mid, .45)), (.22, mid), (.55, light), (1.0, top)]))
+    q = t.w @ unit(A(.55, .35, 1.)) + .30 * t.noise(.75, seed + 5, 2, 'w') + .04 * t.noise(.16, seed + 6, 2, 'w')
+    a = np.abs((q / .55 + seed * .37) % 1 - .5) * .55
+    k = sst(t.noise(.6, seed + 3, 1, 'w'), -.5, .3)
+    t.paint('#cdc2d4', (1 - sst(a, .0, .075)) * k * .40 * vein).paint('#9d92ac', (1 - sst(a / (.003 + .006 * k), .3, 1.5)) * k * .60 * vein)
+    if cut:
+        from brush import _hash
+        p = t.w / cut
+        c = np.floor(p).astype(np.int32); best = np.full(len(p), 9., np.float32); at = np.zeros((len(p), 3), np.float32); no = np.zeros((len(p), 3), np.float32)
+        for i in (-1, 0, 1):
+            for j in (-1, 0, 1):
+                for l in (-1, 0, 1):
+                    I = [c[:, 0] + i, c[:, 1] + j, c[:, 2] + l]
+                    o = np.stack([_hash(*I, seed + e) for e in (1, 2, 3)], 1)
+                    C = np.stack(I, 1) + .5 + (o - .5) * .9
+                    d = np.linalg.norm(C - p, axis=1); h = d < best
+                    best = np.where(h, d, best); at = np.where(h[:, None], C, at); no = np.where(h[:, None], o[:, ::-1] - .5, no)
+        tilt = ((p - at) * no).sum(1)                                              # every cell is one plane, leaning a little its own way
+        t.raise_(.07 * cut, tilt)
+        t.shade(.13, sst(-tilt, .0, .35), '#8f7fb0')
+    t.shade(.30, sst(-t.n[:, 2], .1, .95), '#a592c4')
+    t.shade(.80, sst(t.hollow, .14, .70), '#a58fc0').shade(.25, sst(t.hollow, .5, .95), '#c98ea0')
+    t.light(.35, sst(t.n[:, 2], .45, .95) * (1 - t.hollow), '#fffef8')
     return t
+
+
+def joint(t, c, n, reach, width=.045, seed=0, where=1.):
+    """One broad joint of gold right through a form, where the stone broke: the plane through c with normal n, felt within `reach` metres of c."""
+    c, n = np.asarray(c, float), unit(n)
+    q = t.w - c
+    s1 = unit(np.cross(n, A(.3, .8, .52)))
+    zig = np.abs(((q @ s1) / .30 + seed * .31) % 1 - .5) * .16 + .10 * t.noise(.30, 60 + seed, 2, 'w') + .03 * t.noise(.09, 70 + seed, 1, 'w')
+    slant = np.sqrt(np.maximum(1 - (t.n @ n) ** 2, .10))
+    d = np.abs(q @ n + zig - .04) / slant
+    r = np.linalg.norm(q, axis=1)
+    k = sst(reach - r, 0, reach * .25) * where
+    w = width * (1 + .30 * t.noise(.14, 80 + seed, 1, 'w'))
+    m = t.soft(w / 2 * k - d) * (k > .02)
+    t.shade(.55, t.soft(w / 2 * k + .010 - d, .008) * (k > .02) * (1 - m), '#8a6a9a')
+    gold(t, m, .009)
+    return m
+
+
+def chip(t, c, r, seed=0, where=1.):
+    """A piece that broke off and was made again in gold: all that lies within r of c, with a jagged edge."""
+    d = np.linalg.norm(t.w - np.asarray(c, float), axis=1) + r * (.28 * t.noise(r * .7, 90 + seed, 2, 'w'))
+    m = t.soft(r - d) * where
+    t.shade(.6, t.soft(r + .012 - d, .008) * (1 - m) * where, '#8a6a9a')
+    gold(t, m, .010)
+    f, _, k = t.cells(max(r * .5, .05), 5 + seed, 'w')
+    t.shade(.25, (k > .5) * m, '#a8661c')
+    return m
 
 
 def cracks(t, size=.5, seed=3, width=.016, much=.45, where=1., relief=.007):
@@ -255,9 +287,9 @@ def cracks(t, size=.5, seed=3, width=.016, much=.45, where=1., relief=.007):
     d = (f2 ** 2 - f1 ** 2) / (2 * el) * size / np.sqrt(np.maximum(1 - slant ** 2, .02))
     shown = ((i1 + i2) * 37.7) % 1 < much
     k = shown * (.45 + .55 * sst(t.noise(size * .8, seed + 40, 1, 'w'), -.5, .4)) * where * sst(slant, .97, .85)
-    t.shade(.12, i1 > .5, '#c27a24')                                           # each piece has its own tone
+    t.shade(.12, i1 > .5, '#9886b8')                                           # each piece has its own tone
     m = t.soft(width / 2 * k - d) * (k > .05)
-    t.shade(.65, t.soft(width / 2 * k + .007 - d, .006) * (k > .05) * (1 - m), '#7a3208')
+    t.shade(.65, t.soft(width / 2 * k + .007 - d, .006) * (k > .05) * (1 - m), '#9886b8')
     gold(t, m, relief)
     return m
 
@@ -266,6 +298,7 @@ def about(t, a, b, up=(0, 0, 1)):
     """Coordinates round an axis from a to b: turn 0..1 (0 = where `up` points), metres along from a, distance from the axis."""
     a, b = np.asarray(a, float), np.asarray(b, float)
     e = unit(b - a); up = np.asarray(up, float)
+    up = FRONT if abs(unit(up) @ e) > .98 else up
     u = unit(up - e * (up @ e)); s = np.cross(e, u)
     q = t.w - a
     x, y = q @ u, q @ s
@@ -284,7 +317,7 @@ def frieze(t, u, v, at, h, kind='key', around=None, where=1., ground=(B0, B1), i
     if np.max(on) <= 0:
         return on
     t.paint(t.ramp((v - at) / h + .5, [(0, ground[0]), (1, ground[1])]), on)
-    t.shade(.4, sst(t.hollow, .2, .7) * on, '#2a0c04')
+    t.shade(.4, sst(t.hollow, .2, .7) * on, '#141c0c')
     ih = h * (.56 if rim else .74)                                              # the pattern stands between two lines
     per = ih * dict(key=1.18, wave=1.30, laurel=.95, tongue=.62, plain=1).get(kind, 1)
     if around is not None:
@@ -359,7 +392,7 @@ def sign(t, c, n, r=.13, up=UP, depth=.30):
     a_ = al * cos(.45) + ac * sin(.45); b_ = -al * sin(.45) + ac * cos(.45)
     leaf_ = t.soft(r * .085 * (1 - np.minimum(np.abs(a_) / (r * .17), 1) ** 2) - np.abs(b_)) * (np.abs(a_) < r * .17) * (th < .93)
     gold(t, np.maximum(m, leaf_) * on, .006)
-    t.shade(.7, t.soft(r * 1.08 - R, .012) * (1 - on) * sst(t.n @ n, .05, .3) * (np.abs(q @ n) < depth), '#7a3208')
+    t.shade(.7, t.soft(r * 1.08 - R, .012) * (1 - on) * sst(t.n @ n, .05, .3) * (np.abs(q @ n) < depth), '#9886b8')
     return on
 
 
@@ -367,8 +400,8 @@ def bronze(t, lo_, hi_, seed=0):
     """Old bronze: dark brown below, honey above, a clean band of light on the shoulder."""
     z = (t.wz - lo_) / (hi_ - lo_) + .06 * t.noise(.2, seed, 1, 'w')
     t.paint(t.ramp(z, [(0, B1), (.5, B2), (1, B3)]))
-    t.shade(.8, sst(t.hollow, .15, .7), '#5a1c08')
-    t.light(.35, sst(t.n[:, 2], .5, .95) * (1 - t.hollow), '#ffd9a0')
+    t.shade(.8, sst(t.hollow, .15, .7), '#1c2612')
+    t.light(.35, sst(t.n[:, 2], .5, .95) * (1 - t.hollow), '#eef0b8')
     return t
 
 
@@ -382,7 +415,7 @@ def eye(m, p, n, r, bone, up=UP, tall=.62, lid=True, ring_=True):
         x, y = (q @ s) / r, (q @ up_) / r
         d = np.hypot(x, y)
         t.paint(t.ramp(d, [(0, '#ffe9a0'), (.55, '#ffb52e'), (1, '#d86a08')]))
-        t.paint('#1c0a04', t.soft((.16 - np.hypot(x, y * .45)) * r))
+        t.paint('#241408', t.soft((.16 - np.hypot(x, y * .45)) * r))
     g = ball((r, r * tall, r * .55), 16, 10).aim(p, n, up)
     # ball's z looks along n: give it the width across
     g = Geo(ball((r, r * tall, r * .55), 16, 10).v, ball((r, r * tall, r * .55), 16, 10).f, mat=EYE, sharp=180).aim(p, n, -np.asarray(up)).paint('#ffb52e')
@@ -586,13 +619,13 @@ def straps(t, turn, v, girth, n=18, top=0., long=.4):
     x = ((turn * n) % 1 - .5) * w
     t.paint(t.ramp(v / long, [(0, B0), (.5, B1), (1, B2)]))
     gap = t.soft(.007 - (w / 2 - np.abs(x)), .004)
-    t.light(.18, sst(np.abs(x) / w, .30, .05), '#ffcf90')
+    t.light(.18, sst(np.abs(x) / w, .30, .05), '#e4e8a8')
     t.shade(.85, gap, '#1c0a04').raise_(-.012, t.soft(.014 - (w / 2 - np.abs(x)), .010))
     m = np.maximum(t.soft(.022 - np.hypot(x, v - long * .30)), t.soft(.005 - np.abs(np.abs(x) - w * .36)) * (v < long * .82))
     gold(t, m, .005)
 
 
-def hairline(t, S, tags, cols, every=.030, depth=.008, dark=.6):
+def hairline(t, S, tags, cols, every=.030, depth=.008, dark=.6, tips=0.):
     """Sculpted hair: every lock gets its strands, drawn along it. -> where the hair is."""
     dl = np.min([S.dist(t.w, g) for g in tags], 0)
     hair = t.soft(.004 - dl, .005)
@@ -614,6 +647,8 @@ def hairline(t, S, tags, cols, every=.030, depth=.008, dark=.6):
     t.light(.25, hair * sst(t.n[:, 2], .3, .9), '#ffe2a0')
     t.shade(dark, g * hair, cols[0]).raise_(-depth, g * hair)
     t.shade(.55, sst(t.hollow, .2, .7) * hair, cols[0])
+    if tips:
+        gold(t, t.soft((k - 1 + tips) * .3, .004) * hair, .004)                  # the ends are dipped in gold
     return hair
 
 
@@ -621,8 +656,8 @@ def muscle(t, paths, width=.030, amount=.42, depth=.008):
     """Where one muscle meets the next: a soft dark seam with relief and a light beside it."""
     d, k = ways(t, paths)
     e = 1 - np.abs(k * 2 - 1) ** 3
-    t.shade(amount, t.soft(width * .5 - d, width * .55) * e, '#ad5f14').raise_(-depth, t.soft(width * .3 - d, width * .45) * e)
-    t.light(.16, np.exp(-((d - width * 1.05) / (width * .4)) ** 2) * e, '#fff4d8')
+    t.shade(amount, t.soft(width * .5 - d, width * .55) * e, '#9886b8').raise_(-depth, t.soft(width * .3 - d, width * .45) * e)
+    t.light(.16, np.exp(-((d - width * 1.05) / (width * .4)) ** 2) * e, '#fffef6')
 
 
 # ---------------------------------------------------------------- paws and collars for the beasts
@@ -711,14 +746,152 @@ def looker(o, yaw, pitch, k, roll=0):
 
 def flame(L=1., W=.3, seed=0):
     """A tongue of soft amber fire that points along -Y, its root at the origin."""
-    q = np.linspace(0, 1, 14)
+    q = np.linspace(0, 1, 10)
     g = None
     for j, (k, c0, c1, al) in enumerate(((1., O1, '#d8661a', .55), (.66, '#ffd36a', O2, .75), (.34, '#fff0c0', '#ffd98a', .9))):
         P = np.stack([.07 * L * sin(q * 6 + seed + j) * q, -q * L * (.6 + .4 * k), .05 * L * sin(q * 5 + seed * 2) * q], 1)
         w = W * k * (sin(pi * np.clip(q, .02, 1) ** .62) ** .9 + .02)
-        x = sweep(P, (0, 0, 1), w, w * .8, 0, 12)
+        x = sweep(P, (0, 0, 1), w, w * .8, 0, 8)
         x.col[:, :3] = ramp([(0, c0), (1, c1)], x.t)
         x.col[:, 3] = al * (1 - .8 * sst(x.t, .55, 1.0)) * sst(x.t, -.02, .15)
         x = x.use('fx')
         g = x if g is None else g + x
     return g
+
+
+def swell(m, k=.62, chest=1., arms=1., legs=1.):
+    """Makes a figure heavier than a man: chest, shoulders, arms and thighs swell. Call it after hands() and before the first shell()."""
+    c = m.C
+    big = chest * .030 * sst(c.z, 108, 126) * sst(c.z, 141, 134) + arms * (.060 * np.exp(-((c.up - .15) / .28) ** 2) * (c.arm > -5) + .045 * np.exp(-((c.up - .62) / .22) ** 2) * (c.arm > 0) + .042 * np.exp(-((c.fo - .30) / .25) ** 2) * (c.arm > 0)) + legs * .040 * np.exp(-((c.th - .35) / .3) ** 2) * (c.leg > 0)
+    m.V = m.V + m.N * (m._spread(big[:, None], 14)[:, 0] * k * m.S)[:, None]
+    m._n = None
+
+
+def anatomy(m):
+    """The lines where the muscles of chest, belly and back meet, for muscle()."""
+    def on(pts, back=False):
+        q = spline(np.array([(a, b, 0) for a, b in pts], float), 6)[:, :2]
+        return [np.array([h[0] for h in (m.spot(sx * x, z, back) for x, z in q) if h is not None]) for sx in (1, -1)]
+    return on([(1.0, 116.5), (5, 114.6), (10, 116), (13.5, 121)]) + on([(.05, 130), (.05, 122), (.05, 114), (.05, 104)])[:1] + on([(.8, 111.5), (4, 111.2), (7, 112.6)]) + on([(.8, 106.6), (4, 106.2), (7, 107)]) \
+        + on([(8.2, 113), (8.8, 107), (7.5, 100)]) + on([(12, 116), (10.5, 111), (11, 105)]) + on([(.05, 132), (.05, 118), (.05, 102)], True)[:1] + on([(3, 128), (7, 121), (12, 118), (14, 123)], True) + on([(2.5, 104), (5, 112), (11, 116)], True)
+
+
+def small_wing(o, out, d0, L, spread, n=5, short=.50, bulge=.10):
+    """A folded wing as one sheet: n quills fan out from d0 by `spread` degrees round `out`; every feather is painted on both sides."""
+    out = unit(out); d0 = np.asarray(d0, float); d0 = unit(d0 - out * (d0 @ out)); s = np.cross(out, d0)
+    nu, nv = n * 7 + 1, 9
+    u, v = np.linspace(0, 1, nu), np.linspace(0, 1, nv)
+    b = np.radians(spread * u)
+    D = np.outer(cos(b), d0) + np.outer(sin(b), s)
+    q = np.abs(sin(pi * u * n)) ** .5
+    l = L * (1 - short * u ** 1.1) * (.86 + .16 * q)
+    R = np.outer(l, .06 + .94 * v)
+    P = np.asarray(o, float) + D[:, None] * R[..., None] + out * (bulge * L * sin(pi * v ** .7))[None, :, None]
+    th = (L * (.050 * (1 - v) ** 1.5 + .012))[None, :] * np.ones((nu, 1))
+    V = np.concatenate([(P + out * th[..., None]).reshape(-1, 3), (P - out * th[..., None]).reshape(-1, 3)])
+    ix = np.arange(nu * nv).reshape(nu, nv); F = []; k = nu * nv
+    for i in range(nu - 1):
+        for j in range(nv - 1):
+            a, b_, c, d = ix[i, j], ix[i + 1, j], ix[i + 1, j + 1], ix[i, j + 1]
+            F += [(a, b_, c, d), (d + k, c + k, b_ + k, a + k)]
+    rim = [(ix[i + 1, 0], ix[i, 0]) for i in range(nu - 1)] + [(ix[i, -1], ix[i + 1, -1]) for i in range(nu - 1)] + [(ix[0, j], ix[0, j + 1]) for j in range(nv - 1)] + [(ix[-1, j + 1], ix[-1, j]) for j in range(nv - 1)]
+    F += [(y, x, x + k, y + k) for x, y in rim]
+    g = Geo(V, F, mat='stone', sharp=180)
+    if g.normals()[ix[nu // 2, nv // 2]] @ out < 0:
+        g.f = [f[::-1] for f in g.f]
+    UU, VV = np.meshgrid(u, v, indexing='ij')
+    g.p0 = np.tile(np.stack([UU.ravel() * n, 0 * UU.ravel(), VV.ravel()], 1), (2, 1)); g.p0[k:, 1] = 1
+    w = 2 * math.sin(math.radians(abs(spread)) / 2 / n) * L * .8
+
+    def feathers(t):
+        f, y = t.x, t.z
+        t.paint(t.ramp(y, [(0, M1), (.3, M2), (.75, M3), (.90, '#fff6e2')]))
+        j = np.minimum(f % 1, 1 - f % 1) * w * np.clip(y + .25, .3, 1)
+        pr = sst(y, .40, .44)
+        t.shade(.35, sst(f % 1, .5, 1.) * pr, '#9886b8').shade(.9, t.soft(.008 - j, .003) * pr, '#9886b8').raise_(-.007, t.soft(.013 - j, .008) * pr)
+        gold(t, t.soft(.0045 - np.abs(f % 1 - .5) * w * y, .002) * pr, .003)
+        t.paint(t.ramp(y, [(.80, O1), (1, O2)]), sst(y + .03 * cos((f % 1 - .5) * 6), .885, .900))
+        cv = 1 - sst(y, .41, .43)                                              # the coverts: two rows of short feathers
+        r, sh, z = t.scales(f * .06, 1 - y * .5, .06, 1.8, 5)
+        t.shade(.8, sh * cv, '#9886b8').raise_(.007, r * cv)
+        t.shade(.8, t.band(y, .43, .03, .012), '#9886b8')
+        gold(t, 1 - sst(y, .10, .13), .004)
+    return g.paint(M2).surface('smooth').brush(feathers)
+
+
+# ---------------------------------------------------------------- wings, columns, long fur of the marble beasts
+def wing_sheet(LEAD, TIP, NF, hollow=.10, front=(0, -1, 0), thick=.055, scallop=.13, nu=81, nv=13, paint=None, mat='stone'):
+    """A wing as one sheet between its front edge LEAD and its row of tips TIP (dense curves): NF broad feathers, their ends round.
+    Its own coordinates: t.x = feathers from the root, t.z = 0 at the front edge .. 1 at the tips, t.y = 0 the side that looks to `front`, 1 the other."""
+    u, v = np.linspace(0, 1, nu), np.linspace(0, 1, nv)
+    samp = lambda C: (lambda C: np.stack([np.interp(u, np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]) / np.linalg.norm(np.diff(C, axis=0), axis=1).sum(), C[:, i]) for i in range(3)], 1))(np.asarray(C, float))
+    a, b = samp(LEAD), samp(TIP)
+    q = np.abs(sin(pi * u * NF)) ** .55
+    b = a + (b - a) * (1 - scallop + scallop * q)[:, None]
+    P = a[:, None] * (1 - v[None, :, None]) + b[:, None] * v[None, :, None]
+    N = np.cross(np.gradient(P, axis=0), np.gradient(P, axis=1)); N /= np.linalg.norm(N, axis=2, keepdims=True) + 1e-9
+    N = N * np.sign((N @ np.asarray(front, float)).sum() or 1)
+    P = P - N * (hollow * sin(pi * v ** .8))[None, :, None]
+    th = (thick * (1 - v) ** 1.6 + .016)[None, :, None]
+    V = np.concatenate([(P + N * th).reshape(-1, 3), (P - N * th).reshape(-1, 3)]); k = nu * nv
+    ix = np.arange(k).reshape(nu, nv); F = []
+    for i in range(nu - 1):
+        for j in range(nv - 1):
+            x, y, z, w = ix[i, j], ix[i + 1, j], ix[i + 1, j + 1], ix[i, j + 1]
+            F += [(x, y, z, w), (w + k, z + k, y + k, x + k)]
+    rim = [(ix[i + 1, 0], ix[i, 0]) for i in range(nu - 1)] + [(ix[i, -1], ix[i + 1, -1]) for i in range(nu - 1)] + [(ix[0, j], ix[0, j + 1]) for j in range(nv - 1)] + [(ix[-1, j + 1], ix[-1, j]) for j in range(nv - 1)]
+    F += [(y, x, x + k, y + k) for x, y in rim]
+    g = Geo(V, F, mat=mat, sharp=180)
+    if g.normals()[ix[nu // 2, nv // 2]] @ N[nu // 2, nv // 2] < 0:
+        g.f = [f[::-1] for f in g.f]
+    UU, VV = np.meshgrid(u, v, indexing='ij')
+    g.p0 = np.tile(np.stack([UU.ravel() * NF, 0 * UU.ravel(), VV.ravel()], 1), (2, 1)); g.p0[k:, 1] = 1
+    return g.paint(M2).surface('smooth').brush(paint)
+
+
+def quills(t, w=.25, long=.7, gold_=.90, rows=3, cov=.44, back=None):
+    """Broad feathers of stone on a wing_sheet: w = width of one in metres, long = length of the wing from edge to tips."""
+    f, y = t.x, t.z
+    t.paint(t.ramp(y + .04 * t.noise(.25, 3, 2, 'w'), [(0, M1), (.25, M2), (.7, M3)]))
+    if back:
+        t.paint(t.ramp(y, [(.4, back[0]), (.9, back[1])]), .75 * (t.y > .5) * sst(y, cov, cov + .1))
+    j = np.minimum(f % 1, 1 - f % 1) * w
+    pr = sst(y, cov - .02, cov + .02)
+    t.shade(.22, sst(f % 1, .45, 1.) * pr, '#9886b8').shade(.85, t.soft(.012 - j, .005) * pr, '#6f5f94').raise_(-.012, t.soft(.022 - j, .014) * pr)
+    gold(t, t.soft(.008 - np.abs(f % 1 - .5) * w, .003) * pr * sst(y, gold_ + .02, gold_ - .1), .005)
+    gold(t, sst(y + .03 * cos((f % 1 - .5) * 6), gold_, gold_ + .015), .004)
+    c = 1 - sst(y, cov + .01, cov + .025)
+    size = cov * long / rows / .62
+    r, sh, z = t.scales(f * w, (1 - y) * long, size, 1.25, 5)
+    t.shade(.10, z * c, '#9886b8').shade(.70, sh * c, '#7f6fa4').raise_(.012, r * c)
+    t.shade(.7, t.band(y, cov + .02, .03, .012), '#7f6fa4')
+
+
+def flutes(n=12, deep=.10, k=4):
+    """The section of a Greek column: n shallow grooves with sharp ridges between them."""
+    a = np.linspace(0, 2 * pi, n * k, endpoint=False)
+    r = 1 - deep * np.sin(((a * n / (2 * pi)) % 1) * pi) ** .8
+    return np.stack([r * cos(a), r * sin(a)], 1)
+
+
+def column(t, n=12, drum=.32, r=.2, wide=.026, seed=0, long=None, olive=None):
+    """Paint for a tube with that section: shade in the flutes, a gold joint between every two drums."""
+    marble(t, t.wz.min(), t.wz.max(), 31 + seed, .7, cut=0)
+    a = (np.arctan2(t.y, t.x) / (2 * pi)) % 1
+    s = np.sin(((a * n) % 1) * pi)
+    t.shade(.50, s ** 2, '#9886b8').light(.35, sst(s, .28, .0), '#fffef6')
+    z = t.z + .012 * t.noise(.12, 5 + seed, 2, 'w')
+    i = np.floor(z / drum + .5)
+    d = np.abs(z - i * drum)
+    t.shade(.10, (i * .618) % 1, '#9886b8')
+    t.shade(.5, t.soft(wide * .5 + .012 - d, .008), '#6f5f94').raise_(-.010, t.soft(wide * .5 + .012 - d, .008))
+    gold(t, t.soft(wide * .5 * (1 + .25 * t.noise(.1, 8, 1, 'w')) - d) * (i > 0), .012)
+
+
+def palmette(t, r):
+    """Paint for a gold acroterion made with plate(): ribs that fan out."""
+    x, z = t.x, t.z
+    t.paint(O2); gold(t, 1., 0)
+    a = np.arctan2(x, z + r * .4)
+    d = np.abs(((a / .30 + .5) % 1) - .5) * .30 * np.hypot(x, z + r * .4)
+    t.shade(.6, t.soft(.010 - d, .006), '#7a4408').raise_(-.008, t.soft(.012 - d, .008))

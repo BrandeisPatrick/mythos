@@ -9,14 +9,20 @@ of the surface (`u`, `v` are the part's own coordinates). Every one of them flie
 
 **Materials.** `bone` = lacquer (bodies, heads, horns), `skin` = soft (fins, ears, sails), `glow` (eyes only).
 
-**Painted surface.** The white stream winds round the shape, so the eye follows the formula. A net of two families of lines, 0.8 percent of the height wide (14 mm small, 25 mm boss),
-strongest at the bank of the stream, faint in the heart of each colour and towards the ground, so that those places rest. A few crossings are lit nodes, no two of one size. One clean mint line on the bank.
+**Painted surface.** The white stream winds round the shape, so the eye follows the formula; the share of white differs (torulon mostly white, trefyrn half, nodurath mostly violet). A bold net of two families of
+lines (22 mm small, 40 mm boss), full near the head and faint elsewhere. Lit nodes only along the mint bank of the stream, growing towards the head.
 
 **The mark of the family:** a circle, a point at rest in it, two lines of the net that cross there and bend away. Mint, on the forehead of every member, where the player looks from above.
 
 **Eyes:** two, calm, mint, with a narrow upright pupil, in a dark hollow under a brow that runs on as the horn.
 
-**Ranks.** Small: head 0.6, a body of 2 m, about 25,000 triangles. Medium: head 0.8, 3 m, 30,000 to 35,000. Boss: head 1.2, a second pair of horns, 4 m and longer, 40,000. All of them 13 to 16 loose pieces.
+**Ranks.** Small: short snout, large eyes, buds of horns; a body of 2 m, about 25,000 triangles. Medium: fan ears, mostly a white crown; 3 m, 30,000 to 35,000. Boss: broad head, a second, wide pair of horns, one big thing of its own
+(nodurath the ball of light in its heart, ampulvora the lit throat); about 40,000. All of them under 20 loose pieces.
+
+**The head follows the body:** torulon horns closed to a ring; catenyx two linked rings; sellaphyr flat like a manta, no horns, a saddle for a collar; bitorvane a crest with two holes; strophane one ribbon with half a twist; trefyrn three horns;
+ampulvora horns that go back into the head they come from; nodurath the crown of four.
+
+**On the table.** Both players look down at 58 degrees, so the rings and knots lie back and only neck and head rise from them.
 
 **Movement.** The body glides through itself along its own curve: gently in `idle`, by its whole length in `attack`. Effects are rings and drawn curves of light that open and fade; no flash.
 
@@ -38,4 +44,4 @@ All are new; none replaces an older monster.
 - `Way`: a curve with frames; `sweep`: the skin round it, `sheet`: any surface x(u, v). Own coordinates of a part are the two directions of its surface, so the brush paints along the formula.
 - `spine` and `lay_spine`: a row of bones on the curve; a clip says where on the curve every bone lies, so the body can run through its own knot.
 - `cut` and `unwrap`: a body that crosses itself brings its own cut for the texture. The unwrapping of the kit goes by the direction of the faces and laid the strands of a knot on top of each other.
-- `skin`, `lay`, `net`, `nodes`, `mark`: the painters. `head_parts`: one head in three sizes. Shapes stay exact; only where neck or tail grow out are they rounded (`bends`).
+- `skin`, `lay`, `net`, `beads`, `mark`: the painters. `head_parts`: one head in three sizes. Shapes stay exact; only where neck or tail grow out are they rounded (`bends`).

@@ -1,0 +1,58 @@
+{
+  "slug": "attefax",
+  "name": "Attefax, Stride of Eight Winds",
+  "deck": "Norse",
+  "attribute": "WIND",
+  "type": "Beast",
+  "level": 6,
+  "role": "medium",
+  "atk": 2300,
+  "defense": 2000,
+  "accent": "#8fdcff",
+  "range": "melee",
+  "reach": 4.2,
+  "lore": "Four legs for the road, three for the ice between the worlds. Nobody has ever found out what the eighth is for, though everyone who asked was standing behind it.",
+  "model": "attefax.glb",
+  "art": "attefax_art.png",
+  "tris": 32977,
+  "bones": 63,
+  "size": [
+    1.26,
+    3.76,
+    2.61
+  ],
+  "min": [
+    -0.5,
+    -1.75,
+    -0.0
+  ],
+  "max": [
+    0.76,
+    2.01,
+    2.61
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.333,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.8,
+      "loop": false,
+      "hit": 1.367
+    },
+    "defend": {
+      "seconds": 2.267,
+      "loop": false,
+      "guard": [
+        0.533,
+        1.6
+      ]
+    },
+    "summon": {
+      "seconds": 2.4,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

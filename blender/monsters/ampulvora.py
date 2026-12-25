@@ -56,7 +56,7 @@ g = Geo(X.reshape(-1, 3), f, mat='bone', sharp=180).surface('smooth')
 g.p0 = np.stack([.3 * np.sin(V), .3 * np.cos(V), SS], -1).reshape(-1, 3)
 g.way_s = np.interp(SS.ravel(), skinat, wayat)
 cut(g, X, True, piece=1.1, wide=1.7)
-base = skin(rad, LS, turns=1.5, phase=PI, half=1.2, every=.24, around=10, start=SAT(0))
+base = skin(rad, LS, turns=1.5, phase=PI, half=1.1, every=0.4, around=6, start=SAT(0))
 IN, FOLD = SAT(.52), SAT(1.5 * PI)
 thin = heart(np.linspace(-.9, 1.2, 60))
 thin_r = S * (4 - 2 * np.cos(np.linspace(-.9, 1.2, 60)))
@@ -76,9 +76,9 @@ def hide(t):
     if deep.max() > 0:
         v = np.arctan2(t.x, t.y)
         r = np.maximum(rad(s), .05)
-        lines, *_ = net(t, s, v, .15, TAU / 14, .020, 1., r)
+        lines, *_ = net(t, s, v, .20, TAU / 10, .028, 1., r)
         t.paint('#54123f', smoothstep(s, FOLD - .16, FOLD - .02)).paint(DEEP, deep)
-        t.paint(MINT, lines * np.maximum(smoothstep(s, FOLD, FOLD + .25), 1 - smoothstep(s, SAT(-.70), SAT(-.60))) * .9)
+        t.paint(MINT, lines * smoothstep(s, FOLD, FOLD + .25) * .9)
 
 
 m.along(g.brush(hide))
@@ -86,7 +86,7 @@ m.along(g.brush(hide))
 rim = heart(np.array([1.5 * PI]))[0]
 R = S * 4
 HF = TIP @ turn(-13)
-m.put_head(rim + TIP @ np.array((0, .16, R * .78)), HF, 'body', K, horns=1.0, crown=True, jaw=(0, .10, -.30))
+m.put_head(rim + TIP @ np.array((0, .01, R * .78)), HF, 'body', K, crest='back', jaw=(0, .22, -.30))
 
 for sx, e in ((1, '.L'), (-1, '.R')):                           # two broad fins at the shoulders, a blade where the tail turns
     q = C + TIP @ np.array((sx * S * 5.0, -.35, .02))

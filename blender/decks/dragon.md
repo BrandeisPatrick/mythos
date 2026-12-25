@@ -3,10 +3,10 @@
 **One idea.** Every warrior carries one dragon of the deck: its scales as mail, its skull as a casque, its horns, its wing or mane, its element. The boss is that pair grown into one body.
 
 **Building rule.** One skin melted from a few tubes (`beast`), one skull (`head`), one pair of wings (`wing`); scales, belly plates, veins, face plate, keel and sign are painted (`dragon.py`).
-No plates modelled on plates. A dragon has 40 to 50 thousand triangles, a warrior under 50, a fused boss under 70.
+No plates modelled on plates. A small dragon has 29 thousand triangles, a medium one about 50, a warrior 39 to 48, a boss 52 to 68, effects included; 39 to 100 loose pieces.
 
 **Colour.** 60 % crimson `#c62a2e` (dark `#4a0a1e`, `#8e1428`, light `#e2483c`), 30 % the colour of the pair, 10 % ivory `#f0cf9e` (belly, teeth) or gold `#ffc04a`.
-Ice `#b4e2f4` / `#5f9fd0`, storm jade `#1f9a86` / `#7fe0b4`, stone amber `#e2761e` / `#ffb53e`, ember `#e06a1c` / `#ffb23c`.
+Ice `#b4e2f4` / `#5f9fd0`, storm jade `#1f9a86` / `#7fe0b4`, stone amber `#e2761e` / `#ffb53e`, mire wine `#6e2a5c` with gold `#f0b83a`, cliff sand `#eebf88`, ember `#e06a1c` / `#ffb23c`.
 
 **Materials.** `skin` for hide and wings, `bone` for horns, claws and lacquered armour, `metal` only for thin trim.
 

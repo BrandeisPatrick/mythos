@@ -318,7 +318,7 @@ def livery(win=None, coatfn=None, frames=(), rails=(), mark=None, num=None, extr
             sign(t, x, q + mark[0], mark[1], on=see * on)
         if num:
             x, q, see = flat(t, 'top')
-            number(t, x + num[1], q + num[2], num[3], num[0], on=see * on)
+            number(t, x + num[1], q + num[2], num[3], num[0], *num[4:5], on=see * on)
         if extra:
             extra(t)
         t.light(.35, t.band(t.n[:, 2], .80, .10, .06) * on * .5)
@@ -368,22 +368,23 @@ class Ship(Monster):
         s.c = A(*centre)
         s.bone('root', (0, 0, 0), (0, 0, .25))
         s.bone('ship', s.c, s.c + A(0, 0, .3), 'root')
-        s.jets, s.eyes = [], []
+        s.jets, s.eyes, s.wide, s.open = [], [], {}, {}
 
     def put(s, g, bone='ship', mirror=False, art=None):
         if art:
             g.brush(art)
         return s.add(g, bone, mirror=mirror)
 
-    def eye(s, at, R, pitch=20, lid=24, low=22, mood=10, parent='ship', name='', hood=None, stern=False):
+    def eye(s, at, R, pitch=20, lid=24, low=22, mood=10, parent='ship', name='', hood=None, stern=False, wide=1.):
         """The bridge. A globe of dark blue glass that can turn, the ring of lit panes in it is the bridge deck all round. pitch: how far it looks up;
-        lid, low: opening above and below the middle in degrees; stern: a narrower ring and a flat slit of light in a dark pupil. mood: above 0 the lid hangs in the middle (stern), below 0 it arches (friendly).
+        lid, low: opening above and below the middle in degrees; wide: above 1 the whole bridge is drawn out sideways to a visor (it then only looks up and down). stern: a narrower ring and a flat slit of light in a dark pupil. mood: above 0 the lid hangs in the middle (stern), below 0 it arches (friendly).
         hood: length of the smooth back that carries it into the hull."""
         at, a = A(*at), np.radians(pitch)
         f, u, x = A(0, -np.cos(a), np.sin(a)), A(0, np.sin(a), np.cos(a)), A(1, 0, 0)
         s.bone('eye' + name, at, at + f * R, parent)
         s.bone('lid' + name, at, at + f * R * 1.2, parent)
         s.eyes.append(name)
+        s.wide[name], s.open[name], first = wide, lid + low, len(s.parts)
 
         def glass(t):
             q = np.degrees(np.arccos(np.clip(t.z / R, -1, 1)))
@@ -471,6 +472,11 @@ class Ship(Monster):
             L, d = hood, A(0, 1, 0)
             q = [at + d * R * .12 - f * R * .05, at + d * L * .35 + A(0, 0, -.02 * L), at + d * L * .7 + A(0, 0, -.08 * L), at + d * L + A(0, 0, -.16 * L)]
             s.put(tube(q, [(R * 1.12, R * 1.12), (R * 1.02, R * .95), (R * .7, R * .55), (R * .16, R * .1)], 28, 5, up=(0, 0, 1)).use('bone').surface('smooth').paint(PEARL), parent, art=back)
+        s._widen(first, at[0], wide)
+
+    def _widen(s, first, x, k):
+        for g in s.parts[first:]:
+            g.v[:, 0] = x + (g.v[:, 0] - x) * k
 
     def engine(s, at, r, L=None, d=(0, 1, 0), bone='ship', plume=1., mirror=False, seg=28, nose=False):
         """The yard's one engine: a smooth barrel with an orange collar, a bell of heat-tinted metal, a warm bowl of light. at: the middle of the barrel."""
@@ -607,8 +613,9 @@ class Ship(Monster):
                 put(f, b, dict(scale=(1, v, 1) if np.isscalar(v) else v))
         for n in s.eyes:
             for f, (a, b) in (look or {}).items():
-                put(f, 'eye' + n, dict(rot=(a, 0, b)))
+                put(f, 'eye' + n, dict(rot=(a, 0, b if s.wide[n] == 1 else 0)))
             for f, a in (lid or {}).items():
+                a *= min(1, s.open[n] / 55) if 0 < a < 30 else 1                 # a narrow eye squints less; from 30 on it is a blink and closes
                 put(f, 'lid' + n, dict(rot=(a, 0, 0)))
         for e, t in (fxk or {}).items():
             fr = sorted(t)
@@ -630,11 +637,11 @@ class Ship(Monster):
         s.fly('idle', L, q, jet={L4: .82, 2 * L4: 1.08, 3 * L4: .86}, look={0: (0, 0), L4: (0, 0), L4 + 7: (3, 16), 2 * L4: (3, 16), 2 * L4 + 8: (-2, -14), 3 * L4 + 4: (-2, -14), 3 * L4 + 12: (0, 0), L: (0, 0)},
               lid={0: 0, L4 - 2: 0, L4 + 2: 34, L4 + 7: 0, 2 * L4: 0, 2 * L4 + 8: 8, 3 * L4: 8, L: 0}, loop=True)
 
-    def arrive(s, L=62, far=(0, 7.5, 3.6), extra=None, **kw):
+    def arrive(s, L=62, far=(0, 4.8, 2.7), extra=None, **kw):
         """summon: comes from far, brakes with the nose up, settles on its place."""
         far = A(*far)
         P = lambda k: tuple(far * k)
-        s.fly('summon', L, {0: {'ship': dict(loc=P(1), rot=(16, -10, 0), scale=.18), **(extra or {}).get(0, {})},
+        s.fly('summon', L, {0: {'ship': dict(loc=P(1), rot=(16, -10, 0), scale=.10), **(extra or {}).get(0, {})},
                             int(L * .30): {'ship': dict(loc=P(.36), rot=(12, 12, 6), scale=.62)},
                             int(L * .52): {'ship': dict(loc=(0, .1, .22), rot=(-20, 5, 2), scale=1.0)},
                             int(L * .66): {'ship': dict(loc=(0, -.10, .02), rot=(-9, -3, -1), scale=1.0)},
