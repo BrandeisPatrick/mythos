@@ -105,34 +105,41 @@ c.bone('neck', (0, -.72, 2.26), (0, -1.08, 2.42), 'chest')
 c.bone('head', (0, -1.08, 2.42), (0, -1.6, 2.36), 'neck')
 c.bone('jaw', (0, -1.18, 2.24), (0, -1.62, 2.14), 'head')
 c.add(tube([(0, -.60, 2.20), (0, -.86, 2.34), (0, -1.10, 2.42)], [(.42, .36), (.32, .30), (.26, .26)], 24, 5).use('bone').surface('smooth').brush(lambda t: walnut(t, 'z')), bones=['chest', 'neck', 'head'], power=4)
-MAPLE = '#efc994'
+H0 = A(0, -1.24, 2.50)
 
 
 def skull(t):
-    walnut(t, 'y', .8)
-    y, z = -(t.wy + 1.30), t.wz - 2.42
-    f = smoothstep(y - np.abs(t.wx) * .35 - np.maximum(z - .08, 0) * 1.1, .02, .06)       # the face: a mask of maple
-    t.paint(t.ramp(z, [(-.25, '#c98f56'), (.12, MAPLE)]), f)
-    n = t.soft(.045 - np.hypot(np.abs(t.wx) - .062, (z + .035) * 1.2)) * smoothstep(y, .15, .2)
-    t.paint('#5a1f2c', n).raise_(-.014, n)
-    b = t.soft(.018 - np.abs(z + .125 + t.wx * t.wx * .6)) * smoothstep(y, .1, .16)
-    t.shade(.6, b, '#5a1f24').raise_(-.008, b)
+    night(t)
+    x, z = t.wx, t.wz - H0[2]
+    b = t.band(t.wy - H0[1], .10, .05)                                     # one band over the helm, the hinge of the visor
+    t.paint(BRASS, b).raise_(.010, b)
 
 
-c.add(tube([(0, -1.00, 2.46), (0, -1.16, 2.52), (0, -1.34, 2.48), (0, -1.50, 2.37), (0, -1.64, 2.33), (0, -1.70, 2.33)], [(.25, .24), (.30, .28), (.285, .235), (.245, .165), (.20, .12), (.12, .07)], 30, 6).use('bone').surface('smooth').brush(skull), 'head')
+c.add(tube([H0 + A(0, .26, -.02), H0 + A(0, .06, .06), H0 + A(0, -.14, .03), H0 + A(0, -.23, -.05)], [(.27, .26), (.315, .32), (.27, .30), (.17, .24)], 30, 6).use('bone').surface('smooth').brush(skull), 'head')
+VN = unit((0, -.97, .10))
+VO = np.array([(-.25, .20), (-.10, .23), (0, .30), (.10, .23), (.25, .20), (.315, .03), (.25, -.17), (.12, -.30), (0, -.46), (-.12, -.30), (-.25, -.17), (-.315, .03)])
 
 
-def chin(t):
-    walnut(t, 'y', .8)
-    t.paint(MAPLE, t.soft(-1.42 - t.wy, .04) * (t.n[:, 2] < .4)).paint('#7a1f2e', t.soft(t.n[:, 2] - .6, .1))
+def visor(t):
+    brass(t)
+    x, z = t.x, t.z
+    d = way(x, z, np.vstack([VO, VO[:1]]))
+    t.paint('#120820', t.soft(.050 - np.abs(z - .055 - np.abs(x) * .32)) * t.soft(.235 - np.abs(x)) * t.soft(np.abs(x) - .030)).raise_(-.02, t.soft(.05 - np.abs(z - .055 - np.abs(x) * .32)) * t.soft(.235 - np.abs(x)) * t.soft(np.abs(x) - .030))      # the slot
+    for q in (.055, .115, .175):                                          # the grille of the jaw
+        k = t.soft(.013 - np.abs(np.abs(x) - q)) * t.soft(-.075 - z + 0 * x) * t.soft(z + .34 - q * .9)
+        t.paint('#1c0c26', k).raise_(-.014, k)
+    t.paint(COPPER, t.soft(.030 - d)).raise_(.010, t.soft(.030 - d))
+    t.light(.35, t.soft(.012 - np.abs(x)) * t.soft(.0 + z + .44))
 
 
-c.add(tube([(0, -1.08, 2.26), (0, -1.28, 2.20), (0, -1.48, 2.17), (0, -1.62, 2.18)], [(.25, .12), (.26, .115), (.225, .10), (.12, .06)], 24, 5).use('bone').surface('smooth').brush(chin), 'jaw')
-tu = [tube([A(q * .15, -1.56, 2.22), A(q * .17, -1.62, 2.31), A(q * .165, -1.62, 2.42)], [.040, .032, .003], 12, 4) for q in (-1, 1)]
-c.add(join(tu).use('bone').surface('smooth').brush(lambda t: t.paint(ENAMEL)), 'jaw')
-c.eye((.135, -1.545, 2.535), (.30, -.90, .30), .062, pupil=.2)
-c.add(tube([(0, -1.60, 2.58), (.10, -1.585, 2.615), (.22, -1.50, 2.655), (.305, -1.34, 2.63)], [(.045, .045), (.058, .055), (.055, .052), (.015, .015)], 14, 5).use('bone').surface('smooth').brush(lambda t: walnut(t, 'y')), 'head', mirror=True)
-c.gear('crest', (0, -1.17, 2.60), (1, 0, 0), .34, 14, 'head', up=(0, -.3, 1), thick=.10, spokes=7, inlay=STEEL)
+ring_ = np.vstack([VO, VO[:1]])
+g = fresh(plate(np.concatenate([np.linspace(p, q, 4)[:-1] for p, q in zip(ring_[:-1], ring_[1:])]), .07, .22, 6, 1))
+c.add(board(g, H0 + A(0, -.275, -.02), VN).use('metal').surface('smooth').brush(visor), 'head')
+c.eye(H0 + A(.122, -.440, .072), (.34, -.92, .06), .052, slant=17)
+c.add(horn([H0 + A(.24, .02, .14), H0 + A(.46, .08, .22), H0 + A(.70, .22, .42), H0 + A(.80, .44, .78), H0 + A(.74, .70, 1.16)], .125), 'head', mirror=True)       # two horns, bent like a bow
+c.add(horn([H0 + A(.28, -.08, -.10), H0 + A(.42, .10, -.14), H0 + A(.52, .34, -.10), H0 + A(.58, .58, .04)], .075, rings=(.14,)), 'head', mirror=True)
+c.gear('crest', H0 + A(0, .06, .20), (1, 0, 0), .34, 14, 'head', up=(0, -.3, 1), thick=.10, spokes=7, inlay=STEEL)
+c.gem(H0 + A(0, -.335, .275), (0, -.80, .60), .17, 'head', up=(0, 0, 1))
 
 # ---------------------------------------------------------------- arms: spring barrels, knuckles, blades
 def upper(t):
@@ -164,7 +171,7 @@ ax = unit(WR - EL)
 g = fresh(lathe([(0, -.29), (.20, -.29), (.255, -.26), (.30, -.18), (.315, 0), (.30, .18), (.255, .26), (.20, .29), (0, .29)], 34, 2, 60))
 c.add(g.aim(EL * .42 + WR * .58, -ax, (1, 0, 0)).use('bone').surface('smooth').brush(barrel), 'arm2.L', mirror=True)
 d = unit(A(.16, .62, .77)); f = unit(A(1, 0, 0) - d * d[0])
-c.add(board(hand(1.22, 'blade', .07, 1.0, eye=False), EL * .55 + WR * .45 + A(.30, .02, 0), f, d), 'arm2.L', mirror=True)
+c.add(board(hand(1.65, 'blade', .08, 1.0, eye=False), EL * .55 + WR * .45 + A(.30, .02, 0), f, d), 'arm2.L', mirror=True)
 
 
 def fist(t):
@@ -176,8 +183,12 @@ def fist(t):
     t.paint(BRASS, b).raise_(.010, b)
 
 
-g = fresh(tube([(0, .04, .27), (0, .01, .16), (0, -.03, -.02), (0, -.04, -.10), (0, -.03, -.16)], [(.17, .17), (.225, .20), (.27, .23), (.255, .21), (.20, .15)], 26, 5))
+g = fresh(tube([(0, .04, .27), (0, .01, .16), (0, -.03, -.02), (0, -.04, -.10), (0, -.03, -.16)], [(.17, .17), (.235, .21), (.30, .25), (.285, .23), (.22, .16)], 26, 5))
 c.add(g.move(1.36, -.90, .27).use('metal').surface('smooth').brush(fist), 'arm3.L', mirror=True)
+
+kn = [tube([A(1.36 + x, -1.06, .30), A(1.36 + x * 1.1, -1.22, .27), A(1.36 + x * 1.2, -1.36, .20)], [.075, .055, .003], 10, 3) for x in (-.17, 0, .17)]
+c.add(join(kn).use('metal').surface('smooth').brush(steel), 'arm3.L', mirror=True)
+c.armour((1.35, -.40, 1.98), unit((.86, -.28, .42)), .80, .98, 'arm1.L', up=(-.35, 0, 1), bulge=.26)
 
 # ---------------------------------------------------------------- legs, key
 def shank(t):
@@ -199,12 +210,17 @@ def foot(t):
 
 
 c.add(g.move(.70, .86, 0).use('metal').surface('smooth').brush(foot), 'leg3.L', mirror=True)
+c.armour((.86, .44, 1.06), unit((.80, -.50, .32)), .68, .76, 'leg1.L', up=(-.2, 0, 1), bulge=.22, lozenge=False)
+c.armour((.70, .58, .52), unit((.18, -.97, .16)), .36, .52, 'leg2.L', up=(0, .2, 1), bulge=.20, teeth=False, lozenge=False)
+c.armour((0, .10, 1.28), unit((0, -.90, -.38)), .74, .70, 'hips', bulge=.12, mirror=False)
 c.key('key', (0, 1.08, 1.30), (0, .95, .30), .74, 'hips', long=.9)
 
 c.fx_ring('fx_ring', (0, 0, .05), (0, 0, 1), 2.1, .2, up=(0, -1, 0))
 c.fx_ring('fx_slam', (0, -3.5, .06), (0, 0, 1), 1.5, .2, up=(0, -1, 0))
 c.fx_ring('fx_wall', (0, -2.0, 1.7), (0, -1, 0), 1.65, .2)
 c.fx_sparks('fx_spark', (0, -3.6, .9), 1.4, 11, .16)
+c.base = {'hips': dict(rot=(0, 0, 7), loc=(0, .02, .04)), 'chest': (0, 0, 6), 'neck': (0, 0, -5), 'head': (4, 0, -12)}
+c.feet = {'arm.L': (.06, -.34, 0), 'arm.R': (.04, .22, 0), 'leg.L': (.02, .16, 0), 'leg.R': (-.04, -.14, 0)}
 c.ready()
 
 # ================================================================ movement
@@ -239,4 +255,4 @@ c.play('summon', L, c.run('key', {0: 0, 6: 0, 15: 180, 18: 180, 27: 360, 30: 360
        c.show('fx_ring', (55, .4), (68, 1.3), (78, 1.6), (84, .02)), ik={'arm.L': beat(1, 0), 'arm.R': beat(-1, 5)})
 
 if __name__ == '__main__':
-    c.finish(card=dict(clip='attack', frame=51, yaw=38, pitch=36, zoom=1.08))
+    c.finish(card=dict(clip='attack', frame=58, yaw=28, pitch=20, zoom=1.15))

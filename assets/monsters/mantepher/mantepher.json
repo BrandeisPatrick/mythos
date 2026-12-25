@@ -13,22 +13,22 @@
   "lore": "It has been praying since the third dynasty. Nobody knows what for, but the reeds bow when it is about to finish.",
   "model": "mantepher.glb",
   "art": "mantepher_art.png",
-  "tris": 26672,
-  "bones": 37,
+  "tris": 30256,
+  "bones": 39,
   "size": [
     3.62,
-    3.2,
-    2.83
+    3.97,
+    3.43
   ],
   "min": [
     -1.81,
-    -1.76,
+    -2.53,
     -0.02
   ],
   "max": [
     1.81,
     1.44,
-    2.81
+    3.41
   ],
   "clips": {
     "idle": {

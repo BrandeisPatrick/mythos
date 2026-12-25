@@ -55,7 +55,7 @@ def col(t, stops, v):
     return t.ramp(np.asarray(v, np.float32), stops)
 
 
-def tiles(u, v, size, long=1.3):
+def tiles(u, v, size, long=1.3, point=2.):
     """Rows of round feathers hanging towards lower v -> dict(d: metres inside the rim, below 0 in its shadow; cu, cv: middle of the
     feather; x: -.5..5 across; y: 0 at the root .. 1 at the tip; k: a number for each)."""
     from brush import _hash
@@ -67,7 +67,7 @@ def tiles(u, v, size, long=1.3):
         c = np.floor(a - off).astype(np.int32)
         return a - off - c - .5, r - b, _hash(c, r, r * 0, 3), (c + .5 + off) * size, (r - 1) * size * long * .5
     f, g = row(k + 2), row(k + 1)
-    d = (.5 - np.hypot(f[0], (f[1] - 1) * .5)) * size
+    d = (.5 - (np.abs(f[0]) ** point + np.abs((f[1] - 1) * .5) ** point) ** (1 / point)) * size       # point 2 round, 1.4 a lance
     on = d > 0
     pick = lambda i: np.where(on, f[i], g[i])
     return dict(d=d, on=on, x=pick(0), y=pick(1) / 2, k=pick(2), cu=pick(3), cv=pick(4))
@@ -303,7 +303,7 @@ def quill_paint(w, top, under=None, tip=None, rows=None, sign=None, bars=None, o
     return fn
 
 
-def coat(spine, back, belly, line, size=.09, show=None, after=None, depth=1., long=1.35, jag=1., seam=.0):
+def coat(spine, back, belly, line, size=.09, show=None, after=None, depth=1., long=1.35, jag=1., point=2., group=0.):
     """The painter of a body. back, belly: colours along the spine [(metres, colour)]; line(s): how many degrees from the middle of the
     back the belly begins; the border runs from feather to feather. show(s, a): 0..1 where single feathers may be seen (the rest stays
     quiet). after(t, s, a, g): own patterns on top; a = degrees from the back 0..180, g = the feathers (see tiles)."""
@@ -312,9 +312,11 @@ def coat(spine, back, belly, line, size=.09, show=None, after=None, depth=1., lo
         a = np.degrees(np.abs(phi))
         R = float(np.percentile(r, 70))
         n = max(6, round(2 * np.pi * R / size))
-        g = tiles(phi / (2 * np.pi) * n * size, s, size, long)
+        g = tiles(phi / (2 * np.pi) * n * size, s, size, long, point)
         ca, cs = np.degrees(np.abs((g['cu'] / (n * size) * 2 * np.pi + np.pi) % (2 * np.pi) - np.pi)), g['cv']
         vis = np.clip(show(s, a) if show else np.full(len(s), .5), 0, 1).astype(np.float32)
+        if group:                                                              # feathers show in groups, the rest stays calm
+            vis = vis * (1 - group * S(t.noise(.55, 11, 1), -.1, .35))
         edge_ = line(s) if callable(line) else np.full(len(s), line)
         aa, bb = a * (1 - .8 * jag) + ca * .8 * jag, None
         b = S(aa - edge_, -5, 5)
@@ -487,8 +489,8 @@ class Bird(Monster):
             L = toe * (back if a == 180 else 1.12 if a == 0 else 1.)
             c = claw * toe * ((big or {}).get(i, 1.))
             z = r * .85
-            q = tube([(0, 0, z), (0, -L * .5, z * 1.25), (0, -L, z), (0, -L - c * .55, z * 1.25), (0, -L - c, z * .1)],
-                     [r * .95, r * .85, r * .86, r * .55, 0], 12 if s.fine else 9, 6 if s.fine else 4, sharp=180).use('bone').surface('smooth')
+            q = tube([(0, 0, z), (0, -L * .5, z * 1.25), (0, -L, z), (0, -L - c * .48, z * (1.25 if c < .6 * L else 1.75)), (0, -L - c, z * .1)],
+                     [r * .95, r * .85, r * .86, r * .62, 0], 12 if s.fine else 9, 6 if s.fine else 4, sharp=180).use('bone').surface('smooth')
             n = np.linalg.norm(np.diff(spline([(0, z), (L * .5, z * 1.25), (L, z)], 6), axis=0), axis=1).sum()
             q.rot(0, 0, a).move(foot[0], foot[1] + (r * .3 if a == 180 else 0), s.sink)
             s.add(q.brush(leg_paint(paint, dark, scute * .8, n + r * .12, horn, front=False)), 'back.L' if a == 180 else 'toes.L', mirror=True)
@@ -725,3 +727,144 @@ def stars(t, x, y, every=.2, seed=2, big=.022):
     """A few stars of very different size."""
     m, k = t.spots(every, big, seed, on=(x, y, x * 0), soft=.004, vary=.85)
     return m * (k > .45), k
+
+
+# ---------------------------------------------------------------- the armour of the deck: beaten storm steel with a rolled gold rim
+GOLD, STEEL, STORM = '#e8c25a', ('#1a2c46', '#5d80a4', '#dcecf8'), ('#0c1626', '#2b4766', '#8fb4d2')
+CORE = '#7fe0ff'
+
+
+def shell(path, r, cover, centre=0, up=(0, 0, 1), thick=.03, vee=(0, 0), ridge=0., nu=12, nv=10, steel=STEEL, trim=GOLD, rim=.028, feather=0., line=True, after=None):
+    """A curved plate that lies over a limb or a body: part of a tube along path, from -cover to +cover degrees round it (a number or one
+    for each point). centre 0: over the side that `up` points to, 180: under the opposite one. r: (side, up) for each point. vee: how far the first and
+    the last edge draw back at the corners (share of the length, + makes a point in the middle, - a notch). ridge: a keel down the middle.
+    feather: size of the feathers beaten into it. The Geo gets .spot(u, v) -> place and direction on its outside (u -1..1, v 0..1)."""
+    c, R = spline(np.asarray(path, float), 8), np.asarray(r, float)
+    R = spline(R if R.ndim == 2 else np.stack([R, R], 1), 8)
+    A = spline(np.stack([np.arange(len(path)), np.full(len(path), cover) if np.isscalar(cover) else cover], 1), 8)[:, 1]
+    k = np.linspace(0, 1, len(c))
+    L = float(np.linalg.norm(np.diff(c, axis=0), axis=1).sum())
+    T = np.gradient(c, axis=0)
+    T /= np.linalg.norm(T, axis=1, keepdims=True)
+    N = np.asarray(up, float) - T * (T @ np.asarray(up, float))[:, None]
+    N /= np.linalg.norm(N, axis=1, keepdims=True)
+    B = np.cross(T, N)
+    get = lambda a, q: np.stack([np.interp(q, k, a[:, i]) for i in range(a.shape[1])], -1)
+
+    def place(u, v, inner=0.):
+        u, v = np.broadcast_arrays(np.asarray(u, float), np.asarray(v, float))
+        lo, hi = vee[0] * np.abs(u) ** 1.3, 1 - vee[1] * np.abs(u) ** 1.3
+        q = np.clip(lo + (hi - lo) * v, -.2, 1.2)
+        a = np.radians(np.interp(q, k, A) * u + centre)
+        rr = get(R, q) * (1 + ridge * np.exp(-(u / .13) ** 2))[..., None] - inner
+        out = get(B, q) * np.sin(a)[..., None] / rr[..., :1] + get(N, q) * np.cos(a)[..., None] / rr[..., 1:]
+        return get(c, q) + (np.clip(q, None, 0) + np.clip(q - 1, 0, None))[..., None] * L * get(T, q) + get(B, q) * (np.sin(a) * rr[..., 0])[..., None] + get(N, q) * (np.cos(a) * rr[..., 1])[..., None], out / np.linalg.norm(out, axis=-1, keepdims=True)
+    us, vs = np.linspace(-1, 1, nu + 1), np.linspace(0, 1, nv + 1)
+    us = np.sort(np.concatenate([us, [-.965, .965]]))
+    vs = np.sort(np.concatenate([vs, [.025, .975]]))
+    U, V = np.meshgrid(us, vs, indexing='ij')
+    outer, _ = place(U, V)
+    inner, _ = place(U, V, thick)
+    n, m_ = U.shape
+    edge = (np.abs(U) > .999) | (V < .001) | (V > .999)
+    outer = np.where(edge[..., None], (outer + inner) / 2, outer)
+    idx = np.arange(n * m_).reshape(n, m_)
+    jdx = np.where(edge, idx, idx + n * m_)
+    f = []
+    for i in range(n - 1):
+        for j in range(m_ - 1):
+            f.append((idx[i, j], idx[i + 1, j], idx[i + 1, j + 1], idx[i, j + 1]))
+            f.append((jdx[i, j + 1], jdx[i + 1, j + 1], jdx[i + 1, j], jdx[i, j]))
+    v = np.concatenate([outer.reshape(-1, 3), inner.reshape(-1, 3)])
+    own = np.concatenate([np.stack([U.ravel(), np.where(edge, 0., 1.).ravel(), V.ravel()], 1), np.stack([U.ravel(), np.full(n * m_, -1.), V.ravel()], 1)])
+    used = np.unique(np.concatenate([np.asarray(q) for q in f]))
+    new = np.full(len(v), -1)
+    new[used] = np.arange(len(used))
+    g = Geo(v[used], [tuple(new[list(q)]) for q in f], sharp=180)
+    g.p0 = own[used]
+    p, d = place(np.array([.02]), np.array([.5]))
+    a, b, c_ = (g.v[i] for i in g.f[(n // 2) * (m_ - 1) * 2 + (m_ // 2) * 2][:3])
+    if np.cross(b - a, c_ - a) @ d[0] < 0:
+        g.f = [q[::-1] for q in g.f]
+    half = lambda q: np.interp(q, k, np.radians(A) * R.mean(1)).astype(np.float32)
+
+    def paint(t):
+        u, w = np.clip(t.x, -1, 1), np.clip(t.z, 0, 1)
+        h = np.maximum(half(w), .01)
+        out = S(t.y, -.5, .1)
+        de = np.minimum((1 - np.abs(u)) * h, np.minimum(w, 1 - w) * L)
+        t.paint(col(t, [(0, steel[1]), (.45, steel[2]), (.62, steel[1]), (1, steel[0])], np.abs(u) * .8 + .2 * w))
+        t.shade(.35, S(w, .45, 1), INK)
+        if feather:
+            q = tiles(u * h + 7, -w * L + 9, feather, 1.9, 1.5)
+            low = 1 - S(np.where(q['on'], 1, -q['d']), 0, feather * .16)
+            t.shade(.62, low, INK).light(.42, S(q['y'], .55, .95), '#ffffff').raise_(.006, q['y'])
+            t.paint(steel[2], t.soft(.004 - np.abs(q['x']) * feather, .002) * .5)
+        if ridge:
+            t.light(.5, S(.10 - np.abs(u), 0, .07), '#ffffff').shade(.3, S(np.abs(u), .10, .13) * (1 - S(np.abs(u), .18, .3)), INK)
+        if after:
+            after(t, u * h, w * L, de)
+        if line:
+            t.shade(.7, t.soft(.006 - np.abs(de - rim * 1.75), .002), INK)
+        g_ = t.soft(rim - de, .002)
+        t.paint(col(t, [(0, '#8a5a1e'), (.35, trim), (.6, '#fff0b8'), (1, '#a8742a')], np.clip(de / rim, 0, 1)), g_).raise_(.007, np.sqrt(np.clip(1 - (2 * de / rim - 1) ** 2, 0, 1)) * g_)
+        t.shade(.8, t.soft(.005 - np.abs(de - rim), .002), INK)
+        t.shade(.6, 1 - out, INK)
+    g.use('metal').surface('smooth').brush(paint)
+    g.spot = lambda u, v: tuple(q[0] for q in place(np.array([float(u)]), np.array([float(v)])))
+    return g
+
+
+def core(at, out, r=.09, light=CORE, up=(0, 0, 1), long=1.35, trim=GOLD):
+    """The storm in a stone: one lit almond gem in a gold setting, r wide -> (gem, setting)."""
+    a = np.linspace(0, 2 * np.pi, 28, endpoint=False)
+    sec = np.stack([np.sign(np.cos(a)) * np.abs(np.cos(a)) ** 1.25 * r, np.sin(a) * r * long], 1)
+    rings = [np.array([[0, -r * .62, 0]])] + [np.stack([sec[:, 0] * k, np.full(28, -r * h), sec[:, 1] * k], 1) for k, h in ((.35, .58), (.62, .46), (.62, .45), (1, .12), (1, -.2))]
+    g = forge._stitch(rings, True, 180)
+    d = np.hypot(g.v[:, 0] / r, g.v[:, 2] / (r * long))
+    g.col[:, :3] = np.where((d < .5)[:, None], rgb('#ffffff'), mix(light, '#1f6fb2', S(d, .5, 1.05)))
+    ring_ = tube(np.vstack([np.column_stack([sec[:, 0] * 1.08, np.full(28, -r * .02), sec[:, 1] * 1.08]), [[sec[0, 0] * 1.08, -r * .02, sec[0, 1] * 1.08]]]), r * .20, 8, 1, cap='none', sharp=180)
+    face = (0, -1, 0)
+    q = Vector(out).normalized()
+    z = Vector(up) - q * Vector(up).dot(q)
+    for h in (g, ring_):
+        h.aim(at, z, face=q)
+    ring_.use('metal').surface('smooth').paint(trim).brush(lambda t: t.paint(col(t, [(-1, '#8a5a1e'), (.2, trim), (1, '#fff0b8')], t.n[:, 2])))
+    return g.use('glow:' + light), ring_
+
+
+def spike(path, r, stops, sides=14, res=7, **kw):
+    """A horn, spur or crest blade of polished horn with a gold ferrule at the root."""
+    p = np.asarray(path, float)
+    L = np.linalg.norm(np.diff(spline(p, res), axis=0), axis=1).sum()
+
+    def fn(t):
+        v = np.clip(t.z / L, 0, 1)
+        t.paint(col(t, stops, v)).shade(.35, S(-t.n[:, 2], .1, .9), INK).light(.4, S(t.n[:, 2], .5, .95), '#ffffff')
+        c = np.abs((v * 9 + .15 * t.x / .1) % 1 - .5) * 2
+        t.shade(.25, S(c, .75, 1) * (1 - S(v, .5, .8)), INK)
+        f = t.soft((.11 - v) * L, .003)
+        t.paint(GOLD, f).light(.4, f * S(t.n[:, 2], .3, .9), '#fff6d0').shade(.7, t.soft(.006 - np.abs(v - .11) * L, .002), INK)
+    return tube(p, r, sides, res, sharp=180, **kw).use('bone').surface('smooth').brush(fn)
+
+
+def slit(at, out, long=.07, high=.024, slant=22, light='#ffd86a', bulge=.5):
+    """The lit eye of an armoured bird: a narrow almond, pointed towards the beak and falling to it, white-hot in the middle.
+    out: where it looks; its long axis runs along the head (-Y)."""
+    a = np.linspace(0, 2 * np.pi, 24, endpoint=False)
+    y = np.cos(a)
+    z = np.sin(a) * (1 - .55 * np.maximum(y, 0) ** 1.4) * np.where(np.sin(a) > 0, .62, 1)      # flat above, as if cut by the brow
+    rings = [np.array([[0, -high * bulge * 1.6, 0]])] + [np.stack([y * long * k, np.full(24, -high * bulge * h), z * high * k], 1) for k, h in ((.45, 1.4), (.8, .8), (1, 0), (.95, -1.2))]
+    g = forge._stitch(rings, True, 180)
+    d = np.hypot(g.v[:, 0] / long, g.v[:, 2] / high)
+    g.col[:, :3] = np.where((d < .5)[:, None], rgb('#fffbe8'), mix(light, '#e0701c', S(d, .55, 1.05)))
+    q = Vector(out).normalized()
+    f = Vector((0, -1, 0))                                                    # +X of the almond runs forward
+    f = (f - q * f.dot(q)).normalized()
+    f = Quaternion(q, math.radians(slant) * (-1 if out[0] > 0 else 1)) @ f
+    z_ = q.cross(f) * (1 if q.cross(f).z > 0 else -1)
+    M = np.array([f, -q, z_])
+    if np.linalg.det(M) < 0:
+        g.f = [k[::-1] for k in g.f]
+    g.v = g.v @ M + np.asarray(at, float)
+    return g.use('glow:' + light)

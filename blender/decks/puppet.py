@@ -18,7 +18,7 @@ from forge import *  # noqa
 from forge import HIDDEN
 import forge
 
-WINE, DEEP, NIGHT = '#8a1f4a', '#5c1235', '#2c0a20'
+WINE, DEEP, NIGHT = '#771640', '#4c0e2c', '#240819'
 IVORY, HONEY, UMBER = '#f4d9a8', '#c99354', '#7a4326'
 GOLD, OLD = '#d8a443', '#8a5a1e'
 LAMP, STRING = '#ffd787', 'glow:#ffdc8c'
@@ -146,6 +146,7 @@ class Puppet(Monster):
         s.still, s.floor = None, .0
         s.loose = set()                # bodies that may leave their joint: the export writes their place as well
         s.apart = []
+        s.wind = {}                    # {bone: acceleration} for what drifts: cut strings, torn cloth
         s.hooks = []                   # fn(W) -> keys, W: {bone: (turn, place of its head, that place at rest)}: springs and cloth that follow
 
     # ---- building the stage
@@ -258,6 +259,8 @@ class Puppet(Monster):
                         continue
                     b.v.z -= s.G * h
                     b.v += gust
+                    if b.name in s.wind:
+                        b.v += Vector(s.wind[b.name]) * (h * (1 + .35 * math.sin(tt / (L or 60) * 4 * math.pi + b.c.z * 5)))
                     if b.name in ps:
                         b.v += Vector(ps[b.name](tt)) * h
                     b.x += b.v * h
@@ -382,9 +385,9 @@ class Puppet(Monster):
 
     def hang(s, frames=150, **kw):
         """Lets the figure settle once; that is the stance from which every clip starts."""
-        r = s._play(0, kw.get('move', {}), kw.get('aim', {}), kw.get('grip', {}), kw.get('pull', {}), {}, {}, None, False, frames, {}, None, None)
+        r = s._play(0, kw.get('move', {}), kw.get('aim', {}), kw.get('grip', {}), kw.get('pull', {}), {}, {}, None, False, frames, kw.get('push', {}), None, None)
         s.still = r[-1]
-        s.ways = dict(move=kw.get('move', {}), aim=kw.get('aim', {}), grip=kw.get('grip', {}), pull=kw.get('pull', {}))
+        s.ways = dict(move=kw.get('move', {}), aim=kw.get('aim', {}), grip=kw.get('grip', {}), pull=kw.get('pull', {}), push=kw.get('push', {}))
         return s
 
     def act(s, name, length, move=None, aim=None, grip=None, pull=None, cut=None, free=None, push=None, floor=None, carry=None, size=None, shift=None, reel=None, bones=None, fx=(), loop=False,
@@ -400,7 +403,7 @@ class Puppet(Monster):
         base = s.still
         if loop:
             pre = length * 2
-        r = s._play(length, mv, am, gr, pl, cut, free or {}, base, loop, pre, push or {}, floor, carry, shift or {}, reel or {})
+        r = s._play(length, mv, am, gr, pl, cut, free or {}, base, loop, pre, join('push', push), floor, carry, shift or {}, reel or {})
         if loop:                                       # close the circle: the small rest is spread over the whole clip
             a, b = r[0], r[-1]
             for i, st in enumerate(r):
@@ -493,7 +496,7 @@ def lathe_shell(prof, thick, seg=48, res=4):
 # ---------------------------------------------------------------- painters
 def shade_all(t, lo, hi, low=.62, tint=DEEP, hollow=.42):
     """Every painter ends with it: darker towards the feet, rich hollows, light on what looks up."""
-    k = 1 - S(t.wz, lo, lo + (hi - lo) * .75)
+    k = 1 - S(getattr(t, 'gz', t.wz), lo, lo + (hi - lo) * .75)
     t.shade((1 - low) * .8, k, tint)
     t.shade(hollow, t.hollow, tint)
     t.col = np.clip(t.col * (1 + .28 * S(t.n[:, 2], .35, .95) * (1 - k * .5))[:, None], 0, 1).astype(np.float32)       # light that keeps the colour
@@ -703,3 +706,235 @@ def ripple(r, wide=.14, c=LAMP, alpha=.6, seg=44):
             k = (i + 1) % seg
             f.append((j * seg + i, j * seg + k, (j + 1) * seg + k, (j + 1) * seg + i))
     return Geo(np.array(v), f, np.array(cl), mat='fx')
+
+
+# ---------------------------------------------------------------- armour: no faces, no dolls. Shells with a gilded edge, blades, helms with a lit slit
+JET = '#1a0714'
+
+
+def frame3(front=(0, -1, 0), up=(0, 0, 1)):
+    """A turn that sends -Y to `front` and Z as near as may be to `up`."""
+    y = -np.asarray(front, float)
+    y /= np.linalg.norm(y)
+    z = np.asarray(up, float)
+    z = z - y * (z @ y)
+    z /= np.linalg.norm(z)
+    return np.stack([np.cross(y, z), y, z], 1)
+
+
+def turn3(x=0, y=0, z=0):
+    return np.array(quat((x, y, z)).to_matrix())
+
+
+def place(g, R, o, fn=None):
+    """Puts a part modelled round the origin into the room; its painter goes on working in the part's own measures (t.wx t.wy t.wz, t.n)."""
+    uv = getattr(g, 'uv', False)
+    if not uv:
+        g.p0 = g.v.copy()
+    g.v = g.v @ R.T + np.asarray(o, float)
+    if fn:
+        def go(t):
+            t.gz = t.wz.copy()
+            t.n = t.n @ R
+            if not uv:
+                t.w = t.p.copy()
+                t.wx, t.wy, t.wz = t.w.T
+            fn(t)
+        g.brush(go)
+    return g
+
+
+def hull(rows, seg=32, power=.8, res=4):
+    """A closed armoured body from cross-sections [(z, half width, depth in front, depth behind, keel, shift y)]: the keel is the sharp ridge down the front."""
+    r = spline(np.array([tuple(q) + (0,) * (6 - len(q)) for q in rows], float), res)
+    a = np.linspace(0, 2 * np.pi, seg, endpoint=False) + np.pi / 2
+    c, s = np.cos(a), np.sin(a)
+    rings = []
+    for z, w, df, db, k, dy in r:
+        x = np.sign(c) * np.abs(c) ** power * max(w, .001)
+        y = np.where(s > 0, db, df) * np.sign(s) * np.abs(s) ** power
+        y = y - k * np.clip(1 - np.abs(x) / max(w * .55, .001), 0, 1) * (s < 0)
+        rings.append(np.stack([x, y + dy, np.full(seg, z)], 1))
+    return forge._stitch(rings, True, 50).use('bone')
+
+
+def shell(curves, thick=.02, res=5, cross=4, sharp=60):
+    """An armour plate from curves (each a list of points). It knows for every pixel how far the edge is: paint it with `gilded`."""
+    g = loft(curves, res=res, cross=cross, sharp=sharp)
+    c = np.array([spline(q, res) for q in curves])
+    if cross > 1:
+        c = np.stack([spline(c[:, j], cross) for j in range(c.shape[1])], 1)
+    n, k = c.shape[:2]
+    W = np.median(np.linalg.norm(np.diff(c, axis=0), axis=2).sum(0))
+    H = np.median(np.linalg.norm(np.diff(c, axis=1), axis=2).sum(1))
+    i, j = np.meshgrid(np.arange(n) / (n - 1), np.arange(k) / (k - 1), indexing='ij')
+    g.p0 = np.stack([(i.ravel() - .5) * W, j.ravel() * H, i.ravel() * 0], 1)
+    g.solidify(thick)
+    g.uv, g.W, g.H = True, W, H
+    return g.use('bone')
+
+
+def gilded(g, colour=WINE, edge=.022, line=True, pattern=None, lo=0, hi=2., ridge=.10, low=.62, open_=(), inlay=GOLD, chip=.0):
+    """The painter of a shell: gold rolled over the edge, a dark groove, a second fine line, light on the ridge. open_: sides without gold ('u0' 'u1' 'v0' 'v1')."""
+    W, H = g.W, g.H
+
+    def fn(t):
+        u, v = t.x, t.y
+        d = np.full(len(u), 9., np.float32)
+        for n, q in (('u0', u + W / 2), ('u1', W / 2 - u), ('v0', v), ('v1', H - v)):
+            if n not in open_:
+                d = np.minimum(d, q)
+        t.paint(colour)
+        grain(t, 'y', .07, NIGHT if colour != IVORY else HONEY, .14 if colour != IVORY else .35)
+        if pattern:
+            pattern(t, u, v)
+        t.light(.22, S(1 - np.abs(u) / (W * ridge * 2), 0, 1) * (d > edge), '#ff9ab4' if colour != IVORY else '#fff4dc')
+        t.shade(.42, S(np.abs(u) / (W / 2), .45, 1), NIGHT if colour != IVORY else '#8a3a34')
+        if line:
+            m = t.soft(edge * .20 - np.abs(d - edge * 2.1), .0015)
+            t.paint(inlay, m * .9).raise_(.003, m)
+        t.shade(.75, t.soft(edge * .35 - np.abs(d - edge * 1.2), .002), JET)
+        m = t.soft(edge - d, .002)
+        t.paint(GOLD, m).light(.35, m * S(np.sin(d / edge * np.pi), .5, 1), '#fff0c0').raise_(.007, m)
+        if chip:
+            chips(t, chip, chip * 7, 5, .25, 'y', t.soft(d - edge * 2.6))
+        shade_all(t, lo, hi, low, NIGHT, .5)
+    return fn
+
+
+def blade(path, wide, thick=.16, res=6, fuller=True, base=IVORY, edge='#fff3cf', core=GOLD, lo=0, hi=2., up=(0, 0, 1)):
+    """A blade with a ridge along the middle; wide: half widths along the path. Returned with its paint."""
+    w = np.asarray(wide, float)
+    sec = [(1, 0), (.42, 1), (0, 1.18), (-.42, 1), (-1, 0), (-.42, -1), (0, -1.18), (.42, -1)]
+    g = tube(path, np.stack([w, np.maximum(w * thick, .0006 * (w > 0))], 1), section=sec, res=res, sharp=25, cap='flat', up=up).use('bone')
+    L = float(g.p0[:, 2].max())
+    wm = float(w.max())
+    prof = lambda z: np.interp(z / L, np.linspace(0, 1, len(w)), w)
+
+    def fn(t):
+        q = np.abs(t.x) / np.maximum(prof(t.z), .004)
+        t.paint(t.ramp(t.z / L, [(0, '#a8763c'), (.35, base), (1, '#fff0cc')]))
+        grain(t, 'z', .05, HONEY, .35, mask=q < .7)
+        t.shade(.40, S(1 - np.abs(q - .52) / .12, 0, 1), UMBER)
+        t.paint(edge, S(q, .60, .70))
+        if fuller:
+            m = t.soft((.17 - q) * wm) * S(t.z / L, .03, .06) * (1 - S(t.z / L, .62, .72))
+            t.paint(core, m).raise_(-.003, m)
+        shade_all(t, lo, hi, .8, NIGHT, .3)
+    return g.brush(fn)
+
+
+def hornp(c0=JET, c1=WINE, c2=IVORY, rings=0):
+    """A horn that grows from dark lacquer into pale wood."""
+    def fn(t):
+        L = float(t.z.max())
+        t.paint(t.ramp(t.z / L, [(0, c0), (.35, c1), (.75, c2), (1, '#fff3d6')]))
+        if rings:
+            k = (t.z / L * rings) % 1
+            t.shade(.55, S(np.abs(k - .5) * 2, .72, 1), NIGHT).raise_(.006, 1 - np.abs(k - .5) * 2)
+        t.shade(.4, t.hollow, NIGHT)
+    return fn
+
+
+def slits(size=1., wide=.075, high=.020, x=.050, tilt=20, y=-.12, z=.19, turn=18):
+    """The eyes of the deck: two narrow lights in the dark, falling towards the middle."""
+    out = None
+    for sg in (1, -1):
+        o = np.array([(-wide * .52, -high * .30), (-wide * .05, high * .42), (wide * .52, high * .46), (wide * .10, -high * .30)]) * size
+        g = plate([(sg * a, b) for a, b in o], .010 * size, .004 * size, 2, 3)
+        g.rot(0, -sg * tilt, 0).rot(0, 0, sg * turn).move(sg * x * size, y * size, z * size)
+        out = g if out is None else out + g
+    return out.paint('#ffe08a').use(STRING)
+
+
+def claws(m, bone, P, d, up, k=1., spread=16, curl=(28, 34, 30), side=1, ivory=False):
+    """A gauntlet with four clawed fingers and a thumb. P the wrist, d the way it points, up the back of the hand. -> the finger tips."""
+    d, up = np.asarray(d, float) / np.linalg.norm(d), np.asarray(up, float)
+    R = frame3(d, up)                                     # own: -y points along the hand, z is its back
+    loc = lambda v: np.asarray(P) + R @ (np.asarray(v, float) * k)
+    back = hull([(-.032, .030, .02, .05, 0), (-.02, .052, .075, .02, 0), (.012, .056, .085, .01, 0), (.034, .040, .07, .0, 0), (.044, .012, .03, 0, 0)], 20, .8, 3)
+    back.v *= k
+    parts = [place(back, R, P)]
+    tips = []
+    j = []
+    for i, (x, y, s_, L) in enumerate(((-.045, -.072, -spread * 1.1, .90), (-.016, -.088, -spread * .3, 1.0), (.016, -.088, spread * .4, .97), (.044, -.070, spread * 1.2, .82), (side * -.052, -.018, side * -46, .74))):
+        a = np.array([x, y, .004])
+        th = math.radians(s_)
+        pts, ang = [a], 6
+        for c, q in zip(curl, (.052, .046, .086)):
+            v = np.array([math.sin(th) * math.cos(math.radians(ang)), -math.cos(th) * math.cos(math.radians(ang)), -math.sin(math.radians(ang))])
+            pts.append(pts[-1] + v * q * L)
+            ang += c
+        w = [loc(p) for p in pts]
+        j.append(tube(w, np.array([.0140, .0165, .0150, 0]) * k * (1.05 if i == 4 else 1), 9, 4, sharp=180))
+        tips.append(w[-1])
+    f = j[0]
+    for g in j[1:]:
+        f = f + g
+    f.use('bone')
+    n = len(f.v) // 5
+
+    def fp(t):
+        L = .184 * k
+        q = t.z / L
+        t.paint(IVORY if ivory else '#6a1236')
+        t.paint(GOLD, S(1 - np.abs(q - .26) / .05, 0, .4))
+        t.paint(t.ramp(q, [(.52, GOLD), (.57, GOLD), (.60, HONEY), (.72, IVORY), (1, '#fff6dc')]), S(q, .50, .52))
+        t.shade(.8, np.maximum(S(1 - np.abs(q - .27) / .03, 0, 1), S(1 - np.abs(q - .51) / .03, 0, 1)), JET)
+        t.shade(.4, t.hollow, NIGHT)
+
+    def bp(t):
+        t.paint(WINE)
+        x, y = t.wx / k, t.wy / k
+        top = S(t.n[:, 2], .2, .5)
+        t.paint(GOLD, t.soft((.013 - np.abs(np.abs(x) - .046)) * k) * top).paint(GOLD, t.soft((.012 - np.abs(y + .070)) * k))
+        t.paint(GOLD, t.soft((.012 - np.abs(x) - np.abs(y + .028) * .5) * k) * top)
+        t.shade(.45, t.hollow, NIGHT)
+    b = parts[0]
+
+    def go(t):
+        t.gz = t.wz.copy(); t.n = t.n @ R; t.w = t.p.copy(); t.wx, t.wy, t.wz = t.w.T
+        bp(t)
+    m.add(b.brush(go), bone)
+    m.add(f.brush(fp), bone)
+    return tips
+
+
+def lightline(m, name, pts, parent, r=.012, mass=.012, drift=(0, 0, 0), colour='#ffe9b0', tipr=.0, at=None, muscle=.5):
+    """A cut string of light: a chain that trails from the armour. drift: the wind it floats in (metres a second squared)."""
+    pts = np.asarray(pts, float)
+    n = len(pts) - 1
+    names = m.chain(name + '_', pts, parent)
+    d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))]) / 1.
+    rr = np.linspace(r, max(tipr, r * .35), n + 1)
+    g = tube(pts, rr, 7, 3, sharp=180).paint(colour).use(STRING)
+    z = np.clip(g.p0[:, 2], 0, d[-1])
+    W = np.zeros((n, len(z)))
+    for i in range(n):
+        a, b = d[i], d[i + 1]
+        w = (b - a) * .5
+        W[i] = (S(z, a - w, a + w) if i else 1.) * ((1 - S(z, b - w, b + w)) if i < n - 1 else 1.)
+    m.own(g, names, W)
+    for i, b in enumerate(names):
+        L = np.linalg.norm(pts[i + 1] - pts[i])
+        m.solid(b, mass, (.05, .05, L), None, [pts[i + 1]], 0)
+        m.link(b, parent if i == 0 else names[i - 1], pts[i], None, 75 if i == 0 else 24, muscle)
+        q = i / max(n - 1, 1)                              # it rises, bends over and curls
+        p = np.cross(np.asarray(drift, float), (0, 0, 1.))
+        p /= max(np.linalg.norm(p), 1e-6)
+        m.wind[b] = tuple(np.asarray(drift) * (1, 1, 1.25 - .75 * q) + p * 7 * math.sin(i * 1.7 + len(name) + ord(name[-1])))
+    return names
+
+
+def gem(outline, deep=.04, c0='#ff9a2e', c1='#ffd878'):
+    """The core of light: a cut stone with a flat table, front towards -Y. outline: [(x, z), ...] around it."""
+    o = np.asarray(outline, float)
+    n, c = len(o), o.mean(0)
+    v = [(x, 0, z) for x, z in o] + [(*(c + (q - c) * .52)[:1], -deep, (c + (q - c) * .52)[1]) for q in o]
+    f = [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)] + [tuple(range(n, 2 * n))]
+    if np.sum(o[:, 0] * np.roll(o[:, 1], -1) - np.roll(o[:, 0], -1) * o[:, 1]) < 0:
+        f = [q[::-1] for q in f]
+    g = Geo(v, f, sharp=5).paint(c0).use(STRING)
+    g.col[n:, :3] = rgb(c1)
+    g.col[1:n:2, :3] = rgb('#e8502e')
+    return g

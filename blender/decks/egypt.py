@@ -1018,7 +1018,8 @@ class Insect(Quad):
             s.add(g.paint('#ffffff').use('metal').surface('smooth').brush(ab), bone)
             if gem:
                 facets(s, q(sx * (.24 * w + .08 * gem), -.20, .055), (.185 * k * gem, .25 * k * gem, .17 * k * gem), bone)
-            slit(s, q(sx * (.245 * w + (.17 * gem if gem else .035)), -.345 - .10 * gem, .055 + .02 * gem), (sx * .62, -.78, .10), (sx * .80, .55, .34), bone, slitL * k, .20, eye, socket=not gem)
+            if not gem:
+                slit(s, q(sx * (.245 * w + (.17 * gem if gem else .035)), -.345 - .10 * gem, .055 + .02 * gem), (sx * .62, -.78, .10), (sx * .80, .55, .34), bone, slitL * k, .20, eye, socket=not gem)
             if jaws:
                 j = jaws
                 Jp = [q(sx * .17 * w, -.40 * ml, -.16 - .5 * drop), q(sx * (.20 + .16 * spread_) * w, -.58 * ml - .10 * j, -.22 - .7 * drop), q(sx * (.14 + .16 * spread_) * w, -.74 * ml - .26 * j, -.24 - .9 * drop), q(sx * .03, -.80 * ml - .42 * j, -.24 - 1.0 * drop)]
