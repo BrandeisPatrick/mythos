@@ -17,7 +17,7 @@ OUT = os.path.join(ROOT, 'assets', 'ui')
 TAU = 2 * math.pi
 DECKS = dict(dragon='#c8302c', magician='#7a45c8', fish='#1f63c4', tech='#23272f', sports='#f0761c', myth='#d99a1c', undead='#3f9880', garden='#3f9a2f',
              dino='#8d4f2a', shadow='#34318a', candy='#f884b4', clockwork='#c0643c', arcade='#1fb4dc', racer='#a8c814', band='#dc1c78', western='#d8bc84')
-NEW = dict(trooper='#6b7230', egypt='#2a3cae', norse='#6f8798', bird='#4ca4dc', puppy='#dc9c48')  # decks that came later: each emblem is a piece of its own, emblem_<deck>, so that the old ones stay as they are
+NEW = dict(trooper='#6b7230', bird='#4ca4dc', puppy='#dc9c48')  # decks that came later: each emblem is a piece of its own, emblem_<deck>, so that the old ones stay as they are
 DECKS2 = dict(egypt='#2a3cae', norse='#6f8798')  # the river and the winter: drawn by `emblems2`, the old sheet stays as it is
 lin = lambda h: [((int(h[i:i + 2], 16) / 255 + .055) / 1.055) ** 2.4 if int(h[i:i + 2], 16) > 10 else int(h[i:i + 2], 16) / 3294.6 for i in (1, 3, 5)] + [1]
 
