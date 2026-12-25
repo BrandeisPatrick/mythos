@@ -14,43 +14,43 @@
   "lore": "He followed the last raptor of the red hills for nine winters, and came home wearing its face. The embers in the skull were not his doing; they were still warm when he found it.",
   "model": "karnoth.glb",
   "art": "karnoth_art.png",
-  "tris": 103491,
-  "bones": 105,
+  "tris": 118326,
+  "bones": 83,
   "size": [
-    1.44,
-    2.18,
-    1.77
+    1.18,
+    2.98,
+    1.74
   ],
   "min": [
-    -0.72,
-    -1.44,
+    -0.59,
+    -1.01,
     0.0
   ],
   "max": [
-    0.72,
-    0.75,
-    1.77
+    0.59,
+    1.97,
+    1.74
   ],
   "clips": {
-    "attack": {
-      "seconds": 2.533,
-      "loop": false,
-      "hit": 1.067
-    },
     "idle": {
-      "seconds": 2.8,
+      "seconds": 2.667,
       "loop": true
     },
+    "attack": {
+      "seconds": 3.0,
+      "loop": false,
+      "hit": 1.5
+    },
     "defend": {
-      "seconds": 2.2,
+      "seconds": 2.267,
       "loop": false,
       "guard": [
         0.433,
-        1.5
+        1.633
       ]
     },
     "summon": {
-      "seconds": 2.067,
+      "seconds": 2.533,
       "loop": false
     }
   },
