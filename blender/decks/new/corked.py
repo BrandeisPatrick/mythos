@@ -121,13 +121,14 @@ def lights(c=(0, 0, 0), s=1.):
     light(p(-3.2, -4, 3.6), c, 1.6 * s, 430 * k, '#fff2e0', 2.6 * s).visible_glossy = False; light(p(-2.6, -3.4, 3.4), c, .35 * s, 60 * k, '#ffffff', 2.4 * s); light(p(4.2, .5, 2.4), c, .7 * s, 420 * k, '#d8fff0', 4 * s); light(p(-4.2, 1.8, .8), c, .6 * s, 260 * k, '#a8ffd0', 4 * s); light(p(.6, 4.0, 3.8), c, 2.4 * s, 360 * k, '#e8fff0'); light(p(2.6, -4.2, -1.4), c, 2 * s, 60 * k, '#8fe0b0')
 
 
-def shoot(name, spp=220):
+def shoot(name, spp=220, deck='corked', wide=None):
+    """wide = (w, h): a whole picture with its ground, nothing cut away."""
     sc = bpy.context.scene; r = sc.render; r.engine = 'CYCLES'; cy = sc.cycles; cy.device, cy.samples, cy.use_denoising, cy.use_adaptive_sampling, cy.adaptive_threshold = 'CPU', 40 if DRAFT else spp, True, True, .02
     cy.max_bounces, cy.transmission_bounces, cy.transparent_max_bounces, cy.volume_bounces, cy.glossy_bounces, cy.caustics_refractive, cy.caustics_reflective = 18, 16, 16, 0, 6, False, False; cy.sample_clamp_indirect = 8
     try: cy.denoiser = 'OPENIMAGEDENOISE'
     except Exception: pass
-    r.film_transparent = True; r.resolution_x = r.resolution_y = 520 if DRAFT else 1200; sc.view_settings.view_transform = 'Standard'
-    r.image_settings.file_format, r.image_settings.color_depth, r.image_settings.color_mode = 'OPEN_EXR', '16', 'RGBA'; tmp = f'/tmp/corked_{name}.exr'; r.filepath = tmp; bpy.ops.render.render(write_still=True)
+    r.film_transparent = not wide; r.resolution_x, r.resolution_y = [q // (2 if DRAFT else 1) for q in wide] if wide else (520, 520) if DRAFT else (1200, 1200); sc.view_settings.view_transform = 'Standard'
+    r.image_settings.file_format, r.image_settings.color_depth, r.image_settings.color_mode = 'OPEN_EXR', '16', 'RGBA'; tmp = f'/tmp/{deck}_{name}.exr'; r.filepath = tmp; bpy.ops.render.render(write_still=True)
     from PIL import Image, ImageFilter
     im = bpy.data.images.load(tmp); W, H = im.size; a = np.empty(W * H * 4, np.float32); im.pixels.foreach_get(a); a = a.reshape(H, W, 4)[::-1]; os.remove(tmp); al = np.clip(a[..., 3], 0, 1); c = np.maximum(a[..., :3], 0)
     q = 4; hot = np.minimum(np.maximum(c - 1.0, 0), 6)[:H // q * q, :W // q * q].reshape(H // q, q, W // q, q, 3).mean((1, 3)); bl = 0
@@ -138,11 +139,12 @@ def shoot(name, spp=220):
         bl = bl + x * k
     bl = np.stack([np.asarray(Image.fromarray(bl[..., i].astype(np.float32)).resize((W, H), Image.BICUBIC)) for i in range(3)], 2); c = c + np.maximum(bl, 0) * .34
     c = (c * (2.51 * c + .03)) / (c * (2.43 * c + .59) + .14); c = np.clip(c, 0, 1) ** (1 / 2.2); g_ = c.mean(2, keepdims=True); c = np.clip(g_ + (c - g_) * 1.12, 0, 1)
+    if wide: p = os.path.join(ROOT_, 'build', 'new') if DRAFT else HERE; Image.fromarray((c * 255 + .5).astype(np.uint8)).save(os.path.join(p, f'{deck}_{name}.png' if DRAFT else f'{deck}_{name}.webp'), **({} if DRAFT else dict(quality=90, method=6))); print(name, (W, H)); return
     ga = np.clip(bl.max(2) * .7, 0, .6) * (1 - al); A = al + ga                                                                 # the glow stands on clear ground too
     rgb8 = Image.fromarray((np.dstack([c, A]) * 255 + .5).astype(np.uint8), 'RGBA'); m_ = Image.fromarray((al * 255).astype(np.uint8)); k = max(3, W // 240) | 1
     line = m_.filter(ImageFilter.MaxFilter(k)).filter(ImageFilter.GaussianBlur(W / 1400)); base = Image.new('RGBA', (W, H), (6, 16, 12, 0)); base.putalpha(line); base = Image.alpha_composite(base, rgb8)
     b = base.getchannel('A').point(lambda v: 255 if v > 14 else 0).getbbox(); print(name, 'box', b, (W, H)); base = base.crop(b); k = (450 if DRAFT else 900) / max(base.size); base = base.resize((round(base.width * k), round(base.height * k)), Image.LANCZOS)
-    p = os.path.join(ROOT_, 'build', 'new') if DRAFT else HERE; os.makedirs(p, exist_ok=True); base.save(os.path.join(p, f'corked_{name}.webp'), quality=90, method=6); print(name, base.size)
+    p = os.path.join(ROOT_, 'build', 'new') if DRAFT else HERE; os.makedirs(p, exist_ok=True); base.save(os.path.join(p, f'{deck}_{name}.webp'), quality=90, method=6); print(name, base.size)
 
 
 # ------------------------------------------------------------------ small: a retort that strikes like a sting
