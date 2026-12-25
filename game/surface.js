@@ -60,7 +60,7 @@ const VERTEX_MAIN = `
   #ifdef PAINTED
     part = floor(color.b * 255. + .5); vWorn.xyz = color.rga;
   #endif
-  int made = int(part) / 16; float own = part - float(made) * 16.; vMade = MADE[made]; if (own > 7.5) vMade.yzw = vec3(0., 1., .1); vGrip = GRIP[made]; vPart = vec2(float(made), mod(own, 8.) / 6.); // 8 and more: plain, the shine of the material without its relief and with a trace of its tone
+  int made = int(part) / 16; float own = part - float(made) * 16.; vMade = MADE[made]; if (own > 7.5) vMade.yzw = vec3(0., 1., .1); vGrip = GRIP[made]; if (made == 14 && own > 7.5) vGrip.w = 0.; /* painted glass, above all eyes: a small ball is bent everywhere, that is no worn edge */ vPart = vec2(float(made), mod(own, 8.) / 6.); // 8 and more: plain, the shine of the material without its relief and with a trace of its tone
 `;
 const FRAGMENT = `
   precision highp sampler2DArray;
