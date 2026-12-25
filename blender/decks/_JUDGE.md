@@ -36,8 +36,22 @@ No eyes, no eye slits, no mouth, no legs, no arms on ships, cars, tanks, clocks,
 - Coloured suits in a stock pose. Many small props.
 - Colours: neon lime, orange-white-blue, tomato red, candy pink, leaf green, plain olive.
 
+## First taps on the new monsters: 12 of 18 cool (before: 78 of 206)
+- **Cool:** clubossus (burger), porkullis (ham on the spit), bastigon (tank), monopard (flying racer), campanorex (tower clock), chronomarch (orrery), shikigon (veiled giant, nobody inside), threnold, loamund, cinderin, aurorin (tall, calm, long coat, one big prop), casquarion (real bird).
+- **Meh:** gantodile (a dragon like any other), megalorn (a plain big shark), onibara and arcwright (standing soldiers), paladrel (hangs limp), torquebull (steam car, busy).
+- So: **every thing without a face was cool except the busy steam car.** Tall calm figures in long coats: five of five. A whole animal alone is not enough, it needs one idea of its own.
+- Plant and Candy: the new version won four of four (taraxleon, verdantis, torteron, confectra).
+- Reasons the owner taps: **Shape** first, by far, for cool and for meh. Against: too busy, toy-like.
+
+## What both judges learned from their mistakes
+1. A whole, well-made thing without a face is the safest cool. Old things failed because of the cartoon faces, eyes and legs stuck on them, not because of the subject.
+2. Calm is not weak: a quiet figure in a long robe or coat with one tall clear prop works. Drab colour and a stiff thin body do not.
+3. Teeth, wings, horns and armour are not enough. A stock dragon, shark, samurai or knight needs its own idea or an unusual, elegant outline.
+4. A theme must be felt, not attached: strings on an ordinary knight do not make a puppet.
+5. One clear shape, few parts, natural or dark calm colours with one glowing or golden accent. Rows of pipes, frames of sticks and chunky toy forms lose.
+
 ## How the judge works
-Three judges learned from two thirds of the answers and guessed the third they had not seen: 76 % right (critics without training 62 %, guessing by deck 69 %). So the judge sorts out the weak ones; the owner has the last word. A judge that has seen all answers rates each new picture from 0 to 100. Under 55: back to the drawing board, with the reason.
+On old monsters the trained judges were 76 % right, on the 18 new designs only 10 of 18, no better than a coin: they trusted dragons and knights too much and things without a face too little. **So the owner's taps decide, not the judge.** Show new monsters early, two at a time.
 
 ## This round
 Per deck **two covers**, then push, one line to the project session, and wait. The owner taps; then the rest of the deck follows. **Monsters the owner called cool stay as they are**: do not rebuild them, and make sure a changed kit does not change them (old look = default, new look = option).
@@ -57,7 +71,7 @@ Per deck **two covers**, then push, one line to the project session, and wait. T
 | Clockwork | clepsamir, cuculore, pendulux, tickit | Clocks that are clocks: a great tower clock with open gears and bell; a brass orrery of rings. No animals with a clock in the belly |
 | Magician | folianix, markadder, quartowl, snaptome | From your ideas sheet: one huge flying grimoire or tower without a face; one whole creature rising from the pages |
 | Hero | lancerin (old), murarin | Two heroes with ONE bold idea each: closed outline, long cape, one huge weapon, calm stance; two colours, no rainbow |
-| Puppet | hobbarion | A winged dragon of carved dark wood on strings, whole and fierce; an empty suit of armour hanging in its strings, nobody inside. No dolls, no jesters |
+| Puppet | hobbarion | See the new order at the end of this file: maestrigon and springald first |
 | Shadow | chochinra (old), kohakura, kurohane, origamune, shizuren, new kasaguro | onibara and shikigon in the spirit of the new kasaguro and shizuren: tall, calm, one weapon |
 | Dragon | ashkarion, cindermaw, dravenna, frostvane, kaishenar, rimelda, shenlao, new tricoryx, new glacendra | quarrix and scorvane as whole dragons with big wings, like the new tricoryx |
 | Fish | carcharion (old), gobrilith, malleor, rhincora, serrath | megalorn and threscia as real sharks, whole and simple; no wreck, no sail tail |
@@ -69,3 +83,26 @@ Per deck **two covers**, then push, one line to the project session, and wait. T
 | Dino | all nine | nothing to do |
 
 All designs stay our own: learn how it is done, copy nothing.
+
+## Puppet, new order: creepy in a GOOD way
+The owner: "The puppet: check Yu-Gi-Oh ZEXAL puppet deck. It is cool and creepy in a good way." For this deck the rule "not creepy" is lifted; circus, wood toys, jesters and painted faces are out.
+
+What makes that deck work (learn it, copy no card, no name, no pose):
+1. **Machines in human shape.** Mannequin limbs with big visible ball joints, smooth black lacquer, gunmetal, cold steel. Arms and legs a little too long.
+2. **One body part is a device:** a crank engine for an arm, shears for a head, a furnace or a stage in the chest, a scythe, a guillotine, a winch.
+3. **Bodies made of puppets:** a horse, a bull, a tower built from many jointed limbs.
+4. **Blank or missing faces:** an empty lacquer oval, a crack with light behind it, a hood, nothing at all. Never a painted smile.
+5. **Strings are thin lines of light** that come out of the dark above; no wooden crossbars. Some are cut, some pull on the enemy.
+6. **Gothic stage:** coffin, frame, curtain, throne. Black, gunmetal, bone, wine red, a little brass; strings and cracks glow in one cold magenta-violet.
+7. **The pose is wrong on purpose:** head tilted too far, one arm hanging, the other pulled up hard, body leaning over its strings. Movement in jerks, then dead still.
+All figures are adult-sized mannequins or machines, armoured or dressed; no children, no baby dolls, no bare bodies, no blood.
+
+Our eight (own ideas; names and values stay, subtitle and lore may follow):
+- **maestrigon** (ace): a kneeling giant of black lacquer, a whole theatre in its open chest: curtain, stage light, small dark figures on strings; its long fingers pull lines of light.
+- **paladrel**: a faceless duellist with four jointed arms, each pulled by its own string, four thin blades; leaning far forward.
+- **gantodile**: a beast on all fours put together from many mannequin arms and legs, its jaws a steel trap.
+- **matronyx**: a tall iron cabinet that opens into a smaller one, and again, until there is only light; blades on the doors.
+- **kernelith**: a press: two huge jaws worked by a crank, on jointed legs that are too thin.
+- **springald**: a black box with a crank; out of it a long spine of springs, a hood with nothing inside and one scythe arm.
+- **umbrelace**: a shadow-play dragon, flat black lace with light behind it, moving on rods of light.
+- **hobbarion**: stays, the owner likes it.
