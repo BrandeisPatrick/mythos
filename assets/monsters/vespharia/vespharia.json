@@ -14,22 +14,22 @@
   "lore": "The seal on the door is only wax. She is the reason it has never been broken twice by the same person.",
   "model": "vespharia.glb",
   "art": "vespharia_art.png",
-  "tris": 30252,
+  "tris": 34236,
   "bones": 44,
   "size": [
-    3.03,
-    3.3,
-    2.42
+    2.91,
+    2.74,
+    3.44
   ],
   "min": [
-    -1.52,
-    -1.1,
-    0.46
+    -1.39,
+    -1.51,
+    0.04
   ],
   "max": [
-    1.51,
-    2.21,
-    2.88
+    1.52,
+    1.23,
+    3.47
   ],
   "clips": {
     "idle": {

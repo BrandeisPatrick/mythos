@@ -18,22 +18,22 @@
   "lore": "You hear it before you see it: the crust breaks at every turn. The chilli you only notice when it is too late to be polite.",
   "model": "sandwyrm.glb",
   "art": "sandwyrm_art.png",
-  "tris": 50700,
-  "bones": 46,
+  "tris": 58560,
+  "bones": 50,
   "size": [
-    2.77,
-    3.98,
-    2.99
+    5.4,
+    4.33,
+    4.05
   ],
   "min": [
-    -1.21,
-    -1.78,
+    -2.44,
+    -2.13,
     -0.0
   ],
   "max": [
-    1.56,
+    2.96,
     2.2,
-    2.98
+    4.05
   ],
   "clips": {
     "idle": {
@@ -41,7 +41,7 @@
       "loop": true
     },
     "attack": {
-      "seconds": 2.267,
+      "seconds": 2.333,
       "loop": false,
       "hit": 1.033
     },
@@ -54,11 +54,11 @@
       ]
     },
     "summon": {
-      "seconds": 2.433,
+      "seconds": 2.467,
       "loop": false
     },
     "defeat": {
-      "seconds": 1.933,
+      "seconds": 2.0,
       "loop": false
     }
   },

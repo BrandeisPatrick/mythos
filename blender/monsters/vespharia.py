@@ -19,7 +19,9 @@ def thorax(t):
 
 
 m.add(th.brush(thorax), 'body')
-m.visage((0, -.72, 2.06), .74, 'head', feel=.9, laid=True, w=.98, jw=1.15, jl=.74, jaws=True)
+m.helm((0, -.70, 2.02), .82, 'head', w=.92, ml=.92, drop=.30, horn=1.25, rise=.62, jaws=.80, spread_=.75, crest=.17, feel=1.05)
+for o_, d_, n_, L_, W_, b_ in (((.16, -.34, 2.16), (.80, .55, .42), (.2, -.3, 1), .82, .56, 26), ((.24, -.36, 1.98), (.95, .55, .02), (.6, -.3, .8), .70, .50, 28)):   # shoulder shells
+    plate_(m, o_, d_, n_, L_, W_, 'body', bend=b_, curl=22, mirror=True, thick=.038, stone_=REDS if L_ > .8 else None)
 AP = [(0, .20, 1.82), (0, .42, 1.84), (0, .76, 1.83), (0, 1.14, 1.75), (0, 1.48, 1.60), (0, 1.68, 1.46), (0, 1.76, 1.38)]
 ab = m.chain('ab', [AP[0], AP[2], AP[4], AP[6]], 'body')
 
@@ -35,7 +37,7 @@ def drum(t):                                                                # br
 
 
 m.ringed(AP, [(.07, .07), (.165, .155), (.340, .320), (.370, .345), (.270, .255), (.130, .125), (.075, .075)], drum, ['body'] + ab, 32, 8)
-sp = [(0, 1.70, 1.43), (0, 1.82, 1.32), (0, 2.00, 1.13), (0, 2.18, .90), (0, 2.28, .74)]
+sp = [(0, 1.68, 1.45), (0, 1.84, 1.31), (0, 2.12, 1.02), (0, 2.42, .62), (0, 2.62, .24)]
 m.bone('lance', sp[0], sp[4], ab[-1])
 
 
@@ -47,7 +49,9 @@ def lance(t):
         ridge(t, t.s - q, .024, .008)
 
 
-m.ringed(sp, [.085, .115, .085, .045, .003], lance, ['lance'], 20, 7)
+m.ringed(sp, [.095, .165, .125, .070, .003], lance, ['lance'], 20, 7)
+for sx in (1, -1):                                                          # two barbs beside the lance
+    sickle(m, [(sx * .08, 1.84, 1.34), (sx * .30, 1.98, 1.20), (sx * .36, 2.20, .96), (sx * .24, 2.44, .70)], [.05, .085, .075, .003], (sx * .3, .6, .7), 'lance', thick=.05)
 for k, q, r in (('a', [(.20, -.36, 1.62), (.52, -.66, 1.52), (.50, -.86, 1.10), (.42, -1.00, .84)], .062), ('b', [(.24, -.12, 1.56), (.64, -.18, 1.40), (.66, -.30, .92), (.56, -.42, .64)], .064), ('c', [(.22, .10, 1.58), (.60, .32, 1.38), (.70, .44, .82), (.62, .40, .48)], .066)):
     m.leg(k, q, (r, r * .9, r * .68, .016), plant=False, sides=12, bandat=.4)
 
@@ -82,14 +86,14 @@ def beat(L, n, amp=11, frames=None):
     return [dict(bones=[w + d], axis='y', amp=amp * (-1 if d == '.L' else 1), cycles=n, phase=p, lag=0) for w, p in (('wa1', 0), ('wb1', -.12)) for d in ('.L', '.R')]
 
 
-m.stance({'body': (0, 0, 4), 'head': (4, 0, 6), **flap(4)})
+m.stance({'body': dict(rot=(-14, 0, -10), loc=(0, 0, .52)), 'head': (12, 0, 14), **flap(8), **curl(-20, -8), **legs(-8)})
 bob = dict(bones=ab, axis='x', amp=2.5, cycles=1, lag=.12)
 m.clip('idle', 90, {0: {}, 45: {'body': dict(loc=(0, 0, .09), rot=(-2, 0, 0)), 'head': (2, 0, -10), **legs(4)}, 90: {}}, wave=beat(90, 6) + [bob], loop=True)
 ATT, HIT = 62, 30
 RISE = {'body': dict(loc=(0, .45, .62), rot=(-14, 0, 0)), 'head': (16, 0, -4), **curl(8), **flap(16), **legs(14)}
-AIM = {'body': dict(loc=(0, -.30, .80), rot=(-34, 0, 0)), 'head': (34, 0, -4), **curl(-40, -14), **flap(20, 14), **legs(20)}
-STAB = {'body': dict(loc=(0, -1.85, .12), rot=(-52, 0, 0)), 'head': (46, 0, -4), **curl(-44, -28), **flap(-6, 26), **legs(24)}
-HELD = {**STAB, 'body': dict(loc=(0, -1.90, .08), rot=(-54, 0, 0))}
+AIM = {'body': dict(loc=(0, -.30, .80), rot=(-22, 0, 0)), 'head': (34, 0, -4), **curl(-14, 0), **flap(20, 14), **legs(20)}
+STAB = {'body': dict(loc=(0, -1.85, -.15), rot=(-34, 0, 0)), 'head': (46, 0, -4), **curl(-8, 0), **flap(-6, 26), **legs(24)}
+HELD = {**STAB, 'body': dict(loc=(0, -1.90, -.20), rot=(-36, 0, 0))}
 AWAY = {'body': dict(loc=(0, -.70, .55), rot=(6, 0, 0)), 'head': (0, 0, 0), **curl(2), **flap(10)}
 fx = {}; HP = A(0, -3.35, 1.10)
 for i in range(3):
@@ -99,14 +103,14 @@ for i in range(2):
     show(fx, f'fx_grain{i}', (HIT, .3, to(HP)), (HIT + 7, 1.4, to(HP + A(0, 0, .15))), (HIT + 15, 1.8, to(HP - A(0, 0, .25))), (HIT + 19, .05, to(HP - A(0, 0, .7))))
 m.clip('attack', ATT, merged({11: RISE, 14: RISE, 22: AIM, HIT: STAB, HIT + 8: HELD, 50: AWAY}, fx), wave=beat(ATT, 5), hit=HIT)
 DEF, GA, GB = 60, 12, 45
-FOLD = {'body': dict(loc=(0, .12, -.10), rot=(4, 0, 0)), 'head': (-4, 0, 0), **curl(6), **both('wa1', 0, 22, -74), **both('wa2', 0, 8, -32), **both('wb1', 0, 30, -58), **both('wb2', 0, 8, -20), **legs(-12)}
-FOL2 = {**FOLD, 'body': dict(loc=(0, .34, -.14), rot=(6, 0, 0))}
+FOLD = {'body': dict(loc=(0, .12, .06), rot=(4, 0, 0)), 'head': (-4, 0, 0), **curl(6), **both('wa1', 0, 26, -74), **both('wa2', 0, 8, -32), **both('wb1', 0, 30, -58), **both('wb2', 0, 8, -20), **legs(-12)}
+FOL2 = {**FOLD, 'body': dict(loc=(0, .34, .04), rot=(6, 0, 0))}
 fx = {}; SPT = A(0, -1.75, 1.75)
 show(fx, 'fx_sun', (GA - 2, .2, to(SPT)), (GA + 5, 1.0, to(SPT)), (GB - 2, 1.05, to(SPT)), (GB + 6, 1.35, to(SPT)), (GB + 7, .03, to(SPT)))
 show(fx, 'fx_wave1', (8, .5, to((0, 0, .02))), (13, 1.1, to((0, 0, .02))), (21, (1.6, 1.6, .5), to((0, 0, .02))), (25, (1.8, 1.8, .03), to((0, 0, .02))))
 m.clip('defend', DEF, merged({GA: FOLD, 27: FOLD, 30: FOL2, 37: FOLD, GB: FOLD}, fx), guard=(GA, GB))
 SUM = 64
-SLEEP = {'body': dict(loc=(0, .0, -.62), rot=(10, 0, 0)), 'head': (22, 0, -6), **curl(-22, -8), **both('wa1', 0, 44, 40), **both('wb1', 0, 44, 30), **legs(-26)}
+SLEEP = {'body': dict(loc=(0, .0, -.45), rot=(10, 0, 0)), 'head': (22, 0, -6), **curl(-22, -8), **both('wa1', 0, 44, 40), **both('wb1', 0, 44, 30), **legs(-26)}
 SOAR = {'body': dict(loc=(0, .0, .40), rot=(-14, 0, 0)), 'head': (14, 0, -6), **curl(4), **flap(18), **legs(8)}
 fx = {}
 for i in range(2):
@@ -114,4 +118,4 @@ for i in range(2):
 m.clip('summon', SUM, merged({0: SLEEP, 13: SLEEP, 34: SOAR, 46: SOAR}, fx), wave=beat(SUM, 5))
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='attack', frame=22, yaw=44, pitch=3, zoom=1.08), ao=0 if '--draft' in sys.argv else .5)
+    m.finish(card=dict(clip='attack', frame=17, yaw=34, pitch=-8, zoom=1.16), ao=0 if '--draft' in sys.argv else .5)

@@ -50,7 +50,9 @@ def hide(t):
 m.along(g.brush(hide))
 P, F = way.at(0.)
 F0 = np.array(F)
-m.put_head(P, F, 'body', K, horns=1.1, pale=True)
+m.put_head(P, F, 'body', K, pale=True, wears='crown')
+lames(m, way, rad, .16, 3, .62, size=1.7)
+seam(m, way, rad, L, 4, PI, .85, 1.5)
 pair_fins(m, way, 1.00, 1.55, r, thick=.034)
 blade(m, way, L - .12, 1.45)
 
@@ -69,7 +71,7 @@ ball_ = ball(Rb, 28, 18).use('glow:' + MINT, 180).brush(ember)
 ball_.p0 = ball_.v.copy()
 m.add(ball_.move(*HEART), 'heart')
 
-m.stance({'jaw': (9, 0, 0)})
+m.stance({'jaw': (0, 0, 0)})
 AT = m.spines['s'][1]
 
 
@@ -88,7 +90,7 @@ def idle(f, L=120):
     x = f / L
     k = pose(.24 * math.sin(TAU * x), x)
     k['body'] = dict(loc=(0, 0, .07 * math.sin(TAU * x - .8)))
-    k['jaw'] = (2 - 2 * math.cos(TAU * x), 0, 0)
+    k['jaw'] = (.8 - .8 * math.cos(TAU * x), 0, 0)
     twist(k, 'head', (-3 * math.sin(TAU * x), 0, 4 * math.sin(TAU * x)))
     return k | both('fin', 0, 9 * math.sin(TAU * x - .6), 0) | both('ear', 0, 0, 5 * math.sin(TAU * x)) | {'blade': (0, 0, 13 * math.sin(TAU * x - 1.5))}
 
@@ -128,4 +130,4 @@ m.bake('defend', defend, 64, 3, guard=(13, 46), fx=[dict(bone='fx_guard', start=
 m.bake('summon', summon, 80, 2)
 
 if __name__ == '__main__':
-    m.finish(ao=.30, card=dict(clip='attack', frame=26, yaw=34, pitch=34, zoom=1.2))
+    m.finish(ao=.30, card=dict(clip='attack', frame=26, yaw=30, pitch=20, zoom=1.28, fov=38))

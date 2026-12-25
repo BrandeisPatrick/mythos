@@ -51,6 +51,13 @@ Same slug, level, ATK, DEF and card text. Where the subject changes so much that
 **Hero.** *Cover:* `aurorin`, `lancerin`. The forms need seven different outlines and seven different stances; armour larger and bolder with every level; same mask and heart.
 **Pixel.** *Cover:* `draxelor`, `cubolossus`: keep. `pinxel`: readable claw. `lupixel`, `voxalier`, `tesserax`, `gelbit`, `rotorix`: stronger brow and pose, more light.
 
+## Order, changed by the owner (25 December, 13:50 UTC)
+> Calibrate a judge that agrees with my taste, and then we scale.
+
+- **Puppet, Kitchen, Racer, Candy, Undead** build their two cover monsters, push, and then wait.
+- **All other decks** only do step 1 and the outlines: one picture `blender/decks/<deck>_ideas.webp` (at most 200 KB) with three black outlines and one small colour sketch for each of the two cover monsters and one outline for every other monster that is to change. Push it, report in one line, then wait. **Build nothing yet.**
+- When the judge agrees with the owner, the coordinating session sends its rules (`_JUDGE.md`) and the word to go on.
+
 ## Work
 1. `git fetch` the branch, read `_DUEL.md` (it may arrive a few minutes after this file: begin with the "before" picture and the outlines, fetch again before you build), this file, your deck's sheet. Make a picture of your deck as it is now ("before").
 2. **First the two cover monsters**: outlines in black first, three different ones for each, choose the strongest. Build, look, correct, push at once, report with one line.

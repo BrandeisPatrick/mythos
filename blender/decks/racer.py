@@ -405,12 +405,61 @@ def sweep(r0, r1, a0, a1, c0, c1, alpha=.8, seg=36):
     return Geo(np.vstack(v), f, np.vstack(col), mat='fx', sharp=180)
 
 
+# ================================================================ second generation: machines with the build of a beast, no cartoon faces
+INK, INK1 = '#0d0f13', '#343a45'                                                 # graphite: the body under the armour
+
+
+def creased(pts, r=.03):
+    """A cross-section with crisp, slightly rounded corners: every inner corner becomes two points. Use with shell(..., res=1)."""
+    p = [A(*q) for q in pts]
+    out = [p[0]]
+    for a, b, c in zip(p[:-2], p[1:-1], p[2:]):
+        for e in (a, c):
+            d = e - b; L = np.linalg.norm(d)
+            out.append(b + d / max(L, 1e-9) * min(r, L * .32))
+    return [tuple(q) for q in out + [p[-1]]]
+
+
+def dense(outline, step=.09):
+    """More points on straight edges, so that a plate follows a curved body and keeps its corners."""
+    o = np.asarray(outline, float); out = []
+    for a, b in zip(o, np.roll(o, -1, 0)):
+        n = max(1, int(round(np.linalg.norm(b - a) / step)))
+        out += [tuple(a + (b - a) * k / n) for k in range(n)]
+    return out
+
+
+def graphite(t, lo=INK, hi=INK1):
+    """Dark satin body: nearly black below, a cool shoulder of light above, a thin light edge."""
+    n = t.n[:, 2]
+    t.paint(t.ramp(n * .5 + .5, [(0, '#08090c'), (.45, lo), (.78, '#23282f'), (1, hi)]))
+    t.light(.16, smoothstep(np.abs(n - .55), .18, .0), '#a8b8d0')
+    return t.shade(.6, smoothstep(t.hollow, .15, .8), '#050a14')
+
+
+def shellcoat(t, k=None, deep=LIME0):
+    """Armour lacquer with three values: k 0..1 runs from the shaded to the lit end of a plate (default: upwards)."""
+    v = np.clip(t.n[:, 2] * .42 + .50, 0, 1) if k is None else np.clip(k * .62 + t.n[:, 2] * .28 + .10, 0, 1)
+    t.paint(t.ramp(v, [(0, '#2c4506'), (.28, '#6d8f0c'), (.58, LIME), (.86, '#dcf552'), (1, '#f3ffa0')]))
+    t.shade(.6, smoothstep(t.hollow, .15, .8), '#1c4a1a')
+    return t
+
+
+SHIELD = [(0, 1.22), (.62, .78), (1.0, .05), (.80, -.62), (.32, -.95), (-.32, -.95), (-.80, -.62), (-1.0, .05), (-.62, .78)]     # section of a limb: a ridge in front, flat flanks
+CHROME = [(0, '#3c434e'), (.35, '#7f8a96'), (.62, '#dfe5ea'), (.75, '#ffffff'), (1, '#b8c4d0')]
+
+
+def chrome(t):
+    t.paint(t.ramp(t.n[:, 2] * .5 + .5, CHROME))
+    return t.shade(.5, t.hollow, '#20283a')
+
+
 # ================================================================ the car
 SPOTS = {'FL': (1, 0), 'FR': (-1, 0), 'RL': (1, 1), 'RR': (-1, 1)}
 
 
 class Car(Monster):
-    def __init__(s, slug, name, yf, yr, track, R, wide, pitch=8, rise=0., head=None, number='7', lore='', hip=None, knee=(.16, .16), paw=(0, 0, 0), fly=False, hoof=False, info_h=None, skew=(0, 0, 0), **info):
+    def __init__(s, slug, name, yf, yr, track, R, wide, pitch=8, rise=0., head=None, number='7', lore='', hip=None, knee=(.16, .16), paw=(0, 0, 0), fly=False, hoof=False, info_h=None, skew=(0, 0, 0), skew2=(0, 0, 0), **info):
         """yf, yr: axles; track, R, wide: (front, rear) half track, wheel radius, tyre width; pitch, rise: the posture on the hind wheels.
         paw: how far the front wheels are lifted in the posture (out, along, up), like fists.
         hip: ((x, y, z), (x, y, z)) where front and rear legs leave the body, in the flat frame."""
@@ -433,6 +482,8 @@ class Car(Monster):
             h = A(q * track[k], (yf, yr)[k], height[k]) + (A(q * paw[0], paw[1], paw[2]) if k == 0 else 0)
             if n == 'FR':
                 h = h + A(*skew)
+            if n == 'RL':
+                h = h + A(*skew2)
             if fly:
                 h = P(*h)
             hp = A(*(hip[k] if hip else (track[k] - wide[k] / 2 - .16, (yf + .42, yr - .42)[k], R[k] + .16)))
@@ -607,6 +658,58 @@ class Car(Monster):
             V = View(t, np.abs(t.p[:, a]), t.p[:, b], smoothstep(n, .05, .2))
             k = V.poly(spline(np.vstack([o, o[:1]]), 5)[:-1], grow) * t.soft(back - t.p[:, 1], .02)
             t.paint(col, k).raise_(-.006, k)
+
+    def slit(s, body, outline, frm=(0, -1, 0), bone='head', plane=(0, 2), lift=.006, col='#ffb03a'):
+        """An eye of the second generation: a narrow slit of light in a black socket, no pupil. Put a hard brow over it."""
+        L = s.patch(body, dense(outline, .05), frm, lift, .012, rings=2, res=1, sink=.03)
+        o = np.asarray(outline, float)
+        s.sockets.append((o, plane, float(L.v[:, 1].max()) + .10))
+        a, b = plane; lo, hi = o.min(0), o.max(0)
+
+        def light_(t):
+            V = View(t, np.abs(t.p[:, a]), t.p[:, b], np.ones(len(t.p)))
+            d = _away(V.u, V.v, [np.vstack([o, o[:1]])]) / max((hi[1] - lo[1]) * .30, 1e-3)
+            t.paint(t.ramp(d, [(0, '#ff5a12'), (.45, col), (1, '#fff3cc')]))
+        s.put(L, bone, paint=light_, mirror=True, mat='glow:' + col)
+
+    def pad(s, body, outline, frm=(0, 0, 1), lift=.05, dome=.03, bones=None, bone=None, paint=None, mirror=True, trim=.022, col='lime', edge=CYAN, rings=3, sink=.03):
+        """A raised plate of armour that follows the body below it, with one painted trim line along its rim.
+        outline as in patch(): from above (x, y), from the left (y, z), from the front (x, z)."""
+        g = s.patch(body, dense(outline), frm, lift, dome, rings=rings, res=1, sink=sink, steep=2.5)
+        ax = int(np.argmax(np.abs(frm))); u, v = [k for k in range(3) if k != ax]
+        o = np.asarray(outline, float); lo, hi = o[:, 1].min(), o[:, 1].max()
+
+        def fn(t):
+            V = View(t, np.abs(t.p[:, u]) if (u == 0 and mirror) else t.p[:, u], t.p[:, v], np.ones(len(t.p)))
+            if col == 'lime':
+                shellcoat(t)
+            elif col == 'white':
+                white(t, 1., 0)
+            else:
+                graphite(t)
+            if paint:
+                paint(t, V)
+            rim = 1 - V.poly(o, -trim * 1.9)
+            t.paint(BLACK, rim); t.paint(edge, (V.poly(o, -trim * .55) - V.poly(o, -trim * 1.5)).clip(0, 1))
+        return s.put(g, bone, bones, paint=fn, mirror=mirror, mat='bone')
+
+    def segment(s, name, p, r, up=(0, -1, 0), paint=None, section=SHIELD, res=4, mat='bone', posed=True, trim=(.10, .90), col='lime'):
+        """One armoured part of a limb along the points p (posed space, as s.legs gives them): r = (half width, half depth) at each point."""
+        g = tube(p, r, section=creased(list(section) + [section[0]], .16)[1:-1] if section is SHIELD else section, res=res, cap='round', up=up, sharp=180)
+        L = float(np.ptp(g.p0[:, 2])); z0 = float(g.p0[:, 2].min())
+
+        def fn(t):
+            k = (t.z - z0) / L
+            shellcoat(t, 1 - k) if col == 'lime' else graphite(t)
+            if paint:
+                paint(t, k)
+            e = np.maximum(t.soft(trim[0] - k, .01), t.soft(k - trim[1], .01))
+            graphite_ = t.col.copy(); graphite(t); g_ = t.col; t.col = graphite_ * (1 - e[:, None]) + g_ * e[:, None]
+            t.paint(CYAN, t.band(k * L, trim[0] * L, .022) + t.band(k * L, trim[1] * L, .022))
+        g.use(mat).surface('smooth')
+        if mat == 'bone':
+            g.tile('leather', plain=True)
+        return s.add(g.brush(fn), name)
 
     def teeth(s, line, n, h, w, down=True, bone='head', lean=0., bend=.0, big=None):
         """A row of rounded tusks along a lip: line [(x, y, z), ...] over both halves, in the flat frame. One mesh."""
