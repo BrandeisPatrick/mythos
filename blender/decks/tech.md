@@ -24,13 +24,17 @@ A part turns round the middle of its ring, so limbs swing without joints; feet b
 | Slug | Machine | Level, ATK / DEF | Outline | Job |
 | --- | --- | --- | --- | --- |
 | lodegar | hound | 4, 1800 / 1200 | dog, tail of beads | bites with a head that flies ahead |
-| medusync | jellyfish | 3, 1100 / 1900 | bell over rings, floating threads | holds |
+| medusync | **new** whole deep-sea jellyfish of dark steel, no face | 3, 1100 / 1900 | ribbed bell with a hem of light, twelve long threads, four ruffled arms | opens like a flower and fires from its heart |
 | coilopter | beetle | 4, 1600 / 1700 | round, wing cases wide open | lifts and rams |
 | palmagon | hand | 4, 1900 / 1000 | an open hand, seven parts | grips from afar |
 | solenake | snake | 3, 1400 / 1300 | S of beads, hood of two plates | whips |
 | repulsar | gorilla | 6, 2600 / 2000 | hunched giant, fists far in front | shoots its fists |
 | fluxara | manta | 5, 2200 / 1900 | broad wing in slices | glides, sends a wave |
 | polarion | dragon, on the card Axivorn | 8, 3000 / 2600 | open rings, two fans of blades, long neck and tail | the ace |
-| omnistar | Monadron, the fusion | 7, 3000 / 2500 | centaur, fists far ahead, a star of six blades behind the back | lodegar and repulsar pulled into one another by a second core |
+| omnistar | **new** Monadron, an orbital rail cannon, no face, no limbs | 7, 3000 / 2500 | two rails four metres long, a gyro ring, a caged reactor, four radiators | charges ring by ring and fires |
 
 Meant to replace, once all eight stand: bulwarq, apix, falkrin, voltlynx, ronix, arachnode, kaizuro, nullblade, ignis07, tyrannode. Nothing is removed by this deck.
+
+## Whole machines (25 December, after the owner's word in `_JUDGE.md`)
+One thing, completely: no loose floating parts, no face on a machine. `fluxara` stays as it is; the covers `omnistar` and `medusync` set the way for the rest. Dark steel (`steel`, `groove`, `bolts` in `tech.py`, class `Whole`), few ivory panels,
+blue light only where the force comes from. Everything older in `tech.py` is unchanged, so that `fluxara` can be built again exactly as it was.

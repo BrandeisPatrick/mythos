@@ -146,7 +146,7 @@ for i in range(3):
 m.play('attack', 74, K, fxk={'ray': {26: 0, 31: (.6, 1, .6), 38: (1, 1, 1), 46: (.02, 1, .02), 47: 0}, 'hit': {29: 0, 36: 1, 48: 1.2, 58: 0}}, wave=[{**w_, 'amp': 5} for w_ in sway], light={23: 1.5, 30: 1.1}, hit=31)
 m.play('defend', 60, {9: add_pose({'rig': dict(loc=(0, .05, -.10))}, pump(1.1), flare(-16)), 18: add_pose({'rig': dict(loc=(0, .05, -.12))}, pump(1.), flare(-15)), 43: add_pose({'rig': dict(loc=(0, .05, -.10))}, pump(1.), flare(-15))},
        fxk={'shield': {4: 0, 11: 1.03, 15: 1., 28: 1.015, 41: 1., 48: 0}}, guard=(9, 43), wave=[{**w_, 'amp': 4} for w_ in sway])
-lie = add_pose({'rig': dict(loc=(0, .1, -1.40), rot=(7, -5, 0))}, pump(-.8), flare(84, .95))
+lie = add_pose({'rig': dict(loc=(0, .1, -1.40), rot=(7, -5, 0))}, pump(-.8), flare(48, 1.75))
 m.play('summon', 62, {0: add_pose({'rig': dict(loc=(0, .5, 1.5), rot=(-10, 0, 0))}, pump(1.), flare(-14)), 16: add_pose({'rig': dict(loc=(0, .3, .70))}, pump(-.8), flare(26)), 30: add_pose({'rig': dict(loc=(0, .1, .10))}, pump(.9), flare(-8)),
                       44: add_pose({'rig': dict(loc=(0, 0, .16))}, pump(-.4), flare(10))}, wave=[{**w_, 'amp': 6} for w_ in sway], light={0: .4, 16: 1.4})
 m.play('defeat', 46, {0: {}, 10: add_pose({'rig': dict(loc=(0, 0, .12))}, pump(.6)), 28: lie, 33: add_pose({'rig': dict(loc=(0, 0, .04))}, lie), 38: lie, 46: lie}, light={10: 1., 24: 0, 46: 0})

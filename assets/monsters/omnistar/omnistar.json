@@ -3,7 +3,7 @@
   "name": "Monadron, the Unnumbered",
   "deck": "Tech",
   "attribute": "LIGHT",
-  "type": "Machine Warrior",
+  "type": "Machine",
   "accent": "#5fe4ff",
   "role": "fusion",
   "level": 7,
@@ -13,22 +13,22 @@
   "lore": "Two machines were ordered to destroy each other and refused. What stood there in the morning has never been given a number, for there will be no second.",
   "model": "omnistar.glb",
   "art": "omnistar_art.png",
-  "tris": 41088,
-  "bones": 64,
+  "tris": 30168,
+  "bones": 20,
   "size": [
-    2.72,
-    3.48,
-    4.35
+    3.44,
+    6.45,
+    2.62
   ],
   "min": [
-    -1.36,
-    -1.79,
-    0.0
+    -1.72,
+    -3.97,
+    0.73
   ],
   "max": [
-    1.36,
-    1.68,
-    4.35
+    1.72,
+    2.48,
+    3.36
   ],
   "clips": {
     "idle": {
@@ -36,16 +36,16 @@
       "loop": true
     },
     "attack": {
-      "seconds": 3.0,
+      "seconds": 2.8,
       "loop": false,
-      "hit": 1.033
+      "hit": 1.2
     },
     "defend": {
       "seconds": 2.133,
       "loop": false,
       "guard": [
         0.3,
-        1.433
+        1.5
       ]
     },
     "summon": {
@@ -53,7 +53,7 @@
       "loop": false
     },
     "defeat": {
-      "seconds": 1.467,
+      "seconds": 1.6,
       "loop": false
     }
   },
