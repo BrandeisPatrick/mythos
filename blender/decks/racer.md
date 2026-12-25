@@ -1,6 +1,7 @@
 # Racer: the team NOXARO, flying race cars of the future, every one alive
 
-**State on 25 December:** the **flying** fleet of the future is in the game (`racer.webp`). The steampunk sisters coppermane and brassara wait for the owner's choice (`racer_choice.webp`); the older wheeled cars are only in the history (460e3ed).
+**State on 25 December:** the flying fleet below is the standard. Its wheeled forerunners are in commit `070a173c`. Two steampunk sisters, coppermane and brassara,
+stay beside it as a second choice of the owner (`racer_choice.webp`, `racer_compare.webp`).
 
 **Building rule.** A car is an animal that flies low: lamps are eyes under a heavy lid, the radiator is a throat with embers, the bumper is a jaw. No wheels: lift
 rings with a turbine of light carry it. It crouches near the ground, nose up, jets behind. Bodies are one to three poured shells; stripes, gaps, vents, glass, weave
@@ -23,14 +24,12 @@ behind, because that is where the own player stands. A chequered band across the
 | No. | Slug | Class | Level | ATK / DEF | Read from above | Its job |
 | --- | --- | --- | --- | --- | --- | --- |
 | 3 | kartouche | hover kart | 3 | 1400 / 1500 | two turbines held up as fists | boxes |
-| 14 | gravelope | rally leaper | 4 | 1700 / 1400 | ringed horns, four legs with hooves of light | leaps |
+| 14 | gravelope | rally leaper | 4 | 1700 / 1400 | ringed horns, deep chest, slim waist, four long legs with hooves of light | leaps |
 | 7 | monopard | formula glider | 4 | 1900 / 800 | needle, two paws with claws of light, rosettes | slashes |
 | 5 | driftara | drift glider | 5 | 2200 / 1800 | two great rings that lean into the bend | whips with the tail |
 | 68 | quartermane | muscle flyer | 5 | 2300 / 1500 | mane of seven flame fins, one jet | bites |
 | 24 | endurion | endurance manta | 6 | 2300 / 2100 | broad beating wings, long tail | ranged: beams of light |
-| 90 | behemotor | flying fortress | 7 | 2600 / 2900 | four ring engines round a bare reactor, stacks as horns | wall and hammer |
+| 96 | behemotor | flying fortress | 7 | 2600 / 2900 | four ring engines round a bare reactor, stacks as horns | wall and hammer |
 | 8 | torquebull | hot rod | 8 | 3100 / 1900 | horns, V8 hump, turbine haunches, wings of light | charges |
-
-**Beside the fleet:** coppermane (68, level 5), a steampunk sister of quartermane, made so that the owner can compare the two directions (`racer_compare.webp`).
 
 driftara and torquebull keep slug, name and card and replace the old human figures.

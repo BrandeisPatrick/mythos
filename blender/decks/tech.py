@@ -1,0 +1,289 @@
+"""The shared workshop of the Tech deck: magnetic machines. Smooth parts of black glass and white ceramic that never touch; rings of light hold them. See tech.md.
+
+    M = Magnet('slug', 'Name, Title', level=4, ..., centre=(0, 0, 1))
+    M.part('chest', joint, middle)                       # a bone whose turning point lies in the gap, so that a part swings round its ring of light
+    M.put(pebble(path, radii), 'chest', art=glass(...))  # one smooth form
+    M.link('neck', at, along, R)                         # the ring in the gap, always lit; its light goes out in summon and fall
+    burst(k)                                             # a pose: every part flies k metres (times its weight) away from the one it belongs to
+
+A pebble's painter: t.z metres along it (below 0 and above L the round ends), t.x t.y across; a plate's (wing): t.x from its root, t.y chord, t.z side."""
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from starship import *
+from starship import Ship, rbox, way
+
+BLACK = [(-1, '#06070b'), (-.2, '#0e1219'), (.35, '#171d28'), (.75, '#222c3d'), (1, '#2c394e')]
+WHITE = [(-1, '#8f9cb8'), (-.35, '#bcc6d8'), (.2, '#e0e5ec'), (.65, '#f2f4f7'), (1, '#fbfcfd')]
+CYAN, CYAN_HI, CYAN_LO, INK = '#4fdcf7', '#c8f7ff', '#0f5f7e', '#15171c'
+LIGHT = 'glow:#5fe4ff'
+
+
+# ================================================================ forms
+def pebble(path, radii, sq=2.5, sides=28, res=6, cap='round', up=(0, 0, 1)):
+    """One smooth long form through the points; radii: (side, up) pairs or numbers. sq: 2 round, 3 and more a soft box."""
+    a = np.linspace(0, 2 * np.pi, sides, endpoint=False)
+    c, s = np.cos(a), np.sin(a)
+    sec = np.stack([np.sign(c) * np.abs(c) ** (2 / sq), np.sign(s) * np.abs(s) ** (2 / sq)], 1)
+    g = tube(path, radii, res=res, cap=cap, up=up, section=sec, sharp=180)
+    p = spline(np.asarray(path, float), res)
+    g.L = float(np.linalg.norm(np.diff(p, axis=0), axis=1).sum())
+    return g.use('bone').surface('smooth').paint(WHITE[3][1])
+
+
+def egg(r, at=(0, 0, 0), seg=28, rings=16, sq=2.):
+    """A ball or soft cushion (x, y, z radii) with its own coordinates (metres from its middle)."""
+    g = ball(1., seg, rings)
+    if sq != 2:
+        v = np.sign(g.v) * np.abs(g.v) ** (2 / sq)
+        g.v = v
+    g.v = g.v * A(*((r,) * 3 if np.isscalar(r) else r))
+    g.p0 = g.v.copy()
+    g.L = 0
+    return g.move(*at).use('bone').surface('smooth').paint(WHITE[3][1])
+
+
+def bead(r, half, at, d, seg=24, rings=16, sq=2.2, taper=0.):
+    """A round bead r thick and 2 * half long, its axis along d. Painter as a pebble's: t.z along it, g.L the middle part, the dishes begin beyond. taper: thinner towards the end."""
+    g = ball(1., seg, rings)
+    s = 1 - np.abs(g.v[:, 2]) ** sq
+    k = np.maximum(s, 0) ** (1 / sq) / np.maximum(np.hypot(g.v[:, 0], g.v[:, 1]), 1e-6)
+    g.v = np.stack([g.v[:, 0] * k * r, g.v[:, 1] * k * r, g.v[:, 2] * half], 1)
+    if taper:
+        g.v[:, :2] *= (1 - taper * (g.v[:, 2:] / half * .5 + .5))
+    g.p0 = g.v + A(0, 0, half * .72)
+    g.L = half * 1.44
+    return g.aim(at, d, (0, -1, 0) if abs(unit(d)[1]) < .9 else (0, 0, 1)).use('bone').surface('smooth').paint(WHITE[3][1])
+
+
+# ================================================================ paint
+def shine(t, k=1.):
+    """The studio lamp in the glass: a broad soft window on the shoulder with one crisp lower edge."""
+    n = t.n
+    w = smoothstep(n[:, 2], .50, .54) * (1 - smoothstep(n[:, 2], .60, .92)) * smoothstep(-n[:, 1] * .5 + np.abs(n[:, 0]), .05, .5)
+    t.light(.26 * k, w, '#9fdcff')
+
+
+def trace(t, a, b, pts, w=.014, on=1.):
+    """One line of circuit inlay with a pad at its end: a dark groove, the light in it."""
+    d = way(a, b, pts)
+    e = np.hypot(a - pts[-1][0], b - pts[-1][1])
+    d = np.minimum(d, np.maximum(np.abs(e - w * 1.7) - w * .2, 0))
+    m = t.soft(w * 1.25 - d) * on
+    t.paint(CYAN_LO, m * .85).raise_(-.004, m)
+    t.paint(CYAN, t.soft(w * .5 - d) * on)
+
+
+def circuit(t, a, b, s=.1, w=.014, on=1., side=1):
+    """A small bundle of three inlaid lines with 45 degree turns, s = its measure. It starts at (0, 0) and runs along b."""
+    trace(t, a, b, [(0, 0), (0, 3.4 * s)], w, on)
+    trace(t, a, b, [(side * .55 * s, 0), (side * .55 * s, 1.0 * s), (side * 1.25 * s, 1.7 * s), (side * 1.25 * s, 2.5 * s)], w, on)
+    trace(t, a, b, [(-side * .55 * s, 0), (-side * .55 * s, .6 * s), (-side * 1.15 * s, 1.2 * s), (-side * 1.15 * s, 1.6 * s)], w, on)
+
+
+def sockets(t, L, ends, r, dark=True):
+    """The faces that look into a gap: a black dish with one ring of light."""
+    q = np.hypot(t.x, t.y)
+    for e in ends:
+        d = -t.z if e == 0 else t.z - L
+        m = t.soft(d + .018)
+        t.paint(INK, m)
+        t.paint(CYAN, m * t.soft(r * .10 - np.abs(q - r * .58)))
+        t.paint(CYAN_HI, m * t.soft(r * .035 - np.abs(q - r * .58)))
+
+
+def glass(L=0, ends=(), r=.1, lines=None, extra=None, sheen=1.):
+    """Black glass. lines(t) -> draws its circuit; most of the form stays quiet and black."""
+    def fn(t):
+        t.paint(t.ramp(t.n[:, 2], BLACK))
+        t.shade(.4, t.hollow, '#101a3a')
+        shine(t, sheen)
+        if ends:
+            sockets(t, L, ends, r)
+        if lines:
+            lines(t)
+        if extra:
+            extra(t)
+    return fn
+
+
+def warn(t, a, b, s=.1, on=1.):
+    """The warning mark: three slanted bars, always in this order: long, long, short."""
+    for i, h in enumerate((1., 1., .55)):
+        x = a - (i - 1) * s * .52 - b * .45
+        t.paint(INK, t.soft(rbox(x, b + s * (1 - h) / 2, s * .26, s * h, s * .06)) * on)
+
+
+def ceramic(L=0, ends=(), r=.1, extra=None, crackle=None, size=.17):
+    """White ceramic. crackle(t) -> 0..1 where the glaze is crazed: few, large, soft lines, only at one end."""
+    def fn(t):
+        t.paint(t.ramp(t.n[:, 2], WHITE))
+        t.shade(.45, t.hollow, '#6a7cc0')
+        if crackle:
+            _, rim, k = t.cells(size, 5, jitter=.9)
+            m = t.soft((.045 - rim) * size, .004) * np.clip(crackle(t), 0, 1)
+            t.paint('#8ea4c4', m * .75).raise_(-.003, m)
+        if ends:
+            for e in ends:
+                d = t.z if e == 0 else L - t.z
+                t.paint(INK, t.soft(.045 - d)).raise_(-.004, t.soft(.045 - d))
+                t.paint(CYAN, t.soft(.009 - np.abs(d - .052)))
+            sockets(t, L, ends, r)
+        if extra:
+            extra(t)
+    return fn
+
+
+def mark(t, x, y, s, on=1., hot=True):
+    """The sign of the workshop, the same light on every machine: two arcs that face each other and a dot held between them. s = its width."""
+    q, a = np.hypot(x, y) / s, np.abs(np.degrees(np.arctan2(y, np.abs(x))))
+    arcs = t.soft((.055 - np.abs(q - .42)) * s) * t.soft((52 - a) * .01 * s)
+    dot = t.soft((.13 - q) * s)
+    for m, k in ((arcs, 1), (dot, 1)):
+        t.paint(CYAN if hot else INK, m * on)
+        t.raise_(.003, m * on)
+    if hot:
+        t.paint(CYAN_HI, t.soft((.02 - np.abs(q - .42)) * s) * t.soft((48 - a) * .01 * s) * on).paint(CYAN_HI, t.soft((.07 - q) * s) * on)
+
+
+top = lambda t: (-t.wx, -t.wy, smoothstep(t.n[:, 2], .15, .45))             # reads from behind, for whoever plays it
+
+
+# ================================================================ the machine
+def add_pose(*ps):
+    """Poses on top of each other: turns and ways add up, sizes multiply."""
+    out = {}
+    for p in ps:
+        for b, k in p.items():
+            k = dict(k) if isinstance(k, dict) else {'rot': tuple(k)}
+            o = out.setdefault(b, {})
+            for q in ('rot', 'loc'):
+                if q in k:
+                    o[q] = tuple(x + y for x, y in zip(o.get(q, (0, 0, 0)), k[q]))
+            if 'scale' in k:
+                o['scale'] = k['scale']
+    return out
+
+
+class Magnet(Monster):
+    beam, halo = Ship.beam, Ship.halo
+
+    def __init__(s, slug, name, centre=(0, 0, 1.), attribute='LIGHT', **kw):
+        super().__init__(slug, name, deck='Tech', attribute=attribute, type='Machine', accent='#5fe4ff', **kw)
+        s.c = A(*centre)
+        s.bone('root', (0, 0, 0), (0, 0, .25))
+        s.bone('rig', s.c, s.c + A(0, 0, .3), 'root')
+        s.par, s.links, s.weight = {}, {}, {}
+
+    def bubble(s, R, at=None, c='#8fe6ff'):
+        """The sphere of field lines, all in the light of the deck."""
+        k = len(s.parts)
+        Ship.bubble(s, R, at, c)
+        for g in s.parts[k + 1:]:
+            g.col[:, :3] = rgb('#c8f7ff')
+
+    def part(s, name, joint, middle, parent='rig', w=1., mirror=False):
+        """joint: the point in the gap it swings round; middle: its own middle; w: how far it flies in a burst."""
+        for q in ((1, -1) if mirror else (1,)):
+            n, f = (name if not mirror else name + ('.L' if q > 0 else '.R')), A(q, 1, 1)
+            p = parent if not parent.endswith('.L') or q > 0 else parent[:-2] + '.R'
+            s.bone(n, A(*joint) * f, A(*middle) * f, p)
+            s.par[n], s.weight[n] = p, w
+        return name + '.L' if mirror else name
+
+    def put(s, g, bone, mirror=False, art=None):
+        if art:
+            g.brush(art)
+        return s.add(g, bone, mirror=mirror)
+
+    def link(s, name, at, d, R, parent='rig', of=None, gap=.10, r=None, mirror=False, veil=.34):
+        """The ring of light in a gap, with a soft waist of light between the two parts. of: the part it leads to (it stretches with it)."""
+        for q in ((1, -1) if mirror else (1,)):
+            f = A(q, 1, 1)
+            p = parent if not parent.endswith('.L') or q > 0 else parent[:-2] + '.R'
+            b = 'fx_' + name + ('' if not mirror else '.L' if q > 0 else '.R')
+            a_, d_ = A(*at) * f, unit(A(*d) * f)
+            s.bone(b, a_, a_ + d_ * .2, p)
+            s.links[b] = (of if of is None or not of.endswith('.L') or q > 0 else of[:-2] + '.R')
+            s.add(ring(R, r or max(R * .085, .013), 28, 6, sharp=180).use(LIGHT).paint('#8cecff').aim(a_, d_), b)
+            if veil:
+                z = np.linspace(-1, 1, 5)
+                g = lathe([(R * (.62 + .22 * k * k), k * gap) for k in z], 20, 1, 180)
+                keep = [i for i, c in enumerate(g.f) if len(c) == 4]           # an open sleeve, no lids
+                g.f = [g.f[i] for i in keep]
+                g.paint(CYAN); g.col[:, 3] = veil * (1 - .5 * np.abs(g.v[:, 2] / gap))
+                s.add(g.use('fx').aim(a_, d_), b)
+
+    def eyes(s, at, d, size, tilt=18, parent='head', name='eye', mirror=True):
+        """Two flat slanted lights, flush in black glass."""
+        s.bone('fx_' + name, A(0, at[1], at[2]), A(0, at[1] - .1, at[2]), parent)
+        s.links['fx_' + name] = None
+        for q in ((1, -1) if mirror else (1,)):
+            g = egg((size, size * .22, size * .36), seg=18, rings=8).rot(0, tilt, 0)
+            g.aim(A(*at) * A(q if q > 0 else 1, 1, 1), (0, 0, 1), d) if q > 0 else None
+            if q < 0:
+                g = egg((size, size * .22, size * .36), seg=18, rings=8).rot(0, tilt, 0).aim(A(*at), (0, 0, 1), d).mirrored()
+            s.add(g.use(LIGHT).paint('#e6fcff'), 'fx_' + name)
+
+    # ---- poses
+    def burst(s, k, only=None, ring=1.25):
+        """Every part k metres (times its weight) further from the one it belongs to; the rings follow halfway and widen."""
+        out = {}
+        for n, p in s.par.items():
+            if only and not n.startswith(tuple(only)):
+                continue
+            a = s.bones[n][1] - (s.bones[p][1] if p in s.par else s.c)
+            d = unit(a) if np.linalg.norm(a) > 1e-3 else A(0, 0, 1)
+            out[n] = dict(loc=tuple(d * k * s.weight[n]))
+        for b, of in s.links.items():
+            if of in out:
+                out[b] = dict(loc=tuple(A(*out[of]['loc']) * .5), scale=1 + (ring - 1) * min(1, abs(k) * 3))
+        return out
+
+    def drop(s, seed=1, spread=.35):
+        """All light out: every part lies on the floor near the place under it, a little turned."""
+        rs, out, off = np.random.RandomState(seed), {}, {}
+        for n, p in s.par.items():
+            v = np.vstack([g.v for g in s.parts if g.w[1] == [n]] or [np.array([s.bones[n][1]])])
+            low = v[:, 2].min()
+            c = A(s.bones[n][1][0], s.bones[n][1][1], 0)
+            want = A(*(unit(c + 1e-3) * spread * s.weight[n])) * A(1, 1, 0) + A(0, 0, .03 - low)
+            up = off.get(p, A(0, 0, 0))
+            off[n] = want
+            out[n] = dict(loc=tuple(want - up))
+        for b in s.links:
+            out[b] = dict(scale=HID)
+        return out
+
+    # ---- clips: the light burns in all of them
+    def play(s, name, length, keys, fxk=None, light=None, start=None, **kw):
+        K = {f: add_pose(p) for f, p in keys.items()}
+        for b in s.links:
+            for f, v in ({0: 1., length: 1.} | (light or {})).items():
+                K.setdefault(f, {}).setdefault(b, {}).setdefault('scale', v or HID)
+            for f in K:                                                    # a keyed ring always knows its size
+                if b in K[f]:
+                    K[f][b].setdefault('scale', 1.)
+        for e, t in (fxk or {}).items():
+            for f, v in t.items():
+                K.setdefault(f, {})['fx_' + e] = dict(scale=v or HID)
+        s.clip(name, length, K, **kw)
+
+    def rest(s):
+        return {n: dict(loc=(0, 0, 0), rot=(0, 0, 0)) for n in s.par}
+
+    def rise(s, L=60, seed=1, lift=.0):
+        """summon: dark parts on the floor, the light comes on, they float up, too far apart, and snap together. And `fall`, the same the other way round."""
+        d, dark = s.drop(seed), {b: dict(scale=HID) for b in s.links}
+        far = s.burst(.20)
+        s.play('summon', L, {0: d, int(L * .16): add_pose(d), int(L * .52): add_pose(far, {'rig': dict(loc=(0, 0, .10 + lift))}),
+                             int(L * .64): add_pose(s.burst(.24), {'rig': dict(loc=(0, 0, .12 + lift))}),
+                             int(L * .74): add_pose(s.burst(-.025, ring=1.), {'rig': dict(loc=(0, 0, -.03))}), int(L * .86): s.burst(.012, ring=1.)},
+               light={0: 0, int(L * .16): 0, int(L * .30): .55})
+        F = 44
+        s.play('fall', F, {0: {}, 7: s.burst(.10), 15: add_pose(s.burst(.04), dark), 24: d, 27: add_pose(d, {n: dict(loc=(0, 0, .05)) for n in list(s.par)[:3]}), 31: d, F: d}, light={15: 0, F: 0})
+
+    def guard(s, L=58, pull=-.03, extra=None, **kw):
+        """defend: the parts close ranks, a calm sphere of field lines round them."""
+        c = add_pose(s.burst(pull, ring=1.), extra or {})
+        s.play('defend', L, {9: c, 18: c, 42: c}, fxk={'shield': {4: 0, 11: 1.03, 15: 1., 28: 1.015, 41: 1., 48: 0}}, guard=(9, 43), **kw)

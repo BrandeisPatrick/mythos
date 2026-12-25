@@ -62,6 +62,11 @@ def hood(t):
     star(t, t.wy - .04, t.wz - 1.49, .11, 0, '#ffe2a0', s)
     b = t.band(t.wz, 1.725, .040)
     t.paint(BRASS, b).raise_(.007, b)
+    top = smoothstep(t.n[:, 2], .75, .92) * t.soft(t.wz - 1.70)            # the roof is a piece of the night
+    e = rbox(t.wx, t.wy - .05, .84, .66, .07)
+    t.paint(t.ramp(t.wy, [(-.3, NIGHT_HI), (.4, NIGHT)]), top).paint(BRASS, top * t.soft(.040 - e)).raise_(.006, top * t.soft(.040 - e))
+    for x, y, q in ((-.28, -.10, .07), (.27, .04, .09), (.20, .27, .06), (-.31, .28, .06), (.05, -.08, .05)):
+        star(t, t.wx - x, t.wy - y, q, 0, '#ffe2a0', top)
 
 
 HOOD = [((.33, .25), 1.24), ((.37, .28), 1.28), ((.37, .28), 1.68), ((.42, .33), 1.71), ((.42, .33), 1.74), ((.32, .26), 1.78)]

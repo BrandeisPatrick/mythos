@@ -1,0 +1,60 @@
+{
+  "slug": "fluxara",
+  "name": "Fluxara, Manta of the Deep Field",
+  "deck": "Tech",
+  "attribute": "WATER",
+  "type": "Machine",
+  "accent": "#5fe4ff",
+  "level": 5,
+  "atk": 2200,
+  "defense": 1900,
+  "range": "ranged",
+  "lore": "When it passes overhead the instruments bow. The crew bows too, a little late, and pretends to be looking for a dropped screw.",
+  "model": "fluxara.glb",
+  "art": "fluxara_art.png",
+  "tris": 29704,
+  "bones": 46,
+  "size": [
+    3.46,
+    3.49,
+    0.59
+  ],
+  "min": [
+    -1.73,
+    -1.42,
+    0.97
+  ],
+  "max": [
+    1.73,
+    2.08,
+    1.57
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.467,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.467,
+      "loop": false,
+      "hit": 1.267
+    },
+    "defend": {
+      "seconds": 1.933,
+      "loop": false,
+      "guard": [
+        0.3,
+        1.433
+      ]
+    },
+    "summon": {
+      "seconds": 1.9,
+      "loop": false
+    },
+    "fall": {
+      "seconds": 1.467,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

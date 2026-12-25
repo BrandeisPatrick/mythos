@@ -1,4 +1,4 @@
-"""Loafric: a country loaf on two short legs. The baker's cut across the brow is the slit he looks out of; his shield is one slice of himself."""
+"""Loafric: a tin loaf as a knight. The cut end is his white face, the crust his mail, the split crown his helmet; his shield is the first slice."""
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
@@ -7,13 +7,12 @@ from kitchen import *
 m = Monster('loafric', 'Loafric, Shield of the First Oven', deck='Kitchen', role='normal', attribute='EARTH', type='Warrior', level=2,
             atk=700, defense=1700, accent='#ff6a4d', range='melee', reach=2.6,
             lore='He was the first loaf out of the first oven, and he gave the first slice to the hungry. He has carried the second one as a shield ever since.')
-HIP, FOOT, SH, EL, WR, H, S = (.20, .40), (.27, .155), (.44, .92), (.70, .80), (.96, .72), .150, .165
-ZC, HW = 1.13, .36                                                               # the cut: its height and half its width
+HIP, FOOT, SH, EL, WR, H, S = (.22, .38), (.28, .155), (.50, .92), (.72, .80), (.93, .74), .165, .175
 m.bone('root', (0, 0, 0), (0, 0, .2))
 m.bone('hips', (0, 0, .42), (0, 0, .65), 'root')
 m.bone('body', (0, 0, .65), (0, 0, 1.5), 'hips')
 biped(m, HIP, FOOT, SH, EL, WR)
-EY = np.array((.155, -.335, ZC - .015))
+EY = np.array((.165, -.345, 1.075))
 m.bone('lids', (0, EY[1], EY[2]), (0, EY[1], EY[2] + .1), 'body')
 m.mirror_bones()
 g = grip(WR, EL, H)
@@ -22,53 +21,60 @@ m.bone('fx_burst', (0, -2.2, .9), (0, -2.2, 1.2), 'root')
 m.bone('fx_ward', (0, -1.0, .95), (0, -1.0, 1.3), 'root')
 
 
-def cut_at(x, z):
-    """How deep one stands in the cut over the eyes: 0 outside, 1 in the middle; and metres across it, upwards."""
-    c = ZC + .035 - .55 * x * x
-    hh = .135 * np.sqrt(np.clip(1 - (x / HW) ** 2, 0, 1)) + 1e-4
-    return np.clip(1 - np.abs(z - c) / hh, 0, 1), z - c, hh
+# the body: a tin loaf with its heel cut off in front: white crumb face, crust round it, a split crown
+LW, LZ, LH = .47, .92, .60
+of = even(np.array(spline(np.array([(0, -LH), (.34, -LH), (.42, -LH * .93), (.43, -.30), (.425, .06), (.455, .20), (.52, .30), (.525, .43), (.44, .53), (.24, .59), (0, .615),
+                                    (-.24, .59), (-.44, .53), (-.525, .43), (-.52, .30), (-.455, .20), (-.425, .06), (-.43, -.30), (-.42, -LH * .93), (-.34, -LH), (0, -LH)]), 6))[:-1], 76)
+D0, D1 = -.34, .40                                                               # cut face in front, heel behind
 
 
-def loaf(v):
-    front = smoothstep(-v[:, 1], .05, .2)
-    k, d, hh = cut_at(v[:, 0], v[:, 2])
-    lip = np.exp(-((d - hh - .030) / .040) ** 2) * smoothstep(HW + .05 - np.abs(v[:, 0]), 0, .14)
-    n = v * (1, 1, 0) / (np.linalg.norm(v[:, :2], axis=1, keepdims=True) + 1e-6)
-    v -= n * (smoothstep(k, 0, .55) * .075 * front)[:, None]
-    v += n * (lip * .075 * front)[:, None]
-    return v
-
-
-body = tube([(0, .02, .30), (0, 0, .42), (0, 0, .68), (0, 0, .98), (0, .01, 1.24), (0, .03, 1.44), (0, .035, 1.505), (0, .04, 1.52)],
-            [(.27, .23), (.385, .325), (.445, .375), (.45, .38), (.405, .345), (.26, .23), (.13, .12), (0, 0)], 64, 6, sharp=180).warp(loaf)
+def loaf_():
+    pr = [(0, 0, -D0), (.5, 0, -D0), (.80, 0, -D0), (.95, 0, -D0), (1, -.004, -D0 - .012), (1, 0, -D0 - .035)] + [(1, .010 * math.sin(k * 9), -y) for k, y in enumerate(np.linspace(D0 + .10, D1 - .14, 6))]
+    pr += [(1, -.035, -D1 + .05), (1, -.09, -D1 + .012), (.72, -.03, -D1), (.35, 0, -D1), (0, 0, -D1)]
+    g = slab(of, pr).rot(90, 0, 0)                                                # z of the slab now looks to the front
+    top = smoothstep(g.v[:, 2], .30, .52)
+    x, y = g.v[:, 0], g.v[:, 1]
+    back = smoothstep(y, D0 + .05, D0 + .12)
+    g.v[:, 2] -= top * back * .085 * np.exp(-(x / .085) ** 2)                      # the split of the crown
+    g.v[:, 2] += top * back * .040 * np.exp(-((np.abs(x) - .17) / .07) ** 2)
+    return g.move(0, 0, LZ)
 
 
 def paint(t):
-    a = np.arctan2(t.wx, -t.wy)
-    up = np.clip((t.wz - .35) / 1.1, 0, 1) * 1.5 - .75 + t.n[:, 2] * .5
-    crust(t, up=up, bake=1.0)
-    back = smoothstep(t.n[:, 1], .1, .35)
-    for i, (z0, sl) in enumerate(((1.30, .34), (1.05, .34), (.80, .34))):          # three cuts slant over the back
-        w = .30 - .03 * i
-        d = (t.wz - z0 - sl * t.wx) * .95
-        score(t, d, .105 * np.sqrt(np.clip(1 - (t.wx / w) ** 2, .02, 1)), back * t.soft(w - np.abs(t.wx), .02), seed=5 + i)
-    k, d, hh = cut_at(t.wx, t.wz)
-    f = smoothstep(-t.n[:, 1], -.1, .1) * (t.wy < -.05)
-    inn = t.soft(k - .02, .02) * f
-    crumb(t, inn, size=.75)
-    t.shade(.55, inn * smoothstep(d / hh, .1, .9), '#a85a1c')                     # the lip throws its shadow on the crumb
-    lip = np.exp(-((d - hh - .036) / .034) ** 2) * f * t.soft(HW + .02 - np.abs(t.wx), .04)
-    t.paint('#8f4716', lip * .75).light(.35, np.exp(-((d - hh - .062) / .016) ** 2) * f * t.soft(HW - .04 - np.abs(t.wx), .05), '#ffd890')
-    sash(t, a * .43, t.wz, .585 + .05 * np.sin(a), .20, .067)
+    x, y, z = t.wx, t.wy, t.wz - LZ
+    q, _ = t._way(x, z, of, True, 1)
+    face = smoothstep(-t.n[:, 1], .6, .8) * t.soft(D0 + .06 - y, .01)
+    up = np.clip(z / .6 * .75 + t.n[:, 2] * .4, -1, 1)
+    crust(t, 1, 1.25, up=up, dust=.45)
+    e = t.noise(.10, 6, 2) * .018
+    sp = t.soft(.085 - np.abs(x + e), .008) * smoothstep(z, .38, .48) * (1 - face) * smoothstep(D1 + .02 - y, 0, .08)     # white crumb where the crown burst
+    crumb(t, sp, 7, .8)
+    t.shade(.35, sp * smoothstep(np.abs(x), .05, .0), '#c98a3c')
+    lip = t.band(np.abs(x + e), .110, .040, .008) * smoothstep(z, .36, .46) * (1 - face)
+    t.paint('#8f4716', lip).raise_(.012, lip)
+    for i, y0 in enumerate((-.14, .06, .26)):                                      # and three short cuts over each shoulder
+        for s_ in (-1, 1):
+            w = t.soft(np.abs(x) - .22, .02) * smoothstep(z, .02, .14) * (x * s_ > 0) * (1 - face)
+            score(t, (y - y0 - .10 * z) * 1., .075 * np.sqrt(np.clip(1 - ((z - .32) / .30) ** 2, .02, 1)), w, seed=4 + i)
+    # the cut face
+    t.paint(t.ramp(q, [(0, '#9c5420'), (.035, '#dc9a48'), (.070, '#ffe9bc'), (.12, '#fff6e2')]), face)
+    crumb(t, face * t.soft(q - .070, .012), 5, 1.0, '#fff6e2')
+    t.shade(.4, t.hollow, BURNT)
+    a = np.where(np.abs(t.n[:, 0]) > .6, y, x)
+    sash(t, a + .034, z, -.40 + .05 * np.sin(x * 5), .19, .067)
 
 
-m.add(satin(body, paint), 'body')
-m.add(knot(.105).rot(0, 0, 118).move(.355, .235, .60), 'body')
-eye(m, 'body', 'lids', EY, .100, (.02, -1, -.10), 24, skin_(ZC - .5, ZC + .2), open_=26)
+m.add(satin(loaf_(), paint), 'body')
+m.add(knot(.105).rot(0, 0, 90).move(LW - .02, .06, LZ - .36), 'body')
+EYL = lambda t: (crust(t, up=t.n[:, 2] * .6 + .2, dust=0), t.shade(.3, t.hollow, BURNT))
+eye(m, 'body', 'lids', EY, .118, (.03, -1, -.10), 24, EYL, open_=26)
+# the mouth is one firm line torn into the crumb, under a brow of crust
+br = tube([(-.36, D0 - .02, LZ + .315), (-.18, D0 - .075, LZ + .275), (0, D0 - .085, LZ + .250), (.18, D0 - .075, LZ + .275), (.36, D0 - .02, LZ + .315)], [.035, .058, .055, .058, .035], 12, 5, sharp=180)
+m.add(satin(br, lambda t: (crust(t, up=t.n[:, 2] * .7 + .1, bake=1.3, dust=.5), t.shade(.35, t.hollow, BURNT))), 'body')
 
-for pts, r, b in (([(HIP[0], 0, HIP[1] + .06), (HIP[0], 0, HIP[1]), (.235, -.03, .28), (FOOT[0], 0, FOOT[1])], [.13, .13, .105, .095], ('leg1.L', 'leg2.L')),
-                  ([(SH[0] - .10, 0, SH[1]), (SH[0], 0, SH[1]), (EL[0], .03, EL[1]), (WR[0], 0, WR[1])], [.10, .105, .085, .080], ('arm1.L', 'arm2.L'))):
-    m.add(satin(tube(pts, r, 18, 5, sharp=180), skin_(0, 1.1)), bones=list(b), power=6, mirror=True)
+for pts, r, b, fl in (([(HIP[0], 0, HIP[1] + .10), (HIP[0], 0, HIP[1]), (.25, -.03, .27), (FOOT[0], 0, FOOT[1])], [.16, .16, .14, .125], ('leg1.L', 'leg2.L'), .15),
+                      ([(SH[0] - .10, 0, SH[1]), (SH[0], 0, SH[1]), (EL[0], .03, EL[1]), (WR[0], 0, WR[1])], [.13, .145, .125, .110], ('arm1.L', 'arm2.L'), .20)):
+    m.add(satin(tube(pts, r, 14, 4, sharp=180), floury(0, fl, skin_(0, 1.1))), bones=list(b), power=6, mirror=True)
 for q in paw(S, 3, 1.75, 1.0):
     m.add(q.move(FOOT[0], 0, FOOT[1]), 'foot.L', mirror=True)
 d = np.subtract(WR, EL) / np.linalg.norm(np.subtract(WR, EL))
@@ -92,11 +98,11 @@ def slice_(t):
 
 sl = matt(sl, slice_).rot(90, 0, 0)
 m.add(sl.move(g[0], g[1] - .115, g[2] + .02), 'shield')
-crumbs(m, 'fx_burst', (0, -2.2, .9), 14, .75, .065)
+crumbs(m, 'fx_burst', (0, -2.2, .9), 12, .75, .065)
 napkin(m, 'fx_ward', (0, -1.0, .95), .80)
 
 # ---- moves
-F = lambda x=0., z=0.: ((0, 0, 1), (x, -1, z))
+F = lambda x=0., z=0.: ((0, .45 + z, 1), (x, -1, .45 + z))                         # it leans back: the crumb looks up at whoever watches
 B = dict(out=(.9, .5, -.5), hold=.4)
 m.stance(P(m, stand(m, {'hips': dict(loc=(0, 0, -.05), rot=(-3, 0, -16)), 'body': (0, 0, -4)}, (.31, -.13, .155), (-.30, .15, .155), (18, -26)),
            L=(.60, -.56, .64), R=(-.72, -.12, .60), shield=F(.22, .10), **B))
@@ -125,4 +131,4 @@ loose(m, 'defeat', 48, {8: {'hips': dict(loc=(0, .1, .02), rot=(-14, 0, 6)), 'sh
                         16: {'shield': dict(loc=(.1, -.15, -.1), rot=(50, 0, 20))}, 26: {'shield': dict(loc=(.1, -.2, -.1), rot=(70, 0, 30))}})
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='idle', frame=0, yaw=-24, pitch=6, zoom=1.35), soft=0)
+    m.finish(card=dict(clip='idle', frame=0, yaw=-24, pitch=6, zoom=1.15), soft=0)

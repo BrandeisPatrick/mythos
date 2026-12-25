@@ -6,7 +6,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from cake import *                                                               # forge, P, stand, fk, drape, drips, runs, fist, burst, sweep, land
 import brush as _B
-from forge import _stitch
+from forge import _stitch, _to_mesh
 
 CORAL, DEEP, LIGHT, CREAM, WINE = '#ff6a4d', '#d43a28', '#ff9d7e', '#fff2dc', '#8a1f2a'
 GOLD, BURNT, CRUMB, HONEY = '#dc9440', '#8a4318', '#ffedc8', '#f4bd68'
@@ -39,7 +39,12 @@ def skin_(lo=0., hi=1.2, belly=None, more=None, main=CORAL, deep=DEEP, light=LIG
     def fn(t):
         k = (t.wz - lo) / (hi - lo)
         t.paint(t.ramp(k + t.n[:, 2] * .22, [(-.2, deep), (.35, main), (.85, main), (1.25, light)]))
-        t.shade(.12, smoothstep(t.noise(.35, 4, 2), 0, .8), DEEP)
+        up = smoothstep(t.n[:, 2], -.35, .35)
+        r = smoothstep(t.noise(.22, 4, 3, on='w') + .35 * t.n[:, 2], .10, .42) * up                # roasted where the fire reached it, with a broken edge
+        t.paint('#d9682c', r * .72).paint('#b04a1c', smoothstep(t.noise(.22, 4, 3, on='w') + .35 * t.n[:, 2], .48, .85) * up * .7)
+        f, _ = t.spots(.10, .012, 7, on='w', vary=.7, jitter=.95)
+        f = f * smoothstep(t.noise(.3, 9, 1, on='w'), -.1, .4) * up
+        t.paint('#ffd9a8', f * .75).raise_(.004, f)
         b = belly(t) if belly else smoothstep(-t.n[:, 2], .45, .8) * .8
         t.paint(t.ramp(k, [(0, '#f3c9a4'), (.7, CREAM)]), b)
         if more:
@@ -274,11 +279,11 @@ def bun_low(o, h, res=4):
     return slab(o, np.vstack([[(0, 0, h), (.6, 0, h)], p, [(.5, 0, 0), (0, 0, 0)]]))
 
 
-def cutlet(o, h, soft=.45, res=3, wave=None):
+def cutlet(o, h, soft=.45, res=4, wave=None):
     """A layer with a round rim: patty, tomato slice, toast, cucumber."""
     r = h * soft
-    p = [(0, 0, h), (.5, 0, h), (.86, -r, h)] + [(1, -r + r * math.sin(a), h - r + r * math.cos(a)) for a in np.linspace(.15, 1.5, 4)]
-    p += [(1, -r + r * math.cos(a), r - r * math.sin(a)) for a in np.linspace(.07, 1.42, 4)] + [(.86, -r, 0), (.5, 0, 0), (0, 0, 0)]
+    p = [(0, 0, h), (.5, 0, h), (.86, -r, h)] + [(1, -r + r * math.sin(a), h - r + r * math.cos(a)) for a in np.linspace(.15, 1.5, res)]
+    p += [(1, -r + r * math.cos(a), r - r * math.sin(a)) for a in np.linspace(.07, 1.42, res)] + [(.86, -r, 0), (.5, 0, 0), (0, 0, 0)]
     return slab(o, p, wave)
 
 
@@ -344,7 +349,7 @@ def tomatoes(o_list, h=.09, n=5):
     """Slices of tomato as one part: [(x, y, r, tilt x, tilt y)...]."""
     gs = []
     for x, y, r, tx, ty in o_list:
-        g = cutlet(circle(r, 34), h, .5)
+        g = cutlet(circle(r, 26), h, .5, 3)
         q = g.p0.copy()
         g.rot(tx, ty, 0).move(x, y, 0)
         g.p0 = np.column_stack([q[:, 0] / r, q[:, 1] / r, q[:, 2]])
@@ -362,7 +367,77 @@ def tomatoes(o_list, h=.09, n=5):
     return wet(join(gs), fn)
 
 
+def carve(g, balls, voxel=.022, tris=5000, smooth=3):
+    """Round holes cut out of a part: balls = [(x, y, z, r)...]. Comes back as one even skin; its own coordinates are where it lies now."""
+    a = bpy.data.objects.new('a', _to_mesh(g))
+    bpy.context.collection.objects.link(a)
+    cut = []
+    for x, y, z, r in balls:
+        b = bpy.data.objects.new('b', _to_mesh(ball(r, 28, 18).move(x, y, z)))
+        bpy.context.collection.objects.link(b)
+        md = a.modifiers.new('cut', 'BOOLEAN')
+        md.operation, md.solver, md.object = 'DIFFERENCE', 'EXACT', b
+        cut.append(b)
+    me = bpy.data.meshes.new_from_object(a.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    out = Geo([tuple(v.co) for v in me.vertices], [tuple(p.vertices) for p in me.polygons], sharp=180)
+    for o in (a, *cut):
+        bpy.data.objects.remove(o)
+    return fuse([out], voxel, smooth, tris)
+
+
+def quad(m, front, back, r=(.12, .13, .11, .09), foot=.13, toes=3, turn=(6, 14), lo=0., hi=1., wide=1., long=1.45, paint=None):
+    """Four legs. front, back = (hip, knee, ankle) of the left side. Bones fleg1.L .. ffoot.L and bleg1.L .. bfoot.L, feet planted by ik (call plant() after the stance)."""
+    for p, pts in (('f', front), ('b', back)):
+        h, k, a = (np.asarray(q, float) for q in pts)
+        top = h + (h - k) * .25 + (-.10, 0, .02)
+        leg(m, [p + 'leg1.L', p + 'leg2.L'], [top, h, k, a], r, tuple(a), foot, p + 'foot.L', toes=toes, turn=turn[p == 'b'], wide=wide, long=long, paint=paint or skin_(lo, hi))
+
+
+def quad_bones(m, front, back, trunk='hips'):
+    for p, pts in (('f', front), ('b', back)):
+        m.chain(p + 'leg', pts, trunk if isinstance(trunk, str) else trunk[p], '.L')
+        a = np.asarray(pts[2], float)
+        m.bone(p + 'foot.L', a, a + (0, -.2, -a[2] * .6), p + 'leg2.L')
+
+
+FEET = ('fleg.L', 'fleg.R', 'bleg.L', 'bleg.R')
+
+
+def plant(m):
+    for k in FEET:
+        p, s = k[0], k[-2:]
+        m.ik(k, (p + 'leg1' + s, p + 'leg2' + s, p + 'foot' + s))
+
+
+def gallop(d, h, out, back=None):
+    """Steps for a dash of four feet: out = (off, land) of the bound forward by d, back = the same for the way home."""
+    r = {}
+    for k in FEET:
+        e = 0 if k[0] == 'f' else 2
+        a, b = out[0] + e, out[1] + (0 if k[0] == 'f' else 1)
+        t = {a: (0, 0, 0), (a + b) // 2: (0, -d * .55, h if k[0] == 'f' else h * 1.15), b: (0, -d, 0)}
+        if back:
+            c, f = back[0] + (2 if k[0] == 'f' else 0), back[1] + (2 if k[0] == 'f' else 0)
+            t.update({c: (0, -d, 0), (c + f) // 2: (0, -d * .5, h * .7), f: (0, 0, 0)})
+        r[k] = t
+    return r
+
+
 # ================================================================ limbs, cloth, eyes
+
+def floury(lo, hi, base=None):
+    """Skin for a limb on tube(): where it leaves the bread (its first centimetres, own z) it is baked and dusted with flour. lo, hi: from where to where."""
+    base = base or skin_(0, 1.2)
+
+    def fn(t):
+        base(t)
+        e = t.z + t.noise(.07, 5, 2) * .035
+        c = smoothstep(e, hi, lo)
+        t.paint(t.ramp(t.n[:, 2], [(-1, '#b5692c'), (1, '#e6a650')]), t.soft(hi - e, .015))
+        t.paint('#fff0d2', smoothstep(t.noise(.09, 8, 2), -.2, .5) * t.soft(hi - e, .02) * .7)
+        t.shade(.4, t.band(e, hi + .012, .024, .010), WINE).raise_(.010, t.soft(hi - e, .015))
+    return fn
+
 
 def paw(s=.16, toes=3, long=1.6, wide=1., lo=0., paint=None):
     """A broad foot: ankle at the origin, sole at z = -s, toes towards -Y. -> (foot, nails)"""
@@ -374,9 +449,9 @@ def paw(s=.16, toes=3, long=1.6, wide=1., lo=0., paint=None):
         y = -long + .22 * abs(i - (toes - 1) / 2) * 2 / max(toes - 1, 1)
         p.append(tube([(x * .5, -.2, -.45), (x * .95, y * .62, -.52), (x * 1.1, y + .3, -.68)], [.34, .40, .31], 12, 3))
         tips.append((x * 1.12, y + .16, -.66))
-    g = fuse(p, voxel=.085, smooth=5, tris=1000)
+    g = fuse(p, voxel=.085, smooth=5, tris=700)
     g.v[:, 2] = np.maximum(g.v[:, 2], -1.0)
-    nails = join([tube([(x, y + .12, z + .02), (x * 1.02, y - .06, z), (x * 1.05, y - .24, z - .16)], [.18, .20, .04], 10, 3) for x, y, z in tips])
+    nails = join([tube([(x, y + .12, z + .02), (x * 1.02, y - .06, z), (x * 1.05, y - .24, z - .16)], [.18, .20, .04], 8, 2) for x, y, z in tips])
     nails.v[:, 2] = np.maximum(nails.v[:, 2], -1.0)
     return satin(g.scale(s), paint or skin_(lo, lo + s * 5)), satin(nails.scale(s), lambda t: t.paint(t.ramp(t.n[:, 2], [(-1, '#e2b48c'), (.6, CREAM)])))
 
@@ -411,7 +486,7 @@ def closed(s=.13, paint=None):
 
 def leg(m, bones, pts, r, foot_at, s, foot_bone, mirror=True, paint=None, toes=3, turn=0., wide=1., long=1.6):
     """One limb from its points, with its foot."""
-    m.add(satin(tube(pts, r, 20, 6, sharp=180), paint or skin_(0, max(p[2] for p in pts))), bones=bones, power=5, mirror=mirror)
+    m.add(satin(tube(pts, r, 16, 4, sharp=180), paint or skin_(0, max(p[2] for p in pts))), bones=bones, power=5, mirror=mirror)
     for g in paw(s, toes, long, wide, paint=None):
         m.add(g.rot(0, 0, turn).move(*foot_at), foot_bone, mirror=mirror)
 
@@ -424,7 +499,7 @@ def knot(s=.12):
     return matt(join(gs), cloth(s * .55))
 
 
-def eye(m, bone, lids, at, r, look=(.12, -1, -.05), slant=22, lid=None, open_=34, mirror=True, iris='#8aa526', big=.66, seg=22):
+def eye(m, bone, lids, at, r, look=(.12, -1, -.05), slant=22, lid=None, open_=34, mirror=True, iris='#8aa526', big=.66, seg=18):
     """An eye that belongs to the body: at = middle of the left ball. The lid hangs over its upper part, lower at the inner end; it sits on the
     bone `lids`, whose head must lie on the line through both eyes, so that turning it by x shuts them (shut() below)."""
     d = np.array(look, float) / np.linalg.norm(look)
@@ -439,9 +514,9 @@ def eye(m, bone, lids, at, r, look=(.12, -1, -.05), slant=22, lid=None, open_=34
         e = d + np.array((-.24, 0, .34))
         e /= np.linalg.norm(e)
         t.paint('#ffffff', t.soft((.15 - np.arccos(np.clip(q @ e.astype(np.float32), -1, 1))) * r, .003))
-    m.add(wet(ball(r, seg, 14), ballp), bone, mirror=False) if not mirror else [m.add(q, bone) for q in _pair(wet(ball(r, seg, 14), ballp), at, d, ballp, r, seg)]
+    m.add(wet(ball(r, seg, 11), ballp), bone, mirror=False) if not mirror else [m.add(q, bone) for q in _pair(wet(ball(r, seg, 11), ballp), at, d, ballp, r, seg)]
     # the lid: a cap a little larger than the ball
-    R, n = r * 1.13, 9
+    R, n = r * 1.13, 7
     pr = [(R * math.sin(k), R * math.cos(k)) for k in np.linspace(0, math.radians(92), n)]
     pr += [(R * 1.05 * math.sin(math.radians(97)), R * 1.05 * math.cos(math.radians(97))), (r * 1.0 * math.sin(math.radians(98)), r * math.cos(math.radians(98)))]
     c = lathe(pr, seg)
@@ -462,7 +537,7 @@ def _pair(g, at, d, fn, r, seg):
     def other(t):
         t.p = t.p * f
         fn(t)
-    b = wet(ball(r, seg, 14), other).move(*(np.asarray(at) * f))
+    b = wet(ball(r, seg, 11), other).move(*(np.asarray(at) * f))
     return a, b
 
 
@@ -475,7 +550,7 @@ def shut(k=1., deg=62):
 
 def napkin(m, bone, at, R=1., pitch=0, n=4):
     """The ward of the family: a checked cloth held up like a shield, see-through, its corners rounded."""
-    N, v, f, col = 27, [], [], []
+    N, v, f, col = 20, [], [], []
     for i in range(N + 1):
         for j in range(N + 1):
             x, z = j / N * 2 - 1, i / N * 2 - 1
@@ -494,7 +569,7 @@ def napkin(m, bone, at, R=1., pitch=0, n=4):
 
 
 def crumbs(m, bone, at, n=14, R=.8, size=.06, colours=('#f4bd68', CREAM, CORAL), flat=.6, seed=3):
-    burst(m, bone, at, n, R, size, colours, flat, seed)
+    burst(m, bone, at, min(n, 18), R, size, colours, flat, seed)
 
 
 def shock(m, bone, at, R=1.2, w=.09, colour='#f4bd68'):

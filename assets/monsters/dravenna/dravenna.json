@@ -2,6 +2,7 @@
   "slug": "dravenna",
   "name": "Dravenna, Dragonscale Lancer",
   "deck": "Dragon",
+  "role": "medium",
   "attribute": "FIRE",
   "type": "Dragon",
   "level": 6,
@@ -9,26 +10,26 @@
   "defense": 1700,
   "accent": "#ff7a3a",
   "range": "melee",
-  "reach": 3.4,
+  "reach": 3.6,
   "lore": "She took the scales one by one from the wyrm that burned her city, and it was still alive when she asked for the last. The horns were a gift, she says, and does not say whose.",
   "model": "dravenna.glb",
   "art": "dravenna_art.png",
-  "tris": 167389,
-  "bones": 110,
+  "tris": 46428,
+  "bones": 58,
   "size": [
-    2.56,
-    1.33,
-    3.0
+    2.14,
+    1.1,
+    3.51
   ],
   "min": [
-    -1.36,
-    -0.73,
+    -1.22,
+    -0.61,
     0.0
   ],
   "max": [
-    1.2,
-    0.6,
-    3.0
+    0.92,
+    0.49,
+    3.52
   ],
   "clips": {
     "idle": {
@@ -36,20 +37,20 @@
       "loop": true
     },
     "attack": {
-      "seconds": 2.467,
+      "seconds": 2.133,
       "loop": false,
-      "hit": 1.133
+      "hit": 1.0
     },
     "defend": {
-      "seconds": 2.2,
+      "seconds": 2.133,
       "loop": false,
       "guard": [
-        0.5,
+        0.467,
         1.533
       ]
     },
     "summon": {
-      "seconds": 2.0,
+      "seconds": 2.2,
       "loop": false
     }
   },

@@ -1,0 +1,58 @@
+{
+  "slug": "blitzhorn",
+  "name": "Blitzhorn, Breaker of Lines",
+  "deck": "Sports",
+  "role": "medium",
+  "attribute": "EARTH",
+  "type": "Beast",
+  "level": 6,
+  "atk": 2500,
+  "defense": 1700,
+  "accent": "#f47b20",
+  "range": "melee",
+  "reach": 3.7,
+  "lore": "There was a line here once, painted white from end to end. He was told not to cross it. He has kept a piece of it on his horn.",
+  "model": "blitzhorn.glb",
+  "art": "blitzhorn_art.png",
+  "tris": 33672,
+  "bones": 23,
+  "size": [
+    1.84,
+    4.76,
+    2.09
+  ],
+  "min": [
+    -0.97,
+    -2.35,
+    0.0
+  ],
+  "max": [
+    0.86,
+    2.42,
+    2.1
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.533,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.2,
+      "loop": false,
+      "hit": 0.8
+    },
+    "defend": {
+      "seconds": 1.867,
+      "loop": false,
+      "guard": [
+        0.267,
+        1.4
+      ]
+    },
+    "summon": {
+      "seconds": 2.067,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

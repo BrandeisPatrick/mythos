@@ -6,7 +6,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from racer import *
 
-c = Car('behemotor', 'Behemotor, the Rolling Bastion', yf=-1.22, yr=1.42, track=(1.72, 1.86), R=(.62, .74), wide=(.3, .3), pitch=14, rise=.34, fly=True, info_h=(.86, .92), number='90',
+c = Car('behemotor', 'Behemotor, the Rolling Bastion', yf=-1.22, yr=1.42, track=(1.72, 1.86), R=(.62, .74), wide=(.3, .3), pitch=18, rise=.34, fly=True, info_h=(.86, .92), number='96',
         head=-1.1, hip=((1.0, -.95, .92), (1.1, 1.20, .92)), knee=(.20, .18), attribute='EARTH', level=7, atk=2600, defense=2900, reach=4.0,
         lore='Five tons that brake with water and corner with contempt. The marshals wave the yellow flag not for him, but for whatever stood in the bend.')
 
@@ -161,7 +161,7 @@ JET = [c.plasma('a', (.56, 2.34, .84), (0, 1, 0), 1.0, .17), c.plasma('b', (-.56
 
 # ---- the hump: a bare reactor on the bed, ribs over embers
 def core(t):
-    r = np.clip(1 - np.abs(t.x) / .55, 0, 1)
+    r = np.clip(1 - np.abs(t.x) / .80, 0, 1)
     t.paint(t.ramp(np.clip(r * .6 + smoothstep(t.n[:, 2], 0, 1) * .4, 0, 1), [(0, '#4a0f06'), (.5, '#e0480e'), (.85, '#ffa040'), (1, '#ffe0a0')]))
 
 
@@ -169,11 +169,11 @@ def ribs(t):
     t.paint(t.ramp(t.n[:, 2] * .5 + .5, [(0, '#14161a'), (.6, '#343942'), (1, '#8a939e')])); t.paint(LIME, t.band(np.abs(t.x), .30, .07) * smoothstep(t.n[:, 2], .3, .6))
 
 
-c.put(ball((.50, .80, .52), 26, 16, 180).move(0, .92, 1.24), 'hips', paint=core, mat='glow:' + EMBER)
+c.put(ball((.74, .98, .78), 28, 16, 180).move(0, .92, 1.22), 'hips', paint=core, mat='glow:' + EMBER)
 rb = None
-for y, w in ((.28, .74), (.60, .95), (.94, 1.0), (1.28, .95), (1.58, .74)):
+for y, w in ((.10, .66), (.50, .93), (.92, 1.0), (1.34, .93), (1.72, .66)):
     a = np.linspace(0, math.pi, 9)
-    g = tube([(.56 * w * math.cos(k), y + .10 * math.sin(k), 1.14 + .66 * w * math.sin(k)) for k in a], [(.085, .06)] * 9, 10, 2, sharp=180)
+    g = tube([(.82 * w * math.cos(k), y + .10 * math.sin(k), 1.12 + .92 * w * math.sin(k)) for k in a], [(.11, .075)] * 9, 10, 2, sharp=180)
     rb = g if rb is None else rb + g
 c.put(rb.use('metal'), 'hips', paint=ribs)
 c.effects(-4.4, R=.46, dust=8, wall=8, arc=2.3)

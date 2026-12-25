@@ -28,8 +28,10 @@ def drum(t):
     b = t.soft(y - .40) * t.soft(r - .7)
     t.paint(t.ramp(t.n[:, 2], [(-1, COPPER_LO), (0, COPPER), (1, COPPER_HI)]), b)
     k = t.soft(-.30 - y, .01)                                              # behind: rays that run in towards the key
+    slot = lambda g_: t.soft(rbox(t.x, y + .32, .20, 1.02, .09) + g_) * (t.z > .2)      # the slot in which the great wheel runs
     guilloche(t, t.x, t.z, k, 16, .11, .7, 2.0, .005)
     t.paint(BRASS, t.band(r, .665, .035) * k).raise_(.006, t.band(r, .665, .035) * k)
+    t.paint(BRASS, slot(.045)).raise_(.012, slot(.045)).paint('#120a30', slot(0)).raise_(-.03, slot(0))
 
 
 g = fresh(board(disc(PROF, 56, 2, 60), (0, 0, 0), (0, -1, 0)))
@@ -77,14 +79,13 @@ c.bone('bell.L', bp, bp + bn * .3, 'body')
 
 
 def bell(t):
-    copper(t)
     r, y = np.hypot(t.x, t.z), -t.y
+    t.paint(t.ramp(y, [(.0, '#9a5238'), (.12, COPPER), (.34, '#df8f68'), (.43, COPPER_HI)]))
+    for q in (.33, .19):                                                   # broad rings from the lathe
+        t.light(.20, t.band(r, q, .065, .006) * t.soft(y - .20)).raise_(.005, t.band(r, q, .065, .012) * t.soft(y - .20))
     b = t.band(y, .155, .05)
     t.paint(BRASS, b).raise_(.007, b)
     a = np.arctan2(t.x, t.z)
-    for q, w in ((.255, .018), (.335, .014)):
-        t.shade(.4, t.band(y, q, w), '#6a1a2a').raise_(-.005, t.band(y, q, w))
-    t.light(.35, t.band(y, .06, .025, .006))
     t.paint('#4a1a2c', t.soft(.035 - y) * t.soft(.40 - r))
 
 
@@ -97,7 +98,7 @@ g = tube([hp, hp + UP * .42], .026, 10, 1) + tube([hp + UP * .44 - A(.125, 0, 0)
 c.add(fresh(g).use('metal').surface('smooth').brush(steel), 'hammer')
 
 # ---------------------------------------------------------------- wheels: the bristles of the back, one on each flank; the key; a spring for a tail
-c.gear('ridge', at(0, .52, -.26), (1, 0, 0), .46, 16, up=UP, thick=.13, spokes=4, inlay=STEEL)
+c.gear('ridge', at(0, .70, -.32), (1, 0, 0), .46, 16, up=UP, thick=.13, spokes=4, inlay=STEEL)
 for q, s in ((1, 'l'), (-1, 'r')):
     n = unit(A(q * .80, 0, 0) + UP * .60)
     c.gear(s, C0 + n * .90 + N_ * .10 * 1, n, .30, 14, up=-N_, thick=.09, spokes=7 if False else 2 if False else 7, metal=brass, inlay=ENAMEL)

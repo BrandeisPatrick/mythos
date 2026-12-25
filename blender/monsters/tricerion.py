@@ -214,4 +214,4 @@ W = mo.clip('summon', SL, K)
 mo.clip('summon', SL, K, after=settle(m, tail, IDLE[0], SL), fx=[dict(bone='fx_dust0', start=DOWN - 1, peak=DOWN + 5, hold=DOWN + 6, end=DOWN + 16, loc=foot(W, 'fing.L', DOWN), scale=1.25), dict(bone='fx_dust1', start=DOWN - 1, peak=DOWN + 5, hold=DOWN + 6, end=DOWN + 16, loc=foot(W, 'fing.R', DOWN), scale=1.25)])
 
 if __name__ == '__main__':
-    dino.finish(m, clip='attack', frame=9, yaw=38, pitch=7, zoom=1.2)
+    dino.finish(m, clip='defend', frame=10, yaw=36, pitch=10, zoom=1.15)

@@ -7,12 +7,12 @@ from decks.hero import *
 m = Hero('galerin', 'Galerin, Swift Form', 'swift', H=2.15, level=5, atk=2300, defense=1500, reach=3.4,
          lore='The guards at the north gate swear that nobody passed. Then the banners turned, all at once, towards the south.')
 U = m.U
-m.body(hands=(150, 150), scarf=1.22, stretch=True)
+m.body(hands=(150, 150), scarf=1.12, stretch=True)
 TIP = ('#c9d8b0', '#f4ffe0', '#ffffff')
 
 # ---- the crest: one long blade from the brow, far out behind the head
 H0 = m.HC / U
-P = (np.array([(0, -.52, .22), (0, -.40, .52), (0, .04, .76), (0, .78, .80), (0, 1.75, 1.22)]) + H0) * U
+P = (np.array([(0, -.52, .22), (0, -.40, .52), (0, .04, .70), (0, .72, .62), (0, 1.55, .56)]) + H0) * U
 
 
 def crest_art(t, S):
@@ -32,7 +32,7 @@ for q, n in ((1, '.L'), (-1, '.R')):
     d = unit(el - wr); o = unit(A(q * .75, .30, .55) - d * (A(q * .75, .30, .55) @ d))
     P = np.array([wr + o * .20 - d * .10, wr + d * .55 + o * .34, el + o * .52 + d * .10, el + o * .78 + d * 1.05, el + o * 1.28 + d * 2.05])
     side = unit(np.cross(d, o))
-    g = blade(P * U, side * q, [(0, .05 * U), (.25, .30 * U), (.6, .36 * U), (1, .01 * U)], [(0, .05 * U), (.3, .10 * U), (.7, .06 * U), (1, .01 * U)], th=.05 * U, cup=.1, ridge=.06 * U, nu=8, nv=18, art=lacquer(m, both=True, tip=TIP, tw=.07))
+    g = blade(P * U, side * q, [(0, .08 * U), (.25, .44 * U), (.6, .54 * U), (1, .01 * U)], [(0, .05 * U), (.3, .10 * U), (.7, .06 * U), (1, .01 * U)], th=.05 * U, cup=.1, ridge=.06 * U, nu=8, nv=18, art=lacquer(m, both=True, tip=TIP, tw=.07))
     g.nrm = o
     m.shell_('ar_blade' + n, 'fore' + n, g, frm=A(q * 1.7, 1.0, .5) * m.H, away=side * q)
 
@@ -48,13 +48,26 @@ for q, n in ((1, '.L'), (-1, '.R')):
 
     def shin(u, v, n=n):
         au = np.abs(u); t0 = -.18 + .34 * au ** 1.1; t1 = 1.0 - .30 * au
-        return m.limb_('shin' + n, u * 1.9, t0 + (t1 - t0) * v, (.085 + .07 * np.exp(-((v - .04) / .12) ** 2)) * U)
+        return m.limb_('shin' + n, u * 3.05, t0 + (t1 - t0) * v, (.135 + .07 * np.exp(-((v - .04) / .12) ** 2)) * U)
     m.shell_('ar_heel' + n, 'shin' + n, slate(outward(shin, FRONT), 14, 14, .04 * U, lacquer(m, tw=.065), bevel=.07))
 
     # shoulders: one small shell, laid back like a wing case of wind
     c = m.P['shoulder'] * [q, 1, 1] / U
-    P = c + np.array([(-.10 * q, -.46, .16), (q * .20, -.16, .42), (q * .40, .34, .40), (q * .52, .95, .30)])
-    m.shell_('ar_sho' + n, 'upper' + n, blade(P * U, (q * .75, 0, 1), [(0, .06 * U), (.35, .36 * U), (.65, .28 * U), (1, .01 * U)], th=.05 * U, cup=.5, ridge=.05 * U, nu=8, nv=14, art=lacquer(m, both=True, tip=TIP, tw=.07)), frm=A(q * 1.6, .9, .8) * m.H, away=(q * .6, 0, 1))
+    P = c + np.array([(-.10 * q, -.46, .16), (q * .34, -.16, .44), (q * .78, .30, .46), (q * 1.30, .95, .52)])
+    m.shell_('ar_sho' + n, 'upper' + n, blade(P * U, (q * .75, 0, 1), [(0, .10 * U), (.35, .56 * U), (.65, .44 * U), (1, .01 * U)], th=.06 * U, cup=.5, ridge=.05 * U, nu=8, nv=14, art=lacquer(m, both=True, tip=TIP, tw=.07)), frm=A(q * 1.6, .9, .8) * m.H, away=(q * .6, 0, 1))
+# ---- the fin: one great lime shell from the nape to the waist, its keel standing up, its tip beyond the body
+yb = lambda z: m._chest(np.array([pi]), np.array([z]), 0.)[0] / U
+P = np.array([yb(134) + [0, .20, .10], yb(124) + [0, .30, 0], yb(112) + [0, .34, 0], yb(100) + [0, .72, -.10], yb(94) + [0, 1.55, -.42]])
+
+
+def fin_art(t, S):
+    for a in (.24, .44, .64):
+        cut(t, t.band(np.abs(S.x) * .55 - (S.z - a * S.L), 0, .035 * U) * t.soft(S.d - .20 * U), .007, .65)
+    e = emblem('swift', S.x / (.34 * U), -(S.z - .36 * S.L) / (.34 * U)) * .34 * U
+    t.paint(BLACK, t.soft(e + .06 * U)); t.paint(WHITE_L, t.soft(e))
+
+
+m.shell_('ar_fin', 'chest', blade(P * U, (0, 1, .25), [(0, .22 * U), (.22, .86 * U), (.45, .72 * U), (.70, .46 * U), (1, .01 * U)], th=.07 * U, cup=.30, ridge=.26 * U, nu=10, nv=20, art=lacquer(m, both=True, tip=TIP, tw=.09, art=fin_art)), frm=A(0, 1.9, .5) * m.H, away=(0, 1, .2))
 m.lines_(); m.hit_ring(R=.7, c=('#f2ffd0', '#b4de2e'))
 
 # ---- light: two arcs of wind for the cut, and the wall of wind of his guard
@@ -68,7 +81,7 @@ HANDS = ((1.25, .15, -.55), (-.62, -1.35, .12))
 
 
 def low(b=0.):
-    p = m.guardpose(b, .42, 1.30, 34, 15, hands=HANDS)
+    p = m.guardpose(b, .72, 1.45, 34, 13, hands=HANDS)
     return p
 
 
@@ -111,6 +124,6 @@ for i in range(3):
     show(K, f'fx_wind{i}', *ks)
 m.play('defend', 56, {GA: lee(), 27: lee(), 30: lee(2), 35: lee(), GB: lee()}, K, step=2, guard=(GA, GB))
 
-m.entrance(order=['ar_heel.L', 'ar_heel.R', 'ar_blade.L', 'ar_blade.R', 'ar_sho.L', 'ar_sho.R', 'ar_crest'], stag=3)
+m.entrance(order=['ar_heel.L', 'ar_heel.R', 'ar_blade.L', 'ar_blade.R', 'ar_sho.L', 'ar_sho.R', 'ar_fin', 'ar_crest'], stag=3)
 m.defeat()
 m.make(dict(clip='idle', frame=0, yaw=34, pitch=5, zoom=.98))

@@ -1,0 +1,60 @@
+{
+  "slug": "polarion",
+  "name": "Polarion, Dragon of Two Poles",
+  "deck": "Tech",
+  "attribute": "LIGHT",
+  "type": "Machine",
+  "accent": "#5fe4ff",
+  "level": 8,
+  "atk": 3000,
+  "defense": 2600,
+  "range": "ranged",
+  "lore": "The dock keeps a chart of the sky with a hole in the middle, where every compass on the station points. Once a year the hole looks back.",
+  "model": "polarion.glb",
+  "art": "polarion_art.png",
+  "tris": 48880,
+  "bones": 70,
+  "size": [
+    4.88,
+    4.85,
+    3.22
+  ],
+  "min": [
+    -2.44,
+    -2.4,
+    0.63
+  ],
+  "max": [
+    2.44,
+    2.45,
+    3.85
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 4.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 3.067,
+      "loop": false,
+      "hit": 1.4
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.3,
+        1.433
+      ]
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
+    },
+    "fall": {
+      "seconds": 1.467,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

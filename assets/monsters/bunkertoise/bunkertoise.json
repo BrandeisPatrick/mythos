@@ -18,11 +18,11 @@
   "lore": "Armies have broken their teeth on him and gone home fed. He closes the bun, waits until it is quiet, and walks on.",
   "model": "bunkertoise.glb",
   "art": "bunkertoise_art.png",
-  "tris": 46522,
+  "tris": 41164,
   "bones": 29,
   "size": [
     2.5,
-    3.42,
+    4.01,
     2.19
   ],
   "min": [
@@ -32,7 +32,7 @@
   ],
   "max": [
     1.26,
-    1.48,
+    2.08,
     2.15
   ],
   "clips": {
