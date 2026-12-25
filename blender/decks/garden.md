@@ -26,7 +26,7 @@ Everything else is painted by `garden.py`: veins, ribs, thorn stars, florets, ba
 | **taraxleon** | Dandelion (*Taraxacum officinale*, the lion's tooth) as a lion: clock of seeds, each a stalk with a star of hair, that flies away, leaves with teeth that point back, yellow flower on a hollow stalk | medium, melee | 5, 2200 / 1600 | seed white and yellow | extra, or for verdantis |
 | **girasolde** | Sunflower (*Helianthus annuus*) as a cobra, the flower is the hood: florets in two families of spirals, double ring of rays, heart-shaped leaves | medium, ranged | 5, 2200 / 1700 | gold | extra |
 | **snaptrix** | Venus flytrap (*Dionaea muscipula*): trap with interlocking teeth, red lobes with trigger hairs, winged leaf stalks | medium, ranged | 5, 2000 / 2300 | crimson | herself, new body |
-| **bambusar** | Moso bamboo (*Phyllostachys edulis*) as a stag: jointed canes with double nodes and white bloom, ends cut on the slant, husks, fans of narrow leaves | medium, melee | 6, 2400 / 1700 | straw and violet husks | mantissa |
+| **bambusar** | Moso bamboo (*Phyllostachys edulis*) as a stag: jointed canes with double nodes and white bloom, ends cut on the slant, antlers swept back, one great calm leaf over the back | medium, melee | 6, 2400 / 1700 | straw and violet husks | mantissa |
 | **cucurbaron** | Giant pumpkin (*Cucurbita maxima*): deep ribs, flared stalk, lobed leaves with silver patches, yellow bell flower | boss, melee | 7, 2700 / 2700 | orange | scarabront |
 | **sylvagrand** | Horse chestnut (*Aesculus hippocastanum*): plated bark, leaves of seven fingers, upright flower candles, the shiny nut | boss, ranged | 8, 2800 / 2900 | pink white, golden nut | himself, new body |
 

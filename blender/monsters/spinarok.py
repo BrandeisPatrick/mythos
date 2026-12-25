@@ -6,6 +6,8 @@ sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', q
 import dino
 from dino import *
 
+BARK, CHESTNUT, TAWNY = coat('#6a2408', '#ac4812', '#d6762c', '#ecb06e')
+
 m = Dino('spinarok', 'Spinarok, Tide Tyrant', role='ace', attribute='WATER', level=8, atk=3100, defense=1900, accent='#ff9a3a', range='melee', reach=5.1,
          lore='The shoal in his sail set out before there were kings. When it stands above the flood, the river halts to learn which way it is to run.')
 
@@ -60,7 +62,7 @@ def hide(t):
     h.pebbles(.070, b * (1 - smoothstep(h.b, .6, .8)) * .9, .004)
     # the crocodile's bars: broad, broken, low on the flank and tail
     m1 = h.stripes(.52, 122, .46, '#1c0c06', 9, .10, .06, b * smoothstep(h.s, .35, .6) * (h.s < 4.7), .5, start=26, amount=.88, limbs=smoothstep(t.wz, 1.15, 1.40) * (t.wy > -.1))
-    h.bosses([(30, .26, .058), (62, .30, .050)], '#b06d38', 5, .016, b * (h.s > .5) * (1 - smoothstep(h.s, 4.4, 4.9)) * (1 - m1 * .7), .6)
+    h.bosses([(30, .26, .058), (62, .30, .050)], TAWNY, 5, .016, b * (h.s > .5) * (1 - smoothstep(h.s, 4.4, 4.9)) * (1 - m1 * .7), .6)
     h.belly(.15, 138, b)
     h.rings(leg.thigh, .20, .44, UMBER, .42, .80)
     h.rings(arm, .15, .40, UMBER, .42, .92)
@@ -128,7 +130,7 @@ def sail_paint(t):
         c, s = math.cos(a), math.sin(a)
         shoal = np.maximum(shoal, fish(u * c - v * s, u * s + v * c, size))
     heart = smoothstep(k, .03, .42) * (1 - .75 * smoothstep(k, .72, .98)) * smoothstep(np.minimum(L, LL - L), .05, .45)
-    amber(t, heart, L, y, 1.0, 12, cut_in(shoal, .035), .7)
+    amber(t, heart, L, y, 1.0, 12, cut_in(shoal, .035), .7, PALE)
     rib = np.abs((L / .30 + .12 * np.sin(k * 3)) % 1 - .5) * 2
     spine_ = smoothstep(rib, .84, .97) * (1 - cut_in(shoal, .02) * .8)
     t.shade(.60, spine_ * (1 - .5 * k), '#4a1206').raise_(.010, smoothstep(rib, .6, 1))
@@ -144,7 +146,7 @@ low_fin = sheet(body, [(0, y, under_(y) + .035) for y, _ in FIN[1:]], [(0, y + .
 
 def fin_paint(t):
     L, k = t.x, t.y
-    amber(t, smoothstep(k, .05, .5) * (1 - .7 * smoothstep(k, .75, 1)), L, k * .3, .6, 14, None, .8)
+    amber(t, smoothstep(k, .05, .5) * (1 - .7 * smoothstep(k, .75, 1)), L, k * .3, .6, 14, None, .8, PALE)
     rib = np.abs((L / .22) % 1 - .5) * 2
     t.shade(.55, smoothstep(rib, .80, .97), '#4a1206').raise_(.007, smoothstep(rib, .6, 1))
     t.paint(BRICK, t.edge(k, .80, .03) * .9).paint(CREAM, t.edge(k, .94, .02) * .85).paint(UMBER, 1 - smoothstep(k, .03, .16))
