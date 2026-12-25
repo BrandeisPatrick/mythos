@@ -23,7 +23,7 @@ try {
   const code = await A.textContent('#code'); await A.screenshot({ path: path.join(root, 'build/sheets/pair_room.png') });
   const B = await open(`#room-${code}`); await B.click('#decks button:nth-child(3)'); await B.click('#play');
   for (const p of [A, B]) await p.waitForFunction(() => game.d && !document.body.classList.contains('choosing'), null, { timeout: 8000 });
-  for (const p of [A, B]) await p.click('#ready');
+  for (const p of [A, B]) await p.evaluate(() => document.getElementById('ready').click());
   need(await A.evaluate(() => game.me) === 0 && await B.evaluate(() => game.me) === 1, `both are in the duel, room ${code}`);
   let n = 0; for (; n < 900; n++) { const r = [await A.evaluate(step), await B.evaluate(step)]; if (r.every((x) => x === 'done')) break; if (r.every((x) => x === 'wait' || x === 'done')) await new Promise((ok) => setTimeout(ok, 25)); }
   const [x, y] = [await A.evaluate(() => [game.d.winner, game.d.check(), game.d.turn]), await B.evaluate(() => [game.d.winner, game.d.check(), game.d.turn])];

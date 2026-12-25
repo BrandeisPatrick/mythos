@@ -394,7 +394,8 @@ async function rival() {
 
 // ------------------------------------------------------------ showing what happened
 const spot = (p, z) => $('f' + s(p)).children[z];
-const ground = (deck) => { arena = deck; const n = deck.toLowerCase(); if (!fast) return world.setGround(GROUNDS.includes(n) ? n : 'arena'); };
+const place_ = (deck) => { const n = deck.toLowerCase(); return GROUNDS.includes(n) ? n : 'arena'; }; let lies = ['', null]; // the ground asked for last, and when it lies there
+const ground = (deck) => { arena = deck; const n = place_(deck); if (fast) return; if (lies[0] !== n) lies = [n, world.setGround(n)]; return lies[1]; };
 const LEFT = Symbol('left'); // thrown when the duel is left or begun anew in the middle of a scene: nothing of the old one is drawn any more
 async function show(events) { try { await play(events); } catch (x) { if (x !== LEFT) throw x; } }
 // News of the duel. The first time a rival shows a card it is held up large; after that, and for your own, a slim line is enough.
@@ -574,15 +575,20 @@ function begin(mine, theirs, seed, me = 0, greet = false, moves = null) { // mov
   if (moves && !net.replay(d, moves, (ev) => { log.note(ev); end = ev.find((e) => e.e === 'win') ?? end; })) return lost('The two duels no longer match.');
   open(greet); if (end) { for (const p of [0, 1]) wish[p === ME ? 0 : 1] = moves[p].some(([m]) => m.a === 'again'); over(end.p, end.why); }
 }
-// Before the first card: both decks and what each of them can do. The duel waits for you.
+// Before the first card: both decks, their leaders as shadows that fill as the table is laid. It goes on by itself, after two seconds and as soon as the first monster is there; a tap does not wait.
 function meet(go) {
   const side = (p) => {
-    const n = names[p], s = STYLES[n], boss = star(n), im = new Image(), t = el('div'); im.alt = ''; im.src = `${BASE}${boss.slug}/${boss.card}`; const row = (kind, say, cls = '') => { const r = el('div', `power ${cls}`); r.append(spellFace(kind, p), el('p', '', say)); return r; };
-    t.append(el('small', '', p === ME ? 'You' : pal ? 'Friend' : 'Rival'), el('b', '', n), row('way', s.text));
-    if (s.sign.stay) t.append(row('sign', `${s.sign.n} seals lit: ${p === ME ? 'you win. Keep your defenders alive.' : `${pal ? 'your friend' : 'the rival'} wins. Beat its defenders in battle to put them out.`}`, 'alert')); return [im, t];
+    const n = names[p], s = STYLES[n], boss = star(n), t = el('div'), pic = el('div', 'boss'); for (const c of ['shade', 'full']) { const im = new Image(); im.alt = ''; im.className = c; im.src = `${BASE}${boss.slug}/${boss.card}`; pic.append(im); }
+    t.append(el('small', '', p === ME ? 'You' : pal ? 'Friend' : 'Rival'), el('b', '', n), waySigns(n, s)); if (s.sign.stay) t.append(spellSigns(spell('sign', p), n)); return [pic, t];
   };
   for (const [c, p] of [['.you', ME], ['.foe', 1 - ME]]) { const e = $('meet').querySelector(c); dye(e, names[p]); e.replaceChildren(...side(p)); }
-  sound.play('vs'); $('meet').hidden = false; $('ready').focus({ preventScroll: true }); $('ready').onclick = () => { $('meet').hidden = true; go(); };
+  const g = game, from = performance.now(), need = [`grounds/${place_(names[ME])}/ground.glb`, ...coming().slice(0, 3).map((x) => `${BASE}${x}/`)]; let part = 0;
+  const on = () => { if ($('meet').hidden) return; $('meet').hidden = true; if (g === game) go(); };
+  const step = () => {
+    if (g !== game || $('meet').hidden) return; const t = performance.now() - from; part = Math.max(part, window.load?.part(need) ?? 1); $('meet').style.setProperty('--p', Math.min(part, t / 1400).toFixed(3));
+    if ((t > 2000 && part >= 1) || t > 12000) on(); else setTimeout(step, 80);
+  };
+  sound.play('vs'); $('meet').style.setProperty('--p', 0); $('meet').hidden = false; $('ready').onclick = on; step();
 }
 // How to play: small pictures made of real cards, a sentence each.
 function tiles() {
@@ -624,7 +630,7 @@ async function fetching() {
   await first; if (here()) sound.load(); await all; if (here() && d.winner === null) sound.music(names[ME]);
 }
 function open(greet) {
-  unstand();
+  unstand(); if (begun) window.load?.out();
   $('side').before($('info')); held.clear(); look = null; $('pile').hidden = $('log').hidden = true; tense(); document.body.classList.remove('choosing'); dye(document.body, names[ME]); $('table').inert = false; $('over').hidden = $('room').hidden = true;
   guard(); ground(arena); if (!fast) world.reset(); draw(); save(); if (!fast) world.run(); fit();
   if (fast) { sound.load(); sound.music(names[ME]); } else { const own = d.side.flatMap((q) => [...q.hand, ...q.deck, ...q.extra]).filter((c) => c.type === 'monster').map((c) => c.slug); world.keep(own, names); fetching(); }
@@ -692,11 +698,13 @@ function take(name, first) {
   dye($('start'), name); dye(document.body, name); $('decks').style.setProperty('--mine', DECK[name][1]); fill(name);
   $('ask').textContent = name; $('way').textContent = STYLES[name].way; $('plan').replaceChildren(waySigns(name, STYLES[name]), ...meters(name)); if (!first) rivalry = saved = null; label();
   const b = l.querySelector('[aria-pressed=true]'); l.scrollTo({ left: b.offsetLeft - (l.clientWidth - b.offsetWidth) / 2, behavior: first ? 'auto' : 'smooth' });
-  ground(name); pose();
+  shown = Promise.all([ground(name), pose()]).catch(() => {}); hue(name);
 }
 // The name as large as the sheet allows: how wide it is, in its own letter size.
 const ruler = document.createElement('canvas').getContext('2d'), fill = (word) => { ruler.font = `750 100px Eczar`; $('ask').style.setProperty('--long', (ruler.measureText(word).width / 100 + 0.04).toFixed(3)); };
 document.fonts?.load('750 100px Eczar').then(() => { if (chosen) fill(chosen); }, () => {});
+let shown = null, begun = false; // shown: when the start page stands there; begun: the page has opened, with whatever it opened
+const hue = (name) => { try { localStorage['mythos-hue'] = DECK[name].slice(0, 2).join(' '); } catch {} }; // the next visit begins in this colour, before any script
 // How a deck compares with the others: force, walls and tricks, one to five.
 let scale = null;
 function meters(name) {
@@ -712,7 +720,7 @@ function pose() {
   if (fast || !chosen) return;
   const at = (id) => $(id).getBoundingClientRect(), hero = at('hero'), row = at('decks'), W = innerWidth, H = innerHeight;
   const room = W > H ? [H * 0.06, W * 0.03, Math.min(H * 0.5, Math.max(H * 0.05, H - row.top + 8)), Math.min(W * 0.5, hero.right + 12)] : [Math.min(H * 0.2, at('logo').bottom + 6), W * 0.05, Math.min(H * 0.62, H - Math.min(hero.top, row.top) + 10), W * 0.05];
-  standIn(star(chosen), room, world.show(star(chosen), room));
+  const there = world.show(star(chosen), room); standIn(star(chosen), room, there); return there;
 }
 // On a slow connection the boss's picture stands where he will stand, until he does.
 let stand = null;
@@ -890,6 +898,9 @@ function restore() {
 const res = await fetch(BASE + 'index.json'); if (!res.ok) throw new Error('No list of monsters');
 cards = (await res.json()).filter((c) => c.web); number(cards);
 for (const n of Object.keys(DECK)) { const l = cards.filter((c) => c.deck === n).sort((a, b) => a.level - b.level); if (l.length > 4 && STYLES[n]) { decks[n] = l.filter((c) => !c.extra); fused[n] = l.filter((c) => c.extra); } }
+// What the page opens with, counted by the loading screen.
+{ const n = decks[chosen] ? chosen : Object.keys(decks)[0], o = !invitation() && stored(), g = place_(o ? o.arena : n), l = o ? [...new Set(o.side.flatMap((q) => q.field).filter(Boolean).map((m) => m.slug))].slice(0, 4) : [star(n).slug]; window.load?.expect([`grounds/${g}/ground.glb`, `grounds/${g}/sky.webp`, ...l.map((x) => `${BASE}${x}/${cards.find((c) => c.slug === x)?.web ?? ''}`)]); }
 if (!(await resume())) { asked = invitation(); if (asked) { friend = true; choose(); } else if (!restore()) choose(); }
 // For automated checks only: whoever plays a friend should not find the other's hand in one line of the console.
 if (navigator.webdriver || /[?&]test\b/.test(location.search)) window.game = { log, settle, get d() { return d; }, get busy() { return busy; }, get world() { return world; }, get me() { return ME; }, begin, show, turnSign, styleSign, sealSign, over, set pace(x) { pace = x; }, set fast(x) { fast = x; if (x) world.stop(); }, take, draw, act, role };
+begun = true; export const first = document.body.classList.contains('choosing') ? shown : Promise.all([lies[1], ...world.field.flat().filter(Boolean).map((x) => x.body)]).catch(() => {});
