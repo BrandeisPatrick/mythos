@@ -209,7 +209,7 @@ function tell() {
   if (pick?.mode === 'away') { hint = `Six cards stay in your hand. Choose ${pick.over - pick.ids.length} to put away.`; acts.push(flames(pick.over, pick.ids.length, 'Put away')); back(); }
   else if (pick?.mode === 'make') {
     const x = pick.card, { needs, role } = d.info(x), l = d.parts(x), can = !!tool(x), swap = spare(x).length > 0; big = face(x, ME); [fx, text] = own(x.slug);
-    if (needs) { const r = el('span', 'parts'); r.setAttribute('role', 'img'); r.setAttribute('aria-label', needs.map((n, i) => `${short(d.cards[n])}${l[i] ? '' : ' is missing'}`).join(', ')); r.append(...needs.map((n, i) => round_(d.cards[n], l[i] ? 'on' : ''))); acts.push(r); }
+    if (needs) { const r = el('span', 'parts'); r.setAttribute('role', 'img'); r.setAttribute('aria-label', needs.map((n, i) => `${short(d.cards[n])}${l[i] ? '' : ' is missing'}`).join(', ')); r.append(...needs.map((n, i) => round_(d.cards[n], l[i] ? 'on' : ''))); if (l.every(Boolean) && !can) r.append(el('i', 'recipe')); acts.push(r); } // everything but the recipe itself
     hint = swap ? 'Choose the card you give for what is missing.' : can ? 'Everything is there.' : 'It cannot be made now.'; if (can) { add(role === 'form' ? 'Change' : 'Stack', 'fuse', () => serve(x), true); } if (swap) acts.push(flames(1, 0, 'Swap')); back();
   }
   else if (pick?.card) {
@@ -916,7 +916,7 @@ function lift() {
 addEventListener('pointermove', (e) => {
   if (e.pointerId !== drag?.finger) return;
   const x = e.clientX - drag.x, y = e.clientY - drag.y; drag.at = [e.clientX, e.clientY];
-  if (!drag.on) { if (drag.card ? -y < 14 || -y < Math.abs(x) * 0.7 : Math.hypot(x, y) < 16) return; if (!lift()) { drag = null; return; } }
+  if (!drag.on) { if (drag.card ? -y < 14 || (-y < Math.abs(x) * 0.7 && e.clientY > drag.b.getBoundingClientRect().top) : Math.hypot(x, y) < 16) return; /* steeply, or once the finger has left the card upwards */ if (!lift()) { drag = null; return; } }
   $('ghost').style.transform = `translate(${e.clientX}px,${e.clientY}px)`;
   const to = document.elementFromPoint(e.clientX, e.clientY)?.closest(drag.card ? '#f0 .land,#mat .aim,#top.aim' : '#f1 .aim,#top.aim') ?? null;
   if (to !== drag.hit) { drag.hit?.classList.remove('over'); to?.classList.add('over'); drag.hit = to; }
