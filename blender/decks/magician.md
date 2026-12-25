@@ -25,6 +25,7 @@ a back with raised bands. What rises from it is folded paper. Everything else is
 | foldenburg | medium, 5 | pop-up castle that walks on its own covers | ranged, wall |
 | snaptome | medium, 6 | grimoire that bites | melee |
 | folianix | boss, 8 | phoenix of printed leaves over an atlas of stars | ranged |
+| arcanthe | fusion, 8 | a library folded into one being: a stair of books, two bookcase doors, two moons | ranged |
 
 Which wizard each of them is meant to replace is for the coordinating session to decide; suggested: quartowl for astrowl, folianix for bibliarch.
 Painters and forms: `magician.py`, on top of the paper, fan and wing forms of `yokai.py`.

@@ -1,55 +1,56 @@
 {
   "slug": "arcanthe",
   "name": "Arcanthe, Mistress of Both Moons",
+  "deck": "Magician",
   "attribute": "DARK",
   "type": "Spellcaster",
   "level": 8,
   "atk": 2700,
   "defense": 2700,
   "range": "ranged",
-  "deck": "Magician",
+  "reach": 6.4,
   "role": "fusion",
   "accent": "#c9a4ff",
-  "lore": "Two magi asked the same sky for a name, and it had only one left to give. She keeps the night in her right sleeve and the day in her left, and has never yet confused them.",
+  "lore": "When the library burned, the books saved each other. They climbed one upon the next, turned as they climbed, and at the top somebody opened her eyes. She has read all of herself twice: once by each moon.",
   "model": "arcanthe.glb",
   "art": "arcanthe_art.png",
-  "tris": 119640,
-  "bones": 121,
+  "tris": 23304,
+  "bones": 36,
   "size": [
-    4.38,
-    1.75,
-    3.64
+    3.58,
+    2.06,
+    3.71
   ],
   "min": [
-    -2.19,
-    -0.93,
+    -1.79,
+    -1.13,
     0.0
   ],
   "max": [
-    2.19,
-    0.82,
-    3.64
+    1.79,
+    0.93,
+    3.71
   ],
   "clips": {
     "idle": {
-      "seconds": 5.0,
+      "seconds": 4.0,
       "loop": true
     },
     "attack": {
-      "seconds": 2.933,
+      "seconds": 2.667,
       "loop": false,
-      "hit": 1.5
+      "hit": 1.4
     },
     "defend": {
       "seconds": 2.333,
       "loop": false,
       "guard": [
-        0.567,
-        1.6
+        0.467,
+        1.633
       ]
     },
     "summon": {
-      "seconds": 2.2,
+      "seconds": 2.533,
       "loop": false
     }
   },
