@@ -1,10 +1,11 @@
-"""The print of the cards: one blank card, built as a real relief (stock, embossed plates, cut windows, collars), photographed once and then inked in every kind.
-  /opt/blender-venv/bin/python blender/press.py [signs] [monster fused spell trap field equip sign way ...] [draft=1]
+"""The print of the cards: one blank card, built as a real relief (stock, embossed plates, cut windows, collars), photographed under white light and then inked, kind by kind.
+  /opt/blender-venv/bin/python blender/press.py [signs plain effect boss fused spell trap field equip sign way back] [draft=1]
 -> assets/cards/<kind>.webp         the frame of a card that is read (800 px wide); the picture and the deck's colour lie beneath and show through
    assets/cards/<kind>_s.webp       the same card for the hand and the table (440 px): fewer and larger parts
    assets/cards/<kind>_m.webp       where the gold is, for those that have some
    assets/cards/<kind>_r.webp       its surface for the light on the table: r, g the slope, b one: metal, a half: foil
    assets/cards/signs.webp          elements, kinds, level stones and stamps, enamel in relief
+   assets/cards/back.webp           the back, for both
    viewer/measure.js                where everything stands: the one source for the page (viewer/print.js) and the table (game/cards.js)
 """
 import json
