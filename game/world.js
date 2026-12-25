@@ -978,7 +978,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     camera.position.copy(cam.pos).add(cam.kick).add(S.set(Math.sin(clock * 0.3) * drift + Math.sin(real * 71) * cam.shake, Math.cos(real * 93) * cam.shake, 0)); camera.lookAt(cam.look); if (cam.roll) camera.rotateZ(cam.roll); camera.updateMatrixWorld(); lamp.position.copy(camera.position).add(S.set(-6, 9, 0)); lamp.target.position.copy(cam.look); lamp.target.updateMatrixWorld();
     // Small in the picture: the far body does. A little play between the two, so that nothing flickers.
     const dots = renderer.getPixelRatio() * H / (2 * Math.tan(camera.fov * Math.PI / 360)); for (const m of [...field.flat().map((s) => s?.m), ...going]) if (m) { const high = Math.max(m.tall, m.wide * 0.7) * dots / camera.position.distanceTo(m.root.position); m.which.far = high < (m.which.far ? 1.1 : 1) * (spare ? 1.6 : 1) * FAR; }
-    vfx.step(dt, camera); seals.step(clock, mode === 'close', camera.position, dt, rite); for (const p of [0, 1]) graves.show(p, mode !== 'show'); graves.step(clock, dt, dots); aimSun();
+    vfx.step(dt, camera); seals.step(clock, mode === 'close', camera.position, dt, rite); for (const p of [0, 1]) graves.show(p, W > H ? mode !== 'show' : mode === 'board' && !stage_); graves.step(clock, dt, dots); aimSun();
     canvas.style.opacity = 1 - veil;
   }
   let under = null, drawn = 0; // whether a page covers the scene: then six pictures a second are enough

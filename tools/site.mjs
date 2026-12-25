@@ -10,7 +10,7 @@ let sum = 0, n = 0;
 const git = (...a) => execFileSync('git', a, { cwd: root, maxBuffer: 1e9 }), all = git('ls-tree', '-r', '--name-only', 'HEAD', '--', 'index.html', 'game', 'viewer', 'assets').toString().split('\n'), have = new Set(all);
 const put = (f) => { if (!have.has(f)) throw new Error('not committed: ' + f); const to = path.join(out, f), data = git('show', `HEAD:${f}`); fs.mkdirSync(path.dirname(to), { recursive: true }); fs.writeFileSync(to, data); sum += data.length; n++; };
 fs.rmSync(out, { recursive: true, force: true });
-for (const f of all) if (f === 'index.html' || /^game\/[^/]+\.(js|css)$/.test(f) && !f.endsWith('.test.js') || /^assets\/(ui|spells|cards)\/[^/]+\.(webp|glb|jpg)$/.test(f) || /^assets\/fonts\/[^/]+\.(woff2|txt)$/.test(f) || /^assets\/sound\/(fx|music)\/[^/]+\.mp3$/.test(f) || /^assets\/grounds\/[^/]+\/(ground\.json|ground\.glb|sky\.webp)$/.test(f)) put(f);
+for (const f of all) if (f === 'index.html' || /^game\/[^/]+\.(js|css)$/.test(f) && !f.endsWith('.test.js') || /^assets\/(ui|spells|cards|graves)\/[^/]+\.(webp|glb|jpg)$/.test(f) || /^assets\/fonts\/[^/]+\.(woff2|txt)$/.test(f) || /^assets\/sound\/(fx|music)\/[^/]+\.mp3$/.test(f) || /^assets\/grounds\/[^/]+\/(ground\.json|ground\.glb|sky\.webp)$/.test(f)) put(f);
 for (const f of ['viewer/look.js', 'viewer/print.js', 'viewer/measure.js', 'viewer/signs.js', 'viewer/cards.css']) put(f);
 const cards = JSON.parse(git('show', 'HEAD:assets/monsters/index.json')).filter((c) => c.web && c.card);
 for (const c of cards) { put(`assets/monsters/${c.slug}/${c.web}`); put(`assets/monsters/${c.slug}/${c.card}`); for (const k of ['model', 'art', 'tris', 'bones', 'battle', '_warn', 'min', 'max']) delete c[k]; }

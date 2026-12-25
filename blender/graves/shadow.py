@@ -21,7 +21,7 @@ def build():
         rows.append(np.array([on(ro, math.degrees(t), .385), on(m + h * .55, math.degrees(t), z + .022), on(m, math.degrees(t), z + .034), on(m - h * .55, math.degrees(t), z + .022), on(ri, math.degrees(t), .385), on(m, math.degrees(t), .365)]))
     q = forge._stitch(rows, True, 70); q = around(q, 40); r = np.hypot(q.v[:, 0] - C[0], q.v[:, 1] - C[1]); G.add(q.paint('#e9ecfa').tint('#a9addc', smoothstep(-r, -.84, -.74)), 'pearl', 'moon')
     # the fan: eight leaves on one rivet
-    P = (-.60, -.64, .50); L = 1.60; at = (0, .2, .400, .408, .62, .84, .848, .925, .933, 1); bone, one, two, edge = '#0f0e20', '#3f3c98', '#2f2d78', '#e9e6f6'
+    P = (-.60, -.64, .50); L = 1.60; at = (0, .2, .400, .408, .62, .84, .848, .925, .933, 1); bone, one, two, edge = '#0f0e20', '#6d68c8', '#4d49a4', '#e9e6f6'
     for i in range(8):
         node = f'fan{i}'; wide = lambda t: .022 + .175 * max(0, (t - .30) / .70) ** 1.0
         q = loft([[(x * wide(t), t * L + (.030 * L * (1 - x * x) * t if t > .9 else 0), .016 * (1 - abs(x)) * (t > .35)) for x in (-1, 0, 1)] for t in at], 1, 1, .010); y = q.v[:, 1] / L; c = one if i % 2 else two

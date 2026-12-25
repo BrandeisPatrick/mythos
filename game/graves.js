@@ -2,6 +2,7 @@
 // The model brings its moving parts along, each with the way it moves; here they get their life: a slow breath of light that grows with the number
 // of the fallen, a wisp for every one of them, a mouth that shuts on what falls in, and the picture of the last one, glimmering in the depth.
 import * as THREE from 'three';
+import { W as WIDE, H as TALL, facts, place } from '../viewer/print.js';
 
 const { lerp, clamp, smoothstep: smooth } = THREE.MathUtils, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), mild = (t) => t * t * (3 - 2 * t);
 export const FULL = 15; // so many lie there when it shines brightest
@@ -31,7 +32,7 @@ const MOUTH = {
   Arcade: ['#ff5ad0', '#0a0420', '#3a1a8c', '#aefaff', `vec2 q = floor(deep(.04) * 15.) / 15. + .033; float col = floor(q.x * 15.), z = h1(vec2(col, 3.)), y = fract(q.y * .5 + .5 - t * (.10 + .16 * z) + z * 7.), on = step(.42, h1(vec2(col, 9.))); vec3 kind = mix(vec3(1., .25, .75), vec3(.25, .95, 1.), step(.5, h1(vec2(col, 5.))));
     c = low + mid * .35 * (1. - abs(q.y)); c += kind * on * smoothstep(.45, 1., y) * .8; c += hot * step(.94, y) * on; c *= .78 + .22 * sin(vAt.y * uHalf.y * 95.); vec2 g = abs(fract(deep(.04) * 15.) - .5); c *= 1. - .35 * smoothstep(.40, .5, max(g.x, g.y));`],
 };
-const COMMON = `varying vec2 vAt; varying vec3 vEye; uniform float t, uLit, uFlash, uFace, uHint, uBox; uniform vec3 low, mid, hot; uniform vec2 uHalf; uniform sampler2D tFace;
+const COMMON = `varying vec2 vAt; varying vec3 vEye; uniform float t, uLit, uFlash, uFace, uHint, uBox; uniform vec3 low, mid, hot; uniform vec2 uHalf; uniform sampler2D tFace; uniform vec4 uWin;
   float h1(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
   float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h1(i), h1(i+vec2(1,0)), f.x), mix(h1(i+vec2(0,1)), h1(i+vec2(1,1)), f.x), f.y); }
   float fb(vec2 p){ return n2(p) * .55 + n2(p * 2.1 + 3.7) * .29 + n2(p * 4.3 + 9.1) * .16; }
@@ -43,8 +44,8 @@ const COMMON = `varying vec2 vAt; varying vec3 vEye; uniform float t, uLit, uFla
 const SHEET = (draw) => `${COMMON}
   void main(){ float r = mix(length(vAt), max(abs(vAt.x), abs(vAt.y)), uBox); vec3 c = low; ${draw}
     float power = .10 + 1.05 * uLit; c = mix(vec3(dot(c, vec3(.3, .59, .11))) * .5, c, .35 + .65 * min(1., uLit * 2.)) * power; c *= mix(.42, 1., smoothstep(1., .74, r)); // the wall keeps its rim in the shade
-    if (uFace > 0.) { vec2 w = vAt + .05 * (vec2(n2(vAt * 2.6 + t * .5), n2(vAt * 2.6 + 9. - t * .45)) - .5), q = vec2(.5 + w.x * .5 * min(1., uHalf.x / uHalf.y), .40 + w.y * .36 * min(1., uHalf.y / uHalf.x)); // the last one, in the depth
-      vec3 f = texture2D(tFace, q).rgb; f = mix(vec3(dot(f, vec3(.3, .59, .11))), f, .6); f = f * mix(vec3(1.), hot, .45) * 1.25 + f * f * hot * .5; float m = smoothstep(.98, .55, r) * (.62 + .22 * n2(vAt * 4. + t * .7)); c = mix(c, f * (.55 + .5 * uLit), uFace * m); }
+    if (uFace > 0.) { vec2 w = vAt + .05 * (vec2(n2(vAt * 2.6 + t * .5), n2(vAt * 2.6 + 9. - t * .45)) - .5), q = uWin.xy + w * uHalf * min(uWin.z / uHalf.x, uWin.w / uHalf.y) * .97 / vec2(${WIDE.toFixed(3)}, ${TALL.toFixed(3)}); // the last one, in the depth: the picture on his card
+      vec3 f = texture2D(tFace, q).rgb; f = mix(vec3(dot(f, vec3(.3, .59, .11))), f, .6); f = f * mix(vec3(1.), mix(mid, hot, .6) * 1.25, .6) * 1.3 + f * f * hot * .5; float m = smoothstep(.98, .55, r) * (.62 + .22 * n2(vAt * 4. + t * .7)); c = mix(c, f * (.55 + .5 * uLit), uFace * m); }
     c += hot * (uFlash * (1.3 - .7 * r) + uHint * .22);
     gl_FragColor = vec4(c, 1.); #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -110,7 +111,7 @@ export function createGraves(loader, { scene, tween, after, add, drop, glowing, 
   // Whoever lies on top shows through the surface: his card's own picture.
   function face(y, card) {
     const key = card ? card.slug ?? `${card.kind} ${card.deck}` : ''; if (y.key === key) return; y.key = key; y.show = 0; y.next = null; if (!card || !cards) return;
-    const o = cards.make(card); y.next = o.body.material[0].map; o.dispose();
+    const o = cards.make(card); y.next = o.body.material[0].map; o.dispose(); const [l, low, r, high] = place(facts(card).kind, true).win; y.win = [0.5 + (l + r) / 2 / WIDE, 0.5 - (low + high) / 2 / TALL, (r - l) / 2, (high - low) / 2];
   }
   const settle = (y) => { y.shown = y.n; face(y, y.top); };
 
@@ -134,7 +135,7 @@ export function createGraves(loader, { scene, tween, after, add, drop, glowing, 
       const old = yards[p]; if (old && old.deck === deck) { old.pos.copy(at); old.yaw = turn * Math.PI / 180; old.size = size; seat(old); return old.ready; }
       away(old); const [glow, low, mid, hot] = (MOUTH[deck] ?? MOUTH.Undead).slice(0, 4).map((c) => new THREE.Color(c)), F = (value) => ({ value });
       const y = yards[p] = { deck, pos: at.clone(), yaw: turn * Math.PI / 180, size, seen: true, n: old?.n ?? 0, shown: old?.shown ?? 0, top: old?.top ?? null, flying: 0, last: -9, hit: -9, full: true, up: -9, flash: 0, lit: 0, run: 0, now: old?.now ?? 0, gape: 0, hinted: false, key: '', show: 0,
-        u: { t: F(0), uLit: F(0), uFlash: F(0), uFace: F(0), uHint: F(0), uBox: F(/Undead|Arcade/.test(deck) ? 1 : 0), uGleam: F(0.1), uHalf: F(new THREE.Vector2(0.7, 0.7)), tFace: F(blank), uN: F(0), uPuff: F(9), uBlow: F(0), uDots: dots, uScale: F(size), uGlow: F(glow), low: F(low), mid: F(mid), hot: F(hot) } };
+        u: { t: F(0), uLit: F(0), uFlash: F(0), uFace: F(0), uHint: F(0), uBox: F(/Undead|Arcade/.test(deck) ? 1 : 0), uGleam: F(0.1), uHalf: F(new THREE.Vector2(0.7, 0.7)), tFace: F(blank), uWin: F(new THREE.Vector4(0.5, 0.4, 2, 2)), uN: F(0), uPuff: F(9), uBlow: F(0), uDots: dots, uScale: F(size), uGlow: F(glow), low: F(low), mid: F(mid), hot: F(hot) } };
       y.lit = bright(y.shown); y.key = '-'; face(y, y.top); y.ready = model(deck).then((g) => { if (!y.gone) build(y, g); }).catch(() => {}); return y.ready;
     },
     // How many lie there, and who lies on top. fly: the duel is being shown, so whoever is still in the air is counted when he lands. Call it after take().
@@ -168,12 +169,12 @@ export function createGraves(loader, { scene, tween, after, add, drop, glowing, 
         y.now = clock; if (!y.root) continue; const u = y.u, since = clock - y.hit, up = clock - y.up; if (u.uPuff.value < 9) u.uPuff.value += dt; y.flash *= Math.exp(-5.5 * dt); if (y.flash < 0.003) y.flash = 0;
         y.lit += (bright(y.shown) - y.lit) * (1 - Math.exp(-4 * dt)); const breath = calm ? 1 : 1 + 0.09 * Math.sin(clock * 1.15 + (y === yards[1] ? 2 : 0)), hint = y.hinted ? 0.8 + (calm ? 0 : 0.2 * Math.sin(clock * 3.4)) : 0; u.uHint.value += (hint - u.uHint.value) * (1 - Math.exp(-7 * dt));
         u.t.value = calm ? 0 : clock % 2000; u.uLit.value = y.lit * breath; u.uFlash.value = y.flash; u.uN.value = y.shown; u.uGleam.value = 0.04 + 0.95 * y.lit * breath + 1.1 * y.flash;
-        if (y.next !== undefined && u.tFace.value !== (y.next ?? blank) && u.uFace.value < 0.02) u.tFace.value = y.next ?? blank; const see = u.tFace.value === (y.next ?? blank) && y.next ? 1 : 0; u.uFace.value += (see - u.uFace.value) * (1 - Math.exp(-(see ? 2.2 : 12) * dt)); if (u.uFace.value < 0.01 && !see) u.uFace.value = 0;
+        if (y.next !== undefined && u.tFace.value !== (y.next ?? blank) && u.uFace.value < 0.02) { u.tFace.value = y.next ?? blank; if (y.next) u.uWin.value.set(...y.win); } const see = u.tFace.value === (y.next ?? blank) && y.next ? 1 : 0; u.uFace.value += (see - u.uFace.value) * (1 - Math.exp(-(see ? 2.2 : 12) * dt)); if (u.uFace.value < 0.01 && !see) u.uFace.value = 0;
         const kick = Math.max(0, 1 - since / 0.9), rise = up < 0.75 ? Math.sin(Math.PI * clamp(up / 0.75, 0, 1)) : 0; y.gape += ((y.flying && y.last - clock < 0.34 ? 1 : 0) - y.gape) * (1 - Math.exp(-(y.flying ? 14 : 30) * dt)); y.run += dt * (calm ? 0 : 1 + 9 * kick * kick + 4 * rise);
         for (const q of y.parts) pose(q, y, clock, since, rise);
       }
     },
-    dispose() { yards.forEach(away); yards.fill(null); quad.dispose(); blank.dispose(); for (const f of files.values()) f.then((g) => g.scene.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); for (const k of ['map', 'normalMap', 'emissiveMap', 'roughnessMap']) o.material[k]?.dispose(); o.material.dispose(); } })).catch(() => {}); files.clear(); sheets = new Map(); },
+    dispose() { yards.forEach(away); yards.fill(null); quad.dispose(); blank.dispose(); for (const f of files.values()) f.then((g) => g.scene.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); for (const k of ['map', 'normalMap', 'emissiveMap', 'roughnessMap']) o.material[k]?.dispose(); o.material.dispose(); } })).catch(() => {}); files.clear(); },
   };
   const bright = (n) => (n ? 0.36 + 0.64 * Math.min(1, n / FULL) ** 0.75 : 0.06);
   // How far the mouth is shut, t seconds after something fell in: it snaps, holds, and opens again. One of many only makes it swallow.
