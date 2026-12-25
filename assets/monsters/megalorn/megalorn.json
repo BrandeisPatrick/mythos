@@ -13,22 +13,22 @@
   "lore": "The first maps left a white space in the middle of the sea. It was not that nobody had been there. Nobody had come back to draw it.",
   "model": "megalorn.glb",
   "art": "megalorn_art.png",
-  "tris": 40892,
+  "tris": 55810,
   "bones": 35,
   "size": [
     4.34,
-    6.11,
-    2.85
+    5.54,
+    3.26
   ],
   "min": [
-    -2.2,
-    -2.68,
-    0.91
+    -2.21,
+    -2.22,
+    1.03
   ],
   "max": [
     2.13,
-    3.43,
-    3.76
+    3.32,
+    4.28
   ],
   "clips": {
     "idle": {

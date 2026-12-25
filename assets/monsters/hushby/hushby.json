@@ -1,0 +1,58 @@
+{
+  "slug": "hushby",
+  "name": "Hushby, Ghost of the Back Row",
+  "deck": "Undead",
+  "role": "token",
+  "attribute": "DARK",
+  "type": "Spirit",
+  "level": 1,
+  "atk": 500,
+  "defense": 300,
+  "accent": "#3f9ea6",
+  "range": "melee",
+  "reach": 3.1,
+  "lore": "Present at every lesson since the roof came down. It raises a corner of the sheet when it knows the answer. Nobody has called on it yet.",
+  "model": "hushby.glb",
+  "art": "hushby_art.png",
+  "tris": 7458,
+  "bones": 25,
+  "size": [
+    1.09,
+    1.46,
+    1.26
+  ],
+  "min": [
+    -0.55,
+    -0.5,
+    0.03
+  ],
+  "max": [
+    0.55,
+    0.96,
+    1.29
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.2,
+      "loop": false,
+      "hit": 0.933
+    },
+    "defend": {
+      "seconds": 1.933,
+      "loop": false,
+      "guard": [
+        0.4,
+        1.4
+      ]
+    },
+    "summon": {
+      "seconds": 2.1,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

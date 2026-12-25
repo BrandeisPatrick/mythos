@@ -8,7 +8,7 @@ from dino import *
 from dino import _many
 
 m = Dino('lyrhadon', 'Lyrhadon, Voice of the Valley', role='medium', attribute='WIND', level=6, atk=2400, defense=1600, accent='#e0a050', range='ranged',
-         lore='The horn upon his head has no maker, and he needs no breath but his own to blow it. When he calls, everything behind him takes one step forward, and everything before him remembers another road.')
+         lore='His horn is hollow amber, and the dragonflies in it hum along when he calls. Everything behind him takes one step forward, and everything before him remembers another road.')
 
 # ---------------------------------------------------------------- skeleton
 m.bone('root', (0, 0, 0), (0, 0, .4))
@@ -38,11 +38,12 @@ CREST = Limb([(0, -1.88, 2.120), (0, -1.68, 2.262), (0, -1.44, 2.405), (0, -1.12
              [(.036, .040), (.052, .070), (.068, .092), (.074, .100), (.072, .096), (.070, .090), (.055, .070)], k=.075, bones=['head'], up=(0, .4, .9))
 nos = Ell((.062, -1.925, 2.085), (.024, .060, .022), rot=(26, 0, -8), k=.026, bones=['head'], cut=True)
 gape = Limb([(0, -1.42, 2.075), (0, -1.68, 2.030), (0, -1.94, 1.955), (0, -2.20, 1.880)], [(.090, .016, .06), (.070, .015, .06), (.085, .014, .06), (.085, .012, .05)], k=.018, bones=['head'], cut=True, up=(0, -.3, .95))
-trunk = [shape, upper, CREST]
-body = Body(shape, upper, CREST, *two(*hind.prims, *fore.prims, cheek, brow, *eye.flesh()), *two(*eye.hole()), *two(nos), gape)
+trunk = [shape, upper]
+BASE = Limb([(0, -1.88, 2.120), (0, -1.68, 2.255), (0, -1.46, 2.375)], [(.034, .036), (.050, .060), (.060, .070)], k=.075, bones=['head'], up=(0, .4, .9))
+body = Body(shape, upper, BASE, *two(*hind.prims, *fore.prims, cheek, brow, *eye.flesh()), *two(*eye.hole()), *two(nos), gape)
 cut = lambda p: (V(0, -1.22, 2.10) - p) @ unit(V(0, 1, -.75))
 crest_ = lambda p: np.maximum(cut(p), smoothstep(p[:, 2], 2.42, 2.50) - .5)
-parts = skin(body, .064, [(.021, (-.4, -2.4, 1.7), (.4, -.20, 3.0), crest_), (.029, (0, .15, -.05), (.8, .85, .26)), (.022, (0, -.9, -.05), (.7, -.45, .20))], tau=.055,
+parts = skin(body, .070, [(.0235, (-.4, -2.4, 1.7), (.4, -1.0, 2.6), cut), (.034, (0, .15, -.05), (.8, .90, .66)), (.030, (0, -.9, -.05), (.7, -.12, .92))], tau=.055,
              rigid=[('head', lambda p: np.maximum(smoothstep(cut(p), -.05, .08), smoothstep(p[:, 2], 2.38, 2.46)))])
 jaw = Limb([(0, -1.36, 2.080), (0, -1.60, 2.035), (0, -1.84, 1.965), (0, -2.02, 1.905), (0, -2.10, 1.885)], [(.105, .035, .070), (.086, .022, .052), (.068, .020, .036), (.092, .020, .026), (.060, .016, .018)], k=.03, bones=['jaw'], up=(0, -.25, .97))
 jparts = skin(Body(jaw, Limb([(0, -1.50, 2.085), (0, -2.02, 1.930)], [(.056, .020, .018), (.052, .012, .014)], k=.016, bones=['jaw'], cut=True)), .021, tau=.05)
@@ -54,7 +55,7 @@ def hide(t):
     h.base(line=.60)
     x = np.stack([h.x, t.wy, t.wz], 1)
     cs, ca, cd = _many(lambda q: (*CREST.coords(q)[:2], CREST(q)[0]), x.astype(float))
-    crest = (1 - smoothstep(cd, .012, .035)) * smoothstep(cs, .10, .22)
+    crest = (1 - smoothstep(cd, .02, .05)) * smoothstep(cs, .16, .26)
     at = np.maximum(smoothstep(cut(t.w.astype(float)), -.05, .07), crest)
     b = 1 - at
     h.pebbles(.060, b * (1 - smoothstep(h.b, .6, .8)) * .85, .003)
@@ -75,13 +76,7 @@ def hide(t):
     # head and crest
     t.paint(t.ramp(t.wz + (t.wy + 1.6) * .34, [(2.02, SAND), (2.10, TAWNY), (2.20, CHESTNUT), (2.32, BARK)]), at * (1 - crest))
     h.pebbles(.040, at * (1 - crest) * .75, .002, 3)
-    t.paint(t.ramp(cs, [(.10, CHESTNUT), (.38, '#b5532a'), (.62, BRICK), (.82, '#6d2013'), (1, UMBER)]), crest)
-    t.paint(t.ramp(cs, [(.10, TAWNY), (1, OCHRE)]), crest * smoothstep(np.abs(ca), 118, 145) * .9)
-    for c, w, col in ((.50, .045, CREAM), (.76, .060, '#f0c987')):
-        q = cs + (np.abs(ca) - 90) / 90 * -.030
-        t.paint(UMBER, t.band(q * CREST.L, c * CREST.L, (w + .040) * CREST.L, .005) * crest)
-        t.paint(col, t.band(q * CREST.L, c * CREST.L, w * CREST.L, .005) * crest)
-    t.light(.22, crest * np.exp(-((np.abs(ca) - 48) / 18) ** 2), '#ffd9a0')
+    t.paint(UMBER, crest)
     h.mask(eye.at, (.06, -1.98, 2.060), (.1, -1.04, 2.02), .056)
     k = t.edge(-t.wy + (1.98 - t.wz) * .3, 1.985, .008, .012, .08) * at
     t.paint(t.ramp(-t.wy, [(1.98, '#8a6242'), (2.14, HORN)]), k).raise_(.004, k)
@@ -99,6 +94,23 @@ def under(t):
 
 m.hide(parts, hide)
 m.hide(jparts, under)
+horn_ = Body(Limb(CREST.path[1:], [(a * 1.06, b * 1.06) for a, b, _ in CREST.rad[1:]], k=.05, up=(0, .4, .9))).lay(.030, 10)
+
+
+def resin(t):
+    """The horn: a tube of amber that glows from within; two dragonflies fly up it on either side, and its open end is dark."""
+    p = np.stack([np.abs(t.wx), t.wy, t.wz], 1).astype(float)
+    s, a = _many(lambda q: CREST.coords(q)[:2], p)
+    L, w = s * CREST.L, np.radians(np.abs(a) - 90) * .092
+    bug = np.maximum(dragonfly(w + .006, L - .72, .235), dragonfly(w - .012, L - 1.18, .215))
+    amber(t, (.42 + .58 * np.cos(np.clip(w / .15, -1, 1) * 1.5)) * smoothstep(s, .20, .42) * (1 - .8 * smoothstep(s, .88, .98)), w, L, .34, 5, cut_in(bug, .016), .7)
+    for c in (.36, .935):
+        t.paint(UMBER, t.band(L, c * CREST.L, .058, .006)).paint(CREAM, t.band(L, c * CREST.L + .048, .030, .006))
+    t.paint(UMBER, 1 - smoothstep(s, .20, .30))
+
+
+horn_.dense = 1.9
+m.add(horn_.use('gem').surface('smooth').brush(resin), 'head')
 eye.add()
 hind.add()
 fore.add()

@@ -360,6 +360,8 @@ class Monster(Monster):
     def add(s, geo, bone=None, *a, **k):
         if bone in _far:
             geo = geo.copy().move(*-_far[bone])
+        if geo.art and not geo.grain:                                       # matt wax: nothing of a plant shines like lacquer unless its script says so
+            geo = geo.copy().tile('hide', plain=True)
         return super().add(geo, bone, *a, **k)
 
 

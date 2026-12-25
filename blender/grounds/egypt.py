@@ -56,16 +56,19 @@ def wings():
     row(0.02, 2.3, 13, TURQ, LAPIS); row(1.95, 1.5, 13, GOLD, TERRA); row(3.15, 1.2, 13, CREAM, TURQ); c.lay(GOLD, 4.0 - y, 1, 0.5); c.lay(LAPIS, disc(tile(x, 0.8), y, 0.2, 0, 4.45)); return c.material('wing', 0.55)
 
 
-def jackal(G, coat, gold, blue, x, y, z, k, face):
-    """The watcher: a lean dog that lies on its shrine, ears up."""
-    c, w = math.cos(face), math.sin(face); at = lambda f, s, u: (x + (f * c - s * w) * k, y + (f * w + s * c) * k, z + u * k); g, m, b = Geo(), Geo(), Geo()
-    g.tube([at(-2.3, 0, 0.75), at(-1.9, 0, 0.95), at(-0.6, 0, 0.95), at(0.6, 0, 1.15), at(1.15, 0, 1.7), at(1.3, 0, 2.6), at(1.35, 0, 3.05)], np.array([0.42, 0.82, 0.72, 0.86, 0.74, 0.46, 0.42]) * k, 16, 1.0, 3)
+def scarab(G, coat, gold, clay, x, y, z, k):
+    """The watcher: a great beetle on its shrine, looking at the player, the sun between its horns."""
+    at = lambda u, v, w: (x + u * k, y + v * k, z + w * k); g, m, c = Geo(), Geo(), Geo(); a = np.linspace(0, T, 28, endpoint=False)
+    def dome(q, v, rx, ry, h, rings=7): t = np.linspace(0, math.pi / 2 * 0.97, rings); q.grid([[at(rx * math.cos(r) * math.cos(b), v + ry * math.cos(r) * math.sin(b), 0.22 + h * math.sin(r)) for b in a] for r in t], (False, True), (False, True))
+    dome(g, 0.75, 1.36, 1.95, 1.55); dome(g, -1.25, 1.2, 0.85, 1.25); dome(g, -2.05, 0.72, 0.62, 0.85)
+    arc = lambda u: [at(u * math.cos(r) * 1.38, 0.75 + 1.97 * math.sin(r) * math.sqrt(max(0, 1 - (u * 0.5) ** 2)), 0.26 + 1.56 * math.cos(r) * math.sqrt(max(0, 1 - u * u * 0.8))) for r in np.linspace(-1.15, 1.35, 12)]
+    for u in (-0.62, 0, 0.62): m.tube(arc(u), 0.07 * k, 6)
+    m.tube([at(1.27 * math.cos(b), -0.72 - 0.16 * math.sin(b), 0.2 + 1.36 * math.sin(b)) for b in np.linspace(0, math.pi, 17)], 0.11 * k, 8); m.tube([at(0.95 * math.cos(b), -1.78 - 0.05 * math.sin(b), 0.24 + 0.95 * math.sin(b)) for b in np.linspace(0, math.pi, 13)], 0.07 * k, 7)
     for s in (-1, 1):
-        g.tube([at(0.7, s * 0.5, 0.7), at(1.0, s * 0.52, 0.32), at(2.0, s * 0.52, 0.26), at(3.0, s * 0.52, 0.24), at(3.2, s * 0.52, 0.2)], np.array([0.44, 0.36, 0.25, 0.27, 0.1]) * k, 10, 0.85, 2); g.blob(at(-1.6, s * 0.72, 0.62), (0.85 * k, 0.85 * k, 0.62 * k), 1, 0, 9); g.tube([at(-1.7, s * 0.95, 0.24), at(-0.4, s * 0.98, 0.22), at(-0.1, s * 0.98, 0.14)], np.array([0.25, 0.24, 0.1]) * k, 8)
-        g.tube([at(1.2, s * 0.24, 3.35), at(1.12, s * 0.36, 3.95), at(1.12, s * 0.4, 4.75)], np.array([0.24, 0.25, 0.02]) * k, 10, 0.55, 3); m.tube([at(1.3, s * 0.25, 3.5), at(1.24, s * 0.36, 3.95), at(1.18, s * 0.395, 4.5)], np.array([0.12, 0.14, 0.02]) * k, 6, 0.55, 2); m.blob(at(1.74, s * 0.27, 3.3), (0.09 * k, 0.09 * k, 0.07 * k), n=6, rough=0)
-    g.tube([at(1.1, 0, 3.15), at(1.42, 0, 3.2), at(1.9, 0, 3.08), at(2.5, 0, 2.9), at(2.72, 0, 2.86)], np.array([0.34, 0.46, 0.35, 0.21, 0.11]) * k, 14, 0.9, 3); g.tube([at(-2.3, 0.2, 0.7), at(-3.0, 0.2, 0.2), at(-3.1, 0.2, -0.9), at(-3.05, 0.2, -1.7)], np.array([0.2, 0.22, 0.26, 0.1]) * k, 8, 1, 3)
-    for u, r, q in ((2.02, 0.7, m), (2.22, 0.6, b), (2.4, 0.54, m)): q.tube([at(1.22, 0, u - 0.1), at(1.25, 0, u), at(1.27, 0, u + 0.1)], np.array([r, r + 0.05, r]) * k, 18)
-    G.add(g, coat, sharp=50); G.add(m, gold); G.add(b, blue)
+        m.tube([at(s * 0.42, -1.75, 1.0), at(s * 0.98, -1.85, 1.9), at(s * 1.02, -1.75, 2.9), at(s * 0.62, -1.6, 3.7)], np.array([0.24, 0.2, 0.15, 0.03]) * k, 10, 1, 4); m.blob(at(s * 0.4, -2.5, 0.72), (0.13 * k,) * 3, n=7, rough=0)
+        for v, w, e in ((-1.35, -2.5, 1.2), (0.0, -0.5, 1.75), (1.4, 2.0, 1.7)): m.tube([at(s * 0.9, v, 0.5), at(s * 1.42, (v + w) / 2, 0.62), at(s * e, w, 0.1)], np.array([0.2, 0.18, 0.09]) * k, 8, 1, 3)
+    c.grid([[at(0.78 * r * math.cos(b), -1.72 + d, 2.55 + 0.78 * r * math.sin(b)) for b in a] for r, d in ((0.05, -0.2), (0.8, -0.16), (1.0, 0), (0.8, 0.16), (0.05, 0.2))], (False, True)); m.tube([at(0.82 * math.cos(b), -1.72, 2.55 + 0.82 * math.sin(b)) for b in np.linspace(0, T, 25)], 0.08 * k, 6)
+    G.add(g, coat, sharp=60); G.add(m, gold); G.add(c, clay, sharp=60)
 
 
 def flags(G, metal, spots, h, w):
@@ -127,9 +130,9 @@ def build(G):
         for o in (0, 0.22): w.sheet(np.stack([sg * x, y + o, low + (up - low) * v], -1), np.stack([u, v], -1), (sg < 0) != (o > 0))
     w.add(G, wings(), turn=False, sharp=80); post = Geo(); post.box((0, Y, 0.9), (3.2, 1.6, 3.6), 0, 0.12, 0.85); G.add(post, blue); G.add(rim, gold)
     # Watchers on their shrines, and the two gate towers behind.
-    coat = plain('coat', '#28305c', 0, 0.4); f = frieze(5.4, 2.6, CREAM, 3); s1 = Skin()
+    coat = plain('coat', '#2f46b4', 0, 0.35); f = frieze(5.4, 2.6, CREAM, 3); s1 = Skin()
     for sg in (-1, 1):
-        x, y = sg * 14.2, 15.2; cap.box((x, y, -2), (3.0, 7.2, 3.9), 0, 0.05); cap.box((x, y, 1.9), (3.5, 7.8, 0.5), 0, 0.12); jackal(G, coat, gold, blue, x, y + 0.6, 2.4, 1.0, -T / 4)
+        x, y = sg * 14.2, 15.2; cap.box((x, y, -2), (3.0, 7.2, 3.9), 0, 0.05); cap.box((x, y, 1.9), (3.5, 7.8, 0.5), 0, 0.12); scarab(G, coat, gold, bpy.data.materials['sun'], x, y, 2.4, 1.12)
         s1.wall((x - 1.52, y - 3.62), (x + 1.52, y - 3.62), -0.9, 1.9, uv=(0.33, 0.67, 0, 1)); q = x - sg * 1.52; s1.wall(*(((q, y - 3.6), (q, y + 3.6)) if sg > 0 else ((q, y + 3.6), (q, y - 3.6)))[::-1], -0.9, 1.9)
     s1.add(G, f, smooth=False); py, ps = pylons(), Skin()
     for sg in (-1, 1):

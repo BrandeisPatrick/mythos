@@ -20,9 +20,10 @@ def along(a):
     d = way(min(a + .02, TOT)) - way(max(a - .02, 0))
     return d / np.linalg.norm(d)
 N = 6
+HS = 1.30                                                  # size of the head
 CUT = np.linspace(0, TOT, N + 1)
 # heading of each sheet in plan, degrees from straight ahead (-Y) towards its right (-X); it zigzags like a screen
-HEAD = [62, 28, 58, 26, 54, 28]
+HEAD = [50, 16, 46, 14, 42, 16]
 P3 = [None] * (N + 1)
 P3[N] = np.array([-.46, -.62, 0])
 for i in range(N - 1, -1, -1):
@@ -31,7 +32,7 @@ for i in range(N - 1, -1, -1):
     P3[i] = P3[i + 1] - np.array([-math.sin(h), -math.cos(h), 0]) * du
 shift = np.mean(P3, 0) * (1, 1, 0)
 P3 = [p - shift * .9 for p in P3]
-HH = 34                                                    # the head
+HH = 26                                                    # the head
 def put(i, u, z, off=0.):
     """A point of sheet i (N = the head) -> the room."""
     if i >= N:
@@ -44,7 +45,7 @@ def put(i, u, z, off=0.):
 def wide(a):
     """Half the height of the body along its length."""
     q = a / TOT
-    return float(np.interp(q, [0, .10, .3, .55, .75, .9, 1], [.05, .10, .19, .255, .235, .185, .155]))
+    return float(np.interp(q, [0, .10, .3, .55, .75, .9, 1], [.06, .12, .225, .30, .28, .225, .19]))
 
 def sheet(i, outline, art, bone, off=0., res=1, light=True):
     """One flat piece: dark hide with a rim, and the lit, painted faces on both sides of it. Outline in (u, z)."""
@@ -81,7 +82,7 @@ def body_art(i):
         u, z = t.x, t.z
         a, d, r = near(u, z)
         dyed(t, u, z, None)
-        w = np.interp(a / TOT, [0, .10, .3, .55, .75, .9, 1], [.05, .10, .19, .255, .235, .185, .155])
+        w = np.interp(a / TOT, [0, .10, .3, .55, .75, .9, 1], [.06, .12, .225, .30, .28, .225, .19])
         q = d / w                                          # -1 belly .. 1 back
         # rows of cut scales in the middle of the body, larger ones where it is thick
         s_ = .125
@@ -161,11 +162,11 @@ sheet(0, tailp, flame_art(tailp), 'tail', off=.03, res=4)
 
 # ---- the head: profile with open jaw, horn, beard; the only place with a large light
 H0 = way(TOT)
-def hp(pts, k=1.12):
+def hp(pts, k=HS):
     return np.array(pts, float) * k + H0
 skull = hp([(-.16, -.10), (-.20, .10), (-.36, .28), (-.30, .32), (-.50, .52), (-.18, .40), (-.30, .74), (-.02, .42), (.05, .40), (.16, .43), (.26, .33), (.42, .30), (.52, .36), (.62, .30), (.62, .20), (.55, .13), (.50, .05), (.45, .13), (.38, .06), (.33, .12), (.24, .06), (.10, .02), (.02, -.10)])
 jaw = hp([(-.06, .02), (.10, -.03), (.26, -.03), (.32, .06), (.36, -.03), (.44, .04), (.50, -.02), (.46, -.12), (.30, -.16), (.34, -.30), (.18, -.18), (.12, -.34), (.04, -.17), (-.08, -.12)])
-def rel(t, k=1.12):
+def rel(t, k=HS):
     return (t.x - H0[0]) / k, (t.z - H0[1]) / k
 def inside(t, x, y, pts):
     """How far inside a drawn outline, below 0 outside."""
@@ -178,7 +179,7 @@ def inside(t, x, y, pts):
 def head_art(t):
     x, y = rel(t)
     dyed(t, t.x, t.z, None)
-    cut = lambda pts, w, a=.8: t.soft((w * (1 - np.abs(t._way(x, y, np.array(pts, float), False, 6)[1] * 2 - 1) ** 2 * a) - t._way(x, y, np.array(pts, float), False, 6)[0]) * 1.12)
+    cut = lambda pts, w, a=.8: t.soft((w * (1 - np.abs(t._way(x, y, np.array(pts, float), False, 6)[1] * 2 - 1) ** 2 * a) - t._way(x, y, np.array(pts, float), False, 6)[0]) * HS)
     lamp(t, cut([(-.10, .30), (-.18, .46), (-.25, .62)], .024), t.z, AMBER)                      # horn
     lamp(t, cut([(-.18, .27), (-.30, .36), (-.42, .46)], .022), t.z, RED, '#ff8a4a')
     lamp(t, cut([(-.12, .12), (-.20, .20), (-.30, .28)], .018), t.z, RED, '#ff8a4a')
@@ -194,7 +195,7 @@ def head_art(t):
 def jaw_art(t):
     x, y = rel(t)
     dyed(t, t.x, t.z, None)
-    cut = lambda pts, w: t.soft((w * (1 - np.abs(t._way(x, y, np.array(pts, float), False, 6)[1] * 2 - 1) ** 2 * .8) - t._way(x, y, np.array(pts, float), False, 6)[0]) * 1.12)
+    cut = lambda pts, w: t.soft((w * (1 - np.abs(t._way(x, y, np.array(pts, float), False, 6)[1] * 2 - 1) ** 2 * .8) - t._way(x, y, np.array(pts, float), False, 6)[0]) * HS)
     lamp(t, cut([(.0, -.05), (.18, -.085), (.42, -.07)], .020), t.z, RED, '#ff8a4a')
     lamp(t, cut([(.05, -.12), (.10, -.18), (.11, -.27)], .016), t.z)
     lamp(t, cut([(.22, -.13), (.27, -.18), (.31, -.25)], .016), t.z)
@@ -250,7 +251,7 @@ for i in range(1, N + 1):
     m.add(ball(.040, 14, 8).scale(1, 1, 1).move(*q).paint(GOLD).use('metal'), f's{min(i, N - 1)}')
 
 # ---- the bar above it, and the strings
-bar0, bar1 = put(1, *way(CUT[1] + .35)) * (1, 1, 0) + (0, 0, 2.42), put(5, *way(CUT[5] + .2)) * (1, 1, 0) + (0, 0, 2.42)
+bar0, bar1 = put(1, *way(CUT[1] + .35)) * (1, 1, 0) + (0, 0, 2.30), put(5, *way(CUT[5] + .2)) * (1, 1, 0) + (0, 0, 2.30)
 mid = (bar0 + bar1) / 2
 m.bone('cross', mid, mid + (0, 0, .15), 'root')
 def barart(t):
@@ -335,7 +336,7 @@ def breath(f):
         t0, t1 = 25 + i * 1.5, 40 + i * 1.5
         if t0 < f < t1 + 7:
             q = (f - t0) / (t1 - t0)
-            y = -(6.0 + HEADAT[1]) * min(q, 1.12)
+            y = -(6.0 + HEADAT[1]) * min(q, 1.1200)
             sc = float(S(q, 0, .3) * (1 - S(f, t1, t1 + 7)))
             out[f'fx_f{i}'] = dict(loc=((x * 1.6 - HEADAT[0]) * min(q, 1), y, (z * 1.6 + 1.35 - HEADAT[2]) * min(q, 1) + .10 * math.sin(q * 9 + i)), scale=max(sc, HIDDEN), rot=(0, 40 * q, 0))
         else:

@@ -12,7 +12,7 @@ const decks = Object.keys(STYLES).filter((n) => all.filter((c) => c.deck === n).
 test('every finished monster lies in its deck, and every deck holds two cards or more that can answer', () => {
   assert.ok(decks.length >= 13);
   for (const n of decks) {
-    const l = buildDeck(all.filter((c) => c.deck === n), n); for (const c of all.filter((x) => x.deck === n)) assert.ok(l.some((x) => x.slug === c.slug), c.slug);
+    const l = buildDeck(all.filter((c) => c.deck === n), n); for (const c of all.filter((x) => x.deck === n && x.role !== 'token')) assert.ok(l.some((x) => x.slug === c.slug), c.slug);
     assert.ok(l.filter((c) => ANSWERS.includes(c.kind)).length >= 2, `${n} can answer`); assert.ok(l.filter((c) => ['deny', 'dusk', 'bolt', 'mirror', 'pit', 'hush'].includes(c.kind)).length >= 2, `${n} without the blade`);
     assert.equal(l.filter((c) => c.type === 'monster' && EFFECTS[c.slug]?.deed === 'double').length > 0, true, `${n} has one that counts as two`); assert.ok(l.some((c) => EFFECTS[c.slug]?.when === 'main'), `${n} has a power to start`);
   }
@@ -68,6 +68,9 @@ test('Storm Needle takes the card that is laid down in the rival’s turn', () =
   let d = duel(['Fish', 'Fish']), c = spell('way'); d.me.hand = [c]; d.foe.back[0] = spell('bolt'); d.do({ a: 'play', id: c.id }); assert.deepEqual(kinds(d.do({ a: 'answer', z: 0 })), ['snare', 'stopped']); assert.equal(d.on(0), false); assert.equal(d.me.grave.at(-1), c);
   d = duel(); c = spell('pit'); d.me.hand = [c]; d.foe.back[0] = spell('bolt'); assert.deepEqual(kinds(d.do({ a: 'set', id: c.id })), ['set', 'ask']); d.do({ a: 'answer', z: 0 }); assert.equal(d.me.back[0], null); assert.equal(d.me.grave.at(-1).kind, 'pit');
   d = duel(); c = spell('burn'); d.me.hand = [c]; d.foe.back[0] = spell('bolt'); assert.ok(!kinds(d.do({ a: 'play', id: c.id })).includes('ask'), 'what does not stay cannot be hit');
+});
+test('Storm Needle finds nothing where the card it was meant for has just been opened', () => {
+  const d = duel(), c = spell('bolt'); d.me.hand = [c, hand('low')]; d.me.back[0] = spell('deny'); d.foe.back[1] = spell('deny'); d.foe.hand = [hand('low')]; d.do({ a: 'play', id: c.id, at: 1 }); d.do({ a: 'answer', z: 1 }); assert.deepEqual(kinds(d.do({ a: 'answer', z: 0 })), ['snare', 'drop', 'stopped']); assert.equal(d.me.grave.at(-1).kind, 'bolt');
 });
 test('powers are started once a turn, for a price, and hit what was chosen', () => {
   const at = (slug, o) => { const d = duel(o?.styles); d.me.field[0] = mon(slug); d.foe.field[1] = mon('low'); d.foe.field[2] = mon('big'); return d; };

@@ -1,0 +1,58 @@
+{
+  "slug": "geodrun",
+  "name": "Geodrun, Hammer of the Hollow Hill",
+  "deck": "Dragon",
+  "role": "medium",
+  "attribute": "EARTH",
+  "type": "Warrior",
+  "level": 5,
+  "atk": 1900,
+  "defense": 2500,
+  "accent": "#ffb53e",
+  "range": "melee",
+  "reach": 3.3,
+  "lore": "The hill was hollow, and what had been inside it was gone. He took the last piece of the wall, put a handle to it, and went to ask where it had gone and whether it needed anything.",
+  "model": "geodrun.glb",
+  "art": "geodrun_art.png",
+  "tris": 38862,
+  "bones": 46,
+  "size": [
+    1.76,
+    1.67,
+    2.72
+  ],
+  "min": [
+    -0.7,
+    -1.13,
+    0.0
+  ],
+  "max": [
+    1.07,
+    0.55,
+    2.72
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.333,
+      "loop": false,
+      "hit": 1.133
+    },
+    "defend": {
+      "seconds": 2.133,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.533
+      ]
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

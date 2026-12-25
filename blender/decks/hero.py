@@ -246,12 +246,15 @@ def cut(t, m, deep=.005, dark=.55):
     return t.shade(dark, m, HOLLOW).raise_(-deep, m)
 
 
-def lacquer(m, c=None, trim=WHITE, line=True, tw=.085, art=None, inner=BLACK_D, tip=None):
-    """The painter of every armour shell: colour of the form, a white bevelled edge, a cut, and one line of light that runs along the edge."""
+def lacquer(m, c=None, trim=WHITE, line=True, tw=.085, art=None, inner=BLACK_D, tip=None, both=False):
+    """The painter of every armour shell: colour of the form, a white bevelled edge, a cut, and one line of light that runs along the edge.
+    both: the other side is painted as well (blades, wings, whatever is seen from everywhere)."""
     c = c or m.c2
     U = m.U
 
     def fn(t, S):
+        if both:
+            S.out = np.ones_like(S.out)
         t.paint(tone3(t, c))
         if tip is not None:                                          # runs out into a second colour towards its far end
             t.paint(tone3(t, tip), sstep(S.v, .45, 1.0) * .9)
@@ -279,20 +282,21 @@ class Hero(Human):
         s.ar, s.lines = {}, []
 
     # -- the body: the same in every form
-    def body(s, hands=(140, 140), wraps=True, boots=True, scarf=1., clasp=1., cloak=False):
+    def body(s, hands=(140, 140), wraps=True, boots=True, scarf=1., clasp=1., stretch=False):
         s.hands(*hands)
-        s.shell(lambda c: lo(c.headless, 140.4 - c.z, (1.0 - c.sh) * 37), .010, BLACK, None, mat='cloth', relax=2)
+        s.shell(lambda c: lo(c.headless, 140.4 - c.z, (1.0 - c.sh) * 37), .010, lambda c: np.where((c.hand > -2)[:, None], rgb('#ffffff'), rgb(BLACK)), None, mat='cloth', relax=2)
         s._wear[-1]['art'] = s._suit_art()
         s.head_()
         s.clasp_(clasp)
         s.yoke_()
         if scarf:
-            s.scarf_(scarf)
+            s.scarf_(scarf, stretch)
         for q in (1, -1):
             if boots:
                 s.boot_(q)
             if wraps:
                 s.wrap_(q)
+            s.thigh_(q)
         return s
 
     def _shell(s, field, off, col, trim, trim_r, mat, lift, sink, trim_mat, double, relax, hide, art=None):
@@ -324,6 +328,7 @@ class Hero(Human):
         xx = lambda c: s.M(A(c / 100, 0, 1.2))[0]
 
         def fn(t):
+            glove = t.col[:, 0] > .30                                # the hands come marked from the cut of the suit
             up = np.clip(t.n[:, 2] * .5 + .5, 0, 1)
             t.paint(t.ramp(up, [(0, BLACK_D), (.5, BLACK), (1, BLACK_L)]))
             w = t.w * [1, 1, 1]
@@ -369,12 +374,20 @@ class Hero(Human):
             e = pan * (1 - pan) * 4; cut(t, e, .004, .6)
             for k_ in (.36, .64):                                    # two soft cuts across the belly
                 c_ = ab * t.band(m_[:, 2] + .12 * m_[:, 0], zz(88 + 25 * k_), .022 * U); cut(t, c_, .004, .6)
+            y_, z_ = m_[:, 1] / U, (m_[:, 2] - P['knee'][2]) / U          # folds: three behind and over each knee, three that run out from the groin
+            for e_, sl in ((.34, .5), (.52, .8), (-.24, -.4)):
+                f_ = leg * np.exp(-((z_ - e_ - sl * y_ * .6) / .045) ** 2) * sstep(np.abs(y_ - .04), .02, .16)
+                t.shade(.45, f_, HOLLOW).raise_(-.010, f_); t.light(.10, leg * np.exp(-((z_ - e_ - .09 - sl * y_ * .6) / .04) ** 2) * sstep(np.abs(y_ - .04), .02, .16), '#b9a8e8')
+            for a_ in (.25, .55, .90):
+                h_ = (m_[:, 2] - zz(79)) / U - a_ * (m_[:, 0] / U - .05)
+                f_ = (m_[:, 2] < zz(95)) * ~armz * np.exp(-(h_ / .035) ** 2) * sstep(m_[:, 0] / U, .06, .16) * (1 - sstep(m_[:, 0] / U, .42, .62)) * (np.abs(nx[:, 1]) > .3)
+                t.shade(.45, f_, HOLLOW).raise_(-.010, f_)
             fall(t, H, .22)
             t.shade(.6, (line > 0) * 0)
             halo = line
             t.paint(MAG, halo).raise_(.003, halo)
             # hands: white backs, black palms
-            hd = armz & (np.linalg.norm(m_ - P['palm'], axis=1) < .75 * U) & ((m_ - P['wrist']) @ unit(P['palm'] - P['wrist']) > .02 * U)
+            hd = glove & ((m_ - P['wrist']) @ unit(P['palm'] - P['wrist']) > .02 * U)
             back_ = nx @ unit(A(.75, 0, .66))
             t.paint(t.ramp(up, [(0, WHITE_D), (.5, WHITE), (1, WHITE_L)]), hd * sstep(back_, .0, .12))
             if s.back_mark:                                          # the emblem once more between the shoulder blades
@@ -562,7 +575,7 @@ class Hero(Human):
         return np.stack([sin(a) * rr, np.interp(z, zz, cy) - cos(a) * rr, s.M(np.stack([0 * z, 0 * z, z / 100], -1))[..., 2]], -1)
 
     # -- the scarf
-    def scarf_(s, k=1.):
+    def scarf_(s, k=1., stretch=False):
         U, c = s.U, s.P['neck']
         n, a = 7, np.linspace(0, 2 * pi, 40, endpoint=False)
         base = c + A(0, .0, .20) * U
@@ -594,6 +607,8 @@ class Hero(Human):
             p = np.array(p) * [1, 1, 1] * (L / 3.3); p[0] = (q * .20, .30, .24)
             P = c + (p + [0, 0, .0]) * U
             w = [(0, .15 * U), (.12, .24 * U), (.5, .34 * U), (.9, .46 * U), (1, .46 * U)]
+            if stretch:                                              # the wind has it: long and nearly level
+                P = c + (p * [1, 1.22, 1] * [1, 1, .42] + [0, 0, .16]) * U
             s.ribbon_(f'scarf{"L" if q > 0 else "R"}', P, A(q * -.15, -.15, 1), w, s.scarf_art(q), slant=.22 * q, lag=q * .5)
 
     def scarf_art(s, q):
@@ -723,6 +738,19 @@ class Hero(Human):
             fall(t, s.H, .30); t.paint(BLACK_D, 1 - S.out)
         s.guard_('shin' + n, 'shin' + n, lambda a: -.02 + .20 * a ** 1.3, lambda a: 1.0 - .05 * a, 2.35, lambda u, v: .030 + .035 * np.exp(-((v - .06) / .12) ** 2) * (1 - np.abs(u)), art)
 
+    def thigh_(s, q):
+        """Two plates on the outside of the thigh, the upper one over the lower: they give the long black leg a build."""
+        U, n = s.U, '.L' if q > 0 else '.R'
+        dark = ('#2c2540', '#4d4463', '#7d719a')
+
+        def art(t, S):
+            t.paint(tone3(t, dark)); e = t.soft(.065 * U - S.d)
+            t.paint(tone3(t, (WHITE_D, WHITE, WHITE_L)), e).raise_(.003, e); cut(t, t.band(S.d, .09 * U, .028 * U), .005, .7)
+            t.paint(MAG, t.soft(.028 * U - np.abs(S.x)) * t.soft(S.d - .13 * U))
+            fall(t, s.H, .22); t.paint(BLACK_D, 1 - S.out)
+        s.guard_('thigh' + n, 'thigh' + n, lambda a: .17 + .10 * a ** 1.3, lambda a: .62 - .20 * a ** 1.2, 1.0, lambda u, v: .085 + .020 * v + .030 * np.abs(u) * (1 - v), art, turn=.80, nu=12, nv=10, th=.040)
+        s.guard_('thigh' + n, 'thigh' + n, lambda a: .52 + .02 * a, lambda a: .90 - .20 * a ** 1.2, 1.05, lambda u, v: .040 + .030 * v, art, turn=.80, nu=12, nv=8, th=.038)
+
     def wrap_(s, q):
         """White wrap of the forearm, ending in a point at the elbow."""
         U, n = s.U, '.L' if q > 0 else '.R'
@@ -766,6 +794,30 @@ class Hero(Human):
         fn = lambda u, v: s.hd(*fnc(u, v))
         g = slate(outward(fn, fn(np.array([[0.]]), np.array([[.5]]))[0, 0] - s.HC), nu, nv, th * s.U, art, bevel=.07)
         return s.shell_(name, 'head', g, frm=np.array(frm) * 1.6 * s.H)
+
+    # -- things in his hand: their own frame looks along -Y, up (towards the thumb) is +Z, the grip is the origin
+    def frame(s, q=-1):
+        p, ax, pn = s.grip[q]
+        z = unit(ax); x = unit(pn - z * (pn @ z)) * (1 if q < 0 else -1)
+        return np.asarray(p, float), np.array([x, np.cross(z, x), z])
+
+    def hand_(s, name, g, art=None, q=-1, frm=None, away=None):
+        """A weapon: a shell on a bone of its own in his hand. Its painter sees the frame above."""
+        o, R = s.frame(q)
+        g.v = g.v @ R + o
+        if hasattr(g, 'nrm'):
+            g.nrm = g.nrm @ R
+        return s.shell_(name, 'hand.R' if q < 0 else 'hand.L', g, art, at=o, frm=frm, away=away)
+
+    def hold_at(s, p, q=-1):
+        """A point of the weapon's frame (metres) -> where it lies at rest."""
+        o, R = s.frame(q)
+        return np.asarray(p, float) @ R + o
+
+    def wield(s, pose, at, along, face=(0, -1, 0), q=-1, pole=None):
+        """The weapon's grip to a point (heads), its +Z along `along`, its -Y as near as can be to `face`."""
+        z = unit(along); f = np.asarray(face, float); y = -unit(f - z * (f @ z)); x = np.cross(y, z)
+        return s.hold(pose, q, A(*at) * s.U, z, x if q < 0 else -x, pole)
 
     # -- light: thin lines that run from the clasp along the seams
     def lines_(s):

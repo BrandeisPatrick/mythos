@@ -12,12 +12,12 @@
   "lore": "You may strike it anywhere. Two blows in three go through, and it has never been where they went.",
   "model": "bitorvane.glb",
   "art": "bitorvane_art.png",
-  "tris": 31248,
+  "tris": 31560,
   "bones": 54,
   "size": [
     3.45,
     3.07,
-    1.65
+    1.78
   ],
   "min": [
     -1.72,
@@ -27,7 +27,7 @@
   "max": [
     1.72,
     1.79,
-    2.45
+    2.57
   ],
   "clips": {
     "idle": {
