@@ -336,6 +336,6 @@ body:not(.yours) #shelf .lit i{filter:grayscale(.85) brightness(.5);box-shadow:0
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}.who{animation:none!important}#phone{animation:none;transform:rotate(-90deg)}}
 /* The last picture on a phone held sideways: the words on the left, the winner whole on the right. */
 @media(max-height:560px) and (orientation:landscape){
-  #over{right:auto;width:max(48vw,336px);align-content:center}#over::before{position:absolute;inset:0;animation-name:rise2}#crest{--d:64px;position:absolute;right:var(--s2);top:calc(var(--gap) + var(--st));width:64px}#crest .medal{translate:0}#row{--d:27px}@keyframes rise2{from{transform:translateX(-100%)}}
+  #over{right:auto;width:max(48vw,336px);align-content:center}#over::before{position:absolute;inset:0;grid-area:auto;animation-name:rise2}#crest{--d:52px;position:absolute;grid-area:auto;right:0;top:calc(var(--gap) + var(--st));width:52px}#crest .medal{translate:0}#row{--d:27px}@keyframes rise2{from{transform:translateX(-100%)}}
   #over #story{position:fixed}#over>:not(#story){margin-left:calc(var(--s4) + var(--sl));margin-right:var(--s3)}#over h2{font-size:min(88px,11.5vw);margin-top:var(--s4)}#over>div:not(#row){padding-bottom:0}#over .btn{padding:0 var(--s3)}
 }
