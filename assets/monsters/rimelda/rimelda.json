@@ -13,22 +13,22 @@
   "lore": "She asked the wyvern of the cape for one winter, and it gave her a scale. She has not been cold since, and the winters have not been late.",
   "model": "rimelda.glb",
   "art": "rimelda_art.png",
-  "tris": 48138,
+  "tris": 48346,
   "bones": 63,
   "size": [
-    1.32,
-    1.11,
-    2.65
+    1.8,
+    0.87,
+    2.72
   ],
   "min": [
-    -0.51,
-    -0.76,
+    -0.81,
+    -0.5,
     0.0
   ],
   "max": [
-    0.81,
-    0.35,
-    2.66
+    0.98,
+    0.38,
+    2.72
   ],
   "clips": {
     "idle": {

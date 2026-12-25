@@ -13,22 +13,22 @@
   "range": "melee",
   "model": "monopard.glb",
   "art": "monopard_art.png",
-  "tris": 35548,
+  "tris": 27748,
   "bones": 57,
   "size": [
     2.53,
-    4.3,
-    1.35
+    4.18,
+    1.74
   ],
   "min": [
     -1.26,
-    -2.03,
-    0.36
+    -1.93,
+    0.26
   ],
   "max": [
     1.26,
-    2.27,
-    1.71
+    2.24,
+    2.0
   ],
   "clips": {
     "idle": {

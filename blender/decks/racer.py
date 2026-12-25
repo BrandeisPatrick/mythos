@@ -342,7 +342,7 @@ def light(t, m=1.):
     return t.paint(t.ramp(m, [(0, CYAN0), (.35, '#4fd8ee'), (.7, CYAN), (1, '#ffffff')]))
 
 
-def lift_ring(R, H, blades=7, seg=40):
+def lift_ring(R, H, blades=7, seg=30):
     """(nacelle, its painter, turbine, its painter) about the z axis: a smooth ring with a turbine of light in it."""
     r0 = R * .70
     prof = [(r0, -H * .30), (R * .78, -H * .5), (R * .92, -H * .34), (R, 0), (R * .95, H * .30), (R * .84, H * .5), (R * .74, H * .42), (r0, H * .12)]
@@ -364,7 +364,7 @@ def lift_ring(R, H, blades=7, seg=40):
         light(t, np.clip(1.25 - w * 1.1, 0, 1) * smoothstep(r, .15, .4) * .8 + .1)
         t.paint('#0b2a36', smoothstep(w, .72, .86) * smoothstep(r, .24, .30))
         t.paint(BLACK, t.soft(.26 - r, .02)); t.paint(LIME, t.soft(.13 - r, .02))
-    d = lathe([(0, H * .12), (r0 * .25, H * .10), (r0 * 1.02, 0), (r0 * 1.02, -H * .06), (0, -H * .10)], 28, 1, 180)
+    d = lathe([(0, H * .12), (r0 * .25, H * .10), (r0 * 1.02, 0), (r0 * 1.02, -H * .06), (0, -H * .10)], 22, 1, 180)
     return g, shell, d, fan
 
 
@@ -381,7 +381,7 @@ def puff(R, seed, c0='#a89a90', c1='#fbf4ea', alpha=.62):
     for a in np.linspace(0, 2 * np.pi, 6)[:-1] + seed:
         d = A(math.cos(a), math.sin(a), rnd.uniform(-.1, .7))
         gs.append(ball(R * rnd.uniform(.42, .6), 10, 7).move(*(d / np.linalg.norm(d) * R * rnd.uniform(.55, .8))))
-    g = fuse(gs, voxel=R * .13, smooth=5, tris=200)
+    g = fuse(gs, voxel=R * .13, smooth=5, tris=140)
     g.col[:, :3] = mix(c0, c1, smoothstep(g.v[:, 2], -R * .8, R * .7))
     g.col[:, 3] = alpha * (.55 + .45 * smoothstep(g.v[:, 2], -R * .9, R * .2))
     g.sharp = 180
@@ -516,7 +516,7 @@ class Car(Monster):
             g.f = [q[::-1] for q in g.f]
         return g.use('bone').surface('smooth')
 
-    def patch(s, body, outline, frm=(0, -1, 0), lift=.012, dome=.02, rings=5, res=5, sink=.02, sharp=180, steep=1.5):
+    def patch(s, body, outline, frm=(0, -1, 0), lift=.012, dome=.02, rings=4, res=4, sink=.02, sharp=180, steep=1.5):
         """A lens or lid that lies on the body. outline: [(u, v), ...] seen from direction frm: from the front u = x, v = z; from above u = x, v = y; from the left u = y, v = z."""
         d = -np.asarray(frm, float)
         o = np.asarray(outline, float)

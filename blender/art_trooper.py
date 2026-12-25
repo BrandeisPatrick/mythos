@@ -71,7 +71,7 @@ def way_trooper():
     c = coin('trooper', (.1, .25, 1.72), .86, face=-6, tilt=6, spin=0)
     b = freeze(hero('ordnar', 'defend', .8, at=(-1.55, -.3, -.95), face=44, size=.95, glow=.35))
     bend(b, 'spine', (1, 0, 0), 22); bend(b, 'head', (1, 0, 0), 24)
-    hero('meteorn', 'attack', .95, at=(1.5, 1.35, .60), face=-22, size=1.05, glow=1.0)
+    hero('meteorn', 'attack', .95, at=(2.0, 1.5, .62), face=-22, size=1.05, glow=1.0)
     camera((-.2, -5.2, 1.0), (.05, 0, 2.05), lens=36, focus=(.1, -.1, 1.9), f=6, roll=-5)
     frame(.03)
     sweep([(3.6, 5, 8.5), (2.9, 3.4, 6), (2.0, 2, 3.6), (1.4, 1.4, 1.4)], [.6, 1.8, 2.6, 1.8], '#ffa030', 5.0, '#fff0c8', seed=2)

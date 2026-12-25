@@ -46,7 +46,7 @@ trunk = [shape, skull, dome, snout]
 body = Body(shape, skull, snout, dome, *two(arm, hand, *fingers, *leg.prims, cheek, brow, *knobs, *eye.flesh()), *two(*eye.hole()), *two(nos), gape)
 at_head = lambda p: smoothstep((V(0, -.60, 1.42) - p) @ unit(V(0, 1, -.25)), -.03, .08)
 parts = skin(body, .046, [(.0165, (-.4, -1.3, 1.1), (.4, -.50, 1.95), lambda p: (V(0, -.52, 1.42) - p) @ unit(V(0, 1, -.35))),
-                          (.023, (0, -.35, -.05), (.6, .4, .20)), (.021, (0, -.7, .5), (.4, -.36, .74))], tau=.03, rigid=[('head', at_head)])
+                          (.023, (0, -.35, -.05), (.6, .4, .49)), (.021, (.15, -.7, .51), (.45, -.08, .92))], tau=.03, rigid=[('head', at_head)])
 
 jaw = Limb([(0, -.60, 1.345), (0, -.78, 1.315), (0, -.93, 1.285), (0, -1.035, 1.262)], [(.095, .035, .055), (.085, .024, .046), (.055, .020, .036), (.022, .018, .02)], k=.03, bones=['jaw'], up=(0, .15, 1))
 jbody = Body(jaw, Ell((0, -.66, 1.31), (.10, .10, .04), k=.04, bones=['jaw']), Limb([(0, -.70, 1.355), (0, -.95, 1.312)], [(.055, .022, .02), (.035, .014, .02)], k=.02, bones=['jaw'], cut=True))

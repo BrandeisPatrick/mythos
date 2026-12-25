@@ -32,12 +32,16 @@ Ingredients 1.2 to 1.6 m, one shape and the cloth. Sandwiches 2.4 to 4 m long, t
 | normal 2 | **tomatoad** Tomatoad | Beefsteak tomato, ribbed, green calyx; and the tomato frog, which is real and as red | round, squat | | leaper |
 | normal 2 | **loafric** Loafric | Country loaf: scored crust, the lifted "ear" of the cut, open crumb; shield = one slice | upright egg with a round shield | | guard |
 | normal 3 | **emmentail** Emmentail | Wedge of holey cheese with its rind; a mouse | wedge, two round ears, long tail | | thief |
-| normal 4 | **porkullis** Porkullis | Baked ham: scored in diamonds, a clove in each, honey glaze, cut face with bone and fat rim; a boar | heavy drop with tusks | | charge |
+| normal 4 | **porkullis** Porkullis | Baked ham: scored in diamonds with cloves, honey glaze, cut face with bone and fat rim; a boar | heavy drop with tusks | | charge |
 | recipe 5 | **mantamelt** Mantamelt | Grilled cheese: two toasts with grill marks, cheese that runs out at the edge | kite with raised wings, cheese-string tail | loafric, emmentail | glider |
 | recipe 5 | **bunkertoise** Bunkertoise | Hamburger: bottom bun, lettuce, patty, cheese, tomato, sauce, sesame bun; a tortoise | dome on four legs | loafric, porkullis | wall |
 | recipe 6 | **subodile** Subodile | Submarine roll cut open lengthwise: ham folds, cheese, tomato, lettuce, oil; a crocodile, the cut is its bite | long and low, jaws | loafric, tomatoad, porkullis | hunter |
 | recipe 7 | **sandwyrm** Sandwyrm | Banh mi: thin crackling baguette, pickled carrot, cucumber, coriander, chilli; a long dragon | S with fins and crest | loafric, emmentail, tomatoad | striker |
 | boss, recipe 8 | **clubossus** Clubossus | Club sandwich: three toasts, two fillings, everything on it, held by one pick with an olive | broad giant on his fists | all four | titan |
+
+## For whoever builds on it
+`kitchen.py`: `slab`, `cutlet`, `bun_top`, `bun_low`, `frill`, `melt`, `tomatoes` make a layer of any outline (`circle`, `pill`, `toast`); `carve` cuts round holes; `quad`, `plant`, `gallop` are four legs; `eye` + `shut` the lids; `stack_in` the entrance, `loose` the defeat.
+A bone with a `wave` in a clip keeps the size it starts the clip with: do not wave a bone that grows from nothing.
 
 ## Clips
 `idle attack defend summon` as in every deck, and `defeat`: it falls apart into its layers and stays down (the last frame is not the stance).

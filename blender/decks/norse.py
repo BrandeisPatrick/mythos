@@ -635,6 +635,7 @@ def helm_(m, dome, face, eyes=LIGHT, slant=.30, goggles=None, guard=True, neck=T
 class Beast(Dense, Monster):
     """Four legs (or eight, or none) with feet that stay where they stand. legs: {name: dict(bones=(a, b, c), foot=point on the ground, up=from there to the joint c, pole=)}."""
     card_pose = None
+    size = 1.                                                           # grows a finished monster; all places in the script stay as they are
 
     def __init__(s, *a, **kw):
         super().__init__(*a, **kw)
@@ -667,6 +668,8 @@ class Beast(Dense, Monster):
                 a.reach(*o['bones'], Vector(T) + R @ Vector(o['up']), o['pole'], R)
             for fn in s.also:
                 fn(a, f)
+            if s.size != 1:                                             # the whole figure, effects included, grows from the ground
+                a._set('root', sc=s.size)
         return live
 
     def move(s, name, L, keys, steps=None, base=None, loop=False, step=2, soft=None, **ev):
@@ -678,7 +681,7 @@ class Beast(Dense, Monster):
 
         def at(f, b, p):
             a.P = a.poses[int(round(min(max(f, 0), L)))]; a.D = {}
-            return np.array(a.at(b, p))
+            return np.array(a.at(b, p)) / s.size
         return at
 
     def pose(s, clip, frame):

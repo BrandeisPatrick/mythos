@@ -13,7 +13,7 @@
   "range": "melee",
   "model": "kartouche.glb",
   "art": "kartouche_art.png",
-  "tris": 37036,
+  "tris": 28696,
   "bones": 54,
   "size": [
     2.44,

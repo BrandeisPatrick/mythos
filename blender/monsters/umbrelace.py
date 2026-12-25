@@ -11,7 +11,7 @@ m.bone('root', (0, 0, 0), (0, 0, .25))
 HIDE, RED, AMBER, INKY = '#5a1034', '#e0483c', '#ffb23e', '#22081c'
 
 # The way of the dragon: (place along its own plane u, height z), drawn flat; then the plane is folded in plan: u -> (x, y).
-PATH = spline([(-1.72, 1.18), (-1.42, .70), (-1.02, .62), (-.60, .98), (-.22, 1.30), (.20, 1.10), (.52, .82), (.86, .98), (1.06, 1.40)], 16)
+PATH = spline([(-1.42, 1.20), (-1.20, .74), (-.86, .72), (-.50, 1.18), (-.14, 1.55), (.24, 1.28), (.52, .88), (.82, .92), (1.0, 1.27)], 16)
 LEN = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(PATH, axis=0), axis=1))])
 TOT = LEN[-1]
 def way(a):
@@ -20,9 +20,10 @@ def along(a):
     d = way(min(a + .02, TOT)) - way(max(a - .02, 0))
     return d / np.linalg.norm(d)
 N = 6
+HS = 1.30                                                  # size of the head
 CUT = np.linspace(0, TOT, N + 1)
 # heading of each sheet in plan, degrees from straight ahead (-Y) towards its right (-X); it zigzags like a screen
-HEAD = [62, 28, 58, 26, 54, 28]
+HEAD = [50, 16, 46, 14, 42, 16]
 P3 = [None] * (N + 1)
 P3[N] = np.array([-.46, -.62, 0])
 for i in range(N - 1, -1, -1):
@@ -31,7 +32,7 @@ for i in range(N - 1, -1, -1):
     P3[i] = P3[i + 1] - np.array([-math.sin(h), -math.cos(h), 0]) * du
 shift = np.mean(P3, 0) * (1, 1, 0)
 P3 = [p - shift * .9 for p in P3]
-HH = 34                                                    # the head
+HH = 26                                                    # the head
 def put(i, u, z, off=0.):
     """A point of sheet i (N = the head) -> the room."""
     if i >= N:
@@ -44,7 +45,7 @@ def put(i, u, z, off=0.):
 def wide(a):
     """Half the height of the body along its length."""
     q = a / TOT
-    return float(np.interp(q, [0, .10, .3, .55, .75, .9, 1], [.05, .10, .19, .255, .235, .185, .155]))
+    return float(np.interp(q, [0, .10, .3, .55, .75, .9, 1], [.06, .12, .225, .30, .28, .225, .19]))
 
 def sheet(i, outline, art, bone, off=0., res=1, light=True):
     """One flat piece: dark hide with a rim, and the lit, painted faces on both sides of it. Outline in (u, z)."""
@@ -81,20 +82,20 @@ def body_art(i):
         u, z = t.x, t.z
         a, d, r = near(u, z)
         dyed(t, u, z, None)
-        w = np.interp(a / TOT, [0, .10, .3, .55, .75, .9, 1], [.05, .10, .19, .255, .235, .185, .155])
+        w = np.interp(a / TOT, [0, .10, .3, .55, .75, .9, 1], [.06, .12, .225, .30, .28, .225, .19])
         q = d / w                                          # -1 belly .. 1 back
         # rows of cut scales in the middle of the body, larger ones where it is thick
-        s_ = .125
+        s_ = .215
         row = np.clip((a % s_) / s_, 0, 1)
-        for lo, hi, k0 in ((-.28, .18, 0), (.20, .62, .5)):
+        for lo, hi, k0 in ((-.30, .16, 0), (.18, .64, .5)):
             v = (q - (lo + hi) / 2) / (hi - lo) * 2
             f = ((a / s_ + k0) % 1) - .5
             cres = np.maximum(t.soft((.42 - np.hypot(f * 1.05, v * .42)) * s_), 0) * (1 - t.soft((.40 - np.hypot((f - .20) * 1.1, v * .46)) * s_))
-            lamp(t, cres, z, '#ff8a36', AMBER)
+            lamp(t, cres, z, '#ffa23c', '#ffe08a')
         # belly: long slits; back: one clean gold seam
-        f = np.abs(((a / .085) % 1) - .5) * .085
+        f = np.abs(((a / .15) % 1) - .5) * .15
         belly = t.soft(-(q + .42)) * t.soft(q + .84)
-        lamp(t, belly * t.soft(.019 - f), z)
+        lamp(t, belly * t.soft(.036 - f), z)
         t.paint('#ffce6a', t.band(q * w, .70 * w, .016))
         t.paint(RED, t.soft(q - .80))
         t.paint('#ffce6a', t.band(q * w, -.35 * w, .012))
@@ -136,7 +137,7 @@ for i in range(N):
         q = (k % 4) / 4
         crest = (.105 * (w / .25) + .02) * (1 - q) ** 1.4 if k < n * 4 else 0
         tip = p + nn * (w * (.90 + 0) + crest) - d * crest * .9
-        if not top or (tip - top[-1]) @ d > .006:                # where the neck bends up, no point may lie behind the last
+        if not top or ((tip - top[-1]) @ d > .006 and near(np.array([tip[0]]), np.array([tip[1]]))[2][0] > w * .86):                # where the neck bends up, no point may lie behind the last
             top.append(tip)
         low.append(p - nn * w * .92)
     sheet(i, top + low[::-1], body_art(i), f's{i}', off=.022 * (1 if i % 2 else -1))
@@ -146,7 +147,7 @@ e = way(0); d = -along(0)
 ang = math.atan2(d[1], d[0])
 fl = [(0, .05), (.12, .13), (.20, .30), (.27, .13), (.40, .16), (.62, .34), (.52, .10), (.74, .02), (.50, -.05), (.44, -.16), (.30, -.08), (.16, -.12), (0, -.05)]
 R2 = np.array([[math.cos(ang), math.sin(ang)], [-math.sin(ang), math.cos(ang)]])
-tailp = np.array(fl) * 1.0 @ R2 + e
+tailp = np.array(fl) * .85 @ R2 + e
 def flame_art(o, scale=1.):
     c = np.asarray(o).mean(0)
     def fn(t):
@@ -161,11 +162,11 @@ sheet(0, tailp, flame_art(tailp), 'tail', off=.03, res=4)
 
 # ---- the head: profile with open jaw, horn, beard; the only place with a large light
 H0 = way(TOT)
-def hp(pts, k=1.12):
+def hp(pts, k=HS):
     return np.array(pts, float) * k + H0
 skull = hp([(-.16, -.10), (-.20, .10), (-.36, .28), (-.30, .32), (-.50, .52), (-.18, .40), (-.30, .74), (-.02, .42), (.05, .40), (.16, .43), (.26, .33), (.42, .30), (.52, .36), (.62, .30), (.62, .20), (.55, .13), (.50, .05), (.45, .13), (.38, .06), (.33, .12), (.24, .06), (.10, .02), (.02, -.10)])
 jaw = hp([(-.06, .02), (.10, -.03), (.26, -.03), (.32, .06), (.36, -.03), (.44, .04), (.50, -.02), (.46, -.12), (.30, -.16), (.34, -.30), (.18, -.18), (.12, -.34), (.04, -.17), (-.08, -.12)])
-def rel(t, k=1.12):
+def rel(t, k=HS):
     return (t.x - H0[0]) / k, (t.z - H0[1]) / k
 def inside(t, x, y, pts):
     """How far inside a drawn outline, below 0 outside."""
@@ -178,7 +179,7 @@ def inside(t, x, y, pts):
 def head_art(t):
     x, y = rel(t)
     dyed(t, t.x, t.z, None)
-    cut = lambda pts, w, a=.8: t.soft((w * (1 - np.abs(t._way(x, y, np.array(pts, float), False, 6)[1] * 2 - 1) ** 2 * a) - t._way(x, y, np.array(pts, float), False, 6)[0]) * 1.12)
+    cut = lambda pts, w, a=.8: t.soft((w * (1 - np.abs(t._way(x, y, np.array(pts, float), False, 6)[1] * 2 - 1) ** 2 * a) - t._way(x, y, np.array(pts, float), False, 6)[0]) * HS)
     lamp(t, cut([(-.10, .30), (-.18, .46), (-.25, .62)], .024), t.z, AMBER)                      # horn
     lamp(t, cut([(-.18, .27), (-.30, .36), (-.42, .46)], .022), t.z, RED, '#ff8a4a')
     lamp(t, cut([(-.12, .12), (-.20, .20), (-.30, .28)], .018), t.z, RED, '#ff8a4a')
@@ -194,7 +195,7 @@ def head_art(t):
 def jaw_art(t):
     x, y = rel(t)
     dyed(t, t.x, t.z, None)
-    cut = lambda pts, w: t.soft((w * (1 - np.abs(t._way(x, y, np.array(pts, float), False, 6)[1] * 2 - 1) ** 2 * .8) - t._way(x, y, np.array(pts, float), False, 6)[0]) * 1.12)
+    cut = lambda pts, w: t.soft((w * (1 - np.abs(t._way(x, y, np.array(pts, float), False, 6)[1] * 2 - 1) ** 2 * .8) - t._way(x, y, np.array(pts, float), False, 6)[0]) * HS)
     lamp(t, cut([(.0, -.05), (.18, -.085), (.42, -.07)], .020), t.z, RED, '#ff8a4a')
     lamp(t, cut([(.05, -.12), (.10, -.18), (.11, -.27)], .016), t.z)
     lamp(t, cut([(.22, -.13), (.27, -.18), (.31, -.25)], .016), t.z)
@@ -204,7 +205,7 @@ m.bone('jaw', put(N, H0[0] + .02, H0[1] + .02), put(N, H0[0] + .4, H0[1] - .05),
 sheet(N, skull, head_art, 'head', off=.0, res=3)
 sheet(N, jaw, jaw_art, 'jaw', off=.034, res=3)
 # whisker: one long ribbon of hide from the nose
-wk = [put(N, H0[0] + u, H0[1] + z, o) for u, z, o in ((.62, .34, .0), (.86, .52, .05), (1.04, .40, .10), (1.18, .52, .16), (1.32, .46, .2))]
+wk = [put(N, H0[0] + u, H0[1] + z, o) for u, z, o in ((.62, .34, .0), (.86, .52, .05), (.98, .44, .10), (1.08, .52, .14), (1.14, .50, .16))]
 m.add(tube(wk, [(.020, .020), (.018, .018), (.016, .016), (.012, .012), (.005, .005)], 8, 6, sharp=180).paint('#ffce6a').use('skin'), 'head')
 
 # ---- four legs, two pieces each, riveted
@@ -213,8 +214,9 @@ def leg(name, i, a, side, fwd):
     p, d = way(a), along(a)
     n = np.array([-d[1], d[0]])
     hip = p - n * w * .35
-    knee = hip + (-.10 * fwd - .06, -.30)
-    foot = knee + (.16, -.27)
+    q = (hip[1] - .13) / .57                               # the feet reach the floor wherever the body arches
+    knee = hip + (-.10 * fwd - .06, -.30 * q)
+    foot = knee + (.16, -.27 * q)
     off = side * .075
     thigh = [hip + (.02, .16), hip + (.14, .04), hip + (.10, -.12), knee + (.085, .02), knee + (.02, -.075), knee + (-.07, -.02), knee + (-.13, .12), hip + (-.16, -.08), hip + (-.13, .09)]
     shin = [knee + (-.07, .03), knee + (.0, .075), knee + (.075, .02), knee + (.10, -.12), foot + (.07, .06), foot + (.17, .085), foot + (.27, .02), foot + (.30, -.055), foot + (.20, -.02), foot + (.16, -.085), foot + (.10, -.02), foot + (.02, -.085), foot + (-.01, -.0),
@@ -250,7 +252,7 @@ for i in range(1, N + 1):
     m.add(ball(.040, 14, 8).scale(1, 1, 1).move(*q).paint(GOLD).use('metal'), f's{min(i, N - 1)}')
 
 # ---- the bar above it, and the strings
-bar0, bar1 = put(1, *way(CUT[1] + .35)) * (1, 1, 0) + (0, 0, 2.42), put(5, *way(CUT[5] + .2)) * (1, 1, 0) + (0, 0, 2.42)
+bar0, bar1 = put(1, *way(CUT[1] + .35)) * (1, 1, 0) + (0, 0, 2.22), put(5, *way(CUT[5] + .2)) * (1, 1, 0) + (0, 0, 2.22)
 mid = (bar0 + bar1) / 2
 m.bone('cross', mid, mid + (0, 0, .15), 'root')
 def barart(t):
@@ -324,6 +326,23 @@ drapes(m, 3.0, 2.1, -1.25, .05, n=5)
 if 'fx_b0' in m.bones:
     del m.bones['fx_b0']
 
+# ---- the lamp behind it throws the cut-outs on the floor: a coloured shadow that is always there
+nu, nv = 64, 18
+gu, gz = (q.ravel() for q in np.meshgrid(np.linspace(-1.9, 1.75, nu), np.linspace(.15, 2.1, nv), indexing='ij'))
+a_, d_, _ = near(gu, gz)
+inb = S(np.interp(a_ / TOT, [0, .3, .55, .8, 1], [.08, .225, .30, .27, .22]) + .05 - np.abs(d_), -.04, .10) * S(gu, -1.6, -1.3) * (1 - S(gu, .95, 1.15))
+k_ = np.maximum(inb, S(.42 - np.hypot((gu - H0[0] - .12) * .85, gz - H0[1] - .18), -.05, .15))
+th = math.radians(33)
+xy = np.outer(gu, [-math.sin(th), -math.cos(th)]) + np.outer((gz - 1.15) * .85, [math.cos(th), -math.sin(th)])
+fs = [(i * nv + j, (i + 1) * nv + j, (i + 1) * nv + j + 1, i * nv + j + 1) for i in range(nu - 1) for j in range(nv - 1)]
+g = Geo(np.column_stack([xy, np.full(len(gu), .015)]), [q for q in fs if max(k_[list(q)]) > .01], np.column_stack([mix('#ff6a30', '#ffc860', .5 + .5 * np.sin(a_ * 15 + d_ * 6)), k_ * .50]), mat='fx', sharp=180)
+m.bone('fx_floor', (0, 0, 0), (0, 0, .3), 'root')
+m.add(g, 'fx_floor')
+def floor_light(W):
+    p = spot(W, 's3', m.bones['s3'][0]) - Vector(m.bones['s3'][0])
+    return {'fx_floor': dict(loc=(p.x, p.y, 0), scale=1 if W['cross'][1].z > 1.2 else HIDDEN)}
+m.hooks.append(floor_light)
+
 m.stance({})
 m.hang(220)
 sway = {'cross': dict(loc={0: (0, 0, 0), 27: (.05, .0, .03), 54: (0, 0, 0), 81: (-.05, 0, .03), 108: (0, 0, 0)}, rot={0: (0, 0, 0), 27: (3, 3, 4), 54: (0, 0, 0), 81: (-3, -3, -4), 108: (0, 0, 0)})}
@@ -335,7 +354,7 @@ def breath(f):
         t0, t1 = 25 + i * 1.5, 40 + i * 1.5
         if t0 < f < t1 + 7:
             q = (f - t0) / (t1 - t0)
-            y = -(6.0 + HEADAT[1]) * min(q, 1.12)
+            y = -(6.0 + HEADAT[1]) * min(q, 1.1200)
             sc = float(S(q, 0, .3) * (1 - S(f, t1, t1 + 7)))
             out[f'fx_f{i}'] = dict(loc=((x * 1.6 - HEADAT[0]) * min(q, 1), y, (z * 1.6 + 1.35 - HEADAT[2]) * min(q, 1) + .10 * math.sin(q * 9 + i)), scale=max(sc, HIDDEN), rot=(0, 40 * q, 0))
         else:

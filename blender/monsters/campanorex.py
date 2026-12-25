@@ -14,7 +14,7 @@ c.bone('body', (0, .15, 1.75), (0, 0, 2.45), 'hips')
 a = np.linspace(0, 2 * np.pi, 48, endpoint=False)
 sq = np.stack([np.sign(np.cos(a)) * np.abs(np.cos(a)) ** .42, np.sign(np.sin(a)) * np.abs(np.sin(a)) ** .42], 1)
 PATH = [(0, .36, .92), (0, .34, 1.02), (0, .30, 1.24), (0, .19, 1.72), (0, .08, 2.25), (0, .04, 2.60)]
-RAD = [(.02, .02), (.34, .32), (.50, .46), (.64, .54), (.78, .62), (.82, .64)]
+RAD = [(.02, .02), (.46, .40), (.70, .56), (.90, .64), (1.05, .70), (1.08, .72)]
 
 
 def tower(t):
@@ -30,7 +30,7 @@ def tower(t):
     d = rbox(t.wy - .06, t.wz - 1.98, .74, .66, .30)                        # a painted window on each flank: night, and the sign
     t.paint(t.ramp(t.wz, [(1.6, NIGHT_LO), (2.3, NIGHT_HI)]), t.soft(d) * side)
     t.paint(BRASS, t.soft(.022 - np.abs(d)) * side).raise_(.01, t.soft(.022 - np.abs(d)) * side)
-    sign(t, (t.wy - .06), t.wz - 1.96, .46, BRASS_HI, side)
+    sign(t, (t.wy - .06), t.wz - 1.96, .50, BRASS_HI, side)
 
 
 c.add(tube(PATH, RAD, res=8, section=sq, cap='flat').use('bone').surface('smooth').brush(tower), bones=['hips', 'body'], power=4)
@@ -45,11 +45,11 @@ def case(t):
         t.paint(BRASS, t.band(y, q, .035)).raise_(.008, t.band(y, q, .035))
 
 
-for q, n, r, d in ((A(0, -.86, 1.99), DN, .73, .62), (A(0, .86, 2.13), unit((0, .86, .51)), .56, .50)):
+for q, n, r, d in ((A(0, -.95, 1.93), DN, .90, .70), (A(0, .96, 2.02), unit((0, .86, .51)), .74, .62)):
     c.add(board(disc([(0, -.05), (r, -.05), (r * 1.02, -.12), (r * .96, -d), (0, -d)], 48), q, n).use('bone').surface('smooth').brush(case), 'body')
-c.dial('d', A(0, -.86, 1.99), DN, .66, lit=True, time=(10, 2), hands=(.52, .82), wide=1.3, rim=.14, deep=.07, beads=36, num=.17, cracks=False, thick=.035)
+c.dial('d', A(0, -.95, 1.93), DN, .82, lit=True, time=(10, 2), hands=(.52, .82), wide=1.3, rim=.14, deep=.07, beads=36, num=.17, cracks=False, thick=.035)
 BN = unit((0, .86, .51))
-c.dial('e', A(0, .86, 2.13), BN, .50, time=(10, 2), hands=(.52, .82), wide=1.3, rim=.14, deep=.10, num=.17, thick=.035)
+c.dial('e', A(0, .96, 2.02), BN, .67, time=(10, 2), hands=(.52, .82), wide=1.3, rim=.14, deep=.10, num=.17, thick=.035)
 
 # ---------------------------------------------------------------- roof, belfry, bell
 def slate(t):
@@ -59,14 +59,14 @@ def slate(t):
     night(t, False)
     on = smoothstep(t.n[:, 2], .1, .3)
     t.shade(.22, k * on).shade(.75, rim * on, '#1a0a40').light(.12, smoothstep(h, .6, .95) * on).raise_(.014, h * on)
-    w = np.interp(t.wz, [2.55, 2.63, 2.70, 2.84, 3.0], [.96, 1., .86, .55, .36]); d = w * .85                       # hips of the roof and its eaves in brass
+    w = np.interp(t.wz, [2.55, 2.63, 2.70, 2.84, 3.0], [1.20, 1.25, 1.08, .66, .36]); d = w * .76                       # hips of the roof and its eaves in brass
     q = np.maximum(t.soft(.10 - np.hypot(np.abs(t.wx) - w * .93, np.abs(t.wy + .02) - d * .93)) * on, t.soft(2.655 - t.wz))
     t.paint(BRASS, q).raise_(.012, q)
     light(t, .9, band=0)
 
 
 ROOF = [(0, .0, 2.55), (0, .0, 2.63), (0, -.01, 2.70), (0, -.03, 2.84), (0, -.07, 3.00)]
-c.add(tube(ROOF, [(.96, .80), (1.0, .84), (.86, .72), (.55, .48), (.36, .36)], res=5, section=sq, cap='flat').use('bone').surface('smooth').brush(slate), 'body')
+c.add(tube(ROOF, [(1.20, .90), (1.25, .94), (1.08, .80), (.66, .52), (.36, .36)], res=5, section=sq, cap='flat').use('bone').surface('smooth').brush(slate), 'body')
 B0, B1 = A(0, -.08, 2.98), A(0, -.36, 3.50)
 c.bone('neck1', B0, B1, 'body')
 c.bone('head', B1, B1 + A(0, -.6, .1), 'neck1')
@@ -135,9 +135,9 @@ for l, kind, p, d, w, f in ((1.15, 'blade', (.20, -.52, 3.82), (.34, .72, .60), 
     c.add(board(hand(l, kind, .06, w, eye=False), p, f, d), 'head', mirror=True)
 
 # ---------------------------------------------------------------- wings: fans of four enamel blades, each with its toothed rim, its hand and its moon
-WN = unit((-.45, -.45, .77))
-E1 = unit(A(.863, 0, .504))
-HUB = A(.90, .22, 2.66)
+WN = unit((-.50, -.15, .85))
+E1 = unit(A(.85, 0, .50))
+HUB = A(1.10, .16, 2.68)
 WR, NT = 1.92, 44
 STEP = 360 / NT * 3
 c.bone('wing.L', HUB, HUB + E1 * .5, 'body')
@@ -189,22 +189,22 @@ def limb(z0, z1):
     return fn
 
 
-S, E, W_ = A(.72, -.34, 2.28), A(1.16, -.44, 1.88), A(1.10, -.98, 1.78)
+S, E, W_ = A(.95, -.34, 2.28), A(1.42, -.46, 1.84), A(1.30, -1.06, 1.76)
 c.bone('arm1.L', S, E, 'body'); c.bone('arm2.L', E, W_, 'arm1.L'); c.bone('hand.L', W_, W_ + A(0, -.3, 0), 'arm2.L')
-c.add(tube([S, (S + E) / 2 + A(.03, 0, .04), E, (E + W_) / 2, W_], [.20, .19, .125, .135, .10], 18, 6).use('bone').surface('smooth').brush(limb(.62, 0)), bones=['arm1.L', 'arm2.L'], power=6, mirror=True)
-c.add(ball(.135, 18, 10).move(*W_).use('metal').surface('smooth').brush(copper), 'hand.L', mirror=True)
+c.add(tube([S, (S + E) / 2 + A(.03, 0, .04), E, (E + W_) / 2, W_], [.27, .25, .165, .175, .125], 20, 6).use('bone').surface('smooth').brush(limb(.62, 0)), bones=['arm1.L', 'arm2.L'], power=6, mirror=True)
+c.add(ball(.165, 18, 10).move(*W_).use('metal').surface('smooth').brush(copper), 'hand.L', mirror=True)
 d = unit((-.12, -.92, -.10)); f = unit(A(.35, 0, .94) - d * (A(.35, 0, .94) @ d))
 c.add(board(hand(1.25, 'blade', .075, .95, eye=False), W_, f, d), 'hand.L', mirror=True)
 
-c.leg('leg', (.50, .34, 1.32), (.84, -.10, .94), (.80, .34, .40), [.34, .34, .20, .145, .13], parent='hips', paint=limb(.80, 0), sides=20, toe=(0, -.3, -.1), power=6)
-ank = A(.80, .34, .40)
-toes = [tube([ank, ank + A(.06 * s, -.16, -.20), ank + A(.17 * s, -.42, -.27), ank + A(.23 * s, -.62, -.30), ank + A(.27 * s, -.80, -.385)], [.13, .12, .095, .072, .008], 12, 4) for s in (-1.1, 0, 1.1)]
+c.leg('leg', (.66, .34, 1.32), (1.02, -.10, .94), (.98, .34, .40), [.42, .42, .26, .19, .16], parent='hips', paint=limb(.80, 0), sides=20, toe=(0, -.3, -.1), power=6)
+ank = A(.98, .34, .40)
+toes = [tube([ank, ank + A(.06 * s, -.16, -.20), ank + A(.17 * s, -.42, -.27), ank + A(.23 * s, -.62, -.30), ank + A(.27 * s, -.80, -.385)], [.16, .15, .12, .09, .008], 12, 4) for s in (-1.1, 0, 1.1)]
 toes.append(tube([ank + A(0, 0, -.05), ank + A(0, .18, -.26), ank + A(0, .36, -.385)], [.10, .075, .008], 10, 4))
 
 
 def claw(t):
     brass(t)
-    t.paint(t.ramp(t.n[:, 2], [(-1, STEEL_LO), (0, STEEL), (1, STEEL_HI)]), t.soft(np.hypot(t.wx - np.sign(t.wx) * .8, t.wy - .34) - (.60 - .33 * (t.wy > .34))))
+    t.paint(t.ramp(t.n[:, 2], [(-1, STEEL_LO), (0, STEEL), (1, STEEL_HI)]), t.soft(np.hypot(t.wx - np.sign(t.wx) * .98, t.wy - .34) - (.60 - .33 * (t.wy > .34))))
 
 
 c.add(join(toes).use('metal').surface('smooth').brush(claw), 'leg3.L', mirror=True)
@@ -220,10 +220,10 @@ def tailp(t):
     t.shade(.5, t.soft(.02 - np.abs(np.abs(v - .5) * .30 - .055)), '#5a1f24')
 
 
-c.add(tube([(0, .34, 1.26)] + TAIL, [.36, .30, .245, .20, .165, .13, .10], 20, 7).use('bone').surface('smooth').brush(tailp), bones=tl, power=5)
+c.add(tube([(0, .34, 1.26)] + TAIL, [.46, .39, .32, .255, .20, .155, .115], 20, 7).use('bone').surface('smooth').brush(tailp), bones=tl, power=5)
 d = unit((.90, -.30, .32)); f = unit(A(-.2, .1, 1) - d * (A(-.2, .1, 1) @ d))
 c.add(board(hand(1.0, 'hour', .075, 1.25, eye=False), A(1.44, 1.83, .63), f, d), tl[-1])
-c.key('key', (0, .70, 1.50), (0, 1, .04), .56, parent='hips', long=1.6)
+c.key('key', (.42, .80, 1.42), (.35, 1, .10), .58, parent='hips', long=1.4)
 
 # ---------------------------------------------------------------- light
 for i in range(3):

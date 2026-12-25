@@ -13,22 +13,22 @@
   "lore": "It has rung for fire, for flood and for war, and once for a wedding by mistake. The old gate is gone; the watch now stands wherever the bell does.",
   "model": "tocsin.glb",
   "art": "tocsin_art.png",
-  "tris": 37772,
+  "tris": 37676,
   "bones": 37,
   "size": [
-    1.11,
-    3.1,
+    1.12,
+    2.93,
     2.51
   ],
   "min": [
-    -0.41,
-    -1.67,
-    0.01
+    -0.46,
+    -1.56,
+    0.0
   ],
   "max": [
-    0.71,
-    1.43,
-    2.52
+    0.66,
+    1.36,
+    2.51
   ],
   "clips": {
     "idle": {
