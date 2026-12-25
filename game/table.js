@@ -162,7 +162,7 @@ function handCard(c) {
     b.setAttribute('aria-label', c.type === 'spell' ? spellName(c.kind, ME) : `${d.cards[c.slug].name}${cost ? `, needs ${cost} of your monsters` : ''}`);
     b.onclick = () => { if (gives(c)) return; if (!mine()) return see({ p: ME, card: c }); look = null; pick = pick?.id === c.id ? null : { id: c.id, card: c }; draw(); };
   }
-  const giving = ['pay', 'away'].includes(pick?.mode) || chance?.pay, give = giving && !(c.slug && extra(c)); // a card of the hand is given for something, or put away
+  const giving = ['pay', 'away'].includes(pick?.mode) || !!chance?.pay, give = giving && !(c.slug && extra(c)); // a card of the hand is given for something, or put away
   b.classList.toggle('no', giving ? !give : mine() && !ok); b.classList.toggle('give', give); b.setAttribute('aria-pressed', pick?.id === c.id || (pick?.mode === 'away' && pick.ids.includes(c.id)));
   return b;
 }
@@ -213,9 +213,9 @@ function tell() {
     else if (d.side[look.p].field[look.z]) [big, fx, text] = body(look.p, d.side[look.p].field[look.z]);
     else look = null;
   }
-  const on = !!((pick && pick.mode !== 'away') || look || chance);
+  const on = !!((pick && pick.mode !== 'away') || look || chance); // upright the card would lie over what is aimed at
   $('big').replaceChildren(...(big ? [big] : [])); $('fx').replaceChildren(...(fx ? [fx] : [])); $('title').textContent = head || (big?.querySelector('b')?.textContent ?? ''); $('lore').textContent = text; $('hint').textContent = hint; $('acts').replaceChildren(...acts);
-  $('info').classList.toggle('open', on); document.body.classList.toggle('picked', !!pick?.card); room4();
+  $('info').classList.toggle('open', on && !(pick?.mode === 'aim' && tall.matches)); document.body.classList.toggle('picked', !!pick?.card); room4();
 }
 // On a phone on its side the card gives way to a long sentence, so that your own life stays in sight.
 const flat = matchMedia('(max-height:560px) and (orientation:landscape)');
@@ -714,7 +714,7 @@ function place() {
   if (blow) arrow(mid(blow).slice(0, 2), mid(chance.t === null ? $('face0') : $('f0').children[chance.t]));
   document.body.classList.toggle('asked', !!chance); // the answer lies under the thumb, where the turn is ended otherwise
   if (chance) { const r = $('end').getBoundingClientRect(); e.style.transform = `translate(${Math.round(r.right - e.offsetWidth / 2)}px,${Math.round(r.top + (r.height - e.offsetHeight) / 2)}px)`; return; }
-  if (pick?.mode === 'away' && mine()) { e.style.transform = `translate(${Math.round(mid($('hand'))[0])}px,${Math.round((upright_.matches ? $('low') : $('hand')).getBoundingClientRect().top - e.offsetHeight - 8)}px)`; return; }
+  if (pick?.mode === 'away' && mine()) { e.style.transform = `translate(${Math.round(mid($('hand'))[0])}px,${Math.round((upright_.matches ? document.querySelector('#low .counts') : $('hand')).getBoundingClientRect().top - e.offsetHeight - 8)}px)`; return; }
   if (!a || !mine() || document.body.classList.contains('fight')) return;
   const [x, y, r] = mid(a), W = innerWidth, w = e.offsetWidth / 2 + 8;
   if (e.childElementCount) e.style.transform = `translate(${Math.round(Math.max(w, Math.min(W - w, x)))}px,${Math.round(pick.card ? Math.min(r.top - 10, upright_.matches ? $('low').getBoundingClientRect().top - 34 : 1e4) - e.offsetHeight : Math.min(r.bottom + 10, innerHeight - e.offsetHeight - 8))}px)`;
