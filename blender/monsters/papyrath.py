@@ -79,8 +79,8 @@ def lower(t):
     g = t.soft(.040 - e); gold(t, g); t.raise_(.011, g)
 
 
-m.wing('wa', [(.24, .02, 2.36), (.88, .14, 3.02), (1.55, .30, 3.46), (2.15, .50, 3.62)], (0, 10, 24, 40, 56), (.90, 1.40, 1.80, 1.72, .55), 0, upper, down=(0, .74, -.67), thick=.040, curve=.12, nv=13, split=.45, wide=.78)
-m.wing('wb', [(.22, .16, 1.98), (.70, .34, 2.00), (1.18, .54, 1.94), (1.55, .74, 1.80)], (0, 8, 18, 34, 50), (.95, 1.35, 1.48, 1.20, .40), 0, lower, down=(0, .82, -.57), thick=.036, curve=.10, nv=12, split=.45, wide=.82)
+m.wing('wa', [(.24, .02, 2.36), (.88, .14, 3.02), (1.55, .30, 3.46), (2.15, .50, 3.62)], (0, 4, 9, 14, 20), (1.30, 2.00, 2.55, 2.40, .85), 0, upper, down=(0, .74, -.67), thick=.040, curve=.12, nv=13, split=.45, wide=.80)
+m.wing('wb', [(.22, .16, 1.98), (.70, .34, 2.00), (1.18, .54, 1.94), (1.55, .74, 1.80)], (0, 3, 7, 12, 18), (1.55, 2.10, 2.25, 1.80, .65), 0, lower, down=(0, .82, -.57), thick=.036, curve=.10, nv=12, split=.45, wide=.86)
 
 for i in range(4):
     fxbone(m, f'fx_wave{i}'); m.add(sandring(.85 + .28 * i, .65, .40, 48, i).move(0, 0, .5), f'fx_wave{i}')
@@ -99,11 +99,11 @@ for i in range(2):
 spread = lambda up=0, back=0: {**both('wa1', 0, -up, back), **both('wa2', 0, -up * .3, back * .4), **both('wb1', 0, -up * .7, back), **both('wb2', 0, -up * .2, back * .4)}
 beat = lambda n, amp=10: [dict(bones=[w + d], axis='z', amp=amp * (1 if d == '.L' else -1), cycles=n, phase=p, lag=0) for w, p in (('wa1', 0), ('wb1', -.10)) for d in ('.L', '.R')]
 tail = dict(bones=ab, axis='x', amp=4, cycles=1, lag=.15)
-m.stance({'head': (6, 0, 6), 'body': (0, 0, 3), **spread(12, 12)})
+m.stance({'head': (-20, 0, 6), 'body': dict(rot=(30, 0, 3), loc=(0, .10, -.42)), **spread(-12, 6), ab[0]: (8, 0, 0)})
 m.clip('idle', 108, {0: {}, 54: {'body': dict(loc=(0, 0, .12), rot=(2, 0, -3)), 'head': (2, 0, -9)}, 108: {}}, wave=beat(2, 9) + [tail], loop=True)
 ATT, HIT = 84, 48
-OPEN = {'body': dict(loc=(0, .20, .30), rot=(-10, 0, 0)), 'head': (8, 0, -6), **spread(10, 18), ab[0]: (10, 0, 0)}
-GUST = {'body': dict(loc=(0, -.25, .05), rot=(12, 0, 0)), 'head': (-8, 0, -6), **spread(-4, -46), ab[0]: (-16, 0, 0), ab[1]: (-12, 0, 0)}
+OPEN = {'body': dict(loc=(0, .20, .45), rot=(-26, 0, 0)), 'head': (8, 0, -6), **spread(16, 14), ab[0]: (10, 0, 0)}
+GUST = {'body': dict(loc=(0, -.25, .25), rot=(-8, 0, 0)), 'head': (-8, 0, -6), **spread(-4, -46), ab[0]: (-16, 0, 0), ab[1]: (-12, 0, 0)}
 fx = {}; T_ = A(0, -6.2, 0)
 for i in range(3):
     p0 = A((i - 1) * .95, -1.35, 2.3 + .25 * (i == 1)); f0 = 10 + 5 * i
@@ -116,19 +116,19 @@ for i in range(2):
     show(fx, f'fx_grain{i}', (HIT, .3, to(T_ + A(0, 0, 1))), (HIT + 9, 1.5, to(T_ + A(0, 0, 1.6))), (HIT + 19, 1.9, to(T_ + A(0, 0, .9))), (HIT + 24, .05, to(T_)))
 m.clip('attack', ATT, merged({14: OPEN, 33: OPEN, 42: GUST, 58: GUST}, fx), wave=[tail], hit=HIT)
 DEF, GA, GB = 66, 14, 50
-BOOK = {'body': dict(loc=(0, .15, -.10), rot=(3, 0, 0)), 'head': (0, 0, -4), **both('wa1', 0, 14, -70), **both('wa2', 0, 0, -34), **both('wb1', 0, 8, -62), **both('wb2', 0, 0, -30)}
-BOO2 = {**BOOK, 'body': dict(loc=(0, .35, -.16), rot=(5, 0, 0))}
+BOOK = {'body': dict(loc=(0, .15, .44), rot=(-26, 0, 0)), 'head': (0, 0, -4), **both('wa1', 0, 4, -58), **both('wa2', 0, 0, -34), **both('wb1', 0, 0, -52), **both('wb2', 0, 0, -30)}
+BOO2 = {**BOOK, 'body': dict(loc=(0, .35, .38), rot=(-24, 0, 0))}
 fx = {}; SPT = A(0, -2.15, 1.85)
 show(fx, 'fx_sun', (GA - 1, .3, to(SPT)), (GA + 6, 1.0, to(SPT)), (GB - 2, 1.04, to(SPT)), (GB + 7, 1.3, to(SPT)), (GB + 8, .03, to(SPT)))
 show(fx, 'fx_wave1', (8, .5, to((0, 0, .02))), (14, 1.3, to((0, 0, .02))), (23, (1.7, 1.7, .5), to((0, 0, .02))), (27, (1.9, 1.9, .03), to((0, 0, .02))))
 m.clip('defend', DEF, merged({GA: BOOK, 28: BOOK, 31: BOO2, 39: BOOK, GB: BOOK}, fx), guard=(GA, GB))
 SUM = 66
-SHUT = {'body': dict(loc=(0, .0, -.34), rot=(6, 0, 0)), 'head': (20, 0, -6), **both('wa1', 0, 22, -84), **both('wa2', 0, 6, -40), **both('wb1', 0, 14, -80), **both('wb2', 0, 4, -36)}
-READ = {'body': dict(loc=(0, .0, .34), rot=(-8, 0, 0)), 'head': (6, 0, -6), **spread(8, 10)}
+SHUT = {'body': dict(loc=(0, .0, .34), rot=(-22, 0, 0)), 'head': (20, 0, -6), **both('wa1', 0, 12, -70), **both('wa2', 0, 6, -40), **both('wb1', 0, 4, -68), **both('wb2', 0, 4, -36)}
+READ = {'body': dict(loc=(0, .0, .60), rot=(-26, 0, 0)), 'head': (6, 0, -6), **spread(18, 12)}
 fx = {}
 for i in range(3):
     show(fx, f'fx_swirl{i}', (3 + 3 * i, (1.2, 1.2, .1), to((0, .2, 0))), (17 + 3 * i, (1.2, 1.2, .9), to((0, .2, 0)), (0, 0, 100)), (34, (1.5, 1.5, 1.1), to((0, .2, 0)), (0, 0, 200)), (47, (2.2, 2.2, .05), to((0, .2, 0)), (0, 0, 260)))
 m.clip('summon', SUM, merged({0: SHUT, 14: SHUT, 36: READ, 49: READ}, fx), wave=[tail])
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='idle', frame=20, yaw=20, pitch=3, zoom=1.08), ao=0 if '--draft' in sys.argv else .5)
+    m.finish(card=dict(clip='idle', frame=0, yaw=30, pitch=42, zoom=1.08), ao=0 if '--draft' in sys.argv else .5)

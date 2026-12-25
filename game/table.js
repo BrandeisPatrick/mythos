@@ -202,7 +202,7 @@ function tell() {
   let text = '', big = null, fx = null, head = '', hint = '';
   if (chance) {
     const c = d.side[ME].back[chance.i], x = spell(c.kind, ME); if (!look) { big = face(c, ME); text = x.text; fx = spellSigns(x, names[ME]); }
-    hint = `${{ summon: 'A monster arrives.', attack: 'The rival attacks.', spell: 'The rival plays a spell.', set: 'The rival sets a card.' }[chance.when] ?? 'The rival opens a card.'} ${chance.pay ? 'Choose the card you give for it.' : 'Open this card?'}`;
+    hint = `${{ summon: 'A monster arrives.', attack: 'The rival attacks.', spell: 'The rival plays a spell.', set: 'The rival sets a card.', fall: 'Your hero is destroyed.' }[chance.when] ?? 'The rival opens a card.'} ${chance.pay ? 'Choose the card you give for it.' : 'Open this card?'}`;
     if (chance.pay) { acts.push(flames(1, 0, 'Give')); add('Back', 'x', () => { chance.pay = false; draw(); }); acts.at(-1).className = 'act small'; }
     else { add('Use', 'spark', () => { if (c.kind === 'deny' && d.side[ME].hand.length > 1) { chance.pay = true; draw(); } else chance.ok(chance.i); }); add('Pass', 'next', () => chance.ok(null), false); }
   }
@@ -372,6 +372,11 @@ function playSpell(c) {
 }
 const attack = (z, t) => act({ a: 'attack', z, t });
 
+// Whoever was touched while the last move was still being shown is the one you want to go on with: he is chosen as soon as you are free to act.
+function meant() {
+  if (!mine() || look?.p !== ME) return; const { z, card } = look;
+  if (card ? d.me.hand.includes(card) : z !== undefined && Object.keys(look).length === 2 && d.me.field[z]) { look = null; pick = card ? { id: card.id, card } : { z }; }
+}
 async function act(move) {
   if (busy || d.winner !== null || d.player !== ME) return;
   if (gone) return lost(gone);
@@ -382,7 +387,7 @@ async function act(move) {
   pick = null; still();
   const shown = show(ev); save(); await shown; if (g !== game) return; // saved at once: a reload takes no move back
   if (!(await replies(g))) return;
-  busy = false; draw();
+  busy = false; meant(); draw();
   if (d.player !== ME) rival();
 }
 // While something is shown, nothing looks as if it could be tapped.

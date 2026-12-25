@@ -13,22 +13,22 @@
   "lore": "It crosses the plain on foot, because the snakes hear wings. It has never needed to strike the same shadow twice.",
   "model": "sagittane.glb",
   "art": "sagittane_art.png",
-  "tris": 39020,
+  "tris": 32192,
   "bones": 30,
   "size": [
-    0.92,
-    2.22,
-    2.86
+    3.2,
+    2.64,
+    2.48
   ],
   "min": [
-    -0.46,
-    -0.78,
-    -0.0
+    -1.69,
+    -1.15,
+    -0.01
   ],
   "max": [
-    0.46,
-    1.43,
-    2.85
+    1.51,
+    1.49,
+    2.47
   ],
   "clips": {
     "idle": {

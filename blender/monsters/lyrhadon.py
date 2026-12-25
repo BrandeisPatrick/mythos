@@ -7,6 +7,8 @@ import dino
 from dino import *
 from dino import _many
 
+BARK, CHESTNUT, TAWNY = coat('#20260f', '#414b1f', '#6b763a', '#a6a062')
+
 m = Dino('lyrhadon', 'Lyrhadon, Voice of the Valley', role='medium', attribute='WIND', level=6, atk=2400, defense=1600, accent='#e0a050', range='ranged',
          lore='His horn is hollow amber, and the dragonflies in it hum along when he calls. Everything behind him takes one step forward, and everything before him remembers another road.')
 
@@ -59,7 +61,7 @@ def hide(t):
     at = np.maximum(smoothstep(cut(t.w.astype(float)), -.05, .07), crest)
     b = 1 - at
     h.pebbles(.060, b * (1 - smoothstep(h.b, .6, .8)) * .85, .003)
-    h.bosses([(0, .17, .042), (22, .34, .050), (50, .38, .056), (76, .36, .046)], '#b87440', 4, .012, b * (h.s > .5) * (1 - smoothstep(h.s, 4.1, 4.6)), .55)
+    h.bosses([(0, .17, .042), (22, .34, .050), (50, .38, .056), (76, .36, .046)], TAWNY, 4, .012, b * (h.s > .5) * (1 - smoothstep(h.s, 4.1, 4.6)), .55)
     h.belly(.14, 142, b)
     # the okapi's mark: cream bars on dark haunches and upper arms
     for limb, lo, hi, a, z in ((hind.thigh, .02, .58, 1.92, .62), (fore.thigh, .02, .52, 1.48, .62)):

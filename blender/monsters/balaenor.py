@@ -43,7 +43,7 @@ def coat_(t, s, a, g):
     t.paint(DEEP, S(-y, -.03, -.10) * S(z, 2.60, 2.64) * head * .7)
 
 
-body = coat(sp, [(0, NAVY), (.4, '#1f6fb2'), (.9, '#2f86c8'), (1.5, '#4aa3df'), (2, '#7cbfe8')], [(0, WHITE), (.4, '#dcebf6'), (.8, '#b3d8f0'), (1.3, '#c8e3f4'), (2, '#a9d3ef')], 108, size=.115,
+body = coat(sp, [(0, '#8cc6ec'), (.35, '#dcedf8'), (.9, WHITE), (1.45, '#e8f3fa'), (1.75, '#4aa3df'), (2, '#7cbfe8')], [(0, WHITE), (.4, '#dcebf6'), (.8, '#b3d8f0'), (1.3, '#c8e3f4'), (2, '#a9d3ef')], 108, size=.115,
             show=lambda s, a: .3 + .7 * S(s, .5, .8) * (1 - .5 * S(s, 1.35, 1.6)), after=coat_)
 m.trunk([trunk, skull, tuft, *brow], body, voxel=.024, tris=8500, blend=.11)
 
@@ -100,12 +100,10 @@ ax = (.80, -.60, .05)
 m.eyes((.183, -.405, 2.525), .066, ax, eye_paint(('#fff3c0', '#f0c040'), ax, pupil=.27, wide=.66), flat=.72)
 
 def mist(t, q, v, m_, T):
-    """Morning mist: three long soft banks that lie across the quills, a pale sun behind the uppermost."""
+    """Morning mist: three long soft banks that lie across the dark quills; the back itself is all white with it."""
     up = T * S(v, .02, .06)
     with _Mirror(t):
         x, y = t.w[:, 0] - .24, t.w[:, 1]
-        sun = np.hypot(x - 1.22, y - .22)
-        t.paint('#ffe9b0', t.soft(.135 - sun, .008) * up).light(.35, S(.34 - sun, 0, .22) * up, '#ffe9b0')
         for y0, x0, x1, w in ((.32, .95, 1.75, .060), (.56, .55, 1.50, .072), (.80, 1.05, 2.15, .060)):
             along = np.clip((x - x0) / (x1 - x0), 0, 1)
             wide = w * np.sqrt(np.clip(4 * along * (1 - along), 0, 1)) * (1 + .22 * np.sin(x * 17 + y0 * 20))
@@ -116,8 +114,8 @@ def mist(t, q, v, m_, T):
 # ---- wings: broad boards
 N, A = 16, 8
 w = Quills(N, *plan(N, A, .94, .36, .74, 1.16, last=74), thick=[(0, .075), (A, .055), (N, .022)], notch=[(0, .055), (A, .08), (11, .16), (N, .40)], camber=.11, arch=.04, cols=5, rows=9)
-m.wings(w, 4, A, quill_paint(w, [(0, DEEP), (.5, '#2f7fc4'), (1, '#17467a')], [(0, WHITE), (.35, '#cfe4f3'), (.7, '#7fb0d6'), (1, '#3a6f9e')], tip=('#12365f', .78),
-                             rows=[dict(end=[(0, .60), (N, .46)], c=[(0, NAVY), (1, '#4aa3df')], u=[(0, '#e4f0f9')]), dict(end=[(0, .38), (N, .30)], per=1.5, c=[(0, DEEP), (.7, '#4aa3df'), (1, '#8cc6ec')], u=[(0, WHITE)])],
+m.wings(w, 4, A, quill_paint(w, [(0, NAVY), (.5, '#1c5792'), (1, '#12365f')], [(0, WHITE), (.35, '#cfe4f3'), (.7, '#7fb0d6'), (1, '#3a6f9e')], tip=('#12365f', .78),
+                             rows=[dict(end=[(0, .60), (N, .46)], c=[(0, NAVY), (1, '#4aa3df')], u=[(0, '#e4f0f9')]), dict(end=[(0, .38), (N, .30)], per=1.5, c=[(0, '#a5d0ee'), (.7, '#dcedf8'), (1, WHITE)], u=[(0, WHITE)])],
                              sign=(4.6, 5.4, 0), size=.09, over=mist))
 tl = Quills(7, [(0, -.13, 0), (7, .13, 0)], [(0, -16), (7, 16)], [(0, .50), (3.5, .56), (7, .50)], thick=.026, notch=.08, camber=.05, cols=6, rows=8)
 g = tl.sheet().use('hair').surface('smooth').brush(quill_paint(tl, [(0, '#5fb0e4'), (1, DEEP)], [(0, WHITE), (1, '#9cc6e4')], tip=(NAVY, .72), rows=[dict(end=.38, c=[(0, DEEP), (1, '#7cbfe8')])], size=.08))

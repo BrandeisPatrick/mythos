@@ -82,11 +82,10 @@ def two(p, at, al, palm, g2=None, pole=(-.9, .6, -.5), pl=(.9, .4, -.7)):
 
 
 def ready(b=0.):
-    p = m.stand(-1, turn=14, wide=1.2, head=-8)
-    p['chest'] = (-1 - 2 * b, -5, -4)
-    m.hold(p, -1, A(-1.22, -.62, SH - .95 + .03 * b) * U, (-.30, -.10, .95), (1, .2, 0), (-.9, .6, -.5))
-    m.hold(p, 1, A(.98, -.35, SH - 2.35 + .02 * b) * U, (.1, -.9, .3), (-1, .2, 0), (.9, .7, .1))
-    return p
+    """A deep lunge across the line between the two seats, the spear held level: from both of them he is seen in his full breadth."""
+    p = m.fight(-1, 1.02 - .05 * b, 2.0, 58, 34)
+    p['head'] = (-22, 0, -24); p['neck'] = (-14, 0, -14)
+    return two(p, (-1.25, -1.55, SH - 2.42 + .04 * b), (-.80, -.58, .06 + .02 * b), (-.45, .55, .7), -1.75, (-.5, .3, -.9), (.9, .5, -.3))
 
 
 READY = ready(); m.stance(READY)

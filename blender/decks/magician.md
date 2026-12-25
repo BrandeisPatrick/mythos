@@ -19,7 +19,7 @@ a back with raised bands. What rises from it is folded paper. Everything else is
 | --- | --- | --- | --- |
 | quartowl | small, 3 | owl whose wings are the covers | ranged, wall |
 | leafgnaw | small, 3 | bookworm: a concertina of leaves | melee, eats |
-| blottle | small, 4 | imp in an inkwell on a closed book | ranged |
+| blottle | small, 4 | bird of ink in an inkwell on a closed book, a pen nib for a beak | ranged |
 | markadder | small, 4 | snake of bookmark ribbon that lives in a book | melee, quick |
 | chaptelain | small, 4 | paper knight standing on his chapter | melee |
 | foldenburg | medium, 5 | pop-up castle that walks on its own covers | ranged, wall |
