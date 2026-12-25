@@ -355,6 +355,15 @@ def claw(o, d, down, L, r, cols=None):
     return tube(P, [r, r * .92, r * .52, .003], 10, 4, sharp=180).use('bone').surface('smooth').brush(claw_paint(cols) if cols else claw_paint())
 
 
+# ---------------------------------------------------------------- the second look: an option, asked for by duel() in the script of a monster
+DUEL = [False]
+
+
+def duel(on=True):
+    """Call it right after the import: wedge heads with hard brows and small slit eyes, dark mail and visor, larger shoes. Without it everything keeps the first look."""
+    DUEL[0] = on
+
+
 PLATE = ('#1e0814', '#4a0e22', '#8a1a2e', '#c8323a')
 
 
@@ -415,11 +424,20 @@ def hull(fr, rows, res=5, cross=4):
     return _stitch(rr, True, 180)
 
 
-SKULL = [(-.46, .15, (.09, .14), (.15, .02), (.12, -.10), (.07, -.13), -.14), (-.18, .225, (.12, .21), (.235, .05), (.215, -.13), (.13, -.13), -.10),
+SKULL = [(-.46, .15, (.10, .13), (.15, .00), (.11, -.10), (.07, -.13), -.14), (-.18, .235, (.15, .215), (.235, .04), (.20, -.12), (.13, -.13), -.10),
+         (.08, .245, (.16, .235), (.225, .07), (.195, -.085), (.14, -.09), -.05), (.30, .185, (.125, .175), (.165, .07), (.155, -.060), (.115, -.06), -.02),
+         (.55, .145, (.090, .135), (.125, .06), (.125, -.050), (.090, -.05), -.02), (.80, .140, (.082, .130), (.112, .05), (.108, -.065), (.075, -.06), -.03),
+         (.96, .095, (.062, .085), (.080, .03), (.066, -.095), (.045, -.09), -.07), (1.02, .035, (.030, .03), (.040, -.005), (.034, -.075), (.022, -.075), -.07)]
+JAW = [(-.30, -.02, (.10, -.03), (.135, -.10), (.10, -.18), (.05, -.20), -.205), (-.05, -.09, (.15, -.09), (.200, -.13), (.150, -.22), (.07, -.25), -.255),
+       (.25, -.085, (.125, -.08), (.158, -.115), (.120, -.185), (.06, -.205), -.21), (.55, -.080, (.095, -.075), (.124, -.105), (.095, -.165), (.05, -.185), -.19),
+       (.80, -.075, (.076, -.065), (.100, -.095), (.076, -.160), (.04, -.180), -.185), (.93, -.080, (.040, -.08), (.056, -.105), (.042, -.145), (.02, -.155), -.16)]
+
+
+SKULL2 = [(-.46, .15, (.09, .14), (.15, .02), (.12, -.10), (.07, -.13), -.14), (-.18, .225, (.12, .21), (.235, .05), (.215, -.13), (.13, -.13), -.10),
          (.08, .215, (.12, .205), (.215, .08), (.205, -.075), (.14, -.08), -.05), (.30, .160, (.085, .150), (.158, .05), (.150, -.050), (.110, -.05), -.02),
          (.55, .125, (.058, .118), (.116, .03), (.118, -.040), (.085, -.04), -.01), (.80, .105, (.045, .098), (.090, .01), (.092, -.055), (.066, -.05), -.02),
          (.97, .060, (.034, .052), (.058, -.02), (.052, -.110), (.034, -.105), -.08), (1.05, -.020, (.016, -.022), (.022, -.05), (.018, -.150), (.010, -.150), -.145)]
-JAW = [(-.30, -.02, (.10, -.03), (.150, -.10), (.13, -.19), (.05, -.20), -.205), (-.05, -.09, (.15, -.09), (.215, -.13), (.165, -.24), (.06, -.27), -.285),
+JAW2 = [(-.30, -.02, (.10, -.03), (.150, -.10), (.13, -.19), (.05, -.20), -.205), (-.05, -.09, (.15, -.09), (.215, -.13), (.165, -.24), (.06, -.27), -.285),
        (.25, -.085, (.115, -.08), (.146, -.115), (.105, -.185), (.04, -.215), -.225), (.55, -.080, (.085, -.075), (.110, -.105), (.075, -.165), (.03, -.190), -.200),
        (.80, -.080, (.060, -.070), (.080, -.100), (.052, -.165), (.02, -.195), -.205), (.93, -.090, (.028, -.09), (.040, -.115), (.028, -.160), (.01, -.175), -.18)]
 
@@ -434,12 +452,100 @@ def section(rows, wide=1.0, high=1.0, snout=1.0):
 
 
 def head(m, fr, bone='head', jaw='jaw', el=EMBER, wide=1.0, high=1.0, snout=1.0, cols=(C0, C1, C2, C3), over=None, teeth=True, open_=0, brow=1.0,
+         mask=None, tris=5200, crown=(), throat=(IV0, IV1, IV2), **kw):
+    """A dragon's head: skull with brow ridges, jaw, sockets with a glowing slit eye, painted scales, lips and nostrils, twelve teeth.
+    mask: a partner palette (ICE ...) for a smooth face plate from brow to nose. over(t, x, f, z) paints on. -> the frame"""
+    if DUEL[0]:
+        return head_duel(m, fr, bone, jaw, el, wide, high, snout, cols, over, teeth, open_, brow, mask, tris, crown, throat, **kw)
+    K = fr.k
+    up = [hull(fr, section(SKULL, wide, high, snout))]
+    for q in (1, -1):
+        W = wide
+        up.append(tube([fr(q * .060 * W, .40, .160 * high), fr(q * .130 * W, .22, .225 * high), fr(q * .185 * W, .04, .262 * high), fr(q * .215 * W, -.16, .270 * high)],
+                       np.array([.020, .036, .044, .030]) * K * brow, 12, 4, sharp=180))                                     # brow
+        up.append(tube([fr(q * .195 * W, .16, .02), fr(q * .235 * W, -.02, -.02), fr(q * .240 * W, -.22, .02)], np.array([.030, .062, .040]) * K, 12, 4, sharp=180))      # cheek
+        up.append(ball((.040 * K, .050 * K, .034 * K), 12, 8).move(*fr(q * .058 * W * snout, .86, .130 * high)))              # nostril
+    g = melt(up, .0165 * K, 4, tris)
+    ey = [(q, fr(q * .188 * wide, .115, .125 * high), fr.dir(q * .92, .30, .26)) for q in (1, -1)]
+    lipz = lambda f: np.interp(f, [r[0] for r in SKULL], [r[4][1] for r in SKULL])
+
+    def paint(t):
+        x, f, z = fr.loc(t.w); ax = np.abs(x)
+        k = sm(z / high, -.10, .26)
+        t.paint(t.ramp(k, [(0, cols[0]), (.35, cols[1]), (.75, cols[2]), (1, cols[3])]))
+        inner = (z < lipz(f) + .012) * (t.n @ fr.z < -.35) * (f > -.1)
+        r, rim, n = tiles(t, ax / .070, (f + .1 * ax) / -.070, 5, 1.2)                                                       # small scales from the brow to the nape and on the cheek
+        on = sm(f, .20, -.02) * c_edge(t.soft((.16 - f) + (n - .5) * .12, .02)) * sm(t.n @ fr.f, -.80, -.45)
+        t.shade(.6, rim * on, '#3a0424').light(.30, sm(r, .5, .95) * on, '#ffb48a').raise_(.007, r * on)
+        if mask is not None:
+            w = np.interp(f, [-.12, .10, .40, .75, .95, 1.05], [.02, .13, .115, .10, .085, .06]) * wide * 1.05
+            e = np.minimum(w - ax, (z - .055 * high) * .9 + .02)
+            t.shade(.8, t.band(e, .0, .030, .006), INK)
+            pm = t.soft(e - .008, .006)
+            t.paint(t.ramp(f + .4 * z, [(-.1, mask['k1']), (.30, mask['k2']), (.95, mask['k3'])]), pm).raise_(.012, pm)
+            t.light(.5, t.band(ax, .0, .020, .012) * pm)
+            for f0 in (.02, .20, .36):                                                                                       # three engraved chevrons between the eyes
+                y = np.abs(f - f0 - ax * 1.1)
+                t.paint(mask['k0'], sm(y, .020, .008) * pm * sm(ax, .125, .06) * .85).raise_(-.006, sm(y, .022, .006) * pm)
+            t.shade(.55, sm(e, .055, .015) * pm, mask['k0'])
+        lip = np.abs(z - lipz(f) * high - .012)
+        t.paint(cols[0], sm(lip, .034, .014) * (f > -.22) * (1 - inner) * .95)                                                 # lip
+        t.light(.35, sm(np.abs(z - lipz(f) * high - .055), .016, .004) * (f > -.10) * (f < .97) * (1 - inner), '#ff9c84')
+        for q, o, n_ in ey:                                                                                                  # dark socket, light lid
+            d = np.linalg.norm((t.w - o) * 1.0, axis=1) / K
+            t.paint(INK, sm(d, .125, .095)); t.light(.45, sm(np.abs(d - .138), .014, .004) * (z < .13), '#ffcf9a')
+        for q in (1, -1):
+            no = fr(q * .080 * wide * snout, .905, .125 * high)
+            t.paint(INK, sm(np.linalg.norm((t.w - no) * [1, 1, 1.3], axis=1) / K, .034, .022)).raise_(-.01, sm(np.linalg.norm(t.w - no, axis=1) / K, .036, .01))
+        t.paint('#6a0f26', inner * 1.0)
+        if over:
+            over(t, x, f, z)
+    m.add(g.brush(paint), bone)
+    # jaw
+    g = hull(fr, section(JAW, wide, high, snout), 4, 3)
+
+    def jp(t):
+        x, f, z = fr.loc(t.w)
+        t.paint(t.ramp(z / high, [(-.24, throat[1]), (-.17, throat[2]), (-.13, cols[1]), (-.07, cols[2])]))
+        y = (f / .13) % 1
+        lowm = sm(z / high, -.135, -.160)
+        t.shade(.55, sm(y, .84, 1) * lowm, '#7a2a30').raise_(.006, y * lowm)
+        t.shade(.8, t.band(z / high, -.140, .018, .004), '#3a0424')
+        t.paint('#6a0f26', (t.n @ fr.z > .5) * (f > -.12) * (np.abs(x) < .13))
+        t.paint('#d8505a', (t.n @ fr.z > .5) * sm(np.abs(x), .050 * wide, .035 * wide) * (f > -.1) * (f < .74))
+    m.add(g.surface('smooth').brush(jp), jaw)
+    for q, o, n_ in ey:                                                                                                       # eye: a glowing lens with a slit
+        g = ball((.082 * K, .058 * K, .050 * K), 18, 10).aim(o + n_ * .006 * K, n_, fr.dir(0, 1, -.28))
+
+        def eye(t, o=o, n_=n_, q=q):
+            d = (t.w - o) / K; a = d @ fr.dir(0, 1, -.28); b = d @ fr.z
+            t.paint(t.ramp(b, [(-.05, el['eye']), (.045, '#ff9a2a' if el in (EMBER, STONE) else el['k1'])]))
+            t.paint('#14060c', sm(np.abs(a) + .14 * np.abs(b), .017, .011))
+            t.paint('#fffdf0', sm(np.hypot(a - .028, b - .018), .013, .008))
+        m.add(g.paint(el['eye']).use('glow:' + el['eye']).brush(eye), bone)
+        lid = tube([fr(q * .185 * wide, .25, .150 * high), fr(q * .222 * wide, .14, .196 * high), fr(q * .235 * wide, .0, .205 * high)], np.array([.010, .020, .012]) * K, 9, 4, sharp=180)
+        m.add(lid.paint(cols[1]).surface('smooth'), bone)
+    if teeth:
+        T = []
+        for q in (1, -1):
+            for f, L, r in ((.90, .13, .022), (.70, .075, .017), (.50, .095, .019), (.28, .065, .016)):
+                w = np.interp(f, [r_[0] for r_ in SKULL], [r_[4][0] for r_ in SKULL]) * wide * (1 + (snout - 1) * float(sm(f, .1, .6))) * .93
+                T.append((bone, fr(q * w, f, lipz(f) * high + .012), fr(q * w * .97, f + .012, lipz(f) * high - L * .5), fr(q * w * .93, f - .01, lipz(f) * high - L), r))
+            for f, L, r in ((.80, .10, .018), (.58, .065, .015)):
+                w = np.interp(f, [r_[0] for r_ in JAW], [r_[2][0] for r_ in JAW]) * wide * (1 + (snout - 1) * float(sm(f, .1, .6)))
+                T.append((jaw, fr(q * w, f, -.10 * high), fr(q * w * 1.03, f, -.075 * high + L * .5), fr(q * w * 1.02, f - .015, -.075 * high + L), r))
+        for b, p0, p1, p2, r in T:
+            m.add(tube([p0, p1, p2], [r * K, r * .75 * K, .002], 8, 3, sharp=180).grad(IV1, IV2, 'z').use('bone').surface('smooth'), b)
+    return fr
+
+
+def head_duel(m, fr, bone='head', jaw='jaw', el=EMBER, wide=1.0, high=1.0, snout=1.0, cols=(C0, C1, C2, C3), over=None, teeth=True, open_=0, brow=1.0,
          mask=None, tris=5200, crown=(), throat=(IV0, IV1, IV2), blades=1.0, plate_cols=None, trim=None):
     """A dragon's head: skull with brow ridges, jaw, sockets with a glowing slit eye, painted scales, lips and nostrils, twelve teeth.
     mask: a partner palette (ICE ...) for a smooth face plate from brow to nose. over(t, x, f, z) paints on. -> the frame"""
     K = fr.k
     wide, snout = 1 + (wide - 1) * .7, 1 + (snout - 1) * .5
-    up = [hull(fr, section(SKULL, wide, high, snout))]
+    up = [hull(fr, section(SKULL2, wide, high, snout))]
     for q in (1, -1):
         W = wide
         up.append(tube([fr(q * .060 * W, .40, .160 * high), fr(q * .130 * W, .22, .225 * high), fr(q * .185 * W, .04, .262 * high), fr(q * .215 * W, -.16, .270 * high)],
@@ -448,7 +554,7 @@ def head(m, fr, bone='head', jaw='jaw', el=EMBER, wide=1.0, high=1.0, snout=1.0,
         up.append(ball((.026 * K, .060 * K, .020 * K), 12, 8).move(*fr(q * .050 * W * snout, .84, .088 * high)))              # nostril
     g = melt(up, .0165 * K, 4, tris)
     ey = [(q, fr(q * .188 * wide, .115, .125 * high), fr.dir(q * .92, .30, .26)) for q in (1, -1)]
-    lipz = lambda f: np.interp(f, [r[0] for r in SKULL], [r[4][1] for r in SKULL])
+    lipz = lambda f: np.interp(f, [r[0] for r in SKULL2], [r[4][1] for r in SKULL2])
 
     def paint(t):
         x, f, z = fr.loc(t.w); ax = np.abs(x)
@@ -483,7 +589,7 @@ def head(m, fr, bone='head', jaw='jaw', el=EMBER, wide=1.0, high=1.0, snout=1.0,
             over(t, x, f, z)
     m.add(g.brush(paint), bone)
     # jaw
-    g = hull(fr, section(JAW, wide, high, snout), 4, 3)
+    g = hull(fr, section(JAW2, wide, high, snout), 4, 3)
 
     def jp(t):
         x, f, z = fr.loc(t.w)
@@ -512,10 +618,10 @@ def head(m, fr, bone='head', jaw='jaw', el=EMBER, wide=1.0, high=1.0, snout=1.0,
         T = []
         for q in (1, -1):
             for f, L, r in ((.88, .15, .024), (.66, .075, .018), (.44, .105, .021)):
-                w = np.interp(f, [r_[0] for r_ in SKULL], [r_[4][0] for r_ in SKULL]) * wide * (1 + (snout - 1) * float(sm(f, .1, .6))) * .93
+                w = np.interp(f, [r_[0] for r_ in SKULL2], [r_[4][0] for r_ in SKULL2]) * wide * (1 + (snout - 1) * float(sm(f, .1, .6))) * .93
                 T.append((bone, fr(q * w, f, lipz(f) * high + .012), fr(q * w * .97, f + .012, lipz(f) * high - L * .5), fr(q * w * .93, f - .01, lipz(f) * high - L), r))
             for f, L, r in ((.78, .12, .020), (.55, .070, .016)):
-                w = np.interp(f, [r_[0] for r_ in JAW], [r_[2][0] for r_ in JAW]) * wide * (1 + (snout - 1) * float(sm(f, .1, .6)))
+                w = np.interp(f, [r_[0] for r_ in JAW2], [r_[2][0] for r_ in JAW2]) * wide * (1 + (snout - 1) * float(sm(f, .1, .6)))
                 T.append((jaw, fr(q * w, f, -.10 * high), fr(q * w * 1.03, f, -.075 * high + L * .5), fr(q * w * 1.02, f - .015, -.075 * high + L), r))
         for b, p0, p1, p2, r in T:
             m.add(tube([p0, p1, p2], [r * K, r * .75 * K, .002], 8, 3, sharp=180).grad(IV1, IV2, 'z').use('bone').surface('smooth'), b)
@@ -548,7 +654,7 @@ def rib_(W, i, n=17):
     return a + (b - a) * k + bow * (4 * k * (1 - k)) * (1 - .35 * k)
 
 
-def wing(m, W, paint, el=EMBER, mirror=True, r=.05, scallop=.17, res=12, cross=8, sag=.10, thick=.0, arm=None, bone_paint=None, claw_=True, root_w=None):
+def wing(m, W, paint, el=EMBER, mirror=True, r=.05, scallop=.17, res=12, cross=8, sag=.10, thick=.0, arm=None, bone_paint=None, claw_=True, root_w=None, arm_cols=(C0, C1, C2, C3)):
     """One wing: arm, fingers, and one skin over everything between them and the flank (W['flank'] = where the last panel ends on the body;
     W['trail'] = end of the panel edge that leaves the elbow)."""
     P = {k: np.asarray(W[k], float) for k in ('shoulder', 'elbow', 'wrist', 'flank', 'trail')}
@@ -605,7 +711,7 @@ def wing(m, W, paint, el=EMBER, mirror=True, r=.05, scallop=.17, res=12, cross=8
     g = melt([limb_tube([P['shoulder'], (P['shoulder'] + P['elbow']) / 2 + A(0, 0, .02), P['elbow']], arm or [r * 2.1, r * 1.9, r * 1.15], 14, 5),
               limb_tube([P['elbow'], (P['elbow'] + P['wrist']) / 2 + A(0, 0, .02), P['wrist']], [r * 1.2, r * 1.15, r * .85], 14, 5), ball(r * 1.05, 14, 10).move(*P['wrist'])], r * .34, 4, 2200)
     ax = Skin(Axis([P['shoulder'], P['elbow'], P['wrist']], [r * 1.9, r * 1.2, r * .9], n=(0, -.6, 1), scales=9, belly=1.0, mirror=True))
-    m.add(g.brush(hide(ax, el, belly=None, keep=.62)), bones=['warm.L', 'wfore.L'], power=6, mirror=mirror)
+    m.add(g.brush(hide(ax, el, cols=arm_cols, belly=None, keep=.62)), bones=['warm.L', 'wfore.L'], power=6, mirror=mirror)
     if claw_:
         d = unit(P['wrist'] - P['elbow'])
         m.add(claw(P['wrist'] + d * r * .6, unit(d + A(0, -.6, .5)), A(0, -1, -.3), r * 4.2, r * .55), 'wfore.L', mirror=mirror)
@@ -940,8 +1046,10 @@ class Knight(Human):
         return Skin(T, arm, leg)
 
 
-def mail(skin, el, cols=('#16060f', '#2e0a1a', '#4a0f22', '#7a1c2e'), front=None, scale=1.0, low=None):
+def mail(skin, el, cols=None, front=None, scale=1.0, low=None):
     """Scale mail: small dark scales with light tips, rows as on the dragon. front: (dark, light) of the smooth plates down the belly (trunk only)."""
+    cols = cols or (('#16060f', '#2e0a1a', '#4a0f22', '#7a1c2e') if DUEL[0] else ('#3c0a1c', '#7a1226', '#a81e2c', '#cf3a34'))
+
     def fn(t):
         c = skin.where(t)
         k = .5 + .35 * t.n[:, 2] - .25 * t.n[:, 1]
@@ -1008,12 +1116,12 @@ def dragon_helm(m, el, horns, eye=None, hornpaint=None, over=None, cols=(C0, C1,
     """A closed helmet: over a dark visor with glowing eyes sits the upper skull of the dragon, its beak above the brow of the wearer, its face plate,
     its brow ridges and its horns. horns: [(points in heads from the middle of the head, radius in heads)] for the left side."""
     U, hc = m.U, m.HC
-    F = m.helm((cols[0], cols[1], cols[1]), eye=eye or el['eye'], trim=None, slant=.50, slit=1.05, brow_=(cols[0], cols[1]), visor=face[-2:] if face else ('#4a0e22', '#a8283a'), crest=False, holes=False,
+    F = m.helm((cols[0], cols[1], cols[1]), eye=eye or el['eye'], trim=None, slant=.50, slit=1.05, brow_=(cols[0], cols[1]), visor=face[-2:] if face else ('#4a0e22', '#a8283a') if DUEL[0] else (el['k1'], el['k3']), crest=False, holes=False,
                keel=.10, muzzle=.10, jaw=.34, brow=.02, wide=.93, top=.50)
 
     def visor(t):
         x, y, z = ((t.w - hc) / U).T
-        a = face or ('#1e0814', '#4a0e22', '#a8283a')
+        a = face or (('#1e0814', '#4a0e22', '#a8283a') if DUEL[0] else (el['k0'], el['k2'], el['k3']))
         t.paint(t.ramp(z, [(-.5, cols[0]), (-.2, cols[1]), (.1, cols[2])]))
         e = .15 + .22 * sm(z, -.48, -.05) - np.abs(x)
         pm = t.soft(e * U, .005) * sm(y, .05, -.05)
@@ -1034,6 +1142,9 @@ def dragon_helm(m, el, horns, eye=None, hornpaint=None, over=None, cols=(C0, C1,
         r, rim, n = tiles(t, np.arctan2(x, z + .25) / .22, (f - .3) / -.17, 4)
         on = c_edge(t.soft((-.02 - f) + (n - .5) * .20, .02))
         t.shade(.6, rim * on, '#3a0424').light(.26, sm(r, .55, .95) * on, '#ff9c84').raise_(.006, r * on)
+        d = np.hypot((f - .40) / .150, (z - .235 + .55 * (f - .40)) / .046)                    # the eye of the dragon, painted under its brow
+        sd = (np.abs(t.n @ fr.x) > .15) * (0. if DUEL[0] else 1.)
+        t.paint(INK, sm(d, 1.5, 1.2) * sd).paint(el['eye'], sm(d, 1.0, .88) * sd).paint(INK, sm(np.abs(f - .40), .022, .012) * sm(d, 1.0, .9) * sd)
         if plate:
             w = np.interp(f, [-.10, .10, .45, .80, .97], [.02, .17, .165, .105, .05])
             e = (w - ax) * U
@@ -1111,8 +1222,9 @@ def dragon_shoe(m, el, claws=True, big=1.28):
             c = sm(e, -.004, .006) * (f > .96) * (t.wz > .035 * U)
             t.paint(t.ramp(f, [(.96, el['k1']), (1.15, el['k3'])]), c).raise_(.008, c)
     for g in m.parts[n0:]:
-        c = an * [np.sign(g.v[:, 0].mean()), 1, 0]
-        g.v = c + (g.v - c) * [big, big, 1 + (big - 1) * .5]
+        if DUEL[0]:
+            c = an * [np.sign(g.v[:, 0].mean()), 1, 0]
+            g.v = c + (g.v - c) * [big, big, 1 + (big - 1) * .5]
         g.decimate(1300)
         g.surface('smooth').brush(paint)
 
@@ -1208,7 +1320,7 @@ def scale_kilt(m, el, z0=99.5, length=1.35, flare=.42, gap=1.0, hem=None, rows=.
         v = (top - t.wz) / U
         r, rim, k = tiles(t, np.arctan2(t.wx, -(t.wy - P['hips'][1])) / (2 * pi) * n, -v / rows, 7)
         q = sm(v, 0, length)
-        t.paint(t.ramp(q, [(0, '#2e0a1a'), (.5, '#5a1024'), (1, C1)])).shade(.6, rim, '#1a0414').light(.24, sm(r, .6, .95), '#ff7a58').raise_(.009, r)
+        t.paint(t.ramp(q, [(0, '#2e0a1a'), (.5, '#5a1024'), (1, C1)] if DUEL[0] else [(0, C1), (.5, C2), (1, C2)])).shade(.6, rim, '#1a0414' if DUEL[0] else '#3a0424').light(.24, sm(r, .6, .95), '#ff7a58').raise_(.009, r)
         if over:
             over(t, v, q)
     m.skirt(z0, length, flare, gap=gap, pleats=kw.pop('pleats', 6), deep=.03, col=(C1, C2), trim=trim or el['k2'], inside=C0, line=False, off=kw.pop('off', .06), nb=8, seg=kw.pop('seg', 64), hem=hem, **kw)
@@ -1251,6 +1363,40 @@ def regalia(m, el, size=1.0, shoulder=((1.0, .42, .78, 1.25, .80), (1.0, .10, .2
         a = m.spot(0, 127.0)
         if a is not None:
             m.jewel((a[0] + a[1] * .07 * u, a[1], None), .13 * size, gem, trim or el['k2'], 0, 1.35, 'chest')
+
+
+# ---------------------------------------------------------------- a whole winged dragon in one call
+def paw(m, at, d, bone, r=.05, L=.17, cl=None, spread=34):
+    """A raised claw: three toes that reach along d. -> tubes to melt into the leg (left side)"""
+    at, d = np.asarray(at, float), unit(d); sd = unit(np.cross(d, UP)); out = []
+    for i in (-1, 0, 1):
+        e = unit(d + sd * math.tan(math.radians(spread)) * i)
+        out.append(limb_tube([at - d * r, at + e * L * .5 + UP * r * .5, at + e * L], [r * 1.1, r * .85, r * .60], 10, 4))
+        m.add(claw(at + e * L * .92, e + A(0, 0, -.1), -UP, L * 1.05, r * .55, cl), bone, mirror=True)
+    return out
+
+
+def drake(m, E, SP, SR, fr, HL, FL, W, rh, rf, foot_h, foot_f, paint, wingpaint, headkw=None, wingkw=None, tris=9500, voxel=.030, scales=16, hang=None, extra=(), belly=.71):
+    """Spine of 11 points (4 hips, 5 trunk, 6 chest, 7.. neck), two pairs of legs, wings, head. foot_f None = raised claws that reach along `hang`.
+    -> Bag(neck, tail, hind, front, wings(a, f, h, s), bend(x, z, head))"""
+    m.bone('root', (0, 0, 0), (0, 0, .3))
+    m.bone('hips', SP[4], SP[5], 'root'); m.bone('chest', SP[5], SP[6], 'hips')
+    N, T = m.chain('neck', SP[6:], 'chest'), m.chain('tail', SP[4::-1], 'hips')
+    m.bone('head', SP[10], fr(0, .5, .1), N[-1]); m.bone('jaw', fr(0, -.12, -.06), fr(0, .7, -.10), 'head')
+    hind, front = leg_bones(m, 'h', HL, 'hips'), leg_bones(m, 'f', FL, 'chest')
+    wing_bones(m, W, 'chest')
+    m.mirror_bones()
+    ex = list(extra)
+    if foot_f is None:
+        for x in paw(m, FL[3], hang, 'ffoot.L', float(np.mean(rf[-1])) * 1.05, float(np.mean(rf[-1])) * 3.4, foot_h.get('cl')):
+            ex += [x, x.mirrored()]
+    beast(m, SP, SR, [*T[::-1], 'hips', 'chest', *N], [dict(name='h', pts=HL, r=rh, foot=foot_h, n=(1, -.2, .3), scales=10), dict(name='f', pts=FL, r=rf, foot=foot_f, n=(1, -.2, .3), scales=10)],
+          paint, scales=scales, belly=belly, tris=tris, voxel=voxel, sides=26, extra=ex)
+    wing(m, W, wingpaint, E, **{**dict(res=10, cross=7), **(wingkw or {})})
+    head(m, fr, el=E, **(headkw or {}))
+    wings = lambda a, f=0, h=0, s=0: merge({0: both('warm', 0, a, s)}, {0: both('wfore', 0, f, 0)}, {0: both('whand', 0, h, 0)}, {0: {k: v for i in range(1, len(W['tips']) + 1) for k, v in both(f'wf{i}b', 0, a * .2, 0).items()}})[0]
+    bend = lambda x, z=0, hd=0: {**{b: (x * k, 0, z / 4) for b, k in zip(N, (.6, 1, 1, 1))}, 'head': (hd, 0, z / 4)}
+    return Bag(neck=N, tail=T, hind=hind, front=front, wings=wings, bend=bend)
 
 
 # ---------------------------------------------------------------- stone: agate rings, amber veins, crystals

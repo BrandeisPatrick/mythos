@@ -190,7 +190,7 @@ def breeches(t):
 
 
 m.add(thigh.use('hair').surface('smooth').brush(breeches), bones=['hips', 'leg1.L'], power=3, mirror=True)
-m.feet(toe=.29, r=.048, leg=(.058, .052), claw=.62, paint='#5d7690', dark='#14253a', scute=.075, horn='#10151f')
+m.feet(toe=.29, r=.048, leg=(.058, .052), claw=.62, paint='#5d7690', dark='#14253a', scute=.075, horn='#10151f', talon=True)
 
 # ---- effects: five eyes leave the wheel and look at the enemy
 def eye_fx(r):
