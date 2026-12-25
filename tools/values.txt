@@ -41,9 +41,7 @@ torteron 8 2700 3000
 saguardian 3 1400 2000
 nymphaedra 3 1000 2100
 amanitor 4 1800 1300
-girasolde 4 1700 1600
 snaptrix 5 2000 2300
-bambusar 6 2400 1700
 cucurbaron 6 2500 2500
 sylvagrand 8 2800 2900
 torulon 3 1200 2000
@@ -86,3 +84,5 @@ attefax 4 1900 1400
 vargrim 5 2400 1600
 hrimgard 6 2600 2200
 verdorm 8 3000 2700
+taraxleon 4 1900 1200
+nepelikar 4 1700 1500
