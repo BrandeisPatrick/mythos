@@ -393,7 +393,7 @@ export function createWorld(canvas) {
     const y1 = o.yaw, r1 = o.roll, high = r0 === r1 ? 0.25 : 1.35; o.landed = tween(r0 === r1 ? 0.3 : 0.5, (t) => { const e = mild(t); o.position.y = LIE + high * Math.sin(Math.PI * t); o.rotation.set(0, lerp(y0, y1, e), lerp(r0, r1, e)); }).then(() => pose(o));
   }
   function burn(o, color = '#ffd27a') {
-    if (calm || !o.body.visible) { scene.remove(o); o.dispose(); return; }
+    if (calm || !o.body.visible || o.faded) { if (o.faded && !calm) sparks(o.at, 0.8, new THREE.Color(color), 24, 0.8); scene.remove(o); o.dispose(); return; }
     sparks(o.at, 0.4, new THREE.Color(color), 16, 0.6); const y = o.position.y;
     tween(0.5, (t) => { o.position.y = y + t * 1.1; o.rotation.x = t * 0.5; o.shine(1.6 * Math.sin(Math.PI * Math.min(1, t * 1.4))); o.clear(1 - mild(t)); }).then(() => { scene.remove(o); o.dispose(); });
   }
@@ -541,7 +541,7 @@ export function createWorld(canvas) {
       if (b?.up && behind[p][z] && !behind[p][z].open) { const o = behind[p][z]; if (p) { const x = lay(open(d, p, b), spot(p, z, true), p, { hidden: true }); x.no = o.no; scene.remove(o); o.dispose(); behind[p][z] = x; } behind[p][z].open = true; behind[p][z].sealed = b.kind === 'sign'; turnCard(behind[p][z], p, { hidden: false }); } // a set card that stays is turned up where it lies
       if (!!b !== !!behind[p][z]) { if (b) { behind[p][z] = lay(p && !b.up ? null : open(d, p, b), spot(p, z, true), p, { hidden: !b.up, from: fly ? sky(p) : null }); behind[p][z].sealed = b.up && b.kind === 'sign'; behind[p][z].no = b.id; behind[p][z].open = !!b.up; } else { const o = behind[p][z]; if (fly && (falls(d, o.no) || o.no === undefined)) gone(o.no, p, o.at.clone().setY(0.3)); if (fly && falls(d, o.no)) { scene.remove(o); o.dispose(); } else burn(o); behind[p][z] = null; } }
     }
-    for (const p of [0, 1]) { const z = d.side[p].back?.findIndex((b) => b?.up && b.kind === 'way') ?? -1; props.sync(p, z < 0 ? null : d.decks?.[p], z < 0 ? null : spot(p, z, true), fly); }
+    for (const p of [0, 1]) { const z = d.side[p].back?.findIndex((b) => b?.up && b.kind === 'way') ?? -1; props.sync(p, z < 0 ? null : d.decks?.[p], z < 0 ? null : spot(p, z, true), fly, z < 0 ? null : behind[p][z]?.landed, () => { const o = behind[p][z]; if (o && !o.faded) fade({ tile: o }, !fly); }); }
     if (fly) DEEDS.forEach(props.ready); bury(d, fly); laid = true; awake();
     nearer();
   }
@@ -1175,7 +1175,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     // The white circle under a zone: 'place', 'over', 'can', 'aim', 'on', 'give' or nothing.
     mark(p, z, how) { const s = field[p][z], at = spot(p, z); marks.set(`${p} ${z}`, mode === 'board' ? how : '', at, s ? (s.lies || !s.m ? 1.75 : clamp(s.m.wide * 0.5, 1.2, 2.3)) : 1.02); },
     faint: (p, z) => { const s = field[p][z]; return !!s?.m && s.ready && s.m.u.uFade.value > 0.3; }, get veil() { return ground ? veil : 0; }, // he made room for a fight and is not back yet; how dark the table is
-    relic: (p) => props.work(p), // the deck's power does something: what stands on its card makes its gesture
+    get relics() { return props.state; }, relic: (p) => props.work(p), // the deck's power does something: what stands on its card makes its gesture
     yard: (p, on) => graves.hint(p, on), // a graveyard that may be opened or is meant lights up
     open(yes) { if (opening === yes) return; opening = yes; nearer(); },
     head(p, z) { const s = field[p][z]; return s?.m ? project(V(s.at.x, s.m.tall, s.at.z)) : null; },
