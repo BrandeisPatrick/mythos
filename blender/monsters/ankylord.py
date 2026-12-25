@@ -39,7 +39,7 @@ club = [Ell((.20, 2.92, .68), (.255, .32, .185), rot=(0, 0, -8), k=.09, bones=['
 trunk = [shape, upper]
 body = Body(shape, upper, club[1], *two(*hind.prims, *fore.prims, brow, club[0], *eye.flesh()), *two(*eye.hole()), *two(nos), gape)
 cut = lambda p: (V(0, -1.26, 1.0) - p) @ unit(V(0, 1, .1))
-parts = skin(body, .060, [(.024, (-.55, -2.3, .6), (.55, -1.0, 1.4), cut), (.032, (0, .30, -.05), (1.1, 1.05, .22)), (.032, (0, -1.1, -.05), (1.1, -.50, .21))], tau=.055,
+parts = skin(body, .068, [(.026, (-.55, -2.3, .6), (.55, -1.0, 1.4), cut), (.032, (0, .30, -.05), (1.1, 1.05, .22)), (.032, (0, -1.1, -.05), (1.1, -.50, .21))], tau=.055,
              rigid=[('head', lambda p: smoothstep(cut(p), -.06, .12)), ('tail5', lambda p: smoothstep(p[:, 1], 2.45, 2.65))])
 jaw = Limb([(0, -1.42, .865), (0, -1.65, .800), (0, -1.86, .742), (0, -2.00, .720)], [(.185, .05, .085), (.145, .035, .068), (.095, .028, .050), (.050, .022, .028)], k=.04, bones=['jaw'], up=(0, -.2, .98))
 jparts = skin(Body(jaw, Limb([(0, -1.55, .868), (0, -1.94, .768)], [(.095, .03, .025), (.045, .016, .018)], k=.02, bones=['jaw'], cut=True)), .021, tau=.05)
@@ -182,4 +182,4 @@ p = at_(DOWN)
 mo.clip('summon', SL, K, after=settle(m, tail, IDLE[0], SL, 12), fx=[dict(bone='fx_dust0', start=DOWN - 1, peak=DOWN + 5, hold=DOWN + 6, end=DOWN + 16, loc=(p[0], p[1], 0), scale=1.2)])
 
 if __name__ == '__main__':
-    dino.finish(m, clip='attack', frame=26, yaw=-20, pitch=10, zoom=1.2)
+    dino.finish(m, clip='summon', frame=39, yaw=52, pitch=10, zoom=1.2)

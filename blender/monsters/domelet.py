@@ -186,4 +186,4 @@ for f, a in ((0, .5), (20, .5), (24, 1), (36, 1), (40, .3), (52, 0)):
 mo.clip('summon', SL, K, after=settle(m, tail, IDLE[0], SL), fx=[dict(bone='fx_dust', start=19, peak=25, hold=26, end=35, loc=(-.25, 0, 0), scale=1.2)])
 
 if __name__ == '__main__':
-    dino.finish(m, clip='attack', frame=26, yaw=40, pitch=6, zoom=1.2)
+    dino.finish(m, clip='summon', frame=42, yaw=42, pitch=10, zoom=1.2)

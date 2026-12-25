@@ -15,12 +15,12 @@ Armoured infantry of a far future. They come through the dust, they do not hurry
 
 | Slug | No. | Level | Job in play | Outline | Replaces |
 | --- | --- | --- | --- | --- | --- |
-| skirrow | 03 | 3, small, ranged | scout | long rifle, mast on the pack, half cape | new |
+| skirrow | 03 | 3, small, ranged | scout | low on one knee, wide cape, long rifle, mast bent back | new |
 | pavisard | 27 | 4, small, melee | shield bearer | a wall as tall as a door | new |
-| salvard | 11 | 4, small, ranged | field engineer and medic | tall mender's arm over the shoulder, case in the hand | new |
+| salvard | 11 | 4, small, ranged | field engineer and medic | broad and stooped, two mender's arms spread like a crab's, case in the hand | new |
 | ordnar | 40 | 5, medium, ranged | heavy gunner | drum across the back, cannon at the hip | new |
-| arcwright | 58 | 5, medium, ranged | arc trooper | two tanks on the back, forked lance | new |
-| vexillor | 09 | 6, medium, melee | officer | cape, sabre, comb, banner pole | new |
+| arcwright | 47 | 5, medium, ranged | arc trooper | legs apart, two tanks, forked lance across him with an arc between the prongs | new |
+| vexillor | 09 | 6, medium, melee | officer | cape, sabre held wide, comb, amber banner on his back | new |
 | meteorn | 01 | 7, boss, melee | champion, falls in a capsule | giant shoulders, hammer, two drop engines | new |
 | bastigon | 70 | 8, boss, ranged | walking fortress | a round keep on two legs, one long gun | new |
 
@@ -28,4 +28,4 @@ Armoured infantry of a far future. They come through the dust, they do not hurry
 **Shared moves.** `wield()` puts a tool into the right hand, `clasp()` and `grip2()` keep the left hand on it in every frame, `kneel()` brings a knee to the ground, `puff()`, `shockring()`, `muzzle()`, `round_()` are all the light and dust there is.
 **The capsule** of the champion rests small and far away (so it does not eat his texture) and is brought to size by the keys of `summon`; its walls can serve as a model for the landing zone and the graveyard.
 
-Numbers never used in this deck: 14, 18, 88 and other codes of hate.
+Small lettering on tools carries no numbers (a small 58 can be misread). Numbers never used in this deck: 14, 18, 88 and other codes of hate.
