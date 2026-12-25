@@ -81,8 +81,7 @@ def way_bird():
     puffs([(x * .95 + q.normal(0, .2), 1.6 + q.normal(0, .4), .10 + q.uniform(-.2, .3), q.uniform(.7, 1.0)) for x in range(-5, 6)], pale, 3, .2)
     puffs([(x * .8 + q.normal(0, .2), -.4 + q.normal(0, .4), -.45 + q.uniform(-.2, .15) + .04 * x * x, q.uniform(.55, .8)) for x in range(-5, 6)], storm, 40, .22)
     puffs([(x * 2.4, 9 + q.normal(0, 1), .6 + q.uniform(-.5, .9), q.uniform(1.8, 2.8)) for x in range(-5, 6)], vapour('#b8d0ec', soft=.3), 60, .2)
-    for slug, x, f in (('gorrath', 1.75, -20),):  # those it leaves below
-        g = stand(hero(slug, 'attack', .55, face=f + 180, size=.7, glow=.05, dark=.3), x, .4, -1.05 if x > 0 else -.95)
+    stand(hero('cucurbaron', 'attack', .55, face=-24, size=.80, glow=.1, dark=.75), 1.62, .4, -.95)  # the one it leaves below
     lamp('SUN', (0, 0, 9), '#ffe0a8', 2.8, to=V3((0, 0, 9)) + V3((-.7, .45, -.75)), size=.3)
     lamp('SPOT', (3.4, 4.5, 6), '#fff0c8', 30, to=(0, 0, 2.4), size=.4, angle=44)
     lamp('AREA', (-3.4, -4.6, 2.6), '#e6f2ff', 5, to=(0, 0, 2.2), size=2)
@@ -102,8 +101,8 @@ def sign_bird():
     for x, y, z, l, r, look in ((-1.35, -1.9, 2.75, .95, 40, (.3, -1, .2)), (1.55, -2.1, 2.35, 1.05, -55, (-.4, -1, .3)), (.65, -2.7, 1.55, .8, 110, (.2, -1, .5)), (-1.75, -1.2, 1.7, .7, 75, (.5, -1, 0)), (1.95, -.6, 3.6, .75, -20, (-.2, -1, .1)), (-.45, -3.5, 1.05, .62, -80, (0, -1, .6)), (-2.2, .2, 3.7, .6, 15, (.4, -1, .2))):
         plume((x, y, z), l, l * .17, look, r)
     plume((-1.55, -3.9, 2.55), .8, .15, (.3, -1, .1), 58); plume((1.35, -4.1, 1.55), .7, .13, (-.3, -1, .3), -70)
-    stand(hero('bulwarq', 'defend', .9, face=168, size=.80, glow=.1, dark=.6), -1.1, -1.7, -.42)
-    stand(hero('gorrath', 'defend', .9, face=200, size=.56, glow=.03, dark=.45), 1.35, -1.6, -.75)
+    stand(hero('torteron', 'defend', .9, face=160, size=.52, glow=.1, dark=.7), -1.15, -1.6, -.34)
+    stand(hero('torquebull', 'defend', .5, face=196, size=.56, glow=.1, dark=.42), 1.2, -1.7, -.34)
     terrain(lambda X, Y: .05 * bumps(X, Y, .8, 2) - .33, stone('reed', '#a88c5e', '#80683f', .9, 1.4, .4, cracks=.1), (-14, 14), (-8, 8))
     lamp('SUN', (0, 0, 9), '#ffe0a8', 3.0, to=V3((0, 0, 9)) + V3((-.6, .55, -.7)), size=.25)
     lamp('SPOT', (2.8, 6, 6.5), '#fff0c8', 12, to=(0, 1.4, 2.6), size=.4, angle=48)

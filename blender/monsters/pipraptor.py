@@ -6,6 +6,8 @@ sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', q
 import dino
 from dino import *
 
+BARK, CHESTNUT, TAWNY = coat('#7a4708', '#b8741a', '#d69a34', '#ecc67c')
+
 m = Dino('pipraptor', 'Pipraptor, Egg Runner', role='small', attribute='WIND', level=4, atk=1800, defense=900, accent='#e09a35', range='melee', reach=3.3,
          lore='He broke his shell in a hurry and has been running ever since. By night the herd sees only the drops of amber in his tail, already some way ahead.')
 

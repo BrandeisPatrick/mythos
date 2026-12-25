@@ -99,3 +99,13 @@ test('the log tells what was made of what', async () => {
   let x = cook(['emmentail'], ['loafric']); x.ev = x.d.do({ a: 'play', id: x.c.id, as: id(x.d, 'mantamelt') }); assert.deepEqual(say('Kitchen', x).slice(0, 2).map((l) => l.split('. drew')[0]), ['You: play Stack It High', 'You: summon mantamelt. loafric given up. emmentail given up']);
   x = hero(); x.ev = x.d.do({ a: 'play', id: x.c.id, as: id(x.d, 'lancerin') }); assert.deepEqual(say('Hero', x), ['You: play Quick Change', 'You: summon lancerin']);
 });
+test('Last Stand, once set: when the hero is destroyed he may get up at once, in anybody’s turn', () => {
+  const set = (x) => { const d = duel('Hero'), c = spell('sign'); d.me.hand = [c]; d.me.field[1] = mon('masquerin', x); assert.ok(d.canSet(c)); d.do({ a: 'set', id: c.id }); return d; };
+  let d = set(); d.finish(); d.me.field[0] = mon('big'); d.me.field[2] = mon('mid'); let ev = d.do({ a: 'attack', z: 0, t: 1 }); assert.deepEqual(kinds(ev), ['battle', 'destroy', 'life', 'ask']); assert.equal(d.ask.when, 'fall'); assert.equal(d.ask.p, 0); refused(d, { a: 'attack', z: 2 });
+  ev = d.do({ a: 'answer', z: 0, p: 0 }); assert.deepEqual(kinds(ev), ['snare', 'rise']); const m = d.foe.field.find(Boolean); assert.deepEqual([m.slug, m.pos], ['masquerin', 'def']); assert.ok(d.canAttack(2), 'the turn goes on');
+  d = set({ under: { type: 'monster', slug: 'masquerin', id: ++ids }, slug: 'galerin' }); d.finish(); d.me.field[0] = mon('big'); assert.ok(!kinds(d.do({ a: 'attack', z: 0, t: 1 })).includes('ask'), 'a broken form is no fallen hero');
+  d = set(); d.finish(); const s = spell('smite'); d.me.hand = [s]; assert.ok(kinds(d.do({ a: 'play', id: s.id, at: 1 })).includes('ask')); d.do({ a: 'answer', z: null }); assert.ok(d.foe.field.every((x) => !x));
+  d = set(); d.foe.field[0] = mon('big'); assert.ok(kinds(d.do({ a: 'attack', z: 1, t: 0 })).includes('ask'), 'also in his own turn'); d.do({ a: 'answer', z: 0 }); assert.equal(d.me.field.find(Boolean).pos, 'atk');
+  d = set(); d.finish(); d.me.field[0] = mon('big'); d.me.back[2] = spell('deny'); d.me.hand = [hand('low')]; d.do({ a: 'attack', z: 0, t: 1 }); d.do({ a: 'answer', z: 0 }); assert.equal(d.ask.p, 1); d.do({ a: 'answer', z: 2 }); assert.ok(d.foe.field.every((x) => !x), 'and it can be stopped');
+});
+test('only a card that can answer something is set', () => { for (const [way, no, yes] of [['Hero', ['make', 'way', 'field', 'mend', 'draw', 'burn'], ['sign', 'mirror', 'deny', 'equip']], ['Kitchen', ['make', 'sign', 'gale', 'revive'], ['dusk', 'bolt', 'hush', 'pit']]]) { const d = duel(way); for (const [l, ok] of [[no, false], [yes, true]]) for (const k of l) { const c = spell(k); d.me.hand = [c]; assert.equal(d.canSet(c), ok, `${way} ${k}`); } } });

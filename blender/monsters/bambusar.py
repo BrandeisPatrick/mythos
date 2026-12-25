@@ -1,6 +1,6 @@
 """Bambusar, Lance of the Whispering Grove: a moso bamboo (Phyllostachys edulis) that grew into a stag. Every limb is a cane: hollow joints with the double line of the node
 and the white bloom beneath it; one looks between the canes of his body. Muzzle and antlers are cut on the slant, as canes are set out at the new year; the husks of the
-young shoot lie over shoulder and flank, fans of narrow leaves are his mane and his tail."""
+young shoot cover his shoulders, one great leaf lies over his back, a fan of narrow ones is his tail."""
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
@@ -132,9 +132,9 @@ def tip(g, d, L):
 
 
 for q, n in LEG:
-    beam = [A_(q * .07, -.66, 2.30), A_(q * .30, -.50, 2.62), A_(q * .62, -.44, 2.86), A_(q * .80, -.52, 3.30)]
-    tines = [([A_(q * .22, -.56, 2.50), A_(q * .27, -.82, 2.66), A_(q * .26, -1.02, 2.94)], .036), ([A_(q * .46, -.47, 2.76), A_(q * .44, -.62, 3.02), A_(q * .40, -.66, 3.36)], .036), ([A_(q * .64, -.45, 2.88), A_(q * .88, -.42, 2.98), A_(q * 1.08, -.46, 3.22)], .032)]
-    for P, r, nds in [(beam, [.058, .056, .048, .036], (.16, .42, .70))] + [(P, [r, r * .92, r * .75], (.12, .55)) for P, r in tines]:
+    beam = [A_(q * .08, -.62, 2.30), A_(q * .42, -.40, 2.56), A_(q * .84, .04, 2.70), A_(q * 1.08, .66, 2.76)]       # swept back and flat, so that they spread for whoever looks from above
+    tines = [([A_(q * .16, -.58, 2.38), A_(q * .27, -.95, 2.52), A_(q * .24, -1.24, 2.78)], .050), ([A_(q * .56, -.27, 2.61), A_(q * .94, -.42, 2.78), A_(q * 1.26, -.42, 3.02)], .054), ([A_(q * .84, .04, 2.70), A_(q * 1.24, .06, 2.80), A_(q * 1.54, .22, 3.02)], .050)]
+    for P, r, nds in [(beam, [.082, .080, .070, .050], (.16, .42, .70))] + [(P, [r, r * .92, r * .75], (.12, .55)) for P, r in tines]:
         g, nn = culm(P, r, nds, sides=12)
         d = unit(P[-1] - P[-2])
         tip(g, d, 1)
@@ -146,13 +146,33 @@ for q, n in LEG:
         m.add(g.paint('#ffffff').use('bone').surface('smooth').brush(ant), 'head')
 
 
-# ---- the husks over shoulders and flanks
-for q, n in LEG:
-    for (x, y, z), (x2, y2, z2), L, W, b in (((.06, -.30, 1.86), (.36, -.34, 1.60), .86, .62, 'leg1.f' + n), ((.05, .56, 1.80), (.36, .58, 1.52), .80, .58, 'leg1.' + n)):
-        p, p2 = A_(q * x, y, z), A_(q * x2, y2, z2)
-        m.add(strip([p, p * .45 + p2 * .55 + A_(q * .03, 0, .09), p2, p2 + A_(q * .05, .05, -.46)], UP + A_(q * .6, 0, 0), W, HS, cup=-2.2, thick=.022, n=13, k=11).brush(husk(L, W)), b)
+# ---- the leaf over the back, the husks
+# one great leaf over the whole back: a calm surface, its midrib along the spine
+OL = heart(1.78, 1.52, .16)
+BP = [A_(0, -.44, 1.90), A_(0, -.05, 1.83), A_(0, .55, 1.86), A_(0, 1.02, 1.72), A_(0, 1.30, 1.44)]
 
-# ---- mane and tail
+
+def blanket(t):
+    """Few veins, a wide quiet gradient, a pale rim."""
+    x, z, ax = t.x, t.z, np.abs(t.x)
+    up = t.soft(t.y, .05)
+    t.paint(t.ramp(z / 1.78 + .20 * ax, [(-.1, G0), (.25, G1), (.62, G2), (1.1, G3)]))
+    sp = .30
+    d = np.abs(((z - .62 * ax - .25 * ax * ax + .10) / sp) % 1 - .5)
+    d = (.5 - d) * sp / 1.18
+    v = np.maximum(t.soft(.016 * np.clip(1.1 - ax / .8, .2, 1) - d, .003), t.soft(.030 * np.clip(1.15 - z / 1.78, .25, 1) - ax, .003))
+    t.shade(.22, np.exp(-(d / .045) ** 2) * up, G0).paint(PALE2, v * .9).raise_(.007, v)
+    e = OL(np.arctan2(x, z)) - np.hypot(x, z)
+    t.paint(PALE2, t.soft(.020 - e, .003) * .9).paint(PALE2, (1 - up) * .5)
+    t.light(.14, np.exp(-((ax - .34) / .12) ** 2) * up)
+
+
+m.add(disc(OL, BP, UP, 8, 64, .026, cup=-1.75).brush(blanket), bones=['hips', 'chest'], power=5)
+for q, n in LEG:                                                            # a husk on each shoulder, below the leaf
+    p, p2 = A_(q * .20, -.44, 1.72), A_(q * .37, -.42, 1.50)
+    m.add(strip([p, p * .4 + p2 * .6 + A_(q * .03, 0, .04), p2, p2 + A_(q * .03, .02, -.44)], UP + A_(q * .8, 0, 0), .46, HS, cup=-2.4, thick=.020, n=11, k=9).brush(husk(.72, .46)), 'leg1.f' + n)
+
+# ---- the tail
 
 
 def fan(p, z, y, specs, W, bone, prefix, bend=.30, lag=0):
@@ -168,8 +188,7 @@ def fan(p, z, y, specs, W, bone, prefix, bend=.30, lag=0):
         m.add(strip(P, y, W * L, 'blade', cup=1.2, thick=.012, n=11, k=7).brush(BL(L, W * L)), bones=c, power=3)
 
 
-fan(A_(0, -.44, 1.86), (0, .95, .75), (0, -.55, 1), ((-58, .70), (-22, .88), (22, .88), (58, .70)), .20, 'neck', 'man', .55)
-fan(A_(0, .86, 1.64), (0, 1, .55), (0, -.5, 1), ((-62, .74), (-22, .98), (22, .98), (62, .74)), .20, 'hips', 'tal', .60, 1)
+fan(A_(0, .92, 1.62), (0, 1, .45), (0, -.45, 1), ((-64, .90), (-22, 1.15), (22, 1.15), (64, .90)), .24, 'hips', 'tal', .60, 1)
 
 # ---- effects: leaves in the wind, the ring of the blow, shoots out of the ground
 HITP = A_(0, -3.1, 1.5)

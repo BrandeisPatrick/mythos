@@ -6,6 +6,8 @@ sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', q
 import dino
 from dino import *
 
+BARK, CHESTNUT, TAWNY = coat('#35322f', '#5d5751', '#8b8379', '#b9ad9a')
+
 m = Dino('karnarok', 'Karnarok, Wrath of the First Age', role='fusion', attribute='EARTH', level=7, atk=3200, defense=1800, accent='#ffc23a', range='melee', reach=4.0,
          lore='In the resin of his back lies the first of them all, whole to the last small bone. When the two kings fell into one, it was the only thing they still agreed upon: to carry it.')
 
@@ -59,7 +61,7 @@ def hide(t):
     b = 1 - at
     h.pebbles(.074, b * (1 - smoothstep(h.b, .6, .8)) * .9, .004)
     h.stripes(.60, 124, .46, '#1c0c06', 7, .12, .07, b * smoothstep(h.s, .30, .55) * (h.s < 5.0), .26, amount=.95, limbs=smoothstep(t.wz, .95, 1.25))
-    h.bosses([(52, .44, .085), (78, .50, .065)], '#b06d38', 2, .020, b * (h.s > .5) * (1 - smoothstep(h.s, 4.0, 4.6)), .7)
+    h.bosses([(52, .44, .085), (78, .50, .065)], TAWNY, 2, .020, b * (h.s > .5) * (1 - smoothstep(h.s, 4.0, 4.6)), .7)
     h.belly(.16, 140, b)
     h.rings(spine, .26, .5, UMBER, .82, 1.0)
     h.rings(hind.thigh, .22, .44, UMBER, .52, .86)

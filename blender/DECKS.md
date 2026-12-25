@@ -55,13 +55,25 @@ Place, colour, graveyard, cards and way of playing of the new ones: `decks/_WORL
 | **Trooper** | Armoured infantry of a far future: heavy round plates, short capes, big guns, a landing capsule, a walking fortress as boss. Grim and heroic. Olive and bone with one signal yellow |
 | **Bird** | One bird species each, wings that really fold: kingfisher, owl, secretary bird, shoebill, peacock, cassowary, eagle; the boss a giant condor. Feather rows painted. Sky blue and white |
 | **Starship** | One fleet of living spaceships, from drone to flagship, with one hull line, one engine shape, one kind of window. Pearl white with orange |
-| Racer | One racing team: every car another class (kart, rally, formula, muscle, truck, dragster), one livery, wheels as limbs. Acid lime `#c6e61e` with black and white; red only as a small accent (Dragon is the red deck) |
+| Racer | One racing team of flying machines of the future: every one another class, one livery, engine rings instead of wheels, a grille for a mouth. Acid lime `#c6e61e` with black and white; red only as a small accent (Dragon is the red deck) |
 | **Puppy** | One dog breed each, brave little guardians and their grown leaders: corgi, shiba, dachshund, border collie, bulldog, husky, great dane; painted coats and collars. Warm cream and red collar |
 | Garden, as **Plant** | One plant species each, the body grown from its own leaves and flower: sunflower, venus flytrap, cactus, lotus, mushroom, pumpkin, bamboo; the boss an old tree. Leaf green |
-| Myth, as **Greek** | Gods and beasts of Greece as living statues: marble with painted gold joints, olive and laurel. Honey gold and marble |
-| **Egypt** | Gods with animal heads and tomb guardians: sandstone, lapis inlay, gold bands, painted columns of our own signs. Lapis blue and gold |
-| **Norse** | Wolf, serpent, raven, valkyrie, frost giant: iron, fur, knotwork carved and painted, runes of light. Ice grey and iron |
+| Myth, as **Greek** | Beasts of living marble that carry a piece of a temple: roof, columns, vase, theatre mask, sun wheel. Marble, olive and honey gold. No wreath, no meander inside a ring |
+| **Egypt** | One insect each, dressed as a tomb treasure: scarab, scorpion, mantis, moth, wasp; lapis inlay, gold bands, painted wings with our own signs |
+| **Norse** | Beasts of the north with one element each: runestones, shields, a longship, the northern lights. Ice grey, iron and knotwork |
 | Shadow, as **Yokai** | Night spirits of old Japan: lacquer, paper, rope, brush-painted waves and clouds. Midnight indigo and vermilion |
+| Tech | Machines without joints: black and white shells held together by magnetism, glowing gaps, rings of light. Black with cyan |
+| Magician | Living pop-up books: every monster unfolds out of a volume. Violet covers, cream paper, gilt edges |
+| Sports | Animals made of sports gear: ball, shoe, glove, racket, stadium. Orange, white and navy; no brand, no stripes on shoes, single digits only |
+| Undead | Necromancers in black lace and their small servants (tokens). Teal, black and bone |
+| Clockwork | Beasts that are timepieces: tower clock, cuckoo clock, hourglass, alarm clock, sundial. Copper, enamel white and blue |
+| **Puppet** | A travelling puppet stage: string, glove, box and shadow puppets, and the one who pulls. Wine red, cream and gold |
+| **Hero** | One masked hero and the forms the spells give: same body, other helmet, weapon and colour. Magenta |
+| **Kitchen** | Ingredients are small animals, sandwiches are big ones; recipes stack them. Tomato red, bread and salad green |
+
+## Signs
+
+No number that stands for hatred (14, 18, 28, 88 and the like, also not by two equal ones side by side), no wreath with a meander, no whirls with bent arms in a ring, no brand marks (parallel slanted stripes, double chevrons), no letters.
 
 ## Work
 
