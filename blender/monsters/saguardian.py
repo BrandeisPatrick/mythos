@@ -1,191 +1,140 @@
-"""Saguardian, Sentry of the Dry Wall: a young saguaro (Carnegiea gigantea). One ribbed column with a round crown, two ribbed arms that leave it at a waist and turn up,
-pale stars of thorns in rows on every rib, waxy white flowers with a full yellow heart and one red fruit on the crown."""
+"""Saguardian, Sentry of the Dry Wall: a cactus and nothing else. One colossal ribbed globe like a morning star (Echinocactus grusonii, the golden barrel), a long amber
+thorn on every knot of its ribs, on the crown one flower that glows. It rolls, it leaps, it fires its thorns."""
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from garden import *
 
-m = Monster('saguardian', 'Saguardian, Sentry of the Dry Wall', deck='Garden', role='small', attribute='EARTH', type='Plant', level=3, atk=1400, defense=2000, accent='#ff5a4a',
-            range='melee', reach=3.4, lore='The wall fell a hundred years ago and nobody told him. He drinks once a year, salutes the empty road every evening, and has never let anything through.')
-A = rig(m, hip=.40, waist=.58, chest=.90, neck=.98, head=1.07, top=1.6, sh=.30, armz=.86, elbow=(.60, 0, .82), hand=(.67, -.02, 1.12), fist=(.68, -.02, 1.30), leg=.17, knee=.26, ankle=.10, foot=.18)
-N, NA = 14, 9
+m = Monster('saguardian', 'Saguardian, Sentry of the Dry Wall', deck='Garden', role='small', attribute='EARTH', type='Plant', level=3, atk=1400, defense=2000, accent='#ffae2a',
+            range='melee', reach=3.4, lore='The wall fell a hundred years ago and nobody told it. It drinks once a year, flowers for one night, and has never let anything through.')
+N, R, H, ZC = 16, .80, .74, .80                                                # ribs, half width, half height, height of the middle
+C0_ = A_(0, 0, ZC)
+m.bone('root', (0, 0, 0), (0, 0, .2))
+m.bone('ball', C0_, C0_ + UP * .4, 'root')                                     # turns about its middle: that is how it rolls
+A = Actor(m, arms=(), legs=())
+G = ('#04140f', '#0a2c20', '#16503a', '#3f8a58')
 
 
-def ribbed(n, d=.13):
-    a = np.linspace(0, 2 * pi, n * 4, endpoint=False)
-    r = 1 - d * (1 - np.abs(cos(a * n / 2)) ** .75)
-    return np.stack([r * cos(a), r * sin(a)], 1)
+def rad(a, u):
+    """Radius of the globe: ribs with a round back and a deep furrow. u: height -1..1."""
+    k = np.abs(((a * N / (2 * pi)) + .5) % 1 - .5) * 2                          # 0 on the back of a rib, 1 in the furrow
+    dep = .24 * np.sqrt(np.maximum(1 - u * u, 0)) ** .7
+    return 1 - dep * smoothstep(k, .10, 1.) ** 1.25
 
 
-def cactus(n, R, L, ends=1., face=None, sgn=None):
-    """Ribs in light, furrows deep; on each rib a row of pale cushions with a painted star of thorns."""
-    def fn(t):
-        a = np.arctan2(t.y, t.x)
-        r = np.hypot(t.x, t.y)
-        u = a * n / (2 * pi)
-        k = np.abs((u + .5) % 1 - .5) * 2                                   # 0 on the crest, 1 in the furrow
-        q = t.wz
-        t.paint(t.ramp(q, [(.10, K0), (.55, K1), (1.10, K2), (1.62, K3)]))
-        t.shade(.72, smoothstep(k, .45, 1), '#0f4030').light(.24, smoothstep(-k, -.42, -.05), '#d4f58a')
-        row = np.floor(u + .5)
-        ev = .165
-        z = (t.z + (row % 2) * ev / 2) / ev
-        dz, dx = (z % 1 - .5) * ev, ((u + .5) % 1 - .5) * 2 * pi / n * R
-        d = np.hypot(dx, dz) / 1.45                                          # few and large; the belly and the inner sides stay calm
-        calm_ = 1 - .92 * smoothstep(-np.abs(np.arctan2(t.wx, -t.wy)), -1.5, -.8) * (R > .25) - (R < .25) * .92 * smoothstep(-np.abs(t.wx), -.66, -.58)
-        on = smoothstep(r, R * .30, R * .5) * (t.z > .02) * np.clip(calm_, 0, 1)
-        w = np.arctan2(dz, dx)
-        star = t.soft(.0045 * np.clip(1.4 - d / .045, 0, 1) - np.abs(np.sin(w * 2.5)) * d / 2.5, .0018) * (d < .047)
-        t.shade(.35, np.exp(-(d / .035) ** 2) * on, G0)
-        t.paint('#fff3cf', star * on).paint('#d8b06a', t.soft(.012 - d, .003) * on).raise_(.008, t.soft(.014 - d, .008) * on)
-        if face:
-            face(t)
-    return fn
+NA, NU = N * 7, 34
+th = np.linspace(.10, pi - .12, NU)
+rings = []
+for q in th:
+    a = np.linspace(0, 2 * pi, NA, endpoint=False)
+    s_ = np.sin(q) ** .86
+    r = rad(a, np.cos(q)) * s_ * R
+    top = -.13 * np.exp(-(q / .34) ** 2)                                        # the crown lies in a hollow
+    rings.append(np.stack([r * np.sin(a), -r * np.cos(a), np.full(NA, ZC + H * np.cos(q) + top)], 1))
+rings = [np.array([[0, 0, rings[0][0, 2] - .01]])] + rings + [np.array([[0, 0, ZC - H - .0]])]
+from forge import _stitch
+globe = _stitch(rings, False, 180)
+if ((globe.normals() * (globe.v - C0_)).sum(1)).mean() < 0:
+    globe.f = [q[::-1] for q in globe.f]
+ROWS = [(.40, 0), (.78, 1), (1.14, 0), (1.50, 1), (1.88, 0)]         # polar angle of the knots, on every second rib in turn
 
 
-# ---- the column
-P = [(0, 0, .30), (0, 0, .46), (0, 0, .72), (0, 0, 1.00), (0, 0, 1.26), (0, 0, 1.46), (0, 0, 1.58), (0, 0, 1.635)]
-col = tube(P, [.20, .275, .315, .325, .315, .265, .15, .03], res=5, section=ribbed(N), sharp=180, up=(0, 1, 0))
-EX, EZ, EW, EH = .122, 1.262, .190, .066
+def skin(t):
+    p = np.stack([t.wx, t.wy, t.wz], 1) - C0_
+    a = np.arctan2(p[:, 0], -p[:, 1]); q = np.arccos(np.clip(p[:, 2] / H, -1, 1))
+    k = np.abs(((a * N / (2 * pi)) + .5) % 1 - .5) * 2
+    s_ = np.sin(q)
+    t.paint(t.ramp(-np.cos(q) * -.5 + .5, [(0, G[1]), (.55, G[2]), (1, G[3])]))
+    t.shade(.92, smoothstep(k, .30, .92), G[0]).light(.34, smoothstep(-k, -.26, -.02) * smoothstep(s_, .2, .5), '#c9e89a')
+    n = t.noise(.10, 6, 2)
+    t.shade(.22, smoothstep(n, .1, .7), G[0])
+    b = np.abs((q / .075 + .35 * k) % 1 - .5)                                   # fine growth lines across the ribs
+    t.shade(.20, smoothstep(b, .36, .5) * (1 - smoothstep(k, .5, .9)), G[0])
+    i = np.round(a * N / (2 * pi)).astype(int) % N
+    dx = (((a * N / (2 * pi)) + .5) % 1 - .5) * 2 * pi / N * R * s_
+    for q0, odd in ROWS:                                                        # the knots: woolly gold cushions, a star of short thorns painted round each
+        d = np.hypot(dx, (q - q0) * (R + H) / 2); on = (i % 2 == odd)
+        w = np.arctan2(dx, q - q0)
+        star = smoothstep(np.cos(w * 7), .55, .85) * smoothstep(-d, -.115, -.05)
+        t.shade(.55, np.exp(-(d / .085) ** 2) * on, G[0]).paint('#e8b850', star * on * .95).paint('#fff0b8', t.soft(.034 - d, .006) * on).raise_(.014, t.soft(.036 - d, .02) * on)
+    t.paint(t.ramp(q, [(.10, '#fff0b8'), (.30, '#c98a2a')]), smoothstep(-q, -.34, -.22) * .95)       # wool on the crown
+    t.shade(.6, smoothstep(q, 2.35, 3.0), '#1a120a').shade(.6, smoothstep(t.hollow, .3, .95), G[0])
 
 
-def calm(v):
-    """The ribs run out where the face and the sign lie."""
-    a, r = np.arctan2(v[:, 0], -v[:, 1]), np.hypot(v[:, 0], v[:, 1])
-    R = np.interp(v[:, 2], [.30, .46, .72, 1.0, 1.26, 1.46, 1.58, 1.635], [.20, .275, .315, .325, .315, .265, .15, .03]) * .985
-    k = smoothstep(-np.abs(a), -1.15, -.75) * smoothstep(v[:, 2], 1.08, 1.17) * smoothstep(-v[:, 2], -1.44, -1.36)
-    b = np.abs(np.angle(np.exp(3j * a))) / 3                               # the sign needs three calm places round the throat
-    k = np.maximum(k, smoothstep(-b, -.80, -.55) * smoothstep(v[:, 2], .72, .82) * smoothstep(-v[:, 2], -1.24, -1.15))
-    v[:, :2] *= (1 + (np.maximum(R, r) / np.maximum(r, 1e-3) - 1) * k)[:, None]
-    return v
+m.add(globe.paint('#ffffff').use('cloth').surface('smooth').brush(skin), 'ball')
 
+# ---- the long thorns, amber with a dark root, bent a little upwards; two ribs' worth on one piece
+AMBER = lambda b: bladeart(b, ('#3a1206', '#b8560c', '#ffae2a', '#ffe9a8'), None)
+Q = []
+for q0, odd in ROWS:
+    for i in range(odd, N, 2):
+        a = 2 * pi * i / N
+        s_ = math.sin(q0) ** .86
+        n_ = unit(A_(math.sin(a) * math.sin(q0) / R, -math.cos(a) * math.sin(q0) / R, math.cos(q0) / H))
+        p = C0_ + A_(math.sin(a) * s_ * R, -math.cos(a) * s_ * R, H * math.cos(q0))
+        L = (.62 if q0 > .5 else .40) * (.80 + .25 * math.sin(q0)) * (1 if (i + int(q0 * 10)) % 3 else .82)
+        if q0 > 2:
+            L *= .30
+        b = m.bone(f'th{len(Q)}', p - n_ * .05, p + n_ * .2, 'ball')
+        A.hinge[b] = (tuple(unit(np.cross(n_, UP) + 1e-4)), 0, 'none', 0)
+        bend_ = UP * .10 * L * (q0 < 2)
+        g = tube([p - n_ * .05, p + n_ * L * .35, p + n_ * L * .7 + bend_ * .5, p + n_ * L + bend_ * 1.6], [.052, .040, .024, .002], 7, 4, sharp=180)
+        z = np.clip(((g.v - p) @ n_) / L, 0, 1)
+        g.col[:, :3] = mix('#6a2408', '#ffb52e', smoothstep(z, .02, .34)) * (1 - smoothstep(z, .55, 1.)[:, None]) + rgb('#ffefb0') * smoothstep(z, .55, 1.)[:, None]
+        Q.append((b, p, n_, L, g))
+for b, p, n_, L, g in Q:
+    m.add(g.use('bone').surface('smooth'), b)
 
-col.warp(calm)
+# ---- the flower: deep crimson outside, gold inside, a heart of light
+FC = A_(0, 0, ZC + H + .02)
+m.bone('flower', FC, FC + UP * .2, 'ball')
+for ring_, (n_, L, W, tl, cols) in enumerate(((9, .66, .27, .62, ('#4a0618', '#a81432', '#f0563a')), (8, .46, .19, 1.5, ('#7a1a0a', '#f08a1e', '#ffe07a')))):
+    for i in range(n_):
+        a = 2 * pi * (i + .5 * ring_) / n_
+        d = A_(sin(a), -cos(a), 0); w_ = unit(d + UP * tl); nn = unit(UP - w_ * w_[2])
+        o = FC + d * .07
+        P = [o, o + w_ * L * .5, o + w_ * L * .97 - nn * .04]
+        b = m.bone(f'fl{ring_}_{i}', o, P[1], 'flower')
+        A.hinge[b] = (tuple(np.cross(d, UP)), (-38, -20)[ring_], 'petal', 8)
+        m.add(strip(P, nn, W, 'lotus', cup=3.2, thick=.014, n=8, k=5).use('cloth').brush(petalart(L, W, cols, lines=5)), b)
+hb = ball((.10, .10, .085), 16, 10).move(*(FC + UP * .09)); hb.col[:, :3] = mix('#ffd45a', '#e07a10', smoothstep(FC[2] + .19 - hb.v[:, 2], 0, .14))
+m.add(hb.use('glow:#ffc23a'), 'flower')
 
+# ---- effects
+HITP = A_(0, -3.0, 0)
+fxbone(m, 'fx_ring', HITP + UP * .04); m.add(fxring(1.25, .24, '#fff3c4', '#ffb52a', .85).move(*(HITP + UP * .04)), 'fx_ring')
+fxbone(m, 'fx_guard', (0, 0, .04)); m.add(fxring(1.55, .18, '#fff3c4', '#ffb52a', .7).move(0, 0, .04), 'fx_guard')
+SHOT = []
+for i in range(10):
+    a = 2 * pi * (i + .5) / 10
+    d = unit(A_(sin(a), -cos(a), .55))
+    b = fxbone(m, f'fx_shot{i}', HITP + UP * .7)
+    g = tube([HITP + UP * .7 + d * q for q in (0, .2, .42, .62)], [.012, .045, .03, .002], 7, 3, sharp=180)
+    m.add(g.paint('#ffb52e').use('glow:#ffb52e'), b); SHOT.append((b, d))
+PET = petals_fx(m, 'pet', (0, 0, 1.6), 8, .20, .10, petalart(.20, .10, ('#a81432', '#f0563a', '#ffb07a'), lines=4), 'petal')
 
-def face(t):
-    a = np.arctan2(t.wx, -t.wy)
-    calm = t.shape([(-.24, 1.40), (0, 1.36), (.24, 1.40), (.23, 1.24), (.10, 1.15), (0, 1.17), (-.10, 1.15), (-.23, 1.24)], soft=.02)
-    t.paint(t.ramp(t.wz, [(1.1, G1), (1.4, G2)]), calm * .8)
-    eyeseat(t, EX, EZ, EW, EH, 16)
-    MO = [(-.205, 1.165), (-.15, 1.125), (-.10, 1.158), (-.05, 1.110), (0, 1.150), (.05, 1.110), (.10, 1.158), (.15, 1.125), (.205, 1.165), (.155, 1.075), (.105, 1.100), (.055, 1.050), (0, 1.085), (-.055, 1.050), (-.105, 1.100), (-.155, 1.075)]
-    fr_ = smoothstep(-t.wy, .1, .16)
-    t.paint(IVO2, t.shape(MO, soft=.004, grow=.010) * fr_).paint('#1c0208', t.shape(MO, soft=.004) * fr_).raise_(-.020, t.shape(MO, soft=.008) * fr_)      # a mouth like a crack, with teeth on both sides
-    sign(t, a, 1.02 - t.wz, .30, (t.wz > .8) * 1., PALE)
-    t.paint('#6e4a2c', smoothstep(-t.wz, -.42, -.30) * .7)
-
-
-col.paint('#ffffff').use('cloth').surface('smooth')
-m.add(col.brush(cactus(N, .315, 1.3, face=face)), bones=['hips', 'chest', 'neck', 'head'], power=40)
-eyes(m, Skin(col), EX, EZ, EW, EH, slant=16, lift=.012)
-
-# ---- the arms: out, a turn, up; and the legs, two short stumps on roots
-for q, n in ((1, '.L'), (-1, '.R')):
-    up_ = 0 if q > 0 else -.08
-    P = [(q * .24, 0, .84), (q * .36, 0, .83), (q * .50, 0, .815), (q * .62, 0, .86), (q * .672, -.01, 1.0), (q * .68, -.02, 1.18), (q * .68, -.02, 1.30 + up_), (q * .68, -.02, 1.365 + up_)]
-    rr = [.075, .085, .125, .148, .158, .150, .095, .02]
-    if q < 0:                                                               # the right arm is his club
-        P = [(-.24, 0, .84), (-.36, 0, .83), (-.52, 0, .815), (-.645, 0, .88), (-.69, -.01, 1.08), (-.70, -.02, 1.36), (-.70, -.02, 1.60), (-.70, -.02, 1.70)]
-        rr = [.085, .095, .150, .185, .205, .230, .160, .03]
-    g = tube(P, rr, res=5, section=ribbed(NA, .15), sharp=180, up=(0, 1, 0))
-    m.add(g.paint('#ffffff').use('cloth').surface('smooth').brush(cactus(NA, .15, .9)), bones=['arm1' + n, 'arm2' + n, 'hand' + n], power=12)
-    g = tube([(q * .155, 0, .46), (q * .17, -.01, .32), (q * .17, 0, .20), (q * .17, 0, .09)], [.14, .135, .11, .09], res=5, section=ribbed(NA, .10), sharp=180, up=(0, 1, 0))
-    m.add(g.paint('#ffffff').use('cloth').surface('smooth').brush(cactus(NA, .13, .4, face=lambda t: t.paint('#6e4a2c', smoothstep(-t.wz, -.30, -.12) * .8))), bones=['hips', 'leg1' + n, 'leg2' + n, 'foot' + n], power=5)
-    f = fuse(rootfoot(q, .17, 0, .10, .25, .062, toes=(-30, 8, 46)), voxel=.016, smooth=4, tris=900).paint('#ffffff').surface('smooth')
-
-    def rootart(t):
-        t.paint(t.ramp(t.wz, [(0, BARK0), (.07, BARK1), (.13, BARK2)])).shade(.5, smoothstep(t.noise(.03, 2, 1, stretch=(1, 5, 1)), .1, .8), BARK0)
-    m.add(f.brush(rootart), 'foot' + n)
-
-# ---- grown armour: brow and crest of thorn, plates of rind on shoulder and shin, thorns on the club
-for q, n in ((1, '.L'), (-1, '.R')):
-    s_ = lambda *p: A_(*p) * [q, 1, 1]
-    m.add(blade([s_(.018, -.335, 1.300), s_(.13, -.345, 1.338), s_(.26, -.265, 1.395), s_(.37, -.06, 1.52), s_(.44, .20, 1.70)], .062, .050, up=tuple(s_(.4, -1, .5)), art=RIND, prof=(.45, .9, 1., .8, 0)), 'head')
-    m.add(armour([s_(.16, -.06, 1.06), s_(.33, -.05, 1.12), s_(.50, .0, 1.02), s_(.58, .06, .80)], s_(.5, -.1, 1), .46, cup=-2.2), 'chest')
-    m.add(armour([s_(.12, -.24, .56), s_(.17, -.24, .44), s_(.19, -.20, .28), s_(.19, -.20, .10)], s_(.1, -1, .2), .28, cup=-3.4), 'leg1' + n)
-for i, (y, z, L) in enumerate(((-.20, 1.53, .30), (.0, 1.61, .40), (.17, 1.52, .44), (.27, 1.34, .42))):       # the crest sweeps back over the crown
-    o = A_(0, y, z)
-    m.add(blade([o - UP * .10, o + UP * L * .3 + A_(0, .04, 0), o + UP * L * .7 + A_(0, .16, 0), o + UP * L * .92 + A_(0, .36, 0)], .068, .050, up=(0, -1, .3), art=RIND, prof=(.9, 1., .7, 0)), 'head')
-for i, (w, z) in enumerate(((-90, 1.30), (-150, 1.42), (-35, 1.46), (-90, 1.58))):                                # the club: long thorns
-    d = A_(math.sin(math.radians(w)), -math.cos(math.radians(w)), 0)
-    o = A_(-.70, -.02, z) + d * .17
-    m.add(blade([o - d * .06, o + d * .10 + UP * .03, o + d * .22 + UP * .12, o + d * .26 + UP * .26], .050, .044, up=(0, 0, 1), art=RIND, prof=(.9, 1., .7, 0), res=4, sides=8), 'hand.R')
-gem(m, (0, -.335, .93), (0, -1, 0), .070, 'chest')
-for w in (40, 90, 140):
-    d = A_(math.sin(math.radians(w)), -math.cos(math.radians(w)), 0)
-    o = A_(.68, -.02, 1.24) + d * .11
-    m.add(blade([o - d * .05, o + d * .07 + UP * .05, o + d * .10 + UP * .20], .040, .036, up=(0, 0, 1), art=RIND, prof=(.9, .9, 0), res=4, sides=8), 'hand.L')
-
-# ---- flowers: funnel of waxy white petals, a dome of yellow stamens; one fruit
-WH = petalart(.16, .11, ('#4a0618', '#b8183c', '#ff6a4a'), streak='#5a0a1c', lines=5, amount=.35, base=.2)
-
-
-def bloom_at(p, d, S, name, bone, n=9, shut=62):
-    d = unit(d)
-    g = tube([A_(*p) - d * .05 * S, A_(*p) + d * .03 * S, A_(*p) + d * .085 * S], [.035 * S, .045 * S,   .062 * S], 12, 3, cap='flat').paint('#ffffff')
-    m.add(g.brush(lambda t: t.paint(t.ramp(t.z, [(0, G1), (.12 * S, G3)]))), bone)
-    c = A_(*p) + d * .085 * S
-    bloom(m, A, c, d, n, 40, .21 * S, .085 * S, WH, name, bone, 'petal', cup=4, bend=-34, r0=.045 * S, shut=shut, lag=14, dn=7, dk=5, up=(0, -1, 0))
-
-    def heartart(t):
-        s, k = t.spots(.020 * S, .008 * S, 2, on=None)
-        t.paint('#d98a14').paint('#ffe25a', s).raise_(.005, s)
-    m.add(ball((.056 * S, .056 * S, .045 * S), 14, 8).aim(c + d * .012, d).paint('#ffffff').use('cloth').surface('smooth').brush(heartart), bone)
-
-
-bloom_at((.68, -.02, 1.36), (.2, -.2, 1), 1.35, 'fc', 'hand.L', 8)
-fr = tube([(0, 0, 0), (0, 0, .05), (0, 0, .13), (0, 0, .19)], [.035, .062, .062, .025], 14, 4)
-def fruit(t):
-    t.paint(t.ramp(t.z, [(0, '#5a1220'), (.08, '#d6263a'), (.19, '#ff7a5a')])).light(.6, np.exp(-((t.x + .025) ** 2 + (t.z - .13) ** 2) / .0006), '#ffffff')
-    s, _ = t.spots(.045, .007, 3, on=None); t.paint('#ffd98a', s * .8)
-for p, d in (((-.74, -.03, 1.625), (-.30, -.1, 1)), ((-.655, .04, 1.62), (.35, .3, 1))):
-    m.add(fr.copy().aim(p, d).paint('#ffffff').use('bone').surface('smooth').brush(fruit), 'head' if p[0] > 0 else 'hand.R')
-
-# ---- effects: a fan of thorns, a cracked ring of dust, petals
-HITP = A_(0, -2.2, .7)
-THORN = []
-for i in range(9):
-    a = math.radians(-64 + 16 * i)
-    d = unit(A_(sin(a), -.9 * cos(a) - .25, .10 * (i % 3)))
-    b = fxbone(m, f'fx_thorn{i}', (0, -.45, .8), d)
-    o = A_(0, -.45, .8)
-    m.add(tube([o, o + d * .16, o + d * .42], [.022, .017, 0], 8, 2).grad('#d8b06a', '#fff6dc', tuple(d)).use('bone'), b)
-    THORN.append((b, d))
-fxbone(m, 'fx_quake', HITP * [1, 1, 0] + UP * .03)
-m.add(fxring(1.15, .25, '#fff1c4', '#c9e06a', .8).move(*(HITP * [1, 1, 0] + UP * .03)), 'fx_quake')
-fxbone(m, 'fx_wall', (0, 0, .03))
-m.add(fxring(1.05, .16, '#fff1c4', '#8fce54', .8).move(0, 0, .03), 'fx_wall')
-PETAL = petals_fx(m, 'pet', HITP, 8, .17, .09, WH, 'petal')
-RING = leafring_fx(m, 6, .75, .42, .20)
-
-# ---- moves
-A.ready = {'@hips': (0, 0, -.03), 'hips': (6, 0, -20), 'chest': (6, 0, -12), 'head': (-4, 0, 22), 'hand.L': (.66, -.44, .98), 'hand.R': (-.68, .10, 1.20), 'pole.L': (.6, .3, -1), 'pole.R': (-.6, .3, -1),
-           'foot.L': (.28, -.24, .10), 'foot.R': (-.30, .18, .10), 'sole.L': (0, 0, 12), 'sole.R': (0, 0, -24)}
-A.play('idle', 90, {45: {'@hips': (0, 0, -.045), 'chest': (4, 0, -11), 'head': (-5, 2, 16), 'hand.L': (.67, -.44, 1.02), 'hand.R': (-.69, .10, 1.24), '%fa': (-.10, 0, 0), '%fc': (.10, 0, 0)}}, loop=True, blink=(26, 70), step=4)
-
-HIT = 25
+# ---- moves: it weighs a ton; it breathes, it rolls, it leaps
+for b, *_ in Q:
+    A.hinge.pop(b)
+thorns = lambda k: {f'*{b}': (k, k, k) for b, *_ in Q}
+A.ready = {'ball': (-9, 7, 14), '@ball': (0, 0, 0), '*ball': (1, 1, 1), '%petal': (0, 0, 0), 'flower': (0, 0, 0), '*flower': (1, 1, 1)} | thorns(1.)
+A.play('idle', 96, {24: {'*ball': (1.015, 1.015, .985), 'ball': (-8, 8, 15)}, 48: {'*ball': (.985, .985, 1.02), 'ball': (-10, 5, 12), '%petal': (.10, 0, 0)}, 72: {'*ball': (1.012, 1.012, .99), 'ball': (-9, 6, 15)}}, loop=True, step=4)
+HIT = 27
 K = {}
-for i, (b, d) in enumerate(THORN):
-    show(K, b, (HIT, .4), (HIT + 4, 1.1, d * .9), (HIT + 10, 1.0, d * 1.7), (HIT + 14, .02, d * 1.95))
-show(K, 'fx_quake', (HIT, .25), (HIT + 6, 1.0), (HIT + 14, 1.25), (HIT + 18, .02))
-fly(K, PETAL, HIT + 1, HIT + 26, far=1.0, fall=.5)
-wind = {'@hips': (0, .22, -.10), 'hips': (-6, 0, -34), 'chest': (-10, -6, -24), 'head': (6, 0, 44), 'hand.L': (.60, -.36, 1.05), 'hand.R': (-.50, .42, 1.36), 'pole.R': (-.8, .6, -.6), 'foot.R': (-.22, .24, .10), '%fa': (.7, 0, 0), '%fc': (.7, 0, 0)}
-leap = {'@hips': (0, -.55, .26), 'hips': (6, 0, -10), 'chest': (0, 0, -10), 'head': (0, 0, 14), 'hand.L': (.66, -.55, 1.30), 'hand.R': (-.34, -.45, 1.75), 'pole.R': (-1, 0, -.1), 'foot.L': (.22, -.60, .34), 'foot.R': (-.22, -.18, .30), 'sole.R': (26, 0, -10), '%fa': (.3, 0, 0)}
-slam = {'@hips': (0, -1.02, -.13), 'hips': (18, 0, 18), 'chest': (18, 0, 24), 'head': (-10, 0, -32), 'hand.L': (.66, -.72, 1.0), 'hand.R': (.02, -1.60, .62), 'pole.R': (-1, 0, .3), 'foot.L': (.24, -1.28, .10), 'foot.R': (-.24, -.74, .10), '%fa': (-.25, 0, 0), '%fc': (-.25, 0, 0)}
-A.play('attack', 60, {10: wind, 14: wind, 20: leap, HIT: slam, 33: slam | {'@hips': (0, -1.02, -.11)}, 44: {'@hips': (0, -.50, .10), 'foot.L': (.22, -.5, .22), 'foot.R': (-.23, -.35, .2), 'hips': (4, 0, 0)}, 52: {'@hips': (0, -.03, -.07)}}, hit=HIT, fxkeys=K)
-
-g_ = {'@hips': (0, .05, -.13), 'hips': (4, 0, 0), 'chest': (9, 0, 0), 'head': (4, 0, 0), 'hand.L': (.30, -.46, 1.14), 'hand.R': (-.29, -.44, 1.12), 'pole.L': (1, -.3, -.8), 'pole.R': (-1, -.3, -.8), '%fa': (1, 0, 0), '%fc': (1, 0, 0)}
+show(K, 'fx_ring', (HIT - 1, .2), (HIT + 7, 1.0), (HIT + 15, 1.3), (HIT + 20, .02))
+for i, (b, d) in enumerate(SHOT):
+    show(K, b, (HIT, .3), (HIT + 4, 1.0, tuple(d * .7)), (HIT + 14, 1.0, tuple(d * 1.9 - UP * .3)), (HIT + 20, .1, tuple(d * 2.3 - UP * .8)))
+zz = lambda y, z, a, sq=1.: {'@ball': (0, y, z), 'ball': (a, 0, 0), '*ball': (2 - sq if sq < 1 else 1 / sq ** .5, 2 - sq if sq < 1 else 1 / sq ** .5, sq)}
+A.play('attack', 74, {8: zz(.45, -.05, 25, .92) | {'%petal': (1, 0, 0)}, 15: zz(-.8, .95, -110, 1.04) | {'%petal': (1, 0, 0)}, 21: zz(-2.0, 1.25, -245, 1.04) | {'%petal': (1, 0, 0)}, HIT: zz(-2.75, -.08, -352, .84) | thorns(1.25) | {'%petal': (.4, 0, 0)}, 33: zz(-2.75, .10, -362, 1.05) | thorns(1.1), 39: zz(-2.70, 0, -360, 1.),
+                      46: zz(-2.3, .55, -330), 54: zz(-1.2, .72, -170), 63: zz(-.1, -.03, 0, .95), 74: {}}, hit=HIT, fxkeys=K)
 K = {}
-show(K, 'fx_wall', (9, .4), (16, 1.0), (26, .92), (42, 1.0), (50, .02))
-ring_up(K, RING, 6, 15, 50, 1.1)
-A.play('defend', 60, {11: g_, 19: g_ | {'@hips': (0, .13, -.15), 'chest': (5, 0, 0)}, 41: g_, 52: {'%fa': (-.1, 0, 0)}}, guard=(11, 42), fxkeys=K)
-
+show(K, 'fx_guard', (8, .4), (17, 1.0), (30, .94), (46, 1.0), (54, .02))
+g_ = {'ball': (0, 0, 60), '@ball': (0, 0, -.06), '*ball': (1.07, 1.07, .92), '%petal': (1.05, 0, 0), '*flower': (.85, .85, .7)} | thorns(1.42)
+A.play('defend', 64, {12: g_, 20: g_ | {'@ball': (0, .10, -.06), 'ball': (6, 0, 66)}, 46: g_ | {'ball': (0, 0, 96)}, 64: {}}, guard=(12, 47), fxkeys=K)
 K = {}
-ring_up(K, RING, 0, 10, 40, 1.2, 40)
-fly(K, PETAL, 34, 60, at=A_(0, -.1, 1.75) - HITP, far=.7, fall=.8, size=.8)
-bud = {'*root': .46, 'root': (0, 0, -60), '@hips': (0, 0, -.12), 'chest': (0, 0, 0), 'head': (12, 0, 0), 'hand.L': (.38, -.30, .98), 'hand.R': (-.36, -.32, .96), '%fa': (1.05, 0, 0), '%fc': (1.05, 0, 0)}
-A.play('summon', 60, {0: bud, 7: bud | {'*root': .52}, 22: bud | {'*root': 1.05, 'root': (0, 0, 6), '@hips': (0, 0, 0)}, 30: {'*root': 1.0, 'root': (0, 0, 0), '@hips': (0, 0, -.02), 'chest': (-7, 0, 0), 'head': (-9, 0, 0), 'hand.L': (.60, -.06, 1.20), 'hand.R': (-.62, -.04, 1.20), '%fa': (.9, 0, 0), '%fc': (.95, 0, 0)},
-                      42: {'*root': 1.0, 'chest': (-4, 0, 0), 'head': (-5, 0, 0), 'hand.L': (.60, -.08, 1.19), 'hand.R': (-.62, -.06, 1.19), '%fa': (-.15, 0, 0), '%fc': (-.1, 0, 0)}, 60: {'*root': 1.}}, fxkeys=K)
-
+show(K, 'fx_guard', (21, .3), (30, 1.0), (40, 1.25), (46, .02))
+fly(K, PET, 42, 64, far=1.0, fall=.8)
+A.play('summon', 66, {0: {'*root': .45, '@ball': (0, 1.6, 2.6), 'ball': (300, 0, 0), '%petal': (1.1, 0, 0)} | thorns(.2), 12: {'*root': .9, '@ball': (0, .8, 1.5), 'ball': (150, 0, 0), '%petal': (1.1, 0, 0)} | thorns(.3), 21: {'*root': 1., '@ball': (0, 0, -.10), 'ball': (0, 0, 0), '*ball': (1.14, 1.14, .80), '%petal': (1.1, 0, 0)} | thorns(.3),
+                      28: {'*root': 1., '@ball': (0, 0, .10), 'ball': (0, 0, 0), '*ball': (.96, .96, 1.06), '%petal': (1.1, 0, 0)} | thorns(.6), 35: {'*root': 1., '%petal': (1.05, 0, 0)} | thorns(1.35), 42: {'*root': 1., '%petal': (.6, 0, 0)}, 50: {'*root': 1., '%petal': (-.12, 0, 0), '*flower': (1.12, 1.12, 1.12)}, 66: {'*root': 1.}}, fxkeys=K)
 if __name__ == '__main__':
-    m.finish(soft=0, card=dict(clip='idle', frame=0, yaw=30, pitch=-8, zoom=1.24, fov=38), ao_tint='#0c2a24', ao=.5)
+    m.finish(soft=0, card=dict(clip='idle', frame=0, yaw=20, pitch=26, zoom=1.12, fov=40), ao_tint='#04140f', ao=.5)
