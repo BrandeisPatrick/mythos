@@ -1,0 +1,119 @@
+# Play styles: every deck plays as differently as it looks
+
+The owner: "Get inspired from all yugioh deck and unique deck playstyle and start editing existing deck playstyle." Research and proposal below; this first part is what is decided.
+
+**The rule: one effect, one owner.** An effect that is the heart of a deck belongs to that deck alone. "Counts as two" (21 decks today), "tough" (16), burn, pierce and draw (13 each) disappear from everywhere they are only filler. A simple monster without any effect is fine.
+
+## Order of work (each step tested, balanced, released on its own)
+1. **Owners + three new ways:** life payments to Norse, servant payments to Undead, runes to Magician, hiding to Shadow, piercing to Dino; Racer = gears, Egypt = mummies, Fish = tide.
+2. **One new kind of moment for three decks** (from the bench: Sports; stacked: Kitchen; given up: Dragon), then the medium changes of Trooper, Clockwork, Candy, Pixel, Puppet, Hero, Myth.
+3. **The big pictures:** Garden seeds, Tech docking, Bird take-off, Starship aim, Topology facing.
+
+## Must hold
+- At most 20 words per rule, and the sign on the card must say it without the text. No new windows, badges or arrows ("too much guidance").
+- A turn stays short; nothing happens in the rival's turn that needs a tap.
+- The computer rival plays every new deed sensibly; each new deed gets its own line of value.
+- Balance after each step: every deck 45 to 55 %, no pairing beyond 70 : 30 (today nine are).
+- Slugs, levels and pictures stay. ATK and DEF may move in small steps for balance.
+- Mechanics only: no names or texts of other games.
+
+## 1. Mechanical ideas
+* = deck or detail from memory, not from a source. The phone column is my judgement.
+
+| Idea | Decks | Loved / hated | Phone |
+|---|---|---|---|
+| Flip down and up again | Ghostrick, Empty Jar | tricky / slow | yes |
+| Attackers return to hand | Yosenju | hit and run / empty table | yes |
+| Attackers swap with deck | Gladiator Beasts | right fighter / needs battle | yes |
+| Monsters in spell row | Crystal Beasts | nothing lost / clogs* | yes |
+| Own deck as fuel | Lightsworn | explosive / decks out | no, 30 cards |
+| Counters, then spent | Six Samurai, Endymion | visible growth / bookkeeping* | one kind |
+| Coins, dice | Arcana Force | drama / weak payoff | yes |
+| Monsters as equipment | Plunder Patroll | stacking / all in one* | yes |
+| The beaten serve you | Vampires, Hecahands | theft / inconsistent | yes |
+| Rival's monsters as payment | Lair of Darkness | rude / helpless* | rarely |
+| Gifts to rival's field | Kaiju* | solves giants / odd | small ones |
+| Away, then back | Floowandereeze | elusive / plays in your turn | own turn only |
+| One ace, many forms | Sky Striker | clear star / repetitive* | yes |
+| Columns matter | Mekk-Knight | like chess* / hard to read* | one sign |
+| Turning positions, forced attacks | Karakuri | control / backfires* | yes |
+| Less life, more power | Dinomorphia | high stakes / self-defeat | yes |
+| Locking places | Kashtira | power / rival only watches | no |
+| Emptying rival's deck | Runick | different win / no battle | no |
+| Burn for every action | Trickstar | constant / punishes playing | small doses |
+| Growing chains | Chain Burn | payoff / sums* | simplified |
+| Other ways to win | Exodia, Final Countdown | story* / little interaction | one deck |
+| Destroying your own | Fire King | pays twice / fiddly* | yes |
+| Reflected damage | Mikanko | weak beats strong* / sudden kills | no |
+| Trap timing | Labrynth | skill / waiting* | few |
+| Tokens as fuel | Goat Control | flexible / long games | yes |
+
+## 2. The 23 decks
+S / M / L = small, medium, large. "Rule stays" = today's text already fits 20 words.
+
+**Dragon**: One great dragon rules all. Keep: cheap giants. Rule stays. Only here: "Given up for a giant: it gains 600 ATK." "Falls instead of your giant when a card would destroy it." 3D: small dragon burns into the giant. Weak: return to hand. M
+
+**Magician**: Living books burn their runes. Sharpen: counters as fuel. "Every spell leaves a rune: 100 ATK each for your monsters, and the fuel of their powers." Only here: "1 rune: draw." "2 runes: a spell returns from your graveyard." "3 runes: destroy up to 2400 ATK." 3D: runes fly into the book. Weak: early attacks. S–M
+
+**Fish**: Sharks strike, the tide withdraws. Replace: back to hand. "Summon two small fish a turn. Each one that attacked swims back to your hand at turn's end." Only here: "Swims back: a small rival monster goes too." "Second fish this turn: 600 more ATK." 3D: wave drags them off. Weak: empty table. M
+
+**Tech**: Magnets snap machines into one. Replace: docking. "Once a turn, dock a small machine from your hand onto yours: half its ATK is added." Only here: "Docked: pulls the strongest defender into attack." "Throw off a part: destroy up to 2000 ATK." 3D: parts orbit, then snap on. Weak: all in one body. L
+
+**Sports**: Attack, tag out, fresh legs. Keep: the bench. "At turn's end, each attacker swaps with a same-size teammate from the deck, defending with 800 more." Only here: "From the bench: draw." "From the bench: rival's strongest loses 600 ATK." 3D: hand-slap in passing. Weak: walls. M
+
+**Myth**: Hold the temple until dawn. Keep: the only other win (five seals). Rule stays. Only here: "Withstands an attack: lights a seal." "Put out a seal: a fallen defender returns." 3D: seals light one by one. Weak: losing defenders. M
+
+**Undead**: Ghost pupils serve their headmistress. Sharpen: servants as currency. Rule stays. Only here: "Give up a servant: destroy up to 2000 ATK." "Give up a servant: a small fallen one returns." "Servant falls in battle: rival loses 400." 3D: a ghost dissolves into the spell. Weak: piercing. S
+
+**Garden**: Cut it, it grows again. Replace: seeds in the spell row. "When a plant falls in battle, it lies behind as a seed. Two turns later it grows back." Only here: "Sprouts with 500 more ATK." "Summoned: plant a small one from your deck." "Give up a seed: gain 1000 life." 3D: shoot breaks through the card. Weak: cards that clear the back row. L
+
+**Dino**: Nothing stops the great stampede. Keep; becomes the only piercing deck. Rule stays. Only here: "Breaks through: also crushes a card behind." "Boss: attacks every rival monster once." 3D: shockwave to the back row. Weak: traps. M
+
+**Shadow**: Unmask, strike, vanish, strike again. Sharpen: turning over repeatedly. Rule stays. Only here: "Instead of attacking: turns face-down again" (exists; two more should have it). "Turned over: rival loses a hand card." 3D: smoke, only the card remains. Weak: giants. S
+
+**Candy**: Sweet presents that glue you. Sharpen: glue. Rule stays. Only here: "Summoned: a sugar lump with 0 ATK blocks a free rival place." "Glues two monsters." 3D: ribbon opens on the rival's side. Weak: spells. M
+
+**Clockwork**: Wind, wait, strike the hour. Keep: patience. "At turn's end, each monster that rested gains a notch: 600 ATK for its next blow, three at most." Only here: "Turn begins: winds another." "Three notches: strikes twice." 3D: hands race to twelve. Weak: early pressure. M
+
+**Pixel**: Lose, press continue, come back. Keep: lives. Rule stays. Only here: "Victory: one more life." "Last life: 600 more ATK." "Gives a life to another." 3D: falls into blocks, reassembles. Weak: spells. M
+
+**Racer**: Never brake, always another gear. Replace: momentum, the opposite of Clockwork. "Racers start in first gear; each attack shifts up one: 500 ATK per gear, three at most. Resting resets." Only here: "Starts one gear higher." "Third gear: may slip past defenders." 3D: exhaust changes colour per gear. Weak: anything that stops one attack. M
+
+**Topology**: Knotted dragons tie the table. Sharpen: places. "150 more ATK for each neighbour. With only one monster, you may set a small one beside it." Only here: "The monster facing it cannot attack." "Slides to a free place." 3D: necks interlock. Weak: a gap. M
+
+**Trooper**: Another one drops from orbit. Keep: reserves (unique once Fish changes). "When one falls in battle, your deck's strongest small one drops in, in attack. Once a turn." Only here: "Whoever drops in gains 500 ATK." "Fallen: a second one drops, in defence." 3D: drop pod lands. Weak: spells. S–M
+
+**Starship**: Anchored fleet, guns never silent. Keep: broadside; the burn deck. Rule stays. Only here: "Takes aim: destroys that monster next turn if still there." "Instead of attacking: 800 damage." 3D: aiming beam stays for a turn. Weak: losing ships. M
+
+**Bird**: Above walls, out of reach. Keep: flight. Rule stays. Only here: "Takes off: away and untouchable until your next turn." "Returns: carries off a card behind." 3D: only a circling shadow remains. Weak: anything that strikes back. L
+
+**Egypt**: The beaten serve the pharaoh. Replace: mummies. "Once a turn, a monster you destroy in battle rises on your side in defence, half as strong." Only here: "Your mummies keep full strength." "Falls in battle: rival loses 600" (old way). 3D: scarabs wrap the rival's own monster. Weak: walls. M
+
+**Norse**: Bleeding makes the north stronger. Sharpen: only deck paying life. Rule stays. Only here: "Pay 1000: destroy up to 2400 ATK." "Pay 800: attack twice." 3D: frost spreads as life falls. Weak: burn. S
+
+**Puppet**: You dance on my strings. Keep: turning positions. Rule stays. Only here: "Whoever you turn loses 500 ATK." "Rival's strongest must attack next turn." 3D: strings yank it round. Weak: one all-round monster. M
+
+**Hero**: One hero, a new mask. Keep: forms. "While your hero stands and you hold no Quick Change, draw one instead of the top card." Only here: "Leaving this form: draw." "Quick Change may answer an attack." 3D: change in mid-blow. Weak: spells. M
+
+**Kitchen**: Gather, stack, serve bigger sandwiches. Keep: recipes. "Once a turn, swap a hand card for a missing ingredient or recipe." Only here: "Stacked: the sandwich gains 500 ATK." "Stacked: draw." "Sandwich falls: one ingredient returns to hand." 3D: layers drop, then bite. Weak: first turns. M
+
+## 3. Most fun for least work
+Items 2, 3, 4 and 6 were tried with the way only, not the new effects.
+1. **Give effects owners.** Life payments to Norse, servant payments to Undead, runes to Magician, hiding to Shadow, piercing to Dino. Mostly data; `balance.mjs try=` can test it. Norse trial: 56 to 54%, duels 17 to 14 turns. Shadow: unchanged at 48%.
+2. **Racer momentum.** 52 to 55%. My first idea, each further attack stronger, collapsed to 26%: too few racers stand at once (my reading).
+3. **Egypt's mummies.** Reuses the servant code. 56 to 59%, so slightly too strong.
+4. **Fish tide.** Reuses returning to hand and the extra summon (my trial allowed level 6). 53 to 55%, without new thinking for the computer.
+5. **One new kind of moment** for three decks: from the bench, stacked, given up.
+6. **Garden seeds.** The most work, but the best picture. 48 to 55% without the drain; 61% with both, so drop the drain.
+
+The other decks are untested guesses.
+
+## 4. Risks
+- **Fish** empties its own table and so collects today's extra comeback card. Exclude it.
+- **Mummies** must lose their own effects; servants must not become mummies.
+- **Magician:** returning a spell only once a turn, or it loops.
+- **Garden:** seeds need places the way card and traps also use.
+- **Sugar lumps** shield the rival from direct attacks and must not count for his way.
+- **Closest pairs:** Fish and Sports, Pixel and Garden. Watch whether players confuse them.
+- **Computer:** a power it does not know gets one flat value, so each new deed needs its own line. Hardest: Topology's places, Starship's aim, forced attacks, when to dock.
+- **Leave out:** acting in the rival's turn, more column rules, locks, self-milling, reflected damage, day/night. Keep coins for Western and combos for Band; neither is ready.
