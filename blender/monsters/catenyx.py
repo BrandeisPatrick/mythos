@@ -39,7 +39,7 @@ base = skin(r2, L2, turns=1, phase=0, half=2.2, every=0.25, around=6)     # the 
 m.along(sweep(w2, r2, 0, L2, 170, 22, nose=.06, tail=.04).brush(base), 'b')
 P, F = w1.at(0.)
 F0 = np.array(F)
-m.put_head(P, F, 'body', K, horns=.95)
+m.put_head(P, F, 'body', K, crest='link')
 pair_fins(m, w1, .40, .66, r, name='fin')
 blade(m, w2, L2 - .08, .78, 'b')
 
