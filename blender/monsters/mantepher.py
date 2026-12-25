@@ -31,7 +31,7 @@ def stem(t):                                                                # th
 
 
 m.ringed([(0, .10, 1.06), (0, -.08, 1.28), (0, -.20, 1.55), (0, -.32, 1.82), (0, -.42, 2.04), (0, -.46, 2.14)], [(.19, .18), (.165, .155), (.135, .125), (.175, .155), (.165, .150), (.09, .09)], stem, ['body', 'chest'], 28, 7, up=(0, 1, 0))
-m.helm((0, -.50, 2.28), .80, 'head', w=1.10, ml=.88, drop=.50, horn=1.1, rise=.75, jaws=.30, spread_=.45, crest=.24, feel=1.0)
+m.helm((0, -.50, 2.28), .80, 'head', w=1.10, ml=.88, drop=.50, horn=1.1, rise=.75, tips=[(.52, .20, .78), (.40, .26, 1.42)], jaws=.30, spread_=.45, crest=.24, feel=1.0)
 for k, q in (('b', [(.14, .02, 1.10), (.66, -.30, 1.46), (.92, -.52, .62), (1.02, -.66, .0)]), ('c', [(.16, .28, 1.08), (.66, .46, .96), (.98, .90, .46), (1.12, 1.10, .0)])):
     m.leg(k, q, (.080, .068, .050, .018), sides=14, bandat=.42)
 
@@ -115,4 +115,4 @@ for i in range(2):
 m.clip('summon', SUM, merged({0: BOWED, 15: BOWED, 35: OPEN, 48: OPEN}, fx), wave=[sway])
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='summon', frame=48, yaw=28, pitch=-6, zoom=1.08), ao=0 if '--draft' in sys.argv else .5)
+    m.finish(card=dict(clip='summon', frame=48, yaw=46, pitch=-9, zoom=1.24), ao=0 if '--draft' in sys.argv else .5)

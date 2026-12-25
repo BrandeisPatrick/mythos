@@ -903,9 +903,9 @@ def sickle(m, P, W, n, bone, mirror=False, thick=.045, field=LAP, back=1.0):
     m.add(g.brush(art), bone, mirror=mirror)
 
 
-def facets(m, at, r, bone, cols=(TURQ0, TURQ, TURQ2), seg=11, rings=8):
+def facets(m, at, r, bone, cols=(TURQ0, TURQ, TURQ2), seg=11, rings=8, turn=(0, 0, 0)):
     """A compound eye: one cut stone with flat faces."""
-    g = ball(r, seg, rings, sharp=5).move(*at)
+    g = ball(r, seg, rings, sharp=5).rot(*turn).move(*at)
     h = smoothstep(g.v[:, 2], at[2] - r[2], at[2] + r[2])
     g.col[:, :3] = ramp([(0, cols[0]), (.55, cols[1]), (1, cols[2])], h)
     m.add(g.use('gem'), bone)
@@ -914,7 +914,7 @@ def facets(m, at, r, bone, cols=(TURQ0, TURQ, TURQ2), seg=11, rings=8):
 class Insect(Quad):
     """Noble insects: few smooth forms, painted. Bones: root, body, then whatever the parts bring along."""
 
-    def leg(s, k, q, r, parent='body', plant=True, bandat=.55, art=None, sides=14, foot=GOLD1):
+    def leg(s, k, q, r, parent='body', plant=True, bandat=.55, art=None, sides=14, foot=GOLD1, spur=1.0):
         """One leg from its joints q (left side; three or four points, the last is the tip), both sides at once."""
         q = [A(*x) for x in q]
         for n, (a, b) in enumerate(zip(q[:-1], q[1:])):
@@ -926,7 +926,7 @@ class Insect(Quad):
                 s.ik(k + d, (f'u{k}{d}', f'l{k}{d}', f'f{k}{d}'))
         P, R_ = [q[0]], [r[0]]
         for i in range(nb):
-            P.append(q[i] * .45 + q[i + 1] * .55); R_.append((r[i] * .5 + r[i + 1] * .5) * 1.10)
+            P.append(q[i] * .55 + q[i + 1] * .45); R_.append((r[i] * .5 + r[i + 1] * .5) * (1.34 if i == 0 else 1.16))
             P.append(q[i + 1]); R_.append(r[i + 1])
         g = tube(P, R_, sides, 4, sharp=180)
         L = np.cumsum([0] + [np.linalg.norm(b - a) for a, b in zip(q[:-1], q[1:])])
@@ -939,6 +939,9 @@ class Insect(Quad):
             gold(t, t.soft(z - L[-1] + (L[-1] - L[-2]) * .55))
         g.paint('#ffffff').use('bone').surface('smooth').brush(art or paintleg)
         s.add(g, bones=[f'{"ulfx"[n]}{k}.L' for n in range(nb)], power=8, mirror=True)
+        if spur:                                                            # a golden thorn on every knee: the leg is a weapon, not a tube
+            a, b = unit(q[1] - q[0]), unit(q[1] - q[2]); d = unit(a * .55 + b * .9); n_ = np.linalg.norm(q[2] - q[1]) * .36 * spur
+            s.add(tube([q[1] - d * r[1] * .4, q[1] + d * n_ * .5, q[1] + d * n_ + a * n_ * .16], [r[1] * 1.02, r[1] * .62, .003], 9, 3, sharp=180).paint(GOLD1).use('bone').surface('smooth'), f'l{k}.L', mirror=True)
         return s
 
     def wing(s, name, E, ang, ln, nf, art, parent='body', down=(0, 1, -.25), thick=.022, split=.45, curve=.0, scallop=.09, nv=9, mat='bone', out=None, wide=1.0):
@@ -977,10 +980,10 @@ class Insect(Quad):
             s.add(h.brush(fn))
         return s
 
-    def helm(s, C, k, bone='head', w=1.0, ml=1.0, drop=.24, horn=1.0, rise=.50, jaws=1.0, crest=.16, gem=0.0, feel=1.0, eye=EYE, slitL=.25, spread_=1.0):
+    def helm(s, C, k, bone='head', w=1.0, ml=1.0, drop=.24, horn=1.0, rise=.50, jaws=1.0, crest=.16, gem=0.0, feel=1.0, eye=EYE, slitL=.25, spread_=1.0, tips=None):
         """The head of the insects of the tomb: a wedge of lapis under a hard golden brow that runs out into two swept horns, narrow lit eyes in its
         shadow, a golden nose guard, a pair of jaws. w: width; ml, drop: length and fall of the snout; horn, rise: length and height of the brow horns;
-        crest: height of the comb; gem: size of the cut-stone eyes (0 = lit slits only); feel: length of the feelers, laid back; spread_: how wide the jaws stand."""
+        crest: height of the comb; tips: the last two points of each horn (left side, in head heights) when a species carries its horns its own way; gem: size of the cut-stone eyes (0 = lit slits only); feel: length of the feelers, laid back; spread_: how wide the jaws stand."""
         C = A(*C); q = lambda x, y, z: C + A(x, y, z) * k
         P_ = [ball((.33 * k * w, .42 * k, .30 * k), 30, 20).move(*q(0, .04, .04)),
               tube([q(0, -.10, .02), q(0, -.38 * ml, -.05 - .25 * drop), q(0, -.66 * ml, -.10 - .8 * drop), q(0, -.80 * ml, -.14 - drop)], [(.29 * k * w, .26 * k), (.23 * k * w, .20 * k), (.14 * k * w, .13 * k), (.06 * k, .07 * k)], 24, 6)]
@@ -1004,6 +1007,8 @@ class Insect(Quad):
         s.add(beast(P_, .036 * k, 4, 3400).brush(art), bone)
         for sx in (1, -1):                                                  # brow and horn are one piece
             B = np.array([q(sx * .035, -.60 * ml ** .5, .02), q(sx * .13 * w, -.47, .115), q(sx * .30 * w, -.27, .20), q(sx * (.42 * w + .04 * horn), .02, .26 + .12 * rise), q(sx * (.52 * w + .10 * horn), .34 * horn, .30 + .42 * rise), q(sx * (.50 * w + .06 * horn), .78 * horn, .30 + .95 * rise)])
+            if tips:
+                B[-2:] = [q(sx * a, b, c) for a, b, c in tips]
             p = spline(B, 5); u = np.linspace(0, 1, len(p))
             wd = np.interp(u, [0, .2, .4, .6, .8, 1], [.030, .085, .115, .095, .060, .004]) * k
             nr = np.stack([np.full(len(p), sx * .35), np.full(len(p), -.25), np.full(len(p), 1.)], 1)
@@ -1017,7 +1022,7 @@ class Insect(Quad):
                     ridge(t, (f - e) * Lb, .035 * k, .008)
             s.add(g.paint('#ffffff').use('metal').surface('smooth').brush(ab), bone)
             if gem:
-                facets(s, q(sx * (.24 * w + .08 * gem), -.20, .055), (.185 * k * gem, .25 * k * gem, .17 * k * gem), bone)
+                facets(s, q(sx * (.25 * w + .05 * gem), -.20 + .05 * gem, .05 + .03 * gem), (.125 * k * gem, .30 * k * gem, .125 * k * gem), bone, turn=(24, 0, -sx * 24))       # an almond, laid back under the brow
             if not gem:
                 slit(s, q(sx * (.245 * w + (.17 * gem if gem else .035)), -.345 - .10 * gem, .055 + .02 * gem), (sx * .62, -.78, .10), (sx * .80, .55, .34), bone, slitL * k, .20, eye, socket=not gem)
             if jaws:
