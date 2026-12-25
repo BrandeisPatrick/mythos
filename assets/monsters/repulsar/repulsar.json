@@ -1,46 +1,47 @@
 {
   "slug": "repulsar",
-  "name": "Repulsar, Gorilla of the Coil",
+  "name": "Repulsar, Silverback of the Two Hammers",
   "deck": "Tech",
   "attribute": "THUNDER",
-  "type": "Machine",
+  "type": "Magnetic Beast",
   "accent": "#5fe4ff",
   "level": 6,
   "atk": 2600,
   "defense": 2000,
-  "range": "ranged",
-  "lore": "It was built to push ships off the dock with both hands, from the far end of the dock. It is very polite about distance.",
+  "range": "melee",
+  "reach": 4.6,
+  "lore": "It was built to set the anchors of the dock, one blow each. The fists have never touched its arms. When it sleeps, they lie in front of the door.",
   "model": "repulsar.glb",
   "art": "repulsar_art.png",
-  "tris": 25924,
-  "bones": 39,
+  "tris": 41376,
+  "bones": 27,
   "size": [
-    2.26,
-    2.12,
-    2.3
+    3.1,
+    3.24,
+    2.49
   ],
   "min": [
-    -1.13,
-    -1.52,
-    -0.01
+    -1.55,
+    -2.01,
+    0.0
   ],
   "max": [
-    1.13,
-    0.6,
-    2.29
+    1.55,
+    1.23,
+    2.49
   ],
   "clips": {
     "idle": {
-      "seconds": 3.2,
+      "seconds": 3.667,
       "loop": true
     },
     "attack": {
       "seconds": 2.6,
       "loop": false,
-      "hit": 0.9
+      "hit": 1.033
     },
     "defend": {
-      "seconds": 2.0,
+      "seconds": 2.2,
       "loop": false,
       "guard": [
         0.3,
@@ -48,11 +49,11 @@
       ]
     },
     "summon": {
-      "seconds": 2.0,
+      "seconds": 2.8,
       "loop": false
     },
     "defeat": {
-      "seconds": 1.467,
+      "seconds": 1.667,
       "loop": false
     }
   },

@@ -1,46 +1,47 @@
 {
   "slug": "rotorix",
-  "name": "Rotorix, Eye above the Level",
+  "name": "Rotorix, Talon above the Level",
   "deck": "Pixel",
   "accent": "#58f07c",
   "attribute": "WIND",
-  "type": "Arcade Drone",
+  "type": "Arcade Beast",
   "level": 4,
   "atk": 1700,
   "defense": 1300,
-  "range": "ranged",
-  "lore": "It was drawn to hover over one pit and to miss. The pit is long since filled in. In the quiet it has practised.",
+  "range": "melee",
+  "reach": 4.2,
+  "lore": "It was drawn to circle far up in the corner, too small to matter. It has used the time to watch every jump. It knows now where you will land.",
   "model": "rotorix.glb",
   "art": "rotorix_art.png",
-  "tris": 8823,
-  "bones": 45,
+  "tris": 21051,
+  "bones": 38,
   "size": [
-    2.3,
-    2.3,
-    1.7
+    6.9,
+    1.9,
+    4.12
   ],
   "min": [
-    -1.15,
-    -1.15,
-    0.1
+    -3.45,
+    -1.35,
+    0.2
   ],
   "max": [
-    1.15,
-    1.15,
-    1.8
+    3.45,
+    0.55,
+    4.32
   ],
   "clips": {
     "idle": {
-      "seconds": 2.667,
+      "seconds": 2.4,
       "loop": true
     },
     "attack": {
-      "seconds": 2.067,
+      "seconds": 2.2,
       "loop": false,
-      "hit": 1.133
+      "hit": 0.933
     },
     "defend": {
-      "seconds": 2.0,
+      "seconds": 2.067,
       "loop": false,
       "guard": [
         0.3,
@@ -48,7 +49,7 @@
       ]
     },
     "summon": {
-      "seconds": 2.0,
+      "seconds": 2.133,
       "loop": false
     }
   },
