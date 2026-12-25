@@ -19,13 +19,13 @@ def city(sky=.9, dark=.8, at=(0, 5, 0)):
 
 @art
 def field_tech():
-    """Hallowed Ground: over the landing field Axivorn closes its ring, head to tail, with one arc of light."""
+    """Hallowed Ground: over the landing field Axivorn throws open its wings, and every feather is a sword."""
     city(1.0, .8)
-    camera((-.5, -6.2, .55), (.05, 0, 2.35), lens=31, focus=(0, .4, 2.4), f=8, roll=3); frame(.05)
-    b = cast('polarion', 'idle', .9, face=56, size=1.30, glow=1.6, fx=True); stand(b, -.14, .7, .02)
-    halo((.2, 14, 5.0), 9, '#3f94dc', .95, 1.3)
-    lamp('SPOT', (3.5, 6, 7), '#9ad8ff', 34, to=(.3, 1.6, 2.2), size=.4, angle=50)
-    lamp('AREA', (-4, -5, 4), '#eef6ff', 24, to=(0, .6, 2.0), size=2.4); lamp('AREA', (4.2, -4, 2.4), '#d8f0ff', 9, to=(.6, .4, 2.2), size=1.8)
+    camera((-.5, -6.4, .9), (.05, 0, 2.55), lens=31, focus=(0, .2, 2.2), f=8, roll=3); frame(.05)
+    b = cast('polarion', 'idle', 32 / 30, face=-17, size=1.40, glow=1.0); stand(b, .02, .9, .02)
+    halo((.1, 14, 5.6), 10, '#3f94dc', 1.0, 1.3)
+    lamp('SPOT', (3.5, 6, 7), '#9ad8ff', 44, to=(.1, .9, 2.6), size=.4, angle=54); lamp('SPOT', (-3.5, 6, 6), '#7cc4ff', 24, to=(0, .9, 2.4), size=.4, angle=54)
+    lamp('AREA', (-3.6, -5, 4), '#eef6ff', 15, to=(0, .6, 2.0), size=2.4); lamp('AREA', (4.2, -4, 2.4), '#d8f0ff', 10, to=(.4, .6, 2.4), size=1.8)
 
 
 @art
@@ -43,15 +43,22 @@ def way_tech():
 
 @art
 def sign_tech():
-    """Core Salvage: the strongest machine lies dark on the field; the great claw comes down from above and lifts the core out of it, still burning."""
+    """Core Salvage: the mine is dead, its plates lie dark on the field; the jaws above draw the last light out of it, and the star between them flares."""
     city(.75, .65, (-3, 6, 0))
-    camera((-.3, -5.6, 1.15), (.05, 0, 1.80), lens=33, focus=(0, -.2, 1.7), f=7, roll=4); frame(.08)
-    d = cast('repulsar', 'defeat', 1.5, face=44, size=.86, glow=.02, dark=.9); stand(d, -.05, .45, .0)
-    q = V3((.10, .05, 2.0)); p = cast('palmagon', 'attack', 14 / 30, face=24, size=.86, glow=1.0, tilt=(84, 0)); lo, hi = box_of(p); p['root'].location += q + V3((.0, .1, .62)) - (lo + hi) / 2
-    orb(q, .22, '#22b8f0', 3.2, '#e8fcff'); halo(q + V3((0, .15, 0)), 1.0, ICE, .9, 2.2); lamp('POINT', q + V3((0, -.3, 0)), '#6fe6ff', 4, size=.25)
-    a = V3((.05, .35, .95)); bare(tube([a.lerp(q, t) for t in np.linspace(0, 1, 20)], [.13 - .08 * math.sin(math.pi * t) for t in np.linspace(0, 1, 20)], shine(ICE, 1.6, .45), 24))
+    camera((-.3, -5.6, 1.05), (.05, 0, 1.85), lens=33, focus=(0, -.2, 2.0), f=7, roll=4); frame(.08)
+    d = cast('palmagon', 'defeat', 1.6, face=20, size=.78, glow=.02, dark=.85); stand(d, 0, .35, .0)
+    p = cast('repulsar', 'attack', 26 / 30, face=0, size=.80, glow=.30, fx=True); q = V3((.05, .1, 2.42)); lo, hi = box_of(p); p['root'].location += q - (lo + hi) / 2
+    for o in p['fx']:                                                        # the star must not swallow the teeth that hold it
+        for m in {x.material for x in o.material_slots if x.material}:
+            for n in m.node_tree.nodes:
+                if n.type == 'BSDF_PRINCIPLED': n.inputs['Emission Strength'].default_value *= .38
+                if n.type == 'EMISSION': n.inputs['Strength'].default_value *= .38
+    lamp('POINT', q + V3((0, -.5, 0)), '#6fe6ff', 1.2, size=.3); halo(q + V3((0, .6, 0)), 1.5, ICE, .45, 2.0)
+    g = np.random.RandomState(3)
+    for k in range(7):                                                       # what is left in every plate runs up into the jaws
+        a = k * TAU / 7 + .3; o = V3((.95 * math.cos(a), .35 + .75 * math.sin(a), .22)); bare(tube([o.lerp(V3((.05, .1, 1.35)), t) + V3((0, 0, -.32 * math.sin(math.pi * t))) for t in np.linspace(0, 1, 18)], [.012 + .034 * t for t in np.linspace(0, 1, 18)], shine(ICE, 1.8, .7), 10))
     halo((0, 13, 3.4), 7, '#3a8ad0', .55, 1.5)
-    lamp('SPOT', (3, 5, 6.5), '#9ad8ff', 30, to=(0, .3, 1.8), size=.4, angle=48); lamp('AREA', (-3.6, -4.6, 4), '#eef6ff', 13, to=(0, 0, 1.4), size=1.8)
+    lamp('SPOT', (3, 5, 6.5), '#9ad8ff', 32, to=(0, .3, 1.8), size=.4, angle=50); lamp('AREA', (-3.6, -4.6, 4), '#eef6ff', 14, to=(0, 0, 1.4), size=1.8)
 
 
 # ------------------------------------------------------------------ Pixel
