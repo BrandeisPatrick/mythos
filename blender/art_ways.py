@@ -522,11 +522,11 @@ def way_myth():
 def way_undead():
     """Restless Dead: the emblem is a leaning gravestone, and out of the broken earth before it somebody bursts, back again."""
     stage('undead', sky=.14, dark=.3, at=(7, 0, 0))
-    coin('undead', (.52, 1.0, 1.55), 1.25, face=-10, tilt=-4, spin=-15)
+    coin('undead', (.56, 1.0, 1.58), 1.25, face=-10, tilt=-4, spin=-15)
     for m in bpy.data.materials:                                   # the sign stays behind the pale bones
         if m.name.startswith('ivory'):
-            dye(m, '#8f9a80')
-    hero('skullip', 'summon', 1.0, at=(-.26, -.8, -1.05), face=-44, size=1.62, glow=.5)
+            dye(m, '#b9c2a6')
+    hero('skullip', 'summon', 1.0, at=(-.02, -.8, -.92), face=-66, size=1.45, glow=.12)
     camera((-.3, -4.9, 2.0), (.05, 0, 1.25), lens=40, focus=(-.2, -.9, 1.2), f=5, roll=-5)
     frame(.10)
     soil = solid('#2c2420', .95)
@@ -538,9 +538,9 @@ def way_undead():
     boulders(120, (0, .1, -.12), 3.2, .15, .10, soil, 12)
     boulders(34, (.55, .95, .1), 1.3, .19, .3, soil, 14)
     boulders(4, (.9, -2.9, -.1), .6, .24, .2, solid('#0b0d10', .9), 8)
-    lamp('POINT', (-.4, -.6, .10), '#2affa8', 4.0, size=.25)
+    lamp('POINT', (-.4, -.6, .10), '#2affa8', 2.4, size=.25)
     lamp('POINT', (.1, .35, .5), '#2affa8', 1.0, size=.25)
-    lamp('AREA', (-3.2, -4, 3.4), '#ffe6cc', 2.6, to=(-.4, -.8, 1.3), size=1.2)
+    lamp('AREA', (-3.2, -4, 3.4), '#ffe6cc', 4.2, to=(-.4, -.8, 1.3), size=1.2)
     lamp('SPOT', (2.8, 4.5, 6.0), '#c8dcff', 34, to=(0, 0, 1.4), size=.4, angle=46)
     sparks(26, (-1.2, -1.4, .4), (1.2, .2, 3), '#6affc4', .009, 7, 6, (0, 0, 1), .2, 5, near=2)
     mist(.004, '#8c94a4', hi=(20, 25, 5))
@@ -667,7 +667,7 @@ def way_candy():
 @art
 def way_clockwork():
     """Gathering Hour: the emblem is the flywheel; she waits beside it, the spring pressed tight, the hand just before twelve."""
-    stage('clockwork', sky=.3, dark=.5, at=(7, 0, -.5))
+    stage('clockwork', sky=.09, dark=.22, at=(7, 0, -.5))
     h = hero('pistonne', 'attack', .6, at=(1.35, -.1, 0), face=-52, size=1.3)
     calm(2.5)
     c = coin('clockwork', (-.75, .5, 2.15), .82, face=14, tilt=0, spin=0)
@@ -690,8 +690,8 @@ def way_clockwork():
     frame(.07, .02, .95)
     lamp('AREA', (3.5, -4.5, 4), '#ffe6cc', 6, to=(.4, 0, 1.8), size=1.8)
     lamp('AREA', (-4, -3, 2.5), '#6a9aff', 3, to=(-.5, 0, 1.6), size=2)
-    lamp('SPOT', (1, 5, 6.5), '#ffb07a', 40, to=(0, 0, 1.8), size=.4, angle=50)
-    mist(.008, '#ffd8b8', hi=(20, 25, 9))
+    lamp('SPOT', (1, 5, 6.5), '#ffc89a', 40, to=(0, 0, 1.8), size=.4, angle=50)
+    mist(.004, '#a09a98', hi=(20, 25, 9))
 
 
 @art
@@ -725,13 +725,15 @@ def way_tech():
 @art
 def way_dino():
     """Trample: the foot stamps the emblem into the ground so that it cracks, and the shield that stood in the way bursts."""
-    stage('dino', sky=.13, dark=.3, at=(7, 0, 0))
+    stage('dino', sky=.05, dark=.14, at=(7, 0, 0))
     GRADE['flip'] = True                                            # the sign is the same from both sides
     h = freeze(hero('tricerion', 'attack', .3, at=(-.35, 1.15, 0), face=26, size=1.25, glow=1.0))
     c = coin('dino', (-.62, -1.05, .82), .82, face=-6, tilt=-22, spin=-10)
     for m in bpy.data.materials:
         if m.name.startswith('ivory'):
-            dye(m, '#d9c7a4')
+            dye(m, '#e6d8b8')
+        elif m.name.startswith('enamel'):
+            dye(m, .30)
     reach(h, 'arm2.R', on(c, .1, .96, 0) + V3((0, 0, .33)))
     camera((-.6, -6.0, 1.0), (.1, 0, 1.75), lens=41, focus=(-.3, -1.0, 1.2), f=5, roll=-8)
     frame(.15, -.03, .92)
@@ -744,11 +746,11 @@ def way_dino():
     splinters(17, (-1.8, -2.4, .9), (1.7, -.8, 1.9), .19, solid('#8a5a32', .6), (.3, -1, .5), 16)
     splinters(9, (-1.6, -2.4, .9), (1.6, -.8, 1.8), .14, solid('#aab0bc', .3, .9), (.3, -1, .5), 19)
     for x, z, r, k in ((1.0, 2.3, 2.6, .55), (2.2, 1.5, 2.0, .45), (.0, 1.4, 2.0, .40), (1.9, 3.0, 1.5, .3)):    # one light cloud of dust behind the head
-        halo((x, 3.3, z), r, '#d9b48a', k * 1.5, 1.2)
-    lamp('SPOT', (3.5, 5, 6), '#ffc890', 50, to=(0, 0, 1.6), size=.4, angle=50)
+        halo((x, 3.3, z), r, '#a9a4a8', k * .85, 1.4)
+    lamp('SPOT', (3.5, 5, 6), '#ffd8a8', 40, to=(0, 0, 1.6), size=.4, angle=50)
     lamp('AREA', (-4.6, -2.2, 4.6), '#ffe8cc', 3.5, to=(0, -.5, 1.4), size=1.8)
     lamp('SPOT', (-2.2, -4.5, 3.6), '#ffe8cc', 16, to=on(c, .1, 1.1, .1), size=.4, angle=24)
-    lamp('AREA', (3.6, -4.2, 3.4), '#ffe2c0', 6, to=(1.0, -.6, 2.3), size=1.4)
+    lamp('SPOT', (3.4, -4.4, 3.8), '#ffe2c0', 24, to=(1.0, -.4, 2.5), size=.6, angle=30)
     mist(.004, '#a89c90', hi=(20, 25, 6))
 
 
