@@ -51,7 +51,7 @@ def near(im, slug):
     return [round(z, 2), round(min(1 - 0.5 / z, max(0.5 / z, mid)), 3)]
 
 
-NEAR = dict(halcyra=(1.3, .64), gridrhino=(1.35, .42), pterastorm=(1.4, .47), hiscorion=(1.3, .45), inkit=(1.25, .55), pistonne=(1.18, .6), boilerheart=(1.45, .56), shenlao=(1.4, .6), cindermaw=(1.6, .57), scorvane=(1.4, .4))  # where the reckoning misses the head
+NEAR = dict(shagrune=(1.08, .46), threscia=(1.0, .5), serrath=(1.08, .46), malleor=(1.05, .48), rhincora=(1.05, .48), gobrilith=(1.2, .42), hangarde=(1.08, .46), bitorvane=(1.08, .46), strophane=(1.12, .45), sellaphyr=(1.05, .48), halcyra=(1.3, .64), gridrhino=(1.35, .42), pterastorm=(1.4, .47), hiscorion=(1.3, .45), inkit=(1.25, .55), pistonne=(1.18, .6), boilerheart=(1.45, .56), shenlao=(1.4, .6), cindermaw=(1.6, .57), scorvane=(1.4, .4))  # where the reckoning misses the head
 for d in sorted(p for p in root.iterdir() if p.is_dir() and not p.name.startswith('_')):
     f = d / f'{d.name}.json'
     if not f.exists():

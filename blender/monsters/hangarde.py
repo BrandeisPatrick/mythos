@@ -37,7 +37,7 @@ def deck(t):
 
 
 m.put(h, art=livery(belt=.06, extra=deck, frames=(1.02,), coatfn=lambda t: np.maximum(t.soft(t.y - 1.30), t.soft(.02 - np.abs(t.y - 1.20)))))
-m.eye((0, -1.42, 1.08), .285, pitch=20, lid=16, low=21, mood=13, stern=True, hood=.62)
+m.eye((0, -1.42, 1.08), .285, pitch=20, lid=10, low=16, mood=13, stern=True, hood=.62)
 
 # the tower on the right side
 T = -.57

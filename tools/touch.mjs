@@ -31,6 +31,8 @@ try {
   await p.tap('#hand [data-id="700"]'); need(await p.evaluate(() => document.querySelectorAll('#acts button').length === 2 && document.querySelectorAll('#f0 .land').length === 4), 'a tap shows two buttons and four landing zones');
   await p.touchscreen.tap(...(await at('#b0')).map((v, i) => (i ? 170 : 200) || v)); need(await p.evaluate(() => !document.querySelector('#acts button')), 'a tap on the empty table lets go');
   await p.tap('#hand [data-id="700"]'); await p.tap('#f0 [data-land="0"]'); need((await field())[0][0], 'a tap on a landing zone summons there');
+  { await p.evaluate(() => { game.d.player = 0; game.draw(); }); if (!(await p.evaluate(() => document.querySelector('#hand [aria-pressed=true]')))) await p.tap('#hand button'); await p.waitForTimeout(300); // the lifted card and what lies over the hand
+    const [name, plate] = await p.evaluate(() => [document.querySelector('#hand [aria-pressed=true] .card').getBoundingClientRect(), document.getElementById('low').getBoundingClientRect()].map((r) => [r.left, r.top, r.right, r.bottom])); need(name[0] >= plate[2] || name[2] <= plate[0] || name[1] >= plate[3] - 1, 'a lifted card is not hidden by the life bar'); }
   // Looking at cards while the other one plays.
   await set(true); await p.evaluate(() => { const d = game.d; d.player = 1; d.side[1].grave.push({ type: 'monster', slug: d.side[1].field[1].slug, id: 801 }, { type: 'spell', kind: 'burn', id: 802 }); d.side[0].back[1] = { type: 'spell', kind: 'mirror', id: 803 }; game.draw(); });
   const shown = () => p.evaluate(() => [document.querySelector('#info.open #big .card b')?.textContent ?? '', document.getElementById('lore').textContent, document.querySelectorAll('#acts button').length].join('|'));

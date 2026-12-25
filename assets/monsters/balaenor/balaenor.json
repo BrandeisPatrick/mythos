@@ -13,22 +13,22 @@
   "lore": "It has stood in the reeds since morning and has not decided anything yet. Those who mistake that for sleep are the reason it is so well fed.",
   "model": "balaenor.glb",
   "art": "balaenor_art.png",
-  "tris": 40724,
+  "tris": 32704,
   "bones": 27,
   "size": [
-    1.26,
-    2.14,
-    2.76
+    4.4,
+    2.55,
+    2.42
   ],
   "min": [
-    -0.63,
-    -1.09,
+    -2.26,
+    -1.44,
     -0.0
   ],
   "max": [
-    0.63,
-    1.04,
-    2.75
+    2.14,
+    1.11,
+    2.42
   ],
   "clips": {
     "idle": {
