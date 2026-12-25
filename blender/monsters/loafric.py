@@ -40,7 +40,7 @@ def loaf(v):
 
 
 body = tube([(0, .02, .30), (0, 0, .42), (0, 0, .68), (0, 0, .98), (0, .01, 1.24), (0, .03, 1.44), (0, .035, 1.505), (0, .04, 1.52)],
-            [(.27, .23), (.385, .325), (.445, .375), (.45, .38), (.405, .345), (.26, .23), (.13, .12), (0, 0)], 64, 6, sharp=180).warp(loaf)
+            [(.27, .23), (.385, .325), (.445, .375), (.45, .38), (.405, .345), (.26, .23), (.13, .12), (0, 0)], 60, 4, sharp=180).warp(loaf)
 
 
 def paint(t):
@@ -68,7 +68,7 @@ eye(m, 'body', 'lids', EY, .100, (.02, -1, -.10), 24, skin_(ZC - .5, ZC + .2), o
 
 for pts, r, b in (([(HIP[0], 0, HIP[1] + .06), (HIP[0], 0, HIP[1]), (.235, -.03, .28), (FOOT[0], 0, FOOT[1])], [.13, .13, .105, .095], ('leg1.L', 'leg2.L')),
                   ([(SH[0] - .10, 0, SH[1]), (SH[0], 0, SH[1]), (EL[0], .03, EL[1]), (WR[0], 0, WR[1])], [.10, .105, .085, .080], ('arm1.L', 'arm2.L'))):
-    m.add(satin(tube(pts, r, 18, 5, sharp=180), skin_(0, 1.1)), bones=list(b), power=6, mirror=True)
+    m.add(satin(tube(pts, r, 14, 4, sharp=180), skin_(0, 1.1)), bones=list(b), power=6, mirror=True)
 for q in paw(S, 3, 1.75, 1.0):
     m.add(q.move(FOOT[0], 0, FOOT[1]), 'foot.L', mirror=True)
 d = np.subtract(WR, EL) / np.linalg.norm(np.subtract(WR, EL))
@@ -92,7 +92,7 @@ def slice_(t):
 
 sl = matt(sl, slice_).rot(90, 0, 0)
 m.add(sl.move(g[0], g[1] - .115, g[2] + .02), 'shield')
-crumbs(m, 'fx_burst', (0, -2.2, .9), 14, .75, .065)
+crumbs(m, 'fx_burst', (0, -2.2, .9), 12, .75, .065)
 napkin(m, 'fx_ward', (0, -1.0, .95), .80)
 
 # ---- moves
@@ -125,4 +125,4 @@ loose(m, 'defeat', 48, {8: {'hips': dict(loc=(0, .1, .02), rot=(-14, 0, 6)), 'sh
                         16: {'shield': dict(loc=(.1, -.15, -.1), rot=(50, 0, 20))}, 26: {'shield': dict(loc=(.1, -.2, -.1), rot=(70, 0, 30))}})
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='idle', frame=0, yaw=-24, pitch=6, zoom=1.35), soft=0)
+    m.finish(card=dict(clip='idle', frame=0, yaw=-24, pitch=6, zoom=1.15), soft=0)

@@ -1,0 +1,66 @@
+{
+  "slug": "mantamelt",
+  "name": "Mantamelt, the Molten Glide",
+  "deck": "Kitchen",
+  "role": "recipe",
+  "needs": [
+    "loafric",
+    "emmentail"
+  ],
+  "attribute": "WIND",
+  "type": "Beast",
+  "level": 5,
+  "atk": 2200,
+  "defense": 1700,
+  "accent": "#ff6a4d",
+  "range": "melee",
+  "reach": 3.6,
+  "lore": "It rises when the edges turn gold and not one breath sooner. Whoever stands under it is warm for the last time.",
+  "model": "mantamelt.glb",
+  "art": "mantamelt_art.png",
+  "tris": 21616,
+  "bones": 31,
+  "size": [
+    3.14,
+    4.12,
+    1.21
+  ],
+  "min": [
+    -1.55,
+    -1.68,
+    1.17
+  ],
+  "max": [
+    1.59,
+    2.43,
+    2.38
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.667,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.2,
+      "loop": false,
+      "hit": 0.867
+    },
+    "defend": {
+      "seconds": 1.867,
+      "loop": false,
+      "guard": [
+        0.3,
+        1.4
+      ]
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
+    },
+    "defeat": {
+      "seconds": 1.8,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

@@ -1,0 +1,57 @@
+{
+  "slug": "stadiodon",
+  "name": "Stadiodon, the Home Ground",
+  "deck": "Sports",
+  "role": "ace",
+  "attribute": "EARTH",
+  "type": "Beast",
+  "level": 8,
+  "atk": 2800,
+  "defense": 2900,
+  "accent": "#f47b20",
+  "range": "ranged",
+  "lore": "Every team dreams of playing at home. This one brings it along, eleven gates, forty thousand seats and all, and it has never once been the visitor.",
+  "model": "stadiodon.glb",
+  "art": "stadiodon_art.png",
+  "tris": 36304,
+  "bones": 33,
+  "size": [
+    3.37,
+    6.22,
+    3.49
+  ],
+  "min": [
+    -1.71,
+    -3.55,
+    -0.0
+  ],
+  "max": [
+    1.66,
+    2.67,
+    3.48
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.333,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.8,
+      "loop": false,
+      "hit": 1.367
+    },
+    "defend": {
+      "seconds": 2.133,
+      "loop": false,
+      "guard": [
+        0.3,
+        1.6
+      ]
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
