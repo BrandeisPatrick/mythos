@@ -234,11 +234,11 @@ def petalart(L, W, cols, streak=None, under=None, speck=None, base=.35, tip=None
     return fn
 
 
-def sign(t, ang, s, size=.16, on=1., col=PALE, turn=0.):
+def sign(t, ang, s, size=.16, on=1., col=PALE, turn=0., wide=.66):
     """The sign of the family: three pale leaves in a ring. ang: angle about the throat (0 = front), s: metres from the throat outwards."""
     b = np.angle(np.exp(3j * (ang + turn))) / 3                                    # -60..60 degrees, one leaf each
     q = s / size
-    wd = np.where((q > 0) & (q < 1), np.sin(pi * np.clip(q, 0, 1) ** .66) ** .95, -.2) * .66
+    wd = np.where((q > 0) & (q < 1), np.maximum(np.sin(pi * np.clip(q, 0, 1) ** .66), 0) ** .95, -.2) * wide
     x = b * 3 / pi                                                                 # -1..1 within a third
     d = (wd - np.abs(x)) * size * .55
     lf = t.soft(d, .003) * on
@@ -360,6 +360,8 @@ class Monster(Monster):
     def add(s, geo, bone=None, *a, **k):
         if bone in _far:
             geo = geo.copy().move(*-_far[bone])
+        if geo.art and not geo.grain:                                       # matt wax: nothing of a plant shines like lacquer unless its script says so
+            geo = geo.copy().tile('hide', plain=True)
         return super().add(geo, bone, *a, **k)
 
 
@@ -430,6 +432,7 @@ class Actor:
     def __init__(s, m, arms=('L', 'R'), legs=('L', 'R')):
         s.m, s.arms, s.legs = m, arms, legs
         s.ready, s.soft, s.grip = {}, [], {}
+        s.pole0 = {}                                       # a limb whose joint rests bent another way: leg -> its way at rest
         s.hinge = {}                                       # petals that open and close: bone -> (axis, angle when shut, group, lag)
 
     def rest(s):
@@ -466,7 +469,7 @@ class Actor:
                 lead[f'arm1.{q}'] = ('arm1.' + q, 'arm2.' + q, 'hand.' + q, p[f'hand.{q}'], p.get(f'pole.{q}', ((.8 if q[0] == 'L' else -.8), .7, -.5)), (0, 1, 0))
         for q in s.legs:
             if f'foot.{q}' in p:
-                lead[f'leg1.{q}'] = ('leg1.' + q, 'leg2.' + q, 'foot.' + q, p[f'foot.{q}'], p.get(f'knee.{q}', ((.35 if q[0] == 'L' else -.35), -1, 0)), (0, -1, 0))
+                lead[f'leg1.{q}'] = ('leg1.' + q, 'leg2.' + q, 'foot.' + q, p[f'foot.{q}'], p.get(f'knee.{q}', ((.35 if q[-1] == 'L' else -.35), -1, 0)), s.pole0.get(q, (0, -1, 0)))
         for b in s.order:
             par = s.par[b]
             if b in done:
@@ -638,6 +641,22 @@ def hands(m, wrist, way, size=.09, back=(0, 1, 0), cols=(G0, G1, G2), cuff=PALE2
         t.paint(cuff, t.band(s, .10, .22, .03)).raise_(.006, t.band(s, .10, .3, .08))
     g = fuse(fist(1, wrist, way, size, back), voxel=size * .10, smooth=1, tris=1300)
     m.add(g.paint('#ffffff').surface('smooth').brush(art), 'hand.L', mirror=True)
+
+
+def budhands(m, wrist, way, size=.12, tip='#ffd24a'):
+    """Hands that are closed buds: four green sepals over the colour of the flower."""
+    w, d = A_(*wrist), unit(way)
+    g = lathe([(0, -.25), (.42, -.10), (.72, .45), (.70, 1.0), (.42, 1.65), (.14, 2.05), (0, 2.12)], 18, 3, 180).scale(size)
+
+    def art(t):
+        z, a = t.z / size, np.arctan2(t.y, t.x)
+        t.paint(t.ramp(z, [(.6, '#e88a10'), (2.1, tip)]))
+        k = np.abs(((a * 4 / (2 * pi)) % 1) - .5) * 2
+        s = t.soft((1.75 - z - 1.05 * k ** 1.5) * size, .003)
+        t.shade(.5, t.soft((1.85 - z - 1.05 * k ** 1.5) * size, .01) * (1 - s), G0)
+        t.paint(t.ramp(z, [(-.2, G0), (.6, G1), (1.7, G3)]), s).shade(.4, s * smoothstep(k, .8, 1), G0).raise_(.008, s)
+        t.paint(PALE2, t.band(z, .0, .16, .04))
+    m.add(g.aim(w, d).paint('#ffffff').use('bone').surface('smooth').brush(art), 'hand.L', mirror=True)
 
 
 def chestleaf(t, z0, z1, w, col=G3, vein=G0, x=0., view='front', k=.55, pairs=4):

@@ -10,6 +10,7 @@ m = Folk('ambolt', 'Ambolt, Smith below the Mountain', H=1.62, build=dict(mix=1.
          level=4, atk=1700, defense=1800, range='melee', reach=2.9,
          lore='He carries the anvil himself. An anvil, he says, that you have to come back to is a chair. Half the swords of the North were straightened over his shoulder, during the battle, while their owners waited.')
 U, P, HC = m.U, m.P, m.HC
+EMB, EMB1 = '#ff9a3c', '#ffd9a0'                                            # the warm light: embers in hammer and beard
 m.hands(left=205, right=205)
 for q in (1, -1):                                                        # the shaft lies in the closed fingers
     g_, a_, p_ = m.grip[q]
@@ -59,22 +60,18 @@ def bracer(t):
 
 
 m.shell(lambda c: lo((c.fo - .30) * 24, (.98 - c.fo) * 24, c.arm), .075, mat='metal', brush=bracer, dens=1.3, relax=3, share=.7, lift=lambda c: .04 * smoothstep(c.fo, .7, .3))
-n0 = len(m.parts)
-m.shoes(LE1, '#120b08', heel=.05, trim=None, shaft=.30)
-m.mark(n0, lambda t: (t.paint(t.ramp(t.wz, [(0, LE0), (.2, LE1)])), t.shade(.5, t.hollow, NIGHT)), .8)
-for p_ in m.parts[n0:]:
-    thin(p_, .5)
+boots(m, lambda t: (t.paint(t.ramp(t.wz, [(0, IR0), (.12, LE1), (.2, LE1)])), band_(t, t.wz, .135, .004, .014, BR3), t.shade(.5, t.hollow, NIGHT)), 1.45, 1., 900)
 
 # ---------------------------------------------------------------- tunic, apron, belt
 TUN = ('#3d5669', '#7f9bad')
 n0 = len(m.parts)
-m.skirt(99, 1.62, .66, pleats=9, deep=.030, off=.07, col=TUN, trim=None, nb=10, seg=72)
+m.skirt(99, 1.12, .50, pleats=9, deep=.030, off=.07, col=TUN, trim=None, nb=10, seg=72)
 SK = m.parts[n0]
 
 
 def tunic(t):
     r = np.arctan2(t.wx, -(t.wy - P['hips'][1])) * .42
-    t.paint(t.ramp(t.wz, [(.30, ICE0), (.55, ICE1), (.85, ICE2)])).shade(.6, t.hollow, NIGHT)
+    t.paint(t.ramp(t.wz, [(.45, ICE1), (.65, ICE2), (.85, ICE3)])).shade(.6, t.hollow, NIGHT)
     out = smoothstep(t.wx * t.n[:, 0] + (t.wy - P['hips'][1]) * t.n[:, 1], -.02, .03)
     z0 = SK.v[:, 2].min()
     belt(t, r, t.wz - z0 - .085, .062, 3, (BR2, BR3), BR0, .012, .006, area=out)
@@ -84,11 +81,11 @@ def tunic(t):
 m.mark(n0, tunic)
 S = Skin(Geo(m.V, m.F[(m.C.arm[m.F] < 0).all(1)]))                          # the trunk alone
 n0 = len(m.parts)
-m.panel(0, 112, 2.45, 1.20, (LE0, LE1), trim=None, off=.155, flare=.30, tip=.25, mat='skin', thick=.035)
+m.panel(0, 112, 2.0, 1.20, (LE0, LE1), trim=None, off=.155, flare=.30, tip=.25, mat='skin', thick=.035)
 
 
 def apron(t):
-    L_ = 2.45 * U
+    L_ = 2.0 * U
     v, x = t.z / L_, t.x
     w = .60 * U
     t.paint(t.ramp(v, [(0, LE1), (.6, '#5b3a25'), (1, LE0)])).light(.25, np.exp(-((v - .42) / .10) ** 2) * (np.abs(x) < w * .8), BR3)
@@ -142,7 +139,7 @@ def face(t):
 
 
 F = helm_(m, dome, face, slant=.26)
-BE = (BR0, '#7d4a28', '#d09a60')
+BE = ('#5a2a12', '#b5612a', '#f2b468')
 hair_ = fur(BE[0], BE[1], BE[2], strands=3, sheen=.40)
 B0 = [m.bone('beard1', HC + A(0, -.42, -.36) * U, HC + A(0, -.62, -.95) * U, 'chest'), m.bone('beard2', HC + A(0, -.62, -.95) * U, HC + A(0, -.72, -1.75) * U, 'beard1')]
 m.soft.append(dict(bones=B0, w=.42, gain=.7, amp=1.6, phase=.4, most=22))
@@ -174,7 +171,7 @@ for q in (1, -1):                                                        # two p
         t.paint(t.ramp(np.clip(np.cos(t.z * 38) * .5 + .5, 0, 1), [(0, BE[0]), (.5, BE[1]), (1, BE[2])])).shade(.6, t.hollow, NIGHT)
     m.add(dens(tot.paint('#ffffff').use('hair').brush(plaited), .8))
     e = C[-1]
-    m.add(lathe([(.070 * U, -.10 * U), (.118 * U, -.10 * U), (.125 * U, 0), (.118 * U, .10 * U), (.070 * U, .10 * U)], 16, 2, 180).move(*e).paint(PALE1).use('metal'), 'beard2')
+    m.add(lathe([(.070 * U, -.10 * U), (.118 * U, -.10 * U), (.125 * U, 0), (.118 * U, .10 * U), (.070 * U, .10 * U)], 16, 2, 180).move(*e).paint(EMB).use('glow:' + EMB), 'beard2')
     m.add(dens(locks([dict(p=e - UP * .06 * U, n=A(sin(b), -cos(b), 0), d=(0, 0, -1), l=.32 * U, w=.15 * U, lift=.15, curl=.1) for b in (0, 2.1, 4.2)]).brush(hair_), .7), 'beard2')
 
 # ---------------------------------------------------------------- shoulders: one dome each, over a mantle of fur
@@ -183,7 +180,8 @@ Rp = .52 * U
 
 def pad(t):
     r, a = np.hypot(t.x, t.y), np.arctan2(t.x, t.y)
-    iron(t, t.z, 0, Rp * .8, shoulder=.70)
+    iron(t, t.z, 0, Rp * .8, (IR2, IR3, PALE1), shoulder=.70)
+    t.paint(IR3, smoothstep(t.n[:, 2], .3, .8) * .6)
     s = np.arcsin(np.clip(r / Rp, 0, 1)) * Rp
     belt(t, a * .185, s - .195, .038, 2, count=(9, 2 * pi * .185), line=.010)
     knot(t, t.x, t.y, .095, ground=IR0)
@@ -223,8 +221,9 @@ def anvil(t):
     belt(t, t.x, t.z - .172, .055, 3, line=.011, area=back * (np.abs(t.x) < .34) * 1.)
     belt(t, t.x, t.z + .302, .046, 2, line=.010, area=back * (np.abs(t.x) < .27) * 1.)
     knot(t, t.x, t.z + .07, .115, area=back * 1.)
-    P2 = Pad(t, t.x, t.y, top * (t.z > .15) * 1.)                        # three marks of light on the face
-    for i, x in enumerate((-.27, -.06, .15)):
+    P2 = Pad(t, t.x, t.y, top * (t.z > .15) * 1.)                        # the sign on the face of the anvil, a mark of light on each side
+    knot(t, t.x + .07, t.y, .140, deep=.010, area=top * (t.z > .15) * 1.)
+    for i, x in ((0, -.31), (2, .16)):
         shine(t, mark(t, P2, (0, 4, 2)[i], x, 0, .17), mark(t, P2, (0, 4, 2)[i], x, 0, .17, width=.045))
     t.shade(.5, t.hollow, NIGHT)
 
@@ -274,6 +273,10 @@ def head_(t):
         beast(t, x * q - .120, v, .235, deep=.012, area=(1 - f) * (x * q > -.02) * (np.abs(v) < .125))
     knot(t, y, z, .11, area=f)
     band_(t, np.abs(x), .270, .012, .012, PALE, .006, 1 - f)
+    c = np.hypot(y, z)
+    t.paint(EMB, f * t.band(c, .101, .016)).paint(EMB1, f * t.soft(.022 - c))           # the faces of the hammer are still hot
+    g = t.soft(.013 - np.abs(v)) * t.soft(np.abs(x) - .018) * 0 + t.band(np.abs(x), .245, .013) * (1 - f)
+    t.paint(EMB, g).raise_(-.004, g)
 
 
 hd.v = B(0, 0, LONG) + np.outer(hd.v[:, 0], pn) + np.outer(hd.v[:, 1], side) + np.outer(hd.v[:, 2], ax)
@@ -295,14 +298,14 @@ def arms(p, at, along, palm=(.2, -.3, -1), pole=(-.9, .5, -.4)):
 
 
 Y = lambda k: k / U                                                      # metres -> heads
-m.aim = 33000
-READY = arms(m.fight(1, .14, .66, 14, 4), (-.27, -.40, .72), (-.86, -.22, .50), (.1, -1, -.2))
+m.aim = 28000
+READY = arms(m.fight(1, .14, .95, 14, 4), (-.27, -.40, .72), (-.86, -.22, .50), (.1, -1, -.2))
 m.stance(READY)
 if '--look' in sys.argv:
     for n, e in (('idle', dict(loop=True)), ('attack', dict(hit=5)), ('defend', dict(guard=(1, 9)))):
         m.play(n, 10, {0: READY}, {}, LEFT, **e)
 else:
-    BR = arms(m.fight(1, .10, .66, 16, 2), (-.28, -.40, .74), (-.85, -.20, .54), (.1, -1, -.2)); BR['head'] = (-4, 0, 10)
+    BR = arms(m.fight(1, .10, .95, 16, 2), (-.28, -.40, .74), (-.85, -.20, .54), (.1, -1, -.2)); BR['head'] = (-4, 0, 10)
     m.play('idle', 90, {0: READY, 45: BR}, m.blink({}, 30, 70), LEFT, loop=True, step=3)
 
     ATT, HIT = 66, 28

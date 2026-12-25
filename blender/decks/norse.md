@@ -3,13 +3,15 @@
 **One idea.** Everything alive in the North wears one endless line. Interlace is carved and painted along belts, collars, shields, horns and flanks; it runs over and under, stands
 proud by about a centimetre, and never ends. Whoever wears it has made a promise.
 
+**Beasts of the North, made of the North.** No retelling of known figures: a ship that woke, a hill with a stone ring that is a bear, a stag who carries the winter sky, a walrus who is a shield wall. One smith, who made the iron on all of them.
+
 **Building rule.** One big quiet body, one mass of fur (or hair, or feathers) in large sculpted locks, one or two pieces of iron that carry the interlace. Nothing else. No rows of spikes, no plates upon plates.
 Heavy, slow power: every blow takes its time and lands with its whole weight.
 
 | | Main 60 % | Second 30 % | Accent 10 % |
 | --- | --- | --- | --- |
-| Colour | ice grey `#33495a` `#668497` `#9db4c4` `#c6d6e0` `#eaf3f7` | dark iron `#161d24` `#2a353f` `#465560`, knots in pale iron `#dbe6ec` | cold light `#8fdcff`, warm fur brown `#94633a` |
-| Material | `hair`: fur, coat, feathers, with combed strands | `metal`: forged iron, one soft band of light | `skin` / `stone`: leather and oak; `gem`: ice |
+| Colour | ice blue `#25486a` `#4d83ab` `#86b7da` `#bcdcf0` `#eef8fd` | dark iron `#161d24` `#2a353f` `#465560`, knots in pale iron `#dbe6ec` | cold light `#8fdcff`, northern light `#3affc0` `#7aa8ff` `#a98bff`, oak brown `#704826`, embers `#ff9a3c` (only the smith) |
+| Material | `hair` / `skin`: fur and hide, matt | forged iron: painted and matt, dark where it looks up at the camera, with broad pale lines | `skin` / `stone`: leather and oak; `gem`: ice |
 
 - **Sign of the family:** one round knot in pale iron, a single endless line with seven loops and a point of light in the middle (`knot()`, `brooch()` + `sign()`). Always on a disc of iron, on breast, belt or throat.
 - **Eyes:** narrow almonds of cold light in dark sockets (`eye_()`), never round, never with a pupil. People look through a spectacle helm (`helm_()`); no face is shown.
@@ -20,18 +22,18 @@ Heavy, slow power: every blow takes its time and lands with its whole weight.
 
 ## The eight
 
-| | Name | Level | ATK / DEF | Outline | Job |
-| --- | --- | --- | --- | --- | --- |
-| small | **Skvaldur**, Gossip of the World Tree (squirrel in grey winter coat, tufted ears) | 3 | 1200 / 1900 | a tail larger than the body | throws frozen cones, ranged |
-| small | **Hrafnor**, Messenger of the Black Fell (raven) | 4 | 1800 / 1200 | two wings, one beak | dives |
-| small | **Ambolt**, Smith below the Mountain (dwarf) | 4 | 1700 / 1800 | anvil on the back, hammer out to the side | one heavy blow |
-| medium | **Skjalda**, Keeper of the Chosen (shield maiden, winged helm) | 5 | 2100 / 2200 | round shield, spear, wings on the helm | shield first, then spear |
-| medium | **Vargrim**, Breaker of the Ninth Chain (wolf) | 6 | 2500 / 1600 | long and low, ruff and brush | leaps and bites |
-| medium | **Attefax**, Stride of Eight Winds (horse with eight legs) | 6 | 2300 / 2000 | eight legs, a mane like a wave | rides the rival down |
-| boss | **Hrimgard**, Father of Glaciers (frost giant) | 8 | 3100 / 2400 | shoulders of ice, a tree trunk in iron | strikes the ground |
-| boss | **Verdorm**, Ring around the World (serpent) | 8 | 2900 / 2700 | a ring and a neck, two horns like ship's stems | breath from afar |
+| | Name | Level | ATK / DEF | What it is | Seen from the table | Job |
+| --- | --- | --- | --- | --- | --- | --- |
+| small | **Skaldvegg**, the Wall that Sleeps | 3 | 1000 / 2100 | a walrus | nine round shields that overlap | wall |
+| small | **Hrafnor**, Messenger of the Black Fell | 4 | 1800 / 1200 | a raven whose feathers are sword blades | two wings of steel with light in the fullers | dives |
+| small | **Ambolt**, Smith below the Mountain | 4 | 1700 / 1800 | a dwarf | the sign on the anvil on his back, a hammer still hot | one heavy blow |
+| medium | **Steinbjorn**, Bearer of the Old Ring | 5 | 2000 / 2400 | a bear | a ring of seven standing stones in the snow | rises and falls |
+| medium | **Vargrim**, Breaker of the Ninth Chain | 6 | 2500 / 1600 | a wolf | iron band on the spine, a great ruff | leaps and bites |
+| medium | **Himmelhorn**, Who Carries the Winter Sky | 6 | 2400 / 1800 | a stag | curtains of northern light between the tines | light from afar |
+| boss | **Drakhavn**, the Ship that Woke | 8 | 3100 / 2500 | a dragon that is a longship | the hull full of northern light, two striped sails | the clear boss |
+| boss | **Verdorm**, Ring around the World | 8 | 2900 / 2700 | a serpent | one endless glowing interlace, two coils long | breath from afar |
 
-All eight are new; none of them replaces an older monster.
+In reserve, finished in the same style: Skvaldur (squirrel, 3), Skjalda (shield maiden, 5), Attefax (horse with eight legs, 6), Hrimgard (frost giant, 8). None of them replaces an older monster.
 
 ## Notes
 
@@ -39,4 +41,4 @@ All eight are new; none of them replaces an older monster.
 - `dens(part, k)` gives a part k times as many texture pixels a metre. The kit has no such step, so `norse.py` writes it into a copy of `Monster._textures`; if forge.py changes there, all parts simply get the same share again.
 - `m.aim` thins the big smooth parts until the figure has that many triangles.
 - Explicit weights cannot be mirrored by the kit (`Geo.mirrored`); `Dense.add` does it here.
-- Still weak: on wolf and horse one pixel is about 8 mm (5 is the aim), their long bodies need the surface; the raven's wings cannot fold flat, so he stands with them half raised.
+- Still weak: on wolf, bear, dragon and horse one pixel is about 8 mm (5 is the aim), their long bodies need the surface; the raven's wings cannot fold flat, so he stands with them half raised.

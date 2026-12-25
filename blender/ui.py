@@ -17,7 +17,7 @@ OUT = os.path.join(ROOT, 'assets', 'ui')
 TAU = 2 * math.pi
 DECKS = dict(dragon='#c8302c', magician='#7a45c8', fish='#1f63c4', tech='#23272f', sports='#f0761c', myth='#d99a1c', undead='#3f9880', garden='#3f9a2f',
              dino='#8d4f2a', shadow='#34318a', candy='#f884b4', clockwork='#c0643c', arcade='#1fb4dc', racer='#a8c814', band='#dc1c78', western='#d8bc84')
-NEW = dict(trooper='#6b7230', bird='#4ca4dc', puppy='#dc9c48')  # decks that came later: each emblem is a piece of its own, emblem_<deck>, so that the old ones stay as they are
+NEW = dict(trooper='#6b7230', bird='#4ca4dc', puppy='#dc9c48', kitchen='#e8604a', hero='#d81b75')  # decks that came later: each emblem is a piece of its own, emblem_<deck>, so that the old ones stay as they are
 DECKS2 = dict(egypt='#2a3cae', norse='#6f8798')  # the river and the winter: drawn by `emblems2`, the old sheet stays as it is
 lin = lambda h: [((int(h[i:i + 2], 16) / 255 + .055) / 1.055) ** 2.4 if int(h[i:i + 2], 16) > 10 else int(h[i:i + 2], 16) / 3294.6 for i in (1, 3, 5)] + [1]
 
@@ -135,13 +135,15 @@ def symbol(n):
         clockwork=lambda: [[gear(10, .78, .62), circle(.44)]] + one(rect(.09, .4, .03, 0, .16), turn(rect(.09, .32, .03, 0, .12), -2.1), circle(.1)),
         arcade=lambda: one(*[move(c, -50 * s, -50 * s, s) for c in heart()]),
         racer=lambda: [[circle(.56, .2), circle(.42, .2)]] + one([(.88, 0), (.3, .13), (.0, .3), (-.06, .1), (-.2, 0), (-.06, -.1), (.0, -.3), (.3, -.13)][::-1], *[[(-.86 + d, y - .055), (-.44, y - .055), (-.44, y + .055), (-.86 + d, y + .055)] for y, d in ((.27, .14), (0, 0), (-.27, .14))]),  # a flying racer shoots through a hover ring
+        hero=lambda: [[[(q * math.cos(t), q * math.sin(t)) for q, l in ((.8, np.linspace(a - .40, a + .40, 9)), (.66, np.linspace(a + .38, a - .38, 9))) for t in l]] for a in [i * TAU / 6 + TAU / 12 for i in range(6)]] + [[[(-.40, .30), (0, .46), (.40, .30), (.36, -.14), (0, -.52), (-.36, -.14)][::-1], [(-.29, .13), (-.06, -.03), (-.09, -.10), (-.27, -.02)], [(.29, .13), (.27, -.02), (.09, -.10), (.06, -.03)]]],  # a mask with two cuts for eyes, in the clasp with its six notches
         trooper=lambda: one(circle(.24, 0, .34), [(-.72, .12), (-.72, -.22), (0, -.68), (.72, -.22), (.72, .12), (0, -.32)][::-1]),
         band=lambda: [P('M34 20 L82 8 L82 70 L73 70 L73 29 L43 36 L43 80 L34 80 Z')] + one(turn([(x * 1.35 - .42, y - .48) for x, y in circle(.15)], .3, -.42, -.48), turn([(x * 1.35 + .22, y - .32) for x, y in circle(.15)], .3, .22, -.32)),
         bird=lambda: [*one(*M('M39 45 C27 41 13 26 8 5 C25 9 38 21 41 35 Z')), *one(*M('M40 56 C27 55 11 44 5 27 C20 30 33 38 39.5 47 Z')), *one(*M('M41 67 C29 69 15 62 7 49 C20 47 33 51 40 58 Z')), P('M49 16 C56 15 60 20 59 27 L70 33 L58 35 C61 48 60 62 55 73 L64 94 L50 86 L36 94 L45 73 C40 62 39 48 42 35 C39 25 42 17 49 16 Z') + [circle(.034, .07, .43)]],
+        kitchen=lambda: [P('M20 48 L20 40 C6 36 8 24 22 25 L78 25 C92 24 94 36 80 40 L80 48 Z'), P('M10 52 L90 52 L90 56 C86 65 79 65 74 58 C69 66 63 66 58 58 C53 66 47 66 42 58 C37 66 31 66 26 58 C21 65 14 65 10 56 Z'), P('M16 70 L84 70 L84 75 L16 75 Z'), P('M18 80 L82 80 L82 86 C82 91 79 93 75 93 L25 93 C21 93 18 91 18 86 Z'), [circle(.135, 0, .70), circle(.03, 0, .70)], P('M48 16.5 L52 16.5 L52 25 L48 25 Z')],
         puppy=lambda: one([(.54 * (1 + .16 * math.cos(3 * (a - math.pi / 2))) * math.cos(a), -.32 + .42 * (1 + .16 * math.cos(3 * (a - math.pi / 2))) * math.sin(a)) for a in np.linspace(0, TAU, 60, endpoint=False)], *[turn([(x + p, y + q * 1.4) for p, q in circle(.165 + .02 * (abs(x) < .4))], t, x, y) for x, y, t in ((-.62, .10, .45), (-.24, .47, .12), (.24, .47, -.12), (.62, .10, -.45))]),
         western=lambda: [[star(5, .66, .34), circle(.13)]] + one(*[circle(.11, .68 * math.cos(a), .68 * math.sin(a)) for a in [math.pi / 2 + i * TAU / 5 for i in range(5)]]),
-        egypt=lambda: [P('M4 46 C12 47 16 50 19 58 C30 70 70 70 81 58 C84 50 88 47 96 46 C95 74 78 90 50 90 C22 90 5 74 4 46 Z')] + one(circle(.25, 0, .02), *[turn([(-.055, .36), (.055, .36), (0, .74)], a) for a in (0, .52, -.52, 1.04, -1.04)]),
-        norse=lambda: [[gear(6, .3, .22, .9), circle(.1)]] + one(*[turn(q, i * TAU / 6) for i in range(6) for q in ([(-.085, .28), (.085, .28), (.075, .78), (0, .88), (-.075, .78)], turn(rect(.13, .34, .02, 0, .66), .9, 0, .5), turn(rect(.13, .34, .02, 0, .66), -.9, 0, .5))]),
+        egypt=lambda: one(*M('M61 47 C75 46 90 36 97 21 C100 41 89 56 63 59 Z'), *M('M63 62 C78 61 89 55 94 45 C94 64 81 72 63 71 Z'), *M('M62 74 C73 74 82 70 87 63 C85 79 74 86 58 84 Z'), *M('M48.4 44 L48.4 94 C38 89 34 74 36 57 C37 49 42 44 48.4 44 Z')) + [P('M35 41 C36 29 64 29 65 41 Z')] + one(circle(.155, 0, .56)),
+        norse=lambda: [P('M29 97 C27 84 33 74 41 64 C47 56 47 48 42 40 C36 32 38 23 46 19 C54 14 62 16 70 21 C80 24 90 26 98 24 C99 32 96 38 89 40 L85 48 L80 41 L76 49 L71 42 L64 43 C62 47 63 50 66 52 C74 54 83 53 91 49 C90 58 82 64 73 64 C67 64 63 63 60 62 C54 72 51 84 55 97 Z M56 26 L69 30 L58 34 Z')] + one(*[P(d)[0] for d in ('M40 22 C34 9 20 5 8 12 C20 13 28 19 31 31 C34 32 38 29 40 22 Z', 'M37 42 C29 33 16 33 6 42 C18 41 26 45 32 54 Z', 'M34 64 C26 56 14 58 7 67 C17 65 23 69 27 77 Z')]),
     )[n]()
 
 

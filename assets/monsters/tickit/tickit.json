@@ -8,49 +8,49 @@
   "level": 3,
   "atk": 1300,
   "defense": 1700,
-  "accent": "#ffe9a0",
+  "accent": "#ffcf70",
   "range": "melee",
   "reach": 3.0,
   "lore": "It steals only hours. Those who meet it at midnight are found at dawn, unharmed, and a great deal older.",
   "model": "tickit.glb",
   "art": "tickit_art.png",
-  "tris": 115864,
-  "bones": 134,
+  "tris": 23424,
+  "bones": 26,
   "size": [
-    1.79,
-    1.16,
-    1.76
+    2.64,
+    2.16,
+    1.71
   ],
   "min": [
-    -0.92,
-    -0.53,
-    -0.0
+    -1.32,
+    -1.17,
+    0.0
   ],
   "max": [
-    0.87,
-    0.64,
-    1.75
+    1.32,
+    0.99,
+    1.71
   ],
   "clips": {
     "idle": {
-      "seconds": 3.2,
+      "seconds": 4.0,
       "loop": true
     },
     "attack": {
-      "seconds": 2.6,
+      "seconds": 2.467,
       "loop": false,
-      "hit": 1.367
+      "hit": 1.267
     },
     "defend": {
-      "seconds": 2.267,
+      "seconds": 2.133,
       "loop": false,
       "guard": [
         0.467,
-        1.567
+        1.5
       ]
     },
     "summon": {
-      "seconds": 2.133,
+      "seconds": 2.667,
       "loop": false
     }
   },

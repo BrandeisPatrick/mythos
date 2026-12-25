@@ -5,12 +5,14 @@
 // lend: a deck without monsters of its own borrows those of these decks in turn, a different one in each duel.
 import fs from 'node:fs';
 import path from 'node:path';
+import { guests } from '../game/cast.js';
 
 const root = path.resolve(import.meta.dirname, '..'), arg = process.argv.slice(2), opt = (k, v) => arg.find((x) => x.startsWith(`${k}=`))?.slice(k.length + 1) ?? v;
 const N = +opt('n', 60), plan = arg.includes('plan'), S = +opt('seed', 1);
 const { Duel, buildDeck, think, reply, STYLES } = await import(path.resolve(root, opt('rules', 'game/rules.js')));
-const pick = ({ slug, deck, level, atk, defense, extra }) => ({ slug, deck, level, atk, defense, ...(extra ? { extra } : {}) });
+const pick = ({ slug, deck, role, level, atk, defense, extra, needs }) => ({ slug, deck, role, level, atk, defense, ...(extra ? { extra } : {}), ...(needs ? { needs } : {}) });
 const cards = JSON.parse(fs.readFileSync(`${root}/assets/monsters/index.json`)).filter((c) => c.web || plan).map(pick);
+cards.push(...guests.map(pick)); // those whose deck is still being built
 if (plan) {
   let deck = '';
   for (const l of fs.readFileSync(`${root}/blender/BRIEFS.md`, 'utf8').split('\n')) {

@@ -138,4 +138,4 @@ for i, n in enumerate(CR):
 mv('summon', SUM, K, free)
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='summon', frame=52, yaw=26, pitch=8, zoom=1.1), ao_tint='#3a1030')
+    m.finish(card=dict(clip='summon', frame=52, yaw=26, pitch=8, zoom=.98, shift=(0, -.03)), ao_tint='#3a1030')

@@ -1,5 +1,5 @@
-"""Girasolde, Watcher of the Long Day: a sunflower (Helianthus annuus). The head is the flower: a disc of small florets in the two families of spirals the real
-one has, a double ring of golden rays, green pointed bracts behind. Heart-shaped leaves with toothed rims are her sleeves and her coat."""
+"""Girasolde, Watcher of the Long Day: a sunflower (Helianthus annuus). The stem has coiled up like a cobra, and the flower is
+her hood: a disc of small florets in the two families of spirals the real one has, a double ring of golden rays, green pointed bracts behind. She spits seeds."""
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
@@ -9,34 +9,50 @@ m = Monster('girasolde', 'Girasolde, Watcher of the Long Day', deck='Garden', ro
             range='ranged', reach=6.0, lore='She has stood at the edge of the field since the first morning and never once looked away from the sun. In the evening she turns round and looks for whoever put it out.')
 Y0, Y1, Y2 = '#c9620a', '#ffb514', '#ffe25a'
 HZ = 2.08                                                                  # the middle of the flower
-A = rig(m, hip=1.08, waist=1.22, chest=1.50, neck=1.70, head=1.86, top=2.3, sh=.24, armz=1.59, elbow=(.50, .03, 1.31), hand=(.68, -.06, 1.05), fist=(.76, -.09, .92), leg=.15, knee=.60, ankle=.11, foot=.2)
-FD = unit(A_(0, -1, .62))                                                  # the way the flower looks: at the sun, and at the camera
-FC = A_(0, -.12, HZ)
+HZ = 2.10
+FD = unit(A_(0, -1, .98))                                                  # the way the flower looks: at the sun, and at the camera
+FC = A_(0, -.16, HZ)
 
-# ---- the body: one strong stem
-parts = [tube([(0, 0, .98), (0, 0, 1.12), (0, -.01, 1.30), (0, -.015, 1.50), (0, .0, 1.64), (0, .02, 1.78), (0, .03, 1.94), (0, -.04, HZ)], [(.15, .13), (.175, .145), (.145, .12), (.245, .17), (.19, .14), .085, .080, .10], 20, 5)]
-for q in (1, -1):
-    parts += [tube([(q * .12, 0, 1.58), (q * .25, 0, 1.60), (q * .38, .02, 1.45), (q * .50, .03, 1.31), (q * .60, -.02, 1.17), (q * .68, -.06, 1.05)], [.09, .115, .082, .066, .082, .056], 14, 4)]
-    parts += [tube([(q * .12, 0, 1.10), (q * .155, -.01, .86), (q * .15, -.02, .61), (q * .16, .012, .38), (q * .15, 0, .12)], [.140, .125, .082, .098, .058], 14, 4)]
-    parts += rootfoot(q, .15, 0, .11, .25, .062, toes=(-22, 12, 50))
+# ---- the body: one stem, wound on the ground, then rising in an S
+def coil():
+    P = []
+    for k in np.linspace(0, 1, 15):                                         # a turn and a half, from the root tip inwards and up
+        w = math.radians(-150 + 560 * k)
+        R = .80 - .34 * k
+        P.append((R * math.sin(w), .10 + R * math.cos(w), .13 + .19 * k + .10 * k ** 3))
+    return P
+
+
+CO = coil()
+RI = [(.10, .42, .62), (-.03, .30, .94), (0, .06, 1.22), (0, -.04, 1.50), (0, .10, 1.80), (0, .04, 2.04), (0, -.10, HZ)]
+PATH = np.array(CO + RI)
+RAD = [.035, .075, .105, .125, .140, .150, .155, .160, .160, .160, .160, .160, .158, .156, .152] + [.150, .148, .140, .125, .098, .088, .10]
+m.bone('root', (0, 0, 0), (0, 0, .2))
+m.bone('hips', (0, .10, .12), (0, .10, .40), 'root')
+SP = m.chain('sp', [(.14, .42, .56), (-.03, .30, .94), (0, .06, 1.22), (0, -.04, 1.50), (0, .10, 1.80), (0, .02, 2.06)], 'hips')
+m.bone('head', (0, .02, 2.06), (0, -.20, 2.20), SP[-1])
+A = Actor(m, arms=(), legs=())
+stem = tube(PATH, RAD, 22, 6)
+LS = Lay(PATH, (0, 0, 1)).L
 
 
 def bodyart(t):
-    stemart((G0, G1, G2), .0, 1.5, .05)(t)
-    ax = np.abs(t.wx)
-    neck = np.hypot(t.wx, t.wy - .01)
-    trunk = (ax < .34) & (t.wz > 1.38)
-    chestleaf(t, 1.60, 1.14, .30)
-    slope = 1.70 - t.wz                                                    # from the throat down over chest, back and shoulders
-    sign(t, np.arctan2(t.wx, -t.wy), slope, .27, trunk * 1.)
-    t.paint('#7a4e2a', smoothstep(-t.wz, -.17, -.03) * .75)                # roots
-    for z in (.61, .24):
-        t.paint(G3, t.band(t.wz, z, .02, .003) * .8).raise_(.008, t.band(t.wz, z, .05, .015))
+    q = t.z / LS
+    a = np.arctan2(t.y, t.x)
+    t.paint(t.ramp(q, [(0, '#6e4a2c'), (.05, '#7a6a34'), (.12, G0), (.45, G1), (.85, G2), (1, '#7cc04a')]))
+    k = np.abs(((a * 11 / (2 * pi)) % 1) - .5) * 2                          # the ribs of the stem
+    t.shade(.30, smoothstep(k, .6, 1), G0).light(.12, 1 - smoothstep(k, 0, .4), '#e6f59a').raise_(.005, 1 - smoothstep(k, .3, 1))
+    s, kk = t.spots(.13, .020, 3, on=None, vary=.95)                        # wine-red flecks, as on a real stem
+    t.shade(.55, s * smoothstep(-q, -.95, -.6), '#6a1c30')
+    # the pale throat of a cobra: scars of old leaves, one above the other
+    fr = smoothstep(-t.n[:, 1], .30, .55) * smoothstep(t.wz, .95, 1.10) * smoothstep(-t.wz, -1.72, -1.60) * (t.wy < .16)
+    z = np.abs((t.wz / .115) % 1 - .5) * 2
+    t.paint(t.ramp(z, [(0, PALE), (.7, '#d9e8a6'), (1, G2)]), fr * .95).raise_(.010, (1 - smoothstep(z, .5, 1)) * fr)
+    sign(t, np.arctan2(t.wx, -(t.wy - .07)), 1.93 - t.wz, .26, ((t.wz > 1.5) & (t.wz < 1.95)) * 1., wide=.62)
+    t.shade(.5, smoothstep(t.hollow, .25, .9), G0).light(.18, smoothstep(t.n[:, 2], .5, .95), '#f2ffb8')
 
 
-hands(m, (.68, -.06, 1.05), (.5, -.2, -.85), .082, back=(.9, .2, .5))
-body = fuse(parts, voxel=.018, smooth=5, tris=11000).paint('#ffffff').surface('smooth')
-m.add(body.brush(bodyart), bones=CORE, power=5)
+m.add(stem.paint('#ffffff').surface('smooth').brush(bodyart), bones=['hips'] + SP + ['head'], power=6)
 
 # ---- the disc
 R = .30
@@ -78,13 +94,13 @@ m.add(g.brush(discart), 'face')
 eyes(m, sk, .105, HZ + .07, .135, .052, bone='face', slant=14)
 
 # ---- the rays: two rings; the bracts behind them
-ray = petalart(.36, .17, (Y0, Y1, Y2), streak='#e07a08', lines=7, amount=.55, eye='#a63c08', base=.16, under='#e8a21a')
-bloom(m, A, FC - FD * .012, FD, 13, 4, .33, .165, ray, 'pa', 'face', 'ray', cup=1.6, bend=-14, r0=R - .035, shut=118, lag=16)
-bloom(m, A, FC - FD * .035, FD, 13, -10, .39, .175, ray, 'pb', 'face', 'ray', cup=1.6, bend=10, r0=R - .045, shut=128, lag=16, phase=.5)
+ray = petalart(.40, .18, (Y0, Y1, Y2), streak='#e07a08', lines=7, amount=.55, eye='#a63c08', base=.16, under='#e8a21a')
+bloom(m, A, FC - FD * .012, FD, 13, 6, .33, .165, ray, 'pa', 'face', 'ray', dn=8, dk=5, cup=1.6, bend=-14, r0=R - .035, shut=118, lag=16)
+bloom(m, A, FC - FD * .035, FD, 11, -26, .46, .205, ray, 'pb', 'face', 'ray', dn=8, dk=5, cup=1.4, bend=-34, r0=R - .045, shut=142, lag=16, phase=.5)
 br = leafart(.30, .16, 'parallel', (G0, G1, G3), pairs=2, rim=None, vw=.01, mid=.014)
 bloom(m, A, FC - FD * .085, FD, 9, -16, .30, .19, br, 'pc', 'face', 'blade', cup=2, bend=-26, r0=.17, shut=112, lag=10, dn=8, phase=.25, thick=.016)
 
-# ---- the leaves: a coat of four hearts, a sleeve on each arm
+# ---- the leaves: two broad ones as arms, two small ones at the foot of the stem
 def heartleaf(L, W, path, nrm, bones, cup=.8, wave=(.012, .26), seg=44, rings=6, fold=.12):
     o = heart(L, W)
     g = disc(o, path, nrm, rings, seg, .016, cup, wave, fold)
@@ -92,19 +108,18 @@ def heartleaf(L, W, path, nrm, bones, cup=.8, wave=(.012, .26), seg=44, rings=6,
     m.add(g.brush(leafart(L, W, 'pinnate', pairs=5, slope=.8, edge=edge, speck=.5, vw=.015, mid=.034)), bones=bones, power=3)
 
 
-COAT = []
-for i, (an, L, W) in enumerate(((58, .74, .46), (-58, .74, .46), (118, .84, .54), (-118, .84, .54), (180, 1.02, .60))):
-    r_ = A_(sin(math.radians(an)), -cos(math.radians(an)), 0)
-    p = A_(0, 0, 1.20) + r_ * .14
-    P = [p, p + r_ * .12 + UP * .01, p + r_ * .24 - UP * L * .42, p + r_ * .30 - UP * L * .86]
-    c = m.chain(f'coat{i}_', [P[0], (np.array(P[1]) + P[2]) / 2, P[3]], 'hips')
-    COAT.append(c)
-    heartleaf(L, W, P, UP * .5 + r_, c)
-for q, n in ((1, '.L'), (-1, '.R')):
-    p = A_(q * .17, .01, 1.70)
-    P = [p, p + A_(q * .17, .01, .05), p + A_(q * .36, .03, -.07), p + A_(q * .47, .03, -.33)]
-    c = [m.bone(f'slv{k}{n}', a, b, par) for k, a, b, par in ((1, P[0], P[2], 'arm1' + n), (2, P[2], P[3], f'slv1{n}'))]
-    heartleaf(.66, .50, P, UP + A_(q * .3, 0, 0), c, fold=0, cup=-1.6)
+for q, n in ((1, 'L'), (-1, 'R')):
+    p = A_(q * .10, .02, 1.36)
+    P = [p, p + A_(q * .28, .04, .16), p + A_(q * .66, -.02, .12), p + A_(q * 1.00, -.12, -.20)]
+    c = [m.bone(f'arm{n}1', P[0], P[1], SP[2]), m.bone(f'arm{n}2', P[1], P[2], f'arm{n}1'), m.bone(f'arm{n}3', P[2], P[3], f'arm{n}2')]
+    m.add(tube([p - A_(q * .08, 0, 0), P[1] * .5 + p * .5 + UP * .02, P[1]], [.045, .034, .030], 10, 4).paint('#ffffff').surface('smooth').brush(stemart((G0, G1, G2), 1.2, 1.6)), c[0])
+    heartleaf(.84, .74, [P[1] - A_(q * .04, 0, .01), P[2], P[3]], UP + A_(0, -.55, 0), c[1:], cup=-.7, wave=(.018, .4), fold=0, seg=48)
+    A.follow(c[1:], .4, 2.5, 3, 'y', phase=q)
+for i, (w, L) in enumerate(((150, .62), (-95, .54))):
+    r_ = A_(sin(math.radians(w)), -cos(math.radians(w)), 0)
+    p = A_(0, .10, .30) + r_ * .52
+    b = m.bone(f'low{i}', p, p + r_ * .3, 'hips')
+    heartleaf(L, L * .72, [p, p + r_ * .22 + UP * .16, p + r_ * .46 + UP * .12, p + r_ * L * .95 - UP * .10], UP, [b], cup=-.5, wave=None, fold=0, seg=40, rings=5)
 
 # ---- effects: seeds of light on the spiral, a warm ring, petals
 SEED = []
@@ -124,45 +139,39 @@ m.add(fxring(.80, .16, '#fff0b0', '#ffb52a', .8).aim(FC + FD * .15, FD, UP), 'fx
 fxbone(m, 'fx_hit', AIM)
 m.add(fxring(.75, .14, '#fff0b0', '#ffb52a', .8).aim(AIM, (0, 1, .35), UP), 'fx_hit')
 GOLD = petals_fx(m, 'gold', AIM, 10, .22, .10, petalart(.22, .10, (Y0, Y1, Y2), lines=5), 'ray')
-RING = leafring_fx(m, 6, .8, .5, .24)
+RING = leafring_fx(m, 7, 1.75, .62, .28)
 
-# ---- moves
-A.grip = {}
-R0_ = {'@hips': (0, .02, -.055), 'hips': (2, 0, -10), 'chest': (4, 0, -6), 'neck': (0, 0, 6), 'head': (-3, 0, 8),
-       'hand.L': (.50, -.34, 1.17), 'hand.R': (-.56, -.20, 1.10), 'pole.L': (.8, .6, -.3), 'pole.R': (-.8, .6, -.3),
-       'foot.L': (.25, -.17, .11), 'foot.R': (-.27, .16, .11), 'sole.L': (0, 0, 14), 'sole.R': (0, 0, -30), 'knee.L': (.4, -1, 0), 'knee.R': (-.6, -1, 0)}
-A.ready = R0_
-for i, c in enumerate(COAT):
-    A.follow(c, .45, 2.5, 2.5, 'x' if i != 4 else 'x', phase=i)
-for n in 'LR':
-    A.follow([f'slv1.{n}', f'slv2.{n}'], .35, 2.5, 3, 'y', phase=1)
-A.play('idle', 96, {48: {'@hips': (.012, .02, -.072), 'chest': (1, 0, -4), 'head': (-7, 3, 2), 'hand.L': (.52, -.34, 1.20), 'hand.R': (-.58, -.21, 1.13), '%pa': (-.05, 0, 0), '%pb': (.04, 0, 0)}}, loop=True, blink=(30, 74), step=4)
+# ---- moves: a snake's; she sways, rears back, strikes
+def lift(a, b=0., n=0.):
+    """Both leaf arms: a up, b forward, n the outer part bent."""
+    return {'armL1': (0, -a, -b), 'armR1': (0, a, b), 'armL2': (0, -n, 0), 'armR2': (0, n, 0)}
 
+
+A.ready = {'sp1': (0, 0, 0), 'sp2': (0, 0, 0), 'sp3': (0, 0, -4), 'sp4': (0, 0, -3), 'sp5': (0, 0, 2), 'head': (0, 0, 8)} | lift(0)
+A.play('idle', 104, {26: {'sp2': (0, 3, 0), 'sp3': (0, 3, -2), 'sp4': (0, -3, 0), 'head': (-2, -3, 6)} | lift(4), 52: {'sp2': (2, 0, 0), 'sp4': (-3, 0, -2), 'head': (2, 0, 0), '%pa': (-.05, 0, 0), '%pb': (.05, 0, 0)} | lift(7, 2), 78: {'sp2': (0, -3, 0), 'sp3': (0, -3, -4), 'sp4': (0, 3, -4), 'head': (-2, 3, 4)} | lift(3)}, loop=True, blink=(34, 82), step=4)
 HIT = 34
-gather = {'@hips': (0, .14, -.13), 'hips': (-8, 0, -14), 'chest': (-14, 0, -8), 'head': (-14, 0, 14), 'hand.L': (.56, .10, 1.66), 'hand.R': (-.58, .16, 1.60), 'pole.L': (.9, .5, -.6), 'pole.R': (-.9, .5, -.6), '%pa': (.62, 0, 0), '%pb': (.58, 0, 0), '%pc': (.3, 0, 0)}
-burst = {'@hips': (0, -.16, -.13), 'hips': (10, 0, 4), 'chest': (12, 0, 2), 'head': (12, 0, -4), 'hand.L': (.62, -.16, 1.20), 'hand.R': (-.64, -.12, 1.16), '%pa': (-.10, 0, 0), '%pb': (-.06, 0, 0)}
+rear = {'sp1': (-8, 0, 0), 'sp2': (-14, 0, 0), 'sp3': (-14, 0, -4), 'sp4': (-6, 0, 0), 'sp5': (14, 0, 0), 'head': (22, 0, 4), '%pa': (.50, 0, 0), '%pb': (.42, 0, 0), '%pc': (.2, 0, 0)} | lift(34, 10, 10)
+strike = {'sp1': (16, 0, 0), 'sp2': (22, 0, 0), 'sp3': (16, 0, 0), 'sp4': (4, 0, 0), 'sp5': (-10, 0, 0), 'head': (-14, 0, 0), '%pa': (-.12, 0, 0), '%pb': (-.08, 0, 0)} | lift(14, -34, -8)
 K = {}
-show(K, 'fx_sun', (12, .35, (0, .22, .12), (-28, 0, 6)), (22, .8, (0, .22, .12), (-28, 0, 6)), (27, .45, (0, 0, .05), (-8, 0, 0)), (31, .05, (0, 0, 0), (0, 0, 0)))
+show(K, 'fx_sun', (12, .3, (0, .34, .02), (-14, 0, 0)), (21, .75, (0, .36, .02), (-14, 0, 0)), (27, .4, (0, -.1, 0)), (31, .05, (0, -.3, -.1)))
+OFF = A_(0, -.55, -.22)                                                     # where the flower is when she spits
 for i, (b, o, d) in enumerate(SEED):
-    f0 = 23 + i // 2
+    f0 = 24 + i // 2
     D_ = np.linalg.norm(AIM - o)
-    show(K, b, (f0, .3), (f0 + 3, .9), (f0 + 5, 1.1, d * .5), (f0 + 11 - (i % 2), 1.2, d * (D_ - .15)), (f0 + 13 - (i % 2), .02, d * D_))
+    show(K, b, (f0, .3, OFF), (f0 + 3, .9, OFF + d * .3), (f0 + 9 - (i % 2), 1.2, d * (D_ - .15)), (f0 + 11 - (i % 2), .02, d * D_))
 show(K, 'fx_hit', (HIT, .2), (HIT + 6, 1.1), (HIT + 13, 1.35), (HIT + 17, .02))
 fly(K, GOLD, HIT, HIT + 26, far=1.0, fall=.7)
-A.play('attack', 72, {14: gather, 21: gather, 26: burst, 42: burst | {'@hips': (0, -.12, -.10)}, 58: {'%pa': (.05, 0, 0)}}, hit=HIT, fxkeys=K)
-
-shut = {'@hips': (0, .10, -.20), 'hips': (6, 0, 0), 'chest': (16, 0, 0), 'neck': (6, 0, 0), 'head': (20, 0, 0), 'hand.L': (.13, -.36, 1.46), 'hand.R': (-.13, -.38, 1.36), 'pole.L': (1, -.1, -.6), 'pole.R': (-1, -.1, -.6), '%pa': (.86, 0, 0), '%pb': (.80, 0, 0), '%pc': (.55, 0, 0)}
+A.play('attack', 72, {14: rear, 20: rear, 26: strike, 40: strike | {'head': (-8, 0, 0)}, 58: {'%pa': (.05, 0, 0)} | lift(-4)}, hit=HIT, fxkeys=K)
+shut = {'sp1': (6, 0, 0), 'sp2': (16, 0, 0), 'sp3': (22, 0, 0), 'sp4': (16, 0, 0), 'sp5': (10, 0, 0), 'head': (8, 0, 0), '%pa': (.86, 0, 0), '%pb': (.86, 0, 0), '%pc': (.55, 0, 0)} | lift(10, -62, -6)
 K = {}
-ring_up(K, RING, 5, 15, 52, 1.25)
-A.play('defend', 62, {12: shut, 20: shut | {'@hips': (0, .16, -.22)}, 42: shut, 52: {'%pa': (-.06, 0, 0)}}, guard=(12, 43), fxkeys=K)
-
+ring_up(K, RING, 5, 15, 52, 1.2)
+A.play('defend', 62, {12: shut, 20: shut | {'sp1': (2, 0, 0)}, 42: shut, 52: {'%pa': (-.06, 0, 0)}}, guard=(12, 43), fxkeys=K)
 K = {}
-ring_up(K, RING, 0, 10, 40, 1.35, 40)
-fly(K, GOLD, 30, 60, at=FC + FD * .2 - AIM, far=.9, fall=.9, size=.9)
-bud = {'*root': .5, 'root': (0, 0, -110), '@hips': (0, 0, -.30), 'chest': (22, 0, 0), 'head': (30, 0, 0), 'hand.L': (.10, -.26, 1.30), 'hand.R': (-.10, -.28, 1.22), 'pole.L': (1, 0, -.6), 'pole.R': (-1, 0, -.6), '%pa': (1, 0, 0), '%pb': (.95, 0, 0), '%pc': (.9, 0, 0)}
-A.play('summon', 64, {0: bud, 7: bud | {'*root': .56}, 24: bud | {'*root': 1.0, 'root': (0, 0, -12), '@hips': (0, 0, -.08), 'chest': (6, 0, 0), 'head': (12, 0, 0), '%pa': (.9, 0, 0), '%pb': (.8, 0, 0), '%pc': (.3, 0, 0)},
-                      36: {'*root': 1.0, 'root': (0, 0, 0), '@hips': (0, 0, -.02), 'chest': (-12, 0, 0), 'head': (-16, 0, 0), 'hand.L': (.68, -.02, 1.62), 'hand.R': (-.68, -.02, 1.62), '%pa': (-.12, 0, 0), '%pb': (-.08, 0, 0)},
-                      46: {'*root': 1.0, 'chest': (-8, 0, 0), 'head': (-12, 0, 0), 'hand.L': (.66, -.06, 1.52), 'hand.R': (-.66, -.06, 1.52)}, 64: {'*root': 1.}}, fxkeys=K)
+ring_up(K, RING, 0, 10, 42, 1.25, 40)
+fly(K, GOLD, 32, 62, at=FC + FD * .2 - AIM, far=.9, fall=.9, size=.9)
+bud = {'*root': .46, 'root': (0, 0, -150), 'sp1': (20, 0, 0), 'sp2': (34, 0, 0), 'sp3': (40, 0, 0), 'sp4': (30, 0, 0), 'sp5': (14, 0, 0), 'head': (10, 0, 0), '%pa': (1, 0, 0), '%pb': (1, 0, 0), '%pc': (.8, 0, 0)} | lift(16, -66, -6)
+A.play('summon', 66, {0: bud, 8: bud | {'*root': .52, 'root': (0, 0, -120)}, 27: {'*root': 1.03, 'root': (0, 0, 0), 'sp2': (8, 0, 0), 'sp3': (10, 0, 0), 'sp4': (6, 0, 0), '%pa': (.92, 0, 0), '%pb': (.90, 0, 0), '%pc': (.4, 0, 0)} | lift(6, -40),
+                      39: {'*root': 1., 'root': (0, 0, 0), 'sp2': (-8, 0, 0), 'sp3': (-10, 0, 0), 'sp4': (-4, 0, 0), 'head': (4, 0, 0), '%pa': (-.12, 0, 0), '%pb': (-.10, 0, 0)} | lift(30, 6, 8), 50: {'*root': 1., 'sp2': (-6, 0, 0), 'sp3': (-6, 0, 0)} | lift(24, 4, 6), 66: {'*root': 1.}}, fxkeys=K)
 
 if __name__ == '__main__':
-    m.finish(soft=0, card=dict(clip='summon', frame=40, yaw=26, pitch=4, zoom=1.12), ao_tint='#1d4a2a', ao=.45)
+    m.finish(soft=0, card=dict(clip='idle', frame=26, yaw=24, pitch=10, zoom=1.2), ao_tint='#1d4a2a', ao=.45)

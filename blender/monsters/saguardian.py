@@ -12,7 +12,7 @@ N, NA = 14, 9
 
 
 def ribbed(n, d=.13):
-    a = np.linspace(0, 2 * pi, n * 6, endpoint=False)
+    a = np.linspace(0, 2 * pi, n * 4, endpoint=False)
     r = 1 - d * (1 - np.abs(cos(a * n / 2)) ** .75)
     return np.stack([r * cos(a), r * sin(a)], 1)
 
@@ -28,11 +28,12 @@ def cactus(n, R, L, ends=1., face=None, sgn=None):
         t.paint(t.ramp(q, [(.15, G0), (.62, G1), (1.15, G2), (1.62, '#8fce54')]))
         t.shade(.72, smoothstep(k, .45, 1), '#0f4030').light(.24, smoothstep(-k, -.42, -.05), '#d4f58a')
         row = np.floor(u + .5)
-        ev = .105
+        ev = .165
         z = (t.z + (row % 2) * ev / 2) / ev
         dz, dx = (z % 1 - .5) * ev, ((u + .5) % 1 - .5) * 2 * pi / n * R
-        d = np.hypot(dx, dz)
-        on = smoothstep(r, R * .30, R * .5) * (t.z > .02)
+        d = np.hypot(dx, dz) / 1.45                                          # few and large; the belly and the inner sides stay calm
+        calm_ = 1 - .92 * smoothstep(-np.abs(np.arctan2(t.wx, -t.wy)), -1.5, -.8) * (R > .25) - (R < .25) * .92 * smoothstep(-np.abs(t.wx), -.66, -.58)
+        on = smoothstep(r, R * .30, R * .5) * (t.z > .02) * np.clip(calm_, 0, 1)
         w = np.arctan2(dz, dx)
         star = t.soft(.0045 * np.clip(1.4 - d / .045, 0, 1) - np.abs(np.sin(w * 2.5)) * d / 2.5, .0018) * (d < .047)
         t.shade(.35, np.exp(-(d / .035) ** 2) * on, G0)
@@ -44,8 +45,8 @@ def cactus(n, R, L, ends=1., face=None, sgn=None):
 
 # ---- the column
 P = [(0, 0, .30), (0, 0, .46), (0, 0, .72), (0, 0, 1.00), (0, 0, 1.26), (0, 0, 1.46), (0, 0, 1.58), (0, 0, 1.635)]
-col = tube(P, [.20, .275, .315, .325, .315, .265, .15, .03], res=6, section=ribbed(N), sharp=180, up=(0, 1, 0))
-EX, EZ, EW, EH = .108, 1.265, .150, .062
+col = tube(P, [.20, .275, .315, .325, .315, .265, .15, .03], res=5, section=ribbed(N), sharp=180, up=(0, 1, 0))
+EX, EZ, EW, EH = .128, 1.275, .195, .082
 
 
 def calm(v):
@@ -53,6 +54,8 @@ def calm(v):
     a, r = np.arctan2(v[:, 0], -v[:, 1]), np.hypot(v[:, 0], v[:, 1])
     R = np.interp(v[:, 2], [.30, .46, .72, 1.0, 1.26, 1.46, 1.58, 1.635], [.20, .275, .315, .325, .315, .265, .15, .03]) * .985
     k = smoothstep(-np.abs(a), -1.15, -.75) * smoothstep(v[:, 2], 1.08, 1.17) * smoothstep(-v[:, 2], -1.44, -1.36)
+    b = np.abs(np.angle(np.exp(3j * a))) / 3                               # the sign needs three calm places round the throat
+    k = np.maximum(k, smoothstep(-b, -.80, -.55) * smoothstep(v[:, 2], .72, .82) * smoothstep(-v[:, 2], -1.24, -1.15))
     v[:, :2] *= (1 + (np.maximum(R, r) / np.maximum(r, 1e-3) - 1) * k)[:, None]
     return v
 
@@ -69,7 +72,7 @@ def face(t):
     t.paint('#6e4a2c', smoothstep(-t.wz, -.42, -.30) * .7)
 
 
-col.paint('#ffffff').surface('smooth')
+col.paint('#ffffff').use('cloth').surface('smooth')
 m.add(col.brush(cactus(N, .315, 1.3, face=face)), bones=['hips', 'chest', 'neck', 'head'], power=40)
 eyes(m, Skin(col), EX, EZ, EW, EH, slant=16, lift=.012)
 
@@ -77,10 +80,14 @@ eyes(m, Skin(col), EX, EZ, EW, EH, slant=16, lift=.012)
 for q, n in ((1, '.L'), (-1, '.R')):
     up_ = 0 if q > 0 else -.08
     P = [(q * .24, 0, .84), (q * .36, 0, .83), (q * .50, 0, .815), (q * .62, 0, .86), (q * .672, -.01, 1.0), (q * .68, -.02, 1.18), (q * .68, -.02, 1.30 + up_), (q * .68, -.02, 1.365 + up_)]
-    g = tube(P, [.075, .085, .125, .148, .158, .150, .095, .02], res=6, section=ribbed(NA, .15), sharp=180, up=(0, 1, 0))
-    m.add(g.paint('#ffffff').surface('smooth').brush(cactus(NA, .15, .9)), bones=['arm1' + n, 'arm2' + n, 'hand' + n], power=5)
+    rr = [.075, .085, .125, .148, .158, .150, .095, .02]
+    if q < 0:                                                               # the right arm is his club
+        P = [(-.24, 0, .84), (-.36, 0, .83), (-.52, 0, .815), (-.645, 0, .88), (-.69, -.01, 1.08), (-.70, -.02, 1.36), (-.70, -.02, 1.60), (-.70, -.02, 1.70)]
+        rr = [.085, .095, .150, .185, .205, .230, .160, .03]
+    g = tube(P, rr, res=5, section=ribbed(NA, .15), sharp=180, up=(0, 1, 0))
+    m.add(g.paint('#ffffff').use('cloth').surface('smooth').brush(cactus(NA, .15, .9)), bones=['arm1' + n, 'arm2' + n, 'hand' + n], power=12)
     g = tube([(q * .155, 0, .46), (q * .17, -.01, .32), (q * .17, 0, .20), (q * .17, 0, .09)], [.14, .135, .11, .09], res=5, section=ribbed(NA, .10), sharp=180, up=(0, 1, 0))
-    m.add(g.paint('#ffffff').surface('smooth').brush(cactus(NA, .13, .4, face=lambda t: t.paint('#6e4a2c', smoothstep(-t.wz, -.30, -.12) * .8))), bones=['hips', 'leg1' + n, 'leg2' + n, 'foot' + n], power=5)
+    m.add(g.paint('#ffffff').use('cloth').surface('smooth').brush(cactus(NA, .13, .4, face=lambda t: t.paint('#6e4a2c', smoothstep(-t.wz, -.30, -.12) * .8))), bones=['hips', 'leg1' + n, 'leg2' + n, 'foot' + n], power=5)
     f = fuse(rootfoot(q, .17, 0, .10, .25, .062, toes=(-30, 8, 46)), voxel=.016, smooth=4, tris=900).paint('#ffffff').surface('smooth')
 
     def rootart(t):
@@ -104,15 +111,15 @@ def bloom_at(p, d, S, name, bone, n=9, shut=62):
     m.add(ball((.056 * S, .056 * S, .045 * S), 14, 8).aim(c + d * .012, d).paint('#ffffff').use('cloth').surface('smooth').brush(heartart), bone)
 
 
-bloom_at((.02, -.02, 1.625), (.08, -.30, 1), 1.5, 'fa', 'head', 11)
-bloom_at((-.175, .05, 1.52), (-.75, .12, .75), .95, 'fb', 'head', 8)
+bloom_at((.02, .15, 1.575), (.05, .62, 1), 1.5, 'fa', 'head', 11)
+bloom_at((-.19, -.02, 1.50), (-.85, -.10, .75), .85, 'fb', 'head', 8)
 bloom_at((.68, -.02, 1.36), (.2, -.2, 1), 1.1, 'fc', 'hand.L', 8)
 fr = tube([(0, 0, 0), (0, 0, .05), (0, 0, .13), (0, 0, .19)], [.035, .062, .062, .025], 14, 4)
 def fruit(t):
     t.paint(t.ramp(t.z, [(0, '#5a1220'), (.08, '#d6263a'), (.19, '#ff7a5a')])).light(.6, np.exp(-((t.x + .025) ** 2 + (t.z - .13) ** 2) / .0006), '#ffffff')
     s, _ = t.spots(.045, .007, 3, on=None); t.paint('#ffd98a', s * .8)
-for p, d in (((.17, .08, 1.52), (.7, .35, .8)), ((-.70, -.02, 1.275), (-.25, -.1, 1)), ((-.64, .03, 1.27), (.35, .3, 1))):
-    m.add(fr.copy().aim(p, d).paint('#ffffff').use('bone').surface('smooth').brush(fruit), 'head' if p[2] > 1.4 else 'hand.R')
+for p, d in (((.17, .08, 1.52), (.7, .35, .8)), ((-.74, -.03, 1.625), (-.30, -.1, 1)), ((-.655, .04, 1.62), (.35, .3, 1))):
+    m.add(fr.copy().aim(p, d).paint('#ffffff').use('bone').surface('smooth').brush(fruit), 'head' if p[0] > 0 else 'hand.R')
 
 # ---- effects: a fan of thorns, a cracked ring of dust, petals
 HITP = A_(0, -2.2, .7)
@@ -132,9 +139,9 @@ PETAL = petals_fx(m, 'pet', HITP, 8, .17, .09, WH, 'petal')
 RING = leafring_fx(m, 6, .75, .42, .20)
 
 # ---- moves
-A.ready = {'@hips': (0, 0, -.03), 'hips': (0, 0, -8), 'chest': (3, 0, -4), 'head': (0, 0, 8), 'hand.L': (.62, -.20, 1.10), 'hand.R': (-.66, -.06, 1.06), 'pole.L': (.6, .3, -1), 'pole.R': (-.6, .3, -1),
+A.ready = {'@hips': (0, 0, -.03), 'hips': (-5, 0, -10), 'chest': (-4, 0, -4), 'head': (1, 0, 10), 'hand.L': (.62, -.24, 1.04), 'hand.R': (-.66, .04, 1.12), 'pole.L': (.6, .3, -1), 'pole.R': (-.6, .3, -1),
            'foot.L': (.22, -.10, .10), 'foot.R': (-.23, .09, .10), 'sole.L': (0, 0, 12), 'sole.R': (0, 0, -24)}
-A.play('idle', 90, {45: {'@hips': (0, 0, -.045), 'chest': (1, 0, -3), 'head': (-2, 2, 4), 'hand.L': (.63, -.20, 1.13), 'hand.R': (-.67, -.06, 1.09), '%fa': (-.10, 0, 0), '%fb': (-.12, 0, 0), '%fc': (.10, 0, 0)}}, loop=True, blink=(26, 70), step=4)
+A.play('idle', 90, {45: {'@hips': (0, 0, -.045), 'chest': (-6, 0, -3), 'head': (0, 2, 6), 'hand.L': (.63, -.24, 1.07), 'hand.R': (-.67, .04, 1.15), '%fa': (-.10, 0, 0), '%fb': (-.12, 0, 0), '%fc': (.10, 0, 0)}}, loop=True, blink=(26, 70), step=4)
 
 HIT = 25
 K = {}
