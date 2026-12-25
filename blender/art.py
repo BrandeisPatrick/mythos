@@ -580,6 +580,8 @@ def make(name):
     r.filepath = tmp
     bpy.ops.render.render(write_still=True)
     im = develop(tmp, w)
+    if GRADE.get('flip'):  # a picture may be turned round left to right (only where no sign or letter gives it away)
+        im = im.transpose(Image.FLIP_LEFT_RIGHT)
     os.remove(tmp)
     out = OPT['out'] or os.path.join(ROOT, 'assets', 'spells')
     os.makedirs(out, exist_ok=True)
