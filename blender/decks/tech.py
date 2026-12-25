@@ -43,6 +43,19 @@ def egg(r, at=(0, 0, 0), seg=28, rings=16, sq=2.):
     return g.move(*at).use('bone').surface('smooth').paint(WHITE[3][1])
 
 
+def bead(r, half, at, d, seg=24, rings=16, sq=2.2, taper=0.):
+    """A round bead r thick and 2 * half long, its axis along d. Painter as a pebble's: t.z along it, g.L the middle part, the dishes begin beyond. taper: thinner towards the end."""
+    g = ball(1., seg, rings)
+    s = 1 - np.abs(g.v[:, 2]) ** sq
+    k = np.maximum(s, 0) ** (1 / sq) / np.maximum(np.hypot(g.v[:, 0], g.v[:, 1]), 1e-6)
+    g.v = np.stack([g.v[:, 0] * k * r, g.v[:, 1] * k * r, g.v[:, 2] * half], 1)
+    if taper:
+        g.v[:, :2] *= (1 - taper * (g.v[:, 2:] / half * .5 + .5))
+    g.p0 = g.v + A(0, 0, half * .72)
+    g.L = half * 1.44
+    return g.aim(at, d, (0, -1, 0) if abs(unit(d)[1]) < .9 else (0, 0, 1)).use('bone').surface('smooth').paint(WHITE[3][1])
+
+
 # ================================================================ paint
 def shine(t, k=1.):
     """The studio lamp in the glass: a broad soft window on the shoulder with one crisp lower edge."""

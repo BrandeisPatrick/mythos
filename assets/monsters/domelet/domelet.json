@@ -11,15 +11,15 @@
   "accent": "#ffc04a",
   "range": "melee",
   "reach": 3.6,
-  "lore": "The masons of the old kingdom polished his skull for a year, so that the gates would know who came. Not one of them was ever closed again.",
+  "lore": "A sea shell lies in the amber of his brow, and nobody has told him that the sea is gone. He knocks at every gate to ask. Not one of them was ever closed again.",
   "model": "domelet.glb",
   "art": "domelet_art.png",
-  "tris": 49470,
+  "tris": 36466,
   "bones": 30,
   "size": [
     0.75,
-    2.79,
-    1.74
+    2.76,
+    1.75
   ],
   "min": [
     -0.37,
@@ -28,8 +28,8 @@
   ],
   "max": [
     0.37,
-    1.69,
-    1.72
+    1.67,
+    1.74
   ],
   "clips": {
     "idle": {

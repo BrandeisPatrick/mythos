@@ -14,22 +14,22 @@
   "reach": 3.4,
   "model": "lancerin.glb",
   "art": "lancerin_art.png",
-  "tris": 52840,
-  "bones": 52,
+  "tris": 46211,
+  "bones": 49,
   "size": [
-    2.2,
-    2.19,
-    2.51
+    2.65,
+    2.22,
+    2.29
   ],
   "min": [
-    -1.7,
+    -1.72,
     -1.28,
     0.0
   ],
   "max": [
-    0.5,
-    0.91,
-    2.51
+    0.93,
+    0.93,
+    2.29
   ],
   "clips": {
     "idle": {
@@ -50,7 +50,7 @@
       ]
     },
     "summon": {
-      "seconds": 2.367,
+      "seconds": 2.5,
       "loop": false
     },
     "defeat": {

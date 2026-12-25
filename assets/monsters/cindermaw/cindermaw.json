@@ -4,6 +4,7 @@
   "attribute": "FIRE",
   "type": "Dragon",
   "deck": "Dragon",
+  "role": "ace",
   "range": "ranged",
   "level": 8,
   "atk": 2900,
@@ -12,22 +13,22 @@
   "lore": "It slept in the throat of a dead volcano until its heartbeat woke the mountain. Every breath it holds is an eruption waiting for a name.",
   "model": "cindermaw.glb",
   "art": "cindermaw_art.png",
-  "tris": 135947,
-  "bones": 135,
+  "tris": 65974,
+  "bones": 72,
   "size": [
-    5.58,
-    5.13,
-    3.74
+    6.84,
+    7.68,
+    5.96
   ],
   "min": [
-    -2.72,
-    -2.36,
-    -0.0
+    -3.42,
+    -2.95,
+    0.02
   ],
   "max": [
-    2.87,
-    2.77,
-    3.74
+    3.42,
+    4.73,
+    5.97
   ],
   "clips": {
     "idle": {
@@ -35,24 +36,22 @@
       "loop": true
     },
     "attack": {
-      "seconds": 2.5,
+      "seconds": 2.6,
       "loop": false,
-      "hit": 1.133
+      "hit": 1.267
     },
     "defend": {
-      "seconds": 2.4,
+      "seconds": 2.267,
       "loop": false,
       "guard": [
         0.567,
-        1.633
+        1.6
       ]
     },
     "summon": {
-      "seconds": 2.2,
+      "seconds": 2.5,
       "loop": false
     }
   },
-  "_warn": [
-    "135947 triangles is over the 120000 budget"
-  ]
+  "_warn": []
 }
