@@ -1,0 +1,58 @@
+{
+  "slug": "vargrim",
+  "name": "Vargrim, Breaker of the Ninth Chain",
+  "deck": "Norse",
+  "attribute": "WATER",
+  "type": "Beast",
+  "level": 6,
+  "role": "medium",
+  "atk": 2500,
+  "defense": 1600,
+  "accent": "#8fdcff",
+  "range": "melee",
+  "reach": 4.2,
+  "lore": "Eight chains were forged to hold him, and he wore each of them politely until the smith had left. The ninth was sung over by a whole mountain. He still wears the collar. He says it is warm.",
+  "model": "vargrim.glb",
+  "art": "vargrim_art.png",
+  "tris": 44924,
+  "bones": 52,
+  "size": [
+    0.94,
+    3.78,
+    1.91
+  ],
+  "min": [
+    -0.47,
+    -1.94,
+    0.0
+  ],
+  "max": [
+    0.47,
+    1.84,
+    1.92
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.6,
+      "loop": false,
+      "hit": 1.2
+    },
+    "defend": {
+      "seconds": 2.267,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.6
+      ]
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

@@ -8,6 +8,8 @@ import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { dedup, prune, resample, weld, compactPrimitive, textureCompress, meshopt } from '@gltf-transform/functions';
 import { MeshoptEncoder, MeshoptDecoder, MeshoptSimplifier } from 'meshoptimizer';
 import sharp from 'sharp';
+import { paint } from './paint.mjs';
+import { fill } from './fill.mjs';
 
 // ---- a model in motion: where every point lies at chosen moments of its clips. The plain simplifier only knows the rest pose, where a tail
 // or a tentacle is a straight tube that needs hardly any triangles; once it bends, they show as hard flat shards.
@@ -113,6 +115,6 @@ for (const s of todo) for (const [most, quality] of STEPS) {
     meshopt({ encoder: MeshoptEncoder, level: 'high' }), // high: directions in the compact form, half the size
   );
   const out = await io.writeBinary(doc); if (out.length > LIMIT && most !== STEPS.at(-1)[0]) continue;
-  fs.writeFileSync(file(s, '_web.glb'), out); await far(file(s, '_web.glb'));
+  fs.writeFileSync(file(s, '_web.glb'), out); await far(file(s, '_web.glb')); await fill(s, quality); await paint(s); // then the gaps of its picture are filled and its surface is painted
   console.log(s, (age && fs.statSync(file(s, '.glb')).size / 1e6).toFixed(1), 'MB ->', (out.length / 1e6).toFixed(1), 'MB,', Math.round(count()), 'triangles'); break;
 }

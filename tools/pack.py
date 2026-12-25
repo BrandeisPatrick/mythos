@@ -1,6 +1,8 @@
 """Collect every monster into assets/monsters/index.json, by deck and level, with small card pictures for the web.
-Run after building monsters: node tools/web.mjs && node tools/measure.mjs && /opt/blender-venv/bin/python tools/pack.py   (pack.py faces: only the small pictures of the start page)"""
+Run after building monsters: node tools/web.mjs && node tools/measure.mjs && /opt/blender-venv/bin/python tools/pack.py   (pack.py faces: only the small pictures of the start page;
+pack.py <slug> ...: new pictures only for these and for those without one, which takes seconds)"""
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -8,7 +10,9 @@ from PIL import Image
 
 root = Path(__file__).resolve().parent.parent / 'assets' / 'monsters'
 decks = ['Dragon', 'Magician', 'Fish', 'Tech', 'Sports', 'Myth', 'Undead', 'Garden', 'Dino', 'Shadow',
-         'Candy', 'Clockwork', 'Arcade', 'Racer', 'Band', 'Western']
+         'Candy', 'Clockwork', 'Arcade', 'Pixel', 'Racer', 'Topology', 'Trooper', 'Starship', 'Bird', 'Puppy', 'Egypt', 'Norse', 'Band', 'Western']
+REST = set((Path(__file__).parent / 'rest.txt').read_text().split())  # monsters that no longer play: a better one has taken their place (the files stay)
+FULL = int(os.environ.get('FULL', 6))  # a deck joins the game with this many monsters, small, medium and boss among them
 
 
 def faces(cards):
@@ -25,6 +29,7 @@ def faces(cards):
 if sys.argv[1:] == ['faces']:  # only these, from the finished list
     faces(json.loads((root / 'index.json').read_text()))
     sys.exit()
+ONLY, had = set(sys.argv[1:]), {c['slug']: c for c in json.loads((root / 'index.json').read_text())} if (root / 'index.json').exists() else {}
 cards = []
 look = json.loads((root / 'measure.json').read_text()) if (root / 'measure.json').exists() else {}
 
@@ -50,8 +55,13 @@ for d in sorted(p for p in root.iterdir() if p.is_dir() and not p.name.startswit
     if not f.exists():
         continue
     c = json.loads(f.read_text())
+    c['deck'] = {'Shark': 'Fish', 'Cake': 'Candy', 'Plant': 'Garden', 'Greek': 'Myth', 'Yokai': 'Shadow'}.get(c.get('deck'), c.get('deck'))  # the new name of the idea, the old key of the deck
+    if d.name in REST:
+        continue
     art = d / c['art']
-    if art.exists():
+    if ONLY and d.name not in ONLY and d.name in had and (d / f'{d.name}_card.webp').exists():
+        c.update({k: had[d.name][k] for k in ('card', 'near') if k in had[d.name]})
+    elif art.exists():
         im = Image.open(art).convert('RGBA')
         im = im.crop(im.getchannel('A').point(lambda a: 255 if a > 24 else 0).getbbox())
         im.thumbnail((640, 640), Image.LANCZOS)
@@ -73,6 +83,11 @@ for d in sorted(p for p in root.iterdir() if p.is_dir() and not p.name.startswit
     cards.append(c)
 for c in cards:
     if c.get('role') == 'fusion': c['extra'] = True  # waits beside the deck, see Duel.fuse in game/rules.js
+for d in decks:
+    own = [c for c in cards if c['deck'] == d and not c.get('extra')]
+    if own and (len(own) < FULL or not all(any(a <= c['level'] <= b for c in own) for a, b in ((1, 4), (5, 6), (7, 12)))):
+        print('not complete yet, left out:', d, len(own))
+        cards = [c for c in cards if c['deck'] != d]
 cards.sort(key=lambda c: (decks.index(c['deck']), c['level'], c['atk']))
 board = root.parent / 'board'
 for f in sorted(board.glob('*.png')) if board.exists() else []:

@@ -10,8 +10,8 @@ Newest word of the project owner (25 December). It stands above BRIEFS.md wherev
 `brush.py` paints design into the texture, pixel by pixel, with relief: `part.brush(fn)`. Read its head and `examples/brush_demo.py`; `examples/brush.webp`
 shows four plain bodies of 5,600 triangles together, all the rest is painted. This is the way to detail from now on.
 
-Measured on all 145 monsters: the typical one has 367 loose pieces, 265 of them tiny, which eat half of the triangles for a fifth of the surface, and cut its texture into thousands of snippets, so that one pixel is 10 mm wide. The best ones
-(domelet, pipraptor, tricerion, spinarok) have about 70 pieces and 3 mm a pixel. So fewer pieces also means sharper paint.
+Measured on all 145 monsters: the typical one has 367 loose pieces, 265 of them tiny, which eat half of the triangles for a fifth of the surface, and cut its texture into thousands of snippets, so that one pixel is 9 mm wide. The best ones
+(domelet, pipraptor, tricerion, spinarok) have about 70 pieces, the first two 3 mm a pixel. Every monster we have is judged in `decks/_REVIEW.md` (read the part on your deck); how to reach the look, with sources and a proposal for each deck: `decks/_LOOK.md`. So fewer pieces also means sharper paint.
 
 1. **Shapes:** 1 to 3 big forms make the outline, 5 to 9 middle forms, at most 20 small parts. A row of teeth, the claws of a foot, a string of beads count as one: join them into one part. Hard limit: **80 loose pieces, a boss 120**. Nothing smaller than 4 percent of the
    height is its own geometry, except eyes, teeth and claws. Geometry only where it changes the outline; scales, small folds, rivets, gold trims are painted. Rounded edges, `soft=1`.
@@ -22,6 +22,8 @@ Measured on all 145 monsters: the typical one has 367 loose pieces, 265 of them 
 5. **Rest:** whole parts stay calm (thighs, upper arms, belly, back of a cape), 60 to 70 percent of the surface, not a little everywhere. The strongest colour and the strongest contrast of light and dark stand at one place, the head or the chest, on at most a tenth of the surface.
 6. **Colour:** 60 percent the deck's main colour, 30 its second, 10 accent. Look at the picture in grey: head and body must differ.
 7. **Materials:** three on a monster: matt things matt, metal clearly shiny, at most one glossy thing besides the eyes. The game lays fine grain over them by itself (game/surface.js), so paint no noise.
+   A part with `.brush(fn)` stays plain (shine of its material, no grain). To choose: `part.tile('fur')`, `part.tile('lacquer', plain=True)` for glaze and porcelain, `part.tile('plain')`; tiles: weave brocade leather scales hide hammered brushed bone stone lacquer skin hair bark veins crystal fur.
+   Files built before 06:00 of 25 December: run `node tools/paint.mjs` once (no names = all unpainted).
 8. **No fields of equal dots or holes, no fine stripes of high contrast:** they flicker when small and make some players unwell. Spots and pores differ in size at least 1 to 3 and cover at most a tenth.
 9. **Rank:** small = body, the family's pattern, the sign. Medium = and a second material. Boss = and one unique big form and one light. The boss obeys the deck's rule too.
 10. **Real knowledge first.** Look up how the real thing is built (the species, the cake, the breed, the ship), take its three most telling features and exaggerate them.
@@ -40,6 +42,8 @@ Put the shared parts and painters into one file, `blender/decks/<deck>.py`, and 
 
 ## The decks
 
+Place, colour, graveyard, cards and way of playing of the new ones: `decks/_WORLD.md`.
+
 | Deck | One idea |
 | --- | --- |
 | Dragon | Dragons and the warriors who wear their dragon: each warrior carries the scales, horns and colours of one dragon, and the fused boss joins the pair (rider and dragon grown into one). Crimson |
@@ -51,7 +55,7 @@ Put the shared parts and painters into one file, `blender/decks/<deck>.py`, and 
 | **Trooper** | Armoured infantry of a far future: heavy round plates, short capes, big guns, a landing capsule, a walking fortress as boss. Grim and heroic. Olive and bone with one signal yellow |
 | **Bird** | One bird species each, wings that really fold: kingfisher, owl, secretary bird, shoebill, peacock, cassowary, eagle; the boss a giant condor. Feather rows painted. Sky blue and white |
 | **Starship** | One fleet of living spaceships, from drone to flagship, with one hull line, one engine shape, one kind of window. Pearl white with orange |
-| Racer | One racing team: every car another class (kart, rally, formula, muscle, truck, dragster), one livery, wheels as limbs. Racing red |
+| Racer | One racing team: every car another class (kart, rally, formula, muscle, truck, dragster), one livery, wheels as limbs. Acid lime `#c6e61e` with black and white; red only as a small accent (Dragon is the red deck) |
 | **Puppy** | One dog breed each, brave little guardians and their grown leaders: corgi, shiba, dachshund, border collie, bulldog, husky, great dane; painted coats and collars. Warm cream and red collar |
 | Garden, as **Plant** | One plant species each, the body grown from its own leaves and flower: sunflower, venus flytrap, cactus, lotus, mushroom, pumpkin, bamboo; the boss an old tree. Leaf green |
 | Myth, as **Greek** | Gods and beasts of Greece as living statues: marble with painted gold joints, olive and laurel. Honey gold and marble |
