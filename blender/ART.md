@@ -68,6 +68,12 @@ Reviewers accept from 7 out of 10; 5 and 6 come back with three changes, below 5
 
 Monster files: `assets/monsters/<slug>/<slug>.glb` (clips `idle attack defend summon`; times of the hit in the `.json`). Pictures of all monsters: `<slug>_card.webp`.
 
+### Not finished (25 December)
+The scene in the source and in the rows below is newer than the picture in `assets/spells`; the picture is still the old one. Render with `art.py <name>`, look at it, then replace it.
+- Tried small and good: `mend` (the head of Quarrix must show inside the heart), `burn`, `field_arcade`, `way_garden`; `sign_garden` waits for the new Mantissa.
+- Changed since the last trial, so try small first: `smite`, `way_dino`, `way_fish`, `way_candy` and `sign_tech` (Ronix, Kaizuro and Tyrannode are black now, the shipped `sign_tech` shows the white ones), `way_dragon` (new Cindermaw).
+- `dusk` is a trial of 350 x 400 brought to full size: render it once in full.
+
 ### Ordinary spells and traps — `art_spells.py`
 | file | card and effect | scene |
 |---|---|---|
@@ -82,7 +88,7 @@ Monster files: `assets/monsters/<slug>/<slug>.glb` (clips `idle attack defend su
 | mirror | Vengeful Mirror (trap): the attacker is destroyed | magenta. Shizuren lunges at the glass; the reflection is already outside and strikes first. The real one dark, the reflection pure magenta (do not water this down) |
 | pit | Maw of the Deep (trap): a summoned monster is destroyed | deep blue with one warm lamp. The summoning light is the BAIT: the glowing ring under the newcomer is the lantern on Lanternmaw's forehead, the teeth already come through the floor all round. The victim is Vectorion, proud, wings spread, not yet looking down |
 | deny | Severed Word (trap): the rival's card is stopped | wine red. The word is a strip of light with signs (never letters); Kasaguro's dark blade has gone through it, the half behind the cut is ash already and crumbles |
-| dusk | Curtain of Dusk: one monster turns face down | the last yellow of the sunset below, and a heavy evening-blue cloth with one gold seam comes down over a great figure; we know him only by his outline |
+| dusk | Curtain of Dusk: one monster turns face down | sunset behind, and a heavy evening-blue cloth with a gold hem comes down over a great king (Hollowmere); only his feet and his sword still show. The cloth is a real simulation (`drape()`): it must have fallen far enough, or it is only a scarf |
 | bolt | Storm Needle: destroys one card behind the monsters | storm blue. One needle of lightning, thin and white, through one card on a stone table; the cracks run out from the hole. Nothing else happens: gale sweeps, this one stabs |
 
 ### Signature spells — `art_signs.py`
@@ -135,6 +141,6 @@ Monster files: `assets/monsters/<slug>/<slug>.glb` (clips `idle attack defend su
 | way_garden | Blood Thorns: life from the rival | show who pays: at one end the thorns have drained a grey, empty knight's shield, at the other the flower opens blood red, a red stream runs over from one to the other; the medal in the middle. Few brambles, thick ones |
 | way_dino | Crushing Advance: +200, through defenders | Tricerion comes straight at us, head down, the medal before his muzzle like a ram; the two halves of the shield that stood in the way fly past left and right |
 | way_shadow | Veiled Blade: turning up destroys one | the blade has struck: Corvaine closes the fan before his face, a hair-thin cut of light runs through the medal, the upper part has slipped a finger's width |
-| way_candy | Honeyed Chains: attackers −500 | honey runs over the medal and hardens into chains; Ronix, all white, hangs in them in the middle of his lunge and does not come through. White on rose, so that he reads small |
+| way_candy | Honeyed Chains: attackers −500 | honey runs over the medal and hardens into chains; Ronix hangs in them in the middle of his lunge and does not come through. He is black now: keep the place behind him pale rose, so that he reads small |
 | way_clockwork | Gathering Hour: +600 for those who wait | the medal is a flywheel; Pistonne crouches behind it, spring pressed tight, the hand just before twelve |
 | way_arcade | Twice Risen: two lives each | the emblem is a heart already, no other hearts: large and from the front, one half grey and falling apart, the other lit; Blockard stands behind it and presses the two together with both hands |
