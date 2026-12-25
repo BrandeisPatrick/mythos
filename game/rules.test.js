@@ -337,3 +337,8 @@ test('a rival that knows fewer tricks leaves the others in its hand', () => {
   assert.deepEqual([...kinds(2)].filter((k) => !['way', 'field', 'burn'].includes(k)), []);
   assert.ok(kinds(TRICKS.length).size > 5);
 });
+
+test('pages with different cards are different versions', async () => {
+  const net = await import('./net.js'), a = net.mark([['a', 1800]]), b = net.mark([['a', 1900]]), c = net.mark([['a', 1800]]);
+  assert.notEqual(a, b); assert.equal(a, c); assert.match(a, /^\d+-[0-9a-z]+$/);
+});
