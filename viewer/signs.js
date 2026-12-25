@@ -21,13 +21,15 @@ const WAY = {
   Topology: 'atk+# | atk+# "per neighbour"', Trooper: '"Next one" | "The next one drops in"', Bird: '"Fly past" | "Small ones fly past"', Starship: '"Rival"! heart-#! | "Rival"! heart-#! "per resting monster"!', Puppy: '"+1 friend" | "A friend comes along"',
   Egypt: '"Rival"! heart-#! | "Rival"! heart-#! "per fallen"!', Norse: 'atk+# | atk+# "per 1000 life lost"', Puppet: '"Turn one"! | "Turn a rival monster"!',
 };
+const MAKE = { Hero: '"Change" | "Change form"' };
+SIGN.Hero = '"Get up" | "A hero gets up" atk+# "per fallen form"'; WAY.Hero = '"+1 change" | "A change each turn"';
 SIGN.Pixel = SIGN.Arcade; WAY.Pixel = WAY.Arcade;
 const node = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 
 // The same as plain pieces, for painting them on the cards of the 3D table: [{ word | sign, text, them }].
 const cutUp = (line, n) => [...line.matchAll(TOKEN)].map(([, words, sign, tail, mark]) => ({ sign, text: (words ?? tail).replace('#', n).replace(/-(?=\d)/, '−'), them: !!mark }));
 export const pieces = (s, deck) => cutUp(lineOf(s, deck).split('|')[0], s.n), monsterPieces = (slug) => { const f = effectSign(slug); return f ? cutUp(f.line, f.n) : []; };
-const TOKEN = /(?:"([^"]+)"|([a-z]+)([^\s!]*))(!?)/g, lineOf = (s, deck) => s.kind === 'way' ? WAY[deck] : s.kind === 'sign' ? SIGN[deck] : SAY[s.kind];
+const TOKEN = /(?:"([^"]+)"|([a-z]+)([^\s!]*))(!?)/g, lineOf = (s, deck) => s.kind === 'way' ? WAY[deck] : s.kind === 'sign' ? SIGN[deck] : s.kind === 'make' ? MAKE[deck] : SAY[s.kind];
 
 // A row of them. say: the sentence it stands for.
 export function signs(line, n = '', say = '') {
