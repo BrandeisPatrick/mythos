@@ -16,4 +16,5 @@ export const old = named.filter((slug) => slug && !playing.has(slug) && !WAIT[sl
 const values = Object.fromEntries(read('tools/values.txt').split('\n').map((l) => l.split(' ')).map(([slug, ...n]) => [slug, n.slice(0, 3).map(Number)]));
 export const guests = Object.entries(WAIT).filter(([slug]) => !playing.has(slug)).map(([slug, line]) => { const [deck, role, ...needs] = line.split(' '), [level, atk, defense] = values[slug]; return { slug, name: slug, deck, role, level, atk, defense, attribute: 'LIGHT', type: deck, lore: '', ...(['form', 'recipe', 'fusion'].includes(role) ? { extra: true } : {}), ...(needs.length ? { needs } : {}) }; });
 // The decks as they will be: where new ones wait, those they replace have left, except a fused one.
-export const soon = [...all.filter((c) => c.extra || !guests.some((g) => g.deck === c.deck)), ...guests];
+const rest = new Set(read('tools/rest.txt').split(/\s+/));
+export const soon = [...all.filter((c) => !rest.has(c.slug) && (c.extra || !guests.some((g) => g.deck === c.deck))).map((c) => { const [level, atk, defense] = values[c.slug] ?? [c.level, c.atk, c.defense]; return { ...c, level, atk, defense }; }), ...guests]; // with the numbers of tools/values.txt, also before they are packed

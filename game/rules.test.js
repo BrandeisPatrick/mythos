@@ -4,7 +4,8 @@ import { Duel, buildDeck, think, reply, spellOf, RULES, STYLES, SPELLS, TRICKS }
 
 const cards = [
   { slug: 'small', level: 4, atk: 1800, defense: 1300 }, { slug: 'mid', level: 6, atk: 2400, defense: 2000 },
-  { slug: 'boss', level: 8, atk: 2900, defense: 2300 }, { slug: 'wall', level: 4, atk: 800, defense: 2100 }];
+  { slug: 'boss', level: 8, atk: 2900, defense: 2300 }, { slug: 'wall', level: 4, atk: 800, defense: 2100 },
+  { slug: 'kaivorn', level: 4, atk: 1700, defense: 1100 }, { slug: 'shenlao', level: 6, atk: 2300, defense: 2000 }];
 let n = 1000; const kindsOf = (ev) => ev.map((e) => e.e);
 const mon = (slug, o = {}) => ({ id: ++n, slug, pos: 'atk', hidden: false, attacked: false, turned: false, plus: 0, ...o });
 const inHand = (slug) => ({ id: ++n, type: 'monster', slug }), spell = (kind) => ({ id: ++n, type: 'spell', kind });
@@ -132,15 +133,15 @@ test('the pit takes a strong new monster, not a weak or a hidden one', () => {
   const ev = d.summon(b.id); assert.equal(ev.at(-1).why, 'trap'); assert.equal(d.foe.back[0], null); assert.equal(d.me.field.filter(Boolean).length, 1);
 });
 test('a deck has its power only while its own spell lies on the table', () => {
-  const d = duel(), c = spell('way'), boss = inHand('boss'), g = spell('gale'); d.me.style = 'Dragon'; d.me.hand = [c, boss, spell('way')]; assert.equal(d.cost(boss), 2);
-  d.play(c.id); assert.equal(d.cost(boss), 1); assert.equal(d.on(0), true); assert.equal(d.canPlay(d.me.hand[1]), false); d.finish(); d.me.hand = [g]; d.play(g.id); d.finish(); assert.equal(d.cost(boss), 2); assert.equal(d.canPlay(d.me.hand[1]), true);
+  const d = duel(), c = spell('way'), boss = inHand('shenlao'), g = spell('gale'); d.me.style = 'Dragon'; d.me.field[0] = mon('kaivorn'); d.me.hand = [c, boss, spell('way')]; assert.equal(d.cost(boss), 1);
+  d.play(c.id); assert.equal(d.cost(boss), 0); assert.equal(d.on(0), true); assert.equal(d.canPlay(d.me.hand[1]), false); d.finish(); d.me.hand = [g]; d.play(g.id); d.finish(); assert.equal(d.cost(boss), 1); assert.equal(d.canPlay(d.me.hand[1]), true);
 });
 test('the opening hand always holds the deck\u2019s own spell', () => {
   for (let i = 0; i < 40; i++) { const l = buildDeck(cards, 'Fish'), d = new Duel(cards, l, l, i, ['Fish', 'Fish']); for (const p of d.side) { assert.ok(p.hand.some((c) => c.kind === 'way')); assert.equal(p.hand.length, 5 + d.side.indexOf(p)); } }
 });
-test('Dragon: two-tribute monsters cost one', () => {
-  const d = styled('Dragon'), boss = inHand('boss'); d.me.hand = [boss]; d.me.field[0] = mon('small'); assert.equal(d.canSummon(boss), true);
-  d.summon(boss.id, { tributes: [0] }); assert.equal(d.me.field.filter(Boolean)[0].slug, 'boss');
+test('Dragon: beside its own rider a dragon needs no tribute', () => {
+  const d = styled('Dragon'), c = inHand('shenlao'); d.me.hand = [c]; d.me.field[0] = mon('small'); assert.equal(d.cost(c), 1); d.me.field[0] = mon('kaivorn', { hidden: true }); assert.equal(d.cost(c), 1); d.me.field[0].hidden = false; assert.equal(d.cost(c), 0);
+  d.summon(c.id); assert.equal(d.me.field.filter(Boolean).length, 2); assert.equal(d.cost(inHand('boss')), 2);
 });
 test('Magician: spells leave runes, runes strengthen; the constellation puts half of them out and has a limit', () => {
   const d = styled('Magician'), s = [spell('burn'), spell('burn'), spell('sign')], n = STYLES.Magician.n; d.me.field[0] = mon('small'); d.me.hand = [...s];
@@ -194,8 +195,8 @@ test('a monster goes to the chosen zone, never onto a taken one', () => {
 });
 // ---- the signature cards
 const sign = (way, set) => { const d = styled(way), c = spell('sign'); d.me.hand = [c]; set?.(d); return { d, c, n: STYLES[way].sign.n, play: (z) => d.do({ a: 'play', id: c.id, z }) }; };
-test('Dragon: one more summon, but no giant', () => {
-  const { d, c } = sign('Dragon'), [a, b, g] = ['small', 'small', 'boss'].map(inHand); d.me.hand = [c, a, b, g]; d.summon(a.id); d.play(c.id); assert.equal(d.canSummon(g), false); d.summon(b.id); assert.equal(d.me.field.filter(Boolean).length, 2); d.me.hand = [inHand('small')]; assert.equal(d.canSummon(d.me.hand[0]), false);
+test('Dragon: the call brings the dragon of an open rider out of the deck', () => {
+  const { d, c } = sign('Dragon'); d.me.hand = [c]; d.me.deck.push(inHand('shenlao')); assert.equal(d.canPlay(c), false); d.me.field[2] = mon('kaivorn'); const n = d.me.deck.length; d.play(c.id); assert.ok(d.me.field.some((m) => m?.slug === 'shenlao')); assert.equal(d.me.deck.length, n - 1); assert.equal(d.me.summoned, false);
 });
 test('Fish: the strongest goes back to the hand', () => {
   const { d, c, play } = sign('Fish'); assert.equal(d.canPlay(c), false); d.foe.field[0] = mon('small'); d.foe.field[1] = mon('boss'); const id = d.foe.field[1].id, ev = play(); assert.equal(ev.at(-1).why, 'return'); assert.deepEqual(d.foe.hand, [{ type: 'monster', slug: 'boss', id }]); assert.equal(d.foe.grave.length, 0); assert.ok(d.foe.field[0]);
@@ -462,7 +463,7 @@ test('moves that are wrong, or come out of turn, are refused and change nothing'
 });
 
 test('a rival that knows fewer tricks seldom plays the others: only before it would throw them away', () => {
-  const kinds = (k) => { const seen = {}; for (let s = 0; s < 12; s++) { const d = new Duel(cards, buildDeck(cards.slice(0, 3), 'Dragon'), buildDeck(cards.slice(0, 3), 'Fish'), s, ['Dragon', 'Fish']); d.begin(); for (let i = 0; d.winner === null && i < 900; i++) { const f = think(d, k), ev = f ? f() : d.finish(); for (const e of ev) if (e.e === 'spell' && !e.from && e.kind !== 'way') seen[e.kind] = (seen[e.kind] ?? 0) + 1; } } return seen; }, sum = (o) => Object.values(o).reduce((a, x) => a + x, 0), none = kinds(0), every = kinds(TRICKS.length);
+  const kinds = (k) => { const seen = {}; for (let s = 0; s < 12; s++) { const d = new Duel(cards, buildDeck(cards.slice(0, 3), 'Candy'), buildDeck(cards.slice(0, 3), 'Fish'), s, ['Candy', 'Fish']); d.begin(); for (let i = 0; d.winner === null && i < 900; i++) { const f = think(d, k), ev = f ? f() : d.finish(); for (const e of ev) if (e.e === 'spell' && !e.from && e.kind !== 'way') seen[e.kind] = (seen[e.kind] ?? 0) + 1; } } return seen; }, sum = (o) => Object.values(o).reduce((a, x) => a + x, 0), none = kinds(0), every = kinds(TRICKS.length);
   assert.equal(none.sign, undefined); assert.ok(sum(none) < 0.7 * sum(every), `${sum(none)} against ${sum(every)}`); assert.ok(Object.keys(every).length > 5);
 });
 
