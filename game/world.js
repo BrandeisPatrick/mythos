@@ -554,6 +554,14 @@ export function createWorld(canvas) {
     aim(first); setTimeout(() => { if (mode === 'show') keep([star.slug]); }, 1500);
   }
   // Frees every monster but these and those that are in the picture.
+  // Fetches models ahead, one after the other, in the order given; a new list replaces what has not begun. only: also stops what is under way and not in the list.
+  let queue = [], pulling = false;
+  function preload(cards, only) {
+    queue = [...cards]; if (only) for (const [k, p] of files) if (!p.done && !cards.some((c) => c.slug === k) && !field.flat().some((s) => s?.info?.slug === k)) forget(k);
+const each = cards.map((c) => new Promise((ok) => { const look = () => { const p = files.get(c.slug); if (p) p.then(ok, ok); else if (queue.includes(c)) setTimeout(look, 150); else ok(); }; look(); }));
+    pull(); return { first: each[0] ?? Promise.resolve(), all: Promise.all(each) };
+  }
+  async function pull() { if (pulling) return; pulling = true; while (queue.length) { const c = queue.shift(); if (!files.has(c.slug) || !files.get(c.slug).done) await file(c).catch(() => {}); } pulling = false; }
   let kept = null; // whoever else is still turning to ash goes when it is over, see leave()
   function keep(slugs) { kept = new Set(slugs); const stay = new Set([...slugs, ...field.flat().map((s) => s?.info?.slug), ...[...going].map((m) => m.card.slug)]); for (const k of [...files.keys()]) if (!stay.has(k)) forget(k); }
   function reset() { table++; seals.clear(); home(true); }
@@ -790,7 +798,7 @@ export function createWorld(canvas) {
   resize();
   return {
     sync, keep, setGround, fight, present, triumph, cast, fuse, seal, power, resize, home, reset, show, step,
-    preload: (cards) => cards.reduce((q, c) => q.then(() => file(c)).catch(() => {}), Promise.resolve()),
+    preload,
     // Where a zone is on the screen: [left, top, width, height].
     rect(p, z, behindRow = false) { const s = PILES.includes(z) ? home0(p, z) : spot(p, z, behindRow), w = CARD[0] / 2 + 0.25, h = CARD[1] / 2 + 0.1, q = [[-w, -h], [w, -h], [-w, h], [w, h]].map(([x, y]) => project(V(s.x + x, 0, s.z + y))), x = q.map((a) => a[0]), y = q.map((a) => a[1]); return [Math.min(...x), Math.min(...y), Math.max(...x) - Math.min(...x), Math.max(...y) - Math.min(...y)]; },
     head(p, z) { const s = field[p][z]; return s?.m ? project(V(s.at.x, s.m.tall, s.at.z)) : null; },
