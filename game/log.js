@@ -74,7 +74,7 @@ export function createLog(ctx) {
     const t = o.k === 'life' || (o.k === 'atk' && !o.no) ? signed(o.n) : o.k === 'seal' ? `${o.n}/${o.of}` : o.k === 'rune' ? o.n : o.c ? (o.c.slug ? short(ctx.d.cards[o.c.slug]) : name(o.p, o.c)) : o.say ?? ''; if (t !== '') e.append(el('span', '', t)); return e;
   }
   function line(r) {
-    const e = el('li', r.t === 'turn' ? 'turn' : r.p === ctx.me ? 'us' : 'them'); e.style.setProperty('--f', DECK[ctx.names[r.p]][0]);
+    const e = el('li', r.t === 'turn' ? 'turn' : r.p === ctx.me ? 'us' : 'them'); e.style.setProperty('--f', DECK[ctx.names[r.p]][0]); e.style.setProperty('--ft', DECK[ctx.names[r.p]][1]);
     const say = el('span', 'off', sentence(r)), chips = el('div', 'chips'); chips.append(...r.out.map(chip));
     if (r.t === 'turn') { e.append(el('b', '', r.n), el('span', 'whose', who(r.p)), chips, say); return e; }
     if (r.t === 'win') { e.classList.add('win'); e.append(el('b', '', r.p === ctx.me ? 'Victory' : 'Defeat'), say); return e; }
