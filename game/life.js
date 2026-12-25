@@ -41,7 +41,7 @@ export function quicken(root, info) {
     if (SHIFT[v.do]) { patch(o.material = o.material.clone(), v.do, { uAmp: { value: v.amp ?? 0.1 } }, SHIFT[v.do]); o.frustumCulled = false; }
     else if (v.do === 'pulse') patch(o.material = o.material.clone(), 'pulse', { uAmp: { value: v.amp ?? 0.3 }, uRate: { value: v.speed ?? 1.5 } }, '', { head: 'uniform float uAmp, uRate;', end: 'outgoingLight *= 1. + uAmp * sin(uTime * uRate - length(vAt.xz) * .22 + vAt.y * .35);' });
     else if (v.do === 'turn' || v.do === 'swing') { // about a point and an axis, given as Blender counts: x, y away, z up
-      const [x, y, z] = v.at, [i, j, k] = v.axis, pivot = new THREE.Group(); pivot.position.set(x, z, -y); root.add(pivot); pivot.updateMatrixWorld(true); pivot.attach(o); turns.push({ pivot, axis: new THREE.Vector3(i, k, -j).normalize(), ...v });
+      const [x, y, z] = v.at, [i, j, k] = v.axis, pivot = new THREE.Group(); pivot.position.set(x, z, -y); root.add(pivot); pivot.updateMatrixWorld(true); pivot.attach(o); turns.push({ ...v, pivot, axis: new THREE.Vector3(i, k, -j).normalize() });
     } else if (v.do === 'flame') {
       o.material = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { uTime: time, uHaze: haze, uCol: col(v.col), uHot: col(v.hot ?? '#fff0c0') },
         vertexShader: `uniform float uTime; varying vec3 vAt; varying vec4 f; void main(){ float s = floor(uv.x), a = uv.x * 6.2832, v = uv.y; vec4 at = modelMatrix * vec4(position, 1.);
