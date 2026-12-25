@@ -9,45 +9,36 @@ m = Pixel('gelbit', 'Gelbit, Keeper of the Save Point', attribute='WATER', type=
           lore='It swallowed the last saved game of a world that was about to end, and has guarded it ever since. Whoever cuts it to pieces only makes it load again.')
 m.bone('root', (0, 0, 0), (0, 0, .2))
 m.bone('hips', (0, 0, .02), (0, 0, .5), 'root')
-m.bone('crown', (0, 0, 1.2), (0, 0, 1.4), 'hips')
+m.bone('crown', (0, 0, 1.3), (0, 0, 1.5), 'hips')
 
-v = Vox().ball((0, 0, 2.2), (6.6, 5.6, 7.6), 'c', 2.7, lambda x, y, z: z >= 0)
-v.ball((0, 0, 0), (7.6, 6.6, 1.3), 'd', 2.6, lambda x, y, z: z == 0)
-v.swap('d', lambda x, y, z: z == 0 or z == 1 and (x * 3 + y * 5) % 4 < 2)
-for x, y, z in ((-5, -3, 2), (5, -3, 3), (-6, 2, 3), (6, 1, 2), (3, 5, 2), (-3, 5, 3), (0, 5, 2)):      # drops that run down
-    for k in range(z + 1):
-        if (x, y, k) in v.c:
-            v.c[x, y, k] = 'd'
-# the face lies on one flat front: two slanted eyes in black sockets, a wide mouth with two teeth
-v.slab('front', ['..ccccc..', 'ccccccccc', 'ccccccccc', 'ccccccccc', 'ccccccccc', 'ccccccccc', 'ccccccccc', 'ccccccccc'], (-4, 8), (-5, -3))
-v.draw('front', ['kk.....kk',
-                 'kkk...kkk',
-                 'kek...kek',
-                 'kek...kek',
-                 '.........',
-                 '.kkkkkkk.',
-                 '..kkkkk..'], at=(-4, 7))
+v = Vox().ball((0, 0, 3), (7.4, 6.4, 9.6), 'c', 2.7, lambda x, y, z: z >= 0)
+v.ball((0, 0, 0), (8.6, 7.6, 1.6), 'd', 2.6, lambda x, y, z: z == 0)
+v.swap('d', lambda x, y, z: z <= 1)
+for x, y, z in ((-6, -4, 3), (6, -3, 4), (-7, 2, 4), (7, 1, 3), (-7, -1, 2), (7, -2, 2), (4, 6, 3), (-4, 6, 4), (-5, 5, 2), (5, 5, 5)):     # drops that ran down
+    v.swap('d', lambda i, j, k: i == x and j == y and k <= z)
+# the face lies on one flat front, a picture of squares: slanted eyes in black sockets, a wide mouth with two teeth
+v.box((-5, 5), (-6, -4), (2, 10), 'c')
+v.draw('front', ['kk.......kk',
+                 'kkkk...kkkk',
+                 'kkee...eekk',
+                 'kkee...eekk',
+                 'kkkk...kkkk',
+                 '...........',
+                 '.kkkkkkkkk.',
+                 '.kwkkkkkwk.',
+                 '...kkkkk...'], at=(-5, 10))
 # the saved game: a lit block behind a black frame, in the back, with the sign of the family
-v.slab('back', ['ccccccc'] * 6, (3, 7), (4, 5))
-v.draw('back', ['kkkkk',
-                'kaaak',
-                'kaaak',
-                'kaaak',
-                'kkkkk'], at=(2, 7))
-m.part('body', v, 'hips', chunks=42)
-m.ink('body', 'front', ['ww......', 'ww......'], at=(-3, 5), x='#fff0f8')
-m.ink('body', 'front', ['ww......', 'ww......'], at=(3, 5), x='#fff0f8')
-m.ink('body', 'front', ['.www................www.', '.www................www.', '.www................www.', '..w..................w..'], at=(-3, 2), lift=.008)
-m.sign('body', 'back', (0, 5))
-gloss = ['..wwwwwwww', '.wwwwwwwww', 'wwww......', 'www.......', 'ww........', 'ww........', '..........', 'ww........', 'ww........']
-m.ink('body', 'top', gloss, at=(-3, 1))
+v.box((-3, 3), (4, 6), (3, 9), 'k').draw('back', ['.......', '.aaaaa.', '.aaaaa.', '.aaaaa.', '.aaaaa.', '.aaaaa.', '.......'], at=(3, 9))
+m.part('body', v, 'hips', chunks=30)
+for x in (-3, 2):
+    m.ink('body', 'front', ['xxx.....', 'xxx.....', 'xxx.....'], at=(x, 8), x='#fff4fa')
+m.ink('body', 'back', [''.join(ch * 2 for ch in r).replace('a', 'w') for r in SIGN for _ in (0, 1)], at=(1.5, 7.5), lift=.006)
 
 top = max(z for x, y, z in v.c)
-crown = Vox().slab('front', ['a.a.a', 'aaaaa'], (-2, top + 2), (-1, -1)).slab('front', ['a.a.a', 'aaaaa'], (-2, top + 2), (1, 1))
-crown.box((-2, 2), 0, top + 1, 'a').cut(lambda x, y, z: abs(x) < 2 and y == 0)
-crown.c[0, -1, top + 2] = 'w'
-m.part('crown', crown, 'crown', chunks=5)
-for i, (x, y, z, o) in enumerate(((-7, 0, 4, (-.36, -.05, .30)), (7, -1, 5, (.38, 0, .26)), (7, 1, 3, (.55, .2, -.05)), (-7, 2, 3, (-.6, .22, .02)))):
+crown = Vox().slab('front', ['a.a.a', 'aaaaa'], (-2, top + 2), (-2, 2)).cut(lambda x, y, z: abs(x) < 2 and abs(y) < 2 or z == top + 2 and y in (-1, 1))
+crown.box(0, -2, (top + 2, top + 3), 'w')
+m.part('crown', crown, 'crown', chunks=3)
+for i, (x, y, z, o) in enumerate(((-8, 0, 5, (-.3, 0, .3)), (8, -1, 6, (.3, 0, .3)), (8, 1, 3, (.5, .2, .1)), (-8, 2, 4, (-.5, .2, 0)))):
     m.loose(f'bit{i}', Vox({(x, y, z): 'cadc'[i]}), 'hips', o)
 
 m.bone('fx_ring', (0, -2.5, .06), (0, -2.5, .4), 'root')
@@ -65,7 +56,7 @@ sq = lambda x, z: (x, z, x)                                             # the bo
 wob = {'crown': dict(loc=(0, 0, -.02))}
 m.clip('idle', 72, {18: {'hips': dict(scale=sq(1.035, .95)), 'crown': dict(loc=(0, 0, -.03), rot=(3, 0, 0))},
                     54: {'hips': dict(scale=sq(.975, 1.045)), 'crown': dict(loc=(0, 0, .03), rot=(-2, 0, 0))},
-                    **{36: {f'bit{i}': dict(loc=(0, 0, (.07, -.06, .06, -.05)[i]), rot=(0, 0, 40)) for i in range(4)}}}, loop=True)
+                    **{36: {f'bit{i}': dict(loc=(0, 0, (.08, -.08, .07, -.06)[i])) for i in range(4)}}}, loop=True)
 J = lambda y, z, rx=0, s=(1, 1, 1): dict(loc=(0, y, z), rot=(rx, 0, 0), scale=s)
 m.clip('attack', 62, keys({
     10: {'hips': J(.12, 0, -4, sq(1.16, .70)), 'crown': dict(loc=(0, 0, -.05))},
