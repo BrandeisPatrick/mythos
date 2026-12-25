@@ -9,11 +9,11 @@
   "reach": 4.0,
   "deck": "Racer",
   "type": "Machine",
-  "accent": "#d8231f",
+  "accent": "#c6e61e",
   "range": "melee",
   "model": "behemotor.glb",
   "art": "behemotor_art.png",
-  "tris": 45892,
+  "tris": 42940,
   "bones": 59,
   "size": [
     2.93,

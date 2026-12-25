@@ -1,0 +1,57 @@
+{
+  "slug": "casquarion",
+  "name": "Casquarion, Helm of the Rainforest",
+  "deck": "Bird",
+  "attribute": "EARTH",
+  "type": "Winged Beast",
+  "level": 5,
+  "atk": 2200,
+  "defense": 1700,
+  "range": "melee",
+  "reach": 3.5,
+  "accent": "#d8323c",
+  "lore": "It gave up flying long ago, having found nobody up there worth kicking. The forest keeps a path open for it, and keeps it empty.",
+  "model": "casquarion.glb",
+  "art": "casquarion_art.png",
+  "tris": 35756,
+  "bones": 28,
+  "size": [
+    1.38,
+    2.21,
+    2.82
+  ],
+  "min": [
+    -0.69,
+    -1.15,
+    -0.01
+  ],
+  "max": [
+    0.69,
+    1.06,
+    2.82
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.333,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.6,
+      "loop": false,
+      "hit": 0.9
+    },
+    "defend": {
+      "seconds": 2.3,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.667
+      ]
+    },
+    "summon": {
+      "seconds": 2.1,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
