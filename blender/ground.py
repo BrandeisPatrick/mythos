@@ -11,7 +11,7 @@ A ground has four parts, and every helper below takes the part it belongs to:
   sky    a painted panorama (numpy); it also lights the scene and gives the monsters their reflections.
 What moves (water, flames, wheels, cloth, the crowd) is marked with move=dict(do=...) in G.add and set in motion by game/life.js.
 Axes here are Blender's: x right, y away from the player, z up (in the game: x, -z, y). Keep |x| < 10.5, |y| < 8.8 free of props,
-and nothing taller than 1.5 m in front (y < -9, |x| < 14). A theme is a function theme(G), here or as build(G) in blender/grounds/<name>.py.
+and nothing taller than 0.3 m in front (y < -8, |x| < 10; the game presses down what is higher there), 1.5 m beside it (|x| < 14). A theme is a function theme(G), here or as build(G) in blender/grounds/<name>.py.
 """
 import json
 import math

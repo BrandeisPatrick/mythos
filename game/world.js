@@ -2,8 +2,6 @@
 // The screen (table.js) tells it what is on the table; it draws, moves the camera and says where things are on the screen.
 // Metres; x to the right, y up, z towards you. Monsters come from <slug>_web.glb, grounds from assets/grounds/<name>/.
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import * as Skeletons from 'three/addons/utils/SkeletonUtils.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -16,6 +14,8 @@ import { createGraves } from './graves.js';
 import { createVfx, element, tint, SURFACE } from './vfx.js';
 import { quicken } from './life.js';
 import { surface, surfaceKey, work, gleams, loadDetail } from './surface.js';
+import { TIERS, STEPS, LAST, plan, firstTier, trial, learn, createPilot } from './tier.js';
+import { reader, grab, join, raw, tidy } from './read.js';
 
 export const role = (c) => (c.level >= 7 ? 'ace' : c.level >= 5 ? 'medium' : 'small');
 const SPAN = { small: 2.5, medium: 3.1, ace: 4.1 }; // metres across on the board
@@ -30,18 +30,20 @@ export const PITCH = 3, ROW = 3.1, BACK = 6.7, CARD = [1.9, 2.72]; // zone dista
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const { lerp, clamp, smoothstep: smooth } = THREE.MathUtils;
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, small = Math.min(innerWidth, innerHeight) < 600;
+let T = plan('middle', small); // what this device can bear (tier.js), chosen in createWorld
 const spot = (p, z, back = false) => V((p ? 2 - z : z - 2) * PITCH, 0, (back ? BACK : ROW) * (p ? -1 : 1)); // zones count from each player's left
 
 // ------------------------------------------------------------ monsters
-const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), files = new Map();
+const pick = (boss) => reader((slope, w) => Math.min(w, (slope ? T.slope : T.skin)[boss])), loaders = [pick(0), pick(1)], loader = reader((_, w) => w), files = new Map(); // the pictures of a monster are opened in the size this tier needs
 function file(card, soon) { // soon: nobody waits for it yet, pictures go first
   if (!files.has(card.slug)) {
     const stop = new AbortController(), gone = () => { if (stop.signal.aborted) throw new DOMException('no longer needed', 'AbortError'); }, dir = `${BASE}${card.slug}/`;
-    const p = fetch(dir + card.web, { signal: stop.signal, priority: soon ? 'low' : 'auto' }).then((q) => { if (!q.ok) throw new Error(`${q.status} for ${card.slug}`); return q.arrayBuffer(); }).then((b) => { gone(); return loader.parseAsync(b, dir); }).then(async (g) => { await Promise.all([far(g), small && shrink(g, card)]); if (stop.signal.aborted) free(g); gone(); onceUp(g.scene); p.done = true; return g; });
+    const p = grab(dir + card.web, { signal: stop.signal, priority: soon ? 'low' : 'auto', mark: card.mark, size: card.bytes, part: (x) => { p.part = x; } }).then((b) => { gone(); return open_(b, card); }).then((g) => { if (stop.signal.aborted) free(g); gone(); onceUp(g.scene); p.done = true; return g; });
     Object.assign(p, { stop, card, from: dir + card.web }); files.set(card.slug, p); p.catch(() => { if (files.get(card.slug) === p) files.delete(card.slug); });
   }
   return files.get(card.slug);
 }
+async function open_(b, card) { const g = await loaders[card.level >= 7 ? 1 : 0].parseAsync(b, ''); await Promise.all([far(g), shrink(g, card)]); return join(g, T.lean); }
 // A decoded picture is needed only until the graphics card has it: then its memory goes back (four to nine megabytes each).
 const pictures_ = (scene) => { const l = new Map(); scene.traverse((o) => { for (const k of ['map', 'normalMap', 'emissiveMap']) { const t = o.material?.[k]; if (t?.image?.close) l.has(t.image) ? l.get(t.image).add(t) : l.set(t.image, new Set([t])); } }); return l; };
 function onceUp(scene) { for (const [image, all] of pictures_(scene)) for (const t of all) t.onUpdate = () => { t.onUpdate = null; all.delete(t); if (!all.size) image.close(); }; }
@@ -58,16 +60,16 @@ const pickBody = (o, u) => { const l = o.geometry.userData.lists; if (!l) return
 };
 // The graphics card has forgotten everything, as phones do to a page in the background: the pictures are read once more, for the same bodies.
 async function recall(slug, p) {
-  const old = await p, g = await loader.parseAsync(await (await fetch(p.from)).arrayBuffer(), ''); if (small) await shrink(g, p.card); const list = (x) => { const l = []; x.scene.traverse((o) => { for (const k of ['map', 'normalMap']) l.push(o.material?.[k]); }); return l; }, a = list(old), b = list(g);
+  const old = await p, g = await open_(await grab(p.from, { mark: p.card.mark }), p.card); const list = (x) => { const l = []; x.scene.traverse((o) => { for (const k of ['map', 'normalMap']) l.push(o.material?.[k]); }); return l; }, a = list(old), b = list(g);
   if (files.get(slug) !== p) return free(g); a.forEach((t, i) => { if (t && b[i] && t.source !== b[i].source) { t.source = b[i].source; t.needsUpdate = true; } }); onceUp(old.scene);
 }
 // Frees a monster's memory, or stops its download; it is loaded again when it is needed.
 function free(g) { for (const image of pictures_(g.scene).keys()) image.close(); g.scene.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.map?.dispose(); o.material.normalMap?.dispose(); } }); }
 function forget(slug) { const p = files.get(slug); if (!p) return; files.delete(slug); if (!p.done) p.stop.abort(); p.then(free).catch(() => {}); }
-// Phones get by with smaller pictures: twenty monsters must fit in their memory.
+// Phones get by with smaller pictures: twenty monsters must fit in their memory. Only for browsers that cannot open them smaller right away (read.js).
 async function shrink(g, card) {
   const done = new Set();
-  const boss = card.level >= 7; g.scene.traverse((o) => { for (const k of ['map', 'normalMap']) { const t = o.material?.[k]; if (t?.image) done.add([t, k === 'map' ? (boss ? 1536 : 1024) : boss ? 1024 : 768]); } });
+  const boss = card.level >= 7; g.scene.traverse((o) => { for (const k of ['map', 'normalMap']) { const t = o.material?.[k]; if (t?.image) done.add([t, (k === 'map' ? T.skin : T.slope)[boss ? 1 : 0]]); } });
   const pics = new Map();
   for (const [t, w] of done) { const i = t.image; if (i.width <= w) continue; try { if (!pics.has(i)) pics.set(i, await createImageBitmap(i, { resizeWidth: w, resizeHeight: w, resizeQuality: 'high' })); t.image = pics.get(i); t.needsUpdate = true; } catch { return; } }
   for (const i of pics.keys()) i.close?.();
@@ -86,7 +88,7 @@ function ink(o, u) {
     s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vAt; uniform vec2 uPixel; uniform float uEdge;\nvoid main() {').replace('#include <project_vertex>', `#include <project_vertex>
       vAt = (modelMatrix * vec4(transformed, 1.0)).xyz; gl_Position = projectionMatrix * vec4(mvPosition.xyz * (1. + .07 / length(mvPosition.xyz)), 1.); /* a little behind the surface: a single sheet seen from its back keeps its colour */ vec2 out2 = (projectionMatrix * vec4(transformedNormal, 0.)).xy; gl_Position.xy += out2 / max(length(out2), .0001) * uPixel * (1. + 1.7 * uEdge) * min(gl_Position.w, 16.) * min(length(transformedNormal) * 40., 1.);`);
     s.fragmentShader = s.fragmentShader.replace('void main() {', `varying vec3 vAt; uniform float uGone, uTall, uFade, uEdge, uDim; uniform vec3 uGlow;\n${NOISE}\nvoid main() { ${THIN}
-      if (uGone * 1.25 - (n3(vAt * 5.) * .6 + n3(vAt * 17.) * .25 + clamp(vAt.y / uTall, 0., 1.) * .3) > 0.) discard;`)
+      if (uGone > 0. && uGone * 1.25 - (n3(vAt * 5.) * .6 + n3(vAt * 17.) * .25 + clamp(vAt.y / uTall, 0., 1.) * .3) > 0.) discard;`)
       .replace('#include <color_fragment>', TAME).replace('#include <opaque_fragment>', 'outgoingLight = mix(outgoingLight * (1. - .5 * uDim), uGlow * 2.2 + .12, uEdge);\n#include <opaque_fragment>');
   };
   line.material.customProgramCacheKey = () => 'ink';
@@ -100,7 +102,7 @@ function shade(u) {
     Object.assign(s.uniforms, { uGone: u.uGone, uTall: u.uTall, uFade: u.uFade });
     s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vAt;\nvoid main() {').replace('#include <project_vertex>', '#include <project_vertex>\nvAt = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     s.fragmentShader = s.fragmentShader.replace('void main() {', `varying vec3 vAt; uniform float uGone, uTall, uFade;\n${NOISE}\nvoid main() { ${THIN}
-      if (uGone * 1.25 - (n3(vAt * 5.) * .6 + n3(vAt * 17.) * .25 + clamp(vAt.y / uTall, 0., 1.) * .3) > 0.) discard;`);
+      if (uGone > 0. && uGone * 1.25 - (n3(vAt * 5.) * .6 + n3(vAt * 17.) * .25 + clamp(vAt.y / uTall, 0., 1.) * .3) > 0.) discard;`);
   };
   m.customProgramCacheKey = () => 'shade'; return m;
 }
@@ -108,6 +110,8 @@ function shade(u) {
 const THIN = 'if (uFade > 0. && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) < uFade) discard;';
 // At the edge of a paper-thin triangle the smoothed picture reads its colour from far outside it: one such point, a hundred times too bright, tinted the whole picture.
 const TAME = '#include <color_fragment>\ndiffuseColor = clamp(diffuseColor, vec4(0.), vec4(vec3(1.8), 1.));';
+// All elements in one program, chosen by a number: no monster needs a program of its own that would have to be made in the middle of a duel.
+const ELEMENTS = Object.keys(SURFACE), ALIVE = `if (uPower > .004) { ${ELEMENTS.map((k, i) => `if (uEl == ${i}.) ${SURFACE[k]}`).join('\n else ')} }`;
 const time = { value: 0 }; // the scene's clock, for the energy that runs over the bodies
 function dress(o, u, el, dark, slug) {
   const src = o.material, [kind] = src.name.split(':'), colors = !!o.geometry.attributes.color;
@@ -118,46 +122,45 @@ function dress(o, u, el, dark, slug) {
       Object.assign(s.uniforms, u);
       s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vAt;\nvoid main() {').replace('#include <project_vertex>', '#include <project_vertex>\nvAt = (modelMatrix * vec4(transformed, 1.0)).xyz;');
       s.fragmentShader = s.fragmentShader.replace('void main() {', `varying vec3 vAt; uniform float uFell, uTall, uFade;\n${NOISE}\nvoid main() { ${THIN}
-      float ash = uFell * 1.25 - (n3(vAt * 5.) * .6 + n3(vAt * 17.) * .25 + clamp(vAt.y / uTall, 0., 1.) * .3);
-      if (ash > 0.) discard;`).replace('#include <color_fragment>', TAME);
+      if (uFell > 0. && uFell * 1.25 - (n3(vAt * 5.) * .6 + n3(vAt * 17.) * .25 + clamp(vAt.y / uTall, 0., 1.) * .3) > 0.) discard;`).replace('#include <color_fragment>', TAME);
     };
     o.material.customProgramCacheKey = () => 'fx';
     o.renderOrder = 5; return;
   }
   if (kind === 'glow') { o.material = new THREE.MeshBasicMaterial({ vertexColors: colors, map: src.map }); o.material.color.setScalar(1.7); }
   else {
-    o.material = surface(kind, src, o.geometry, { small });
-    if (src.map) src.map.anisotropy = 8;
+    o.material = surface(kind, src, o.geometry, { sides: T.sides, plain: !T.tiles });
+    if (src.map) src.map.anisotropy = T.sharpen;
     o.castShadow = o.receiveShadow = true; o.customDepthMaterial = dark;
   }
   // The element on the body itself: its pattern sticks to the skin (positions at rest, in metres).
-  const live = !calm && kind !== 'glow' && kind !== 'face', q = o.skeleton?.boneInverses[0]?.elements, fit = { value: (q ? Math.hypot(q[0], q[1], q[2]) : 1) * u.uSize.value };
+  const live = !calm && T.live && kind !== 'glow' && kind !== 'face', q = o.skeleton?.boneInverses[0]?.elements, fit = { value: (q ? Math.hypot(q[0], q[1], q[2]) : 1) * u.uSize.value };
   o.material.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u, { uFit: fit, uTime: time }); if (kind !== 'glow') work(s, o.material, tone);
     s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vAt, vBody; uniform float uFit;\nvoid main() {').replace('#include <project_vertex>', '#include <project_vertex>\nvBody = position * uFit; vAt = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-    s.fragmentShader = s.fragmentShader.replace('void main() {', `varying vec3 vAt, vBody; uniform float uGone, uFlash, uTall, uTime, uPower, uFade, uDim, uInk; uniform vec3 uGlow, uHue;\n${NOISE}\nvoid main() { ${THIN}
-      float ash = uGone * 1.25 - (n3(vAt * 5.) * .6 + n3(vAt * 17.) * .25 + clamp(vAt.y / uTall, 0., 1.) * .3);
-      if (ash > 0.) discard;`)
+    s.fragmentShader = s.fragmentShader.replace('void main() {', `varying vec3 vAt, vBody; uniform float uGone, uFlash, uTall, uTime, uPower, uFade, uDim, uInk, uEl; uniform vec3 uGlow, uHue;\n${NOISE}\nvoid main() { ${THIN}
+      float ash = -1.; if (uGone > 0.) { ash = uGone * 1.25 - (n3(vAt * 5.) * .6 + n3(vAt * 17.) * .25 + clamp(vAt.y / uTall, 0., 1.) * .3); if (ash > 0.) discard; }`)
       .replace('#include <color_fragment>', TAME).replace('#include <opaque_fragment>', `
       ${kind === 'glow' ? '' : 'float rim = pow(1. - clamp(dot(normalize(vViewPosition), nonPerturbedNormal), 0., 1.), 3.); outgoingLight += uGlow * rim * .16;'}
       ${kind === 'glow' ? '' : `float lit = max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b)); if (lit > .6) outgoingLight *= (.6 + ${gleams(kind) ? '.75' : '.32'} * (1. - exp(-(lit - .6) * 1.5))) / lit; // pale bodies keep their shape`}
-      ${live ? SURFACE[el] : ''}
+      ${live ? ALIVE : ''}
       outgoingLight = mix(outgoingLight, vec3(1.6), uFlash); if (uDim > 0.) { float grey = dot(outgoingLight, vec3(.3, .59, .11)); outgoingLight = mix(outgoingLight, mix(vec3(grey), outgoingLight, .7) * .5, uDim); } // who only looks on stands in the half-dark
       ${kind === 'glow' ? '' : 'outgoingLight = mix(outgoingLight, uGlow * .015 + .004, uInk); // the moment of the blow: a dark shape before the light'}
       if (uGone > 0.) outgoingLight += uGlow * 2. * smoothstep(-.09, 0., ash);
       outgoingLight = clamp(outgoingLight, vec3(0.), vec3(7.)); // and the light on it likewise
       #include <opaque_fragment>`);
   };
-  o.material.customProgramCacheKey = () => `m${kind === 'glow' ? 'glow' : surfaceKey(o.material)}${live ? el : ''}`;
+  o.material.customProgramCacheKey = () => `m${kind === 'glow' ? 'glow' : surfaceKey(o.material)}${+live}`;
 }
 async function raise(card) {
   const gltf = await file(card), root = new THREE.Group(), body = Skeletons.clone(gltf.scene), k = scaleOf(card);
-  const glow = new THREE.Color(card.accent ?? '#ffffff'), u = { uGone: { value: 1 }, uFade: { value: 0 }, uFell: { value: 0 }, uFlash: { value: 0 }, uTall: { value: card.size[2] * k }, uEdge: { value: 0 }, uDim: { value: 0 }, uInk: { value: 0 }, uGlow: { value: glow }, uHue: { value: tint(element(card), glow) }, uPower: { value: 0 }, uSize: { value: k } }, el = element(card);
-  const parts = [], lines = []; body.traverse((o) => { if (o.isMesh) parts.push(o); });
-  const dark = shade(u); const which = { far: false }, worn = parts.some((o) => o.material.name?.startsWith('cloth')); for (const o of parts) { o.frustumCulled = false; dress(o, u, el, dark, card.slug); pickBody(o, which); if (o.isSkinnedMesh && !/^(fx|glow)/.test(o.name) && o.material.isMeshStandardMaterial) { const l = ink(o, u); pickBody(l, which); l.onBeforeRender = ((set) => () => { set?.(); l.material.polygonOffset = which.far && !worn; })(l.onBeforeRender); lines.push(l); } }
+  const glow = new THREE.Color(card.accent ?? '#ffffff'), u = { uGone: { value: 1 }, uFade: { value: 0 }, uFell: { value: 0 }, uFlash: { value: 0 }, uTall: { value: card.size[2] * k }, uEdge: { value: 0 }, uDim: { value: 0 }, uInk: { value: 0 }, uGlow: { value: glow }, uHue: { value: tint(element(card), glow) }, uPower: { value: 0 }, uSize: { value: k }, uEl: { value: ELEMENTS.indexOf(element(card)) } }, el = element(card);
+  const parts = [], lines = [], bones_ = new Map(), own = []; body.traverse((o) => { if (o.isMesh) parts.push(o); }); gltf.scene.traverse((o) => { if (o.isMesh) own.push(o); });
+  parts.forEach((o, i) => { const s = own[i].skeleton; if (!s) return; if (bones_.has(s)) o.bind(bones_.get(s), o.bindMatrix); else bones_.set(s, o.skeleton); }); // the copy gives every part bones of its own: once is enough
+  const dark = shade(u); const which = { far: false }, worn = gltf.worn; for (const o of parts) { o.frustumCulled = false; dress(o, u, el, dark, card.slug); pickBody(o, which); if (o.isSkinnedMesh && !/^(fx|glow)/.test(o.name) && o.material.isMeshStandardMaterial) { const l = ink(o, u); pickBody(l, which); l.onBeforeRender = ((set) => () => { set?.(); l.material.polygonOffset = (which.far || gltf.lean) && !worn; })(l.onBeforeRender); lines.push(l); } }
   body.scale.setScalar(k); root.add(body);
   const mixer = new THREE.AnimationMixer(body), ward = gltf.ward ??= guarded(gltf, card), clips = Object.fromEntries([...gltf.animations, ...(ward ? [ward] : [])].map((c) => [c.name, mixer.clipAction(c)]));
-  const m = { root, mixer, clips, card, lines, which, k, u, glow, rank: role(card), tall: card.size[2] * k, wide: Math.max(card.size[0], card.size[1]) * k, bend: null };
+  const m = { root, mixer, clips, card, lines, which, parts, dark, whole: false, k, u, glow, rank: role(card), tall: card.size[2] * k, wide: Math.max(card.size[0], card.size[1]) * k, bend: null };
   const limb = gltf.limbs ??= limbs(gltf.scene), bone = parts.find((o) => o.isSkinnedMesh)?.skeleton.bones[limb?.heart ?? 0] ?? root; bendable(m, parts, limb); root.rotation.order = 'YXZ';
   m.heart = () => { const at = V().setFromMatrixPosition(bone.matrixWorld), b = m.bend; if (b) { const x = at.dot(b.dir) - root.position.dot(b.dir) - b.keep; if (x > 0) at.addScaledVector(b.dir, x * (b.ratio - 1)); } return at; }; return m; // where its body really is, also in the middle of a leap
 }
@@ -167,7 +170,7 @@ async function raise(card) {
 function limbs(scene) {
   let all = null; scene.traverse((o) => { if (o.isSkinnedMesh) (all ??= []).push(o); }); if (!all) return null;
   const { bones } = all[0].skeleton, boxes = bones.map(() => new THREE.Box3()), v = V();
-  for (const o of all) { const at = o.geometry.attributes.position, si = o.geometry.attributes.skinIndex, sw = o.geometry.attributes.skinWeight; for (let i = 0; i < at.count; i++) { let k = 0; for (let j = 1; j < 4; j++) if (sw.getComponent(i, j) > sw.getComponent(i, k)) k = j; boxes[si.getComponent(i, k)].expandByPoint(v.fromBufferAttribute(at, i)); } }
+  for (const o of all) { const at = o.geometry.attributes.position, si = o.geometry.attributes.skinIndex, sw = o.geometry.attributes.skinWeight, I = raw(si), G = raw(sw); for (let i = 0; i < at.count; i++) { const w = i * G.step + G.from; let k = 0; for (let j = 1; j < 4; j++) if (G.array[w + j] > G.array[w + k]) k = j; boxes[I.array[i * I.step + I.from + k]].expandByPoint(v.fromBufferAttribute(at, i)); } }
   const top = bones.map((b) => { let x = b; while (x.parent?.isBone) x = x.parent; return bones.indexOf(x); }), root = bones.findIndex((b) => b.name === 'root'), many = (b) => { let n = 0; b.traverse(() => n++); return n; };
   const body = Math.max(0, bones.indexOf(bones.filter((b) => b.parent === bones[root] && !/^fx/.test(b.name)).sort((a, b) => many(b) - many(a))[0])); // the body is what most bones hang on, not the first in the file
   return { heart: body, bones: bones.map((b, i) => ({ kind: /^fx/.test(b.name) ? 1 : top[i] === root ? 0 : 2, by: top[i] === root ? body : top[i] })), boxes };
@@ -211,15 +214,32 @@ function play(m, name, fade = 0.15) {
 export function createWorld(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  canvas.addEventListener('webglcontextrestored', () => { loadDetail(renderer, small, true); for (const [slug, p] of files) if (p.done) recall(slug, p).catch(() => {}); for (const p of grounds.values()) p.then((g) => { g.env.dispose(); g.env = glimmer(g.sky); if (g === ground) scene.environment = g.env.texture; }).catch(() => {}); });
+  // ---- the tier: remembered from the last visit, or chosen by what the device says of itself and a short test drawing. ?tier=weak shows any of them.
+  const pilot = createPilot(), KEY = 'mythos-tier', note = (v) => { try { if (v === undefined) return JSON.parse(localStorage[KEY] ?? 'null'); localStorage[KEY] = JSON.stringify(v); } catch {} return null; }, alive = (v) => { try { if (v === undefined) return !!sessionStorage[KEY]; if (v) sessionStorage[KEY] = 1; else sessionStorage.removeItem(KEY); } catch {} return false; };
+  let memo = null; const forced = TIERS.find((t) => new URLSearchParams(location.search).get('tier') === t);
+  {
+    const gl = renderer.getContext(), gpu = String(gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER) ?? ''), old = note();
+    if (forced || navigator.webdriver) memo = { gpu, tier: forced ?? (small ? 'middle' : 'strong'), step: 0, high: 'strong', sure: true, dry: true }; // a check wants the same picture every time
+    else if (old?.gpu === gpu && TIERS.includes(old.tier)) { memo = alive() ? learn(old, { step: 0, low: 0, free: 0, crashed: true }) : old; note(memo); } // the page had to be loaded again in the middle of a picture: it asked too much
+    else { const power = trial(); memo = { gpu, tier: firstTier({ gpu, memory: navigator.deviceMemory, cores: navigator.hardwareConcurrency, small, power }), step: 0, high: 'strong', sure: false, power: Math.round(power) }; note(memo); }
+    T = plan(memo.tier, small);
+  }
+  const settle = () => { if (auto && !memo.dry) note(learn(memo, { step: pilot.step, low: pilot.low, free: pilot.free, crashed: failing })); };
+  document.addEventListener('visibilitychange', () => { const shown = document.visibilityState === 'visible'; if (!memo.dry) alive(shown && on); if (!shown) settle(); else { last = performance.now(); pilot.forget(); awake(); } });
+  addEventListener('pagehide', () => { alive(false); settle(); });
+  let lost = false, failing = false; // failing: it was taken away while somebody was looking, so there was too little of it
+  canvas.addEventListener('webglcontextlost', () => { lost = true; if (document.visibilityState === 'visible') failing = true; });
+  canvas.addEventListener('webglcontextrestored', () => { lost = false; pilot.forget(); if (tiles_) loadDetail(renderer, T.tiles, true); for (const [slug, p] of files) if (p.done) recall(slug, p).catch(() => {}); for (const p of grounds.values()) p.then((g) => { g.env.dispose(); g.env = glimmer(g.sky); if (g === ground) scene.environment = g.env.texture; }).catch(() => {}); });
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(32, 1, 0.5, 400);
   const sun = new THREE.DirectionalLight('#fff', 3), fill = new THREE.HemisphereLight('#fff', '#444', 0.5), blaze = new THREE.PointLight('#fff', 0, 14, 1.6), lamp = new THREE.DirectionalLight('#fff', 1.5); // the lamp goes with the camera, so that no monster is ever a silhouette
-  sun.castShadow = true; sun.shadow.mapSize.setScalar(small ? 1536 : 2048); sun.shadow.normalBias = 0.04; sun.shadow.bias = -0.0005; sun.shadow.radius = 3;
+  sun.castShadow = T.shadow > 0; sun.shadow.mapSize.setScalar(T.shadow || 1024); sun.shadow.normalBias = 0.04; sun.shadow.bias = -0.0005; sun.shadow.radius = 3;
   Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 12, bottom: -12, near: 1, far: 60 });
-  scene.add(sun, sun.target, fill, blaze, lamp, lamp.target); loadDetail(renderer, small);
+  scene.add(sun, sun.target, fill, blaze, lamp, lamp.target);
+  let tiles_ = false; const fine = () => { if (T.tiles && !tiles_) { tiles_ = true; loadDetail(renderer, T.tiles); } }; // the fine structure comes after the first monster
   const dark = new THREE.Mesh(new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.55 }));
   dark.position.y = 0.012; dark.receiveShadow = true; dark.renderOrder = 1; scene.add(dark);
-  const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: small ? 2 : 4 })); // a phone's dots are too small to tell two samples from four
+  function film() { return T.film && renderer.extensions.has('EXT_color_buffer_float') ? { type: THREE.UnsignedInt101111Type, format: THREE.RGBFormat } : { type: THREE.HalfFloatType, format: THREE.RGBAFormat }; }
+  const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { ...film(), samples: T.samples })); // a phone's dots are too small to tell two samples from four
   const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.32, 0.55, 1);
   composer.addPass(new RenderPass(scene, camera)); composer.addPass(bloom); const last_ = new OutputPass(); last_.needsSwap = false; composer.addPass(last_); // it goes to the screen, so the composer's second buffer is never drawn into and never made
 
@@ -265,12 +285,22 @@ export function createWorld(canvas) {
     return o;
   }
 
+  // How far everything is that the first picture needs, from 0 to 1: the ground, and whoever stands on it, by what has really arrived. ready: it has been drawn.
+  let far_ = 0, laid = false, first = false, isReady; const parts_ = {}, ready = new Promise((ok) => { isReady = ok; }), stage__ = (k, x) => { parts_[k] = Math.max(parts_[k] ?? 0, x); };
+  const awaited = () => field.flat().filter((s) => s && !s.hidden && !s.lies);
+  function progress() {
+    if (first) return 1; const l = awaited(), body = !laid ? 0 : l.reduce((n, s) => n + (s.m || s.failed ? 1 : 0.8 * (files.get(s.info.slug)?.part ?? 0)) / l.length, l.length ? 0 : 1);
+    return (far_ = Math.max(far_, 0.04 + 0.95 * (0.45 * (parts_.ground ?? 0) + 0.55 * body)));
+  }
+  const arrived = () => { if (first || !laid || !parts_.ground || parts_.ground < 1 || veil > 0.6 || awaited().some((s) => !(s.ready || s.failed))) return; first = true; isReady(); fine(); };
+  setTimeout(() => fine(), 15000); // should something never come
+
   // ---- the ground: baked in Blender, with its sky, sun, mist and drifting specks
-  const grounds = new Map(), pictures = new THREE.TextureLoader();
+  const grounds = new Map(), pictures = new THREE.TextureLoader(), soil = reader((_, w) => w * T.soil);
   let ground = null, asked = '', veil = 1; // nothing to see until the first ground is there
   // The light of the sky, from a picture of half the size (a quarter of the memory); what computing it needs is given back at once.
   function glimmer(sky) {
-    const c = document.createElement('canvas'); c.width = 1024; c.height = 512; c.getContext('2d').drawImage(sky.image, 0, 0, 1024, 512); const t = new THREE.CanvasTexture(c), make = new THREE.PMREMGenerator(renderer);
+    const c = document.createElement('canvas'); c.width = T.sky; c.height = T.sky / 2; c.getContext('2d').drawImage(sky.image, 0, 0, T.sky, T.sky / 2); const t = new THREE.CanvasTexture(c), make = new THREE.PMREMGenerator(renderer);
     t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; const out = make.fromEquirectangular(t); make.dispose(); t.dispose(); return out;
   }
   // The sky itself, straight from its picture; three.js would first copy it into a cube of 48 megabytes.
@@ -278,16 +308,22 @@ export function createWorld(canvas) {
     vertexShader: 'varying vec3 vWay; void main(){ vWay = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.); gl_Position = p.xyww; }',
     fragmentShader: '#include <common>\nuniform sampler2D map; uniform float power; uniform mat3 turn; varying vec3 vWay; void main(){ gl_FragColor = vec4(texture2D(map, equirectUv(normalize(turn * vWay))).rgb * power, 1.); }' }));
   dome.frustumCulled = false; dome.renderOrder = -1000; dome.visible = false; scene.add(dome);
+  // Lamps and the like at the front corners would stand before the cards there, for the camera sits low: at the near edge they are only low lights in the floor.
+  function clearFront(o) {
+    const at = o.geometry.attributes.position, v = V(), back = o.matrixWorld.clone().invert();
+    for (let i = 0; i < at.count; i++) { v.fromBufferAttribute(at, i).applyMatrix4(o.matrixWorld); if (v.z > 8.3 && v.z < 13.2 && Math.abs(v.x) < 10 && v.y > 0.1) { v.y = 0.1 + (v.y - 0.1) * 0.12; v.applyMatrix4(back); at.setXYZ(i, v.x, v.y, v.z); } }
+  }
   async function build(name) {
     const dir = `assets/grounds/${name}/`, info = await (await fetch(`${dir}ground.json`)).json(), root = new THREE.Group();
-    const [gltf, sky] = await Promise.all([loader.loadAsync(`${dir}ground.glb`), pictures.loadAsync(`${dir}sky.webp`)]);
+    const [gltf, sky] = await Promise.all([grab(`${dir}ground.glb`, { size: info.bytes, part: (x) => stage__('ground', x * 0.9) }).then((b) => soil.parseAsync(b, dir)), pictures.loadAsync(`${dir}sky.webp`)]);
     sky.mapping = THREE.EquirectangularReflectionMapping; sky.colorSpace = THREE.SRGBColorSpace; sky.generateMipmaps = false; sky.minFilter = THREE.LinearFilter;
     gltf.scene.traverse((o) => {
       if (!o.isMesh) return;
-      const s = o.material, map = s.emissiveMap ?? s.map; if (map) { map.anisotropy = 8; map.colorSpace = THREE.SRGBColorSpace; }
+      const s = o.material, map = s.emissiveMap ?? s.map; if (map) { map.anisotropy = T.sharpen; map.colorSpace = THREE.SRGBColorSpace; }
       o.material = new THREE.MeshBasicMaterial({ map, color: map ? '#fff' : s.color, transparent: s.transparent || s.alphaTest > 0, alphaTest: s.alphaTest, side: s.side });
       o.material.color.multiplyScalar(info.bright ?? 1); o.userData.still = true;
     });
+    gltf.scene.updateMatrixWorld(true); gltf.scene.traverse((o) => { if (o.isMesh) clearFront(o); });
     root.add(gltf.scene); const live = quicken(gltf.scene, info);
     // How bright the sky is, 0 (night) to 1 (white mist): bright grounds need less light on the monsters.
     const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 32; c.height = 16; g.drawImage(sky.image, 0, 0, 32, 16);
@@ -298,7 +334,7 @@ export function createWorld(canvas) {
     if (asked === name) return; asked = name;
     if (!grounds.has(name)) { const p = build(name); grounds.set(name, p); p.catch(() => grounds.delete(name)); }
     const g = await grounds.get(name).catch(() => null);
-    if (asked !== name) return; if (!g) { if (!ground) veil = 0; return; }
+    if (asked !== name) return; stage__('ground', 1); if (!g) { if (!ground) veil = 0; return; }
     if (ground) { const old = ground; if (on) await tween(0.45, (t) => { veil = t; }); scene.remove(old.root); if (ground === old) ground = null; }
     if (asked !== name) return; // chosen anew while the old one faded: the newer call brings its own
     ground = g; const i = g.info;
@@ -319,7 +355,7 @@ export function createWorld(canvas) {
   function specks(o) { // embers, snow, petals, dust, bubbles: small soft points that drift
     if (dust) { scene.remove(dust); dust.geometry.dispose(); dust.material.dispose(); dust = null; }
     if (!o || calm) return;
-    const n = Math.round((o.n ?? 160) * (small ? 0.6 : 1)), at = new Float32Array(n * 3), seed = new Float32Array(n);
+    const n = Math.round((o.n ?? 160) * T.specks), at = new Float32Array(n * 3), seed = new Float32Array(n);
     for (let i = 0; i < n; i++) { at.set([(Math.random() - 0.5) * 36, Math.random() * 14, (Math.random() - 0.5) * 30], i * 3); seed[i] = Math.random(); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(at, 3)); g.setAttribute('seed', new THREE.BufferAttribute(seed, 1));
     dust = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: o.light ? THREE.AdditiveBlending : THREE.NormalBlending,
@@ -327,11 +363,11 @@ export function createWorld(canvas) {
       vertexShader: `attribute float seed; uniform float t, v, s, w; varying float a; void main(){ vec3 p = position; p.y = mod(p.y + t * v * (.5 + seed), 14.); p.x += sin(t * .5 + seed * 40.) * w; p.z += cos(t * .4 + seed * 70.) * w;
         a = smoothstep(0., 1.5, p.y) * smoothstep(14., 10., p.y) * (.5 + .5 * sin(t * 2. + seed * 90.)); vec4 q = modelViewMatrix * vec4(p, 1.); gl_PointSize = s * (.4 + seed) / -q.z; gl_Position = projectionMatrix * q; }`,
       fragmentShader: 'uniform vec3 c; varying float a; void main(){ float d = length(gl_PointCoord - .5); gl_FragColor = vec4(c, a * smoothstep(.5, .1, d)); }' }));
-    dust.frustumCulled = false; dust.renderOrder = 6; scene.add(dust);
+    dust.frustumCulled = false; dust.renderOrder = 6; dust.visible = STEPS[spare].specks > 0; scene.add(dust);
   }
 
   // ---- cards on the stone: real slabs that are thrown, land, turn over and burn away
-  const cards = createCards(loader, { small }), LIE = THICK / 2 + 0.012;
+  const cards = createCards(loader, { small: small || T.tier === 'weak' }), LIE = THICK / 2 + 0.012;
   const mild = (t) => t * t * (3 - 2 * t);
   // Lays a card at a place. from: where it comes flying from, or nothing if it simply lies there.
   function lay(face, at, p, { hidden = false, side = false, from = null } = {}) {
@@ -495,7 +531,7 @@ export function createWorld(canvas) {
       const b = d.side[p].back[z];
       if (!!b !== !!behind[p][z]) { if (b) { behind[p][z] = lay(p && !b.up ? null : open(d, p, b), spot(p, z, true), p, { hidden: !b.up, from: fly ? sky(p) : null }); behind[p][z].sealed = b.up && b.kind === 'sign'; behind[p][z].no = b.id; } else { const o = behind[p][z]; if (fly && (falls(d, o.no) || o.no === undefined)) gone(o.no, p, o.at.clone().setY(0.3)); if (fly && falls(d, o.no)) { scene.remove(o); o.dispose(); } else burn(o); behind[p][z] = null; } }
     }
-    bury(d, fly);
+    bury(d, fly); laid = true; awake();
     nearer();
   }
   // How a monster stands while nothing happens: the rival's look at you, your own show their side and face too, turned towards the middle.
@@ -526,7 +562,7 @@ export function createWorld(canvas) {
       if (s.gone) return null;
       s.m = m; m.wary = s.pos === 'def'; m.home = s.at.clone(); m.face = rest(s); m.root.position.copy(m.home); m.root.rotation.y = m.face; m.root.visible = false; scene.add(m.root);
       s.up = (s.tile?.landed ?? Promise.resolve()).then(() => { if (!s.gone) { s.ready = m.root.visible = true; summon(s); } }); return m;
-    }).catch((e) => { console.warn('no model for', s.info.slug, e.message); return null; });
+    }).catch((e) => { console.warn('no model for', s.info.slug, e.message); s.failed = true; return null; });
   }
   function summon(s) {
     const m = s.m, long = Math.max(play(m, m.clips.summon ? 'summon' : 'idle', 0), 1.3);
@@ -623,9 +659,10 @@ export function createWorld(canvas) {
     return { pos: look.clone().addScaledVector(dir, far), look, fov: lens };
   }
   const corners = (x, z0, z1, y = 0) => [V(-x, 0, z0), V(x, 0, z0), V(-x, 0, z1), V(x, 0, z1), V(-x, y, z0), V(x, y, z0)];
+  function scale() { renderer.setPixelRatio(Math.min(devicePixelRatio, T.dots) * sharp); composer.setPixelRatio(renderer.getPixelRatio()); renderer.setSize(W, H, false); composer.setSize(W, H); }
   function resize(margins = safe) {
     safe = margins; W = canvas.clientWidth || innerWidth; H = canvas.clientHeight || innerHeight;
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2) * sharp); composer.setPixelRatio(renderer.getPixelRatio()); renderer.setSize(W, H, false); composer.setSize(W, H);
+    scale(); awake();
     pixel.value.set(2 / W, 2 / H).multiplyScalar(small ? 0.08 : 0.115);
     camera.aspect = W / H; camera.fov = cam.fov = want.fov = lens = W < H ? 38 : 32; camera.updateProjectionMatrix();
     const tall = W < H; sit();
@@ -674,10 +711,10 @@ export function createWorld(canvas) {
 const each = cards.map((c) => new Promise((ok) => { const look = () => { const p = files.get(c.slug); if (p) p.then(ok, ok); else if (queue.includes(c)) setTimeout(look, 150); else ok(); }; look(); }));
     pull(); return { first: each[0] ?? Promise.resolve(), all: Promise.all(each) };
   }
-  async function pull() { if (pulling) return; pulling = true; while (queue.length) { const c = queue.shift(); if (!files.has(c.slug) || !files.get(c.slug).done) await file(c, true).catch(() => {}); if (files.has(c.slug) && !made.has(c.slug) && !field.flat().some((s) => s?.info?.slug === c.slug)) await prepare(c).catch(() => {}); } pulling = false; }
+  async function pull() { if (pulling) return; pulling = true; while (queue.length) { const c = queue.shift(); if (queue[0]) file(queue[0], true).catch(() => {}); if (!files.has(c.slug) || !files.get(c.slug).done) await file(c, true).catch(() => {}); if (files.has(c.slug) && !made.has(c.slug) && !field.flat().some((s) => s?.info?.slug === c.slug)) await prepare(c).catch(() => {}); } pulling = false; }
   let kept = null; // whoever else is still turning to ash goes when it is over, see leave()
   let playing = null;
-  function keep(slugs, decks) { if (decks) { playing = decks; setTimeout(() => cards.keep(playing), 1500); } kept = new Set(slugs); // the last cards of the duel before are still burning
+  function keep(slugs, decks) { if (decks) { playing = decks; setTimeout(() => { cards.keep(playing); graves.keep(playing); }, 1500); } kept = new Set(slugs); // the last cards of the duel before are still burning
     const stay = new Set([...slugs, ...field.flat().map((s) => s?.info?.slug), ...[...going].map((m) => m.card.slug)]); for (const k of [...files.keys()]) if (!stay.has(k)) { made.get(k)?.then(undress, () => {}); made.delete(k); forget(k); } }
   function reset() { table++; seals.clear(); home(true); }
   function home(now) { const back_ = dismiss(); mode = 'board'; waiting = false; rite = -1; lit = null; star = null; if (back_ && !now) { cut({ pos: seat.pos.clone().lerp(seat.look, 0.1), look: seat.look }); back(); } go(seat, 2.6); if (now) { cam.pos.copy(want.pos); cam.look.copy(want.look); cam.fov = want.fov; jump(); back(); } else after(0.3, () => mode === 'board' && back()); }
@@ -687,7 +724,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
   // The monster with the table around it and air above, for its entrance; small ones do not fill the screen like a boss.
   const stage = (m) => { const at = m.root.position, r = Math.max(m.wide * 0.75, 2.3), h = Math.max(m.tall * 1.3, 3.2); return [V(at.x - r, 0, at.z), V(at.x + r, 0, at.z), V(at.x, 0, at.z - r), V(at.x, 0, at.z + r), V(at.x, h, at.z)]; };
   const seals = createSeals(loader, { scene, tween, after, sparks, ring, shine, pillar, glowing, add, drop, calm });
-  const graves = createGraves(loader, { scene, tween, after, add, drop, glowing, small, calm, cards });
+  const graves = createGraves(reader((_, w) => Math.min(w, T.yard)), { scene, tween, after, add, drop, glowing, small, calm, cards });
   let rite = -1; // whose seals are being watched: they stay in sight until the camera goes back
   const card0 = (p) => behind[p].find((o) => o?.sealed)?.at ?? spot(p, 2, true);
   // The seals: 'rise' from their card, 'light' one, one goes 'out', all 'shatter', or they 'win'. close: the camera comes to them.
@@ -1007,6 +1044,13 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     await pause(linger ? 0.1 : close ? 0.25 : 0.2);
   }
 
+  // Where no shadows are drawn, a soft dark spot lies under everybody; all of them are one drawing.
+  const under_ = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { c: { value: new THREE.Color() }, a: { value: 0.5 } }, vertexShader: 'varying vec2 q; void main(){ q = position.xz * 2.; gl_Position = projectionMatrix * viewMatrix * instanceMatrix * vec4(position, 1.); }', fragmentShader: 'uniform vec3 c; uniform float a; varying vec2 q; void main(){ float d = max(0., 1. - length(q)); gl_FragColor = vec4(c, a * smoothstep(0., .75, d)); }' }), 24); under_.frustumCulled = false; under_.renderOrder = 1; under_.visible = false; scene.add(under_);
+  function spots() {
+    let n = 0; if (!T.shadow) for (const m of [...field.flat().map((s) => s?.ready && s.m), ...going]) if (m && n < 24) { const k = (1 - m.u.uGone.value) * (1 - m.u.uFade.value), at = m.root.position, high = 1 / (1 + Math.max(0, at.y) * 0.5), r = Math.min(m.wide, 3.4) * 0.92 * k * high; if (r < 0.05) continue; under_.setMatrixAt(n++, M.compose(P.set(at.x + 0.12, 0.013, at.z + 0.05), Q.identity(), S.set(r, 1, r * 0.8))); }
+    under_.visible = n > 0; if (!n) return; under_.count = n; under_.instanceMatrix.needsUpdate = true; under_.material.uniforms.c.value.copy(dark.material.color); under_.material.uniforms.a.value = Math.min(0.8, dark.material.opacity * 1.25);
+  }
+
   // ---- the loop
   const FAR = 330; // dots of the picture that a monster is high
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = V(), E = new THREE.Euler();
@@ -1015,6 +1059,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     clock += dt;
     for (let i = 0; i < jobs.length; i++) { const j = jobs[i], t = j.time <= 0 ? 1 : Math.min((clock - j.from) / j.time, 1); j.f(t); if (t >= 1) { jobs.splice(i--, 1); j.ok(); } }
     for (const m of [...field.flat().map((s) => s?.m), ...going]) if (m) {
+      { const whole = m.u.uGone.value <= 0 && m.u.uFade.value <= 0; if (whole !== m.whole) { m.whole = whole; for (const o of m.parts) if (o.castShadow) o.customDepthMaterial = whole ? undefined : m.dark; } } // the shadow of a whole body needs no ash
       m.mixer.update(dt); if (m.jolt) { m.root.children[0].position.x = slow > 0 ? Math.sin(real * 95) * m.jolt : 0; if (slow <= 0) m.jolt = 0; } // a blow makes both tremble
       if (m.turn !== undefined) { // turning starts and ends softly
         let x = (m.root.rotation.y - m.turn) % (2 * Math.PI); if (x > Math.PI) x -= 2 * Math.PI; if (x < -Math.PI) x += 2 * Math.PI; const w = 17, v = (m.spin ?? 0) + w * x, e = Math.exp(-w * dt), to = (x + v * dt) * e; m.spin = ((m.spin ?? 0) - w * v * dt) * e; m.root.rotation.y += to - x;
@@ -1023,15 +1068,15 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     }
     for (const s of field.flat()) if (s?.m) { const q = s.m.u.uDim, to = stage_ && !pair_.includes(s) ? 1 : 0; q.value += (to - q.value) * (calm ? 1 : 1 - Math.exp(-6 * dt)); }
     for (const s of field.flat()) if (s?.m) { const f = s.m.u.uFade; f.value = clamp(f.value + (s.away ? 1 : -1) * (calm ? 9 : dt / 0.38), 0, 1); s.m.root.visible = !!s.ready && f.value < 1; }
-    chips.forEach((c, i) => { c.life -= dt; c.v.y -= 12 * dt; c.p.addScaledVector(c.v, dt); if (c.p.y < 0.05 && c.life > 0) { c.p.y = 0.05; c.v.y *= -0.35; } M.compose(c.p, Q.setFromEuler(E.set(clock * 7 + i, clock * 5, i)), S.setScalar(c.life > 0 ? c.s * Math.min(1, c.life * 3) : 0)); bits.setMatrixAt(i, M); });
-    bits.instanceMatrix.needsUpdate = true;
-    if (splinters.some((c) => c.life > -0.2)) { splinters.forEach((c, i) => { c.life -= dt; c.v.y -= 9 * dt; c.p.addScaledVector(c.v, dt); c.r.addScaledVector(c.w, dt); M.compose(c.p, Q.setFromEuler(E.set(c.r.x, c.r.y, c.r.z)), S.setScalar(c.life > 0 ? c.s * Math.min(1, c.life * 3) : 0)); glass.setMatrixAt(i, M); }); glass.instanceMatrix.needsUpdate = true; }
+    bits.visible = chips.some((c) => c.life > -0.2); if (bits.visible) { chips.forEach((c, i) => { c.life -= dt; c.v.y -= 12 * dt; c.p.addScaledVector(c.v, dt); if (c.p.y < 0.05 && c.life > 0) { c.p.y = 0.05; c.v.y *= -0.35; } M.compose(c.p, Q.setFromEuler(E.set(clock * 7 + i, clock * 5, i)), S.setScalar(c.life > 0 ? c.s * Math.min(1, c.life * 3) : 0)); bits.setMatrixAt(i, M); });
+    bits.instanceMatrix.needsUpdate = true; }
+    glass.visible = splinters.some((c) => c.life > -0.2); if (glass.visible) { splinters.forEach((c, i) => { c.life -= dt; c.v.y -= 9 * dt; c.p.addScaledVector(c.v, dt); c.r.addScaledVector(c.w, dt); M.compose(c.p, Q.setFromEuler(E.set(c.r.x, c.r.y, c.r.z)), S.setScalar(c.life > 0 ? c.s * Math.min(1, c.life * 3) : 0)); glass.setMatrixAt(i, M); }); glass.instanceMatrix.needsUpdate = true; }
     if (dust) dust.material.uniforms.t.value = clock;
     cheer *= Math.exp(-1.1 * dt); if (ground && !calm) ground.live(clock, dt, cheer);
     time.value = clock;
     if (!calm) for (const s of field.flat()) if (s?.m && !s.hidden) { // stronger while it arrives or strikes
-      const m = s.m, busy = m.now === m.clips.attack || m.now === m.clips.summon, fine = /DARK|LIGHT/.test(m.card.attribute), calmly = { small: 0.04, medium: 0.05, ace: 0.08 }[m.rank] * (fine ? 0.5 : 1); m.u.uPower.value += ((busy ? (fine ? 0.75 : 1.2) : calmly) - m.u.uPower.value) * (1 - Math.exp(-6 * dt));
-      if (m.root.visible && !s.away && (!beyond.on || pair_.includes(s))) vfx.aura(m, dt, m.u.uPower.value);
+      const m = s.m, busy = m.now === m.clips.attack || m.now === m.clips.summon, fine = /DARK|LIGHT/.test(m.card.attribute), calmly = { small: 0.04, medium: 0.05, ace: 0.08 }[m.rank] * (fine ? 0.5 : 1); m.power ??= 0; m.power += ((busy ? (fine ? 0.75 : 1.2) : calmly) - m.power) * (1 - Math.exp(-6 * dt)); m.u.uPower.value = small && mode === 'board' ? Math.max(0, m.power - 0.085) : m.power; // at rest and from afar nobody sees it on a phone
+      if (m.root.visible && !s.away && (!beyond.on || pair_.includes(s))) vfx.aura(m, dt, m.power);
     }
     for (const { extra: x } of piles) if (x) { const a = x.ready ? 0.75 + 0.25 * Math.sin(clock * 3.2) : 0; x.o.halo.opacity += (a - x.o.halo.opacity) * Math.min(1, dt * 5); x.top.shine(0.35 * x.o.halo.opacity); }
     marks.step(dt); for (const o of sides) o.visible = mode !== 'show'; for (const [i, o] of rifts.entries()) o.visible = mode !== 'show' && (count_[i] > 0 || o.visible); if (mode === 'show' && view) sway();
@@ -1041,15 +1086,26 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     camera.position.copy(cam.pos).add(cam.kick).add(S.set(Math.sin(clock * 0.3) * drift + Math.sin(real * 47) * Math.min(cam.shake, 0.045), Math.cos(real * 59) * Math.min(cam.shake, 0.045), 0)); camera.lookAt(cam.look); if (cam.roll) camera.rotateZ(cam.roll); camera.updateMatrixWorld(); lamp.position.copy(camera.position).add(S.set(-6, 9, 0)); lamp.target.position.copy(cam.look); lamp.target.updateMatrixWorld();
     // Small in the picture: the far body does. A little play between the two, so that nothing flickers.
     const dots = renderer.getPixelRatio() * H / (2 * Math.tan(camera.fov * Math.PI / 360)); for (const m of [...field.flat().map((s) => s?.m), ...going]) if (m) { const high = Math.max(m.tall, m.wide * 0.7) * dots / camera.position.distanceTo(m.root.position); m.which.far = high < (m.which.far ? 1.1 : 1) * (spare ? 1.6 : 1) * FAR; }
-    beyond.step(wall); vfx.step(dt, camera); seals.step(clock, mode === 'close', camera.position, dt, rite); for (const p of [0, 1]) graves.show(p, W > H ? mode !== 'show' : mode === 'board' && !stage_); graves.step(clock, dt, dots); aimSun();
+    spots(); beyond.step(wall); vfx.step(dt, camera); seals.step(clock, mode === 'close', camera.position, dt, rite); for (const p of [0, 1]) graves.show(p, W > H ? mode !== 'show' : mode === 'board' && !stage_); graves.step(clock, dt, dots); aimSun();
     canvas.style.opacity = 1 - veil;
   }
-  let under = null, drawn = 0; // whether a page covers the scene: then six pictures a second are enough
-  let on = false, last = 0, tick = null, late = 0, seen = 0, spare = 0, shot = 0, hurry = false;
-  let calmed = 0, patience = 10, climbed = -99;
-  // composer.readBuffer is the one buffer that the scene is drawn into.
-  // The steps, least visible first: coarser bodies a little nearer, no soft glow; no specks; shadows every other picture; then sharpness, at last without smoothed edges.
-  function thrift(n) { spare = n; bloom.enabled = n < 1; const k = n > 4 ? (small ? 0 : 2) : small ? 2 : 4, b = composer.readBuffer; if (b.samples !== k) { b.samples = k; b.dispose(); } if (dust) dust.visible = n < 2; renderer.shadowMap.autoUpdate = n < 3; const s = [1, 1, 1, 1, 0.82, 0.7, 0.6][n]; if (s !== sharp) { sharp = s; resize(); } }
+  let under = null, drawn = 0, draws = 0; // whether a page covers the scene: then six pictures a second are enough
+  let on = false, last = 0, beat = 0, tick = null, spare = 0, shot = 0, shots = 1, hurry = false, stirred = 0;
+  const awake = () => { stirred = performance.now(); };
+  for (const k of ['pointerdown', 'pointermove', 'keydown', 'wheel']) addEventListener(k, awake, { capture: true, passive: true });
+  // Nothing is going on: nobody moves but in his sleep, and the camera has come to rest.
+  const still = () => (mode === 'board' || mode === 'show') && !jobs.length && !going.size && !chores.length && slow <= 0 && cam.pos.distanceToSquared(want.pos) < (mode === 'show' ? 1 : 0.02);
+  // The steps are in tier.js. composer.readBuffer is the one buffer that the scene is drawn into.
+  function thrift(n) {
+    const q = STEPS[n], b = composer.readBuffer, k = q.smooth ? T.samples : T.samples > 2 ? 2 : 0; spare = n; bloom.enabled = T.glow && !!q.glow; if (b.samples !== k) { b.samples = k; b.dispose(); } if (dust) dust.visible = q.specks > 0;
+    shots = q.shots; if (q.sharp !== sharp) { sharp = q.sharp; scale(); }
+  }
+  // Another tier while the game runs, chosen in the settings: the picture changes at once, bodies and pictures from the next monster on.
+  function shift(tier) {
+    T = plan(tier, small); const b = composer.readBuffer, m = sun.shadow; Object.assign(b.texture, film()); b.samples = -1; sun.castShadow = T.shadow > 0; if (T.shadow) { m.map?.dispose(); m.map = null; m.mapSize.setScalar(T.shadow); }
+    const here = new Set(field.flat().map((s) => s?.info?.slug)); for (const k of [...files.keys()]) if (!here.has(k)) { made.get(k)?.then(undress, () => {}); made.delete(k); forget(k); }
+    if (first) fine(); if (ground) specks(ground.info.specks); scale();
+  }
   // Close to a monster the shadows are drawn for it alone: four times as fine at the same cost.
   let lit = null, near = null;
   function aimSun() {
@@ -1058,24 +1114,22 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
   }
   function loop(t) {
     if (!on) return;
-    requestAnimationFrame(loop); if (small && t - last < 10.5) return; // sixty pictures a second are enough for a phone, also on a faster screen
+    requestAnimationFrame(loop); const rate = Math.min(T.fps, STEPS[spare].fps), rests = still(), idle = rests && t - stirred > 2500 && T.idle < rate, wish = idle ? T.idle : rate;
+    if (t - last < (wish >= 60 ? (small ? 10.5 : 0) : 1000 / wish - 4.5)) return; // sixty pictures a second are enough for a phone, also on a faster screen; a table where nothing happens needs half of them
     const real = (t - last) / 1000; last = t;
     for (let r = Math.min(real, 0.25) * speed; r > 1e-4; r -= 0.05) step(Math.min(r, 0.05)); // a slow device drops pictures, but the show keeps its pace
-    // A slow device gives up what surrounds the monsters first (soft glow, drifting specks, a new shadow for every picture), and only then sharpness.
-    // What a monster in preparation costs does not count. After ten calm seconds a step comes back; if that was too much, the next try waits twice as long.
-    if (auto && document.visibilityState === 'visible' && real < 0.5 && !odd) { late += real; if (++seen === 45) {
-      const mean = late / seen; seen = late = 0; if (mean > 0.027) { calmed = 0; if (spare < 6) { if (clock - climbed < 8) patience = Math.min(160, patience * 2); thrift(spare + 1); } }
-      else if (mean < 0.0195) { calmed += mean * 45; if (calmed > patience && spare > 0) { calmed = 0; climbed = clock; thrift(spare - 1); } } else calmed = 0;
-    } } odd = false;
-    if (renderer.shadowMap.autoUpdate === false) renderer.shadowMap.needsUpdate = ++shot % 2 === 0;
-    if (!under?.() || t - drawn > 160) { drawn = t; beyond.paint(); } else odd = true; tick?.(); if (chores.length) work(real > 0.1);
+    // A slow device gives up what surrounds the monsters first and only then sharpness, and never while something is going on. What a monster in preparation costs does not count.
+    if (auto && !memo.dry && document.visibilityState === 'visible' && real < 0.5 && !odd) { const n = pilot.tick(real, { quiet: rests, want: wish, idle }); if (n !== null) thrift(n); } else if (odd || real >= 0.5) pilot.forget(); odd = false;
+    { const each = rests && small ? Math.max(2, shots) : shots; renderer.shadowMap.autoUpdate = each < 2; if (each > 1) renderer.shadowMap.needsUpdate = ++shot % each === 0; } // who only breathes gets a new shadow for every second picture
+    if (lost) return; // nothing can be drawn until the graphics card is back
+    if (!under?.() || t - drawn > 160) { drawn = t; draws++; beyond.paint(); arrived(); } else odd = true; if (!rests || ++beat % 4 === 0) tick?.(); if (chores.length) work(real > 0.1);
   }
   const P = V();
   const project = (v) => { P.copy(v).project(camera); return [(P.x + 1) / 2 * W, (1 - P.y) / 2 * H]; };
   resize();
   return {
     sync, keep, toll, setGround, fight, present, triumph, cast, fuse, seal, power, resize, home, reset, show, step,
-    preload,
+    preload, known: (cards) => tidy(cards, BASE), // the list of monsters is there: old versions kept from earlier visits go
     // Where a zone is on the screen: [left, top, width, height].
     rect(p, z, behindRow = false) {
       const f = typeof z === 'number' && !behindRow ? field[p][z] : null, stands = f?.m && !f.lies, [yard, { size: k }] = z === 'grave' ? plot(p) : [null, {}], s = yard ?? (PILES.includes(z) ? home0(p, z) : behindRow ? spot(p, z, true) : spot(p, z)), w = yard ? 1.25 * k : stands ? clamp(f.m.wide * 0.42, 1.15, 2.1) : CARD[0] / 2 + 0.25, h = yard ? 1.4 * k : stands ? 1.25 : CARD[1] / 2 + 0.1, q = [[-w, -h], [w, -h], [-w, h], [w, h]].map(([x, y]) => project(V(s.x + x, 0, s.z + y))), x = q.map((a) => a[0]), y = q.map((a) => a[1]); if (yard) y.push(project(V(s.x, 1.1 * k, s.z - 0.9 * k))[1]); if (stands) { const top = project(V(s.x, f.m.tall, s.z))[1]; y.push(lerp(Math.min(...y), top, p ? 0.8 : 0.55)); } return [Math.min(...x), Math.min(...y), Math.max(...x) - Math.min(...x), Math.max(...y) - Math.min(...y)]; }, // a standing monster can be touched on its body too
@@ -1085,11 +1139,14 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     open(yes) { if (opening === yes) return; opening = yes; nearer(); },
     head(p, z) { const s = field[p][z]; return s?.m ? project(V(s.at.x, s.m.tall, s.at.z)) : null; },
     get mode() { return mode; }, get waiting() { return waiting; }, get camera() { return camera; }, get field() { return field; }, get aim() { return want; }, set onframe(f) { tick = f; }, set under(f) { under = f; }, stands: (slug) => !!files.get(slug)?.done,
-    run() { if (on) return; on = true; requestAnimationFrame((t) => { last = t; loop(t); }); }, stop() { on = false; },
-    draw() { beyond.paint(); },
+    run() { if (on) return; on = true; awake(); if (!memo.dry) alive(true); requestAnimationFrame((t) => { last = t; loop(t); }); }, stop() { on = false; renderer.shadowMap.autoUpdate = true; alive(false); },
+    draw() { if (!lost) beyond.paint(); },
     async go(s, dt = 1 / 30) { for (let t = 0; t < s; t += dt) { step(dt); await null; await new Promise((ok) => setTimeout(ok)); } }, // for automated checks
     set speed(x) { speed = x; },
-    quality(x) { auto = x === 'auto'; seen = late = 0; calmed = 0; patience = 10; thrift(x === 'low' ? 6 : 0); }, get spare() { return spare; },
+    // 'auto', or a tier that stays: 'low', 'mid', 'high'.
+    quality(x) { auto = x === 'auto'; const t = { low: 'weak', mid: 'middle', high: 'strong' }[x] ?? memo.tier; if (t !== T.tier) shift(t); const n = auto ? memo.step : 0; pilot.set(n, T.fps); thrift(n); },
+    get tier() { return T.tier; }, get draws() { return draws; }, get progress() { return progress(); }, ready, // progress: 0 to 1, by what has really arrived; ready: a promise, kept when the first whole picture has been drawn
+    get spare() { return spare; },
     // Runs to the end of the scene that is being watched. A scene is a chain of steps, each begun by the one before: hence a breath in between.
     async skip() {
       if (hurry) return; hurry = true; const left = watch();
