@@ -120,7 +120,7 @@ def olive(t):
 
 def pick(L, z0):
     return (matt(tube([(0, 0, z0), (0, 0, z0 + .25), (0, 0, z0 + L * .6), (0, 0, z0 + L)], [0, .042, .055, .058], 14, 4), wood),
-            wet(ball((.255, .255, .33), 28, 18), olive))
+            wet(ball((.255, .255, .33), 24, 14), olive))
 
 
 for g_, z in zip(pick(1.0, 0), (2.25, 2.80)):
@@ -243,4 +243,4 @@ down = {'hips': dict(loc=(0, 0, -.80)), 'head': (16, 0, 8), 'jaw': (12, 0, 0), '
 loose(m, 'defeat', 66, {10: {'hips': dict(loc=(0, .05, .04), rot=(-5, 0, 0)), 'head': (-10, 0, 0), 'jaw': (20, 0, 0), 'lids': (20, 0, 0), 'pick': dict(loc=(0, 0, .3))}, 24: merge(down, off(.5)), 27: merge(down, {'hips': dict(loc=(0, 0, -.75))}, off(.65)), 36: merge(down, off(1)), 66: merge(down, off(1))})
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip="idle", frame=0, yaw=28, pitch=6, zoom=1.4))
+    m.finish(card=dict(clip="idle", frame=0, yaw=28, pitch=6, zoom=1.22))

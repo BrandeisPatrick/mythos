@@ -2,55 +2,55 @@
   "slug": "pipraptor",
   "name": "Pipraptor, Egg Runner",
   "deck": "Dino",
+  "type": "Dinosaur",
   "role": "small",
   "attribute": "WIND",
-  "type": "Dinosaur",
   "level": 4,
   "atk": 1800,
   "defense": 900,
-  "accent": "#ff7a5c",
+  "accent": "#e09a35",
   "range": "melee",
   "reach": 3.3,
-  "lore": "He broke his shell in a hurry and has not found the time to take off the other half. The herd that tried to teach him to walk is still some way behind.",
+  "lore": "He broke his shell in a hurry and has been running ever since. By night the herd sees only the drops of amber in his tail, already some way ahead.",
   "model": "pipraptor.glb",
   "art": "pipraptor_art.png",
-  "tris": 111568,
-  "bones": 56,
+  "tris": 37986,
+  "bones": 31,
   "size": [
-    0.94,
-    2.52,
-    1.46
+    1.0,
+    3.08,
+    1.45
   ],
   "min": [
-    -0.47,
-    -0.91,
-    0.01
+    -0.55,
+    -1.18,
+    -0.01
   ],
   "max": [
-    0.47,
-    1.61,
-    1.47
+    0.44,
+    1.9,
+    1.44
   ],
   "clips": {
     "idle": {
-      "seconds": 3.0,
+      "seconds": 2.8,
       "loop": true
     },
     "attack": {
-      "seconds": 2.6,
+      "seconds": 2.4,
       "loop": false,
-      "hit": 1.233
+      "hit": 1.067
     },
     "defend": {
-      "seconds": 2.267,
+      "seconds": 2.133,
       "loop": false,
       "guard": [
-        0.467,
-        1.5
+        0.4,
+        1.533
       ]
     },
     "summon": {
-      "seconds": 2.067,
+      "seconds": 1.933,
       "loop": false
     }
   },

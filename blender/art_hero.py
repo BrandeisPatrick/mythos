@@ -61,3 +61,24 @@ def sign_hero():
     halo(heart, .62, '#ff5aa8', 1.5, 2.2); lamp('POINT', heart + Vector((0, -.45, .1)), '#ff70b4', .9, size=.15)
     lamp('AREA', (-2.6, -3.4, 3.0), '#e8e0ff', 3.6, to=(0, 0, 1.2), size=1.5); lamp('SPOT', (.5, 3.8, 5.5), '#ffd0e4', 20, to=(0, 0, 1.4), size=.4, angle=45)
     sparks(24, (-1.8, -.2, .2), (1.8, 1.6, 3.0), '#ffd0e8', .009, 6, 1, seed=4, near=2.6)
+
+
+@art
+def make_hero():
+    """Quick Change: the hero turns the clasp; round about stand the six others he can be, each made of his own light."""
+    place('hero', sky=.30, dark=.42, at=(0, 6, 0))
+    GRADE.update(vignette=.42, bloom=.3)
+    six = (('galerin', .7), ('murarin', .9), ('lancerin', .8), ('alarin', .9), ('cinderin', 1.0), ('aurorin', .6))
+    spots = ((-2.55, .25), (-2.2, 1.75), (-1.0, 2.72), (1.0, 2.72), (2.15, 1.75), (2.6, .25))
+    for (n, t), (x, z), c in zip(six, spots, FORMS):
+        q = hero(n, 'attack' if n not in ('murarin', 'aurorin') else 'idle', t, at=(x, 2.6, z), face=-10 * x, size=.92 if n != 'aurorin' else .72, wear=0); m = shine(c, .62)
+        for o in q['body']: o.data = o.data.copy(); o.data.materials.clear(); o.data.materials.append(m); o.data.polygons.foreach_set('material_index', [0] * len(o.data.polygons)); o.visible_shadow = False
+    h = hero('masquerin', 'attack', .3, at=(0, 0, 0), face=8, size=1.18, glow=1.2)
+    camera((0, -5.4, 1.15), (0, 0, 1.62), lens=31, focus=(0, -.1, 1.4), f=7, roll=0)
+    frame(.05)
+    lo, hi = box_of(h); mid = Vector((0, .35, 1.35))
+    for r, w in ((1.32, .030), (1.46, .012)): tube([mid + Vector((r * math.cos(t), 0, r * math.sin(t))) for t in (TAU * i / 96 for i in range(97))], w, shine('#ff6ab0', 3.0))
+    for i, c in enumerate(FORMS):
+        a = math.radians(200 - 44 * i); orb(mid + Vector((1.39 * math.cos(a), 0, 1.39 * math.sin(a))), .09, c, 1.6, c); lamp('POINT', mid + Vector((1.2 * math.cos(a), -.3, 1.2 * math.sin(a))), c, .35, size=.2)
+    halo(mid + Vector((0, .4, 0)), 1.5, '#ff5aa8', .5, 1.6)
+    lamp('AREA', (-2.4, -3.6, 3.0), '#f0e8ff', 4.6, to=(0, 0, 1.3), size=1.5); lamp('SPOT', (0, 3.6, 5.5), '#ffb0d8', 18, to=(0, 0, 1.4), size=.4, angle=40)
