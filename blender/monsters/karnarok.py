@@ -865,7 +865,7 @@ muzzle = Limb([(0, -.72, 3.07), (0, -.96, 3.035), (0, -1.20, 2.995), (0, -1.42, 
 brow = Limb([(.075, -1.08, 3.085), (.150, -.94, 3.150), (.205, -.80, 3.185), (.215, -.62, 3.185), (.17, -.46, 3.15)], [.030, .044, .052, .048, .034], k=.05, bones=['head'])
 nost = Ell((.058, -1.46, 3.005), (.040, .055, .030), k=.03, bones=['head'])
 body = Body(trunk, *two(pecs, trap, arm, leg, shank, *toes), neck, tl, skull, *two(cheeks), muzzle, *two(brow, nost), *two(Ell(EYE - ED * .014, ER * 1.12, k=.03, bones=['head'])))
-skin = body.mesh(.0435 if not DRAFT else .05, relax=26, tau=.05)
+skin = body.mesh(.0450 if not DRAFT else .05, relax=26, tau=.05)
 
 
 def zig(x, n=1.0):
@@ -992,7 +992,7 @@ for i, f_ in enumerate(toes):
 SB = np.array([(-.02, 2.90), (.22, 2.84), (.37, 2.62), (.37, 2.32), (.34, 2.02), (.42, 1.76), (.62, 1.58), (.92, 1.42)])      # its foot, (y, z)
 SD = np.radians([62, 48, 36, 26, 20, 22, 32, 44])                          # its rays, degrees above the horizontal
 SH = np.array([.18, .86, 1.20, 1.28, 1.16, .92, .60, .20])
-NU, NV = 57, 13
+NU, NV = 50, 12
 su = np.linspace(0, 1, NU)
 ks = np.linspace(0, 1, len(SB))
 sb = spline(SB, 24); sb = np.stack([np.interp(su, np.linspace(0, 1, len(sb)), sb[:, i]) for i in range(2)], 1)
@@ -1368,7 +1368,7 @@ for q, n_ in ((1, 'ringL'), (-1, 'ringR')):
     for j in range(5):                                                     # clasps
         i = (1, 12, 24, 36, 47)[j]
         o = RC + d[i] * RR
-        m.add(ball((.046, .042, .118) if j % 4 else (.060, .056, .125), 14, 8).aim(o, d[i], (0, -1, 0)).paint(GOLD).use('metal').surface('smooth'), n_)
+        m.add(ball((.046, .042, .118) if j % 4 else (.050, .048, .112), 14, 8).aim(o, d[i], (0, -1, 0)).paint(GOLD).use('metal').surface('smooth'), n_)
         if j == 2:                                                         # one rounded tooth of bone at the widest place
             spike(n_, o + d[i] * .10, d[i], .24, .052, (0, 0, .04), False, mirror=False, sides=14)
 
@@ -1805,15 +1805,15 @@ def joined(W0, L, n, more):
 K = Keys()
 SL, UPR, BRK = 64, 14, 31
 for f in (0, UPR - 4):
-    K.body(f, 0, .16, -.62, 24, 0, 6, (24, 0, 2), (24, 0, 4), 10, 4, -8)
+    K.body(f, 0, .16, -.62, 24, 0, 6, (24, 0, 2), (24, 0, 4), 3, -5, -8)
     K.axe(f, (.05, -1.02, .92), (90, 0, -90))
     K.tail(f, 2, 2, 2, 2, 0, 0, z=(12, 12, 12, 12, 11, 10))
     K.setdefault(f, {}).update(lids(62))
 K.body(UPR + 5, 0, .10, -.38, 14, 0, 4, (12, 0, 0), (12, 0, 0), 8, 6, -6); K.axe(UPR + 5, (.04, -1.02, 1.40), (90, 0, -90))
 K.setdefault(UPR + 4, {}).update(lids(8))
 K.body(27, 0, .02, .02, -6, 0, 0, (-4, 0, 0), (-8, 0, 0), 0, 0, 0); K.axe(27, (.05, -.80, 2.78), (90, 0, -90))
-K.body(32, 0, .06, .06, -12, 0, 0, (-9, 0, 0), (-12, 0, 0), -4, -8, 26); K.axe(32, (.05, -.60, 3.30), (90, 0, -90))
-K.body(41, 0, .08, .05, -13, 0, 0, (-9, 0, 0), (-12, 0, 0), -5, -10, 28); K.axe(41, (.05, -.60, 3.32), (90, 0, -90))
+K.body(32, 0, .06, .06, -12, 0, 0, (-9, 0, 0), (-12, 0, 0), -4, -8, 26); K.axe(32, (.05, -.64, 3.22), (90, 0, -90))
+K.body(41, 0, .08, .05, -13, 0, 0, (-9, 0, 0), (-12, 0, 0), -5, -10, 28); K.axe(41, (.05, -.64, 3.24), (90, 0, -90))
 K.body(51, 0, .0, -.10, 4, 0, 0, (2, 0, 0), (2, 0, 0), 0, 0, 0); K.axe(51, (-.02, -.90, 1.98), (52, -26, -42))
 K.tail(34, -5, -4, -3, -2, 0, 0); K.tail(42, -5, -4, -3, -2, 0, 0)
 for f, a in ((36, 22), (44, 22), (56, 0)):
@@ -1868,4 +1868,4 @@ mo.clip('summon', SL, K, after=joined(IDLE[0], SL, 16, rise), fx=fx)
 print('claw lands: slack in summon', round(War.slack, 3))
 
 if __name__ == '__main__':
-    m.finish(soft=1, ao=.35, ao_dist=.5, ao_tint='#5a3038', card=dict(clip='idle', frame=0, yaw=28, pitch=-5, zoom=1.22, shift=(0, 0)))
+    m.finish(soft=1, ao=.35, ao_dist=.5, ao_tint='#5a3038', card=dict(clip='idle', frame=0, yaw=34, pitch=-5, zoom=1.24, shift=(-.10, 0)))
