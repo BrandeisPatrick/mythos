@@ -152,7 +152,10 @@ h2{font:700 var(--title)/1 var(--big);margin:0;text-wrap:balance}
 /* ------------------------------------------------------------ what is announced in the middle */
 #banner{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:var(--s3);pointer-events:none;z-index:4}
 #banner>*{animation:in .2s ease-out}#banner .card{--w:min(210px,46dvh)}
-.who{--h:min(168px,36dvh);position:relative;width:var(--h);height:var(--h);border-radius:var(--R);background:var(--f);animation:above .75s both ease-out!important}.who.us{animation-name:below!important}.who .face{inset:8px;border-radius:12px}
+/* news of the duel in one slim line, above the monsters */
+.news{position:absolute;left:50%;top:max(12%,calc(64px + var(--st)));translate:-50% 0;display:flex;align-items:center;gap:10px;height:var(--touch);padding:0 var(--s4) 0 5px;border-radius:var(--r);color:var(--paper);background:var(--ink);font-size:var(--body);white-space:nowrap;max-width:88vw}.news i{flex:none;width:34px;height:34px;border-radius:7px;background:center/76% no-repeat var(--f)}.news b{overflow:hidden;text-overflow:ellipsis}.news.us{top:auto;bottom:max(34%,130px)}
+#banner:has(>.who){place-content:start end;padding:calc(var(--gap) + var(--ph) + 40px + var(--st)) calc(var(--gap) + var(--sr))}#banner:has(>.who.us){place-content:end start;padding:var(--gap) calc(var(--gap) + var(--sl)) calc(var(--gap) + var(--ph) + 40px + var(--sb))}
+.who{--h:min(84px,20dvh);position:relative;width:var(--h);height:var(--h);border-radius:var(--r);background:var(--f);animation:above .75s both ease-out!important}.who.us{animation-name:below!important}.who .face{inset:4px}
 .asked #banner .card{--w:min(128px,26dvh);translate:0 -22%}/* the card you may answer: small, and above your own row, where the one that answers shines */
 #banner .cut{position:relative;animation:in .2s,out_ .5s .45s forwards}#banner .cut::before{content:"";position:absolute;inset:-6% -14%;z-index:9;background:linear-gradient(115deg,#0000 49%,#fff 49.2% 50.8%,#0000 51%);animation:slash .2s .12s ease-out backwards}@keyframes slash{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}@keyframes out_{to{filter:grayscale(1) brightness(.45);opacity:.25}}/* stopped: struck through, and it goes dark */
 #banner .style{display:flex;align-items:center;gap:var(--s3);padding:var(--s3) var(--s6) var(--s3) var(--s3);border-radius:var(--R);font-size:var(--title);max-width:94vw;color:var(--paper);background:var(--ink)}#banner .style i{flex:none;width:56px;height:56px;background:center/contain no-repeat}:is(#banner,#meet,#plan) .them{color:inherit}
@@ -264,6 +267,7 @@ h2{font:700 var(--title)/1 var(--big);margin:0;text-wrap:balance}
   #phase{height:var(--ph);padding:0 12px}.life{font-size:26px}.plate .in{gap:6px;right:12px}#top .in{left:12px}.counts{height:24px;gap:10px}.counts span{gap:3px}.counts span::before{width:14px;height:14px}
   .yard.full span{display:none}/* the number stands at the plate */
   #hand [aria-pressed=true] .card{transform:translateY(-8px)}#hand{--room:calc(100vw - 20px);--max:84px;--min:68px;left:0;right:0;padding:14px 10px calc(8px + var(--sb));min-height:calc(var(--max)*1.458 + 22px + var(--sb))}
+  #banner:has(>.who.us){padding-bottom:calc(236px + var(--sb))}
   #low,#side{bottom:calc(144px + var(--sb))}#side{align-items:center;gap:6px}
   /* the chosen card stands in the free corner above the table */
   #info{left:var(--gap);top:calc(60px + var(--st));transform:none;width:auto;max-width:min(252px,64vw);justify-items:start;gap:6px}#info.open{grid-template-columns:auto 1fr;align-items:end}#info.open #big:not(:empty)+#say{display:grid;gap:4px;padding:var(--s2) 10px}#info.open #big:not(:empty)+#say #title{display:block}
@@ -305,7 +309,7 @@ h2{font:700 var(--title)/1 var(--big);margin:0;text-wrap:balance}
 @keyframes in{from{scale:.94;opacity:0}}@keyframes fade{from{opacity:0}}
 @keyframes shake{25%,75%{translate:-5px 0}50%{translate:5px 0}}
 @keyframes pop{0%{opacity:0;transform:translate(-50%,10%)}15%{opacity:1;transform:translate(-50%,-50%)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-150%)}}
-@keyframes above{0%{transform:translateY(-30vh);opacity:0}30%,75%{transform:none;opacity:1}100%{opacity:0}}@keyframes below{0%{transform:translateY(30vh);opacity:0}30%,75%{transform:none;opacity:1}100%{opacity:0}}
+@keyframes above{0%{transform:translateY(-24px);opacity:0}25%,75%{transform:none;opacity:1}100%{opacity:0}}@keyframes below{0%{transform:translateY(24px);opacity:0}25%,75%{transform:none;opacity:1}100%{opacity:0}}
 @keyframes jolt{20%{translate:calc(var(--k)*-10px) 0}45%{translate:calc(var(--k)*8px) 0}70%{translate:calc(var(--k)*-4px) 0}}@keyframes ouch{25%{opacity:calc(.2 + var(--k)*.6)}}
 @keyframes up{30%{scale:1.12}}.grow .nums,.shrink .nums{animation:up .4s}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}.who{animation:none!important}#phone{animation:none;transform:rotate(-90deg)}}
