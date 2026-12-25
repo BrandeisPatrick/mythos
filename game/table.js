@@ -120,7 +120,7 @@ function zone(p, z) {
     if (p === ME) {
       if (pick?.mode === 'tribute') { if (!extra(pick.card) || pick.give.includes(z) || d.partners(pick.card, pick.give).includes(z)) b.classList.add('aim'); b.setAttribute('aria-pressed', pick.give.includes(z)); }
       else if (pick?.mode === 'make') { if (part(z)) b.classList.add('aim'); }
-      else if (pick?.mode) { b.setAttribute('aria-pressed', !pick.card && pick.z === z); if (pick.mode === 'give' ? z !== pick.z : goals().own.includes(z)) b.classList.add('aim'); }
+      else if (pick?.mode) { b.setAttribute('aria-pressed', !pick.card && pick.z === z); if (pick.mode === 'give' ? d.gives(pick.z).includes(z) : goals().own.includes(z)) b.classList.add('aim'); }
       else { b.setAttribute('aria-pressed', pick?.z === z); if (d.canAttack(z) || d.canStart(z)) b.classList.add('can'); }
       if (m.attacked || m.stuck || m.late === d.turn || d.me.hushed || !d.canBattle()) b.classList.add('rest');
     } else if (pick?.mode ? goals().foe.includes(z) : pick?.z !== undefined && d.canAttack(pick.z)) b.classList.add('aim');
@@ -333,7 +333,7 @@ function tapMine(z) {
     return draw();
   }
   if (pick?.mode === 'make') { if (part(z) && tool(pick.card)) return serve(pick.card, d.info(pick.card).role === 'form' ? z : undefined); pick = null; return draw(); }
-  if (pick?.mode === 'give') { if (z === pick.z) return; pick.paid.tributes = [z]; return power(pick.z, true); }
+  if (pick?.mode === 'give') { if (!d.gives(pick.z).includes(z)) return; pick.paid.tributes = [z]; return power(pick.z, true); }
   if (pick?.mode) { if (!goals().own.includes(z)) return; return pick.card && d.aims(pick.card) ? act({ a: 'play', id: pick.card.id, z }) : aimed(z + 5); }
   pick = pick?.z === z ? null : { z }; draw();
 }
@@ -662,7 +662,7 @@ function meet(go) {
 }
 // How to play: small pictures made of real cards, a sentence each.
 function tiles() {
-  const l = decks[document.body.classList.contains('choosing') ? chosen : names[ME]] ?? Object.values(decks)[0], at = (a, b) => l.find((c) => c.level >= a && c.level <= b) ?? l[0], small = at(1, 4), mid = at(5, 6), big = l.at(-1), other = Object.values(decks).find((x) => x !== l)[0], started = l.find((x) => EFFECTS[x.slug]?.when === 'main') ?? mid;
+  const l = decks[document.body.classList.contains('choosing') ? chosen : names[ME]] ?? Object.values(decks)[0], at = (a, b) => l.find((c) => c.level >= a && c.level <= b) ?? l[0], small = at(1, 4), mid = at(5, 6), big = l.at(-1), other = Object.values(decks).find((x) => x !== l)[0], started = [...l, ...Object.values(decks).flat()].find((x) => EFFECTS[x.slug]?.when === 'main') ?? mid;
   const c = (x, o = {}) => { const e = monsterCard({ ...x, ...o }); return e; }, pic = (x, cls = '') => { const i = new Image(); i.alt = ''; i.className = `pic ${cls}`; i.src = `${BASE}${x.slug}/${x.card}`; return i; }, sg = (t, cls = '') => el('span', `sg ${cls}`, t), ic = (n) => { const e = el('span', 'ic'); e.style.setProperty('--m', `var(--i-${n})`); return e; }, side = (e) => { e.classList.add('across'); return e; };
   const T = [
     [[c(small), ic('to'), pic(small)], 'You may summon one monster each turn.'],

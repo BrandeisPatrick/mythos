@@ -9,6 +9,8 @@ The owner: "Get inspired from all yugioh deck and unique deck playstyle and star
 2. **One new kind of moment for three decks** (from the bench: Sports; stacked: Kitchen; given up: Dragon), then the medium changes of Trooper, Clockwork, Candy, Pixel, Puppet, Hero, Myth.
 3. **The big pictures:** Garden seeds, Tech docking, Bird take-off, Starship aim, Topology facing.
 
+**Step 1 as built** (the rest of this page is the plan it came from): Racer 400 ATK per gear, Topology 100 per neighbour, Clockwork 800 per notch and no longer piercing. "Tough" belongs to Myth, "counts as two" to Tech, burn to Starship (and one of Egypt), draw to Magician and Kitchen. Changed after trying it: a fish that swims back takes a card from the rival's hand (its own prey was mostly gone by then), Threnold brings a servant (mourning servants fired in 1 of 100 duels), Hero's last form costs a card instead of life.
+
 ## Must hold
 - At most 20 words per rule, and the sign on the card must say it without the text. No new windows, badges or arrows ("too much guidance").
 - A turn stays short; nothing happens in the rival's turn that needs a tap.

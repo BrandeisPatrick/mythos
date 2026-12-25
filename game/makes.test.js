@@ -11,7 +11,7 @@ const count = (d) => { const l = d.side.flatMap((s) => [...s.deck, ...s.hand, ..
 
 test('Hero: thirty cards and two of its power, one hero, six forms beside the deck', () => {
   const l = whole('Hero'), main = l.filter((c) => !c.extra); assert.equal(main.length, 32); assert.equal(new Set(main.filter((c) => c.type === 'monster').map((c) => c.slug)).size, 1); assert.equal(l.length - main.length, 6); assert.equal(duel('Hero').me.extra.length, 6);
-  assert.equal(spellOf('make', 'Hero').name, 'Quick Change'); assert.match(effectText('aurorin', 'form'), /^Costs 3000 life\. When the hero takes this form: destroy all cards/); assert.match(effectText('galerin', 'form'), /it may attack twice this turn\.$/);
+  assert.equal(spellOf('make', 'Hero').name, 'Quick Change'); assert.match(effectText('aurorin', 'form'), /^Costs a card from your hand\. When the hero takes this form: destroy all cards/); assert.match(effectText('galerin', 'form'), /it may attack twice this turn\.$/);
 });
 const hero = (o = {}, minds) => { const d = duel('Hero', minds), c = spell('make'), c2 = spell('make'); d.me.hand = [c, c2]; d.me.field[1] = mon('masquerin', o); return { d, c, c2 }; };
 test('the spell puts a form over the hero: his strength, his place and what he has done stay; the old form waits again', () => {
@@ -35,8 +35,8 @@ test('what the forms do', () => {
   ({ d } = take('alarin', (x) => { x.foe.field[0] = mon('big'); })); d.do({ a: 'attack', z: 1 }); assert.equal(d.foe.life, RULES.life - 1800);
   ({ d } = take('cinderin', (x) => { x.foe.field[0] = mon('low'); x.foe.field[1] = mon('big'); })); assert.equal(d.foe.field[0], null); assert.ok(d.foe.field[1]);
   ({ d } = take('murarin', (x) => { x.do({ a: 'attack', z: 1 }); })); assert.equal(d.me.field[1].pos, 'def', 'also after an attack'); assert.equal(d.canTurn(1), false);
-  ({ d } = take('aurorin', (x) => { x.foe.back[0] = spell('mirror'); x.foe.back[1] = spell('mend'); })); assert.equal(d.me.life, RULES.life - 3000); assert.ok(d.foe.back.every((b) => !b));
-  const x = hero(); x.d.me.life = 3000; refused(x.d, { a: 'play', id: x.c.id, as: id(x.d, 'aurorin') });
+  ({ d } = take('aurorin', (x) => { x.foe.back[0] = spell('mirror'); x.foe.back[1] = spell('mend'); })); assert.equal(d.me.life, RULES.life); assert.ok(d.foe.back.every((b) => !b)); assert.equal(d.me.hand.length, 0, 'the other card is its price');
+  const x = hero(); x.d.me.hand = [x.c]; refused(x.d, { a: 'play', id: x.c.id, as: id(x.d, 'aurorin') });
 });
 test('the change can be stopped, and whoever arrives can be answered', () => {
   let { d, c } = hero(); d.foe.back[0] = spell('deny'); d.foe.hand = [hand('low')]; assert.deepEqual(kinds(d.do({ a: 'play', id: c.id, as: id(d, 'lancerin') })), ['spell', 'ask']); d.do({ a: 'answer', z: 0 }); assert.equal(d.me.field[1].slug, 'masquerin'); assert.equal(d.me.extra.length, 6);
@@ -111,4 +111,8 @@ test('Last Stand, once set: when the hero is destroyed he may get up at once, in
 test('only a card that can answer something is set', () => { for (const [way, no, yes] of [['Hero', ['make', 'way', 'field', 'mend', 'draw', 'burn'], ['sign', 'mirror', 'deny', 'equip']], ['Kitchen', ['make', 'sign', 'gale', 'revive'], ['dusk', 'bolt', 'hush', 'pit']]]) { const d = duel(way); for (const [l, ok] of [[no, false], [yes, true]]) for (const k of l) { const c = spell(k); d.me.hand = [c]; assert.equal(d.canSet(c), ok, `${way} ${k}`); } } });
 test('the computer weighs a word against a hero who gets up', () => {
   for (const n of [1, 4]) { const d = duel('Hero', [reply, reply]); d.me.back[0] = spell('sign'); d.me.back[1] = spell('deny'); d.me.hand = [hand('low'), hand('low'), hand('low')]; d.me.field[1] = mon('masquerin'); d.finish(); d.me.back[2] = spell('deny'); d.me.hand = Array.from({ length: n }, () => hand('low')); d.me.field[0] = mon('big'); assert.ok(kinds(d.do({ a: 'attack', z: 0, t: 1 })).includes('snare')); assert.equal(d.chain, null); }
+});
+test('a form that costs a card comes also if the last card went for keeping the change alive', () => {
+  const { d, c } = hero(), last = hand('masquerin'); d.me.hand = [c, last]; d.me.back[0] = spell('deny'); d.foe.back[0] = spell('deny'); d.foe.hand = [spell('mend')]; d.do({ a: 'play', id: c.id, as: id(d, 'aurorin') }); d.do({ a: 'answer', z: 0 }); d.do({ a: 'answer', z: 0, id: last.id });
+  if (d.ask) d.do({ a: 'answer', z: null }); assert.equal(d.me.field[1].slug, 'aurorin'); assert.ok([...d.me.hand, ...d.me.grave].every(Boolean));
 });

@@ -1,5 +1,5 @@
 // What came with the powers: monsters that are started, targets that are chosen, three more answers and their chains, help for whoever has lost the table, six cards at the end.
-import { all as playing, old } from './cast.js';
+import { all as playing, old, soon } from './cast.js';
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
 import { Duel, buildDeck, think, reply, RULES, SPELLS, STYLES, ANSWERS } from './rules.js'; import { EFFECTS } from './effects.js'; import { cleanAction, ACTIONS } from './net.js';
 
@@ -14,9 +14,19 @@ test('every finished monster lies in its deck, and every deck holds two cards or
   for (const n of decks) {
     const l = buildDeck(all.filter((c) => c.deck === n), n); for (const c of all.filter((x) => x.deck === n && x.role !== 'token')) assert.ok(l.some((x) => x.slug === c.slug), c.slug);
     assert.ok(l.filter((c) => ANSWERS.includes(c.kind)).length >= 2, `${n} can answer`); assert.ok(l.filter((c) => ['deny', 'dusk', 'bolt', 'mirror', 'pit', 'hush'].includes(c.kind)).length >= 2, `${n} without the blade`);
-    if (STYLES[n].make) continue; // no big ones that need tributes: their great ones wait beside the deck
-    assert.equal(l.filter((c) => c.type === 'monster' && EFFECTS[c.slug]?.deed === 'double').length > 0, true, `${n} has one that counts as two`); assert.ok(l.some((c) => EFFECTS[c.slug]?.when === 'main'), `${n} has a power to start`);
   }
+});
+test('one effect, one owner: what is the heart of a deck is found in that deck alone', () => {
+  const at = (ok) => [...new Set(soon.filter((c) => EFFECTS[c.slug] && decks.includes(c.deck) && ok(EFFECTS[c.slug])).map((c) => c.deck))].sort();
+  assert.deepEqual(at((f) => f.cost === 'life'), ['Norse']); assert.deepEqual(at((f) => f.cost === 'give'), ['Undead']); assert.deepEqual(at((f) => f.cost === 'rune'), ['Magician']); assert.deepEqual(at((f) => f.deed === 'hide'), ['Shadow']); assert.deepEqual(at((f) => f.deed === 'pierce'), [], 'only Dino, by its power');
+  assert.deepEqual(at((f) => f.deed === 'double'), ['Tech']); assert.deepEqual(at((f) => f.deed === 'hard'), ['Myth']); assert.deepEqual(at((f) => f.deed === 'burn'), ['Egypt', 'Starship']); assert.deepEqual(at((f) => f.deed === 'draw'), ['Kitchen', 'Magician']);
+});
+test('runes are the fuel: a card, the last spell once a turn, a monster', () => {
+  const d = duel(['Magician', 'Fish']), m = spell('mend'), b = spell('burn'); d.me.back[0] = up('way'); d.me.count = 6; d.me.field[0] = mon('vellumyr'); d.me.field[1] = mon('vellumyr'); d.me.field[2] = mon('quartowl'); d.me.grave = [m, b, hand('low')]; assert.equal(d.atk(0, d.me.field[0]) - d.info(d.me.field[0]).atk, 6 * STYLES.Magician.n);
+  d.do({ a: 'power', z: 0 }); assert.deepEqual(d.me.hand, [b]); assert.equal(d.me.count, 4); refused(d, { a: 'power', z: 1 }); d.do({ a: 'power', z: 2 }); assert.equal(d.me.hand.length, 2); assert.equal(d.me.count, 3); d.finish(); d.finish(); d.me.count = 3; assert.ok(d.canStart(1)); d.me.grave = [hand('low')]; assert.equal(d.canStart(1), false);
+});
+test('Undead: only a servant pays for its powers', () => {
+  const d = duel(['Undead', 'Fish']); d.me.field[0] = mon('obsequia'); d.me.field[1] = mon('low'); d.foe.field[0] = mon('low'); assert.equal(d.canStart(0), false); d.me.field[2] = mon('low', { token: true }); assert.deepEqual(d.gives(0), [2]); refused(d, { a: 'power', z: 0, at: 0, tributes: [1] }); d.do({ a: 'power', z: 0, at: 0, tributes: [2] }); assert.equal(d.foe.field[0], null); assert.ok(d.me.field[1]);
 });
 test('whoever begins a turn without a monster against some draws one card more, but not in the first turn', () => {
   const d = duel(), draws = () => d.do({ a: 'finish' }).filter((e) => e.e === 'draw').length; d.foe.hand = []; assert.equal(draws(), 1, 'both fields are empty'); d.me.field[0] = mon('low'); assert.equal(draws(), 2); assert.equal(d.me.hand.length, 2);
@@ -84,7 +94,7 @@ test('powers are started once a turn, for a price, and hit what was chosen', () 
   d = at('uppercroc'); d.foe.field[2] = null; d.do({ a: 'power', z: 0 }); d.do({ a: 'attack', z: 0, t: 1 }); assert.ok(d.canAttack(0)); d.do({ a: 'attack', z: 0 }); assert.equal(d.canAttack(0), false);
   d = at('kagerune'); d.do({ a: 'power', z: 0 }); assert.ok(d.me.field[0].hidden); d = at('cindermaw'); d.me.field[0].hidden = true; assert.equal(d.canStart(0), false); d = at('cindermaw'); d.turn = 1; assert.equal(d.canStart(0), false, 'no battle, nothing to do instead of it');
   d = at('vesper'); d.me.hand = [spell('mend')]; d.me.field[4] = mon('low'); refused(d, { a: 'power', z: 0, at: 5 }); d.do({ a: 'power', z: 0, at: 9 }); assert.ok(d.me.field[4].hidden);
-  for (const [slug, f] of Object.entries(EFFECTS)) if (f.when === 'main' && all.some((x) => x.slug === slug)) { const e = at(slug, { styles: ['Magician', 'Fish'] }); e.me.field[3] = mon('low'); e.me.count = 9; e.me.hand = [spell('mend')]; e.foe.hand = [spell('mend')]; e.foe.back[0] = spell('mend'); e.me.grave = [hand('low')]; assert.ok(e.canStart(0), slug); ev = e.do({ a: 'power', z: 0, tributes: f.cost === 'give' ? [3] : [] }); assert.ok(f.deed === 'twice' ? e.me.field[0].twice : ev.length > (f.cost === 'rest' ? 1 : f.cost === 'life' ? 2 : 1), slug); }
+  for (const [slug, f] of Object.entries(EFFECTS)) if (f.when === 'main' && all.some((x) => x.slug === slug)) { const e = at(slug, { styles: ['Magician', 'Fish'] }); e.me.field[3] = mon('low', { token: true }); e.me.count = 9; e.me.hand = [spell('mend')]; e.foe.hand = [spell('mend')]; e.foe.back[0] = spell('mend'); e.me.grave = [spell('burn'), hand('low')]; assert.ok(e.canStart(0), slug); ev = e.do({ a: 'power', z: 0, tributes: f.cost === 'give' ? [3] : [] }); assert.ok(f.deed === 'twice' ? e.me.field[0].twice : ev.length > (f.cost === 'rest' ? 1 : f.cost === 'life' ? 2 : 1), slug); }
 });
 test('a move with a target passes between two devices, others are thrown out', () => {
   for (const m of [{ a: 'power', z: 1, at: 9, id: 4, tributes: [2] }, { a: 'play', id: 3, at: 5 }, { a: 'finish', ids: [3, 4] }, { a: 'answer', z: 1, id: 12 }]) { assert.ok(ACTIONS.has(m.a)); assert.deepEqual(cleanAction(m), m); }
@@ -117,7 +127,7 @@ test('it does not always send the weakest first, and never knows what lies face-
 });
 test('whatever takes life says which card it was; the blow itself does not', () => {
   const d = duel(['Fish', 'Fish']), c = spell('burn'); d.me.hand = [c]; assert.deepEqual(d.do({ a: 'play', id: c.id }).at(-1).src, { p: 0, kind: 'burn' }); const s = spell('smite'); d.me.hand = [s]; d.foe.field[0] = mon('low'); assert.deepEqual(d.do({ a: 'play', id: s.id, at: 0 }).find((e) => e.e === 'life').src, { p: 0, kind: 'smite' });
-  d.me.field[0] = mon('pinxel'); const ev = d.do({ a: 'attack', z: 0 }).filter((e) => e.e === 'life'); assert.equal(ev[0].src, undefined); assert.ok(ev[0].blow); assert.deepEqual(ev[1].src, { p: 0, slug: 'pinxel' });
+  d.me.field[0] = mon('karnoth'); const ev = d.do({ a: 'attack', z: 0 }).filter((e) => e.e === 'life'); assert.equal(ev[0].src, undefined); assert.ok(ev[0].blow); assert.deepEqual(ev[1].src, { p: 0, slug: 'karnoth' });
 });
 test('who comes is chosen by whoever owns him, if the screen can ask; otherwise the best comes', () => {
   const at = (choice) => { const d = duel(['Fish', 'Myth']); d.choice = choice; d.foe.field[0] = mon('trileon'); d.foe.deck = [hand('tholodon'), hand('strixaspis'), hand('strixaspis'), hand('aurippos'), hand('stylodrax')]; d.me.field[0] = mon('big'); return [d, d.do({ a: 'attack', z: 0, t: 0 })]; };
@@ -132,8 +142,8 @@ test('the cheap bounce reaches only 2000 ATK; Starship rests rather than chase s
 });
 
 test('the computer looks at the effect of a small one too, and nobody waits in its hand forever', () => {
-  const small = (slug) => [slug, { slug, level: 4, atk: 1500, defense: 1200 }], came = (l) => { const d = duel(['Fish', 'Fish'], [reply, reply]); d.cards = { ...d.cards, ...Object.fromEntries(['kartouche', 'low'].map(small)), better: { slug: 'better', level: 4, atk: 1700, defense: 1200 } }; d.me.hand = l.map(hand); think(d)(); return d.me.field.find(Boolean).slug; };
-  assert.equal(EFFECTS.kartouche.deed, 'draw'); assert.equal(came(['better', 'kartouche']), 'kartouche', 'a card is worth more than 200 ATK'); assert.equal(came(['low', 'better']), 'better'); assert.equal(came(['low', 'low', 'better']), 'low', 'who has waited longest');
+  const small = (slug) => [slug, { slug, level: 4, atk: 1500, defense: 1200 }], came = (l) => { const d = duel(['Fish', 'Fish'], [reply, reply]); d.cards = { ...d.cards, ...Object.fromEntries(['joystrix', 'low'].map(small)), better: { slug: 'better', level: 4, atk: 1700, defense: 1200 } }; d.me.hand = l.map(hand); think(d)(); return d.me.field.find(Boolean).slug; };
+  assert.equal(EFFECTS.joystrix.deed, 'draw'); assert.equal(came(['better', 'joystrix']), 'joystrix', 'a card is worth more than 200 ATK'); assert.equal(came(['low', 'better']), 'better'); assert.equal(came(['low', 'low', 'better']), 'low', 'who has waited longest');
 });
 test('no extra card for an empty table while its owner leads on life or the deck runs short', () => {
   const draws = (o = {}) => { const d = duel(); d.me.field[0] = mon('low'); Object.assign(d.foe, { life: o.life ?? 5000 }); d.me.life = 5000; d.foe.deck.length = o.left ?? 20; return d.do({ a: 'finish' }).filter((e) => e.e === 'draw').length; };
