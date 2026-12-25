@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import * as Skeletons from 'three/addons/utils/SkeletonUtils.js';
 import { fileOf } from '../viewer/look.js';
 
-export const RELICS = ['Fish', 'Garden', 'Magician', 'Sports', 'Trooper', 'Undead'], DEEDS = ['hush', 'mirror', 'pit']; // decks and spells whose model is there; all others do without
+export const RELICS = ['Clockwork', 'Fish', 'Garden', 'Kitchen', 'Magician', 'Racer', 'Sports', 'Trooper', 'Undead'], DEEDS = ['hush', 'mirror', 'pit']; // decks and spells whose model is there; all others do without
 const LARGE = 1.4; // relics are built 1.25 high and stand a little larger
 export const STRIKE = 0.55, OVER = 1.3; // seconds: when a spell's object strikes, and when it is gone at the latest
 
@@ -35,7 +35,8 @@ export function createProps(loader, { scene, small = false, calm = false }) {
     // The power does something: its relic makes its gesture. True if there is one to see.
     work(p) { const b = relics[p]?.body; if (!b || calm || !play(b, 'work', 0.12)) return false; b.then = b.rest; return true; },
     has: (spell) => !calm && DEEDS.includes(spell),
-    ready: (spell) => { if (!calm && DEEDS.includes(spell)) model(`deed_${spell}`).catch(() => {}); },
+    ready: (spell) => { if (!calm && DEEDS.includes(spell)) model(`deed_${spell}`).catch(() => {}); }, // fetched early, so that it is there when it is called
+    warm: (deck) => { if (RELICS.includes(deck)) model(`relic_${fileOf(deck)}`).catch(() => {}); },
     // A spell's object appears at a place; settles at the moment it strikes. When its file is not there in time the spell goes on without it.
     async deed(spell, at, turn = 0, size = 1, pause) {
       if (calm || !DEEDS.includes(spell)) return false; const g = await Promise.race([model(`deed_${spell}`).catch(() => null), pause(0.6).then(() => null)]); if (!g) return false;

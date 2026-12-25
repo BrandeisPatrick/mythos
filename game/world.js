@@ -542,7 +542,7 @@ export function createWorld(canvas) {
       if (!!b !== !!behind[p][z]) { if (b) { behind[p][z] = lay(p && !b.up ? null : open(d, p, b), spot(p, z, true), p, { hidden: !b.up, from: fly ? sky(p) : null }); behind[p][z].sealed = b.up && b.kind === 'sign'; behind[p][z].no = b.id; behind[p][z].open = !!b.up; } else { const o = behind[p][z]; if (fly && (falls(d, o.no) || o.no === undefined)) gone(o.no, p, o.at.clone().setY(0.3)); if (fly && falls(d, o.no)) { scene.remove(o); o.dispose(); } else burn(o); behind[p][z] = null; } }
     }
     for (const p of [0, 1]) { const z = d.side[p].back?.findIndex((b) => b?.up && b.kind === 'way') ?? -1; props.sync(p, z < 0 ? null : d.decks?.[p], z < 0 ? null : spot(p, z, true), fly, z < 0 ? null : behind[p][z]?.landed, () => { const o = behind[p][z]; if (o && !o.faded) fade({ tile: o }, !fly); }); }
-    if (fly) DEEDS.forEach(props.ready); bury(d, fly); laid = true; awake();
+    if (fly) { d.decks?.forEach(props.warm); DEEDS.forEach(props.ready); } bury(d, fly); laid = true; awake();
     nearer();
   }
   const SHOWN = { maestrigon: 1.15, matronyx: 1.15 }; // their front is all they are (a stage in the chest, a shrine that opens), and their strings would count as width
