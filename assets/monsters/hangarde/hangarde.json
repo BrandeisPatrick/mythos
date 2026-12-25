@@ -4,7 +4,7 @@
   "deck": "Starship",
   "attribute": "LIGHT",
   "type": "Machine",
-  "accent": "#ffb468",
+  "accent": "#9fd0ff",
   "level": 6,
   "atk": 2200,
   "defense": 2300,
@@ -12,26 +12,26 @@
   "range": "ranged",
   "model": "hangarde.glb",
   "art": "hangarde_art.png",
-  "tris": 33268,
-  "bones": 21,
+  "tris": 21946,
+  "bones": 19,
   "size": [
-    1.52,
-    3.79,
-    1.46
+    2.53,
+    4.84,
+    1.98
   ],
   "min": [
-    -0.76,
-    -1.72,
+    -1.35,
+    -2.32,
     0.73
   ],
   "max": [
-    0.76,
-    2.07,
-    2.19
+    1.18,
+    2.51,
+    2.72
   ],
   "clips": {
     "idle": {
-      "seconds": 3.867,
+      "seconds": 4.133,
       "loop": true
     },
     "attack": {
@@ -40,7 +40,7 @@
       "hit": 1.167
     },
     "defend": {
-      "seconds": 2.067,
+      "seconds": 2.133,
       "loop": false,
       "guard": [
         0.3,
@@ -48,7 +48,7 @@
       ]
     },
     "summon": {
-      "seconds": 2.133,
+      "seconds": 2.2,
       "loop": false
     }
   },

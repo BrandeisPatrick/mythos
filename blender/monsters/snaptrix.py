@@ -89,7 +89,7 @@ def lobe(hinge, fwd, nrm, W, L, n, cup, curl, spike, thick, bone, eye=None, seg_
 
 
 # ---- the great trap: half open, looking out over the table
-EX, EW, EH = .165, .215, .056
+EX, EW, EH = .175, .240, .082
 UF, UN = unit(A_(0, -1, .34)), unit(A_(0, .30, 1))
 
 
@@ -188,7 +188,7 @@ def onlobe(x, v, lift):
 
 
 for q in (1, -1):
-    m.add(blade([onlobe(q * .03, -.045, .015), onlobe(q * .16, .050, .050), onlobe(q * .32, .115, .050), E_(q * .50, .30, -.16), E_(q * .62, .62, -.40)], .070, .052, up=tuple(fd * .6 + VV), art=RIND, prof=(.5, .9, 1.05, .85, 0)), 'upper')
+    m.add(blade([onlobe(q * .03, .0, .015), onlobe(q * .16, .085, .045), onlobe(q * .32, .155, .045), E_(q * .50, .30, -.16), E_(q * .62, .62, -.40)], .070, .052, up=tuple(fd * .6 + VV), art=RIND, prof=(.5, .9, 1.05, .85, 0)), 'upper')
     m.add(blade([onlobe(q * .22, .26, -.02), E_(q * .28, .42, .0), E_(q * .32, .70, -.18), E_(q * .30, .98, -.46)], .075, .055, up=tuple(fd + VV), art=RIND, prof=(.9, 1., .8, 0)), 'upper')
 m.add(blade([onlobe(0, .02, .02), onlobe(0, .20, .05), E_(0, .52, .02), E_(0, .88, -.18), E_(0, 1.18, -.52)], .085, .060, up=tuple(fd + VV), art=RIND, prof=(.6, .9, 1.05, .8, 0)), 'upper')
 gem(m, onlobe(0, .115, .075), fd * .9 + VV * .3, .075, 'upper', up=tuple(VV))
@@ -241,8 +241,8 @@ RING = leafring_fx(m, 7, 1.15, .62, .28)
 JU, JL = 'upper', 'lower'
 opn = lambda a, b=None: {'upper': (-a, 0, 0), 'lower': (b if b is not None else a * .8, 0, 0)}
 jaws = lambda a: {k: (s * a, 0, 0) for k, s in (('hu.L', -1), ('hl.L', 1), ('hu.R', -1), ('hl.R', 1))}
-A.ready = {'hips': (2, 0, -8), 'chest': (4, 0, -5), 'neck1': (6, 0, 4), 'neck2': (6, 0, 4), 'head': (6, 0, 10), 'hand.L': (.74, -.48, 1.62), 'hand.R': (-.82, -.34, 1.40), 'pole.L': (.8, .7, -.5), 'pole.R': (-.8, .7, -.5)} | opn(2) | jaws(0)
-A.play('idle', 100, {25: {'neck2': (3, 3, 4), 'hand.L': (.75, -.47, 1.65)} | opn(6) | jaws(5), 50: {'@hips': (0, 0, -.025), 'chest': (1, 0, -3), 'neck1': (2, 0, 2), 'head': (9, 0, 4), 'hand.R': (-.83, -.34, 1.44)} | opn(-3), 75: {'neck2': (8, -3, 6)} | opn(5) | jaws(-5)}, loop=True, blink=(36, 84), step=4)
+A.ready = {'hips': (2, 0, -8), 'chest': (4, 0, -5), 'neck1': (6, 0, 4), 'neck2': (6, 0, 4), 'head': (6, 0, 10), 'hand.L': (.98, -.40, 1.44), 'hand.R': (-.82, -.34, 1.40), 'pole.L': (.8, .7, -.5), 'pole.R': (-.8, .7, -.5)} | opn(2) | jaws(0)
+A.play('idle', 100, {25: {'neck2': (3, 3, 4), 'hand.L': (.99, -.40, 1.47)} | opn(6) | jaws(5), 50: {'@hips': (0, 0, -.025), 'chest': (1, 0, -3), 'neck1': (2, 0, 2), 'head': (9, 0, 4), 'hand.R': (-.83, -.34, 1.44)} | opn(-3), 75: {'neck2': (8, -3, 6)} | opn(5) | jaws(-5)}, loop=True, blink=(36, 84), step=4)
 HIT = 42
 inh = {'@hips': (0, .14, -.06), 'hips': (-8, 0, 0), 'chest': (-14, 0, 0), 'neck1': (-16, 0, 0), 'neck2': (-6, 0, 0), 'head': (14, 0, 0), 'hand.L': (1.04, .0, 1.72), 'hand.R': (-1.04, .06, 1.66)} | opn(20, 24) | jaws(20)
 spit = {'@hips': (0, -.12, -.10), 'hips': (10, 0, 0), 'chest': (14, 0, 0), 'neck1': (22, 0, 0), 'neck2': (14, 0, 0), 'head': (-30, 0, 0), 'hand.L': (.92, .20, 1.24), 'hand.R': (-.92, .24, 1.20)} | opn(16, 26) | jaws(-8)

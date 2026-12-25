@@ -1,362 +1,350 @@
-"""Maestrigon, the Hand behind the Curtain - Puppet deck, the boss. A lord of the haunted theatre in carved armour: a horned helm with nothing in it but two lights,
-two halves of a great curtain spread from his shoulders like wings, and ten strings of light on ten claws."""
+"""Maestrigon, the House without a Master - Puppet deck, the boss. A kneeling giant of black lacquer whose chest stands open: in it a whole theatre, curtain, stage light and three small dark figures on strings.
+Its head is an empty oval that has cracked; one arm is pulled up too high, and from its long fingers lines of light run down into its own breast."""
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
-from puppet import *
+from marionette import *
 
-m = Puppet('maestrigon', 'Maestrigon, Hand behind the Curtain', deck='Puppet', attribute='DARK', type='Spellcaster', level=8, atk=3000, defense=2500, range='ranged', accent='#ffd98a',
-           lore='The last master of the travelling stage left his gloves, his mask and his mantle on a nail. In the morning they had gone, and the theatre with them.')
-LO, HI = .2, 3.2
-V3 = lambda *a: np.array(a, float)
-unit = lambda v: np.asarray(v, float) / np.linalg.norm(v)
-K = 1.72
-Rb = turn3(12, 0, -14)                                    # he leans over his stage and turns a little
-WAI = V3(0, .16, 1.62)
-at = lambda x, y, z: WAI + Rb @ (V3(x, y, z) * K)
-NECK = at(0, -.01, .46)
-Rn = frame3((.08, -1, -.24))
-SH = {'.L': at(.235, 0, .37), '.R': at(-.235, 0, .37)}
-EL = {'.L': SH['.L'] + V3(.40, -.14, -.42), '.R': SH['.R'] + V3(-.50, -.10, -.02)}
-WR = {'.L': EL['.L'] + V3(.12, -.54, .06), '.R': EL['.R'] + V3(-.14, -.40, .42)}
-HD = {'.L': (.10, -.92, -.10), '.R': (-.10, -.90, .02)}
-UPV = {'.L': (.12, -.1, 1), '.R': (-.15, -.30, 1)}
+m = Puppet('maestrigon', 'Maestrigon, House without a Master', deck='Puppet', attribute='DARK', type='Machine', level=8, atk=3000, defense=2500, range='ranged', accent='#c86aff',
+           lore='It kneels so that the audience can see. Every night the curtain in its chest goes up, three figures dance, and nobody has ever found out who pulls the strings of the one that pulls theirs.')
+LO, HI = 0., 3.2
+WAI = V3(0, .22, 1.12)
+Rb = turn3(-9, 0, 8)
+at = lambda x, y, z: WAI + Rb @ V3(x, y, z)
+NECK = at(.0, -.10, 1.16)
+HO = NECK + V3(.25, -.17, .33)
+Rn = frame3((.26, -.96, .02), (.74, .16, .64))             # the head has fallen over to one side
+SH = {'.L': at(.76, .02, .94), '.R': at(-.76, .02, 1.00)}
+EL = {'.L': SH['.L'] + V3(.50, .20, -.62), '.R': SH['.R'] + V3(-.66, .16, .36)}
+WR = {'.L': EL['.L'] + V3(.06, -.92, .10), '.R': EL['.R'] + V3(.12, -.52, .72)}
+HD = {'.L': (.02, -.94, -.22), '.R': (.18, -.62, -.72)}
+UPV = {'.L': (.05, -.2, 1), '.R': (-.25, -.72, .60)}
 m.bone('root', (0, 0, 0), (0, 0, .25))
-m.bone('body', WAI - (0, 0, .4), WAI + (0, 0, .3), 'root')
-m.bone('head', NECK, NECK + V3(0, -.05, .5), 'body')
+m.bone('legs', (0, .2, .1), (0, .2, .4), 'root')
+m.bone('mark', (1.3, -1.7, .02), (1.3, -1.7, .3), 'root')
+m.bone('body', WAI, WAI + V3(0, 0, .5), 'root')
+m.bone('head', NECK, HO, 'body')
 for q in ('.L', '.R'):
     m.bone('arm1' + q, SH[q], EL[q], 'body')
     m.bone('arm2' + q, EL[q], WR[q], 'arm1' + q)
     m.bone('hand' + q, WR[q], WR[q] + unit(HD[q]) * .25, 'arm2' + q)
-HEM = {'hemF': (0, -1), 'hemB': (0, 1), 'hem.L': (1, 0), 'hem.R': (-1, 0)}
-for n, (x, y) in HEM.items():
-    m.bone(n, (x * .42, .16 + y * .34, 1.15), (x * .92, .20 + y * .80, .25), 'body')
 
-# ---- the skirt of the mantle: heavy pleats, torn below, open in front over plates
-SEG, NV = 108, 13
-TH = np.linspace(0, 2 * np.pi, SEG, endpoint=False)
-rs = np.random.RandomState(4)
-T18 = .5 + .5 * np.where(np.arange(18) % 2, .15 + .5 * rs.rand(18), .75 + .25 * rs.rand(18))
-tr_ = np.interp(TH, np.linspace(0, 2 * np.pi, 19), np.r_[T18, T18[0]])
-rowsv = []
-for i, v in enumerate(np.linspace(0, 1, NV)):
-    r = np.interp(v, [0, .25, .6, 1], [.29, .40, .66, 1.02])
-    z = 1.60 - v * (1.12 + .40 * tr_)
-    f_ = 1 + S(v, .1, .8) * (.11 * np.cos(TH * 12) + .04 * np.cos(TH * 5 + 1))
-    rowsv.append(np.stack([r * f_ * np.cos(TH) * 1.05, .17 + .04 * v + r * f_ * np.sin(TH) * .90, z], 1))
-sk = Geo(np.concatenate(rowsv), [(i * SEG + j, (i + 1) * SEG + j, (i + 1) * SEG + (j + 1) % SEG, i * SEG + (j + 1) % SEG) for i in range(NV - 1) for j in range(SEG)], sharp=180)
-sk.p0 = np.stack([np.tile(np.cos(TH), NV), np.repeat(np.linspace(0, 1, NV), SEG), np.tile(np.sin(TH), NV)], 1)
-sk = velvet(sk.solidify(.03))
-def skirt(t):
-    a, v = np.arctan2(t.z, t.x), t.y
-    out_ = S(t.wx * t.n[:, 0] + (t.wy - .18) * t.n[:, 1], -.05, .05)
-    fd = .5 + .5 * np.cos(a * 12)
-    t.paint(WINE)
-    n = 12
-    c = ((a * n / (2 * np.pi)) + .5) % 1 - .5
-    lz = np.abs(c) * 2 + np.abs(v - .74) / .13
-    t.paint('#4c0e2c', S(v, .30, .75) * .6)
-    t.paint('#a3295a', t.soft((.80 - lz) * .12)).paint(GOLD, t.soft((.92 - lz) * .12) - t.soft((.80 - lz) * .12))
-    t.shade(.62, (1 - fd) ** 1.5 * S(v, .05, .5), JET).light(.18, S(fd, .80, 1) * S(v, .1, .5), '#ff7aa0')
-    e = t.soft(v - .945)
-    t.paint(GOLD, e).shade(.5, e * (1 - fd), OLD)
-    t.paint(GOLD, t.soft(.010 - np.abs(v - .905)))
-    t.paint(JET, 1 - out_)
-    shade_all(t, .1, 2.2, .66, NIGHT, .35)
-a_ = np.arctan2(sk.p0[:, 2], sk.p0[:, 0])
-low = S(sk.p0[:, 1], .22, .72)
-m.own(sk.brush(skirt), ['body', 'hemF', 'hemB', 'hem.L', 'hem.R'], np.stack([1 - low] + [np.clip(np.cos(a_ - b), 0, 1) ** 2 * low for b in (-np.pi / 2, np.pi / 2, 0, np.pi)]))
+# ---- the body: a cabinet in the shape of a breast, open in front
+C0 = .58                                                  # height of the middle of the stage
+ARCH = [(-.50, .12), (.50, .12), (.50, .70), (.41, .88), (.22, .985), (0, 1.02), (-.22, .985), (-.41, .88), (-.50, .70)]
+SIL = [(-.25, -.10), (.25, -.10), (.44, .10), (.64, .52), (.76, .90), (.58, 1.10), (.20, 1.17), (-.20, 1.17), (-.58, 1.10), (-.76, .90), (-.64, .52), (-.44, .10)]
+def ray(poly, a):
+    d = np.array([math.cos(a), math.sin(a)])
+    best = 0
+    for p, q in zip(poly, poly[1:] + poly[:1]):
+        p, e = np.array(p) - (0, C0), np.array(q, float) - np.array(p)
+        det = d[0] * -e[1] + d[1] * e[0]
+        if abs(det) > 1e-9:
+            t_ = (p[0] * -e[1] + p[1] * e[0]) / det
+            u_ = (d[0] * p[1] - d[1] * p[0]) / det
+            if t_ > 0 and -1e-6 <= u_ <= 1 + 1e-6:
+                best = max(best, t_)
+    return best
+an = np.sort(np.concatenate([np.linspace(0, 2 * np.pi, 72, endpoint=False)] + [[math.atan2(z - C0, x) % (2 * np.pi)] for x, z in ARCH[:4] + ARCH[-2:]]))
+an = an[np.r_[True, np.diff(an) > .02]]
+rA = np.array([ray(ARCH, a) for a in an])
+rS = np.array([ray(SIL, a) for a in an])
+for _ in range(2):
+    rS = (np.roll(rS, 1) + 2 * rS + np.roll(rS, -1)) / 4
+rows = [(rA * .86, .24), (rA * .99, -.26), (rA * 1.02, -.345), (rA * 1.10, -.375), (rA * 1.16, -.36), (rA * 1.17, -.325), (np.maximum(rA * 1.19, rS * .80), -.30), (np.maximum(rA * 1.20, rS * .95), -.20), (rS, -.02), (rS * .96, .16), (rS * .76, .32), (rS * .40, .40), (rS * .04, .41)]
+v, p0 = [], []
+for i, (r, y) in enumerate(rows):
+    for a, q in zip(an, r):
+        v.append((math.cos(a) * q, y - (.10 * S(math.sin(a) * q, .1, .5) if i in (6, 7) else 0) * 0, C0 + math.sin(a) * q))
+        p0.append((a, i, q))
+n = len(an)
+tk = Geo(np.array(v), [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for i in range(len(rows) - 1) for j in range(n)], sharp=50)
+tk.p0 = np.array(p0, float)
+P_ = tk.p0.copy()
+def torso(t):
+    row = t.y
+    x, y, z = (Rb.T @ (t.w - WAI).T)
+    fn = (Rb.T @ t.n.T)
+    a = np.arctan2(x, -y)
+    t.paint(LACQ)
+    t.paint(SHEEN, S(np.cos(a - .85), .86, 1) * .55).paint('#8a90a8', S(np.cos(a - .85), .975, 1) * .4).paint('#5a2a7a', S(np.cos(a + 2.0), .84, 1) * .45)
+    t.light(.22, S(fn[2], .3, .9), STEEL)
+    for zz in (.02, -.03):                                  # iron waist
+        g = t.soft(.018 - np.abs(z - zz)) * (row > 5.4)
+        t.paint(GUN, g).raise_(.008, g)
+    s_ = t.soft(.0045 - np.abs(np.abs(x) - (.40 + .22 * S(z, .3, 1)))) * (row > 8.2)
+    t.paint(VOID, s_).raise_(-.006, s_)
+    s2 = t.soft(.005 - np.abs(y - .06 - .05 * np.cos(z * 5))) * (row > 6.5)
+    t.paint(VOID, s2).raise_(-.008, s2)
+    fr = S(row, 1.6, 1.8) * (1 - S(row, 5.0, 5.2))           # the frame of the stage: iron, two lines of brass
+    t.paint(GUN, fr).light(.35, fr * S(fn[2], .1, .9), STEEL)
+    t.paint(BRASS, fr * S(1 - np.abs(row - 3.0) / .32, 0, .4)).paint(BRASS, fr * S(1 - np.abs(row - 4.55) / .25, 0, .4))
+    ins = 1 - S(row, 1.3, 1.6)
+    t.paint('#1c0820', ins).paint(VIOLET, ins * (1 - S(row, 0, 1.1)) * .55)
+    fl = ins * S(fn[2], .5, .8)
+    t.paint('#2a1420', fl).shade(.7, fl * t.soft(.004 - np.abs((x % .09) - .045)), VOID).paint(VIOLET, fl * (1 - S(row, 0, 1.2)) * .5)
+    dusk(t, .6, 2.6, .85, .2)
+    w0 = t.w
+    t.w = np.stack([x, y, z], 1).astype(np.float32)
+    crack(t, [(-.66, .93), (-.555, .86), (-.575, .74), (-.50, .64), (-.505, .52), (-.44, .44)], .0075)
+    crack(t, [(-.575, .74), (-.63, .68)], .005)
+    crack(t, [(.40, .02), (.46, .13), (.43, .22), (.50, .33)], .006)
+    t.w = w0
+tk.v = tk.v @ Rb.T + WAI
+m.add(tk.use('bone').brush(torso), 'body')
+# the light at the back of the stage
+bk = loft([[at(math.cos(a) * r * f, .225, C0 + math.sin(a) * r * f) for f in (.0, .3, .6, .9)] for a, r in zip(np.r_[an, an[0]], np.r_[rA, rA[0]])], res=1, cross=1, sharp=180)
+lc = (Rb.T @ (bk.v - WAI).T).T
+d_ = np.hypot(lc[:, 0] / .48, (lc[:, 2] - .42) / .56)
+bk.paint('#25063a').tint('#8a22d0', 1 - S(d_, .35, 1.0)).tint('#e2a0ff', 1 - S(d_, .0, .55))
+m.add(bk.use(VIO), 'body')
 
-# ---- breastplate with the great core of light
-def breast(t):
-    x, y, z = t.wx / K, t.wy / K, t.wz / K
-    so = lambda d: t.soft(d * K)
-    fr = S(-t.n[:, 1], -.1, .2)
-    t.paint(WINE)
-    grain(t, 'z', .09, NIGHT, .14)
-    rib = z - (.17 - .30 * np.abs(x)) * fr - .16 * (1 - fr)
-    t.paint(JET, so(-rib))
-    for i in range(3):
-        l = so(.020 - np.abs(z - .015 - i * .052 + .10 * np.abs(x))) * so(-rib - .010)
-        t.paint(DEEP, l).raise_(.014, l)
-        t.paint(GOLD, so(.0035 - np.abs(z + .004 - i * .052 + .10 * np.abs(x))) * so(-rib - .010))
-    g = so(.012 - np.abs(rib))
-    t.paint(GOLD, g).raise_(.012, g)
-    for sg in (1, -1):
-        for a, w in (([(.075, .200), (.150, .262), (.210, .365)], .013), ([(.105, .185), (.170, .235), (.222, .300)], .008), ([(.055, .400), (.105, .385), (.150, .345)], .008)):
-            l = t.line([(sg * p * K, q * K) for p, q in a], w * K, taper=.7)
-            t.paint(GOLD, l).raise_(.006, l)
-    sign(t, (0, .235 * K), .24 * K, 'back', raised=.010)
-    t.shade(.5, S(np.abs(x), .10, .23) * .7, NIGHT)
-    shade_all(t, 1., 2.7, .8, NIGHT, .45)
-tk = hull([(-.05, .115, .105, .105, 0), (.04, .108, .095, .095, .01), (.13, .135, .112, .108, .025), (.24, .195, .145, .122, .060), (.34, .235, .155, .132, .062), (.41, .185, .115, .115, .025), (.46, .085, .075, .08, 0)], 44)
-tk.v *= K
-m.add(place(tk, Rb, WAI, breast), 'body')
-GO, GR = at(0, -.205, .285), Rb @ turn3(-10)
-OL = [(0, -.29), (.13, -.09), (.20, .06), (.105, .165), (0, .225), (-.105, .165), (-.20, .06), (-.13, -.09)]
-m.add(place(plate([(x * 1.22, z * 1.20) for x, z in OL], .06, .03, 3).use('metal'), GR, GO, lambda t: t.paint(GOLD).shade(.5, t.hollow, UMBER)), 'body')
-m.add(place(gem([(x * .84, z * .84) for x, z in OL], .075).move(0, -.045, 0), GR, GO), 'body')
-for sg in (1, -1):                                        # four claws of gold hold the stone
-    for a, b, c in (((.24, .19), (.17, .13), (.075, .055)), ((.20, -.17), (.13, -.13), (.05, -.05))):
-        h = tube([V3(sg * a[0], -.02, a[1]), V3(sg * b[0], -.095, b[1]), V3(sg * c[0], -.128, c[1])], [.034, .028, 0], 10, 4, sharp=180).use('metal')
-        m.add(place(h, GR, GO, lambda t: t.paint(GOLD).shade(.4, t.hollow, UMBER)), 'body')
-
-# plates over the hips, one long one in front with the sign
-for a, w, L, big in ((0, .40, 1.02, 1), (52, .34, .62, 0), (-52, .34, .62, 0), (104, .34, .50, 0), (-104, .34, .50, 0)):
-    r = math.radians(a)
-    n, s_ = V3(math.sin(r), -math.cos(r), 0), V3(math.cos(r), math.sin(r), 0)
-    c = [[n * .24 + s_ * k * w * .40 + V3(0, 0, .02), n * .33 + s_ * k * w * .54 + V3(0, 0, -.14), n * (.47 - .05 * abs(k)) + s_ * k * w * .50 + V3(0, 0, -.12 - L * .50), n * (.62 - .05 * abs(k)) + s_ * k * w * .16 + V3(0, 0, -.02 - L * (1.02 - .16 * abs(k)))] for k in (-1, -.5, 0, .5, 1)]
-    sh = shell(c, .032, 4, 3)
-    def mark(t, u, v):
-        w0, n0 = t.w, t.n
-        t.w = np.stack([u, u * 0, -v], 1).astype(np.float32); t.n = np.tile(np.array([0, -1., 0], np.float32), (len(u), 1))
-        sign(t, (0, -.42), .30)
-        t.w, t.n = w0, n0
-    m.add(place(sh, turn3(0, 0, -8), V3(0, .17, 1.60), gilded(sh, WINE, .034, pattern=mark if big else None, lo=.4, hi=2.2)), 'body')
-
-# ---- helm: a high prow, open below the brow: inside only darkness and two lights
-HO = NECK + Rn @ V3(0, -.05, .05)
-def helmp(t):
-    x, y, z = t.wx / K, t.wy / K, t.wz / K
-    so = lambda d: t.soft(d * K)
-    fr = S(-t.n[:, 1], -.25, .05)
-    t.paint(WINE)
-    grain(t, 'z', .09, NIGHT, .12)
-    v = z - (.180 + .40 * np.abs(x))
-    face_ = np.minimum(np.minimum(.052 - v, v + .150 - .55 * np.abs(x)), .098 - np.abs(x))
-    face_ = np.maximum(face_, np.minimum(np.minimum(.030 - np.abs(v), .118 - np.abs(x)), 9))
-    o = so(face_) * fr
-    rm = so(face_ + .013) * fr - o
-    t.paint(GOLD, rm).raise_(.012, rm).paint('#080106', o).raise_(-.03, o)
-    t.paint(GOLD, so(.011 - np.abs(z - .010)))
-    for sg in (1, -1):
-        l = t.line([(sg * .030 * K, .285 * K), (sg * .066 * K, .325 * K), (sg * .058 * K, .40 * K)], .012 * K, taper=.7)
-        t.paint(GOLD, l).raise_(.006, l)
-    t.shade(.4, S(np.abs(t.n[:, 0]), .45, 1) * (1 - o), NIGHT)
-    shade_all(t, 1.6, 3.4, .9, NIGHT, .35)
-hm = hull([(-.03, .055, .075, .07, .01, .01), (.01, .085, .095, .09, .035), (.08, .104, .112, .110, .050), (.16, .116, .122, .122, .036), (.24, .114, .112, .124, .022), (.33, .094, .086, .110, .016, .012), (.42, .062, .056, .082, .012, .035), (.49, .028, .026, .045, .004, .065), (.51, .008, .008, .012, 0, .075)], 44)
-hm.v *= K
-m.add(place(hm, Rn, HO, helmp), 'head')
-m.add(place(slits(K, .066, .018, .054, 24, -.122, .197, 30), Rn, HO), 'head')
-bw = shell([[V3(k * .140, -.168 + .145 * abs(k) ** 1.4, .190 + .080 * abs(k)) * K, V3(k * .128, -.142 + .14 * abs(k) ** 1.4, .245 + .072 * abs(k)) * K, V3(k * .100, -.100 + .13 * abs(k) ** 1.4, .310 + .060 * abs(k)) * K] for k in (-1, -.66, -.33, 0, .33, .66, 1)], .026, 3, 3)
-m.add(place(bw, Rn, HO, gilded(bw, '#a3295a', .020, line=False, lo=1.4, hi=3.4, low=.9)), 'head')
+# the curtain: drawn aside, with a valance; heavy pleats
+def curt(t):
+    fd = .5 + .5 * np.cos(t.x * 21)
+    t.paint(BLOOD).paint('#8a2040', S(fd, .6, 1) * .7).shade(.75, (1 - fd) ** 1.4, '#14030c')
+    t.paint(BRASS, S(t.y, .93, .95)).shade(.5, S(t.y, .93, .95) * (1 - fd), VOID)
+    t.shade(.45, S(t.y, .3, 1) * .6, '#14030c')
 for sg in (1, -1):
-    h = tube([V3(sg * .085, .0, .285) * K, V3(sg * .215, .02, .33) * K, V3(sg * .335, .05, .46) * K, V3(sg * .345, .04, .63) * K, V3(sg * .245, -.02, .78) * K], np.array([.050, .054, .043, .027, 0]) * K, 18, 7, sharp=180).use('bone')
-    m.add(place(h, Rn, HO).brush(hornp(rings=9)), 'head')
-    m.add(place(blade([V3(sg * .098, -.075, .075) * K, V3(sg * .150, -.02, .065) * K, V3(sg * .185, .09, .11) * K], np.array([.032, .036, 0]) * K, .35, 5, fuller=False, lo=1), Rn, HO), 'head')
-for y, L_, w in ((-.055, 1., .085), (.045, .72, .070)):
-    f = blade([V3(0, y, .36) * K, V3(0, y + .05, .47 + .06 * L_) * K, V3(0, y + .17 * L_, .50 + .10 * L_) * K, V3(0, y + .36 * L_, .46 + .10 * L_) * K], np.array([w * .6, w, w * .6, 0]) * K, .20, 6, core=WINE, lo=1, up=(1, 0, 0))
-    m.add(place(f, Rn, HO), 'head')
-gg = shell([[V3(k * .10, -.10 + .11 * abs(k) ** 1.6, -.085) * K, V3(k * .155, -.135 + .15 * abs(k) ** 1.6, -.030) * K, V3(k * .175, -.130 + .19 * abs(k) ** 1.6, .035 + .07 * abs(k)) * K] for k in (-1, -.66, -.33, 0, .33, .66, 1)], .026, 3, 3)
-m.add(place(gg, Rb @ turn3(-8), NECK + V3(0, .0, .03), gilded(gg, WINE, .024, line=False, lo=1, hi=3.2)), 'body')
-
-# ---- arms
-UPA = [(.02, .06, .065, .065, 0), (.15, .10, .105, .105, 0), (.5, .10, .108, .104, .010), (.9, .070, .075, .075, 0), (.98, .05, .05, .05, 0)]
-FOA = [(.03, .066, .070, .070, 0), (.14, .100, .105, .105, .02), (.45, .118, .122, .122, .034), (.80, .098, .100, .100, .020), (.95, .125, .125, .125, 0), (.99, .09, .09, .09, 0)]
-def shellpaint(ends, rim):
-    def make(L):
-        def fn(t):
-            q = -t.wz / L
-            t.paint(WINE)
-            grain(t, 'z', .08, NIGHT, .15)
-            t.paint(IVORY, np.maximum(S(-q, -ends[0] - .005, -ends[0]), S(q, ends[1], ends[1] + .005)))
-            for e in ends:
-                g = t.soft(rim / 2 - np.abs(q - e) * L)
-                t.paint(GOLD, g).raise_(.010, g)
-            w = np.interp(q, [ends[0], (ends[0] + ends[1]) / 2, ends[1]], [.022, .055, .016])
-            t.paint(GOLD, t.soft(.007 - np.abs(np.abs(t.wx) - w)) * (t.n[:, 1] < 0) * (q > ends[0]) * (q < ends[1]))
-            t.light(.22, t.soft(.012 - np.abs(t.wx)) * (t.n[:, 1] < 0), '#ff9ab4')
-            t.shade(.35, S(np.abs(t.n[:, 0]), .4, 1), NIGHT)
-            shade_all(t, .6, 2.6, .75, NIGHT)
-        return fn
-    return make
-def limb(b, a, c, prof, paint_, out):
-    d = c - a
-    R = frame3(np.cross(unit(d), np.cross(np.asarray(out, float), unit(d))), -d)
-    L = np.linalg.norm(d)
-    m.add(place(hull([(-z * L, w, f_, b_, k) for z, w, f_, b_, k in prof[::-1]], 26, .85, 4), R, a, paint_(L)), b)
-    return R
-TIP = {}
-FD = {}
-for q, sg in (('.L', 1), ('.R', -1)):
-    out = V3(sg * .7, .25, .55)
-    limb('arm1' + q, SH[q], EL[q], UPA, shellpaint((.30, .84), .028), out)
-    R = limb('arm2' + q, EL[q], WR[q], FOA, shellpaint((.12, .93), .032), out)
-    m.add(knob(EL[q], .092).use('metal').brush(gilt(0, 2.4)), 'arm1' + q)
-    for i, (z0, L_) in enumerate(((-.02, 1.), (-.16, .8), (-.30, .62))):
-        m.add(place(blade([V3(0, -.08, z0 - .10), V3(0, -.20 * L_, z0 - .13), V3(0, -.29 * L_, z0 + .02), V3(0, -.34 * L_, z0 + .22 * L_)], np.array([.052, .062, .042, 0]) * L_, .28, 5, fuller=False, lo=.5), R, EL[q]), 'arm2' + q)
-    tp = claws(m, 'hand' + q, WR[q], HD[q], UPV[q], 2.75, 24, (20, 30, 34), sg)
-    for i, p in enumerate(tp):
-        TIP[(i, q)] = p
-
-# ---- ten strings of light, straight and keen like blades, one on each claw
-FAN = {'.L': [(-.62, -.40, -1.), (-.20, -.80, -1.), (.24, -.86, -1.), (.72, -.50, -1.), (-.75, .15, -1.)], '.R': [(-.80, -.45, -1.), (-.32, -.80, -1.), (.14, -.84, -1.), (.60, -.45, -1.), (.75, .15, -1.)]}
-SL = 1.30
-for (i, q), p in TIP.items():
-    d = unit(FAN[q][i])
-    n = f'ray{i}{q}'
-    L_ = min(SL, (p[2] - .06) / -d[2])
-    m.bone(n, p, p + d * L_, 'hand' + q)
-    FD[(i, q)] = (d, L_)
-    g = tube([p - d * .02, p + d * L_ * .12, p + d * L_ * .6, p + d * L_], [.004, .017, .013, 0], 7, 3, sharp=180).paint('#ffe6a8').use(STRING)
-    m.add(g, n)
-
-# ---- pauldrons: three shells and a crest of horns on each shoulder
-for q, sg in (('.L', 1), ('.R', -1)):
-    Rp = frame3(unit((sg * .78, -.60, .0)), (sg * .30, .05, .95))
-    Pp = SH[q] + V3(sg * .05, -.02, .10)
-    for i, (s_, dz, dy) in enumerate(((1.0, .0, 0), (.90, -.16, -.03), (.78, -.31, -.08))):
-        c = [[V3(k * .30 * s_, .19 - .08 * abs(k), .20 + dz), V3(k * .37 * s_, -.03 + dy, .23 - .10 * abs(k) + dz), V3(k * .355 * s_, -.21 + .05 * abs(k) + dy, .07 - .08 * abs(k) + dz), V3(k * .25 * s_, -.30 + .09 * abs(k) + dy, -.15 + dz + .06 * abs(k))] for k in (-1, -.6, 0, .6, 1)]
-        sh = shell(c, .032, 5, 3)
-        m.add(place(sh, Rp, Pp, gilded(sh, '#8c2050' if i == 0 else WINE, .033, lo=.8, hi=2.9)), 'arm1' + q if i == 2 else 'body')
-    for x, r, L_ in ((-.17, .058, .34), (.0, .078, .52), (.18, .058, .34)):
-        h = tube([V3(x, -.06, .16), V3(x * 1.15, -.09, .20 + L_ * .45), V3(x * 1.25, .0, .20 + L_)], [r, r * .72, 0], 14, 6, sharp=180).use('bone')
-        m.add(place(h, Rp, Pp).brush(hornp(rings=5)), 'body')
-
-# ---- the two halves of the great curtain, each hung on a swept golden rail
-NU = 25
-for q, sg in (('.L', 1), ('.R', -1)):
-    M = V3(sg, 1, 1)
-    A = [at(.10, .13, .40) * 1., WAI + V3(.62, .52, 1.32), WAI + V3(1.22, .62, 1.72), WAI + V3(1.78, .56, 1.86), WAI + V3(2.12, .40, 1.72)]
-    A[0] = V3(.16, .36, 2.36)
-    rail = [p * M for p in A]
-    m.bone('wing' + q, rail[0], rail[2], 'body')
-    g = tube([*rail, rail[-1] + V3(sg * .16, -.20, -.26)], [.050, .046, .040, .034, .026, 0], 14, 7, sharp=180)
-    m.add(g.use('metal').brush(gilt(1, 3)), 'wing' + q)
-    way = spline(rail, 10)
-    way = way[:int(len(way) * .985)]
-    u = np.linspace(0, 1, NU)
-    P = np.stack([np.interp(u * (len(way) - 1), range(len(way)), way[:, j]) for j in range(3)], 1)
-    ln = np.interp(u, [0, .25, .5, .75, 1], [1.55, 2.0, 2.15, 1.75, 1.05])
-    tear = np.interp(u, np.linspace(0, 1, 13), [.98, .80, 1.02, .74, 1.05, .84, 1.0, .70, 1.06, .78, 1.0, .72, .92])
-    cols = []
-    for i in range(NU):
+    cs = []
+    for u in np.linspace(-1, 1, 37):
         c = []
-        for v in np.linspace(0, 1, 11):
-            z = -ln[i] * tear[i] * v
-            f_ = math.cos(u[i] * 7 * 2 * math.pi)
-            c.append(P[i] + V3(-sg * .28 * v ** 1.3 * u[i], .06 * f_ * (.35 + v) + .24 * v ** 1.6, z - .05 * math.sin(math.pi * ((u[i] * 7) % 1)) * (1 - v)))
-        cols.append(c)
-    cu = loft(cols, res=2, cross=1, sharp=180)
-    nu, nv = len(cu.v) // (10 * 2 + 1), 10 * 2 + 1
-    uu, vv = np.repeat(np.linspace(0, 1, nu), nv), np.tile(np.linspace(0, 1, nv), nu)
-    cu.p0 = np.stack([uu, vv, np.repeat(np.interp(np.linspace(0, 1, nu), u, ln * tear), nv)], 1)
-    cu = velvet(cu.solidify(.026))
-    def curtain(t):
-        u_, v_, L_ = t.x, t.y, t.z
-        fd = .5 + .5 * np.cos(u_ * 7 * 2 * np.pi)
-        fr_ = S(-t.n[:, 1], -.05, .1)
-        t.paint(WINE).paint(DEEP, S(v_, .35, 1) * .55)
-        lozenges(t, u_ * 2.2, v_ * L_, .315, .62, '#7d1843', '#3d0a24', mask=S(v_, .30, .60))
-        e = (1 - v_) * L_
-        t.shade(.62, (1 - fd) ** 1.4, JET).light(.16, S(fd, .8, 1), '#ff7aa0')
-        t.paint(GOLD, t.soft(.095 - e)).shade(.5, t.soft(.095 - e) * (1 - fd), OLD)
-        t.paint(GOLD, t.soft(.012 - np.abs(e - .15)))
-        t.paint(GOLD, t.soft(.05 - v_ * L_) )
-        t.shade(.35, 1 - fr_, NIGHT)
-        shade_all(t, .4, 3.2, .7, NIGHT, .3)
-    nb = 3
-    for i in range(nb):
-        k = (i + .5) / nb
-        p = np.array([np.interp(k * (len(way) - 1), range(len(way)), way[:, j]) for j in range(3)])
-        l_ = float(np.interp(k, u, ln))
-        m.bone(f'cu{i}{q}', p, p + V3(-sg * .2 * k, .2, -l_), 'wing' + q)
-    W = [np.clip(1 - np.abs(cu.p0[:, 0] * nb - i - .5), 0, 1) + (cu.p0[:, 0] * nb < .5) * (i == 0) * .5 + (cu.p0[:, 0] * nb > nb - .5) * (i == nb - 1) * .5 for i in range(nb)]
-    k = S(cu.p0[:, 1], .02, .75)
-    m.own(cu.brush(curtain), ['wing' + q] + [f'cu{i}{q}' for i in range(nb)], np.stack([(1 - k)] + [w * k for w in W]))
+        for w in np.linspace(0, 1, 8):
+            xo = np.interp(w, [0, .45, .62, 1], [.12, .32, .38, .30])      # inner edge, gathered at the tie
+            xx = np.interp(u, [-1, 1], [xo, .505])
+            c.append(at(sg * xx, -.215 + .024 * math.cos(u * 21), .995 - .865 * w - (.12 * S(xx, .24, .50) * (1 - w))))
+        cs.append(c)
+    g = loft(cs, res=2, cross=1, sharp=180)
+    n_ = len(g.v) // 37
+    g.p0 = np.stack([np.repeat(np.linspace(-1, 1, 37), n_), np.tile(np.linspace(0, 1, n_), 37), np.zeros(len(g.v))], 1)
+    m.add(velvet(g.solidify(.012)).brush(curt), 'body')
+cs = [[at(u * .52, -.262 + .020 * math.cos(u * 21), 1.035 - .16 * abs(u) ** 3 - w * (.085 + .06 * math.cos(u * math.pi * 3) + .08 * abs(u))) for w in (0, .5, 1)] for u in np.linspace(-1, 1, 49)]
+g = loft(cs, res=2, cross=1, sharp=180)
+n_ = len(g.v) // 49
+g.p0 = np.stack([np.repeat(np.linspace(-1, 1, 49), n_), np.tile(np.linspace(0, 1, n_), 49), np.zeros(len(g.v))], 1)
+m.add(velvet(g.solidify(.012)).brush(curt), 'body')
 
-# ---- stage
-m.solid('body', 8, (1.2, .9, 1.4), WAI + (0, 0, .2), [(.9, .2, .2), (-.9, .2, .2), (0, .9, .2), (0, -.6, .2)], 0, fixed=True)
-m.solid('head', 2, (.5, .5, .9), HO + (0, 0, .35), [HO + p for p in ((0, -.3, .2), (.6, 0, 1.0), (-.6, 0, 1.0), (0, .5, .9), (0, 0, 0))], .25)
-m.link('head', 'body', NECK, None, 45, 40)
+# three small dark figures on strings of light
+def dancer(x, y, z, k, pose, turn):
+    """A small mannequin seen against the light; adult measure: eight heads high."""
+    J = dict(h=(0, .46), n=(0, .40), sl=(.055, .385), sr=(-.055, .385), w=(0, .25), hl=(.028, .225), hr=(-.028, .225))
+    J.update(pose)
+    P = {n_: np.array([p[0], 0, p[1]]) for n_, p in J.items()}
+    ps = [ball((.024, .022, .033), 10, 8).move(*P['h']), tube([P['n'], P['h']], .010, 7, 1), tube([P['n'], (P['n'] + P['w']) / 2 + V3(0, 0, .03), P['w'], (P['hl'] + P['hr']) / 2], [.030, .046, .022, .036], 10, 3)]
+    for a, b, c in (('sl', 'el', 'al'), ('sr', 'er', 'ar'), ('hl', 'kl', 'fl'), ('hr', 'kr', 'fr')):
+        r = .013 if a[0] == 's' else .018
+        ps += [tube([P[a], (P[a] + P[b]) / 2, P[b]], [r, r * .95, r * .6], 7, 2), tube([P[b], P[b] * .6 + P[c] * .4, P[c]], [r * .7, r * .85, r * .4], 7, 2), ball(r * .95, 7, 5).move(*P[b])]
+    g = ps[0]
+    for q in ps[1:]:
+        g = g + q
+    g.v *= k
+    g.v = g.v @ turn3(0, 0, turn).T
+    return g, V3(x, y, z), {n_: turn3(0, 0, turn) @ (p * k) + V3(x, y, z) for n_, p in P.items()}
+POSE = [dict(el=(.13, .43), al=(.12, .53), er=(-.13, .33), ar=(-.19, .40), kl=(.09, .13), fl=(.045, .02), kr=(-.035, .11), fr=(-.04, -.02), h=(.022, .455)),
+        dict(el=(.12, .47), al=(.17, .56), er=(-.12, .47), ar=(-.17, .56), kl=(.035, .11), fl=(.03, -.02), kr=(-.035, .11), fr=(-.03, -.02), h=(-.030, .445)),
+        dict(el=(.13, .36), al=(.18, .44), er=(-.12, .40), ar=(-.10, .51), kl=(.04, .11), fl=(.05, -.02), kr=(-.10, .15), fr=(-.07, .03), h=(-.022, .455))]
+for i, (x, y, z, k, tn) in enumerate(((-.23, .02, .20, 1.0, 24), (.01, .10, .30, 1.08, 0), (.25, .0, .20, 1.0, -20))):
+    g, o, J = dancer(x, y, z, k, POSE[i], tn)
+    top = V3(x, y, .95)
+    m.bone(f'fig{i}', at(*top), at(*(o + (0, 0, .1))), 'body')
+    m.add(place(g.use('metal'), Rb, at(*o), lambda t: t.paint('#07050c').light(.5, S(-t.n[:, 1], .2, .9) * S(t.n[:, 2], .1, .8), '#4a4058')), f'fig{i}')
+    st = None
+    for j in ('al', 'ar'):
+        q = tube([at(*J[j]), at(J[j][0], J[j][1], .98)], .0040, 5, 1, sharp=180)
+        st = q if st is None else st + q
+    m.add(st.paint('#f0b4ff').use(VIO), f'fig{i}')
+
+# ---- neck, head
+nk = tube([at(0, 0, 1.10), NECK + V3(0, 0, .04), HO + Rn @ V3(0, .06, -.30)], [.105, .085, .075], 18, 5)
+def neck(t):
+    iron(t, 1.6, 3)
+    s_ = t.soft(.007 - np.abs((t.z % .048) - .024))
+    t.paint(VOID, s_).raise_(-.012, s_)
+m.add(nk.use('metal').brush(neck), 'head')
+ball_joint(m, 'head', HO + Rn @ V3(0, .05, -.33), .118, (1, 0, 0), 1.6, 3.2)
+blank_head(m, 'head', Rn, HO, 1.92, [[(.045, .20), (.030, .135), (.052, .085), (.020, .025), (.040, -.030), (.012, -.090)], [(.052, .085), (.085, .060)], [(.020, .025), (-.022, .005), (-.034, -.03)]], 1.4, 3.3)
+# a collar like the wings of a stage
+cl = shell([[at(k * .23, -.10 + .30 * (1 - abs(k)) , 1.08), at(k * .37, .02 + .30 * (1 - abs(k)), 1.24), at(k * .50, .02 + .36 * (1 - abs(k)), 1.42 + .14 * abs(k))] for k in (-1, -.75, -.4, 0, .4, .75, 1)], .026, 4, 4)
+def collar(t):
+    black(t, None, .7, 1.4, 3.)
+    v_ = t.y / max(t.y.max(), 1e-6)
+    t.paint(GUN, S(v_, .86, .90)).light(.4, S(v_, .93, .97), STEEL)
+    dusk(t, 1.2, 3., .8)
+m.add(cl.use('bone').brush(collar), 'body')
+
+# ---- arms: too long, with great balls
+TIP = {}
 for q, sg in (('.L', 1), ('.R', -1)):
-    m.solid('arm1' + q, 1.2, (.3, .3, .6), None, [EL[q]], .0)
-    m.solid('arm2' + q, 1.0, (.3, .3, .6), None, [WR[q]], .0)
-    m.solid('hand' + q, .8, (.4, .5, .3), WR[q] + unit(HD[q]) * .22, [TIP[(1, q)], TIP[(3, q)], TIP[(4, q)]], .0)
-    m.link('arm1' + q, 'body', SH[q], None, 130, 40)
-    m.link('arm2' + q, 'arm1' + q, EL[q], None, 120, 40)
-    m.link('hand' + q, 'arm2' + q, WR[q], None, 90, 40)
-    a, b = m.bones['wing' + q][:2]
-    m.solid('wing' + q, 1.0, (1.4, .3, 1.0), None, [m.bones['wing' + q][1]], 0)
-    m.link('wing' + q, 'body', a, None, 70, 24)
-    for i in range(nb):
-        a, b = (np.array(p) for p in m.bones[f'cu{i}{q}'][:2])
-        m.solid(f'cu{i}{q}', .25, (.6, .1, np.linalg.norm(b - a)), None, [b], 0)
-        m.link(f'cu{i}{q}', 'wing' + q, a, None, 60, .5)
-        m.wind[f'cu{i}{q}'] = (sg * 2.0, 1.6, 0)
-for n, (x, y) in HEM.items():
-    a, b = (np.array(q) for q in m.bones[n][:2])
-    m.solid(n, .5, (.5, .5, 1.0), None, [b], 0)
-    m.link(n, 'body', a, None, 28, 1.1)
+    ball_joint(m, 'arm1' + q, SH[q], .205, (0, 1, 0), .4, 3)
+    bone_(m, 'arm1' + q, SH[q], EL[q], .140, .098, 1.16, .4, 3.2, (.18, .13))
+    ball_joint(m, 'arm1' + q, EL[q], .148, (sg, .2, 0), .4, 3)
+    R = bone_(m, 'arm2' + q, EL[q], WR[q], .120, .078, 1.30, .4, 3.4, (.12, .09))
+    ball_joint(m, 'hand' + q, WR[q], .098, (1, 0, 0), .4, 3.4)
+    cr = ([(22, 26, 24), (14, 22, 20), (10, 16, 18), (4, 10, 14), (20, 20, 10)] if q == '.L' else [(8, 12, 16), (16, 22, 24), (6, 10, 14), (22, 28, 26), (16, 16, 10)])
+    for i, p in enumerate(long_hand(m, 'hand' + q, WR[q] + unit(HD[q]) * .07, HD[q], UPV[q], 2.35, 15, side=sg, lo=.4, hi=3.4, curls=cr)):
+        TIP[(i, q)] = p
+    # shoulder: one lacquer shell, pulled up like the shoulder of a coat on a nail
+    c = [[SH[q] + Rb @ V3(sg * (x0 + .02), k * w, z) for x0, w, z in ((-.24, .17, .22), (-.02, .27, .30), (.20, .27, .17), (.29, .19, -.06))] for k in (-1, -.55, 0, .55, 1)]
+    sh = shell(c if sg > 0 else c[::-1], .034, 5, 4)
+    def cap(t):
+        black(t, None, .7 * sg, 1., 3.)
+        t.paint(SHEEN, S(t.n[:, 2], .55, .95) * .5)
+        W_, H_ = t.x.max(), t.y.max()
+        ed = np.minimum(np.minimum(t.x - t.x.min(), W_ - t.x), np.minimum(t.y - t.y.min(), H_ - t.y))
+        g = t.soft(.026 - ed)
+        t.paint(GUN, g).light(.5, g * S(t.n[:, 2], 0, .8), STEEL).raise_(.008, g).shade(.9, t.soft(.005 - np.abs(ed - .029)), VOID)
+        dusk(t, 1., 3., .8)
+    m.add(sh.use('bone').brush(cap), 'body')
+
+# ---- the lines of light: the right hand into the theatre, the left hand down to the floor
+RAY = {}
+def beam(name, A, E, ha, he, r=.0125):
+    A, E = np.asarray(A, float), np.asarray(E, float)
+    m.bone(name, A, E, 'root')
+    m.add(tube([A - unit(E - A) * r * 2, A, A + unit(E - A) * r * 3, A * .5 + E * .5, E], [0, r * 2.4, r, r * .85, r * .7], 7, 2, cap='flat', sharp=180).paint('#d27cff').use(VIO), name)
+    RAY[name] = (A, E, ha, he)
+for i, x in enumerate((-.24, -.10, .06, .20)):
+    beam(f'ray{i}.R', TIP[(i, '.R')], at(x, -.30, .90), 'hand.R', 'body')
+for i in range(4):
+    p = TIP[(i, '.L')]
+    beam(f'ray{i}.L', p, V3(1.3 + (i - 1.5) * -.30 * -1, -1.7 - .22 * (i % 2), .03), 'hand.L', 'mark')
+def rays(W):
+    out = {}
+    for n_, (A, E, ha, he) in RAY.items():
+        a, e = np.array(spot(W, ha, A)), np.array(spot(W, he, E))
+        d0, d = Vector(E - A), Vector(e - a)
+        out[n_] = dict(rot=deg(d0.rotation_difference(d)), loc=tuple(a - A), scale=(1, max(d.length / d0.length, .02), 1))
+    return out
+m.hooks.append(rays)
+
+# ---- the legs: one knee down, one up; the thighs reach up under the plates of the hip
+HIP = {'.L': at(.27, .0, -.12), '.R': at(-.27, .02, -.12)}
+KN = {'.L': V3(.60, -.70, .98), '.R': V3(-.52, -.26, .17)}
+AN = {'.L': V3(.60, -.62, .13), '.R': V3(-.60, .84, .15)}
+for q, sg in (('.L', 1), ('.R', -1)):
+    m.bone('thigh' + q, KN[q], HIP[q], 'root')
+    ball_joint(m, 'legs', KN[q], .165, (1, 0, 0), 0, 2)
+    bone_(m, 'thigh' + q, HIP[q], KN[q], .155, .115, 1.14, 0, 2, (-.02, .15), front=(0, -.4, 1))
+    bone_(m, 'legs', KN[q], AN[q], .130, .082, 1.28, 0, 2, (.14, .08), front=(0, -1, 0) if sg > 0 else (0, 0, -1))
+    ball_joint(m, 'legs', AN[q], .095, (1, 0, 0), 0, 2)
+    f = V3(0, -1, 0) if sg > 0 else unit((-.12, .9, -.10))
+    up_ = V3(0, 0, 1) if sg > 0 else V3(0, .10, 1)
+    ft = hull([(-.10, .075, .07, .06, 0), (.02, .095, .085, .035, .01), (.20, .100, .075, .035, .02), (.34, .070, .045, .030, .012), (.42, .02, .015, .015, 0)], 20, .8, 3)
+    R = np.stack([np.cross(-up_, f) * -1, -up_ * -1, f], 1)
+    R[:, 0] = np.cross(R[:, 1], R[:, 2])
+    m.add(place(ft.use('bone'), R, AN[q] + (V3(0, -.02, -.085) if sg > 0 else V3(0, .02, -.03)), lambda t: dusk(t.paint(LACQ).light(.4, S(t.n[:, 2], .3, .95), STEEL), 0, 2)), 'legs')
+def thighs(W):
+    out = {}
+    for q in ('.L', '.R'):
+        k, h = np.array(spot(W, 'legs', KN[q])), np.array(spot(W, 'body', HIP[q]))
+        d0, d = Vector(HIP[q] - KN[q]), Vector(h - k)
+        out['thigh' + q] = dict(rot=deg(d0.rotation_difference(d)), loc=tuple(k - KN[q]), scale=(1, d.length / d0.length, 1))
+    return out
+m.hooks.append(thighs)
+# hip: a drum of iron and four long lacquer plates
+hp = hull([(-.24, .17, .17, .17, 0), (-.14, .30, .24, .24, 0), (-.02, .29, .24, .25, 0), (.06, .24, .20, .24, 0)], 32, .85, 3)
+m.add(place(hp.use('metal'), Rb, WAI, lambda t: iron(t, -1, .6)), 'body')
+for a_, w, L in ((0, .24, .52), (180, .34, .60), (90, .22, .34), (-90, .22, .34)):
+    r = math.radians(a_)
+    n1, s1 = V3(math.sin(r), -math.cos(r), 0), V3(math.cos(r), math.sin(r), 0)
+    c = [[at(*(n1 * b + s1 * k * w * f + V3(0, 0, z * (1 - .16 * abs(k) * (z < -.3))))) for b, f, z in ((.24, .45, .03), (.36, .55, -.10), (.42, .55, -.10 - L * .5), (.40, .22, -.10 - L))] for k in (-1, -.5, 0, .5, 1)]
+    def plate_(t):
+        black(t, None, .6, .2, 1.4)
+        W_, H_ = t.x.max(), t.y.max()
+        ed = np.minimum(np.minimum(t.x - t.x.min(), W_ - t.x), np.minimum(t.y - t.y.min(), H_ - t.y))
+        g = t.soft(.018 - ed)
+        t.paint(BRASS, g).raise_(.006, g)
+        dusk(t, .2, 1.4, .8)
+    m.add(shell(c, .028, 4, 3).use('bone').brush(plate_), 'body')
+
+# ---- the mantle: the great curtain of the house, torn from its rail, hangs from the shoulders and lies on the floor behind
+rs = np.random.RandomState(11)
+N = 61
+U = np.linspace(-1, 1, N)
+tr = np.interp(U, np.linspace(-1, 1, 21), np.where(np.arange(21) % 2, .82 + .08 * rs.rand(21), .96 + .04 * rs.rand(21)))
+way = spline([at(0, .30, 1.10), at(0, .54, .94), V3(0, .92, 1.45), V3(0, 1.18, .75), V3(0, 1.42, .16), V3(0, 1.85, .05), V3(0, 2.25, .045)], 6)
+pt = lambda q: np.array([np.interp(q * (len(way) - 1), range(len(way)), way[:, j]) for j in range(3)])
+cols = []
+for i, u in enumerate(U):
+    c = []
+    for v_ in np.linspace(0, 1, 13):
+        q = v_ * tr[i]
+        p = pt(q)
+        wd = np.interp(q, [0, .15, .5, .75, 1], [.60, .80, .86, 1.05, 1.18])
+        fold = math.cos(u * 25) * np.interp(q, [0, .2, .7, 1], [.02, .055, .075, .03])
+        c.append(V3(p[0] + u * wd, p[1] - .46 * abs(u) ** 2.4 * np.interp(q, [0, .3, 1], [.4, 1, .8]) + fold * (p[2] > .12), max(p[2] + (fold * .5 + .035 if p[2] < .2 else 0), .02)))
+    cols.append(c)
+def mantle(t):
+    fd = .5 + .5 * np.cos(t.x * 25)
+    ins = S(-t.n[:, 1], .05, .4) * S(t.wz, .3, .6)
+    t.paint('#4a0d22').paint('#741834', S(fd, .6, 1) * .6).shade(.7, (1 - fd) ** 1.4 * S(t.y, 0, .15), '#14030c')
+    b_ = S(t.y, .885, .895) * (1 - S(t.y, .945, .955))
+    t.paint(BRASS, b_).shade(.5, b_ * (1 - fd), VOID)
+    t.shade(.6, S(t.y, .955, 1), VOID)
+    t.paint('#1a0612', ins * .8)
+    dusk(t, 0, 2.4, .75, .3)
+m.bone('man1', at(0, .40, 1.0), pt(.45), 'body')
+m.bone('man2', pt(.45), pt(.72), 'man1')
+torn(m, cols, ['body', 'man1', 'man2', 'legs'], lambda u, v, p: np.stack([1 - S(v, .05, .22), S(v, .05, .22) - S(v, .35, .55), S(v, .35, .55) - S(v, .62, .80), S(v, .62, .80)]), mantle, .018)
+
+# ---- the stage
+sky(m, (0, 0, 5.2))
+m.solid('legs', 9, (1, 1, .5), (0, .2, .4), [], 0, fixed=True)
+m.solid('mark', 1, (.5, .5, .1), (1.3, -1.7, .05), [], 0, fixed=True)
+m.solid('body', 9, (1.2, .7, 1.2), at(0, 0, .5), [], 0, fixed=True)
+m.solid('head', 1.6, (.5, .5, .8), HO, [HO + Rn @ V3(*p) for p in ((0, 0, .38), (0, -.2, 0), (.2, 0, 0), (-.2, 0, 0))], 0)
+m.link('head', 'body', NECK, None, 85, 26)
+for q in ('.L', '.R'):
+    m.solid('arm1' + q, 1.2, (.3, .3, .8), None, [EL[q]], 0)
+    m.solid('arm2' + q, 1.0, (.3, .3, .8), None, [WR[q]], 0)
+    m.solid('hand' + q, .7, (.4, .5, .3), WR[q] + unit(HD[q]) * .25, [TIP[(j, q)] for j in range(5)], 0)
+    m.link('arm1' + q, 'body', SH[q], None, 140, 40)
+    m.link('arm2' + q, 'arm1' + q, EL[q], None, 135, 40)
+    m.link('hand' + q, 'arm2' + q, WR[q], None, 90, 36)
+for i in range(3):
+    a = m.bones[f'fig{i}'][0]
+    m.solid(f'fig{i}', .12, (.2, .1, .4), None, [], 0)
+    m.link(f'fig{i}', 'body', a, None, 40, 2.2)
+for n_, p, b_ in (('man1', 'body', 1.), ('man2', 'man1', .8)):
+    a, b = (np.array(x) for x in m.bones[n_][:2])
+    m.solid(n_, .5, (1.6, .2, 1.), None, [b], 0)
+    m.link(n_, p, a, None, 16, 9)
+strand(m, 'head', 'head', HO + Rn @ V3(0, .06, .39), 1.25, (-.1, .2), .012)
+strand(m, 'wrist', 'hand.R', WR['.R'] + V3(0, 0, .09), 1.15, (-.05, .12), .012)
+strand(m, 'elbow', 'arm1.R', EL['.R'] + V3(0, 0, .14), 1.65, (-.1, .1), .012)
+strand(m, 'elbowL', 'arm1.L', EL['.L'] + V3(0, .0, .14), 2.1, (.12, .15), .012)
+strand(m, 'backL', 'body', SH['.L'] + Rb @ V3(0, .05, .30), 1.7, (.05, .15), .012)
+strand(m, 'backR', 'body', SH['.R'] + Rb @ V3(0, .05, .30), 1.65, (-.05, .15), .012)
+for v_ in m.threads.values():
+    v_['L'] += .7
 m.drag, m.air = 4.5, 1.6
 
 # ---- effects
 m.bone('fx_ring', (0, -6.2, 0), (0, -6.2, .4), 'root')
-m.add(ripple(1.35, .32, LAMP, .75), 'fx_ring')
+m.add(ripple(1.35, .32, '#c86aff', .75).move(0, -6.2, 0), 'fx_ring')
 m.bone('fx_ring2', (0, -6.2, 0), (0, -6.2, .4), 'root')
-m.add(ripple(.75, .22, '#ff7aa0', .6), 'fx_ring2')
-m.bone('fx_seal', (0, -6.2, 0), (0, -6.2, .4), 'root')
-sl = None                                                 # the control cross of light over the one he has caught
-for a, b in (((-.95, -.8), (.95, .8)), ((.95, -.8), (-.95, .8))):
-    g = tube([V3(a[0], a[1], 0), V3(0, 0, 0), V3(b[0], b[1], 0)], [.03, .05, .03], 8, 2, sharp=180)
-    sl = g if sl is None else sl + g
-sl = sl + ring(.24, .045, 28, 8)
-m.add(sl.move(0, -6.2, 3.0).paint('#ffe2a0', alpha=.95).use('fx'), 'fx_seal')
-drapes(m, 3.9, 3.3, -2.0, .08, n=6)
+m.add(ripple(.75, .22, '#e8a8ff', .6).move(0, -6.2, 0), 'fx_ring2')
+dark_drapes(m, 3.9, 3.3, -2.35, .08, n=6)
 
 m.stance({})
 m.hang(120)
-L = 120
-def rays(k=1., extra=None):
-    """The strings: how long they are, by frame."""
-    def fn(f):
-        s_ = k(f) if callable(k) else k
-        out = {f'ray{i}{q}': dict(scale=(1, max(s_ * (1 + .05 * math.sin(2 * math.pi * (f / L * 2 + i * .2 + (q == '.R') * .5))), .01), 1)) for i, q in TIP}
-        if extra:
-            out.update(extra(f))
-        return out
-    return fn
-m.act('idle', L, move={'body': dict(loc={0: (0, 0, 0), 30: (0, 0, .05), 60: (0, 0, 0), 90: (0, 0, .05), L: (0, 0, 0)}, rot={0: (0, 0, 0), 30: (1.5, 0, 2), 60: (0, 0, 0), 90: (1.5, 0, -2), L: (0, 0, 0)})},
-      aim={'head': {0: (0, 0, 0), 28: (4, 0, 14), 52: (4, 0, 12), 80: (2, 0, -14), 104: (2, 0, -12), L: (0, 0, 0)}, 'arm1.R': {0: (0, 0, 0), 30: (-8, 6, 0), 60: (0, 0, 0), 90: (6, -5, 0), L: (0, 0, 0)}, 'arm1.L': {0: (0, 0, 0), 30: (6, 5, 0), 60: (0, 0, 0), 90: (-8, -6, 0), L: (0, 0, 0)},
-           'hand.R': {0: (0, 0, 0), 30: (-10, 0, 6), 90: (10, 0, -5), L: (0, 0, 0)}, 'hand.L': {0: (0, 0, 0), 30: (10, 0, 5), 90: (-10, 0, -6), L: (0, 0, 0)}, 'wing.L': {0: (0, 0, 0), 30: (0, 3, 0), 90: (0, -4, 0), L: (0, 0, 0)}, 'wing.R': {0: (0, 0, 0), 30: (0, -3, 0), 90: (0, 4, 0), L: (0, 0, 0)}}, bones=rays(1.), loop=True)
-# the strings of the raised hand fly out, take hold, lift, and strike down
-def cast(state):
-    def fn(f):
-        out = rays(1.)(f)
-        k = float(S(f, 18, 25) * (1 - S(f, 46, 56)))
-        up_ = float(S(f, 27, 35) * (1 - S(f, 36, 40)))
-        if state is None or k < .01:
-            return out
-        W = {}
-        q_, x = state[f]['hand.R']
-        b = m.bodies['hand.R']
-        for i in range(5):
-            A = x + q_ @ (Vector(TIP[(i, '.R')]) - b.c)
-            d0, L0 = FD[(i, '.R')]
-            home = q_ @ Vector(d0)
-            E = Vector(((i - 2) * .42, -6.2 + .3 * (i % 2), .55 + 1.35 * up_ + .22 * ((i * 2) % 5)))
-            d = (A + home * L0).lerp(E, k) - A
-            rel = Vector(d0).rotation_difference(q_.conjugated() @ d)
-            out[f'ray{i}.R'] = dict(rot=deg(rel), scale=(1 + 1.1 * k, d.length / L0, 1 + 1.1 * k))
-        return out
-    return fn
-def attack():
-    kw = dict(move={'body': dict(loc={0: (0, 0, 0), 13: (0, .30, .18), 24: (0, -.30, .0), 34: (0, -.14, .22), 40: (0, -.40, -.10), 52: (0, -.24, 0), 68: (0, 0, 0)}, rot={0: (0, 0, 0), 13: (-9, 0, -16), 24: (8, 0, 14), 34: (-4, 0, 10), 40: (13, 0, 14), 54: (5, 0, 5), 68: (0, 0, 0)})},
-              aim={'arm1.R': {0: (0, 0, 0), 13: (-46, 0, -34), 23: (-20, 0, 52), 34: (-62, 0, 40), 40: (22, 0, 52), 50: (16, 0, 46), 66: (0, 0, 0)}, 'arm2.R': {0: (0, 0, 0), 13: (-40, 0, 0), 23: (8, 0, 0), 34: (-14, 0, 0), 40: (18, 0, 0), 66: (0, 0, 0)}, 'hand.R': {0: (0, 0, 0), 13: (-30, 0, 0), 23: (-16, 0, 0), 34: (-30, 0, 0), 40: (26, 0, 0), 66: (0, 0, 0)},
-                   'arm1.L': {0: (0, 0, 0), 14: (10, 0, -10), 26: (20, -14, 40), 42: (24, -18, 44), 64: (0, 0, 0)}, 'head': {0: (0, 0, 0), 13: (-8, 0, 12), 24: (0, 0, -14), 34: (-12, 0, -12), 40: (6, 0, -12), 64: (0, 0, 0)},
-                   'wing.L': {0: (0, 0, 0), 14: (0, -10, 14), 26: (0, 8, -10), 34: (0, -12, 4), 41: (0, 14, -10), 66: (0, 0, 0)}, 'wing.R': {0: (0, 0, 0), 14: (0, 10, -14), 26: (0, -8, 10), 34: (0, 12, -4), 41: (0, -14, 10), 66: (0, 0, 0)}}, carry=('body', {0: .5}))
-    r = m.act('attack', 76, bones=cast(None), hit=40, **kw)
-    m.act('attack', 76, bones=cast(r), hit=40, fx=[dict(bone='fx_seal', start=22, peak=28, hold=40, end=50), dict(bone='fx_ring', start=39, peak=49, hold=50, end=63), dict(bone='fx_ring2', start=39, peak=44, hold=45, end=57)], **kw)
-attack()
-fold_ = {'wing.L': (6, 0, -62), 'wing.R': (6, 0, 62), 'arm1.L': (-14, 0, -52), 'arm1.R': (6, 0, 52), 'head': (14, 0, 0)}
-m.act('defend', 70, move={'body': dict(loc={0: (0, 0, 0), 14: (0, .22, -.08), 46: (0, .22, -.08), 62: (0, 0, 0)}, rot={0: (0, 0, 0), 14: (-3, 0, 12), 46: (-3, 0, 12), 62: (0, 0, 0)})}, aim={n: {0: (0, 0, 0), 15: v, 46: v, 61: (0, 0, 0)} for n, v in fold_.items()}, carry=('body', {0: .5}),
-      bones=rays(track({0: 1, 12: .55, 48: .55, 60: 1}, 1), lambda f: draw_drapes(f, (7, 17), (46, 58))), guard=(16, 46))
-shut_ = {'wing.L': (0, 0, -70), 'wing.R': (0, 0, 70), 'arm1.L': (16, 0, -36), 'arm1.R': (40, 0, 40), 'head': (34, 0, 0)}
-m.act('summon', 74, move={'body': dict(loc={0: (0, 0, 2.7), 22: (0, 0, .05), 28: (0, 0, -.08), 40: (0, 0, -.04), 50: (0, 0, .14), 62: (0, 0, 0)}, rot={0: (0, 0, -34), 24: (4, 0, 0), 38: (8, 0, 0), 50: (-6, 0, 0), 62: (0, 0, 0)})},
-      aim={n: {0: v, 34: v, 48: tuple(-.18 * q for q in v), 62: (0, 0, 0)} for n, v in shut_.items()}, carry=('body', {0: .8, 30: .4}), bones=rays(track({0: .02, 36: .02, 50: 1.15, 60: 1}, 1, .02)), limp=30)
-m.act('hit', 40, move={'body': dict(loc={0: (0, 0, 0), 5: (0, .30, -.04), 16: (0, .16, .04), 30: (0, 0, 0)}, rot={0: (0, 0, 0), 5: (-12, 0, 8), 16: (4, 0, 0), 30: (0, 0, 0)})}, grip={'*': {0: 1, 2: .10, 12: .10, 22: 1}}, bones=rays(track({0: 1, 5: .4, 24: 1}, 1)))
-m.act('defeat', 92, move={'body': dict(loc={0: (0, 0, 0), 12: (0, .05, .10), 30: (0, .05, .0), 50: (0, .10, -.62), 92: (0, .10, -.66)}, rot={0: (0, 0, 0), 12: (-8, 0, 0), 34: (10, 0, 0), 54: (24, 4, 0)})}, grip={'*': {0: 1, 10: .8, 22: .03, 40: 0}}, bones=rays(track({0: 1, 8: 1.1, 20: .02}, 1)),
-      size={'hemF': {0: (1, 1, 1), 34: (1, 1, 1), 54: (1.2, .45, 1.2)}, 'hemB': {0: (1, 1, 1), 34: (1, 1, 1), 54: (1.2, .45, 1.2)}, 'hem.L': {0: (1, 1, 1), 34: (1, 1, 1), 54: (1.2, .45, 1.2)}, 'hem.R': {0: (1, 1, 1), 34: (1, 1, 1), 54: (1.2, .45, 1.2)}}, end=False)
+L = 128
+m.act('idle', L, move={'body': dict(loc=jerks({0: (0, 0, 0), 44: (0, -.02, .03), 96: (0, 0, 0), L: (0, 0, 0)}, 5), rot=jerks({0: (0, 0, 0), 44: (0, 0, 2.5), 96: (0, 0, 0), L: (0, 0, 0)}, 5))},
+      aim={'head': jerks({0: (0, 0, 0), 24: (0, -26, 0), 30: (0, -22, -6), 70: (6, 10, 16), 108: (0, 0, 0), L: (0, 0, 0)}, 4), 'hand.R': jerks({0: (0, 0, 0), 36: (-16, 0, 0), 58: (10, 0, 6), 86: (0, 0, 0), L: (0, 0, 0)}, 4), 'arm2.R': jerks({0: (0, 0, 0), 36: (-9, 0, 0), 58: (6, 0, 0), 86: (0, 0, 0), L: (0, 0, 0)}, 4), 'hand.L': jerks({0: (0, 0, 0), 50: (-12, 0, 8), 100: (0, 0, 0), L: (0, 0, 0)}, 4)},
+      push={f'fig{i}': {a: (0, 0, 0), a + 1: (d, 0, .4), a + 4: (0, 0, 0)} for i, (a, d) in enumerate(((33, 1.0), (55, -1.1), (84, .9)))}, loop=True)
+TG = (-1.3, -4.5, 0)
+m.act('attack', 80, move={'body': dict(loc={0: (0, 0, 0), 12: (0, .24, .10), 22: (0, -.22, 0), 34: (0, -.10, .16), 40: (0, -.32, -.10), 54: (0, -.2, 0), 72: (0, 0, 0)}, rot={0: (0, 0, 0), 12: (-8, 0, 14), 22: (8, 0, -14), 34: (-3, 0, -10), 40: (13, 0, -14), 56: (5, 0, -5), 72: (0, 0, 0)}),
+                          'mark': dict(loc={0: (0, 0, 0), 12: (-.3, .7, .55), 21: (-1.3, -4.5, 1.0), 26: (-1.3, -4.5, .9), 34: (-1.3, -4.3, 2.35), 40: (-1.3, -4.5, .0), 50: (-1.3, -4.5, 0), 62: (0, 0, .3), 72: (0, 0, 0)})},
+      aim={'arm1.L': {0: (0, 0, 0), 12: (-20, 0, 20), 22: (-34, 0, -48), 34: (-62, 0, -46), 40: (-10, 0, -52), 52: (-10, 0, -40), 70: (0, 0, 0)}, 'arm2.L': {0: (0, 0, 0), 12: (-34, 0, 0), 22: (6, 0, 0), 34: (-20, 0, 0), 40: (14, 0, 0), 70: (0, 0, 0)}, 'hand.L': {0: (0, 0, 0), 12: (-24, 0, 0), 22: (-20, 0, 0), 34: (-34, 0, 0), 40: (24, 0, 0), 70: (0, 0, 0)},
+           'arm1.R': {0: (0, 0, 0), 12: (6, 0, 0), 34: (-16, 0, 0), 40: (18, 0, 0), 70: (0, 0, 0)}, 'hand.R': {0: (0, 0, 0), 20: (-22, 0, 0), 34: (-26, 0, 0), 40: (20, 0, 0), 70: (0, 0, 0)}, 'head': {0: (0, 0, 0), 12: (0, 20, 0), 16: (0, 20, 0), 21: (-10, -70, -10), 40: (0, -70, -10), 46: (4, -70, -10), 66: (0, 0, 0)}},
+      push={f'fig{i}': {33: (0, 0, 0), 35: (1.5 * (i - 1) + .4, -.5, 2.), 41: (0, 0, 0)} for i in range(3)}, carry=('body', {0: .5}), fx=[dict(bone='fx_ring', start=39, peak=49, hold=50, end=63), dict(bone='fx_ring2', start=39, peak=44, hold=45, end=57)], hit=40)
+m.act('defend', 70, move={'body': dict(loc={0: (0, 0, 0), 14: (0, .10, -.10), 46: (0, .10, -.10), 62: (0, 0, 0)}, rot={0: (0, 0, 0), 14: (10, 0, -6), 46: (10, 0, -6), 62: (0, 0, 0)})},
+      aim={'arm1.L': {0: (0, 0, 0), 14: (-16, 0, -44), 46: (-16, 0, -44), 61: (0, 0, 0)}, 'arm1.R': {0: (0, 0, 0), 14: (30, 0, 40), 46: (30, 0, 40), 61: (0, 0, 0)}, 'head': {0: (0, 0, 0), 14: (16, 0, 0), 46: (16, 0, 0), 61: (0, 0, 0)}}, carry=('body', {0: .5}), bones=lambda f: draw_drapes(f, (7, 17), (46, 58)), guard=(16, 46))
+DN = (0, 0, 3.0)
+m.act('summon', 84, move={'legs': dict(loc={0: DN, 16: (0, 0, 0)}), 'mark': dict(loc={0: (-.4, .8, 3.0), 16: (-.4, .8, 0), 56: (-.4, .8, 0), 64: (0, 0, 0)}), 'body': dict(loc={0: (0, -.05, 2.86), 16: (0, -.05, -.18), 21: (0, -.05, -.14), 46: (0, -.05, -.14), 54: (0, 0, .06), 62: (0, 0, 0)}, rot={0: (26, 0, 0), 46: (26, 0, 0), 54: (-5, 0, 0), 62: (0, 0, 0)})},
+      aim={'head': jerks({0: (40, 0, 0), 60: (0, 40, 0), 70: (0, 0, 0)}, 3), 'arm1.R': {0: (60, 0, 0), 46: (60, 0, 0), 55: (-16, 0, 0), 64: (0, 0, 0)}, 'arm1.L': {0: (30, 0, -10), 50: (30, 0, -10), 60: (-10, 0, 0), 68: (0, 0, 0)}}, grip={'arm1.R': {0: .3, 44: .3, 50: 1}, 'arm2.R': {0: .2, 44: .2, 52: 1}, 'hand.R': {0: .1, 48: .1, 58: 1}}, carry=('body', {0: .8, 30: .4}), limp=30)
+m.act('hit', 40, move={'body': dict(loc={0: (0, 0, 0), 5: (0, .24, -.02), 16: (0, .12, .02), 30: (0, 0, 0)}, rot={0: (0, 0, 0), 5: (-12, 0, 8), 16: (4, 0, 0), 30: (0, 0, 0)})}, grip={'*': {0: 1, 2: .10, 12: .10, 22: 1}, **{f'fig{i}': {0: 3} for i in range(3)}})
+m.act('defeat', 96, move={'mark': dict(loc={0: (0, 0, 0), 14: (0, 0, 0), 40: (-.1, .3, 0)}), 'body': dict(loc={0: (0, 0, 0), 12: (0, .05, .06), 30: (0, 0, 0), 48: (0, -.12, -.30), 96: (0, -.12, -.32)}, rot={0: (0, 0, 0), 12: (-6, 0, 0), 32: (8, 0, 0), 50: (36, 0, 0), 56: (34, 0, 0)})}, cut={'backL': 14, 'backR': 20, 'head': 24, 'elbow': 10, 'elbowL': 12, 'wrist': 28}, grip={'*': {0: 1, 10: .8, 28: .04}, 'fig0': {0: 1}, 'fig1': {0: 1}, 'fig2': {0: 1}}, end=False)
 
 if __name__ == '__main__':
-    m.finish(ao=.4, ao_tint=NIGHT, card=dict(clip='idle', frame=24, yaw=16, pitch=-11, zoom=1.30, fov=40), soft=0)
+    m.finish(ao=.42, ao_tint='#0a0612', card=dict(clip='idle', frame=24, yaw=16, pitch=-8, zoom=1.25, fov=40), soft=0)

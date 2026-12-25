@@ -1,4 +1,4 @@
-"""Bambusar, Lance of the Whispering Grove: a moso bamboo (Phyllostachys edulis) that grew into a stag. Every limb is a cane: hollow joints with the double line of the node
+"""Bambusar, Lance of the Whispering Grove: a golden bamboo with the green groove (Phyllostachys vivax) that grew into a stag. Every limb is a cane: hollow joints with the double line of the node
 and the white bloom beneath it; one looks between the canes of his body. Muzzle and antlers are cut on the slant, as canes are set out at the new year; the husks of the
 young shoot cover his shoulders, one great leaf lies over his back, a fan of narrow ones is his tail."""
 import os
@@ -27,11 +27,14 @@ A.pole0 = {'fL': (0, 1, 0), 'fR': (0, 1, 0)}
 
 
 
+GOLD = ('#ffe48e', '#eab63c', '#c9871e', '#8f5514', '#3a1f08', '#2a7a35')      # golden bamboo with the green groove, as it really grows
+
+
 def put(path, r, nodes, bones, **k):
     ex = k.pop('extra', None)
     g, n = culm(path, r, nodes, **k)
     g = g.paint('#ffffff').use('bone').surface('smooth')
-    m.add(g.brush(culmart(n, extra=ex)), **({'bone': bones} if isinstance(bones, str) else {'bones': bones, 'power': 8}))
+    m.add(g.brush(culmart(n, extra=ex, pal=GOLD)), **({'bone': bones} if isinstance(bones, str) else {'bones': bones, 'power': 8}))
     return g
 
 
@@ -51,16 +54,16 @@ def throat(t):
 
 put([(0, .88, 1.60), (0, .50, 1.64), (0, .02, 1.60), (0, -.50, 1.70)], [.095, .135, .130, .150], (.18, .46, .74), ['hips', 'chest'], cap='flat', sides=20, extra=throat)
 for q, n in LEG:
-    put([(q * .15, .84, 1.44), (q * .25, .48, 1.44), (q * .24, .0, 1.42), (q * .23, -.56, 1.50)], [.085, .115, .110, .125], (.24, .52, .80), ['hips', 'chest'], cap='flat', sides=16, extra=ends)
+    put([(q * .15, .84, 1.44), (q * .25, .48, 1.44), (q * .24, .0, 1.42), (q * .23, -.56, 1.50)], [.105, .145, .130, .165], (.24, .52, .80), ['hips', 'chest'], cap='flat', sides=16, extra=ends)
     put([(q * .09, .72, 1.24), (q * .13, .42, 1.18), (q * .13, .0, 1.16), (q * .10, -.52, 1.26)], [.060, .085, .085, .090], (.30, .62), ['hips', 'chest'], cap='flat', sides=14, extra=ends)
-    put([(q * .22, .64, 1.52), (q * .27, .58, 1.20), (q * .26, .48, .86)], [.135, .130, .078], (.50,), 'leg1.' + n, cap='round', sides=16)
-    put([(q * .26, .47, .88), (q * .26, .64, .56), (q * .26, .72, .16)], [.076, .066, .056], (.12, .58), 'leg2.' + n, cap='round', sides=14)
-    put([(q * .23, -.42, 1.58), (q * .28, -.36, 1.20), (q * .27, -.30, .82)], [.145, .125, .078], (.52,), 'leg1.f' + n, cap='round', sides=16)
-    put([(q * .27, -.30, .84), (q * .27, -.32, .52), (q * .27, -.36, .16)], [.076, .066, .056], (.12, .58), 'leg2.f' + n, cap='round', sides=14)
+    put([(q * .22, .64, 1.52), (q * .27, .58, 1.20), (q * .26, .48, .86)], [.200, .200, .098], (.50,), 'leg1.' + n, cap='round', sides=16)
+    put([(q * .26, .47, .88), (q * .26, .64, .56), (q * .26, .72, .16)], [.100, .078, .068], (.12, .58), 'leg2.' + n, cap='round', sides=14)
+    put([(q * .23, -.42, 1.58), (q * .28, -.36, 1.20), (q * .27, -.30, .82)], [.215, .185, .100], (.52,), 'leg1.f' + n, cap='round', sides=16)
+    put([(q * .27, -.30, .84), (q * .27, -.32, .52), (q * .27, -.36, .16)], [.100, .080, .068], (.12, .58), 'leg2.f' + n, cap='round', sides=14)
     for y, k in ((.72, ''), (-.36, 'f')):                                   # hooves: the foot of a cane, cut on the slant
-        g, nn = culm([(q * .265, y - .04, .0), (q * .265, y - .01, .10), (q * .265, y, .22)], [.096, .086, .060], (.80,), sides=16)
+        g, nn = culm([(q * .265, y - .04, .0), (q * .265, y - .01, .10), (q * .265, y, .22)], [.122, .108, .074], (.80,), sides=16)
         g.warp(lambda v, y=y: np.stack([v[:, 0], v[:, 1] - .10 * smoothstep(-v[:, 2], -.12, 0) * (v[:, 1] < y), np.maximum(v[:, 2], 0)], 1))
-        m.add(g.paint('#ffffff').use('bone').surface('smooth').brush(culmart(nn, extra=lambda t: t.paint(t.ramp(t.wz, [(0, H0), (.09, H1), (.15, H2)]), smoothstep(-t.wz, -.15, -.10)))), 'foot.' + k + n)
+        m.add(g.paint('#ffffff').use('bone').surface('smooth').brush(culmart(nn, pal=GOLD, extra=lambda t: t.paint(t.ramp(t.wz, [(0, H0), (.09, H1), (.15, H2)]), smoothstep(-t.wz, -.15, -.10)))), 'foot.' + k + n)
 
 # ---- neck and head
 put([(0, -.38, 1.56), (0, -.54, 1.80), (0, -.64, 2.02), (0, -.70, 2.20)], [.150, .125, .110, .115], (.20, .50, .80), ['chest', 'neck'], sides=20, cap='round')
@@ -126,7 +129,7 @@ for q, n in LEG:
         L_ = Lay(P, (0, 1, 0)).L
 
         def ant(t, nn=nn, L_=L_):
-            culmart(nn)(t)
+            culmart(nn, pal=GOLD)(t)
             t.paint(t.ramp(t.z / L_, [(.66, H1), (.80, H3), (1.0, '#fff9e0')]), smoothstep(t.z / L_, .68, .78))
         m.add(g.paint('#ffffff').use('bone').surface('smooth').brush(ant), 'head')
 
@@ -191,13 +194,13 @@ for i in range(8):
     b = fxbone(m, f'fx_shoot{i}', p)
     h = 1.05 + .25 * (i % 3)
     g, nn = culm([p, p + UP * h * .5, p + UP * h], [.085, .070, .014], (.22, .45, .68), sides=10, cap='round')
-    m.add(g.paint('#ffffff').use('bone').brush(culmart(nn, extra=lambda t, h=h: t.paint(t.ramp(t.z / h, [(.5, H1), (1, H0)]), smoothstep(t.z / h, .5, .62)))), b)
+    m.add(g.paint('#ffffff').use('bone').brush(culmart(nn, pal=GOLD, extra=lambda t, h=h: t.paint(t.ramp(t.z / h, [(.5, H1), (1, H0)]), smoothstep(t.z / h, .5, .62)))), b)
     RING.append(b)
 
 # ---- moves
 KN = {'knee.L': (.2, -1, 0), 'knee.R': (-.2, -1, 0), 'knee.fL': (.2, 1, 0), 'knee.fR': (-.2, 1, 0)}
-A.ready = {'@hips': (0, 0, -.03), 'hips': (0, 0, 5), 'chest': (2, 0, -7), 'neck': (22, 0, -10), 'head': (-14, 0, -10), 'jaw': (0, 0, 0), 'foot.L': (.27, .84, .20), 'foot.R': (-.27, .60, .20), 'foot.fL': (.30, -.66, .20), 'foot.fR': (-.34, -.18, .20), '*heart': (1, 1, 1)} | KN
-A.play('idle', 104, {26: {'neck': (20, 0, -6), 'head': (-13, 0, -4), '*heart': (1.1, 1.1, 1.1)}, 52: {'@hips': (0, 0, -.05), 'chest': (0, 0, -4), 'neck': (18, 0, 2), 'head': (-14, 2, 6)}, 78: {'neck': (21, 0, -4), 'head': (-13, 0, -4), '*heart': (1.1, 1.1, 1.1)}}, loop=True, blink=(34, 82), step=4)
+A.ready = {'@hips': (0, 0, -.03), 'hips': (-5, 0, 5), 'chest': (-3, 0, -7), 'neck': (6, 0, -10), 'head': (8, 0, -10), 'jaw': (0, 0, 0), 'foot.L': (.27, .84, .20), 'foot.R': (-.27, .60, .20), 'foot.fL': (.28, -.84, .66), 'foot.fR': (-.30, -.34, .20), '*heart': (1, 1, 1)} | KN
+A.play('idle', 104, {26: {'neck': (4, 0, -6), 'head': (9, 0, -4), '*heart': (1.1, 1.1, 1.1)}, 52: {'@hips': (0, 0, -.05), 'chest': (0, 0, -4), 'neck': (3, 0, 2), 'head': (6, 2, 6)}, 78: {'neck': (5, 0, -4), 'head': (9, 0, -4), '*heart': (1.1, 1.1, 1.1)}}, loop=True, blink=(34, 82), step=4)
 HIT = 27
 low = {'@hips': (0, .26, -.18), 'hips': (6, 0, 0), 'chest': (8, 0, 0), 'neck': (38, 0, 0), 'head': (34, 0, 0), 'foot.L': (.28, .84, .20), 'foot.R': (-.28, .66, .20), 'foot.fR': (-.28, -.44, .62)}
 run = {'@hips': (0, -.62, .22), 'hips': (-6, 0, 0), 'chest': (0, 0, 0), 'neck': (42, 0, 0), 'head': (36, 0, 0), 'foot.L': (.27, .62, .52), 'foot.R': (-.27, .46, .44), 'foot.fL': (.27, -1.42, .74), 'foot.fR': (-.27, -1.24, .60)}
