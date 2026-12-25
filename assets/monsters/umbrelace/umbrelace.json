@@ -1,0 +1,66 @@
+{
+  "slug": "umbrelace",
+  "name": "Umbrelace, Dragon Cut from Light",
+  "deck": "Puppet",
+  "attribute": "DARK",
+  "type": "Dragon",
+  "level": 6,
+  "atk": 2400,
+  "defense": 1800,
+  "range": "ranged",
+  "accent": "#ffc45e",
+  "lore": "It is as thin as a page and has no far side. Whoever puts out the lamp behind it learns that the shadow was never on the wall.",
+  "model": "umbrelace.glb",
+  "art": "umbrelace_art.png",
+  "tris": 15058,
+  "bones": 32,
+  "size": [
+    3.35,
+    2.99,
+    2.53
+  ],
+  "min": [
+    -1.46,
+    -2.16,
+    -0.06
+  ],
+  "max": [
+    1.89,
+    0.82,
+    2.47
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.6,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.467,
+      "loop": false,
+      "hit": 1.333
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.467
+      ]
+    },
+    "summon": {
+      "seconds": 2.333,
+      "loop": false
+    },
+    "hit": {
+      "seconds": 1.333,
+      "loop": false
+    },
+    "defeat": {
+      "seconds": 2.8,
+      "loop": false
+    }
+  },
+  "_warn": [
+    "stance goes 0.06 m below the ground"
+  ]
+}
