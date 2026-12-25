@@ -56,13 +56,12 @@ for sg in (1, -1):
     m.add(e.paint(LAMP).use(STRING), 'head')
 # the plume: one great curl of feathers, wine to ivory
 def plume(t):
-    t.paint(t.ramp(t.wz, [(1.40, DEEP), (1.56, WINE), (1.70, '#b43a63'), (1.82, IVORY)]))
+    t.paint(t.ramp(t.wy, [(-.03, DEEP), (.12, WINE), (.26, '#b43a63'), (.44, IVORY)]))
     u = t.around('z')
     k = np.abs(((t.z * 14 + np.abs(u) * 16) % 1) - .5) * 2
     t.shade(.38, S(k, .62, 1), NIGHT).raise_(.006, 1 - k)
     t.shade(.3, t.hollow, NIGHT)
-pl = [tube([(sx * .03, y0, 1.52), (sx * .5, y0 + .05, 1.68), (sx * 1.0, y0 + .20, 1.74), (sx * 1.2, y0 + .35, 1.62), (sx * 1.1, y0 + .37, 1.48)], [(.03, .035), (.085, .06), (.10, .065), (.075, .05), (.02, .02)], 14, 5)
-      for sx, y0 in ((.17, 0), (-.17, 0))] + [tube([(0, -.02, 1.52), (0, .0, 1.74), (0, .16, 1.86), (0, .36, 1.78), (0, .44, 1.58)], [(.035, .035), (.09, .07), (.12, .075), (.095, .06), (.02, .02)], 14, 5)]
+pl = [tube([(0, -.03, 1.51), (0, .03, 1.62), (0, .17, 1.665), (0, .33, 1.58), (0, .45, 1.42), (0, .56, 1.38)], [(.03, .03), (.065, .05), (.085, .06), (.080, .055), (.055, .04), (.012, .012)], 16, 5)]
 m.add(velvet(fuse(pl, .018, 3, 2600)).brush(plume), 'head')
 
 # ---- body
@@ -204,9 +203,9 @@ k1, k2 = S(z, 1.02, 1.12), S(-z, -.92, -.76)
 m.own(c, ['chest', 'cape1', 'cape2'], np.stack([k1, (1 - k1) * (1 - k2), k2 * (1 - k1)]))
 
 # ---- the cross and the strings
-ends = cross_piece(m, (0, .02, 2.02), .58, .021)
+ends = cross_piece(m, (0, .02, 1.84), .80, .027)
 for n, ma, box, feet, r in (('hips', 1.6, (.3, .26, .3), [(0, .2, .55), (0, -.2, .55), (.24, 0, .55), (-.24, 0, .55)], .17), ('chest', 1.8, (.32, .26, .3), [(0, -.15, 1.05), (0, .15, 1.05), (.18, 0, 1.08), (-.18, 0, 1.08)], .17),
-                            ('head', 1.3, (.3, .4, .5), [(0, -.18, 1.27), (.15, 0, 1.34), (-.15, 0, 1.34), (0, .16, 1.34), (0, .3, 1.82), (0, .4, 1.6)], .17), ('cape1', .15, (.5, .05, .3), [], 0), ('cape2', .18, (.6, .05, .4), [(.36, .25, .47), (-.36, .25, .47), (0, .3, .47)], 0)):
+                            ('head', 1.3, (.3, .4, .5), [(0, -.18, 1.27), (.15, 0, 1.34), (-.15, 0, 1.34), (0, .16, 1.34), (0, .3, 1.62), (0, .5, 1.42)], .17), ('cape1', .15, (.5, .05, .3), [], 0), ('cape2', .18, (.6, .05, .4), [(.36, .25, .47), (-.36, .25, .47), (0, .3, .47)], 0)):
     m.solid(n, ma, box, None, feet, r)
 for q, sg in (('.L', 1), ('.R', -1)):
     m.solid('arm1' + q, .35, (.1, .1, .26), None, [EL[q]], .05)
@@ -228,13 +227,13 @@ m.link('hips', 'chest', (0, 0, .86), None, 35, 1.5)
 m.link('head', 'chest', (0, 0, 1.17), None, 50, 1.2)
 m.link('cape1', 'chest', (0, .15, 1.12), 'x', (-8, 60), .3)
 m.link('cape2', 'cape1', (0, .24, .84), 'x', (-20, 50), .2)
-m.thread('head.L', 'head', (.155, 0, 1.385), 'cross', ends[2] * .8 + np.array([0, .02, 2.02]) * .2)
-m.thread('head.R', 'head', (-.155, 0, 1.385), 'cross', ends[3] * .8 + np.array([0, .02, 2.02]) * .2)
-m.thread('back', 'chest', (0, .02, 1.14), 'cross', (0, .02, 2.02), show=False)
+m.thread('head.L', 'head', (.155, 0, 1.385), 'cross', ends[2] * .8 + np.array([0, .02, 1.84]) * .2)
+m.thread('head.R', 'head', (-.155, 0, 1.385), 'cross', ends[3] * .8 + np.array([0, .02, 1.84]) * .2)
+m.thread('back', 'chest', (0, .02, 1.14), 'cross', (0, .02, 1.84), show=False)
 m.thread('hand.L', 'hand.L', np.array(WR['.L']) + (0, -.02, .05), 'cross', ends[0])
 m.thread('hand.R', 'hand.R', G0 + SW * .045 + (-.02, 0, .03), 'cross', ends[1])
-m.thread('knee.L', 'leg1.L', (.128, -.075, .47), 'cross', ends[0] * .8 + np.array([0, .02, 2.02]) * .2, show=False)
-m.thread('knee.R', 'leg1.R', (-.128, -.075, .47), 'cross', ends[1] * .8 + np.array([0, .02, 2.02]) * .2, show=False)
+m.thread('knee.L', 'leg1.L', (.128, -.075, .47), 'cross', ends[0] * .8 + np.array([0, .02, 1.84]) * .2, show=False)
+m.thread('knee.R', 'leg1.R', (-.128, -.075, .47), 'cross', ends[1] * .8 + np.array([0, .02, 1.84]) * .2, show=False)
 
 # ---- effects: one calm arc of light where the wooden blade went, a ring under it; the curtain for the guard
 m.bone('fx_arc', (0, -2.6, 1.0), (0, -2.6, 1.4), 'root')

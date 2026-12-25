@@ -874,10 +874,7 @@ class Insect(Quad):
         def paintleg(t):
             z = t.z
             lapis(t, np.clip(.35 + .45 * z / L[-1] * 0 + .30 * t.n[:, 2] + .15, 0, 1))
-            for e in L[1:-1]:
-                ridge(t, z - e + .045 * k_, .026 * k_, .008); ridge(t, z - e - .045 * k_, .026 * k_, .008)
-            if bandat:
-                bands(t, z, L[1] + (L[2] - L[1]) * bandat, 1, .026 * k_, .011 * k_)
+            c = t.soft(.062 * k_ - np.abs(z - L[1])); gold(t, c); t.raise_(.012, t.soft(.062 * k_ - np.abs(z - L[1]), .012))      # one broad cuff at the knee, the rest stays plain
             gold(t, t.soft(z - L[-1] + (L[-1] - L[-2]) * .55))
         g.paint('#ffffff').use('bone').surface('smooth').brush(art or paintleg)
         s.add(g, bones=[f'{"ulfx"[n]}{k}.L' for n in range(nb)], power=8, mirror=True)
@@ -919,9 +916,9 @@ class Insect(Quad):
             s.add(h.brush(fn))
         return s
 
-    def visage(s, C, k, bone='head', brow=True, feel=1.0, eye=EYE, w=1.0, jw=1.0, jl=1.0, eb=1.0, es=1.0, dome=False, jaws=False):
+    def visage(s, C, k, bone='head', brow=True, feel=1.0, eye=EYE, w=1.0, jw=1.0, jl=1.0, eb=1.0, es=1.0, dome=False, jaws=False, laid=False):
         """The face of the family's insects: a smooth shield of lapis with a golden mask, long kohl eyes, a sun on the brow, two feelers. Height about .9 k.
-        w: width of the skull; jw, jl: width and length of the lower face; eb: size of the eye bulges; es: of the eyes; dome: eyes as round inlaid domes; jaws: two pincers."""
+        w: width of the skull; jw, jl: width and length of the lower face; eb: size of the eye bulges; es: of the eyes; dome: eyes as round inlaid domes; jaws: two pincers; laid: feelers laid back."""
         C = A(*C)
         q = lambda x, y, z: C + A(x, y, z) * k
         P_ = [ball((.40 * k * w, .34 * k, .36 * k), 30, 20).move(*C), ball((.20 * k * jw, .22 * k, .30 * k * jl), 20, 14).move(*q(0, -.14, -.24 * jl))]
@@ -964,9 +961,10 @@ class Insect(Quad):
                 j = tube([q(sx * .13 * jw, -.26, -.30 * jl), q(sx * .30, -.36, -.42 * jl), q(sx * .30, -.44, -.62 * jl), q(sx * .10, -.48, -.76 * jl)], [.075 * k, .080 * k, .058 * k, .008 * k], 12, 5, sharp=180)
                 s.add(j.use('bone').surface('smooth').brush(lambda t: (gold(t), t.paint(LAP, t.soft(.14 * k - t.z)), ridge(t, t.z - .15 * k, .030 * k, .008))), bone)
             if feel:
-                g = tube([q(sx * .13, -.12, .30), q(sx * .22, -.30, .62), q(sx * .40, -.38, .92), q(sx * .66, -.28, 1.08 * feel), q(sx * .84, -.12, 1.02 * feel)], [.040 * k, .034 * k, .030 * k, .030 * k, .050 * k], 10, 5, sharp=180)
+                way_ = [q(sx * .15, -.06, .32), q(sx * .24, .10, .52), q(sx * .38, .42, .60 * feel), q(sx * .54, .76, .54 * feel), q(sx * .66, 1.02, .42 * feel)] if laid else None
+                g = tube(way_ or [q(sx * .13, -.12, .30), q(sx * .22, -.30, .62), q(sx * .40, -.38, .92), q(sx * .66, -.28, 1.08 * feel), q(sx * .84, -.12, 1.02 * feel)], [.040 * k, .034 * k, .030 * k, .030 * k, .050 * k], 10, 5, sharp=180)
                 Lg = g.p0[:, 2].max()
-                s.add(g.use('bone').surface('smooth').brush(lambda t, Lg=Lg: (lapis(t, .7 + 0 * t.z), gold(t, t.soft(t.z - Lg * .80)), [ridge(t, t.z - Lg * e, .05 * k, .006) for e in (.25, .45, .65)])), bone)
+                s.add(g.use('bone').surface('smooth').brush(lambda t, Lg=Lg: (lapis(t, .7 + 0 * t.z), gold(t, t.soft(t.z - Lg * .74)))), bone)
         return s
 
     def ringed(s, P, R_, art, bones, sides=28, res=7, bead=0.0, segs=0, up=(1, 0, 0), power=5):

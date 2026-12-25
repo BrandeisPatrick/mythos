@@ -49,7 +49,7 @@ for q, n, r, d in ((A(0, -.95, 1.93), DN, .90, .70), (A(0, .96, 2.02), unit((0, 
     c.add(board(disc([(0, -.05), (r, -.05), (r * 1.02, -.12), (r * .96, -d), (0, -d)], 48), q, n).use('bone').surface('smooth').brush(case), 'body')
 c.dial('d', A(0, -.95, 1.93), DN, .82, lit=True, time=(10, 2), hands=(.52, .82), wide=1.3, rim=.14, deep=.07, beads=36, num=.17, cracks=False, thick=.035)
 BN = unit((0, .86, .51))
-c.dial('e', A(0, .96, 2.02), BN, .67, time=(10, 2), hands=(.52, .82), wide=1.3, rim=.14, deep=.10, num=.17, thick=.035)
+c.dial('e', A(0, .96, 2.02), BN, .67, lit=True, time=(10, 2), hands=(.52, .82), wide=1.3, rim=.14, deep=.10, num=.17, thick=.035)
 
 # ---------------------------------------------------------------- roof, belfry, bell
 def slate(t):
@@ -130,7 +130,7 @@ c.add(fangs([(.17, -1.0, 3.46), (.125, -1.32, 3.42), (.05, -1.54, 3.375), (-.05,
 c.eye((.262, -.935, 3.770), (.80, -.50, .33), .085, pupil=.3)
 brow = tube([(.10, -1.16, 3.80), (.24, -1.00, 3.875), (.335, -.78, 3.90), (.36, -.56, 3.93)], [(.03, .03), (.055, .045), (.055, .045), (.01, .01)], 12, 5)
 c.add(brow.use('metal').surface('smooth').brush(brass), 'head', mirror=True)
-for l, kind, p, d, w, f in ((1.15, 'blade', (.20, -.52, 3.82), (.34, .72, .60), 1.0, (.55, -.5, .67)), (.70, 'hour', (.29, -.44, 3.60), (.62, .74, .10), 1.0, (.3, -.4, .87))):
+for l, kind, p, d, w, f in ((1.20, 'blade', (.20, -.52, 3.82), (.34, .72, .60), 1.0, (.55, -.5, .67)),):
     f = A(*f); d = unit(d); f = unit(f - d * (f @ d))
     c.add(board(hand(l, kind, .06, w, eye=False), p, f, d), 'head', mirror=True)
 
@@ -138,10 +138,10 @@ for l, kind, p, d, w, f in ((1.15, 'blade', (.20, -.52, 3.82), (.34, .72, .60), 
 WN = unit((-.50, -.15, .85))
 E1 = unit(A(.85, 0, .50))
 HUB = A(1.10, .16, 2.68)
-WR, NT = 1.92, 44
-STEP = 360 / NT * 3
+WR, NT = 1.95, 30
+STEP = 360 / NT * 2
 c.bone('wing.L', HUB, HUB + E1 * .5, 'body')
-PH = [1., .72, .45, .2]
+A_MID = math.radians(28 - 2 * STEP)                                       # one great moon rises over the four blades of a fan
 for i in range(4):
     a1 = 28 - i * STEP
     a0 = a1 - STEP
@@ -161,19 +161,18 @@ for i in range(4):
         r, q = np.hypot(x, z), np.arctan2(x, z)
         t.paint(t.ramp(r, [(.5, NIGHT_LO), (1.1, NIGHT), (1.75, NIGHT_HI)]))
         t.shade(.5, t.soft(.09 - (q - q0) * r, .05), '#2a1060')
-        e = np.minimum(np.minimum((q - q0) * r, (q1 - q) * r), r - r0)
-        t.paint(BRASS, t.soft(.030 - e)).raise_(.008, t.soft(.030 - e))
-        u, v = r * np.sin(q - am) + .02, r * np.cos(q - am)
-        moon(t, u, v - 1.38, .185, PH[i])
-        rs = np.random.RandomState(4 + i)
-        for k in range(5):
-            vv = .72 + k * .115 + (.42 if k > 3 else 0)
-            star(t, u - rs.uniform(-.13, .13) * vv, v - vv, (.05, .085, .055, .075, .06)[k])
+        u, v = r * np.sin(q - A_MID), r * np.cos(q - A_MID)
+        moon(t, u, v - 1.20, .40, .74)
+        for du, dv, ds in ((-.62, 1.42, .11), (.66, 1.36, .13), (-.52, .92, .08), (.46, .80, .07), (.02, .70, .06)):
+            star(t, u - du, v - dv, ds)
+        t.shade(.7, t.soft(.012 - (q1 - q) * r), '#120a3a')
+        t.paint(BRASS, t.soft(.034 - (r - r0))).raise_(.008, t.soft(.034 - (r - r0)))
         light(t, .85, band=0)
     c.add(board(extrude(o, .032, .008).use('bone').surface('smooth').brush(pane), HUB + off, WN, E1), bn, mirror=True)
-    g = sector(WR, NT, a0 + .1, a1 - .1, .10, 2.3)
+    g = sector(WR, NT, 0, 2 * STEP / 2 - .1, .10, 1.7).rot(y=a0 + STEP / NT * 0 + 360 / NT / 2)
     c.add(board(g, HUB + off, WN, E1), bn, mirror=True)
-    c.add(board(hand(WR + .34, 'minute', .055, .85, eye=False).rot(y=a1), HUB + off + WN * .055, WN, E1), bn, mirror=True)
+    if i == 0:                                                            # only the leading edge is a clock hand, and it ends at the rim
+        c.add(board(hand(WR + .06, 'minute', .06, 1.1, eye=False).rot(y=a1), HUB + off + WN * .055, WN, E1), bn, mirror=True)
 for q, s in ((1, 'l'), (-1, 'r')):
     m = A(q, 1, 1)
     c.gear(s + '1', (HUB + WN * .10) * m, WN * m, .44, 14, parent='wing.' + s.upper(), up=(0, -1, .4), thick=.13, spokes=7, inlay=STEEL)

@@ -77,7 +77,8 @@ low = S(-z, -1.75, -.55)
 a = np.arctan2(y / .62, x / .95)
 W = [np.clip(np.cos(a - b), 0, 1) ** 2 * low for b in (-np.pi / 2, np.pi / 2, 0, np.pi)]
 m.own(mt, ['body', 'hemF', 'hemB', 'hem.L', 'hem.R'], np.stack([1 - low, *W]))
-m.add(lathe([(0, 0), (.62, 0), (.60, .05), (0, .05)], 30, 1).scale(1.2, .8, 1).move(0, .1, 2.0).paint(NIGHT).use('cloth'), 'body')        # nobody inside: a dark floor under the collar
+m.add(lathe([(0, 0), (.40, 0), (.39, .05), (0, .05)], 30, 1).scale(1.0, .85, 1).move(0, .1, 2.62).use('cloth').brush(lambda t: t.paint(t.ramp(np.hypot(t.x, t.y), [(.10, '#ffb84a'), (.26, '#d8503c'), (.5, '#97264f')]))), 'body')
+m.add(ball((.15, .15, .10), 18, 10).move(0, .1, 2.70).paint('#ffd787').use(STRING), 'body')                                                    # nobody inside, only a small light
 
 # ---- the standing collar: two swept wings of stiff cloth that frame the mask from behind
 rows = []
@@ -188,14 +189,17 @@ for i in pks:
     m.add(big(ball(.044, 16, 10).move(*p)).use('bone').brush(wood(lo=1, hi=3.)), 'head')
 
 # ---- the small stage in its breast
-SC = np.array([0, -.66, 1.60])
+SC = np.array([0, -.74, 1.62])
+def tilt(g):
+    """The little stage leans back, so that it can be seen from the table as well."""
+    return g.rot(-25).move(*SC)
 def arch(w, h, r, n=12):
     p = [(-w, -h), (w, -h), (w, h - r)]
     p += [(w * math.cos(q), h - r + r * math.sin(q)) for q in np.linspace(0, math.pi, n + 1)[1:-1]]
     return p + [(-w, h - r)]
 def scene(t):
     x, z = t.x, t.z
-    t.paint(t.ramp(z, [(-.42, '#c25a3a'), (-.15, '#a33a55'), (.15, '#5a1c50'), (.45, '#2b1040')]))
+    t.paint(t.ramp(z, [(-.42, '#ffab4a'), (-.15, '#e8604a'), (.15, '#a33268'), (.45, '#4a1a5c')]))
     d = np.hypot(x - .13, z - .13)
     t.paint('#ffca70', t.soft(.185 - d, .02) * .35).paint('#ffeab8', t.soft(.135 - d))
     h1 = -.12 + .06 * np.sin(x * 9 + 1) + .03 * np.sin(x * 21)
@@ -210,11 +214,11 @@ def scene(t):
     t.paint('#3c0f30', t.soft(.026 * (1 - .75 * q[1]) - q[0]))
     t.paint('#3c0f30', t.soft(.034 - np.hypot((x + .03) * .8, z - .165)))
 bg = extrude(arch(.43, .46, .30), .03, 0).use('glow:#ffcf80').brush(scene)
-m.add(bg.move(*(SC + (0, .06, 0))), 'body')
+m.add(tilt(bg.move(0, .06, 0)), 'body')
 o, i_ = np.array(arch(.55, .60, .38)), np.array(arch(.415, .435, .30))
 k = len(o)
 FR = []
-for q, y in ((i_, .06), (i_, -.16), (i_ * 1.06, -.20), (o * .97, -.20), (o, -.16), (o * 1.02, .14)):
+for q, y in ((i_, .06), (i_, -.16), (i_ * 1.06, -.20), (o * .97, -.20), (o, -.16), (o * 1.02, .30)):
     FR.append(np.stack([q[:, 0], np.full(k, y), q[:, 1]], 1))
 f = [(a * k + j, a * k + (j + 1) % k, (a + 1) * k + (j + 1) % k, (a + 1) * k + j) for a in range(5) for j in range(k)]
 fr = Geo(np.concatenate(FR), f, sharp=60).use('metal')
@@ -225,10 +229,10 @@ def frame(t):
     t.paint(WINE, b * t.soft(np.abs(x) - .455) * t.soft(.20 - z) * t.soft(z + .50) * t.soft(.515 - np.abs(x)))
     t.paint(IVORY, b * t.band(z, -.545, .055) * t.soft(.40 - np.abs(x)))
     t.shade(.6, t.hollow, UMBER)
-m.add(fr.move(*SC).brush(frame), 'body')
-m.add(ball((.075, .05, .075), 16, 10).move(0, SC[1] - .19, SC[2] + .62).paint(IVORY).use('bone').brush(wood(lo=0, hi=2)), 'body')
+m.add(tilt(fr).brush(frame), 'body')
+m.add(ball((.075, .05, .075), 16, 10).move(0, SC[1] + .10, SC[2] + .66).paint(IVORY).use('bone').brush(wood(lo=0, hi=2)), 'body')
 for sg, sd in ((1, '.L'), (-1, '.R')):                      # its own little curtains, tied back
-    b = m.bone('cur' + sd, SC + (sg * .43, -.05, -.42), SC + (sg * .43, -.05, .4), 'body')
+    b = m.bone('cur' + sd, SC + (sg * .43, -.24, -.36), SC + (sg * .43, .13, .36), 'body')
     rw = []
     for z, w in ((.43, .24), (.25, .19), (.02, .10), (-.06, .085), (-.15, .11), (-.42, .15)):
         rw.append([(sg * (.43 - w * q), -.075 + .022 * math.cos(q * 9.4), z) for q in np.linspace(0, 1, 9)])
@@ -237,7 +241,7 @@ for sg, sd in ((1, '.L'), (-1, '.R')):                      # its own little cur
     def cur(t):
         t.paint('#a02a52').shade(.5, .5 - .5 * np.cos(t.wx * 60), NIGHT)
         t.paint(GOLD, t.band(t.z, -.06, .04)).paint(GOLD, t.soft(-.375 - t.z))
-    m.add(c.move(*SC).brush(cur), 'cur' + sd)
+    m.add(tilt(c).brush(cur), 'cur' + sd)
 
 # ---- the gloves: carved, ball-jointed, as large as a man
 HK = 1.28                                                  # how much larger than a man's hand is on a man of this height
@@ -305,8 +309,8 @@ def cuff(t):
     hem(t, t.z, .035, .035)
     r = np.hypot(t.x, t.y) / HK
     ins = t.soft(np.interp(t.z / HK, [0, .02, .16, .34, .5, .52], [.155, .175, .21, .29, .40, .395]) - .022 - r)
-    t.paint(NIGHT, ins)                                    # and nobody in it
-    shade_all(t, LO, HI, .8, NIGHT)
+    t.paint(t.ramp(t.z / HK, [(.05, '#ffb84a'), (.2, '#c23a48'), (.5, '#a02a52')]), ins)                                    # and nobody in it
+    shade_all(t, LO, HI, .8, NIGHT, .15)
 for sg, sd in ((1, '.L'), (-1, '.R')):
     P = HAND * (sg, 1, 1)
     pg = fuse([tube([(sg * -.02, .30, .03), (0, .12, .05), (0, -.12, .04), (0, -.32, -.02)], [(.17, .11), (.24, .13), (.31, .12), (.29, .075)], 20, 5), tube([(sg * -.12, .10, .0), (sg * -.30, -.09, -.08)], [.12, .085], 12, 3)], .03, 5, 2200).use('bone')
@@ -319,7 +323,7 @@ for sg, sd in ((1, '.L'), (-1, '.R')):
 def peg(prof, paint_, at):
     g = lathe(prof, 26, 3, sharp=180).use('bone')
     return g.move(*at).brush(paint_)
-MIN, PK = {}, 1.28
+MIN, PK = {}, 1.75
 def shrunk(fn, at):
     def go(t):
         t.w = ((t.w - at) / PK + at).astype(np.float32)
@@ -358,36 +362,14 @@ def b_knight(b, at):
     m.add(peg([(0, -.52), (.14, -.51), (.155, -.47), (.10, -.33), (.115, -.28), (.075, -.235), (.10, -.17), (.095, -.08), (.05, -.03), (0, -.02)], p, at), b)
     m.add(velvet(tube([(0, -.02, -.03), (0, .02, .05), (0, .12, .06), (0, .19, -.03)], [.03, .055, .045, .012], 12, 5, sharp=180)).move(*at).brush(lambda t: t.paint(t.ramp(t.wy - at[1], [(0, '#b43a63'), (.16, IVORY)]))), b)
     m.add(extrude([(-.018, 0), (-.03, .28), (0, .38), (.03, .28), (.018, 0)], .02, .006).rot(0, -24, 0).move(*(at + (-.13, -.05, -.33))).use('bone').brush(wood(lo=0)), b)
-def b_doll(b, at):
-    def p(t):
-        t.paint(WINE)
-        k = t.soft(-.27 - t.z)
-        t.paint(IVORY, t.shape([(0, -.29), (.075, -.37), (0, -.46), (-.075, -.37)], 'front', None))
-        t.paint(GOLD, t.band(t.z, -.265, .022)).paint(GOLD, t.soft(-.49 - t.z))
-        t.paint(ROSE, t.shape([(0, -.325), (.04, -.37), (0, -.42), (-.04, -.37)], 'front', None))
-        face_(t, -.125, 1.05)
-        shade_all(t, .6, 2, .8, NIGHT)
-    m.add(peg([(0, -.52), (.11, -.515), (.15, -.44), (.165, -.35), (.13, -.25), (.105, -.215), (.115, -.13), (.09, -.05), (.04, -.012), (0, 0)], p, at), b)
-def b_jester(b, at):
-    def p(t):
-        a = t.around()
-        hf = t.soft(t.x)
-        t.paint(IVORY, 1 - hf).paint(WINE, hf)
-        up_ = t.soft(-.27 - t.z)
-        t.paint(WINE, (1 - hf) * up_).paint(IVORY, hf * up_)
-        t.paint(GOLD, t.band(t.z, -.27, .03)).paint(GOLD, t.soft(-.495 - t.z))
-        face_(t, -.15)
-        shade_all(t, .6, 2, .8, NIGHT)
-    m.add(peg([(0, -.52), (.06, -.515), (.08, -.44), (.12, -.33), (.14, -.27), (.07, -.24), (.095, -.17), (.09, -.08), (.05, -.03), (0, -.02)], p, at), b)
-    for sg, c in ((1, WINE), (-1, IVORY)):
-        m.add(tube([(sg * .02, 0, -.05), (sg * .10, 0, .05), (sg * .19, 0, .0), (sg * .20, 0, -.09)], [.05, .05, .032, .012], 12, 5, sharp=180).move(*at).paint(c).use('bone'), b)
-        m.add(ball(.026, 12, 8).move(*(at + (sg * .20, 0, -.11))).paint(GOLD).use('metal'), b)
 def b_dragon(b, at):
     q = np.array([(-.24, -.02), (-.30, -.10), (-.20, -.13), (-.10, -.09), (-.04, -.18), (-.07, -.30), (-.02, -.42), (.12, -.47), (.27, -.40), (.36, -.27), (.24, -.31), (.14, -.34), (.09, -.28), (.12, -.17), (.10, -.03), (.0, .035), (-.06, .11), (-.09, .035)]) * .95
-    g = extrude(q, .035, .006, res=3).move(*at)
+    g = extrude(q, .035, .006, res=3)
+    g.p0 = g.v.copy()
+    g.rot(0, 0, 45).move(*at)                             # its flat side towards the cameras
     def p(t):
         t.paint('#6a1638')
-        x, z = t.wx - at[0], t.wz - at[2]
+        x, z = t.x, t.z
         w = t._way(x, z, np.array([(-.02, -.03), (.03, -.14), (.0, -.26), (.03, -.37), (.14, -.41), (.27, -.35)]) * .95, False, 6)
         t.paint('#ffb23e', t.soft(.030 * (1 - .5 * w[1]) - w[0]) * t.soft(np.abs(((w[1] * 9) % 1) - .5) * .06 - .010))
         t.paint('#ffe9b0', t.soft(.020 - np.hypot(x + .10, z + .045)))
@@ -404,10 +386,8 @@ for n, (x, y) in HEM.items():
     a, b = (np.array(q) for q in m.bones[n][:2])
     m.solid(n, .5, (.5, .5, 1.0), None, [b], 0)
     m.link(n, 'body', a, None, 26, .9)
-mini('knight', (1, '.R'), .42, b_knight)
-mini('jester', (3, '.R'), .72, b_jester)
-mini('doll', (1, '.L'), .72, b_doll)
-mini('dragon', (3, '.L'), .42, b_dragon, .2)
+mini('knight', (2, '.R'), .40, b_knight)
+mini('dragon', (2, '.L'), .40, b_dragon, .3)
 for n, (j, sd) in MIN.items():
     m.thread(n, 'p_' + n, m.bones['p_' + n][1], 'hand' + sd, TIPS[(j, sd)] - (0, 0, .03), r=.013, bead=.026, tip=f'f{j}b{sd}')
 
@@ -529,7 +509,7 @@ def fall(f):
     return out
 m.act('defeat', 92, move={'body': dict(loc={0: (0, 0, 0), 10: (0, .05, .10), 34: (0, .05, .06), 52: (0, .05, -.24), 92: (0, .05, -.26)}, rot={0: (0, 0, 0), 10: (-4, 0, 0), 34: (0, 0, 0), 60: (0, 0, 10)}), 'head': dict(rot={0: (0, 0, 0), 12: (-10, 0, 0), 28: (16, 10, 0)}),
       'hand.L': dict(loc={0: (0, 0, 0), 12: (.05, 0, .16), 22: (.05, 0, .10)}), 'hand.R': dict(loc={0: (0, 0, 0), 12: (-.05, 0, .16), 26: (-.05, 0, .10)})},
-      cut={'knight': 8, 'jester': 12, 'doll': 10, 'dragon': 14, 'wrist.L': 21, 'wrist.R': 26, 'crown.L': 33, 'crown.R': 37}, free={'cross': 46, 'hand.L': 22, 'hand.R': 27, 'head': 38}, size={'body': {0: (1, 1, 1), 36: (1, 1, 1), 54: (1.12, .22, 1.12), 60: (1.14, .16, 1.14), 92: (1.14, .15, 1.14)}}, push={'head': {0: (0, 0, 0), 38: (0, 0, 0), 39: (0, -9, 0), 46: (0, 0, 0)}}, bones=fall, end=False)
+      cut={'knight': 8, 'dragon': 13, 'wrist.L': 21, 'wrist.R': 26, 'crown.L': 33, 'crown.R': 37}, free={'cross': 46, 'hand.L': 22, 'hand.R': 27, 'head': 38}, size={'body': {0: (1, 1, 1), 36: (1, 1, 1), 54: (1.12, .22, 1.12), 60: (1.14, .16, 1.14), 92: (1.14, .15, 1.14)}}, push={'head': {0: (0, 0, 0), 38: (0, 0, 0), 39: (0, -9, 0), 46: (0, 0, 0)}}, bones=fall, end=False)
 
 if __name__ == '__main__':
     m.finish(ao=.35, ao_tint=DEEP, card=dict(clip='idle', frame=30, yaw=22, pitch=2, zoom=1.0), soft=0)

@@ -52,8 +52,8 @@ def saw(*w):
 
 for q, n in ((1, '.L'), (-1, '.R')):
     for nm, pts, wr, wl_, nr in (
-            ('ar_wingA', [(.16, .0, .0), (.80, .10, .92), (1.80, .30, 1.62), (3.05, .72, 2.20)], LEAD, saw(*UPP), (-.60, .46, .62)),
-            ('ar_wingB', [(.16, .10, -.30), (.98, .40, -.02), (1.85, .75, .06), (2.75, 1.15, .30)], LEAD, saw(*LOW), (-.34, .52, .76))):
+            ('ar_wingA', [(.16, .0, .0), (.92, .16, .66), (2.05, .42, 1.06), (3.30, .90, 1.30)], LEAD, saw(*UPP), (-.42, .52, .74)),
+            ('ar_wingB', [(.16, .10, -.30), (.90, .42, -.30), (1.75, .82, -.42), (2.65, 1.25, -.36)], LEAD, saw(*LOW), (-.10, .62, .78))):
         P = (BK + np.array(pts) * [q, 1, 1] * 1.28) * U
         k = lambda w: [(a, b * U) for a, b in w]
         r_, l_ = k([(a, b * 1.22) for a, b in wr]), k([(a, b * 1.22) for a, b in wl_])
@@ -87,16 +87,16 @@ def cap(u, v):
 
 m.cap_(cap, lacquer(m, line=False, tw=.08), nu=20, nv=16)
 for q, n in ((1, '.L'), (-1, '.R')):
-    P = np.array([m.hd(q * 1.15, .02, .07), m.hd(q * 1.50, .28, .13), m.hd(q * 1.85, .55, .30), m.hd(q * 2.05, .82, .66)])
+    P = np.array([m.hd(q * 1.15, .02, .07), m.hd(q * 1.50, .28, .13), m.hd(q * 1.95, .42, .30), m.hd(q * 2.35, .52, .62)])
     m.shell_('ar_crest', 'head', blade(P, (q, 0, .1), [(0, .06 * U), (.35, .19 * U), (.7, .15 * U), (1, .01 * U)], th=.04 * U, ridge=.03 * U, nu=6, nv=12, art=lacquer(m, both=True, tip=TIP, line=False, tw=.05)))
 
     def shin(u, v, n=n):
         au = np.abs(u); t0 = -.20 + .40 * au ** 1.1; t1 = 1.0 - .22 * au
-        return m.limb_('shin' + n, u * 1.7, t0 + (t1 - t0) * v, (.085 + .06 * np.exp(-((v - .04) / .12) ** 2)) * U)
+        return m.limb_('shin' + n, u * 3.05, t0 + (t1 - t0) * v, (.135 + .06 * np.exp(-((v - .04) / .12) ** 2)) * U)
     m.shell_('ar_shin' + n, 'shin' + n, slate(outward(shin, FRONT), 14, 14, .045 * U, lacquer(m, tw=.07), bevel=.07), frm=A(q * 1.4, -1.0, .1) * m.H, away=FRONT)
     c = m.P['shoulder'] * [q, 1, 1] / U
-    P = c + np.array([(-.34 * q, -.12, .34), (q * .10, -.10, .48), (q * .44, -.04, .30), (q * .74, .06, -.16)])
-    m.shell_('ar_sho' + n, 'upper' + n, blade(P * U, (q * .55, 0, 1), [(0, .10 * U), (.35, .40 * U), (.7, .32 * U), (1, .02 * U)], th=.05 * U, cup=.5, ridge=.05 * U, nu=8, nv=12, art=lacquer(m, tw=.08, line=False)), frm=A(q * 1.7, .3, .8) * m.H, away=(q * .6, 0, 1))
+    P = c + np.array([(-.34 * q, -.12, .34), (q * .16, -.10, .50), (q * .66, -.02, .34), (q * 1.12, .08, -.10)])
+    m.shell_('ar_sho' + n, 'upper' + n, blade(P * U, (q * .55, 0, 1), [(0, .10 * U), (.35, .54 * U), (.7, .44 * U), (1, .02 * U)], th=.05 * U, cup=.5, ridge=.05 * U, nu=8, nv=12, art=lacquer(m, tw=.08, line=False)), frm=A(q * 1.7, .3, .8) * m.H, away=(q * .6, 0, 1))
 
 
 def breast(u, v):
@@ -109,7 +109,7 @@ m.shell_('ar_breast', 'chest', slate(outward(breast, FRONT), 18, 12, .05 * U, la
 m.lines_(); m.hit_ring(R=.9, c=('#d8fffb', '#1fc3d0'))
 
 HANDS = ((1.15, -.35, -.75), (-1.00, -.95, -.25))
-ready = lambda b=0.: m.guardpose(b, .30, 1.28, 34, 5, hands=HANDS)
+ready = lambda b=0.: m.guardpose(b, .60, 1.44, 34, 5, hands=HANDS)
 READY = ready(); m.stance(READY)
 
 
@@ -187,7 +187,7 @@ def doors(a, f):
 for nm, q in FOLD.items():
     V = m.ar[nm]['v'][0]; c = m.ar[nm]['c']
     m.ar[nm]['tip'] = V[np.argmax(np.linalg.norm(V - c, axis=1))]
-    up = nm[7] == 'A'; m.ar[nm]['face'] = A(*((-.60 * q, .46, .62) if up else (-.34 * q, .52, .76)))
+    up = nm[7] == 'A'; m.ar[nm]['face'] = A(*((-.42 * q, .52, .74) if up else (-.10 * q, .62, .78)))
 m.play('defend', 62, {GA: CL, 27: CL, 30: CL2, 36: CL, GB: CL}, K, doors, step=2, guard=(GA, GB))
 
 m.entrance(order=['ar_shin.L', 'ar_shin.R', 'ar_breast', 'ar_sho.L', 'ar_sho.R', 'ar_crest', 'ar_back', 'ar_wingB.L', 'ar_wingB.R', 'ar_wingA.L', 'ar_wingA.R'], stag=3)

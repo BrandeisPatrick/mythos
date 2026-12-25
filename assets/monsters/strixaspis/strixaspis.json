@@ -1,0 +1,58 @@
+{
+  "slug": "strixaspis",
+  "name": "Strixaspis, the Watch on the Wall",
+  "deck": "Myth",
+  "role": "small",
+  "attribute": "WIND",
+  "type": "Winged Beast",
+  "level": 4,
+  "atk": 1600,
+  "defense": 1500,
+  "accent": "#ffd76a",
+  "range": "melee",
+  "reach": 3.6,
+  "lore": "The guard fell asleep on the wall and left his shield leaning against the stones, facing the dark. By morning nothing had come over the wall, and something behind the shield turned its head all the way round and looked at him.",
+  "model": "strixaspis.glb",
+  "art": "strixaspis_art.png",
+  "tris": 26236,
+  "bones": 31,
+  "size": [
+    1.32,
+    1.14,
+    2.08
+  ],
+  "min": [
+    -0.66,
+    -0.55,
+    0.0
+  ],
+  "max": [
+    0.66,
+    0.59,
+    2.08
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.667,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.6,
+      "loop": false,
+      "hit": 1.0
+    },
+    "defend": {
+      "seconds": 2.0,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.3
+      ]
+    },
+    "summon": {
+      "seconds": 2.067,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

@@ -14,22 +14,22 @@
   "reach": 2.8,
   "model": "murarin.glb",
   "art": "murarin_art.png",
-  "tris": 46520,
-  "bones": 50,
+  "tris": 40183,
+  "bones": 47,
   "size": [
-    1.47,
-    1.52,
-    2.33
+    1.85,
+    1.66,
+    2.26
   ],
   "min": [
-    -0.79,
-    -0.57,
+    -0.89,
+    -0.68,
     0.0
   ],
   "max": [
-    0.68,
-    0.95,
-    2.33
+    0.97,
+    0.98,
+    2.26
   ],
   "clips": {
     "idle": {
@@ -50,7 +50,7 @@
       ]
     },
     "summon": {
-      "seconds": 2.267,
+      "seconds": 2.367,
       "loop": false
     },
     "defeat": {

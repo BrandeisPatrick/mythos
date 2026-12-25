@@ -11,7 +11,7 @@ m.body(hands=(150, 150))
 SH = m.P['shoulder'] / U
 
 # ---- the two halves of the gate: made as they stand when they are shut, then carried out to the shoulders
-GW, GH = 1.62, 4.30
+GW, GH = 1.90, 4.30
 
 
 def gate(q):
@@ -66,7 +66,7 @@ for q, n in ((1, '.L'), (-1, '.R')):
     g.brush(art)
     # carried: turned out by 72 degrees, leaning so that the table sees its face
     R0 = (Euler((math.radians(-20), 0, math.radians(q * 48)), 'XYZ').to_matrix())
-    C0 = A(q * 1.72, .10, SH[2] - .48) * U
+    C0 = A(q * 2.00, .10, SH[2] - .86) * U
     mid = A(q * GW * .45, .1, 0) * U
     g.v = (g.v - mid) @ np.array(R0).T + C0
     g.nrm = np.array(R0 @ Vector((0, -1, 0)))
@@ -79,7 +79,7 @@ for q, n in ((1, '.L'), (-1, '.R')):
     c = m.P['shoulder'] * [q, 1, 1]
 
     def fn(u, v, q=q, c=c):
-        a, e = u * 2.3, -.25 + 1.55 * v
+        a, e = u * 2.9, -.25 + 1.55 * v
         d = np.stack([q * sin(e) * .75 + q * cos(e) * cos(a) * .75, cos(e) * sin(a), sin(e) * .95 - .12 * cos(e) * cos(a)], -1)
         return c + A(q * .04, 0, .02) * U + d * A(.52, .56, .52) * U
     m.shell_('ar_cap' + n, 'upper' + n, slate(outward(fn, (q, 0, .4)), 18, 10, .06 * U, lacquer(m, line=False, tw=.11), bevel=.08), frm=A(q * 1.8, .4, .9) * m.H, away=(q, 0, .6))
@@ -111,11 +111,26 @@ for q, n in ((1, '.L'), (-1, '.R')):
     def shin(u, v, q=q, n=n):
         au = np.abs(u)
         t0 = -.13 + .26 * au ** 1.4; t1 = 1.02 - .10 * au
-        return m.limb_('shin' + n, u * 1.75, t0 + (t1 - t0) * v, (.12 + .15 * sstep(v, .35, 1.) + .06 * np.exp(-((v - .05) / .10) ** 2)) * U)
+        return m.limb_('shin' + n, u * 3.05, t0 + (t1 - t0) * v, (.12 + .15 * sstep(v, .35, 1.) + .06 * np.exp(-((v - .05) / .10) ** 2)) * U)
     m.shell_('ar_shin' + n, 'shin' + n, slate(outward(shin, FRONT), 16, 14, .06 * U, lacquer(m), bevel=.07), frm=A(q * 1.4, -1.0, .1) * m.H, away=FRONT)
+# ---- the tower on his back: one thick shell with the whole sign, for those who stand behind him
+def tower(u, v):
+    au = np.abs(u)
+    w = 1.02 * np.interp(v, [0, .12, .75, 1], [.55, .86, 1., .82])
+    z = SH[2] + .36 - 2.75 * v if False else (SH[2] - 2.30) + 2.72 * v - .16 * (1 - au) * (v < .5) * (1 - 2 * v)
+    return np.stack([u * w, m.P['chest'][1] / U + .86 - .34 * au ** 2.2 + .10 * sin(pi * v), z], -1) * U
+
+
+def tower_art(t, S):
+    x, y = S.x / (.98 * U), (S.v - .56) * S.L / (.98 * U)
+    e = emblem('bastion', x, y) * .98 * U
+    t.paint(BLACK, t.soft(e + .08 * U) * S.out); t.paint(WHITE_L, t.soft(e) * S.out).raise_(.006, t.soft(e) * S.out)
+
+
+m.shell_('ar_tower', 'chest', slate(outward(tower, (0, 1, 0)), 14, 14, .11 * U, lacquer(m, tw=.11, art=tower_art), bevel=.08), frm=A(0, 1.9, .6) * m.H, away=(0, 1, 0))
 m.lines_(); m.hit_ring(R=1.0)
 
-READY = m.guardpose(0, .24, 1.22, 34, 5, hands=((.98, -.50, -1.05), (-.98, -.72, -.85)))
+READY = m.guardpose(0, .50, 1.42, 34, 5, hands=((.98, -.50, -1.05), (-.98, -.72, -.85)))
 m.stance(READY)
 
 
@@ -132,7 +147,7 @@ def shut(k, at, lean=0., wide=0., yaw=0.):
     return live
 
 
-m.play('idle', 96, {0: READY, 48: m.guardpose(1, .24, 1.22, 34, 5, hands=((.98, -.50, -1.05), (-.98, -.72, -.85)))}, loop=True, step=3)
+m.play('idle', 96, {0: READY, 48: m.guardpose(1, .50, 1.42, 34, 5, hands=((.98, -.50, -1.05), (-.98, -.72, -.85)))}, loop=True, step=3)
 ramp_ = lambda f, a, b, c, d: float(sstep(f, a, b) * (1 - sstep(f, c, d)))
 MID = 2.72
 
@@ -168,6 +183,6 @@ show(K, 'fx_hit', (GA - 1, .4, (0, -2.75 * U, 3.0 * U)), (GA + 5, .65, (0, -2.75
 bump = lambda f: .14 * float(np.exp(-((f - 32) / 2.2) ** 2))
 m.play('defend', 64, {GA: hide(), 28: hide(), 32: hide(2), 37: hide(), GB: hide()}, K, shut(lambda f: ramp_(f, 2, GA, GB, 61), lambda f: (0, -2.0 + bump(f), 2.42)), step=2, guard=(GA, GB))
 
-m.entrance(order=['ar_shin.L', 'ar_shin.R', 'ar_belly', 'ar_cap.L', 'ar_cap.R', 'ar_crest', 'ar_gate.L', 'ar_gate.R'])
+m.entrance(order=['ar_shin.L', 'ar_shin.R', 'ar_belly', 'ar_tower', 'ar_cap.L', 'ar_cap.R', 'ar_crest', 'ar_gate.L', 'ar_gate.R'])
 m.defeat()
 m.make(dict(clip='defend', frame=42, yaw=32, pitch=8, zoom=1.0))
