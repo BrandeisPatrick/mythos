@@ -118,7 +118,7 @@ LIFT = pose(m.fight(1, .12, .9, 16, 0), (.30, -1.35, GH + .55), (.05, -1, 0), (-
 
 def kneel(b=0.):
     p = m.kneel(8 + 2 * b, 6, .04 * b)
-    return pose(p, (.10, -1.72 + .06 * b, GH), (0, -1, 0), (-1.05, .30, SH - 3.7), (-.5, .2, .8), .02 * b)
+    return pose(p, (.10, -1.95 + .06 * b, GH), (0, -1, 0), (-1.05, .30, SH - 3.7), (-.5, .2, .8), .02 * b)
 
 
 show(K, 'fx_ring', (GA - 1, .25, (0, -1.9 * U, .03)), (GA + 4, .8, (0, -1.9 * U, .03)), (GA + 11, 1.0, (0, -1.9 * U, .03)), (GA + 12, .02, (0, -1.9 * U, 0)))
@@ -134,4 +134,4 @@ OFF = pose(m.fight(1, .08, .8, 30, 0), (.42, -1.50, GH), (.16, -1, 0), (-1.15, -
 m.puff(K, 0, A(0, -1.8, 0) * U, .9, 8, 18)
 m.play('summon', 60, {0: KN, 10: KN, 22: RISE, 29: RAP, 34: OFF, 39: RAP, 45: OFF, 60: READY}, K, step=2)
 
-m.make(dict(clip='idle', frame=0, yaw=30, pitch=5, zoom=.92))
+m.make(dict(clip='defend', frame=8, yaw=34, pitch=4, zoom=.94))
