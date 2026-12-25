@@ -35,11 +35,15 @@ const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), files = new M
 const LOOK = { skin: [0.52, 0], bone: [0.42, 0], cloth: [0.82, 0], metal: [0.27, 0.92], gem: [0.1, 0.15], hair: [0.42, 0], face: [0.5, 0] }; // roughness, metalness
 function file(card) {
   if (!files.has(card.slug)) {
-    const p = loader.loadAsync(`${BASE}${card.slug}/${card.web}`).then(async (g) => { await Promise.all([far(g), small && shrink(g, card)]); return g; });
-    files.set(card.slug, p); p.catch(() => files.delete(card.slug));
+    const stop = new AbortController(), gone = () => { if (stop.signal.aborted) throw new DOMException('no longer needed', 'AbortError'); }, dir = `${BASE}${card.slug}/`;
+    const p = fetch(dir + card.web, { signal: stop.signal }).then((q) => { if (!q.ok) throw new Error(`${q.status} for ${card.slug}`); return q.arrayBuffer(); }).then((b) => { gone(); return loader.parseAsync(b, dir); }).then(async (g) => { await Promise.all([far(g), small && shrink(g, card)]); if (stop.signal.aborted) free(g); gone(); onceUp(g.scene); p.done = true; return g; });
+    Object.assign(p, { stop, card, from: dir + card.web }); files.set(card.slug, p); p.catch(() => { if (files.get(card.slug) === p) files.delete(card.slug); });
   }
   return files.get(card.slug);
 }
+// A decoded picture is needed only until the graphics card has it: then its memory goes back (four to nine megabytes each).
+const pictures_ = (scene) => { const l = new Map(); scene.traverse((o) => { for (const k of ['map', 'normalMap', 'emissiveMap']) { const t = o.material?.[k]; if (t?.image?.close) l.has(t.image) ? l.get(t.image).add(t) : l.set(t.image, new Set([t])); } }); return l; };
+function onceUp(scene) { for (const [image, all] of pictures_(scene)) for (const t of all) t.onUpdate = () => { t.onUpdate = null; all.delete(t); if (!all.size) image.close(); }; }
 // The far body (tools/web.mjs): a lighter list of triangles over the same points. Both lists lie one behind the other in one index; which part is drawn is said just before each drawing.
 async function far(g) {
   const l = []; g.scene.traverse((o) => { if (o.isMesh && o.geometry.userData.far !== undefined) l.push(o.geometry); });
@@ -51,16 +55,21 @@ async function far(g) {
 const pickBody = (o, u) => { const l = o.geometry.userData.lists; if (!l) return;
   o.onBeforeRender = () => o.geometry.setDrawRange(...l[u.far ? 1 : 0]); o.onBeforeShadow = () => o.geometry.setDrawRange(...l[1]);
 };
-// Frees a monster's memory; it is loaded again when it is needed.
-function forget(slug) {
-  files.get(slug)?.then((g) => g.scene.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.map?.dispose(); o.material.normalMap?.dispose(); } })).catch(() => {}); files.delete(slug);
+// The graphics card has forgotten everything, as phones do to a page in the background: the pictures are read once more, for the same bodies.
+async function recall(slug, p) {
+  const old = await p, g = await loader.parseAsync(await (await fetch(p.from)).arrayBuffer(), ''); if (small) await shrink(g, p.card); const list = (x) => { const l = []; x.scene.traverse((o) => { for (const k of ['map', 'normalMap']) l.push(o.material?.[k]); }); return l; }, a = list(old), b = list(g);
+  if (files.get(slug) !== p) return free(g); a.forEach((t, i) => { if (t && b[i] && t.source !== b[i].source) { t.source = b[i].source; t.needsUpdate = true; } }); onceUp(old.scene);
 }
+// Frees a monster's memory, or stops its download; it is loaded again when it is needed.
+function free(g) { for (const image of pictures_(g.scene).keys()) image.close(); g.scene.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.map?.dispose(); o.material.normalMap?.dispose(); } }); }
+function forget(slug) { const p = files.get(slug); if (!p) return; files.delete(slug); if (!p.done) p.stop.abort(); p.then(free).catch(() => {}); }
 // Phones get by with smaller pictures: twenty monsters must fit in their memory.
 async function shrink(g, card) {
   const done = new Set();
   const boss = card.level >= 7; g.scene.traverse((o) => { for (const k of ['map', 'normalMap']) { const t = o.material?.[k]; if (t?.image) done.add([t, k === 'map' ? (boss ? 1536 : 1024) : boss ? 1024 : 768]); } });
   const pics = new Map();
   for (const [t, w] of done) { const i = t.image; if (i.width <= w) continue; try { if (!pics.has(i)) pics.set(i, await createImageBitmap(i, { resizeWidth: w, resizeHeight: w, resizeQuality: 'high' })); t.image = pics.get(i); t.needsUpdate = true; } catch { return; } }
+  for (const i of pics.keys()) i.close?.();
 }
 // Monsters come out of their card and go up in ash along a noisy edge: uGone runs from 0 (whole) to 1 (nothing).
 const NOISE = `float h3(vec3 p){ p = fract(p * vec3(.1031,.1030,.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
@@ -193,6 +202,7 @@ function play(m, name, fade = 0.15) {
 export function createWorld(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  canvas.addEventListener('webglcontextrestored', () => { for (const [slug, p] of files) if (p.done) recall(slug, p).catch(() => {}); });
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(32, 1, 0.5, 400), pmrem = new THREE.PMREMGenerator(renderer);
   const sun = new THREE.DirectionalLight('#fff', 3), fill = new THREE.HemisphereLight('#fff', '#444', 0.5), blaze = new THREE.PointLight('#fff', 0, 14, 1.6), lamp = new THREE.DirectionalLight('#fff', 1.5); // the lamp goes with the camera, so that no monster is ever a silhouette
   sun.castShadow = true; sun.shadow.mapSize.setScalar(small ? 1536 : 2048); sun.shadow.normalBias = 0.04; sun.shadow.bias = -0.0005; sun.shadow.radius = 3;
@@ -273,8 +283,8 @@ export function createWorld(canvas) {
     if (ground) { if (on) await tween(0.45, (t) => { veil = t; }); scene.remove(ground.root); }
     if (asked !== name) { ground = null; return; } // chosen anew while the old one faded
     ground = g; const i = g.info;
-    for (const k of [...grounds.keys()].filter((k) => k !== name).slice(0, -2)) { // phones have little memory: keep three
-      grounds.get(k).then((o) => { o.root.traverse((x) => { if (x.geometry) { x.geometry.dispose(); x.material.map?.dispose(); x.material.dispose(); } }); o.sky.dispose(); o.env.dispose(); }).catch(() => {}); grounds.delete(k);
+    for (const k of [...grounds.keys()].filter((k) => k !== name).slice(0, small ? undefined : -2)) { // each is some fifty megabytes: phones keep one, others three
+      grounds.get(k).then((o) => { o.root.traverse((x) => { if (x.geometry) { x.geometry.dispose(); x.material.map?.dispose(); x.material.dispose(); } }); o.sky.dispose(); o.env.dispose(); o.gone = true; }).catch(() => {}); grounds.delete(k);
     }
     scene.add(g.root); scene.background = g.sky; scene.environment = g.env; scene.backgroundIntensity = i.sky ?? 1; scene.environmentIntensity = (i.env ?? 0.9) * lerp(1.1, 0.5, g.light);
     scene.backgroundRotation.y = scene.environmentRotation.y = i.turn ?? 0;
@@ -427,7 +437,7 @@ export function createWorld(canvas) {
     s.gone = true; if (s.tile) { if (s.m) { scene.remove(s.tile); s.tile.dispose(); } else burn(s.tile); }
     if (!s.m) return;
     const m = s.m; going.add(m); ring(m.root.position, m.glow, m.wide * 0.6); sparks(m.root.position, m.tall, m.glow, 40);
-    tween(0.9, (t) => { m.u.uGone.value = m.u.uFell.value = t; }).then(() => { going.delete(m); scene.remove(m.root); m.mixer.stopAllAction(); m.root.traverse((o) => { if (o.isMesh) { o.material.dispose(); o.customDepthMaterial?.dispose(); o.skeleton?.dispose(); } }); });
+    tween(0.9, (t) => { m.u.uGone.value = m.u.uFell.value = t; }).then(() => { going.delete(m); scene.remove(m.root); m.mixer.stopAllAction(); m.root.traverse((o) => { if (o.isMesh) { o.material.dispose(); o.customDepthMaterial?.dispose(); o.skeleton?.dispose(); } }); if (kept && !kept.has(m.card.slug)) keep(kept); });
   }
 
   // ---- glass: what guards a player, and how it breaks
@@ -534,10 +544,14 @@ export function createWorld(canvas) {
       star = card; const none = () => ({ field: Array(5).fill(null), back: Array(5).fill(null), deck: [], grave: [] }), side = [none(), none()];
       side[1].field[2] = { id: `show-${card.slug}`, slug: card.slug, pos: 'atk', hidden: false }; sync({ side, cards: { [card.slug]: card } });
     }
+    for (const [k, p] of files) if (!p.done && k !== card.slug) forget(k); // nobody waits for them any more
     aim(first); const s = field[1][2]; await s?.body;
     if (mode !== 'show' || star !== card || !s?.m) return;
-    aim(first); setTimeout(() => { if (mode === 'show') for (const k of files.keys()) if (k !== star.slug) forget(k); }, 1500);
+    aim(first); setTimeout(() => { if (mode === 'show') keep([star.slug]); }, 1500);
   }
+  // Frees every monster but these and those that are in the picture.
+  let kept = null; // whoever else is still turning to ash goes when it is over, see leave()
+  function keep(slugs) { kept = new Set(slugs); const stay = new Set([...slugs, ...field.flat().map((s) => s?.info?.slug), ...[...going].map((m) => m.card.slug)]); for (const k of [...files.keys()]) if (!stay.has(k)) forget(k); }
   function reset() { table++; seals.clear(); home(true); }
   function home(now) { mode = 'board'; waiting = false; rite = -1; lit = null; star = null; go(seat, 2.6); if (now) { cam.pos.copy(want.pos); cam.look.copy(want.look); back(); } else after(0.3, () => mode === 'board' && back()); }
   const back = () => { for (const s of field.flat()) if (s) s.away = false; }; // whoever stood in the way turns up again when the camera is out of his reach
@@ -748,7 +762,7 @@ export function createWorld(canvas) {
   const project = (v) => { P.copy(v).project(camera); return [(P.x + 1) / 2 * W, (1 - P.y) / 2 * H]; };
   resize();
   return {
-    sync, setGround, fight, present, triumph, cast, fuse, seal, power, resize, home, reset, show, step,
+    sync, keep, setGround, fight, present, triumph, cast, fuse, seal, power, resize, home, reset, show, step,
     preload: (cards) => cards.reduce((q, c) => q.then(() => file(c)).catch(() => {}), Promise.resolve()),
     // Where a zone is on the screen: [left, top, width, height].
     rect(p, z, behindRow = false) { const s = PILES.includes(z) ? home0(p, z) : spot(p, z, behindRow), w = CARD[0] / 2 + 0.25, h = CARD[1] / 2 + 0.1, q = [[-w, -h], [w, -h], [-w, h], [w, h]].map(([x, y]) => project(V(s.x + x, 0, s.z + y))), x = q.map((a) => a[0]), y = q.map((a) => a[1]); return [Math.min(...x), Math.min(...y), Math.max(...x) - Math.min(...x), Math.max(...y) - Math.min(...y)]; },
