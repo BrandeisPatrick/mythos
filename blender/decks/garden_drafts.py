@@ -59,6 +59,7 @@ C = lambda g: g.paint('#ffffff').use('cloth').surface('smooth')
 
 def lit(g, core, rim, at, r):
     """A glowing body: core at `at`, rim at the distance r."""
+    g.art = None
     g.col[:, :3] = mix(core, rim, smoothstep(np.linalg.norm(g.v - A_(*at), axis=1), 0, r))
     return g.use('glow:' + rim)
 
@@ -776,6 +777,203 @@ def cucurbaron_b(m):
 
 CARD['cucurbaron_a'] = dict(yaw=52, pitch=6, accent='#ff9a3a')
 CARD['cucurbaron_b'] = dict(yaw=16, pitch=-5, accent='#ff9a3a')
+
+# ================================================================ fourth round: C and D
+def star_(m, p, d, r, n=9, w=.10, col='#fff6da', glow=None):
+    """The hair of a seed as one flat star, light enough for the game: two triangles a ray."""
+    p, d = A_(*p), unit(d); x = unit(np.cross(d, (.31, .22, .92))); y = np.cross(d, x); V_, f = [p], []
+    for i in range(n):
+        a = 2 * pi * i / n; u = x * cos(a) + y * sin(a); v = -x * sin(a) + y * cos(a); k = len(V_)
+        V_ += [p + u * r * .45 + v * r * w, p + u * r * .45 - v * r * w, p + u * r + d * r * .22]; f += [(0, k, k + 2, k + 1), (0, k + 1, k + 2, k)]
+    g = Geo(np.array(V_), f, sharp=180).paint(col); m.add(g.use('glow:' + glow) if glow else g.use('cloth').surface('smooth'), 'root')
+
+
+DG = ('#020806', '#08241a', '#154a34', '#3f8a5a')
+
+
+@draft
+def taraxleon_c(m):
+    """The lion's tooth itself: toothed leaves chase one another as a saw blade round one sun."""
+    O, F = A_(0, 0, 2.35), unit((-.05, -1, .14)); X = unit(np.cross(F, UP)); Y = np.cross(X, F); Y = Y if Y[2] > 0 else -Y
+    LF = lambda b: bladeart(b, DG, '#f0d890', ribs=5, wide=.018); TT = lambda b: bladeart(b, (DG[1], DG[1], DG[2], '#8ac07a'), '#f0d890', wide=.016)
+    n = 7
+    for i in range(n):
+        a0 = 2 * pi * i / n; at = lambda k, r: O + around(a0 + k * 1.34, X, Y) * r + F * (.16 * sin(pi * k) - .10 * k)
+        m.add(blade([at(k, 1.22 + .16 * sin(pi * k) + .20 * k ** 3) for k in (0, .2, .4, .6, .8, 1)], .30, .085, up=tuple(F), art=LF, prof=(.35, .9, 1., .95, .7, 0), res=5), 'root')
+        for k, L in ((.24, .72), (.46, .84), (.68, .74)):                       # the teeth: big hooks that all look the same way
+            p, q = at(k, 1.40 + .1 * k), around(a0 + k * 1.34, X, Y); t_ = around(a0 + k * 1.34 + pi / 2, X, Y)
+            m.add(blade([p - q * .16, p + q * L * .42 + t_ * L * .10, p + q * L * .74 + t_ * L * .42, p + q * L * .84 + t_ * L * .98], .235, .060, up=tuple(F), art=TT, prof=(1., .95, .62, 0)), 'root')
+    for k_, (nr, r0, L, w, z) in enumerate(((22, .52, .52, .080, .05), (22, .46, .40, .070, .16), (16, .36, .28, .060, .26))):        # the sun: a dense yellow flower round the light
+        for i in range(nr):
+            a = 2 * pi * (i + .5 * (k_ % 2)) / nr; q = around(a, X, Y); o = O + q * r0 * .7 + F * z
+            m.add(blade([o, o + q * L * .5 + F * .05, o + q * L * .85 + F * (.06 + .05 * k_), o + q * L + F * (.02 + .10 * k_)], w, .022, up=tuple(F), art=lambda b: bladeart(b, ('#7a2c04', '#e88a10', '#ffc62a', '#fff0a0'), None), prof=(.6, 1., .95, .4), res=3, sides=8), 'root')
+    m.add(lit(ball((.36, .36, .24), 30, 18).aim(O + F * .22, F), '#fffce0', '#ffbe2a', O + F * .44 + Y * .06, .40), 'root')
+
+
+@draft
+def taraxleon_d(m):
+    """A dark bud just opened; in it stands a ball of glowing seeds, ready to go."""
+    O = A_(0, 0, 2.75)
+    SB = lambda b: bladeart(b, DG, '#f0d890', ribs=6, wide=.020)
+    for n_, r1, h, w, out, ph in ((6, 1.12, 1.30, .40, .52, .5), (6, .98, .98, .42, .26, 0.)):              # the bracts that hold the ball
+        for i in range(n_):
+            a = 2 * pi * (i + ph) / n_ + .35; d = A_(sin(a), -cos(a), 0); b = O - UP * 1.05
+            m.add(blade([b + d * .16, b + d * .78 + UP * .28, b + d * r1 + UP * .86, b + d * (r1 + .02) + UP * h * .92, b + d * (r1 + out) + UP * h * 1.18], w, .070, up=tuple(d), art=SB, prof=(.42, .95, 1., .62, 0)), 'root')
+    for i in range(8):                                                         # the outer ones already bent back, as on every dandelion
+        a = 2 * pi * (i + .5) / 8; d = A_(sin(a), -cos(a), 0); b = O - UP * 1.02
+        m.add(blade([b + d * .16, b + d * .62 + UP * .02, b + d * 1.02 - UP * .20, b + d * 1.10 - UP * .62], .175, .045, up=(0, 0, 1), art=SB, prof=(.6, 1., .8, 0)), 'root')
+    B_ = O + UP * .34
+    m.add(lit(ball(.66, 36, 24).move(*B_), '#fff8d0', '#ffae24', B_ + A_(-.1, -.35, .38), .85), 'root')
+    N_ = 96
+    for i in range(N_):
+        z = 1 - 2 * (i + .5) / N_; a = i * 2.39996; d = A_(math.sqrt(1 - z * z) * cos(a), math.sqrt(1 - z * z) * sin(a), z)
+        if d[2] < -.45: continue
+        star_(m, B_ + d * 1.00, d, .25, 9, .11, '#fffbe8', '#fff0c0'); m.add(tube([B_ + d * .60, B_ + d * 1.00], [.016, .012], 4, 1).paint('#a85a14').use('bone').surface('smooth'), 'root')
+    tw = np.stack([(1 - .10 * (1 - np.abs(cos(a * 3)))) * q(a) for q in (np.cos, np.sin) for a in [np.linspace(0, 2 * pi, 36, endpoint=False)]], 1)
+    m.add(matt(tube([A_(.02, .12, 0), A_(-.10, .10, .55), A_(-.04, .02, 1.15), O - UP * 1.12, O - UP * .92], [.34, .24, .21, .25, .34], 16, 6, section=tw, twist=60, sharp=180, cap='flat')).brush(fibre((DG[0], DG[1], '#3a6a48'), .06)), 'root')
+    TT = lambda b: bladeart(b, DG, '#f0d890', ribs=4, wide=.018)
+    for i in range(6):                                                         # the rosette: few leaves, each with two big teeth on both sides
+        a = 2 * pi * i / 6 + .3; d = A_(sin(a), -cos(a), 0); s_ = A_(cos(a), sin(a), 0); L = 1.45
+        P = [d * .18 + UP * .10, d * L * .4 + UP * .40, d * L * .78 + UP * .24, d * L + UP * .04]; m.add(blade(P, .17, .045, up=(0, 0, 1), art=TT, prof=(.5, 1., .85, 0)), 'root')
+        for k, w_ in ((.45, .36), (.72, .30)):
+            for q in (1, -1):
+                p = d * L * k + UP * (.40 if k < .5 else .29); m.add(blade([p, p + s_ * q * w_ * .6 - d * .04 - UP * .03, p + s_ * q * w_ - d * .20 - UP * .12], .13, .03, up=(0, 0, 1), art=TT, prof=(1., .8, 0), res=4, sides=8), 'root')
+
+
+CARD['taraxleon_c'] = dict(yaw=20, pitch=-2, accent='#ffd060')
+CARD['taraxleon_d'] = dict(yaw=20, pitch=-2, accent='#ffd070')
+
+SHE = ('#0a0610', '#24142a', '#4a2c40', '#a8784a')
+
+
+@draft
+def bambusar_c(m):
+    """One bamboo shoot as tall as a tower; its dark sheaths peel off, and inside it is only light."""
+    H_ = 4.7
+    prof = [(0, 0), (.44, .02), (.50, .5), (.46, 1.4), (.38, 2.4), (.26, 3.4), (.12, 4.15), (0, 4.55)]
+    zs = np.unique(np.concatenate([np.linspace(0, 4.55, 40), *[np.array([-.05, -.02, .0, .02, .05]) + q for q in np.arange(.55, 4.3, .52)]]))
+    nd = np.max([np.exp(-((zs - q) / .03) ** 2) for q in np.arange(.55, 4.3, .52)], 0); rz = np.interp(zs, [q[1] for q in prof], [q[0] for q in prof]) * (1 + .10 * nd); rz[[0, -1]] = 0
+    g = lathe(list(zip(rz, zs)), 30, 1, 180); u = np.max([np.exp(-((g.v[:, 2] - q) / .045) ** 2) for q in np.arange(.55, 4.3, .52)], 0)
+    c = mix('#6fcf5a', '#f8ffe6', smoothstep(g.v[:, 2], .0, 3.0)); g.col[:, :3] = c * (1 - .75 * u[:, None]) + rgb('#2f8a3a') * .75 * u[:, None]; m.add(g.use('glow:#a8ef74'), 'root')
+    SH_ = lambda t: (.86 + .14 * np.sin(pi * np.clip(t, 0, 1))) * np.maximum(1 - (np.maximum(t - .34, 0) / .66) ** 1.55, 0) ** .92
+    R = lambda z: np.interp(z, [q[1] for q in prof[1:]], [q[0] for q in prof[1:]])
+    n, F_ = 15, math.radians(22)
+    for i in range(n):                                                         # sheath over sheath, left, right and behind: in front the light stands free like a blade
+        z0 = .02 + 3.20 * (i / (n - 1)) ** .95; a = F_ + math.radians((84, -84, 180)[i % 3]); d = A_(sin(a), -cos(a), 0); k = 1 - i / (n - 1); r = R(z0) + .09 + .03 * k; L = 1.40 - .34 * (i / n)
+        out = .20 + .62 * k ** .8
+        P = [d * r * .92 + UP * z0, d * (r + .07) + UP * (z0 + L * .34), d * (r + .10 + out * .34) + UP * (z0 + L * .70), d * (r + out) + UP * (z0 + L * .98), d * (r + out * 1.42) + UP * (z0 + L * 1.04)]
+        W = 2.05 * (r + .05); lay = Lay(P, d, -1 / (r + .22), None, 0, W)
+        m.add(strip(lay, d, W, SH_, thick=.06, n=15, k=13).use('cloth').brush(armourart(lay.L, W, SH_, cols=SHE, trim='#f0cc7a', wide=.028, ribs=9, inner=.05)), 'root')
+    for a in (F_ + 1.75, F_ - 1.75, F_ + pi):                                   # the point: three last sheaths, nearly shut
+        d = A_(sin(a), -cos(a), 0); m.add(blade([d * .20 + UP * 3.35, d * .22 + UP * 3.95, d * .10 + UP * 4.5, d * .06 + UP * 5.05], .24, .05, up=tuple(d), art=lambda b: bladeart(b, SHE, '#f0cc7a', wide=.018), prof=(.8, 1., .6, 0)), 'root')
+    g = roots(m, (0, 0, 0), 'root', 8, 1.15, .20, .2)
+
+
+@draft
+def bambusar_d(m):
+    """A giant bamboo bent into a bow; nobody draws it, and on it lies an arrow of light."""
+    CN = ('#04100a', '#0e2c1c', '#236040', '#6aa85a')
+    B = [(0, .95, .10), (0, .30, .55), (0, -.42, 1.25), (0, -.78, 2.30), (0, -.42, 3.35), (0, .30, 4.05), (0, 1.02, 4.42)]
+    rod(m, B, .215, .42, CN, '#e8b84a', 18, ([0, .14, .5, .86, 1], [.92, 1., 1.08, .74, .30]))
+    for dx in (.20, -.20):                                                     # two slimmer canes lashed to its back
+        rod(m, [(dx * .8, .12, .72), (dx, -.52, 1.42), (dx, -.86, 2.30), (dx, -.52, 3.18), (dx * .8, .10, 3.86)], .115, .36, CN, '#e8b84a', 14, ([0, .5, 1], [.6, 1., .6]))
+    for z0, k in ((2.30, 6), (1.18, 3), (3.42, 3)):                            # rope where the hand would be, and twice more
+        c = A_(0, np.interp(z0, [q[2] for q in B], [q[1] for q in B]), z0); T = unit(A_(0, np.interp(z0 + .1, [q[2] for q in B], [q[1] for q in B]) - np.interp(z0 - .1, [q[2] for q in B], [q[1] for q in B]), .2))
+        for i in range(k):
+            m.add(matt(ring(.35 if k > 3 else .30, .052, 34, 9).scale(1.05, .82, 1).aim(c + T * (i - (k - 1) / 2) * .10 - A_(0, .02, 0), T)).brush(lambda t: (t.paint('#5a3424'), t.shade(.8, smoothstep(np.abs(((np.arctan2(t.y, t.x) * 14 / (2 * pi)) + t.z * 6) % 1 - .5), .28, .5), '#140806'))), 'root')
+    NK_ = A_(0, 2.05, 2.30)                                                    # the string, drawn back
+    for e in (A_(0, .72, .34), A_(0, .98, 4.40)):
+        m.add(tube([e, NK_], .022, 6, 1).paint('#f4ffd8').use('glow:#c8ff8a'), 'root')
+    TP = A_(0, -2.25, 2.30)
+    g = tube([NK_, A_(0, .4, 2.30), TP + A_(0, .5, 0)], [.050, .060, .066], 12, 4); m.add(lit(g, '#fbffe8', '#b4f56a', (0, 0, 2.30), 2.2), 'root')
+    for q in range(4):                                                         # head and feathers of the same light
+        a = pi / 4 + q * pi / 2; x = A_(cos(a), 0, sin(a))
+        m.add(lit(blade([TP + A_(0, .62, 0), TP + A_(0, .52, 0) + x * .13, TP + A_(0, .22, 0) + x * .07, TP - A_(0, .32, 0)], .15, .05, up=tuple(np.cross(x, (0, 1, 0)))), '#fbffe8', '#b4f56a', TP, .7), 'root')
+        m.add(lit(blade([NK_ - A_(0, .75, 0), NK_ - A_(0, .48, 0) + x * .22, NK_ - A_(0, .10, 0) + x * .30, NK_ + A_(0, .26, 0) + x * .24], .12, .02, up=tuple(np.cross(x, (0, 1, 0)))), '#e8ffc0', '#8fd84a', NK_, .8), 'root')
+    LF = lambda b: bladeart(b, ('#04180e', '#0f3f26', '#2f7a3e', '#a8d86a'), '#f0dc90', wide=.012)
+    for o, dr in ((A_(0, 1.02, 4.42), 1), (A_(0, -.12, 3.72), 1)):
+        for k in range(4):
+            a = math.radians(-50 + 34 * k); u = unit(A_(sin(a) * .8, .55, cos(a) * .55)); L = .95 - .1 * (k % 2); m.add(blade([o, o + u * L * .4 + UP * .06, o + u * L * .78, o + u * L - UP * .16], .10, .024, up=(1, -.3, .3), art=LF, prof=(.35, 1., .75, 0)), 'root')
+    roots(m, (0, 1.02, 0), 'root', 6, 1.05, .22, .3)
+
+
+CARD['bambusar_c'] = dict(yaw=22, pitch=2, accent='#c8ff8a', fov=30)
+CARD['bambusar_d'] = dict(yaw=62, pitch=-2, accent='#c8ff8a')
+
+BLK = ('#040203', '#120a0a', '#2c1812', '#7a4220')
+
+
+def ribart(L, W, f):
+    """One rib of a black pumpkin: matt, furrowed, a hot edge; the inner side burns."""
+    zz = np.linspace(0, 1, 60); ww = np.maximum(f(zz), .02) * W / 2
+
+    def fn(t):
+        q, ax, out = t.z / L, np.abs(t.x), t.soft(t.y, .05); e = np.interp(q, zz, ww) - ax; k = ax / (np.interp(q, zz, ww) + .01)
+        n = t.noise(.10, 6, 3); t.paint(t.ramp(t.n[:, 2], [(-1, BLK[0]), (.1, BLK[1]), (1, BLK[2])])).light(.42, smoothstep(-k, -.45, 0) * smoothstep(t.n[:, 2], -.4, .8), BLK[3]).shade(.35, smoothstep(n, .1, .7), BLK[0])
+        t.shade(.7, smoothstep(np.abs(k - .55), -.02, .10) * 0 + smoothstep(-np.abs(k - .58), -.10, -.02) * .6, BLK[0])
+        t.paint(t.ramp(q, [(0, '#ffcf4a'), (.5, '#ff8a1c'), (1, '#b83a08')]), 1 - out).shade(.35, smoothstep(np.abs(((t.x / .10) % 1) - .5), .3, .5) * (1 - out), '#7a1c04').paint('#ff9a2a', t.soft(.022 - e, .008))
+    return fn
+
+
+RBS = lambda t: np.maximum(np.sin(pi * np.clip(t * .90 + .10, 0, 1) ** .85), 0) ** .72
+
+
+def fire(m, O, h, r, bone='root'):
+    """One flame, three tongues wound into each other."""
+    for i in range(3):
+        b = 2 * pi * i / 3 + .5; k = np.linspace(0, 1, 13); L = h * (1., .78, .60)[i]; q = r * .42 * np.sin(pi * np.minimum(k * 1.05, 1)) ** .8 + .03 * k
+        P = np.stack([O[0] + q * np.cos(b + 3.2 * k), O[1] + q * np.sin(b + 3.2 * k), O[2] + L * k], 1); w = r * (.62, .52, .44)[i] * np.maximum(np.sin(pi * np.clip(k ** .72 * .92 + .08, 0, 1)), 0) ** .9 + .004
+        g = tube(P, w, 14, 1, sharp=180); g.col[:, :3] = mix('#fff6b8', '#ff7a12', smoothstep((g.v[:, 2] - O[2]) / h, .15, .85)); m.add(g.use('glow:#ff9a2a'), bone)
+
+
+def hornstalk(m, P, r):
+    sec = np.stack([(1 - .16 * (1 - np.abs(cos(a * 2.5)))) * q(a) for q in (np.cos, np.sin) for a in [np.linspace(0, 2 * pi, 40, endpoint=False)]], 1)
+    m.add(matt(tube(P, r, 16, 6, section=sec, twist=150, sharp=180)).brush(fibre(('#060a06', '#1c2c1c', '#5a7044'), .05)), 'root')
+
+
+@draft
+def cucurbaron_c(m):
+    """A black pumpkin hangs in the air; its ribs have let go below and spread like claws round the fire."""
+    T = A_(0, 0, 3.55); n = 8
+    for i in range(n):
+        a = 2 * pi * (i + .5) / n + math.radians(16); d = A_(sin(a), -cos(a), 0)
+        P = [T + d * .16 + UP * .02, T + d * .86 - UP * .02, T + d * 1.50 - UP * .58, T + d * 1.86 - UP * 1.42, T + d * 1.92 - UP * 2.20, T + d * 1.62 - UP * 2.86]
+        lay = Lay(P, d + UP * .4, -1.05, None, 0, .92); m.add(strip(lay, d + UP * .4, .92, RBS, thick=.20, n=18, k=11).use('cloth').brush(ribart(lay.L, .92, RBS)), 'root')
+    hornstalk(m, [T - UP * .10, T + UP * .34, T + A_(.10, .06, .74), T + A_(.42, .18, 1.02), T + A_(.86, .24, .92), T + A_(.98, .22, .58), T + A_(.76, .20, .44)], [.46, .25, .20, .165, .12, .07, .01])
+    for i in range(5):
+        a = 2 * pi * i / 5 + .3; d = A_(sin(a), -cos(a), 0); m.add(blade([T + d * .12 + UP * .10, T + d * .52 + UP * .20, T + d * .92 + UP * .02, T + d * 1.12 - UP * .24], .17, .05, up=(0, 0, 1), art=lambda b: bladeart(b, ('#060a06', '#1c2c1c', '#3f5a34', '#8a9a5a'), '#ff9a2a', wide=.012), prof=(.7, 1., .7, 0)), 'root')
+    fire(m, A_(0, 0, 1.02), 2.05, .70)                                         # one flame that needs no lamp
+
+
+@draft
+def cucurbaron_d(m):
+    """One thorn vine wound into a great hook, almost a ring; in it hangs the pumpkin as a burning lantern."""
+    O, R = A_(0, 0, 2.55), 1.98
+    A0, A1 = math.radians(196), math.radians(196 + 292); K = np.linspace(0, 1, 15)
+    ang = lambda k: A0 + (A1 - A0) * k; pt = lambda k: O + A_(math.sin(ang(k)), 0, math.cos(ang(k))) * R * (1.02 - .13 * k ** 2) + A_(0, .16 * math.sin(k * 7), 0)
+    sec = np.stack([(1 - .13 * (1 - np.abs(cos(a * 2.5)))) * q(a) for q in (np.cos, np.sin) for a in [np.linspace(0, 2 * pi, 30, endpoint=False)]], 1)
+    BR = ('#050806', '#18241a', '#4a5c3a')
+    m.add(matt(tube([pt(k) for k in K], .235 * np.interp(K, [0, .12, .6, .88, 1], [1.12, 1.05, .92, .62, .02]), 16, 4, section=sec, twist=420, sharp=180)).brush(fibre(BR, .05)), 'root')
+    m.add(matt(tube([pt(k) + A_(0, .13 * math.cos(k * 26), 0) + unit(pt(k) - O) * .20 * math.sin(k * 26) for k in np.linspace(.03, .84, 44)], np.interp(np.linspace(0, 1, 44), [0, 1], [.095, .040]), 9, 2, sharp=180)).brush(fibre(BR, .04)), 'root')
+    for i, k in enumerate(np.linspace(.07, .90, 12)):
+        e = unit(pt(k) - O); t_ = unit(pt(min(k + .02, 1)) - pt(k - .02)); thorn_ = dict(cols=('#18241a', '#c86a1c', '#ffe0a0'))
+        thorn(m, pt(k) + e * .16, unit(e + t_ * .55), .70 - .28 * k, .115 - .05 * k, bend=tuple(t_ * .16), **thorn_)
+    k_ = .515; H_ = pt(k_) - UP * .10; C_ = O - UP * .28                       # the lantern
+    PR = .98
+    m.add(lit(ball((PR * .84, PR * .84, PR * .76), 34, 24).move(*C_), '#fff2a8', '#ff7a12', C_ + A_(-.1, -.6, -.1), 1.15), 'root')
+    n = 10; RB = lambda t: np.maximum(np.sin(pi * np.clip(t, .02, .98)), 0) ** .62
+    for i in range(n):
+        a = 2 * pi * (i + .5) / n; d = A_(sin(a), -cos(a), 0)
+        P = [C_ + d * PR * 1.04 * math.sin(q) ** .80 + UP * PR * .90 * math.cos(q) for q in np.linspace(.12, pi - .10, 9)]; W = PR * .50
+        lay = Lay(P, d, -1.5, None, 0, W); m.add(strip(lay, d, W, RB, thick=.15, n=17, k=9).use('cloth').brush(ribart(lay.L, W, RB)), 'root')
+    hornstalk(m, [C_ + UP * .72, C_ + UP * 1.02, C_ + A_(.03, 0, 1.24), H_ + UP * .10], [.34, .17, .115, .10])
+    for i in range(5):
+        a = 2 * pi * i / 5 + .3; d = A_(sin(a), -cos(a), 0); T = C_ + UP * .86; m.add(blade([T + d * .08, T + d * .34 + UP * .10, T + d * .62 - UP * .04, T + d * .76 - UP * .22], .13, .04, up=(0, 0, 1), art=lambda b: bladeart(b, BR + ('#8a9a5a',), '#ff9a2a', wide=.010), prof=(.7, 1., .7, 0)), 'root')
+    roots(m, (pt(0)[0], 0, 0), 'root', 7, 1.15, .24, .2, BR)
+
+
+CARD['cucurbaron_c'] = dict(yaw=16, pitch=-8, accent='#ff9a3a')
+CARD['cucurbaron_d'] = dict(yaw=16, pitch=-2, accent='#ff9a3a')
 
 if __name__ == '__main__':
     for n in [a for a in sys.argv[1:] if not a.startswith('--')]:
