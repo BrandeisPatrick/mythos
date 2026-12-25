@@ -2,51 +2,51 @@
   "slug": "domelet",
   "name": "Domelet, Gate Breaker",
   "deck": "Dino",
+  "type": "Dinosaur",
   "role": "small",
   "attribute": "EARTH",
-  "type": "Dinosaur",
   "level": 4,
   "atk": 1700,
   "defense": 1400,
   "accent": "#ffc04a",
   "range": "melee",
   "reach": 3.6,
-  "lore": "The masons of the old kingdom polished his skull for a year and set a star upon it, so that the gates would know who came. Not one of them was ever closed again.",
+  "lore": "The masons of the old kingdom polished his skull for a year, so that the gates would know who came. Not one of them was ever closed again.",
   "model": "domelet.glb",
   "art": "domelet_art.png",
-  "tris": 118014,
-  "bones": 91,
+  "tris": 49470,
+  "bones": 30,
   "size": [
-    0.93,
-    1.68,
-    1.53
+    0.75,
+    2.79,
+    1.74
   ],
   "min": [
-    -0.46,
-    -0.63,
-    -0.0
+    -0.37,
+    -1.09,
+    -0.01
   ],
   "max": [
-    0.46,
-    1.05,
-    1.53
+    0.37,
+    1.69,
+    1.72
   ],
   "clips": {
     "idle": {
-      "seconds": 2.667,
+      "seconds": 3.0,
       "loop": true
     },
     "attack": {
-      "seconds": 2.2,
+      "seconds": 2.4,
       "loop": false,
-      "hit": 1.2
+      "hit": 1.1
     },
     "defend": {
-      "seconds": 2.067,
+      "seconds": 2.2,
       "loop": false,
       "guard": [
-        0.333,
-        1.533
+        0.433,
+        1.6
       ]
     },
     "summon": {
