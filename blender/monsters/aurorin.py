@@ -2,7 +2,7 @@
 import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from decks.hero import *
+from decks.hero_armour import *
 
 m = Hero('aurorin', 'Aurorin, Final Form', 'final', H=3.5, level=8, atk=3000, defense=2500, reach=4.5,
          build=dict(mix=1.05, wide=1.14, legs=1.17, jaw=.4, heads=8.7, arm=1.06),
@@ -14,7 +14,7 @@ GG = FORM['final']
 WG = ('#8d84b4', '#e9e6f4', '#ffffff')                               # white plate with violet shade
 DK = ('#17102a', '#2f2550', '#6d5ea6')                               # the dark lames in the joints of it
 m.shoe, m.trim_ = WG, GOLD_
-m.body(hands=(150, 150), thigh=False, out=.32, clasp=1.30, scarf=.95)
+m.body(hands=(150, 150), thigh=False, out=.37, clasp=1.30, scarf=.95)
 SH = m.P['shoulder'] / U
 
 # ---- the armour: white, one gold rim, dark in the joints
