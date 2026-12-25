@@ -152,12 +152,10 @@ def basket(t, u, v, size=.1, on=1., amp=.16):
     return t
 
 
-# our own numerals: a stroke is one, a peak five, a lozenge ten
+# our own hour marks: a lozenge for every quarter, and one or two strokes for the hours that have passed since. They read the same from every side.
 _I = lambda x: [(x, -.5), (x, .5)]
-_V = lambda x: [(x - .32, -.5), (x, .5), (x + .32, -.5)]
-_X = lambda x: [(x, .55), (x + .3, 0), (x, -.55), (x - .3, 0), (x, .55)]
-NUMERALS = {1: [_I(0)], 2: [_I(-.2), _I(.2)], 3: [_I(-.36), _I(0), _I(.36)], 4: [_I(-.48), _V(.16)], 5: [_V(0)], 6: [_V(-.16), _I(.48)], 7: [_V(-.36), _I(.28), _I(.64)], 8: [_V(-.5), _I(.12), _I(.46), _I(.8)],
-            9: [_I(-.5), _X(.14)], 10: [_X(0)], 11: [_X(-.14), _I(.5)], 12: [_X(-.32), _I(.32), _I(.68)]}
+NUMERALS = {n: [_I(0)] if n % 3 == 1 else [_I(-.24), _I(.24)] for n in range(1, 12) if n % 3}
+NUMERALS[12] = [_I(-.66), _I(.66)]
 
 
 def sign(t, x, y, s, colour=INK, on=1.):
@@ -176,7 +174,7 @@ def enamel(R, hours=range(1, 13), num=.17, place=.70, lit=False, marks=True, cra
         x, y = t.x, t.z
         r, a = np.hypot(x, y), np.arctan2(x, y)
         if lit:
-            t.paint(t.ramp(r / R, [(0, '#fff6d8'), (.6, '#ffedc0'), (1, '#f2c77e')]))
+            t.paint(t.ramp(r / R, [(0, '#fffdf2'), (.65, '#fff6cf'), (1, '#ffdc86')]))
         else:
             t.paint(t.ramp(r / R, [(0, '#fffaf0'), (.75, ENAMEL), (1, ENAMEL_LO)]))
             t.shade(.16, smoothstep(-t.wz, -.5 * HEIGHT[0], 0), '#7a5a9a')
@@ -202,7 +200,10 @@ def enamel(R, hours=range(1, 13), num=.17, place=.70, lit=False, marks=True, cra
             u, v = r[k] * np.sin(da) / (num * R), (r[k] * np.cos(da) - place * R) / (num * R)
             fat = .125 if n % 3 else .15
             m = np.zeros(len(r), np.float32)
-            m[k] = smoothstep((fat - np.min([way(u, v, p) for p in NUMERALS[n]], 0)) * num * R, -t.px, t.px)
+            if n in NUMERALS:
+                m[k] = smoothstep((fat - np.min([way(u, v, p) for p in NUMERALS[n]], 0)) * num * R, -t.px, t.px)
+            if n % 3 == 0:
+                m[k] = np.maximum(m[k], smoothstep((1 - np.abs(u) / .46 - np.abs(v) / .80) * .40 * num * R, -t.px, t.px))
             t.paint(INK, m).raise_(.003, m)
         if crest:
             sign(t, x, y + .22 * R, .24 * R, INK)

@@ -42,38 +42,50 @@ def cap(u, v):
 
 m.cap_(cap, lacquer(m, line=False, tw=.08), nu=20, nv=16)
 H0 = m.HC / U
-P = (np.array([(0, -.40, .34), (0, -.22, .72), (0, .10, 1.02), (0, .30, 1.46), (0, .18, 2.02)]) + H0) * U
+P = (np.array([(0, -.40, .34), (0, -.22, .72), (0, .16, .92), (0, .62, 1.10), (0, 1.10, 1.42)]) + H0) * U
 m.shell_('ar_crest', 'head', blade(P, (1, 0, 0), tongue((0, .10), (.22, .20), (.55, .15), (1, .01)), tongue((0, .22), (.18, .44), (.34, .52), (.39, .28), (.55, .34), (.66, .34), (.71, .15), (1, .01)), th=.06 * U, ridge=.09 * U, nu=8, nv=26,
                                    art=lacquer(m, both=True, tip=TIP, tw=.06, line=False)), away=(1, 0, 0))
 
 # ---- a collar like an open furnace: two shells that rise from the shoulders beside the head
 for q, n in ((1, '.L'), (-1, '.R')):
     c = m.P['shoulder'] * [q, 1, 1] / U
-    P = c + np.array([(-.52 * q, -.10, .30), (q * .02, -.05, .58), (q * .42, .06, 1.02), (q * .52, .20, 1.62)])
+    P = c + np.array([(-.52 * q, -.10, .30), (q * .02, -.05, .58), (q * .66, .08, .86), (q * 1.12, .24, 1.22)])
     g = blade(P * U, (q * -.55, -.45, .8), tongue((0, .28), (.3, .46), (.48, .52), (.53, .30), (.72, .33), (.78, .14), (1, .01)), tongue((0, .28), (.3, .46), (.6, .34), (1, .01)), th=.06 * U, cup=.35, ridge=.06 * U, nu=10, nv=24, art=lacquer(m, both=True, tip=TIP, tw=.08))
     m.shell_('ar_sho' + n, 'chest', g, frm=A(q * 1.7, .4, .9) * m.H, away=(q * .4, -.3, 1))
 
-    # hips: a coat of two flames, back and out
-    P = np.array([(q * .52, .16, 4.02), (q * .92, .34, 3.42), (q * 1.22, .62, 2.62), (q * 1.62, .95, 1.98)])
-    P[:, 2] += m.P['hips'][2] / U - 3.62
-    g = blade(P * U, (q * .85, .55, .15), tongue((0, .28), (.3, .46), (.50, .50), (.55, .28), (.75, .30), (.80, .12), (1, .01)), tongue((0, .28), (.3, .46), (.50, .50), (.55, .28), (.75, .30), (.80, .12), (1, .01)), th=.055 * U, cup=.30, ridge=.05 * U, nu=10, nv=26, art=lacquer(m, both=True, tip=TIP, tw=.075))
-    m.shell_('ar_hip' + n, 'hips', g, at=P[0] * U, frm=A(q * 1.8, .6, .1) * m.H, away=(q, .4, .2))
-
     def shin(u, v, n=n):
         au = np.abs(u); t0 = -.24 + .44 * au ** 1.0; t1 = 1.0 - .24 * au
-        return m.limb_('shin' + n, u * 1.7, t0 + (t1 - t0) * v, (.085 + .08 * np.exp(-((v - .04) / .12) ** 2)) * U)
+        return m.limb_('shin' + n, u * 3.05, t0 + (t1 - t0) * v, (.135 + .08 * np.exp(-((v - .04) / .12) ** 2)) * U)
     m.shell_('ar_shin' + n, 'shin' + n, slate(outward(shin, FRONT), 14, 14, .05 * U, lacquer(m, tw=.08), bevel=.07), frm=A(q * 1.4, -1.0, .1) * m.H, away=FRONT)
 
 
 # ---- the fan: four plates of fire that stand open behind him, one shell
 BK = A(0, m.P['chest'][1] / U + .60, m.P['shoulder'][2] / U + .02)
-for i, a in enumerate((-74, -28, 28, 74)):
+for i, a in enumerate((-86, -48, 48, 86)):
     r = np.radians(a); L = (2.9, 3.1, 3.1, 2.9)[i]
     d = unit(A(sin(r), .50, cos(r) * .75 + .26)); nr = unit(A(-sin(r) * .35, .25, .9) - d * (A(-sin(r) * .35, .25, .9) @ d))
     P = np.array([BK + d * .15, BK + d * L * .40 + nr * .04, BK + d * L * .75 - nr * .02, BK + d * L + nr * .22])
     w = tongue((0, .10), (.30, .50), (.48, .60), (.54, .34), (.72, .38), (.78, .16), (1, .01))
     w2 = tongue((0, .10), (.30, .50), (.60, .54), (.66, .28), (.84, .26), (.88, .11), (1, .01))
     m.shell_('ar_fan', 'chest', blade(P * U, nr, w if i % 2 else w2, w2 if i % 2 else w, th=.05 * U, ridge=.07 * U, nu=8, nv=24, art=lacquer(m, both=True, tip=TIP, tw=.075)), at=BK * U, frm=A(0, 2.0, .8) * m.H, away=(0, 1, .4))
+
+
+
+# ---- the mantle: one broad shell of fire down his back, its hem three tongues
+def mantle(u, v):
+    au = np.abs(u)
+    hem = 2.45 + .85 * np.maximum(1 - au / .34, 0) ** .9 + .62 * np.maximum(1 - np.abs(au - .72) / .30, 0) ** .9
+    w = .62 + .86 * v ** .8
+    return np.stack([u * w, BK[1] + .22 + .62 * v ** 1.3 - .34 * au ** 2.2 * (1 - .4 * v) + .10 * v * np.cos(u * 3.4 * pi), BK[2] + .14 - hem * v], -1) * U
+
+
+def mantle_art(t, S):
+    f = np.cos(S.u * 3.4 * pi); t.shade(.30, sstep(-f, .2, 1.) * sstep(S.v, .10, .5), '#7a1420'); t.light(.16, sstep(f, .6, 1.))
+    e = emblem('ember', S.x / (.52 * U), -(S.z - .36 * S.L) / (.52 * U)) * .52 * U
+    t.paint(BLACK, t.soft(e + .07 * U)); t.paint(WHITE_L, t.soft(e))
+
+
+m.shell_('ar_mantle', 'chest', slate(outward(mantle, (0, 1, 0)), 40, 12, .055 * U, lacquer(m, both=True, tip=TIP, tw=.09, art=mantle_art), bevel=.045, us=np.linspace(-1, 1, 39)), frm=A(0, 1.9, .3) * m.H, away=(0, 1, 0))
 
 
 def breast(u, v):
@@ -110,7 +122,7 @@ def pose(p, at, along, left, face=(0, -1, 0), pole=(-1, .3, -.4), lp=(1, .6, .1)
     m.hold(p, 1, A(*left) * U, (0, -.25, 1), (-1, 0, 0), lp); return p
 
 
-ready = lambda b=0.: pose(m.fight(-1, .28 + .02 * b, 1.30, 34, 3 + b), (-1.05, -1.02, 4.12 + .04 * b), (-.34, -.10, .93), (1.12, -.30, 3.98 + .03 * b), (-.30, -1, -.1))
+ready = lambda b=0.: pose(m.fight(-1, .56 + .02 * b, 1.44, 34, 4 + b), (-1.15, -1.02, 3.85 + .04 * b), (-.34, -.10, .93), (1.12, -.30, 3.72 + .03 * b), (-.30, -1, -.1))
 READY = ready(); m.stance(READY)
 m.play('idle', 96, {0: READY, 48: ready(1)}, live=string(), loop=True, step=3)
 
@@ -144,6 +156,6 @@ at = tuple(A(-.1, -2.75, 4.35) * U)
 show(K, 'fx_ward', (GA - 3, .3, at, (0, 0, -40)), (GA + 2, 1.0, at), (30, 1.05, at, (0, 0, 0)), (GB, 1.0, at), (GB + 5, .3, at))
 m.play('defend', 60, {GA: shield(), 28: shield(), 31: shield(2.5), 36: shield(), GB: shield()}, K, string(), step=2, guard=(GA, GB))
 
-m.entrance(order=['ar_shin.L', 'ar_shin.R', 'ar_hip.L', 'ar_hip.R', 'ar_breast', 'ar_sho.L', 'ar_sho.R', 'ar_crest', 'ar_fan', 'ar_bow'], stag=3, live=lambda a, f: string()(a, f) if f >= 61 else None)
+m.entrance(order=['ar_shin.L', 'ar_shin.R', 'ar_mantle', 'ar_breast', 'ar_sho.L', 'ar_sho.R', 'ar_crest', 'ar_fan', 'ar_bow'], stag=3, live=lambda a, f: string()(a, f) if f >= 61 else None)
 m.defeat(L=60)
 m.make(dict(clip='attack', frame=30, yaw=46, pitch=3, zoom=.98))

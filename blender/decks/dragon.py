@@ -136,6 +136,7 @@ def hide(skin, el=None, cols=(C0, C1, C2, C3), scale=1.0, belly=(IV0, IV1, IV2),
             t.shade(.55, (sm(y, .10, .0) + sm(y, .965, 1.0)) * m, '#7a2a30')
             t.shade(.35, sm(d, .10, .0) * m, '#a03a34')
             t.raise_(.012, (y ** .7) * m * sm(c.r, .04, .15))
+        t.paint('#4a0c1c', sm(c.s, .984, .997) * (c.belly < 1))                               # the end of the neck, seen in the open mouth
         if over:
             over(t, c)
         if glove:
@@ -188,10 +189,15 @@ def ferns(el, at=.52):
     return fn
 
 
+def top_(z):
+    """The length of a part, without the stray pixels at the rims of the picture."""
+    return float(np.percentile(z, 99)) or 1.
+
+
 def horn(cols, rings=9, tip=None, ring=None):
     """Horn: dark root to light tip, growth rings that fade towards the point. Own z runs along it."""
     def fn(t):
-        L = float(t.z.max()) or 1
+        L = top_(t.z)
         k = np.clip(t.z / L, 0, 1)
         t.paint(t.ramp(k, [(i / (len(cols) - 1), c) for i, c in enumerate(cols)]))
         y = (k ** .8 * rings) % 1
@@ -206,7 +212,7 @@ def horn(cols, rings=9, tip=None, ring=None):
 
 def claw_paint(cols=(INK, '#6a3a34', IV1)):
     def fn(t):
-        k = np.clip(t.z / (float(t.z.max()) or 1), 0, 1)
+        k = np.clip(t.z / top_(t.z), 0, 1)
         t.paint(t.ramp(k, [(0, cols[0]), (.45, cols[1]), (1, cols[2])])).light(.25, sm(t.n[:, 2], .4, 1))
     return fn
 
@@ -977,7 +983,7 @@ def dragon_helm(m, el, horns, eye=None, hornpaint=None, over=None, cols=(C0, C1,
     """A closed helmet: over a dark visor with glowing eyes sits the upper skull of the dragon, its beak above the brow of the wearer, its face plate,
     its brow ridges and its horns. horns: [(points in heads from the middle of the head, radius in heads)] for the left side."""
     U, hc = m.U, m.HC
-    F = m.helm((cols[0], cols[1], cols[1]), eye=eye or el['eye'], trim=None, slant=.50, slit=1.05, brow_=(cols[0], cols[1]), visor=face or (el['k1'], el['k3']), crest=False, holes=False,
+    F = m.helm((cols[0], cols[1], cols[1]), eye=eye or el['eye'], trim=None, slant=.50, slit=1.05, brow_=(cols[0], cols[1]), visor=face[-2:] if face else (el['k1'], el['k3']), crest=False, holes=False,
                keel=.10, muzzle=.10, jaw=.34, brow=.02, wide=.93, top=.50)
 
     def visor(t):
@@ -1220,3 +1226,61 @@ def gem_(o, d, h, r, el, seed=0, sides=6):
         t.light(.30, sm(np.abs((k * 1.3 + a * .5) % 1 - .5), .10, .02) * .7, '#fff4d0')
     g = g.aim(o - unit(d) * h * .10, d, FRONT).use('gem').surface('smooth').brush(fn).tile('crystal', plain=True)
     return g
+
+
+# ---------------------------------------------------------------- fire: obsidian over embers, black horns with gold rings
+FIRE = dict(k0='#7a1e08', k1='#e8641c', k2='#ffb23c', k3='#ffe9b0', eye='#ffd23c', deep='#24101c')
+OBS = ('#1c0c18', '#3a1826', '#6a2a34')
+
+
+def black_horn(ring=((.22, .055), (.52, .040)), tip='#e8935a'):
+    """The horn of the fire pair: black, a warm tip, rolled gold rings painted round it."""
+    def fn(t):
+        k = np.clip(t.z / top_(t.z), 0, 1)
+        t.paint(t.ramp(k, [(0, '#1a0e18'), (.5, '#3a2430'), (.82, '#8a4a3a'), (1, tip)])).light(.22, sm(t.n[:, 2], .2, .9), '#ffd8b0')
+        for at, w in ring:
+            b = t.band(k, at, w, .004)
+            t.shade(.8, t.band(k, at, w * 1.5, .004), INK).paint(t.ramp(t.n[:, 2], [(-.6, '#a8641e'), (.6, '#ffd870')]), b).raise_(.010, b)
+    return fn
+
+
+def ember_wing(seed=0):
+    """Outer rim of a wing that glows like paper about to catch fire: orange, then a thin line of gold; dark tongues run up between the fingers."""
+    def fn(t, a, u, P, m):
+        x = np.abs(a - .5)
+        h = u + .10 * sin(a * 2 * pi * 2 + P * 1.7) * sm(m, .0, .2) + t.noise(.26, 4 + seed, 2) * .04
+        t.paint(t.ramp(h, [(.62, '#d8401c'), (.80, '#f58a28'), (.97, '#ffcf5a')]), sm(h, .60, .84))
+    return fn
+
+
+def obsidian(t, field, el, size=.62, seed=5, width=.034):
+    """A few great plates of black glass with embers burning in the joints between them. field: mask 0..1 where they lie."""
+    q = np.stack([np.abs(t.wx), t.wy, t.wz], 1) + np.stack([t.noise(.30, seed + e, 2) for e in (1, 2, 3)], 1) * .05
+    _, rim, k = t.cells(size, seed, on=tuple(q.T), jitter=.7)
+    d = rim * size * .5
+    f = np.asarray(field, np.float32)
+    t.paint(t.ramp(t.n[:, 2] * .5 + .5 + (k - .5) * .16, [(.1, OBS[0]), (.55, OBS[1]), (1, OBS[2])]), f)
+    t.light(.30, sm(d, .10, .06) * sm(d, .035, .05) * f * sm(t.n[:, 2], -.1, .6), '#ff9a6a')
+    v = sm(d, width, width * .55)
+    t.paint(t.ramp(d, [(0, '#fff0a8'), (width * .35, '#ffb52e'), (width * .8, '#e8501c')]), v * f).raise_(.014, (1 - v) * f)
+    rimf = sm(f, .02, .35) * sm(f, .98, .65)
+    t.paint('#f58a28', rimf)
+    return v
+
+
+def fx_flame(m, n, cols, H=1.2, r=.24, al=.95, seed=0):
+    """A flame that stands on the ground: a full foot, a bowed tip, a bright heart in it and a small tongue beside it."""
+    fxb(m, n)
+    s = 1 if seed % 2 else -1
+    for (x, y), h, w, c, a in (((0, 0), 1., 1., cols[1:], .82), ((0, -.05 * H), .58, .55, cols[:2], al), ((s * .20 * H, .03), .52, .50, cols[1:], .82)):
+        P = [(x, y, -.04), (x + s * .05 * H * h, y, .22 * H * h), (x - s * .07 * H * h, y, .58 * H * h), (x + s * .10 * H * h, y, H * h)]
+        g = tube(np.array(P) + REST, [r * .55 * w, r * w, r * .52 * w, .004], 9, 4, sharp=180)
+        k = (g.v[:, 2] - REST[2]) / (H * h)
+        g.col[:, :3] = ramp([(0, c[0]), (.35, c[0]), (.9, c[1])], k); g.col[:, 3] = a * sm(k, 1.02, .55) * .75 + a * .25
+        m.add(g.use('fx'), n)
+
+
+def stand_up(K, n, p, f0, f1, s=1.):
+    """A flame grows at p, breathes and goes out by growing thin."""
+    m_ = (f0 + f1) // 2
+    show(K, n, (f0, (.5 * s, .5 * s, .08 * s), off(p)), (f0 + 5, (s, s, 1.08 * s), off(p)), (m_, (.94 * s, .94 * s, .92 * s), off(p)), (f1, (s, s, 1.05 * s), off(p)), (f1 + 7, (.15 * s, .15 * s, .7 * s), off(np.asarray(p) + UP * .25 * s)))

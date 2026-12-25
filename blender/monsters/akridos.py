@@ -87,7 +87,7 @@ fxbone(m, 'fx_sun'); m.add(sunring(.78, .15).move(0, 0, .5), 'fx_sun'); m.add(su
 
 shut = both('fan1', 0, 0, 0, scale=.02)
 fanned = lambda up=0, k=1.0: {**both('fan1', 0, -up, 0, scale=k), **both('fan2', 0, -up * .5, 0)}
-cases = lambda o, r=0: both('case1', r, 0, o)
+cases = lambda o, r=0: both('case1', r, 0, -o)
 m.stance({'head': (0, 0, 6), **shut})
 sway = dict(bones=ab, axis='x', amp=2, cycles=2, lag=.1)
 m.clip('idle', 90, {0: {}, 45: {'body': dict(loc=(0, 0, .025), rot=(-1.5, 0, 0)), 'head': (4, 0, -10)}, 90: {}}, wave=[sway], loop=True)
@@ -109,7 +109,7 @@ for i in range(2):
     show(fx, f'fx_grain{i}', (HIT, .4, to(HP)), (HIT + 7, 1.4, to(HP + A(0, 0, .15))), (HIT + 15, 1.8, to(HP - A(0, 0, .2))), (HIT + 19, .05, to(HP - A(0, 0, .6))))
 m.clip('attack', ATT, merged({9: DUCK, 12: DUCK, 20: FLY, HIT: KICK, 36: LAND, 42: LAND, 49: HOP, 57: {'body': dict(loc=(0, 0, -.06)), **shut}}, fx), wave=[sway], ik=IK, hit=HIT)
 DEF, GA, GB = 58, 11, 44
-GUARD = {'body': dict(loc=(0, .10, -.14), rot=(10, 0, 0)), 'head': (-4, 0, -4), **both('case1', 0, 0, 40), **both('fan1', 0, 16, -96), **both('fan2', 0, 6, -30)}
+GUARD = {'body': dict(loc=(0, .10, -.14), rot=(10, 0, 0)), 'head': (-4, 0, -4), **both('case1', 0, 0, -40), **both('fan1', 0, 16, -96), **both('fan2', 0, 6, -30)}
 GU2 = {**GUARD, 'body': dict(loc=(0, .24, -.18), rot=(10, 0, 0))}
 fx = {}; SPT = A(0, -1.55, 1.0)
 show(fx, 'fx_sun', (GA - 2, .2, to(SPT)), (GA + 5, 1.05, to(SPT)), (GB - 2, 1.08, to(SPT)), (GB + 6, 1.4, to(SPT)), (GB + 7, .03, to(SPT)))

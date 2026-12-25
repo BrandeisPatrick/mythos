@@ -54,7 +54,7 @@ def livery(t):
     lacquer(t, .2, .85)
     side, hood, deck = view(t, 'side'), view(t, 'hood', -1.30), view(t, 'deck', .5)
     top = smoothstep(t.n[:, 2], -.1, .25)
-    rosettes(t, t.soft(t.y + .95, .05) * smoothstep(t.n[:, 2], .0, .3) * t.soft(1.35 - t.y, .05))
+    rosettes(t, t.soft(t.y + .55, .05) * smoothstep(t.n[:, 2], .0, .3) * t.soft(.42 - t.y, .05))
     # cream muzzle, drawn back in a point over the cockpit
     a = np.abs(t.x)
     k = t.soft(-1.02 - t.y - a * 1.2 + .34 * (1 - np.clip(a / .10, 0, 1)), .006)
@@ -136,7 +136,7 @@ CL = []
 for n, q in (('FL', 1), ('FR', -1)):                                            # three claws of light on each front ring
     for i, x in enumerate((-.17, .02, .21)):
         p = A(q * (.92 + x), -1.34 + abs(x) * .12, .33)
-        g = flame([p, p + A(q * x * .3, -.26, .05), p + A(q * x * .2, -.52, -.02), p + A(-q * .03, -.76, -.14)], [.075, .070, .045, .004], .045, 5)
+        g = flame([p, p + A(q * x * .3, -.26, .05), p + A(q * x * .2, -.52, -.02), p + A(-q * .03, -.76, -.14)], [.10, .095, .062, .004], .055, 5)
         def claw(t, y=p[1]):
             k = np.clip((y - t.y) / .72, 0, 1); t.paint(t.ramp(k, [(0, BLACK), (.16, BLACK), (.24, CYAN0), (.5, '#58dcf0'), (.8, CYAN), (1, '#ffffff')]))
         c.put(g, f'hub{n}', paint=claw, mat='glow:' + CYAN)

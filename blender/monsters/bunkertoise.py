@@ -20,7 +20,7 @@ m.bone('head', (0, -1.38, .98), (0, -1.75, .98), 'neck2')
 m.bone('jaw', (0, -1.42, .90), (0, -1.75, .84), 'head')
 EY = np.array((.205, -1.60, 1.12))
 m.bone('lids', (0, EY[1], EY[2]), (0, EY[1], EY[2] + .1), 'head')
-m.chain('tail', [(0, 1.02, .62), (0, 1.26, .50), (0, 1.48, .44)], 'hips')
+m.chain('tail', [(0, 1.02, .62), (0, 1.42, .60), (0, 1.80, .86)], 'hips')
 FX, FY, BX, BY = .86, -.66, .84, .86
 for p, x, y, k in (('f', FX, FY, .06), ('b', BX, BY, -.08)):
     m.chain(p + 'leg', [(x * .70, y * .78, .64), (x, y + k, .44), (x * 1.04, y, .20)], 'hips', '.L')
@@ -111,7 +111,17 @@ m.add(satin(jaw, skin_(.5, 1.0, belly=lambda t: np.ones(len(t.x), np.float32) * 
 eye(m, 'head', 'lids', EY, .135, (.50, -1, -.02), 20, skin_(.8, 1.3), open_=30)
 for p, x, y, k in (('f', FX, FY, .06), ('b', BX, BY, -.08)):
     leg(m, [p + 'leg1.L', p + 'leg2.L'], [(x * .55, y * .70, .60), (x * .74, y * .80, .58), (x, y + k, .43), (x * 1.04, y, .22)], [.18, .215, .215, .185], (x * 1.04, y, .215), .235, p + 'foot.L', toes=3, turn=12 if p == 'f' else 22, long=1.45)
-m.add(satin(tube([(0, .92, .66), (0, 1.12, .57), (0, 1.32, .47), (0, 1.50, .45)], [.21, .17, .11, 0], 16, 5, sharp=180), sk), bones=['tail1', 'tail2'])
+m.add(satin(tube([(0, .92, .66), (0, 1.14, .62), (0, 1.42, .60), (0, 1.66, .70), (0, 1.80, .86)], [.22, .19, .14, .105, .09], 16, 4, sharp=180), sk), bones=['tail1', 'tail2'])
+
+
+def gherkin(t):
+    t.paint(t.ramp(t.n[:, 2], [(-1, '#3f6d1e'), (0, '#6f9f2c'), (1, '#a5c948')]))
+    d, _ = t.spots(.085, .015, 4, vary=.5, jitter=.9)
+    t.light(.4, d, '#e4f09a').raise_(.010, d)
+    t.shade(.3, t.hollow, '#1f5a34')
+
+
+m.add(wet(tube([(0, 1.74, .80), (0, 1.86, .93), (0, 1.92, 1.12), (0, 1.88, 1.30), (0, 1.82, 1.38)], [.09, .135, .15, .11, .04], 18, 4, sharp=180), gherkin), 'tail2')
 
 shock(m, 'fx_shock', (0, -2.4, .02), 1.25, .10)
 crumbs(m, 'fx_burst', (0, -2.5, .5), 16, 1.1, .10, ('#f4bd68', LEAF, RED, CREAM))

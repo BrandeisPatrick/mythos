@@ -175,10 +175,10 @@ show(K, 'fx_shield', (12, .2), (18, 1), (37, 1.03), (44, .05)); show(K, 'fx_w1',
 m.move('defend', 62, K, more=reach_(0, 62, .8, 1, None, cu), guard=(15, 39))
 # summon: a jar lies in the sand; its painted eyes open, the arms feel their way out, and it stands up on them
 cs = lambda f: float(pchip([0, 14, 34, 62], [1.6, 1.5, 0, 0], float(f)))
-K = {0: ps((0, .15, -.56), (52, 0, 14), .02), 12: ps((0, .15, -.56), (52, 0, 14), .02), 17: ps((0, .15, -.56), (50, 0, 12), 1.05), 24: ps((0, .12, -.50), (34, 0, -8)), 36: ps((0, 0, .10), (-10, 0, 0)), 46: ps((0, 0, .06), (-8, 4, 8)), 62: ST}
+K = {0: ps((0, .15, -.38), (52, 0, 14), .02), 12: ps((0, .15, -.38), (52, 0, 14), .02), 17: ps((0, .15, -.38), (50, 0, 12), 1.05), 24: ps((0, .12, -.40), (34, 0, -8)), 36: ps((0, 0, .10), (-10, 0, 0)), 46: ps((0, 0, .06), (-8, 4, 8)), 62: ST}
 show(K, 'fx_w0', (3, .3), (14, 1.3), (34, 1.45), (45, 1.85), (51, .05)); show(K, 'fx_g2', (34, .3), (46, 1.9), (51, .05))
 dust.go(K, 18, (0, -.1, .1), 20, 1.2, 1.2)
 m.move('summon', 62, K, more=reach_(0, 62, 1.2, 1, None, cs))
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='attack', frame=20, yaw=24, pitch=6, zoom=1.2), ao_tint='#7a6a9a')
+    m.finish(card=dict(clip='idle', frame=25, yaw=22, pitch=6, zoom=1.2), ao_tint='#7a6a9a')

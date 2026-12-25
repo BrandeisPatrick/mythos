@@ -53,6 +53,15 @@ def livery(t):
     around = np.arctan2(t.x, np.maximum(t.z - .35, .02)) * .95
     k, rim = flames(t, around, t.y + 2.26, W1)
     t.paint(WHITE, rim); black(t, k, .004)
+    # the bonnet is split like a second jaw: embers in the gap, a row of teeth on both lips, seen from above
+    up_, ax_ = smoothstep(t.n[:, 2], .3, .6), np.abs(t.x)
+    gap = np.interp(t.y, [-2.0, -1.95, -1.5, -.98], [.0, .24, .15, .0])
+    m = t.soft(gap - ax_) * up_
+    t.paint(LIME, t.soft(gap + .055 - ax_) * up_ * t.soft(gap - .01))
+    t.paint(t.ramp(1 - ax_ / .24, [(0, '#3a0a06'), (.5, '#b8380e'), (1, '#ff9a3a')]), m).raise_(-.014, m)
+    tri = np.abs(((t.y + 2.0) / .125) % 1 - .5) * 2
+    th = t.soft(ax_ - (gap - .115 * tri * np.clip(gap / .15, 0, 1))) * m
+    t.paint('#fffaf0', th).raise_(.012, th)
     flank = smoothstep(np.abs(t.n[:, 0]), .15, .4)
     low = np.interp(t.y, [-1.7, -.6, .6, 1.95], [.44, .50, .60, .74])
     b = t.soft(low - t.z, .006) * t.soft(t.y + 1.70)
