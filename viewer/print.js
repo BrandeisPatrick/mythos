@@ -9,17 +9,17 @@ export const rich = (kind) => RICH.includes(kind), beast = (kind) => BEAST.inclu
 export const place = (kind, small) => PLACE[kind][small ? 1 : 0];
 
 // Every card has its number, as in a printed set: the first letters of the deck and its place there, by level.
-const numbers = new Map(), SPELL = ['equip', 'smite', 'mend', 'burn', 'draw', 'revive', 'hush', 'gale', 'mirror', 'pit', 'deny', 'dusk', 'bolt'], LINE = { field: 'Ground', equip: 'Equip', sign: 'Signature', way: 'Power', trap: 'Trap', spell: 'Spell' };
+const numbers = new Map(), SPELL = ['equip', 'smite', 'mend', 'burn', 'draw', 'revive', 'hush', 'gale', 'mirror', 'pit', 'deny', 'dusk', 'bolt'], LINE = { field: 'Ground', equip: 'Equip', sign: 'Signature', way: 'Power', trap: 'Trap', spell: 'Spell', make: 'Change' };
 export function number(cards) { const n = {}; for (const c of [...cards].sort((a, b) => a.level - b.level || (a.slug < b.slug ? -1 : 1))) { n[c.deck] = (n[c.deck] ?? 0) + 1; numbers.set(c.slug, `${c.deck.slice(0, 3).toUpperCase()} ${String(n[c.deck]).padStart(3, '0')}`); } }
 
 // x: a monster as in index.json, or a spell { kind, name, deck, trap, text }.
 export function facts(x) {
   if (x.slug) {
     const able = !!EFFECTS[x.slug], kind = x.extra ? 'fused' : x.level >= 7 ? 'boss' : able ? 'effect' : 'plain';
-    return { kind, name: x.name.split(',')[0], sign: x.attribute, line: x.type, deck: x.deck, no: numbers.get(x.slug) ?? '', stamp: x.extra ? 'fused' : x.level >= 7 ? 'boss' : x.level >= 5 ? 'medium' : 'small', gilt: x.level >= 5, text: able ? effectText(x.slug) : x.lore?.match(/^.*?[.!?](?= |$)/)?.[0] ?? '', tale: !able };
+    return { kind, name: x.name.split(',')[0], sign: x.attribute, line: x.type, deck: x.deck, no: numbers.get(x.slug) ?? '', stamp: x.extra ? 'fused' : x.level >= 7 ? 'boss' : x.level >= 5 ? 'medium' : 'small', gilt: x.level >= 5, text: able ? effectText(x.slug, x.role) : x.lore?.match(/^.*?[.!?](?= |$)/)?.[0] ?? '', tale: !able };
   }
-  const kind = x.trap ? 'trap' : ['field', 'equip', 'sign', 'way'].includes(x.kind) ? x.kind : 'spell', own = ['field', 'sign', 'way'].includes(kind);
-  return { kind, name: x.name, sign: kind, line: LINE[kind], deck: own ? x.deck : '', no: own ? `${x.deck.slice(0, 3).toUpperCase()} ${{ field: '021', sign: '022', way: '023' }[kind]}` : `SPL ${String(SPELL.indexOf(x.kind) + 1).padStart(3, '0')}`, stamp: kind === 'way' || kind === 'sign' ? 'boss' : kind === 'field' ? 'medium' : 'small', gilt: false, text: x.text ?? '' };
+  const kind = x.trap ? 'trap' : ['field', 'equip', 'sign', 'way'].includes(x.kind) ? x.kind : 'spell', own = ['field', 'sign', 'way', 'make'].includes(x.kind);
+  return { kind, name: x.name, sign: kind, line: LINE[x.kind === 'make' ? 'make' : kind], deck: own ? x.deck : '', no: own ? `${x.deck.slice(0, 3).toUpperCase()} ${{ field: '021', sign: '022', way: '023', make: '024' }[x.kind]}` : `SPL ${String(SPELL.indexOf(x.kind) + 1).padStart(3, '0')}`, stamp: kind === 'way' || kind === 'sign' ? 'boss' : kind === 'field' ? 'medium' : 'small', gilt: false, text: x.text ?? '' };
 }
 
 // The stones of the level follow the bow of the window: four plain ones, then golden ones in pairs. Every group of gold costs a tribute. -> [x, y, radius, gold]

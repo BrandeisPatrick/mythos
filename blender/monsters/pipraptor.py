@@ -7,7 +7,7 @@ import dino
 from dino import *
 
 m = Dino('pipraptor', 'Pipraptor, Egg Runner', role='small', attribute='WIND', level=4, atk=1800, defense=900, accent='#e09a35', range='melee', reach=3.3,
-         lore='He broke his shell in a hurry and has been running ever since. The herd that tried to teach him to walk is still some way behind.')
+         lore='He broke his shell in a hurry and has been running ever since. By night the herd sees only the drops of amber on his wings, already some way ahead.')
 
 # ---------------------------------------------------------------- skeleton
 m.bone('root', (0, 0, 0), (0, 0, .3))
@@ -42,7 +42,7 @@ sick = Limb([(.150, .085, .060), (.118, .03, .085), (.110, -.030, .115)], [.030,
 trunk = [shape, upper]
 body = Body(shape, upper, *two(*leg.prims, sick, arm, *fingers, cheek, brow, *eye.flesh()), *two(*eye.hole()), *two(nos), gape)
 cut = lambda p: (V(0, -.63, 1.32) - p) @ unit(V(0, 1, -.35))
-parts = skin(body, .034, [(.0118, (-.25, -1.4, 1.1), (.25, -.50, 1.6), cut), (.0135, (0, -.25, -.05), (.4, .35, .20)), (.0150, (.1, -.75, .60), (.4, -.36, .80))], tau=.028,
+parts = skin(body, .040, [(.0135, (-.25, -1.4, 1.1), (.25, -.50, 1.6), cut), (.0165, (0, -.25, -.05), (.4, .35, .20)), (.0180, (.1, -.75, .60), (.4, -.36, .80))], tau=.028,
              rigid=[('head', lambda p: smoothstep(cut(p), -.02, .06) * (p[:, 2] > 1.15))])
 jaw = Limb([(0, -.69, 1.290), (0, -.82, 1.262), (0, -.96, 1.243), (0, -1.08, 1.238), (0, -1.15, 1.246)], [(.060, .024, .040), (.050, .016, .032), (.034, .013, .023), (.026, .012, .018), (.014, .010, .011)], k=.02, bones=['jaw'], up=(0, .1, 1))
 jbody = Body(jaw, Limb([(0, -.78, 1.284), (0, -.95, 1.262), (0, -1.12, 1.258)], [(.034, .014, .012), (.021, .010, .010), (.013, .008, .008)], k=.010, bones=['jaw'], cut=True))
@@ -92,32 +92,37 @@ leg.add()
 for p, r in FING:
     d = unit(V(*p) - V(.225, -.46, .74))
     m.add(claw([V(*p) - d * .01, V(*p) + d * .025, V(*p) + d * .055 + V(0, .012, -.016)], [r * .8, r * .65, r * .08], sides=9, res=3), 'hand.L', mirror=True)
-m.add(claw([(.112, -.022, .110), (.110, -.055, .150), (.110, -.110, .155), (.111, -.150, .112), (.112, -.158, .070)], [.021, .023, .019, .011, .0015], sides=14, res=5), 'toe.L', mirror=True)
+m.add(claw([(.112, -.022, .110), (.110, -.055, .150), (.110, -.110, .155), (.111, -.150, .112), (.112, -.158, .070)], [.021, .023, .019, .011, .0015], (AMBER[1], AMBER[2], AMBER[4]), sides=14, res=5).use('gem'), 'toe.L', mirror=True)
 bell = lambda a, b, at, w: (lambda u: a + (b - a) * math.exp(-((u - at) / w) ** 2))
-teeth(m, 'head', [(.012, -1.158, 1.284), (.025, -1.12, 1.279), (.033, -1.03, 1.276), (.042, -.92, 1.279), (.050, -.83, 1.283)], 8, bell(.018, .036, .35, .3), .22, True, .25, .05, sides=7)
-teeth(m, 'jaw', [(.010, -1.135, 1.254), (.021, -1.08, 1.254), (.029, -.96, 1.260), (.040, -.84, 1.276)], 6, bell(.014, .022, .3, .3), .24, False, .2, .06, sides=7)
+teeth(m, 'head', [(.012, -1.158, 1.284), (.025, -1.12, 1.279), (.033, -1.03, 1.276), (.042, -.92, 1.279), (.050, -.83, 1.283)], 7, bell(.018, .036, .35, .3), .22, True, .25, .05, sides=7)
+teeth(m, 'jaw', [(.010, -1.135, 1.254), (.021, -1.08, 1.254), (.029, -.96, 1.260), (.040, -.84, 1.276)], 5, bell(.014, .022, .3, .3), .24, False, .2, .06, sides=7)
 
 # ---------------------------------------------------------------- the wing: eleven feathers from wrist to elbow, and the fan of the tail
 W0, W1 = V(.232, -.50, .728), V(.222, -.17, .795)
-for i in range(9):
-    u = i / 8
+for i in range(8):
+    u = i / 7
     o = W0 + (W1 - W0) * u
     L = .54 - .22 * u ** 1.4
     d = unit(V(.40 - .10 * u, .62 + .42 * u, -.44 - .28 * u))
-    g = vane(L, .125, .10, 8, .009).aim(o + V(.004, 0, -.012 - .003 * (i % 2)), d, unit(V(.85, -.1, .45)))
+    g = vane(L, .138, .10, 8, .009).aim(o + V(.004, 0, -.012 - .003 * (i % 2)), d, unit(V(.85, -.1, .45)))
     g.dense = 1.3
     m.add(g.brush(barred(every=.066)), 'hand.L' if i < 2 else 'arm2.L', mirror=True)
 for i in range(7):
     a = (i - 3) / 3
-    g = vane(.48 - .08 * abs(a) ** 1.5, .140, -.05, 8, .009).aim((.020 * a, 1.53 + .02 * abs(a), 1.012 + .004 * (i % 2) + .012 * (1 - abs(a))), (math.sin(rad(40 * a)), math.cos(rad(40 * a)), .16), (0, -.16, 1))
+    g = vane(.48 - .08 * abs(a) ** 1.5, .140, -.05, 8, .009).aim((.020 * a, 1.46 + .02 * abs(a), 1.004 + .004 * (i % 2) + .012 * (1 - abs(a))), (math.sin(rad(40 * a)), math.cos(rad(40 * a)), .16), (0, -.16, 1))
     g.dense = 1.3
     m.add(g.brush(barred(every=.066)), 'tail5')
+def quill(t):
+    amber(t, smoothstep(t.y, .05, .6) * (1 - .6 * np.abs(t.x) ** 2), t.x * .03, t.z, .16, 6, None, 0)
+    t.paint(UMBER, t.soft(.10 - np.abs(t.x), .04) * .8).paint(BRICK, t.edge(t.y, .86, .04))
+
+
 for i in range(4):                                                       # a short crest that lies on the nape
     u = i / 3
     c, T = spine.pos(np.array([.03 + .16 * u]))[0], unit(spine._lin(spine.d, np.array([.03 + .16 * u])))[0]
     U = unit(V(0, 1, .6))
     g = vane(.23 - .05 * u, .066, .16, 7, .010).aim(c + unit(U - T * (U @ T)) * .075, unit(T * .62 + U * .85), (0, -.4, 1))
-    m.add(g.brush(barred(UMBER, BRICK, OCHRE, .05)), 'head' if i < 3 else 'neck')
+    m.add(g.use('gem').brush(quill), 'head' if i < 3 else 'neck')
 
 # ================================================================ motion
 LEGS = [('foot' + s, tuple(b + '.' + s for b in ('leg1', 'leg2', 'foot', 'toe'))) for s in 'LR']

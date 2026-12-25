@@ -712,7 +712,73 @@ class Dino(Monster):
                     g.art(t)
                     g.col[:, :3] = np.clip(t.col, 0, 1)
             s._dense = np.concatenate([np.full(len(g.f), getattr(g, 'dense', 1.0)) for g in parts])
-        return super()._make_object(name, parts)
+        ob = super()._make_object(name, parts)
+        if name.endswith('_body'):                       # the texture is cut between limb and trunk, so that no fold lies on another
+            me, at, group = ob.data, 0, np.zeros(len(ob.data.polygons), int)
+            for i, g in enumerate(parts):
+                c = getattr(g, 'chart', None)
+                group[at:at + len(g.f)] = i * 10000 + (c if c is not None else 0)
+                at += len(g.f)
+            seen = {}
+            for q in me.polygons:
+                for k in q.edge_keys:
+                    seen.setdefault(k, set()).add(group[q.index])
+            for e in me.edges:
+                e.use_seam = len(seen.get(e.key, ())) > 1
+        return ob
+
+    def _apart(s, me):
+        """Faces of one piece of the texture that lie upon each other are moved to pieces of their own."""
+        import bmesh
+        bm = bmesh.from_edit_mesh(me)
+        lay_, moved = bm.loops.layers.uv.active, 0
+        bm.faces.ensure_lookup_table()
+        F_ = len(bm.faces)
+        uv = [np.array([l[lay_].uv[:] for l in f.loops]) for f in bm.faces]
+        near = {}
+        isl = -np.ones(F_, int)
+        n = 0
+        for f0 in bm.faces:                              # pieces: neighbours that share their corners in the picture
+            if isl[f0.index] >= 0:
+                continue
+            isl[f0.index], todo = n, [f0]
+            while todo:
+                f = todo.pop()
+                for l in f.loops:
+                    o = l.link_loop_radial_next
+                    if o.face.index != f.index and isl[o.face.index] < 0:
+                        if (l[lay_].uv - o.link_loop_next[lay_].uv).length < 1e-6 and (l.link_loop_next[lay_].uv - o[lay_].uv).length < 1e-6:
+                            isl[o.face.index] = n
+                            todo.append(o.face)
+            n += 1
+        for i in range(F_):
+            q = uv[i]
+            a, b = q[1] - q[0], q[2] - q[0]
+            near.setdefault(isl[i], []).append((i, q.mean(0), np.sqrt(abs(a[0] * b[1] - a[1] * b[0])), math.copysign(1, a[0] * b[1] - a[1] * b[0])))
+        shift = 10.
+        for k, L in near.items():
+            if len(L) < 3:
+                continue
+            c, r, sg = np.array([x[1] for x in L]), np.array([x[2] for x in L]), np.array([x[3] for x in L])
+            h = max(np.median(r), 1e-9)
+            cell = {}
+            for j, p in enumerate(np.floor(c / h).astype(int)):
+                cell.setdefault(tuple(p), []).append(j)
+            flip = sg != (1 if (sg > 0).sum() * 2 >= len(sg) else -1)
+            out = np.zeros(len(L), bool)
+            for (x, y), J in cell.items():
+                near_ = [j for a in (-1, 0, 1) for b in (-1, 0, 1) for j in cell.get((x + a, y + b), ())]
+                for j in J:
+                    for o in near_:
+                        if o > j and np.hypot(*(c[o] - c[j])) < .42 * min(r[o], r[j]) and not (out[o] or out[j]):
+                            out[o if flip[o] or not flip[j] else j] = True
+            for j in np.nonzero(out)[0]:
+                for l in bm.faces[L[j][0]].loops:        # each on its own: few, and small
+                    l[lay_].uv.x += shift
+                shift += 2.
+                moved += 1
+        bmesh.update_edit_mesh(me)
+        print(f'  texture: {n} pieces, {moved} folded faces laid apart')
 
     def _textures(s, body, size, tint, relief):
         """As in forge, but heads, feet and eyes get more room in the texture than the back."""
@@ -731,6 +797,7 @@ class Dino(Monster):
             bpy.ops.object.mode_set(mode='EDIT')
             bpy.ops.mesh.select_all(action='SELECT')
             bpy.ops.uv.select_all(action='SELECT')
+            s._apart(me)
             bpy.ops.uv.pack_islands(rotate=True, scale=True, margin_method='FRACTION', margin=1.5 / size, shape_method='CONVEX')
 
         class Uv:
@@ -778,7 +845,9 @@ class Hide:
         """Countershading: dark back, chestnut flank, sand belly."""
         t = h.t
         b = h.b + t.noise(.5, 3, 2, 'w') * wave
-        t.paint(t.ramp(b, [(0, back), (line * .42, flank), (line * .85, low), (line + soft, belly), (1, CREAM)]))
+        t.paint(t.ramp(b, [(0, UMBER), (line * .20, '#3a1b0d'), (line * .34, back), (line * .56, flank), (line * .84, low), (line + soft * .6, belly), (line + soft * 1.6, CREAM), (1, '#fff4da')]))
+        tall = float(np.percentile(t.wz, 97))                                    # darker towards the feet: the eye goes up to the head
+        t.shade(.34, 1 - smoothstep(t.wz, .04 * tall, .55 * tall), '#4a1c0c')
         t.shade(.35, smoothstep(t.hollow, .25, .8), '#5a2418')
         return h
 
@@ -845,7 +914,7 @@ class Hide:
         t.shade(rim, (1 - smoothstep(edge_, .02, .22)) * on, '#4a1c12')
         t.light(tone, smoothstep(k, .6, 1) * on * dome, SAND)
         t.shade(tone * 1.3, smoothstep(k, .4, 0) * on * dome)
-        t.raise_(depth, smoothstep(edge_, 0, .8) * on)
+        t.raise_(depth * .55, smoothstep(edge_, 0, .8) * on)
         return h
 
     def bosses(h, rows, colour=TAWNY, seed=0, depth=.014, on=1., shadow=.55, jitter=.12):
@@ -1073,11 +1142,93 @@ def shield(center, normal, R, dish_, thick=.05, nr=16, nt=120, power=1.6, mat='s
     return g.paint('#ffffff').surface('smooth')
 
 
+# ---------------------------------------------------------------- amber: the element of the deck. What the display form of each species is made of
+AMBER = ('#5e1e06', '#b5430a', '#ea7a10', '#ffab2a', '#ffd772')
+
+
+def amber(t, heart, x, y, size, seed=0, inside=None, bubbles=.10):
+    """Old resin with light in it. heart: 1 where it glows, 0 at the dark rim; x, y: metres over its face; size: how wide the face is.
+    inside: a mask 0..1 of the thing that was caught in it; it gets a halo and lies deep."""
+    on = [x, y, x * 0]
+    flow = t.noise(size * .55, seed, 2, on, (1.6, .7, 1))                        # slow bands, as the resin ran
+    k = np.clip(heart + flow * .13, 0, 1)
+    t.paint(t.ramp(k, [(0, AMBER[0]), (.25, AMBER[1]), (.55, AMBER[2]), (.82, AMBER[3]), (1, AMBER[4])]))
+    b = t.noise(size * .20, seed + 5, 1, on, (2.5, .5, 1))
+    t.light(.22, smoothstep(b, .45, .8) * k, '#ffe08a').shade(.25, smoothstep(-b, .45, .8), '#7a2404')
+    if bubbles:
+        for i, (every, r) in enumerate(((size * .55, size * .030), (size * .8, size * .055))):
+            d, _, n = t.cells(every, seed + 11 + i, on, .8)
+            q = d * every
+            m = (n > .35)
+            t.light(.75, t.soft(r - q, .003) * m * (q > r * .55), '#fff0b8').shade(.25, t.soft(r * .55 - q, .003) * m, '#8a3206')
+    if inside is not None:
+        t.light(.30, smoothstep(inside, .02, .5) * (1 - smoothstep(inside, .5, .9)), '#ffe08a')
+        t.paint('#33120a', smoothstep(inside, .45, .75) * .90)
+    return t
+
+
+def cut_in(d, halo):
+    """A distance (above 0 inside) as the mask amber() wants: 1 inside, falling off over halo metres."""
+    return np.clip(.62 + d / halo * .6, 0, 1) * (d > -halo)
+
+
+def fern(x, y, long, wide):
+    """A frond that stands at (0, 0) and grows along y. -> distance inside, in metres"""
+    u = y / long
+    w = wide * np.sin(np.pi * np.clip(u * .86 + .12, 0, 1)) ** .7 * (1 - .55 * np.clip(u, 0, 1))
+    every = long / 9
+    s = y - np.abs(x) * .75
+    leaf_ = (.34 - .16 * np.abs(x) / np.maximum(w, 1e-4) - np.abs((s / every) % 1 - .5)) * every
+    leaf_ = np.minimum(leaf_, w - np.abs(x))
+    stem = long * .016 * (1.3 - u) - np.abs(x)
+    return np.where((u > .0) & (u < 1), np.maximum(leaf_, stem), -.05)
+
+
+def dragonfly(x, y, size):
+    """Seen from above, its head towards +y."""
+    X = np.abs(x) / size
+    Y = y / size
+    b = np.maximum(.045 - np.hypot(X, np.maximum(np.abs(Y + .22) - .34, 0)), .085 - np.hypot(X, Y - .24))
+    b = np.maximum(b, .07 - np.hypot(X, Y - .38))
+    for a, c, l in ((.20, .28, .52), (-.28, .16, .47)):
+        ca, sa = math.cos(a), math.sin(a)
+        p, q = (X - .04) * ca + (Y - c) * sa, -(X - .04) * sa + (Y - c) * ca
+        wing = 1 - np.hypot((p - l / 2) / (l / 2), q / (.085 + .03 * p))
+        vein = np.abs(q) - .012
+        b = np.maximum(b, np.minimum(wing * .08, np.where(wing > .22, np.maximum(-vein, .02 - np.abs((p * 9) % 1 - .5) * .10), .05)))
+    return b * size
+
+
+def ammonite(x, y, R):
+    """A coiled shell with ribs."""
+    d, a = np.hypot(x, y) / R, np.arctan2(y, x)
+    turn = (np.log(np.maximum(d, .02)) / math.log(1.95) - a / (2 * np.pi)) % 1
+    wall = np.minimum(turn, 1 - turn)
+    rib = np.abs((a / (2 * np.pi) * 26 + turn * 1.5) % 1 - .5)
+    m = np.where(wall < .085, -.4, np.where(rib < .13, -.12, .2))
+    return np.minimum(m * .10, 1 - d) * R
+
+
+def fish(x, y, L):
+    """A little fossil fish swimming towards -x: outline, eye, back bone and ribs."""
+    X, Y = x / L, y / L
+    h = .19 * np.sin(np.pi * np.clip(X + .5, 0, 1) ** .75) ** .8
+    body = np.where(np.abs(X) < .5, h - np.abs(Y), -.3)
+    tl = np.where((X > .34) & (X < .66), (X - .34) * .62 - np.abs(Y), -.3)
+    tl = np.minimum(tl, .66 - .18 * (1 - np.abs(Y) / .2) - X)
+    fin = np.where((X > -.12) & (X < .22), .30 - .5 * np.abs(X - .02) - np.abs(Y - .04), -.3)
+    d = np.maximum(np.maximum(body, tl), np.minimum(fin, .2))
+    bone = np.minimum(np.abs(Y) - .014, np.where(np.abs(Y) < h * .72, np.abs((X * 11 - np.abs(Y) * 2.2) % 1 - .5) * .09 - .012, .05))
+    d = np.where((X > -.24) & (X < .42) & (bone < 0), -.02, d)
+    eye = .030 - np.hypot(X + .36, Y - .035)
+    return np.where(eye > 0, -.02, d) * L
+
+
 def eyespot(t, x, y, at, R, seed=0):
     """The great false eye: dark rim, cream, brick, dark middle with a crescent of light. x, y, at in metres."""
     d = np.hypot(x - at[0], y - at[1]) / R + t.noise(.2, seed, 1, 'w') * .02
     s = .03
-    t.paint(TAWNY, t.soft((1.22 - d) * R, .02) * .7)
+    t.light(.35, t.soft((1.25 - d) * R, .02), '#ffe08a')
     for r, c in ((1.0, UMBER), (.82, CREAM), (.68, OCHRE), (.56, BRICK), (.34, UMBER)):
         t.paint(c, t.soft((r - d) * R, .005))
     c = np.hypot(x - at[0] + .05 * R, y - at[1] - .10 * R) / R
@@ -1120,11 +1271,27 @@ def barred(dark=UMBER, pale=TAWNY, tip=CREAM, every=.075):
         t.paint(t.ramp(t.y, [(0, BARK), (.35, CHESTNUT), (.8, pale)]))
         s = t.z - np.abs(t.x) * .020
         t.paint(dark, t.soft((np.abs((s / every) % 1 - .5) * 2 - .52) * every / 2, .004) * smoothstep(t.y, .12, .25) * .92)
-        t.paint(dark, t.band(t.y, .90, .06, .01)).paint(tip, t.edge(t.y - .02 * np.abs(t.x), .925, .008))
+        t.paint(tip, t.edge(t.y - .02 * np.abs(t.x), .925, .008))
+        q = np.hypot(t.x / .62, (t.y - .80) / .085)                              # a drop of amber near the tip
+        t.paint(dark, t.soft((1.30 - q) * .02, .003)).paint(t.ramp(q, [(0, AMBER[4]), (.5, AMBER[3]), (1, AMBER[2])]), t.soft((1 - q) * .02, .002))
         b = np.sin((t.z * 1.0 + np.abs(t.x) * .05) * 2 * np.pi / .030)
         t.shade(.14, smoothstep(b, .2, 1), '#3a140c').raise_(.0015, b)
-        t.paint('#e9cfa0', t.soft(.07 - np.abs(t.x), .03) * .8).raise_(.004, t.soft(.10 - np.abs(t.x), .08))
+        t.paint('#e9cfa0', t.soft(.07 - np.abs(t.x), .03) * .8 * (t.y < .70)).raise_(.004, t.soft(.10 - np.abs(t.x), .08))
     return fn
+
+
+def cling(parts, points):
+    """The weights of the nearest skin: what stands on the hide moves with it."""
+    from mathutils.kdtree import KDTree
+    names = sorted({n for g in parts for n in g.w[1]})
+    v, w = np.vstack([g.v for g in parts]), np.vstack([np.stack([g.w[2][:, g.w[1].index(n)] if n in g.w[1] else np.zeros(len(g.v)) for n in names], 1) for g in parts])
+    kd = KDTree(len(v))
+    for i, p in enumerate(v):
+        kd.insert(p, i)
+    kd.balance()
+    W = np.array([np.mean([w[k] for _, k, _ in kd.find_n(p, 8)], 0) for p in points])
+    W[W < np.sort(W, 1)[:, [-min(4, W.shape[1])]]] = 0
+    return ('fixed', names, W / W.sum(1, keepdims=True))
 
 
 def sheet(body, foot, top, thick=.05, rows=9, rib=.0, every=.15, mat='skin'):

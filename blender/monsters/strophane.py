@@ -54,7 +54,7 @@ m.spine(neck, 14, 0, LN, name='n')
 m.along(sweep(neck, shape, -.05, LN, 76, 22, tail=.10).brush(skin(lambda s: shape(np.atleast_1d(s)), LN, turns=0, phase=PI, half=1.1, every=0.3, around=6)), 'n')
 P, F = neck.at(0.)
 F0 = np.array(F)
-m.put_head(P, F, 'body', K, horns=1.05, pale=True)
+m.put_head(P, F, 'body', K, horns=1.05, pale=True, crest='ribbon')
 pair_fins(m, neck, .46, .92, .15, spine='n', name='fin')
 
 j2 = PER * .56                                                  # the tail leaves near the bottom

@@ -427,21 +427,22 @@ def berry_half(t, u, v, r):
 
 
 def limbs(m, hip, foot, shoulder, elbow, wrist, arm=(.1, .085, .08), leg=(.13, .1, .09), hand=.13, shoe=.16, knee=-.05, n=6,
-          lo=.1, hi=1.2, root=.06, glove=None):
+          lo=.1, hi=1.2, root=.06, glove=None, coat=None, sole=None, ridge=.2, turns=70):
+    """coat: a matt painter for arms and legs in place of the cream (wafer, dough); ridge, turns: the section of the rope."""
     arm, leg = (arm[0], arm[1], min(arm[2], hand * .56)), (leg[0], leg[1], min(leg[2], shoe * .60))      # they end inside glove and boot
     mid = ((hip[0] + foot[0]) / 2, knee, (hip[1] + foot[1]) / 2)
     paint = cream(lo, hi, n)
     a = rope([(shoulder[0] - root, 0, shoulder[1]), (shoulder[0], 0, shoulder[1]), (elbow[0], .03, elbow[1]), (wrist[0], 0, wrist[1])],
-             [arm[0] * .7, arm[0], arm[1], arm[2]], n)
-    m.add(whip(a, paint), bones=['arm1.L', 'arm2.L'], power=6, mirror=True)
-    l = rope([(hip[0], 0, hip[1] + .05), (hip[0], 0, hip[1]), mid, (foot[0], 0, foot[1])], [leg[0] * .6, leg[0], leg[1], leg[2]], n)
-    m.add(whip(l, paint), bones=['leg1.L', 'leg2.L'], power=6, mirror=True)
+             [arm[0] * .7, arm[0], arm[1], arm[2]], n, ridge, turns)
+    m.add(dough(a, coat) if coat else whip(a, paint), bones=['arm1.L', 'arm2.L'], power=6, mirror=True)
+    l = rope([(hip[0], 0, hip[1] + .05), (hip[0], 0, hip[1]), mid, (foot[0], 0, foot[1])], [leg[0] * .6, leg[0], leg[1], leg[2]], n, ridge, turns)
+    m.add(dough(l, coat) if coat else whip(l, paint), bones=['leg1.L', 'leg2.L'], power=6, mirror=True)
     d = np.subtract(wrist, elbow)
     cuff = border(arm[2] * 1.02, arm[2] * .60, 9)
     d = d / np.linalg.norm(d)
     m.add(whip(cuff, bordered(9)).aim((wrist[0] - d[0] * hand * .5, 0, wrist[1] - d[1] * hand * .5), (d[0], 0, d[1]), (0, 0, 1)), 'arm2.L', mirror=True)
     m.add(whip(fist(hand), glove or marzipan()).aim((wrist[0], 0, wrist[1]), (d[0], 0, d[1]), (0, 0, 1)), 'hand.L', mirror=True)
-    m.add(dough(boot(shoe), cookie()).move(foot[0], 0, foot[1]), 'foot.L', mirror=True)
+    m.add(dough(boot(shoe), sole or cookie()).move(foot[0], 0, foot[1]), 'foot.L', mirror=True)
 
 
 def grip(wrist, elbow, hand):
@@ -760,3 +761,12 @@ def kiss(R=.2, h=.4, n=7, twist=150, lean=(0, 0)):
     g = tube([(0, 0, -.02), (0, 0, h * .10), (x * .06, y * .06, h * .30), (x * .25, y * .25, h * .55), (x * .55, y * .55, h * .78), (x, y, h)],
              [R * .80, R, R * .88, R * .52, R * .24, 0], res=4, cap='flat', section=star(n, .30, 5), twist=twist, sharp=180)
     return g
+
+
+def twisted(n=2):
+    """Dough twisted and fried: gold ridges, dark valleys, a dust of sugar on top. For ropes with few, deep ridges."""
+    def fn(t):
+        v = .5 - .5 * np.cos(n * np.arctan2(t.y, t.x))
+        t.paint(t.ramp(t.n[:, 2], [(-1, '#9c5420'), (0, '#d08a3c'), (1, '#f0b866')]))
+        t.shade(.6, smoothstep(v, .5, 1), '#7a3420').light(.5, smoothstep(v, .35, 0) * smoothstep(t.n[:, 2], -.2, .7), '#fff3dd').shade(.4, t.hollow, WINE)
+    return fn

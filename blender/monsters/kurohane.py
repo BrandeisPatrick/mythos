@@ -189,7 +189,7 @@ def pose(p, staff, along, left=None, lpole=BL, k=.42, up=0, sweep=0, palm=(1, -.
 def ready(b=0.0):
     p = m.stand(1, 6, 1.25, -4, .5)
     p['chest'] = (p['chest'][0] - 2 - 1.5 * b, *p['chest'][1:]); p['head'] = (6 - 2 * b, *p['head'][1:])
-    return pose(p, A(-.62, -.36, 1.20), (-.08, -.04, 1), A(.06, -.46, 1.55 + .012 * b), k=.84 + .05 * b, up=9 + 2 * b, sweep=-2, lrot=1)
+    return pose(p, A(-.62, -.36, 1.20), (-.08, -.04, 1), A(.06, -.46, 1.55 + .012 * b), k=.84 + .05 * b, up=17 + 2 * b, sweep=-2, lrot=1)
 
 
 m.stance(ready())
