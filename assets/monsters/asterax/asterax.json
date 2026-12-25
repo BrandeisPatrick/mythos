@@ -14,22 +14,22 @@
   "lore": "They built him a house with nine hundred corners so that he would never find the door. He found it on the first evening, looked out, did not think much of the world, and went back in to sharpen something.",
   "model": "asterax.glb",
   "art": "asterax_art.png",
-  "tris": 49757,
+  "tris": 35186,
   "bones": 58,
   "size": [
-    1.32,
-    1.36,
-    2.71
+    2.02,
+    1.39,
+    2.69
   ],
   "min": [
-    -0.72,
-    -1.04,
-    -0.01
+    -1.35,
+    -0.91,
+    -0.0
   ],
   "max": [
-    0.6,
-    0.32,
-    2.7
+    0.67,
+    0.49,
+    2.69
   ],
   "clips": {
     "idle": {

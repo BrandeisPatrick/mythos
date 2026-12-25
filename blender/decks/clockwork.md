@@ -4,7 +4,7 @@
 
 ## Building rule
 1. **The case is the trunk**, one big calm form, built like the real clock (chalet, alarm drum, long case, pocket watch, hourglass, tower).
-2. **The dial looks at the camera.** Tilted up, or laid on a roof or a back, so that both cameras of the table (pitch 58) read it. White enamel, minute ring, our own numerals, engine-turned middle.
+2. **The dial looks at the camera.** Tilted up, or laid on a roof or a back, so that both cameras of the table (pitch 58) read it. White enamel, minute ring, our own hour marks, engine-turned middle.
 3. **Two to five wheels, big, and they mesh.** `Clock.mesh` sets the second wheel tooth into gap and lets it run the other way at the right speed.
 4. **A winding key** sticks in every back. It is what wakes the monster.
 5. Grain, roof tiles, engine-turning, trims, corner stones, moons are painted.
@@ -16,7 +16,7 @@
 Walnut `#a35f38` and midnight blue enamel `#22397f` together 60 % (one of them leads), brass `#e0ab48` and copper `#c8744e` 30 %, white enamel `#fbf5e8` with blue steel `#2c59cf` 10 %.
 
 ## Numerals and sign
-Numerals of our own: a stroke is one, a peak is five, a lozenge is ten. **Sign:** the anchor of an escapement over one round wheel tooth, painted on every dial below the axle, and large on the flank of the case.
+Hour marks of our own: a large lozenge for every quarter (twelve has a stroke on each side), one or two strokes for the hours since. No numerals, so nothing stands on its head. **Sign:** the anchor of an escapement over one round wheel tooth, painted on every dial below the axle, and large on the flank of the case.
 
 ## Eyes
 A lamp behind amber glass in a brass ring; the pupil is a small clock hand.
@@ -40,7 +40,7 @@ Small 1.6 to 1.9 m: one case, one job. Medium 2.2 to 2.6 m: a second big form (b
 | medium 5 | **clepsamir** Clepsamir, Serpent of the Last Grain | Hourglass: two bulbs, narrow neck, turned end plates; mainspring: a blue steel spiral | coil with a glass that rears up | caster | fusilex |
 | medium 6 | **tintamar** Tintamar, Boar of the First Bell | Twin-bell alarm: drum, two bells, hammer, key behind | round drum on four legs with two bells, tusks | charge | pistonne |
 | boss 7 | **chronomarch** Chronomarch, the Engine That Thinks (same card) | Astronomical clock: rings within rings, zodiac hand, train of wheels | broad ape on its knuckles, a great dial on the back | crusher | himself |
-| boss 8 | **campanorex** Campanorex, the Tower That Took Wing | Tower clock: square case, lit dial on two sides, slate roof, open belfry, bell | dragon with raised fans of toothed segments, moon phases on them | caster | boilerheart |
+| boss 8 | **campanorex** Campanorex, the Tower That Took Wing | Tower clock: square case, lit dial on two sides, slate roof, open belfry, bell | dragon with raised fans of toothed segments, one great moon on each | caster | boilerheart |
 
 Zeppelord (an airship captain) has no successor and leaves the deck.
 

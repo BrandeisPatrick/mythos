@@ -13,7 +13,7 @@
   "range": "melee",
   "model": "gravelope.glb",
   "art": "gravelope_art.png",
-  "tris": 27866,
+  "tris": 28970,
   "bones": 58,
   "size": [
     2.38,
@@ -53,5 +53,12 @@
       "loop": false
     }
   },
-  "_warn": []
+  "_warn": [
+    "fx part on bone ['jet_a']: it will be visible all the time",
+    "fx part on bone ['jet_a']: it will be visible all the time",
+    "fx part on bone ['jet_a']: it will be visible all the time",
+    "fx part on bone ['jet_b']: it will be visible all the time",
+    "fx part on bone ['jet_b']: it will be visible all the time",
+    "fx part on bone ['jet_b']: it will be visible all the time"
+  ]
 }

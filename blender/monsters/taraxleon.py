@@ -44,7 +44,7 @@ for q in (1, -1):
     for y in (.74, -.44):
         x = .27 if y > 0 else .29
         parts += [tube([(q * x, y + .05, .09), (q * x, y - .16, .085)], [.105, .100], 14, 3)]
-        parts += [ball((.055, .085, .062), 12, 8).move(q * x + o, y - .22, .062) for o in (-.075, 0, .075)]
+        parts += [tube([(q * x + o, y - .08, .085), (q * x + o * 1.5, y - .23, .088), (q * x + o * 1.9, y - .37, .012)], [.060, .056, .010], 10, 4) for o in (-.075, 0, .075)]      # claws of root
     parts += [big(ball((.080, .035, .080), 12, 8).rot(-14, 0, 0).move(q * .185, -.86, 1.69))]
 EX, EZ, EW, EH = .108 * HS, HC_[2] + .045 * HS, .125 * HS, .056 * HS
 
@@ -62,7 +62,7 @@ def bodyart(t):
     t.shade(.22, smoothstep(np.abs(((a * 9 / (2 * pi)) % 1) - .5), .3, .5) * leg * (t.wz > .16), G0)
     for z in (.20,):
         t.paint(PALE2, t.band(t.wz, z, .024, .004)).raise_(.008, t.band(t.wz, z, .05, .015))
-    t.paint('#6e4a2c', smoothstep(-t.wz, -.15, -.02) * .7)
+    t.paint(t.ramp(t.wz, [(0, BARK1), (.12, '#9a7a4a')]), smoothstep(-t.wz, -.17, -.12))
     chestleaf(t, 1.26, .84, .30, col=PALE, vein='#4a8a34', k=.95)
     sign(t, np.arctan2(t.wx, -(t.wz - 1.12)), t.wy + .30, .42, ((t.wy < .2) & (t.wz > 1.12)) * 1., wide=.60)
     # the face: a pale muzzle, a dark nose, the line of the mouth
@@ -91,7 +91,7 @@ for q in (1, -1):
         m.add(big(g), 'jaw' if k else 'head')
 
 # ---- the mane: the clock of seeds
-MC, MR = A_(0, -.60, 1.54), .50
+MC, MR = A_(0, -.60, 1.54), .43
 NP = 64
 i_ = np.arange(NP) + .5
 ph_, th_ = np.arccos(1 - 2 * i_ / NP), pi * (1 + 5 ** .5) * i_
@@ -122,38 +122,39 @@ g = ball((MR, MR * .58, MR), 40, 26).move(*MC).paint('#ffffff').use('cloth').sur
 m.add(g.brush(clock), 'mane')
 
 
-def tuft(o, d, L, R):
-    """One seed that stands out of the clock: a stalk and a shallow star of white hair, in one piece."""
-    d = unit(d); s = unit(np.cross(d, A_(.1, .3, 1.))); u = np.cross(s, d)
-    n = 16
-    a = np.linspace(0, 2 * pi, n, endpoint=False)
-    rings = []
-    c = lambda r, z, st=0.: o + d * z + np.outer(np.cos(a) * r * (1 - st * (np.arange(n) % 2)), s) + np.outer(np.sin(a) * r * (1 - st * (np.arange(n) % 2)), u)
-    for r, z, st in ((.012, 0, 0), (.010, L * .8, 0), (R * .5, L * .90, .1), (R, L, .42), (R * .5, L * .93, .1), (.004, L * .86, 0)):
-        rings.append(c(r, z, st))
-    from forge import _stitch
-    g = _stitch(rings, True, 180)
-    g.col[:, :3] = mix('#e4e6cc', '#ffffff', smoothstep(np.linalg.norm(np.cross(g.v - o, d), axis=1), 0, R))
-    return g.use('cloth')
+def para(o, d, L, R, nrm, spokes=15):
+    """One ripe seed: a thin stalk and a star of fine hair, see-through between the rays; no ink line runs round it."""
+    d, w = unit(d), unit(nrm)
+    st = tube([o, o + d * L * .5, o + d * L], [.010, .008, .007], 6, 2).paint('#e9e4c4').use('fx')
+    st.col[:, 3] = 1.
+    s_ = unit(np.cross(w, A_(.1, .3, 1.))); u = np.cross(s_, w)
+    n = spokes * 2
+    an = np.linspace(0, 2 * pi, n, endpoint=False)
+    c = o + d * L
+    v, col = [c - w * R * .25], [[1, 1, .96, 1]]
+    for k, al in ((.55, .9), (1., .75)):
+        for i, x in enumerate(an):
+            on = i % 2 == 0
+            v.append(c + (s_ * cos(x) + u * sin(x)) * R * k * (1 if on else .90) + w * R * .25 * (k - 1))
+            col.append([1, 1, 1, al if on else .16])
+    f = [(0, 1 + i, 1 + (i + 1) % n) for i in range(n)] + [(1 + i, 1 + n + i, 1 + n + (i + 1) % n, 1 + (i + 1) % n) for i in range(n)]
+    return st, Geo(np.array(v), f, np.array(col), mat='fx', sharp=180)
 
 
-def fanart(L, W):
-    """Half a star of hair: white rays run from the claw to a feathered rim."""
-    def fn(t):
-        q, a = t.z / L, np.arctan2(t.x, t.z + .10)
-        t.paint(t.ramp(q, [(0, '#9fb878'), (.35, '#dfe6c8'), (.8, '#fbfbee')]))
-        k = np.abs(((a * 9.5) % 1) - .5) * 2
-        t.paint('#ffffff', 1 - smoothstep(k, .25, .45)).shade(.30, smoothstep(k, .55, 1) * smoothstep(-q, -1, -.5), '#7f9c5a').raise_(.006, 1 - smoothstep(k, .2, .7))
-        t.paint('#9a6a34', smoothstep(-q, -.16, -.10))
-    return fn
+TU = []
+for ring_, n_, L_, R_, y_, lean in ((0, 12, .22, .150, -.34, -1.), (1, 13, .36, .170, .16, -.35), (2, 9, .20, .150, 1.05, .9)):
+    for i in range(n_):
+        a = 2 * pi * (i + .5 * (ring_ % 2)) / n_
+        d = unit(A_(sin(a), y_, cos(a)))
+        o = MC + d * [MR * .97, MR * .57, MR * .97]
+        if d[2] < -.72 and ring_ != 1:
+            continue
+        b = m.bone(f'tuft{ring_}_{i}', o, o + d * .15, 'mane')
+        TU.append((b, d))
+        for g in para(o, d, L_, R_, unit(d * .75 + A_(0, lean, 0))):
+            m.add(g, b)
 
-
-FAN = lambda t: (.16 + .84 * smoothstep(t, .05, .80)) * np.sqrt(np.maximum(1 - (np.maximum(t - .80, 0) / .20) ** 2, 0))
-MX = unit(A_(0, -1, .10))
-TU = [(b, None) for b in bloom(m, A, MC + A_(0, .02, 0), MX, 13, 14, .36, .30, fanart(.36, .30), 'tufa', 'mane', FAN, cup=1.2, bend=8, r0=.40, shut=64, lag=8, dn=8, dk=7, phase=.5)]
-TU += [(b, None) for b in bloom(m, A, MC + A_(0, .10, 0), MX, 13, -6, .44, .32, fanart(.44, .32), 'tufb', 'mane', FAN, cup=1.2, bend=-16, r0=.38, shut=84, lag=8, dn=8, dk=7)]
-
-# ---- leaves with teeth: two over the shoulders, two along the flanks
+# ---- leaves with teeth: one great one along each flank
 SAW = lambda t: np.interp(t, [0, .10, .22, .225, .37, .375, .52, .525, .66, .665, .80, 1.0], [.10, .16, .52, .24, .70, .32, .92, .40, 1.0, .46, .72, .0])
 
 
@@ -177,13 +178,9 @@ def tooth_leaf(P, nrm, W, bones):
 
 
 for q, n in LEG:
-    P = [A_(q * .08, -.36, 1.46), A_(q * .24, -.20, 1.46), A_(q * .37, -.04, 1.26), A_(q * .42, .14, .94)]
-    c = m.chain(f'shl{n}', [P[0], (P[1] + P[2]) / 2, P[3]], 'chest')
-    tooth_leaf(P, UP + A_(q * .4, 0, 0), .50, c)
-    A.follow(c, .4, 2.5, 2, 'y', phase=q)
-    P = [A_(q * .06, .02, 1.33), A_(q * .15, .36, 1.31), A_(q * .27, .76, 1.24), A_(q * .33, 1.08, .92)]
+    P = [A_(q * .05, -.22, 1.45), A_(q * .20, .20, 1.40), A_(q * .36, .66, 1.27), A_(q * .46, 1.10, .84)]
     c = m.chain(f'flk{n}', [P[0], (P[1] + P[2]) / 2, P[3]], 'hips')
-    tooth_leaf(P, UP + A_(q * .5, 0, 0), .46, c)
+    tooth_leaf(P, UP + A_(q * .6, 0, 0), .74, c)
     A.follow(c, .3, 2.5, 1.5, 'y', phase=q + 1)
 
 # ---- the tail and its flower
@@ -210,7 +207,8 @@ SEED = []
 for i in range(14):
     a = 2.39996 * i
     b = fxbone(m, f'fx_seed{i}', MC)
-    m.add(tuft(MC - UP * .14, UP + A_(cos(a), sin(a), 0) * .35, .28, .17), b)
+    for g in para(MC - UP * .14, UP + A_(cos(a), sin(a), 0) * .35, .28, .19, UP + A_(0, -.8, .1)):
+        m.add(g, b)
     SEED.append((b, unit(A_(cos(a), -.2, sin(a) * .8 + .35)), i))
 fxbone(m, 'fx_hit', HITP); m.add(fxring(.95, .15, '#fffbe6', '#cfe69a', .75).rot(90, 0, 0).move(*HITP), 'fx_hit')
 fxbone(m, 'fx_wall', (0, .1, .03)); m.add(fxring(1.45, .16, '#fffbe6', '#cfe69a', .7).move(0, .1, .03), 'fx_wall')
@@ -228,7 +226,10 @@ def drift(K, f0, at, far, long=30, wind=(0, -.6, .2)):
 TF = lambda k: {f'*{b}': (k, k, k) for b, _ in TU}
 S0 = {'foot.L': (.28, .86, .14), 'foot.R': (-.28, .62, .14), 'foot.fL': (.27, -.60, .14), 'foot.fR': (-.29, -.34, .14)}
 A.ready = {'@hips': (0, 0, -.05), 'hips': (2, 0, 4), 'chest': (-3, 0, -5), 'neck': (-4, 0, -4), 'head': (8, 0, -6), 'jaw': (0, 0, 0), 'knee.L': (.3, -1, 0), 'knee.R': (-.3, -1, 0), 'knee.fL': (.3, 1, 0), 'knee.fR': (-.3, 1, 0), '*mane': (1, 1, 1)} | S0 | TF(1.)
-A.play('idle', 100, {25: {'chest': (-4, 0, -3), '*mane': (1.02, 1.02, 1.02)}, 50: {'@hips': (0, 0, -.075), 'neck': (-6, 0, 2), 'head': (6, 3, 8), 'chest': (-1, 0, -4)}, 75: {'*mane': (1.02, 1.02, 1.02), 'neck': (-2, 0, 4)}}, loop=True, blink=(34, 80), step=4)
+K = {}
+for (b, d, i), f in ((SEED[1], 10), (SEED[4], 46)):                           # now and then one lets go
+    show(K, b, (f, .5, d * .5), (f + 14, .9, d * .8 + UP * .15, (15, 0, 40)), (f + 30, .85, d * 1.1 + UP * .32 + A_(.1, .2, 0), (-10, 0, 90)), (f + 44, .02, d * 1.35 + UP * .45 + A_(.2, .45, 0), (15, 0, 130)))
+A.play('idle', 100, {25: {'chest': (-4, 0, -3), '*mane': (1.02, 1.02, 1.02)}, 50: {'@hips': (0, 0, -.075), 'neck': (-6, 0, 2), 'head': (6, 3, 8), 'chest': (-1, 0, -4)}, 75: {'*mane': (1.02, 1.02, 1.02), 'neck': (-2, 0, 4)}}, loop=True, blink=(34, 80), step=4, fxkeys=K)
 HIT = 27
 low = {'@hips': (0, .22, -.20), 'hips': (6, 0, 0), 'chest': (10, 0, 0), 'neck': (4, 0, 0), 'head': (-14, 0, 0), '*mane': (1.06, 1.06, 1.06)}
 leap = {'@hips': (0, -.62, .42), 'hips': (-20, 0, 0), 'chest': (-10, 0, 0), 'neck': (4, 0, 0), 'head': (18, 0, 0), 'jaw': (26, 0, 0), 'foot.L': (.28, .52, .40), 'foot.R': (-.28, .40, .34), 'foot.fL': (.32, -1.45, 1.42), 'foot.fR': (-.32, -1.30, 1.24)}
@@ -237,7 +238,7 @@ K = {}
 drift(K, HIT - 1, (0, -1.3, .1), 1.9, 34)
 show(K, 'fx_hit', (HIT, .2), (HIT + 6, 1.0), (HIT + 14, 1.35), (HIT + 18, .02))
 A.play('attack', 72, {11: low, 16: low, 22: leap, HIT: hitp, 38: hitp | {'jaw': (28, 0, 0)}, 50: {'@hips': (0, -.55, .10), 'foot.L': (.28, .30, .34), 'foot.R': (-.28, -.10, .14), 'foot.fL': (.27, -1.20, .34), 'foot.fR': (-.29, -1.30, .14), '*mane': (.92, .92, .92)} | TF(.15), 61: {'*mane': (1, 1, 1)} | TF(.75)}, hit=HIT, fxkeys=K)
-g_ = {'@hips': (0, .10, -.30), 'hips': (2, 0, 0), 'chest': (8, 0, 0), 'neck': (26, 0, 0), 'head': (24, 0, 0), '*mane': (1.22, 1.22, 1.22), 'foot.L': (.32, .74, .14), 'foot.R': (-.32, .70, .14), 'foot.fL': (.26, -.62, .14), 'foot.fR': (-.26, -.58, .14), '%yel': (1, 0, 0), '%tufa': (.75, 0, 0), '%tufb': (.75, 0, 0)} | TF(1.)
+g_ = {'@hips': (0, .10, -.30), 'hips': (2, 0, 0), 'chest': (8, 0, 0), 'neck': (26, 0, 0), 'head': (24, 0, 0), '*mane': (1.22, 1.22, 1.22), 'foot.L': (.32, .74, .14), 'foot.R': (-.32, .70, .14), 'foot.fL': (.26, -.62, .14), 'foot.fR': (-.26, -.58, .14), '%yel': (1, 0, 0)} | TF(.8)
 K = {}
 show(K, 'fx_wall', (8, .4), (17, 1.0), (30, .94), (46, 1.0), (55, .02))
 ring_up(K, RING, 5, 15, 55, 1.2)
@@ -245,8 +246,8 @@ A.play('defend', 64, {12: g_, 20: g_ | {'@hips': (0, .19, -.32)}, 46: g_}, guard
 K = {}
 ring_up(K, RING, 0, 11, 44, 1.25, 40)
 drift(K, 34, (0, 0, .3), .95, 28, (.3, .3, .3))
-bud = {'*root': .46, 'root': (0, 0, -80), '@hips': (0, 0, -.52), 'hips': (0, 0, 0), 'chest': (14, 0, 0), 'neck': (30, 0, 0), 'head': (30, 0, 0), '*mane': (.42, .42, .42), 'foot.L': (.30, .60, .14), 'foot.R': (-.30, .60, .14), 'foot.fL': (.24, -.50, .14), 'foot.fR': (-.24, -.50, .14), '%yel': (1.1, 0, 0), '%tufa': (1, 0, 0), '%tufb': (1, 0, 0)} | TF(.6)
+bud = {'*root': .46, 'root': (0, 0, -80), '@hips': (0, 0, -.52), 'hips': (0, 0, 0), 'chest': (14, 0, 0), 'neck': (30, 0, 0), 'head': (30, 0, 0), '*mane': (.42, .42, .42), 'foot.L': (.30, .60, .14), 'foot.R': (-.30, .60, .14), 'foot.fL': (.24, -.50, .14), 'foot.fR': (-.24, -.50, .14), '%yel': (1.1, 0, 0)} | TF(.35)
 roar = {'*root': 1., 'hips': (-4, 0, 0), 'chest': (-10, 0, 0), 'neck': (-14, 0, 0), 'head': (-6, 0, 0), 'jaw': (32, 0, 0)}
-A.play('summon', 66, {0: bud, 8: bud | {'*root': .52}, 26: bud | {'*root': 1.02, 'root': (0, 0, 0), '@hips': (0, 0, -.36)}, 38: roar | {'*mane': (1.10, 1.10, 1.10), '%tufa': (-.12, 0, 0), '%tufb': (-.12, 0, 0)}, 49: roar | {'jaw': (26, 0, 0)}, 66: {'*root': 1.}}, fxkeys=K)
+A.play('summon', 66, {0: bud, 8: bud | {'*root': .52}, 26: bud | {'*root': 1.02, 'root': (0, 0, 0), '@hips': (0, 0, -.36)}, 38: roar | {'*mane': (1.10, 1.10, 1.10)} | TF(1.08), 49: roar | {'jaw': (26, 0, 0)}, 66: {'*root': 1.}}, fxkeys=K)
 if __name__ == '__main__':
-    m.finish(soft=0, card=dict(clip='attack', frame=22, yaw=38, pitch=2, zoom=1.35), ao_tint='#2a4a2a', ao=.4)
+    m.finish(soft=0, card=dict(clip='attack', frame=22, yaw=38, pitch=2, zoom=1.02), ao_tint='#2a4a2a', ao=.4)

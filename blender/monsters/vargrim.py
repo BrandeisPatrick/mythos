@@ -66,15 +66,17 @@ def flow(t):
     return np.arctan2(t.wx, t.wz - 1.25) * .30, -t.wy - .30 * t.wz
 
 
+DK = ('#12263a', '#1f3f5e', '#34648c')                                     # the dark saddle; everything before the collar is pale
+
+
 def wolf(t):
-    up = t.n[:, 2] + .10 * t.noise(.30, 1, 2)
-    z = t.wz
-    t.paint(t.ramp(z + .30 * up, [(.10, ICE3), (.45, ICE2), (.95, ICE2), (1.25, ICE1), (1.62, ICE0), (1.95, '#1b3048')]))
-    ys = t.wy
-    sad = smoothstep(up, .25, .75) * smoothstep(np.abs(ys + .0), 1.4, .9)
-    t.paint('#2b3d4b', sad * .75)                                         # the dark saddle of a grey wolf
-    t.paint(BR2, smoothstep(np.abs(up - .28), .30, .05) * smoothstep(z, 1.05, 1.25) * smoothstep(np.abs(ys - .2), 1.0, .5) * .38)      # a warm seam between back and flank
-    t.paint(ICE4, smoothstep(-t.n[:, 1], .55, .9) * smoothstep(z, 1.0, 1.25) * .8 * (ys < -.5) + smoothstep(-t.n[:, 2], .35, .8) * .7)            # pale breast and belly
+    """Three fields that can be told apart from the table: pale front and legs, dark saddle, iron band."""
+    up = t.n[:, 2]
+    z, ys = t.wz, t.wy
+    t.paint(t.ramp(z, [(.0, ICE2), (.45, ICE3), (1.0, ICE3), (1.5, ICE4)]))
+    sad = smoothstep(z + .16 * up - .10 * smoothstep(ys, .3, .8), 1.10, 1.24) * smoothstep(ys, -.46, -.34)
+    t.paint(t.ramp(z, [(1.0, DK[2]), (1.35, DK[1]), (1.7, DK[0])]), sad)
+    t.paint(ICE4, smoothstep(-t.n[:, 2], .35, .8) * .7)
     u, v = flow(t)
     calm = np.clip(.38 + .62 * smoothstep(np.abs(ys - .10), .25, .55), 0, 1)
     coat(t, u, v, .12, 2.6, calm)
@@ -86,7 +88,6 @@ def wolf(t):
 def leg_(t):
     z = t.wz
     wolf(t)
-    t.paint(BR2, smoothstep(t.n[:, 1], .2, .8) * smoothstep(z, .22, .45) * smoothstep(z, 1.0, .8) * .5)       # rust along the back of the leg
     toe = (z < .13)
     for f in 'fh':
         k = smoothstep(PAW[f][1] - .235 + .026 * np.abs(np.abs(np.abs(t.wx) - PAW[f][0]) / .073) - t.wy, 0, .012) * (np.abs(t.wy - PAW[f][1]) < .34)
@@ -116,11 +117,10 @@ HS = Skin(skull)
 def face(t):
     x, y, z = np.abs(t.wx), t.wy, t.wz
     up = t.n[:, 2]
-    t.paint(t.ramp(up + (z - 1.74) * 3.0, [(-.9, ICE4), (-.1, ICE3), (.45, '#7f9bad'), (1.0, ICE0)]))
-    t.paint('#2b3d4b', smoothstep(x, .055, .025) * smoothstep(up, .3, .7) * .9)                  # dark bridge of the nose
+    t.paint(t.ramp(up + (z - 1.74) * 3.0, [(-.9, ICE4), (.2, ICE4), (.6, ICE2), (1.0, ICE1)]))
+    t.paint(DK[1], smoothstep(x, .055, .025) * smoothstep(up, .3, .7) * .9)                  # dark bridge of the nose
     k = np.hypot((y + 1.445) / .080, (z - 1.787 + (y + 1.47) * .35) / .034)
     t.paint(IR0, smoothstep(k, 1.35, 1.0) * smoothstep(x, .05, .08))      # eyes in dark sockets
-    t.paint(BR2, smoothstep(y, -1.30, -1.18) * smoothstep(up, .1, .6) * .5)
     lip = smoothstep(z, 1.678, 1.668) * smoothstep(y, -1.40, -1.46) * smoothstep(x, .13, .11)
     t.paint(IR0, lip)
     coat(t, np.arctan2(t.wx, t.wz - 1.72) * .16, -y, .050, 2.3, smoothstep(y, -1.48, -1.30) * .8, seed=4)
@@ -258,10 +258,10 @@ for y in np.linspace(.05, .55, 3):                                        # bell
 
 
 def warm(t):
-    return [(smoothstep(t.wy, .50, .7) * smoothstep(t.wz, 1.35, 1.2) * .55, (BR1, BR2, BR3)), (smoothstep(-t.wy, .55, .8) * smoothstep(t.wz, 1.45, 1.2), (ICE2, ICE3, ICE4)), (smoothstep(t.wz, 1.52, 1.75) * .65, ('#1d2b36', ICE0, ICE2))]
+    return [(smoothstep(t.wy, -.12, -.02) * smoothstep(t.wz, 1.02, 1.12), DK)]
 
 
-m.add(dens(locks(L).brush(fur(ICE0, ICE2, ICE4, region=warm)), .6), bones=TRUNK, power=5)
+m.add(dens(locks(L).brush(fur(ICE2, ICE3, ICE4, region=warm, vary=.08)), .6), bones=TRUNK, power=5)
 m.add(locks(H).brush(fur(ICE1, ICE3, ICE4)), 'head')
 C = spline(TA, 8)
 tq = np.linspace(0, 1, len(C))
@@ -275,7 +275,7 @@ for i in range(16):
     d0 = s1 * cos(a) + s2 * sin(a)
     r = np.interp(k, [0, .5, 1], [.07, .095, .05])
     TL.append(dict(p=C[j] + d0 * r * .8, n=d0, d=unit(T + d0 * .12), l=.56 - .08 * k, w=.34 - .06 * k, lift=.12, curl=.10, side=rnd.uniform(-.1, .1)))
-m.add(dens(locks(TL).brush(fur('#22323f', ICE1, ICE3, region=lambda t: [(smoothstep(t.wy, 1.45, 1.75), (IR0, IR1, IR2)), (smoothstep(t.wz, 1.15, .9) * smoothstep(t.wy, 1.5, 1.3) * .6, (BR1, BR2, BR3))])), .6), bones=TAIL, power=5)
+m.add(dens(locks(TL).brush(fur(DK[0], DK[1], DK[2], vary=.08, region=lambda t: [(smoothstep(t.wy, 1.46, 1.64), (ICE2, ICE3, ICE4))])), .6), bones=TAIL, power=5)
 
 # ================================================================ stance
 m.aim = 35000
@@ -288,7 +288,7 @@ X = effects(m, hit=(0, -4.05, .95), ward=(0, -2.05, 1.25), R=1.15, mouth=(0, -1.
 
 def ps(body=(0, 0, 0), at=(0, 0, 0), chest=(0, 0, 0), loin=(0, 0, 0), neck=(0, 0, 0), neck2=None, head=(0, 0, 0), jaw=0, ear=0, tail=(0, 0, 0)):
     """One moment of the whole wolf, on top of the way he stands. ear > 0 lays the ears back."""
-    k = {'body': dict(rot=body, loc=at), 'chest': chest, 'loin': loin, 'neck1': neck, 'neck2': neck2 or tuple(.5 * x for x in neck), 'head': head, 'jaw': (jaw, 0, 0)}
+    k = {'body': dict(rot=body, loc=at), 'chest': chest, 'loin': loin, 'neck1': neck, 'neck2': neck2 or tuple(.5 * x for x in neck), 'head': dict(rot=head, scale=1.25), 'jaw': (jaw, 0, 0)}
     for q, n_ in SIDES:
         k['ear' + n_] = (-ear, 0, 0)
     for i, b in enumerate(TAIL):

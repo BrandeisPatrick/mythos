@@ -363,6 +363,7 @@ def lift_ring(R, H, blades=7, seg=30):
         w = np.abs(((a / (2 * math.pi) * blades + r * .55) % 1) - .5) * 2
         light(t, np.clip(1.25 - w * 1.1, 0, 1) * smoothstep(r, .15, .4) * .8 + .1)
         t.paint('#0b2a36', smoothstep(w, .72, .86) * smoothstep(r, .24, .30))
+        t.shade(.62, t.soft(-t.n[:, 2] - .15, .1), '#0a4a78')                    # dimmer from below
         t.paint(BLACK, t.soft(.26 - r, .02)); t.paint(LIME, t.soft(.13 - r, .02))
     d = lathe([(0, H * .12), (r0 * .25, H * .10), (r0 * 1.02, 0), (r0 * 1.02, -H * .06), (0, -H * .10)], 22, 1, 180)
     return g, shell, d, fan
@@ -747,14 +748,14 @@ class Car(Monster):
         d = A(*d); d /= np.linalg.norm(d)
         a, r = s.at(p), s.Rot @ d
         b = s.bone('jet_' + tag, a, a + r * L, bone or 'hips')
-        g = lathe([(w, 0), (w * 1.12, L * .16), (w * .96, L * .42), (w * .66, L * .70), (w * .30, L * .92), (0, L)], 18, 2, 180)
-
-        def fn(t):
-            light(t, 1 - np.clip(t.z / L, 0, 1) ** .8)
-        g.brush(fn).use('glow:' + CYAN)
-        g.p0 = g.v.copy()
-        g.aim(a, r)
-        s.add(g, b)
+        L *= 1.35                                                             # three veils one in the other: a pale core, soft at the rim, clear at the end
+        for r1, l1, c0, c1, al in ((1.25, 1., '#4fd8ee', CYAN0, .22), (.92, .80, CYAN, '#4fd8ee', .34), (.55, .58, '#ffffff', CYAN, .75)):
+            g = lathe([(w * r1 * r, L * l1 * z) for r, z in ((.86, 0), (1, .10), (.98, .28), (.80, .55), (.45, .82), (.0, 1.))], 16, 2, 180)
+            k = np.clip(g.v[:, 2] / (L * l1), 0, 1)
+            g.col[:, :3] = mix(c0, c1, k)
+            g.col[:, 3] = al * (1 - smoothstep(k, .25, 1.))
+            g.f = [q for q in g.f if min(g.v[q_, 2] for q_ in q) > 1e-6 or max(g.v[q_, 2] for q_ in q) > 1e-6]
+            s.add(g.use('fx').aim(a, r), b)
         return b
 
     # ---- driving
@@ -776,6 +777,9 @@ class Car(Monster):
             T[q] = pchip(x, [fr[i] for i in x])
         frames = sorted(set(range(0, L + 1, step)) | {L} | set(keys))
         val = {f: {q: float(T[q](f)) for q in T} for f in frames}
+        for e in val.values():                                                  # a bend the body keeps in every clip
+            for q, x in getattr(s, 'keep', {}).items():
+                e[q] += x
         if s.fly:
             for e in val.values():
                 e['ff'] = e['rf'] = 1

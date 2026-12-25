@@ -26,7 +26,11 @@ def gown(t):
     r = np.clip(np.hypot(t.wx, t.wy - .06) / RH, .16, 1)
     damask(t, u, v, k / 20, INK3, area=smoothstep(v, .62, .80) * (1 - smoothstep(v, 1.35, 1.75)), k=.80, deep=.006)
     t.light(.16, smoothstep(np.cos(u / 1.36 * 16), .5, 1.) * smoothstep(v, .5, .8), INK4)
-    t.paint(TEAL0, smoothstep(v, .62, .30) * .75)                          # cold mist lies on the churchyard
+    climb(t, 1.75, u / 1.36 * 16 + pi, k=.62)                              # the light of the graves climbs into the folds
+    t.paint(TEAL0, smoothstep(v, .58, .40) * .55)
+    # half way up a band of lancet lace
+    lace(t, u, v - .88, .25, k / 26, area=1. * (v > .875))
+    t.paint(BONE2, t.band(v, .885, .022))
     lace(t, u, v, .27, k / 32, area=1., deep=.007)
     t.paint(BONE2, t.band(v, .60, .030)).paint(TEAL, t.band(v, .655, .014))
 
@@ -61,24 +65,24 @@ m.add(dens(gs.brush(grave_paint), 1.0), 'gown')
 # the fence round it: one part, a lancet gate in front
 FR = 1.22
 fence = []
-n = 30
+n = 16
 for i in range(n):
     a = 2 * pi * (i + .5) / n
-    if abs((a + pi) % (2 * pi) - pi) < .24:
+    if abs((a + pi) % (2 * pi) - pi) < .30:
         continue
     p = C0 + A(FR * sin(a), -FR * cos(a), .06)
     h = .46 + .05 * (i % 2)
-    b = tube([p, p + UP * h, p + UP * (h + .035), p + UP * (h + .07), p + UP * (h + .17)], [.014, .014, .012, .034, 0.], 5, 1, 'none', sharp=180)
+    b = tube([p, p + UP * h, p + UP * (h + .035), p + UP * (h + .07), p + UP * (h + .17)], [.026, .026, .022, .058, 0.], 6, 1, 'none', sharp=180)
     fence.append(b)
 a = np.linspace(.24, 2 * pi - .24, 64)
 for z in (.17, .44):
-    fence.append(tube(C0 + np.stack([FR * sin(a), -FR * cos(a), np.full(64, z)], 1), .015, 5, 1, sharp=180))
+    fence.append(tube(C0 + np.stack([FR * sin(a), -FR * cos(a), np.full(64, z)], 1), .025, 6, 1, sharp=180))
 ga = np.array(arch_(.60, .98, 0, 7)[1:] + [(-.30, 0)])
 gate = np.column_stack([ga[:, 0], np.full(len(ga), C0[1] - FR + .02), ga[:, 1] + .05])
-fence.append(tube(gate, .030, 8, 2, sharp=180))
-for x in (-.15, 0, .15):
-    fence.append(tube([(x, C0[1] - FR + .02, .05), (x, C0[1] - FR + .02, .66 + .22 * (x == 0))], .013, 5, 1, sharp=180))
-fence.append(tube([(-.29, C0[1] - FR + .02, .40), (.29, C0[1] - FR + .02, .40)], .014, 5, 1, sharp=180))
+fence.append(tube(gate, .038, 8, 2, sharp=180))
+for x in (-.11, .11):
+    fence.append(tube([(x, C0[1] - FR + .02, .05), (x, C0[1] - FR + .02, .66 + .12)], .022, 5, 1, sharp=180))
+fence.append(tube([(-.29, C0[1] - FR + .02, .40), (.29, C0[1] - FR + .02, .40)], .024, 5, 1, sharp=180))
 m.add(many(fence).paint('#ffffff').use('metal').brush(lambda t: t.paint(t.ramp(t.wz, [(.05, INK1), (.36, INK3), (.50, INK4), (.60, BONE2)]))), 'gown')
 
 # ---------------------------------------------------------------- bodice, sleeves, cuffs, a white lace pelerine
@@ -228,13 +232,15 @@ gr, gx, gp = m.grip[-1]
 
 def pose(key=(0, 0, 0), turn=0, lean=0, head=(0, 0, 0), left=0., at=(0, 0), arm=0.):
     """key: how far the hand (and the key) are from their place; left: 0 folded before her, 1 raised with the open palm."""
-    p = {'hips': dict(rot=(lean * .3, 0, turn * .4), loc=(at[0], at[1], -.02)), 'spine': (-2 + lean * .3, 0, turn * .2), 'chest': (2 + lean * .4, 0, turn * .4), 'neck': (3, 0, 0), 'head': (3 + head[0], head[1], head[2]), 'shout': dict(scale=.001)}
+    p = {'hips': dict(rot=(lean * .3, 0, turn * .4), loc=(at[0], at[1], -.02)), 'spine': (-2 + lean * .3, 0, turn * .2), 'chest': (2 + lean * .4, 0, turn * .4), 'neck': (3, 0, 0), 'head': dict(rot=(1 + head[0], head[1], head[2]), scale=1.25), 'shout': dict(scale=.001)}
     for q, k in ((1, 'L'), (-1, 'R')):
         m.place(p, 'leg.' + k, (q * .12 + at[0], .02 + at[1], an[2]), (q * .2, -1, 0), q * 8)
     m.hold(p, -1, KG + A(*key), UP, (.95, .1, 0), (-.8, .6, -.7))
+    p['hand.R'] = dict(p['hand.R'], scale=1.18)
     h = A(.10, -.40, 1.72) * (1 - left) + A(.62, -.62, 2.30) * left
     al = unit(A(-.55, -.25, .75) * (1 - left) + A(.10, .10, 1) * left)
     m.hold(p, 1, h, al, unit(A(-.1, 1, -.15) * (1 - left) + A(-.15, -1, .25) * left), (.95, .35, -.6))
+    p['hand.L'] = dict(p['hand.L'], scale=1.18)
     return p
 
 

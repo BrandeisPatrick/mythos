@@ -7,9 +7,9 @@ import sys
 sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), p) for p in ('..', '../decks')]
 from norse import *
 
-m = Beast('hrafnor', 'Hrafnor, Messenger of the Black Fell', deck='Norse', attribute='WIND', type='Winged Beast', level=4, role='small', atk=1800, defense=1200, accent='#8fdcff', range='melee', reach=3.4,
+m = Beast('hrafnor', 'Hrafnor, Messenger of the Black Fell', deck='Norse', attribute='WIND', type='Winged Beast', level=4, role='small', atk=1800, defense=1200, accent='#8fdcff', range='melee', reach=3.5,
           lore='He flies out every morning to see what the world has done, and is back by breakfast with all of it. What he does not say is worth more than what he does. He has never been asked twice.')
-m.aim = 27000
+m.aim, m.size = 27000, 1.22
 SIDES = ((1, '.L'), (-1, '.R'))
 bb = m.bone
 K0, K1, K2, K3 = '#142436', '#25486a', '#4d83ab', '#bcdcf0'                # raven: blue-black with ice on the edges
@@ -209,7 +209,7 @@ tail = sheet(ttop, lambda k: .92 - .75 * abs(k - .5), TC, .03, nu=TC * 5 + 1, nv
 m.add(tail.paint('#ffffff').use('bone').tile('brushed', plain=True).brush(quills(TC)), bones=['tail1', 'tail2'], power=4)
 
 # ================================================================ stance: how a wing folds
-X = effects(m, hit=(0, -3.1, .75), ward=(0, -1.45, 1.15), R=1.0, big=.85, ice=6, flakes=6)
+X = effects(m, hit=(0, -2.9, .75), ward=(0, -1.45, 1.15), R=1.0, big=.85, ice=6, flakes=6)
 
 
 def wings(open_=0., up=0., sweep=0., twist=0.):
@@ -223,7 +223,7 @@ def wings(open_=0., up=0., sweep=0., twist=0.):
     return k
 
 
-BASE = wings(.34, 22, 12)
+BASE = wings(.34, 56, 10)
 
 
 def ps(body=(0, 0, 0), at=(0, 0, 0), chest=(0, 0, 0), neck=(0, 0, 0), head=(0, 0, 0), jaw=0, tail=0, w=None):
@@ -241,8 +241,8 @@ if '--look' in sys.argv:
 else:
     lids = lambda *ks: {f: {e: dict(scale=(1, 1, v)) for e in ('eye.L', 'eye.R')} for f, v in ks}
     IDLE = 90
-    m.move('idle', IDLE, merge({0: STILL, 20: ps(at=(0, 0, .010), neck=(0, 0, 10), head=(-2, 8, 14), w=wings(.36, 26, 12)), 45: ps(at=(0, 0, -.008), chest=(2, 0, 0), neck=(6, 0, 4), head=(0, 0, 6), tail=3, w=wings(.33, 19, 12)),
-                                56: ps(at=(0, 0, .004), neck=(2, 0, -10), head=(-2, -9, -14), jaw=0, w=wings(.35, 23, 12)), 70: ps(at=(0, 0, .010), neck=(0, 0, -8), head=(-4, -6, -10), jaw=9, tail=-3, w=wings(.36, 26, 12)), IDLE: STILL},
+    m.move('idle', IDLE, merge({0: STILL, 20: ps(at=(0, 0, .010), neck=(0, 0, 10), head=(-2, 8, 14), w=wings(.36, 60, 10)), 45: ps(at=(0, 0, -.008), chest=(2, 0, 0), neck=(6, 0, 4), head=(0, 0, 6), tail=3, w=wings(.33, 53, 10)),
+                                56: ps(at=(0, 0, .004), neck=(2, 0, -10), head=(-2, -9, -14), jaw=0, w=wings(.35, 57, 10)), 70: ps(at=(0, 0, .010), neck=(0, 0, -8), head=(-4, -6, -10), jaw=9, tail=-3, w=wings(.36, 60, 10)), IDLE: STILL},
                                lids((0, 1), (48, 1), (51, .08), (55, 1), (IDLE, 1))), loop=True, step=3)
 
     ATT, HIT, LAND = 74, 33, -2.0
