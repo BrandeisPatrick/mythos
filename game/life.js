@@ -62,20 +62,6 @@ export function quicken(root, info) {
   if (info.stars) root.add(stars(info.stars, time));
   return (now, dt = 0, cheer = 0) => { time.value = now; joy.value = cheer; for (const t of turns) t.pivot.quaternion.setFromAxisAngle(t.axis, t.do === 'turn' ? now * t.speed + (t.beat ? ticked(now * t.beat) * t.step : 0) : (t.amp ?? 0.1) * Math.sin(now * (t.speed ?? 1) + (t.phase ?? 0))); };
 }
-// A second dress for scenery that can part: a soft hole opens round each of the two in hole (seen from the camera: x, y, z, radius) and right before the lens.
-// It is worn only while something is in the way, as a shader that can leave points out is slower.
-export function parting(m, hole, ajar) {
-  const c = m.clone();
-  c.onBeforeCompile = (s, r) => {
-    m.onBeforeCompile(s, r); Object.assign(s.uniforms, { uHole: hole, uAjar: ajar });
-    s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vSee;\nvoid main() {').replace(/#include <project_vertex>|gl_Position = projectionMatrix \* mvPosition;/, (x) => `${x}\nvSee = mvPosition.xyz;`);
-    s.fragmentShader = s.fragmentShader.replace('void main() {', `varying vec3 vSee; uniform vec4 uHole[2]; uniform float uAjar;
-      void main() { float far = -vSee.z, a = smoothstep(3.2, 1.6, far);
-        for (int i = 0; i < 2; i++) { vec4 h = uHole[i]; if (h.w > 0. && far < -h.z - h.w * .4) a = max(a, smoothstep(1.5, .9, length(vSee.xy / far + h.xy / h.z) * -h.z / h.w)); }
-        if (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) < a * uAjar) discard;`);
-  };
-  c.customProgramCacheKey = () => `${m.customProgramCacheKey()} parts`; return c;
-}
 const ticked = (x) => Math.floor(x) + THREE.MathUtils.smoothstep(x % 1, 0, 0.22); // the hand of a clock: it jumps, then rests
 // Stars as sharp points far away, each twinkling at its own pace. list: 'direction,height,size ...' in thousandths of a radian and hundredths.
 function stars(list, uTime) {
