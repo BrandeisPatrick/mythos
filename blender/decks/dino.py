@@ -755,6 +755,10 @@ class Dino(Monster):
             q = uv[i]
             a, b = q[1] - q[0], q[2] - q[0]
             near.setdefault(isl[i], []).append((i, q.mean(0), np.sqrt(abs(a[0] * b[1] - a[1] * b[0])), math.copysign(1, a[0] * b[1] - a[1] * b[0])))
+        def within(p, q):
+            """The middle of one face lies well inside the other."""
+            s_ = [(b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) for a, b in zip(q, np.roll(q, -1, 0))]
+            return min(s_) > 0 or max(s_) < 0
         shift = 10.
         for k, L in near.items():
             if len(L) < 3:
@@ -770,7 +774,7 @@ class Dino(Monster):
                 near_ = [j for a in (-1, 0, 1) for b in (-1, 0, 1) for j in cell.get((x + a, y + b), ())]
                 for j in J:
                     for o in near_:
-                        if o > j and np.hypot(*(c[o] - c[j])) < .42 * min(r[o], r[j]) and not (out[o] or out[j]):
+                        if o > j and not (out[o] or out[j]) and abs(c[o] - c[j]).max() < 1.1 * max(r[o], r[j]) and (within(c[o], uv[L[j][0]]) or within(c[j], uv[L[o][0]])):
                             out[o if flip[o] or not flip[j] else j] = True
             for j in np.nonzero(out)[0]:
                 for l in bm.faces[L[j][0]].loops:        # each on its own: few, and small
@@ -1017,7 +1021,7 @@ class Eye:
             t.shade(.6, np.exp(-((q - .84) / .07) ** 2), '#200a06')
             t.shade(.45, smoothstep(y, .1, .62), '#3a1206')                 # the shade of the lid
             t.paint('#0c0605', t.soft(.17 * np.sqrt(np.clip(1 - (y / .72) ** 2, 0, 1)) - np.abs(x), .02) * (np.abs(y) < .72))
-            for sg in (1,):
+            for _ in (0,):
                 t.paint('#fff6e4', t.soft(.13 - np.hypot(x + .24, y - .24), .02) * .95)
                 t.paint('#ffe2a8', t.soft(.07 - np.hypot(x - .26, y + .26), .03) * .5)
         g.dense = 3.0
@@ -1265,14 +1269,16 @@ def vane(length, width, bend=.12, rows=9, thick=.010):
     return g
 
 
-def barred(dark=UMBER, pale=TAWNY, tip=CREAM, every=.075):
+def barred(dark=UMBER, pale=TAWNY, tip=CREAM, every=.075, drop=True):
     """The paint of a wing or tail feather: bars that bow towards the tip, a shaft, a pale end."""
     def fn(t):
         t.paint(t.ramp(t.y, [(0, BARK), (.35, CHESTNUT), (.8, pale)]))
         s = t.z - np.abs(t.x) * .020
         t.paint(dark, t.soft((np.abs((s / every) % 1 - .5) * 2 - .52) * every / 2, .004) * smoothstep(t.y, .12, .25) * .92)
         t.paint(tip, t.edge(t.y - .02 * np.abs(t.x), .925, .008))
-        q = np.hypot(t.x / .62, (t.y - .80) / .085)                              # a drop of amber near the tip
+        if not drop:
+            t.paint(dark, t.band(t.y, .90, .05, .01))
+        q = np.hypot(t.x / .62, (t.y - .80) / .085) + (0 if drop else 9)                              # a drop of amber near the tip
         t.paint(dark, t.soft((1.30 - q) * .02, .003)).paint(t.ramp(q, [(0, AMBER[4]), (.5, AMBER[3]), (1, AMBER[2])]), t.soft((1 - q) * .02, .002))
         b = np.sin((t.z * 1.0 + np.abs(t.x) * .05) * 2 * np.pi / .030)
         t.shade(.14, smoothstep(b, .2, 1), '#3a140c').raise_(.0015, b)

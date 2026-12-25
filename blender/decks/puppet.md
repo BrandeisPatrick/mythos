@@ -30,4 +30,4 @@ and `Puppet.act` plays the figure as real rigid bodies with joints, strings and 
 | boss | `kernelith` | nutcracker: a gate house with a jaw | square tower, battlements, a mouth like a portcullis | 7, 2500 / 3000 | stands in the way and cracks what comes |
 | boss | `maestrigon` | the player himself: gloves, mask and mantle, nobody inside | crown and collar, two giant hands, a lit stage | 8, 3000 / 2500 | moves the rival's monsters |
 
-All eight are new and replace no older monster.
+All eight are new and replace no older monster. All of them side by side: `puppet.webp`. The two small dolls beside Matronyx hang on no string on purpose; her story says so.
