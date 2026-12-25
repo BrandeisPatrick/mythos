@@ -35,7 +35,7 @@ console.log('saved', await p.evaluate(() => Object.keys(localStorage).join(' '))
 await open();
 await p.waitForTimeout(500);
 if (await p.isVisible('#upright')) await p.click('#upright');
-await p.waitForFunction(() => window.game.d, null, { timeout: 8000 });
+await p.waitForFunction(() => window.game.d, null, { timeout: 60000, polling: 100 });
 await p.evaluate(async () => {
   const w = game.world;
   w.stop();
