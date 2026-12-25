@@ -1,0 +1,62 @@
+{
+  "slug": "masquerin",
+  "name": "Masquerin, the One Who Changes",
+  "lore": "Nobody has seen the face, and seven cities claim it as their own. The clasp turns, the light runs, and someone stands between you and the end of the world.",
+  "range": "melee",
+  "attribute": "LIGHT",
+  "type": "Hero",
+  "deck": "Hero",
+  "role": "small",
+  "accent": "#ff3d98",
+  "level": 4,
+  "atk": 1600,
+  "defense": 1400,
+  "reach": 2.6,
+  "model": "masquerin.glb",
+  "art": "masquerin_art.png",
+  "tris": 36312,
+  "bones": 52,
+  "size": [
+    1.07,
+    1.24,
+    1.92
+  ],
+  "min": [
+    -0.66,
+    -0.46,
+    0.0
+  ],
+  "max": [
+    0.42,
+    0.78,
+    1.92
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.8,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.2,
+      "loop": false,
+      "hit": 0.933
+    },
+    "defend": {
+      "seconds": 1.933,
+      "loop": false,
+      "guard": [
+        0.4,
+        1.467
+      ]
+    },
+    "summon": {
+      "seconds": 2.0,
+      "loop": false
+    },
+    "defeat": {
+      "seconds": 1.933,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
