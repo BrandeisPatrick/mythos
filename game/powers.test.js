@@ -135,3 +135,11 @@ test('the computer looks at the effect of a small one too, and nobody waits in i
   const small = (slug) => [slug, { slug, level: 4, atk: 1500, defense: 1200 }], came = (l) => { const d = duel(['Fish', 'Fish'], [reply, reply]); d.cards = { ...d.cards, ...Object.fromEntries(['kartouche', 'low'].map(small)), better: { slug: 'better', level: 4, atk: 1700, defense: 1200 } }; d.me.hand = l.map(hand); think(d)(); return d.me.field.find(Boolean).slug; };
   assert.equal(EFFECTS.kartouche.deed, 'draw'); assert.equal(came(['better', 'kartouche']), 'kartouche', 'a card is worth more than 200 ATK'); assert.equal(came(['low', 'better']), 'better'); assert.equal(came(['low', 'low', 'better']), 'low', 'who has waited longest');
 });
+test('no extra card for an empty table while its owner leads on life or the deck runs short', () => {
+  const draws = (o = {}) => { const d = duel(); d.me.field[0] = mon('low'); Object.assign(d.foe, { life: o.life ?? 5000 }); d.me.life = 5000; d.foe.deck.length = o.left ?? 20; return d.do({ a: 'finish' }).filter((e) => e.e === 'draw').length; };
+  assert.equal(draws(), 2, 'level on life'); assert.equal(draws({ life: 3000 }), 2); assert.equal(draws({ life: 5100 }), 1, 'the leader needs no help'); assert.equal(draws({ left: RULES.spare + 1 }), 2); assert.equal(draws({ left: RULES.spare }), 1, 'after the usual card fewer than ten are left');
+});
+test('what is made of a monster that has attacked this turn winds up no more, nor does it fire', () => {
+  const end = (tired, hit) => { const d = duel(['Clockwork', 'Fish'], [reply, reply]), c = hand('big'); d.me.back[0] = { ...spell('way'), up: true }; assert.ok(d.on(0)); d.foe.life = 8000; d.me.hand = [c]; d.me.field[0] = mon('low'); d.me.field[1] = mon('low'); if (hit) d.attack(0, null); d.summon(c.id, { tributes: [0, 1] }); const z = d.me.field.findIndex((m) => m?.slug === 'big'); assert.equal(!!d.me.field[z].tired, tired); assert.equal(d.canAttack(z), !hit); d.finish(); assert.equal(d.foe.field[z].plus, tired ? 0 : STYLES.Clockwork.n); d.finish(); assert.ok(!d.me.field[z].tired, 'a new turn'); };
+  end(true, true); end(false, false);
+});
