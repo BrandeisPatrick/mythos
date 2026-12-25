@@ -14,22 +14,22 @@
   "lore": "Nine provinces sent him their best swordsmen, and he sent back nine boxes of folded armour. It is said that he smiles beneath the mask as well, but nobody has been asked to confirm it.",
   "model": "onibara.glb",
   "art": "onibara_art.png",
-  "tris": 48122,
-  "bones": 61,
+  "tris": 47484,
+  "bones": 78,
   "size": [
-    3.46,
-    1.72,
-    4.23
+    2.43,
+    1.45,
+    4.13
   ],
   "min": [
-    -1.88,
-    -0.96,
+    -1.52,
+    -0.8,
     0.0
   ],
   "max": [
-    1.58,
-    0.76,
-    4.23
+    0.91,
+    0.65,
+    4.13
   ],
   "clips": {
     "idle": {
