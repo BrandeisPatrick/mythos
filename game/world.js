@@ -7,6 +7,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { lens as liquid } from './lens.js';
 import { BASE, GROUNDS, DECK } from '../viewer/look.js';
 import { createCards, THICK } from './cards.js';
 import { createGraves } from './graves.js';
@@ -256,7 +257,7 @@ export function createWorld(canvas) {
   function film() { return T.film && renderer.extensions.has('EXT_color_buffer_float') ? { type: THREE.UnsignedInt101111Type, format: THREE.RGBFormat } : { type: THREE.HalfFloatType, format: THREE.RGBAFormat }; }
   const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { ...film(), samples: T.samples })); // a phone's dots are too small to tell two samples from four
   const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.32, 0.55, 1);
-  composer.addPass(new RenderPass(scene, camera)); composer.addPass(bloom); const last_ = new OutputPass(); last_.needsSwap = false; composer.addPass(last_); // it goes to the screen, so the composer's second buffer is never drawn into and never made
+  composer.addPass(new RenderPass(scene, camera)); composer.addPass(bloom); const last_ = new OutputPass(), panes = liquid(last_); last_.needsSwap = false; composer.addPass(last_); // it goes to the screen, so the composer's second buffer is never drawn into and never made
 
   // Where the scenery stands, in boxes of half a metre: enough to know whether something is in the camera's way.
   const CELL = 0.5, cell = (x, y, z) => (Math.floor(x / CELL) + 512) * 1048576 + (Math.floor(y / CELL) + 512) * 1024 + Math.floor(z / CELL) + 512;
@@ -1296,7 +1297,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     if (auto && !memo.dry && document.visibilityState === 'visible' && real < 0.5 && !odd) { const n = pilot.tick(real, { quiet: rests, want: wish, idle }); if (n !== null) thrift(n); } else if (odd || real >= 0.5) pilot.forget(); odd = false;
     { const each = rests && small ? Math.max(2, shots) : shots; renderer.shadowMap.autoUpdate = each < 2; if (each > 1) renderer.shadowMap.needsUpdate = ++shot % each === 0; } // who only breathes gets a new shadow for every second picture
     if (lost) return; // nothing can be drawn until the graphics card is back
-    if (!under?.() || t - drawn > 160) { drawn = t; draws++; beyond.paint(); arrived(); } else odd = true; if (!rests || ++beat % 4 === 0) tick?.(); if (chores.length) work(real > 0.1);
+    if (!under?.() || t - drawn > 160) { panes.look(W, H, Math.min(0.1, (t - drawn) / 1000)); drawn = t; draws++; beyond.paint(); arrived(); } else odd = true; if (!rests || ++beat % 4 === 0) tick?.(); if (chores.length) work(real > 0.1);
   }
   const P = V();
   const project = (v) => { P.copy(v).project(camera); return [(P.x + 1) / 2 * W, (1 - P.y) / 2 * H]; };
@@ -1316,8 +1317,8 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     open(yes) { if (opening === yes) return; opening = yes; nearer(); },
     head(p, z) { const s = field[p][z]; return s?.m ? project(V(s.at.x, s.m.tall, s.at.z)) : null; },
     get mode() { return mode; }, get waiting() { return waiting; }, get camera() { return camera; }, get field() { return field; }, get aim() { return want; }, set onframe(f) { tick = f; }, set under(f) { under = f; }, stands: (slug) => !!files.get(slug)?.done,
-    run() { if (on) return; on = true; awake(); if (!memo.dry) alive(true); requestAnimationFrame((t) => { last = t; loop(t); }); }, stop() { on = false; renderer.shadowMap.autoUpdate = true; alive(false); },
-    draw() { if (!lost) beyond.paint(); },
+    run() { if (on) return; on = true; panes.on(true); awake(); if (!memo.dry) alive(true); requestAnimationFrame((t) => { last = t; loop(t); }); }, stop() { on = false; panes.on(false); renderer.shadowMap.autoUpdate = true; alive(false); },
+    draw() { panes.look(W, H, 1); if (!lost) beyond.paint(); },
     async go(s, dt = 1 / 30) { for (let t = 0; t < s; t += dt) { step(dt); await null; await new Promise((ok) => setTimeout(ok)); } }, // for automated checks
     set speed(x) { speed = x; },
     // 'auto', or a tier that stays: 'low', 'mid', 'high'.
