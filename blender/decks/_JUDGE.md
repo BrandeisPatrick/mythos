@@ -7,6 +7,22 @@
 - "Not everything has to have a face."
 - "Space ship can be just space ship, same for burger. Check yugioh."
 
+## Newest and strongest: 121 taps on the new monsters (December 25, evening)
+81 cool, 40 not. Of all 206 the owner now calls 166 cool (first round: 78). **Pictures of both groups: `_round3.webp`** (left cool, right not cool).
+
+**"One real thing" was only half the rule. The whole rule: ONE real thing + ONE danger of its own that you can say in five words.**
+
+| Cool | Not cool |
+|---|---|
+| toaster as a guillotine, donut as a saw blade, metronome with a sword, football cannon, golf trebuchet, cheese wheel with claws, basketball gate as a castle | the plain thing, only well made: shuttlecock, boxing ring with bell, lotus, cactus, small temple, crystal |
+| a creature with an idea: jellyfish of glass and light, snake wound as a coil, shark with a whirlpool in its mouth, wave with somebody inside | the plain animal: bear, horse, wolf, mammoth, gorilla, greyhound, falcon |
+| one sweeping line: needle ships, crescent wings, flying racers with one huge turbine | blocks and boxes: shield on tracks, rocket truck, mast on a bulldozer, two thick tubes side by side |
+| people with a big outline: fans, wide hat, staff twice their height, flame body | people standing straight with arms at their sides and a white face |
+| dragons with wings spread and a clear head | big round mouths, short legs, bulky upper bodies: they look clumsy |
+
+- **Whole decks right:** Egypt 8 of 8, Candy 8 of 8, Magician 5 of 5, Dragon 6 of 6, Clockwork 3 of 3. Dark body, one warm or glowing accent, every unit another silhouette.
+- **Pixel 0 of 5:** plain blue animals made of cubes. The three the owner likes (draxelor, pinxel, tesserax) are things out of a game, with a second strong colour.
+
 ## The one rule: be ONE thing, completely
 A dragon is a whole dragon. A bird is a whole bird. A ship is a ship. A burger is a burger. No mixtures.
 
@@ -55,36 +71,57 @@ No eyes, no eye slits, no mouth, no legs, no arms on ships, cars, tanks, clocks,
 **Card picture:** the whole monster is in it with a small margin. Buildings show their whole foot; nothing touches the edge of the picture.
 
 ## How the judge works
-On old monsters the trained judges were 76 % right, on the 18 new designs only 10 of 18, no better than a coin: they trusted dragons and knights too much and things without a face too little. **So the owner's taps decide, not the judge.** Show new monsters early, two at a time.
+On old monsters the trained judges were 76 % right, on the 18 new designs only 10 of 18, no better than a coin: they trusted dragons and knights too much and things without a face too little. On the second blind test (17 designs) they ranked 3 out of 4 pairs correctly, but still liked plain animals and blocky machines too much. **So the owner's taps decide.** Show drafts early, two at a time.
 
-## This round
-Per deck **two covers**, then push, one line to the project session, and wait. The owner taps; then the rest of the deck follows. **Monsters the owner called cool stay as they are**: do not rebuild them, and make sure a changed kit does not change them (old look = default, new look = option).
+## This round: two drafts each, the owner picks, then we build
+**Do not build the final monster yet.** For each of your monsters below make **two drafts with two different ideas** (A and B are proposals; a better idea of your own is welcome, but A and B must differ in silhouette). A draft = the real shape, colours, light and surface as a still picture in its best pose; no rig, no clips, no small parts nobody sees.
+- Save as `blender/decks/draft3/<slug>_a.webp` and `_b.webp`: transparent ground, longest side 900 px, the whole monster in the picture, camera and light as for the card picture. **Touch nothing in `assets/`.**
+- Look at both next to the cool column of `_round3.webp` before you push. If one is only "the plain thing, well made", change the idea, not the details.
+- Push, one line to the project session with the five-word idea of each draft. Then wait: the owner taps, the winner gets built.
+- Everything the owner called cool stays untouched.
 
-| Deck | Keep | The two covers now |
-|---|---|---|
-| Starship | - | Two real warships without any face: a needle-nosed interceptor (dawnkeel) and a heavy gun cruiser with one glowing core between two huge barrels (tridorne). Deep navy and gunmetal, ivory panels, small amber lights; no orange-white toy livery |
-| Racer | - | Two real machines without head, legs, claws: a FLYING racer of the future (monopard: needle nose, hover rings, fins, light strips) and a STEAMPUNK racer (torquebull: long bonnet, boiler, pistons, brass and black steel, open wheels). The owner chooses the direction for the deck. No lime body: black or gunmetal with one light colour |
-| Kitchen | new sandwyrm | clubossus = a colossal burger, only a burger: floating layers, seared crust, molten cheese, steam, a cleaver or skewers driven through it; no face, no limbs. A second one of your choice in the same spirit (e.g. a sandwich tower like a fortress). Baked browns, black iron, oven light |
-| Candy | torteron, confectra as pushed (not rated yet) | One cake that is only a cake: a tall dark wedding cake like a gothic palace, sugar glass windows lit from inside. No face |
-| Sports | new grandslam | An athlete in the middle of the throw or strike, closed helmet, sleek suit, the ball a comet of light; and laceron only if it can be one real thing. No animals made of balls |
-| Garden | taraxleon, verdantis as pushed (not rated yet) | One dragon whose wings and mane are petals of one huge dark rose, thorn tail; dark green, deep crimson. No smiling plants |
-| Egypt | - | A real scarab, whole and believable: shell like dark enamel, wing cases open, real wings, lifting the sun disc; no mask, no human face. And one thing without a face: a floating black-gold pyramid or obelisk that opens, light inside |
-| Trooper | old meteorn | bastigon = a real siege tank or rail gun on tracks, no eye slit, no legs; one soldier tall and calm with one huge weapon |
-| Tech | fluxara | Real machines: an orbital cannon or drone carrier without a face; a second whole creature as clear as fluxara. Dark steel and blue light |
-| Pixel | draxelor, pinxel, tesserax | Two whole creatures or things as clear as draxelor, large, many small cubes |
-| Clockwork | clepsamir, cuculore, pendulux, tickit | Clocks that are clocks: a great tower clock with open gears and bell; a brass orrery of rings. No animals with a clock in the belly |
-| Magician | folianix, markadder, quartowl, snaptome | From your ideas sheet: one huge flying grimoire or tower without a face; one whole creature rising from the pages |
-| Hero | lancerin (old), murarin | Two heroes with ONE bold idea each: closed outline, long cape, one huge weapon, calm stance; two colours, no rainbow |
-| Puppet | hobbarion | See the new order at the end of this file: maestrigon and springald first |
-| Shadow | chochinra (old), kohakura, kurohane, origamune, shizuren, new kasaguro | onibara and shikigon in the spirit of the new kasaguro and shizuren: tall, calm, one weapon |
-| Dragon | ashkarion, cindermaw, dravenna, frostvane, kaishenar, rimelda, shenlao, new tricoryx, new glacendra | quarrix and scorvane as whole dragons with big wings, like the new tricoryx |
-| Fish | carcharion (old), gobrilith, malleor, rhincora, serrath | megalorn and threscia as real sharks, whole and simple; no wreck, no sail tail |
-| Myth | amphorax, heliantheon, strixaspis, stylodrax, trileon | cerbaros as one real, fierce hound with three heads; tholodon = a temple that is only a temple, no legs |
-| Undead | all nine cool ones, old threnumbra | loamund and threnold in the spirit of selvedine and foliander: person first, one prop |
-| Norse | all eight cool ones | steinbjorn = a real great bear, nothing stuck on; attefax as a real, noble horse in full gallop |
-| Bird | all seven cool ones, new kondorath and pavorion | casquarion as a real, proud cassowary in attack |
-| Topology | bitorvane, sellaphyr, strophane, torulon, new nodurath, new trefyrn | ampulvora and catenyx with one clean curve, nothing on the head |
-| Dino | all nine | nothing to do |
+| Deck | Monster | A | B |
+|---|---|---|---|
+| Fish | shagrune | a small dark torpedo shark whose mouth is a round drill of teeth | a flat blade of a shark in ambush, black as the sea floor, two rows of cold light, spines up |
+| Fish | threscia | the tail IS a scythe blade, raised over the head like a scorpion's | the shark as one thin crescent, cutting a glowing arc through the water |
+| Tech | lodegar | one huge magnetic ring wheel with a blade for a rim, nobody in it | a panther of black glass, light running inside |
+| Tech | palmagon | a horseshoe magnet as a gate, crushing a ball of lightning | a black mine that opens into floating segments round a core |
+| Tech | repulsar | a crab with two gigantic magnet hammers, light between them | a hovering forge press: two blocks slam together, a star between them |
+| Tech | omnistar | a gyroscope of great dark rings round a black sun | a needle tower that floats, split along its length, light in the gap |
+| Tech | polarion | a dragon of floating black plates on a spine of pure lightning, wings of arcs | your best other whole dragon with spread wings |
+| Pixel | gelbit | the sword in the stone, light bursting out of the block | a treasure chest with teeth of gold light |
+| Pixel | rotorix | a phoenix, black to orange, tail falling apart into burning pixels | the fighter ship of an old space shooter, huge guns |
+| Pixel | lupixel | a black wolf torn by a glitch: half of it slipped sideways in magenta and cyan | a light cycle, black, one glowing line |
+| Pixel | voxalier | the last boss: black armour, burning red slit, a sword taller than himself, cape of glitch | a rider on a skeleton horse |
+| Pixel | cubolossus | a flying castle island with towers and cannon, waterfall of pixels | a golem of dungeon bricks with lava in the joints |
+| Sports | jabberclaw | a siege ram whose head is a bronze boxing fist | a spiked ring bell as a wrecking ball on a chain |
+| Sports | volanta | a crossbow whose bow is two rackets, the shuttlecock is the bolt | the shuttlecock as a drill comet, feathers are blades |
+| Myth | tholodon | a trireme with a temple on deck and a bronze ram | a marble column that unwinds into a snake |
+| Myth | cerbaros | a black bronze gate, three hounds' heads burst out of it, fire behind | one lean racing hound of black marble, three necks, manes of smoke |
+| Myth | asterax | a charging marble bull with a labyrinth cut through his flanks, light inside | a bronze bull with a furnace in the chest |
+| Undead | mothilde | a giant pale moth with church windows for wings | a tall lady whose dress breaks up into a hundred moths |
+| Garden | nymphaedra | the lotus as a wheel of curved blades, moonlight in its heart | a dark water lily that opens like a crown of jaws, something waits inside |
+| Garden | saguardian | a cactus as a morning star on a root chain | a tall desert lancer, thorns as long as spears |
+| Garden | girasolde | the sunflower as a sun cannon: black lens, gold blades | a cobra whose hood is the open flower |
+| Garden | nepelikar | three hanging pitchers on a thorn hook, acid glowing in them | one huge pitcher like an iron maiden with a lid |
+| Garden | taraxleon | a whole lion, its mane is a dandelion clock blowing away | a floating dandelion lantern, every seed a spear |
+| Garden | bambusar | a long eastern dragon of bamboo rods, leaf mane | an organ gun of bamboo lances |
+| Garden | cucurbaron | a black pumpkin coach with thorn wheels, fire inside, nobody drives | a tall scarecrow in a long coat, scythe, hollow hood |
+| Shadow | kasaguro | the umbrella opens into a ring of swords, he kneels under it | long straw cloak in the wind, the closed umbrella is the scabbard |
+| Racer | behemotor | one gigantic turbine with a tiny cockpit, four small ones round it | a long flying dragster, open engine glowing |
+| Topology | trefyrn | the first version, which the owner called cool (from git, before the renewal) | the same clean trefoil, slimmer, jaws closed, horns swept back |
+| Topology | ampulvora | a serpent of glass that swims through itself, light flowing round | the bottle itself, clear and huge, the serpent only its shadow inside |
+| Trooper | pavisard | three floating shields round a burning core | a breaching tank whose whole front is a drill |
+| Trooper | ordnar | one siege gun, barrel twice as long as the hull | a drum cannon with ten turning barrels |
+| Trooper | vexillor | a drop pod slammed into the ground, open, a beam of light into the sky | a tall radar blade on tracks, one clean curved dish |
+| Starship | remendra | a needle through a great ring | a crescent with a glowing dock between its tips |
+| Starship | tridorne | a trident: three swept prongs, lightning between them | a hammerhead cruiser, one line from bow to engines |
+| Norse | attefax | an eight-legged storm horse, legs and mane dissolve into wind and northern light | a horse of black ice, broken edges, light within |
+| Norse | steinbjorn | a bear rising out of the cliff, half still rock, runes lit in the cracks | a bear of black ice with a burning rune for a heart |
+| Puppet | paladrel | a faceless fencer in a long torn coat, four broad sabres spread like wings | a sword stand that walks: blades as ribs, nothing inside |
+| Hero | masquerin | a cloak thrown open, a storm of masks flying out of it | half figure, half breaking mirror, every piece shows another form |
+| Hero | alarin | diving, wings wide open as blades, lance first | kneeling landing, wings closed round him like a shield of swords |
+| Kitchen | sandwyrm | a long crusty serpent dragon coiled round its own fire, crust cracks glow | wings of thin sliced ham lit from behind, crust plates, open spread pose |
 
 All designs stay our own: learn how it is done, copy nothing.
 
