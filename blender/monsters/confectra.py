@@ -53,12 +53,12 @@ def choux(bead, lo, hi, cap=.12):
 
 
 body = beads(coil, np.concatenate([[.08, .17, .25], np.linspace(.285, .245, 12)]), B, 16, 8)
-m.add(body.paint('#ffffff').use('bone').surface('smooth').brush(choux(body.bead, 0, 2)), bones=['hips', 'coil2'], power=2)
+m.add(body.paint('#ffffff').use('bone').surface('smooth').tile('lacquer', plain=True).brush(choux(body.bead, 0, 2)), bones=['hips', 'coil2'], power=2)
 m.add(lathe([(0, .02), (1.02, .03), (.98, .35), (.62, 1.15), (.30, 1.85), (0, 2.0)], 40, 3).grad('#6b2a10', '#a8541c', 'z').use('bone').surface('smooth'), bones=['hips', 'coil2'], power=2)
 nk = beads([tuple(coil[-3]), *NECK[0:]], [.245, .245, .235, .215, .20, .19, .18], .335, 18, 8)
-m.add(nk.paint('#ffffff').use('bone').surface('smooth').brush(choux(nk.bead, 2, 3.6)), bones=['coil2', *neck], power=6)
+m.add(nk.paint('#ffffff').use('bone').surface('smooth').tile('lacquer', plain=True).brush(choux(nk.bead, 2, 3.6)), bones=['coil2', *neck], power=6)
 
-m.add(lathe([(0, 2.02), (.16, 1.99), (.30, 1.88), (.34, 1.70), (0, 1.6)], 28, 3).paint('#ffffff').use('bone').surface('smooth').brush(cream(1.6, 2.0, 7, '#ff9cc2', '#fffaf4', .5, '#f0659c')), 'coil2')
+m.add(lathe([(0, 2.02), (.16, 1.99), (.30, 1.88), (.34, 1.70), (0, 1.6)], 28, 3).paint('#ffffff').use('skin').surface('smooth').tile('skin', plain=True).brush(cream(1.6, 2.0, 7, '#ff9cc2', '#fffaf4', .5, '#f0659c')), 'coil2')
 
 # spun sugar wound round the cone, and a plate of nougat under it
 for s_, ph, tn in ((1, 0, 2.2), (-1, 2.1, 1.8)):
@@ -79,7 +79,7 @@ def nougat(t):
     t.paint(PINK, t.band(r, 1.385, .02, .004))
 
 
-m.add(lathe([(0, 0), (1.48, 0), (1.54, .05), (1.52, .11), (1.40, .13), (0, .13)], 90, 2).paint('#ffffff').use('bone').surface('smooth').brush(nougat), 'hips')
+m.add(lathe([(0, 0), (1.48, 0), (1.54, .05), (1.52, .11), (1.40, .13), (0, .13)], 90, 2).paint('#ffffff').use('skin').surface('smooth').tile('stone', plain=True).brush(nougat), 'hips')
 
 # ---- the head: an eclair cut lengthwise
 LEN_ = .98
@@ -122,18 +122,15 @@ def lower(t):
 
 hd = HEAD + (0, -.06, 0)
 m.add(loaf(-.03, .30, 1.0).move(*hd).paint('#ffffff').use('bone').surface('smooth').brush(upper), 'head')
-m.add(loaf(-.17, .03, .92).move(*(hd + (0, .01, -.075))).paint('#ffffff').use('bone').surface('smooth').brush(lower), 'jaw')
+m.add(loaf(-.17, .03, .92).move(*(hd + (0, .01, -.075))).paint('#ffffff').use('skin').surface('smooth').tile('stone', plain=True).brush(lower), 'jaw')
 eyes(m, 'head', hd + (.246, -.35, .095), (.93, -.38, .05), .115, 18, socket=1.25)
 for y, x, h in ((-.62, .075, .20), (-.40, .16, .11)):
     m.add(almond(h, h * .55).rot(180).move(*(hd + (x, y, -.02))), 'head', mirror=True)
     m.add(almond(h * .7, h * .5).move(*(hd + (x * .9, y + .09, -.05))), 'jaw', mirror=True)
 
 # the crown of three kisses with apricot between
-for x, h, tilt in ((0, .40, 0), (.17, .30, 20)):
-    s1, c1 = swirl(.135, h, 1.5, .072, n=5, res=4)
-    for q in (s1, c1):
-        m.add(q.rot(-14, tilt, 0).move(*(hd + (x, .12, .26 - abs(x) * .35))).paint('#ffffff').use('bone').surface('smooth')
-              .brush(cream(4.0, 4.4, 5, '#ff9cc2', '#fffaf4', .6, '#f0659c')), 'head', mirror=x > 0)
+for x, h, tilt in ((0, .42, 0), (.17, .32, 20)):
+    m.add(whip(kiss(.135 if x else .155, h, 6), cream(4.0, 4.4, 6, '#ff9cc2', '#fffaf4', .6, '#f0659c')).rot(-14, tilt, 0).move(*(hd + (x, .12, .235 - abs(x) * .35))), 'head', mirror=x > 0)
 m.add(ball((.075, .06, .07), 18, 12).move(*(hd + (0, -.09, .315))).paint(FRUIT).use('bone').surface('smooth').brush(berry(FRUIT, WET, LITE)), 'head')
 
 

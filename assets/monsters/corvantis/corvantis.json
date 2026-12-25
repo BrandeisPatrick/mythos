@@ -12,12 +12,12 @@
   "range": "ranged",
   "model": "corvantis.glb",
   "art": "corvantis_art.png",
-  "tris": 44372,
+  "tris": 30308,
   "bones": 15,
   "size": [
     2.44,
-    3.11,
-    2.13
+    3.08,
+    1.95
   ],
   "min": [
     -1.21,
@@ -26,8 +26,8 @@
   ],
   "max": [
     1.23,
-    1.54,
-    2.61
+    1.51,
+    2.43
   ],
   "clips": {
     "idle": {

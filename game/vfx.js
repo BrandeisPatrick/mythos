@@ -8,7 +8,7 @@ const FLAME = 0, PUFF = 1, MOTE = 2, DROP = 3, STREAK = 4, STONE = 5;
 
 // Which element a card has: its deck may decide, otherwise its attribute.
 export function element(c) {
-  if ((c.deck === 'Tech' || c.deck === 'Arcade') && c.attribute !== 'FIRE') return 'bolt';
+  if ((c.deck === 'Tech' || c.deck === 'Pixel') && c.attribute !== 'FIRE') return 'bolt';
   if (c.deck === 'Undead') return 'soul';
   if (c.deck === 'Garden') return 'wind';
   return { FIRE: 'fire', WATER: 'water', WIND: 'wind', LIGHT: 'light', DARK: 'dark', EARTH: 'earth', THUNDER: 'bolt' }[c.attribute] ?? 'light';

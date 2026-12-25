@@ -16,6 +16,8 @@ from forge import _stitch
 PEARL, PEARL_HI, PEARL_LO, PEARL_DEEP = '#eceae4', '#faf7f0', '#cdbfc4', '#9d8aa2'
 ORANGE, ORANGE_HI, ORANGE_LO = '#f0802a', '#ffa850', '#b84a1c'
 BLUE, BLUE_HI, BLUE_LO = '#1f3a72', '#3f6cb4', '#101d40'
+ROOF = [(-.2, '#0c1836'), (.35, '#172f63'), (.8, '#24477f'), (1, '#33609f')]
+LINE = [1.]          # width of all painted lines: 1 on a small ship, more on a big one, see lines()
 LIT = ['#ffd890', '#ffe6b4', '#ffc870']
 STEEL = '#8a90a6'
 GLOW = 'glow:#ffa040'
@@ -43,6 +45,17 @@ def coat(t, mask, lo=ORANGE_LO, mid=ORANGE, hi=ORANGE_HI):
     n = t.n[:, 2]
     t.paint(t.ramp(n, [(-.6, lo), (.25, mid), (1, hi)]), mask).raise_(.004, mask)
     t.shade(.3, t.hollow * mask, '#7a1a4a')
+    return t
+
+
+def lines(k):
+    LINE[0] = k
+
+
+def roof(t, mask):
+    """The dark blue the camera of the table sees: spine, roofs of decks and engines. 4 mm sunk, a lighter rim."""
+    t.paint(t.ramp(t.n[:, 2], ROOF), mask).raise_(-.004, mask)
+    t.paint(BLUE_HI, 4 * mask * (1 - mask) * .8)
     return t
 
 
@@ -272,24 +285,27 @@ def hoop(R, chord, thick, at, tilt=0., seg=72, K=12, a0=0, a1=360, tip=.12):
 
 
 # ================================================================ liveries
-def livery(win=None, coatfn=None, frames=(), rails=(), mark=None, num=None, extra=None, belly=True, belt=.05):
+def livery(win=None, coatfn=None, frames=(), rails=(), mark=None, num=None, extra=None, belly=True, belt=.05, spine=None):
     """The painter of a hull. win: (from y, to y, height over the edge, size, pitch); coatfn(t) -> where the orange lies; frames: y of the cross seams;
     rails: metres over the edge of the long seams; mark: (y, width) of the sign on the deck; num: (text, x, y, height) on the deck; extra(t) paints on top."""
     def fn(t):
         up, v, y = t.x > 0, t.x, t.y
         on = up.astype(np.float32)
         pearl(t)
-        panels(t, frames, rails, on)
         if belly:
             t.paint(t.ramp(v, [(-.6, BLUE_LO), (-.12, BLUE), (0, BLUE_HI)]), 1 - on)
         if coatfn:
             c = coatfn(t) * on
             coat(t, c)
-            seam(t, t.soft(.5 - np.abs(c - .5), .02) * on * .5, .35)
+            seam(t, 4 * c * (1 - c) * on * .8, .35)
+        if spine:                                                         # (from y, to y, half width there, half width here)
+            k = np.clip((y - spine[0]) / (spine[1] - spine[0]), 0, 1)
+            w = spine[2] + (spine[3] - spine[2]) * k
+            roof(t, t.soft(np.minimum(np.minimum(w - t.z, y - spine[0]), spine[1] - y)) * on)
         for q in frames:
-            seam(t, t.band(y, q, .013) * np.where(up, 1, .6))
+            seam(t, t.band(y, q, .013 * LINE[0]) * np.where(up, 1, .6))
         for q in rails:
-            seam(t, t.band(v, q, .013) * on)
+            seam(t, t.band(v, q, .013 * LINE[0]) * on)
         if belt:                                                          # the sweeping edge itself: a rolled rim, lit on its shoulder
             b = t.band(v, belt / 2, belt) * on
             t.paint(ORANGE, b).raise_(.007, t.band(v, belt / 2, belt * .8, .012) * on)
@@ -359,9 +375,9 @@ class Ship(Monster):
             g.brush(art)
         return s.add(g, bone, mirror=mirror)
 
-    def eye(s, at, R, pitch=20, lid=24, low=22, mood=10, parent='ship', name='', hood=None, socket=True):
+    def eye(s, at, R, pitch=20, lid=24, low=22, mood=10, parent='ship', name='', hood=None, stern=False):
         """The bridge. A globe of dark blue glass that can turn, the ring of lit panes in it is the bridge deck all round. pitch: how far it looks up;
-        lid, low: opening above and below the middle in degrees; mood: above 0 the lid hangs in the middle (stern), below 0 it arches (friendly).
+        lid, low: opening above and below the middle in degrees; stern: a narrower ring and a flat slit of light in a dark pupil. mood: above 0 the lid hangs in the middle (stern), below 0 it arches (friendly).
         hood: length of the smooth back that carries it into the hull."""
         at, a = A(*at), np.radians(pitch)
         f, u, x = A(0, -np.cos(a), np.sin(a)), A(0, np.sin(a), np.cos(a)), A(1, 0, 0)
@@ -379,11 +395,11 @@ class Ship(Monster):
             t.paint('#6fa8ea', r(44, 2.6) * .8).paint('#6fa8ea', r(57, 1.6) * .5)
             t.paint('#eaf6ff', t.soft(R * .085 - np.hypot(t.x + R * .36, t.y - R * .40)) * (t.z > 0) * .95)      # one calm highlight
             t.paint('#cfe8ff', t.soft(R * .04 - np.hypot(t.x + R * .20, t.y - R * .52)) * (t.z > 0) * .8)
-        g = ball(R, 36, 22).use('gem').surface('smooth').paint(BLUE)
+        g = ball(R, 28, 16).use('gem').surface('smooth').paint(BLUE)
         g.p0 = g.v.copy()
         s.add(g.aim(at, f, -u).brush(glass), 'eye' + name)
 
-        def ring_(a0, a1, r, seg=48, k=3):
+        def ring_(a0, a1, r, seg=32, k=2):
             v, fc, p0 = [], [], []
             for i in range(seg):
                 for j in range(k + 1):
@@ -401,13 +417,13 @@ class Ship(Monster):
             i = (w / 24 + .5) % 1 - .5
             t.paint(t.ramp(q, [(17, '#ff8a24'), (24, '#ffb24e'), (32, '#ffe2a0')]))
             t.paint('#7a2c10', t.soft((np.abs(i) - .44) * 24 * np.radians(1) * R * .42))
-        s.add(ring_(17.5, 32, R * 1.012).use(GLOW).paint('#ffb450').aim(at, f, -u).brush(panes), 'eye' + name)
-        dot = ball((R * .10, R * .10, R * .03), 14, 6).move(0, 0, R * .995).use(GLOW).paint('#ffd694')
+        s.add(ring_(*((19, 30) if stern else (17.5, 32)), R * 1.012).use(GLOW).paint('#ffb450').aim(at, f, -u).brush(panes), 'eye' + name)
+        dot = ball((R * .22, R * .035, R * .03) if stern else (R * .10, R * .10, R * .03), 14, 6).move(0, 0, R * .995).use(GLOW).paint('#ffd694')
         s.add(dot.aim(at, f, -u), 'eye' + name)
 
         def lid_(e0, e1, r, sgn, k, th=.055):
             """A shell over the globe between two angles above (or below) the way it looks, hinged at its corners."""
-            nb, ne = 30, 12
+            nb, ne = 24, 7
             inner, outer, p = [], [], []
             for i in range(nb + 1):
                 b = np.pi * (.012 + .976 * i / nb)
@@ -437,9 +453,9 @@ class Ship(Monster):
             pearl(t)
             coat(t, t.soft(R * .20 - t.y))
             top = (t.wz > at[2]) * t.soft(t.y - R * .27)
-            coat(t, t.soft(R * .34 - np.abs(t.wx)) * top)
+            roof(t, t.soft(R * .40 - np.abs(t.wx)) * top)
             if not hood:                                                  # without a back the lid carries its two thin lines and a seam itself
-                coat(t, t.soft(R * .05 - np.abs(np.abs(t.wx) - R * .50)) * top)
+                coat(t, t.soft(R * .05 - np.abs(np.abs(t.wx) - R * .56)) * top)
                 seam(t, t.band(t.y, R * .95, .012) * (t.wz > at[2]))
             t.light(.45, t.band(t.y, R * .10, R * .07, .006))
             seam(t, t.band(t.y, R * .20, .010), .5)
@@ -449,16 +465,14 @@ class Ship(Monster):
             def back(t):
                 pearl(t)
                 k = t.wy - at[1]
-                coat(t, t.soft(R * .34 * (1 - k / L * .72) - np.abs(t.wx)) * (t.n[:, 2] > 0))         # the flash behind the brow, two thin lines beside it
-                coat(t, t.soft(R * .05 - np.abs(np.abs(t.wx) - R * .50 * (1 - k / L * .72))) * (t.n[:, 2] > 0) * t.soft(L * .62 - k))
-                for q in (.24, .56):
-                    seam(t, t.band(k, L * q, .013))
-                vents(t, k - L * .39, np.abs(t.wx) - R * .74, R * .26, 3, max(R * .10, .032), on=(t.n[:, 2] > 0) * 1.)
+                roof(t, t.soft(R * .40 * (1 - k / L * .5) - np.abs(t.wx)) * (t.n[:, 2] > 0))         # the flash behind the brow, two thin lines beside it
+                coat(t, t.soft(R * .05 - np.abs(np.abs(t.wx) - R * .56 * (1 - k / L * .5))) * (t.n[:, 2] > 0) * t.soft(L * .62 - k))
+                seam(t, t.band(k, L * .24, .013 * LINE[0]))
             L, d = hood, A(0, 1, 0)
             q = [at + d * R * .12 - f * R * .05, at + d * L * .35 + A(0, 0, -.02 * L), at + d * L * .7 + A(0, 0, -.08 * L), at + d * L + A(0, 0, -.16 * L)]
-            s.put(tube(q, [(R * 1.12, R * 1.12), (R * 1.02, R * .95), (R * .7, R * .55), (R * .16, R * .1)], 36, 8, up=(0, 0, 1)).use('bone').surface('smooth').paint(PEARL), parent, art=back)
+            s.put(tube(q, [(R * 1.12, R * 1.12), (R * 1.02, R * .95), (R * .7, R * .55), (R * .16, R * .1)], 28, 5, up=(0, 0, 1)).use('bone').surface('smooth').paint(PEARL), parent, art=back)
 
-    def engine(s, at, r, L=None, d=(0, 1, 0), bone='ship', plume=1., mirror=False, seg=32):
+    def engine(s, at, r, L=None, d=(0, 1, 0), bone='ship', plume=1., mirror=False, seg=28, nose=False):
         """The yard's one engine: a smooth barrel with an orange collar, a bell of heat-tinted metal, a warm bowl of light. at: the middle of the barrel."""
         L = L or r * 3.2
         at, d = A(*at), unit(d)
@@ -468,11 +482,14 @@ class Ship(Monster):
             pearl(t)
             k = t.z / L
             coat(t, t.soft((.17 - np.abs(k - .30)) * L))
-            seam(t, t.band(t.z, L * .13, .010)); seam(t, t.band(t.z, L * .47, .010)); seam(t, t.band(t.z, L * .84, .010))
+            seam(t, t.band(t.z, L * .13, .012 * LINE[0])); seam(t, t.band(t.z, L * .47, .012 * LINE[0]))
             w = t.around()
             c = 2 * np.pi * r
-            vents(t, (w / c * 4 % 1 - .5) * c / 4, t.z - L * .66, L * .16, 4, max(r * .15, .028))
-        g = lathe([(0, 0), (r * .34, .008 * L), (r * .62, .05 * L), (r * .86, .16 * L), (r, .36 * L), (r * .99, .6 * L), (r * .9, .84 * L), (r * .82, .93 * L), (r * .6, .95 * L)], seg, 3 if seg > 20 else 2, 180)
+            roof(t, t.soft(np.minimum(t.z - L * .50, L * .82 - t.z)) * t.soft((t.n[:, 2] - .45) * r))
+            vents(t, np.abs(w) - c * .25, t.z - L * .66, L * .16, 3, max(r * .20, .036))
+            if nose:
+                coat(t, t.soft(-L * .06 - t.z))
+        g = lathe(([(0, -.42 * L), (r * .20, -.30 * L), (r * .50, -.10 * L), (r * .72, .04 * L)] if nose else [(0, 0), (r * .34, .008 * L), (r * .62, .05 * L)]) + [ (r * .86, .16 * L), (r, .36 * L), (r * .99, .6 * L), (r * .9, .84 * L), (r * .82, .93 * L), (r * .6, .95 * L)], seg, 2, 180)
         s.put(g.use('bone').surface('smooth').paint(PEARL).aim(o, d, (0, 0, 1)), bone, mirror, cowl)
 
         def bell(t):
@@ -483,7 +500,7 @@ class Ship(Monster):
         z0, z1 = L * .88, L * 1.18
         g = lathe([(r * .70, z0), (r * .74, z0 + .3 * (z1 - z0)), (r * .86, z0 + .7 * (z1 - z0)), (r * .95, z1 - .01), (r * .93, z1), (r * .86, z1 - .012), (r * .70, z0 + .45 * (z1 - z0)), (r * .60, z0 + .25 * (z1 - z0))], seg, 2 if seg > 20 else 1, 70)
         s.put(g.use('metal').surface('smooth').paint(STEEL).aim(o, d, (0, 0, 1)), bone, mirror, bell)
-        g = lathe([(r * .72, z0 + .46 * (z1 - z0)), (r * .5, z0 + .40 * (z1 - z0)), (r * .25, z0 + .38 * (z1 - z0)), (0, z0 + .37 * (z1 - z0))], min(seg, 28), 3 if seg > 20 else 1, 180)
+        g = lathe([(r * .72, z0 + .46 * (z1 - z0)), (r * .5, z0 + .40 * (z1 - z0)), (r * .25, z0 + .38 * (z1 - z0)), (0, z0 + .37 * (z1 - z0))], min(seg, 24), 1, 180)
         q = np.hypot(g.v[:, 0], g.v[:, 1]) / (r * .72)
         g.col[:, :3] = np.stack([np.interp(q, (0, .45, .8, 1), [rgb(c)[i] for c in ('#fff0c4', '#ffc566', '#ff8a2c', '#c8461a')]) for i in range(3)], 1)
         s.add(g.use(GLOW).aim(o, d, (0, 0, 1)), bone, mirror=mirror)
@@ -495,7 +512,7 @@ class Ship(Monster):
                 s.bone(b, e * q, (e + d * .3) * q, bone if side > 0 else _other(bone))
                 for w, ln, c0, c1, a0 in ((.62, 3.4, '#ff8a2c', '#ff5a1a', .42), (.40, 2.3, '#ffe0a0', '#ffa040', .8)):
                     z = np.linspace(0, 1, 9)
-                    h = lathe([(r * w * (.9 + .35 * np.sin(k * np.pi * .8)) * (1 - k) ** .55, r * ln * plume * k) for k in z[:-1]] + [(0, r * ln * plume)], min(seg, 20), 1, 180)
+                    h = lathe([(r * w * (.9 + .35 * np.sin(k * np.pi * .8)) * (1 - k) ** .55, r * ln * plume * k) for k in z[:-1]] + [(0, r * ln * plume)], min(seg, 14), 1, 180)
                     k = np.clip(h.v[:, 2] / (r * ln * plume), 0, 1)
                     h.col[:, :3], h.col[:, 3] = mix(c0, c1, k), a0 * (1 - k) ** 1.3
                     s.add(h.use('fx').aim(e * q, d * q, (0, 0, 1)), b)
@@ -507,7 +524,7 @@ class Ship(Monster):
         s.bone(name, at, at + A(0, -.4 * k, 0), parent)
 
         def dome(t):
-            pearl(t)
+            roof(t, np.ones(len(t.p), np.float32))
             coat(t, t.soft(t.z - .105 * k))
             for q in (.035, .105):
                 seam(t, t.band(t.z, q * k, .012))
@@ -517,13 +534,21 @@ class Ship(Monster):
             for q in (.16, .22, .28):
                 seam(t, t.band(t.z, q * k, .014))
         q = [(.20, -.05), (.205, .02), (.18, .09), (.10, .145), (0, .16)]
-        s.put(lathe([(a * k, b * k) for a, b in q], 32, 3, 180).use('bone').surface('smooth').paint(PEARL).move(*at), name, art=dome)
+        s.put(lathe([(a * k, b * k) for a, b in q], 26, 2, 180).use('bone').surface('smooth').paint(PEARL).move(*at), name, art=dome)
         q, out = [(.030, 0), (.048, .02), (.048, .12), (.036, .16), (.034, .46), (.050, .50), (.050, .58), (.030, .585), (.026, .50)], []
         for x in (1, -1):
             o, d = at + A(x * .085, -.10, .065) * k, A(0, -np.cos(np.radians(pitch)), np.sin(np.radians(pitch)))
-            s.put(lathe([(a * k, b * k) for a, b in q], 18, 1, 50).use('metal').surface('smooth').paint(STEEL).aim(o, d, (0, 0, 1)), name, art=barrel)
+            s.put(lathe([(a * k, b * k) for a, b in q], 14, 1, 50).use('metal').surface('smooth').paint(STEEL).aim(o, d, (0, 0, 1)), name, art=barrel)
             out.append(o + d * .60 * k)
         return out
+
+    def gun(s, at, k=1., d=(0, -1, 0), bone='ship', mirror=False):
+        """One barrel of the yard's gun, short and thick, on its own: half of it stands out of the hull."""
+        def art(t):
+            t.paint(t.ramp(t.z / k, [(0, '#3a4058'), (.16, '#7c829a'), (.26, '#c9ccd6'), (.36, '#e6c078'), (.42, '#d8783a'), (.48, '#5a4a9c')]))
+            seam(t, t.band(t.z, .17 * k, .016 * LINE[0]))
+        q = [(.0, 0), (.058, 0), (.060, .16), (.044, .19), (.042, .36), (.060, .39), (.060, .48), (.040, .485), (.030, .38), (0, .37)]
+        s.put(lathe([(a * k, b * k) for a, b in q], 16, 1, 50).use('metal').surface('smooth').paint(STEEL).aim(at, d, (0, 0, 1)), bone, mirror, art)
 
     # ---- effects, all of them soft
     def beam(s, name, at, to, r, parent='ship', c=('#fff4d8', '#ffc070', '#ff8a2c')):
@@ -532,8 +557,8 @@ class Ship(Monster):
         L, d = np.linalg.norm(to - at), unit(to - at)
         s.bone('fx_' + name, at, at + d * .4, parent)
         for w, col, a in ((1., c[2], .20), (.62, c[1], .45), (.28, c[0], .95)):
-            z = np.linspace(0, 1, 13)
-            g = lathe([(0, 0)] + [(r * w * (.45 + .55 * smoothstep(k, 0, .14)) * (1 - .25 * k), .02 + k * L) for k in z] + [(0, L + r * w * .7)], 18, 1, 180)
+            z = np.linspace(0, 1, 7)
+            g = lathe([(0, 0)] + [(r * w * (.45 + .55 * smoothstep(k, 0, .14)) * (1 - .25 * k), .02 + k * L) for k in z] + [(0, L + r * w * .7)], 12, 1, 180)
             k = np.clip(g.v[:, 2] / L, 0, 1)
             g.paint(col); g.col[:, 3] = a * smoothstep(k, 0, .05) * (1 - .25 * k)
             s.add(g.use('fx').aim(at, d), 'fx_' + name)
@@ -546,7 +571,7 @@ class Ship(Monster):
         al = [0, a, a, 0]
         if disc:
             r, al = np.r_[0.02 * R, r], [disc, disc * .5, a, a, 0]
-        n = 44
+        n = 36
         v = [A(q * np.cos(b), q * np.sin(b), 0) for q in r for b in np.linspace(0, 2 * np.pi, n, endpoint=False)]
         f = [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for i in range(len(r) - 1) for j in range(n)]
         g = Geo(v, f, mat='fx', sharp=180).paint(c)
@@ -558,7 +583,7 @@ class Ship(Monster):
         at = s.c if at is None else A(*at)
         R = A(*R)
         s.bone('fx_shield', at, at + A(0, -.4, 0), 'root')
-        g = ball(1., 56, 30).rot(90)
+        g = ball(1., 36, 18).rot(90)
         y = -g.v[:, 1]
         front = smoothstep(y, -.7, 1)
         g.paint(c); g.col[:, 3] = .05 + .17 * front
@@ -566,7 +591,7 @@ class Ship(Monster):
         s.add(g.use('fx'), 'fx_shield')
         for q, w, a in ((.94, .030, .8), (.72, .022, .65), (.40, .018, .5), (.02, .016, .4), (-.45, .014, .25)):
             k = np.sqrt(1 - q * q)
-            h = ring(1., .02, 56, 6).rot(90)
+            h = ring(1., .02, 44, 4).rot(90)
             h.v = h.v * A(R[0] * k, w / .02, R[2] * k) + at + A(0, -q * R[1], 0)
             s.add(h.use('fx').paint('#ffe2b4' if q > .9 or q == .40 else '#d6ecff', alpha=a), 'fx_shield')
 

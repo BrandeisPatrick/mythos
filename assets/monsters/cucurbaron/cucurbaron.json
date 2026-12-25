@@ -1,0 +1,58 @@
+{
+  "slug": "cucurbaron",
+  "name": "Cucurbaron, Colossus of the Last Harvest",
+  "deck": "Garden",
+  "role": "ace",
+  "attribute": "EARTH",
+  "type": "Plant",
+  "level": 7,
+  "atk": 2700,
+  "defense": 2700,
+  "accent": "#ff8a1e",
+  "range": "melee",
+  "reach": 4.2,
+  "lore": "The village entered him for the largest fruit of the year. He listened to the speech, accepted the ribbon, tore his root out of the prize table and went to look for a worthier fair.",
+  "model": "cucurbaron.glb",
+  "art": "cucurbaron_art.png",
+  "tris": 36954,
+  "bones": 56,
+  "size": [
+    2.94,
+    1.99,
+    3.27
+  ],
+  "min": [
+    -1.47,
+    -0.97,
+    -0.0
+  ],
+  "max": [
+    1.47,
+    1.03,
+    3.27
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.333,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.6,
+      "loop": false,
+      "hit": 1.067
+    },
+    "defend": {
+      "seconds": 2.267,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.633
+      ]
+    },
+    "summon": {
+      "seconds": 2.4,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
