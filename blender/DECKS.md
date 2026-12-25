@@ -40,6 +40,8 @@ Put the shared parts and painters into one file, `blender/decks/<deck>.py`, and 
 
 ## The decks
 
+Place, colour, graveyard, cards and way of playing of the new ones: `decks/_WORLD.md`.
+
 | Deck | One idea |
 | --- | --- |
 | Dragon | Dragons and the warriors who wear their dragon: each warrior carries the scales, horns and colours of one dragon, and the fused boss joins the pair (rider and dragon grown into one). Crimson |
@@ -51,7 +53,7 @@ Put the shared parts and painters into one file, `blender/decks/<deck>.py`, and 
 | **Trooper** | Armoured infantry of a far future: heavy round plates, short capes, big guns, a landing capsule, a walking fortress as boss. Grim and heroic. Olive and bone with one signal yellow |
 | **Bird** | One bird species each, wings that really fold: kingfisher, owl, secretary bird, shoebill, peacock, cassowary, eagle; the boss a giant condor. Feather rows painted. Sky blue and white |
 | **Starship** | One fleet of living spaceships, from drone to flagship, with one hull line, one engine shape, one kind of window. Pearl white with orange |
-| Racer | One racing team: every car another class (kart, rally, formula, muscle, truck, dragster), one livery, wheels as limbs. Racing red |
+| Racer | One racing team: every car another class (kart, rally, formula, muscle, truck, dragster), one livery, wheels as limbs. Acid lime `#c6e61e` with black and white; red only as a small accent (Dragon is the red deck) |
 | **Puppy** | One dog breed each, brave little guardians and their grown leaders: corgi, shiba, dachshund, border collie, bulldog, husky, great dane; painted coats and collars. Warm cream and red collar |
 | Garden, as **Plant** | One plant species each, the body grown from its own leaves and flower: sunflower, venus flytrap, cactus, lotus, mushroom, pumpkin, bamboo; the boss an old tree. Leaf green |
 | Myth, as **Greek** | Gods and beasts of Greece as living statues: marble with painted gold joints, olive and laurel. Honey gold and marble |
