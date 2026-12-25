@@ -13,22 +13,22 @@
   "lore": "The priests wrote every way out of the underworld on it and hung it up to dry. In the morning it had read itself and left by the shortest one.",
   "model": "papyrath.glb",
   "art": "papyrath_art.png",
-  "tris": 25880,
+  "tris": 32132,
   "bones": 38,
   "size": [
-    3.98,
-    3.67,
-    3.03
+    3.61,
+    4.08,
+    3.34
   ],
   "min": [
-    -2.02,
-    -1.05,
+    -1.82,
+    -1.49,
     0.05
   ],
   "max": [
-    1.96,
-    2.62,
-    3.07
+    1.78,
+    2.59,
+    3.39
   ],
   "clips": {
     "idle": {
