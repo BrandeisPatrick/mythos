@@ -20,9 +20,10 @@ _card = forge._card
 
 def _clean_card(s, body, fx, *a, **k):
     """The card shows the car alone: stray puffs at the rim of the picture would only look like dirt."""
-    if fx:
+    keep = getattr(s, 'cardfx', False)                                          # an engine flame may stay
+    if fx and not keep:
         fx.hide_render = True
-    _card(s, body, None, *a, **k)
+    _card(s, body, fx if keep else None, *a, **k)
 
 
 forge._card = _clean_card
@@ -452,6 +453,55 @@ CHROME = [(0, '#3c434e'), (.35, '#7f8a96'), (.62, '#dfe5ea'), (.75, '#ffffff'), 
 def chrome(t):
     t.paint(t.ramp(t.n[:, 2] * .5 + .5, CHROME))
     return t.shade(.5, t.hollow, '#20283a')
+
+
+# ================================================================ third generation: pure machines, nothing of a beast, no lime
+BRASS = [(0, '#3a200c'), (.30, '#8a5a20'), (.58, '#cf9a3c'), (.80, '#f4d27a'), (1, '#fff3c4')]
+COPPER = [(0, '#3a140c'), (.32, '#8a3c1e'), (.60, '#cc7040'), (.82, '#f0a878'), (1, '#ffe0c0')]
+IRON = [(0, '#0b0c0f'), (.42, '#1b1e24'), (.72, '#363c46'), (1, '#767f8c')]
+GUN = [(0, '#080b10'), (.42, '#151b25'), (.72, '#2a3546'), (1, '#66768c')]
+NAVY = [(0, '#04060c'), (.40, '#0a1020'), (.72, '#1a2742'), (1, '#4a6288')]
+OX = [(0, '#1e0406'), (.40, '#4c0c10'), (.74, '#8a1c1c'), (1, '#d25a48')]
+
+
+def coat(t, r, m=1., wear=.10):
+    """Metal or lacquer from a ramp: dark below, a hard bright shoulder above, slightly uneven."""
+    n = t.n[:, 2]
+    t.paint(t.ramp(np.clip(n * .5 + .5 - t.hollow * .35 + t.noise(.35, 3, 2) * wear, 0, 1), r), m)
+    t.light(.14, m * smoothstep(np.abs(n - .62), .14, .0), '#ffffff')
+    return t
+
+
+def seam(t, m, up=-.006):
+    t.paint('#030406', m)
+    return t.raise_(up, m)
+
+
+def dots(t, u, v, step, r, m=1., col='#ffe6ae'):
+    """A row of rivets where v = 0, every `step` along u."""
+    d = np.hypot(((u / step) % 1 - .5) * step, v)
+    k = t.soft(r - d) * m
+    t.paint('#050507', t.soft(r * 1.5 - d) * m); t.paint(col, k)
+    return t.raise_(.010, k)
+
+
+def sheet(le, te, th, n=16, res=1):
+    """A wing or fin between a leading and a trailing edge (points in the flat frame): thin, sharp in front, th = greatest thickness at each point."""
+    q = np.linspace(0, 1, n)
+    def run(p):
+        p = np.asarray(p, float); k = np.linspace(0, 1, len(p))
+        return np.column_stack([pchip(k, p[:, i])(q) for i in range(p.shape[1])])
+    a, b, h = run(le), run(te), run(np.asarray(th, float)[:, None])[:, 0]
+    mid = (a + b) / 2; tan = np.gradient(mid, axis=0)
+    S = [(0, 0), (.10, .55), (.32, 1), (.65, .80), (1, .06), (1, -.06), (.65, -.80), (.32, -1), (.10, -.55)]
+    rows = []
+    for i in range(n):
+        nn = np.cross(b[i] - a[i], tan[i]); nn /= max(np.linalg.norm(nn), 1e-9)
+        rows.append(np.array([a[i] + (b[i] - a[i]) * u + nn * h[i] * w / 2 for u, w in S + S[:1]]))
+    g = loft(rows, sharp=50)
+    if ((g.v - g.v.mean(0)) * g.normals()).sum() < 0:
+        g.f = [f[::-1] for f in g.f]
+    return g.use('bone').surface('smooth')
 
 
 # ================================================================ the car
@@ -1003,18 +1053,18 @@ class Car(Monster):
         out = []
         for i, p in enumerate(spots):
             n = s.fx(f'{tag}{i}', p)
-            s.add(puff(R * (.8 + .4 * ((i * 7) % 5) / 4), seed + i).move(*p), n)
+            s.add(puff(R * (.8 + .4 * ((i * 7) % 5) / 4), seed + i, *getattr(s, 'cloud', ())).move(*p), n)
             out.append(n)
         return out
 
-    def effects(s, end, back=4, dust=6, wall=7, R=.34, wallat=None, arc=1.7, high=.5):
+    def effects(s, end, back=4, dust=6, wall=7, R=.34, wallat=None, arc=1.7, high=.5, cols=('#9cc40a', LIME, WHITE, '#ffffff')):
         """The set every car has: smoke from the hind wheels, dust and sparks and two soft arcs at the target (end: its y), a wall of smoke for the guard."""
         s.END = end
         s.f_back = s.smoke('smoke', [(q * (s.track[1] + .10 + .20 * i), s.yr + s.R[1] * .8 + .32 * i, R * .9) for i in range(back) for q in (1, -1)], R)
         s.f_dust = s.smoke('dust', [((i - (dust - 1) / 2) * R * 1.25, end + .22 * abs(i - (dust - 1) / 2) ** 1.2, R * .8) for i in range(dust)], R * .85, 20)
         s.f_sp = s.sparks('spark', (0, end, high), 10)
-        s.fx('arc', (0, end + .5, .06)); s.add(sweep(arc * .5, arc, 200, 340, '#9cc40a', LIME, .8), 'fx_arc')
-        s.fx('arc2', (0, end + .5, .08)); s.add(sweep(arc * .88, arc * 1.08, 210, 330, WHITE, '#ffffff', .7), 'fx_arc2')
+        s.fx('arc', (0, end + .5, .06)); s.add(sweep(arc * .5, arc, 200, 340, cols[0], cols[1], .8), 'fx_arc')
+        s.fx('arc2', (0, end + .5, .08)); s.add(sweep(arc * .88, arc * 1.08, 210, 330, cols[2], cols[3], .7), 'fx_arc2')
         w = wallat or (abs(s.yf) + s.R[0] + .35)
         s.f_wall = s.smoke('wall', [(w * math.cos(a), w * math.sin(a), R) for a in np.radians(np.linspace(205, 335, wall))], R * 1.1, 40)
 

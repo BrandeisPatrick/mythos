@@ -1,123 +1,205 @@
-"""Porkullis: a baked ham that is a boar. The back is scored in diamonds with a clove in every other one, the rump is the cut, and the bone is the tail."""
+"""Porkullis: a ham on the spit, and nothing else. Glazed nearly black, scored in diamonds, run through by a lance of forged iron over a trough of live coals;
+the iron that carries it stands like the grate of a gate."""
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from kitchen import *
+from kitchen import _B
 
 m = Monster('porkullis', 'Porkullis, the Glazed Gate', deck='Kitchen', role='normal', attribute='FIRE', type='Beast', level=4,
-            atk=1600, defense=1300, accent='#ff6a4d', range='melee', reach=3.2,
+            atk=1600, defense=1300, accent='#ff8a1e', range='melee', reach=3.6,
             lore='Three hours over the embers, honey twice, one clove for every gate it has broken. It came out of the oven by itself, through the wall.')
-F, B = ((.33, -.40, .52), (.42, -.50, .32), (.40, -.44, .15)), ((.36, .50, .52), (.48, .40, .33), (.46, .56, .15))
-Zb = .86
-m.bone('root', (0, 0, 0), (0, 0, .2))
-m.bone('hips', (0, .1, .7), (0, .1, 1.0), 'root')
-quad_bones(m, F, B)
-m.bone('head', (0, -.62, .92), (0, -1.0, .86), 'hips')
-EY = np.array((.205, -.93, 1.06))
-m.bone('lids', (0, EY[1], EY[2]), (0, EY[1], EY[2] + .1), 'head')
-m.bone('ear.L', (.22, -.74, 1.16), (.36, -.70, 1.36), 'head')
-m.bone('tail', (0, .84, 1.02), (0, 1.05, 1.25), 'hips')
-m.mirror_bones()
-m.bone('fx_burst', (0, -2.7, .8), (0, -2.7, 1.1), 'root')
-m.bone('fx_ring', (0, -2.7, .9), (0, -2.7, 1.2), 'root')
-m.bone('fx_ward', (0, -1.6, 1.0), (0, -1.6, 1.4), 'root')
+ZS = 1.42                                                                        # height of the spit
+YF, YB = -1.02, 1.02                                                             # the two gates that carry it
+m.bone('root', (0, 0, 0), (0, 0, .3))
+m.bone('hips', (0, 0, .2), (0, 0, .5), 'root')
+m.bone('gateF', (0, YF, .3), (0, YF, .8), 'hips')
+m.bone('gateB', (0, YB, .3), (0, YB, .8), 'hips')
+m.bone('fire', (0, 0, .42), (0, 0, .8), 'hips')
+m.bone('slide', (0, .9, ZS), (0, 0, ZS), 'hips')                                  # the lance runs forward on this one and turns on the next
+m.bone('spit', (0, .9, ZS), (0, 0, ZS), 'slide')
+STP = [(-.25, -.35, 1.95), (.22, .25, 2.05), (.0, .7, 1.85)]
+for i, p in enumerate(STP):
+    m.bone(f'fx_st{i + 1}', p, np.array(p) + (0, 0, .4), 'root')
+m.bone('fx_burst', (0, -3.3, 1.35), (0, -3.3, 1.8), 'root')
+m.bone('fx_ring', (0, -3.1, 1.40), (0, -3.1, 1.8), 'root')
+m.bone('fx_ward', (0, 0, .02), (0, 0, .5), 'root')
 
-HY = [(.93, .36), (.92, .47), (.87, .535), (.74, .575), (.40, .60), (.0, .57), (-.34, .50), (-.62, .40), (-.80, .28)]
-ham_b = tube([(0, y, Zb + .02 * math.sin((y + .8) * 2)) for y, r in HY], [(r * .94, r) for y, r in HY], 40, 3, cap='flat', sharp=180)
+# ---- the ham: heavy behind, drawn in to the shank in front
+HP = [(.74, .16), (.735, .34), (.70, .455), (.60, .535), (.36, .605), (.06, .60), (-.24, .52), (-.50, .385), (-.70, .265), (-.84, .205), (-.92, .19), (-.955, .15)]
+ax = lambda y: (.03 * math.sin(y * 2.2), y, ZS + .055 * math.cos(y * 1.8) - .06)
+ham_ = tube([ax(y) for y, r in HP], [(r * 1.06, r * .97) for y, r in HP], 60, 4, cap='flat', sharp=180)
+W8 = np.array([ax(y) for y in np.linspace(-1, .8, 40)])
 
 
 def roast(t):
-    a = np.arctan2(t.wx, t.wz - Zb)                                               # 0 on the spine
-    q = np.hypot(t.wx / .94, t.wz - Zb)
-    cut_ = t.soft(t.n[:, 1] - .80, .06) * t.soft(t.wy - .80, .02)
-    up = t.n[:, 2]
-    t.paint(t.ramp(up, [(-1, '#ffd9c0'), (-.55, '#ffc0b4'), (-.1, HAM), (.5, '#ff94a2'), (1, '#ffa6a8')]))
-    # the scored glaze: diamonds that grow with the ham
-    u, v = a * .54, t.wy
-    g = t.soft(1.32 - np.abs(a), .05) * t.soft(.80 - t.wy, .02) * t.soft(t.wy + .36, .02)
-    e = .235
-    p, r = (u + v) / e, (u - v) / e
+    cx, cz = np.interp(t.wy, W8[:, 1], W8[:, 0]), np.interp(t.wy, W8[:, 1], W8[:, 2])
+    a, q = np.arctan2(t.wx - cx, t.wz - cz), np.hypot((t.wx - cx) / 1.06, (t.wz - cz) / .97)
+    cut_ = t.soft(t.n[:, 1] - .72, .06) * t.soft(t.wy - .62, .02)
+    hot = smoothstep(-t.n[:, 2], -.2, .9)
+    v = t.noise(.42, 3, 3, on='w')
+    t.paint(t.ramp(v * .5 + t.n[:, 2] * .35, [(-.6, '#3c0f08'), (-.1, '#7a2410'), (.25, '#a8431a'), (.6, '#d0762a')]))
+    # diamonds: the fat drew back along every cut and stands up as a golden pad
+    n = 13
+    e = 2 * math.pi / n
+    s = (t.wy + .2) / .29
+    p, r = a / e + s * .5, a / e - s * .5
     pf, rf = p - np.floor(p) - .5, r - np.floor(r) - .5
-    d = (.5 - np.maximum(np.abs(pf), np.abs(rf))) * e * .707                       # way to the nearest cut
-    t.paint(t.ramp(d / (e * .35), [(0, '#e0607a'), (.30, '#ff8ea0'), (1, '#ffb4b8')]), g)
-    c = t.soft(.0125 - d, .005) * g
-    t.paint('#c04a50', c).raise_(.016, g * smoothstep(d, .0, .055)).raise_(-.006, c)
-    t.light(.4, g * smoothstep(d, .035, .075) * smoothstep(up, .2, .9), '#fff0d0')
-    odd = (np.floor(p) + np.floor(r)) % 2 == 0
-    q2, an = np.hypot(pf, rf) * e * .707, np.arctan2(pf, rf)
-    cl_ = t.soft(.026 * (1 + .35 * np.cos(an * 4)) - q2, .004) * g * odd * t.soft(1.18 - np.abs(a), .05)
-    t.shade(.5, t.soft(.046 - q2, .02) * g * odd, '#a83a3e').paint('#5a2413', cl_).raise_(.014, cl_).paint('#b8743a', t.soft(.010 - q2, .003) * cl_)
-    rim = t.band(np.abs(a), 1.36, .07, .02) * t.soft(.80 - t.wy, .02) * t.soft(t.wy + .36, .02)
-    t.paint('#e8745a', rim * .55)
-    # the cut: fat, meat in three muscles, the bone
-    ham_(t, q / .535, a * .4, cut_)
-    s = t.line([(-.40, Zb + .10), (-.12, Zb + .06), (-.02, Zb - .16), (.06, Zb - .42)], .022, 'back') + t.line([(-.02, Zb + .08), (.18, Zb + .20), (.36, Zb + .26)], .022, 'back')
-    t.paint('#ffe9dc', np.clip(s, 0, 1) * cut_)
-    b_ = np.hypot(t.wx, t.wz - Zb - .12)
-    t.paint(t.ramp(b_ / .13, [(0, '#e8b890'), (.45, '#d98a6a'), (.55, CREAM), (1, '#ffe3cc')]), t.soft(.13 - b_, .006) * cut_)
-    t.shade(.35, t.hollow, '#a82a4c')
+    d = .5 - np.maximum(np.abs(pf), np.abs(rf))
+    g = (1 - cut_) * t.soft(.60 - t.wy, .03) * t.soft(t.wy + .62, .05)
+    idn = _B._hash(np.floor(p).astype(np.int32) % 13, np.floor(r).astype(np.int32) % 13, np.zeros(len(p), np.int32), 5)
+    pad = smoothstep(d, .05, .20) * g
+    t.paint(t.ramp(d + (idn - .5) * .12, [(0, '#4a120a'), (.10, '#8a2c10'), (.24, '#c8661e'), (.45, '#f0a844')]), g * .92).raise_(.030, pad)
+    t.paint('#240806', t.soft(.045 - d, .022) * g)
+    t.paint('#ff6a12', t.soft(.018 - d, .012) * g * hot).light(.35, smoothstep(d, .22, .42) * g * smoothstep(t.n[:, 2], .1, .8), '#ffe0a0')
+    c, an = np.hypot(pf, rf), np.arctan2(pf, rf)
+    cl = t.soft(.070 * (1 + .30 * np.cos(an * 4)) - c, .012) * g * (idn > .35)
+    t.shade(.6, t.soft(.12 - c, .05) * g * (idn > .35), '#3c0f08').paint('#1c0a06', cl).raise_(.014, cl)
+    t.paint('#1c0806', smoothstep(hot * .8 + v * .5, .75, 1.15) * .75)                 # charred where the fire licks it
+    # the cut face: crust, a rim of fat, rose meat in three muscles, the bone
+    k = q / .52
+    t.paint(t.ramp(k + t.noise(.18, 3, 2) * .05, [(0, '#c8606a'), (.6, '#b84a52'), (.80, '#a03a40'), (.835, '#f4d8b0'), (.93, '#e8b878'), (.97, '#6a2410')]), cut_)
+    l = np.clip(t.line([(-.42, ZS + .06), (-.12, ZS + .04), (-.02, ZS - .18), (.05, ZS - .44)], .026, 'back') + t.line([(-.02, ZS + .06), (.18, ZS + .20), (.40, ZS + .24)], .026, 'back'), 0, 1)
+    t.paint('#f4d8b0', l * cut_).raise_(-.006, l * cut_)
+    f = np.abs(t.noise(.11, 8, 2))
+    t.light(.4, t.soft(.05 - f, .035) * cut_ * t.soft(.78 - k, .03), '#ffdcc8')
+    t.shade(.5, t.hollow, '#2a0808')
 
 
-m.add(wet(ham_b, roast), 'hips')
-# the bone: tail and standard
-bn = fuse([tube([(0, .80, Zb + .10), (0, .98, Zb + .17), (0, 1.12, Zb + .33)], [.075, .066, .075], 14, 5), ball((.085, .08, .085), 14, 10).move(.065, 1.15, Zb + .39), ball((.085, .08, .085), 14, 10).move(-.065, 1.15, Zb + .39)], .025, 5, 900)
-m.add(satin(bn, lambda t: (t.paint(t.ramp(t.wz, [(Zb + .1, '#e8bf98'), (Zb + .35, CREAM)])), t.shade(.4, t.hollow, '#c06a50'))), 'tail')
+m.add(wet(ham_, roast), 'spit')
+# the shank bone beside the iron, and rosemary tucked under a cord
+bn = fuse([tube([(.05, -.86, ZS - .06), (.07, -1.02, ZS - .075), (.09, -1.14, ZS - .09)], [.080, .066, .078], 12, 4), ball((.075, .06, .07), 12, 8).move(.145, -1.17, ZS - .06), ball((.070, .06, .07), 12, 8).move(.04, -1.18, ZS - .13)], .022, 4, 700)
+m.add(satin(bn, lambda t: (t.paint(t.ramp(t.wy, [(-1.2, '#ecd2a0'), (-.9, '#8a4a22')])), t.shade(.5, t.hollow, '#4a1a0c'))), 'spit')
 
-# the boar's head
-hd = fuse([ball((.315, .33, .315), 26, 16).move(0, -.76, .93), tube([(0, -.86, .93), (0, -1.08, .86), (0, -1.28, .82)], [(.24, .23), (.185, .165), (.155, .14)], 22, 6), ball((.12, .13, .10), 14, 10).move(.17, -.90, 1.10), ball((.12, .13, .10), 14, 10).move(-.17, -.90, 1.10)], .035, 7, 2600)
-
-
-def face(t):
-    skin_(.4, 1.35)(t)
-    pl = t.soft(-t.wy - 1.285, .015)                                                # the disc of the snout
-    t.paint(t.ramp(t.wz, [(.68, '#e86a58'), (.95, '#ffb09a')]), pl)
-    for s in (-1, 1):
-        n = t.soft(.036 - np.hypot(t.wx - s * .062, (t.wz - .825) * .72), .005) * pl
-        t.paint('#6e1420', n).raise_(-.014, n)
-    l = t.band(t.wz, .745 + .16 * (t.wy + 1.25) * -1 * 0 + .10 * np.clip(t.wy + 1.25, 0, 1), .026, .005) * t.soft(-t.wy - .86, .03) * t.soft(1.27 + t.wy, .01) * t.soft(.55 - np.abs(t.n[:, 2] + .2), .1)
-    t.paint('#6e1420', l).raise_(-.01, l)
-    for k in range(3):                                                             # folds over the snout
-        y = -1.10 - .065 * k
-        t.shade(.35, t.band(t.wy, y, .020, .008) * smoothstep(t.n[:, 2], .45, .8), WINE).raise_(-.008, t.band(t.wy, y, .03, .014) * smoothstep(t.n[:, 2], .45, .8))
+# ---- the lance: forged square iron, twisted, a blade in front, a crank wheel behind
+L0, L1 = -2.30, 1.52
+sh = tube([(0, y, ZS) for y in np.linspace(-1.75, L1, 12)], .052, 4, 3, section=[(1, 1), (-1, 1), (-1, -1), (1, -1)], twist=900, sharp=40)
+m.add(iron(sh), 'spit')
+bo = np.array([(0, .86), (.075, .58), (.145, .26), (.165, .08), (.115, -.02), (.21, -.13), (.05, -.10), (0, -.10)])
+bo = np.vstack([bo, (bo * (-1, 1))[::-1][1:-1]])
 
 
-m.add(satin(hd, face), 'head')
-tk = [tube([(s * .135, -1.12, .745), (s * .225, -1.19, .77), (s * .275, -1.215, .88), (s * .255, -1.20, 1.02)], [.050, .052, .040, 0], 12, 5, sharp=180) for s in (1, -1)]
-m.add(wet(join(tk), lambda t: t.paint(t.ramp(t.wz, [(.75, '#eec79a'), (.95, CREAM)]))), 'head')
-eye(m, 'head', 'lids', EY, .100, (.42, -1, .0), 24, skin_(.5, 1.35), open_=26)
-er = leaf(.34, .25, .045, .02, .45, .25, 6, 180).subdiv(1)
-m.add(satin(er, lambda t: (skin_(.8, 1.5)(t), t.paint('#ffc8b0', smoothstep(-t.n[:, 1], .3, .7) * t.soft(.075 - np.abs(t.x) - t.z * .08, .02)))).rot(-8, 38, 0).rot(0, 0, 24).move(.20, -.74, 1.14), 'ear.L', mirror=True)
+def head_p(t):
+    d_, _ = t._way(t.x, t.z, bo, True, 1)
+    t.light(.75, t.soft(.034 - d_, .010), '#fff0e0')
+    f = t.soft(.62 - t.z, .06) * t.soft(t.z - .02, .02)
+    t.paint('#ff6a12', t.soft(.022 - np.abs(t.x), .008) * f).paint('#ffc24a', t.soft(.009 - np.abs(t.x), .004) * f)
 
-# the cloth: a collar between ham and head
-q_ = np.linspace(0, 2 * np.pi, 25)
-col = tube([(math.sin(a) * .465, -.47 + .05 * math.cos(a), Zb + .015 + math.cos(a) * .495) for a in q_], [(.032, .105)] * 25, 10, 2, cap='none', up=(0, 1, 0), sharp=180)
-m.add(matt(col, lambda t: (gingham(t, t.z, t.wy + .02, .075), t.shade(.4, t.hollow, WINE))), 'hips')
-m.add(knot(.15).rot(-30, 0, 0).rot(0, 0, 100).move(.42, -.46, 1.17), 'hips')
-quad(m, F, B, (.17, .20, .150, .115), .165, 2, (6, 12), 0, 1.0, wide=.92, long=1.35)
 
-crumbs(m, 'fx_burst', (0, -2.7, .8), 12, 1.05, .085, ('#ffb48c', HAM, '#f4bd68', CREAM), .9)
-m.add(ring(.62, .07, 48, 8).rot(90, 0, 0).move(0, -2.7, .9).paint(CORAL, .85).use('fx'), 'fx_ring', fx=True)
-napkin(m, 'fx_ward', (0, -1.6, 1.0), 1.0)
+for tw in (0, 90):                                                                # four edges, like a war arrow
+    bd = extrude(bo, .060, 0, 1)
+    bd.v[:, 1] *= np.interp(np.abs(bd.v[:, 0]), [0, .10, .2], [1.4, .5, .22])
+    bd.p0 = bd.v.copy()
+    m.add(iron(bd.scale(1 if tw == 0 else .62, 1, 1 if tw == 0 else .9), head_p).rot(90, 0, 0).rot(0, tw, 0).move(0, -1.80, ZS), 'spit')
+fk = [tube([(x, .90, ZS + z), (x * 1.0, .74, ZS + z * 1.0), (x * .9, .50, ZS + z * .9)], [.024, .024, 0], 8, 2, sharp=180) for x, z in ((.20, .06), (-.20, .06), (.0, .22), (0, -.20))]      # the fork that holds the ham
+m.add(iron(join(fk + [tube([(-.22, .90, ZS + .06), (0, .92, ZS), (.22, .90, ZS + .06)], .028, 8, 3), tube([(0, .90, ZS + .23), (0, .92, ZS), (0, .90, ZS - .21)], .028, 8, 3)])), 'spit')
+wl = [ring(.40, .034, 36, 8)] + [tube([(0, 0, 0), (.39 * math.cos(b), .39 * math.sin(b), 0)], [.036, .026], 8, 2) for b in np.linspace(0, 2 * np.pi, 6, endpoint=False)]
+wl += [claw(.032, .20, .0, 2).rot(0, 90, 0).rot(0, 0, math.degrees(b)).move(.41 * math.cos(b), .41 * math.sin(b), 0) for b in np.linspace(0, 2 * np.pi, 6, endpoint=False)]
+wl.append(ball((.085, .085, .07), 14, 8))
+m.add(iron(join(wl)).rot(90, 0, 0).move(0, 1.48, ZS), 'spit')
 
-# ---- moves
-m.stance({'hips': dict(rot=(-3, 0, -6)), 'head': (7, 0, 8)})
-plant(m)
-m.clip('idle', 72, {0: {}, 12: both('ear', 0, 0, 0), 16: both('ear', -12, 14, 0), 20: both('ear', 0, 0, 0), 36: {'hips': dict(loc=(0, 0, -.03)), 'head': (4, 0, -3), 'lids': shut(0), 'tail': (0, 0, 14)}, 40: {'lids': shut(1)}, 44: {'lids': shut(0)}, 54: {'tail': (0, 0, -14)}, 72: {}}, loop=True)
-D = 1.55
-low = {'hips': dict(loc=(0, .24, -.09), rot=(6, 0, 0)), 'head': (26, 0, 0), 'lids': (14, 0, 0), **both('ear', 20, 0, 0)}
-hit_ = {'hips': dict(loc=(0, -D, .07), rot=(-15, 0, 0)), 'head': (-34, 0, 0), **both('ear', -20, 0, 0), 'tail': (30, 0, 0)}
-m.clip('attack', 62, {
-    8: low, 14: merge(low, {'hips': dict(loc=(0, .27, -.10), rot=(7, 0, 0))}), 18: {'hips': dict(loc=(0, -.75, .12), rot=(8, 0, 0)), 'head': (34, 0, 0), **both('ear', 34, 0, 0)}, 22: {'hips': dict(loc=(0, -D + .05, -.07), rot=(8, 0, 0)), 'head': (30, 0, 0)},
-    26: hit_, 34: merge(hit_, {'hips': dict(loc=(0, -D, .04), rot=(-11, 0, 0)), 'head': (-28, 0, 0)}), 40: {'hips': dict(loc=(0, -D, -.05)), 'head': (8, 0, 0)},
-    47: {'hips': dict(loc=(0, -D * .5, .14), rot=(4, 0, 0)), 'head': (0, 0, 0)}, 54: {'hips': dict(loc=(0, 0, -.05)), 'head': (6, 0, 0), 'lids': (0, 0, 0)}},
-       fx=[dict(bone='fx_burst', start=24, peak=34, hold=36, end=45), dict(bone='fx_ring', start=24, peak=32, hold=33, end=41)], hit=25, ik=gallop(D, .34, (14, 21), (40, 51)))
-stand_ = lambda y: {'hips': dict(loc=(0, y, -.12), rot=(9, 0, 0)), 'head': (22, 0, 0), 'lids': (16, 0, 0), **both('ear', 26, 0, 0)}
-m.clip('defend', 54, {8: stand_(0), 20: stand_(.10), 38: stand_(.02)}, fx=[dict(bone='fx_ward', start=5, peak=11, hold=38, end=46)], guard=(8, 40))
-m.clip('summon', 56, {0: {'hips': dict(loc=(0, 0, 3.4), rot=(-20, 0, 0)), 'lids': shut(1), 'head': (30, 0, 0)}, 10: {'hips': dict(loc=(0, 0, .05), rot=(0, 0, 0))}, 13: {'hips': dict(loc=(0, 0, -.20)), 'head': (34, 0, 0), 'lids': shut(1), **both('ear', 30, 0, 0), 'tail': (30, 0, 0)},
-                      19: {'hips': dict(loc=(0, 0, .07)), 'head': (10, 0, 0), 'tail': (-10, 0, 0)}, 24: {'hips': dict(loc=(0, 0, -.02)), 'head': (18, 0, 0), 'lids': shut(1), **both('ear', 0, 0, 0)}, 30: {'head': (-24, 0, 0), 'lids': (-6, 0, 0), 'hips': dict(rot=(-5, 0, 0))}, 40: {'head': (-18, 0, 0), 'lids': (0, 0, 0)}},
-       ik={k: {0: (0, 0, 3.4), 10: (0, 0, .05), 12: (0, 0, 0)} for k in FEET})
-side = {'hips': dict(loc=(.14, 0, -.22), rot=(0, 84, 0)), 'head': (10, 12, 0), 'lids': shut(1), **both('fleg1', -26, 0, 0), **both('bleg1', 26, 0, 0), 'tail': dict(loc=(0, .30, 0), rot=(-50, 0, 0))}
-loose(m, 'defeat', 48, {8: {'hips': dict(loc=(0, .08, .05), rot=(-10, -8, 0)), 'head': (-20, 0, 0)}, 21: side, 24: merge(side, {'hips': dict(loc=(.16, 0, -.17), rot=(0, 77, 0))}), 29: side, 48: side})
+
+# ---- the gates: two frames of black iron, their bars drawn to points like a portcullis
+def gate(y, k):
+    p = [tube([(s * .66, y, .06), (s * .62, y, .5), (s * .46, y, 1.0), (s * .13, y, ZS - .14)], [.060, .052, .048, .050], 8, 4, sharp=180) for s in (-1, 1)]
+    p += [tube([(s * .13, y, ZS - .15), (s * .17, y, ZS + .02), (s * .27, y, ZS + .22), (s * .44, y, ZS + .52 * k)], [.052, .050, .040, 0], 8, 4, sharp=180) for s in (-1, 1)]
+    p += [tube([(-.15, y, ZS - .15), (0, y, ZS - .13), (.15, y, ZS - .15)], .055, 8, 3, sharp=180)]
+    p += [tube([(-.62, y, .50), (.62, y, .50)], .034, 8, 1), tube([(-.50, y, .90), (.50, y, .90)], .030, 8, 1)]
+    for x in (-.36, -.12, .12, .36):
+        t_ = 1.17 - abs(x) * .55
+        p.append(tube([(x, y, .0), (x, y, .10), (x, y, .15), (x, y, .60), (x, y, t_ - .14), (x, y, t_ - .13), (x, y, t_)], [0, .040, .026, .026, .026, .036, 0], 6, 1))
+    return p
+
+
+def gate_p(t):
+    d_, _, k_ = t.cells(.12, 4, jitter=.9)
+    t.light(.12, smoothstep(d_, .5, .1), '#a8a0b0')
+    t.paint('#7a2a0e', smoothstep(.62 - t.wz, 0, .5) * smoothstep(-t.n[:, 1] * np.sign(t.wy), .1, .8) * .5)      # firelight on the inner sides
+
+
+for y, b, k in ((YF, 'gateF', 1.0), (YB, 'gateB', 1.0)):
+    m.add(iron(join(gate(y, k)), gate_p), b)
+ft = []
+for sx in (-1, 1):                                                                # the runners it stands on
+    ft.append(tube([(sx * .66, -1.50, .22), (sx * .66, -1.36, .075), (sx * .66, -1.0, .055), (sx * .66, 1.0, .055), (sx * .66, 1.36, .075), (sx * .66, 1.50, .22)], [0, .050, .055, .055, .050, 0], 8, 4, sharp=180))
+m.add(iron(join(ft)), 'hips')
+
+# ---- the trough and its coals: the one light
+tr = even(np.array([(-.50, -.84), (.50, -.84), (.56, -.76), (.56, .76), (.50, .84), (-.50, .84), (-.56, .76), (-.56, -.76)]), 56)
+tb = slab(tr, [(0, 0, .30), (.6, 0, .30), (.86, 0, .34), (.93, 0, .50), (1.02, 0, .52), (1.04, 0, .49), (.98, 0, .30), (.86, 0, .16), (.5, 0, .13), (0, 0, .13)])
+
+
+def trough_p(t):
+    in_ = t.soft(.93 - np.maximum(np.abs(t.x) / .56, np.abs(t.y) / .84), .03) * smoothstep(t.n[:, 2], -.5, 0)
+    for y in np.linspace(-.6, .6, 5):                                             # slits in the wall, fire behind
+        w = t.soft(.075 - np.abs(t.y - y), .006) * t.soft(.032 - np.abs(t.z - .36 - .0 * t.y), .005) * smoothstep(np.abs(t.n[:, 0]), .5, .7)
+        t.paint('#ff7a14', w).paint('#ffd070', w * t.soft(.016 - np.abs(t.z - .36), .006)).raise_(-.016, w)
+    t.paint('#5a1c0a', in_ * .8)
+
+
+m.add(iron(tb, trough_p), 'hips')
+rs, co, gl = np.random.RandomState(4), [], []
+bed = slab(tr * .90, [(0, 0, .46), (.5, 0, .455), (.85, 0, .43), (1, 0, .40), (.98, 0, .34), (0, 0, .33)])
+bed.paint('#ff5a0c').tint('#ffc23a', smoothstep(np.sin(bed.v[:, 0] * 13) * np.sin(bed.v[:, 1] * 11 + 1), -.2, .8))
+m.add(bed.use('glow:#ff7a14'), 'fire')
+for i in range(18):
+    x, y = rs.uniform(-.42, .42), -.70 + 1.40 * (i + .5) / 18
+    r = rs.uniform(.085, .14)
+    c = crystal(r, r * 1.5, 6, .3, .8, i).rot(rs.uniform(0, 180), rs.uniform(0, 180), rs.uniform(0, 360)).bevel(r * .14, 1, 20)
+    co.append(c.move(x, y, .47 + rs.uniform(0, .05)))
+
+
+def coal(t):
+    t.paint(t.ramp(t.n[:, 2], [(-1, '#ff8a1e'), (-.4, '#c8380a'), (.1, '#3a1210'), (.7, '#2a2024'), (1, '#6a5c5c')]))
+    d_, r_, _ = t.cells(.07, 3, jitter=.9)
+    t.paint('#ff7a14', t.soft(.07 - r_, .04) * smoothstep(t.noise(.16, 5, 1), -.2, .3))
+
+
+m.add(matt(join(co), coal), 'fire')
+fl = None
+for i in range(10):
+    x, y, h = rs.uniform(-.40, .40), -.66 + 1.32 * (i + .5) / 10, rs.uniform(.26, .52)
+    w = rs.uniform(.05, .085)
+    k = tube([(x, y, .44), (x + rs.uniform(-.03, .03), y, .44 + h * .35), (x + rs.uniform(-.05, .05), y + rs.uniform(-.05, .05), .44 + h * .72), (x + rs.uniform(-.10, .10), y + rs.uniform(-.08, .08), .44 + h)], [w * .8, w, w * .5, 0], 8, 3, sharp=180)
+    k.paint('#ff6a10').tint('#ffd864', smoothstep(k.v[:, 2], .44 + h * .75, .46))
+    fl = k if fl is None else fl + k
+m.add(fl.use('glow:#ff8a1e'), 'fire')
+
+# ---- effects
+for i, p in enumerate(STP):
+    steam(m, f'fx_st{i + 1}', p, 1.1, .08, 8 + i)
+crumbs(m, 'fx_burst', (0, -3.3, 1.35), 16, 1.1, .085, ('#ff8a1e', '#ffc24a', '#a8431a', '#f0a844'), 1.)
+m.add(ring(.62, .06, 48, 8).rot(90, 0, 0).move(0, -3.1, 1.40).paint('#ff9a3a', .85).use('fx'), 'fx_ring', fx=True)
+cloche(m, 'fx_ward', (0, 0, .02), 1.95)
+
+# ---- moves: the spit never stops turning
+m.stance({'hips': dict(rot=(0, 0, -22))})
+turn = lambda a: {'spit': (0, a, 0)}
+puff = lambda *t: [dict(bone=f'fx_st{i + 1}', start=s, peak=s + 20, hold=s + 24, end=s + 42) for i, s in t]
+L = 144
+m.clip('idle', L, {**{int(L * i / 8): merge(turn(45 * i), {'fire': dict(scale=(1, 1.10 if i % 2 else .94, 1))}) for i in range(1, 8)}}, loop=True, fx=puff((0, 4), (1, 44), (2, 86)))
+R_ = lambda f: f * 24                                                             # it spins up and drives the lance out of the gate
+K = {0: {}, 6: turn(20), 12: merge(turn(75), {'slide': dict(loc=(0, .34, 0)), 'fire': dict(scale=(1, 1.35, 1)), 'hips': dict(loc=(0, .10, 0))})}
+for f, a in ((14, 130), (16, 215), (18, 310), (20, 410), (22, 520), (24, 630), (26, 740), (28, 840), (31, 940), (35, 1030), (40, 1110), (47, 1180), (56, 1250), (66, 1330)):
+    K[f] = turn(a)
+K[18] = merge(K[18], {'slide': dict(loc=(0, .36, 0)), 'fire': dict(scale=(1, 1.7, 1))})
+K[22] = merge(K[22], {'slide': dict(loc=(0, -1.10, 0)), 'hips': dict(loc=(0, -.55, 0)), 'gateF': (-9, 0, 0)})
+K[31] = merge(K[31], {'slide': dict(loc=(0, -1.12, 0)), 'hips': dict(loc=(0, -.56, 0)), 'gateF': (3, 0, 0)})
+K[35] = merge(K[35], {'gateF': (0, 0, 0), 'fire': dict(scale=(1, 1.2, 1))})
+K[47] = merge(K[47], {'slide': dict(loc=(0, .06, 0)), 'hips': dict(loc=(0, -.10, 0))})
+K[56] = merge(K[56], {'slide': dict(loc=(0, 0, 0)), 'hips': dict(loc=(0, 0, 0)), 'fire': dict(scale=1)})
+m.clip('attack', 72, {f: k for f, k in K.items() if f}, fx=[dict(bone='fx_burst', start=21, peak=31, hold=33, end=42), dict(bone='fx_ring', start=21, peak=29, hold=30, end=38, scale=1.2)], hit=22)
+side = lambda y, a, s: merge(turn(a), {'hips': dict(loc=(0, y, 0), rot=(0, 0, 100)), 'fire': dict(scale=(1.03, s, 1))})
+m.clip('defend', 60, {5: turn(30), 10: side(0, 70, 1.9), 22: side(.10, 160, 2.1), 34: side(.04, 230, 1.9), 44: side(0, 290, 2.0), 52: turn(330)}, fx=[dict(bone='fx_ward', start=5, peak=12, hold=43, end=52)], guard=(9, 45))
+H0 = 1e-6
+up = {'slide': dict(loc=(0, 0, 2.9))}
+K = {0: merge(up, {'hips': dict(loc=(0, 0, 0)), 'gateF': dict(loc=(0, 0, 3.4)), 'gateB': dict(loc=(0, 0, 4.2)), 'fire': dict(scale=(1, .08, 1))}),
+     4: {'gateF': dict(loc=(0, 0, 3.4))}, 10: {'gateF': dict(loc=(0, 0, 0)), 'gateB': dict(loc=(0, 0, 3.4))}, 12: {'hips': dict(loc=(0, 0, .03))}, 14: {'gateB': dict(loc=(0, 0, 0)), 'hips': dict(loc=(0, 0, 0))},
+     17: merge(up, turn(-300)), 24: merge({'slide': dict(loc=(0, 0, -.05))}, turn(-220)), 27: {'slide': dict(loc=(0, 0, .05)), 'fire': dict(scale=(1, .08, 1))}, 30: merge({'slide': dict(loc=(0, 0, 0))}, turn(-150)),
+     33: {'fire': dict(scale=(1.05, 2.3, 1.05))}, 38: turn(-70), 42: {'fire': dict(scale=(1, 1.3, 1))}}
+m.clip('summon', 60, K, fx=puff((0, 14)))
+fl_ = merge({'gateF': dict(loc=(0, -.10, -.24), rot=(76, 0, 0)), 'gateB': (0, 0, 0), 'slide': dict(loc=(0, -.12, -.30), rot=(27, 0, 0)), 'fire': dict(scale=(1, .10, 1))}, turn(150))
+m.clip('defeat', 58, {8: merge(turn(30), {'fire': dict(scale=(1, 1.5, 1))}), 14: merge(turn(60), {'gateF': (-10, 0, 0)}), 24: fl_, 28: merge(fl_, {'slide': dict(loc=(0, -.12, -.25), rot=(24, 0, 0))}), 33: fl_, 58: fl_})
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='idle', frame=0, yaw=36, pitch=12, zoom=1.25))
+    m.finish(card=dict(clip='idle', frame=0, yaw=34, pitch=5, zoom=1.08, fov=36, shift=(-.095, -.04)))
