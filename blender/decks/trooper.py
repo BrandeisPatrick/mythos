@@ -297,13 +297,14 @@ class Trooper(Human):
         p['hips']['loc'] = (at[0] * U, (.02 + at[1]) * U, p['hips']['loc'][2] - .07 * U)
         s.place(p, 'leg' + n, ((w * .74 * k + at[0]) * U, (-f + at[1]) * U, a), (w * .75, -1, .1), w * 20)
         s.place(p, 'leg' + m_, ((-w * .84 * k + at[0]) * U, (f + at[1]) * U, a), (-w * .95, -.8, .1), -w * 42)
+        h = p['head']; p['head'] = (h[0] - 9, h[1], h[2])                 # chin up: from the table the visor must show below the brow
         for q in ('arm.L', 'arm.R'):
             t_, o = p['_ik'][q]
             s.place(p, q, t_, o)
         return p
 
     # -- the whole suit
-    def armour(s, bulk=1., shoulder=1., helmet=None, chest_paint=None, back_paint=None, hands=(110, 125), boots=1., thigh=True, neck=True, white=False, sweep=1., core=1., hip=True, fist=1.22):
+    def armour(s, bulk=1., shoulder=1., helmet=None, chest_paint=None, back_paint=None, hands=(110, 125), boots=1., thigh=True, neck=True, white=False, sweep=1., core=1., hip=True, fist=1.22, out=0.):
         U, P = s.U, s.P
         s.bulk = b = bulk
         s.hands(*hands)
@@ -313,7 +314,7 @@ class Trooper(Human):
             s.V = wr + (s.V - wr) * k[:, None]
             s.grip[q] = (wr + (s.grip[q][0] - wr) * fist, *s.grip[q][1:])
         s._n = None
-        s.sweep, s.core = sweep, core
+        s.sweep, s.core, s.out = sweep, core, out
         s.shell(lambda c: lo(c.headless, 140.4 - c.z, (.30 - c.sh) * 37, hi((.25 - c.fo) * 24, (c.fo - .72) * 24, -c.arm), hi(107 - c.z, c.z - 135, 3 - c.trunk)), .012,
                 lambda c: np.where((c.fo > .80)[:, None] & (c.arm > -2)[:, None], rgb(DARK), rgb(SUIT)), None, mat='cloth', relax=2)
         s._wear[-1]['art'] = suit_paint(s)
@@ -583,11 +584,12 @@ class Trooper(Human):
             coat(t, g.z0, g.z1, 'bone' if light else 'olive', tip, rims=(1, 0))
             t.paint(YELLOW, t.band(t.z, (.26 + .45 * sw) * U * k, .05 * U))
             groove(t, t.band(t.z, -.10 * U * k, .014))
+            rg = t.band(t.x, q * .10 * U * k, .05 * U) * (t.y > 0) * t.soft(t.z - .20 * U * k); t.light(.35, rg).raise_(.012, rg)      # a ridge that runs into the point
             S = Stencil(t, (0, .30 * U * k, .06 * U * k), (1, 0, 0), (0, .80, -.60), size=.46 * U * k, deep=.3)
             t.paint(INK if light else BONE, S.text(s.num) if q < 0 else S.sign())
             inside(t)
-        s.add(g.aim(c + A(q * .16, 0, .08) * U, e, (0, 0, -1)).use('bone').brush(fn), 'upper' + n)
-        s.parts[-1].w = ('map', {'chest': np.full(len(g.v), .45), 'upper' + n: np.full(len(g.v), .55)}, 0)
+        s.add(g.aim(c + A(q * (.16 + s.out), 0, .08) * U, e, (0, 0, -1)).use('bone').brush(fn), 'upper' + n)
+        s.parts[-1].w = ('map', {'chest': np.full(len(g.v), .74), 'upper' + n: np.full(len(g.v), .26)}, 0)
 
     def _over(s, name, st, L, gap):
         """Moves and widens the rings of a limb shell until the body fits inside, whatever its build. st: rows (z, rx, ry), z from the lower joint up."""
@@ -679,7 +681,7 @@ class Trooper(Human):
         Lf = np.linalg.norm((to - an)[:2])
         k = U * b ** .5 * boots * bw ** .5
         st = [(-.36 * k, .13 * k, .12 * k, 0, .15 * k), (-.24 * k, .21 * k, .21 * k, 0, .20 * k), (.0, .235 * k, .27 * k, 0, .24 * k), (.35 * k, .245 * k, .215 * k, 0, .19 * k), (Lf + .06 * k, .255 * k, .18 * k, 0, .165 * k), (Lf + .26 * k, .17 * k, .125 * k, 0, .125 * k), (Lf + .38 * k, .07 * k, .06 * k, 0, .085 * k)]
-        g = pod(st, 32, 2.8, 5, .05 * k, None, (0, 0))
+        g = pod(st, 32, 3.8, 5, .04 * k, None, (0, 0))
         v = g.v.copy(); v[:, 1] = np.maximum(v[:, 1], .004)
         g.p0 = np.stack([v[:, 0], -v[:, 2], v[:, 1]], 1)
         o = an * [1, 1, 0]
@@ -691,7 +693,7 @@ class Trooper(Human):
         def fn3(t, k=k):
             toe = t.soft(-t.y - (Lf + .03 * k))
             coat(t, None, None, 'olive', None)
-            t.shade(.25, toe, OLIVE_D)
+            t.paint(t.ramp(t.n[:, 2], [(-1, BONE_D), (1, BONE)]), toe); t.paint(YELLOW, t.band(-t.y, Lf - .02 * k, .035 * k))
             groove(t, t.band(-t.y, Lf + .03 * k, .013) + t.band(-t.y, -.08 * k, .012))
             t.paint(DUST, .72 * (1 - smoothstep(t.z + .03 * t.noise(.2, 4, 2), .05 * k, .36 * k)))
             sole = t.soft(.085 * k - t.z)

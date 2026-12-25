@@ -9,6 +9,7 @@ the eyes, the sign of the family (a ring of three pale leaves at the throat), an
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from forge import *
 from mathutils import Quaternion, Vector
 from mathutils.bvhtree import BVHTree
@@ -357,6 +358,9 @@ _far = {}
 class Monster(Monster):
     """Effects far from the body rest inside it while they are hidden, so that the monster's measured size stays true."""
 
+    def _weights(s, g):
+        return g.w[1] if g.w[0] == 'map' else super()._weights(g)
+
     def add(s, geo, bone=None, *a, **k):
         if bone in _far:
             geo = geo.copy().move(*-_far[bone])
@@ -432,6 +436,7 @@ class Actor:
     def __init__(s, m, arms=('L', 'R'), legs=('L', 'R')):
         s.m, s.arms, s.legs = m, arms, legs
         s.ready, s.soft, s.grip = {}, [], {}
+        s.trip = {}                                        # limbs whose bones have other names: leg -> (upper, lower, end)
         s.pole0 = {}                                       # a limb whose joint rests bent another way: leg -> its way at rest
         s.hinge = {}                                       # petals that open and close: bone -> (axis, angle when shut, group, lag)
 
@@ -464,12 +469,14 @@ class Actor:
         """-> the turn of every bone against its parent, and against the world."""
         D, pos, out, done = {}, {}, {}, set()
         lead = {}
+        ends = {v[2]: k for k, v in s.trip.items()}
         for q in s.arms:
             if f'hand.{q}' in p:
                 lead[f'arm1.{q}'] = ('arm1.' + q, 'arm2.' + q, 'hand.' + q, p[f'hand.{q}'], p.get(f'pole.{q}', ((.8 if q[0] == 'L' else -.8), .7, -.5)), (0, 1, 0))
         for q in s.legs:
             if f'foot.{q}' in p:
-                lead[f'leg1.{q}'] = ('leg1.' + q, 'leg2.' + q, 'foot.' + q, p[f'foot.{q}'], p.get(f'knee.{q}', ((.35 if q[-1] == 'L' else -.35), -1, 0)), s.pole0.get(q, (0, -1, 0)))
+                T3 = s.trip.get(q, ('leg1.' + q, 'leg2.' + q, 'foot.' + q))
+                lead[T3[0]] = (*T3, p[f'foot.{q}'], p.get(f'knee.{q}', ((.35 if q[-1] == 'L' else -.35), -1, 0)), s.pole0.get(q, (0, -1, 0)))
         for b in s.order:
             par = s.par[b]
             if b in done:
@@ -497,7 +504,8 @@ class Actor:
                 z0, y0 = s.grip.get(q, ((0, 0, 1), (0, 1, 0)))
                 D[b] = D['root'] @ (frame(p[f'tip.{q}'], p.get(f'palm.{q}', (0, 1, 0))) @ frame(z0, y0).transposed()).to_quaternion()
                 out[b] = D[par].inverted() @ D[b]
-            elif k == 'foot' and b in p:
+            elif b in ends or (k == 'foot' and b in p):
+                q = ends.get(b, q)
                 D[b] = D['root'] @ quat(p.get(f'sole.{q}', (0, 0, 0)))
                 out[b] = D[par].inverted() @ D[b]
             else:
@@ -837,3 +845,275 @@ def ring_up(K, bones, f0, f1, f2, size=1., turn=25):
         q = i % 3
         show(K, b, (f0 + q, .1), (f1 + q, size, (0, 0, 0), (0, 0, turn)), (f2 - 8 + q, size * .95, (0, 0, 0), (0, 0, turn)), (f2 + q, .02, (0, 0, -.05), (0, 0, turn * 1.6)))
     return K
+
+
+# ================================================================ second generation: grown armour (see garden.md, "Armour")
+# Deep green below, hard leaf plates with one pale gold trim line above, amber gems, helm-like heads with slits of light.
+import dragon as D                                                          # the workshop of the Dragon deck: melted bodies, limb coordinates, feet with claws, skulls from sections
+
+K0, K1, K2, K3, K4 = '#0a2a1d', '#12492b', '#2a7737', '#62a644', '#b4dc6e'   # hide and plate, from the deep to the light
+TRIM, TRIM0 = '#ecdf9a', '#a88a3e'                                         # the one trim line of the deck
+IVO0, IVO1, IVO2 = '#8f8a58', '#d8d3a0', '#f7f3d2'                         # rind, claw, thorn
+AMB0, AMB1, AMB2 = '#b04a08', '#ff9e1c', '#ffe07a'                         # gem and eye
+VOID = '#07130e'
+
+
+def leafscales(t, u, v, px=.03):
+    """Pointed scales like the leaves of a bud, in counted coordinates (one unit = one scale), their points towards lower v.
+    -> (relief, shadow under each rim, a number for each, midrib)"""
+    b = v * 2.
+    k = np.floor(b).astype(np.int32)
+    from brush import _hash
+
+    def row(q):
+        off = (q % 2) * .5
+        c = np.floor(u - off).astype(np.int32)
+        return u - off - c - .5, q - b, _hash(c, q, q * 0, 3)
+    fx, fy, i1 = row(k + 2)
+    gx, gy, i2 = row(k + 1)
+    half = lambda y: .52 * np.cos(pi / 2 * np.clip(y - 1, 0, 1) ** 1.25)
+    d = half(fy) - np.abs(fx)
+    on = smoothstep(d, -px, px)
+    rel = lambda x, y: (.25 + .75 * y / 2) * (1 - 1.5 * x * x)
+    rib = lambda x, y: smoothstep(-np.abs(x), -.075, -.035) * smoothstep(-y, -1.85, -1.4)
+    return ((rel(gx, gy) * (1 - on) + rel(fx, fy) * on).astype(np.float32), ((1 - smoothstep(-d, 0, .20)) * (1 - on)).astype(np.float32),
+            np.where(on > .5, i1, i2), (rib(gx, gy) * (1 - on) + rib(fx, fy) * on).astype(np.float32))
+
+
+def leafhide(sk, cols=(K0, K1, K2, K3), belly=(TRIM0, '#cfd89a', '#eef2c8'), keep=.60, size=1., over=None, glove=None, light=.30, raise_=.012):
+    """The hide of a plant beast: leaf scales on the back and the outside of the limbs, that dissolve into calm flanks; pale plates under throat and
+    belly. Give it to D.beast(paint=...)."""
+    def fn(t):
+        c = sk.where(t)
+        up = np.clip(1 - c.aa / pi, 0, 1)
+        k = .55 * up + .45 * (t.n[:, 2] * .5 + .5)
+        t.paint(t.ramp(k, [(.05, cols[0]), (.36, cols[1]), (.66, cols[2]), (1.0, cols[3])]))
+        low = smoothstep(-t.wz, -.9, 0)
+        t.shade(.35, low, cols[0]).shade(.55, smoothstep(t.hollow, .22, .85), '#04201c')
+        r, rim, n, rib = leafscales(t, c.aa * c.N / (2 * pi), c.v / size)
+        show = t.soft((1 - c.aa / pi) - (1 - keep) + (n - .5) * .30, .02) * c.edge * smoothstep(c.r, .035, .09)
+        t.shade(.78, rim * show, '#04201c').light(light, smoothstep(r, .55, .95) * show, '#d8f08a').shade(.22, (n > .7) * show, cols[0])
+        t.paint(cols[3], rib * show * .55).raise_(raise_, r * show)
+        if belly is not None:
+            d = (c.aa - c.belly * pi) * c.r
+            y = (c.v * .62 + .10 * np.cos((c.aa - pi) * 1.6)) % 1
+            m_ = t.soft(d, .006) * (c.belly < 1)
+            t.shade(.8, t.band(d, -.004, .030, .006) * (c.belly < 1) * c.edge, '#04201c')
+            t.paint(t.ramp(y, [(0, belly[0]), (.18, belly[1]), (.8, belly[2]), (1, belly[2])]), m_)
+            t.shade(.5, (smoothstep(-y, -.10, 0) + smoothstep(y, .965, 1.)) * m_, '#3a4a1e').shade(.35, smoothstep(-d, -.10, 0) * m_, '#5a7a34').raise_(.012, y ** .7 * m_)
+        if glove:
+            for i, a in enumerate(sk.ax):
+                if a.mirror and a.belly >= 1:
+                    t.paint(glove[0], (c.k == i) * smoothstep(c.s, glove[1], .97) * .92)
+        if over:
+            over(t, c)
+    return fn
+
+
+def blade(path, w, th, up=(0, 0, 1), art=None, sides=12, res=5, prof=None, hook=True):
+    """A hard pointed blade of leaf or thorn: broad after the root, both edges keen, a ridge along the middle. w, th: greatest half width and half thickness."""
+    n = len(path)
+    k = np.linspace(0, 1, n)
+    f = np.interp(k, [0, .25, .5, .78, 1], [.55, 1., .92, .52, 0.]) if prof is None else np.interp(k, np.linspace(0, 1, len(prof)), prof)
+    sec = np.array([(1, 0), (.62, .52), (.16, .92), (0, 1), (-.16, .92), (-.62, .52), (-1, 0), (-.62, -.42), (0, -.6), (.62, -.42)])
+    g = _tube(path, [(max(w * q, .002), max(th * min(1, q * 1.2), .002)) for q in f], sides, res, up=up, section=sec, sharp=60)
+    L = float(np.sum(np.linalg.norm(np.diff(spline(path, res), axis=0), axis=1)))
+    fr_ = spline(np.stack([w * f] * 2, 1), res)[:, 0]
+    g.blade_ = (L, np.linspace(0, L, len(fr_)), np.maximum(fr_, .004))
+    return g.paint('#ffffff').use('bone').surface('smooth').brush((art or bladeart)(g.blade_))
+
+
+def bladeart(b, cols=(K0, K1, K2, K3), trim=TRIM, tip=None, ribs=0, wide=.012):
+    """Green blade with a pale gold edge, a light ridge and a dark hollow beside it."""
+    L, zz, ww = b
+
+    def fn(t):
+        q = np.clip(t.z / L, 0, 1)
+        w = np.interp(t.z, zz, ww)
+        e = w - np.abs(t.x)
+        t.paint(t.ramp(q, [(0, cols[0]), (.30, cols[1]), (.72, cols[2]), (1, cols[3])]))
+        t.shade(.35, smoothstep(np.abs(t.x) / w, .1, .45) * smoothstep(-np.abs(t.x) / w, -.85, -.5), cols[0])
+        t.light(.35, t.soft(.10 * w - np.abs(t.x), .004), cols[3])
+        if ribs:
+            y = np.abs(((t.z - .9 * np.abs(t.x)) / (L / ribs)) % 1 - .5)
+            t.shade(.35, smoothstep(y, .40, .5), cols[0]).raise_(.004, 1 - smoothstep(y, .3, .5))
+        if tip:
+            t.paint(tip, smoothstep(q, .55, .9))
+        if trim:
+            t.shade(.6, t.soft(wide * 2.0 - e, .004), cols[0]).paint(trim, t.soft(wide - e, .003)).raise_(.006, t.soft(wide - e, .006))
+        t.shade(.45, smoothstep(t.hollow, .3, .95), cols[0])
+    return fn
+
+
+thornart = lambda b: bladeart(b, (K0, IVO0, IVO1, IVO2), None)
+
+
+def armourart(L, W, shape, cols=(K0, K1, K2, K3), trim=TRIM, wide=.016, ribs=4, extra=None, inner=.030):
+    """A plate of leaf: dark at the root, light at the lower edge, raised midrib, few veins, a gold trim line and a fine second line inside it."""
+    f = SHAPES[shape] if isinstance(shape, str) else shape
+    zz = np.linspace(0, 1, 80)
+    ww = np.array([max(float(f(np.array(q))), .02) for q in zz]) * W / 2
+
+    def fn(t):
+        q, ax = t.z / L, np.abs(t.x)
+        up = t.soft(t.y, .05)
+        w = np.interp(q, zz, ww)
+        slope = np.interp(q, zz, np.gradient(ww, zz * L))
+        e = (w - ax) / np.sqrt(1 + slope ** 2)
+        t.paint(t.ramp(q + .10 * ax / (W / 2), [(0, cols[0]), (.30, cols[1]), (.70, cols[2]), (1.02, cols[3])]))
+        sp = L / ribs
+        y = np.abs(((t.z - 1.0 * ax) / sp) % 1 - .5) * sp / 1.4
+        t.shade(.38, (1 - smoothstep(sp / 2.8 - y, .006, .026)) * up, cols[0]).light(.16, smoothstep(sp / 2.8 - y, .03, .06) * smoothstep(-(sp / 2.8 - y), -.12, -.06) * up, cols[3])
+        t.raise_(.006, smoothstep(sp / 2.8 - y, 0, .04) * up)
+        t.shade(.5, t.soft(.034 * (1.1 - q) - ax, .008) * up, cols[0]).paint(cols[3], t.soft(.014 * np.clip(1.2 - q, .3, 1) - ax, .003) * up).raise_(.010, t.soft(.02 - ax, .012) * up)
+        t.light(.20, np.exp(-((q - .74) / .09) ** 2) * up, '#e8f8a8')
+        t.shade(.7, t.soft(wide * 2. - e, .005), cols[0])
+        if trim:
+            t.paint(trim, t.soft(wide - e, .003)).raise_(.008, t.soft(wide - e, .006))
+            t.paint(TRIM0, t.band(e, wide + inner, .008, .002) * up * (q > .06))
+        t.shade(.55, (1 - up), cols[0]).shade(.5, smoothstep(t.hollow, .3, .95), cols[0])
+        if extra:
+            extra(t, q, ax, e, up)
+    return fn
+
+
+ARM = lambda t: (.62 + .38 * np.sin(pi * np.clip(t, 0, 1) ** .62)) * np.maximum(1 - (np.maximum(t - .42, 0) / .58) ** 1.55, 0) ** .9          # broad shoulder, one long point
+
+
+def armour(path, nrm, W, cup=-1.2, thick=.035, shape=ARM, n=13, k=11, **kw):
+    """One grown plate along a path: a broad root, domed, ending in a point."""
+    lay = Lay(path, nrm, cup, None, 0, W)
+    g = strip(lay, nrm, W, shape, thick=thick, n=n, k=k)
+    return g.brush(armourart(lay.L, W, shape, **kw))
+
+
+def gem(m, at, nrm, r, bone, up=(0, 0, 1), tall=1.35, setting=True):
+    """The one stone of the deck: a pointed amber drop in a pale gold rim, lit from inside."""
+    n, at = unit(nrm), A_(*at)
+    y = unit(A_(*up) - n * (A_(*up) @ n)); x = np.cross(y, n)
+    o = [(0, 1.), (.62, .30), (.66, -.30), (.34, -.82), (0, -1.), (-.34, -.82), (-.66, -.30), (-.62, .30)]
+    ringp = lambda k, h: np.array([at + (x * a + y * b * tall) * r * k + n * h * r for a, b in o])
+    g = _st([ringp(1., -.25), ringp(1., .12), ringp(.62, .42), (at + n * .50 * r)[None]])
+    if g.normals()[24] @ n < 0:                                             # 24: the point of the stone
+        g.f = [q[::-1] for q in g.f]
+    d = np.array([[(p - at) @ y / (r * tall)] for p in g.v])[:, 0]
+    k = (smoothstep(d, .1, 1.) * .8)[:, None]
+    g.col[:, :3] = mix(AMB0, AMB1, smoothstep(d, -1, .1)) * (1 - k) + rgb(AMB2) * k
+    g.sharp = 20
+    m.add(g.use('glow:' + AMB1), bone)
+    if setting:
+        rim = [ringp(k, h) for k, h in ((1.0, -.28), (1.30, -.22), (1.34, .04), (1.18, .22), (1.0, .16))]
+        q = _st(rim, False)
+        if q.normals()[len(o) * 2] @ n < -.2:
+            q.f = [z[::-1] for z in q.f]
+        m.add(q.paint(TRIM).use('metal').surface('smooth'), bone)
+    return at
+
+
+def _st(rings, close=True):
+    from forge import _stitch
+    return _stitch(rings, close, 30)
+
+
+# ---- heads: a skull from sections (as in the Dragon deck), hard plates over it, two slits of light
+def helmhead(m, fr, SK, JW, bone='head', jaw='jaw', cols=(K0, K1, K2, K3), eye=(.215, .20, .150), eyel=.150, eyeh=.050, fall=18, lip=-.075, up_teeth=(), low_teeth=(), tris=4600, over=None, throat=(TRIM0, '#cfd89a', '#eef2c8'), extra=(), mouth='#2a0a10', scale=.085):
+    """fr: D.Frame. SK, JW: sections as D.SKULL. eye: place in head lengths; eyel, eyeh: length and height of the slit; fall: degrees it falls towards the nose.
+    up_teeth, low_teeth: [(f, length, radius)]. over(t, x, f, z) paints on."""
+    K = fr.k
+    g = D.melt([D.hull(fr, D.section(SK)), *extra], .0165 * K, 4, tris)
+    lz = lambda f: np.interp(f, [q[0] for q in SK], [q[4][1] for q in SK])
+    sx = lambda f, R: np.interp(f, [q[0] for q in R], [q[4 if R is SK else 2][0] for q in R])
+    n_e = lambda q: fr.dir(q * .90, .32, .22)
+    sk_ = Skin(g)
+
+    def paint(t):
+        x, f, z = fr.loc(t.w); ax = np.abs(x)
+        k = smoothstep(z, -.14, .30)
+        t.paint(t.ramp(k, [(0, cols[1]), (.4, cols[2]), (1, cols[3])]))
+        inner = (z < lz(f) + .012) * (t.n @ fr.z < -.35) * (f > -.15)
+        r, rim, n, rib = leafscales(t, ax / scale, (f + .15 * ax) / -scale / 1.05)
+        on = t.soft((.22 - f) + (n - .5) * .16, .02) * smoothstep(t.n @ fr.f, -.85, -.45) * (1 - inner)
+        t.shade(.7, rim * on, '#04201c').light(.28, smoothstep(r, .55, .95) * on, '#d8f08a').raise_(.008 * K, r * on)
+        d = np.sqrt(((ax - eye[0]) / .16) ** 2 + ((f - eye[1]) / (eyel * .95)) ** 2 + ((z - eye[2]) / .085) ** 2)
+        t.shade(.92, smoothstep(-d, -1.35, -.7), VOID)                                                       # the deep socket
+        l_ = np.abs(z - lz(f) - .010)
+        t.paint(VOID, smoothstep(-l_, -.030, -.012) * (f > -.18) * (1 - inner))
+        t.paint(mouth, inner * 1.)
+        t.shade(.55, smoothstep(t.hollow, .3, .95), '#04201c')
+        if over:
+            over(t, x, f, z)
+    m.add(g.use('cloth').brush(paint), bone)
+    if JW:
+        def jp(t):
+            x, f, z = fr.loc(t.w)
+            t.paint(t.ramp(z, [(-.30, throat[1]), (-.20, throat[2]), (-.15, cols[1]), (-.08, cols[2])]))
+            y = (f / .14) % 1
+            lo_ = smoothstep(-z, .150, .175)
+            t.shade(.5, smoothstep(y, .84, 1) * lo_, '#3a4a1e').raise_(.006, y * lo_).shade(.8, t.band(z, -.155, .018, .004), '#04201c')
+            t.paint(mouth, (t.n @ fr.z > .5) * (f > -.15) * (np.abs(x) < sx(f, JW) * .9))
+        m.add(D.hull(fr, D.section(JW), 4, 3).use('cloth').surface('smooth').brush(jp), jaw)
+    for q, nn in ((1, '.L'), (-1, '.R')):                                   # the slit: a flat lens, its upper side cut by the brow
+        o, _ = sk_.hit(fr(q * eye[0], eye[1], eye[2]) + n_e(q) * K, -n_e(q))
+        a_ = math.radians(fall)
+        ax_ = fr.dir(0, math.cos(a_), -math.sin(a_))
+        ax_ = unit(ax_ - n_e(q) * (ax_ @ n_e(q)))
+        uu = np.cross(ax_, n_e(q)); uu = uu if uu @ fr.z > 0 else -uu
+        pts = np.array([(-.52, .10), (-.20, .30), (.20, .26), (.52, -.06), (.26, -.34), (-.16, -.36)]) * [eyel, eyeh] * K
+        pts = spline(np.vstack([pts, pts[:1]]), 4)[:-1]
+        on_ = lambda u, v, h: sk_.hit(o + ax_ * u + uu * v + n_e(q) * K * .3, -n_e(q))[0] + n_e(q) * h * K
+        R_ = [np.array([on_(u * s, v * s, h) for u, v in pts]) for s, h in ((1., -.02), (1., .006), (.6, .016))] + [on_(0, 0, .020)[None]]
+        e = _st(R_); e.sharp = 180
+        if e.normals()[3 * len(pts)] @ n_e(q) < 0:
+            e.f = [z[::-1] for z in e.f]
+        rr = np.linalg.norm((e.v - o), axis=1) / (eyel * K * .5)
+        e.col[:, :3] = mix(AMB2, AMB1, smoothstep(rr, .15, .95))
+        m.bone('eye' + nn, o, o + uu * .1, bone)
+        m.add(e.use('glow:' + AMB1), 'eye' + nn)
+    for R, b, T, s_ in ((SK, bone, up_teeth, -1), (JW, jaw, low_teeth, 1)):   # one row of curved teeth, three sizes, grown out of the edge; each side one piece
+        for q in (1, -1):
+            g = None
+            for f, L, r in T:
+                w = sx(f, R) * .93
+                z0 = lz(f) + .014 if s_ < 0 else np.interp(f, [c[0] for c in JW], [c[2][1] for c in JW]) + .004
+                h = tube([fr(q * w, f, z0), fr(q * w * 1.0, f + .018, z0 + s_ * L * .55), fr(q * w * .95, f - .012, z0 + s_ * L)], [r * K, r * .72 * K, .0015], 8, 3, sharp=180)
+                g = h if g is None else g + h
+            if g is not None:
+                m.add(g.paint(IVO2).use('bone').surface('smooth'), b)
+    return fr
+
+
+def legs4(m, HL, FL, hips='hips', chest='chest'):
+    """Two pairs of legs with the bone names of D.beast, and an actor that plants them: feet are called hL hR fL fR."""
+    for name, P, par in (('h', HL, hips), ('f', FL, chest)):
+        for i, b in enumerate(('thigh', 'shin', 'foot')):
+            m.bone(f'{name}{b}.L', P[i], P[i + 1], f"{name}{('thigh', 'shin')[i - 1]}.L" if i else par)
+
+
+def beast(m, SP, SR, names, legs, paint, **k):
+    """D.beast, but a hind paw never listens to a front leg: the weights of both halves are reckoned apart."""
+    out = D.beast(m, SP, SR, names, legs, paint, **k)
+    g, spine = out[0], out[1]
+    mean = lambda q: float(np.mean(q))
+    info = [(q['name'], q['pts'], [mean(q['r'][1]), mean(q['r'][2]), mean(q['r'][4]) * 1.3, mean(q['r'][5]) * 3.2]) for q in legs]
+    y = g.v[:, 1]
+    mid = (max(q[1] for q in legs[1]['pts']) + min(q[1] for q in legs[0]['pts'])) / 2
+    k_ = smoothstep(y, mid - .10, mid + .10)
+    H_, F_ = (D.body_weights(g.v, spine, SP, names, [i])[1] for i in info)
+    W = g.w[1]
+    W.clear()
+    for b in {**H_, **F_}:
+        W[b] = np.broadcast_to(H_.get(b, 0.), len(y)) * k_ + np.broadcast_to(F_.get(b, 0.), len(y)) * (1 - k_)
+    for p in m.parts:                                                       # hide is matt, also on the card
+        if p.w and p.w[0] == 'map' and p.w[1] is W:
+            p.mat = 'cloth'
+    return out
+
+
+def actor4(m, HL, FL):
+    A = Actor(m, arms=(), legs=('hL', 'hR', 'fL', 'fR'))
+    for n in ('h', 'f'):
+        for q in 'LR':
+            A.trip[n + q] = tuple(f'{n}{b}.{q}' for b in ('thigh', 'shin', 'foot'))
+    A.pole0 = {'fL': (0, 1, 0), 'fR': (0, 1, 0)}
+    A.ready |= {'knee.hL': (.35, -1, 0), 'knee.hR': (-.35, -1, 0), 'knee.fL': (.45, 1, 0), 'knee.fR': (-.45, 1, 0)}
+    return A

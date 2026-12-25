@@ -39,11 +39,11 @@ m.bone('gun', GP, GP + A(0, -.6, 0), 'hull')
 
 # ---- the keep: one big round shell, waisted like a kettle; all storeys are paint
 RX, RY = 1.22, 1.10
-VW, VZ = .90, .08
+VW, VZ = .96, .14
 
 
 def brow(v):
-    k = v[:, 2] - VZ - .30 * np.abs(v[:, 0])
+    k = v[:, 2] - VZ - .20 * np.abs(v[:, 0])
     f = smoothstep(-v[:, 1], .25, .75) * smoothstep(1.12 - np.abs(v[:, 0]), 0, .25)
     v[:, 1] -= f * (.15 * np.exp(-((k - .23) / .10) ** 2) - .07 * np.exp(-(k / .13) ** 2))
     return v
@@ -53,7 +53,7 @@ shop.FINE = 1.2
 g = pod([(-.80, .62, .58), (-.66, .86, .80), (-.35, 1.12, 1.02), (.05, RX, RY), (.42, 1.20, 1.08), (.66, 1.10, 1.00), (.74, 1.06, .96)], 64, 2.7, 5, .05, brow, (0, 0))
 shop.FINE = .76
 bvh = BVHTree.FromPolygons([tuple(v) for v in g.v], [tuple(f) for f in g.f])
-vis = lambda x, z: visor(x * .405 / VW, (z - VZ) * .405 / VW, .405, .056, .30, 0.) * VW / .405
+vis = lambda x, z: visor(x * .405 / VW, (z - VZ) * .405 / VW, .405, .042, .20, 0.) * VW / .405
 
 
 def keep(t):
@@ -112,8 +112,8 @@ for e, l in ((-1, -.06), (-1, .014), (-.6, .034), (0, .042), (.6, .034), (1, .01
     r = []
     for a in np.linspace(-1, 1, 41):
         x = a * VW * .985
-        hh = .056 * VW / .405 * math.sqrt(max(1 - abs(a * .985) ** 6, 0)) * (1 - .30 * abs(a))
-        z = VZ + .30 * abs(x) + e * hh
+        hh = .042 * VW / .405 * math.sqrt(max(1 - abs(a * .985) ** 6, 0)) * (1 - .30 * abs(a))
+        z = VZ + .20 * abs(x) + e * hh
         p = np.array(bvh.ray_cast(Vector((x, -4, z)), Vector((0, 1, 0)))[0]); r.append(p + unit([p[0], p[1], 0]) * l)
     rows.append(r)
 gl = loft(np.array(rows), 1)
@@ -124,7 +124,7 @@ gl.sharp = 180
 
 def glass(t):
     v = vis(t.x, t.z)
-    t.paint(t.ramp(v, [(0, '#e07a10'), (.04, '#ffb51e'), (.10, '#ffe08a')]))
+    t.paint(t.ramp(v, [(0, '#e07a10'), (.03, '#ffb51e'), (.075, '#ffe08a')]))
     for e in (-.45, 0, .45):
         t.paint('#b8650c', t.band(t.x, e, .030))
 
@@ -135,9 +135,11 @@ m.add(gl.move(0, 0, HZ).use('glow:' + LIT).brush(glass), 'hull')
 pr = ring(1.0, .1, 96, section=[(-.07, -.02), (.10, -.06), (.14, .02), (.14, .20), (.10, .24), (-.03, .24), (-.07, .20)], sharp=48)
 an = np.arctan2(pr.v[:, 0], -pr.v[:, 1])
 tooth = smoothstep(np.cos(an * 6), -.12, .12)
-pr.v[:, 2] += .20 * tooth * (pr.v[:, 2] > .1)
+hi_ = pr.v[:, 2] > .1
+pr.v[:, 2] += .24 * tooth * hi_
+lean_ = .09 * smoothstep(pr.v[:, 2], .0, .24) + .05 * tooth * hi_
 c_, s_ = np.cos(an), np.sin(an)
-rr = np.hypot(pr.v[:, 0], pr.v[:, 1])
+rr = np.hypot(pr.v[:, 0], pr.v[:, 1]) + lean_
 sup = lambda q: np.sign(q) * np.abs(q) ** (2 / 2.7)
 pr.v[:, 0], pr.v[:, 1] = sup(s_) * 1.04 * rr, -sup(c_) * .94 * rr
 pr.p0 = pr.v.copy()
@@ -379,4 +381,4 @@ walk('summon', 66, {0: SQ, 7: SQ, 27: (0, 0, .05, -2, 0, 0), 33: (-.18, 0, .03, 
      {0: (22, 0, .25), 20: (18, 0, .1), 34: (-6, 0, 0), 66: (0, 0, 0)}, {1: {0: (0, 0, 0, 0), 31: (0, 0, 0, 0), 39: (.04, -.25, .46, -12), 42: (.04, -.22, .44, -10), 46: (0, 0, 0, 0)}}, K, step=2)
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='idle', frame=0, yaw=32, pitch=4, zoom=1.0), ao_tint='#4a3c1c', ao=0 if '--draft' in sys.argv else .45)
+    m.finish(card=dict(clip='idle', frame=0, yaw=32, pitch=-9, zoom=1.12), ao_tint='#4a3c1c', ao=0 if '--draft' in sys.argv else .45)

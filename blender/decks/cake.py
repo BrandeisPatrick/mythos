@@ -770,3 +770,315 @@ def twisted(n=2):
         t.paint(t.ramp(t.n[:, 2], [(-1, '#9c5420'), (0, '#d08a3c'), (1, '#f0b866')]))
         t.shade(.6, smoothstep(v, .5, 1), '#7a3420').light(.5, smoothstep(v, .35, 0) * smoothstep(t.n[:, 2], -.2, .7), '#fff3dd').shade(.4, t.hollow, WINE)
     return fn
+
+
+# ================================================================ second round, cool and not creepy: chocolate as armour, sugar as church glass
+
+NOIR, COCOA, TEMPER, TRIM = '#230a12', '#4a1a22', '#84403a', '#f2b24e'
+BERRY, BLOOD = '#e01546', '#6a0826'
+
+
+def skull(secs, n=28, res=3):
+    """The hard upper or lower half of a head. secs from the neck to the nose: (y, half width, top z, widest z, bottom z, squareness above, below).
+    Own coordinates = as built, so painters can use t.x, t.y, t.z."""
+    q = spline(np.asarray(secs, float), res)
+    a = np.linspace(0, 2 * np.pi, n, endpoint=False)
+    c, s = np.cos(a), np.sin(a)
+    rings = []
+    for y, w, top, belt, low, e1, e2 in q:
+        e = np.where(s >= 0, e1, e2)
+        x = w * np.sign(c) * np.abs(c) ** (2 / e)
+        z = belt + np.where(s >= 0, top - belt, belt - low) * np.sign(s) * np.abs(s) ** (2 / e)
+        rings.append(np.stack([x, np.full(n, y), z], 1))
+    ends = [np.array([[0, q[0][0] + .02, (q[0][2] + q[0][4]) / 2]]), np.array([[0, q[-1][0] - .015, (q[-1][2] + q[-1][4]) / 2]])]
+    g = _stitch([ends[0], *rings, ends[1]], False, 180)
+    g.p0 = g.v.copy()
+    return g
+
+
+from forge import _stitch                                                  # noqa: E402  (the kit keeps it to itself)
+
+
+def fangs(path, n, size, thick=.03, down=True, lean=(0, 0, 0), per=8):
+    """One row of curved teeth, a single piece: it grows out of the line `path` (points), n teeth, size(k) = length at k = 0..1 along the row."""
+    p = spline(path, 10)
+    d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]) / 1.
+    s = np.linspace(0, d[-1], n * per + 1)
+    c = np.stack([np.interp(s, d, p[:, i]) for i in range(3)], 1)
+    tg = np.gradient(c, axis=0)
+    out = np.cross(tg / np.linalg.norm(tg, axis=1, keepdims=True), (0, 0, 1))
+    u = np.abs((s / d[-1] * n) % 1 - .5) * 2                                 # 0 in the middle of a tooth, 1 between two
+    u[-1] = u[0] = 1
+    h = np.array([size(k) for k in (np.floor(np.minimum(s / d[-1] * n, n - 1e-3)) + .5) / n]) * (1 - u) ** .8 + .006
+    dz = np.array((0, 0, -1. if down else 1.))
+    w = (thick * (.45 + .55 * (1 - u)))[:, None]
+    tip = c + dz * h[:, None] + np.asarray(lean, float) * h[:, None]
+    mid = c + dz * h[:, None] * .5 + np.asarray(lean, float) * h[:, None] * .25
+    rows = [c + out * w * .5 - dz * .02, mid + out * w * .42, tip, mid - out * w * .42, c - out * w * .5 - dz * .02]
+    v = np.stack(rows, 1).reshape(-1, 3)
+    f = [(i * 5 + j, i * 5 + (j + 1) % 5, (i + 1) * 5 + (j + 1) % 5, (i + 1) * 5 + j) for i in range(len(s) - 1) for j in range(5)]
+    g = Geo(v, f, sharp=60)
+    if np.sum(np.cross(g.v[1] - g.v[0], g.v[5] - g.v[0]) * out[0]) < 0:
+        g.f = [q[::-1] for q in g.f]
+    ks = np.repeat(1 - np.clip(h / h.max(), 0, 1), 5) * 0 + np.tile([1., .5, 0, .5, 1.], len(s))
+    g.p0 = np.column_stack([ks, np.zeros(len(ks)), np.zeros(len(ks))])
+
+    def bone_(t):
+        t.paint(t.ramp(t.x, [(0, '#fffaf0'), (.5, '#fbe6c4'), (1, '#c98a50')]))
+    return g.paint('#ffffff').use('bone').surface('smooth').brush(bone_)
+
+
+def noir(lo=0., hi=3., low=NOIR, mid=COCOA, top='#7a3338', scale=0., view=None):
+    """Matt dark chocolate for bodies: deep below, warm above, every muscle with a soft warm crown. scale: size of the painted scales."""
+    def fn(t):
+        t.paint(t.ramp(t.wz, [(lo, low), (lo + (hi - lo) * .5, mid), (hi, top)]))
+        if scale:
+            u = t.around('z', on='w')
+            h, sh, k = t.scales(u, t.wz, scale, 1.2, 4)
+            f = smoothstep(t.wz, lo + (hi - lo) * .15, lo + (hi - lo) * .45)
+            t.shade(.55, sh * f, '#14030a').light(.10, smoothstep(h, .55, .95) * f, '#ffb090').raise_(.008, h * f)
+        t.light(.16, smoothstep(t.n[:, 2], .35, 1), '#ffb48c').shade(.62, t.hollow, '#1c0410').shade(.35, smoothstep(-t.n[:, 2], .2, 1), '#1c0410')
+    return fn
+
+
+def temper(t, up=None, low='#2c0c14', mid='#5c2228', top='#a4584a'):
+    """Tempered chocolate, the hard shell: dark core, one clean warm band, thin light on the shaded side."""
+    u = t.n[:, 2] if up is None else up
+    t.paint(t.ramp(u, [(-1, '#4a1a26'), (-.75, low), (.1, mid), (.62, '#7a3834'), (.78, top), (.9, '#8a4440'), (1, '#7a3834')]))
+    t.shade(.5, t.hollow, '#1c0410')
+    return t
+
+
+def shell(outline, thick=.05, bulge=.08, trim=.028, more=None, rings=5, res=3, tone=None, gold=TRIM):
+    """A plate of armour from its outline [(x, z)...], with the one trim line of the family along its edge."""
+    g = plate(np.asarray(outline, float), thick, bulge, rings, res)
+    o = np.asarray(outline, float)
+
+    def fn(t):
+        (tone or temper)(t)
+        d, _ = t._way(t.x, t.z, o, True, res)
+        t.light(.22, t.band(d, trim * 1.9, trim * .8, trim * .4), '#ffb48c')
+        if more:
+            more(t, d)
+        k = t.soft(trim - d, .004)
+        t.shade(.5, t.soft(trim * 1.5 - d, .008), '#1c0410').paint(t.ramp(t.n[:, 2], [(-1, '#a8602a'), (.2, gold), (1, '#ffe2a0')]), k).raise_(.008, k)
+    return icing(g, fn)
+
+
+def horn(path, r, rings_=(), sides=12, res=5, twist=0, section=None, low='#2c0c14', tip='#f6c06a', gold=TRIM, mid=('#6a2a2c', '#b0603c')):
+    """A horn of pulled chocolate that ends in caramel. rings_: places 0..1 of golden bands."""
+    g = tube(path, r, sides, res, section=section, twist=twist, sharp=180)
+    L = float(g.p0[:, 2].max())
+
+    def fn(t):
+        k = t.z / L
+        t.paint(t.ramp(k, [(0, low), (.45, mid[0]), (.72, mid[1]), (1, tip)]))
+        a = np.arctan2(t.y, t.x)
+        if not rings_:
+            v = t.stripes(t.z + a / 6.283 * .09, .09, .22)
+            t.shade(.35, v * t.soft(.7 - k, .05), '#1c0410').raise_(-.005, v * t.soft(.7 - k, .05))
+        for q in rings_:
+            b = t.band(t.z, q * L, .05, .004)
+            t.shade(.5, t.band(t.z, q * L, .085, .01), '#1c0410').paint(gold, b).raise_(.012, b)
+        t.light(.25, smoothstep(t.n[:, 2], .55, .95), '#ffd0a0').shade(.4, t.hollow, '#1c0410')
+    return icing(g, fn)
+
+
+def talons(paths, r):
+    """The claws of one hand or foot as one part: caramel, dark at the root."""
+    gs = []
+    for p in paths:
+        g = tube(p, [r, r * .72, 0], 9, 4, sharp=180)
+        g.p0 = np.column_stack([np.zeros(len(g.v)), np.zeros(len(g.v)), g.p0[:, 2] / max(g.p0[:, 2].max(), 1e-6)])
+        gs.append(g)
+
+    def fn(t):
+        t.paint(t.ramp(t.z, [(0, '#5a2418'), (.35, '#d98a34'), (1, '#ffe6b0')]))
+    return icing(join(gs), fn)
+
+
+def claw(s=.2, curl=1., tris=1500):
+    """An open hand of a beast: arm along +Z, palm towards +X. -> (hand, talons), both scaled by s."""
+    p, tl = [tube([(0, 0, -.5), (0, 0, .1), (-.02, 0, .75)], [(.40, .40), (.52, .36), (.62, .34)], 14, 3, up=(1, 0, 0))], []
+    for y in (-.62, 0, .62):
+        q = [(0, y * .7, .6), (-.10, y * 1.05, 1.15), (.12 * curl, y * 1.3, 1.62), (.42 * curl, y * 1.4, 1.85)]
+        p.append(tube(q, [.27, .25, .22, .17], 10, 3))
+        tl.append([(.36 * curl, y * 1.38, 1.80), (.75 * curl, y * 1.46, 2.12), (1.25 * curl, y * 1.45, 2.18)])
+    p.append(tube([(.1, -.5, .1), (.45, -.85, .45), (.72, -.75, .85)], [.26, .24, .17], 10, 3))
+    tl.append([(.68, -.78, .80), (.95, -.62, 1.10), (1.25, -.35, 1.15)])
+    g = fuse(p, voxel=.09, smooth=4, tris=tris).scale(s)
+    return g, talons([[tuple(np.array(a) * s) for a in q] for q in tl], .19 * s)
+
+
+def paw(s=.25, tris=1300, toes=(-34, 0, 34), heel=True, long=1.):
+    """A foot with great claws: ankle at the origin, sole at z = -h (returned as g.sole), toes towards -Y. -> (foot, talons)."""
+    p, tl = [tube([(0, .05, .35), (0, 0, -.2), (0, -.25, -.75)], [.50, .52, .55], 14, 3)], []
+    for a in toes:
+        d = np.array((math.sin(math.radians(a)), -math.cos(math.radians(a))))
+        w = lambda k, z: (d[0] * k * long, d[1] * k * long - .2, z)
+        p.append(tube([w(.1, -.72), w(.75, -.62), w(1.25, -.92)], [.40, .36, .28], 12, 3))
+        tl.append([w(1.15, -.82), w(1.62, -.80), w(2.05, -1.16)])
+    if heel:
+        p.append(tube([(0, .1, -.6), (0, .55, -.85)], [.34, .24], 10, 3))
+        tl.append([(0, .55, -.82), (0, .85, -.88), (0, 1.1, -1.16)])
+    g = fuse(p, voxel=.09, smooth=4, tris=tris)
+    g.v[:, 2] = np.maximum(g.v[:, 2], -1.17)
+    g = g.scale(s)
+    g.sole = 1.17 * s
+    return g, talons([[tuple(np.array(a) * s) for a in q] for q in tl], .24 * s)
+
+
+def slits(m, bone, sk, at, face, size=.1, slant=-20, wide=.34, up=(0, 0, 1), deep=.012, colour='#ffb52e', core='#fff1c0', socket=1.35):
+    """Narrow lit slits, cut into the skull `sk` (as it is placed) under a brow. size = half the length of one eye."""
+    p, n = land(sk, at, face)
+    n = n * .85 + np.array(face) / np.linalg.norm(face) * .15
+    o = np.array([(-1, .10), (-.4, .42), (.35, .60), (1.08, .62), (.62, -.18), (0, -.52), (-.6, -.34)]) * (1, wide)
+    s = plate(o * size * socket, .02, .008, rings=2, res=2).rot(0, slant, 0).aim(p - n * deep * .3, up, n)
+    e = plate(o * size, .02, size * .10, rings=3, res=2).rot(0, slant, 0).aim(p + n * .012, up, n)
+    m.add(s.paint('#16040a').use('skin').surface('smooth').brush(lambda t: t.paint('#16040a')), bone, mirror=True)
+    e.paint(colour).tint(core, smoothstep(-np.linalg.norm(e.p0[:, [0, 2]] / (size, size * .4), axis=1), -.8, -.1))
+    m.add(e.use('glow:#ffb84a'), bone, mirror=True)
+
+
+def pane_cells(t, cells, lead=.030, gold=False):
+    """Church glass: cells = [(outline in the part's own x, z; dark colour, bright colour)...]; each is brightest in its middle, dark lead between."""
+    t.paint('#2c0814')
+    for o, dark, bright in cells:
+        o = np.asarray(o, float)
+        d, _ = t._way(t.x, t.z, o, True, 1)
+        ins = np.zeros(len(t.x), bool)
+        for (x0, y0), (x1, y1) in zip(o, np.roll(o, -1, 0)):
+            hit = (y0 > t.z) != (y1 > t.z)
+            ins ^= hit & (t.x < (x1 - x0) * (t.z - y0) / ((y1 - y0) or 1e-9) + x0)
+        r = max(d[ins].max(), 1e-3) if ins.any() else 1.
+        k = t.soft(np.where(ins, d, -d) - lead / 2, .004)
+        t.paint(t.ramp(d / r, [(0, dark), (.7, bright)]), k)
+    return t
+
+
+def glass_wing(m, bones, root, elbow, tips, tail, dips=.16, rows=4, colours=None, ribs=(.075, .05), seed=2, thick=.035, claw_=.26, glow='#ff2a5a'):
+    """A wing of boiled sugar in lead, for the left side (the right one is its mirror). root, elbow: joints of the arm; tips: ends of the fingers from the
+    front one to the back one; tail: where the skin meets the body. It lies as a fan about the elbow; own x, z = the flat picture of it."""
+    root, elbow, tail = (np.asarray(q, float) for q in (root, elbow, tail))
+    T = [np.asarray(q, float) for q in tips]
+    ends = T + [tail]
+    colours = colours or [('#5a0420', '#f01c46'), ('#84083a', '#ff4a78'), ('#48031a', '#c20c34'), ('#8e1438', '#ff7c9a')]
+    # the flat picture: every finger keeps its length and its angle to the next
+    ang, flat = 0., []
+    for i, e in enumerate(ends):
+        if i:
+            a, b = ends[i - 1] - elbow, e - elbow
+            ang -= math.acos(np.clip(a @ b / np.linalg.norm(a) / np.linalg.norm(b), -1, 1))
+        flat.append((math.cos(ang) * np.linalg.norm(e - elbow), math.sin(ang) * np.linalg.norm(e - elbow)))
+    cross, res = 6, 8
+    nor = np.cross(T[0] - elbow, T[-1] - elbow)
+    nor /= np.linalg.norm(nor)
+    P3, P2 = [], []
+    for i in range(len(ends) - 1):
+        for j in range(cross + (i == len(ends) - 2)):
+            w = j / cross
+            s = math.sin(math.pi * w)
+            u = np.linspace(.0, 1, res + 1)[:, None] * (1 - dips * s ** .8)
+            bow = lambda e: elbow + (e - elbow) * u + nor * (.10 * np.linalg.norm(e - elbow) * np.sin(u * math.pi))
+            P3.append(bow(ends[i]) * (1 - w) + bow(ends[i + 1]) * w - nor * .09 * s * u)
+            P2.append((np.array(flat[i]) * (1 - w) + np.array(flat[i + 1]) * w) * u)
+    skin_ = loft(P3, thick=thick, sharp=180)
+    own = np.array(P2).reshape(-1, 2)
+    kd = KDTree(len(own))
+    for i, p in enumerate(np.array(P3).reshape(-1, 3)):
+        kd.insert(p, i)
+    kd.balance()
+    at = own[[kd.find(p)[1] for p in skin_.v]]
+    skin_.p0 = np.column_stack([at[:, 0], np.zeros(len(at)), at[:, 1]])
+    cells, rnd = [], np.random.RandomState(seed)
+    for i in range(len(ends) - 1):
+        a, b = np.array(flat[i]), np.array(flat[i + 1])
+        cut = np.concatenate([[.04], np.sort(np.linspace(.30, 1.0, rows) + np.append(rnd.uniform(-.05, .05, rows - 1), 0))])
+        for r in range(rows):
+            lo, hi = cut[r], cut[r + 1]
+            edge = lambda q, dip: [(a * (1 - w) + b * w) * q * (1 - dip * math.sin(math.pi * w) ** .8) for w in np.linspace(0, 1, 9)]
+            up_, dn = edge(hi, dips if r == rows - 1 else -.10), edge(lo, -.10 if r else 0)
+            if r == 0 or (r + i) % 3 == 0:
+                cells.append((np.array(dn + up_[::-1]), *colours[(r + i * 2) % len(colours)]))
+            else:                                                             # split by one more lead
+                cells.append((np.array(dn[:5] + up_[:5][::-1]), *colours[(r + i * 2) % len(colours)]))
+                cells.append((np.array(dn[4:] + up_[4:][::-1]), *colours[(r + i * 2 + 1) % len(colours)]))
+
+    def fn(t):
+        pane_cells(t, cells)
+    m.add(skin_.paint('#ffffff').use('glow:' + glow).surface('smooth').brush(fn), bones=bones, power=6, mirror=True)
+    lead = lambda t: (t.paint(t.ramp(t.n[:, 2], [(-1, '#2c0c14'), (.2, '#5c2228'), (.8, '#a4584a')])), t.paint(TRIM, t.band(t.z, t.z.max() * .06, .05, .004)))
+    w0, w1 = ribs
+    m.add(icing(tube([root, root * .5 + elbow * .5 + (0, .05, .06), elbow], [w0 * 1.5, w0 * 1.15, w0 * 1.2], 12, 5), lead), bones=bones, power=6, mirror=True)
+    for i, e in enumerate(T):
+        q = [elbow + (e - elbow) * u + nor * (.10 * np.linalg.norm(e - elbow) * math.sin(u * math.pi)) for u in (0, .33, .66, 1.04)]
+        m.add(icing(tube(q, [w1 * 1.15, w1, w1 * .75, .0], 9, 4), lead), bones=bones, power=6, mirror=True)
+    d = (elbow - root) / np.linalg.norm(elbow - root)
+    if claw_:
+        m.add(horn([elbow - d * .20, elbow - d * .02, elbow + d * claw_ * .6 + (0, -.03, .02), elbow + d * claw_ + (0, -claw_ * .5, .0)], [w0 * 1.30, w0 * 1.62, w0 * .8, 0], (.08,)), bones[1], mirror=True)
+
+
+def cake_belly(path, r, plates_=8, jam=BERRY, flat=.6, sides=22, bones=None):
+    """Belly plates that are the cut face of a layer cake: sponge, cream, jam, in one row of shingles along `path`."""
+    q = spline(path, 10)
+    d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))])
+    per = 6
+    s = np.linspace(0, d[-1], plates_ * per + 1)
+    k = (np.arange(len(s)) % per) / per
+    rr = np.interp(s / d[-1], np.linspace(0, 1, len(r)), r) * (1.05 - .17 * k ** 1.4)
+    c = np.stack([np.interp(s, d, q[:, i]) for i in range(3)], 1)
+    g = tube(c, np.stack([rr, rr * flat], 1), sides, 1, sharp=180, up=(0, 1, 0))
+    L = d[-1] / plates_
+
+    def fn(t):
+        u = (t.z / L) % 1
+        t.paint(t.ramp(u, [(0, '#c47a3a'), (.08, '#f0b45c'), (.34, '#eab060'), (.42, '#a85c28')]))
+        pores(t, .085, .011, '#9a5420', .45, 9, t.soft(.38 - u, .03))
+        c_ = t.band(u * L, .72 * L, .56 * L, .005)
+        t.paint('#fff4e2', c_).raise_(.012, c_)
+        j = t.band(u * L, .58 * L, .22 * L, .004)
+        t.paint(jam, j).raise_(-.004, j)
+        t.shade(.6, np.maximum(smoothstep(u, .05, 0), smoothstep(u, .95, 1)), '#5a1420').shade(.45, t.hollow, '#5a1420')
+        t.shade(.28, smoothstep(t.wz, 2.2, 1.0), '#8a3a30')
+    g = dough(g, fn)
+    return g
+
+
+def storey(R, h, runs_=7, glaze_=(PINK, DEEP, '#ffc6de'), seed=3, deep=(.10, .34), width=.2, seg=44, foot=None, rnd=None):
+    """One tier of a cake as a piece of armour, one clean drum, foot at z = 0: chocolate, glaze that runs down in long points (painted, with relief),
+    a piped foot of cream."""
+    f = foot or min(.085, R * .15)
+    e = rnd or h * .42
+    g = lathe(spline([(0, .01), (R * .7, .01), (R + f * .3, 0), (R + f * .95, f * .55), (R + f * .55, f * 1.45), (R + .004, f * 1.75), (R, h - e), (R - e * .28, h - e * .28), (R - e, h), (R * .4, h + .012), (0, h + .015)], 3), seg, sharp=180)
+    way = drips(runs_, e * .62, deep, width, seed)
+    n = max(8, int(round(2 * math.pi * R / (f * 1.9))))
+
+    def fn(t):
+        a, r = np.arctan2(t.y, t.x), np.hypot(t.x, t.y)
+        temper(t)
+        t.light(.12, smoothstep(t.z, f * 1.6, h), '#ffb48c')
+        d = np.where(r < R - e, 0, h - t.z) - way(a)                              # below 0: under the glaze
+        k = t.soft(-d, .004)
+        t.shade(.6, t.soft(.035 - d, .02), '#1c0410')
+        t.paint(t.ramp(-d, [(0, glaze_[1]), (.05, glaze_[0]), (.30, glaze_[2])]), k).light(.6, t.band(-d, .032, .018, .012) * k, '#fff4fa')
+        t.raise_(.016, np.sqrt(np.clip(-d / .03, 0, 1)))
+        q = t.soft(f * 1.62 - t.z, .004)
+        u = (a / (2 * np.pi) * n + .35 * t.z / f) % 1
+        t.shade(.6, t.soft(f * 2.3 - t.z, .03) * (1 - q), '#1c0410').paint(t.ramp(t.z / f, [(0, '#e9b9a8'), (.7, CREAM), (1.4, '#fffaf2')]), q)
+        t.shade(.62, q * smoothstep(np.abs(u - .5), .30, .5), '#c8607e').raise_(.016, q * np.sqrt(np.clip(1 - (np.abs(u - .5) * 2) ** 2, 0, 1)))
+        t.shade(.5, t.hollow * (1 - q * .6), WINE)
+    g.p0 = g.v.copy()
+    return [icing(g, fn)]
+
+
+def gemstone(r=.1, h=None, main=BERRY, deep=BLOOD, light='#ff9ab4', glow='#ff2a5a'):
+    """The one cut gem of the family: boiled sugar, lit from inside, in a caramel setting; front towards -Y. -> (setting, stone)."""
+    h = h or r * 1.35
+    o = np.array([(0, h), (r * .72, h * .55), (r, 0), (r * .72, -h * .6), (0, -h), (-r * .72, -h * .6), (-r, 0), (-r * .72, h * .55)])
+    st = plate(o * 1.32, .05, .02, 3)
+    ge = _stitch([np.array([[0, 0, 0]])] + [np.column_stack([o[:, 0] * k, np.full(8, y), o[:, 1] * k]) for k, y in ((1, 0), (1, -.02), (.58, -r * .55))] + [np.array([[0, -r * .56, 0]])], False, 5)
+    c = rgb(main)
+    q = np.linalg.norm(ge.v[:, [0, 2]] / (r, h), axis=1)
+    ge = ge.paint(main).tint(deep, smoothstep(q, .6, 1.)).tint(light, smoothstep(ge.v[:, 2] / h - ge.v[:, 0] / r * .5, .1, .7) * .7)
+    st = icing(st, lambda t: (t.paint(t.ramp(t.n[:, 2] - t.n[:, 1] * .3, [(-1, '#8a4a1c'), (.2, TRIM), (1, '#ffe6b0')])), t.shade(.4, t.hollow, '#5a1420')))
+    return st, ge.use('glow:' + glow).move(0, -.045, 0)

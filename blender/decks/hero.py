@@ -23,6 +23,7 @@ FORM = dict(base=(WHITE_D, WHITE, WHITE_L), swift=('#5f9a1c', '#b4de2e', '#e8ff8
             wing=('#0d7f92', '#1fc3d0', '#a2f6f2'), ember=('#a8330c', '#f2701c', '#ffc05a'), final=(GOLD_D, GOLD_, GOLD_L))
 HOLLOW = '#3d1660'
 ANG = [False]                                                       # True: the outline of a blade runs straight from corner to corner, as if cut from plate
+LOD = [1.]                                                          # share of the corners of every plate: the boss has them all
 CAP = 9.                                                            # own y or z beyond this: the inside of a shell
 sstep = smoothstep
 
@@ -82,6 +83,7 @@ class Sheet:
 def slate(fn, nu=16, nv=18, th=.03, art=None, bevel=.10, sharp=38, mat='bone', us=None, vs=None):
     """A curved plate with thickness and a bevelled edge. fn(u, v) -> points (u -1..1 across, v 0..1 along; arrays), its outer side on the left of u x v or right:
     found by itself from `out` (g.flip()). th in metres. art(t, S) paints it, S = Sheet."""
+    nu, nv = max(4, 2 * round(nu * LOD[0] / 2)), max(3, round(nv * LOD[0]))
     u = np.linspace(-1, 1, nu + 1) if us is None else np.asarray(us, float)
     v = np.linspace(0, 1, nv + 1) if vs is None else np.asarray(vs, float)
     u = np.unique(np.concatenate([u[np.abs(u) < 1 - bevel * 1.4], [-1, -1 + bevel, 1 - bevel, 1]]))
@@ -171,7 +173,7 @@ def blade(P, nrm, wr, wl=None, th=.03, cup=0., ridge=0., twist=0., nu=8, nv=20, 
         w = np.where(uu > 0, cw(wr, vv), cw(wl, vv))
         r = p + s * (uu * w)[:, None] + n * (-cup * uu ** 2 * w + ridge * np.maximum(1 - np.abs(uu) * 1.0, 0) * np.minimum(1, w / (max(q[1] for q in wr) * .5 + 1e-9)))[:, None]
         return r.reshape(*sh, 3)
-    mid_ = len(P) // 2
+    mid_ = len(P) // 2; nu, nv = max(4, 2 * round(nu * LOD[0] / 2)), max(4, round(nv * LOD[0]))
     return slate(outward(fn, N0[mid_]), nu, nv, th, art, mat=mat, sharp=sharp, us=np.unique(np.concatenate([np.linspace(-1, 1, nu + 1), [0]])), vs=np.unique(np.round(np.concatenate([np.linspace(0, 1, nv + 1) ** gather, [q[0] for q in (*wr, *wl)] if ANG[0] else []]), 3)))
 
 
@@ -423,6 +425,7 @@ class Hero(Human):
                 r = np.hypot(x, y) * (.30 * U); on = trunk * (nx[:, 1] > .1)
                 t.paint(BLACK_D, on * t.soft(.40 * U - r)); t.paint(MAG, on * t.band(r, .37 * U, .06 * U)); t.paint(WHITE, on * t.soft(emblem(s.form, x, y) * .30 * U))
         return fn
+    hollow_ = HOLLOW                                                 # the colour of his shade: warm forms fall to wine red, green ones to pine
     back_mark, shoe, trim_ = True, (WHITE_D, WHITE, WHITE_L), WHITE
 
     # -- the head: a black cowl, a white mask, two rising cuts of light
@@ -813,10 +816,10 @@ class Hero(Human):
             t.paint(tone3(t, c))
             if tip is not None:
                 t.paint(tone3(t, tip), sstep(S.v, .35, 1.) * .9)
-            t.shade(deep, sstep(S.v, .15, 1.) * .55 + np.exp(-((S.u - .42) / .26) ** 2) * .55, HOLLOW)
+            t.shade(deep, sstep(S.v, .15, 1.) * .55 + np.exp(-((S.u - .42) / .26) ** 2) * .55, s.hollow_)
             t.light(.62, np.exp(-((S.u - gleam) / .085) ** 2) * sstep(S.d, .06 * U, .14 * U) * (1 - .6 * S.v), '#ffffff')
             t.light(.22, np.exp(-((S.u - gleam) / .26) ** 2) * (1 - .5 * S.v), c[2])
-            t.shade(.55, t.band(S.d, (tw + .045) * U, .05 * U, .03 * U), HOLLOW)
+            t.shade(.55, t.band(S.d, (tw + .045) * U, .05 * U, .03 * U), s.hollow_)
             if engrave:
                 l = t.band(S.d, engrave * U, .036 * U); cut(t, l, .006, .75); t.light(.30, t.band(S.d, (engrave - .032) * U, .022 * U), '#ffffff')
             e = t.soft(tw * U - S.d); t.paint(tone3(t, tr), e).raise_(.004, e)
@@ -1187,7 +1190,8 @@ class Hero(Human):
                     aw = Vector(r['away']); fl = (aw.rotation_difference(Vector((0, 0, 1))))
                     V = np.vstack(r['v']) - r['c']; low = (V @ np.array(fl.to_matrix()).T)[:, 2].min()
                     o = unit((p - A(0, 0, p[2])) + A(*(np.array(q0 @ aw) * [1, 1, 0])) * .6 + A(1e-3, 0, 0))
-                    st[n] = (p, q0, A(*(p[:2] + o[:2] * (.75 + .10 * (i % 3)) * U), -low + .01), fl)
+                    w_ = math.radians((i % 5 - 2) * 26); o = A(o[0] * cos(w_) - o[1] * sin(w_), o[0] * sin(w_) + o[1] * cos(w_), 0)     # they lie round him, not in one heap
+                    st[n] = (p, q0, A(*(p[:2] + o[:2] * (.75 + .30 * (i % 4)) * U), -low + .01), fl)
                 p, q0, e, q1 = st[n]
                 T = 15 + 2.2 * p[2] / U
                 k = min(1, (f - f0) / T); h = k ** 1.9                # it lets go slowly and falls

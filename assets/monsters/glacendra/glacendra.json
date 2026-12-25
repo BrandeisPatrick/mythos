@@ -14,22 +14,22 @@
   "lore": "On the last night of the year the archer went out to the wyvern, and in the morning one set of tracks led back. It has four feet and the stride of someone who is no longer in a hurry.",
   "model": "glacendra.glb",
   "art": "glacendra_art.png",
-  "tris": 53174,
+  "tris": 59216,
   "bones": 68,
   "size": [
-    4.88,
-    6.98,
-    5.66
+    5.82,
+    7.0,
+    5.99
   ],
   "min": [
-    -2.44,
-    -1.92,
+    -2.91,
+    -1.94,
     0.02
   ],
   "max": [
-    2.44,
+    2.91,
     5.06,
-    5.68
+    6.01
   ],
   "clips": {
     "idle": {

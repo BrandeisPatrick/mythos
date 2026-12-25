@@ -17,7 +17,9 @@ def thorax(t):
 
 
 m.add(th.brush(thorax), 'body')
-m.visage((0, -.76, 1.50), .66, 'head', feel=0, w=.98, jw=.72, jl=.66, eb=1.52, es=1.15, dome=True)
+m.helm((0, -.74, 1.48), .80, 'head', w=1.02, ml=.80, drop=.34, horn=1.05, rise=.36, jaws=.80, spread_=.8, crest=0, gem=1.5, feel=0, eye='#ffe9a0')
+for o_, d_, n_, L_, W_, b_ in (((.10, -.44, 1.72), (.72, .72, .30), (.1, -.3, 1), .74, .50, 24), ((.18, -.42, 1.58), (.95, .60, -.05), (.6, -.3, .8), .60, .44, 26)):
+    plate_(m, o_, d_, n_, L_, W_, 'body', bend=b_, curl=20, mirror=True, thick=.034, stone_=REDS if L_ > .7 else None)
 AP = [(0, .18, 1.44), (0, .40, 1.45), (0, .75, 1.44), (0, 1.15, 1.42), (0, 1.55, 1.41), (0, 1.95, 1.43), (0, 2.18, 1.47)]
 ab = m.chain('ab', [AP[0], AP[2], AP[3], AP[4], AP[6]], 'body')
 
@@ -36,6 +38,7 @@ def reedtail(t):                                                            # pa
 
 
 m.ringed(AP, [(.17, .17), (.205, .210), (.160, .165), (.140, .145), (.136, .140), (.205, .175), (.012, .012)], reedtail, ['body'] + ab, 24, 7, bead=.10, segs=7)
+sickle(m, [(.07, 2.02, 1.45), (.30, 2.20, 1.47), (.36, 2.52, 1.48), (.10, 2.90, 1.46)], [.05, .10, .10, .003], (0, 0, 1), ab[-1], mirror=True, thick=.055)      # the tail ends in a pair of blades
 for k, q in (('a', [(.14, -.38, 1.24), (.34, -.66, 1.10), (.30, -.82, .84), (.24, -.92, .68)]), ('b', [(.17, -.20, 1.20), (.42, -.30, 1.00), (.42, -.42, .70), (.34, -.52, .52)]), ('c', [(.16, .0, 1.20), (.42, .16, .98), (.46, .24, .64), (.40, .22, .44)])):
     m.leg(k, q, (.046, .040, .032, .012), plant=False, sides=10, bandat=.4)
 
@@ -65,7 +68,7 @@ flap = lambda a, b=0: {**both('wa1', 0, -a, b), **both('wa2', 0, -a * .3, 0), **
 curl = lambda a: {n: (a, 0, 0) for n in ab}
 legs = lambda a: {**both('ua', a, 0, 0), **both('ub', a, 0, 0), **both('uc', a, 0, 0)}
 beat = lambda n, amp=9: [dict(bones=[w + d], axis='y', amp=amp * (-1 if d == '.L' else 1), cycles=n, phase=p, lag=0) for w, p in (('wa1', 0), ('wb1', -.5)) for d in ('.L', '.R')]
-m.stance({'body': (-4, 0, 6), 'head': (6, 0, 8), **flap(6), **curl(-1)})
+m.stance({'body': dict(rot=(12, 0, -8), loc=(0, 0, .12)), 'head': (-14, 0, 12), **flap(8), **curl(4)})
 tail = dict(bones=ab, axis='x', amp=2.5, cycles=1, lag=.10)
 m.clip('idle', 90, {0: {}, 45: {'body': dict(loc=(0, .03, .10), rot=(-2, 0, -4)), 'head': (2, 0, -12)}, 90: {}}, wave=beat(6) + [tail], loop=True)
 ATT, HIT = 70, 40
@@ -96,4 +99,4 @@ for i in range(2):
 m.clip('summon', SUM, merged({0: LOW, 13: LOW, 33: HIGH, 45: HIGH}, fx), wave=beat(5, 8) + [tail])
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='attack', frame=9, yaw=34, pitch=20, zoom=1.08), ao=0 if '--draft' in sys.argv else .5)
+    m.finish(card=dict(clip='idle', frame=0, yaw=36, pitch=-4, zoom=1.08), ao=0 if '--draft' in sys.argv else .5)

@@ -1,246 +1,273 @@
-"""Kasaguro, Blade in the Rain: an old umbrella that hops on one leg. A great canopy of oiled paper with a storm painted round it and the moon at its top, one eye,
-one strong leg in a wooden shoe, two short arms of rope. It closes to strike: then the umbrella is a blade (decks/yokai.py)."""
+"""Kasaguro, Blade in the Rain: a masterless swordsman under a cone hat, with two lights where a face should be. Behind his shoulder stands a war umbrella as wide as he is
+tall, red as a sun inside, the storm and the eye of the house outside; it is his shield. The blade is what was hidden in its shaft (decks/yokai.py)."""
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from yokai import *
 
-m = Yokai('kasaguro', 'Kasaguro, Blade in the Rain', attribute='WATER', type='Warrior', level=4, atk=1800, defense=1000, range='melee', reach=3.2, role='small', accent='#9fe0ff',
-          lore='He asks for shelter in fair weather, and the innkeepers have learned to say yes. When the rain stops, it is not because the clouds have gone.')
+m = Person('kasaguro', 'Kasaguro, Blade in the Rain', H=1.86, build=dict(mix=1.05, wide=1.16, legs=1.0, jaw=.6, heads=7.0, arm=1.06), attribute='WATER', type='Warrior', level=4, atk=1800, defense=1000,
+           range='melee', reach=3.2, role='small', accent='#9fe0ff',
+           lore='He asks for shelter in fair weather, and the innkeepers have learned to say yes. When the rain stops, it is not because the clouds have gone.')
+m.budget = 45000
+U, HC = m.U, m.HC
+SUIT, TOP, TRO, GRE, ARM, OBI, TAS = '#ff0010', '#00ff10', '#0010ff', '#ffff00', '#00ffff', '#ff00ff', '#80ff00'
+m.hands(left=215, right=225)
+for q in (1, -1):
+    g_, ax, pn = m.grip[q]
+    m.grip[q] = (g_ + q * -np.cross(ax, pn) * .14 * U - pn * .19 * U, ax, pn)
+ZN, ZH = m.P['neck'][2], m.P['hips'][2]
 
-# ---------------------------------------------------------------- the canopy: ribs that open and close about the crown
-NR, ZT, LR = 12, 2.10, 1.04                                                 # ribs, height of the crown, length of a rib
-OPEN = math.radians(61)                                                     # as modelled: angle of a rib from the upright
-m.bone('hop', (0, 0, .02), (0, 0, .3), 'root')
-m.bone('body', (0, 0, .92), (0, 0, 1.3), 'hop')
-m.bone('top', (0, 0, ZT), (0, 0, ZT + .2), 'body')
+
+# ---------------------------------------------------------------- paint
+def suit_(t):
+    wash(t, t.wz, [(0, INK), (ZN, N0)], INK, .5)
+
+
+def top_(t):
+    x, z = t.wx, t.wz
+    wash(t, z, [(ZH, N0), (ZN - .8 * U, N1), (ZN + .2 * U, N2)], INK, .55)
+    fr = smoothstep(-t.n[:, 1], -.25, .0)
+    for sx, w, c in ((-1, .34, P1), (1, .34, P1), (-1, .15, V1), (1, .15, V1)):
+        p = [(sx * .34 * U, ZN + .30 * U), (sx * .27 * U, ZN - .20 * U), (0, ZN - 1.02 * U), (-sx * .22 * U, ZN - 1.60 * U)]
+        d_, _ = t._way(x, z, p if sx > 0 else p[:3], False, 8)
+        k = t.soft(w * U / 2 - d_) * fr
+        t.paint(c, k).raise_(.006, k).paint(INK, t.band(d_, w * U / 2, .009) * fr * .8)
+    crest(t, 0, ZN - .75 * U, .30 * U, 'back', col=P2)
+
+
+def trousers(t):
+    x = np.abs(t.wx); z = t.wz; c = m.P['knee'][0]
+    wash(t, z, [(.15, INK), (.45, N0), (.9, N1)], INK, .55)
+    a = np.arctan2(x - c, -t.wy) * .16
+    for k in (-.22, -.075, .075, .22):
+        fold(t, a - k * (1.4 - z), .035, .30, .006)
+    surf(t, a, z, .46, .045, .34, 4, INK, P1, P2, lines=3, step=.034, relief=.005)
+
+
+def plate_(t):
+    z = t.wz; x = np.abs(t.wx)
+    wash(t, t.n[:, 2], [(-1, INK), (0, N0), (1, N1)], INK)
+    z0, z1 = np.quantile(z, .02), np.quantile(z, .98)
+    t.paint(V1, t.soft(z - z1 + .030)); gold(t, t.band(z, z1 - .038, .010))
+    gold(t, t.band(np.abs(x - np.median(x)), .045, .012) * (t.wy < 0) * (z < z1 - .05))
+
+
+def obi(t):
+    a = turn(t, .3); c = (t.wz.max() + t.wz.min()) / 2; v = t.wz - c
+    wash(t, v, [(-.08, V0), (.04, V1)], V0); gold(t, t.band(v, 0, .022))
+
+
+def tas(t):
+    a = turn(t, .4, (0, m.P['hips'][1])); lo_ = t.wz.min()
+    lames(t, a, t.wz - lo_, .115, .15, cord='#5a57ac')
+    t.paint(V1, t.band(t.wz, lo_ + .025, .045)); gold(t, t.band(t.wz, lo_ + .055, .010))
+    k = np.abs(((a / .4 / (2 * pi) * 6) % 1) - .5) * 2 * pi * .4 / 6
+    t.shade(.9, t.soft(k - (.5 * 2 * pi * .4 / 6 - .012)), INK); t.paint(V0, inner(t, (0, m.P['hips'][1])))
+
+
+m.brushes = {SUIT: suit_, TOP: top_, TRO: trousers, GRE: plate_, ARM: plate_, OBI: obi, TAS: tas}
+m.shell(lambda c: lo(c.headless, 140.4 - c.z, (1.04 - c.sh) * 37), .006, SUIT, None, mat='skin', relax=1)
+m.shell(lambda c: lo(c.headless, 138.5 - c.z + .30 * c.ax, hi(c.z - 94, -9 + 0 * c.z), (.55 - c.up) * 29 + 99 * (c.arm < 0), hi(c.trunk, c.arm) + 2), .10, TOP, None, relax=14, sink=.06)
+m.shell(lambda c: lo(c.leg + 3, (.52 - c.sh) * 37, 98 - c.z), .24, TRO, None, relax=16, sink=.10, lift=lambda c: .16 * smoothstep(c.sh, -.6, .2) * smoothstep(c.sh, .54, .25))
+m.shell(lambda c: lo(c.leg, (c.sh - .36) * 37, (.96 - c.sh) * 37), .130, GRE, None, mat='bone', relax=12)
+m.shell(lambda c: lo(c.arm, (c.fo - .14) * 24, (.94 - c.fo) * 24), .115, ARM, None, mat='bone', relax=12)
+m.shoes(N0, INK, trim=None)
+m.belt(102.0, .50, .17, OBI, None, thick=.08, mat='cloth')
+m.skirt(97, 1.25, .42, pleats=6, deep=.020, off=.20, col=TAS, trim=None, inside=V0, line=False, nb=8, mat='bone', thick=.05, seg=66)
+
+
+# ---------------------------------------------------------------- one great plate on the sword shoulder, a smaller one on the other
+def shoulder(t):
+    w = np.abs(t.x).max(); L = np.quantile(t.z, .995)
+    lames(t, t.x, L - t.z, .105, .12, cord='#5a57ac')
+    t.paint(N0, t.soft(.075 - t.z)); t.h = t.h * (t.z > .075); gold(t, t.band(t.z, .078, .012))
+    t.paint(V1, np.maximum(t.soft(np.abs(t.x) - w + .026), t.soft(t.z - L + .026))).paint(V0, (t.y > .5) * 1.0)
+
+
+for q, n, k in ((1, '.L', .82), (-1, '.R', 1.22)):
+    S0 = m.P['shoulder'] * [q, 1, 1]
+
+    def fn(u, v, q=q, S0=S0, k=k):
+        th = u * .98; r = .88 * U * (1 + .22 * v) * k
+        out_ = np.stack([q * np.cos(th) * r, np.sin(th) * r * 1.10, 0 * u], -1)
+        return S0 + A(-q * .10, 0, .40) * U + out_ * (np.sin(np.clip(v * 2.6 + .42, 0, pi / 2)))[..., None] + np.multiply.outer(v, A(q * .75, 0, -1.10) * U * k) + np.stack([0 * u, 0 * u, -.14 * U * u ** 2 + .10 * U * v ** 2], -1)
+    m.add(cloth(fn, 15, 11, .05 * U, (1.5 * U * k, 1.5 * U * k), 'bone').brush(shoulder), 'upper' + n)
+
+# ---------------------------------------------------------------- hat, darkness, two lights, a scarf up to the cheekbones
+V = lambda x, y, z: HC + A(x, y, z) * U
+hd = ball((.42 * U, .43 * U, .47 * U), 20, 14).move(*V(0, 0, 0))
+m.add(hd.use('skin').brush(lambda t: t.paint(t.ramp(t.wz, [(HC[2] - .4 * U, INK), (HC[2] + .3 * U, '#07070f')]))), 'head')
+guard = tube([V(0, -.05, -.42), V(0, -.34, -.32), V(0, -.56, -.16)], [(.40 * U, .24 * U), (.35 * U, .25 * U), (.04 * U, .07 * U)], 18, 4, sharp=180).use('bone')
+
+
+def halfmask(t):
+    """A guard of lacquer over mouth and nose, one keel, one trim line."""
+    wash(t, t.wz, [(HC[2] - .6 * U, V0), (HC[2] - .1 * U, V1)], V0)
+    gold(t, t.band(t.wz - .42 * (-(t.wy - HC[1]) - .30 * U), HC[2] - .145 * U, .014)); gold(t, t.band(t.wx, 0, .010) * (t.wy < HC[1] - .3 * U))
+
+
+m.add(guard.brush(halfmask), 'head')
+slits(m, 'head', V(0, -.415, .075), .100 * U, .032 * U, .165 * U, 14, 22)
+RH = 1.30 * U
+hat = turned([(0, .72 * U), (.05 * U, .70 * U), (.30 * U, .52 * U), (.74 * U, .22 * U), (RH, -.02 * U), (RH, -.05 * U), (.70 * U, .14 * U), (.36 * U, .28 * U), (0, .30 * U)], 44, 2); hat.p0 = hat.v.copy()
+
+
+def hatp(t):
+    r = np.hypot(t.x, t.y); a = np.arctan2(t.x, -t.y); up = t.n[:, 2] > -.1
+    wash(t, r, [(0, N2), (.6 * RH, N1), (RH, N0)], INK, .4)
+    k = np.abs(((a / (2 * pi) * 16) % 1) - .5) * 2 * pi / 16 * r
+    t.shade(.5, t.soft(.007 - np.abs(k - .5 * 2 * pi / 16 * r)) * up, INK)
+    crest(t, 0, -.60 * RH, .19 * RH, (t.x, t.y, up * 1.0), col=P1)
+    t.paint(V1, t.soft(r - RH + .024) * up); gold(t, t.band(r, RH - .030, .009) * up); t.paint(INK, (~up) * 1.0); gold(t, t.soft(.030 - r) * up)
+
+
+m.add(hat.rot(2, 0, 0).move(*V(0, -.05, .155)).brush(hatp), 'head')
+b = np.linspace(0, 2 * pi, 33); SC_ = np.stack([(.53 + .02 * sin(3 * b)) * U * sin(b), m.P['neck'][1] - .50 * U * cos(b) - .02 * U, ZN + (.26 - .10 * cos(b)) * U], 1)
+
+
+def scarf(t):
+    wash(t, t.n[:, 2], [(-1, V0), (.1, V1), (1, V2)], V0)
+    fold(t, ((t.wz * 1.0 + np.arctan2(t.wx, -t.wy) * .03) / .045 % 1 - .5) * .045, .018, .25, .004)
+
+
+m.add(tube(SC_, [(.115 * U, .25 * U)] * 33, 14, 1, cap='none', sharp=180).use('cloth').brush(scarf), 'chest')
+SF = []
+for i, (x, L) in enumerate(((.16, 1.0), (-.10, .72))):                      # its two ends stand in the wind
+    p0 = A(x, m.P['neck'][1] + .58 * U, ZN + .20 * U)
+    P = spline(np.array([p0, p0 + A(.10 * L * np.sign(x), .28, .10) * L, p0 + A(.22 * np.sign(x), .60, .06) * L, p0 + A(.30 * np.sign(x), .92, .20) * L]), 6)
+    c = m.chain(f'scarf{i}_', [P[k] for k in (0, 6, 12, 18)], 'chest'); SF.append(c); k = np.linspace(0, 1, len(P))
+    g = sweep(P, A(.9 * np.sign(x), 0, .7), .085 * np.interp(k, [0, .3, .85, 1], [.6, 1, 1.15, .1]), .009, .2, 10).use('cloth')
+    m.add(chain_w(m, g, c, k[np.clip((g.t * (len(P) - 1)).round().astype(int), 0, len(P) - 1)] * 3).brush(lambda t: (wash(t, t.z / t.z.max(), [(0, V0), (.4, V1), (1, V2)], V0), t.paint(P1, t.band(t.z / t.z.max(), .84, .05)))), 'chest' if 0 else None)
+
+# ---------------------------------------------------------------- the war umbrella
+PU, sx_, sy_, ax_ = frame(m, 1)
+sy_ = np.cross(ax_, sx_)
+NR, ZT, LR, OPEN = 12, .80, .86, math.radians(66)
+at_ = lambda p: PU(0, 0, 0) + np.multiply.outer(np.asarray(p, float)[..., 0], sx_) + np.multiply.outer(np.asarray(p, float)[..., 1], sy_) + np.multiply.outer(np.asarray(p, float)[..., 2], ax_)
 RA = [2 * pi * (i + .5) / NR for i in range(NR)]
-rib = lambda a, s: A(0, 0, ZT) + np.stack([s * sin(OPEN) * sin(a), -s * sin(OPEN) * cos(a), -s * cos(OPEN) + .10 * s * s - .10 * s], -1)
+rib = lambda a, s: np.stack([s * sin(OPEN) * sin(a), -s * sin(OPEN) * cos(a), ZT - s * cos(OPEN) + .16 * s * s - .13 * s + 0 * a], -1)
+m.bone('crown', at_(A(0, 0, ZT)), at_(A(0, 0, ZT + .2)), 'hand.L')
 for i, a in enumerate(RA):
-    m.bone(f'rib{i}', rib(np.array(a), np.array(.03)), rib(np.array(a), np.array(LR)), 'top')
-EY = A(0, -.235, 1.33)
-m.bone('eye', EY, EY + A(0, 0, .1), 'body'); m.bone('lid', EY + A(0, .02, 0), EY + A(.1, .02, 0), 'body')
-m.bone('leg1', (0, 0, .92), (0, -.05, .52), 'body'); m.bone('leg2', (0, -.05, .52), (0, 0, .20), 'leg1'); m.bone('foot', (0, 0, .20), (0, -.2, .12), 'leg2')
-AR = [(.235, -.02, 1.24), (.42, .0, 1.02), (.50, -.20, .84)]
-m.bone('arm1.L', AR[0], AR[1], 'body'); m.bone('arm2.L', AR[1], AR[2], 'arm1.L'); m.bone('hand.L', AR[2], A(*AR[2]) + A(.02, -.12, -.03), 'arm2.L')
-TG = spline(np.array([(0, -.12, 1.10), (0, -.30, 1.10), (.02, -.42, .98), (.0, -.46, .80), (-.03, -.56, .70)]), 6)
-tong = m.chain('tong', [TG[i] for i in (3, 10, 17, 24)], 'body')
-m.mirror_bones()
+    m.bone(f'rib{i}', at_(rib(np.array(a), np.array(.03))), at_(rib(np.array(a), np.array(LR))), 'crown')
 
 
 def canopy(t):
-    a = np.arctan2(t.wx, -t.wy); r = np.hypot(t.wx, t.wy)
-    up = t.n[:, 2] > 0
-    q = r / (LR * sin(OPEN))
-    u = a * .60
+    a, q = t.x, t.z; r = q * LR; out = t.y < .5; x, y = r * sin(a), -r * cos(a)
+    u = a * .55
     wash(t, q, [(0, N2), (.5, N1), (1, N0)], INK, .35)
-    # the storm: a sea that runs round the rim, seen best from above
-    v = (1 - q) * .87
-    d = surf(t, u, v, .305, .125, .60, 9, N0, P1, P2, lines=4, step=.052, relief=.010)
-    for k in range(3):                                                      # rain, three slanting strokes in every second field
-        f = ((a / (2 * pi) * NR * .5 + .16 * k + .10 * (v - .5) / .3) % 1 - .5) * 2 * pi / NR * 2 * r
-        t.paint(N3, t.soft(.007 - np.abs(f)) * smoothstep(np.abs(v - .54 + .03 * k), .085, .06) * .9)
-    ribs = np.abs(((a / (2 * pi) * NR) % 1) - .5 - 0) * 2 * pi / NR * r
-    t.shade(.6, smoothstep(np.abs(ribs), .030, .0), INK).raise_(.006, t.soft(.012 - np.abs(ribs), .006))
-    moon(t, 0, 0, .255, (t.wx, t.wy, up * 1.0))
-    top_ = (t.wx, t.wy, up * 1.0)                                          # for his own side: a second eye on the back of the paper, asleep
-    lid_ = stroke(t, [(-.21, .40), (-.10, .475), (.02, .49), (.12, .465), (.21, .40)], .050, top_, seed=4, dry=.1, taper=.5)
-    for x_ in (-.13, 0, .13):
-        lid_ = np.maximum(lid_, stroke(t, [(x_, .475), (x_ * 1.25, .56)], .030, top_, dry=.1))
-    t.paint(P1, lid_).raise_(.006, lid_)
-    hem(t, .030, v, .040)
-    in_ = (~up) * 1.0                                                       # below: paper, its ribs, the light of a lamp
-    t.paint(t.ramp(q, [(0, V0), (.45, V1), (1, '#f0a070')]), in_).paint(INK, t.soft(.011 - np.abs(ribs)) * in_)
+    v = (1 - q) * LR
+    surf(t, u, v, .20, .085, .50, 9, INK, P1, P2, out * 1.0, lines=3, step=.040, relief=.008)
+    ribs = np.abs(((a / (2 * pi) * NR) % 1) - .5) * 2 * pi / NR * r
+    t.shade(.6, smoothstep(np.abs(ribs), .024, .0) * out, INK)
+    # the eye of the house: an almond of paper cut by a slit, in one ring
+    yy = y - .0; al_ = .165 * (1 - (np.abs(x) / .37) ** 1.7) - np.abs(yy)
+    t.paint(V1, t.band(np.hypot(x, y), .455, .030) * out); t.paint(INK, t.soft(al_ + .022) * out); t.paint(P1, t.soft(al_) * out)
+    d = np.hypot(x, yy); t.paint(t.ramp(d, [(0, G2), (.07, G1), (.13, V1)]), t.soft(np.minimum(al_ - .008, .135 - d)) * out); t.paint(INK, t.soft(.020 * (1 - (yy / .15) ** 2) - np.abs(x)) * (np.abs(yy) < .15) * out)
+    hem(t, .022, v, .030)
+    in_ = (~out) * 1.0                                                       # inside: a red sun, its ribs the rays
+    t.paint(t.ramp(q, [(0, '#5a1018'), (.35, V0), (.8, V1), (1, '#e8583a')]), in_)
+    t.paint(INK, t.soft(.010 - np.abs(ribs)) * in_); gold(t, t.band(r, .40, .012) * in_); t.paint(P1, t.band(r, LR - .02, .022) * in_)
 
 
-M, NA = 11, NR * 8
-q = np.linspace(.03, 1, M)
-a = np.linspace(0, 2 * pi, NA, endpoint=False)
-sag = np.abs(cos(a * NR / 2))                                               # 1 between, 0 on ... the ribs stand proud, the paper hangs between them
-P = np.array([rib(a, np.full(NA, s * LR * 1.0)) for s in q])
-hang = (1 - np.abs(sin((a - RA[0]) * NR / 2)) * 1.0)
-mid = np.abs(sin((a - RA[0]) * NR / 2)) ** 1.3
-P[..., 2] -= (mid[None] * .050 * q[:, None])
-P[..., :2] *= (1 - .055 * mid[None] * q[:, None] ** 2)[..., None]
-inn = P.copy(); inn[..., 2] -= .016; inn[..., :2] *= .985
-g = sheet(P, inn, True)
-f = (np.tile(np.tile(a, M), 2) / (2 * pi) * NR - .5) % NR
-j, w1 = f.astype(int) % NR, f % 1
-s = np.tile(np.repeat(q, NA), 2)
-W = {f'rib{i}': ((j == i) * (1 - w1) + ((j + 1) % NR == i) * w1) * smoothstep(s, .02, .16) for i in range(NR)}
-W['top'] = 1 - smoothstep(s, .02, .16)
+M, NA = 9, NR * 6
+q = np.linspace(.03, 1, M); a = np.linspace(0, 2 * pi, NA, endpoint=False); mid = np.abs(sin((a - RA[0]) * NR / 2)) ** 1.3
+
+
+def lay(o):
+    P = np.array([rib(a, np.full(NA, s * LR)) for s in q]); P[..., 2] -= mid[None] * .035 * q[:, None] + o; P[..., :2] *= (1 - .07 * mid[None] * q[:, None] ** 2 - o)[..., None]
+    return at_(P)
+
+
+g = sheet(lay(0), lay(.014), True); n_ = NA * M
+g.p0 = np.vstack([np.stack([np.tile(np.where(a > pi, a - 2 * pi, a), M), np.full(n_, float(k)), np.repeat(q, NA)], 1) for k in (0, 1)])
+f = (np.tile(np.tile(a, M), 2) / (2 * pi) * NR - .5) % NR; j, w1 = f.astype(int) % NR, f % 1; s = np.tile(np.repeat(q, NA), 2)
+W = {f'rib{i}': ((j == i) * (1 - w1) + ((j + 1) % NR == i) * w1) * smoothstep(s, .02, .16) for i in range(NR)}; W['crown'] = 1 - smoothstep(s, .02, .16)
 g.w = ('map', W, 0)
-m.add(g.brush(canopy))
+SEAM = [g]
 
 
-def lac(c0, c1, c2):
-    return lambda t: wash(t, t.n[:, 2], [(-1, c0), (.1, c1), (1, c2)], INK)
+def canopy_(t):
+    """The angle runs over a seam: painted from the place in space instead."""
+    p = np.stack([t.wx, t.wy, t.wz], 1) - PU(0, 0, 0); x, y = p @ sx_, p @ sy_
+    t.x = np.arctan2(x, -y); t.z = np.clip(t.z, 0, 1); canopy(t)
 
 
-knob = turned([(.085, -.03), (.088, .02), (.060, .05), (.034, .10), (.040, .15), (.022, .20), (0, .215)], 20, 3).move(0, 0, ZT + .01)
-m.add(knob.brush(lambda t: (wash(t, t.n[:, 2], [(-1, V0), (.1, V1), (1, V2)], V0), gold(t, t.band(t.z, .035, .022)))), 'top')
+m.add(g.brush(canopy_))
+m.add(tube([at_(A(0, 0, z)) for z in (-.34, 0, .40, ZT + .02)], .020, 10, 3, sharp=180).use('bone').brush(lambda t: (wash(t, t.n[:, 2], [(-1, INK), (1, N1)], INK), t.paint(V1, t.soft(.050 - np.abs(t.z - .34))), gold(t, t.soft(.03 - t.z)))), 'hand.L')
+m.add(turned([(0, -.03), (.075, -.03), (.070, .02), (.030, .05), (.016, .12), (0, .21)], 16, 2, 'metal').aim(at_(A(0, 0, ZT)), ax_, sx_).brush(lambda t: gold(t, 1 + 0 * t.x, relief=0)), 'crown')
+RIBAX = [Vector(cos(an) * sx_ + sin(an) * sy_) for an in RA]
 
+TIP = blade_in(m, -1, 1.16, .030, .15)
 
-def trunk(t):
-    """The body under the canopy: old paper wound round the pole, with the face."""
-    a = np.arctan2(t.wx, -t.wy); z = t.wz; u = a * .22
-    wash(t, z, [(.86, P0), (1.2, P1), (1.7, P2)], V0, .5)
-    for k in range(6):                                                      # the folds of a closed umbrella
-        fold(t, ((a + .5) / (2 * pi) * 6 - k + 3) % 6 * .23 - .60, .045, .25, .008)
-    paper(t, 3, .4)
-    d = np.hypot(t.wx / .165, (z - EY[2]) / .150)
-    fr = t.wy < 0
-    t.paint(V1, t.soft((1 - d) * .15) * fr).paint(INK, t.band(d * .15, .152, .020) * fr)
-    t.paint(INK, stroke(t, [(-.22, 1.545), (-.05, 1.500), (.10, 1.515), (.21, 1.60)], .060, seed=3, dry=.4))      # the brow
-    y0 = 1.105 + 1.4 * t.wx ** 2                                            # the mouth, from ear to ear
-    h = .052 * np.sqrt(np.clip(1 - (t.wx / .19) ** 2, 0, 1))
-    mth = t.soft(h - np.abs(z - y0)) * fr
-    t.paint(INK, t.soft(h + .014 - np.abs(z - y0)) * fr * (np.abs(t.wx) < .205)).paint(V0, mth)
-    for sx in range(-3, 4):                                                 # teeth as the brush gives them
-        t.paint(P2, t.soft(.030 - np.abs(t.wx - sx * .052) * 1.9 - (y0 + h - z)) * mth)
-    hem(t, .905, z, .05)
-
-
-m.add(turned([(.0, .85), (.115, .86), (.185, .93), (.235, 1.10), (.245, 1.32), (.205, 1.62), (.120, 1.90), (.06, 2.07)], 36, 4, 'cloth').brush(trunk), 'body')
-m.add(eye(.118, .20).move(*EY), 'eye')
-lid = lid_shell((.136, .114, .136))
-m.add(lid.rot(-20, 0, 0).rot(0, 9, 0).move(*(EY + A(0, .012, 0))).brush(lambda t: (wash(t, t.z, [(0, V0), (.15, V1)]), t.paint(INK, t.soft(.018 - t.z)))), 'lid')
-
-
-def tongue(t):
-    v = t.z / t.z.max()
-    wash(t, v, [(0, V0), (.4, V1), (1, V2)], V0, .6)
-    t.shade(.6, t.band(t.x, 0, .014, .016) * (t.y < .05) * (v < .93), V0).raise_(-.006, t.band(t.x, 0, .016, .016) * (v < .93))
-
-
-g = sweep(TG, FRONT * .5 + UP, .072 * np.interp(np.linspace(0, 1, len(TG)), [0, .5, .85, .97, 1], [.8, 1, .95, .55, .2]), .020, .30, 14).use('skin')
-m.add(chain_w(m, g, tong, np.interp(g.t, [0, .1, 1], [0, 0, 3])).brush(tongue))
-
-
-def leg(t):
-    """One leg: skin like night, a painted wave of a tattoo, bandages at the ankle."""
-    wash(t, t.wz, [(.1, N0), (.5, N1), (.9, N2)], INK)
-    a = np.arctan2(t.wx, -t.wy) * .10
-    fans(t, a, t.wz, .062, t.soft(t.wz - .60) * t.soft(.84 - t.wz), N3, .8)
-    k = t.soft(t.wz - .22) * t.soft(.44 - t.wz)
-    t.paint(t.ramp(t.wz, [(.22, P0), (.44, P2)]), k).shade(.5, t.stripes(t.wz + .35 * a, .055, .14) * k, V0).raise_(.006, k)
-    hem(t, .465, t.wz, .022)
-
-
-L_ = fuse([tube([(0, 0, .96), (0, -.02, .74), (0, -.05, .52), (0, .005, .34), (0, 0, .20)], [(.135, .135), (.125, .13), (.090, .095), (.082, .092), (.060, .064)], 20, 5),
-           tube([(0, .075, .175), (0, -.03, .17), (0, -.16, .155), (0, -.24, .145)], [(.062, .050), (.078, .055), (.095, .042), (.080, .030)], 18, 4)], .018, 4, 3600)
-L_.p0 = L_.v.copy()
-m.add(L_.brush(leg), bones=['body', 'leg1', 'leg2', 'foot'], power=6)
-
-
-def wood(t):
-    wash(t, t.n[:, 2], [(-1, INK), (.2, V0), (1, V1)], INK)
-    gold(t, t.band(t.wz, .108, .010) * (np.abs(t.n[:, 2]) < .5))
-    for sx in (1, -1):
-        t.paint(P1, t.line([(0, -.20), (sx * .05, -.12), (sx * .095, -.02)], .028, 'top')).raise_(.006, t.line([(0, -.20), (sx * .05, -.12), (sx * .095, -.02)], .028, 'top'))
-
-
-m.add(block((.22, .40, .042), bevel=.012).move(0, -.075, .112).use('bone').brush(wood), 'foot')
-for y in (-.17, .03):
-    m.add(block((.19, .055, .10), taper=1.0, bevel=.010).move(0, y, .050).use('bone').brush(wood), 'foot')
-
-
-def ropep(t):
-    rope(t, P0, P2, .075, line=V1)
-    v = t.z / t.z.max()
-    t.paint(N1, t.soft((v - .80) * .5)).paint(V1, t.band(v, .80, .035))
-
-
-m.add(chain_w(m, tube([AR[0], (.34, .01, 1.15), AR[1], (.48, -.09, .92), AR[2]], [.040, .046, .048, .046, .044], 14, 5, sharp=180).use('cloth'), ['arm1.L', 'arm2.L'], 0).brush(ropep), bones=['arm1.L', 'arm2.L'], power=6, mirror=True)
-fist = fuse([ball((.074, .080, .070), 16, 10).move(*(A(*AR[2]) + A(.005, -.055, -.02)))] + [tube([A(*AR[2]) + A(x, -.075, .035), A(*AR[2]) + A(x, -.140, .01), A(*AR[2]) + A(x, -.125, -.055)], .026, 8, 3) for x in (-.050, -.012, .026, .060)], .014, 3, 1500)
-fist.p0 = fist.v.copy()
-m.add(fist.brush(lambda t: wash(t, t.n[:, 2], [(-1, INK), (0, N1), (1, N2)], INK)), 'hand.L', mirror=True)
-
-# ---------------------------------------------------------------- effects: water and ink
-END = A(0, -3.0, .95)
-fx_cut(m, 'fx_cut', END, unit(A(.9, -.15, .35)), A(0, -1, -.1), 1.35, .42, cols=('#eaf6ff', N3, N1))
+# ---------------------------------------------------------------- effects: rain and ink
+END = A(0, -2.95, 1.0)
+fx_cut(m, 'fx_cut', END, unit(A(-.45, -.15, .85)), A(.10, -1, 0), 1.45, .44, 84, ('#eaf6ff', N3, N1))
+fx_cut(m, 'fx_cut2', END + A(0, .1, .05), unit(A(.70, -.2, .60)), A(0, -1, .2), 1.15, .28, 78, (N3, N2, N0), .85)
 fx_mist(m, 'fx_burst', END, .8, 7, 5, (N1, N2, N3), .6, .5)
 fx_drops(m, 'fx_drops', END, 12, .95, .055, col=(N0, N3))
 fx_ring(m, 'fx_ring', END * [1, 1, 0] + UP * .04, UP, 1.0, .18, (P1, N2), .75)
-fx_ring(m, 'fx_pool', (0, 0, .03), UP, .85, .14, (P1, N2), .7)
-fx_mist(m, 'fx_fog', (0, 0, .10), .95, 7, 2, (N1, N2, N3), .5, .14)
-fx_drops(m, 'fx_splash', (0, -.95, 1.25), 12, .85, .050, 5, (N0, N3), (0, -.4, .3))
+fx_ring(m, 'fx_pool', (0, 0, .03), UP, 1.0, .14, (P1, N2), .7)
+fx_mist(m, 'fx_fog', (0, 0, .10), 1.05, 7, 2, (N1, N2, N3), .5, .14)
+fx_drops(m, 'fx_splash', (0, -1.0, 1.1), 12, .85, .050, 5, (N0, N3), (0, -.4, .3))
 
 # ---------------------------------------------------------------- moves
-FOOT = A(0, 0, .20)
+SOFT = [dict(bones=c, w=.36, gain=.8, amp=7, phase=i * 1.2, most=45, axis=(.6, 0, .8)) for i, c in enumerate(SF)]
 
 
-def ribs(deg_=0.0, wave_=0.0, f=0.0):
-    """Opens (+) or closes (-) all ribs by degrees from how they are built (61 from the upright)."""
-    return {f'rib{i}': (-deg_ * cos(a) - 0, -deg_ * sin(a), 0) for i, a in enumerate(RA)}
+def pose(p, at, along, palm, um, ual, upalm=(-1, .2, .2), pole=(-.9, .5, -.5), up=(.9, .4, -.6), spin=0):
+    m.hold(p, -1, at, along, palm, pole); m.hold(p, 1, um, ual, upalm, up)
+    p['head'] = dict(rot=p['head'], scale=1.0)
+    q = Quaternion(Vector(ax_), math.radians(spin)); p['crown'] = deg(q) if spin < 170 else (0, 0, 0)
+    return p
 
 
-SHUT = -37
-
-
-def live_for(L, dg, foot=None, wob=2.0):
-    """dg: {frame: degrees} of the ribs, foot: {frame: (y, z, tip)}; the ribs flutter a little one after the other."""
+def live_(L, dg):
     x = sorted(dg); D = pchip(x, [dg[k] for k in x], np.arange(L + 1))
-    ft = dict(foot or {}); ft.setdefault(0, (0, 0, 0)); ft.setdefault(L, (0, 0, 0)); y = sorted(ft)
-    F = np.stack([pchip(y, [ft[k][i] for k in y], np.arange(L + 1)) for i in range(3)], 1)
 
     def live(a, f):
-        for i, an in enumerate(RA):
-            d = -(D[f] + wob * math.sin(2 * pi * f / 45 + i * 2 * pi / 3) * (1 - min(1, abs(D[f]) / 30)))
-            a._set(f'rib{i}', Quaternion((cos(an), sin(an), 0), math.radians(d)))
-        r = quat((F[f][2], 0, 0))
-        a.reach('leg1', 'leg2', 'foot', FOOT + A(0, F[f][0], F[f][1]), (0, -1, 0), r)
+        for i in range(NR):
+            a._set(f'rib{i}', Quaternion(RIBAX[i], math.radians(-(D[f] + 1.2 * math.sin(2 * pi * f / 48 + i * 2.1) * (abs(D[f]) < 20)))))
     return live
 
 
-m.stance({'body': dict(rot=(-19, 0, 0), loc=(0, .04, -.05)), 'arm1.L': (0, -8, 0), 'arm1.R': (0, 8, 0), 'arm2.L': (-25, 0, 0), 'arm2.R': (-25, 0, 0)})
-SOFT = [dict(bones=tong, w=.5, gain=.9, amp=5, phase=.4, most=45)]
-arms = lambda a1=(0, 0, 0), a2=(0, 0, 0): {**{k: v['rot'] for k, v in both('arm1', *a1).items()}, **{k: v['rot'] for k, v in both('arm2', *a2).items()}}
-m.move('idle', 84, merge({0: {}, 21: {'body': dict(loc=(0, 0, -.045), rot=(2, 0, 3))}, 42: {'body': dict(loc=(0, 0, .015), rot=(0, 0, 0)), **arms((0, -6, 0))}, 63: {'body': dict(loc=(0, 0, -.045), rot=(2, 0, -3))}, 84: {}},
-                         {f: {'lid': k} for f, k in ((50, (0, 0, 0)), (54, (42, 0, 0)), (59, (0, 0, 0)))}), live_for(84, {0: 0, 21: 3, 42: -4, 63: 3, 84: 0}), SOFT, loop=True, step=3)
-HIT = 27
-K = {0: {}, 9: {'body': dict(loc=(0, .10, -.30), rot=(16, 0, 0)), 'lid': (24, 0, 0), **arms((20, 10, 0), (-20, 0, 0))},
-     17: {'body': dict(loc=(0, -.25, .62), rot=(-20, 0, 0)), 'lid': (0, 0, 0), **arms((0, -40, 0), (0, 0, 0)), 'leg1': (-10, 0, 0)},
-     22: {'body': dict(loc=(0, -.62, .74), rot=(40, 0, 0)), **arms((60, 0, 0), (0, 0, 0))},
-     HIT: {'body': dict(loc=(0, -1.18, .28), rot=(118, 0, 0)), 'lid': (-10, 0, 0), **arms((75, 10, 0), (20, 0, 0))},
-     33: {'body': dict(loc=(0, -1.26, .24), rot=(119, 0, 0)), 'lid': (-10, 0, 0), **arms((75, 10, 0), (20, 0, 0))},
-     42: {'body': dict(loc=(0, -.80, .10), rot=(30, 0, 0)), **arms((0, -30, 0))}, 52: {'body': dict(loc=(0, -.25, .02), rot=(-6, 0, 0))}, 64: {}}
-K[HIT]['top'] = dict(rot=(0, 0, 0)); K[17]['top'] = dict(rot=(0, 0, 0))
-for f, z in ((17, 0), (22, 140), (HIT, 280), (33, 360)):
-    K.setdefault(f, {}).setdefault('top', {}); K[f]['top'] = dict(rot=(0, 0, z))
-K[34] = {'top': dict(rot=(0, 0, 360))}; K[64]['top'] = dict(rot=(0, 0, 360))
-show(K, 'fx_cut', (HIT - 3, .35, (0, 1.2, .2)), (HIT, 1.0, (0, 0, 0)), (HIT + 5, 1.08, (0, -.12, 0)), (HIT + 11, 0, (0, -.25, 0)))
+def ready(b=0.0):
+    p = m.fight(1, .42, 1.22, 26, 13 - b)
+    p['head'] = (p['head'][0] - 9, p['head'][1], p['head'][2])
+    return pose(p, A(-.62, -.34, .90 + .008 * b), (-.50, -.66, -.42), (.7, -.5, .1), A(.36, -.20, 1.22 + .012 * b), (-.16, .93, .30))
+
+
+m.stance(ready())
+m.play('idle', 96, {0: ready(), 48: ready(1.6)}, {}, live_(96, {0: 0, 48: 3, 96: 0}), SOFT, loop=True, step=3)
+HIT = 28
+DRAW = pose(m.fight(1, .75, 1.1, 46, 20, (0, .20 / U)), A(-.50, .34, 1.05), (-.35, .85, .30), (-.6, .3, .7), A(.42, -.46, 1.06), (.10, -.62, .78))
+CUT = lambda y=-1.20: pose(m.fight(-1, .72, 1.25, 30, 20, (0, y / U)), A(-.26, y - .60, 1.12), (.62, -.78, .06), (.1, -.1, -1), A(.52, y + .32, 1.20), (.35, .86, .36))
+OVER = lambda y=-1.24: pose(m.fight(-1, .74, 1.25, 14, 20, (0, y / U)), A(.18, y - .46, .92), (.96, -.20, -.10), (0, -.2, -1), A(.52, y + .32, 1.18), (.35, .86, .36))
+BACK = pose(m.fight(1, .45, 1.0, 26, 10, (0, -.4 / U)), A(-.56, -.66, 1.0), (-.45, -.60, -.10), (.7, -.5, .1), A(.38, -.60, 1.20), (-.10, .90, .36))
+K = {}
+show(K, 'fx_cut', (HIT - 2, .35, (.5, .7, 0)), (HIT + 1, 1.0, (0, 0, 0)), (HIT + 7, 1.07, (-.05, -.10, 0)), (HIT + 13, 0, (-.1, -.25, 0)))
+show(K, 'fx_cut2', (HIT + 3, .4), (HIT + 6, 1.0), (HIT + 10, 1.06), (HIT + 14, 0))
 show(K, 'fx_burst', (HIT, .3), (HIT + 6, 1.0, (0, 0, 0), (0, 0, 40)), (HIT + 13, 1.1, (0, 0, .1), (0, 0, 80)), (HIT + 18, 0, (0, 0, .2), (0, 0, 100)))
-show(K, 'fx_drops', (HIT, .2), (HIT + 6, 1.0), (HIT + 11, 1.1, (0, 0, -.25)), (HIT + 14, 0, (0, 0, -.45)))
-show(K, 'fx_ring', (HIT + 1, .2), (HIT + 7, 1.05), (HIT + 11, 1.2), (HIT + 14, 0))
-show(K, 'fx_pool', (12, .2), (18, 1.0), (23, 1.2), (26, 0))
-SM = {'scale': .45}
-for f_ in (20, 34):
-    for b_ in ('eye', 'lid'):
-        K.setdefault(f_, {}).setdefault(b_, {})
-        K[f_][b_] = {**(K[f_][b_] if isinstance(K[f_][b_], dict) else dict(rot=K[f_][b_])), **SM}
-for f_ in (15, 41):
-    for b_ in ('eye', 'lid'):
-        K.setdefault(f_, {})[b_] = dict(scale=1.0)
-m.move('attack', 64, K, live_for(64, {0: 0, 9: -8, 15: 10, 20: SHUT, 34: SHUT, 42: 16, 50: -4, 64: 0}, {9: (0, 0, 0), 12: (0, 0, 0), 17: (-.28, .48, 40), 22: (-.50, .72, 60), HIT: (-.62, .62, 84), 33: (-.70, .56, 84), 40: (-.55, .02, 10), 44: (-.55, 0, 0), 52: (-.30, .14, 14), 58: (0, 0, 0)}), SOFT, hit=HIT)
-# Guard: it bows and holds the open canopy against the blow, spinning.
-G = lambda z, y=0, r=95: {'body': dict(loc=(0, .16 + y, -.18), rot=(r, 0, 0)), 'top': dict(rot=(0, 0, z)), 'lid': (22, 0, 0), **arms((40, 20, 0), (-30, 0, 0))}
-K = {0: {}, 5: {'body': dict(loc=(0, .06, .04), rot=(-12, 0, 0))}, 12: G(0), 24: G(120), 28: G(170, .14, 101), 36: G(260), 45: G(360), 46: {'top': dict(rot=(0, 0, 360))}, 54: {'body': dict(loc=(0, 0, .03), rot=(-6, 0, 0))}, 64: {'top': dict(rot=(0, 0, 360))}}
-show(K, 'fx_splash', (26, .3), (32, 1.0), (38, 1.12, (0, -.1, -.3)), (42, 0, (0, -.1, -.55)))
-show(K, 'fx_pool', (10, .3), (16, 1.0), (45, 1.1), (54, 0)); show(K, 'fx_fog', (8, .3), (16, 1.0, (0, 0, 0), (0, 0, 40)), (45, 1.05, (0, 0, 0), (0, 0, 120)), (54, 0, (0, 0, 0), (0, 0, 150)))
-m.move('defend', 64, K, live_for(64, {0: 0, 5: -20, 12: 24, 45: 24, 54: -6, 64: 0}), SOFT, guard=(12, 46))
-# Arrival: a closed umbrella falls out of the rain, stands on its point of shoe, and opens.
-D = lambda z, r=0: {'body': dict(loc=(0, 0, z), rot=(r, 0, 0)), 'lid': (44, 0, 0), **arms((0, 38, 0), (10, 0, 0))}
-K = {0: D(1.7), 13: D(-.02), 17: D(-.26, 6), 24: D(-.10), 33: {'body': dict(loc=(0, 0, .10), rot=(-14, 0, 0)), 'lid': (-10, 0, 0), **arms((0, -60, 0))}, 42: {'body': dict(loc=(0, 0, -.06), rot=(4, 0, 0)), 'lid': (0, 0, 0), **arms((0, -30, 0))}, 60: {}}
-for f, z in ((0, -380), (13, -180), (24, -150), (33, 0), (60, 0)):
-    K[f]['top'] = dict(rot=(0, 0, z))
-show(K, 'fx_pool', (12, .2), (19, 1.1), (25, 1.4), (29, 0)); show(K, 'fx_drops', (29, .3, (0, 3.0, .6)), (35, 1.1, (0, 3.0, .6)), (41, 1.2, (0, 3.0, .2)), (45, 0, (0, 3.0, 0)))
-show(K, 'fx_fog', (12, .3), (20, 1.0, (0, 0, 0), (0, 0, 30)), (36, 1.15, (0, 0, 0), (0, 0, 80)), (48, 0, (0, 0, .1), (0, 0, 110)))
-for f_, v_ in ((0, .45), (25, .45), (31, 1.0), (60, 1.0)):
-    for b_ in ('eye', 'lid'):
-        q_ = K.setdefault(f_, {}).get(b_, {})
-        K[f_][b_] = {**(q_ if isinstance(q_, dict) else dict(rot=q_)), 'scale': v_}
-m.move('summon', 60, K, live_for(60, {0: SHUT, 25: SHUT, 33: 18, 42: -5, 60: 0}, {0: (0, 1.7, 0), 13: (0, 0, 0), 60: (0, 0, 0)}), SOFT)
+show(K, 'fx_drops', (HIT, .2), (HIT + 6, 1.0), (HIT + 11, 1.1, (0, 0, -.25)), (HIT + 14, 0, (0, 0, -.45))); show(K, 'fx_ring', (HIT + 1, .2), (HIT + 7, 1.05), (HIT + 11, 1.2), (HIT + 14, 0))
+m.play('attack', 68, {11: DRAW, 21: DRAW, HIT: CUT(), 32: OVER(), 42: OVER(-1.26), 54: BACK}, K, live_(68, {0: 0, 11: 6, 21: 8, 27: -14, 42: -12, 54: 4, 68: 0}), SOFT, hit=HIT)
+W_ = lambda y=.05, d=.62: pose(m.fight(1, d, 1.1, 20, 12, (0, y / U)), A(-.58, .10 + y, .86), (-.40, .30, -.70), (.8, .3, .1), A(.10, -.62 + y, 1.02), (.0, -.97, .22), (-1, 0, .2), up=(1, .2, -.4))
+K = {}
+show(K, 'fx_splash', (27, .3), (33, 1.0), (39, 1.12, (0, -.1, -.3)), (43, 0, (0, -.1, -.55))); show(K, 'fx_pool', (9, .3), (16, 1.0), (46, 1.1), (55, 0)); show(K, 'fx_fog', (8, .3), (16, 1.0, (0, 0, 0), (0, 0, 40)), (46, 1.05, (0, 0, 0), (0, 0, 120)), (55, 0, (0, 0, 0), (0, 0, 150)))
+m.play('defend', 66, {12: W_(), 26: W_(), 30: W_(.20, .74), 38: W_(), 46: W_()}, K, live_(66, {0: 0, 12: 10, 26: 10, 30: 16, 38: 10, 46: 10, 66: 0}), SOFT, guard=(12, 47))
+
+
+def kneel(b=1.0):
+    p = m.fight(1, .5, .9, 8, 16 * b)
+    p['hips'] = dict(rot=(10 * b, 0, 0), loc=(0, .06, -.60 * m.P['hips'][2])); p['spine'] = (12 * b, 0, 0); p['chest'] = (10 * b, 0, 0); p['neck'] = (10 * b, 0, 0); p['head'] = (12 * b, 0, 0)
+    an = m.P['ankle'][2]
+    m.place(p, 'leg.L', (.22, -.30, an), (.5, -1, .4), 12); m.place(p, 'leg.R', (-.22, .38, an + .14), (-.4, -1, -.6), quat((50, 0, -8)))
+    return pose(p, A(-.40, -.36, .52), (-.55, -.80, -.05), (.1, .1, -1), A(.24, -.30, .74), (-.10, .10, 1.0), up=(1, .3, -.4))
+
+
+K = {}
+show(K, 'fx_pool', (3, .2), (14, 1.1), (30, 1.4), (36, 0)); show(K, 'fx_drops', (29, .3, (0, 2.9, .4)), (35, 1.2, (0, 2.9, .4)), (42, 1.3, (0, 2.9, .0)), (46, 0, (0, 2.9, -.2)))
+show(K, 'fx_fog', (2, .4), (14, 1.0, (0, 0, 0), (0, 0, 30)), (36, 1.15, (0, 0, 0), (0, 0, 80)), (50, 0, (0, 0, .1), (0, 0, 110)))
+m.play('summon', 66, {0: kneel(), 15: kneel(1.08), 28: pose(m.fight(1, .40, 1.0, 20, 4), A(-.56, -.30, .95), (-.60, -.50, .20), (.7, -.5, .1), A(.36, -.36, 1.22), (0, .25, .97)), 36: pose(m.fight(1, .30, 1.1, 22, 2), A(-.70, -.30, 1.16), (-.75, -.45, .48), (.3, -.7, .4), A(.44, -.30, 1.22), (.10, .60, .80)), 48: pose(m.fight(1, .32, 1.15, 24, 4), A(-.70, -.32, 1.12), (-.75, -.45, .44), (.3, -.7, .4), A(.40, -.26, 1.24), (-.06, .85, .50))},
+       K, live_(66, {0: -44, 24: -44, 34: 12, 42: -3, 66: 0}), SOFT)
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='attack', frame=16, yaw=28, pitch=2, zoom=1.1), ao_tint='#2a2850', soft=1)
+    m.finish(card=dict(clip='idle', frame=0, yaw=28, pitch=-3, zoom=1.08), ao_tint='#2a2850', soft=1)

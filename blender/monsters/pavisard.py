@@ -7,7 +7,8 @@ from decks.trooper import *
 m = Trooper('pavisard', 'Pavisard, Wall of the Third Line', '27', H=1.95, build='m', role='small', level=4, atk=1300, defense=2100, range='melee', reach=2.6,
             lore='He was given a shield as tall as a door and told to hold the doorway. When the house around it fell, he saw no reason to change his orders.')
 U = m.U
-m.armour(bulk=1.04)
+m.armour(bulk=1.06, shoulder=1.06, sweep=.85, helmet=dict(horn=.6, fin=.16))
+m.tails(2.5, 2.7, .6)
 m.pack(w=.50, h=.86, d=.22, z=.10, y=.66)
 
 # ---- the shield: one bent slab, all the rest is paint
@@ -18,6 +19,9 @@ def bent(v):
     x = v[:, 0] / U
     v[:, 1] += .17 * U * x ** 2 - .30 * U
     v[:, 1] += .16 * U * smoothstep(v[:, 2], LO + 1.2 * U, LO)
+    up = smoothstep(v[:, 2], UP_ - 1.1 * U, UP_)                          # its upper corners rise like horns, its foot runs to a point
+    v[:, 2] += U * up * (.85 * np.abs(x) ** 2.2 - .22); v[:, 0] *= 1 + .16 * up
+    v[:, 2] -= .30 * U * smoothstep(v[:, 2], LO + .9 * U, LO) * np.maximum(1 - np.abs(x), 0) * 0
     return v
 
 
@@ -95,7 +99,7 @@ def pose(p, s_at, s_fwd, b_at, b_up, tilt=0., b_fwd=(0, -1, 0)):
 
 def ready(b=0.):
     p = m.fight(1, .16 + .02 * b, .95, 12, 5 + 1.5 * b)
-    return pose(p, (1.42, -.80 - .02 * b, GH * .93 + .05), (.42, -1, .0), (-1.12, -.70, SH - 2.05 + .03 * b), (-.30, -.75, .55), .40)
+    return pose(p, (1.92, -.62 - .02 * b, GH * .93 + .05), (.42, -1, .0), (-1.12, -.70, SH - 2.05 + .03 * b), (-.30, -.75, .55), .40)
 
 
 READY = ready(); m.stance(READY)
@@ -136,4 +140,4 @@ OFF = pose(m.fight(1, .08, .8, 30, 0), (.42, -1.50, GH), (.16, -1, 0), (-1.15, -
 m.puff(K, 0, A(0, -1.8, 0) * U, .9, 8, 18)
 m.play('summon', 60, {0: KN, 10: KN, 22: RISE, 29: RAP, 34: OFF, 39: RAP, 45: OFF, 60: READY}, K, step=2)
 
-m.make(dict(clip='defend', frame=8, yaw=34, pitch=4, zoom=.94))
+m.make(dict(clip='idle', frame=0, yaw=30, pitch=-6, zoom=1.08))

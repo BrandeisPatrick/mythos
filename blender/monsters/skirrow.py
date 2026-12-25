@@ -9,21 +9,21 @@ m = Trooper('skirrow', 'Skirrow, Eye of the First Line', '03', H=1.85, build='f'
 U = m.U
 SH = m.P['shoulder'][2] / U
 CY = m.P['chest'][2]
-m.armour(bulk=.98, shoulder=1.02, helmet=dict(flare=.7), hands=(110, 120), boots=.95)
-m.cape_(cape_paint(m, size=.60, at=.55), length=2.75, width=1.34, flare=1.30, folds=4, off=.40, hem=lambda u: 1 - .16 * abs(u) ** 2 + .10 * (1 - abs(u)))
+m.armour(bulk=.98, shoulder=.92, sweep=.9, helmet=dict(flare=.7, horn=1.5), hands=(110, 120), boots=.95)
+m.cape_(cape_paint(m, size=.60, at=.55), length=2.75, width=1.40, flare=1.75, folds=4, off=.40, hem=lambda u: 1 - .16 * abs(u) ** 2 + .10 * (1 - abs(u)))
 
 # ---- the listening mast behind the right shoulder
-g = pod([(-.55 * U, .10 * U, .10 * U), (.30 * U, .10 * U, .10 * U), (.42 * U, .055 * U, .055 * U), (1.72 * U, .055 * U, .055 * U), (1.80 * U, .13 * U, .13 * U), (2.20 * U, .15 * U, .15 * U), (2.30 * U, .10 * U, .10 * U)], 20, 2.1, 1, .02 * U, None, (0, 0))
+g = pod([(-.55 * U, .10 * U, .10 * U), (.30 * U, .10 * U, .10 * U), (.42 * U, .055 * U, .055 * U), (1.30 * U, .055 * U, .055 * U), (1.38 * U, .045 * U, .13 * U), (1.62 * U, .045 * U, .17 * U), (2.75 * U, .012 * U, .02 * U)], 20, 2.1, 1, .02 * U, None, (0, 0))
 
 
 def mast(t):
     z = t.z / U
-    coat(t, None, None, 'olive', t.soft((z - 1.76) * U))
+    coat(t, None, None, 'olive', t.soft((z - 1.36) * U))
     t.paint(STEEL, t.band(z, 1.08, 1.30) * 1.); t.paint(YELLOW, t.band(z, 1.45, .12)); t.paint(INK, t.band(z, 1.45, .035))
-    t.paint(INK, t.band(z, 1.98, .06)); t.paint(INK, t.band(z, 2.10, .05)); groove(t, t.band(z, .05, .03) + t.band(z, .18, .03))
+    t.paint(YELLOW, t.band(z, 2.10, .10)); groove(t, t.band(z, .05, .03) + t.band(z, .18, .03))
 
 
-m.add(g.rot(x=-52, y=-16).move(-.46 * U, .66 * U, CY + .55 * U).use('bone').brush(mast), 'chest')
+m.add(g.rot(x=-60, y=-20).move(-.46 * U, .66 * U, CY + .55 * U).use('bone').brush(mast), 'chest')
 
 # ---- the long rifle
 rec = barrel([(-1.02 * U, .075 * U, .22 * U, 0, -.05 * U), (-.92 * U, .085 * U, .25 * U, 0, -.05 * U), (-.35 * U, .085 * U, .13 * U, 0, .02 * U), (-.05 * U, .115 * U, .17 * U, 0, .03 * U), (.95 * U, .115 * U, .17 * U, 0, .03 * U), (1.55 * U, .095 * U, .125 * U, 0, .03 * U)], 24, 3.4, 4, .03 * U).move(0, 0, .16 * U)
@@ -41,8 +41,8 @@ def recp(t):
 
 
 m.gun(rec.use('bone'), recp)
-LB = 3.35 * U
-bar = barrel([(1.45 * U, .062 * U, .062 * U), (LB - .50 * U, .055 * U, .055 * U), (LB - .46 * U, .105 * U, .105 * U), (LB, .105 * U, .105 * U)], 18, 2.1, 1, .02 * U, (0, 1)).move(0, 0, .19 * U)
+LB = 4.55 * U
+bar = barrel([(1.45 * U, .085 * U, .085 * U), (LB - .72 * U, .065 * U, .065 * U), (LB - .66 * U, .15 * U, .15 * U), (LB, .15 * U, .15 * U)], 18, 2.1, 1, .02 * U, (0, 1)).move(0, 0, .19 * U)
 
 
 def barp(t):
@@ -93,7 +93,7 @@ def kneel(b=0., up=0.):
     return aim(p, (-.36, -.98 + .22 * b, SH - 2.02 + .06 * b), (.03, -1, .02 + .10 * b))
 
 
-G = A(-.30 * U, -4.5 * U, (SH - 1.83) * U)
+G = A(-.30 * U, -5.7 * U, (SH - 1.83) * U)
 e = A(0, -6.4, 1.0)
 show(K, 'fx_muzzle', (SHOT - 1, .25), (SHOT + 1, 1.), (SHOT + 3, .75), (SHOT + 6, .1))
 m.fly(K, 'fx_slug', SHOT, SHOT + FLY, G, e)
@@ -115,4 +115,4 @@ for i, f in enumerate((4, 9, 14)):
     m.puff(K, f, (0, (3.0 - i * 1.2) * U, 0), .5, 2, 12, first=2 * i)
 m.play('summon', 58, {0: RUN, 15: SLIDE, 20: SLIDE, 31: LOOK, 41: LOOK, 58: READY}, K, live, step=2)
 
-m.make(dict(clip='attack', frame=20, yaw=38, pitch=4, zoom=1.14))
+m.make(dict(clip='attack', frame=20, yaw=40, pitch=-3, zoom=1.12))
