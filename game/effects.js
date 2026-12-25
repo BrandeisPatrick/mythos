@@ -1,7 +1,7 @@
 // What single monsters can do, in the manner of 2009: a moment and a deed. One line each; monsters that are not listed simply fight.
 // when: come (you summon it face-up) | flip (it is turned over) | win (it destroys a monster in battle) | hurt (its attack takes life)
-//       | bench (it comes from the bench) | stack (it is stacked into a sandwich) | given (it is given up for a giant) | leave (the hero leaves this form) | hold (it is attacked and still stands) | back (it swims back to the hand) | fall (it falls in battle) | turn (your turn begins) | stand (as long as it lies open on the field)
-//       | main (its owner starts it, once a turn, for a price: card (one from the hand) | life n | give (another monster of his; give 1: a servant) | rest (it does not attack) | rune n | seal n)
+//       | bench (it comes from the bench) | stack (it is stacked into a sandwich) | given (it is given up for a giant) | sprout (it grows back from its seed) | leave (the hero leaves this form) | hold (it is attacked and still stands) | back (it swims back to the hand) | fall (it falls in battle) | turn (your turn begins) | stand (as long as it lies open on the field)
+//       | main (its owner starts it, once a turn, for a price: card (one from the hand) | life n | give (another monster of his; give 1: a servant) | rest (it does not attack) | rune n | seal n | seed n)
 export const EFFECTS = Object.fromEntries(Object.entries({
   // Dragon
   scorvane: 'given feed 600', quarrix: 'given feed 400', rimelda: 'hurt drop', geodrun: 'win grow 300', frostvane: 'come tire', shenlao: 'main row 1 rest', cindermaw: 'main kill 2400 rest', ashkarion: 'come kill 2400', glacendra: 'come weaken 500', kaishenar: 'come row 1',
@@ -24,7 +24,7 @@ export const EFFECTS = Object.fromEntries(Object.entries({
   // Puppet
   kernelith: 'stand strings', gantodile: 'stand snip 500', matronyx: 'fall avenge', umbrelace: 'come weaken 400', maestrigon: 'main weaken 600 rest',
   // Garden
-  rosabriar: 'hurt heal 500', sylvagrand: 'main heal 1000 rest', verdantis: 'come heal 1000', nymphaedra: 'flip heal 1000', snaptrix: 'flip kill 2200', amanitor: 'win weaken 300', nepelikar: 'come heal 600', cucurbaron: 'main grow 600 rest', girasolde: 'come heal 600',
+  bambusar: 'come plant', rosabriar: 'hurt heal 500', sylvagrand: 'main heal 1000 seed 1', verdantis: 'come plant', nymphaedra: 'fall heal 600', snaptrix: 'flip kill 2200', amanitor: 'win weaken 300', cucurbaron: 'come plant', girasolde: 'sprout grow 500',
   // Dino
   stegorin: 'flip weaken 400', lyrhadon: 'stand aura 100', tricerion: 'stand aura 200', spinarok: 'main twice 0 card', regnath: 'win grow 500', karnarok: 'come weaken 600',
   // Shadow
@@ -64,7 +64,7 @@ export const EFFECTS = Object.fromEntries(Object.entries({
   inkit: 'flip draw 1', tanukage: 'stand double', kagerune: 'main hide 0 rest', gekkora: 'main row 1 card', corvaine: 'stand dread 100', hayabane: 'stand pierce',
 }).map(([slug, line]) => { const [when, deed, n, cost, pay] = line.split(' '); return [slug, { when, deed, n: +n || 0, ...(cost ? { cost, pay: +pay || 0 } : {}) }]; }));
 
-const WHEN = { come: 'When you summon it', flip: 'When it is turned over', win: 'When it destroys a monster in battle', hurt: 'When its attack takes life', fall: 'When it falls in battle', turn: 'When your turn begins', back: 'When it swims back', bench: 'When it comes from the bench', stack: 'When it is stacked', given: 'When you give it up for a giant', leave: 'When the hero leaves this form', hold: 'When it is attacked and still stands' };
+const WHEN = { come: 'When you summon it', flip: 'When it is turned over', win: 'When it destroys a monster in battle', hurt: 'When its attack takes life', fall: 'When it falls in battle', turn: 'When your turn begins', back: 'When it swims back', bench: 'When it comes from the bench', stack: 'When it is stacked', given: 'When you give it up for a giant', sprout: 'When it grows back', leave: 'When the hero leaves this form', hold: 'When it is attacked and still stands' };
 const DEED = {
   draw: (n) => (n > 1 ? `draw ${n} cards` : 'draw a card'), burn: (n) => `your rival loses ${n} life`, heal: (n) => `you gain ${n} life`, row: (n) => (n > 1 ? 'destroy all cards behind your rival’s monsters' : 'destroy a card behind your rival’s monsters'),
   kill: (n) => `destroy your rival’s strongest face-up monster with ${n} ATK or less`, return: (n) => `your rival’s strongest face-up monster${n ? ` with ${n} ATK or less` : ''} goes back to the hand`, call: (n) => `a small monster with ${n} ATK or less comes from your deck`,
@@ -74,7 +74,7 @@ const DEED = {
   double: () => 'When you give it up for a bigger monster: it counts as two', past: () => 'it may attack past the defenders this turn', guard: () => 'it turns to defence, also after an attack', yank: () => 'your rival’s strongest face-up defender is pulled into attack',
   recall: () => 'your last spell returns to your hand', surge: (n) => `if it is your second this turn, it gains ${n} ATK until the turn ends`,
   spice: (n) => `the sandwich gains ${n} ATK`, scrap: () => 'one of its ingredients returns to your hand', feed: (n) => `that one gains ${n} ATK`, wind: () => 'another monster of yours gains a notch', crank: (n) => `it gains ${n} notches`,
-  glue: (n) => `your rival’s ${n > 1 ? `${n > 2 ? n : 'two'} strongest face-up monsters` : 'strongest face-up monster'} cannot attack next turn`, life: () => 'it gains one more life', gift: () => 'another monster of yours gains one more life', seal: () => 'it lights a seal',
+  glue: (n) => `your rival’s ${n > 1 ? `${n > 2 ? n : 'two'} strongest face-up monsters` : 'strongest face-up monster'} cannot attack next turn`, life: () => 'it gains one more life', gift: () => 'another monster of yours gains one more life', seal: () => 'it lights a seal', plant: () => 'a small plant from your deck lies behind as a seed',
   muster: (n) => `When one drops in from your reserves: it gains ${n} ATK`, snip: (n) => `When you turn a rival monster: it loses ${n} ATK`, strings: () => 'Once a turn: you may turn a second monster', chime: () => 'When it strikes with three notches: it may strike once more', pass: () => 'your strongest other monster gains one more life',
   gear: () => 'While it stands open: it drives one gear higher', slip: () => 'When it attacks in third gear: it may slip past the defenders', embalm: () => 'While it stands open: your mummies have their full strength',
 };
@@ -85,18 +85,18 @@ const CHOSEN = {
 };
 DEED.twice = CHOSEN.twice;
 const FORM = 'When the hero takes this form', DISH = 'When it is served'; // for those that wait beside the deck and are brought by a spell
-const PRICE = { card: () => 'give a card from your hand', life: (n) => `pay ${n} life`, give: (n) => (n ? 'give up a servant' : 'give up another of your monsters'), rest: () => 'instead of attacking', seal: () => 'put out a seal', rune: (n) => `spend ${n > 1 ? `${n} runes` : 'a rune'}` };
+const PRICE = { card: () => 'give a card from your hand', life: (n) => `pay ${n} life`, give: (n) => (n ? 'give up a servant' : 'give up another of your monsters'), rest: () => 'instead of attacking', seal: () => 'put out a seal', seed: () => 'give up a seed', rune: (n) => `spend ${n > 1 ? `${n} runes` : 'a rune'}` };
 // role: of the monster, as in its file.
 export const effectText = (slug, role) => { const f = EFFECTS[slug], pay = f?.cost && f.when !== 'main' ? (f.cost === 'card' ? 'Costs a card from your hand. ' : `Costs ${f.pay} life. `) : ''; return !f ? '' : f.when === 'stand' ? `${pay}${DEED[f.deed](f.n)}.` : f.when === 'main' ? `Once a turn, ${PRICE[f.cost](f.pay)}: ${(CHOSEN[f.deed] ?? DEED[f.deed])(f.n)}.` : `${pay}${(f.when === 'come' && { form: FORM, recipe: DISH }[role]) || WHEN[f.when]}: ${DEED[f.deed](f.n)}.`; };
 // The same as signs (see viewer/signs.js), and the moment in front of them where there is room.
-const MOMENT = { come: 'Summoned', flip: 'Turned over', win: 'Victory', hurt: 'Damage', fall: 'Fallen', turn: 'Each turn', back: 'Swims back', bench: 'From the bench', stack: 'Stacked', given: 'Given up', leave: 'Leaves', hold: 'Withstands' };
+const MOMENT = { come: 'Summoned', flip: 'Turned over', win: 'Victory', hurt: 'Damage', fall: 'Fallen', turn: 'Each turn', back: 'Swims back', bench: 'From the bench', stack: 'Stacked', given: 'Given up', sprout: 'Grows back', leave: 'Leaves', hold: 'Withstands' };
 const WORD = {
   draw: '"Draw #"', burn: 'heart-#!', heal: 'heart+#', row: '"Clear one"!', kill: '"Destroy"!', return: '"Return"!', call: '"Reinforce"', raise: '"Revive"', tire: '"No attack"!', weaken: 'atk-#!', drop: '"Discard"!', grow: 'atk+#',
   avenge: '"Avenge"!', aura: '"Team" atk+#', dread: '"Theirs"! atk-#!', hard: '"Tough"', pierce: '"Pierce"', double: '"Counts as 2"', lord: 'atk+# | "Servants" atk+#', toll: '"Servants" heart-#! | "Per servant" heart-#!', token: '"+# servants"', veil: '"Face-down"', hide: '"Face-down"', twice: '"2 attacks"', past: '"Slip past"', guard: '"Defends"', yank: '"To attack"!',
-  spice: 'atk+#', scrap: '"Saves one" | "Ingredient back"', feed: 'atk+# | "Your giant" atk+#', wind: '"Winds another"', crank: '"+# notches"', glue: '"Glue #"! | "Glues two"!', life: '"+1 life"', gift: '"Gives a life"', seal: '"+1 seal"',
+  spice: 'atk+#', scrap: '"Saves one" | "Ingredient back"', feed: 'atk+# | "Your giant" atk+#', wind: '"Winds another"', crank: '"+# notches"', glue: '"Glue #"! | "Glues two"!', life: '"+1 life"', gift: '"Gives a life"', seal: '"+1 seal"', plant: '"+1 seed"',
   muster: 'atk+# | "Reserves" atk+#', snip: 'atk-#! | "Turned"! atk-#!', strings: '"Turn 2"! | "Turn two"!', chime: '"3: twice" | "3 notches: strikes twice"', pass: '"Gives a life"',
   recall: '"Recall" | "Last spell back"', surge: 'atk+# | "As second:" atk+#', gear: '"+1 gear"', slip: '"Slip past" | "3rd gear: slip past"', embalm: '"Strong mummies"',
-}, PAID = { card: '"−1 card:"', life: 'heart-#:', give: '"Give one:"', rest: '"Rests:"', rune: 'rune-#:', seal: '"−1 seal:"' }; // the price stands where the moment does
+}, PAID = { card: '"−1 card:"', life: 'heart-#:', give: '"Give one:"', rest: '"Rests:"', rune: 'rune-#:', seal: '"−1 seal:"', seed: '"−1 seed:"' }; // the price stands where the moment does
 export function effectSign(slug) { const f = EFFECTS[slug]; return f ? { moment: MOMENT[f.when] ?? '', line: f.deed === 'row' && f.n > 1 ? '"Clear row"!' : f.deed === 'token' && f.n === 1 ? '"+1 servant"' : WORD[f.deed], n: f.n, ...(f.cost ? { cost: f.cost === 'give' && f.pay ? '"−1 servant:"' : PAID[f.cost], pay: f.pay } : {}) } : null; }
 
 // The deeds. d: the duel, p: whose monster, m: the monster, z: its zone, x: the zone of the monster it fought, at: what its owner chose
@@ -132,6 +132,7 @@ export const DO = {
   life: (d, p, n, m, z) => { if (!d.is(p, 'Arcade')) return []; m.lives = (m.lives ?? 1) + 1; return [{ e: 'lives', p, z, n: m.lives }]; },
   pass: (d, p, n, m) => { const z = d.ranks(p).find((q) => d.side[p].field[q] !== m); return z === undefined ? [] : DO.life(d, p, n, d.side[p].field[z], z); },
   gift: (d, p, n, m, z, x, at) => DO.life(d, p, n, d.side[p].field[at - 5], at - 5),
+  plant: (d, p) => { const s = d.side[p], i = s.deck.findIndex((c) => c.type === 'monster' && !d.tier(c)); if (i < 0 || s.deck.length < 2 || !d.is(p, 'Garden') || !s.back.includes(null)) return []; const [c] = s.deck.splice(i, 1); return d.sow(p, c); },
   seal: (d, p) => { const s = d.side[p]; if (!d.seals(p)) return []; const out = [{ e: 'count', p, now: ++s.count }]; return s.count >= d.goal ? [...out, ...d.end(p, 'seals')] : out; },
   surge: (d, p, n, m, z) => { if (!d.side[p].pulled) return []; m.dash = (m.dash ?? 0) + n; return [{ e: 'boost', p, z, by: n }]; },
   guard: (d, p, n, m, z) => { if (m.pos === 'def') return []; m.pos = 'def'; m.turned = true; return [{ e: 'position', p, z, pos: 'def', slug: m.slug, forced: true }]; },
