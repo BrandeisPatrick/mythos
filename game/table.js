@@ -422,6 +422,7 @@ async function play(events) {
       if (!d.side[e.p].field[e.z]) was[e.p][e.z] = { id: `${e.slug} ${d.turn}`, slug: e.slug, pos: e.hidden ? 'def' : 'atk', hidden: !!e.hidden }; // a trap takes it in the same move: it still arrives first
       draw();
       if (e.hidden) await wait(420);
+      else if (e.token && rest[0]?.token && rest[0].e === 'summon') await wait(200); // several servants rise together
       else { const key = e.slug + e.p + '!', first = !seen.has(key); seen.add(key); await on(arrive(e, set.cam === 'film' || (set.cam === 'smart' && first && d.cards[e.slug].level >= 5) || (!!e.fuse && set.cam !== 'board'))); }
     }
     if (e.e === 'position' || e.e === 'set') { draw(); await wait(300); }
@@ -623,6 +624,7 @@ function coming() {
     const n = on(p).length; add(d.side[p].hand.filter((c) => M(c) && !low(c) && n >= (names[p] === 'Dragon' ? 1 : RULES.tributes(of(c).level))));
     for (const x of d.side[p].extra) if (n > 1) { const l = [...on(p), ...d.side[p].hand.filter(M)].map((c) => of(c).level).sort((a, b) => b - a); if (l.length > 1 && l[0] + l[1] >= of(x).level) add([x]); }
   }
+  for (const p of pal ? [ME] : by) if (d.servants && names[p] === 'Undead') add(d.servants(p)); // whom it calls from nowhere
   return [...new Set(out)];
 }
 let sought = '';
@@ -637,7 +639,7 @@ function open(greet) {
   unstand(); if (begun) window.load?.out();
   $('side').before($('info')); held.clear(); look = null; $('pile').hidden = $('log').hidden = true; tense(); document.body.classList.remove('choosing'); dye(document.body, names[ME]); $('table').inert = false; $('over').hidden = $('room').hidden = true;
   guard(); ground(arena); if (!fast) world.reset(); draw(); save(); if (!fast) world.run(); fit();
-  if (fast) { sound.load(); sound.music(names[ME]); } else { const own = d.side.flatMap((q) => [...q.hand, ...q.deck, ...q.extra]).filter((c) => c.type === 'monster').map((c) => c.slug); world.keep(own, names); fetching(); }
+  if (fast) { sound.load(); sound.music(names[ME]); } else { const own = d.side.flatMap((q) => [...q.hand, ...q.deck, ...q.extra]).filter((c) => c.type === 'monster').map((c) => c.slug); for (const p of [0, 1]) if (names[p] === 'Undead') own.push(...d.servants(p).map((c) => c.slug)); world.keep(own, names); fetching(); }
   const g = game, start = () => { if (g !== game) return; if (d.turn === 1 && !fast) for (let i = 0; i < 5; i++) sound.play('draw', { delay: 0.12 + i * 0.13, gain: 0.7, rate: 1 + 0.03 * i }); if (d.winner === null && (d.player !== ME || d.ask)) rival(); }, first = () => { if (g !== game) return; if (greet) meet(start); else start(); };
   if (phone.matches && !upright) { upright = true; try { localStorage['mythos-upright'] = 1; } catch {} $('tilt').hidden = false; $('wide').hidden = !(screen.orientation?.lock && document.documentElement.requestFullscreen); level = first; } else first(); // the duel waits
 }
@@ -924,7 +926,7 @@ function restore() {
 
 const res = await fetch(BASE + 'index.json'); if (!res.ok) throw new Error('No list of monsters');
 cards = (await res.json()).filter((c) => c.web); number(cards); world.known(cards);
-for (const n of Object.keys(DECK)) { const l = cards.filter((c) => c.deck === n).sort((a, b) => a.level - b.level); if (l.length > 4 && STYLES[n]) { decks[n] = l.filter((c) => !c.extra); fused[n] = l.filter((c) => c.extra); } }
+for (const n of Object.keys(DECK)) { const l = cards.filter((c) => c.deck === n).sort((a, b) => a.level - b.level); if (l.length > 4 && STYLES[n]) { decks[n] = l.filter((c) => !c.extra && c.role !== 'token' && c.role !== 'form'); fused[n] = l.filter((c) => c.extra); } }
 window.load?.watch(() => world.progress);
 if (!(await resume())) { asked = invitation(); if (asked) choose(); else if (!restore()) choose(); }
 // For automated checks only: whoever plays a friend should not find the other's hand in one line of the console.
