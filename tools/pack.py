@@ -37,6 +37,12 @@ cards = []
 look = json.loads((root / 'measure.json').read_text()) if (root / 'measure.json').exists() else {}
 
 
+def halo(im):
+    """How much light a dark figure needs behind it on its card, 0 to 0.65; a pale one stands before its dark scene by itself."""
+    b = im.convert('RGBA').resize((64, 64)).tobytes(); p = [b[i] * 0.2126 + b[i + 1] * 0.7152 + b[i + 2] * 0.0722 for i in range(0, len(b), 4) if b[i + 3] > 128]
+    dark = sum(l < 72 for l in p) / max(1, len(p)); return round(0.65 * max(0, min(1, (dark - 0.18) / 0.3)), 2)
+
+
 def near(im, slug):
     """How a wide picture is brought closer on the card: [how much larger, which part across is in the middle], so that the figure fills the window."""
     a = im.width / im.height
@@ -72,6 +78,7 @@ for d in sorted(p for p in root.iterdir() if p.is_dir() and not p.name.startswit
         im.save(d / f'{d.name}_card.webp', quality=88)
         c['card'] = f'{d.name}_card.webp'
         if near(im, d.name): c['near'] = near(im, d.name)
+    if (d / f'{d.name}_card.webp').exists(): c['halo'] = halo(Image.open(d / f'{d.name}_card.webp'))
     if (d / f'{d.name}_web.glb').exists():
         c['web'] = f'{d.name}_web.glb'
     if d.name in look: c['look'] = {k: v for k, v in look[d.name].items() if k != 'id'}  # tools/measure.mjs

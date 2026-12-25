@@ -35,12 +35,13 @@ export const drawn = (kind, deck) => (kind === 'way' ? POWERS.includes(deck) : k
 export const emblem = (deck) => `url(${new URL(emblemOf(deck), document.baseURI)})`; // rendered by blender/ui.py
 const picture = (src, cls = '') => { const im = new Image(); im.alt = ''; im.className = cls; im.draggable = false; im.decoding = 'async'; im.onerror = () => { im.remove(); }; im.src = src; return im; };
 
+// halo: light behind a dark figure (tools/pack.py).
 // The printed card (print.js says what stands where, cards.css how it is inked): picture, frame, name, element, stones, line of the deck, text, values.
 function card(x, art) {
   dress(); const q = facts(x), e = el('div', `card ${q.kind}`), [f, ft] = DECK[q.deck] ?? [PLATE[q.kind], '#fff'], [g1, g2] = ELEMENT[x.attribute] ?? ['#fff', '#0000'], win = el('i', 'win'), name = el('b', 'name'), band = el('span', 'band'), seal = el('u', `gem elt ${q.sign}`);
   e.style.cssText = `--f:${f};--ft:${ft};--g1:${g1};--g2:${g2};--ink:${INK[q.kind]};--plate:${PLATE[q.kind]};--fit:${nameSize(q.name, q.kind).toFixed(3)};--fits:${nameSize(q.name, q.kind, true).toFixed(3)};--say:${textSize(q.text, q.kind).toFixed(3)}`;
   split(q.name).forEach((w, i, l) => name.append(el('span', '', w + (i < l.length - 1 ? ' ' : '')))); if (q.gilt) e.classList.add('gilt'); band.append(el('span', '', q.line), el('span', '', titleOf(q.deck)));
-  if (rich(q.kind)) win.append(el('u', 'foil')); if (art.bg) win.style.backgroundImage = `url(${new URL(art.bg, document.baseURI)})`; const im = art.src && picture(art.src, x.slug ? 'hero' : art.bg ? 'emb' : 'art'), over = x.slug && rich(q.kind);
+  if (rich(q.kind)) win.append(el('u', 'foil')); if (art.bg) win.style.backgroundImage = `${x.halo ? `radial-gradient(56% 60% at 50% 46%,rgb(255 255 255/${x.halo}),rgb(255 255 255/${(x.halo * 0.45).toFixed(2)}) 55%,#fff0),` : ''}url(${new URL(art.bg, document.baseURI)})`; const im = art.src && picture(art.src, x.slug ? 'hero' : art.bg ? 'emb' : 'art'), over = x.slug && rich(q.kind);
   if (im && x.slug) { const seat = () => { const [l, b, r, t] = figure(art.near, im.naturalWidth, im.naturalHeight, q.kind), [L, B, R, T] = over ? stage(q.kind) : place(q.kind).win.map((v, i) => v + (i < 2 ? -0.06 : 0.06)), w = R - L, h = T - B, p = (v) => `${(v * 100).toFixed(2)}%`; Object.assign(im.style, { left: p((l - L) / w), top: p((T - t) / h), width: p((r - l) / w), height: p((t - b) / h) }); }; if (im.complete && im.naturalWidth) seat(); else im.onload = seat; }
   const step = el('i', 'step'); if (over && im) step.append(im); if (im && !over) win.append(im); e.append(win, band, el('u', 'frame'), ...(im && over ? [step] : []), name, seal); // the great ones step out of their window
   if (rich(q.kind)) { const g = el('u', 'metal'); g.style.setProperty('--gm', `url(${new URL(`assets/cards/${q.kind}_m.webp`, document.baseURI)})`); e.append(g); }

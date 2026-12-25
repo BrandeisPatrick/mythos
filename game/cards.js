@@ -68,7 +68,7 @@ export function createCards(loader, { small = false } = {}) {
       g.fillStyle = '#f3eee2'; g.fillRect(0, 0, W, H); g.fillStyle = PLATE[q.kind]; g.fillRect(...box([-2.7, -4.05, 2.7, 4.05])); g.textBaseline = 'middle';
       const [l, u, w, h] = box(b.win, 0.06), cover = (i, py, z = 1) => { const s = Math.max(w / i.width, h / i.height) * z; g.drawImage(i, l + (w - i.width * s) / 2, u + (h - i.height * s) * py, i.width * s, i.height * s); };
       const stand = () => g.drawImage(near, ...box(figure(x.near, near.width, near.height, q.kind, true)));
-      g.save(); g.beginPath(); g.rect(l, u, w, h); g.clip(); g.fillStyle = '#20243a'; g.fillRect(l, u, w, h); if (far) cover(far, 0.62); else if (near && !x.slug) cover(near, 0.36, 1.06);
+      g.save(); g.beginPath(); g.rect(l, u, w, h); g.clip(); g.fillStyle = '#20243a'; g.fillRect(l, u, w, h); if (far) { cover(far, 0.62); if (x.halo) { const o = g.createRadialGradient(l + w / 2, u + h * 0.46, 0, l + w / 2, u + h * 0.46, h * 0.62); for (const [at, k] of [[0, 1], [0.55, 0.45], [1, 0]]) o.addColorStop(at, `rgb(255 255 255/${x.halo * k})`); g.fillStyle = o; g.fillRect(l, u, w, h); } } else if (near && !x.slug) cover(near, 0.36, 1.06);
       if (rich(q.kind)) { g.globalCompositeOperation = 'destination-out'; g.fillStyle = `rgb(0 0 0/${(x.slug ? 1 : 0.35) * (1 - FOIL)})`; g.fillRect(l, u, w, h); g.globalCompositeOperation = 'source-over'; }
       if (near && far && !x.slug) { const s = Math.min(w / near.width, h / near.height) * 0.72; g.drawImage(near, l + (w - near.width * s) / 2, u + (h - near.height * s) / 2, near.width * s, near.height * s); }
       if (near && x.slug && !rich(q.kind)) stand(); g.restore();
