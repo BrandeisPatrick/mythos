@@ -7,7 +7,8 @@ from topology import *
 m = Topo('ampulvora', 'Ampulvora, Bottle without Inside', attribute='DARK', level=7, atk=2600, defense=2800, range='ranged',
          lore='It swallowed its tail and found itself on the outside. What it eats is never gone, only on the other side of a skin that has one side.')
 
-S, K, C = .097, 1.27, np.array((0, .15, 1.50))
+S, K, C = .112, 1.30, np.array((0, .15, 1.72))
+SLIM, HIGH = .70, 1.35                                         # the bottle drawn out: a slimmer glass, a higher arc of the tail
 TIP = turn(-7)
 
 
@@ -16,8 +17,8 @@ def bottle(u, v):
     the circles lie flat. It is laid down: y runs back, x up."""
     v = np.where(np.asarray(u) < 0, PI - v, v)                  # the famous step: the end of the tube is glued to its beginning turned over
     u = np.mod(u, TAU)
-    r = 4 - 2 * np.cos(u)
-    q = 6 * np.cos(u) * (1 + np.sin(u))
+    r = SLIM * (4 - 2 * np.cos(u))
+    q = HIGH * 6 * np.cos(u) * (1 + np.sin(u))
     near = u < PI
     x = q + np.where(near, r * np.cos(u) * np.cos(v), -r * np.cos(v))
     y = 16 * np.sin(u) + np.where(near, r * np.sin(u) * np.cos(v), 0)
@@ -27,13 +28,13 @@ def bottle(u, v):
 def heart(u):
     """The middle line."""
     u = np.mod(u, TAU)
-    return C + S * np.stack([0 * u, 16 * np.sin(u), 6 * np.cos(u) * (1 + np.sin(u))], -1) @ TIP.T
+    return C + S * np.stack([0 * u, 16 * np.sin(u), HIGH * 6 * np.cos(u) * (1 + np.sin(u))], -1) @ TIP.T
 
 
 U0, U1 = -PI / 4, 7 * PI / 4                                    # the cut lies deep inside, where nobody sees it
 u = np.linspace(U0, U1, 1200)
 way = Way(None, heart(u), up=(0, 0, 1))
-c_, r_ = heart(u), S * (4 - 2 * np.cos(u))
+c_, r_ = heart(u), S * SLIM * (4 - 2 * np.cos(u))
 run = lambda d: np.concatenate([[0], np.cumsum(d)])
 wayat = run(np.linalg.norm(np.diff(c_, axis=0), axis=1))        # metres along the middle line, for the bones
 wayat *= way.L / wayat[-1]
@@ -42,7 +43,7 @@ LS = skinat[-1]
 U = lambda s: np.interp(s, skinat, u)
 SAT = lambda q: float(np.interp(q, u, skinat))                  # u -> metres on the skin
 WAT = lambda q: float(np.interp(q, u, wayat))                   # u -> metres on the way
-rad = lambda s: S * (4 - 2 * np.cos(U(s)))
+rad = lambda s: S * SLIM * (4 - 2 * np.cos(U(s)))
 
 m.bone('body', C, C + (0, 0, .3), 'root')
 m.spine(way, 34, 0, way.L)
@@ -59,7 +60,7 @@ cut(g, X, True, piece=1.1, wide=1.7)
 base = skin(rad, LS, turns=1.5, phase=PI, half=1.1, every=0.4, around=6, start=SAT(0))
 IN, FOLD = SAT(.52), SAT(1.5 * PI)
 thin = heart(np.linspace(-.9, 1.2, 60))
-thin_r = S * (4 - 2 * np.cos(np.linspace(-.9, 1.2, 60)))
+thin_r = S * SLIM * (4 - 2 * np.cos(np.linspace(-.9, 1.2, 60)))
 
 
 def hide(t):
@@ -78,24 +79,24 @@ def hide(t):
         r = np.maximum(rad(s), .05)
         lines, *_ = net(t, s, v, .20, TAU / 10, .028, 1., r)
         t.paint('#54123f', smoothstep(s, FOLD - .16, FOLD - .02)).paint(DEEP, deep)
-        t.paint(MINT, lines * smoothstep(s, FOLD, FOLD + .25) * .9)
+        t.paint(MINT, lines * smoothstep(s, FOLD, FOLD + .25) * .9 * smoothstep(np.cos(v), -.45, -.15))
 
 
 m.along(g.brush(hide))
 
 rim = heart(np.array([1.5 * PI]))[0]
-R = S * 4
+R = S * 4 * SLIM
 HF = TIP @ turn(-13)
-m.put_head(rim + TIP @ np.array((0, .01, R * .78)), HF, 'body', K, wears='back', jaw=(0, .22, -.30))
+m.put_head(rim + TIP @ np.array((0, .01, R * .78)), HF, 'body', K, wears='swept', keen=True, jaw=(0, .20, -.20))
 
 for sx, e in ((1, '.L'), (-1, '.R')):                           # two broad fins at the shoulders, a blade where the tail turns
-    q = C + TIP @ np.array((sx * S * 5.0, -.35, .02))
+    q = C + TIP @ np.array((sx * S * 5.6 * SLIM, -.30, -.62))
     P = [q, q + (sx * .30, .02, .12), q + (sx * .68, .20, .20), q + (sx * 1.02, .52, .16), q + (sx * 1.22, .95, .0)]
     m.bone('fin' + e, q, q + (sx * .3, 0, .1), 'body')
     m.add(fin(P, [.20, .30, .31, .20, 0], .04), 'fin' + e)
 s0 = WAT(PI * .5)
 p, fr = way.at(s0)
-q = p + TIP @ np.array((0, S * 3.4, 0))
+q = p + TIP @ np.array((0, S * 3.9 * SLIM, 0))
 m.bone('blade', q, q + TIP @ np.array((0, .3, 0)), m.near('s', s0))
 m.add(fin([q + TIP @ np.array((0, y, z)) for y, z in ((-.02, 0), (.22, .10), (.48, .24), (.74, .44), (.92, .72))], [.10, .26, .30, .19, 0], .035, up=(0, -.5, 1)), 'blade')
 
@@ -176,4 +177,4 @@ m.bake('defend', defend, 64, 3, guard=(13, 46), fx=[dict(bone='fx_guard', start=
 m.bake('summon', summon, 74, 2)
 
 if __name__ == '__main__':
-    m.finish(ao=.30, card=dict(clip='attack', frame=26, yaw=36, pitch=16, zoom=1.42, shift=(-.03, 0)))
+    m.finish(ao=.30, card=dict(clip='attack', frame=26, yaw=38, pitch=10, zoom=1.3, fov=38, shift=(-.09, 0)))

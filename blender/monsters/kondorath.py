@@ -172,7 +172,7 @@ def breeches(t):
 
 
 m.add(thigh.use('hair').surface('smooth').brush(breeches), bones=['hips', 'leg1.L'], power=3, mirror=True)
-m.feet(toe=.50, r=.105, leg=(.112, .104), claw=.74, paint='#5d7690', dark='#14253a', scute=.10, horn='#10151f')
+m.feet(toe=.50, r=.105, leg=(.112, .104), claw=.74, paint='#5d7690', dark='#14253a', scute=.10, horn='#10151f', talon=True)
 
 # ---- effects: three crescents of air that roll out over the ground, a ring of dust
 for i, (r, c, al) in enumerate(((1.35, WHITE, .75), (1.75, SKY, .7), (2.15, '#a5d8f8', .5))):

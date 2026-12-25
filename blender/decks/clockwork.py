@@ -292,7 +292,7 @@ def hand(L, kind='minute', thick=.03, wide=1., hub=.07, ridge=True, eye=True):
     return g.brush(fn)
 
 
-def wheel(R, N, thick=.08, spokes=5, rim=2.1, hub=.24, hole=False, metal=None, inlay=STEEL, phase=0., solid=False):
+def wheel(R, N, thick=.08, spokes=5, rim=2.1, hub=.24, hole=False, metal=None, inlay=STEEL, phase=0., solid=False, bare=False):
     """A gear on the board: N teeth on the pitch radius R. phase: degrees by which the first tooth stands off twelve."""
     M = 2 * R / N
     ro, ri, r_in = R + .85 * M, R - .95 * M, R - rim * M * 1.25
@@ -307,6 +307,8 @@ def wheel(R, N, thick=.08, spokes=5, rim=2.1, hub=.24, hole=False, metal=None, i
     g = Geo(v, f, sharp=35)
     if g.normals()[3] @ (g.v[3] * [1, 0, 1]) < 0:
         g.f = [q[::-1] for q in g.f]
+    if bare:
+        return fresh(g).use('metal').surface('smooth').brush(wheel_paint(R, N, metal, None))
     if solid:
         g = g + disc([(0, h * .4), (r_in * .6, h * .4), (r_in + c * 2, h * .4), (r_in + c * 2, -h * .4), (0, -h * .4)], 40)
     else:
@@ -459,7 +461,7 @@ class Clock(Monster):
         s.bone(n, at, at + nn * .15, parent)
         s.axes[n] = -nn
         s.add(board(wheel(R, N, thick or .22 * R, spokes, phase=phase, **k), at, nn, up), n)
-        g = math.gcd(N, spokes) if not k.get('solid') else N
+        g = math.gcd(N, spokes) if not (k.get('solid') or k.get('bare')) else N
         s.wheels[n] = dict(at=at, n=nn, R=R, N=N, up=np.asarray(up, float), phase=phase, sym=N // g, dir=1, parent=parent)
         return n
 
@@ -491,7 +493,23 @@ class Clock(Monster):
         s.add(board(key_geo(w, metal, long), at, nn, up), n)
         return n
 
-    def eye(s, at, normal, r, parent='head', mirror=True, bezel=True, slant=22., up=(0, 0, 1), long=1.5, **_):
+    def eye(s, at, normal, r, parent='head', mirror=True, bezel=True, colour='#ffb43c', lid=.0, up=(0, 0, 1), pupil=0.):
+        """A lamp behind glass, in a brass ring; its pupil is a clock hand that points to twelve. lid 0..1: how far the brow hides it."""
+        nn = unit(normal)
+        def fn(t):
+            x, y = t.x / r, t.z / r
+            q = np.hypot(x, y)
+            t.paint(t.ramp(q, [(0, '#ffe9a8'), (.45, '#ffc650'), (.8, '#f07a1c'), (1, '#8a2a14')]))
+            px, py = x * math.cos(pupil) - y * math.sin(pupil), y * math.cos(pupil) + x * math.sin(pupil)
+            w = np.interp(py, [-.75, -.2, 0, .3, .8], [.0, .13, .17, .13, .0])
+            t.paint('#1a1030', t.soft((w - np.abs(px)) * r) * (np.abs(py) < .8))
+        g = disc([(0, r * .55), (r * .5, r * .46), (r * .85, r * .22), (r, 0), (r * .9, -r * .25)], 24, 1, 180)
+        s.add(board(g, at, nn, up).use('glow:#ffb040').surface('smooth').brush(fn), parent, mirror=mirror)
+        if bezel:
+            b = _hoop([(r * .96, r * .02), (r * 1.02, r * .3), (r * 1.2, r * .36), (r * 1.34, r * .1), (r * 1.34, -r * .5), (r * .96, -r * .5)], 28)
+            s.add(board(b, at, nn, up).use('metal').surface('smooth').brush(lambda t: brass(t)), parent, mirror=mirror)
+
+    def slit(s, at, normal, r, parent='head', mirror=True, bezel=True, slant=22., up=(0, 0, 1), long=1.5, **_):
         """A narrow slit of amber light, set deep in a dark socket, its outer end drawn up. r: half its height with the socket."""
         nn, a = unit(normal), math.radians(slant)
         def almond(w, h, d, deep):

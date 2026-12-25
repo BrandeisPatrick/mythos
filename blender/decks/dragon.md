@@ -22,11 +22,13 @@ Ice `#b4e2f4` / `#5f9fd0`, storm jade `#1f9a86` / `#7fe0b4`, stone amber `#e2761
 | Fire, banner | Oriflam (4) | Embrath (4) | |
 | Ice | **Frostvane** (6), repainted: wyvern, frost ferns in the wings | **Rimelda** (5), new: wing cape, bow of ice horns | **Glacendra** (8), new: a dragon with the warrior where its neck was, glaive |
 | Storm | **Shenlao** (6), repainted: long coil, cloud mane | **Kaivorn** (5), new: antlers, spear with the pearl | **Kaishenar** (8), new: warrior above, coil of the dragon below |
-| Stone | **Quarrix** (3), repainted: broad hatchling with a geode on its back | **Geodrun** (5), new: great hammer, geode shell | |
-| Stone, cliff | **Scorvane** (3), rebuilt: the cliff is its brow, no gatehouse | | |
-| Mire | **Tricoryx** (8), rebuilt: three necks of one body, no plants | | |
+| Stone | **Quarrix** (3), new: a low, broad winged dragon; the wings open like a cut geode, agate bands and amber | **Geodrun** (5), new: great hammer, crystal shoulders | |
+| Stone, cliff | **Scorvane** (3), new: stands upright like a cliff, wings straight up, rock layers in arcs through the skin | | |
+| Mire | **Tricoryx** (8), new: three heads, three gestures, all horns swept back, a crest of plates | | |
 | Light | Prismyr (4), as it is | | |
 
 Nothing is replaced: repainted monsters keep slug, name, level, ATK and DEF. New ones: Rimelda, Glacendra, Kaivorn, Kaishenar, Geodrun.
 
 **Fusions for the game:** Cindermaw + Dravenna = Ashkarion; Frostvane + Rimelda = Glacendra; Shenlao + Kaivorn = Kaishenar.
+
+**Two looks in one kit.** The first look is the default; the monsters the owner called cool keep it. `duel()` right after the import asks for the second: wedge heads with a hard brow and small slit eyes, swept plates (`scute`), armour for warriors (`regalia`). Used by Tricoryx, Glacendra, Geodrun, Quarrix, Scorvane. `drake()` builds a whole winged dragon in one call.
