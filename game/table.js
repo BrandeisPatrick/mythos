@@ -1,6 +1,7 @@
 // The table: shows the duel on the 3D battleground, takes the player's moves, plays the rival's or passes a friend's on.
 // ME is this player's side in the rules (a guest in a shared duel is side 1); on the screen and in the scene side 0 is always yours.
 import { Duel, buildDeck, think, reply, spellOf, STYLES, SPELLS, RULES } from './rules.js';
+import { number } from '../viewer/print.js';
 import { DECK, ELEMENT, BASE, FACE, HEAD, GROUNDS, el, short, emblem, monsterCard, spellCard, cardBack, tilting } from '../viewer/look.js';
 import { monsterSigns, signs, spellSigns, waySigns } from '../viewer/signs.js';
 import { EFFECTS, effectText } from './effects.js';
@@ -149,9 +150,9 @@ $('top').onclick = (e) => { if (!d || e.target.closest('.counts')) return; if (o
 const held = new Map();
 function hand() {
   const l = [...fusions(), ...d.side[ME].hand.filter((c) => !ahead.some((x) => x.e === 'draw' && x.card?.id === c.id))], h = $('hand'); for (const id of held.keys()) if (!l.some((c) => c.id === id)) held.delete(id);
-  const now = l.map(handCard); h.style.setProperty('--n', Math.max(l.length, 4));
+  const now = l.map(handCard); h.style.setProperty('--n', Math.max(l.length, 4)); now.forEach((b, i) => b.style.setProperty('--t', i - (l.length - 1) / 2));
   if (now.length !== h.children.length || now.some((b, i) => b !== h.children[i])) h.replaceChildren(...now);
-  h.classList.toggle('long', h.scrollWidth > h.clientWidth + 2); // only a hand that is too wide scrolls sideways
+  h.classList.toggle('long', now.length > 1 && now.at(-1).offsetLeft + now.at(-1).offsetWidth - now[0].offsetLeft > h.clientWidth); // only a hand that is too wide scrolls sideways
 }
 // A fused monster joins the hand, in gold, as long as two of yours fit together.
 let gold = []; // it stays in the hand while something else is being shown
@@ -770,15 +771,15 @@ function invited() { // the link was opened in a page that is already here
 }
 addEventListener('hashchange', invited);
 
-tilting($('big'));
+tilting($('big'), 0.3);
 // The opened card, tapped once more: as large as the screen allows, and it turns with the finger. Beside it what it does, and for a monster its title and its story.
 {
-  const box = $('large'), close = () => { box.hidden = true; box.replaceChildren(); }, tilt = tilting(box); let at = [0, 0];
+  const box = $('large'), close = () => { box.hidden = true; box.replaceChildren(); }, tilt = tilting(box, 1); let at = [0, 0];
   $('big').onpointerdown = box.onpointerdown = (e) => { at = [e.clientX, e.clientY]; };
   const tapped = (e) => Math.hypot(e.clientX - at[0], e.clientY - at[1]) < 12; // turning it is not a tap
   $('big').onclick = (e) => {
     const c = $('big').firstChild; if (!c || !tapped(e)) return; const big = c.cloneNode(true), m = d.cards[c.dataset.slug], say = m ? effectText(m.slug) : $('lore').textContent, t = el('div', 'tale'); big.style.transform = '';
-    if (say) t.append(el('p', '', say)); if (m) t.append(el('h3', '', m.name.split(', ')[1]), el('p', 'lore', m.lore)); box.replaceChildren(big, ...(t.firstChild ? [t] : [])); box.hidden = false; tilt?.nudge();
+    box.replaceChildren(big); box.hidden = false; if (say && big.offsetWidth < 300) t.append(el('p', '', say)); if (m) /* a card this large tells it itself */ t.append(el('h3', '', m.name.split(', ')[1]), el('p', 'lore', m.lore)); if (t.firstChild) box.append(t); tilt?.nudge();
   };
   box.onclick = (e) => { if (tapped(e)) close(); };
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && !box.hidden) { close(); e.stopImmediatePropagation(); } }, true);
@@ -805,7 +806,7 @@ function place() {
   if (pick?.mode === 'away' && mine()) { e.style.transform = `translate(${Math.round(mid($('hand'))[0])}px,${Math.round((upright_.matches ? document.querySelector('#low .counts') : $('hand')).getBoundingClientRect().top - e.offsetHeight - 8)}px)`; return; }
   if (!a || !mine() || document.body.classList.contains('fight')) return;
   const [x, y, r] = mid(a), W = innerWidth, w = e.offsetWidth / 2 + 8;
-  if (e.childElementCount) e.style.transform = `translate(${Math.round(Math.max(w, Math.min(W - w, x)))}px,${Math.round(pick.card ? Math.min(r.top - 10, upright_.matches ? $('low').getBoundingClientRect().top - 34 : 1e4) - e.offsetHeight : Math.min(r.bottom + 10, innerHeight - e.offsetHeight - 8))}px)`;
+  if (e.childElementCount) e.style.transform = `translate(${Math.round(Math.max(w, Math.min(W - w, x)))}px,${Math.round(pick.card ? Math.min(r.top - 26, upright_.matches ? $('low').getBoundingClientRect().top - 34 : 1e4) - e.offsetHeight : Math.min(r.bottom + 10, innerHeight - e.offsetHeight - 8))}px)`;
   if (pull) arrow([x, y], drag.hit ? mid(drag.hit.id === 'top' ? $('face1') : drag.hit) : drag.at);
 }
 // Cards and attackers can be dragged: a card onto the table, an attacker onto its target.
@@ -875,7 +876,7 @@ function restore() {
 }
 
 const res = await fetch(BASE + 'index.json'); if (!res.ok) throw new Error('No list of monsters');
-cards = (await res.json()).filter((c) => c.web);
+cards = (await res.json()).filter((c) => c.web); number(cards);
 for (const n of Object.keys(DECK)) { const l = cards.filter((c) => c.deck === n).sort((a, b) => a.level - b.level); if (l.length > 4 && STYLES[n]) { decks[n] = l.filter((c) => !c.extra); fused[n] = l.filter((c) => c.extra); } }
 if (!(await resume())) { asked = invitation(); if (asked) { friend = true; choose(); } else if (!restore()) choose(); }
 // For automated checks only: whoever plays a friend should not find the other's hand in one line of the console.
