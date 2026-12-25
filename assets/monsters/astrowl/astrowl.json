@@ -1,0 +1,57 @@
+{
+  "slug": "astrowl",
+  "name": "Astrowl, Orrery Familiar",
+  "deck": "Magician",
+  "role": "small",
+  "attribute": "WIND",
+  "type": "Winged Beast",
+  "level": 3,
+  "atk": 1000,
+  "defense": 2000,
+  "accent": "#8ff2e2",
+  "range": "ranged",
+  "lore": "It was built to foretell the ruin of kings, and kept the hour of each to itself out of courtesy. When it closes its rings, even the planets are obliged to wait.",
+  "model": "astrowl.glb",
+  "art": "astrowl_art.png",
+  "tris": 118680,
+  "bones": 66,
+  "size": [
+    1.04,
+    0.96,
+    1.2
+  ],
+  "min": [
+    -0.53,
+    -0.55,
+    -0.0
+  ],
+  "max": [
+    0.51,
+    0.41,
+    1.2
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 4.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.6,
+      "loop": false,
+      "hit": 1.267
+    },
+    "defend": {
+      "seconds": 2.267,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.567
+      ]
+    },
+    "summon": {
+      "seconds": 2.133,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

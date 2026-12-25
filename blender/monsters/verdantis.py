@@ -54,6 +54,17 @@ def blade(o, d, nr, L, W, bend=0, cup=-.2, curl=0, cols=LF, thick=.022, n=13, si
     return tone(petal(o, d, nr, L, W, bend, bud(n, pointed, base, wide), thick * U, cup, sides, curl, crest * U), cols, under, rim, rimw, mid, .05).use('bone')
 
 
+def edged(g, bone, r=.011, sides=16):
+    """A leaf plate with a real rolled edge of gold instead of a painted one."""
+    m.add(g, bone)
+    n = (len(g.v) - 2) // sides
+    R_ = g.v[:n * sides].reshape(n, sides, 3)
+    P = np.vstack([R_[:, 0], R_[-1:].mean(1), R_[::-1, sides // 2]])
+    N = np.vstack([R_[:, 1] - R_[:, -1], (R_[-1:, sides // 4] - R_[-1:, -sides // 4]), (R_[:, sides // 2 - 1] - R_[:, sides // 2 + 1])[::-1]])
+    k = np.linspace(0, 1, len(P))
+    m.add(cord(P, N, r * U * np.minimum(1, .4 + 6 * np.minimum(k, 1 - k)), 1, False, None, GOLD, 6), bone)
+
+
 def blossom(R, n=5, tilt=24, cols=(PK0, PK1, PK2), seed=0, rows=1):
     """An open blossom that looks along +Z, with a gold heart."""
     out = []
@@ -83,8 +94,6 @@ m.shell(leafy, .052, lambda c: ramp(LF, (c.z - 98) / 34 + .15 * (c.ax < 9)), GOL
 # each leaf has its midrib and a few long veins; the two meet under the heart
 m.draw([(0, 109.8), (0, 106), (0, 100)], off=.060, r=.013)
 m.draw([(3.2, 100.5), (6.2, 108), (8.0, 116), (8.4, 124), (7.0, 128.6)], off=.050, r=.012, col=G3, mat='bone', mirror=True)
-for z_, k_ in ((108, 0), (117, 1)):
-    m.draw([(6.4 + 1.8 * k_, z_), (9.0 + 1.8 * k_, z_ + 1.6), (11.6 + 1.6 * k_, z_ + 5.0)], off=.049, r=.009, col=G2, mat='bone', mirror=True)
 # the back: a spine of polished bark between two leaves
 m.draw([(0, 129), (0, 118), (0, 108), (0, 100)], off=.060, r=.034, col=B1, mat='bone', back=True)
 for z_ in (104, 114):
@@ -95,11 +104,14 @@ m.shell(lambda c: lo((c.up - .30) * 29, (.88 - c.up) * 29, c.arm + 1.5), .030, l
 m.shell(lambda c: lo((c.fo - .10) * 24, (1.0 - c.fo) * 24, c.arm), .034, lambda c: ramp(LF, 1.1 - c.fo), GOLD, mat='bone', relax=6, lift=lambda c: .050 * smoothstep(c.fo, .55, .12))
 # ---- legs: long bark greaves with a leaf at the knee
 m.shell(lambda c: lo((c.th - .30) * 40, (.86 - c.th) * 40, c.leg + 3), .030, lambda c: ramp(LF, 1.1 - c.th), GOLD, mat='bone', relax=6)
-m.shoes(B0, '#3a4a2a', shaft=None, trim=GOLD)
-m.shell(lambda c: lo((c.sh + .02) * 37 + 4 * cos(np.arctan2(c.x * c.q - 8.5, -c.y)) - 3, (.95 - c.sh) * 37, c.leg), .046, lambda c: ramp(BK, 1.05 - c.sh), GOLD, mat='bone', relax=6)
+m.shoes('#2b6b3c', '#16301f', shaft=None, trim=GOLD)
+m.shell(lambda c: lo((c.sh + .02) * 37 + 4 * cos(np.arctan2(c.x * c.q - 8.5, -c.y)) - 3, (1.0 - c.sh) * 37, c.leg), .046, lambda c: ramp([(0, G0), (.6, G1), (1, G2)], 1.05 - c.sh), GOLD, mat='bone', relax=6)
 for q_, n_ in SIDES:
-    o = m.limb('shin' + n_, np.array([.20]), np.array([0.]), np.array([.060 * U]))[0]
-    m.add(blade(o - UP * .16 * U, UP, FRONT, .74 * U, .40 * U, -8, -.26), 'shin' + n_)
+    o = m.limb('shin' + n_, np.array([.20]), np.array([0.]), np.array([.085 * U]))[0]
+    edged(blade(o - UP * .26 * U, UP, FRONT, .96 * U, .50 * U, -8, -.28, cols=BK, under=B0, mid=None, rim=None, n=14, sides=16, base=.16), 'shin' + n_)
+    an, to = m.P['ankle'] * [q_, 1, 1], m.P['toe'] * [q_, 1, 1]
+    fd = unit((to - an) * [1, 1, 0])
+    edged(blade(an + UP * .13 * U + fd * .06 * U, unit(fd - UP * .46), unit(UP + fd * .46), .74 * U, .36 * U, -14, -.40, cols=[(0, G1), (1, G2)], n=11, sides=12, rim=None), 'foot' + n_, .009, 12)
 
 # ---- the heart: gold light behind the opening in the breast
 hp, hn, hw = m.spot(0, 119.0)
@@ -114,7 +126,7 @@ m.gorget((G0, G1), 2, high=140.6, point=3.6)
 for q_, n_ in SIDES:
     c = m.P['shoulder'] * [q_, 1, 1] + A(q_ * .02, .01, .06) * U
     for d, nr, L, W, bend, z, x in ((A(q_ * 1, -.02, -.62), UP, 1.02, 1.00, 34, .02, -.06), (A(q_ * 1, .02, -.02), UP, 1.16, 1.16, 62, .17, -.34)):
-        m.add(blade(c + UP * z * U + A(q_ * x, 0, 0) * U, unit(d), nr, L * U, W * U, bend, -.34, thick=.034, n=15, sides=20, crest=.022, rimw=.06, wide=.44, base=.62, pointed=.62), 'upper' + n_)
+        edged(blade(c + UP * z * U + A(q_ * x, 0, 0) * U, unit(d), nr, L * U, W * U, bend, -.34, thick=.034, n=15, sides=20, crest=.022, rim=None, wide=.44, base=.62, pointed=.62), 'upper' + n_, .014, 20)
 
 # ---------------------------------------------------------------- the head: a closed bud
 m_shape = dict(keel=.075, muzzle=.020, wide=.95, brow=.0, top=.66, jaw=.42)
@@ -127,7 +139,7 @@ F.shell(lambda c: lo(hole(c), (1.5 - c.aa) * 9, c.z - 139.6), .030, lambda c: ra
 cheek = lambda c: (c.ax - .1 - .74 * np.maximum(c.z - 141.0, 0) ** .98 + .9 * np.maximum(c.z - 153.5, 0) ** 1.2 * 0) * .8
 F.shell(lambda c: lo(cheek(c), c.z - 138.6, (2.6 - c.aa) * 9, 158 - c.z), .066, lambda c: ramp(LF, (c.z - 138) / 15), GOLD, mat='bone', trim_r=.012, relax=2)                    # two sepals that close over the chin
 F.shell(lambda c: lo(c.z - EY(c) - 1.75 - .34 * np.maximum(c.ax - 1.0, 0) * (c.ax < 6) + .8 * np.maximum(1.8 - c.ax, 0), hi(c.y + 9, c.z - 147)), .070, lambda c: ramp([(0, G0), (.4, G1), (1, G2)], (c.z - 145) / 23), GOLD, mat='bone', trim_r=.012, relax=2)
-g = rings([m.skull(np.linspace(-pi, pi, 32, endpoint=False), e, .004 * U) for e in np.linspace(-1.35, 1.35, 16)], True)
+g = rings([m.skull(np.linspace(-pi, pi, 24, endpoint=False), e, .004 * U) for e in np.linspace(-1.35, 1.35, 12)], True)
 m.add(g.paint('#0a120c').use('cloth').surface('smooth', 0, 0), 'head')
 m.eyes('#ffe07a', x=.198, z=(151.3 - 153.08) / 22.16, w=.128, h=.054, slant=.46, lift=.034)
 # petals of the bud: they stand round the crown and lean together to one tip
@@ -135,14 +147,14 @@ HC = m.HC
 m.add(rod(np.array([F.spot(0, z_)[0] + F.spot(0, z_)[1] * .034 * U for z_ in (141.5, 144, 146.5, 148.4)]), np.array([.006, .013, .013, .006]) * U, 8, 3).paint(GOLD).use('metal'), 'head')
 for aa, L, W, e0, z_ in ((pi, 1.36, .86, .46, -.26), (2.05, 1.30, .92, .43, -.18), (-2.05, 1.30, .92, .43, -.18)):
     r_ = A(sin(aa), -cos(aa), 0)
-    m.add(blade(HC + r_ * e0 * U + UP * z_ * U, unit(UP + r_ * (.42 if aa else .02)), r_, L * U, W * U, 66 if aa else 50, -.34, 26, n=15, sides=16, thick=.03, base=.5, crest=.03, wide=.40), 'head')
+    edged(blade(HC + r_ * e0 * U + UP * z_ * U, unit(UP + r_ * (.42 if aa else .02)), r_, L * U, W * U, 66 if aa else 50, -.34, 26, n=15, sides=16, thick=.03, base=.5, crest=.03, wide=.40, rim=None), 'head')
 
 for q_ in (1, -1):
     hs = _h._helm_shape(m, **m_shape); p_ = hs(q_ * .78, .42)
     n_ = unit(p_ - HC)
-    m.add(blade(p_ + n_ * .062 * U, unit(UP - n_ * n_[2] + n_ * .12), n_, .92 * U, .50 * U, 52, -.30, 18, n=13, sides=14, thick=.03, base=.12, crest=.03, wide=.45), 'head')
+    edged(blade(p_ + n_ * .085 * U, unit(UP - n_ * n_[2] + n_ * .12), n_, .92 * U, .50 * U, 52, -.30, 18, n=13, sides=14, thick=.03, base=.12, crest=.03, wide=.45, rim=None), 'head', sides=14)
 p_, n_, _w = F.spot(0, 156.4)
-m.add(blade(p_ + n_ * .072 * U, unit(UP - n_ * n_[2] - FRONT * .10), n_, 1.02 * U, .50 * U, 30, -.30, 14, n=16, sides=16, thick=.03, base=.10, crest=.03, wide=.45), 'head')      # the front one rises from the brow
+edged(blade(p_ + n_ * .072 * U, unit(UP - n_ * n_[2] - FRONT * .10), n_, 1.02 * U, .50 * U, 30, -.30, 14, n=16, sides=16, thick=.03, base=.10, crest=.03, wide=.45, rim=None), 'head')      # the front one rises from the brow
 
 # ---- antlers in blossom, each on its own bone (they grow when she comes)
 ANT = []
@@ -171,7 +183,7 @@ for q_, n_ in SIDES:
         m.add(blossom(s_ * U, seed=i * 1.3).aim(p, look), b)
         for k in range(2):
             dd = unit(np.cross(look, d + A(.01, .3, 0)) * (1 if k else -1) - d * .35)
-            m.add(blade(p - d * .10 * U, dd, look, .34 * U, .17 * U, 18, -.2, n=8, sides=8, thick=.014, rim=None, crest=.01), b)
+            m.add(blade(p - d * .10 * U, dd, look, .34 * U, .17 * U, 18, -.2, n=6, sides=6, thick=.014, rim=None, crest=.01), b)
     ANT.append(b)
 
 # ---- hair: one long tail from under the bud
@@ -199,6 +211,7 @@ for i in range(2):
 m.belt(100.6, .20, .095, B0, tilt=0, thick=.034, mat='bone')
 for a_, z, L, W, tip in ((1.42, 100.5, 3.55, 1.02, .97), (-1.42, 100.5, 3.55, 1.02, .97), (.70, 100, 2.75, .84, .97), (-.70, 100, 2.75, .84, .97), (0, 99.5, 2.15, .60, .97)):
     m.panel(a_, z, L, W, (G0 if a_ else B0, G2 if a_ else B2), GOLD, .08 + .05 * (abs(a_) < 1) + .05 * (a_ == 0), .62 if a_ else .16, tip, inside=G1, mat='bone', thick=.034)
+    m.parts.pop()                                                          # one gold edge is enough
     pn = next(p for p in m.parts[::-1] if p.mat == 'bone' and len(p.v) == 18 * 18 + 2)
     q = np.linspace(0, 1, 18)                                              # its midrib and long side veins, laid on its face
     C_, L_, R_ = (pn.v[[i * 18 + j for i in range(18)]] for j in (0, 0, 9)); top_ = pn.v[[i * 18 + 4 for i in range(18)]] * .5 + pn.v[[i * 18 + 5 for i in range(18)]] * .5
@@ -219,7 +232,7 @@ for a_, z, L, W, tip in ((1.42, 100.5, 3.55, 1.02, .97), (-1.42, 100.5, 3.55, 1.
         c.w = ('map', {b: np.interp(tt, q, w) for b, w in W_.items()}, 0)
         m.add(c)
 f_ = m.torso(np.zeros(1), 101.0, np.array([.155 * U]))[0]
-m.add(blossom(.24 * U, 5, 26, rows=2).aim(f_, FRONT, UP), 'hips')
+m.add(blossom(.25 * U, 5, 26, rows=2).aim(f_, FRONT, UP), 'hips')
 
 # ---------------------------------------------------------------- the train: seven roots, and one great leaf round each of them
 NR, NB = 7, 5
@@ -419,7 +432,7 @@ for nm, L_, tip in (('U', UPL, TU), ('D', DNL, TD)):
         m.add(blade(B(f, u), fw * dr[0] + _a * dr[1] * s_, _p if s_ > 0 else -_p, L, L * .42, 14, -.2, n=9, sides=10, thick=.03, crest=.016), bn)
     m.add(ring(.052, .016, 20, 8).aim(B(.045, .19 * s_), _a, fw).paint(GOLD).use('metal'), 'bow')
     m.add(rod([tip, tip * .5 + NOCK * .5, NOCK], .0085, 6, 1).paint('#fff0b0').use('glow:#ffd45a'), 'str' + nm)
-m.add(rod([B(.043, -.19), B(.022, -.09), B(.0, 0), B(.022, .09), B(.043, .19)], [.050, .046, .040, .046, .052], 14, 4).paint('#6b3b22').use('skin'), 'bow')
+m.add(rod([B(.043, -.19), B(.022, -.09), B(.0, 0), B(.022, .09), B(.043, .19)], [.060, .058, .056, .058, .060], 14, 4).paint('#6b3b22').use('skin'), 'bow')
 m.add(blossom(.105, 5, 26, rows=2).aim(B(.055, .62, .0), unit(fw * .9 + _a * .2)), 'bowU')
 
 
@@ -521,9 +534,9 @@ def bowhand(p, at, up=(0, 0, 1), fwd=(0, -1, 0), pole=(.8, .5, -.7)):
 def ready(t=0):
     p = m.stand(-1, 0, 1.0, 10, .62)
     bowhand(p, A(.84, -.46, 1.66 + .02 * t), (.24, .06, 1), (.65, -1, 0), (.9, .6, -.5))
-    m.place(p, 'arm.R', A(-.66, -.30, 1.42 + .03 * t), (-.8, .7, 0), quat((-14, 8, 24)))
+    m.place(p, 'arm.R', A(-.66, -.30, 1.42 + .06 * t), (-.8, .7, 0), quat((-14, 8, 24)))
     p['head'] = (p['head'][0] + 2 * t, p['head'][1], p['head'][2] + 4 * t)
-    p['chest'] = (p['chest'][0] - 1.5 * t, *p['chest'][1:])
+    p['chest'] = (p['chest'][0] - 2.4 * t, *p['chest'][1:])
     return p
 
 
@@ -540,11 +553,11 @@ for f, z, r in ((0, 0, 0), (48, .035, 5), (IDLE, 0, 0)):
 
 
 def live_idle(a, f):
-    train(a, f, IDLE)
+    train(a, f, IDLE, sway=1.7)
     string(a, 0)
 
 
-m.play('idle', IDLE, {0: READY, 48: BREATH}, KI, live_idle, loop=True, step=3)
+m.play('idle', IDLE, {0: READY, 48: BREATH}, KI, live_idle, loop=True, step=4)
 
 # ---------------------------------------------------------------- effects
 O0 = A(0, 0, 1.4)                                                        # effects are modelled round this point
@@ -562,12 +575,9 @@ for nr in (UP, A(1, 0, 0)):
     m.add(petal(O0 + FRONT * (AL - .32), FRONT, nr, .44, .17, 0, bud(10, 1, .3, .30), .030, 0, 10).paint('#ffe79a').use('glow:#ffc83a'), 'fx_arrow')
 for k in range(3):
     d = A(cos(2 * pi * k / 3 + .5), 0, sin(2 * pi * k / 3 + .5))
-    g = petal(O0 + FRONT * .30, unit(-FRONT + d * .45), d, .34, .13, -20, bud(7, .5, .3, .5), .010, -.2, 6)
+    g = petal(O0 + FRONT * .30, unit(-FRONT + d * .45), d, .26, .10, -20, bud(7, .5, .3, .5), .010, -.2, 6)
     g.col[:, :3] = ramp([(0, PK2), (1, PK1)], g.t)
     m.add(g.use('cloth'), 'fx_arrow')
-z = np.linspace(0, 1, 20)
-g = tube(O0 + np.outer(z * AL * 1.05, FRONT), .02 + .085 * sin(pi * z ** 1.6) ** .8, 10, 1, sharp=180)
-m.add(fxg(g, '#ffcf55', .28), 'fx_arrow')
 for k in range(2):                                                       # the path of the arrow: two briars of light, one metre long, stretched along the flight
     n = fxb(f'fx_path{k}', O0, FRONT, 1.0)
     q = np.linspace(0, 1, 44)
@@ -584,7 +594,7 @@ for cnt, tl, L, W, ph, cl in ((7, 8, 1.15, .72, 0, (PK0, PK1, PK2)), (6, 34, .95
         d, nr = o * cos(e) + AXB * sin(e), o * sin(e) - AXB * cos(e)
         g = petal(O0 + o * .08, d, nr, L, W, -22, bud(9, .14, .30, .60), .024, -.28, 10, 34)
         g.col[:, :3] = ramp([(0, cl[0]), (.35, cl[1]), (1, cl[2])], g.t)
-        m.add(g.use('cloth'), 'fx_bloom')
+        m.add(g.use('glow:#f07fa4'), 'fx_bloom')
 m.add(ball((.22, .16, .22), 14, 8).move(*(O0 + A(0, .14, 0))).paint('#fff0a8').use('glow:#ffd45a'), 'fx_bloom')
 fxb('fx_star'); m.add(star(2.1, 8, .14, '#ffffff', '#ffe27a').aim(O0, (0, 1, .35), UP), 'fx_star')
 fxb('fx_ring'); m.add(disc_ring(1.25, .20, 56, '#fff6cf', '#ffc83a', 1, 0).aim(O0, (0, 1, .30), UP), 'fx_ring')
@@ -594,7 +604,7 @@ for k in range(4):                                                       # roots
     r = A(cos(b0), sin(b0), 0); t_ = A(-sin(b0), cos(b0), 0)
     q = np.linspace(0, 1, 7)
     P = np.array([r * (.95 - .35 * x + .55 * max(x - .6, 0) ** 1.0) + t_ * .30 * sin(3.4 * x) + UP * (1.75 * x - .08) for x in q])
-    g = rod(P, [.120, .110, .095, .080, .060, .040, .010], 9, 4)
+    g = rod(P, [.120, .110, .095, .080, .060, .040, .010], 8, 3)
     g.col[:, :3] = ramp(BK, smoothstep(g.v[:, 2], 0, 1.6))
     m.add(g.use('bone'), n)
     for x, sg in ((3, 1), (5, -1)):
@@ -629,7 +639,7 @@ fxb('fx_seal')                                                            # the 
 for k in range(8):
     b0 = 2 * pi * k / 8
     d = A(cos(b0), 0, sin(b0))
-    g = petal(O0 + d * .10, d, FRONT, (.24 if k % 2 else .38), .12, 0, bud(9, 1, .25, .38), .040, .0, 10)
+    g = petal(O0 + d * .10, d, FRONT, (.24 if k % 2 else .38), .12, 0, bud(6, 1, .25, .38), .040, .0, 6)
     m.add(g.paint('#ffe79a' if k % 2 else '#fff6cf').use('glow:#ffc83a'), 'fx_seal')
 for k in range(5):
     n = fxb(f'fx_mote{k}')
@@ -673,7 +683,7 @@ def sees(a, f, k):
 
 def live_att(a, f):
     k = curve(f, {0: 0, 12: .0, 26: .7, 32: 1, 37: 1.0, 48: .2, ATT: 0})
-    train(a, f, ATT, lift=.30 * curve(f, {0: 0, 14: 0, 30: 1, REL + 1: 1.1, 44: .1, 52: 0, ATT: 0}), sway=1 + 1.5 * k, spread=.35 * curve(f, {0: 0, 14: 0, 31: 1, 40: 1.1, 56: 0, ATT: 0}))
+    train(a, f, ATT, lift=.30 * curve(f, {0: 0, 14: 0, 30: 1, REL + 1: 1.1, 44: .1, 52: 0, ATT: 0}), sway=1.7 + 1.5 * k, spread=.35 * curve(f, {0: 0, 14: 0, 31: 1, 40: 1.1, 56: 0, ATT: 0}))
     w = curve(f, {0: 0, 11: 0, 14: 1, REL - 1: 1, REL + 1: -.10, REL + 3: .05, REL + 5: 0, ATT: 0})
     pull = curve(f, {0: 0, 12: .15, 26: .9, 31: 1, REL - 1: 1, REL + 1: -.15, REL + 4: .04, REL + 7: 0, ATT: 0})
     nk = string(a, w if f < REL else 0, pull if f < REL else 0)
@@ -714,22 +724,22 @@ for k in range(4):
     show(K, f'fx_root{k}', (HIT - 1, (.5, .05, .5), e_, (0, 0, -30)), (HIT + 5 + k % 2, (1.05, 1.1, 1.05), e_, (0, 0, 0)), (HIT + 15, (1, 1, 1), e_, (0, 0, 8)), (HIT + 24, (.2, .02, .2), e_, (0, 0, 20)))
 for i, d in enumerate(FLY):
     s_ = 1.1 + .4 * (i % 3)
-    show(K, f'fx_petal{i}', (HIT + 1, .4, E_, (0, 0, 0)), (HIT + 8, 1.3, tuple(E_ + d * s_), (90, 40 * i, 60)), (HIT + 18, 1.2, tuple(E_ + d * 1.4 * s_ - A(0, 0, .2)), (200, 40 * i, 160)),
+    show(K, f'fx_petal{i}', (HIT + 1, .04, E_, (0, 0, 0)), (HIT + 8, 1.3, tuple(E_ + d * s_), (90, 40 * i, 60)), (HIT + 18, 1.2, tuple(E_ + d * 1.4 * s_ - A(0, 0, .2)), (200, 40 * i, 160)),
          (HIT + 28, 0, tuple(E_ + d * 1.6 * s_ - A(0, 0, .8)), (300, 40 * i, 260)))
-m.play('attack', ATT, {12: LIFT, 25: DRAWN, REL - 1: FULL, REL + 2: LOOSE, 46: LOOSE, 59: LOWER}, K, live_att, step=1, hit=HIT)
+m.play('attack', ATT, {12: LIFT, 25: DRAWN, REL - 1: FULL, REL + 2: LOOSE, 46: LOOSE, 59: LOWER}, K, live_att, hit=HIT)
 
 # ---- defend: the train rises round her as the cup of a flower, and the ring of gold locks it
 DEF, GA, GB_ = 72, 17, 48
-WARD = bowhand(m.fight(1, .30, .62, 26, 6, (0, .15)), A(.30, -.52, 1.72), (-.10, .08, 1), (.35, -1, 0), (1, .3, -.5))
+WARD = bowhand(m.fight(1, .30, .62, 26, 6, (0, .15)), A(.50, -.50, 1.72), (.20, .08, 1), (.35, -1, 0), (1, .3, -.5))
 m.hold(WARD, -1, A(-.34, -.56, 2.06), UP, (.0, -1, .0), (-1, .1, -.7))
-BRACE = bowhand(m.fight(1, .42, .62, 28, 10, (0, .25)), A(.30, -.42, 1.62), (-.10, .08, 1), (.35, -1, 0), (1, .3, -.5))
+BRACE = bowhand(m.fight(1, .42, .62, 28, 10, (0, .25)), A(.50, -.40, 1.62), (.20, .08, 1), (.35, -1, 0), (1, .3, -.5))
 m.hold(BRACE, -1, A(-.34, -.48, 1.98), UP, (.0, -1, .0), (-1, .1, -.7))
-SEAL = A(0, -1.42, 1.62)
+SEAL = A(0, -1.58, 1.62)
 
 
 def live_def(a, f):
     string(a, 0)
-    train(a, f, DEF, up=curve(f, {0: 0, 4: 0, GA: 1, GB_: 1, GB_ + 17: 0, DEF: 0}), close=curve(f, {0: 0, 10: 0, GA + 2: .40, 27: .32, 31: .55, 38: .36, GB_: .34, GB_ + 10: 0, DEF: 0}), sway=1)
+    train(a, f, DEF, up=curve(f, {0: 0, 4: 0, GA: 1, GB_: 1, GB_ + 17: 0, DEF: 0}), close=curve(f, {0: 0, 10: 0, GA + 2: .40, 27: .32, 31: .55, 38: .36, GB_: .34, GB_ + 10: 0, DEF: 0}), sway=1.7)
     w = curve(f, {0: 0, 6: 0, GA + 1: 1, GB_: 1, GB_ + 15: 0, DEF: 0})
     push = curve(f, {0: 0, 27: 0, 30: .14, 38: 0, DEF: 0})
     ring_to(a, w, SEAL + A(0, push, 0), spin=curve(f, {0: 0, GA: 180, GB_: 270, GB_ + 15: 360, DEF: 360}), sc=.66 + push, tilt=0)
@@ -744,7 +754,7 @@ S_ = tuple(SEAL + A(0, -.1, 0) - O0)
 show(K, 'fx_ring', (28, .3, S_), (33, .9, S_), (38, 1.15, S_), (40, 0, S_))
 for i, d in enumerate(FLY):
     s_ = .7 + .25 * (i % 3); d = d * A(1, -1, 1)
-    show(K, f'fx_petal{i}', (28, .4, S_, (0, 0, 0)), (35, 1.0, tuple(S_ + d * s_), (90, 40 * i, 60)), (44, .9, tuple(S_ + d * 1.4 * s_ - A(0, 0, .3)), (200, 40 * i, 160)), (53, 0, tuple(S_ + d * 1.6 * s_ - A(0, 0, .9)), (300, 40 * i, 260)))
+    show(K, f'fx_petal{i}', (28, .04, S_, (0, 0, 0)), (35, 1.0, tuple(S_ + d * s_), (90, 40 * i, 60)), (44, .9, tuple(S_ + d * 1.4 * s_ - A(0, 0, .3)), (200, 40 * i, 160)), (53, 0, tuple(S_ + d * 1.6 * s_ - A(0, 0, .9)), (300, 40 * i, 260)))
 m.play('defend', DEF, {GA - 3: WARD, 27: WARD, 31: BRACE, 38: WARD, GB_: WARD}, K, live_def, guard=(GA, GB_))
 
 # ---- summon: a closed bud of leaves; it opens on the queen, curled round the ring of light, who rises while antlers and bow grow
@@ -770,7 +780,7 @@ RISE['head'] = (-9, 2, RISE['head'][2]); RISE['chest'] = (-6, *RISE['chest'][1:]
 
 
 def live_sum(a, f):
-    train(a, f, SUM, up=curve(f, {0: 1, 9: 1, 41: 0, SUM: 0}), close=curve(f, {0: 1, 7: 1, 22: .05, SUM: 0}), turn=.5 * curve(f, {0: 1, 24: 0, SUM: 0}))
+    train(a, f, SUM, up=curve(f, {0: 1, 9: 1, 41: 0, SUM: 0}), close=curve(f, {0: 1, 7: 1, 22: .05, SUM: 0}), turn=.5 * curve(f, {0: 1, 24: 0, SUM: 0}), sway=1.7)
     s_ = curve(f, {0: .04, 20: .04, 37: 1.10, 44: 1, SUM: 1})
     for b in ANT:
         a._set(b, sc=s_)
@@ -791,7 +801,7 @@ for i, d in enumerate(FLY):
 for k in range(5):
     b0 = 2 * pi * k / 5
     show(K, f'fx_mote{k}', (3 + k, .6, (cos(b0) * 1.3, sin(b0) * 1.3, -1.2)), (18 + k, 1.4, (cos(b0 + 2) * 1.1, sin(b0 + 2) * 1.1, .2)), (34 + k, 1.2, (cos(b0 + 4) * .8, sin(b0 + 4) * .8, 1.6)), (42 + k, 0, (cos(b0 + 5) * .6, sin(b0 + 5) * .6, 2.2)))
-m.play('summon', SUM, {0: KN, 14: KN, 24: kneel(.35, .5), 38: RISE, 46: RISE}, K, live_sum, step=2)
+m.play('summon', SUM, {0: KN, 14: KN, 24: kneel(.35, .5), 38: RISE, 45: RISE, SUM: READY}, K, live_sum, step=2)
 
 
 def cost():
@@ -808,6 +818,7 @@ if __name__ == '__main__':
     for p_ in m.parts:                                                     # the tailor's meshes are finer than smooth forms need
         n_ = sum(len(q) - 2 for q in p_.f)
         if n_ > 700 and p_.mat in ('bone', 'skin', 'metal') and p_.sharp == 180 and not hasattr(p_, 'keep'):
-            thin(p_, max(.36 if p_.w[1] == ['head'] or 'head' in p_.w[1] else .42, 700 / n_) if p_.mat != 'metal' else .6)
+            thin(p_, max(.31 if p_.w[1] == ['head'] or 'head' in p_.w[1] else .42, 700 / n_) if p_.mat != 'metal' else .6)
     cost()
-    m.finish(card=dict(clip='idle', frame=0, yaw=24, pitch=6, zoom=1.0), ao_tint='#2f4a2a', ao=0 if '--draft' in sys.argv else .5, soft=1)
+    yw, pt, zm, sx, sy = (float(x) for x in next((q[7:] for q in sys.argv if q.startswith('--card=')), '-28,-2,1.34,-.035,.004').split(','))
+    m.finish(card=dict(clip='attack', frame=32, yaw=yw, pitch=pt, zoom=zm, shift=(sx, sy)), ao_tint='#2f4a2a', ao=0 if '--draft' in sys.argv else .5, soft=1)
