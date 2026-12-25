@@ -1,0 +1,57 @@
+{
+  "slug": "bulwarq",
+  "name": "Bulwarq, Gate Sentry",
+  "attribute": "EARTH",
+  "type": "Machine",
+  "deck": "Tech",
+  "role": "small",
+  "level": 3,
+  "atk": 900,
+  "defense": 2100,
+  "range": "ranged",
+  "accent": "#ffab2e",
+  "lore": "The gate it was built for fell to dust an age ago, and the wall went after it. It still stands in the same place, and nothing has passed.",
+  "model": "bulwarq.glb",
+  "art": "bulwarq_art.png",
+  "tris": 116042,
+  "bones": 57,
+  "size": [
+    2.58,
+    2.3,
+    1.43
+  ],
+  "min": [
+    -1.29,
+    -1.15,
+    0.0
+  ],
+  "max": [
+    1.29,
+    1.15,
+    1.43
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.2,
+      "loop": false,
+      "hit": 1.033
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.6
+      ]
+    },
+    "summon": {
+      "seconds": 2.0,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
