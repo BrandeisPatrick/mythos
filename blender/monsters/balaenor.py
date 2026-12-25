@@ -3,6 +3,7 @@ import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from bird import *
+from bird import _Mirror
 
 STRAW, HORN, BROWN = '#f0cf86', '#e9c98a', '#8a5a30'
 m = Bird('balaenor', 'Balaenor, Marsh Sentinel', deck='Bird', attribute='WATER', type='Winged Beast', level=5, atk=2000, defense=2500, range='melee', reach=3.5,
@@ -16,6 +17,8 @@ m.rig(sp, [('hips', 0), ('chest', Z(.14, 1.5)), ('neck1', Z(-.11, 1.94)), ('head
       leg=[(.20, .12, 1.22), (.22, .26, .72), (.24, .04, .10)], jaw=[(0, -.40, 2.30), (0, -.80, 2.20)])
 m.fold.update(R1=(9, -46, 40), R2=(0, 0, 31), R3=64, scale=.70, loc=(0, .10, .03))
 m.lag = 2.6
+m.settle, m.fine = True, False
+m.ready = {'open': 1, 'flap.L': 30, 'flap.R': 20, 'flap': 25, 'sweep': 24, 'twist': 40, 'cup': 40, 'pitch': 17, 'neck': 16, 'head': -16, 'z': -.13, 'fy.L': -.36, 'fy.R': .14, 'necky': 5}
 
 trunk = tube([(0, .74, 1.06), (0, .54, 1.18), (0, .28, 1.36), (0, .05, 1.62), (0, -.08, 1.88), (0, -.14, 2.10), (0, -.17, 2.30)],
              [(.10, .08), (.25, .20), (.37, .34), (.395, .36), (.30, .275), (.205, .20), (.19, .19)], 28, 6)
@@ -40,9 +43,9 @@ def coat_(t, s, a, g):
     t.paint(DEEP, S(-y, -.03, -.10) * S(z, 2.60, 2.64) * head * .7)
 
 
-body = coat(sp, [(0, DEEP), (.4, '#3b90cc'), (.9, '#5fb0e4'), (1.5, '#7cbfe8'), (2, '#8cc6ec')], [(0, WHITE), (.4, '#dcebf6'), (.8, '#b3d8f0'), (1.3, '#c8e3f4'), (2, '#a9d3ef')], 108, size=.115,
+body = coat(sp, [(0, NAVY), (.4, '#1f6fb2'), (.9, '#2f86c8'), (1.5, '#4aa3df'), (2, '#7cbfe8')], [(0, WHITE), (.4, '#dcebf6'), (.8, '#b3d8f0'), (1.3, '#c8e3f4'), (2, '#a9d3ef')], 108, size=.115,
             show=lambda s, a: .3 + .7 * S(s, .5, .8) * (1 - .5 * S(s, 1.35, 1.6)), after=coat_)
-m.trunk([trunk, skull, tuft, *brow], body, voxel=.024, tris=11000, blend=.11)
+m.trunk([trunk, skull, tuft, *brow], body, voxel=.024, tris=8500, blend=.11)
 
 # ---- the beak: a clog of horn, broad as the head, keeled above, with a nail at the end
 def shoe(pts, res=7, seg=26):
@@ -96,12 +99,26 @@ m.add(lo.use('bone').surface('smooth').brush(lambda t: (clog(t), t.shade(.22, 1.
 ax = (.80, -.60, .05)
 m.eyes((.183, -.405, 2.525), .066, ax, eye_paint(('#fff3c0', '#f0c040'), ax, pupil=.27, wide=.66), flat=.72)
 
+def mist(t, q, v, m_, T):
+    """Morning mist: three long soft banks that lie across the quills, a pale sun behind the uppermost."""
+    up = T * S(v, .02, .06)
+    with _Mirror(t):
+        x, y = t.w[:, 0] - .24, t.w[:, 1]
+        sun = np.hypot(x - 1.22, y - .22)
+        t.paint('#ffe9b0', t.soft(.135 - sun, .008) * up).light(.35, S(.34 - sun, 0, .22) * up, '#ffe9b0')
+        for y0, x0, x1, w in ((.32, .95, 1.75, .060), (.56, .55, 1.50, .072), (.80, 1.05, 2.15, .060)):
+            along = np.clip((x - x0) / (x1 - x0), 0, 1)
+            wide = w * np.sqrt(np.clip(4 * along * (1 - along), 0, 1)) * (1 + .22 * np.sin(x * 17 + y0 * 20))
+            bank = t.soft(wide - np.abs(y - y0 - .03 * np.sin(x * 7)), .010)
+            t.paint('#e6f3fb', bank * up * .88)
+
+
 # ---- wings: broad boards
 N, A = 16, 8
-w = Quills(N, *plan(N, A, .94, .36, .74, 1.16, last=74), thick=[(0, .075), (A, .055), (N, .022)], notch=[(0, .055), (A, .08), (11, .16), (N, .40)], camber=.11, arch=.04)
+w = Quills(N, *plan(N, A, .94, .36, .74, 1.16, last=74), thick=[(0, .075), (A, .055), (N, .022)], notch=[(0, .055), (A, .08), (11, .16), (N, .40)], camber=.11, arch=.04, cols=5, rows=9)
 m.wings(w, 4, A, quill_paint(w, [(0, DEEP), (.5, '#2f7fc4'), (1, '#17467a')], [(0, WHITE), (.35, '#cfe4f3'), (.7, '#7fb0d6'), (1, '#3a6f9e')], tip=('#12365f', .78),
-                             rows=[dict(end=[(0, .60), (N, .46)], c=[(0, DEEP), (1, '#7cbfe8')], u=[(0, '#e4f0f9')]), dict(end=[(0, .38), (N, .30)], per=1.5, c=[(0, '#2f7fc4'), (.7, '#6db8e8'), (1, '#b9dff6')], u=[(0, WHITE)])],
-                             sign=(4.6, 5.4, 0), size=.09))
+                             rows=[dict(end=[(0, .60), (N, .46)], c=[(0, NAVY), (1, '#4aa3df')], u=[(0, '#e4f0f9')]), dict(end=[(0, .38), (N, .30)], per=1.5, c=[(0, DEEP), (.7, '#4aa3df'), (1, '#8cc6ec')], u=[(0, WHITE)])],
+                             sign=(4.6, 5.4, 0), size=.09, over=mist))
 tl = Quills(7, [(0, -.13, 0), (7, .13, 0)], [(0, -16), (7, 16)], [(0, .50), (3.5, .56), (7, .50)], thick=.026, notch=.08, camber=.05, cols=6, rows=8)
 g = tl.sheet().use('hair').surface('smooth').brush(quill_paint(tl, [(0, '#5fb0e4'), (1, DEEP)], [(0, WHITE), (1, '#9cc6e4')], tip=(NAVY, .72), rows=[dict(end=.38, c=[(0, DEEP), (1, '#7cbfe8')])], size=.08))
 g.rot(-32).move(0, .58, 1.14)
@@ -150,4 +167,4 @@ m.act('summon', 66, {
     'fan': {0: 1.4, 26: 2, 48: 1}, 'tail': {0: 6, 24: 26, 40: -6, 54: 0}, 'air': {0: 1, 23: 1, 31: 0}, 'tuck': {0: .8, 14: .5, 28: 0}, 'toes': {0: 40, 20: -20, 34: 0}})
 
 if __name__ == '__main__':
-    m.finish(ao=.35, ao_tint=NAVY, card=dict(clip='attack', frame=24, yaw=38, pitch=2, zoom=1.05), soft=1)
+    m.finish(ao=.35, ao_tint=NAVY, card=dict(clip='attack', frame=24, yaw=38, pitch=2, zoom=1.1), soft=1)

@@ -14,8 +14,8 @@ def deck(t):
     x, y, see = flat(t, 'top')
     on = see * (t.x > .06)
     r = rbox(x + .23, y + .02, .50, 2.10, .10)                            # the runway, a little to the left of the middle
-    t.paint(t.ramp(t.wy, [(-1.2, '#d6d3dc'), (1.2, '#c3bfd0')]), t.soft(r) * on * .75)
-    t.paint(BLUE, t.soft(.016 - np.abs(r - .0)) * on)
+    roof(t, t.soft(r) * on)
+    t.paint(PEARL_HI, t.soft(.013 - np.abs(r - .045)) * on)
     t.paint(ORANGE, t.soft(.018 - np.abs(x + .23)) * t.soft(np.abs((y / .24) % 1 - .5) * .24 - .05) * t.soft(r - .08) * t.soft(y + .56) * t.soft(.66 - y) * on)
     for q in (-.27, .27):                                                 # lights along it
         d = np.hypot(x + .23 - q * .74, ((y / .21) % 1 - .5) * .21)
@@ -27,9 +27,7 @@ def deck(t):
         d = np.hypot(x - .21, y - q)
         t.paint(ORANGE, t.soft(.018 - np.abs(d - .205)) * on).paint(PEARL_HI, t.soft(.195 - d) * on * .6)
         t.paint(BLUE, t.soft(.010 - np.abs(d - .165)) * on)
-    number(t, x + .23, y + .80, .30, '05', BLUE, on=on)
-    for q in (-.9, -.45, 0, .45, .9):
-        seam(t, t.band(y, q, .012) * on * t.soft(-r), .4)
+    number(t, x + .23, y + .78, .21, '05', PEARL_HI, on=on)
     b = (t.x < 0) * t.soft(-t.x - .02)
     for q in (-.55, .15, .85):                                            # the hangar doors in the flank
         d = rbox(t.y - q, t.x + .20, .42, .17, .04)
@@ -38,15 +36,15 @@ def deck(t):
         t.paint(BLUE_LO, t.soft(d) * t.soft(.010 - np.abs((((t.y - q) / .105) % 1) - .5) * .105) * b)
 
 
-m.put(h, art=livery(belt=.06, extra=deck, coatfn=lambda t: np.maximum(t.soft(t.y - 1.30), t.soft(.02 - np.abs(t.y - 1.20)))))
-m.eye((0, -1.42, 1.08), .285, pitch=20, lid=22, low=25, mood=11, hood=.62)
+m.put(h, art=livery(belt=.06, extra=deck, frames=(1.02,), coatfn=lambda t: np.maximum(t.soft(t.y - 1.30), t.soft(.02 - np.abs(t.y - 1.20)))))
+m.eye((0, -1.42, 1.08), .285, pitch=20, lid=10, low=16, mood=13, stern=True, hood=.62)
 
 # the tower on the right side
 T = -.57
 t1 = hull([(-.42, .10, 1.38, .13, .12), (-.05, .175, 1.40, .17, .12), (.45, .18, 1.44, .17, .12), (.86, .11, 1.50, .12, .1)], nose=.25, tail=.15, n=2.4, m=1.6, N=28, K=18, B=6, lip=.035)
 t2 = hull([(-.10, .07, 1.64, .10, .10), (.15, .12, 1.66, .13, .10), (.42, .115, 1.69, .12, .10), (.64, .06, 1.73, .07, .08)], nose=.3, tail=.18, n=2.2, m=1.7, N=24, K=16, B=6, lip=.03)
-m.put(t1.move(T), art=livery(win=(-.30, .74, .085, .030, .062), belt=.036, coatfn=lambda t: t.soft(t.y - .62 + t.x * .8)))
-m.put(t2.move(T), art=livery(win=(-.02, .56, .066, .026, .056), belt=.03, coatfn=lambda t: t.soft(t.x - .115)))
+m.put(t1.move(T), art=livery(win=(-.30, .74, .085, .030, .062), belt=.036, spine=(-.3, .8, .10, .10), coatfn=lambda t: t.soft(t.y - .62 + t.x * .8)))
+m.put(t2.move(T), art=livery(win=(-.02, .56, .066, .026, .056), belt=.03, spine=(-.06, .6, .07, .07)))
 m.bone('mast', (T, .30, 1.76), (T, .36, 2.1), 'ship')
 m.put(wing([(T, .28, 1.74), (T, .36, 1.98), (T, .50, 2.22)], [(.09, .09), (.05, .06), (.03, .03)], [.05, .04, .03], up=(1, 0, 0), tip=.06, N=18, K=9), 'mast', art=bladework(.5, tipcoat=.35))
 m.put(wing([(T - .20, .40, 2.03), (T, .38, 2.05), (T + .20, .40, 2.03)], [(.03, .03), (.05, .05), (.03, .03)], [.03, .035, .03], tip=0, N=16, K=8), 'mast', art=pearl)
@@ -65,6 +63,9 @@ m.put(base, art=shield_of)
 for x, z, r in ((.40, 1.30, .185), (-.40, 1.30, .185)):
     m.engine((x, 1.66, z), r, .52, seg=26)
 m.engine((0, 1.70, 1.24), .20, .52, seg=26)
+
+m.turret('gun', (.47, -.98, 1.29), .62)
+m.turret('gun2', (-.47, -.98, 1.29), .62)
 
 # two fighters: the yard's hull in the smallest size, swept wings, one engine
 F = {'fa': (-.21, -.42, 1.50), 'fb': (-.21, .16, 1.51)}
@@ -106,7 +107,7 @@ m.stance({'ship': dict(rot=(-3, 0, 0))})
 m.idle(116, 2.6, .05, {29: {'fa': dict(loc=(0, 0, .05)), 'fb': dict(loc=(0, 0, 0)), 'mast': (0, 0, 40)}, 58: {'fa': dict(loc=(0, 0, .0)), 'fb': dict(loc=(0, 0, .05)), 'mast': (0, 0, 0)}, 87: {'fa': dict(loc=(0, 0, .04)), 'mast': (0, 0, -40)}})
 Q = lambda x, y, z, rx, ry, rz: dict(loc=(x, y, z), rot=(rx, ry, rz))
 m.fly('attack', 96, {
-    10: {'ship': dict(rot=(-5, 9, -9), loc=(.05, .22, .08)), 'fa': Q(0, .05, .12, -6, 0, 0), 'fb': Q(0, .02, .02, 0, 0, 0)},
+    10: {'ship': dict(rot=(-5, 22, -14), loc=(.05, .22, .08)), 'fa': Q(0, .05, .12, -6, 0, 0), 'fb': Q(0, .02, .02, 0, 0, 0)},
     18: {'ship': dict(rot=(2, 0, 0), loc=(0, .02, .02)), 'fa': Q(.12, -1.2, .30, -8, 0, 0), 'fb': Q(0, .05, .14, -6, 0, 0)},
     27: {'ship': dict(rot=(0, 0, 0), loc=(0, .04, .02)), 'fa': Q(.80, -2.9, .25, 4, 24, -14), 'fb': Q(-.05, -1.7, .38, -6, -10, 0)},
     34: {'fa': Q(.62, -3.4, .10, 4, 0, -10), 'fb': Q(-.30, -3.2, .30, 6, -20, 12)},

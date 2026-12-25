@@ -3,6 +3,7 @@ import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from bird import *
+from bird import _Mirror
 from brush import _curve
 
 GOLD, UMBER = '#e2ae52', '#8a5a22'
@@ -16,6 +17,8 @@ m.rig(sp, [('hips', 0), ('chest', Z(.12, .8)), ('neck1', Z(-.01, 1.22)), ('head'
       tail=[(0, .30, .46), (0, .42, .30), (0, .54, .12)],
       wing=[(.17, .06, 1.22), (.44, .10, 1.22), (.76, .0, 1.22), (1.02, -.08, 1.22)],
       leg=[(.14, .06, .58), (.15, .13, .36), (.16, .0, .21)], jaw=[(0, -.24, 1.42), (0, -.33, 1.36)])
+m.settle, m.fine = True, False
+m.ready = {'open': 1, 'flap.L': 38, 'flap.R': 30, 'flap': 34, 'sweep': 16, 'twist': 30, 'cup': 20, 'pitch': 20, 'neck': -8, 'head': -12, 'headr': 9, 'z': -.07, 'fy.L': -.12, 'fy.R': .06, 'fan': 1.6}
 m.fold.update(R1=(9, -58, 40), R2=(0, 0, 38), R3=62, scale=.74, loc=(0, .08, .06))
 
 trunk = tube([(0, .38, .36), (0, .27, .52), (0, .14, .74), (0, .05, .98), (0, .0, 1.20), (0, -.02, 1.38)],
@@ -71,7 +74,7 @@ def coat_(t, s, a, g):
 brow = [tube([(q * .030, -.285, 1.585), (q * .105, -.275, 1.612), (q * .185, -.225, 1.655)], [.016, .024, .012], 10, 5) for q in (1, -1)]
 body = coat(sp, [(0, DEEP), (.5, '#2f86c8'), (.9, SKY), (1.4, '#3a90cc')], [(0, '#cfe2f0'), (.4, WHITE), (.8, WHITE), (1.3, '#f7ead2')], 94, size=.085,
             show=lambda s, a: np.where(a < 100, .25 + .75 * S(s, .3, .6), .10 + .55 * S(s, .55, .9)), after=coat_)
-m.trunk([trunk, skull, rim, dish, *brow], body, voxel=.017, tris=14000, blend=.07, smooth=4)
+m.trunk([trunk, skull, rim, dish, *brow], body, voxel=.017, tris=8000, blend=.07, smooth=4)
 
 # ---- beak: small, ivory, half hidden in the feathers of the face
 up = tube([(0, -.24, 1.475), (0, -.315, 1.455), (0, -.355, 1.40), (0, -.340, 1.335)], [(.040, .040), (.036, .040), (.024, .028), (.003, .003)], 14, 6, sharp=180)
@@ -83,7 +86,27 @@ m.eyes((.108, -.246, 1.535), .058, ax, eye_paint(('#20130c', '#4a2a18'), ax, pup
 
 # ---- wings: broad, soft, barred
 N, A = 14, 7
-w = Quills(N, *plan(N, A, .60, .24, .50, .80, last=72), thick=[(0, .05), (A, .038), (N, .016)], notch=[(0, .06), (A, .08), (N, .20)], camber=.12, arch=.03, power=4)
+w = Quills(N, *plan(N, A, .60, .24, .50, .80, last=72), thick=[(0, .05), (A, .038), (N, .016)], notch=[(0, .06), (A, .08), (N, .20)], camber=.12, arch=.03, power=4, cols=5, rows=9)
+
+
+def night(t, q, v, m_, T):
+    """The night over both wings: dark towards the hand, a full moon on the left, a crescent on the right, a few stars of different size."""
+    left = t.wx > 0
+    dark = S(q, 1.5, 6.5) * T * S(v, .02, .10)
+    t.paint(t.ramp(v, [(0, '#16386a'), (.5, '#0f2850'), (1, '#1c4d86')]), dark * .82 * S(q, 5.6, 7.4))
+    with _Mirror(t):
+        x, y = t.w[:, 0] - .17, t.w[:, 1] - .06
+        up = T * S(v, .02, .05)
+        d = np.hypot(x - .80, y - .20)
+        moon = t.soft(.125 - d, .006)
+        cut = np.where(left, 0, t.soft(.112 - np.hypot(x - .855, y - .175), .006))
+        t.light(.30, S(.30 - d, 0, .18) * up, '#6cc0ef')
+        t.paint(t.ramp(d, [(0, '#fff8e0'), (.125, '#f3dfa4')]), moon * (1 - cut) * up).raise_(.004, moon * (1 - cut) * up)
+        for a, b, r in ((.765, .165, .026), (.835, .235, .018), (.80, .125, .013)):
+            t.shade(.22, t.soft(r - np.hypot(x - a, y - b), .006) * moon * (1 - cut) * up, '#b8904a')
+        for a, b, r in ((1.02, .16, .020), (.62, .42, .015), (1.12, .34, .012), (.94, .46, .024), (.70, .02, .012), (1.20, .10, .015)):
+            k = np.abs(x - a) ** .6 + np.abs(y - b) ** .6                      # four-pointed
+            t.paint('#fff6dc', t.soft((r * 1.9) ** .6 - k, .02) * up)
 
 
 def barred(t, q, v, m_, T):
@@ -100,7 +123,7 @@ def pearls(t, q, v, m_, T):
 
 m.wings(w, 3.5, A, quill_paint(w, [(0, DEEP), (.45, '#5aa9de'), (1, '#8cc6ec')], [(0, WHITE), (.6, '#eef6fb'), (1, '#cfe2f0')], tip=('#3a7cb4', .86), bars=barred,
                                rows=[dict(end=[(0, .60), (N, .50)], c=[(0, DEEP), (1, SKY)], u=[(0, WHITE)]), dict(end=[(0, .38), (N, .30)], per=1.5, c=[(0, DEEP), (1, '#3f98d6')], u=[(0, '#fbf3e2')])],
-                               sign=(4.0, 5.0, 0), over=pearls, size=.062))
+                               sign=(4.0, 5.0, 0), over=lambda *k: (pearls(*k), night(*k)), size=.062))
 tl = Quills(6, [(0, -.075, 0), (6, .075, 0)], [(0, -13), (6, 13)], [(0, .34), (3, .37), (6, .34)], thick=.018, notch=.10, camber=.03, cols=6, rows=7)
 g = tl.sheet().use('hair').surface('smooth').brush(quill_paint(tl, [(0, DEEP), (1, '#8cc6ec')], [(0, WHITE), (1, '#dcecf7')], bars=lambda t, q, v, m_, T: t.paint(NAVY, t.stripes(v, .30, .3, soft=.015) * T * .6)))
 g.rot(-52).move(0, .29, .48)
@@ -145,9 +168,9 @@ m.act('attack', 75, {
 m.act('defend', 69, {'hug': {4: 0, 15: 1, 50: 1, 63: 0}, 'z': {14: -.12, 21: -.15, 50: -.12, 63: 0}, 'y': {14: .03, 20: .12, 27: .06, 50: .05, 63: 0}, 'pitch': {14: 6, 20: -4, 27: 3, 50: 3, 63: 0},
                      'neck': {15: 8, 50: 8, 63: 0}, 'head': {15: 6, 50: 6, 63: 0}, 'headr': {24: 0, 32: 12, 46: 12, 56: 0}}, guard=(15, 50))
 m.act('summon', 63, {
-    'z': {0: 1.4, 14: .85, 26: .28, 34: -.10, 44: .02, 54: 0}, 'y': {0: 1.4, 14: .6, 28: .05, 34: 0}, 'pitch': {0: 30, 12: 8, 26: -28, 35: 8, 46: 0}, 'neck': {24: 16, 36: 4, 50: 0}, 'head': {0: -24, 14: 0, 24: 14, 36: 0},
+    'z': {0: 1.4, 14: .85, 26: .28, 34: -.10, 44: .02, 54: 0}, 'y': {0: 1.4, 14: .6, 28: .05, 34: 0}, 'pitch': {0: 30, 12: 8, 26: -28, 35: 8, 46: 0}, 'neck': {24: 16, 36: 4, 50: 0}, 'head': {0: -24, 14: 0, 24: 14, 36: None},
     'headr': {40: 0, 47: 18, 57: 0}, 'open': {0: 1, 43: 1, 58: 0}, 'flap': {0: 12, 12: 10, 18: 50, 24: -14, 31: 48, 44: 52, 58: 0}, 'twist': {0: 0, 14: 14, 27: 40, 42: 26, 56: 0},
     'fan': {0: 1.6, 26: 2.3, 48: 1}, 'tail': {0: 44, 24: 30, 40: 0}, 'air': {0: 1, 25: 1, 32: 0}, 'tuck': {0: 1, 16: .6, 29: 0}, 'toes': {0: 40, 20: -25, 34: 0}})
 
 if __name__ == '__main__':
-    m.finish(ao=.35, ao_tint=NAVY, card=dict(clip='attack', frame=29, yaw=28, pitch=2, zoom=1.05), soft=1)
+    m.finish(ao=.35, ao_tint=NAVY, card=dict(clip='attack', frame=29, yaw=28, pitch=2, zoom=1.12), soft=1)

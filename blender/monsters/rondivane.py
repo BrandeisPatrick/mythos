@@ -3,6 +3,7 @@ import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from bird import *
+from bird import _Mirror
 
 RUSSET, BRICK = '#c8482c', '#7e2214'
 m = Bird('rondivane', 'Rondivane, Fork of the Wind', deck='Bird', attribute='WIND', type='Winged Beast', level=4, atk=1700, defense=1200, range='melee', reach=3.4,
@@ -17,7 +18,8 @@ m.rig(sp, [('hips', 0), ('chest', Z(.14, .81)), ('neck1', Z(-.20, 1.0)), ('head'
       wing=[(.13, -.08, 1.06), (.36, -.03, 1.06), (.62, -.12, 1.06), (.86, -.21, 1.06)],
       leg=[(.11, .06, .66), (.12, .14, .42), (.13, .00, .21)], jaw=[(0, -.56, 1.145), (0, -.74, 1.14)])
 m.fold.update(R1=(9, -14, 38), R2=(0, 0, 30), R3=66, scale=.6, loc=(0, .08, .02))
-m.ready = dict(open=1, flap=24, sweep=34, twist=12, cup=22)                    # wings swept back, ready to be gone
+m.settle, m.fine = True, False
+m.ready = {'open': 1, 'flap.L': 34, 'flap.R': 16, 'flap': 25, 'sweep': 30, 'twist': 14, 'cup': 20, 'pitch': 8, 'neck': -6, 'yaw': 8, 'roll': -7, 'heady': -8, 'z': -.05, 'fy.L': -.10, 'fy.R': .10}                    # wings swept back, ready to be gone
 m.lag = 1.8
 
 trunk = tube([(0, .70, .60), (0, .48, .67), (0, .20, .78), (0, -.06, .91), (0, -.24, 1.03), (0, -.36, 1.12)],
@@ -47,7 +49,7 @@ def coat_(t, s, a, g):
 
 body = coat(sp, [(0, DEEP), (.5, '#2f86c8'), (1.0, DEEP), (1.5, '#1c5fa0')], [(0, '#d6e9f6'), (.4, WHITE), (.8, WHITE), (1.4, '#fbe3cb')], curve([(0, 100), (.6, 102), (1.0, 98), (1.6, 100)]), size=.075,
             show=lambda s, a: .2 + .8 * S(s, .35, .65), after=coat_)
-m.trunk([trunk, skull, *brow], body, voxel=.018, tris=9000, blend=.08)
+m.trunk([trunk, skull, *brow], body, voxel=.018, tris=6500, blend=.08)
 
 # ---- beak: small, flat, wide at the gape
 up = tube([(0, -.60, 1.158), (0, -.70, 1.157), (0, -.80, 1.142), (0, -.835, 1.118)], [(.072, .036), (.050, .030), (.018, .018), (.003, .003)], 16, 6, sharp=180)
@@ -57,19 +59,31 @@ m.add(lo.use('bone').surface('smooth').brush(horn_paint([(0, '#e8b45a'), (.06, '
 ax = (.88, -.47, .06)
 m.eyes((.140, -.528, 1.197), .045, ax, eye_paint(('#4a2a18', '#7a4424'), ax, pupil=.42, wide=.64), flat=.7)
 
+def wind(t, q, v, m_, T):
+    """Three driven clouds that stream along the hand of the wing, each a round head with a long tail of wind."""
+    up = T * S(v, .02, .06)
+    for q0, v0, r in ((7.2, .56, .070), (9.6, .44, .058), (11.6, .66, .046)):
+        mq = t.w[:, 0] * 0 + 1
+        dx, dy = (q - q0) * .075, (v - v0) * .85
+        head = t.soft(r - np.hypot(dx, dy), .006)
+        tail = t.soft(r * .62 * np.clip(1 - (dy + .0) / .42, 0, 1) - np.abs(dx - .35 * r + .12 * np.sin(dy * 9) * r * 4), .008) * (dy > 0)
+        ring = t.soft(r * .20 - np.abs(np.hypot(dx - r * .18, dy + r * .1) - r * .45), .004)
+        t.paint('#dff1fc', tail * up * .85).paint(WHITE, head * up).paint('#5fb0e4', ring * head * up)
+
+
 # ---- wings: long narrow sickles; the hand is longer than the arm
 N, A = 14, 5
 b_, a_, l_ = plan(N, A, .50, .24, .36, 1.12, last=76, wrist=20, mid=52, end=1.0)
 l_ = [(0, .30), (3, .33), (5, .37), (8, .62), (11, .92), (13, 1.10), (14, 1.10)]
-w = Quills(N, b_, a_, l_, thick=[(0, .04), (A, .032), (N, .014)], notch=[(0, .08), (A, .10), (10, .12), (N, .10)], camber=.08, arch=.02, cols=6)
+w = Quills(N, b_, a_, l_, thick=[(0, .04), (A, .032), (N, .014)], notch=[(0, .08), (A, .10), (10, .12), (N, .10)], camber=.08, arch=.02, cols=5, rows=9)
 m.wings(w, 2.5, A, quill_paint(w, [(0, NAVY), (.5, '#1f62a2'), (1, '#10305a')], [(0, '#fbe9da'), (.3, '#dcecf7'), (.7, '#7fb0d6'), (1, '#3a6f9e')], tip=('#0e2a4e', .75),
                                rows=[dict(end=[(0, .62), (5, .55), (N, .28)], c=[(0, DEEP), (1, SKY)], u=[(0, WHITE)]), dict(end=[(0, .36), (5, .32), (N, .16)], per=1.5, c=[(0, NAVY), (1, '#3a92d4')], u=[(0, '#fbe3cb')])],
-                               sign=(3.0, 4.0, 0), size=.05))
+                               sign=(3.0, 4.0, 0), size=.05, over=wind))
 
 # ---- tail: the fork. Outer quills run out into streamers; each quill but the middle pair carries a white window
 F = 10
 tl = Quills(F, [(0, -.075, 0), (F, .075, 0)], [(0, -21), (3, -9), (5, 0), (7, 9), (F, 21)],
-            [(0, 1.34), (.75, 1.26), (1.3, .70), (2.2, .50), (4, .40), (5, .38), (6, .40), (7.8, .50), (8.7, .70), (9.25, 1.26), (F, 1.34)], thick=.012, notch=[(0, .04), (2, .12), (8, .12), (F, .04)], camber=.03, cols=7, rows=12)
+            [(0, 1.34), (.75, 1.26), (1.3, .70), (2.2, .50), (4, .40), (5, .38), (6, .40), (7.8, .50), (8.7, .70), (9.25, 1.26), (F, 1.34)], thick=.012, notch=[(0, .04), (2, .12), (8, .12), (F, .04)], camber=.03, cols=6, rows=9)
 
 
 def windows(t, q, v, m_, T):
@@ -97,14 +111,14 @@ m.add(gust(.72, 1.0, -30, 130, WHITE, .75).rot(0, 24, 0).move(0, -2.7, .55), 'fx
 m.add(gust(.80, 1.12, 40, 205, SKY, .7).rot(0, -20, 0).move(0, -2.75, .55), 'fx_cut2')
 
 m.tuckway = (0, .16, .20)
-m.act('idle', 80, {'heady': {14: 0, 20: 26, 34: 26, 40: -14, 54: -14, 62: 0}, 'headr': {40: 0, 46: 10, 54: 10, 62: 0}, 'flap': {58: 24, 64: 34, 70: 18, 76: 24}},
+m.act('idle', 80, {'heady': {14: 0, 20: 26, 34: 26, 40: -14, 54: -14, 62: 0}, 'headr': {40: 0, 46: 10, 54: 10, 62: 0}, 'flap.L': {58: None, 64: 46, 70: 26, 76: None}, 'flap.R': {58: None, 64: 28, 70: 10, 76: None}},
       loop=True, wave={'chest': (1.5, 2, 0), 'z': (.008, 2, .25), 'neck': (1.5, 2, .1), 'cup': (3, 1, 0), 'tail': (3, 2, .2), 'sweep': (2, 1, .3)})
 # up, over in a roll, through the target, and round home in a wide bend
 m.act('attack', 72, {
     'z': {5: -.08, 12: .65, 18: 1.05, 24: .55, 29: .06, 36: .45, 46: .95, 58: .30, 66: 0}, 'y': {5: .08, 12: .20, 18: -.30, 24: -1.35, 29: -2.45, 36: -2.65, 46: -1.3, 58: -.15, 66: 0},
     'x': {24: 0, 29: 0, 36: .75, 46: .85, 58: .1, 66: 0}, 'pitch': {5: 10, 12: -26, 18: -4, 24: 34, 29: 20, 36: -22, 46: -6, 56: -14, 66: 0}, 'roll': {14: 0, 20: -38, 26: 46, 31: 10, 38: 48, 48: 20, 58: 0},
     'yaw': {29: 0, 36: 34, 46: 24, 58: 0}, 'neck': {12: 8, 24: -14, 30: -10, 40: 0}, 'jaw': {24: 0, 28: 14, 33: 0},
-    'flap': {5: 40, 9: -34, 13: 52, 17: -20, 21: 34, 26: 6, 31: 10, 36: 46, 41: -28, 47: 42, 53: -18, 59: 44, 66: 24}, 'sweep': {8: 6, 18: 4, 25: 52, 30: 50, 36: 4, 54: 0, 66: 34}, 'cup': {10: 0, 60: 4, 68: 22}, 'twist': {10: 4, 28: 0, 46: 8, 58: 30, 68: 12},
+    'flap': {5: 40, 9: -34, 13: 52, 17: -20, 21: 34, 26: 6, 31: 10, 36: 46, 41: -28, 47: 42, 53: -18, 59: 44, 66: None}, 'sweep': {8: 6, 18: 4, 25: 52, 30: 50, 36: 4, 54: 0, 66: None}, 'cup': {10: 0, 60: 4, 68: None}, 'twist': {10: 4, 28: 0, 46: 8, 58: 30, 68: None},
     'fan': {12: 1.5, 24: .7, 30: .8, 38: 1.9, 56: 2, 66: 1}, 'tail': {12: 14, 24: -4, 38: 18, 56: 26, 66: 0}, 'taily': {24: 0, 30: 12, 38: -16, 50: 0},
     'air': {5: 0, 8: 1, 59: 1, 65: 0}, 'tuck': {7: 0, 14: 1, 50: 1, 62: 0}, 'toes': {8: 0, 14: 45, 54: 40, 63: 0}},
     fx=[dict(bone='fx_cut1', start=26, peak=31, hold=33, end=42), dict(bone='fx_cut2', start=28, peak=34, hold=36, end=46)], hit=29)
@@ -113,7 +127,7 @@ m.act('defend', 63, {'hug': {4: 0, 13: 1, 46: 1, 58: 0}, 'z': {12: -.07, 20: -.0
 m.act('summon', 60, {
     'z': {0: 1.5, 12: .7, 22: .75, 32: .12, 38: -.08, 48: 0}, 'y': {0: 1.7, 12: -.1, 22: -.25, 32: .02, 38: 0}, 'x': {0: -.9, 12: .3, 24: .15, 34: 0}, 'roll': {0: -30, 10: 34, 20: 0}, 'yaw': {0: 20, 10: 20, 22: 0},
     'pitch': {0: 24, 12: -6, 24: -34, 32: -30, 40: 6, 50: 0}, 'neck': {24: 20, 36: 6, 46: -8, 56: 0}, 'head': {24: 16, 36: 0}, 'jaw': {40: 0, 45: 14, 51: 0},
-    'flap': {0: 10, 8: 6, 14: 50, 19: -30, 24: 54, 29: -14, 34: 50, 44: 56, 56: 24}, 'sweep': {0: 46, 9: 40, 16: 2, 44: 4, 56: 34}, 'twist': {0: 0, 14: 12, 28: 36, 42: 14, 56: 12}, 'cup': {0: 0, 44: 0, 56: 22},
+    'flap': {0: 10, 8: 6, 14: 50, 19: -30, 24: 54, 29: -14, 34: 50, 44: 56, 56: None}, 'sweep': {0: 46, 9: 40, 16: 2, 44: 4, 56: None}, 'twist': {0: 0, 14: 12, 28: 36, 42: 14, 56: None}, 'cup': {0: 0, 44: 0, 56: None},
     'fan': {0: .7, 14: 1.4, 28: 2.1, 44: 1.5, 56: 1}, 'tail': {0: 0, 24: 30, 40: -8, 52: 0}, 'air': {0: 1, 30: 1, 36: 0}, 'tuck': {0: 1, 20: .8, 34: 0}, 'toes': {0: 40, 26: -15, 38: 0}})
 
 if __name__ == '__main__':
