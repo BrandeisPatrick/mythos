@@ -2,6 +2,7 @@
 Run after building monsters: node tools/web.mjs && node tools/measure.mjs && /opt/blender-venv/bin/python tools/pack.py   (pack.py faces: only the small pictures of the start page;
 pack.py <slug> ...: new pictures only for these and for those without one, which takes seconds)"""
 import json
+import math
 import os
 import sys
 from pathlib import Path
@@ -58,6 +59,25 @@ def near(im, slug):
     return [round(z, 2), round(min(1 - 0.5 / z, max(0.5 / z, mid)), 3)]
 
 
+def side(im, c):
+    """On which side of the bow the stones of a great monster leave its head free: -1, 1, or 0 when the middle is free enough. The same geometry as figure() and stones() in viewer/print.js."""
+    if c['level'] < 7 and not c.get('extra'): return 0
+    l, b, r, t = -2.62, -1.2, 2.62, 3.36; w0, y1, bow, rad, off = 2.5, 2.98, .7, .18, .1
+    far, at = c.get('near') or (1, .5); z = 1 + (min(1.18, far) - 1) * .6; s = min((r - l) / im.width, (t - b - .06) / im.height) * z; w, h = im.width * s, im.height * s; over = max(0, (w - (r - l)) / 2)
+    x = (l + r) / 2 + (min(over, max(-over, (.5 - at) * w)) if w > r - l else 0); low = t - h - .02 if h > t - b else b - .02; A = im.getchannel('A'); R = (w0 * w0 + bow * bow) / (2 * bow) + off
+    def hidden(k):
+        q = rad * (.8 if k else 1); step, pos, a = q * 2.08 / R, [], 0
+        for i in range(c['level']):
+            if i in (4, 6): a += step * .42
+            pos.append(a); a += step
+        slide = k * max(0, math.asin((w0 - q * 1.2) / R) - pos[-1] / 2); n = 0
+        for a in pos:
+            v = a - pos[-1] / 2 + slide; px, py = R * math.sin(v), y1 - (R - off) + R * math.cos(v); i, j = int((px - x + w / 2) / s), int((low + h - py) / s); n += 0 <= i < im.width and 0 <= j < im.height and A.getpixel((i, j)) > 128
+        return n
+    m, a, b = hidden(0), hidden(-1), hidden(1)
+    return 0 if m <= 1 or m <= min(a, b) + 1 else 1 if b <= a else -1
+
+
 NEAR = dict(shagrune=(1.08, .46), threscia=(1.0, .5), serrath=(1.08, .46), malleor=(1.05, .48), rhincora=(1.05, .48), gobrilith=(1.2, .42), hangarde=(1.08, .46), bitorvane=(1.08, .46), strophane=(1.12, .45), sellaphyr=(1.05, .48), halcyra=(1.3, .64), gridrhino=(1.35, .42), pterastorm=(1.4, .47), hiscorion=(1.3, .45), inkit=(1.25, .55), pistonne=(1.18, .6), boilerheart=(1.45, .56), shenlao=(1.4, .6), cindermaw=(1.6, .57), scorvane=(1.4, .4))  # where the reckoning misses the head
 for d in sorted(p for p in root.iterdir() if p.is_dir() and not p.name.startswith('_')):
     f = d / f'{d.name}.json'
@@ -78,7 +98,9 @@ for d in sorted(p for p in root.iterdir() if p.is_dir() and not p.name.startswit
         im.save(d / f'{d.name}_card.webp', quality=88)
         c['card'] = f'{d.name}_card.webp'
         if near(im, d.name): c['near'] = near(im, d.name)
-    if (d / f'{d.name}_card.webp').exists(): c['halo'] = halo(Image.open(d / f'{d.name}_card.webp'))
+    if (d / f'{d.name}_card.webp').exists():
+        im = Image.open(d / f'{d.name}_card.webp').convert('RGBA'); c['halo'] = halo(im)
+        if side(im, c): c['side'] = side(im, c)
     if (d / f'{d.name}_web.glb').exists():
         c['web'] = f'{d.name}_web.glb'
     if d.name in look: c['look'] = {k: v for k, v in look[d.name].items() if k != 'id'}  # tools/measure.mjs

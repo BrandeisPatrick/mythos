@@ -22,11 +22,11 @@ export function facts(x) {
   return { kind, name: x.name, sign: kind, line: LINE[x.kind === 'make' ? 'make' : kind], deck: own ? x.deck : '', crest: x.deck, no: own ? `${x.deck.slice(0, 3).toUpperCase()} ${{ field: '021', sign: '022', way: '023', make: '024' }[x.kind]}` : `SPL ${String(SPELL.indexOf(x.kind) + 1).padStart(3, '0')}`, stamp: kind === 'way' || kind === 'sign' ? 'boss' : kind === 'field' ? 'medium' : 'small', gilt: false, text: x.text ?? '' };
 }
 
-// The stones of the level follow the bow of the window: four plain ones, then golden ones in pairs. Every group of gold costs a tribute. -> [x, y, radius, gold]
-export function stones(level, kind, small) {
-  const b = place(kind, small), [r, off] = b.level, [x0, , x1, y1] = b.win, w = (x1 - x0) / 2, R = (w * w + BOW * BOW) / (2 * BOW), far = R + off, step = (r * 2.08) / far, at = []; let t = 0;
+// The stones of the level follow the bow of the window: four plain ones, then golden ones in pairs. Every group of gold costs a tribute. side: a great monster's head needs the middle, so they are smaller and slide to the left (-1) or the right (1), as tools/pack.py found in its picture. -> [x, y, radius, gold]
+export function stones(level, kind, small, side = 0) {
+  const b = place(kind, small), r = b.level[0] * (side ? 0.8 : 1), off = b.level[1], [x0, , x1, y1] = b.win, w = (x1 - x0) / 2, R = (w * w + BOW * BOW) / (2 * BOW), far = R + off, step = (r * 2.08) / far, at = []; let t = 0;
   for (let i = 0; i < level; i++) { if (i === 4 || i === 6) t += step * 0.42; at.push(t); t += step; }
-  return at.map((a, i) => { const q = a - at.at(-1) / 2; return [(x0 + x1) / 2 + far * Math.sin(q), y1 - R + far * Math.cos(q), r, i > 3]; });
+  const slide = side * Math.max(0, Math.asin((w - r * 1.2) / far) - at.at(-1) / 2); return at.map((a, i) => { const q = a - at.at(-1) / 2 + slide; return [(x0 + x1) / 2 + far * Math.sin(q), y1 - R + far * Math.cos(q), r, i > 3]; });
 }
 export const cell = (name) => { const i = CELL.indexOf(name); return [i % GRID[0], Math.floor(i / GRID[0])]; };
 
@@ -48,8 +48,8 @@ export function runs(text) { const m = text.match(/^((?:When|Once|While|If|Inste
 // How large the name and the sentence may be, in units of the card.
 export const nameSize = (name, kind, small) => { const b = place(kind, small).name, wide = b[2] - b[0], two = small && name.length > 13; return two ? Math.min(0.46, (wide * 1.75) / Math.max(...split(name).map((q) => q.length))) : Math.min(small ? 0.66 : 0.52, (wide * 1.66) / name.length); };
 export const split = (name) => { if (name.length <= 13) return [name]; const w = name.split(' '); let best = [name], d = 99; for (let i = 1; i < w.length; i++) { const l = [w.slice(0, i).join(' '), w.slice(i).join(' ')], m = Math.max(...l.map((q) => q.length)); if (m < d) { d = m; best = l; } } return best; };
-export const textSize = (text, kind) => { const b = textBox(kind); return fit(text, b[2] - b[0] - 0.5, b[3] - b[1] - 0.32, beast(kind) ? 0.37 : 0.41); };
-export const fineSize = (text, kind) => { const b = lower(kind).fine; return fit(text, b[2] - b[0], b[3] - b[1], beast(kind) ? 0.31 : 0.28); };
+export const textSize = (text, kind) => { const b = textBox(kind); return fit(text, b[2] - b[0] - 0.5, b[3] - b[1] - 0.32, beast(kind) ? 0.33 : 0.37); };
+export const fineSize = (text, kind) => { const b = lower(kind).fine; return fit(text, b[2] - b[0], beast(kind) ? 0.68 : b[3] - b[1], beast(kind) ? 0.29 : 0.28); }; // under a monster two lines at most
 const fit = (text, w, h, f) => { while (f > 0.16 && Math.ceil((text.length * 0.43 * f * 1.07) / w) * 1.1 * f > h) f -= 0.005; return f; };
 
 // The same places as a style sheet: percent of the card for every part, twice, for reading and for the hand.
@@ -65,6 +65,7 @@ function rules(small) {
     if (small) { const o = lower(k); add(box(o.word), `.card.${k} .brief`); add(box(o.fine), `.card.${k} .fine`); if (!beast(k)) add(box([-1.9, rule(k) - 0.05, 1.9, rule(k) + 0.05]), `.card.${k} .rule`); }
   }
   for (let n = 1; n < 10; n++) stones(n, 'effect', small).forEach((s, i) => add(round(s), `.card.lv${n} .st${i}`));
+  for (const side of [-1, 1]) for (let n = 5; n < 10; n++) stones(n, 'boss', small, side).forEach((s, i) => add(round(s), `.card.lv${n}.side${side} .st${i}`));
   return [...by].map(([css, l]) => `${l.join()}{${css}}`).join('\n');
 }
 export function dress() { // once for the page

@@ -38,7 +38,7 @@ SIGN = dict(  # in a box of 100
     equip='M50 2 L61 16 L58 62 L42 62 L39 16 Z M22 62 L78 62 L78 72 L22 72 Z M44 72 L56 72 L56 92 L50 98 L44 92 Z',
     way='M50 3 L80 50 L50 97 L20 50 Z M50 22 L32 50 L50 78 L68 50 Z M44 40 L56 40 L56 60 L44 60 Z')
 CELL = ['FIRE', 'WATER', 'WIND', 'EARTH', 'LIGHT', 'DARK', 'THUNDER', 'spell', 'trap', 'field', 'equip', 'sign', 'way', 'stone', 'gold', 'mark', 'small', 'medium', 'boss', 'fused']
-TINT = dict(FIRE='#b83312', WATER='#155d9f', WIND='#2b7a3c', EARTH='#744518', LIGHT='#c98608', DARK='#5a36a0', THUNDER='#3a4bb8', spell='#1f7d70', trap='#96283f', field='#64752e', equip='#a0602c', sign='#c9b48a', way='#23262f')
+TINT = dict(FIRE='#b83312', WATER='#155d9f', WIND='#2b7a3c', EARTH='#744518', LIGHT='#c98608', DARK='#5a36a0', THUNDER='#3a4bb8', spell='#1f7d70', trap='#96283f', field='#64752e', equip='#a0602c', sign='#8f6018', way='#23262f')
 COLS, ROWS = 5, 4
 
 def signs():
@@ -219,7 +219,7 @@ SILVER, GOLD = '#ccd4e4', '#ecc06a'
 INK = dict(  # the printed field and its fine lines, the hollows, the dark plate, the metal, the name
     plain=('#cbc1ac', '#e6dfce', '#8a7f69', '#4a4437', '#dcd9d2', '#2a2620'), effect=('#26335f', '#53659f', '#161e3d', '#151c3a', SILVER, '#ffffff'), boss=('#26335f', '#6474ae', '#161e3d', '#151c3a', GOLD, '#ffdf94'),
     fused=('#d6a544', '#fbe7b0', '#7a5218', '#3f290c', '#f6d486', '#ffe2a0'), spell=('#1b685d', '#46998b', '#0e3f39', '#0e3f39', '#cfe4dc', '#ffffff'), trap=('#7d2037', '#ad5066', '#47101e', '#47101e', '#e6c9cd', '#ffffff'),
-    field=('#5c6a2c', '#8f9e55', '#343d15', '#343d15', '#e0dfb8', '#ffffff'), equip=('#8a5a34', '#bb8a60', '#4d2e17', '#4d2e17', '#e8d3bd', '#ffffff'), sign=('#ece5d6', '#ffffff', '#a58a55', '#4a3c1f', GOLD, '#4a3408'), way=('#23262f', '#4c515f', '#111319', '#15171d', GOLD, '#ffdf94'),
+    field=('#5c6a2c', '#8f9e55', '#343d15', '#343d15', '#e0dfb8', '#ffffff'), equip=('#8a5a34', '#bb8a60', '#4d2e17', '#4d2e17', '#e8d3bd', '#ffffff'), sign=('#e0d2b0', '#fff8e4', '#a58a55', '#4a3c1f', GOLD, '#4a3408'), way=('#23262f', '#4c515f', '#111319', '#15171d', GOLD, '#ffdf94'),
     back=('#1c2669', '#4253ae', '#10174a', '#27348c', GOLD, '#ffffff'))
 def noise(h, w, seed, layers):
     r = np.random.default_rng(seed); s = np.zeros((h, w), np.float32)
@@ -232,7 +232,9 @@ def ink(o, kind, small):
     n = 76 if small else 132; r = np.hypot(x, y - cy); ray = np.clip(1.5 - np.abs(np.sin(np.arctan2(y - cy, x) * n / 2)) * r / (n / 2) / (.021 if small else .013), 0, 1)  # engraved light, from the middle of the picture outwards
     fibre, cloud = noise(h, w, 1, ((3, .6), (9, .4), (60, .4), (200, .5))), noise(h, w, 2, ((3, 1.), (7, .6))); C = np.zeros((h, w, 3), np.float32); one = np.ones((h, w, 1), np.float32)
     def put(k, col): nonlocal C; C = C + I[..., IDS.index(k)][..., None] * col
-    put('stock', hx('#f4efe4') * (1 + .012 * fibre[..., None])); f = hx(field) * (1 + .035 * cloud[..., None]); put('field', f + (hx(fine) - f) * (ray * (.5 if kind != 'fused' else .35))[..., None]); put('deep', hx(deep) * one); put('plate', hx(plate) * (1 + .03 * cloud[..., None])); put('paper', hx('#f4edde') * (1 + .014 * fibre[..., None]))
+    lift = I[..., 0] * np.clip((W / 2 - .05 - np.abs(x)) / .03, 0, 1) * np.clip((H / 2 - .05 - np.abs(y)) / .03, 0, 1) * .85  # no smudge of a shadow on the white border
+    if kind in BEAST: lift = np.maximum(lift, I[..., 1] * np.clip((b['nums'][1] - y) / .04, 0, 1) * .5)  # nor on the small print
+    shade = shade + lift * np.clip(1 - shade, 0, 1); put('stock', hx('#f4efe4') * (1 + .012 * fibre[..., None])); f = hx(field) * (1 + .035 * cloud[..., None]); put('field', f + (hx(fine) - f) * (ray * (.5 if kind != 'fused' else .35))[..., None]); put('deep', hx(deep) * one); put('plate', hx(plate) * (1 + .03 * cloud[..., None])); put('paper', hx('#f4edde') * (1 + .014 * fibre[..., None]))
     C = C * shade[..., None] ** 1.1
     sheen = .5 + .5 * np.sin((x * .7 + y) * .9 + 1.2); M = hx(metal); C += I[..., 5:6] * (M * (.5 + .34 * sheen[..., None]) + np.clip(gloss - .25, 0, 1.6)[..., None] * M * .55) * np.clip(shade, .45, 1.2)[..., None]
     C += np.clip(gloss * .5, 0, .3)[..., None] * (I[..., 1:3].sum(-1) + I[..., 6])[..., None]
