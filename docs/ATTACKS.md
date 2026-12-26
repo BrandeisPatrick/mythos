@@ -35,6 +35,17 @@ Done with the next build of these decks, as it needs new files: smoke of the Tro
 - **alcyrix** Lower climb, beak forward at 1.2 m on him, rings short; flies level and never lies on its belly.
 - **pavorion** The wheel tilted to the eye; seven to nine eyes, 2.5 times as large, leave the feathers one after another; the crest shakes.
 
+## Second look
+
+### Puppet
+Filmed against small, huge, nobody and on a crowded table. Before → after the repair.
+- **gantodile** 6 → 8: rolled over alone while the prey stood; now it goes round with the jaws (great ones are only held).
+- **matronyx** 6 → 8: the doors slammed in front of him; now he is between them.
+- **springald** 7: reads by its violet arc; the box itself stays small and dark on the table.
+- **umbrelace** 7: folding like an umbrella is hard to see from the table, the needles and threads tell it.
+- **kernelith** 8: hauled up, light runs out, falls on him. Nothing changed.
+- **maestrigon** 7 → 8: pulled, and he fell away; now the strings jerk him towards the hands.
+
 ## Already right
 
 kickstar, trileon, krullor, clepsamir, rotorix, pinxel, tetranyx, papyrath, khepharon, verdorm, springald, cheddar, burger.
