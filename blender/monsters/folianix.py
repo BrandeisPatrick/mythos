@@ -152,11 +152,8 @@ for i, x in enumerate((0, .52, -.52)):                                      # th
 HIT = 40
 C_ = HB + A(0, -.9, -.2)
 LV = [fx_leaf(m, f'fx_leaf{i}', C_, .36, 1.4) for i in range(7)]
-END = A(0, -6.2, 1.5)
-fx_star(m, 'fx_star', END, A(0, .8, .5), 1.7, .9)
-fx_star(m, 'fx_star2', END + A(0, .2, .1), A(0, .8, .5), 1.0, .8)
-fx_ring(m, 'fx_ring', END * [1, 1, 0] + UP * .05, UP, 1.7, .28, (A2, D2), .75)
-fx_mist(m, 'fx_burst', END, 1.3, 9, 4, (D0, D2, D3), .8, .5)
+END = A(0, -6.1, 1.35)
+ST_ = [fx_star3(m, f'fx_shoot{i}', (0, 0, 0), .34, 1.15) for i in range(7)]
 fx_ring(m, 'fx_sky0', (0, OY, 1.5), A(0, -1, .1), 1.9, .12, (A2, D2), .7)
 fx_star(m, 'fx_ward', A(0, -1.75, 1.7), A(0, -1, .15), 1.5, .75)
 fx_ring(m, 'fx_pool', (0, OY, .33), UP, 1.95, .24, (A2, D2), .7)
@@ -172,16 +169,17 @@ def P_(k=.92, up=0, sw=0, lean=0, neck=0, head=0, jaw=0, rise=0, y=0, turn_=0):
 m.stance(P_(1.0, 15))
 SOFT = w.soft(.30, .7, 1.6) + [dict(bones=c, w=.36, gain=.8, amp=4, phase=i * 1.1, most=40) for i, c in enumerate(T_)]
 m.move('idle', 96, {0: P_(1.0, 15), 48: P_(1.06, 21, 0, -3, 2, 2, rise=.04), 96: P_(1.0, 15)}, None, SOFT, loop=True, step=3)
-K = {0: P_(), 14: P_(.42, -4, -20, 14, 12, 4, rise=-.12), 26: P_(1.22, 26, 14, -14, -10, 10, rise=.16, y=.10), 33: P_(1.26, 30, 18, -16, -12, 12, rise=.18, y=.12), 38: P_(.95, 0, -62, 20, 10, -22, 26, rise=.05, y=-.10),
-     50: P_(.92, -2, -54, 17, 8, -18, 20, rise=.04, y=-.10), 62: P_(.80, 0, -10, 2), 78: P_()}
-for i, n in enumerate(LV):
-    b = 2 * pi * i / 7; o = A(1.15 * cos(b), .1, .95 * sin(b)); st = 33 + i % 4
-    show(K, n, (st, .3, (0, .4, 0), (0, 0, 0)), (st + 2, 1.1, tuple(o + A(0, -.9, 0)), (0, 40 * i, 0)), (HIT + i % 4 - 1, 1.2, tuple(o * .4 + A(0, -4.5, -.9)), (14, 40 * i + 200, 0)), (HIT + 1 + i % 4, 0, tuple(A(0, -4.8, -.9)), (14, 40 * i + 240, 0)))
-show(K, 'fx_star', (HIT, .2, (0, 0, 0), (0, 0, 0)), (HIT + 7, 1.0, (0, 0, 0), (0, 22, 0)), (HIT + 15, 1.08, (0, 0, 0), (0, 45, 0)), (HIT + 20, 0, (0, 0, 0), (0, 60, 0)))
-show(K, 'fx_star2', (HIT + 3, .2, (0, 0, 0), (0, 0, 0)), (HIT + 9, 1.0, (0, 0, 0), (0, -30, 0)), (HIT + 14, 1.1, (0, 0, 0), (0, -50, 0)), (HIT + 18, 0, (0, 0, 0), (0, -65, 0)))
-show(K, 'fx_burst', (HIT, .3), (HIT + 7, 1.0), (HIT + 16, 1.1), (HIT + 21, 0)); show(K, 'fx_ring', (HIT + 1, .2), (HIT + 9, 1.05), (HIT + 14, 1.2), (HIT + 17, 0))
-show(K, 'fx_sky0', (22, .3), (29, 1.0), (33, 1.1), (37, 0))
-m.move('attack', 78, K, None, SOFT, hit=HIT)
+# the stars of the atlas light up and rise with the bird; one beat from above sends them down
+K = {0: P_(), 11: P_(.55, -14, -14, 14, 12, 4, rise=-.14), 15: P_(1.16, 30, 8, -4, 0, 4, rise=.10), 19: P_(1.10, -34, 4, 8, 4, 0, rise=.62, y=.02), 23: P_(1.18, 34, 10, -6, -4, 6, rise=.80, y=.06), 27: P_(1.12, -30, 6, 4, 0, 0, rise=1.16, y=.08), 31: P_(1.26, 36, 16, -14, -10, 12, rise=1.26, y=.14), 34: P_(1.30, 42, 20, -18, -12, 14, rise=1.30, y=.18),
+     37: P_(1.16, -10, -34, 12, 8, -14, 20, rise=1.24, y=-.06), HIT: P_(1.06, -40, -48, 24, 12, -24, 28, rise=1.16, y=-.22), 44: P_(1.06, -44, -46, 24, 12, -24, 24, rise=1.10, y=-.24), 50: P_(1.24, 6, 4, 6, 2, -4, 4, rise=.98, y=-.12), 57: P_(1.26, 12, 8, 0, 0, 0, rise=.56, y=-.02), 64: P_(1.16, 22, 8, -6, 0, 2, rise=.10), 70: P_(.90, -2, 0, 5, 3, 0, rise=-.05), 78: P_()}
+for i, n in enumerate(ST_):
+    q = i - 3; order = (3, 1, 5, 2, 4, 0, 6).index(i); on, go, hit_ = 12 + order, 33 + order * 2, HIT + 2 * order; a0 = pi / 2 - q * .46
+    p0, p1, p2 = A(.36 * q, OY - .2 - .24 * (i % 2), .34), A(1.55 * cos(a0), -.35, 2.30 + 1.05 * sin(a0)), END + A((0, .5, -.45, .3, -.2, .55, -.6)[order], .10 * (order % 3), (0, .25, -.2, -.4, .4, .05, .2)[order])
+    pos = lambda f, p0=p0, p1=p1, p2=p2, on=on, go=go, h=hit_: p0 + (p1 - p0) * smoothstep(f, on, 28) if f < go else p1 + (p2 - p1) * min(1, ((f - go) / (h - go)) ** 1.15)
+    d_ = p2 - p1; el, yw = math.degrees(math.atan2(-d_[2], np.hypot(d_[0], d_[1]))), math.degrees(math.atan2(d_[0], -d_[1]))
+    turn_ = lambda f, el=el, yw=yw, go=go: (-86 + (el + 86) * float(smoothstep(f, 26, go)), 0, yw * float(smoothstep(f, 26, go)))
+    way(K, n, on, hit_ + 4, pos, lambda f, on=on, h=hit_: min(1, .15 + (f - on) * .14) if f < h else (1.35, 1.6, 1.3, .8, .05)[f - h], turn_)
+m.move('attack', 78, K, None, SOFT, step=1, hit=HIT)
 SH = lambda r=0: P_(.98, -6, -112, 16 + r, 24, 12, rise=-.18 - r * .005, y=.05 + r * .01)
 K = {0: P_(), 6: P_(1.1, 10, 8, -4), 14: SH(), 27: SH(), 31: SH(8), 39: SH(), 48: SH(), 70: P_()}
 show(K, 'fx_ward', (11, .3, (0, .3, 0)), (17, 1.0), (28, .97), (32, 1.08), (39, 1.0), (48, 1.0), (56, 0)); show(K, 'fx_pool', (9, .3), (17, 1.0), (48, 1.04), (58, 0))

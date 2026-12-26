@@ -13,8 +13,8 @@
   "lore": "Every soul may be borrowed for one lifetime. He writes the reminders by hand, in very small letters, and he delivers them himself.",
   "model": "foliander.glb",
   "art": "foliander_art.png",
-  "tris": 21138,
-  "bones": 53,
+  "tris": 20214,
+  "bones": 55,
   "size": [
     2.34,
     1.14,

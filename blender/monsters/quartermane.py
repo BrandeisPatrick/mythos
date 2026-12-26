@@ -41,6 +41,7 @@ for i in range(N):
     a = math.radians(14 + 152 * i / (N - 1)); k = math.sin(a) ** .7
     u, L = A(math.cos(a), 0, math.sin(a)), 1.02 + .72 * k
     v = A(-math.sin(a), 0, math.cos(a)); o = A(0, 1.42, .92)
+    c.bone(f'fan{i}', c.at(*o), c.at(*(o + u * .5)), 'hips')                       # each blade turns on the common root, like a hand
     P = lambda r, side: tuple(o + u * r * L + A(0, .06 + .52 * r ** 1.6, 0) + v * side)
     le, te = [P(r, -w_) for r, w_ in WIDE], [P(r + (.0 if r < 1 else .05), w_) for r, w_ in WIDE]
 
@@ -51,17 +52,31 @@ for i in range(N):
             for q in (-.45, 0, .45):
                 seam(t, t.soft(.030 - np.hypot(s_ - q * (half - .09), (r - y_ - .06) * L)), -.012)
         t.paint('#02050a', t.soft(.064 - d) * t.soft(r - .20)); t.paint(ICE, t.band(d, .038, .030) * t.soft(r - .20)); t.paint(ICE1, t.band(d, .038, .011) * t.soft(r - .20))
-    c.put(sheet(le, te, [.07, .07, .065, .055, .04], 16), 'hips', paint=brake)
+    c.put(sheet(le, te, [.07, .07, .065, .055, .04], 16), f'fan{i}', paint=brake)
 c.put(lathe([(0, -.10), (.34, -.10), (.40, .0), (.34, .14), (0, .14)], 28, 1, 40).rot(x=-90).move(0, 1.52, .92).use('metal'), 'hips', paint=lambda t: (coat(t, IRON), t.paint(ICE, t.band(np.hypot(t.x, t.z - .92), .30, .022))))
 c.bell('m', (.26, 1.88, .76), .26, L=.46, flame=1.3, both=True)
 c.fx_set(-3.9, R=.30, dust=6)
 c.stance({})
 c.keep = dict(r=4)
 c.drive('idle', 90, {0: {}, 22: dict(z=.04, r=-2, p=.8), 45: dict(z=-.02, r=2, p=-.6), 68: dict(z=.04, r=3)}, loop=True, shake=.004)
-H = 40
+H = 40                                                                          # he rears up on his hind rings, the whole bonnet comes down on him, and the brake flies open
+
+
+def fan(K, steps):
+    """{frame: how far the hand is open}: 1 as it stands at rest, .3 a closed hand (one blade behind the other), 1.15 wide."""
+    f = sorted(steps); k = pchip(f, [steps[i] for i in f])
+    for j in range(f[0], f[-1] + 1):
+        w_ = float(k(j)); ax = A(*(c.Rot @ A(0, 1, 0)))
+        for i in range(N):
+            a = (76 - 38 * i) * (1 - w_); q = Quaternion(Vector(ax), -math.radians(a))
+            K.setdefault(j, {})[f'fan{i}'] = dict(rot=tuple(math.degrees(v) for v in q.to_euler('XYZ')), loc=tuple(ax * .085 * (i - 2) * min(1, max(0, 1 - w_) * 1.6)))
+
+
 K = {}
-c.gust(K, 12, c.jets, 2.5, 26); c.burn(K, 14, None, 16, 1.4); c.blow(K, H, 1.1)
-c.drive('attack', 76, {12: dict(y=.45, p=-3, z=-.05), 20: dict(y=.60, p=3, z=.0), 26: dict(y=.25, p=17, z=.18), 33: dict(y=-.85, p=14, z=.15, r=6), H: dict(y=-1.95, p=-6, z=.0, r=-4), H + 5: dict(y=-2.05, p=-2), H + 15: dict(y=-1.8, p=4, z=.08, r=2), 67: dict(y=-.1, p=0)}, K, hit=H)
+c.gust(K, 12, c.jets, 2.5, 26)
+fan(K, {0: 1, 8: .95, 20: .34, 33: .30, H: .55, H + 4: 1.17, H + 12: 1.12, H + 26: 1, 76: 1})
+c.graze(K, H + 1, (0, -5.1, .9), (0, -1, -.05), 1.7, spread=.65)
+c.drive('attack', 76, {10: dict(y=.40, p=-3, z=-.04), 18: dict(y=.65, p=4, z=.0), 27: dict(y=.35, p=27, z=.10), 33: dict(y=-.55, p=33, z=.16), 37: dict(y=-1.45, p=24, z=.12), H: dict(y=-1.95, p=9, z=.05), H + 3: dict(y=-2.30, p=-5, z=.02), H + 6: dict(y=-2.20, p=-3, z=.0), H + 12: dict(y=-1.35, p=8, z=.10), H + 19: dict(y=-.75, p=-1, z=.02), 70: dict(y=-.04, p=0)}, K, hit=H, step=1)
 K = {}
 c.screen(K, 11, 26)
 c.drive('defend', 64, {8: dict(z=.04), 18: dict(yaw=148, y=-.5, r=-10, z=.10), 24: dict(yaw=160, y=-.6, r=0), 44: dict(yaw=158, y=-.6, z=.08), 56: dict(yaw=350, y=0, r=8, z=.04), 64: dict(yaw=360)}, K, guard=(17, 46))

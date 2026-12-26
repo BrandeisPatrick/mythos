@@ -86,9 +86,8 @@ m.add(C1.paint('#ffffff').use('bone').surface('smooth').brush(claw).tile('lacque
 m.add(C2.paint('#ffffff').use('bone').surface('smooth').brush(claw).tile('lacquer', plain=True), 'thumb.L', mirror=True)
 
 # ---------------------------------------------------------------- effects
-for i in range(3):
+for i in range(2):
     fxbone(m, f'fx_wave{i}'); m.add(sandring(.60 + .20 * i, .45, .24, 40, i).move(0, 0, .5), f'fx_wave{i}')
-fxbone(m, 'fx_arc'); m.add(crescent(1.15, -66, 60, .26, ('#fff2c0', '#ffc34a', '#d2762a'), 36, .85).move(0, 0, .5), 'fx_arc')
 fxbone(m, 'fx_sun'); m.add(sunring(.75, .15).move(0, 0, .5), 'fx_sun'); m.add(sunring(.52, .05, al=.75).move(0, 0, .5), 'fx_sun')
 for i in range(2):
     fxbone(m, f'fx_grain{i}'); m.add(grains(13, .38, .028, i + 3).move(0, 0, .5), f'fx_grain{i}')
@@ -99,26 +98,36 @@ grip = lambda o: both('thumb', 0, 0, o)
 m.stance({'head': (-8, 0, 8), 'body': dict(loc=(0, 0, .04)), 'up.L': (-34, 0, 26), 'lp.L': (-10, 0, -8), **grip(16)})
 ALL = [k + d for k in 'abcd' for d in ('.L', '.R')]
 m.clip('idle', 90, {0: {}, 45: {'body': dict(loc=(0, 0, .02)), **arch((-2, -2, -2, 1, 2, 2)), **grip(-8), 'head': (3, 0, 0)}, 90: {}}, loop=True)
-ATT, HIT, D = 64, 30, 1.05
+ATT, HIT, D = 64, 30, 1.45
 
 
 def step(k):
-    return track({}, {1: (0, 0, 0), 12 + k: (0, 0, 0), 17 + k: (0, -D * .5, .14), 22 + k: (0, -D, 0), 44 + k: (0, -D, 0), 49 + k: (0, -D * .5, .12), 54 + k: (0, 0, 0), 62: (0, 0, 0)})
+    return track({}, {1: (0, 0, 0), 9 + k: (0, 0, 0), 12 + k: (0, -D * .25, .15), 15 + k: (0, -D * .5, 0), 18 + k: (0, -D * .78, .13), 21 + k: (0, -D, 0), 44 + k: (0, -D, 0), 48 + k: (0, -D * .7, .13), 51 + k: (0, -D * .45, 0), 55 + k: (0, -D * .2, .12), 58 + k: (0, 0, 0), 63: (0, 0, 0)})
 
 
 IK = {n: step(3 * ((i // 2 + i % 2) % 2)) for i, n in enumerate(ALL)}
-BACKW = {'body': dict(loc=(0, .16, -.06), rot=(-5, 0, 0)), **arch((-10, -10, -8, -4, 0, 0), -14), **both('up', 0, 0, -8), **grip(26)}
-STAB = {'body': dict(loc=(0, -D - .10, .02), rot=(12, 0, 0)), 'head': (-10, 0, 0), **arch((14, 20, 24, 20, 14, 8), -62), **both('up', 0, 0, 22), **grip(30)}
-HOLD = {**STAB, 'body': dict(loc=(0, -D - .10, -.03), rot=(13, 0, 0))}
-HOME = {'body': dict(loc=(0, -D * .5, .02)), **arch((2, 2, 2, 0, 0, 0)), **grip(8)}
+REST = (11, 39, 68, 101, 131, 162, 236)                                      # which way the six links and the point of the sting look: 0 back, 90 up, 180 forward, 270 down
+
+
+def whip(*a, pump=1.0):
+    """The tail by the true direction of each link; it leads from its root, the bulb comes last."""
+    d = [x - y for x, y in zip(a, REST)]; r = [d[0]] + [d[i] - d[i - 1] for i in range(1, 7)]
+    return {**{b: (v, 0, 0) for b, v in zip(tb, r)}, 'sting': dict(rot=(r[6], 0, 0), scale=pump)}
+
+
+open_, held = {**both('up', 0, 0, 20), **both('claw', 0, 0, 10), **grip(-20)}, {**both('up', -6, 0, -10), **both('claw', 0, 0, -14), **grip(14)}
+B = lambda y, z=0, r=0: {'body': dict(loc=(0, y, z), rot=(r, 0, 0))}
+UP_, HITS = (40, 62, 80, 92, 102, 112, 150), (78, 99, 121, 146, 167, 182, 208)
+# it runs in low, holds him with both claws, and only then the tail whips over its back into him; the light goes through the sting twice
+K = {0: whip(*REST), 7: {**B(.14, -.14, -3), **open_, **whip(4, 26, 50, 80, 110, 142, 214)}, 13: {**B(-D * .30, -.08, 2), **open_, **whip(10, 34, 60, 90, 118, 150, 220)}, 19: {**B(-D * .88, -.04, 4), **open_, **whip(26, 50, 72, 92, 112, 134, 190)}, 22: {**B(-D - .04, -.02, 0), **held, **whip(38, 60, 78, 90, 100, 110, 150)},
+     24: {**B(-D + .02, .02, -5), **held, **whip(*UP_)}, 26: {**B(-D - .02, .04, -2), **held, **whip(58, 74, 86, 96, 104, 112, 146)}, 28: {**B(-D - .08, .06, 5), **held, **whip(74, 97, 116, 134, 147, 156, 174)}, HIT: {**B(-D - .14, .05, 10), **held, **whip(*HITS)}, 31: {**B(-D - .16, .02, 12), **held, **whip(79, 101, 125, 150, 172, 188, 217)},
+     33: {**B(-D - .12, .01, 10), **held, **whip(77, 98, 120, 145, 166, 182, 210, pump=1.20)}, 35: {**B(-D - .15, .02, 11), **held, **whip(79, 100, 123, 148, 170, 185, 213, pump=.98)}, 37: {**B(-D - .10, .01, 9), **held, **whip(77, 98, 120, 145, 166, 182, 210, pump=1.18)}, 39: {**B(-D - .10, .02, 7), **held, **whip(74, 94, 114, 136, 156, 174, 206)},
+     43: {**B(-D + .04, .04, -4), **open_, **whip(38, 58, 76, 90, 104, 120, 172)}, 49: {**B(-D * .66, .0, 2), **grip(4), **whip(16, 42, 68, 98, 126, 156, 228)}, 57: {**B(-D * .12, .02, 0), **whip(8, 36, 66, 100, 131, 163, 238)}, ATT: whip(*REST)}
 fx = {}
-HP = A(0, -2.55, .04)
-show(fx, 'fx_arc', (HIT - 4, .55, to((0, -1.55, 1.05)), (0, 0, 90)), (HIT, 1.0, to((0, -1.75, .95)), (34, 0, 90)), (HIT + 6, 1.06, to((0, -1.75, .95)), (50, 0, 90)), (HIT + 11, (1.1, 1.1, .05), to((0, -1.75, .95)), (54, 0, 90)))
-for i in range(3):
-    show(fx, f'fx_wave{i}', (HIT + 2 * i, .35, to(HP)), (HIT + 5 + 2 * i, 1.0, to(HP)), (HIT + 12 + 2 * i, (1.5, 1.5, .5), to(HP)), (HIT + 16 + 2 * i, (1.7, 1.7, .03), to(HP)))
-for i in range(2):
-    show(fx, f'fx_grain{i}', (HIT, .4, to(HP + A(0, 0, .2))), (HIT + 7, 1.5, to(HP + A(0, 0, .6))), (HIT + 15, 1.8, to(HP + A(0, 0, .3))), (HIT + 19, .05, to(HP)))
-m.clip('attack', ATT, merged({10: BACKW, 14: BACKW, 24: {**BACKW, 'body': dict(loc=(0, -D * .8, .06), rot=(-4, 0, 0))}, HIT: STAB, HIT + 8: HOLD, 40: HOLD, 51: HOME}, fx), ik=IK, hit=HIT)
+HP = A(0, -3.15, 1.05)
+for i, (f0, q) in enumerate(((HIT, 1), (HIT + 6, -1))):                      # a drop of light at each push
+    show(fx, f'fx_grain{i}', (f0, .4, to(HP)), (f0 + 3, 1.0, to(HP + A(.1 * q, -.05, .12)), (0, 30, 0)), (f0 + 8, 1.45, to(HP + A(.2 * q, -.15, -.10)), (0, 60, 0)), (f0 + 14, .05, to(HP + A(.25 * q, -.2, -.75)), (0, 80, 0)))
+m.clip('attack', ATT, merged(dense(K, ATT), fx), ik=IK, hit=HIT)
 DEF, GA, GB = 60, 12, 45
 SHUT = {'body': dict(loc=(0, .06, -.12), rot=(-8, 0, 0)), **both('up', -10, 0, -30), **both('claw', 0, 0, -28), **grip(-10), **arch((-4, -2, 4, 6, 6, 4), -4)}
 SH2 = {**SHUT, 'body': dict(loc=(0, .18, -.16), rot=(-9, 0, 0))}
