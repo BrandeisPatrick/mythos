@@ -8,6 +8,7 @@ const PAY = {
   Fish: { on: ['serrath', 'malleor'], more: 'rhincora', keep: true },
   Candy: { on: ['cupalier', 'macarella'], more: 'slicerath', keep: true },
   Tech: { on: ['coilopter'], mon: { parts: [{ slug: 'lodegar', id: 890 }] }, hand: ['medusync'], keep: true, fuel: 3 },
+  Arcade: { on: ['gelbit', 'tesserax'], hand: ['pinxel'], more: 'voxalier', keep: true },
   // The rituals. stay: who pays stays on the table; sorts: the deck itself has a word on who pays first.
   Myth: { on: ['amphorax', 'trileon'], more: 'strixaspis', stay: true, sorts: true },
   Norse: { on: ['vargrim', 'hrafnor'], more: 'verdorm' },
@@ -80,6 +81,11 @@ test('Tech: once a turn a machine snaps on, without more ATK; the third makes th
   const c = spell('sign'), dead = hand('fluxara'); d.me.hand.push(c); d.me.grave = [dead]; const e = d.do({ a: 'play', id: c.id, z }); assert.ok(e.some((x) => x.fuse)); assert.equal(d.me.field[z].slug, 'polarion', 'the salvaged one is the third'); assert.ok(d.me.field[z].parts.some((x) => x.id === dead.id)); assert.ok(d.canAttack(z));
   d.foe.field[1] = mon('clubossus'); d.do({ a: 'power', z, at: 1 }); assert.equal(d.foe.field[1], null); assert.equal(d.me.field[z].parts.length, 2); assert.ok(d.canAttack(z)); d.me.field[1] = mon('coilopter', { parts: [{ slug: 'lodegar', id: 891 }] }); d.me.pulled = false; assert.deepEqual(d.docks(), [], 'no third one while the dragon stands');
   const f = set('Tech'); f.destroy(0, 0, 'battle'); assert.equal(f.me.grave.filter((x) => x.slug).length, 2, 'if it falls, all of it is lost'); const g = set('Tech'); g.do({ a: 'dock', id: g.me.hand[0].id, z: 0 }); assert.equal(stands(g), 0, 'the third one from the hand calls it as well');
+});
+test('Pixel: at least two of the three stand on the table; once a turn a cube buys a second attack', () => {
+  const d = set('Arcade'); d.me.field[1] = null; d.me.hand.push(hand('rotorix')); assert.equal(d.calls()[0].ok, false, 'only one may come from the hand'); d.me.field[1] = mon('tesserax'); d.me.field[2] = mon('voxalier'); assert.equal(d.calls()[0].of.filter((x) => x.id).length, 1); const z = (go(d), stands(d)), m = d.me.field[z]; assert.equal(m.parts.length, 3);
+  d.foe.life = 20000; d.do({ a: 'power', z }); assert.equal(m.parts.length, 2); assert.equal(d.me.grave.filter((c) => c.slug).length, 1); d.attack(z); assert.ok(d.canAttack(z)); d.attack(z); assert.equal(d.canAttack(z), false); assert.equal(d.canStart(z), false, 'once a turn');
+  const c = spell('sign'), e = set('Arcade'); e.me.hand = [c]; e.phase = 'battle'; const ev = e.do({ a: 'play', id: c.id }); assert.equal(ev.at(-1).slug, 'voxalier'); assert.ok(e.canAttack(ev.at(-1).z), 'the coin brings one who may attack');
 });
 // ---- the rituals
 test('Myth: two statues, open or set, the best walls first, turn open to defence and stand as columns between which he rises; he needs a place of his own', () => {

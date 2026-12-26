@@ -95,10 +95,11 @@ export const STYLES = {
     win: 'Play card after card until the bell strikes.', weak: 'Losing gears. The table right after the bell.',
     sign: { name: 'The Stopped Hour', text: 'Next turn your rival can only set monsters, not summon them face-up.' },
     mix: [12, 3, 2], spells: { sign: 3, field: 3, gale: 1, revive: 1, dusk: 1, equip: 1, bolt: 1, mirror: 1, draw: 1 } },
-  Arcade: { way: 'Levels', n: 400, most: 5, name: 'Level Up', text: 'When a monster of yours wins a battle: it goes up a level, 400 more ATK, up to level 5. When it loses one: it drops a level. Only level one can fall.',
-    win: 'Win early and keep climbing.', weak: 'Spells and traps, which ask for no level.',
-    sign: { n: 2, name: 'Secret Level', text: 'One of your monsters goes up two levels.' },
-    mix: [12, 3, 2], spells: { sign: 3, field: 2, mirror: 1, gale: 1, burn: 1, bolt: 1, dusk: 1, draw: 2, equip: 1 } },
+  Arcade: { way: 'Match Three', name: 'Match Three', text: 'Three of your small monsters become three cubes under the boss Draxelor. One of them may come from your hand.',
+    win: 'Get three together, and the boss strikes twice for each cube.', weak: 'The dearest price: whatever keeps your table empty.',
+    call: 'stack', ace: 'draxelor',
+    sign: { name: 'Insert Coin', text: 'A small monster from your deck comes to your side, ready to attack.' },
+    mix: [15], spells: { sign: 3, field: 2, mirror: 2, dusk: 2, draw: 2, equip: 2, gale: 1, burn: 1, bolt: 1, pit: 1 } },
   Racer: { way: 'Gears', n: 300, most: 3, name: 'First Blood', text: 'Racers have 300 more ATK for each gear. Every attack shifts one up, three at most, and in third gear they slip past the defenders. Resting resets.',
     win: 'Attack every turn and never rest.', weak: 'Whatever stops a single attack: back to first gear.',
     sign: { name: 'Overtake', text: 'One of your monsters may attack past the defenders this turn.' },
@@ -224,6 +225,7 @@ const OFFER = {
     const l = s.pulled ? [] : s.hand.filter((c) => c.slug && (!given || given.some((x) => x.id === c.id))).sort((a, b) => d.info(a).atk - d.info(b).atk), of = left < STYLES.Tech.n ? [{ z }] : [], kin = Object.values(d.cards).filter((c) => c.deck === 'Tech' && !isAce(c)).map((c) => c.slug);
     return left === 1 && l.length ? { of: [...of, { id: l[0].id }], missing: [] } : { of, missing: kin.slice(0, left) };
   },
+  Arcade: () => ({ seats: [any, any, any], hand: 1 }),
 };
 // The offerings of the rituals: a card and one kind of offering for each deck, never from the hand.
 // first(x): who is taken first, the lowest before all others (without it: whoever has attacked, then the weakest); stay: nobody leaves the table for it, so the ace needs a place of its own.
@@ -258,7 +260,7 @@ const SIGN = {
   } },
   Candy: { ok: (d) => d.foe.field.some(Boolean), run: (d, z, m, n) => { for (const x of d.foe.field) if (x) grown(x, -n, -n); return [{ e: 'boost', p: 1 - d.player, by: -n }]; } },
   Clockwork: { ok: (d) => !d.foe.barred, run: (d) => { d.foe.barred = true; return []; } },
-  Arcade: { aim: (d, m) => !m.hidden, run: (d, z, m, n) => d.climb(d.player, z, n) },
+  Arcade: { ok: (d) => d.free(d.player) !== undefined && d.me.deck.length > 1 && !!d.spare('deck'), run: (d) => { const c = d.spare('deck'), e = d.rise(d.player, d.me.deck.splice(d.me.deck.indexOf(c), 1)[0], 'atk', 'deck'); delete d.me.field[e.z].late; return [e]; } },
   Racer: { aim: (d, m, z) => d.canAttack(z) && !d.direct(z), run: (d, z, m) => { m.past = true; return []; } },
   Band: { ok: (d) => all(d).length > 0, run: (d, z, m, n) => { const by = n * all(d).length; for (const x of all(d)) x.dash = (x.dash ?? 0) + by; return [{ e: 'boost', p: d.player, by }]; } },
   Western: { ok: (d) => d.top(1 - d.player) >= 0 && d.me.life > STYLES.Western.sign.n, run: (d, z, m, n) => { const heads = d.rnd() < 0.5, p = d.player; return [{ e: 'coin', p, heads }, ...(heads ? [d.destroy(1 - p, d.top(1 - p), 'spell')] : d.hurt(p, n))]; } },
@@ -283,7 +285,6 @@ const SIGN = {
 // Powers that add to the ATK of a deck's own monsters as long as they work. z: the zone of the monster, or the one it would come to.
 const LIFT = {
   Racer: (d, p, z) => d.n(p) * d.gear(d.side[p].field[z]),
-  Arcade: (d, p, z) => d.n(p) * ((d.side[p].field[z]?.lv ?? 1) - 1),
   Egypt: (d, p) => d.n(p) * d.side[1 - p].tomb.filter(Boolean).length,
 };
 
@@ -456,8 +457,6 @@ export class Duel {
     const next = (m) => s.deck.findIndex((c) => c.type === 'monster' && this.tier(c) === this.tier(m) + 1), z = [0, 1, 2, 3, 4].filter((q) => open(s.field[q]) && !s.field[q].token && next(s.field[q]) >= 0).sort((a, b) => this.tier(s.field[a]) - this.tier(s.field[b]) || this.atk(p, s.field[a]) - this.atk(p, s.field[b]))[0];
     if (z === undefined) return []; s.called = true; const m = s.field[z], [gone, came] = this.swap(z, next(m), m.pos, p); return [{ e: 'style', p }, gone, { ...came, grew: m.slug }];
   }
-  // Pixel: up or down by so many levels.
-  climb(p, z, by) { const m = this.side[p].field[z], was = m.lv ?? 1; m.lv = Math.max(1, Math.min(STYLES.Arcade.most, was + by)); return m.lv === was ? [] : [{ e: 'lives', p, z, n: m.lv, was, up: by > 0 }]; }
   // Clockwork: the hand moves, and at twelve the bell strikes.
   tick(p, by) {
     const s = this.side[p]; if (!this.is(p, 'Clockwork') || !by || this.winner !== null) return []; const was = s.count; s.count = Math.max(0, Math.min(STYLES.Clockwork.n, was + by)); if (s.count === was) return [];
@@ -741,7 +740,6 @@ export class Duel {
     if (k === 'smite' || k === 'return' || (k === 'sign' && SIGN[this.me.style]?.mark)) return foes((m) => k !== 'sign' || SIGN[this.me.style].mark(this, m));
     if (k === 'kill') return foes((m) => open(m) && this.atk(q, m) <= n);
     if (k === 'tire') return foes(open); if (k === 'lock') return foes((m) => open(m) && !this.me.aims?.some((x) => x.id === m.id));
-    if (k === 'gift') return [0, 1, 2, 3, 4].filter((z) => this.is(this.player, 'Arcade') && this.me.field[z] && this.me.field[z] !== x && open(this.me.field[z])).map((z) => z + 5);
     return k === 'dusk' || k === 'veil' ? [...foes(open), ...[0, 1, 2, 3, 4].filter((z) => { const m = this.me.field[z]; return m && m !== x && open(m); }).map((z) => z + 5)] : null;
   }
   rear(x) { return ['bolt', 'row'].includes(x.kind ?? EFFECTS[x.slug]?.deed); } // it hits what lies behind the monsters
@@ -895,7 +893,6 @@ export class Duel {
       const fell = (p, q) => { // an extra life is used up first
         const x = this.side[p].field[q]; if (this.side[p].shield) { out.push(this.destroy(p, q, 'battle')); return; }
         if (this.has(x, 'hard') && x.held !== this.turn) { x.held = this.turn; out.push({ e: 'effect', p, z: q, slug: x.slug }); return; }
-        if (this.is(p, 'Arcade') && (x.lv ?? 1) > 1) { out.push({ e: 'style', p }, ...this.climb(p, q, -1)); return; } // a level less
         if (this.has(x, 'columns') && this.columns(p).length) { out.push({ e: 'effect', p, z: q, slug: x.slug }); return; } // they carry him
         if (this.has(x, 'tiers') && x.parts?.length) { out.push({ e: 'style', p }, this.shed(p, x, q)); return; } // the top tier takes the blow
         out.push(this.destroy(p, q, 'battle'));
@@ -914,7 +911,7 @@ export class Duel {
       if (left[1] && this.side[d].field[target] === t) out.push(...this.fire('hold', d, t, target));
       if (left[1] && !left[0] && this.side[d].field[target] === t) out.push(...this.fire('win', d, t, target));
       const won = !left[1] && left[0] && this.side[a].field[z] === m ? a : !left[0] && left[1] && this.side[d].field[target] === t ? d : null; // the one who stands over the other
-      if (won !== null && this.winner === null) out.push(...(this.is(won, 'Arcade') ? this.climb(won, won === a ? z : target, 1) : []), ...this.raiseUp(won));
+      if (won !== null && this.winner === null) out.push(...this.raiseUp(won));
       if (this.is(a, 'Band') && left[0] && !left[1] && !m.again && this.winner === null) { m.again = true; if (pos === 'atk') m.attacked = false; m.plus = (m.plus ?? 0) + this.n(a); out.push({ e: 'style', p: a }); }
       for (const x of out.slice(from).filter((q) => q.e === 'destroy' && q.why === 'battle')) if (this.winner === null) out.push(...this.mourn(x), ...(x.token ? this.toll(x.p) : []));
     }
@@ -936,7 +933,8 @@ export class Duel {
   adds(p) { return this.side[p].style === 'Candy' ? [this.n(p), this.n(p)] : [0, 0]; } // what a part or a tier brings
   // May another machine snap onto the one in zone z? The last one only if the ace may come.
   snaps(z) { const m = this.me.field[z]; return open(m) && !m.token && !this.tier(m) && ((m.parts?.length ?? 0) + 2 < STYLES.Tech.n || (this.me.extra.length > 0 && !this.recipe(this.me.extra[0]).why)); }
-  spare() { const { grave, deck } = this.me, l = (x) => x.filter((c) => c.type === 'monster' && !this.info(c).extra).sort((a, b) => this.info(a).atk - this.info(b).atk)[0]; return l(grave) ?? (deck.length > 1 ? l(deck) : undefined); }
+  // The small monster that is taken from the graveyard, or else from the deck: there the strongest, where nothing else is said the weakest.
+  spare(from) { const { grave, deck } = this.me, l = (x) => x.filter((c) => c.type === 'monster' && !this.tier(c)).sort((a, b) => this.info(a).atk - this.info(b).atk); return from ? l(this.me[from]).at(-1) : l(grave)[0] ?? (deck.length > 1 ? l(deck)[0] : undefined); }
   snap(id, z) {
     const m = this.me.field[z]; if (this.me.style === 'Tech' && (m.parts?.length ?? 0) + 2 >= STYLES.Tech.n) return this.become(this.me.extra[0], [{ z }, { id }], true);
     const [c] = this.me.hand.splice(this.me.hand.findIndex((x) => x.id === id), 1); m.parts = [...(m.parts ?? []), { slug: c.slug, id: c.id }]; grown(m, ...this.adds(this.player)); return [{ e: 'dock', p: this.player, z, slug: c.slug, id: c.id, by: this.adds(this.player)[0] }];
@@ -998,7 +996,7 @@ const WHEN = {
   Shadow: () => true,
   Candy: (d, s) => s.seen.length > 1 || s.wall >= s.best,
   Clockwork: (d, s) => s.own.length > 0,
-  Arcade: (d, s) => s.own.filter((x) => !x.m.hidden && x.m.pos === 'atk').at(-1)?.z ?? null,
+  Arcade: () => true,
   Racer: (d, s) => s.own.filter((x) => d.canAttack(x.z)).at(-1)?.z ?? null,
   Band: (d, s) => { // when it wins a battle that would be lost, or many or free attackers profit
     const go = d.canBattle() && !d.me.hushed ? s.own.filter((x) => d.canAttack(x.z) || (x.m.pos === 'def' && d.canTurn(x.z))) : [], by = STYLES.Band.sign.n * s.own.length;
@@ -1127,7 +1125,7 @@ function deadly(d, know) {
   return look(d, 3);
 }
 // The cheapest of your own monsters that pay for a big one, or null.
-const price = (d, p, m) => d.info(m).atk + (d.info(m).extra ? 500 : 0) + (m.plus ?? 0) + 400 * ((m.lv ?? 1) - 1);
+const price = (d, p, m) => d.info(m).atk + (d.info(m).extra ? 500 : 0) + (m.plus ?? 0);
 function gifts(d, c) {
   const n = d.cost(c), f = d.me.field, l = [0, 1, 2, 3, 4].filter((z) => f[z]), sum = (g) => g.reduce((a, z) => a + price(d, d.player, f[z]) - (d.tier(c) === 2 && d.fx(f[z])?.when === 'given' ? 900 : 0) - (d.foe.aims?.some((x) => x.id === f[z].id) ? 900 : 0), 0); if (!n) return [];
   return [...l.map((z) => [z]), ...(n > 1 ? l.flatMap((a) => l.filter((b) => b > a).map((b) => [a, b])) : [])].filter((g) => d.pays(c, g)).sort((a, b) => sum(a) - sum(b))[0] ?? null;
@@ -1181,7 +1179,6 @@ function powers(d, s) {
       burn: () => (f.n / 1000) * (foe.life <= 3000 ? 1.6 : 1), heal: () => f.n / (me.life < 3000 ? 900 : 1600), draw: () => f.n, drop: () => 1.1, raise: () => 1.4, call: () => 1.4, weaken: () => (f.n / 1000) * s.open.length + (A <= s.wall && A + f.n > s.wall ? 1 : 0), token: () => 0.7 * Math.min(f.n, RULES.zones - s.own.length), hide: () => (d.is(p, 'Shadow') ? 1.4 : 0),
       lock: () => { at = s.target(l); return 0.7 * dear(d, 1 - p, foe.field[at]) - (foe.life < 1500 ? 0.4 : 0); },
       spit: () => 1.2,
-      gift: () => { at = top(l, (z) => dear(d, p, me.field[z - 5])); return 0.35 * dear(d, p, me.field[at - 5]); },
       grow: () => (A < s.wall && A + f.n > s.wall ? 1.9 : 0.9) * (f.n / 800), twice: () => (!foe.field.some(Boolean) ? A / 900 : foe.field.filter((x) => x && plain(x) && d.power(1 - p, x) < A).length > (d.has(m, 'hard') ? 0 : 1) ? 1.8 : foe.field.filter(Boolean).length === 1 && s.open.some((x) => d.power(1 - p, x) < A) ? A / 1000 : 0),
     }[f.deed]?.() ?? 0.8, g = at ?? undefined; // 0.8: a deed that nobody has valued yet
     if (at !== null && gain - cost > most) { most = gain - cost; got = () => d.start(z, { at: g, give: f.cost === 'give' ? give.z : undefined }); }
@@ -1194,7 +1191,7 @@ function lure(d, c, wall) {
   if (d.is(d.player, 'Dragon') && d.me.hand.some((x) => x.slug && d.bonded(c.slug, x.slug))) return 1500; // the rider first: his dragon waits in the hand
   const f = EFFECTS[c.slug]; if (!f || (f.deed === 'surge' && !d.me.summoned)) return 0; const p = d.player, q = 1 - p, open = d.foe.field.filter((m) => m && !m.hidden), now = f.when === 'come' || f.when === 'flip', beaten = d.info(c).atk + d.bonus(d.me) < wall;
   const v = { draw: () => 700 * Math.min(2, f.n), burn: () => f.n, heal: () => f.n * 0.5, kill: () => (!now || d.top(q, f.n) >= 0 ? 1500 : 0), return: () => (open.length ? 1000 : 0), tire: () => (open.length ? 600 : 0), weaken: () => (open.length ? f.n : 0), row: () => (d.behind(q).length ? 800 : 0),
-    drop: () => (d.foe.hand.length ? 700 : 0), token: () => 500 * f.n, raise: () => (!now || d.me.grave.some((x) => x.type === 'monster' && !d.tier(x)) ? 1200 : 0), call: () => 1200, grow: () => f.n, hard: () => (beaten ? 1500 : 500), surge: () => 2 * f.n, tick: () => 600 * f.n, peal: () => 800, wrap: () => 800, muster: () => 800, snip: () => 1000, strings: () => 1000, face: () => (open.length ? 1000 : 300), pass: () => 500, gear: () => 2 * d.n(p), unused: () => 1000, recall: () => (d.me.count > 1 ? 1000 : 0), aura: () => f.n * 2 * d.me.field.filter(Boolean).length, lord: () => f.n * 4 }[f.deed]?.() ?? 500;
+    drop: () => (d.foe.hand.length ? 700 : 0), token: () => 500 * f.n, raise: () => (!now || d.me.grave.some((x) => x.type === 'monster' && !d.tier(x)) ? 1200 : 0), call: () => 1200, grow: () => f.n, hard: () => (beaten ? 1500 : 500), surge: () => 2 * f.n, tick: () => 600 * f.n, peal: () => 800, wrap: () => 800, muster: () => 800, snip: () => 1000, strings: () => 1000, face: () => (open.length ? 1000 : 300), gear: () => 2 * d.n(p), unused: () => 1000, recall: () => (d.me.count > 1 ? 1000 : 0), aura: () => f.n * 2 * d.me.field.filter(Boolean).length, lord: () => f.n * 4 }[f.deed]?.() ?? 500;
   return v * LURE[f.when];
 }
 // Where one that bars its opposite should stand: across from the strongest that can be barred, best beside its own.

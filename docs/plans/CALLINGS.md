@@ -117,18 +117,6 @@ Decided 26 December. This is the plan to build from: take out what is built (its
 - What one sees: The fallen card flies out of the rival's graveyard into the jaws ('attack' clip), the dinosaur grows by a third and dissolves into Regnath's 'summon'. 1.9 s. The rival's graveyard glows as soon as food lies in it.
 - Differs: The only deck that needs something of the rival's: first a won fight, then the meal.
 
-### Arcade: Match Three (stack)
-
-**Three small monsters, one may come from your hand, become three cubes under the boss Draxelor.**
-
-- Price: Three small monsters: at least two of your table, open or set, and at most one from the hand.
-- Ace: draxelor, level 8, 2900/2300. Once a turn he spends a cube: this turn he may attack twice ('main twice 0 part 1').
-- A duel: Turn 1: Tesserax. Turn 2: Insert Coin brings Gelbit, Pinxel from the hand: Draxelor. He had come by own turn 2/3/4 in 67/77/81 % of duels, ever 88 %. Without the one from the hand it was about half. Won 55 %.
-- Old rule: Level Up is replaced: cubes are no longer levels but the fuel of the boss.
-- Cards: Insert Coin x3 (in place of Secret Level): A small monster from your deck comes to your side, ready to attack. Common: field 2, mirror 2, dusk 2, draw 2, equip 2, gale, burn, bolt, pit. Small, all L4 x3: voxalier 1800/1700, pinxel 1700/1200, rotorix 1600/1400, tesserax 1300/1700, gelbit 1300/1700.
-- What one sees: The three burst into cubes that line up, blink twice and build Draxelor in hard steps with 'summon'. 1.6 s. Three gold cubes stand at his feet (token kind Pixel, built).
-- Differs: Three at once, the dearest price, for an ace that strikes twice.
-
 ### Puppet: Curtain Up (stack)
 
 **Two puppets lift the curtain for Maestrigon; each turn he cuts a string, and a rival monster strikes its own side.**

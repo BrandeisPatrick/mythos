@@ -20,6 +20,10 @@ const TURN = 2 * Math.PI, SCENES = {
   polarion: { time: 0.7, come: 0.95, pay(m, { from, at, t, e, a0 }) {
     m.root.position.lerpVectors(from, at, e); m.root.position.y = 0.5 * Math.sin(Math.PI * Math.min(1, t * 1.3)); const k = Math.max(0, (t - 0.72) / 0.28); m.root.rotation.y = a0 + TURN * mild(Math.min(1, t / 0.72)) + 0.09 * Math.sin(k * 26) * (1 - k); m.grow = 1 - 0.12 * k;
   }, done: (h, at) => { h.sparks(at.clone().setY(1), 1, '#9fe8ff', 18, 0.7); h.ring(at, '#2f8fa8', 2.4); } },
+  // They burst into the line in hard steps, blink twice, and the boss is built out of them.
+  draxelor: { time: 0.85, come: 0.8, pay(m, { from, at, t, i, n, a0 }) {
+    const k = Math.min(1, Math.floor(t * 9) / 5), line = (i - (n - 1) / 2) * 1.15; m.root.position.set(from.x + (at.x + line - from.x) * k, 0.45 * (k > 0 && k < 1 ? 1 : 0), from.z + (at.z - from.z) * k); m.root.rotation.y = a0 + Math.PI / 2 * Math.round(k * 4); m.grow = 1 - 0.5 * k; m.u.uGone.value = t > 0.66 && Math.floor((t - 0.66) * 12) % 2 ? 0.55 : 0;
+  }, done: (h, at) => { h.sparks(at.clone().setY(0.8), 1.4, '#ffc93d', 26, 0.8); } },
   // The plant sinks back into the earth, roots run out from it, and the great one breaks through where it stood.
   sylvagrand: { time: 0.7, come: 1.3, pay(m, { from, t, e, a0 }) { m.root.position.copy(from).setY(-1.6 * mild(Math.max(0, (t - 0.3) / 0.7))); m.root.rotation.y = a0 + 0.7 * e; m.grow = 1 + 0.16 * Math.sin(Math.PI * Math.min(1, t * 1.6)) - 0.35 * e; },
     start: (h, at) => { for (const w of [0.1, 0.35]) h.after(w, () => h.ring(at, '#4c9a2a', 1.6 + w * 3)); }, done: (h, at) => { h.burst('earth', at.clone().setY(0.2), 1.4, 1.5); h.ring(at, '#4c9a2a', 2.8); } },
