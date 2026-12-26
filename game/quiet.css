@@ -28,10 +28,6 @@
 /* how many cards the rival holds: small backs, laid beside his life */
 #fan1{--p:min(12px,84px/max(1,var(--n)));position:absolute;left:50%;top:calc(100% + 2px);translate:-50% 0;width:calc(var(--n)*var(--p));height:16px;background:url(../assets/cards/back.webp) 0 0/calc(var(--p) - 1.5px) 15px;background-repeat:space no-repeat;filter:drop-shadow(0 1px 1.5px #0009);transition:translate .3s}
 .plate.big #fan1{opacity:0}
-/* the piles in numbers: only when asked. What a deck gathers stays, small, and grows before it strikes */
-#low .counts{left:2px;bottom:calc(100% + 5px)}#top .counts{right:calc(100% + 8px);top:7px}:is(.near,.asks) #top .counts,#top:is(.told,.aim) .counts{right:calc(100% + 58px)}.counts{height:24px;gap:8px}.counts span{border-radius:8px;padding:3px 7px}.near .counts .deck,.near .counts .grave,.told .counts span{display:flex}.near .plate .counts{visibility:visible!important}.near .counts .hand{display:none}
-.counts .gauge{padding:0;transform:scale(.72);transform-origin:0 100%;transition:transform var(--slow)}#top .counts .gauge{transform-origin:100% 50%}.counts .gauge.soon,.near .counts .gauge{transform:none}.gauge.soon{filter:drop-shadow(0 0 9px #ffcf5c)!important}
-.gauge.clockwork,.gauge.clockwork::before{border-radius:9px}
 
 /* ---- the edges: menu and log */
 #menu,#jot{position:absolute;z-index:3;top:calc(10px + var(--st));left:calc(10px + var(--sl));width:44px;height:44px;transition:opacity var(--slow),background .3s,box-shadow .3s}#jot{left:calc(62px + var(--sl))}
@@ -75,5 +71,5 @@ body:not(.yours) #end:not(.soon){opacity:0}
 #shelf{opacity:.8}
 
 /* computers: the same table, a little larger */
-@media(orientation:portrait){#acts{flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100vw - 16px)}#acts.talks .word{flex:1 1 60%;max-width:none}#fan1{left:auto;right:calc(100% + 4px);top:50%;translate:0 -50%}.near #fan1,#top.aim #fan1,#top.told #fan1{right:calc(100% + 56px)}#top .counts,:is(.near,.asks) #top .counts,#top:is(.told,.aim) .counts{right:0;top:calc(100% + 5px)}}
+@media(orientation:portrait){#acts{flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100vw - 16px)}#acts.talks .word{flex:1 1 60%;max-width:none}#fan1{left:auto;right:calc(100% + 4px);top:50%;translate:0 -50%}.near #fan1,#top.aim #fan1,#top.told #fan1{right:calc(100% + 56px)}}
 @media(min-width:1001px) and (min-height:561px){:root{--key:66px}#hand{--w:112px;--k:.56;--sink:26px;--stay:98px}#hand .card{--w:112px}.life{font-size:42px}#top .life{font-size:38px}#mat .nums{font-size:24px}.word{font-size:16px;max-width:300px}.act:not(.small){font-size:14px}#side{right:24px}#end,.yours #end{width:84px;height:84px;border-radius:21px}#end span{font-size:21px}#menu{top:18px;left:18px}#jot{top:18px;left:72px}button.word{font-size:16px}.mini{height:76px}.mini .card{--w:52px}}

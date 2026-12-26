@@ -8,12 +8,13 @@ const FLAME = 0, PUFF = 1, MOTE = 2, DROP = 3, STREAK = 4, STONE = 5, LEAF = 6, 
 
 // Which element a card has: its deck may decide, otherwise its attribute.
 // What a monster gives off is what it is made of, not the sign on its card: a bell does not burn and a ship does not sparkle.
-const STUFF = { Kitchen: 'steam', Candy: 'crumb', Clockwork: 'spark', Racer: 'spark', Trooper: 'powder', Starship: 'glow', Topology: 'glow', Puppet: 'glow', Tech: 'bolt', Pixel: 'pixel', Garden: 'leaf', Magician: 'page', Egypt: 'sand', Norse: 'frost', Undead: 'soul', Fish: 'water', Bird: 'wind', Dino: 'dust', Sports: 'dust', Myth: 'dust', Hero: 'glow' };
-const OWN = { rimelda: 'frost', frostvane: 'frost', glacendra: 'frost', clepsamir: 'sand', arcwright: 'bolt', blottle: 'ink', amphorax: 'water', heliantheon: 'light', stylodrax: 'light', origamune: 'page' };
+const STUFF = { Kitchen: 'steam', Candy: 'crumb', Clockwork: 'spark', Racer: 'spark', Trooper: 'powder', Starship: 'glow', Topology: 'glow', Puppet: 'wood', Tech: 'bolt', Pixel: 'pixel', Garden: 'leaf', Magician: 'page', Egypt: 'sand', Norse: 'frost', Undead: 'soul', Fish: 'water', Bird: 'wind', Dino: 'dust', Sports: 'dust', Myth: 'marble', Hero: 'glow' };
+const OWN = { rimelda: 'frost', frostvane: 'frost', glacendra: 'frost', clepsamir: 'sand', arcwright: 'bolt', blottle: 'ink', amphorax: 'water', heliantheon: 'light', stylodrax: 'light', origamune: 'page', shizuren: 'ink' };
+const QUIET = /^(arcwright|obsequia|hushby|umbrisse)$/; // their own clip shows all there is to see at the blow
 export function element(c) { return OWN[c.slug] ?? STUFF[c.deck] ?? { FIRE: 'fire', WATER: 'water', WIND: 'wind', LIGHT: 'light', DARK: 'dark', EARTH: 'earth', THUNDER: 'bolt' }[c.attribute] ?? 'light'; }
 // How much of it is about: [while it gathers strength, where it strikes, as it arrives, at rest]. Things that do not burn keep still.
-const MUCH = { steam: [0.25, 0.5, 0.4, 0.12], crumb: [0, 0.9, 0.6, 0], spark: [0.2, 0.9, 0.35, 0], powder: [0.12, 0.8, 0.6, 0], glow: [0.35, 0.6, 0.4, 0.1], pixel: [0.2, 0.9, 0.4, 0], leaf: [0.25, 0.8, 0.7, 0.06], page: [0.25, 0.8, 0.6, 0.05], sand: [0.35, 0.9, 0.9, 0.12], frost: [0.4, 0.9, 0.8, 0.2], dust: [0.06, 0.7, 0.7, 0], ink: [0.3, 0.9, 0.7, 0.05] };
-const HUE = { fire: '#ff4d0c', bolt: '#5aa8ff', water: '#2f9dff', light: '#ffb52e', dark: '#7a2bff', earth: '#b98a5a', wind: '#bfeee0', soul: '#25d6a4', steam: '#fff4e6', spark: '#ffb050', powder: '#ffb86a', sand: '#e8b75a', frost: '#cdefff', dust: '#a8987f', page: '#f3ead6', ink: '#1c2550' }; // the element's own colour
+const MUCH = { steam: [0.25, 0.5, 0.4, 0.12], crumb: [0, 0.9, 0.6, 0], spark: [0.2, 0.9, 0.35, 0], powder: [0.12, 0.8, 0.6, 0], glow: [0.35, 0.6, 0.4, 0.1], pixel: [0.2, 0.9, 0.4, 0], leaf: [0.25, 0.8, 0.7, 0.06], page: [0.25, 0.8, 0.6, 0.05], sand: [0.35, 0.9, 0.9, 0.12], frost: [0.4, 0.9, 0.8, 0.2], dust: [0.06, 0.7, 0.7, 0], ink: [0.3, 0.9, 0.7, 0.05], marble: [0, 0.8, 0.5, 0], wood: [0, 0.8, 0.5, 0] };
+const HUE = { fire: '#ff4d0c', bolt: '#5aa8ff', water: '#2f9dff', light: '#ffb52e', dark: '#7a2bff', earth: '#b98a5a', wind: '#bfeee0', soul: '#25d6a4', steam: '#fff4e6', spark: '#ffb050', powder: '#ffb86a', sand: '#e8b75a', frost: '#cdefff', dust: '#a8987f', page: '#f3ead6', ink: '#1c2550', marble: '#d9cfbd', wood: '#a06f42' }; // the element's own colour
 export const tint = (kind, glow) => { const c = new THREE.Color(HUE[kind] ?? glow); if (kind === 'bolt' || kind === 'wind') c.lerp(glow, 0.7); else if (kind !== 'fire' && kind !== 'earth') c.lerp(glow, 0.25); return c; };
 
 // What runs over the body, by element. In: vBody (metres), uTime, uPower, uHue, rim, n3() (noise 0..1); changes outgoingLight.
@@ -104,8 +105,9 @@ export function createVfx(scene, { small = false } = {}) {
   const P = Array.from({ length: N }, () => ({ at: V(), v: V(), life: 0, time: 1 })); let next = 0;
   const WHITE = new THREE.Color('#fff'), UP = V(0, 1, 0);
   // o: shape, w and h (half sizes), grow (size at the end), pull (gravity, negative rises), drag, spin, add (1 = light, 0 = matter), lie (stretch along the flight)
+  const drift = V(); // while a blow lands: everything flies on in its direction, smoke and flames less
   function puff(p, v, time, c, o) {
-    const x = P[next = (next + 1) % N]; x.at.copy(p); x.v.copy(v); x.time = x.life = time; x.c = c; x.w = o.w; x.h = o.h ?? o.w; x.grow = o.grow ?? 1; x.pull = o.pull ?? 0; x.drag = o.drag ?? 0;
+    const x = P[next = (next + 1) % N]; x.at.copy(p); x.v.copy(v).addScaledVector(drift, o.shape === PUFF || o.shape === FLAME ? 0.35 : 1); x.time = x.life = time; x.c = c; x.w = o.w; x.h = o.h ?? o.w; x.grow = o.grow ?? 1; x.pull = o.pull ?? 0; x.drag = o.drag ?? 0;
     x.add = o.add ?? 1; x.shape = o.shape; x.seed = Math.random(); x.turn = o.lie || o.shape === FLAME ? 0 : rnd(TAU); x.spin = o.spin ?? 0; x.lie = !!o.lie; x.floor = !!o.floor;
   }
   // ---- the ribbons
@@ -137,6 +139,8 @@ export function createVfx(scene, { small = false } = {}) {
   const some = small ? 0.6 : 1;
 
   const tongue = (p, c, s, v = V(rnd(-0.2, 0.2), rnd(1.2, 2.4), rnd(-0.2, 0.2))) => puff(p, v.multiplyScalar(s), rnd(0.4, 0.75), c, { shape: FLAME, w: 0.3 * s * rnd(0.8, 1.3), h: 0.5 * s * rnd(0.8, 1.3), grow: 0.7 });
+  const lick = (p, c, s) => puff(p, V(rnd(-0.1, 0.1), rnd(0.5, 1), rnd(-0.1, 0.1)).multiplyScalar(s), rnd(0.18, 0.32), c, { shape: FLAME, w: 0.2 * s * rnd(0.8, 1.2), h: 0.32 * s * rnd(0.8, 1.2), grow: 0.8 });
+  const spot_ = (m) => { const l = anchors(m); return V().setFromMatrixPosition(l[Math.floor(Math.random() * l.length)].matrixWorld); };
   const ember = (p, c, s, k = 1) => puff(p, V(rnd(-1, 1) * k, rnd(1, 3.4) * k, rnd(-1, 1) * k), rnd(0.6, 1.3), c, { shape: MOTE, w: rnd(0.03, 0.08) * s, pull: -0.6, drag: 1.2 });
   const smoke = (p, c, s, v = V(rnd(-0.4, 0.4), rnd(0.4, 1.2), rnd(-0.4, 0.4)), time = rnd(0.8, 1.5)) => puff(p, v, time, c, { shape: PUFF, w: 0.42 * s, grow: 2.1, drag: 1.4, add: 0, spin: rnd(-0.7, 0.7) });
   const DUST = new THREE.Color('#8d7a63'), SOOT = new THREE.Color('#17121c'), MIST = new THREE.Color('#bfe4f4'), ROCK = new THREE.Color('#77644f');
@@ -153,13 +157,15 @@ export function createVfx(scene, { small = false } = {}) {
     leaf(p, c, s, f) { puff(p, V(rnd(-1.5, 1.5), rnd(0.8, 2.4), rnd(-1.5, 1.5)).multiplyScalar(f), rnd(0.9, 1.6), chip(rnd() < 0.55 ? GREEN : c, 0.06), { shape: LEAF, w: rnd(0.07, 0.12) * s, h: rnd(0.11, 0.18) * s, pull: 2.2, drag: 1.3, add: 0, spin: rnd(-2.5, 2.5) }); },
     page(p, c, s, f) { puff(p, V(rnd(-1.5, 1.5), rnd(0.8, 2.4), rnd(-1.5, 1.5)).multiplyScalar(f), rnd(0.9, 1.6), chip(c, 0.05), { shape: TILE, w: rnd(0.07, 0.12) * s, h: rnd(0.1, 0.16) * s, pull: 2, drag: 1.3, add: 0, spin: rnd(-2.5, 2.5) }); },
     sand(p, c, s, f) { if (rnd() < 0.16) smoke(p, c, s * 0.5 * f, V(rnd(-0.5, 0.5), rnd(0.2, 0.7), rnd(-0.5, 0.5)), rnd(0.6, 1)); else puff(p, V(rnd(-1.1, 1.1), rnd(0.6, 2.4), rnd(-1.1, 1.1)).multiplyScalar(f), rnd(0.5, 0.9), chip(c, 0.08), { shape: STONE, w: rnd(0.016, 0.036) * s, pull: 7, add: 0, floor: true }); },
-    frost(p, c, s, f) { if (rnd() < 0.2) smoke(p, MIST, s * 0.5 * f, V(rnd(-0.4, 0.4), rnd(0, 0.4), rnd(-0.4, 0.4))); else puff(p, V(rnd(-1, 1), rnd(0.2, 1.4), rnd(-1, 1)).multiplyScalar(f), rnd(0.7, 1.3), c, { shape: MOTE, w: rnd(0.035, 0.08) * s, pull: 0.8, drag: 0.9 }); },
+    frost(p, c, s, f) { if (rnd() < 0.2) smoke(p, MIST, s * 0.5 * f, V(rnd(-0.4, 0.4), rnd(0, 0.4), rnd(-0.4, 0.4)), rnd(0.35, 0.6)); else puff(p, V(rnd(-1, 1), rnd(0.2, 1.4), rnd(-1, 1)).multiplyScalar(f), rnd(0.7, 1.3), c, { shape: MOTE, w: rnd(0.035, 0.08) * s, pull: 0.8, drag: 0.9 }); },
     dust(p, c, s, f) { if (rnd() < 0.3) puff(p, V(rnd(-1.6, 1.6), rnd(1, 3), rnd(-1.6, 1.6)).multiplyScalar(f), rnd(0.5, 0.9), ROCK, { shape: STONE, w: rnd(0.03, 0.08) * s, pull: 11, add: 0, spin: rnd(-6, 6), floor: true }); else smoke(p, DUST, s * 0.6 * f); },
+    marble(p, c, s, f) { puff(p, V(rnd(-1.4, 1.4), rnd(0.8, 2.8), rnd(-1.4, 1.4)).multiplyScalar(f), rnd(0.5, 0.9), chip(c, 0.08), { shape: STONE, w: rnd(0.025, 0.075) * s, pull: 11, add: 0, spin: rnd(-6, 6), floor: true }); },
+    wood(p, c, s, f) { puff(p, V(rnd(-1.4, 1.4), rnd(0.8, 2.8), rnd(-1.4, 1.4)).multiplyScalar(f), rnd(0.5, 0.9), chip(c, 0.1), { shape: TILE, w: rnd(0.02, 0.04) * s, h: rnd(0.07, 0.15) * s, pull: 10, add: 0, spin: rnd(-6, 6) }); },
     ink(p, c, s, f) { puff(p, V(rnd(-1.4, 1.4), rnd(1, 3), rnd(-1.4, 1.4)).multiplyScalar(f), rnd(0.5, 0.9), c, { shape: DROP, w: rnd(0.04, 0.1) * s, h: rnd(0.07, 0.16) * s, pull: 9, add: 0, lie: true }); },
     fire(p, c, s, f) { tongue(p, c, s * f); if (rnd() < 0.5) ember(p, c, s, f); if (rnd() < 0.12) smoke(p, SOOT, s * 0.8); },
     soul(p, c, s, f) { tongue(p, c, s * f * 0.95); if (rnd() < 0.35) ember(p, c, s, f * 0.7); },
     bolt(p, c, s, f) { if (rnd() < 0.5) puff(p, V(rnd(-4, 4), rnd(0, 4.5), rnd(-4, 4)).multiplyScalar(f), rnd(0.2, 0.45), c, { shape: STREAK, w: 0.025 * s, h: 0.17 * s, pull: 9, lie: true }); else ember(p, c, s, f * 0.8); },
-    water(p, c, s, f) { puff(p, V(rnd(-1.5, 1.5), rnd(1.5, 3.6), rnd(-1.5, 1.5)).multiplyScalar(f), rnd(0.5, 0.9), c, { shape: DROP, w: rnd(0.04, 0.1) * s, h: rnd(0.07, 0.16) * s, pull: 9, add: 0, lie: true }); if (rnd() < 0.15) smoke(p, MIST, s * 0.6); },
+    water(p, c, s, f) { puff(p, V(rnd(-1.5, 1.5), rnd(1.5, 3.6), rnd(-1.5, 1.5)).multiplyScalar(f), rnd(0.5, 0.9), c, { shape: DROP, w: rnd(0.04, 0.1) * s, h: rnd(0.07, 0.16) * s, pull: 9, add: 0, lie: true }); },
     wind(p, c, s, f) { puff(p, V(rnd(-2, 2), rnd(0.6, 2), rnd(-2, 2)).multiplyScalar(f), rnd(0.5, 1), c, { shape: STREAK, w: 0.02 * s, h: 0.16 * s, pull: -0.3, drag: 0.6, lie: true }); },
     light(p, c, s, f) { puff(p, V(rnd(-0.5, 0.5), rnd(0.5, 1.8), rnd(-0.5, 0.5)).multiplyScalar(f), rnd(0.7, 1.4), c, { shape: MOTE, w: rnd(0.05, 0.13) * s, drag: 0.7 }); },
     dark(p, c, s, f) { if (rnd() < 0.55) smoke(p, SOOT, s * 0.85 * f); else if (rnd() < 0.6) tongue(p, c, s * 0.8 * f); else ember(p, c, s, f); },
@@ -178,7 +184,7 @@ export function createVfx(scene, { small = false } = {}) {
     burst(k, p, s = 1, force = 1) { const c = HOT(k), n = Math.round(30 * force * some), low = V(p.x, 0.05, p.z); for (let i = 0; i < n; i++) breath[k](p.clone().add(V(rnd(-0.5, 0.5) * s, rnd(-0.4, 0.6) * s, rnd(-0.5, 0.5) * s)), c, s, 1.2); each(0.45 * force, 40 * some, () => breath[k](around(low, rnd(0.3, 1.3) * s), c, s, 1)); },
     // A storm that runs from one side of a row to the other.
     storm(from, to, time) { const c = HOT('wind'), at = V(); let x = 0; each(time, 90 * some, (dt, e) => { x = e; at.lerpVectors(from, to, x); breath.wind(around(at, rnd(0.3, 1.1), rnd(0.2, 1.6)), c, 1.3, 1.4); if (rnd() < 0.45) smoke(around(at, 0.7), DUST, 0.9); }); for (let i = 0; i < 7; i++) gust(() => at, c, { r: 0.4 + i * 0.16, h: 3.4, y: i * 0.08, w: 0.17, time: time + 0.15, turns: 3.2, a: 0.42, out: 1.5, wait: i * 0.04 }); }, // narrow at the foot, wide at the top
-    dust(p, r, s = 1) { const n = Math.round(22 * some); for (let i = 0; i < n; i++) { const a = (i + rnd()) / n * TAU, x = Math.cos(a), z = Math.sin(a); smoke(V(p.x + x * r, 0.1, p.z + z * r), DUST, 0.62 * s, V(x * rnd(1.6, 3), rnd(0.15, 0.5), z * rnd(1.6, 3)), rnd(0.6, 1.1)); } }, // where something heavy sets down
+    dust(p, r, s = 1) { const n = Math.round((s < 0.7 ? 9 : 22) * some); for (let i = 0; i < n; i++) { const a = (i + rnd()) / n * TAU, x = Math.cos(a), z = Math.sin(a); smoke(V(p.x + x * r, 0.1, p.z + z * r), DUST, 0.62 * Math.max(s, 0.85), V(x * rnd(1.6, 3), rnd(0.15, 0.5), z * rnd(1.6, 3)), rnd(0.6, 1.1)); } }, // where something heavy sets down
     // Light that grows out of the ground along a row.
     bloom(from, to, time, k = 'light') { const c = HOT(k); for (let i = 0; i < 8; i++) ray(from.clone().lerp(to, (i + rnd(0.2, 0.8)) / 8), c, { h: rnd(4, 7), w: 0.62, time: rnd(0.9, 1.3), wait: i * 0.05, lean: 0.05, a: 1 }); each(time, 60 * some, () => breath.light(from.clone().lerp(to, rnd()).add(V(0, rnd(0.2), rnd(-0.5, 0.5))), c, 1.2, 1)); },
     // What cannot be held: rings of sound from a bell, crescents of wind from a wing. The first one arrives after `time`, the others follow it.
@@ -207,6 +213,7 @@ export function createVfx(scene, { small = false } = {}) {
     charge(m, time) {
       const k = element(m.card), c = tint(k, m.glow), s = size(m);
       if (k === 'bolt') each(time, 15, () => bolt(body(m), body(m), c, 0.1 * s, 0.12, 0.2)); if (k === 'wind' || k === 'water') for (let i = 0; i < 2; i++) gust(root(m), c, { r: m.wide * 0.4, h: m.tall * 0.8, w: 0.18 * s, time: 0.7, wait: i * 0.2 });
+      if (k === 'fire' || k === 'soul') { each(time, 12 * some, () => { const p = spot_(m); lick(p, c, s * 0.8); if (rnd() < 0.4) ember(p, c, s, 0.6); }); return; } // small flames on hands, weapon and tail, none on a face and none left behind in the air
       const rate = 26 * some * (MUCH[k]?.[0] ?? 0.7); if (rate) each(time, rate, () => breath[k](body(m), c, s, 0.6));
     },
     // What flies from the attacker to the target.
@@ -215,16 +222,20 @@ export function createVfx(scene, { small = false } = {}) {
       if (k === 'bolt') { for (let i = 0; i < 3; i++) bolt(from, to, c, (0.3 - i * 0.07) * s, 0.24, 0.05 + i * 0.03, Math.max(0, time - 0.1) + i * 0.04); return; }
       let x = 0; each(time, 90 * some, (dt, e) => { x = e; const p = from.clone().lerp(to, x * x).add(V(rnd(-0.1, 0.1), Math.sin(x * Math.PI) * 0.35, rnd(-0.1, 0.1))); breath[k](p, c, s, 0.8); });
     },
-    // The blow lands. force 1, or more when it destroys.
-    strike(m, p, dir, force = 1) {
-      const k = element(m.card), c = tint(k, m.glow), s = size(m) * (0.85 + force * 0.2), n = Math.round(26 * force * some * (MUCH[k]?.[1] ?? 1)), low = V(p.x, 0.05, p.z);
-      const hot = k === 'fire' || k === 'light'; // fire stands around whoever is hit, not in front: he stays to be seen
-      for (let i = 0; i < n * (hot ? 0.45 : 1); i++) breath[k](hot ? around(low, rnd(0.7, 1.3) * s).setY(p.y + rnd(-0.7, 0.4)) : p.clone().add(V(rnd(-0.5, 0.5), rnd(-0.6, 0.6), rnd(-0.5, 0.5))), c, s * (hot ? 0.8 : 1), 1.15);
-      if (k === 'fire' || k === 'soul') each(0.5 * force, (k === 'soul' ? 30 : 50) * some, () => breath[k](around(low, rnd(0.6, 1.25) * s), c, s * 0.85, 1));
-      if (k === 'bolt') { for (let i = 0; i < 2 + force * 2; i++) bolt(p.clone(), around(low, rnd(0.8, 2)), c, 0.18 * s, 0.24, 0.14, i * 0.04); if (force > 1) bolt(p.clone().add(V(0, 8, 0)), low, c, 0.27 * s, 0.24, 0.05); }
-      if (k === 'water' || k === 'wind') for (let i = 0; i < 3; i++) gust(() => low, c, { r: 0.8 * s, h: 1.6 * s, w: 0.26 * s, time: 0.6, wait: i * 0.07, out: 0.8, a: 1 });
-      if (k === 'light') for (let i = 0; i < 6; i++) ray(p, c, { h: rnd(1.6, 3) * s, w: 0.24 * s, time: 0.45, lean: 1.2, wait: i * 0.02, a: 0.8 });
-      if (k === 'earth' || k === 'dark') for (let i = 0; i < 9 * some; i++) { const q = around(low, 0.4); smoke(q, k === 'dark' ? SOOT : DUST, s, V(q.x - low.x, 0.25, q.z - low.z).multiplyScalar(6), 1.1); }
+    // The blow lands. dir: where it goes; might: 0 to 1, the strength of the one who strikes; falls: it goes on through him, else it comes back from his shield.
+    strike(m, p, dir, might = 0.5, falls = true) {
+      if (QUIET.test(m.card.slug)) return; const k = element(m.card), c = tint(k, m.glow), s = size(m) * (0.9 + might * 0.35), n = Math.round((26 + 18 * might) * some * (MUCH[k]?.[1] ?? 1)), low = V(p.x, 0.05, p.z), way = V().copy(dir).setY(0).multiplyScalar(falls ? 2.4 + 2.2 * might : -1.4 - 1.2 * might), at = () => p.clone().add(V(rnd(-0.45, 0.45), rnd(-0.55, 0.55), rnd(-0.45, 0.45)));
+      const go = (f) => { drift.copy(way); f(); drift.set(0, 0, 0); };
+      if (k === 'fire') { // it licks over the one who is hit and is gone at once
+        const lick = () => go(() => { const q = at(); puff(q, V(rnd(-0.2, 0.2), rnd(1.4, 2.6), rnd(-0.2, 0.2)), rnd(0.16, 0.3), c, { shape: FLAME, w: rnd(0.26, 0.42) * s, h: rnd(0.4, 0.62) * s, grow: 1.25 }); if (rnd() < 0.6) ember(q, c, s, 1); });
+        for (let i = 0; i < n * (m.rank === 'ace' ? 0.18 : 0.32); i++) lick(); each(0.2, (m.rank === 'ace' ? 22 : 40) * some, lick); return;
+      }
+      if (k === 'soul') { const pale = c.clone().multiplyScalar(0.55); each(0.32, 26 * some, () => go(() => { const q = around(low, rnd(0.2, 0.6) * s); puff(q, V(0, rnd(0.6, 1.2) * s, 0), rnd(0.22, 0.4), pale, { shape: FLAME, w: rnd(0.16, 0.28) * s, h: rnd(0.24, 0.42) * s, grow: 0.8 }); })); for (let i = 0; i < n * 0.3; i++) go(() => ember(at(), c, s, 0.8)); return; } // a low cold flame, he stays to be seen
+      go(() => { for (let i = 0; i < n * (k === 'light' ? 0.45 : 1); i++) breath[k](at(), c, s, 1.1); });
+      if (k === 'bolt') for (let i = 0; i < 2; i++) bolt(p.clone(), p.clone().add(V(rnd(-0.7, 0.7), rnd(-0.6, 0.6), rnd(-0.7, 0.7))), c, 0.1 * s, 0.16, 0.16, i * 0.05); // small sparks on the metal, nothing from the sky
+      if (k === 'water' || k === 'wind') for (let i = 0; i < 2; i++) gust(() => low, c, { r: 0.7 * s, h: 1.4 * s, w: 0.2 * s, time: 0.5, wait: i * 0.07, out: 0.8, a: 0.8 });
+      if (k === 'light') for (let i = 0; i < 4; i++) ray(p, c, { h: rnd(1.2, 2.2) * s, w: 0.18 * s, time: 0.4, lean: 1.2, wait: i * 0.02, a: 0.6 });
+      if (k === 'earth' || k === 'dark') go(() => { for (let i = 0; i < 6 * some; i++) { const q = around(low, 0.4); smoke(q, k === 'dark' ? SOOT : DUST, s * 0.8, V(q.x - low.x, 0.25, q.z - low.z).multiplyScalar(4), 0.9); } });
     },
     // The element lives on the monster: flames, arcs, drops or smoke at fixed places on the body (hands, weapon, head, tail, wings).
     // power: about 0.45 for a small one at rest, 0.85 for a boss, 1.35 while it strikes.
@@ -232,14 +243,14 @@ export function createVfx(scene, { small = false } = {}) {
       const k = element(m.card), c = m.tone ??= tint(k, m.glow), s = size(m) * 0.62, pts = anchors(m), one = () => { const b = pts[Math.floor(Math.random() * pts.length)]; return V().setFromMatrixPosition(b.matrixWorld).add(V(rnd(-0.06, 0.06), rnd(-0.04, 0.08), rnd(-0.06, 0.06))); };
       m.due = (m.due ?? 0) + dt * power ** 1.5 * pts.length * some * ({ fire: 5, soul: 3.5, bolt: 3.2, water: 3.5, wind: 3, light: 3.5, dark: 5, earth: 2 }[k] ?? 6 * (MUCH[k]?.[3] ?? 0));
       for (; m.due > 1; m.due--) {
-        if (k === 'fire' || k === 'soul') { const p = one(); tongue(p, c, s * rnd(0.7, 1.15), V(rnd(-0.15, 0.15), rnd(0.8, 1.7), rnd(-0.15, 0.15))); if (rnd() < 0.16) ember(p, c, 1, 0.6); }
+        if (k === 'fire' || k === 'soul') { const p = one(); if (power > 0.3) lick(p, c, s * rnd(0.9, 1.3)); else tongue(p, c, s * rnd(0.7, 1.15), V(rnd(-0.15, 0.15), rnd(0.8, 1.7), rnd(-0.15, 0.15))); if (rnd() < 0.16) ember(p, c, 1, 0.6); }
         else if (k === 'bolt') { const a = one(), b = one(); if (a.distanceTo(b) > 0.15) bolt(a, b, c, 0.085 * s, 0.13, 0.22); if (rnd() < 0.3) breath.bolt(a, c, 0.8, 0.5); }
         else if (k === 'dark') { const p = one(); if (rnd() < 0.6) smoke(p, SOOT, s * 0.75, V(rnd(-0.2, 0.2), rnd(0.3, 0.8), rnd(-0.2, 0.2))); else tongue(p, c, s * 0.75, V(0, rnd(0.6, 1.2), 0)); }
         else if (k === 'water') { const p = one(); puff(p, V(rnd(-0.3, 0.3), rnd(0, 0.6), rnd(-0.3, 0.3)), rnd(0.6, 1), c, { shape: DROP, w: 0.045 * s, h: 0.07 * s, pull: 5, add: 0, lie: true }); }
         else if (k === 'earth') { if (rnd() < 0.5) puff(around(m.root.position, m.wide * rnd(0.25, 0.45), 0.1), V(0, rnd(0.5, 1), 0), rnd(1.2, 2), ROCK, { shape: STONE, w: rnd(0.04, 0.09) * s, pull: 0, drag: 0.4, add: 0, spin: rnd(-2, 2) }); else smoke(around(m.root.position, m.wide * 0.4), DUST, 0.45); }
         else breath[k](one(), c, 0.75, 0.35);
       }
-      if ((k === 'wind' || k === 'water') && (m.blow = (m.blow ?? rnd(1)) - dt * power) < 0) { m.blow = 0.75; gust(root(m), c, { r: m.wide * rnd(0.34, 0.5), h: m.tall * rnd(0.4, 0.8), y: rnd(0.4), w: 0.13 * s, time: 1.2, a: 0.5 }); }
+      if ((k === 'wind' || k === 'water') && m.now !== m.clips?.attack && (m.blow = (m.blow ?? rnd(1)) - dt * power) < 0) { m.blow = 0.75; gust(root(m), c, { r: m.wide * rnd(0.34, 0.5), h: m.tall * rnd(0.4, 0.8), y: rnd(0.4), w: 0.13 * s, time: 1.2, a: 0.5 }); }
       if (k === 'light' && (m.blow = (m.blow ?? rnd(1)) - dt * power) < 0) { m.blow = 0.6; ray(around(m.root.position, m.wide * rnd(0.1, 0.4)), c, { h: m.tall * 1.25, w: 0.16 * s, time: 1.1, a: 0.3 }); }
     },
     step(dt, camera) {

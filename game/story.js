@@ -1,6 +1,6 @@
 // Decks whose figures come together and go apart by moves of their own, instead of rising as light:
 //   Kitchen   what is on the table flies up and falls as layers onto one another; taken apart, the layers slide off and each one lands on its own zone
-//   Topology  two dragons open into lines and slide together, and one longer line weaves itself into the new knot; untied, all of it runs backwards
+//   Topology  two dragons fly out of their own knots and round one another, and one longer dragon flies on, head first, into the new knot; untied, he flies out of it and each smaller one into its own
 // The clips are in the files: 'summon' and 'apart' of a dish, 'tie' (a line becomes a knot) and 'untie' of a dragon. Who lacks them is shown as before.
 // h: what the world lends: spot, tween, after, pause, play, prepare, undress, going, scene, watch, plain() (a weak device: only the short way).
 const LAYER = { bun: /^top/, patty: /^meat/, cheddar: /^cheese/, fillet: /^fish/, tomato: /^tomato/, lettuce: /^salad/ };
@@ -24,31 +24,31 @@ export function createStory(h) {
     for (const [i, s] of S.entries()) {
       const m = s.m, from = m.root.position.clone(), a0 = m.root.rotation.y, side = Math.sign(from.x - at.x) || (i % 2 ? 1 : -1); m.turn = undefined;
       if (dish) h.after(i * step, () => h.tween(fly, (t) => { if (s.gone) return; const e = mild(t); m.root.position.lerpVectors(from, at, e).setY(plain ? 0.9 * Math.sin(Math.PI * t) : 3.1 * (1 - (1 - t) ** 2.2)); m.root.rotation.y = a0 + e * 0.7; m.grow = 1 - 0.18 * e; }));
-      else { if (!plain && m.clips.untie) clip(m, 'untie', 0.62); h.tween(plain ? fly : 0.6, (t) => { if (s.gone) return; const e = mild(t); m.root.position.lerpVectors(from, at, e * 0.82); m.root.position.y = 0.25 * Math.sin(Math.PI * t); m.root.rotation.y = a0 + e * Math.atan2(Math.sin(-side * 1.2 - a0), Math.cos(-side * 1.2 - a0)); }); }
+      else { if (!plain && m.clips.untie) clip(m, 'untie', 0.95); h.tween(plain ? fly : 0.85, (t) => { if (s.gone) return; const e = mild(t); m.root.position.lerpVectors(from, at, e * 0.82); m.root.position.y = 0.25 * Math.sin(Math.PI * t); m.root.rotation.y = a0 + e * Math.atan2(Math.sin(-side * 1.2 - a0), Math.cos(-side * 1.2 - a0)); }); }
     }
-    await h.pause(n ? (dish ? fly + step * (n - 1) - 0.08 : plain ? fly : 0.5) : 0); if (left()) { gone(); return true; }
+    await h.pause(n ? (dish ? fly + step * (n - 1) - 0.08 : plain ? fly : 0.72) : 0); if (left()) { gone(); return true; }
     if (plain) show = swift;
     else if (dish) show = async (m, s) => { const E = m.clips.summon.getClip().duration, lies = Math.max(0.5, E - 34 / 30); clip(m, 'summon', 0.78 * E / lies, 0); appear(m, 0.22); await h.pause(0.78); if (s.gone) return; m.motion?.squeeze(-0.55); rest(m, s, 0.3); await h.pause(0.16); };
-    else show = async (m, s) => { clip(m, 'tie', 0.85, 0); appear(m, 0.2); await h.pause(0.8); m.motion?.squeeze(-0.3); rest(m, s, 0.35); await h.pause(0.12); };
+    else show = async (m, s) => { clip(m, 'tie', 1.3, 0); appear(m, 0.24); await h.pause(1.22); m.motion?.squeeze(-0.3); rest(m, s, 0.35); await h.pause(0.12); };
     let done; const shown = new Promise((ok) => { done = ok; }); coming.set(key(p, z), (m, s) => show(m, s).then(done)); for (const s of S) lets(s); gone(true); for (const s of S) fades(s.m, plain ? 0.15 : 0.24, dish && !plain ? 0.04 : 0.14);
-    await Promise.race([shown, h.pause(2.2)]); coming.clear(); return true;
+    await Promise.race([shown, h.pause(2.6)]); coming.clear(); return true;
   }
 
   // One becomes several again. to: [{ z, slug }], in the order in which they are laid down.
   async function part(p, s, to, gone) {
     const m = s?.m, dish = s?.info.deck === 'Kitchen', name = dish ? 'apart' : 'untie'; if (!m?.clips[name] || (!dish && s.info.deck !== 'Topology')) return false;
     const left = h.watch(), plain = h.plain(), at = m.root.position.clone(), bones = []; m.root.traverse((o) => { if (o.isBone) bones.push(o); });
-    if (!plain) { clip(m, name, dish ? 0.9 : 0.75); await h.pause(dish ? 0.8 : 0.62); if (left()) { gone(); return true; } }
+    if (!plain) { clip(m, name, dish ? 0.9 : 0.95); await h.pause(dish ? 0.8 : 0.75); if (left()) { gone(); return true; } }
     let open = to.length, done; const shown = new Promise((ok) => { done = ok; }); m.root.updateMatrixWorld(true);
     for (const [i, x] of to.entries()) {
       const end = h.spot(p, x.z), b = dish && !plain ? bones.find((o) => LAYER[x.slug]?.test(o.name)) : null, from = b ? at.clone().setFromMatrixPosition(b.matrixWorld) : at.clone(); if (!b) from.x += (Math.sign(end.x - at.x) || (i % 2 ? 1 : -1)) * 0.35; from.y = Math.max(0.05, Math.min(from.y, 2.4));
       coming.set(key(p, x.z), async (m, s) => { // each lifts off where its layer lies, the one laid down first goes first
-        m.root.position.copy(from); appear(m, 0.16); const time = plain ? 0.3 : dish ? 0.42 : 0.7, tied = !dish && !plain && m.clips.tie; if (tied) clip(m, 'tie', 0.85, 0); else rest(m, s, 0); await h.pause(plain ? 0 : i * (dish ? Math.min(0.08, 0.32 / to.length) : 0)); if (s.gone) return;
+        m.root.position.copy(from); appear(m, 0.16); const time = plain ? 0.3 : dish ? 0.42 : 0.9, tied = !dish && !plain && m.clips.tie; if (tied) clip(m, 'tie', 1.1, 0); else rest(m, s, 0); await h.pause(plain ? 0 : i * (dish ? Math.min(0.08, 0.32 / to.length) : 0)); if (s.gone) return;
         const far = from.distanceTo(end); await h.tween(time, (t) => { if (s.gone) return; const e = dish ? t : mild(t); m.root.position.lerpVectors(from, end, e); m.root.position.y += dish ? Math.sin(Math.PI * t) * (0.5 + far * 0.12) : 0; m.grow = dish ? 0.85 + 0.15 * t : 1; }); if (s.gone) return;
-        m.grow = 1; m.root.position.copy(end); m.motion?.squeeze(dish ? -0.6 : -0.25); if (tied) { await h.pause(0.12); rest(m, s, 0.35); } if (!--open) done();
+        m.grow = 1; m.root.position.copy(end); m.motion?.squeeze(dish ? -0.6 : -0.25); if (tied) { await h.pause(0.16); rest(m, s, 0.35); } if (!--open) done();
       });
     }
-    lets(s); gone(); fades(m, plain ? 0.15 : 0.22); await Promise.race([shown, h.pause(1.8)]); coming.clear(); return true;
+    lets(s); gone(); fades(m, plain ? 0.15 : 0.22); await Promise.race([shown, h.pause(2.2)]); coming.clear(); return true;
   }
   return { join, part, awaited: (p, z) => coming.get(key(p, z)) };
 }
