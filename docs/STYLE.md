@@ -46,7 +46,8 @@ A 3D duel of cards like the early ones, in a clean anime look: few smooth round 
 - Numbers in full hundreds (1500, 2300).
 - Two kinds of cards, monster and spell. A card is a real, physical card, and its picture is what counts; little text, few elements.
 - **Every picture in the game may get better, and we find out where ourselves:** a picture shows one moment of a story in a real place, never a figure on a stage with a coloured disc behind it. No two cards of a deck share pose, side and background. No monster on a picture that is no longer in the game.
-- Deck choice and loading show the painted wide pictures, not live models. Nobody starts before everything is loaded.
+- Every page outside the duel stands on one painted wide picture, never on live models: a thin layer of glass, one key in the deck's colour, the next rival's face on it. Going on moves the picture. Nobody starts before everything is loaded.
+- **There is a tutorial, and it is played, not read:** the first duel teaches, and every deck can be tried out for one turn.
 
 ## Play
 - Rules like the very first duels. The logic is very simple and intuitive: the story of a deck is its rule, in one sentence.
@@ -63,6 +64,7 @@ A 3D duel of cards like the early ones, in a clean anime look: few smooth round 
 ## Diary
 | Date | The word | What it changed |
 |---|---|---|
+| 26 Dec 2026 | We also need a tutorial | Interface: played, not read; its places are ready on home, deck page, defeat and in the settings |
 | 26 Dec 2026 | All the art in the game can be improved; do it by reviewing ourselves | Interface: every picture is a moment in a real place |
 | 26 Dec 2026 | Mechanisms like fusion, xyz, ritual and synchro, each deck with its own design, but every deck revolves around them to bring its ace | Play: four ideas for the ace |
 | 26 Dec 2026 | Fusion is a card, as in the great duel game; it may have another name, like Cook in the burger deck, so that one grasps at once: a fusion deck | Play: the word comes from the story |

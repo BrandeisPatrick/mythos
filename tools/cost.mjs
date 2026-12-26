@@ -49,7 +49,7 @@ try {
     await p.context().close();
   }
   if (o.n === '') throw null;
-  const p = await open(false); await p.waitForFunction(() => window.game, null, { timeout: 60000 }); if (o.show) { await p.waitForFunction(() => document.querySelector('#shot img.on'), null, { timeout: 60000 }); }
+  const p = await open(false); await p.waitForFunction(() => window.game, null, { timeout: 60000 }); if (o.show) { await p.waitForFunction(() => document.getElementById('load').hidden, null, { timeout: 60000 }); }
   for (const n of o.n.split(',').map(Number)) {
     const r = await p.evaluate(async ([n, g]) => {
       const w = game.world; w.stop(); if (!window.begun) { window.begun = true; game.pace = 0.01; game.begin('Dragon', 'Fish', 3); w.stop(); document.getElementById('tilt').hidden = document.getElementById('meet').hidden = true; window.C = Object.fromEntries((await (await fetch('assets/monsters/index.json')).json()).map((c) => [c.slug, c])); }
