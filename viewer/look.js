@@ -46,7 +46,7 @@ export function portrait(c, big = 1.7) {
 function card(x, src, before, back) {
   const q = facts(x), e = el('div', `card ${q.kind}`), pic = el('i', 'pic'), name = el('b', 'name'), t = title(q.name); e.style.cssText = `--f:${(DECK[x.deck] ?? ['#8a8fa8'])[0]};--name:${t.size.toFixed(2)}`;
   if (back) pic.style.backgroundImage = `url(${new URL(back, document.baseURI)})`; if (src) pic.append(picture(src, before ? 'figure' : '')); t.rows.forEach((r, i) => name.append(el('span', '', r + (i < t.rows.length - 1 ? ' ' : '')))); e.append(pic, name);
-  if (q.call) { e.classList.add('calls'); e.style.setProperty('--rim', q.call.rim); const k = el('span', 'call'); k.style.setProperty('--m', `var(--i-${q.call.sign})`); e.append(k); if (!x.slug) name.append(el('small', '', q.call.word)); else k.setAttribute('aria-label', q.call.word); } // the family sign; the word once, on the card that calls
+  if (q.call) { e.classList.add('calls'); e.style.setProperty('--rim', q.call.rim); const k = el('span', 'call'); k.style.setProperty('--m', `var(--i-${q.call.sign})`); e.append(k); if (!x.slug) e.append(el('small', '', q.call.word)); else k.setAttribute('aria-label', q.call.word); } // the family sign; the word once, on the card that calls
   if (q.cost) { const k = el('span', 'cost', q.cost); k.setAttribute('role', 'img'); k.setAttribute('aria-label', `Costs ${q.cost} of your monsters`); e.append(k); } return e;
 }
 export function monsterCard(c, atk = c.atk, def = c.defense) {

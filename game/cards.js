@@ -61,7 +61,7 @@ export function createCards(loader, { small = false } = {}) {
 
   // The front of a monster or a spell. x: a monster as in index.json, or { kind, name, deck }
   function front(x) {
-    const key = x.slug ?? `${x.kind} ${x.deck}`; if (faces.has(key)) return faces.get(key);
+    const key = x.slug ? `${x.slug}${x.extra ? ' waits' : ''}` : `${x.kind} ${x.deck}`; if (faces.has(key)) return faces.get(key);
     const q = facts(x), [g, t] = sheet(), m = plain(t, relief('front')), own = x.slug ? paintingOf(x) : drawn(x.kind, x.deck) && artOf(x.kind, x.deck); faces.set(key, m); m.userData.deck = x.deck;
     const e = EDGE * U, w = W - 2 * e, h = H - 2 * e, cover = (i) => { const s = Math.max(w / i.width, h / i.height); g.drawImage(i, e + (w - i.width * s) / 2, e + (h - i.height * s) / 2, i.width * s, i.height * s); };
     const fade = (x0, y0, x1, y1, stops) => { const o = g.createLinearGradient(x0, y0, x1, y1); for (const [at, c] of stops) o.addColorStop(at, c); return o; };

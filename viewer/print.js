@@ -15,7 +15,7 @@ export const EDGE = 2.7, ROUND = 3.6; // how wide the frame is and how round the
 export const BADGE = { atk: '#d9443c', def: '#3a6fd0' }, LINE = '#ffffff'; // the two labels on the lower edge: red the attack, blue the defence
 export const cost = (c) => (c.extra ? 0 : c.level >= 7 ? 2 : c.level >= 5 ? 1 : 0); // so many of your monsters are given up for it
 // c: a monster as in index.json, or a spell { kind, name, deck }
-export const facts = (c) => (c.slug ? { kind: 'monster', name: c.name.split(',')[0], cost: cost(c), atk: pt(c.atk), def: pt(c.defense), call: callOf(c) } : { kind: 'spell', name: c.name, cost: 0, call: callOf(c) });
+export const facts = (c) => (c.slug ? { kind: 'monster', name: c.name.split(',')[0], cost: callOf(c) ? 0 : cost(c), atk: pt(c.atk), def: pt(c.defense), call: callOf(c) } : { kind: 'spell', name: c.name, cost: 0, call: callOf(c) });
 // A long name stands in two lines. size: hundredths of the card's width, so that the longest one fits
 export function title(name) {
   let rows = [name]; const w = name.split(' ');

@@ -517,7 +517,7 @@ export function createWorld(canvas) {
   // ---- what is on the table
   const field = [Array(5).fill(null), Array(5).fill(null)], behind = [Array(5).fill(null), Array(5).fill(null)], going = new Set();
   // Bring the scene in line with the duel. Monsters that are new rise from their card; ones that left burn away.
-  const open = (d, p, c) => c && (c.slug ? d.cards[c.slug] : d.face?.(c.kind, p) ?? null); // what is painted on the front
+  const open = (d, p, c) => c && (c.slug ? (c.extra ? { ...d.cards[c.slug], extra: true } : d.cards[c.slug]) : d.face?.(c.kind, p) ?? null); // what is painted on the front
   const sky = (p) => V(p ? -1.5 : 1, 3.4, p ? -BACK - 5 : BACK + 4.5); // cards come from the hand of their owner
   function sync(d) {
     if (d.crests && d.colors) { crest_ = d.crests; d.crests.forEach((x, p) => x && crest(x, d.colors[p])); }
