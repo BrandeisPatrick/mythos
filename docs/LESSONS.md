@@ -118,6 +118,12 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - What hangs on a monster was measured from its heart in the middle of its entrance and then hung metres away → measured only while it stands at rest (`carry` in `game/world.js`).
 - Rings of light added on a grey floor turn white → a deep colour, two at most.
 
+- What a player gives is best shown where it lies: who pays out of a graveyard makes that graveyard glow, and inside it the card has the edge of the idea. `OFFER` tells it, nothing in the interface does.
+- Lines from one monster to another cut through whoever stands between them at the height of the body → along the ground, before their feet (`game/rites.js`).
+- Whatever uses chance in a move (shuffling cards back) goes on differently after a reload → put them under the deck instead.
+- An ink creature had lost its mark as a servant with a new build, lay in the deck as a card, and those that were spilled rose at half their strength; nobody saw it, the deck was only weaker → `role=` in the build script, and a test that asks for it.
+- Two sessions that change the same very long lines collide on every push → merge inside the lines, word by word; what both only added at the same place, keep both.
+
 ## Camera and fights
 - Cuts, streaks, tilts and flashes taken from anime scenes gave a headache → one camera that leans in from the player's seat and does not shake.
 - What is splendid once annoys the tenth time → full show once a duel, then short.

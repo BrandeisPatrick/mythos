@@ -28,7 +28,7 @@ export const EFFECTS = Object.fromEntries(Object.entries({
   // Garden
   rosabriar: 'hurt heal 500', sylvagrand: 'turn grow 300', nymphaedra: 'fall heal 600',
   // Dino
-  stegorin: 'flip weaken 400', lyrhadon: 'stand aura 100', tricerion: 'stand aura 200', spinarok: 'main twice 0 card', regnath: 'win grow 500', karnarok: 'come weaken 600',
+  lyrhadon: 'stand aura 100', spinarok: 'main twice 0 card', regnath: 'win grow 500', karnarok: 'come weaken 600',
   // Shadow
   chochinra: 'flip drop', sarakappa: 'flip tire', shizuren: 'flip draw 1', kasaguro: 'main hide 0 rest', origamune: 'main hide 0 rest', kurohane: 'flip row 1', kohakura: 'main hide 0 rest', onibara: 'come kill 1800', shikigon: 'come drop',
   // Candy
@@ -46,7 +46,7 @@ export const EFFECTS = Object.fromEntries(Object.entries({
   // Racer
   kartouche: 'stand gear', quartermane: 'win grow 300', endurion: 'stand hard', behemotor: 'stand aura 200', torquebull: 'stand pierce',
   // Egypt
-  selkarth: 'flip kill 1800', akridos: 'come drop', vespharia: 'fall burn 600', papyrath: 'come weaken 400', khepharon: 'come wrap',
+  vespharia: 'fall burn 600', khepharon: 'stand wrap',
   // Norse
   attefax: 'main twice 0 life 800', steinbjorn: 'come tire', himmelhorn: 'main grow 800 life 800', drakhavn: 'main kill 2400 life 1000',
   // Puppy
@@ -75,7 +75,7 @@ const DEED = {
   aura: (n) => `While it stands open: your other monsters have ${n} more ATK`, peal: (n) => `When the bell strikes: it gains ${n} ATK`, dread: (n) => `While it stands open: rival monsters have ${n} less ATK`, hard: () => 'When it loses a battle: it survives, once each turn', pierce: () => 'When it beats a defender: the difference is lost as life', lord: (n) => `While it stands open: your pupils have ${n} more ATK`, toll: (n) => `When a pupil of yours falls in battle: your rival loses ${n} life`, token: (n) => (n > 1 ? `${n} pupils rise at your side` : 'a pupil rises at your side'),
   double: () => 'When you give it up for a bigger monster: it counts as two', past: () => 'it may attack past the defenders this turn', guard: () => 'it turns to defence, also after an attack',
   surge: (n) => `if it is your second this turn, it gains ${n} ATK until the turn ends`,
-  feed: (n) => `that one gains ${n} ATK`, tick: (n) => (n > 1 ? `the hand moves ${n} more hours on` : 'the hand moves one more hour on'), wrap: () => 'your rival’s strongest fallen monster becomes a mummy as well',
+  feed: (n) => `that one gains ${n} ATK`, tick: (n) => (n > 1 ? `the hand moves ${n} more hours on` : 'the hand moves one more hour on'), wrap: () => 'What it destroys in battle becomes a mummy and blocks its place, three at most',
   muster: (n) => `When one lands: it gains ${n} ATK`, snip: (n) => `When you pull a string: the one on it loses ${n} ATK`, strings: () => 'Once a turn: you may pull a second string',
   land: () => 'the rider lands on his feet and defends',
   columns: () => 'While a column of yours stands: it cannot fall in battle',
@@ -121,7 +121,6 @@ export const DO = {
   past: (d, p, n, m) => { m.past = true; return []; },
   feed: (d, p, n, m, z) => DO.grow(d, p, n, m, z), // m: the giant it was given up for
   tick: (d, p, n) => d.tick(p, n),
-  wrap: (d, p) => { const l = d.side[1 - p].grave.filter((c) => c.type === 'monster').sort((a, b) => d.info(b).atk - d.info(a).atk); return l.length ? d.wrap(1 - p, l[0].slug) : []; },
   spit: (d, p, n, m) => { const c = m.parts.reduce((a, b) => (d.info(b).atk > d.info(a).atk ? b : a)); m.parts = m.parts.filter((x) => x !== c); const e = d.rise(p, { type: 'monster', ...c }, 'atk', 'belly'); d.side[p].field[e.z].late = d.turn; return [e]; }, // it hunts from the next turn on
   soar: (d, p, n, m, z) => { const s = d.side[p]; s.field[z] = null; s.sky = [...(s.sky ?? []), { m, z }]; return [{ e: 'soar', p, z, slug: m.slug, id: m.id }]; }, // it comes back in begin()
   lock: (d, p, n, m, z, x, at) => { const s = d.side[p]; s.aims = [...(s.aims ?? []), { id: d.side[1 - p].field[at].id, by: m.id }]; return [{ e: 'aim', p, z, t: at, id: d.side[1 - p].field[at].id }]; }, // the shot falls in upkeep()

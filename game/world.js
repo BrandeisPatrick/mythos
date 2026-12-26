@@ -599,7 +599,7 @@ export function createWorld(canvas) {
     for (const s of field.flat()) if (s?.m && s.m !== m && s.ready) { const x = s.m.root.position.x - at.x, z = s.m.root.position.z - at.z, far = Math.hypot(x, z); if (far > 0.1 && far < 7) s.m.motion?.push(x, z, 0.32 * (1 - far / 8)); }
   }
   // Decks that join and part in their own way. It comes out of the one before, so no card is laid down and no light rises.
-  const story = createStory({ spot, tween: (t, f) => tween(t, f), after: (t, f) => after(t, f), pause: (t) => pause(t), play, prepare: (c) => prepare(c), undress: (m) => undress(m), going, scene, ring: (...x) => ring(...x), burst: (...x) => vfx.burst(...x), sparks: (...x) => sparks(...x), watch: () => watch(), plain: () => T.tier === 'weak' });
+  const story = createStory({ spot, deck: (p) => home0(p, 'deck').setY(0.8), tween: (t, f) => tween(t, f), after: (t, f) => after(t, f), pause: (t) => pause(t), play, prepare: (c) => prepare(c), undress: (m) => undress(m), going, scene, ring: (...x) => ring(...x), burst: (...x) => vfx.burst(...x), sparks: (...x) => sparks(...x), watch: () => watch(), plain: () => T.tier === 'weak' });
   function follows(s, show) {
     s.body = prepare(s.info, true).then((m) => {
       if (s.gone) return null; s.m = m; drive(s); fit(s, false); m.u.uWrap.value = 0; m.wary = s.pos === 'def'; m.home = s.at.clone(); m.face = rest(s); if (m.motion) m.motion.gaze = s.p ? 0 : Math.PI;
