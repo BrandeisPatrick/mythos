@@ -35,10 +35,12 @@ c.fx_set(-4.6, R=.30, dust=6, wall=7, arc=2.0, high=1.2)
 c.stance({})
 c.keep = dict(r=5)
 c.drive('idle', 96, {0: {}, 24: dict(z=.05, r=-3, p=.8), 48: dict(z=-.02, r=2, p=-.6), 72: dict(z=.05, r=3, p=.5)}, loop=True)
-H = 44
+H = 44                                                                          # the spear goes down to the height of a chest, the ring bores itself in with its three lances, then he drags it out
 K = {}
-c.gust(K, 24, c.jets, 2.3, 22); c.blow(K, H, 1.2)
-c.drive('attack', 84, {10: dict(y=.4, p=-1, spinR=1), 26: dict(y=.95, p=-3, z=.05, spinR=4, r=-8), 34: dict(y=.2, p=1, r=10, spinR=6), H: dict(y=-2.0, p=2, r=20, spinR=9), H + 5: dict(y=-2.35, p=5, z=.12, r=8, spinR=10), H + 16: dict(y=-2.1, p=9, z=.2, r=-2, spinR=11), 74: dict(y=-.1, p=1, spinR=12), 84: dict(spinR=12)}, K, hit=H)
+c.gust(K, 24, c.jets, 2.3, 26)
+c.graze(K, H, (0, -6.1, .95), (0, -1, .1), 1.9, spread=.7, size=3., lag=.6)
+c.drive('attack', 84, {10: dict(y=.4, p=-2, spinR=1), 26: dict(y=1.05, p=-9, z=.05, spinR=4, r=-6), 34: dict(y=.2, p=-13, r=2, spinR=6), H: dict(y=-2.0, p=-12, r=6, spinR=9), H + 6: dict(y=-2.85, p=-11, z=.02, r=2, spinR=10), H + 10: dict(y=-2.90, p=-10, z=.03, r=-2, spinR=11), H + 17: dict(y=-1.35, p=6, z=.14, r=-4), H + 24: dict(y=-.85, p=4, z=.12), 78: dict(y=-.05, p=0, spinR=12), 84: dict(spinR=12)}, K, hit=H, step=1,
+        bore={0: 0, 22: -14, 34: 40, H: 150, H + 10: 338, H + 18: 372, H + 26: 360, 84: 360})
 K = {}
 c.screen(K, 13, 28, 1.1); c.gust(K, 10, c.jets, .6, 30)
 c.drive('defend', 70, {8: dict(p=2), 20: dict(y=.75, p=11, z=.22, spinR=4), 34: dict(y=.7, p=13, z=.26, spinR=8, r=-3), 50: dict(y=.75, p=11, z=.22, spinR=11), 62: dict(y=0, p=-1, z=.02, spinR=12), 70: dict(spinR=12)}, K, guard=(18, 52))

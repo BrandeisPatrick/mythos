@@ -70,22 +70,27 @@ m.add(fe.paint('#ffffff').use('bone').surface('smooth').brush(barbs), 'plume')
 for i in range(2):
     fxbone(m, f'fx_wave{i}'); m.add(sandring(.62 + .16 * i, .45, .24, 40, i).move(0, 0, .5), f'fx_wave{i}')
     fxbone(m, f'fx_grain{i}'); m.add(grains(13, .40, .030, i + 3).move(0, 0, .5), f'fx_grain{i}')
-fxbone(m, 'fx_arc'); m.add(crescent(1.55, -80, 60, .34, ('#fff2c0', '#ffc34a', '#d2762a'), 40, .85).rot(0, 90, 0).move(0, 0, .5), 'fx_arc')
 fxbone(m, 'fx_sun'); m.add(sunring(.95, .16).move(0, 0, .5), 'fx_sun'); m.add(sunring(.68, .05, al=.75).move(0, 0, .5), 'fx_sun')
 
 # ---------------------------------------------------------------- movement: it weighs, always
 m.stance({'body': dict(rot=(5, 0, -20), loc=(0, 0, .12)), 'beam': (0, 11, 0)})
 m.clip('idle', 100, {0: {}, 50: {'body': dict(loc=(0, 0, .08), rot=(-2, 0, 5)), 'beam': (0, -19, 0), 'sun': dict(scale=1.05)}, 100: {}}, loop=True)
-ATT, HIT = 62, 29                                                           # it draws the sun back, then swings it round like a flail
-WIND = {'body': dict(loc=(0, .35, .25), rot=(-10, 0, 75)), 'beam': (0, -8, 0)}
-SWING = {'body': dict(loc=(0, -1.75, -.05), rot=(10, 0, -85)), 'beam': (0, 9, 0), 'sun': dict(scale=1.35)}
-OVER = {'body': dict(loc=(0, -1.70, .0), rot=(6, 0, -115)), 'beam': (0, 5, 0), 'sun': dict(scale=1.2)}
-fx = {}; HP = A(0, -3.05, 1.15)
-show(fx, 'fx_sun', (HIT, .3, to(HP)), (HIT + 5, 1.1, to(HP)), (HIT + 11, 1.6, to(HP)), (HIT + 14, .03, to(HP)))
+ATT, HIT = 62, 29
+# it turns its beam into the line of the blow, lets the sun sink behind it and hurls it over its own head down on him, as a flail
+WAY = {0: 0, 7: -26, 13: -150, 17: -196, 20: -190, 23: -140, 26: -78, HIT: -20, 31: 12, 33: 27, 36: 20, 40: 4, 45: -16, 52: 6, ATT: 0}
+LEAN = {0: 0, 10: 20, 17: 27, 26: 27, HIT: 14, 34: 6, 44: 0, ATT: 0}        # the plane of the swing leans to the side, so that the bowls pass beside the pillar
+BODY = {0: {}, 7: {'body': dict(loc=(0, .16, .02), rot=(-3, 0, -30))}, 14: {'body': dict(loc=(0, .34, .24), rot=(-12, 0, -64))}, 20: {'body': dict(loc=(0, .30, .30), rot=(-13, 0, -70))}, 25: {'body': dict(loc=(0, -.95, .34), rot=(2, 0, -70))}, HIT: {'body': dict(loc=(0, -1.82, -.02), rot=(13, 0, -70))}, 32: {'body': dict(loc=(0, -1.90, -.07), rot=(16, 0, -70))},
+        39: {'body': dict(loc=(0, -1.55, .10), rot=(2, 0, -58))}, 47: {'body': dict(loc=(0, -.70, .16), rot=(-6, 0, -26))}, 55: {'body': dict(loc=(0, -.08, .04), rot=(-1, 0, 3))}, ATT: {}}
+SUN = {0: 1, 14: 1.0, 24: 1.22, HIT: 1.40, 33: 1.28, 46: 1.06, ATT: 1}
+K = dense(BODY, ATT); fr = np.arange(ATT + 1); cur = lambda t: pchip(sorted(t), [t[k] for k in sorted(t)], fr)
+wy, ln, su = cur(WAY), cur(LEAN), cur(SUN)
+for f in fr:
+    K[f]['beam'] = dict(rot=tuple(deg(quat((ln[f], 0, 0)) @ quat((0, wy[f], 0))))); K[f]['sun'] = dict(scale=float(su[f]))
+fx = {}; HP = A(0, -3.3, 1.35)
 for i in range(2):
-    show(fx, f'fx_wave{i}', (HIT + 2 * i, .5, to((0, HP[1], .02))), (HIT + 6 + 2 * i, 1.4, to((0, HP[1], .02))), (HIT + 14 + 2 * i, (1.9, 1.9, .5), to((0, HP[1], .02))), (HIT + 18 + 2 * i, (2.1, 2.1, .03), to((0, HP[1], .02))))
-    show(fx, f'fx_grain{i}', (HIT, .4, to(HP)), (HIT + 7, 1.4, to(HP + A(0, 0, .2))), (HIT + 15, 1.8, to(HP)), (HIT + 19, .05, to(HP - A(0, 0, .6))))
-m.clip('attack', ATT, merged({13: WIND, 18: WIND, HIT: SWING, HIT + 7: OVER, 50: {'body': dict(loc=(0, -.25, .10), rot=(0, 0, 12))}}, fx), hit=HIT)
+    q = 1 - 2 * i
+    show(fx, f'fx_grain{i}', (HIT, .4, to(HP)), (HIT + 4, 1.2, to(HP + A(.25 * q, -.1, .25)), (0, 40 * q, 0)), (HIT + 10, 1.7, to(HP + A(.45 * q, -.2, .10)), (0, 80 * q, 0)), (HIT + 17, .05, to(HP + A(.6 * q, -.25, -.7)), (0, 110 * q, 0)))
+m.clip('attack', ATT, merged(K, fx), hit=HIT)
 DEF, GA, GB = 58, 11, 44                                                    # the beam stands level, both bowls a wall
 EVEN = {'body': dict(loc=(0, .08, -.16), rot=(-8, 0, 20)), 'beam': (0, -11, 0)}
 EVE2 = {**EVEN, 'body': dict(loc=(0, .28, -.16), rot=(-14, 0, 20))}
