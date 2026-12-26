@@ -14,8 +14,8 @@
   "lore": "One trunk a guest, one guest a trunk. He carries it to the door, he knocks, and he does not wait for a tip.",
   "model": "catafalco.glb",
   "art": "catafalco_art.png",
-  "tris": 19261,
-  "bones": 38,
+  "tris": 19429,
+  "bones": 41,
   "size": [
     1.0,
     0.88,

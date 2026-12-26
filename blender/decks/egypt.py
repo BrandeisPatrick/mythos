@@ -1232,3 +1232,30 @@ def swirl(R=1.0, turns=1.2, h=1.6, w=.16, seg=40, cols=(SAND2, SAND1), phase=0.0
         v.append(np.stack([r * cos(a), r * sin(a), h * k + e * ww], 1)); c.append(np.column_stack([mix(cols[0], cols[1], np.full(seg, 1 - q)), np.full(seg, al * q) * sin(pi * k) ** .5]))
     f = [(i * seg + j, i * seg + j + 1, (i + 1) * seg + j + 1, (i + 1) * seg + j) for i in range(2) for j in range(seg - 1)]
     return Geo(np.vstack(v), f, np.vstack(c), 'fx', 180)
+
+
+def dense(keys, L):
+    """Poses at a few frames -> a key on every frame, smooth and without overshoot. A bone that is not named rests at 0 at both ends."""
+    tr = {}
+    for f, p in keys.items():
+        for b, k in p.items():
+            for w, v in (k if isinstance(k, dict) else dict(rot=k)).items():
+                tr.setdefault(b, {}).setdefault(w, {})[f] = (v,) * 3 if np.isscalar(v) else v
+    out = {f: {} for f in range(L + 1)}
+    for b, ws in tr.items():
+        for w, t in ws.items():
+            for e in (0, L):
+                t.setdefault(e, (1, 1, 1) if w == 'scale' else (0, 0, 0))
+            x = sorted(t); y = np.stack([pchip(x, [t[q][i] for q in x], np.arange(L + 1)) for i in range(3)], 1)
+            for f in range(L + 1):
+                out[f].setdefault(b, {})[w] = tuple(float(v) for v in y[f])
+    return out
+
+
+def sickle(R=.9, w=.27, t=.075):
+    """What a cut of black glass sends out: an upright crescent, its bulge towards -Y, dark inside, its outer edge burning gold. Solid, so that it is seen from every side."""
+    a = np.radians(np.linspace(-82, 82, 23)); P = np.stack([0 * a, .62 * R - R * cos(a), R * sin(a)], 1)
+    g = sweep(P, A(1, 0, 0), w * cos(a * .98) ** .7 + .004, t * cos(a * .98) ** .6 + .003, 0, 10)
+    k = np.clip((np.hypot(g.v[:, 1] - .62 * R, g.v[:, 2]) - R + w * .9) / (1.8 * w), 0, 1)
+    g.col = np.concatenate([ramp([(0, '#1c1a3c'), (.45, '#0b1026'), (.66, '#ff8f24'), (1, '#fff0b8')], k), np.ones((len(k), 1))], 1); g.sharp = 180
+    return g.use('fx')

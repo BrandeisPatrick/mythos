@@ -48,13 +48,11 @@ c.cardfx = False                                                                
 c.stance({})
 c.keep = dict(r=15)
 c.drive('idle', 90, {0: {}, 22: dict(z=.06, r=-6, yaw=-4), 45: dict(z=-.02, r=3), 68: dict(z=.06, r=7, yaw=4)}, loop=True)
-H = 40
+H = 40                                                                          # she drifts past him, turning, and the outer edge of the moon runs along him
 K = {}
-c.gust(K, 12, c.jets, 2.1, 26)
-for i, b in enumerate(TR):
-    show(K, b, (24 + 3 * i, 0, (0, 0, 0)), (29 + 3 * i, .8, (.12, 0, .05)), (35 + 3 * i, .9, (.2, .05, .12)), (44 + 3 * i, 0, (.3, .1, .35)))
-c.blow(K, H)
-c.drive('attack', 78, {12: dict(y=.35, yaw=-14, r=-8), 22: dict(y=-.30, x=.60, yaw=-46, r=-34, z=.20), 31: dict(y=-1.25, x=.62, yaw=60, r=20, z=.30), H: dict(y=-1.75, x=.0, yaw=205, r=26, z=.25), 49: dict(y=-1.70, x=-.25, yaw=300, r=16, z=.22), 60: dict(y=-.8, x=-.20, yaw=352, r=-10, z=.10), 70: dict(y=-.02, x=0, yaw=364, r=0, z=.0), 78: dict(yaw=360)}, K, hit=H)
+c.gust(K, 12, c.jets, 2.1, 22)
+c.graze(K, H - 1, (.1, -3.75, 1.15), (-1, -.55, .25), 2.0, spread=.30, lag=.7)
+c.drive('attack', 78, {12: dict(y=.35, yaw=-16, r=-8), 22: dict(y=-.20, x=.70, yaw=-50, r=-34, z=.18), 28: dict(y=-.85, x=.85, yaw=-10, r=-16, z=.24), 34: dict(y=-1.45, x=.60, yaw=78, r=14, z=.26), H: dict(y=-1.75, x=.10, yaw=186, r=20, z=.22), H + 5: dict(y=-1.80, x=-.45, yaw=276, r=18, z=.20), H + 11: dict(y=-1.35, x=-.75, yaw=340, r=2, z=.14), H + 19: dict(y=-.6, x=-.40, yaw=364, r=-12, z=.08), 72: dict(y=-.02, x=0, yaw=361, r=0, z=.0), 78: dict(yaw=360)}, K, hit=H, step=1)
 K = {}
 c.screen(K, 11, 22)
 c.drive('defend', 64, {7: dict(yaw=8), 18: dict(yaw=182, r=-22, p=-20, z=.30, y=-.35), 30: dict(yaw=186, r=-20, p=-24, z=.34, y=-.35), 45: dict(yaw=182, r=-22, p=-20, z=.30, y=-.35), 57: dict(yaw=356, r=4, p=0, z=.04, y=0), 64: dict(yaw=360)}, K, guard=(17, 47))
