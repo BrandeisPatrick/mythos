@@ -822,7 +822,7 @@ def shard(h=1.0, r=.16, seed=0, lean=(0, 0)):
 
 
 # ---------------------------------------------------------------- the effects of the deck, ready on their bones; every monster uses the same ones in its own order
-def effects(m, hit=(0, -4, .9), ward=(0, -1.6, 1.2), R=1.25, big=1., ice=6, flakes=7, mouth=None, L=1.7, seed=3):
+def effects(m, hit=(0, -4, .9), ward=(0, -1.6, 1.2), R=1.25, big=1., ice=6, flakes=7, mouth=None, L=1.7, seed=3, crumb=None):
     """fx_ward: the wheel of interlace (guard), fx_heart: a small one inside; fx_snow0..2: ribbons of driven snow round Z; fx_ring: a ring on the ground;
     fx_ice0..: blades of ice round the place of the blow; fx_fl0..: snow crystals that fly from it; fx_breath0..1 (with mouth=): frost from there forwards."""
     X = m.fxs = Bag(hit=A(*hit), ward=A(*ward), R=R, big=big, ice=[], fl=[], mouth=None if mouth is None else A(*mouth))
@@ -845,7 +845,7 @@ def effects(m, hit=(0, -4, .9), ward=(0, -1.6, 1.2), R=1.25, big=1., ice=6, flak
         a = 2 * pi * i / flakes + .4
         d = unit(A(sin(a), .35 * cos(i * 2.1), cos(a) * .8 + .35))
         fx_bone(m, f'fx_fl{i}', hit)
-        m.add(flake((.13 + .05 * (i % 3)) * min(big, 1.)).rot(20 * (i % 4), 0, 25 * (i % 5 - 2)).move(*hit), f'fx_fl{i}')
+        m.add((crumb or flake)((.13 + .05 * (i % 3)) * min(big, 1.)).rot(20 * (i % 4), 0, 25 * (i % 5 - 2)).move(*hit), f'fx_fl{i}')
         X.fl.append((f'fx_fl{i}', d))
     if mouth is not None:
         for i in range(2):
@@ -866,6 +866,37 @@ def blow(m, K, hit, at=None, ice=True, stay=16):
     for i, (n, d) in enumerate(X.fl):
         s = (1.0 + .3 * (i % 3)) * X.big
         show(m, K, n, (hit, .3, tuple(o), (0, 0, 0)), (hit + 6, 1.1, tuple(o + d * .75 * s), (60, 30 * i, 30)), (hit + 16, .9, tuple(o + d * 1.15 * s - A(0, 0, .25)), (140, 30 * i, 80)), (hit + 25, .05, tuple(o + d * 1.3 * s - A(0, 0, .8)), (200, 30 * i, 120)))
+    return K
+
+
+def quill_(r):
+    """A black feather with a pale edge, in the place of a snow crystal."""
+    k = np.linspace(0, 1, 7); w = r * .62 * np.sin(pi * np.clip(k * .92 + .06, 0, 1)) ** .7; L = r * 4.2
+    v = np.concatenate([np.stack([x * w, .10 * L * k ** 2 + 0 * k, L * (k - .5)], 1) for x in (-1, -.72, 0, .72, 1)])
+    c = np.concatenate([np.tile(np.append(rgb(h), .97), (7, 1)) for h in ('#7fb4d6', '#141c26', '#2b3a4a', '#141c26', '#7fb4d6')])
+    return Geo(v, [(i + 7 * j, i + 1 + 7 * j, i + 8 + 7 * j, i + 7 + 7 * j) for j in range(4) for i in range(6)], c, mat='fx', sharp=180)
+
+
+def splinters(m, K, hit, at, way=(0, -.5, .8), far=1.5, size=.5):
+    """The blades of ice as what they are when something of ice breaks: pieces that fly on the way of the blow, turning, and fall."""
+    X, g, nr = m.fxs, unit(A(*way)), len(m.fxs.ice)
+    for i, n in enumerate(X.ice):
+        a = 2 * pi * (i + .3) / nr
+        v = unit(g + A(sin(a), .35 * cos(2.3 * i), cos(a) * .7) * .75) * far * (.7 + .2 * (i % 3)); o = A(*at) - m.bones[n][0]
+        p = lambda t: tuple(o + v * t - A(0, 0, .95 * t * t) * far)
+        r = lambda t: (200 * t * (1 if i % 2 else -1) + 40 * i, 60 * i, 160 * t)
+        show(m, K, n, (hit - 1, .1, p(0), r(0)), (hit + 1, size * 1.1, p(.2), r(.2)), (hit + 5, size, p(.52), r(.52)), (hit + 9, size * .85, p(.8), r(.8)), (hit + 14, .04, p(1.05), r(1.05)))
+    return K
+
+
+def spray(m, K, hit, at, way=(0, -.5, 1), wide=.7, far=1.2, big=1.):
+    """The crystals alone: torn loose at `at` on the blow, they fly on the way it went and fall. No ring, no crown of ice."""
+    X, g = m.fxs, unit(A(*way))
+    o = A(*at) - X.hit
+    for i, (n, d) in enumerate(X.fl):
+        v = unit(g + d * wide) * far * (.75 + .18 * (i % 4))
+        p = lambda t: tuple(o + v * t - A(0, 0, 1.1 * t * t) * far)
+        show(m, K, n, (hit - 1, .2 * big, tuple(o), (0, 0, 0)), (hit + 1, 1.0 * big, p(.22), (20, 30 * i, 10)), (hit + 5, 1.15 * big, p(.55), (70, 30 * i, 40)), (hit + 10, .9 * big, p(.85), (130, 30 * i, 80)), (hit + 16, .05, p(1.1), (190, 30 * i, 110)))
     return K
 
 

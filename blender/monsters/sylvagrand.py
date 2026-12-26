@@ -167,16 +167,41 @@ A.play('idle', 120, {30: {'%mane': (.05, 0, 0), 'neck3': (0, 0, -2)} | wings(-3,
 HIT = 42
 rear = {'@hips': (0, .30, .06), 'hips': (-24, 0, 0), 'belly': (-6, 0, 0), 'chest': (-10, 0, 0), 'jaw': (34, 0, 0), '%mane': (-.18, 0, 0), 'sole.fL': (50, 0, 0), 'sole.fR': (40, 0, 0), 'tail1': (18, 0, 0), 'tail2': (10, 0, 6)} | neck(6, 6, 8, 8, 12) | F(hL=(.58, 1.26, HH), hR=(-.58, 1.0, HH), fL=(.56, -1.12, 1.90), fR=(-.52, -.96, 1.56)) | wings(16, -14)
 beat = {'@hips': (0, -.30, -.18), 'hips': (8, 0, 0), 'belly': (4, 0, 0), 'chest': (8, 0, 0), 'jaw': (40, 0, 0), '%mane': (-.12, 0, 0), 'sole.fR': (0, 0, 0)} | neck(8, 10, 6, 0, -14) | F(hL=(.58, 1.26, HH), hR=(-.58, 1.0, HH), fL=(.62, -1.04, FH), fR=(-.62, -.86, FH)) | wings(-26, 52)
+MP = A_(0, 0, 0)
+
+
+def whirl(f, i, n):
+    """Where the i-th of n petals is: loose about the body, then a tunnel to the enemy, twice round him, and down like leaves."""
+    q = i / n; a0 = 2 * pi * q * 5; late = q * 3.5
+    st0 = A_(0, -.5, 2.5)
+    if f < 30 + late:                                                       # it leaves the wings and winds round the dragon
+        u = np.clip((f - 10 - 6 * q) / 20, 0, 1); a = a0 + 2.6 * pi * u ** 1.5; r = 1.95 - .85 * u
+        return st0 + A_(cos(a) * r, .7 * sin(a) * r - .9 * u, .55 * sin(a * .5 + i) + .8 * (1 - u) * q)
+    a1 = a0 + 2.6 * pi
+    if f < 39.5 + late:                                                       # the tunnel, .7 m from its middle, turning as it flies
+        u = (f - 30 - late) / 9.5; a = a1 + 1.7 * pi * u; r = 1.10 + (.72 - 1.10) * min(1, u * 1.6)
+        c = st0 + A_(0, -.9, 0) + (HITP + UP * 1.25 - st0 - A_(0, -.9, 0)) * u
+        k = min(1, u * 2.2)
+        return c + A_(cos(a) * r, (1 - k) * .7 * sin(a) * r, k * sin(a) * r)
+    u = f - 39.5 - late; a2 = a1 + 1.7 * pi; w = 4 * pi * (1 - (1 - min(1, u / 15)) ** 1.7); r = 1.0 + .30 * sin(i * 1.7) + max(0, u - 11) * .055      # round him, twice, and the ring tears
+    z = .35 + 2.0 * ((i * .618) % 1); z = z + .5 * min(1, u / 9) - .0052 * max(0, u - 10) ** 2
+    k = min(1, u / 4); a = a2 + w
+    return HITP + A_(cos(a) * r, k * sin(a) * r, (1 - k) * (1.25 + sin(a) * r) + k * max(.06, z))
+
+
 K = {}
-for i, b in enumerate(SHOOT):
-    f0 = 29 + 2 * i
-    show(K, b, (f0, (.6, .05, .6)), (f0 + 5, (1.05, 1.1, 1.05)), (f0 + 8, 1.0), (62 + i, 1.0), (70 + i, (.4, .05, .4), (0, 0, -.1)))
-for i, b in enumerate(BIG):
-    f0 = HIT - 4 + i
-    show(K, b, (f0, (.6, .05, .6)), (f0 + 5, (1.05, 1.1, 1.05)), (f0 + 9, 1.0), (66 + i, 1.0), (76 + i, (.4, .05, .4), (0, 0, -.1)))
-show(K, 'fx_ring', (HIT - 2, .2), (HIT + 6, 1.0), (HIT + 15, 1.35), (HIT + 20, .02))
-fly(K, PET, HIT + 1, HIT + 34, far=1.7, fall=1.4, size=1.1)
-A.play('attack', 92, {14: rear, 21: rear | wings(20, -18), 29: beat, 50: beat | wings(-18, 44), 72: {'@hips': (0, -.04, -.08), 'foot.fL': (.60, -.62, FH + .25)}}, hit=HIT, fxkeys=K)
+FL_ = [(b, HITP + UP * 1.5) for b, _ in PET] + [(b, A_(0, 0, .5)) for b, _ in ORB]; FL_ = FL_[::2] + FL_[1::2]
+for i, (b, o) in enumerate(FL_):                                            # its own petals, three times as large as those that fall at other times
+    f0, f1 = 10 + int(6 * i / len(FL_)), 72 + i % 5; s = 2.0 + .5 * (i % 3) / 2; S = lambda f: s * min(1, .1 + (f - f0) / 9) * min(1, .05 + (f1 - f) / 7)
+    show(K, b, *[(f, S(f), tuple(whirl(f, i, len(FL_)) - o), (11 * (f - f0) + 40 * i, 17 * i, 14 * (f - f0))) for f in [*range(f0, 30, 2), *range(30, 57), *range(58, f1, 2), f1]])
+TH_ = [(b, A_((-1) ** i * .26, -2.3 - .72 * i, 0), (.95, 1.0, 1.05, 1.0, .95)[i]) for i, b in enumerate(SHOOT)] + [(b, HITP + A_(x, y, 0), .5) for b, (x, y) in zip(BIG[1:], ((.5, .16), (-.5, .10), (.2, -.46)))]
+for i, (b, o, s) in enumerate(TH_):                                         # eight thorns fly down the middle, point first
+    f0 = 31 + i * .8; f0 = int(f0); a = i * 2.4; c = A_(cos(a) * .30, 0, sin(a) * .30); p0, p1 = A_(0, -1.7, 2.7) + c, HITP + A_(0, .35, 1.25) + c * 1.3
+    pt = lambda u: tuple(p0 + (p1 - p0) * u - o)
+    r = 90 + math.degrees(math.atan2(p0[2] - p1[2], p0[1] - p1[1]))
+    show(K, b, (f0, .3 * s, pt(0), (r, 0, 0)), *[(f0 + j, s * min(1, .5 + .25 * j), pt(j / 7), (r, 0, 0)) for j in range(1, 8)], (f0 + 10, s * .9, pt(1.06), (r, 0, 0)), (f0 + 15, .05 * s, pt(1.05), (r + 30, 0, 0)))
+sweep_ = beat | wings(-30, 30) | {'@hips': (0, -.42, -.10), 'hips': (6, 0, 0)} | neck(14, 16, 8, -4, -18) | {'jaw': (46, 0, 0)}
+A.play('attack', 92, {8: {'@hips': (0, .02, -.24), 'hips': (2, 0, 4), 'chest': (4, 0, 0)} | neck(4, 4, 4, 4, 4) | wings(-10, 14), 18: rear, 27: rear | wings(26, -26) | {'@hips': (0, .34, .10)} | neck(2, 2, 6, 8, 14), 32: beat | wings(-34, 40), HIT: sweep_, 47: sweep_ | wings(-22, 26) | {'%mane': (-.22, 0, 0)}, 56: beat | wings(2, 8) | neck(4, 5, 3, 2, -2) | {'jaw': (18, 0, 0), '@hips': (0, -.14, -.12)}, 74: {'@hips': (0, -.02, -.08), 'foot.fL': (.60, -.62, FH + .25)}}, hit=HIT, fxkeys=gone(K, 92))
 bud = {'@hips': (0, .10, -.42), 'hips': (2, 0, 0), 'belly': (4, 0, 0), 'chest': (6, 0, 0), 'jaw': (0, 0, 0), '%mane': (1., 0, 0), 'sole.fR': (0, 0, 0), 'tail1': (-4, 0, 20), 'tail2': (0, 0, 34), 'tail3': (0, 0, 40), 'tail4': (0, 0, 40)} | neck(14, 14, 10, 4, 4) | F(hL=(.60, 1.34, HH), hR=(-.60, 1.24, HH), fL=(.58, -.50, FH), fR=(-.58, -.44, FH)) | wings(-4, 116)
 K = {}
 show(K, 'fx_guard', (9, .4), (19, 1.0), (34, .95), (54, 1.0), (62, .02))

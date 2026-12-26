@@ -148,7 +148,7 @@ const spring = (w, z, dt) => { const e = Math.exp(-z * w * dt), q = w * Math.sqr
 export function move(m, plan, body) {
   const { nodes, legs, mode, heart, soft, hard, size, clips, living, jelly } = plan, N = nodes.length, k = m.k, all = new Map(); body.traverse((x) => { if (!all.has(x.name)) all.set(x.name, x); }); const bones = nodes.map((n) => all.get(n.name));
   const F = (n) => new Float64Array(N * n), base = F(4), L = F(4), Q = F(4), P = F(3), S = F(1), cQ = F(4), cP = F(3), o = F(3), ov = F(3), was = F(3), wv = F(3), lag = F(4), lagv = F(4), done = new Uint8Array(N), phase = Float64Array.from(nodes, (n) => (n.j ?? 0) * -0.7 + (n.name.charCodeAt(n.name.length - 1) % 7) * 0.35);
-  let held = false, fresh = true, landed = true, lift = 0, down = -1, blowX = 0, blowZ = 0, blowAt = -9, quiver = 3 + Math.random() * 6, last = null, clock = Math.random() * 50, tight = 0, chest = nodes.findIndex((n) => n.chest), wide = 1; if (plan.quads) chest = -1;
+  let held = false, fresh = true, landed = true, lift = 0, down = -1, blowX = 0, blowZ = 0, blowAt = -9, heaved = -9, quiver = 3 + Math.random() * 6, last = null, clock = Math.random() * 50, tight = 0, chest = nodes.findIndex((n) => n.chest), wide = 1; if (plan.quads) chest = -1;
   const at = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, yaw: 0, w: 0, hy: 0, hv: 0 }, tilt = new Float64Array(6), short = [0, 0, 0], press = [0, 0], pace = 0.9 + Math.random() * 0.22, breath = (2.05 - Math.min(size, 4.5) * 0.17) * (0.93 + Math.random() * 0.14);
   // What it does while it waits, each in its own time: [place, speed, goal]
   const weight = [0, 0, 0], look = [0, 0, 0], nod = [0, 0, 0]; let side = Math.random() < 0.5 ? 1 : -1, nextWeight = Math.random() * 4, nextLook = 3 + Math.random() * 9, glance = 0, until = 0, shake = -1, rest = 0;
@@ -168,6 +168,8 @@ export function move(m, plan, body) {
     fall() { if (this.level < 1) return false; if (clock - blowAt > 1.2) { blowX = -Math.sin(m.root.rotation.y); blowZ = -Math.cos(m.root.rotation.y); } down = 0; return true; },
     // A blow or a push: x, z the way it goes, how: 1 for an ordinary one. head: how much of it whips on in the head.
     push(x, z, how = 1) { blowX = x; blowZ = z; blowAt = clock; const l = Math.hypot(x, z) || 1, g = how / l; for (let i = 0; i < N; i++) { const n = nodes[i]; if (n.kind === 2) { const s = g * 11 * n.share * soft * (n.head ? 1.25 : 1); ov[i * 3] += z * s; ov[i * 3 + 2] -= x * s; ov[i * 3 + 1] += (n.head ? 0.5 : 0.25) * s * side; } else if (n.kind === 3) { const s = g * 2.2 * Math.sqrt(k); ov[i * 3] += x * s; ov[i * 3 + 1] += 0.35 * Math.abs(s); ov[i * 3 + 2] += z * s; } } tilt[3] += z * g * 2.6 * soft; tilt[5] -= x * g * 2.6 * soft; if (!hard) press[1] -= (0.75 + jelly * 0.45) * Math.abs(how); side = -side; },
+    // Who shoots throws the whole body into the shot (how < 0: back). It is no blow: nothing is pressed together and he does not fall that way.
+    heave(x, z, how) { if (mode === 'hung' || this.level < 1) return; const l = Math.hypot(x, z) || 1, g = how / l, f = Math.max(soft, 0.75); tilt[3] += z * g * 2.6 * f; tilt[5] -= x * g * 2.6 * f; heaved = clock; for (let i = 0; i < N; i++) { const n = nodes[i]; if (n.kind === 2) { const s = g * 5 * n.share * soft; ov[i * 3] += z * s; ov[i * 3 + 2] -= x * s; } } },
     squeeze(v) { if (!hard) press[1] += v; },
     forget() { fresh = true; },
     before(dt) { // the time of the clip
@@ -200,7 +202,7 @@ export function move(m, plan, body) {
       const shook = shake > 0 && clock - shake < 0.75 ? Math.sin((clock - shake) * 25) * Math.sin((clock - shake) / 0.75 * Math.PI) * 0.17 : 0, lungs = Math.sin(clock * breath) * rest * (living ? 1 : 0), fx = Math.sin(yaw), fz = Math.cos(yaw);
 
       // the whole leans against its own movement
-      const lean = soft * (mode === 'float' ? 0.075 : mode === 'legs' ? 0.045 : mode === 'hung' ? 0 : 0.018), most = mode === 'float' ? 0.2 : mode === 'legs' ? 0.14 : 0.045; spring(mode === 'float' ? 8 : 12, 0.45, dt); tilt[3] -= dz * lean * 6; tilt[5] += dx * lean * 6;
+      const lean = soft * (mode === 'float' ? 0.075 : mode === 'legs' ? 0.045 : mode === 'hung' ? 0 : 0.018), most = mode === 'float' ? 0.2 : mode === 'legs' ? 0.14 : clock - heaved < 0.9 ? 0.13 : 0.045; spring(mode === 'float' ? 8 : 12, 0.45, dt); tilt[3] -= dz * lean * 6; tilt[5] += dx * lean * 6;
       for (let q = 0; q < 3; q++) { const p = tilt[q], v = tilt[q + 3]; tilt[q] = clamp(A_ * p + B_ * v, -most, most); tilt[q + 3] = C_ * p + D_ * v; }
 
       // every bone as the clip has it, and where that puts the feet
