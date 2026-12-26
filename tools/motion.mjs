@@ -1,6 +1,6 @@
 // How a monster moves, as a strip of pictures at even times, from a camera that stands still. It is the real world of the game (world.js), step by step.
 //   node tools/motion.mjs <slug,slug...> [clips=idle,attack,hit,fall,summon,walk] [n=10] [w=230 h=230] [every=<seconds between two pictures>] [yaw=60] [rev=<commit>] [out=<folder>]
-// rev: the code of an earlier commit (only game/*.js), to compare: before and after. Each strip is also measured: how fast the body turns in itself, picture by picture.
+// both=1: a shooter and his target in one picture. rev: the code of an earlier commit (only game/*.js), to compare: before and after. Each strip is also measured: how fast the body turns in itself, picture by picture.
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -33,7 +33,7 @@ try {
         const foe = put(o.foe); if (clip === 'hit' || clip === 'fall' || clip === 'attack') f[1][2] = foe; f[0][2] = card; set(f); await Promise.all(w.field.flat().filter(Boolean).map((x) => x.body)); await w.go(5, 1 / 30); const m = me(); window.hero = m; measure();
         if (clip === 'idle') { cam = side(mid(m), big(m), m.face + 0.7); await run(); }
         if (clip === 'walk') { cam = side(mid(m), big(m) * 1.2, m.face + 0.7); m.turn = m.face + 1.6; await run((t) => { if (t > 0.5) m.turn = m.face; }); }
-        if (clip === 'attack') { const z = w.field[1][2].at.z, melee = C[slug].range === 'melee'; cam = side(new P(0, m.tall * 0.45, melee ? (w.field[0][2].at.z + z) / 2 : w.field[0][2].at.z - 1), Math.max(big(m), melee ? 8.5 : 6), Math.PI / 2 - 0.15); const go = w.fight([0, 2], [1, 2], { fall: [], close: false }); for (let k = 0; k < 300 && m.now !== m.clips.attack; k++) { w.step(DT); await rest(0); } await run(); await Promise.race([go, w.go(4, 0.05)]); }
+        if (clip === 'attack') { const z = w.field[1][2].at.z, melee = C[slug].range === 'melee' || +o.both; cam = side(new P(0, m.tall * 0.45, melee ? (w.field[0][2].at.z + z) / 2 : w.field[0][2].at.z - 1), Math.max(big(m), melee ? 8.5 : 6), Math.PI / 2 - 0.15); const go = w.fight([0, 2], [1, 2], { fall: [], close: false }); for (let k = 0; k < 300 && m.now !== m.clips.attack; k++) { w.step(DT); await rest(0); } await run(); let over = false; go.then(() => { over = true; }); for (let k = 0; k < 240 && !over; k++) { w.step(0.05); await rest(0); } }
         if (clip === 'hit' || clip === 'fall') { cam = side(mid(m), big(m) * 1.15, Math.PI / 2 - 0.15); w.fight([1, 2], [0, 2], { fall: clip === 'fall' ? ['b'] : [], close: false }); const hit = w.field[1][2].m, a = () => hit.now === hit.clips.attack; for (let k = 0; k < 300 && !a(); k++) { w.step(DT); await rest(0); } const h = C[o.foe].clips.attack; const lead = h.hit / hit.mixer.timeScale - (clip === 'fall' ? 0.1 : 0.35); for (let t = 0; t < lead; t += DT) { w.step(DT); await rest(0); } await run(); await w.go(4, 0.05); }
       }
       window.hero = null; return { url: sheet.toDataURL('image/png'), turn };
