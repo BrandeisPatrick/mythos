@@ -1251,16 +1251,16 @@ export function think(d, tricks = TRICKS.length) { // tricks: how many of them i
   const seen = foe.field.filter(Boolean), face = seen.filter(plain).map((m) => d.power(q, m)); // what an attack has to beat
   const wall = Math.max(0, Math.min(Math.max(0, ...face), ...foe.field.map((m, t) => (m && open(m) && m.id !== me.mark && pinch(d) ? Math.max(...seen.filter(plain).map((x, i) => (x === m ? face[i] - pinch(d) : face[i]))) : 1e5)))); // with the mark on one of them, where that helps
   const plan = (after) => { // after: the battle is over, what is left goes to the table
-    const holds = way === 'Myth', worth = (c) => (holds ? d.info(c).defense : d.info(c).atk); // what a monster is good for in this deck
-    const own = me.field.map((m, z) => ({ m, z })).filter((x) => x.m).sort((a, b) => (holds ? d.def(p, a.m) - d.def(p, b.m) : d.atk(p, a.m) - d.atk(p, b.m)));
+    const worth = (c) => d.info(c).atk; // what a monster is good for in this deck
+    const own = me.field.map((m, z) => ({ m, z })).filter((x) => x.m).sort((a, b) => d.atk(p, a.m) - d.atk(p, b.m));
     const threat = Math.max(0, ...seen.filter((m) => !m.hidden).map((m) => d.atk(q, m))); // what may attack a new monster
-    const best = Math.max(0, ...own.filter((x) => x.m.pos === 'atk' || d.canTurn(x.z)).map((x) => d.atk(p, x.m))), stand = own.filter((x) => x.m.pos === 'def').length;
+    const best = Math.max(0, ...own.filter((x) => x.m.pos === 'atk' || d.canTurn(x.z)).map((x) => d.atk(p, x.m)));
     const lies = me.back.filter((b) => b && !b.up), slots = me.back.filter((b) => !b).length, has = (k) => (knows(k) ? [...me.hand, ...lies].find((c) => c.kind === k && d.canPlay(c)) : undefined), spells = me.hand.some((c) => c.type === 'spell' && c.kind !== 'sign' && !SPELLS[c.kind].trap && d.canPlay(c));
     if (has('way')) return () => d.play(has('way').id);
     // Give up the weakest monsters, only for something clearly stronger, and never the last walls or the last drain.
     const worthy = (c) => {
       const n = d.cost(c), give = gifts(d, c);
-      if (!give || (!n && d.free(p) === undefined) || (n && holds && own.length - give.length + 1 < 2)) return false;
+      if (!give || (!n && d.free(p) === undefined)) return false;
       if (n && foe.field.some((m) => m && !m.hidden && d.canBattle() && EFFECTS[m.slug]?.when === 'main' && EFFECTS[m.slug].deed === 'return' && d.atk(q, m) >= d.info(c).atk + d.bonus(me))) return false; // it would only be sent back again
       return !n || worth(c) > Math.max(...give.map((z) => price(d, p, me.field[z])));
     };
@@ -1306,9 +1306,9 @@ export function think(d, tricks = TRICKS.length) { // tricks: how many of them i
       const f = EFFECTS[c.slug], shows = f?.when === 'come' && (n || f.deed !== 'draw' || me.life > 3000) // its effect does something: then it stays open
         && { kill: () => d.top(q, f.n) >= 0, row: () => d.behind(q).length > 0, return: () => open.length > 0, tire: () => open.length > 0, weaken: () => open.length > 0, raise: () => me.grave.some((x) => x.type === 'monster' && !d.tier(x)), drop: () => foe.hand.length > 0, token: () => own.length < 4, pupil: () => own.length < 5, past: () => d.canBattle() && !me.hushed && seen.length > 0 }[f.deed]?.() !== false;
       const airy = !n && d.on(p) && f?.when !== 'flip' && (way === 'Puppy' || (way === 'Hero' && knows('make') && [...me.hand, ...lies].some((x) => x.kind === 'make'))); // open it calls a friend, or changes
-      const hide = !d.openly(c) ? true : airy ? false : shows ? holds && !n : holds ? stand < 2 || weak || !seen.length : EFFECTS[c.slug]?.when === 'flip' ? true : weak && (i.defense >= 1200 || arrives < threat);
+      const hide = !d.openly(c) ? true : airy ? false : shows ? false : EFFECTS[c.slug]?.when === 'flip' ? true : weak && (i.defense >= 1200 || arrives < threat);
       // set only where that leaves it better off than standing open and striking what it can
-      if (hide && d.openly(c) && !holds && f?.when !== 'flip' && way !== 'Kitchen') { const g = gifts(d, c), as = (hidden) => outlook(d, (t) => t.summon(c.id, { hidden, tributes: g })); if (as(false) > as(true) - dare) return () => d.summon(c.id, { hidden: false, tributes: g, zone: f?.deed === 'face' ? across(d, c) : undefined }); }
+      if (hide && d.openly(c) && f?.when !== 'flip' && way !== 'Kitchen') { const g = gifts(d, c), as = (hidden) => outlook(d, (t) => t.summon(c.id, { hidden, tributes: g })); if (as(false) > as(true) - dare) return () => d.summon(c.id, { hidden: false, tributes: g, zone: f?.deed === 'face' ? across(d, c) : undefined }); }
       const to = !hide && f?.deed === 'face' ? across(d, c) : undefined; return () => d.summon(c.id, { hidden: hide, tributes: gifts(d, c), zone: to });
     }
     const snap = knows('power') && (docking(d) ?? winding(d)); if (snap) return snap;
@@ -1316,11 +1316,11 @@ export function think(d, tricks = TRICKS.length) { // tricks: how many of them i
     if (way === 'Puppet' && hold('sign')) return hold('sign');
     const power = knows('power') && powers(d, { own, open, target, rear, behind, blind, wall, best, strike }); if (power) return power;
     for (const { m, z } of own) {
-      if (!d.canTurn(z)) continue; const holds = way === 'Myth' && !isAce(d.info(m)); // the statues guard, the sun strikes
+      if (!d.canTurn(z)) continue;
       const strong = d.atk(p, m) >= wall;
-      if (!after && m.pos === 'def' && ((strong && !me.hushed && (!holds || stand > 1)) || (m.hidden && !(m.known && d.has({ ...m, hidden: false }, 'hard')) && trick(m.slug)))) return () => d.turnTo(z);
-      if (dare && !after && m.pos === 'def' && !strong && !holds && way !== 'Kitchen' && !me.hushed && d.canBattle() && outlook(d, (t) => t.turnTo(z)) > outlook(d) - dare) return () => d.turnTo(z);
-      if (m.pos === 'atk' && ((!strong && d.def(p, m) > d.atk(p, m)) || (holds && !stand) || ((after || !d.canBattle()) && holds))) return () => d.turnTo(z);
+      if (!after && m.pos === 'def' && ((strong && !me.hushed) || (m.hidden && !(m.known && d.has({ ...m, hidden: false }, 'hard')) && trick(m.slug)))) return () => d.turnTo(z);
+      if (dare && !after && m.pos === 'def' && !strong && way !== 'Kitchen' && !me.hushed && d.canBattle() && outlook(d, (t) => t.turnTo(z)) > outlook(d) - dare) return () => d.turnTo(z);
+      if (m.pos === 'atk' && ((!strong && d.def(p, m) > d.atk(p, m)))) return () => d.turnTo(z);
     }
     if (has('equip')) {
       const t = top(own.filter((x) => !x.m.hidden && x.m.pos === 'atk'), (x) => d.atk(p, x.m));
