@@ -131,11 +131,6 @@ Helps: Dino deck, Tech deck, quickstep, skaldvegg, vargrim, heliantheon, amphora
 ### Puppet
 - **matronyx** (An iron maiden whose doors close on nothing before they reach anybody.) Runner, ace, H26, end 76. 0-12 the doors swing wide open towards the enemy, spikes and violet light are seen. 12-22 swings in on her strings like a pendulum, open. 22-26 goes over him. H26 the doors slam round him. 26-40 shakes twice. 40-50 opens and he falls out. 50-76 swings home. Against a huge one the doors clap on his shield and spring back.
 
-### Myth
-- **strixaspis** (Its stone glides along by itself while the owl flutters above it.) Runner, H30, end 78. 0-10 wings up, the claws grip the stone. 10-22 carries it up to 2.2 m with two heavy beats. 22-27 swings forward and lets go at 27. H30 the stone crashes corner first on him, splinters of marble. 30-40 the owl bounces up .5 m. 44-60 lands on the stone and grips it. 60-78 carries it home. No arc.
-- **heliantheon** (Twin of aurippos: rears and hops though it is a chariot with a wheel.) Runner, ace, H31, end 82. 0-10 the wheel turns back half a turn, the horses pull at the reins. 10-28 they gallop and the wheel rolls true to the ground, a band of light behind it. H31 drives into him chest-high, the base tips 15 degrees. 31-42 drives on .8 m. 42-56 the wheel spins out. 56-82 home. No wreath, no hop.
-- **amphorax** (Stamps on the floor two metres before the enemy.) Runner, H27, end 74. 0-8 the arms are drawn in, a harmless jar. 8-22 glides over on the tips of its arms. 22-27 four arms shoot out 2.6 m, level. H27 they wrap round him. 27-36 pull him to the jar, its mouth nods over him and water gushes out there. 40-54 lets go, the arms spring back. 54-74 home. Against a huge one they wrap round the shield and are thrown off.
-
 ### Bird
 - **kondorath** (The ace of the birds stands and fans small pink sickles.) Becomes a runner, ace, H44, end 84; drop its LATE and its wave in acts.js. 0-14 two beats, up to 2.2 m. 14-30 half a circle on wide wings. 30-44 folds the wings and stoops, claws forward. H44 both claws hit, the wings break open wide behind it, dust as torn ribbons. 44-54 presses him down. 54-60 pushes off. 60-84 glides home, nose first.
 - **rondivane** (A swallow that stops at the enemy and flutters backwards; two sickles do the cutting.) Runner, H29, end 72. 0-10 up to 1 m. 10-20 drops to .6 m. 20-29 flies level, rolled 80 degrees, one wing as the blade. H29 the wing goes through him. 29-38 flies on 1.6 m past him and climbs. 38-58 wide curve home, nose first. 58-72 folds. A thin line of air at the wing tip only.
@@ -171,10 +166,6 @@ Helps: Dino deck, Tech deck, quickstep, skaldvegg, vargrim, heliantheon, amphora
 - **holdfast** Gloves at chest height, deeper coil before the push.
 - **quickstep** Rebound and two small steps after the ram; the streaks end at the hit; the side step of her defence .3 m instead of .8 m.
 - **hardknock** Runs first, then jabs at arm's length at 20 and 23, uppercut at 30; the crescent sits on the fist.
-
-### Myth
-- **aurippos** Wings back over the block at 28-32 so that the hooves are seen; one beat of the wings as follow through.
-- **stylodrax** Tail above the floor, wings back; the breath one continuous golden stream while the neck sweeps.
 
 ### Garden
 - **girasolde** Five seeds of sun, 2.5 times as large, with trails; a small sun opens at the hit.

@@ -57,6 +57,9 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - What a monster throws of itself (nib, moon, ink) is hidden on the body in the same frame as its copy leaves, and it comes home: never two, never none.
 - `move()` keys every second frame, and an odd frame of the blow falls between → `step=1` for attacks.
 - Whether only the attack changed is checked, not believed: compare meshes, pictures and the other clips of the light model with the last commit.
+- A flat disc that is spun about the wrong axis flips like a coin → look at the part from all sides first, then choose the axis; to roll, it has to stand on its edge.
+- What hangs at a moving mouth or claw drifts off it when it has keys of its own → place it frame by frame from the body (`more=` with `a.at()`).
+- A small flyer that climbs two metres leaves the picture → lift it by half its own height at most.
 - The strongest card strikes like the weakest → rank decides time, size and weight, and the ace never copies a small one.
 - What runs over the floor to the enemy breaks up or is squeezed, because every way has another length → a chain of pieces, each half as long again as its share; written words may have gaps, a crack may not (`crack()` in `blender/decks/undead.py`).
 - An effect that grows out of a point looks conjured → let it stand ready under the floor and rise (`cage()`), or lie flat and fold up.
