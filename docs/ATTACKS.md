@@ -80,13 +80,6 @@ Done with the next build of these decks, as it needs new files: smoke of the Tro
 - **aurippos** Wings back over the block at 28-32 so that the hooves are seen; one beat of the wings as follow through.
 - **stylodrax** Tail above the floor, wings back; the breath one continuous golden stream while the neck sweeps.
 
-### Topology
-- **torulon** Its rolling is seen: marks on the ring, a spark that turns with it, fewer degrees a second.
-- **catenyx** The ring rounder and lower; it really closes round him.
-- **trefyrn** Soft curves where the line leaves the body (longer bridge); no step in the line against huge ones; the light starts in time when nobody is there.
-- **pentavyrn** The points lean in and close; the head comes down and bites; the star travels along the line while it opens.
-- **nodurath** The crowned head rises above the coil and bites at the crush; the rest of the knot tidier; a spark runs on the line.
-
 ### Trooper
 - **vexillor** The beam goes up brighter, then comes down as one straight pillar through the enemy, or on the shield if he holds.
 - **arcwright** The rings climb the coil in the wind up; the arcs jagged and changing; no other lightning.

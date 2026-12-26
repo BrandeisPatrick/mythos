@@ -298,10 +298,10 @@ class Line(knots.Knots, Topo):
             k['heart'] = dict(rot=(0, 0, 90 * x), scale=max((.94 + .06 * math.sin(TAU * x)) * heart, 1e-3))       # an eighth of a turn is the same as none
         return k
 
-    def fly(s, off, loop, neck, ahead=None, back=None, cut=None, close=None, jaw=0., ear=0., body=None, thick=None, heart=1., glow=0., x=0., others=None):
+    def fly(s, off, loop, neck, ahead=None, back=None, cut=None, close=None, jaw=0., ear=0., body=None, thick=None, heart=1., glow=0., x=0., others=None, soft=0.):
         """One moment of a dragon on its way, head first (see trail.py). off: metres by which it lies behind its place (less than 0: ahead of it).
         cut: metres behind the head after which there is nothing yet; close: 0 the tail runs out, 1 the ring is whole. others: keys of the second ring."""
-        t = Trail(loop, neck, ahead, back)
+        t = Trail(loop, neck, ahead, back, soft)
         w, at, P0, F0 = s.spines['a']
         n = len(at)
         gap = w.L / n
