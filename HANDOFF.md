@@ -31,13 +31,14 @@ Tried on Linux with Node 22, Python 3 and git, four processor cores and 16 GB of
 ```
 git clone --depth 1 --branch bp/confident-ride-y6ram9 https://github.com/BrandeisPatrick/mythos
 cd mythos && npm ci && npm test          # 385 rule tests, half a minute
-python3 -m http.server 8000               # then open http://localhost:8000
+python3 -m http.server 8000               # in a second terminal, it keeps running; open http://localhost:8000
 ```
 - **Take the shallow copy:** about 4 GB. The whole history is several GB more, and most of it is old models. What a shallow copy lacks: older commits. `git fetch --depth 1 origin <full number>` brings a single one, `git fetch --unshallow` all.
 - The page loads three.js (and PeerJS for a duel with a friend) from a public address, so it needs the internet.
 - Handy in the address: `?tier=weak`, `middle` or `strong` shows the game as weaker and stronger phones do.
-- **Robots in a browser** need Playwright with Chromium: `npm i -g playwright && npx playwright install chromium`. Then for example `node tools/pages.mjs`, `node tools/touch.mjs w=844 h=390`.
-- **Everything before a release:** `bash tools/chain.sh` (5 to 10 minutes on a free machine; the last line says GREEN or RED). Then `bash tools/release.sh` puts the committed version on the play link, `bash tools/online.sh <commit>` and `node tools/online.mjs` check that it arrived and that a duel opens. `release.sh` signs the website commit with the former helper's lines: put your own there.
+- **Robots in a browser** need Playwright with Chromium: `npm i -g playwright && npx playwright install --with-deps chromium` (may want administrator rights). Then for example `node tools/pages.mjs`, `node tools/touch.mjs w=844 h=390`.
+- **Everything before a release:** `bash tools/chain.sh` (5 to 10 minutes on a free machine; the last line says GREEN or RED). Then `bash tools/release.sh` puts the last commit on the play link. **It does not check the tests itself:** run it only when the chain was GREEN on that same commit. After it `bash tools/online.sh <commit>` and `node tools/online.mjs` check that it arrived and that a duel opens. `release.sh` signs the website commit with the former helper's lines: put your own there.
+- Commit and push straight to `bp/confident-ride-y6ram9`. Pushing and releasing need write access to the repository.
 - The owner has allowed releases to the play link whenever a better version has passed its tests. Everything else (another branch, `main`, a pull request, money) needs a word first.
 - **Monsters:** Python 3.13 with `bpy==5.3.1` in `/opt/blender-venv` (see `blender/README.md`; other scripts expect that path).
 - On a small machine send heavy things through `bash tools/slot.sh <command>`: three at a time, the others wait.
@@ -64,9 +65,9 @@ The owner put the card pictures first. Nothing of this needs money.
 1. **Get to know it.** Start the game (above), play one duel with Dragon and one with Kitchen, run `npm test`. Read `docs/STYLE.md` and `docs/LESSONS.md` to the end.
 2. **Look at the open question.** Compare `docs/plans/paused/paint/shark.jpg` (the new way) with the picture this card wears today, `assets/monsters/megalorn/megalorn_pic.webp` (every monster has its own `_pic.webp` in its folder, spells in `assets/spells/`). The monster is Megalorn, the ace of the Shark deck.
 3. **Paint the nine test pictures** (making tests is fine without asking; only the game has to wait) as `docs/plans/paused/README.md`, part 1, says: about four minutes each, 12 GB of free memory, nothing else running. Less memory? Skip to step 6 and tell the owner.
-4. **Judge them yourself first:** is it still the same monster, whole and unclipped, readable as small as a thumb, no two alike? Paint again what fails.
+4. **Judge them yourself first:** is it still the same monster, whole, no limb cut or bent, the head not filling the frame, standing in its own world and not pasted in front of it, readable as small as a thumb, no two alike? Paint again what fails.
 5. **Ask the owner** on a page to tap: today's picture beside the new one, large, one card at a time, and the one real question: may the model redraw the monsters themselves? Then wait. Do not build 249 pictures or put one into the game before the answer.
-6. **While you wait: the duel controls.** On a side copy `git apply --index docs/plans/paused/duel/duel.patch`, then `bash tools/chain.sh`. Show the duel to reviewers who have never seen the game, mend what they stumble over, make the calling of the ace simpler, show the owner before and after. Release when it is green and better.
+6. **While you wait: the duel controls.** In a second folder (`git worktree add -b duel ../mythos-duel`, there `npm ci`): `git apply --index docs/plans/paused/duel/duel.patch`, commit, `bash tools/chain.sh`. The patch also touches `docs/STYLE.md` and `docs/LESSONS.md`; if it is refused because they have changed, add `--exclude='docs/*'` and join those two by hand. Show the duel to reviewers who have never seen the game, mend what they stumble over, make the calling of the ace simpler, show the owner before and after. Release when it is green and better.
 
 ## Do not
 - Do not merge into `main` (pull request 1 is one click away from it), open another pull request, spend money or push to other branches without a word from the owner (`gh-pages` through `tools/release.sh` is allowed).
@@ -87,7 +88,7 @@ All of it lies in `docs/plans/`; `docs/plans/paused/README.md` says for each pie
 | **Remake of all 249 pictures** | Not begun. `docs/plans/art/scenes.json` has a written scene for every card, but the scenes are older than the owner's last answer and some cut the monster ("cut at the hip", "cut at the knees"). `docs/STYLE.md` wins: the whole monster, nothing cut. Go through them before painting |
 
 ## What the owner answered last (26 December)
-- Card art: liked the dragon as a **film still** and the dragon rider as a **painted world**; "none of these" for the shark, the cuckoo clock, the meteor spell and the wide shark picture. Liked and refused pictures: `docs/plans/art/tries/` (`M_cindermaw`, `K_dravenna` are the two liked; K = painted world, M = film still, T = drawn).
+- Card art: liked the dragon as a **film still** and the dragon rider as a **painted world**; "none of these" for the older tries of the shark, the cuckoo clock, the meteor spell and the wide shark picture. Liked and refused pictures: `docs/plans/art/tries/` (`M_cindermaw`, `K_dravenna` are the two liked; K = painted world, M = film still, T = drawn).
 - A picture model may paint the **places** behind the monsters: yes.
 - Home and choice of decks: "Not like a game". Deck page and match-up: "Too complicated".
 - Is it clear how your ace comes? "Confusing".
@@ -118,7 +119,7 @@ The whole list, with what is proven and what is only reported: **`docs/OPEN.md`*
 In the order the owner chose:
 1. **Art.** Finish the nine test pictures (`docs/plans/paused/paint/`), let the owner choose, then remake all: first the six ritual cards that still wear old pictures, then deck by deck.
 2. **Duel controls.** Finish, test on people who do not know the game, release. In the same go make calling the ace much simpler: one card, one touch, fewer rings and signs.
-3. **Screens** that look like a game and show one thing at a time.
+3. **Screens** that look like a game and show one thing at a time. (Not in the owner's list; they stand here because the drafts only need a choice.)
 4. **Fights.** Another round for the weakest attacks (list above).
 5. **Tutorial,** then the beginner.
 6. **More monsters and decks.**
