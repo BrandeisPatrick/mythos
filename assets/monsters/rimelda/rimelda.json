@@ -1,0 +1,57 @@
+{
+  "slug": "rimelda",
+  "name": "Rimelda, Winterbow",
+  "deck": "Dragon",
+  "role": "medium",
+  "attribute": "WATER",
+  "type": "Warrior",
+  "level": 5,
+  "atk": 2100,
+  "defense": 1600,
+  "accent": "#8fe8ff",
+  "range": "ranged",
+  "lore": "She asked the wyvern of the cape for one winter, and it gave her a scale. She has not been cold since, and the winters have not been late.",
+  "model": "rimelda.glb",
+  "art": "rimelda_art.png",
+  "tris": 48346,
+  "bones": 63,
+  "size": [
+    1.8,
+    0.87,
+    2.72
+  ],
+  "min": [
+    -0.81,
+    -0.5,
+    0
+  ],
+  "max": [
+    0.98,
+    0.38,
+    2.72
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.2,
+      "loop": false,
+      "hit": 1.267
+    },
+    "defend": {
+      "seconds": 2.133,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.533
+      ]
+    },
+    "summon": {
+      "seconds": 2.133,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

@@ -1,0 +1,57 @@
+{
+  "slug": "khepharon",
+  "name": "Khepharon, Pharaoh Beneath the Sand",
+  "deck": "Egypt",
+  "role": "boss",
+  "attribute": "LIGHT",
+  "type": "Rock",
+  "level": 8,
+  "atk": 3000,
+  "defense": 2500,
+  "accent": "#ffb347",
+  "range": "ranged",
+  "lore": "They buried a king and sealed the door. A thousand years later the tomb stood up without him. It had kept the gold, and the sun.",
+  "model": "khepharon.glb",
+  "art": "khepharon_art.png",
+  "tris": 9600,
+  "bones": 24,
+  "size": [
+    4.86,
+    4.88,
+    6.85
+  ],
+  "min": [
+    -2.43,
+    -2.42,
+    0.11
+  ],
+  "max": [
+    2.43,
+    2.46,
+    6.96
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 4.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.933,
+      "loop": false,
+      "hit": 1.6
+    },
+    "defend": {
+      "seconds": 2.267,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.7
+      ]
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

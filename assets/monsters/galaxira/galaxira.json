@@ -1,0 +1,57 @@
+{
+  "slug": "galaxira",
+  "name": "Galaxira, Scroll-Shooter Pilot",
+  "deck": "Arcade",
+  "role": "small",
+  "attribute": "WIND",
+  "type": "Machine Pilot",
+  "level": 4,
+  "atk": 1700,
+  "defense": 1300,
+  "accent": "#35d0f2",
+  "range": "ranged",
+  "lore": "She learned to steer by the gaps between the shots, and there are fewer gaps each year. What follows her is not a squadron; it is the wreckage, still trying to keep up.",
+  "model": "galaxira.glb",
+  "art": "galaxira_art.png",
+  "tris": 118545,
+  "bones": 95,
+  "size": [
+    2.57,
+    1.41,
+    2.18
+  ],
+  "min": [
+    -1.28,
+    -0.74,
+    0.13
+  ],
+  "max": [
+    1.28,
+    0.66,
+    2.32
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 3.133,
+      "loop": false,
+      "hit": 1.733
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.6
+      ]
+    },
+    "summon": {
+      "seconds": 2.1,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

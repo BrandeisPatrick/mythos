@@ -1,0 +1,58 @@
+{
+  "slug": "crostaceus",
+  "name": "Crostaceus, the Rose Window",
+  "deck": "Candy",
+  "role": "medium",
+  "attribute": "WATER",
+  "type": "Beast",
+  "level": 5,
+  "atk": 1700,
+  "defense": 2600,
+  "accent": "#ffb86a",
+  "range": "melee",
+  "reach": 3.6,
+  "lore": "Every summer the orchard shed its best fruit onto a flat stone by the well. This year the stone rose, turned its face to the village, and all the windows went dark but one.",
+  "model": "crostaceus.glb",
+  "art": "crostaceus_art.png",
+  "tris": 17232,
+  "bones": 6,
+  "size": [
+    2.23,
+    1.77,
+    2.6
+  ],
+  "min": [
+    -1.02,
+    -1.08,
+    0.01
+  ],
+  "max": [
+    1.21,
+    0.69,
+    2.61
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 4.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.4,
+      "loop": false,
+      "hit": 0.9
+    },
+    "defend": {
+      "seconds": 2.0,
+      "loop": false,
+      "guard": [
+        0.3,
+        1.5
+      ]
+    },
+    "summon": {
+      "seconds": 2.4,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

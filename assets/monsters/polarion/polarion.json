@@ -1,0 +1,62 @@
+{
+  "slug": "polarion",
+  "name": "Axivorn, Dragon of Sixteen Swords",
+  "deck": "Tech",
+  "attribute": "LIGHT",
+  "type": "Magnetic Dragon",
+  "accent": "#5fe4ff",
+  "level": 8,
+  "atk": 3000,
+  "defense": 2600,
+  "range": "ranged",
+  "lore": "Every blade was once carried against it. It keeps them polished.",
+  "model": "polarion.glb",
+  "art": "polarion_art.png",
+  "tris": 42156,
+  "bones": 75,
+  "size": [
+    4.27,
+    4.44,
+    4.17
+  ],
+  "min": [
+    -2.14,
+    -1.92,
+    -0.02
+  ],
+  "max": [
+    2.14,
+    2.52,
+    4.15
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 4.333,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.8,
+      "loop": false,
+      "hit": 1.167
+    },
+    "defend": {
+      "seconds": 2.333,
+      "loop": false,
+      "guard": [
+        0.367,
+        1.533
+      ]
+    },
+    "summon": {
+      "seconds": 2.6,
+      "loop": false
+    },
+    "defeat": {
+      "seconds": 1.933,
+      "loop": false
+    }
+  },
+  "_warn": [
+    "126 loose pieces: join them, melt them together, or paint them (DECKS.md)"
+  ]
+}

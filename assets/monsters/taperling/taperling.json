@@ -1,0 +1,58 @@
+{
+  "slug": "taperling",
+  "name": "Taperling, Night Light of the Reading Room",
+  "deck": "Undead",
+  "role": "small",
+  "attribute": "DARK",
+  "type": "Zombie",
+  "level": 1,
+  "atk": 300,
+  "defense": 600,
+  "accent": "#3f9ea6",
+  "range": "melee",
+  "reach": 3,
+  "lore": "It was asked to keep the light on for five minutes. That was in 1794. It has not complained, but it has begun to sigh.",
+  "model": "taperling.glb",
+  "art": "taperling_art.png",
+  "tris": 12268,
+  "bones": 19,
+  "size": [
+    0.68,
+    0.78,
+    1.41
+  ],
+  "min": [
+    -0.34,
+    -0.33,
+    0
+  ],
+  "max": [
+    0.34,
+    0.44,
+    1.41
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.067,
+      "loop": false,
+      "hit": 0.9
+    },
+    "defend": {
+      "seconds": 1.867,
+      "loop": false,
+      "guard": [
+        0.4,
+        1.4
+      ]
+    },
+    "summon": {
+      "seconds": 2,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

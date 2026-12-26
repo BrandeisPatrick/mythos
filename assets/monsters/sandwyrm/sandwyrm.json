@@ -1,0 +1,66 @@
+{
+  "slug": "sandwyrm",
+  "name": "Sandwyrm, the Molten Snare",
+  "deck": "Kitchen",
+  "role": "recipe",
+  "needs": [
+    "loafric",
+    "emmentail",
+    "tomatoad"
+  ],
+  "attribute": "FIRE",
+  "type": "Beast",
+  "level": 7,
+  "atk": 2800,
+  "defense": 2200,
+  "accent": "#ff8a1e",
+  "range": "ranged",
+  "lore": "It lies open like a gift, and nobody has ever reached for the cheese twice.",
+  "model": "sandwyrm.glb",
+  "art": "sandwyrm_art.png",
+  "tris": 38680,
+  "bones": 11,
+  "size": [
+    5.04,
+    5.23,
+    5.37
+  ],
+  "min": [
+    -2.53,
+    -2.62,
+    0.12
+  ],
+  "max": [
+    2.51,
+    2.62,
+    5.49
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.333,
+      "loop": false,
+      "hit": 1.033
+    },
+    "defend": {
+      "seconds": 1.933,
+      "loop": false,
+      "guard": [
+        0.3,
+        1.467
+      ]
+    },
+    "summon": {
+      "seconds": 2.467,
+      "loop": false
+    },
+    "defeat": {
+      "seconds": 2.0,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

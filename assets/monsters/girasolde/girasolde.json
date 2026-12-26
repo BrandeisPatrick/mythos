@@ -1,0 +1,58 @@
+{
+  "slug": "girasolde",
+  "name": "Girasolde, Cobra of the Long Day",
+  "deck": "Garden",
+  "role": "medium",
+  "attribute": "LIGHT",
+  "type": "Plant",
+  "level": 5,
+  "atk": 2200,
+  "defense": 1700,
+  "accent": "#ffb030",
+  "range": "ranged",
+  "reach": 6,
+  "lore": "It follows the sun all day, and in the evening it gives the light back.",
+  "model": "girasolde.glb",
+  "art": "girasolde_art.png",
+  "tris": 30212,
+  "bones": 67,
+  "size": [
+    2.85,
+    2.91,
+    3.75
+  ],
+  "min": [
+    -1.6,
+    -1.11,
+    -0.01
+  ],
+  "max": [
+    1.25,
+    1.8,
+    3.74
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.6,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.733,
+      "loop": false,
+      "hit": 1.2
+    },
+    "defend": {
+      "seconds": 2.333,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.7
+      ]
+    },
+    "summon": {
+      "seconds": 2.6,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

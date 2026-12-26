@@ -1,0 +1,47 @@
+# Open faults, 26 December 2026
+
+What is known to be wrong or unproven in the version on the play link. "Checked" means: looked up in the code or the pictures on that day. "Reported" means: a tester or a helper saw it and nobody has looked again. Take an entry out when it is done. Bigger plans stand in `HANDOFF.md`.
+
+## The game
+- **Two unfair pairings** (checked): Trooper beats Cake in 79 % and Sports beats Dragon in 72 % of the computer's duels; all other pairings stay within 70 : 30, every deck wins 46 to 54 %. `docs/PLAY.md`
+- **Only one unfinished duel is kept** (read in the code): start another one and the first is overwritten without a word. Home offers "Continue" only while the same deck is chosen. `game/table.js`, `game/lobby.js`
+- **A drag that did nothing** (reported, upright phone): Umbrelace dragged onto the rival's portrait did not attack, Matronyx did. The dragging was rewritten since; try it again.
+- **Cooking, tying and their opposites** (reported) were filmed only from the player's own side. Not looked at: the rival doing it, monsters in defence, skipping halfway, online, the timing of the sounds. `tools/story.mjs`
+
+## Never tried on real things
+- A duel with a friend on two real phones; so far only between two browser tabs. `game/net.js`
+- Speed, heat and memory on a real phone: three duels in a row on an iPhone, change to another app and come back.
+- Sound: never judged by a listener, not in step with the picture.
+- No person who does not know the game has played it yet. The owner knows a beginner.
+
+## Cards and pictures
+- **Six cards that call an ace by a rite still wear an old picture** (checked): Sunrise, Bloom, Wake, Write, Unseal, Feeding Time. `UNPAINTED` in `viewer/look.js` lists their decks; take a deck out of the list when its `assets/spells/make_<deck>.webp` exists.
+- "Order Up!" shows tomato and lettuce, which the kitchen no longer has.
+- Pictures of places on the cards show the battlegrounds before they were renewed.
+- Five texts are longer than the 16 words we allow: Marchipane (`torteron`, 20), Kondorath (18), Obsequia, Dawnkeel and Aurorin (17 each).
+
+## The table
+- **Upright phones** (reported): the clock beside the Clockwork deck and the four rune stones of Norse are tiny, though one has to read them.
+- **Monuments that show an older rule** (checked): Dino (breaks a shield, now eats), Cake (a cobra, now tiers), Greek (shields, now a sunrise), Sports (two gloves, now a line-up), Starship (a battery, now ships jumping in). `assets/props/relic_*.glb`, scripts in `blender/props/`, the rules in `docs/STORIES.md`.
+- The strings of the Puppet monument run through themselves for a tenth of a second (reported).
+- The rings of light of the Bell of Silence may cast a dark shadow (the code allows it; look at the table). `make()` in `game/props.js`
+- A face-down monster given up for a rite just vanishes (reported). `game/story.js`
+- Five battlegrounds are a little over 60,000 triangles: garden, fish, candy, myth, bird (61,490 to 62,890).
+
+## Pages outside the duel
+All of them get a new design (see `HANDOFF.md`), so mend these only if they survive it:
+- The fourth card of Clockwork (Cuculore) is almost black in the small row.
+- Upright, the sign of the calling touches the word "Clockwork" in the choice of decks.
+- "How to play" has to be scrolled.
+- `tools/hand.mjs size=852x393` failed once without a known reason and passed four times after.
+
+## Attacks
+Weakest first, scores of our reviewers out of 10 in `docs/ATTACKS.md`: heliantheon (the wheel does not roll, needs a new attack), dravenna, sylvagrand, khepsol, domelet. Also worth another round: quickstep, pendulux, cheeseburger, corvantis, masquerin, cinderin, tetranyx, alcyrix, springald, umbrelace, and with a named fault (all reported):
+- skvaldur hangs in the air before it throws · coilopter's shots last a tenth of a second · dawnkeel's ray looks short against huge enemies · campanorex hides its own bell when nobody stands opposite · rondivane's wing passes over small enemies · drakhavn's sail covers a neighbour · hangarde's fighters are tiny on the deck · gobrilith's teeth are hardly seen · gelbit's lid looks grey
+
+## Weight
+- A full table, five great monsters against five, needs 212 to 221 MB of textures on middle phones and 264 to 271 MB on strong ones, about a tenth over our limits (200 and 250 MB). `docs/PERFORMANCE.md`
+- The new attacks made some files heavier: polarion, rhincora, kartouche, torquebull and quartermane by 5 to 7 %; 18 monsters have over 5 % more bones.
+
+## If one of the sixteen new decks is chosen
+Weak spots their makers named: in Sealed only the ace has its closed form; the Fiend king's head is too small for a card; the Colossus hand looks like a spider; the sword on the Hollow dragon's back is hard to see; the vault door of Locks looks like Krullor.

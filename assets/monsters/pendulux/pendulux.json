@@ -1,0 +1,58 @@
+{
+  "slug": "pendulux",
+  "name": "Pendulux, Keeper of the Hour",
+  "deck": "Clockwork",
+  "role": "small",
+  "attribute": "LIGHT",
+  "type": "Machine",
+  "level": 3,
+  "atk": 900,
+  "defense": 2100,
+  "accent": "#ffcf70",
+  "range": "melee",
+  "reach": 3.2,
+  "lore": "He was built to mark the last hour of a kingdom, and he judged that it had not come. The kingdom is gone, and he is still holding the hour back.",
+  "model": "pendulux.glb",
+  "art": "pendulux_art.png",
+  "tris": 24112,
+  "bones": 27,
+  "size": [
+    1.72,
+    1.03,
+    2.28
+  ],
+  "min": [
+    -0.86,
+    -0.5,
+    0
+  ],
+  "max": [
+    0.86,
+    0.53,
+    2.28
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 4,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.6,
+      "loop": false,
+      "hit": 1.333
+    },
+    "defend": {
+      "seconds": 2.133,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.5
+      ]
+    },
+    "summon": {
+      "seconds": 2.733,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

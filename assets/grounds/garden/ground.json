@@ -1,0 +1,41 @@
+{
+ "bright": 1.25,
+ "exposure": 1.0,
+ "sky": 1.0,
+ "env": 0.9,
+ "turn": 0,
+ "fill": [
+  "#dcecd0",
+  "#4c6838",
+  0.8
+ ],
+ "shadow": 0.5,
+ "shade": "#0c1808",
+ "fog": [
+  "#a8c890",
+  50,
+  140
+ ],
+ "specks": {
+  "n": 130,
+  "color": "#ffd4dc",
+  "light": 0.9,
+  "speed": -0.3,
+  "size": 0.1,
+  "sway": 1.5
+ },
+ "sun": {
+  "from": [
+   13,
+   10.66,
+   -5
+  ],
+  "color": "#fff2d0",
+  "power": 3.42
+ },
+ "haze": [
+  "#8cb478",
+  0.6
+ ],
+ "tris": 62260
+}

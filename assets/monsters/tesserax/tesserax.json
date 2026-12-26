@@ -1,0 +1,58 @@
+{
+  "slug": "tesserax",
+  "name": "Tesserax, Mage of the Last Tile",
+  "deck": "Pixel",
+  "accent": "#b06cff",
+  "attribute": "DARK",
+  "type": "Arcade Mage",
+  "level": 5,
+  "atk": 2100,
+  "defense": 1800,
+  "range": "ranged",
+  "lore": "Nine tiles make one picture, and he has carried them for a thousand years. Each time they close he sees it for a moment, and so does whoever stands before him.",
+  "model": "tesserax.glb",
+  "art": "tesserax_art.png",
+  "tris": 16520,
+  "bones": 68,
+  "size": [
+    2.7,
+    2.1,
+    3.1
+  ],
+  "min": [
+    -1.35,
+    -1.05,
+    -0.0
+  ],
+  "max": [
+    1.35,
+    1.05,
+    3.1
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.333,
+      "loop": false,
+      "hit": 1.3
+    },
+    "defend": {
+      "seconds": 2.133,
+      "loop": false,
+      "guard": [
+        0.3,
+        1.3
+      ]
+    },
+    "summon": {
+      "seconds": 2.133,
+      "loop": false
+    }
+  },
+  "_warn": [
+    "83 loose pieces: join them, melt them together, or paint them (DECKS.md)"
+  ]
+}

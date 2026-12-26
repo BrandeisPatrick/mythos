@@ -1,0 +1,58 @@
+{
+  "slug": "rouladon",
+  "name": "Rouladon, the Rolling Tide",
+  "deck": "Candy",
+  "role": "small",
+  "attribute": "EARTH",
+  "type": "Beast",
+  "level": 4,
+  "atk": 1700,
+  "defense": 1300,
+  "accent": "#ffb86a",
+  "range": "melee",
+  "reach": 4.2,
+  "lore": "The baker rolled it up to end an argument. It has been unrolling over the hills behind the village ever since, and nobody has reached the end of it.",
+  "model": "rouladon.glb",
+  "art": "rouladon_art.png",
+  "tris": 22332,
+  "bones": 18,
+  "size": [
+    1.57,
+    3.08,
+    2.37
+  ],
+  "min": [
+    -0.78,
+    -1.4,
+    0.02
+  ],
+  "max": [
+    0.78,
+    1.68,
+    2.39
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.333,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.6,
+      "loop": false,
+      "hit": 1.033
+    },
+    "defend": {
+      "seconds": 1.933,
+      "loop": false,
+      "guard": [
+        0.3,
+        1.433
+      ]
+    },
+    "summon": {
+      "seconds": 2.333,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

@@ -1,0 +1,31 @@
+/* Cards, and the letters and signs of the whole game. */
+/* The letters: Alegreya on the printed cards (small capitals for names and words, roman for sentences; tools/fonts.py), and for the great words of the page; Asap for everything else there. All are cut for the game (open licences, assets/fonts): only the
+   letters it needs, figures of one height and one width, and capitals that stand in the middle of their line. */
+@font-face{font-family:"Alegreya SC";font-weight:700 900;font-display:swap;src:url(../assets/fonts/alegreya-sc-800.woff2) format("woff2")}
+@font-face{font-family:Alegreya;font-weight:400 600;font-display:swap;src:url(../assets/fonts/alegreya-500.woff2) format("woff2")}
+@font-face{font-family:Alegreya;font-weight:700 900;font-display:swap;src:url(../assets/fonts/alegreya-800.woff2) format("woff2")}
+@font-face{font-family:Alegreya;font-weight:400 600;font-style:italic;font-display:swap;src:url(../assets/fonts/alegreya-500i.woff2) format("woff2")}
+@font-face{font-family:Asap;font-weight:500;font-display:swap;src:url(../assets/fonts/asap-500.woff2) format("woff2")}
+@font-face{font-family:Asap;font-weight:700;font-display:swap;src:url(../assets/fonts/asap-700.woff2) format("woff2")}
+:root{--caps:"Alegreya SC",Georgia,serif;--book:Alegreya,Georgia,serif;--big:var(--caps);--text:Asap,"Segoe UI",system-ui,sans-serif}
+/* A card: its picture, and on it only what one has to know (print.js). --w: how wide it is; --u: a hundredth of that; --f: the deck's colour; --px, --py, --tilt: how it is turned just now (look.js) */
+.card{--u:calc(var(--w)/100);position:relative;width:var(--w);aspect-ratio:59/86;color:#fff;text-align:left;font-family:var(--text);line-height:1;border-radius:calc(var(--u)*5.4);container:card/inline-size;isolation:isolate;
+  box-shadow:var(--ring,0 0 #0000),0 0 0 max(.5px,calc(var(--u)*.35)) #0b0d18,0 calc(var(--u)*1.2) calc(var(--u)*2) rgb(8 10 26/.42),var(--cast,0 calc(var(--u)*3) calc(var(--u)*7) rgb(8 10 26/.3))}
+.card.monster{background:#e3b659}
+.card.spell{background:#43b59c}.card.calls{background:var(--rim)}/* the third edge: who calls the great ones and who is called, see CALLING in print.js */
+.card>*{position:absolute;margin:0;box-sizing:border-box}
+.card .pic{inset:calc(var(--u)*2.7);border-radius:calc(var(--u)*3.6);overflow:hidden;background:#171a2c 50%/cover}.card .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:translate(calc(var(--px,0)*-1.4%),calc(var(--py,0)*-1%)) scale(calc(1 + var(--tilt,0)*.03))}
+.card .pic .figure{inset:8% 4% 20%;width:92%;height:72%;object-fit:contain}
+.card .pic::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(#080a1800 58%,#080a18b8 84%,#080a18e6);box-shadow:inset 0 0 0 calc(var(--u)*.6) rgb(8 9 20/.85),inset 0 0 calc(var(--u)*6) rgb(6 8 22/.45)}
+.card .name{left:3%;right:3%;bottom:calc(var(--u)*24);text-align:center;font:800 calc(var(--u)*var(--name))/.96 var(--caps);letter-spacing:.01em;text-shadow:0 calc(var(--u)*.5) calc(var(--u)*1.2) #000c,0 0 calc(var(--u)*3) #0009}.card .name span{display:block}.card.spell .name{bottom:calc(var(--u)*8)}
+.card em{z-index:1;bottom:calc(var(--u)*-3);width:calc(var(--u)*48);height:calc(var(--u)*19);display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*1.6);border-radius:calc(var(--u)*5.5);background:#d9443c;box-shadow:0 0 0 calc(var(--u)*1.5) #fff,0 calc(var(--u)*1.4) calc(var(--u)*3) #0005;font:700 calc(var(--u)*14.5)/1 var(--text);font-variant-numeric:lining-nums}
+.card em::before{content:"";width:calc(var(--u)*10.5);height:calc(var(--u)*10.5);background:currentColor;-webkit-mask:var(--i-atk) center/contain no-repeat;mask:var(--i-atk) center/contain no-repeat}.card .def::before{-webkit-mask-image:var(--i-def);mask-image:var(--i-def)}
+.card .atk{left:0}.card .def{right:0;background:#3a6fd0}.card .up{color:#b6ffcb}.card .low{color:#ffc9bd}
+.card .cost{z-index:1;left:calc(var(--u)*-1.6);top:calc(var(--u)*-1.6);width:calc(var(--u)*20);height:calc(var(--u)*20);border-radius:calc(var(--u)*6);display:grid;place-items:center;font:700 calc(var(--u)*14)/1 var(--text);color:#2b1a05;background:#f3c348;box-shadow:0 0 0 calc(var(--u)*1.4) #fff,0 calc(var(--u)*1.4) calc(var(--u)*3) #0005}
+.card .call{z-index:1;left:calc(var(--u)*-1.6);top:calc(var(--u)*-1.6);width:calc(var(--u)*20);height:calc(var(--u)*20);border-radius:calc(var(--u)*6);background:var(--rim);box-shadow:0 0 0 calc(var(--u)*1.4) #fff,0 calc(var(--u)*1.4) calc(var(--u)*3) #0005}.card .call::before{content:"";position:absolute;inset:14%;background:#fff;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
+.card .dots{z-index:1;right:calc(var(--u)*4);top:calc(var(--u)*4.4);width:calc(var(--u)*6.1*var(--n));height:calc(var(--u)*5.2);padding:calc(var(--u)*.5);background:radial-gradient(circle closest-side,#a9e0ff 62%,#0b2036 74%,#0b203600 100%) 0 50%/calc(var(--u)*6.1) 100% repeat-x;filter:drop-shadow(0 0 calc(var(--u)*.8) #06121f)}
+.card>small{position:absolute;left:0;right:0;bottom:calc(var(--u)*5.5);text-align:center;pointer-events:none;font:700 calc(var(--u)*6.4)/1 var(--text);letter-spacing:.08em;color:#e4d8ff}.card.spell.calls .name{bottom:calc(var(--u)*13)}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,#fff0 38%,#ffffff52 48%,#ffffff1c 54%,#fff0 64%) calc(50% + var(--px,0)*110%) calc(50% + var(--py,0)*70%)/300% 300%;opacity:calc(.1 + var(--tilt,0)*.8)}
+.card.back{background:url(../assets/cards/back.webp) 0 0/100% 100%}
+/* in the hand: the picture and its numbers */
+@container card (max-width:112px){.card .name,.card>small{display:none}.card .pic::after{background:linear-gradient(#080a1800 70%,#080a1899)}.card em{width:calc(var(--u)*49.5);height:calc(var(--u)*24);font-size:calc(var(--u)*21);letter-spacing:-.02em}.card em::before{content:none}.card .cost{width:calc(var(--u)*25);height:calc(var(--u)*25);font-size:calc(var(--u)*17.5)}.card .dots{--d:8.6;top:calc(var(--u)*5);height:calc(var(--u)*7.6);width:calc(var(--u)*min(8.6,64/var(--n))*var(--n));background-size:calc(100%/var(--n)) 100%}.card .call{width:calc(var(--u)*30);height:calc(var(--u)*30);border-radius:calc(var(--u)*8)}}

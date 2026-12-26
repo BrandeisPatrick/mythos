@@ -1,0 +1,56 @@
+{
+  "slug": "strikara",
+  "name": "Strikara, Ace of the Court",
+  "deck": "Sports",
+  "attribute": "WIND",
+  "type": "Warrior",
+  "level": 4,
+  "atk": 1800,
+  "defense": 1200,
+  "accent": "#8fe9ff",
+  "range": "ranged",
+  "lore": "She has called every point before the serve. When the wind drops and the hall falls silent, the ball is already on its way back down.",
+  "model": "strikara.glb",
+  "art": "strikara_art.png",
+  "tris": 168853,
+  "bones": 70,
+  "size": [
+    1.12,
+    1.06,
+    2.02
+  ],
+  "min": [
+    -0.59,
+    -0.37,
+    0.0
+  ],
+  "max": [
+    0.53,
+    0.68,
+    2.02
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.333,
+      "loop": false,
+      "hit": 1.233
+    },
+    "defend": {
+      "seconds": 2.133,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.533
+      ]
+    },
+    "summon": {
+      "seconds": 1.933,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

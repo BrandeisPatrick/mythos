@@ -1,0 +1,62 @@
+{
+  "slug": "tomatoad",
+  "name": "Tomatoad, the Boiling Over",
+  "deck": "Kitchen",
+  "role": "normal",
+  "attribute": "WATER",
+  "type": "Beast",
+  "level": 2,
+  "atk": 1000,
+  "defense": 1100,
+  "accent": "#ff8a1e",
+  "range": "melee",
+  "reach": 3.0,
+  "lore": "Ripe since the first of July and on the fire ever since. Nobody stirs it any more. It has begun to stir by itself.",
+  "model": "tomatoad.glb",
+  "art": "tomatoad_art.png",
+  "tris": 23082,
+  "bones": 13,
+  "size": [
+    2.1,
+    2.18,
+    3.18
+  ],
+  "min": [
+    -0.84,
+    -1.19,
+    -0.02
+  ],
+  "max": [
+    1.26,
+    0.99,
+    3.16
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.2,
+      "loop": false,
+      "hit": 0.833
+    },
+    "defend": {
+      "seconds": 1.8,
+      "loop": false,
+      "guard": [
+        0.267,
+        1.333
+      ]
+    },
+    "summon": {
+      "seconds": 1.933,
+      "loop": false
+    },
+    "defeat": {
+      "seconds": 1.733,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

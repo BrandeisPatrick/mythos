@@ -1,0 +1,57 @@
+{
+  "slug": "tanukage",
+  "name": "Tanukage, Leaf Trickster",
+  "deck": "Shadow",
+  "role": "small",
+  "attribute": "EARTH",
+  "type": "Beast",
+  "level": 4,
+  "atk": 1600,
+  "defense": 1500,
+  "accent": "#ffb14a",
+  "range": "ranged",
+  "lore": "He has been buried three times, and each time the coffin held nothing but a leaf. Travellers who hear a drum on a moonless road are advised to count the stone lanterns, and then to count them again.",
+  "model": "tanukage.glb",
+  "art": "tanukage_art.png",
+  "tris": 116476,
+  "bones": 69,
+  "size": [
+    1.34,
+    1.24,
+    1.36
+  ],
+  "min": [
+    -0.72,
+    -0.47,
+    0.0
+  ],
+  "max": [
+    0.63,
+    0.78,
+    1.36
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.667,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.4,
+      "loop": false,
+      "hit": 1.4
+    },
+    "defend": {
+      "seconds": 2.0,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.467
+      ]
+    },
+    "summon": {
+      "seconds": 1.8,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

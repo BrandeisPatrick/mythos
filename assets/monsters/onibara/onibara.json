@@ -1,0 +1,58 @@
+{
+  "slug": "onibara",
+  "name": "Onibara, Masked Shogun",
+  "deck": "Shadow",
+  "attribute": "FIRE",
+  "type": "Fiend",
+  "level": 8,
+  "atk": 3000,
+  "defense": 2300,
+  "range": "melee",
+  "reach": 4.4,
+  "role": "ace",
+  "accent": "#ff8a3a",
+  "lore": "Nine provinces sent their best swordsmen, and nine boxes of folded armour came back. The tenth box was his own. They tied it shut with a temple rope, but by then the fire had learned how to stand.",
+  "model": "onibara.glb",
+  "art": "onibara_art.png",
+  "tris": 24006,
+  "bones": 37,
+  "size": [
+    3.23,
+    1.83,
+    4.31
+  ],
+  "min": [
+    -1.87,
+    -0.8,
+    0.01
+  ],
+  "max": [
+    1.36,
+    1.03,
+    4.32
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.6,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.733,
+      "loop": false,
+      "hit": 1.2
+    },
+    "defend": {
+      "seconds": 2.4,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.633
+      ]
+    },
+    "summon": {
+      "seconds": 2.533,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

@@ -1,0 +1,62 @@
+{
+  "slug": "aurorin",
+  "name": "Aurorin, Final Form",
+  "lore": "Six times he fell, and six times he stood up as someone else. The seventh time he stood up as all of them.",
+  "range": "melee",
+  "attribute": "LIGHT",
+  "type": "Hero",
+  "deck": "Hero",
+  "role": "form",
+  "accent": "#ff3d98",
+  "level": 8,
+  "atk": 3000,
+  "defense": 2500,
+  "reach": 4.6,
+  "model": "aurorin.glb",
+  "art": "aurorin_art.png",
+  "tris": 47043,
+  "bones": 104,
+  "size": [
+    3.89,
+    3.53,
+    3.44
+  ],
+  "min": [
+    -2.66,
+    -2.29,
+    0.0
+  ],
+  "max": [
+    1.23,
+    1.24,
+    3.44
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 4.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.733,
+      "loop": false,
+      "hit": 1.133
+    },
+    "defend": {
+      "seconds": 2.333,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.733
+      ]
+    },
+    "summon": {
+      "seconds": 2.8,
+      "loop": false
+    },
+    "defeat": {
+      "seconds": 2.2,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

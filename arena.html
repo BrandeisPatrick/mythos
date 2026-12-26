@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Mythos arena</title>
+<meta name="claude:search" content="A 3D gallery of card game monsters. Pick a deck and two monsters, then make them attack or defend on a stone ring at dusk. Cel-shaded animated creatures with their cards along the bottom.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preload" href="assets/fonts/asap-700.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/asap-500.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/eczar-750.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="viewer/cards.css">
+<style>
+:root{--ink:#1b0f14;--bone:#f7ead2;--clay:#d9674a;--teal:#14444d}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;overflow:hidden;background:var(--teal);color:var(--bone);font:500 17px/1.2 var(--text)}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.plate{position:fixed;top:14px;width:min(44vw,330px);min-height:60px;padding:9px 16px 10px;background:var(--ink);text-align:left}
+#you{left:0;clip-path:polygon(0 0,100% 0,calc(100% - 20px) 100%,0 100%);padding-right:30px}
+#foe{right:0;clip-path:polygon(0 0,100% 0,100% 100%,20px 100%);text-align:right;padding-left:30px}
+.plate b{display:block;font:700 clamp(20px,3.4vw,30px)/1 var(--big)}.plate span{font-size:15px;opacity:.85}
+.plate[aria-pressed=true]{background:var(--c);color:var(--t)}
+#dock{position:fixed;inset:auto 0 0;display:grid;justify-items:center;gap:8px;pointer-events:none;padding-bottom:10px}#dock>*{pointer-events:auto}
+#acts{display:flex;gap:10px}#acts button{min-width:122px;min-height:48px;padding:0 20px;font:700 26px/1 var(--big);background:var(--bone);color:var(--ink);clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+#atk{background:var(--clay)!important;color:#fff!important}#acts button:disabled{filter:brightness(.62) saturate(.6);cursor:default}
+#hand{display:flex;gap:8px;padding:14px 14px 2px}#hand .card{--w:clamp(84px,10vw,118px);transition:transform .15s}
+#hand button:hover .card{transform:translateY(-5px)}#hand [aria-pressed=true] .card{transform:translateY(-10px);box-shadow:0 0 0 2px var(--ink),0 0 0 5px var(--bone)}
+#tabs{display:flex;max-width:100%;overflow-x:auto;scrollbar-width:none;background:var(--ink)}
+#tabs button{flex:none;min-height:44px;padding:0 16px;font-weight:700;font-size:18px}#tabs [aria-pressed=true]{background:var(--c);color:var(--t)}
+#msg{position:fixed;inset:40% 16px auto;text-align:center;font-size:20px}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}</script>
+</head><body>
+<canvas id="view" aria-label="Two monsters facing each other on a stone ring"></canvas>
+<button class="plate" id="you"><b></b><span></span></button><button class="plate" id="foe"><b></b><span></span></button>
+<div id="dock"><div id="acts"><button id="atk" disabled>Attack</button><button id="def" disabled>Defend</button></div><div id="hand"></div><div id="tabs"></div></div>
+<div id="msg" role="status"></div>
+<script type="module" src="viewer/arena.js"></script>
+</body></html>

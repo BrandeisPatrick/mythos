@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Contact sheet</title>
+<style>body{margin:0;background:#8d93a6}canvas{display:block}i{position:absolute;font:600 13px system-ui;color:#fff;background:#0009;padding:2px 6px;font-style:normal}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script></head>
+<body><script type="module">
+import * as THREE from 'three';
+import { loadMonster, addLights } from './toon.js';
+const q = new URLSearchParams(location.search), get = (k, d) => q.get(k) ?? d;
+const dir = get('dir', '/assets/monsters'), slug = get('slug'), mode = get('mode', 'turn');
+const cell = +get('cell', 480), cols = +get('cols', 4), zoom = +get('zoom', 1);
+const info = await (await fetch(`${dir}/${slug}/${slug}.json`)).json();
+const m = await loadMonster(`${dir}/${slug}/${q.has("web") ? `${slug}_web.glb` : info.model}`, info);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#8d93a6');
+scene.add(m.root); addLights(scene);
+const grid = new THREE.GridHelper(12, 12, '#5c6276', '#747a8e'); scene.add(grid);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.35 }));
+floor.position.y = -0.005; floor.receiveShadow = true; scene.add(floor);
+let shots;
+const clip = get('clip', mode === 'turn' ? 'idle' : 'attack'), len = info.clips[clip].seconds;
+if (mode === 'turn') shots = get('yaws', '0,35,90,180').split(',').map((y) => ({ yaw: +y, pitch: +get('pitch', 6), t: +get('frame', 0) / 30, label: `yaw ${y}` }));
+else {
+  const n = +get('n', 8), fr = q.get('frames')?.split(',').map(Number) ?? Array.from({ length: n }, (_, i) => Math.round(len * 30 * i / (n - 1)));
+  shots = fr.map((f) => ({ yaw: +get('yaw', 50), pitch: +get('pitch', 10), t: f / 30, label: `${clip} ${f}` }));
+}
+const rows = Math.ceil(shots.length / cols), W = cell * Math.min(cols, shots.length), H = cell * rows;
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+r.setSize(W, H); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.setScissorTest(true); document.body.append(r.domElement);
+// Blender (x, y, z) is three (x, z, -y).
+const lo = info.min, hi = info.max, c = new THREE.Vector3((lo[0] + hi[0]) / 2, (lo[2] + hi[2]) / 2, -(lo[1] + hi[1]) / 2);
+let rad = Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / 2;
+if (mode !== 'turn') { rad *= 1.35; c.z += rad * 0.25; }
+if (q.get('at')) { const a = get('at').split(',').map(Number); c.set(a[0], a[2], -a[1]); }
+const cam = new THREE.PerspectiveCamera(28, 1, 0.05, 200), dist = rad / Math.sin(14 * Math.PI / 180) / zoom * 0.92;
+m.clips[clip].play();
+shots.forEach((s, i) => {
+  m.mixer.setTime(Math.min(s.t, len - 1e-4));
+  const y = s.yaw * Math.PI / 180, p = s.pitch * Math.PI / 180;
+  cam.position.set(Math.sin(y) * Math.cos(p), Math.sin(p), Math.cos(y) * Math.cos(p)).multiplyScalar(dist).add(c);
+  cam.lookAt(c);
+  const x = (i % cols) * cell, top = Math.floor(i / cols) * cell;
+  r.setViewport(x, H - top - cell, cell, cell); r.setScissor(x, H - top - cell, cell, cell);
+  r.render(scene, cam);
+  const l = document.createElement('i'); l.textContent = s.label; l.style.cssText = `left:${x + 6}px;top:${top + 6}px`; document.body.append(l);
+});
+window.done = { W, H, clips: Object.keys(m.clips) };
+</script></body></html>

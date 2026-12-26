@@ -1,0 +1,61 @@
+{
+  "slug": "lodegar",
+  "name": "Lodegar, the Riderless Wheel",
+  "deck": "Tech",
+  "attribute": "EARTH",
+  "type": "Magnetic Engine",
+  "accent": "#5fe4ff",
+  "level": 4,
+  "atk": 1800,
+  "defense": 1200,
+  "range": "melee",
+  "reach": 4.4,
+  "lore": "The rider fell off long ago. The wheel has noticed that it turns better so.",
+  "model": "lodegar.glb",
+  "art": "lodegar_art.png",
+  "tris": 22302,
+  "bones": 27,
+  "size": [
+    1.07,
+    3.35,
+    3.25
+  ],
+  "min": [
+    -0.53,
+    -1.67,
+    0.1
+  ],
+  "max": [
+    0.53,
+    1.67,
+    3.35
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 4,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.6,
+      "loop": false,
+      "hit": 1.133
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.3,
+        1.5
+      ]
+    },
+    "summon": {
+      "seconds": 2.533,
+      "loop": false
+    },
+    "defeat": {
+      "seconds": 1.933,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

@@ -1,0 +1,58 @@
+{
+  "slug": "selkarth",
+  "name": "Selkarth, Seal of the Tomb",
+  "deck": "Egypt",
+  "role": "small",
+  "attribute": "EARTH",
+  "type": "Insect",
+  "level": 4,
+  "atk": 1700,
+  "defense": 1600,
+  "accent": "#ffb347",
+  "range": "melee",
+  "reach": 3.0,
+  "lore": "The architects drew it over the door as a warning. It took up the post the same evening and has not asked for wages.",
+  "model": "selkarth.glb",
+  "art": "selkarth_art.png",
+  "tris": 28928,
+  "bones": 47,
+  "size": [
+    2.34,
+    3.59,
+    2.31
+  ],
+  "min": [
+    -1.17,
+    -2.18,
+    0.03
+  ],
+  "max": [
+    1.17,
+    1.41,
+    2.34
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.133,
+      "loop": false,
+      "hit": 1.0
+    },
+    "defend": {
+      "seconds": 2.0,
+      "loop": false,
+      "guard": [
+        0.4,
+        1.5
+      ]
+    },
+    "summon": {
+      "seconds": 2.067,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

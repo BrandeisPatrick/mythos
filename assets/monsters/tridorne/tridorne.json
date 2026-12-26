@@ -1,0 +1,59 @@
+{
+  "slug": "tridorne",
+  "name": "Tridorne, Battle Axe of the Dawn Yard",
+  "deck": "Starship",
+  "attribute": "THUNDER",
+  "type": "Machine",
+  "accent": "#9fd0ff",
+  "level": 7,
+  "atk": 2800,
+  "defense": 2400,
+  "lore": "The yard was asked for three warships and had steel for one. So it put an edge on that one.",
+  "range": "ranged",
+  "model": "tridorne.glb",
+  "art": "tridorne_art.png",
+  "tris": 20504,
+  "bones": 10,
+  "size": [
+    4.31,
+    6.24,
+    1.01
+  ],
+  "min": [
+    -2.18,
+    -3.0,
+    1.06
+  ],
+  "max": [
+    2.13,
+    3.23,
+    2.07
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 4.667,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 3.0,
+      "loop": false,
+      "hit": 1.367
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.3,
+        1.433
+      ]
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
+    }
+  },
+  "_warn": [
+    "fx part on bone ['ship']: it will be visible all the time",
+    "fx part on bone ['ship']: it will be visible all the time"
+  ]
+}

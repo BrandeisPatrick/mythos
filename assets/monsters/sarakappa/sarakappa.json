@@ -1,0 +1,58 @@
+{
+  "slug": "sarakappa",
+  "name": "Sarakappa, Wrestler of the Ford",
+  "deck": "Shadow",
+  "attribute": "WATER",
+  "type": "Aqua",
+  "level": 4,
+  "atk": 1600,
+  "defense": 1700,
+  "range": "melee",
+  "reach": 3.3,
+  "role": "small",
+  "accent": "#8fd0ff",
+  "lore": "He challenges everyone who wants to cross, and he always bows first, for the water in his dish is polite as well. Bow back and he has already lost; most travellers remember this on the other bank.",
+  "model": "sarakappa.glb",
+  "art": "sarakappa_art.png",
+  "tris": 17744,
+  "bones": 21,
+  "size": [
+    2.47,
+    2.11,
+    2.61
+  ],
+  "min": [
+    -1.43,
+    -1.1,
+    0
+  ],
+  "max": [
+    1.03,
+    1.01,
+    2.61
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.533,
+      "loop": false,
+      "hit": 1.2
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.4,
+        1.567
+      ]
+    },
+    "summon": {
+      "seconds": 2.333,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

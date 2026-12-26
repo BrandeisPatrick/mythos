@@ -1,0 +1,65 @@
+{
+  "slug": "gantodile",
+  "name": "Gantodile, the Thing that Was Several",
+  "deck": "Puppet",
+  "attribute": "WATER",
+  "type": "Machine",
+  "level": 3,
+  "atk": 1500,
+  "defense": 1600,
+  "range": "melee",
+  "reach": 3.3,
+  "accent": "#c86aff",
+  "lore": "The workshop was one beast short and had arms to spare. It has never learned which of its hands is the first, so it puts all of them down at once.",
+  "model": "gantodile.glb",
+  "art": "gantodile_art.png",
+  "tris": 43212,
+  "bones": 36,
+  "size": [
+    2.43,
+    3.32,
+    2.94
+  ],
+  "min": [
+    -1.18,
+    -1.4,
+    0.03
+  ],
+  "max": [
+    1.26,
+    1.92,
+    2.97
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 4,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.533,
+      "loop": false,
+      "hit": 0.867
+    },
+    "defend": {
+      "seconds": 2.267,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.5
+      ]
+    },
+    "summon": {
+      "seconds": 2.667,
+      "loop": false
+    },
+    "hit": {
+      "seconds": 1.4,
+      "loop": false
+    },
+    "defeat": {
+      "seconds": 3.067,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

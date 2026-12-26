@@ -1,0 +1,58 @@
+{
+  "slug": "tintamar",
+  "name": "Tintamar, the First Bell",
+  "deck": "Clockwork",
+  "role": "medium",
+  "attribute": "FIRE",
+  "type": "Machine",
+  "level": 6,
+  "atk": 2500,
+  "defense": 1700,
+  "accent": "#ffb43c",
+  "range": "melee",
+  "reach": 3.8,
+  "lore": "It was set for the morning of a battle that was called off. Nobody told it. It has rung in that morning every day since, and every day somebody loses.",
+  "model": "tintamar.glb",
+  "art": "tintamar_art.png",
+  "tris": 21662,
+  "bones": 22,
+  "size": [
+    6.91,
+    3.86,
+    3.99
+  ],
+  "min": [
+    -3.46,
+    -1.93,
+    0.12
+  ],
+  "max": [
+    3.46,
+    1.93,
+    4.12
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 4.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 3.333,
+      "loop": false,
+      "hit": 1.6
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.567
+      ]
+    },
+    "summon": {
+      "seconds": 3.2,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

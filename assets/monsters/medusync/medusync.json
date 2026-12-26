@@ -1,0 +1,60 @@
+{
+  "slug": "medusync",
+  "name": "Medusync, Jellyfish of the Still Field",
+  "deck": "Tech",
+  "attribute": "WATER",
+  "type": "Machine",
+  "accent": "#5fe4ff",
+  "level": 3,
+  "atk": 1100,
+  "defense": 1900,
+  "range": "ranged",
+  "lore": "It drifts through the server halls at night and sets every clock right as it passes. Nobody has ever heard it, only noticed the quiet.",
+  "model": "medusync.glb",
+  "art": "medusync_art.png",
+  "tris": 31336,
+  "bones": 76,
+  "size": [
+    1.96,
+    2.21,
+    2.4
+  ],
+  "min": [
+    -1.02,
+    -1.28,
+    0.19
+  ],
+  "max": [
+    0.94,
+    0.93,
+    2.59
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.667,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.467,
+      "loop": false,
+      "hit": 1.033
+    },
+    "defend": {
+      "seconds": 2,
+      "loop": false,
+      "guard": [
+        0.3,
+        1.433
+      ]
+    },
+    "summon": {
+      "seconds": 2.067,
+      "loop": false
+    },
+    "defeat": {
+      "seconds": 1.533,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

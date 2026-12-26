@@ -1,0 +1,67 @@
+{
+  "slug": "ampulvora",
+  "name": "Ampulvora, Bottled Dragon",
+  "deck": "Topology",
+  "accent": "#3dffc0",
+  "type": "Dragon",
+  "attribute": "DARK",
+  "level": 7,
+  "atk": 2600,
+  "defense": 2800,
+  "range": "ranged",
+  "lore": "The bottle swallowed him whole. He does not mind: it has no inside, so he was never locked in.",
+  "model": "ampulvora.glb",
+  "art": "ampulvora_art.png",
+  "tris": 44476,
+  "bones": 54,
+  "size": [
+    2.78,
+    2.39,
+    3.82
+  ],
+  "min": [
+    -1.18,
+    -1.19,
+    -0.02
+  ],
+  "max": [
+    1.6,
+    1.19,
+    3.79
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.667,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.8,
+      "loop": false,
+      "hit": 1.333
+    },
+    "defend": {
+      "seconds": 2.133,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.533
+      ]
+    },
+    "summon": {
+      "seconds": 2.467,
+      "loop": false
+    }
+  },
+  "_warn": [
+    "fx part on bone ['body']: it will be visible all the time",
+    "fx part on bone ['body']: it will be visible all the time",
+    "fx part on bone ['body']: it will be visible all the time",
+    "fx part on bone ['body']: it will be visible all the time",
+    "fx part on bone ['body']: it will be visible all the time",
+    "fx part on bone ['body']: it will be visible all the time",
+    "fx part on bone ['body']: it will be visible all the time",
+    "fx part on bone ['body']: it will be visible all the time",
+    "fx part on bone ['body']: it will be visible all the time",
+    "fx part on bone ['body']: it will be visible all the time"
+  ]
+}

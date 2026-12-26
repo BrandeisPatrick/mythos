@@ -1,0 +1,59 @@
+{
+  "slug": "ordnar",
+  "name": "Ordnar, Last Word of the Long Barrage",
+  "lore": "It fires once a day, at noon, and the towns behind the hills set their clocks by it.",
+  "attribute": "EARTH",
+  "type": "Trooper",
+  "deck": "Trooper",
+  "accent": "#ffb52e",
+  "role": "medium",
+  "level": 5,
+  "atk": 2300,
+  "defense": 1700,
+  "range": "ranged",
+  "model": "ordnar.glb",
+  "art": "ordnar_art.png",
+  "tris": 30224,
+  "bones": 38,
+  "size": [
+    2.65,
+    8.76,
+    5.7
+  ],
+  "min": [
+    -1.33,
+    -5.15,
+    -0.09
+  ],
+  "max": [
+    1.33,
+    3.62,
+    5.61
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.6,
+      "loop": false,
+      "hit": 1.033
+    },
+    "defend": {
+      "seconds": 2.267,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.6
+      ]
+    },
+    "summon": {
+      "seconds": 2.467,
+      "loop": false
+    }
+  },
+  "_warn": [
+    "stance goes 0.09 m below the ground"
+  ]
+}

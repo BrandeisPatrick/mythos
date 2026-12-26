@@ -1,0 +1,57 @@
+{
+  "slug": "stylodrax",
+  "name": "Stylodrax, the Temple That Rose",
+  "deck": "Myth",
+  "role": "ace",
+  "attribute": "LIGHT",
+  "type": "Dragon",
+  "level": 8,
+  "atk": 3000,
+  "defense": 2600,
+  "accent": "#ffd76a",
+  "range": "ranged",
+  "lore": "The earthquake took the temple on the hill in a single night, every column of it. In the morning the shepherds found the hill bare and a trail of white dust that led, in long and even steps, towards the sea.",
+  "model": "stylodrax.glb",
+  "art": "stylodrax_art.png",
+  "tris": 51548,
+  "bones": 55,
+  "size": [
+    5.32,
+    5.05,
+    4.12
+  ],
+  "min": [
+    -2.66,
+    -2.08,
+    -0.02
+  ],
+  "max": [
+    2.66,
+    2.97,
+    4.1
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.333,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.667,
+      "loop": false,
+      "hit": 1.0
+    },
+    "defend": {
+      "seconds": 2.333,
+      "loop": false,
+      "guard": [
+        0.533,
+        1.433
+      ]
+    },
+    "summon": {
+      "seconds": 2.4,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

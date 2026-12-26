@@ -1,0 +1,58 @@
+{
+  "slug": "nougarde",
+  "name": "Nougarde, Vault Sentinel",
+  "deck": "Candy",
+  "role": "small",
+  "attribute": "EARTH",
+  "type": "Warrior",
+  "level": 3,
+  "atk": 1000,
+  "defense": 2000,
+  "accent": "#ffc879",
+  "range": "melee",
+  "reach": 2.4,
+  "lore": "One last sweet lies in the vault behind him, and three sieges have failed to learn its flavour. He is broken every night, and stands there again each morning.",
+  "model": "nougarde.glb",
+  "art": "nougarde_art.png",
+  "tris": 117922,
+  "bones": 79,
+  "size": [
+    1.39,
+    0.81,
+    1.72
+  ],
+  "min": [
+    -0.78,
+    -0.61,
+    0.0
+  ],
+  "max": [
+    0.6,
+    0.2,
+    1.72
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.467,
+      "loop": false,
+      "hit": 1.167
+    },
+    "defend": {
+      "seconds": 2.267,
+      "loop": false,
+      "guard": [
+        0.533,
+        1.633
+      ]
+    },
+    "summon": {
+      "seconds": 2.067,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

@@ -1,0 +1,57 @@
+{
+  "slug": "cornuphon",
+  "name": "Cornuphon, Horn of the Herd",
+  "deck": "Dino",
+  "role": "small",
+  "attribute": "WIND",
+  "type": "Dinosaur",
+  "level": 4,
+  "atk": 1700,
+  "defense": 1400,
+  "accent": "#3fd2c4",
+  "range": "ranged",
+  "lore": "He has never been seen to run. When he lowers his head and the horn speaks, everything behind him takes one step forward, and everything before him remembers another road.",
+  "model": "cornuphon.glb",
+  "art": "cornuphon_art.png",
+  "tris": 111644,
+  "bones": 69,
+  "size": [
+    1.32,
+    2.4,
+    2.13
+  ],
+  "min": [
+    -0.55,
+    -0.81,
+    0.0
+  ],
+  "max": [
+    0.77,
+    1.6,
+    2.13
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.733,
+      "loop": false,
+      "hit": 1.333
+    },
+    "defend": {
+      "seconds": 2.333,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.633
+      ]
+    },
+    "summon": {
+      "seconds": 2.133,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

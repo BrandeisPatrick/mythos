@@ -1,0 +1,57 @@
+{
+  "slug": "foliander",
+  "name": "Foliander, Keeper of Overdue Souls",
+  "deck": "Undead",
+  "role": "medium",
+  "attribute": "DARK",
+  "type": "Spellcaster",
+  "level": 5,
+  "atk": 2100,
+  "defense": 2000,
+  "accent": "#3f9ea6",
+  "range": "ranged",
+  "lore": "Every soul may be borrowed for one lifetime. He writes the reminders by hand, in very small letters, and he delivers them himself.",
+  "model": "foliander.glb",
+  "art": "foliander_art.png",
+  "tris": 20214,
+  "bones": 55,
+  "size": [
+    2.34,
+    1.14,
+    2.28
+  ],
+  "min": [
+    -1.17,
+    -0.51,
+    0.02
+  ],
+  "max": [
+    1.17,
+    0.63,
+    2.3
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.7,
+      "loop": false,
+      "hit": 1.167
+    },
+    "defend": {
+      "seconds": 2.1,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.567
+      ]
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

@@ -1,0 +1,61 @@
+{
+  "slug": "tholodon",
+  "name": "Tholodon, the Column That Uncoils",
+  "deck": "Myth",
+  "role": "small",
+  "attribute": "EARTH",
+  "type": "Reptile",
+  "level": 3,
+  "atk": 1000,
+  "defense": 2100,
+  "accent": "#ffd76a",
+  "range": "melee",
+  "reach": 3.4,
+  "lore": "Every temple rests on one pillar that never moves, and this one has only been pretending.",
+  "model": "tholodon.glb",
+  "art": "tholodon_art.png",
+  "tris": 33844,
+  "bones": 35,
+  "size": [
+    1.79,
+    2.37,
+    4.48
+  ],
+  "min": [
+    -0.92,
+    -1.51,
+    0.0
+  ],
+  "max": [
+    0.87,
+    0.87,
+    4.48
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.667,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.333,
+      "loop": false,
+      "hit": 0.933
+    },
+    "defend": {
+      "seconds": 2.067,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.433
+      ]
+    },
+    "summon": {
+      "seconds": 2.067,
+      "loop": false
+    }
+  },
+  "_warn": [
+    "fx part on bone ['veil']: it will be visible all the time",
+    "fx part on bone ['veil']: it will be visible all the time"
+  ]
+}

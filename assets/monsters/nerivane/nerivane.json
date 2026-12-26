@@ -1,0 +1,58 @@
+{
+  "slug": "nerivane",
+  "name": "Nerivane, Lancer of the Deep Court",
+  "attribute": "WATER",
+  "type": "Sea Knight",
+  "deck": "Fish",
+  "role": "small",
+  "accent": "#6df3ff",
+  "lore": "The Deep Court has never sent a herald, only a lancer, and has never had to send a second. Sailors who saw a great ray pass beneath the keel now lower their flags and wait to be judged.",
+  "level": 4,
+  "atk": 1900,
+  "defense": 900,
+  "range": "melee",
+  "reach": 4.1,
+  "model": "nerivane.glb",
+  "art": "nerivane_art.png",
+  "tris": 119783,
+  "bones": 118,
+  "size": [
+    1.69,
+    1.75,
+    2.61
+  ],
+  "min": [
+    -0.82,
+    -0.39,
+    0.0
+  ],
+  "max": [
+    0.86,
+    1.36,
+    2.61
+  ],
+  "clips": {
+    "attack": {
+      "seconds": 2.933,
+      "loop": false,
+      "hit": 1.267
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.533
+      ]
+    },
+    "summon": {
+      "seconds": 2.667,
+      "loop": false
+    },
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    }
+  },
+  "_warn": []
+}

@@ -1,0 +1,58 @@
+{
+  "slug": "vespharia",
+  "name": "Vespharia, Lance of the Royal Tomb",
+  "deck": "Egypt",
+  "role": "medium",
+  "attribute": "FIRE",
+  "type": "Rock",
+  "level": 6,
+  "atk": 2500,
+  "defense": 1600,
+  "accent": "#ffb347",
+  "range": "melee",
+  "reach": 3.6,
+  "lore": "The seal on the door is only wax. She is the reason it has never been broken twice by the same person.",
+  "model": "vespharia.glb",
+  "art": "vespharia_art.png",
+  "tris": 3740,
+  "bones": 17,
+  "size": [
+    1.8,
+    2.27,
+    5.02
+  ],
+  "min": [
+    -0.91,
+    -0.87,
+    0.48
+  ],
+  "max": [
+    0.9,
+    1.4,
+    5.51
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.667,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.2,
+      "loop": false,
+      "hit": 1.067
+    },
+    "defend": {
+      "seconds": 2.0,
+      "loop": false,
+      "guard": [
+        0.4,
+        1.5
+      ]
+    },
+    "summon": {
+      "seconds": 2.133,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

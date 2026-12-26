@@ -1,0 +1,60 @@
+{
+  "slug": "origamune",
+  "name": "Origamune, Letter to the Storm",
+  "deck": "Shadow",
+  "attribute": "WIND",
+  "type": "Dragon",
+  "level": 6,
+  "atk": 2400,
+  "defense": 1900,
+  "range": "ranged",
+  "reach": 6.3,
+  "role": "medium",
+  "accent": "#c9c4ff",
+  "lore": "A fisherman's daughter wrote to the storm and asked for her father back. The letter was long, and she folded it well. The storm has not answered yet, but it has sent the letter home with teeth.",
+  "model": "origamune.glb",
+  "art": "origamune_art.png",
+  "tris": 13581,
+  "bones": 50,
+  "size": [
+    2.17,
+    2.61,
+    3.31
+  ],
+  "min": [
+    -0.97,
+    -1.3,
+    0.03
+  ],
+  "max": [
+    1.19,
+    1.31,
+    3.34
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.4,
+      "loop": false,
+      "hit": 1.233
+    },
+    "defend": {
+      "seconds": 2.267,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.567
+      ]
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
+    }
+  },
+  "_warn": [
+    "1035 loose pieces: join them, melt them together, or paint them (DECKS.md)"
+  ]
+}

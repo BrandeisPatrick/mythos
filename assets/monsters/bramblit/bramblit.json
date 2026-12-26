@@ -1,0 +1,58 @@
+{
+  "slug": "bramblit",
+  "name": "Briarlop, Bramble Scout",
+  "deck": "Garden",
+  "role": "small",
+  "attribute": "EARTH",
+  "type": "Plant",
+  "level": 3,
+  "atk": 1400,
+  "defense": 2000,
+  "accent": "#ff5f86",
+  "range": "melee",
+  "reach": 3.6,
+  "lore": "When hunters came to the edge of the garden, it grew a pair of ears and sent them ahead to listen. The hunters were found at dusk, bound in bramble, and quite unable to describe him.",
+  "model": "bramblit.glb",
+  "art": "bramblit_art.png",
+  "tris": 118856,
+  "bones": 77,
+  "size": [
+    0.93,
+    0.87,
+    1.66
+  ],
+  "min": [
+    -0.47,
+    -0.44,
+    0.01
+  ],
+  "max": [
+    0.46,
+    0.42,
+    1.67
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.533,
+      "loop": false,
+      "hit": 1.1
+    },
+    "defend": {
+      "seconds": 2.067,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.433
+      ]
+    },
+    "summon": {
+      "seconds": 1.933,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

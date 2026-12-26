@@ -1,0 +1,58 @@
+{
+  "slug": "nepelikar",
+  "name": "Nepelikar, Maiden of the Sweet Well",
+  "deck": "Garden",
+  "role": "small",
+  "attribute": "WATER",
+  "type": "Plant",
+  "level": 4,
+  "atk": 1600,
+  "defense": 1800,
+  "accent": "#b8ff2a",
+  "range": "ranged",
+  "reach": 5.9,
+  "lore": "It smells of honey, it stands open day and night, and it has never let a guest go.",
+  "model": "nepelikar.glb",
+  "art": "nepelikar_art.png",
+  "tris": 29993,
+  "bones": 15,
+  "size": [
+    1.89,
+    1.99,
+    3.42
+  ],
+  "min": [
+    -0.94,
+    -1.03,
+    0
+  ],
+  "max": [
+    0.94,
+    0.95,
+    3.42
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.733,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 3.2,
+      "loop": false,
+      "hit": 1.5
+    },
+    "defend": {
+      "seconds": 2.333,
+      "loop": false,
+      "guard": [
+        0.4,
+        1.7
+      ]
+    },
+    "summon": {
+      "seconds": 2.6,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

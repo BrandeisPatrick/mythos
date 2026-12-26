@@ -1,0 +1,57 @@
+{
+  "slug": "maridelle",
+  "name": "Maridelle, Tidecaller Captain",
+  "deck": "Fish",
+  "type": "Fish",
+  "attribute": "WATER",
+  "level": 6,
+  "atk": 2300,
+  "defense": 2000,
+  "accent": "#5fe0ff",
+  "range": "melee",
+  "reach": 3.3,
+  "lore": "No harbour has ever seen her ship, for she does not need one. When she raises her blade the tide goes out, and those who know the coast begin to run.",
+  "model": "maridelle.glb",
+  "art": "maridelle_art.png",
+  "tris": 169744,
+  "bones": 100,
+  "size": [
+    1.73,
+    2.01,
+    2.71
+  ],
+  "min": [
+    -1.05,
+    -1.3,
+    0.0
+  ],
+  "max": [
+    0.68,
+    0.71,
+    2.71
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.2,
+      "loop": false,
+      "hit": 0.967
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.567
+      ]
+    },
+    "summon": {
+      "seconds": 2.0,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

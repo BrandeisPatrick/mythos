@@ -1,0 +1,57 @@
+{
+  "slug": "velocyne",
+  "name": "Velocyne, Interceptor of the Dawn Yard",
+  "deck": "Starship",
+  "attribute": "WIND",
+  "type": "Machine",
+  "accent": "#9fd0ff",
+  "level": 4,
+  "atk": 1800,
+  "defense": 1100,
+  "lore": "The yard was asked for something fast and drew the wings the wrong way round on purpose. It arrives before the order to send it.",
+  "range": "melee",
+  "model": "velocyne.glb",
+  "art": "velocyne_art.png",
+  "tris": 17408,
+  "bones": 12,
+  "size": [
+    2.94,
+    3.45,
+    0.62
+  ],
+  "min": [
+    -1.48,
+    -2.04,
+    0.93
+  ],
+  "max": [
+    1.46,
+    1.41,
+    1.56
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.2,
+      "loop": false,
+      "hit": 1.033
+    },
+    "defend": {
+      "seconds": 1.867,
+      "loop": false,
+      "guard": [
+        0.3,
+        1.433
+      ]
+    },
+    "summon": {
+      "seconds": 1.733,
+      "loop": false
+    }
+  },
+  "_warn": [],
+  "reach": 2.1
+}

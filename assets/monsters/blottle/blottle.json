@@ -1,0 +1,58 @@
+{
+  "slug": "blottle",
+  "name": "Blottle, Tide of the Last Drop",
+  "deck": "Magician",
+  "attribute": "WATER",
+  "type": "Aqua",
+  "level": 4,
+  "atk": 1700,
+  "defense": 1400,
+  "range": "ranged",
+  "reach": 6.2,
+  "role": "token",
+  "accent": "#ffd98a",
+  "lore": "Somebody knocked over the inkwell in the middle of a sentence. The ink has been looking for the end of that sentence ever since, and it no longer cares whose name stands in it.",
+  "model": "blottle.glb",
+  "art": "blottle_art.png",
+  "tris": 25524,
+  "bones": 17,
+  "size": [
+    3.34,
+    5.47,
+    2.99
+  ],
+  "min": [
+    -1.76,
+    -2.72,
+    0.0
+  ],
+  "max": [
+    1.58,
+    2.75,
+    2.99
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.4,
+      "loop": false,
+      "hit": 1.133
+    },
+    "defend": {
+      "seconds": 2.267,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.6
+      ]
+    },
+    "summon": {
+      "seconds": 2.4,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

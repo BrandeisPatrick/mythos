@@ -1,0 +1,123 @@
+{
+  "slug": "taraxleon",
+  "name": "Taraxleon, Breath of the Last Summer",
+  "deck": "Garden",
+  "role": "medium",
+  "attribute": "WIND",
+  "type": "Plant",
+  "level": 5,
+  "atk": 2200,
+  "defense": 1600,
+  "accent": "#fff0b0",
+  "range": "melee",
+  "reach": 3.8,
+  "lore": "Children blow at him and make a wish. He lets them, turns round once, and carries the wishes over the hills where nobody has asked for them yet.",
+  "model": "taraxleon.glb",
+  "art": "taraxleon_art.png",
+  "tris": 49716,
+  "bones": 96,
+  "size": [
+    2.24,
+    4.15,
+    2.44
+  ],
+  "min": [
+    -1.09,
+    -1.73,
+    -0.0
+  ],
+  "max": [
+    1.15,
+    2.43,
+    2.44
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.667,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.4,
+      "loop": false,
+      "hit": 0.9
+    },
+    "defend": {
+      "seconds": 2.133,
+      "loop": false,
+      "guard": [
+        0.4,
+        1.567
+      ]
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
+    }
+  },
+  "_warn": [
+    "fx part on bone ['tuft0_0']: it will be visible all the time",
+    "fx part on bone ['tuft0_0']: it will be visible all the time",
+    "fx part on bone ['tuft0_1']: it will be visible all the time",
+    "fx part on bone ['tuft0_1']: it will be visible all the time",
+    "fx part on bone ['tuft0_2']: it will be visible all the time",
+    "fx part on bone ['tuft0_2']: it will be visible all the time",
+    "fx part on bone ['tuft0_3']: it will be visible all the time",
+    "fx part on bone ['tuft0_3']: it will be visible all the time",
+    "fx part on bone ['tuft0_4']: it will be visible all the time",
+    "fx part on bone ['tuft0_4']: it will be visible all the time",
+    "fx part on bone ['tuft0_5']: it will be visible all the time",
+    "fx part on bone ['tuft0_5']: it will be visible all the time",
+    "fx part on bone ['tuft0_6']: it will be visible all the time",
+    "fx part on bone ['tuft0_6']: it will be visible all the time",
+    "fx part on bone ['tuft0_11']: it will be visible all the time",
+    "fx part on bone ['tuft0_11']: it will be visible all the time",
+    "fx part on bone ['tuft0_12']: it will be visible all the time",
+    "fx part on bone ['tuft0_12']: it will be visible all the time",
+    "fx part on bone ['tuft0_13']: it will be visible all the time",
+    "fx part on bone ['tuft0_13']: it will be visible all the time",
+    "fx part on bone ['tuft0_14']: it will be visible all the time",
+    "fx part on bone ['tuft0_14']: it will be visible all the time",
+    "fx part on bone ['tuft0_15']: it will be visible all the time",
+    "fx part on bone ['tuft0_15']: it will be visible all the time",
+    "fx part on bone ['tuft0_16']: it will be visible all the time",
+    "fx part on bone ['tuft0_16']: it will be visible all the time",
+    "fx part on bone ['tuft1_0']: it will be visible all the time",
+    "fx part on bone ['tuft1_0']: it will be visible all the time",
+    "fx part on bone ['tuft1_1']: it will be visible all the time",
+    "fx part on bone ['tuft1_1']: it will be visible all the time",
+    "fx part on bone ['tuft1_2']: it will be visible all the time",
+    "fx part on bone ['tuft1_2']: it will be visible all the time",
+    "fx part on bone ['tuft1_3']: it will be visible all the time",
+    "fx part on bone ['tuft1_3']: it will be visible all the time",
+    "fx part on bone ['tuft1_4']: it will be visible all the time",
+    "fx part on bone ['tuft1_4']: it will be visible all the time",
+    "fx part on bone ['tuft1_10']: it will be visible all the time",
+    "fx part on bone ['tuft1_10']: it will be visible all the time",
+    "fx part on bone ['tuft1_11']: it will be visible all the time",
+    "fx part on bone ['tuft1_11']: it will be visible all the time",
+    "fx part on bone ['tuft1_12']: it will be visible all the time",
+    "fx part on bone ['tuft1_12']: it will be visible all the time",
+    "fx part on bone ['tuft1_13']: it will be visible all the time",
+    "fx part on bone ['tuft1_13']: it will be visible all the time",
+    "fx part on bone ['tuft1_14']: it will be visible all the time",
+    "fx part on bone ['tuft1_14']: it will be visible all the time",
+    "fx part on bone ['tuft2_0']: it will be visible all the time",
+    "fx part on bone ['tuft2_0']: it will be visible all the time",
+    "fx part on bone ['tuft2_1']: it will be visible all the time",
+    "fx part on bone ['tuft2_1']: it will be visible all the time",
+    "fx part on bone ['tuft2_2']: it will be visible all the time",
+    "fx part on bone ['tuft2_2']: it will be visible all the time",
+    "fx part on bone ['tuft2_3']: it will be visible all the time",
+    "fx part on bone ['tuft2_3']: it will be visible all the time",
+    "fx part on bone ['tuft2_4']: it will be visible all the time",
+    "fx part on bone ['tuft2_4']: it will be visible all the time",
+    "fx part on bone ['tuft2_8']: it will be visible all the time",
+    "fx part on bone ['tuft2_8']: it will be visible all the time",
+    "fx part on bone ['tuft2_9']: it will be visible all the time",
+    "fx part on bone ['tuft2_9']: it will be visible all the time",
+    "fx part on bone ['tuft2_10']: it will be visible all the time",
+    "fx part on bone ['tuft2_10']: it will be visible all the time",
+    "fx part on bone ['tuft2_11']: it will be visible all the time",
+    "fx part on bone ['tuft2_11']: it will be visible all the time"
+  ]
+}

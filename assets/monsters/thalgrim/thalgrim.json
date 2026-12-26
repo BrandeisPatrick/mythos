@@ -1,0 +1,56 @@
+{
+  "slug": "thalgrim",
+  "name": "Thalgrim, Kraken Admiral",
+  "deck": "Fish",
+  "attribute": "DARK",
+  "type": "Fish",
+  "level": 8,
+  "atk": 2900,
+  "defense": 2200,
+  "accent": "#46f2c0",
+  "range": "ranged",
+  "lore": "He has lost eleven ships, and still commands them. The charts mark his harbour with a blank space, and captains sail around the blank.",
+  "model": "thalgrim.glb",
+  "art": "thalgrim_art.png",
+  "tris": 101190,
+  "bones": 136,
+  "size": [
+    3.72,
+    4.62,
+    4.52
+  ],
+  "min": [
+    -1.64,
+    -1.97,
+    -0.01
+  ],
+  "max": [
+    2.08,
+    2.65,
+    4.51
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.8,
+      "loop": false,
+      "hit": 1.567
+    },
+    "defend": {
+      "seconds": 2.267,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.633
+      ]
+    },
+    "summon": {
+      "seconds": 2.067,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

@@ -1,0 +1,99 @@
+{
+"torquebull": {
+"face": 42,
+"roll": -14,
+"over": 1.12
+},
+"aurorin": {
+"sx": -0.1
+},
+"overtime": {
+"face": -34
+},
+"stegorin": {
+"face": 34,
+"roll": 0,
+"over": 1.08
+},
+"saguardian": {
+"over": 0.95,
+"roll": 0
+},
+"akridos": {
+"face": 40,
+"roll": 0,
+"over": 0.95
+},
+"cubolossus": {
+"face": 30,
+"roll": 0,
+"over": 0.98
+},
+"corvantis": {
+"face": 41,
+"roll": -26,
+"over": 1.1,
+"clip": "idle"
+},
+"hangarde": {
+"face": 41,
+"roll": -26,
+"over": 1.1,
+"clip": "idle"
+},
+"gelbit": {
+"face": -28,
+"roll": 0,
+"over": 0.98
+},
+"driftara": {
+"face": 41,
+"roll": -26,
+"over": 1.1,
+"clip": "idle"
+},
+"libelunet": {
+"face": 60,
+"roll": 0,
+"over": 0.95
+},
+"quartermane": {
+"face": 41,
+"roll": -26,
+"over": 1.1
+},
+"selkarth": {
+"face": 32,
+"roll": 0,
+"over": 0.95
+},
+"skirrow": {
+"face": 41,
+"roll": -26,
+"over": 1.1
+},
+"velocyne": {
+"face": 41,
+"roll": -26,
+"over": 1.1,
+"clip": "idle"
+},
+"vigilette": {
+"face": 41,
+"roll": -26,
+"over": 1.1,
+"clip": "idle"
+},
+"bombarque": {
+"face": 41,
+"roll": -26,
+"over": 1.1,
+"clip": "idle"
+},
+"tridorne": {
+"face": 41,
+"roll": -26,
+"over": 1.1,
+"clip": "idle"
+}
+}

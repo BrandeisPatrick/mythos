@@ -1,0 +1,58 @@
+{
+  "slug": "kagerune",
+  "name": "Kagerune, Moon Fang",
+  "deck": "Shadow",
+  "role": "medium",
+  "attribute": "DARK",
+  "type": "Beast-Warrior",
+  "level": 5,
+  "atk": 2200,
+  "defense": 1600,
+  "accent": "#9fd4ff",
+  "range": "melee",
+  "lore": "On the night the moon was stolen, two pieces of it were left behind, and a wolf had them ground to an edge. He has never been seen to strike, only to have been standing somewhere else.",
+  "model": "kagerune.glb",
+  "art": "kagerune_art.png",
+  "tris": 113035,
+  "bones": 104,
+  "size": [
+    2.25,
+    2.75,
+    2.92
+  ],
+  "min": [
+    -1.29,
+    -1.04,
+    0.0
+  ],
+  "max": [
+    0.96,
+    1.71,
+    2.93
+  ],
+  "clips": {
+    "attack": {
+      "seconds": 2.467,
+      "loop": false,
+      "hit": 1.033
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.667
+      ]
+    },
+    "idle": {
+      "seconds": 2.8,
+      "loop": true
+    },
+    "summon": {
+      "seconds": 2.1,
+      "loop": false,
+      "land": 1.1
+    }
+  },
+  "_warn": []
+}

@@ -1,0 +1,60 @@
+{
+  "slug": "volleira",
+  "name": "Volleira, Queen of the Long Rally",
+  "deck": "Sports",
+  "role": "small",
+  "attribute": "WIND",
+  "type": "Winged Warrior",
+  "level": 4,
+  "atk": 1800,
+  "defense": 1200,
+  "accent": "#ffb14a",
+  "range": "ranged",
+  "lore": "Her longest rally began in spring and outlasted two opponents and the umpire. Somewhere in autumn the ball caught fire, and she found that it flew better.",
+  "model": "volleira.glb",
+  "art": "volleira_art.png",
+  "tris": 119161,
+  "bones": 81,
+  "size": [
+    1.52,
+    0.91,
+    2.34
+  ],
+  "min": [
+    -1.13,
+    -0.48,
+    -0.0
+  ],
+  "max": [
+    0.4,
+    0.43,
+    2.34
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.8,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.533,
+      "loop": false,
+      "hit": 1.433
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.567
+      ]
+    },
+    "summon": {
+      "seconds": 2.1,
+      "loop": false
+    }
+  },
+  "_warn": [
+    "fx part on bone ['racket']: it will be visible all the time",
+    "fx part on bone ['racket']: it will be visible all the time"
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "slug": "aurippos",
+  "name": "Aurippos, Foal of the Spring",
+  "deck": "Myth",
+  "role": "small",
+  "attribute": "WIND",
+  "type": "Winged Beast",
+  "level": 4,
+  "atk": 1800,
+  "defense": 1200,
+  "accent": "#ffd76a",
+  "range": "melee",
+  "reach": 3.4,
+  "lore": "The sculptor had only knocked to hear what was inside. He heard hooves. By the time he had fetched his finer chisels there was a hole in the roof, and half of the block was gone after it.",
+  "model": "aurippos.glb",
+  "art": "aurippos_art.png",
+  "tris": 41452,
+  "bones": 37,
+  "size": [
+    3.65,
+    2.64,
+    3.2
+  ],
+  "min": [
+    -1.8,
+    -1.21,
+    -0.0
+  ],
+  "max": [
+    1.84,
+    1.43,
+    3.2
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.2,
+      "loop": false,
+      "hit": 0.967
+    },
+    "defend": {
+      "seconds": 2.0,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.267
+      ]
+    },
+    "summon": {
+      "seconds": 1.933,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

@@ -1,0 +1,65 @@
+{
+  "slug": "matronyx",
+  "name": "Matronyx, the Door behind the Door",
+  "deck": "Puppet",
+  "attribute": "EARTH",
+  "type": "Machine",
+  "level": 4,
+  "atk": 1300,
+  "defense": 2000,
+  "range": "melee",
+  "reach": 3.2,
+  "accent": "#c86aff",
+  "lore": "Whoever opens her finds her again, a little smaller. Seven people have looked for the last door. The cabinet has since grown heavier by seven.",
+  "model": "matronyx.glb",
+  "art": "matronyx_art.png",
+  "tris": 29736,
+  "bones": 25,
+  "size": [
+    2.51,
+    1.64,
+    4.05
+  ],
+  "min": [
+    -1.17,
+    -0.92,
+    0.02
+  ],
+  "max": [
+    1.34,
+    0.72,
+    4.07
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 4.267,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.533,
+      "loop": false,
+      "hit": 0.867
+    },
+    "defend": {
+      "seconds": 2.333,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.533
+      ]
+    },
+    "summon": {
+      "seconds": 2.933,
+      "loop": false
+    },
+    "hit": {
+      "seconds": 1.4,
+      "loop": false
+    },
+    "defeat": {
+      "seconds": 3.067,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

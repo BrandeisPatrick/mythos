@@ -1,0 +1,58 @@
+{
+  "slug": "attefax",
+  "name": "Attefax, Stride of Eight Winds",
+  "deck": "Norse",
+  "attribute": "WIND",
+  "type": "Beast",
+  "level": 6,
+  "role": "medium",
+  "atk": 2300,
+  "defense": 2000,
+  "accent": "#8fdcff",
+  "range": "melee",
+  "reach": 4.2,
+  "lore": "Eight winds were sent out to catch him. He has kept them, and runs on them now.",
+  "model": "attefax.glb",
+  "art": "attefax_art.png",
+  "tris": 38080,
+  "bones": 83,
+  "size": [
+    1.58,
+    5.26,
+    3.79
+  ],
+  "min": [
+    -0.85,
+    -1.89,
+    0.06
+  ],
+  "max": [
+    0.73,
+    3.37,
+    3.85
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.4,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.867,
+      "loop": false,
+      "hit": 1.4
+    },
+    "defend": {
+      "seconds": 2.333,
+      "loop": false,
+      "guard": [
+        0.533,
+        1.667
+      ]
+    },
+    "summon": {
+      "seconds": 2.8,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

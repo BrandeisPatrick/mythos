@@ -1,0 +1,56 @@
+{
+  "slug": "corvantis",
+  "name": "Corvantis, Corvette of the Dawn Yard",
+  "deck": "Starship",
+  "attribute": "LIGHT",
+  "type": "Machine",
+  "accent": "#9fd0ff",
+  "level": 6,
+  "atk": 2400,
+  "defense": 1900,
+  "lore": "A corvette has no room for fear, so the yard left it out of the drawings. The convoy sleeps on the nights when the tall white fin is behind it.",
+  "range": "ranged",
+  "model": "corvantis.glb",
+  "art": "corvantis_art.png",
+  "tris": 21524,
+  "bones": 15,
+  "size": [
+    2.32,
+    4.83,
+    1.97
+  ],
+  "min": [
+    -1.12,
+    -2.75,
+    0.68
+  ],
+  "max": [
+    1.2,
+    2.08,
+    2.64
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.867,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.533,
+      "loop": false,
+      "hit": 1.1
+    },
+    "defend": {
+      "seconds": 2.067,
+      "loop": false,
+      "guard": [
+        0.3,
+        1.433
+      ]
+    },
+    "summon": {
+      "seconds": 2.067,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

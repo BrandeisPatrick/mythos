@@ -1,0 +1,1630 @@
+diff --git a/blender/ART.md b/blender/ART.md
+index deb33b7..662bc1e 100644
+--- a/blender/ART.md
++++ b/blender/ART.md
+@@ -1,5 +1,7 @@
+ # Pictures for spells, traps and deck powers
+ 
++**New pictures are made with `blender/scene/` (our monster, a painted place, one bold composition; see its `README.md`).** The rules below still hold; the kit `art.py` stays as the workshop beneath it.
++
+ `blender/art.py` is the kit: our own monsters, posed from their own animations, on their own battlegrounds, lit like a film, developed with a soft lens glow.
+ Its three first pictures (`smite`, `equip`, `sign_undead`) show the finish of surfaces and light to reach; as pictures they are to be beaten (see below).
+ 
+diff --git a/blender/README.md b/blender/README.md
+index 5e0f221..fc38e9a 100644
+--- a/blender/README.md
++++ b/blender/README.md
+@@ -14,6 +14,8 @@ node tools/sheet.mjs <slug> attack frames=14,16,18,20 yaw=20 out=build/sheets/x.
+ 
+ Only a new attack (or another clip), the monster itself stays as it is: `--draft --out=build/new`, then `node tools/graft.mjs <slug>`, `node tools/slim.mjs <slug>`, `node tools/measure.mjs <slug>`, `tools/pack.py <slug>`.
+ 
++Pictures for cards, spells and wide scenes: `blender/scene/` (one command each, see its `README.md`).
++
+ To set up a machine: `python3.13 -m venv /opt/blender-venv && /opt/blender-venv/bin/pip install bpy==5.3.1 numpy pillow`
+ and `npm install`. `blender/monsters/_example.py` is a whole small monster; read it and `forge.py` first.
+ 
+diff --git a/blender/scene/README.md b/blender/scene/README.md
+new file mode 100644
+index 0000000..29ee0b2
+--- /dev/null
++++ b/blender/scene/README.md
+@@ -0,0 +1,73 @@
++# Pictures of the game
++
++One tool for card pictures, spells and wide scenes: **our own monster, a painted place, one bold composition.** Taste stands in `docs/STYLE.md` and wins over this page.
++
++```
++bash blender/scene/setup.sh                                  # once per machine: Blender as a module, the painter, its model
++python3 blender/scene/make.py big cindermaw                  # once per monster: the full model, 1 to 4 minutes
++python3 blender/scene/make.py poses cindermaw clips=attack:8 views=20/-10,-30/25     # which second, from where
++python3 blender/scene/make.py thumb cindermaw world=plan who.face=30 cam.roll=-20 tag=_a   # 5 to 12 s, any setting can be overridden
++python3 blender/scene/make.py thumb cindermaw world.seed=3   # with the painted world, 30 s
++python3 blender/scene/make.py paint cindermaw                # the finished picture, 2.5 to 4 minutes  -> build/scene/out/
++python3 blender/scene/make.py sheet cindermaw megalorn       # large, 250x375, 74x108, grey, beside today's  -> build/scene/check.jpg
++python3 blender/scene/make.py put cindermaw yes              # into the game; without the word yes nothing is written
++```
++
++Every shot is one entry in `shots/<deck>.py`. One file per deck, so many can work side by side; a name may only stand in one file.
++
++## What happens
++1. `stage.py` (Blender): the full monster in a pose of its own clips, bent further if needed, rough things of the place, every lamp alone on white clay. Slow (1 to 2 minutes), kept as long as monster, camera, lamps and things stay the same.
++2. `easel.py`: the rough plan (`world.plan`) becomes a painted place; it is made without the monster and then lights it.
++3. `light.py`: own colour (repaired where `own=` says so), light in two soft steps, coloured shade, a painter's strokes on the skin, a fine line. Changing light costs seconds.
++4. `canvas.py`: smoke, spray, sparks, ships, ground around the monster (`mix`). Steps after `monster` lie in front of it.
++5. The painter goes lightly over world, air and seam (`paint.free`), never over the drawing of the monster: that is put back, only his finest strokes stay on its skin (`paint.skin`), so that both come from one hand. Then `repair` and one finish over everything.
++
++## How to make one picture
++1. Read the scene in `docs/plans/art/scenes.json`. Say it in one sentence: who does what to whom? If the sentence cannot be seen in a thumbnail, look for another one. What is the one light, and is it in the picture?
++2. `poses`: look for the second with the clearest silhouette. Mostly just before the blow.
++3. Copy an entry from a deck file. Write `who`, `cam`, `plan` (five to eight big shapes, right in light and dark) and the words for the place (only the place, never the monster).
++4. Six `thumb … world=plan` with other `face`, `tilt`, `el`, `roll`. Choose on `thumbs.jpg` at 74x108 and in grey, not large. Then two or three seeds of the world.
++5. `paint`, look at it at full size, repair: move a lamp, `mend` what the painter invented, give a small thing `free=.1` so that it stays.
++
++## Pose, ground and light, what twelve pictures taught (two rounds, two judges)
++- **The whole figure wins over the daring angle.** Every limb, the emblem and the face must be read in black at 74x108. Foreshortening makes stumps and poles: rather `lens` 20 to 26 and a pose that is open to the side.
++- **It stands somewhere, or it clearly jumps.** `['ground', dict(z=0)]`, `wall`, `slabs`, `board` lie under its feet; `('cast', {})` in `mix`, before `monster`, lays its shadow down again after the painter. A second one gets `stand=(right, away)`: same ground, same light, same scale.
++- **Figure and ground differ in light first, then in colour:** a dark monster before a bright sky, a white one before deep blue. A bright picture between dark ones is worth much: look at the whole deck.
++- `key` comes from where the light of the place is, a little towards us; the shadow of the jaw across a chest looks like glass: turn `key` towards us (z up to .7) or `light.cast=(.5, .01)`.
++- Two that belong together say it with the same pose: the small one and what it becomes, the wolf and its reflection.
++
++## The monster itself
++- `own=[...]` repairs its own paint before the light: `tint` (a beak of another colour), `dab`, `heal` (a loose tooth), `gone` (a crumb). See `retouch` in `light.py`.
++- `light.hand` (.7) strokes and blotches, `light.deep` deeper colours, `light.fold`, `light.cast`, `light.rimwide`; `who.scales=14` draws scales where bare skin comes very near.
++- `light.tint` with `tintk` turns a monster into its own reflection or ghost; `light.who={1: {...}}` gives the second one other settings.
++
++## Camera and pose, what works
++- Wide lens (`lens=18`) near the head, the monster tilted towards us (`tilt=(-35, 0)` rears up, `(40, 0)` dives), `roll` 20 to 35 for the diagonal, `over` above 1 lets wings and tail run out of the picture.
++- `at` is the middle of the monster, so give the head room in the direction it looks.
++- The monster does not grow although `fill` does? Then something (a lance, a claw) has come as near to the eye as `nearest` allows: a longer `lens`, or a smaller `nearest`.
++- A weapon that points at us becomes a dot, one that lies across the picture makes the figure small: turn until it runs into a lower corner.
++- The parts that make a monster what it is must be seen (three kinds of stone, both wings, the crest): then rather from the side in a leap than from the front.
++- Lamps: `key` from the side, `rim` from where the light of the place comes, `rim2` cold or warm against it. `lamp` for a fire in the picture or in a mouth (`bone=`, `reach=` small).
++- Things of the place take no light away from the monster; `shadow=True` on a thing changes that.
++
++## Pitfalls
++- A head from the side on a long neck looks like a toy. Turn it until it points past our shoulder.
++- Gaps between parts that the clip hides from the usual camera show up here: close them with `bend={'head': {'by': (x, y, z)}}` or turn.
++- The painter grows a second horn or fin beside an edge: `repair=[('mend', dict(x=, y=, rx=, ry=))]`.
++- `world.setfree` (.35 to .6): how freely he changes the things of `set`. Too high and a wall becomes a street, a plain becomes mountains.
++- He washes small things away or makes something else of them (a ship becomes a star, stones become moons): `free=.1` holds them, a step in `repair` comes after him and stays exact.
++- An empty dark area in the plan gets filled with inventions, a flat blue one becomes water: give every large area a shape and a direction.
++- The lower half of a monster that hangs in the air: `('monster', dict(sink=(y0, y1, colour, .8)))` lets the first monster go under in dust, fog or the deep.
++- A pale stripe near the head pulls the eye away: darken it in the plan, not at the end.
++- `rim` and `lamp` in the same colour as the skin flatten it: less strength, or a colour one step beside it.
++- After a change in `stage.py` or `props.py` add `fresh=1`; the kept Blender passes know only the settings and the age of the monster's file.
++- Only about 60 words are read; the first ten decide. No names of artists, brands, games or films.
++
++## Checklist before `put`
++- [ ] Reads at 74x108 and in grey; the head is the first thing one sees.
++- [ ] The monster is our monster: colours, crest, number of limbs, weapon whole, nothing in the air that should be joined.
++- [ ] One light, seen in the picture; two or three big areas of light and dark; one colour family and one accent.
++- [ ] One small thing tells the size. Something touches, splashes, smokes or throws a shadow where monster and place meet.
++- [ ] No ring on the ground, no disc, no white edge, no thick line, no letters, no face of a person.
++- [ ] Different from the other pictures of the deck when they lie side by side.
++- [ ] A summoning card (`make_<deck>`) that never had a picture of its own: take its deck out of `UNPAINTED` in `viewer/look.js`, or the game goes on showing `way_<deck>`.
+diff --git a/blender/scene/big.sh b/blender/scene/big.sh
+new file mode 100644
+index 0000000..dbc1388
+--- /dev/null
++++ b/blender/scene/big.sh
+@@ -0,0 +1,5 @@
++#!/bin/bash
++# The monster itself in full, for pictures only: every triangle and 2048 px paint (T=4096 for a head that fills the whole picture).   big.sh <folder> <slug> ...   -> <folder>/<slug>.blend, 1 to 4 minutes each
++cd "$(dirname "$0")/../.."; o=$1; shift; mkdir -p "$o"
++for s in "$@"; do f=$(ls blender/monsters/$s.py blender/decks/new/$s.py 2>/dev/null | head -1); [ -z "$f" ] && echo "no script for $s" && continue
++  /opt/blender-venv/bin/python "$f" --nocard --texture=${T:-2048} --out="$o" 2>&1 | tail -2 | cut -c1-300; rm -f "$o/$s.glb"; done
+diff --git a/blender/scene/brush.py b/blender/scene/brush.py
+new file mode 100644
+index 0000000..f28a813
+--- /dev/null
++++ b/blender/scene/brush.py
+@@ -0,0 +1,73 @@
++"""The free painting model on an ordinary processor: a picture from words, from a rough plan, and with a map that says how freely each place may be painted.
++paint(prompt, w, h, src=picture, free=0..1, keep=map) -> picture as array 0..1.   Large pictures are painted in overlapping windows that are blended at every step, so there are no seams.
++The model lies in $SCENE_MODEL or build/paint/model (setup.sh fetches it)."""
++import os
++import subprocess
++import time
++import cv2
++import numpy as np
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++def _find():
++    top = subprocess.run(['git', '-C', HERE, 'rev-parse', '--path-format=absolute', '--git-common-dir'], capture_output=True, text=True).stdout.strip()
++    for p in (os.environ.get('SCENE_MODEL'), os.path.join(HERE, '../../build/paint/model'), os.path.join(top, '../build/paint/model')):
++        if p and os.path.exists(os.path.join(p, 'unet/openvino_model.xml')): return os.path.abspath(p) + '/'
++    raise SystemExit('The painting model is missing: bash blender/scene/setup.sh')
++
++
++_m, _words = {}, {}
++def net(k):
++    import openvino as ov
++    if 'core' not in _m: _m['core'], _m['root'] = ov.Core(), _find()
++    if k not in _m: _m[k] = _m['core'].compile_model(_m['root'] + k + '/openvino_model.xml', 'CPU', {'INFERENCE_NUM_THREADS': int(os.environ.get('SCENE_THREADS', 4)), 'PERFORMANCE_HINT': 'LATENCY'})
++    return _m[k]
++
++
++AC = np.cumprod(1 - np.linspace(.00085 ** .5, .012 ** .5, 1000) ** 2)
++def words(p):
++    if p not in _words:
++        import openvino_genai as g
++        net('text_encoder')
++        if 'tok' not in _m: _m['tok'] = g.Tokenizer(_m['root'] + 'tokenizer')
++        i = np.array(_m['tok'].encode(p).input_ids.data).reshape(-1)
++        if len(i) > 77: print('  too many words, the last', len(i) - 77, 'signs are not read'); i = i[:77]; i[-1] = 49407
++        i = np.r_[i, [49407] * (77 - len(i))][None].astype(np.int64); _words[p] = net('text_encoder')(i)[0]
++    return _words[p]
++
++
++def windows(n, t, lap):
++    if n <= t: return [0]
++    k = int(np.ceil((n - lap) / (t - lap))); return [round(i * (n - t) / (k - 1)) for i in range(k)]
++def ramp(n, a, b, lap):
++    w = np.ones(n); r = (np.arange(lap) + .5) / lap
++    if a: w[:lap] = r
++    if b: w[-lap:] = r[::-1]
++    return w
++def tiled(f, x, tw, th, lap, ch, k):
++    H, W = x.shape[2:]; out = np.zeros((1, ch, int(H * k), int(W * k)), np.float32); s = np.zeros(out.shape[2:], np.float32); tw, th = min(tw, W), min(th, H); K = lambda v: int(v * k)
++    for y in windows(H, th, lap):
++        for q in windows(W, tw, lap):
++            w = np.outer(ramp(K(th), y > 0, y + th < H, K(lap)), ramp(K(tw), q > 0, q + tw < W, K(lap))).astype(np.float32)
++            out[:, :, K(y):K(y) + K(th), K(q):K(q) + K(tw)] += f(x[:, :, y:y + th, q:q + tw]) * w; s[K(y):K(y) + K(th), K(q):K(q) + K(tw)] += w
++    return out / s
++def encode(a): return tiled(lambda t: net('vae_encoder')(t)[0][:, :4], (a.astype(np.float32) * 2 - 1).transpose(2, 0, 1)[None], 768, 768, 96, 4, 1 / 8) * .18215
++def decode(z): return np.clip(tiled(lambda t: net('vae_decoder')(t)[0], z / .18215, 80, 80, 12, 3, 8)[0].transpose(1, 2, 0) / 2 + .5, 0, 1)
++
++
++def paint(prompt, w, h, src=None, free=1.0, keep=None, steps=6, seed=1, guide=8.0, tile=None):
++    """keep: grey map, 1 = may be painted as freely as free=, 0 = stays."""
++    t0 = time.time(); w, h = w // 8 * 8, h // 8 * 8; rng = np.random.RandomState(seed); N = lambda: rng.normal(0, 1, (1, 4, h // 8, w // 8)).astype(np.float32); z0 = m = None
++    if src is not None: z0 = encode(cv2.resize(src, (w, h), interpolation=cv2.INTER_AREA))
++    else: free = 1.0
++    if keep is not None: m = cv2.resize(keep.astype(np.float32), (w // 8, h // 8), interpolation=cv2.INTER_AREA) * free
++    ts = (np.arange(1, 51) * 20 - 1)[:max(1, round(50 * free))][::-1]; ts = ts[np.floor(np.linspace(0, len(ts), steps, endpoint=False)).astype(int)] if steps < len(ts) else ts; n = len(ts)
++    e = np.exp(-np.arange(128) * np.log(10000) / 127) * (guide - 1) * 1000; cond = np.r_[np.sin(e), np.cos(e)][None].astype(np.float32); c = words(prompt)
++    a0 = AC[ts[0]]; noise = N(); x = (noise if z0 is None else np.sqrt(a0) * z0 + np.sqrt(1 - a0) * noise).astype(np.float32); tw, th = [v // 8 for v in (tile or (w, h))]
++    for i, t in enumerate(ts):
++        a = AC[t]
++        if m is not None: k = (m >= t / 1000 - .02).astype(np.float32); x = x * k + (np.sqrt(a) * z0 + np.sqrt(1 - a) * N()).astype(np.float32) * (1 - k)
++        eps = tiled(lambda v: net('unet')([v, np.array([t], np.int64), c, cond])[0], x, tw, th, 10, 4, 1); x0 = (x - np.sqrt(1 - a) * eps) / np.sqrt(a); s = t * 10.0; d = s / np.sqrt(s * s + .25) * x0 + .25 / (s * s + .25) * x
++        if i < n - 1: b = AC[ts[i + 1]]; x = (np.sqrt(b) * d + np.sqrt(1 - b) * N()).astype(np.float32)
++        else: x = d.astype(np.float32)
++    if m is not None: k = np.clip(m / max(ts[-1] / 1000, 1e-3), 0, 1); x = x * k + z0 * (1 - k)
++    out = decode(x.astype(np.float32)); print('  painted', (w, h), n, 'steps', round(time.time() - t0, 1), 's', flush=True); return out
+diff --git a/blender/scene/canvas.py b/blender/scene/canvas.py
+new file mode 100644
+index 0000000..ba2e273
+--- /dev/null
++++ b/blender/scene/canvas.py
+@@ -0,0 +1,179 @@
++"""The picture as a sheet of paint: the rough plan of a place, and everything that lies in the air around a monster.
++Places are parts of the picture (x from the left, y from the top), sizes thousandths of its height.  Every step notes how freely the painting model may work there afterwards (free).
++free under .3 also holds the thing in place while he paints (a ship, a lamp).
++Steps for plan=[...]  sky slope clouds ridge poly spot dots disc ring cracks rays, and set (the rough things of stage.py)
++Steps for mix=[...]   monster, and before or after it: boat smoke spray sparks stones shards fire rays rain bubbles shape land water shade fade glow bolt ring disc dots cast wash mend
++Steps for repair=[...] the same, after the painter"""
++import math
++import cv2
++import numpy as np
++from light import blur, grow, hexc, noise, smooth
++
++
++class Canvas:
++    def __init__(s, w, h, base=None):
++        s.w, s.h, s.u = w, h, h / 1000; s.yy, s.xx = np.mgrid[0:h, 0:w].astype(np.float32); s.X, s.Y = s.xx / w, s.yy / h
++        s.im = np.zeros((h, w, 3), np.float32) if base is None else cv2.resize(base, (w, h), interpolation=cv2.INTER_CUBIC).clip(0, 1); s.free = np.zeros((h, w), np.float32); s.firm = np.zeros((h, w), np.float32); s.front = np.zeros((h, w), np.float32); s.fig = None; s.cover = np.zeros((h, w), np.float32); s.inn = False
++
++    # ---- laying on
++    def over(s, c, a, add=False, free=.5):
++        a = np.clip(a, 0, 1).astype(np.float32); A = a[..., None]; c = hexc(c) if isinstance(c, (str, tuple, list)) else c
++        s.im = 1 - (1 - s.im) * (1 - c * A) if add else s.im * (1 - A) + c * A
++        s.free = np.maximum(s.free * (1 - a), a * free) if not add else np.maximum(s.free, a * free * .5)
++        if not add: s.firm = s.firm * (1 - a) + a * float(np.clip(1.25 - free / .28, 0, 1))                  # free under .3: the painter must leave it standing (a ship, a lamp)
++        if s.inn: s.front = 1 - (1 - s.front) * (1 - a * (.6 if add else 1))
++    def draw(s, f, q=2):
++        """f(cv image, scale) draws in white on black, q times larger, so that edges are soft"""
++        I = np.zeros((s.h * q, s.w * q), np.uint8); f(I, q); return cv2.resize(I, (s.w, s.h), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
++    def pts(s, P, q=1): return np.array([(x * s.w * q, y * s.h * q) for x, y in P], np.float32)
++    def place(s, x, y, rx, ry=None, soft=1.0, turn=0):
++        ry = ry or rx; dx, dy = s.xx - x * s.w, s.yy - y * s.h; c, q = math.cos(math.radians(turn)), math.sin(math.radians(turn)); return np.clip(1 - np.hypot((dx * c + dy * q) / (rx * s.u), (dy * c - dx * q) / (ry * s.u)), 0, 1) ** soft
++
++    # ---- the plan of a place
++    def sky(s, colors):
++        c = np.array([hexc(q) for q in colors]); t = s.Y * (len(c) - 1); i = np.clip(t.astype(int), 0, len(c) - 2); f = (t - i)[..., None]; s.im = c[i] * (1 - f) + c[i + 1] * f
++    def slope(s, colors, turn=0):
++        """like sky, but turned: colours from one corner to the other"""
++        a = math.radians(turn); t = (s.X - .5) * math.sin(a) + (s.Y - .5) * math.cos(a); t = np.clip(t / (abs(math.sin(a)) + abs(math.cos(a))) + .5, 0, 1); c = np.array([hexc(q) for q in colors]); t = t * (len(c) - 1); i = np.clip(t.astype(int), 0, len(c) - 2); f = (t - i)[..., None]; s.im = c[i] * (1 - f) + c[i + 1] * f
++    def clouds(s, color, k=.8, cell=250, y0=0, y1=1, seed=1, stretch=(1.8, 1)):
++        n = smooth(noise(s.w, s.h, cell * s.u, seed, 5, stretch), .42, .62) * smooth(s.Y, y0 - .06, y0 + .06) * (1 - smooth(s.Y, y1 - .06, y1 + .06)) * k; s.over(color, n)
++    def ridge(s, color, y, high, rough=1, seed=1, soft=2, tilt=0):
++        g = np.random.RandomState(seed); l = np.interp(np.linspace(0, 1, s.w), np.linspace(0, 1, 7), g.rand(7)) * .7 + np.interp(np.linspace(0, 1, s.w), np.linspace(0, 1, 42), g.rand(42)) * .3 * rough; s.over(color, blur((s.Y > y - high * l[None] + tilt * (s.X - .5)).astype(np.float32), soft * s.u))
++    def poly(s, color, P, soft=3, k=1.0, uneven=.3, free=.45):
++        m = s.draw(lambda I, q: cv2.fillPoly(I, [(s.pts(P, q) * 8).astype(np.int32)], 255, cv2.LINE_AA, 3)); c = hexc(color) * (1 - uneven / 2 + uneven * noise(s.w, s.h, 50 * s.u, len(P)))[..., None]; s.over(c, blur(m, soft * s.u) * k, free=free)
++    def spot(s, x, y, rx, ry, color, k=1.0, soft=1.5, turn=0): s.over(color, s.place(x, y, rx, ry, soft, turn) * k)
++    def dots(s, L, color, r=5, k=1.0, free=.35):
++        """small lights: windows, lamps, stars"""
++        s.over(color, s.draw(lambda I, q: [cv2.circle(I, (int(x * s.w * q), int(y * s.h * q)), max(1, int(r * s.u * q)), 255, -1, cv2.LINE_AA) for x, y in L]) * k, free=free)
++    def disc(s, x, y, r, color, mid=None, soft=3, free=.4):
++        d = np.hypot((s.X - x) * s.w, (s.Y - y) * s.h) / s.u; m = 1 - smooth(d, r - soft, r + soft); e = np.clip(1 - d / r, 0, 1)[..., None] ** .8; s.over(hexc(color) * (1 - e) + hexc(mid or color) * e, m, free=free)
++    def rays(s, x, y, color, k=.5, n=9, long=900, spread=(0, 360), sharp=2.0, seed=1, start=40, free=.3):
++        """shafts of light out of one point"""
++        dx, dy = (s.X - x) * s.w / s.u, (s.Y - y) * s.h / s.u; r = np.hypot(dx, dy); a = np.degrees(np.arctan2(dy, dx)) % 360; T = 720; q = np.random.RandomState(seed).rand(T); q = np.convolve(np.r_[q, q, q], np.hanning(max(3, int(T / n / 2))), 'same')[T:2 * T]; q = (q - q.min()) / np.ptp(q)
++        lo, hi = spread; d = (a - lo) % 360; m = 1.0 if hi - lo >= 360 else smooth(d, 0, 14) * (1 - smooth(d, hi - lo - 14, hi - lo)); s.over(color, np.interp(a, np.linspace(0, 360, T), q).astype(np.float32) ** sharp * np.exp(-r / long) * smooth(r, start, start + 120) * m * k, add=True, free=free)
++    def cracks(s, pts, width, color, core=None, seed=1, rough=.12, forks=4, k=1.0, free=.4, glow=1.0):
++        """a jagged line of light: a bolt, a crack with fire in it"""
++        g = np.random.RandomState(seed)
++        def f(I, q):
++            def run(P, wd, n):
++                path = [P[0]]
++                for a, b in zip(P, P[1:]):
++                    m = max(2, int(np.linalg.norm(b - a) / (16 * s.u)))
++                    for i in range(1, m + 1): path.append(a + (b - a) * i / m + (g.normal(0, rough * 60 * s.u, 2) if i < m else 0))
++                for i, (a, b) in enumerate(zip(path, path[1:])): cv2.line(I, tuple(int(v) for v in a * q), tuple(int(v) for v in b * q), 255, max(1, int(wd * s.u * q * (1 - .6 * i / len(path)))), cv2.LINE_AA)
++                way = P[-1] - P[0]
++                for _ in range(n): a = path[g.randint(len(path) // 6, max(len(path) // 6 + 1, len(path) - 1))]; e = a + way * g.uniform(.10, .28) + g.normal(0, 60 * s.u, 2); run([a, e], wd * .45, 0)
++            run([np.array(p) for p in s.pts(pts)], width, forks)
++        a = s.draw(f); s.over(color, np.clip(blur(a, 9 * s.u) * 2.2 + blur(a, 30 * s.u) * 1.8, 0, 1) * k * glow, add=True, free=free); s.over(core or color, a * k, free=free)
++    bolt = cracks
++    def set(s, k=1.0, free=.45, soft=0):
++        """the things of the place that Blender has drawn (set= in the shot); behind the monster they go on, so that the painter sees no dark hole in its shape"""
++        p, a, hole = s.fig['back_pic'], s.fig['back'], np.clip(s.fig['fig'] + s.fig['front'], 0, 1); w = 1 - grow((hole > .02).astype(np.float32), 2 * s.u); left = 1 - w; col, al = p * (a * w)[..., None], a * w; P, A = col.copy(), al.copy()
++        for r in (12, 30, 80, 200):
++            q = blur(w, r * s.u); m = left * smooth(q, .10, .30) if r < 200 else left; A = A + m * blur(al, r * s.u) / np.maximum(q, 1e-3); P = P + (blur(col, r * s.u) / np.maximum(q, 1e-3)[..., None]) * m[..., None]; left = left - m
++        P = P / np.maximum(A, 1e-3)[..., None]; A = np.where(w > .5, a, smooth(A, .3, .7)).astype(np.float32); P = np.where((w > .5)[..., None], p, P).astype(np.float32); r = 1 + .22 * (noise(s.w, s.h, 14 * s.u, 4) - .5) * (1 - w); s.over((blur(P, soft * s.u) if soft else P) * r[..., None], blur(A, max(soft, .01) * s.u) * k, free=free)
++
++    # ---- things in the air
++    def smoke(s, x, y, rx, ry, color, k=.8, cell=160, seed=1, turn=0, hard=(.42, .72), light=None, side=(-.6, -1), free=.55, stretch=(1.4, 1)):
++        n = noise(s.w, s.h, cell * s.u, seed, 5, stretch); p = s.place(x, y, rx, ry, 1, turn); a = smooth(n + .55 * p ** .8 - .3, *hard) * smooth(p, 0, .5) * k; c = hexc(color) * (.75 + .5 * noise(s.w, s.h, cell * .5 * s.u, seed + 9))[..., None]
++        if light: M = np.float32([[1, 0, -side[0] * 9 * s.u], [0, 1, -side[1] * 9 * s.u]]); b = smooth(cv2.warpAffine(n, M, (s.w, s.h), borderMode=cv2.BORDER_REPLICATE) - n, 0, .06)[..., None]; c = c * (1 - b * .75) + hexc(light) * b * .75
++        s.over(np.clip(c, 0, 1), a, free=free)
++    def sparks(s, n, x, y, rx, ry, color, size=2.0, towards=(0, -1), trail=8, seed=1, core='#fff6d8', spread=.5, k=1.0, free=.0):
++        """embers, snow, drops, dust: many small, few large and out of focus"""
++        g = np.random.RandomState(seed); big = np.zeros((s.h, s.w), np.uint8)
++        def f(I, q):
++            for _ in range(n):
++                p = np.array(((x + g.uniform(-.5, .5) * rx * s.u / s.w) * s.w, (y + g.uniform(-.5, .5) * ry * s.u / s.h) * s.h)); r = size * s.u * math.exp(g.normal(0, .5)); an = math.atan2(towards[1], towards[0]) + g.normal(0, spread); v = int(255 * g.uniform(.45, 1))
++                if g.rand() < .06: cv2.circle(big, tuple(int(c) for c in p), max(1, int(r * 3.2)), int(v * .16), -1); continue
++                l = trail * r * g.uniform(0, 1) ** 2; e = p + np.array((math.cos(an), math.sin(an))) * l; cv2.line(I, tuple(int(c * q) for c in p), tuple(int(c * q) for c in e), v, max(1, int(r * q)), cv2.LINE_AA)
++        a = s.draw(f); b = blur(big.astype(np.float32) / 255, 2.2 * s.u); s.over(color, np.clip(blur(a, 5 * s.u) * 2.2 + b, 0, 1) * k * .8, add=True, free=free); s.over(core, a * k, free=free)
++    def spray(s, x, y, wide, high, color='#f4fbff', dark='#7fa3b4', seed=1, lean=0.0, k=1.0, free=.5, fan=70, drops=900, size=1.0, jets=7):
++        """water thrown up from a place: torn sheets that run outwards, and fine drops at their ends"""
++        g = np.random.RandomState(seed); d0 = wide / math.tan(math.radians(max(fan, 5)) / 2) / 2; ox, oy = x * s.w, y * s.h + d0 * s.u; dx, dy = s.xx - ox, oy - s.yy; th = np.degrees(np.arctan2(dx, np.maximum(dy, 1))) - lean; ro = np.hypot(dx, dy) / s.u - d0 / np.maximum(np.cos(np.radians(th + lean)), .2)
++        N = 720; q = noise(N, 4, 60, seed, 4)[0]; J = np.zeros(N); T = np.linspace(-90, 90, N)
++        for _ in range(jets): J = np.maximum(J, g.uniform(.45, 1) * np.exp(-((T - g.normal(0, fan * .22)) / g.uniform(4, 11)) ** 2))
++        J = (.25 + .75 * J) * np.exp(-(np.abs(T) / (fan * .52)) ** 4) * (.7 + .6 * (q - .5)); H = np.interp(th, T, J) * high; pw, ph = 900, 260; L, F = noise(pw, ph, 46, seed + 3, 5, (.35, 2.4)), noise(pw, ph, 14, seed + 5, 4, (.6, 1.5)); mx, my = ((th + 90) / 180 * (pw - 1)).astype(np.float32), np.clip(ro / 900 * (ph - 1), 0, ph - 1).astype(np.float32); n, f = [cv2.remap(m, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) for m in (L, F)]
++        r = ro / np.maximum(H, 1); a = smooth(.62 * n + .38 * f + .42 * (1 - r) - .36, .02, .20) * (r < 1.35) * smooth(ro + 22 * (n - .5) * 2, -26, 16) * (1 - smooth(np.abs(dx) / s.u / (wide * .5) + .25 * (1 - n), .95, 1.35)); M = np.float32([[1, 0, -7 * s.u], [0, 1, 9 * s.u]]); sh = smooth(cv2.warpAffine(n, M, (s.w, s.h), borderMode=cv2.BORDER_REPLICATE) * .55 + f * .45 + .10 * (1 - r), .38, .60)[..., None]
++        s.over(hexc(dark) * (1 - sh) + hexc(color) * sh, np.nan_to_num(a) * k, free=free)
++        def fly(I, q):
++            for _ in range(drops):
++                t = g.normal(0, fan * .27); h = np.interp(t, T, J) * high * g.uniform(.55, 1.45) ** 1.1 + g.uniform(0, 14); an = math.radians(t + lean); D = d0 / max(math.cos(an), .2) + h; px, py = ox + math.sin(an) * D * s.u, oy - math.cos(an) * D * s.u; z = size * s.u * math.exp(g.normal(0, .55)); cv2.line(I, (int(px * q), int(py * q)), (int((px - math.sin(an) * 3 * z) * q), int((py + math.cos(an) * 3 * z) * q)), int(g.uniform(120, 255)), max(1, int(z * 2 * q)), cv2.LINE_AA)
++        if drops: s.over(color, s.draw(fly) * k, free=free * .5)
++    def fire(s, path, width, k=1.0, seed=1, table=((0, '#000000'), (.2, '#5a0f04'), (.42, '#e2400a'), (.66, '#ff9a2a'), (.85, '#ffd070'), (1, '#fff6d8')), flow=2.6, rough=1.0, tail=.75, free=.45):
++        """fire (or ink, or light) blown along a line; width at every point, in thousandths"""
++        P = s.pts(path) / s.h; T = np.linspace(0, len(P) - 1, 60); Q = np.stack([np.interp(T, range(len(P)), P[:, i]) for i in (0, 1)], 1); W = np.interp(T, range(len(P)), width) / 1000
++        for _ in range(6): Q[1:-1] = (Q[:-2] + Q[1:-1] * 2 + Q[2:]) / 4
++        x, y = s.xx / s.h, s.yy / s.h; best, along, side = np.full(x.shape, 1e9, np.float32), np.zeros_like(x), np.zeros_like(x); S = np.r_[0, np.cumsum(np.hypot(*np.diff(Q, axis=0).T))]
++        for i in range(59):
++            a, b = Q[i], Q[i + 1]; ab = b - a; l = np.hypot(*ab) + 1e-9; t = np.clip(((x - a[0]) * ab[0] + (y - a[1]) * ab[1]) / l / l, 0, 1); dx, dy = x - a[0] - t * ab[0], y - a[1] - t * ab[1]; r = np.hypot(dx, dy); m = r / (W[i] * (1 - t) + W[i + 1] * t); q = m < best; best = np.where(q, m, best); along = np.where(q, S[i] + t * l, along); side = np.where(q, np.sign(ab[0] * dy - ab[1] * dx) * r, side)
++        N1, N2 = noise(900, 500, 60, seed, 5), noise(900, 500, 24, seed + 4, 5); m = lambda N, a, b: cv2.remap(N, (a % 899).astype(np.float32), ((b + 250) % 499).astype(np.float32), cv2.INTER_LINEAR) * 2 - 1; w = m(N1, along * flow * 90, side * 400); q = m(N1, along * flow * 160 + w * 40, side * 900 + w * 30) * .9 + m(N2, along * flow * 130, side * 700 + w * 40) * .5; e = along / S[-1]; v = np.clip(1.12 - best ** 1.25 + q * .95 * rough * (.35 + e) - smooth(e, tail, 1.05) * 1.2, 0, 1)
++        xs = [t[0] for t in table]; C = np.array([hexc(t[1]) for t in table]); c = np.stack([np.interp(v, xs, C[:, i]) for i in range(3)], -1).astype(np.float32); s.over(c, smooth(v, .12, .4) * k, free=free); s.over(table[2][1], blur(smooth(v, .3, .7), 30 * s.u) * .5 * k, add=True, free=0)
++    def rain(s, n, color, k=.5, towards=(-.25, 1), long=60, size=1.0, seed=1, free=.1):
++        g = np.random.RandomState(seed); d = np.array(towards) / np.hypot(*towards)
++        def f(I, q):
++            for _ in range(n): p = np.array((g.uniform(-.1, 1.1) * s.w, g.uniform(-.1, 1) * s.h)); e = p + d * long * s.u * g.uniform(.4, 1.3); cv2.line(I, tuple(int(v * q) for v in p), tuple(int(v * q) for v in e), int(g.uniform(60, 220)), max(1, int(size * s.u * q)), cv2.LINE_AA)
++        s.over(color, s.draw(f) * k, free=free)
++    def stones(s, n, x, y, r, towards, color, light, size=14, seed=1, spread=.6, free=.4, side=(-.4, 1)):
++        """broken stone thrown about: a dark and a light side"""
++        g = np.random.RandomState(seed); A, B = [], []
++        for _ in range(n):
++            an = math.atan2(towards[1], towards[0]) + g.normal(0, spread); v = r * g.uniform(.1, 1) ** .7 * s.u; c = np.array((x * s.w + math.cos(an) * v + g.normal(0, .1 * r * s.u), y * s.h + math.sin(an) * v)); z = size * s.u * math.exp(min(.55, g.normal(-.2, .6))); m = 9; R = z * g.uniform(.62, 1.1, m); a0 = g.uniform(0, 6); Q = np.array([(c[0] + math.cos(a0 + i * 6.283 / m) * R[i] * 1.25, c[1] + math.sin(a0 + i * 6.283 / m) * R[i] * .85) for i in range(m)]); up = sorted(sorted(range(m), key=lambda i: Q[i] @ np.array(side))[:5]); A.append(Q); B.append((np.array([Q[i] for i in up] + [c]), int(g.uniform(120, 230))))
++        s.over(color, s.draw(lambda I, q: [cv2.fillPoly(I, [(Q * q).astype(np.int32)], 255, cv2.LINE_AA) for Q in A]), free=free); s.over(light, blur(s.draw(lambda I, q: [cv2.fillPoly(I, [(Q * q).astype(np.int32)], v, cv2.LINE_AA) for Q, v in B]), .8 * s.u), free=free)
++    def shards(s, n, x, y, r0, r1, color, light='#ffffff', seed=1, size=22, free=.25, towards=None, spread=.6):
++        """pieces of broken glass"""
++        g = np.random.RandomState(seed); A, B = [], []
++        for _ in range(n):
++            an = g.uniform(0, 6.283) if towards is None else math.atan2(towards[1], towards[0]) + g.normal(0, spread); r = g.uniform(r0, r1) * s.u; c = np.array((x * s.w + math.cos(an) * r, y * s.h + math.sin(an) * r)); z = size * s.u * (.4 + 1.4 * g.rand() ** 2) * (.6 + r / (r1 * s.u)); rot = an + g.normal(0, .4); Q = np.array([c + z * np.array((math.cos(rot + f) * m, math.sin(rot + f) * m)) for f, m in ((0, 1.3), (2.3 + g.normal(0, .3), .6), (3.6 + g.normal(0, .4), .75), (5.2, .45))]); A.append((Q, int(g.uniform(90, 230)))); B.append((Q[0], Q[1 + g.randint(3)]))
++        s.over(color, s.draw(lambda I, q: [cv2.fillPoly(I, [(Q * q).astype(np.int32)], v, cv2.LINE_AA) for Q, v in A]) * .85, free=free); s.over(light, s.draw(lambda I, q: [cv2.line(I, tuple(int(v) for v in a * q), tuple(int(v) for v in b * q), 255, max(1, int(2 * s.u * q)), cv2.LINE_AA) for a, b in B]), free=free)
++    def bubbles(s, n, x, y, rx, ry, color='#d8f6ff', size=5, seed=1, k=.8):
++        g = np.random.RandomState(seed)
++        def f(I, q):
++            for _ in range(n): p = (int((x * s.w + g.normal(0, .5) * rx * s.u) * q), int((y * s.h + g.normal(0, .5) * ry * s.u) * q)); r = size * s.u * math.exp(g.normal(-.3, .7)) * q; v = int(g.uniform(90, 230)); cv2.circle(I, p, max(1, int(r)), v // 4, -1, cv2.LINE_AA); cv2.circle(I, p, max(1, int(r)), v, max(1, int(r * .16)), cv2.LINE_AA); cv2.circle(I, (int(p[0] - r * .4), int(p[1] - r * .4)), max(1, int(r * .28)), 255, -1, cv2.LINE_AA)
++        s.over(color, s.draw(f) * k, free=.15)
++    def shape(s, parts, soft=1.2, free=.42, k=1.0):
++        """small or dark things of the story (a boat, a tower, a branch in front): [(colour, [(x, y), ...]), ...]; the painter gives them their detail"""
++        for c, P in parts: s.poly(c, P, soft, k, .15, free)
++    def boat(s, x, y, size=60, lean=0, color='#120e10', sail='#b8b4a8', lamp='#ffc060', sails=True, free=.12, k=1.0):
++        """a small ship as a measure: its hull stands at (x, y), size: how long; lean in degrees; lamp None = dark"""
++        a = math.radians(lean); f = lambda L: [(x + ((px * math.cos(a) - py * math.sin(a)) * size * s.u) / s.w, y + ((px * math.sin(a) + py * math.cos(a)) * size * s.u) / s.h) for px, py in L]
++        if sails:
++            for mx, h, w in ((-.20, .70, .20), (.12, .88, .24), (.36, .55, .13)):
++                for a0, a1, q in ((.10, .52, 1.0), (.55, .95, .72)): s.poly(sail, f([(mx - w * q * .5, -.06 - h * a0), (mx + w * q * .62, -.06 - h * a0 - .02), (mx + w * q * .5, -.06 - h * a1), (mx - w * q * .42, -.06 - h * a1 + .01)]), .5, k, .2, free)
++                s.poly(color, f([(mx - .012, 0), (mx + .012, 0), (mx + .006, -.10 - h), (mx - .006, -.10 - h)]), .3, k, .1, free)
++        s.poly(color, f([(-.52, -.16), (-.42, -.14), (-.40, -.07), (.40, -.07), (.62, -.16), (.42, .06), (.30, .10), (-.36, .10), (-.46, .04)]), .5, k, .2, free)
++        if lamp: q = f([(-.46, -.21)])[0]; s.glow(*q, size * .55, lamp, .8 * k); s.dots([q], lamp, max(1.4, size * .035), k, free)
++    def land(s, P, color, dark, soft=4, cell=60, seed=1, free=.4, k=1.0):
++        """a piece of ground under the feet, light on top, dark below"""
++        m = blur(s.draw(lambda I, q: cv2.fillPoly(I, [s.pts(P, q).astype(np.int32)], 255, cv2.LINE_AA)), soft * s.u); t_ = np.interp(np.arange(s.w) / s.w, *zip(*[p for p in P if p[1] < .995])); t = np.clip((s.Y - t_[None]) / .16, 0, 1); v = np.clip(1.05 - .85 * t + (noise(s.w, s.h, cell * s.u, seed, 5, (2, 1)) - .5) * .9, 0, 1)[..., None]; s.over(hexc(dark) * (1 - v) + hexc(color) * v, m * k, free=free)
++    def water(s, y, k=.35, color='#ffffff', soft=5, x0=-1, x1=2):
++        """what stands above the line y mirrored below it"""
++        i = int(y * s.h); n = min(i, s.h - i); m = blur(s.im[i - n:i][::-1], soft * s.u); w = noise(s.w, n, 14 * s.u, 5, 3, (5, 1)); m = cv2.remap(m, (s.xx[:n] + (w - .5) * 60 * s.u), s.yy[:n], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT); a = (k * (1 - np.linspace(0, 1, n) ** 2)[:, None] * smooth(s.X[:n], x0, x0 + .08) * (1 - smooth(s.X[:n], x1 - .08, x1)))[..., None]; s.im[i:i + n] = s.im[i:i + n] * (1 - a) + m * hexc(color) * a
++    def ring(s, x, y, r, w, color, light, dark, teeth=36, lamp=(-.5, -.8), free=.3, edge='#ffc8f0'):
++        """a heavy round frame of metal with a bright inner edge"""
++        dx, dy = (s.xx - x * s.w) / s.u, (s.yy - y * s.h) / s.u; ro = np.hypot(dx, dy); an = np.arctan2(dy, dx); q = (ro - r) / w; cut = .5 + .5 * np.sin(an * teeth); W = 1 + .16 * smooth(cut, .35, .65); a = 1 - smooth(np.abs(q), W - .06, W + .03); g = np.where(np.abs(q) < .42, -q * 2.2, q); sh = -(dx * lamp[0] + dy * lamp[1]) / np.maximum(ro, 1) * g; v = np.clip(.42 - .75 * sh + .25 * (cut - .5) * (np.abs(q) > .5) + .3 * (noise(s.w, s.h, 30 * s.u, 3) - .5), 0, 1)[..., None]
++        s.over(np.clip(np.where(v < .5, hexc(dark) * (1 - v * 2) + hexc(color) * v * 2, hexc(color) * (2 - v * 2) + hexc(light) * (v * 2 - 1)), 0, 1), a, free=free); s.over(edge, np.exp(-((ro - r + w * 1.02) / 2.6) ** 2) * .9, free=free); s.over(edge, np.exp(-((ro - r + w) / 16) ** 2) * .35, add=True, free=0)
++    def glow(s, x, y, r, color, k=.8, soft=2.0, ry=None): s.over(color, s.place(x, y, r, ry, soft) * k, add=True, free=0)
++    def shade(s, x, y, rx, ry, k=.5, soft=1.2, turn=0, color='#000000'): a = (s.place(x, y, rx, ry, soft, turn) * k)[..., None]; s.im = s.im * (1 - a) + s.im * hexc(color) * a
++    def fade(s, y0, y1, k=.95, x1=2., color='#000000'): a = (smooth(s.Y, y0, y1) * (1 - smooth(s.X, x1 - .12, x1 + .12)) * k)[..., None]; s.im = s.im * (1 - a) + hexc(color) * a * .25
++    def wash(s, color, k=.3, mode='tint', x0=None, x1=None, y0=None, y1=None):
++        """pulls the whole place (or a side of it) towards one colour; mode dark / light / tint"""
++        m = np.ones((s.h, s.w), np.float32)
++        if x0 is not None: m = m * smooth(s.X, x0, x1 if x1 is not None else x0 + .3)
++        if y0 is not None: m = m * smooth(s.Y, y0, y1 if y1 is not None else y0 + .3)
++        c = hexc(color); l = (s.im @ np.array((.2126, .7152, .0722), np.float32))[..., None]; t = dict(tint=l * c / max(float(c @ np.array((.2126, .7152, .0722))), .05), dark=s.im * c, light=1 - (1 - s.im) * (1 - c))[mode]; a = (m * k)[..., None]; s.im = np.clip(s.im * (1 - a) + t * a, 0, 1)
++    def mend(s, x, y, rx, ry, dx=0, dy=0):
++        """something the painter invented is covered with a piece from beside it (dx, dy away), or filled softly from around (0, 0)"""
++        n = noise(s.w, s.h, 40 * s.u, 5); e = 1 - smooth(np.hypot((s.X - x) / rx, (s.Y - y) / ry) + (n - .5) * .5, .75, 1.05); o = np.clip(1 - e * 1.4, 0, 1) ** 2 * (1 - s.cover) + 1e-5; z = max(rx * s.w, ry * s.h) * .5; q = np.roll(s.im, (-round(dy * s.h), -round(dx * s.w)), (0, 1)) if dx or dy else blur(s.im * o[..., None], z) / blur(o, z)[..., None]; s.im = s.im * (1 - e[..., None]) + q * e[..., None]
++    def cast(s, k=.85, color='#4a4468', soft=2.5):
++        """the shadow of the monster on the ground and the things of set=; it belongs before (monster)"""
++        a = (blur(s.fig['shade'], soft * s.u) * k)[..., None]; s.im = s.im * (1 - a) + s.im * hexc(color) * a
++
++    # ---- the monster goes in
++    def monster(s, wrap=.35, reach=22, gain=1.0, air=None, k=0.0, sink=None):
++        """the finished figure; wrap: light of the place that spills over its edge; air, k: colour of the air over its far parts; sink=(y0, y1, colour, k): from y0 to y1 the first monster goes under in the dark, in dust or in fog"""
++        F = s.fig; f, a = F['fig_pic'], F['fig']; f = np.clip(f * gain, 0, 1)
++        if k: q = ((1 - F['near'] / np.maximum(a, .01)) * k)[..., None].clip(0, 1) * (1 - .7 * F['head'][..., None]); f = f * (1 - q) + hexc(air) * q
++        if sink: q = (smooth(s.Y + (noise(s.w, s.h, 90 * s.u, 7, 4) - .5) * .12, *sink[:2]) * (sink[3] if len(sink) > 3 else .85) * (1 - F['head']) * (1 - F['who']))[..., None]; l = f @ np.array((.2126, .7152, .0722), np.float32); f = f * (1 - q) + np.clip(hexc(sink[2]) * (.55 + .45 * (l / max(float((l * a).sum() / max(a.sum(), 1)), .02)).clip(0, 2.4))[..., None], 0, 1) * q      # the form stays to be seen in the fog
++        if wrap: b = blur(s.im * (1 - a[..., None]), reach * s.u) / np.maximum(blur(1 - a, reach * s.u), .05)[..., None]; e = (np.clip(blur(1 - a, reach * .4 * s.u) * 1.6, 0, 1) * a * wrap)[..., None]; f = 1 - (1 - f) * (1 - np.clip(b, 0, 1) ** 1.3 * e)
++        s.mono = f; s.cover = a; s.im = s.im * (1 - a[..., None]) + f * a[..., None]; s.free = s.free * (1 - a); s.front[:] = 0; s.inn = True
++        if F['front'].max() > .05: s.over(F['front_pic'], F['front'], free=.35)
+diff --git a/blender/scene/easel.py b/blender/scene/easel.py
+new file mode 100644
+index 0000000..a7e40b2
+--- /dev/null
++++ b/blender/scene/easel.py
+@@ -0,0 +1,67 @@
++"""Step 2 and 3: plan of the place -> painted world -> our monster lit by it and set in -> a light pass of the painter over world, air and seam, never over the monster -> finish.
++   /opt/paint-venv/bin/python -I blender/scene/easel.py job.json         (make.py writes the job and calls it)
++Everything is kept under the sum of its settings: what has not changed is not made again."""
++import hashlib
++import json
++import os
++import sys
++import time
++sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
++import cv2
++import numpy as np
++import brush
++import light
++from canvas import Canvas
++from light import blur, grow
++
++HAND = 'anime film background art, hand painted, dramatic light, rich brush strokes, highly detailed'
++PLACE = 'empty scenery, landscape painting, anime film background art, painterly concept art, dramatic light, rich brush strokes, highly detailed'
++SMALL = {'monster': (512, 768), 'spell': (672, 768), 'wide': (896, 512)}         # the world is invented small, where the model composes best,
++LARGE = {'monster': (768, 1152), 'spell': (896, 1024), 'wide': (1280, 720)}       # and worked out larger
++TILE = {'monster': (768, 640), 'spell': (896, 576), 'wide': (704, 720)}
++FINISH = dict(contrast=.20, sat=1.05, vignette=.20, sharp=.35, grain=.007, brush=.5, exposure=1.0)
++
++
++def read(p): return cv2.imread(p, cv2.IMREAD_COLOR)[..., ::-1].astype(np.float32) / 255
++def write(a, p): os.makedirs(os.path.dirname(p), exist_ok=True); cv2.imwrite(p, (np.clip(a, 0, 1)[..., ::-1] * 255 + .5).astype(np.uint8))
++def summed(*a): return hashlib.md5(json.dumps(a, sort_keys=True, default=str).encode()).hexdigest()[:10]
++def steps(c, L):
++    for q in L: q = list(q); k = q[-1] if isinstance(q[-1], dict) else {}; getattr(c, q[0])(*[x for x in q[1:] if not isinstance(x, dict)], **k)
++
++
++def main(job):
++    J = json.load(open(job)); C = J['shot']; kind = C.get('size', 'monster'); W, H = J['out_size']; k = J['k']; w, h = round(W * k), round(H * k); t0 = time.time(); D = J['dir']; name = J['name']; P = light.load(J['pass']); report = {}
++    # ---- the world
++    q = C['world']; sw, sh = SMALL[kind]; plan = Canvas(sw, sh); first = light.figure(P, np.full((72, 48, 3), .5, np.float32), C, (sw, sh)); plan.fig = first; steps(plan, q['plan']); write(plan.im, f'{D}/{name}_plan.png'); key = summed(q, J['passkey'] if any(s[0] == 'set' for s in q['plan']) else 0, brush.paint.__code__.co_code.hex()); wp = f'{D}/world/{name}_{key}.png'
++    if J.get('world') == 'plan': world = plan.im
++    elif os.path.exists(wp): world = read(wp)
++    else:
++        t = time.time(); f = q.get('free', .66); m = None
++        if any(s[0] == 'set' for s in q['plan']): b = blur(grow(first['back'], 3), 3); m = 1 - b * (1 - q.get('setfree', .8))
++        world = brush.paint(q['words'] + ', ' + q.get('hand', PLACE), sw, sh, plan.im, f, m, q.get('steps', 6), q.get('seed', 1), q.get('guide', 8)); write(world, wp); report['world'] = round(time.time() - t, 1)
++    if q.get('flip'): world = world[:, ::-1]
++    # ---- the monster in it
++    c = Canvas(w, h, world); F = light.figure(P, world, C, (w, h)); c.fig = F; steps(c, C.get('mix', [('monster', {})])); write(c.im, f'{D}/{name}{J["tag"]}_mix.png'); mix = c.im; inside = c.cover * (1 - np.clip(c.front, 0, 1)); a = F['fig']
++    g = (blur(mix, 3 * c.u) @ light.W709); ring = grow(a, 60 * c.u) * (1 - grow(a, 4 * c.u)); hd = F['head'] > .5; hr = grow(hd.astype(np.float32), 50 * c.u) * (1 - grow(a, 3 * c.u)); see = lambda m: round(float((g * m).sum() / max(m.sum(), 1)), 2); report.update(monster=see(a), ground=see(ring), head=see(hd), behind_head=see(hr))
++    if J['paint']:                                                             # ---- the painter's light pass
++        lw, lh = LARGE[kind]; pq = dict(free=.38, steps=5, seed=5, guide=7); pq.update(C.get('paint', {})); band = np.clip(blur(grow(c.cover, 3 * c.u), 9 * c.u) * 1.15, 0, 1); f = np.maximum(pq['free'] * (1 - band * .92), c.free); skin = pq.get('skin', .20); hand = inside * skin * (1 - .45 * np.clip(blur(F['head'], 2 * c.u), 0, 1)); f = np.maximum(f * (1 - inside), hand); f = np.where(c.cover > .5, np.maximum(np.minimum(f, c.free * 1.0), hand), f); f = blur(f.astype(np.float32), 3 * c.u) * (1 - blur(grow(c.firm, 3 * c.u), 2 * c.u)); top = float(np.clip(f.max(), .3, .85)); seen = lambda m: hashlib.md5((np.clip(m, 0, 1) * 255).astype(np.uint8).tobytes()).hexdigest(); key = summed(pq, q['words'], seen(mix), seen(f)); pp = f'{D}/paint/{name}_{key}.png'
++        if os.path.exists(pp): d = read(pp)
++        else: t = time.time(); d = brush.paint(pq.get('words', q['words']) + ', ' + HAND, lw, lh, mix, top, f / top, pq['steps'], pq['seed'], pq['guide'], TILE[kind]); write(d, pp); report['paint'] = round(time.time() - t, 1)
++        d = cv2.resize(d, (w, h), interpolation=cv2.INTER_CUBIC)
++        if skin: t = (d - blur(d, 3.2 * c.u)) - (mix - blur(mix, 3.2 * c.u)) * .35; c.mono = np.clip(c.mono + np.clip(t, -.10, .10) * pq.get('strokes', .85) + np.clip(blur(d - mix, 10 * c.u), -.05, .05) * .6, 0, 1).astype(np.float32)                         # his strokes on the skin, not his drawing
++        d = d + (blur(mix, 22 * c.u) - blur(d, 22 * c.u)) * .55
++    else: d = mix
++    # ---- the monster back, exactly; the world is drawn in from outside under its edge
++    c.im = d; [getattr(c, s[0])(**s[1]) for s in C.get('repair', [])]; d = c.im; edge = grow(c.cover, 5 * c.u); o = (1 - np.clip(edge * 1.02, 0, 1)) + 1e-4; fill = blur(d * o[..., None], 5 * c.u) / blur(o, 5 * c.u)[..., None]; z = (blur(edge, 1.2 * c.u) * (1 - np.clip(blur(c.front, 2 * c.u) * 1.5, 0, 1)))[..., None]; d = d * (1 - z) + fill * z; keep = inside[..., None]; d = d * (1 - keep) + c.mono * keep
++    out = finish(d, {**FINISH, **C.get('finish', {})}, a); write(out, J['out']); report['all'] = round(time.time() - t0, 1); print('EASEL', name, json.dumps(report), flush=True)
++
++
++def finish(a, G, fig):
++    """The same last hand over everything: one brush, one grain, one curve; that makes monster and world one picture."""
++    h, w = a.shape[:2]; u = h / 1000; a = np.clip(a * G['exposure'], 0, 1).astype(np.float32)
++    if G['brush']: s = cv2.edgePreservingFilter((a * 255).astype(np.uint8), flags=1, sigma_s=max(2, 5 * u), sigma_r=.16).astype(np.float32) / 255; a = a * (1 - G['brush']) + s * G['brush']
++    a = np.clip(a + (a - blur(a, 1.3 * u)) * G['sharp'], 0, 1); a = a + G['contrast'] * (a * a * (3 - 2 * a) - a); g = (a @ light.W709)[..., None]; a = g + (a - g) * G['sat']; y, x = np.mgrid[-1:1:h * 1j, -1:1:w * 1j]; a = a * (1 - G['vignette'] * np.clip((x * x + y * y) / 2, 0, 1) ** 1.4)[..., None]
++    return np.clip(a + (np.random.RandomState(3).normal(0, 1, (h, w)) * G['grain'])[..., None], 0, 1)
++
++
++if __name__ == '__main__': main(sys.argv[1])
+diff --git a/blender/scene/light.py b/blender/scene/light.py
+new file mode 100644
+index 0000000..704fd47
+--- /dev/null
++++ b/blender/scene/light.py
+@@ -0,0 +1,176 @@
++"""Step 2: from the passes of stage.py to a painted figure. Own colour, light in two clear soft steps, coloured shade, a fine dark line; metal and gems mirror the painted world.
++Changing light, colour or line costs seconds, no Blender.   Settings in the shot under light=dict(...), see LIGHT."""
++import json
++import cv2
++import numpy as np
++import OpenEXR
++
++W709 = np.array((.2126, .7152, .0722), np.float32)
++smooth = lambda x, a, b: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
++def hexc(c): return np.array([int(c[i:i + 2], 16) / 255 for i in (1, 3, 5)], np.float32) if isinstance(c, str) else np.array(c, np.float32)
++def lin(c): return np.maximum(hexc(c) if isinstance(c, (str, tuple, list)) else c, 0) ** 2.2
++def blur(x, s): return cv2.GaussianBlur(x, (0, 0), s, borderType=cv2.BORDER_REPLICATE) if s >= .3 else x
++def grow(m, r): return cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * int(r) + 1,) * 2)) if r >= 1 else m
++def noise(w, h, cell, seed=1, octaves=4, stretch=(1, 1)):
++    g = np.random.RandomState(seed); out = np.zeros((h, w), np.float32); a, t = 1.0, 0.0
++    for _ in range(octaves):
++        n = g.rand(max(2, int(h / (cell * stretch[1])) + 3), max(2, int(w / (cell * stretch[0])) + 3)).astype(np.float32); out += cv2.resize(n, (w, h), interpolation=cv2.INTER_CUBIC) * a; t += a; a *= .55; cell = max(cell / 2, 1.5)
++    return out / t
++
++
++LIGHT = dict(
++    key=('#fff0dc', 1.0), rim=('#ffd0a0', 1.0), rim2=('#80a8ff', .6), lamp0=('#ff9a40', 1.0), lamp1=('#ff9a40', 1.0),   # colour and strength of every lamp of the shot
++    fill=.34, fillc=None,        # light in the shade: how strong; its colour comes from the painted world unless one is named
++    hue=.55,                     # how much of the world's colour the shade takes (0 grey light, 1 all of it)
++    step=(.16, .40), second=.16, # where the shade ends and the light begins (0..1 of the lamp), and how much the brightest third adds
++    rimstep=(.18, .42), rimin=.35,   # the edge light: the same; rimin: how much of its own colour it keeps
++    warm=.22,                    # a richer tone along the edge of the shade, as painters do
++    ao=.75, gloss=1.0, metal=1.0, glow=1.0, glowc=None,
++    haze=0.0, hazec=None,        # air over what lies far back on the figure
++    gain=1.0, gamma=1.0, sat=1.0, tint=None, line=1.0, linec=None,
++    hand=.7,                     # the painter's hand on the skin: blotches, strokes and an uneven edge of the shade; 0 = smooth as plastic
++    scales=.6,                   # how strong the drawn scales are (scales= at the monster)
++    relief=.45,                  # how much of the fine relief moves the big light (1: every scale throws its own shade)
++    fold=.5,                     # lighter on what stands out, darker in the folds
++    deep=.28,                    # deeper own colours, as on the card of the monster; white stays white
++    cast=(.85, .004),            # the shadow a part throws on another: how dark, and how soft its edge is (in heights of the picture)
++    rimwide=.022,                # how far the edge light reaches in from an edge (in heights of the picture)
++    place=.6,                    # how much of the key light the things of the place get (they get no edge light)
++    who={})                      # other settings for the other monsters: {1: dict(gain=.5, tint='#ff60c0')}
++
++
++PASS = ('col', 'emi', 'nrm', 'geo', 'lay', 'tag', 'aux', 'hnd')
++def load(p):
++    """All passes of a shot in one dict of float arrays."""
++    J = json.load(open(p + '.json')); out = {'info': J}; first = True
++    for k in J['lamps']:
++        ch = {n: c for q in OpenEXR.File(f'{p}_{k}.exr', separate_channels=False).parts for n, c in q.channels.items()}
++        def get(*q):
++            for n in ch:
++                if any(n.endswith(x) for x in q): return np.asarray(ch[n].pixels, np.float32)
++            raise KeyError(f'{q} not in {list(ch)}')
++        c = get('Combined', 'Combined.V'); e = c[..., :3].mean(2) if c.ndim == 3 else c; out['L_' + k] = e
++        if first:
++            out['a'] = c[..., 3]; first = False
++            for n in PASS: out[n] = get('.' + n)[..., :3]
++            d = get('.dep', '.dep.V', '.dep.X'); out['dep'] = d[..., 0] if d.ndim == 3 else d
++    a = np.maximum(out['a'], 1e-3)[..., None]; out['un'] = {k: out[k] / a for k in ('col', 'emi', 'nrm', 'geo', 'tag', 'aux', 'hnd')}; out['un']['dep'] = out['dep'] / a[..., 0]
++    return out
++
++
++# ------------------------------------------------------------------ small repairs on the monster itself, before it is lit (own=[...] in the shot)
++def retouch(P, L):
++    """x, y, rx, ry, turn: an oval on the picture, as everywhere.
++    ('heal', dict(x=, y=, rx=, ry=))              what lies there is filled from around: a loose tooth, a spot in the wrong place
++    ('gone', dict(x=, y=, rx=, ry=))              it is not there at all: a crumb beside the outline
++    ('dab', dict(x=, y=, rx=, ry=, color=, k=1))  painted over in its own colour; keep=.6 keeps the drawing underneath
++    ('tint', dict(x=, y=, rx=, ry=, like='#c07a5a', color='#5a3020', near=.25))   everything in there that has nearly the colour like= gets another one, its drawing stays"""
++    H, W = P['a'].shape; U = P['un']; yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
++    for name, q in L:
++        t = np.radians(q.get('turn', 0)); dx, dy = xx / W - q['x'], (yy / H - q['y']); ar = W / H; dx = dx * ar; X, Y = dx * np.cos(t) + dy * np.sin(t), dy * np.cos(t) - dx * np.sin(t); r = np.hypot(X / (q['rx'] * ar), Y / q.get('ry', q['rx'] * ar)); s = q.get('soft', .15); m = 1 - smooth(r, 1 - s, 1 + s)
++        if name == 'heal':
++            fig = P['a'] * np.clip(P['lay'][..., 0] / np.maximum(P['a'], 1e-3), 0, 1); o = (1 - smooth(r, .9, 1.05)); o = np.clip(1 - o, 0, 1) * (fig > .5) + 1e-6; z = max(q['rx'] * W, q.get('ry', q['rx'] * ar) * H) * q.get('from_', .35); lo, hi = max(0, int((q['y'] - .3) * H)), min(H, int((q['y'] + .3) * H)); b = blur(o[lo:hi], z)
++            for D in [U] + [P]:
++                for k in D:
++                    if k in ('info', 'un', 'a', 'lay') or not isinstance(D[k], np.ndarray): continue
++                    v = D[k][lo:hi]; w = o[lo:hi]; f = blur(v * (w if v.ndim == 2 else w[..., None]), z); f = f / (b if v.ndim == 2 else b[..., None]); mm = m[lo:hi] if v.ndim == 2 else m[lo:hi][..., None]; D[k][lo:hi] = v * (1 - mm) + f * mm
++        elif name == 'gone':
++            for D, ks in ((P, ('a', 'lay')),):
++                for k in ks: D[k] = D[k] * (1 - (m if D[k].ndim == 2 else m[..., None]))
++        elif name == 'dab':
++            c = lin(q['color']); keep = q.get('keep', .5); l = (U['col'] @ W709)[..., None]; g = l / np.maximum(float((l[..., 0] * m).sum() / max(m.sum(), 1)), 1e-3); m_ = (m * q.get('k', 1.0))[..., None]; U['col'] = U['col'] * (1 - m_) + c * (1 - keep + keep * np.clip(g, .3, 2)) * m_
++        elif name == 'tint':
++            c, w = lin(q['color']), hexc(q['like']); d = np.linalg.norm(np.clip(U['col'], 0, 1) ** (1 / 2.2) - w, axis=2); near = q.get('near', .25); m_ = (m * (1 - smooth(d, near * .7, near * 1.2)))[..., None]; l = (U['col'] @ W709)[..., None] / max(float(lin(q['like']) @ W709), 1e-3); U['col'] = U['col'] * (1 - m_) + c * np.clip(l, .4, 1.9) * m_
++
++
++def falls(P, k, N, relief, cast=(.85, .004)):
++    """How the lamp k lies on the figure, 0..1: the slope towards it and its cast shadow apart, so that the shadow gets a clean drawn edge and no steps or grain."""
++    I = P['info']; H, W = P['a'].shape; e = np.minimum(P['L_' + k] / np.maximum(P['a'], 1e-3), 6); G = P['un']['geo'] * np.array((1, 1, -1), np.float32); G = G / np.maximum(np.linalg.norm(G, axis=2, keepdims=True), 1e-3)
++    if k in I['sun']: d = np.broadcast_to(np.array(I['sun'][k], np.float32), N.shape)
++    else:
++        z = P['un']['dep']; f = 36 / I['lens']; y, x = np.mgrid[0:H, 0:W].astype(np.float32); d = np.array(I['at'][k], np.float32) - np.stack([(x / W - .5) * I['ar'] * f * z, (.5 - y / H) * f * z, -z], -1); d = d / np.maximum(np.linalg.norm(d, axis=2, keepdims=True), 1e-4)
++    c0 = np.clip((N * d).sum(2), 0, 1); n = N * relief + G * (1 - relief); n = n / np.maximum(np.linalg.norm(n, axis=2, keepdims=True), 1e-3); c = np.clip((n * d).sum(2), 0, 1); q = np.clip(e / np.maximum(c0, .05), 0, 6); w = smooth(c0, .05, .22) * (P['a'] > .4) + 1e-4; r = .0028 * H
++    q = q * w + blur(q * w, 2 * r) / blur(w, 2 * r) * (1 - w); top = max(1.0, float(np.percentile(q, 99.5))); q = cv2.medianBlur((np.clip(q / top, 0, 1) * 255).astype(np.uint8), 2 * max(1, round(r)) + 1).astype(np.float32) / 255 * top; q = blur(q, cast[1] * H if k == 'key' else .3 * r)
++    if k in I['sun']: q = smooth(q, .22, .72); q = 1 - (1 - q) * (cast[0] if k == 'key' else 1)                                                       # a sun is there or not: one clear edge
++    return c * q
++
++
++def folds(P):
++    """+ where the form stands out, - in its folds, from the bend of the surface"""
++    H = P['a'].shape[0]; n = P['un']['geo'] * (P['a'] > .5)[..., None]; out = 0
++    for s, k in ((.0012, .5), (.0045, .8)): b = blur(n, s * H); out = out + k * np.clip((cv2.Sobel(b[..., 0], cv2.CV_32F, 1, 0) - cv2.Sobel(b[..., 1], cv2.CV_32F, 0, 1)) / 8 * s * H * 2.2, -1, 1)
++    d = np.where(P['a'] > .4, P['un']['dep'], 1e3); j = grow((np.abs(cv2.Laplacian(d, cv2.CV_32F, ksize=3)) > .06 * P['info']['D']).astype(np.float32), max(1, .003 * H)); return blur(out * (1 - j), .0008 * H)
++
++
++def world_light(world, k=.35):
++    """What the painted world sends from six sides: left, right, up, down (as the eye sees it), from behind the picture and from us."""
++    w = lin(cv2.resize(world, (48, 72), interpolation=cv2.INTER_AREA)); w = w / np.maximum(1.05 - w.max(2, keepdims=True), .25); m = w.mean((0, 1))
++    S = dict(l=w[:, :12].mean((0, 1)), r=w[:, -12:].mean((0, 1)), u=w[:18].mean((0, 1)), d=w[-18:].mean((0, 1)), b=m); S['f'] = m * .55 + (S['u'] + S['l'] + S['r']) * .15
++    return S
++
++
++def from_world(S, N, hue, color=None):
++    """Soft light of the world for every direction N; brightness 1 on average, so that fill= says how strong it is."""
++    q = lambda x: np.maximum(x, 0)[..., None] ** 2; e = q(N[..., 0]) * S['r'] + q(-N[..., 0]) * S['l'] + q(N[..., 1]) * S['u'] + q(-N[..., 1]) * S['d'] + q(N[..., 2]) * S['f'] + q(-N[..., 2]) * S['b']
++    m = float(np.mean([S[k] @ W709 for k in 'lrudf'])) + 1e-4; e = e / m; l = np.clip((e @ W709)[..., None], .35, 2.2); c = e / np.maximum((e @ W709)[..., None], 1e-3); c = 1 + (np.clip(c, .2, 2.6) - 1) * hue
++    if color is not None: c = lin(color) / max(float(lin(color) @ W709), 1e-3); c = 1 + (c - 1) * hue
++    return (.45 + .55 * l) * c
++
++
++def mirrored(world, N, k=.55):
++    """The world in a polished surface: metal and gems show soft pieces of the painting, not a studio."""
++    h, w = world.shape[:2]; s = blur(cv2.resize(world, (96, 144), interpolation=cv2.INTER_AREA), 3); R = np.stack([2 * N[..., 2] * N[..., 0], 2 * N[..., 2] * N[..., 1]], -1)
++    x, y = (R[..., 0] * k + .5) * 95, (.5 - R[..., 1] * k) * 143; return lin(cv2.remap(s, x.astype(np.float32), y.astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT))
++
++
++def lines(P, u):
++    """The fine dark line: outside (strongest), where one part lies before another, and faint at sharp folds. u: one pixel of the finished picture in pixels of the passes."""
++    U, a = P['un'], P['a']; f = np.clip(P['lay'][..., 0] + P['lay'][..., 1], 0, 1); d = np.where(a > .3, U['dep'], 1e3); g = lambda x: cv2.morphologyEx(x, cv2.MORPH_GRADIENT, np.ones((3, 3), np.uint8))
++    scale = P['info']['D']; n = U['geo']; nz = np.clip(np.abs(n[..., 2]), .12, 1); dl = cv2.Laplacian(d, cv2.CV_32F, ksize=3); part = smooth(np.abs(dl) * nz / scale, .012, .05) * (f > .5)     # a jump in depth, not a slope
++    fold = smooth(np.max([g(n[..., i]) for i in range(3)], 0), .55, 1.1) * (f > .6); s_ = P['info']['R']
++    out = np.clip(g(blur(f, .6)) * 1.15, 0, 1) * (f > .02); L = np.maximum(np.maximum(out * .95, part * .85), fold * .38); return L.astype(np.float32), out
++
++
++def figure(P, world, C, size):
++    """-> the lit figure in light (linear), its cover, and maps for the mixing: head, near, second monster, shadow that falls on the things of the place."""
++    G = {**LIGHT, **C.get('light', {})}; U = P['un']; H, W = P['a'].shape; u = H / size[1]; N = U['nrm']; N = N / np.maximum(np.linalg.norm(N, axis=2, keepdims=True), 1e-3); N = N * np.array((1, 1, -1), np.float32); info = P['info']
++    if C.get('own') and not P.get('healed'): retouch(P, C['own']); P['healed'] = True; return figure(P, world, C, size)
++    sc = np.clip((U['hnd'][..., 2] - .98) * 50, 0, 1); cell = np.clip(U['hnd'][..., 2] - 1, 0, 1); hnd = (U['hnd'] - .5) * G['hand']; hnd[..., 2] = hnd[..., 2] * (1 - sc) + sc * G['scales'] * (smooth(cell, .02, .20) - .85) * 1.4; A = np.maximum(U['col'], 0); g_ = (A @ W709)[..., None]; A = A * np.clip(g_, .02, 1) ** G['deep']; bend = folds(P) * G['fold']; still = 1 - np.clip(U['emi'].max(2) * 2, 0, 1)                            # still: what glows is left alone
++    A = A * (1 + ((hnd[..., 0] * 2.2 + hnd[..., 1] * 2.4 + hnd[..., 2] * .6 + bend * .45) * still)[..., None].clip(-.6, .8)); warmer = (hnd[..., 0] * still)[..., None] * 1.1; A = A * (1 + warmer * np.array((.35, .0, -.45), np.float32))                      # blotches lean to warm or cold, as mixed paint does
++    ao = np.clip(blur(U['aux'][..., 0], 1.2 * u), 0, 1); S = world_light(world); br = (noise(W, H, 60 * u, 3, 2) - .5) * .07 + hnd[..., 1] * .16 + hnd[..., 0] * .12                                           # the edge of the shade is drawn by a hand
++    metal, gloss, head = [np.clip(U['tag'][..., i], 0, 1) for i in range(3)]; who = np.clip(P['lay'][..., 2] / np.maximum(P['a'], 1e-3), 0, 1); fig = np.clip(P['lay'][..., 0] / np.maximum(P['a'], 1e-3), 0, 1)
++    lies = {k: falls(P, k, N, G['relief'], G['cast']) for k in info['lamps'] if k != 'none'}; H_ = P['a'].shape[0]; ed = ((cv2.morphologyEx(fig * P['a'], cv2.MORPH_GRADIENT, np.ones((3, 3), np.uint8)) > .3) | (np.abs(cv2.Laplacian(np.where(P['a'] > .4, U['dep'], 1e3), cv2.CV_32F, ksize=3)) > .10 * info['D'])).astype(np.uint8); near_edge = np.exp(-(cv2.distanceTransform(1 - ed, cv2.DIST_L2, 5) / (G['rimwide'] * H_)) ** 2)
++    def lit(G):
++        amb = from_world(S, N, G['hue'], G['fillc']) * G['fill'] * (1 - G['ao'] + G['ao'] * ao ** 1.5)[..., None]; spec = np.zeros_like(A); total = amb.copy(); edge = np.zeros((H, W), np.float32); vis_all = np.zeros((H, W), np.float32)
++        for k in info['lamps']:
++            if k == 'none': continue
++            c, pw = G[k][:2]; c = lin(c); e = lies[k]; far = k.startswith('lamp'); x = 1 - np.exp(-1.3 * e) if far else e
++            if k.startswith('rim'): s = smooth(x + br * .6, *G['rimstep']) * fig * (.18 + .82 * near_edge); total += (s * pw * 1.5 * (.45 + .55 * (1 - np.clip(N[..., 2], 0, 1))))[..., None] * c * G['rimin'] * 1.4; spec += (s * pw * .55 * (1 - G['rimin']) * (.35 + .65 * (1 - np.clip(N[..., 2], 0, 1)) ** 1.5))[..., None] * c; vis_all = np.maximum(vis_all, s * .5)
++            else:
++                a, b = G['step']; s = smooth(x + br, a, b); s2 = smooth(x + br * .7, .62, .86); v = s * (1 - G['second']) + s2 * G['second'] * 1.6 + s * (x - .5) * .22; v = v * (1 if far else fig + (1 - fig) * G['place']); total += (v * pw * 1.25)[..., None] * c; edge = np.maximum(edge, np.exp(-((x + br - (a + b) / 2) / (b - a) * 1.6) ** 2)); vis_all = np.maximum(vis_all, s)
++            if k in info['sun']:
++                d = np.array(info['sun'][k], np.float32); h = d + (0, 0, 1); h = h / np.linalg.norm(h); nh = np.clip(N @ h.astype(np.float32), 0, 1); g_ = gloss * G['gloss']; spec += (smooth(nh ** 34, .25, .7) * g_ * .55 * smooth(x, .05, .3) * pw)[..., None] * c; spec += (nh ** 7 * g_ * .10 * smooth(x, .05, .3) * pw)[..., None] * c
++        base = A * total; r = mirrored(world, N) * G['metal']; m = (metal * .72)[..., None]; base = base * (1 - m) + (A * .30 * total + (A * .75 + .25 * A.mean(2, keepdims=True)) * (r * 1.7 + spec * 2.2 + total * .28)) * m; fres = (1 - np.clip(N[..., 2], 0, 1)) ** 3 * gloss * .5; base += r * fres[..., None]
++        base += spec * (1 - m * .6); g = A.mean(2, keepdims=True); w_ = (edge * G['warm'] * vis_all.clip(.3, 1))[..., None]; base = base * (1 - w_) + base * w_ * np.clip(1.45 * A / np.maximum(g, .02), .3, 1.9)
++        em = np.maximum(U['emi'], 0) * G['glow']; em = em if G['glowc'] is None else em.max(2, keepdims=True) * lin(G['glowc']); t = np.clip(em.max(2, keepdims=True) * 1.2, 0, 1); base = base * (1 - t * .7) + em * 1.35
++        if G['tint'] is not None: l_ = (base @ W709)[..., None]; k_ = (G.get('tintk', 1.0) * fig)[..., None]; base = base * (1 - k_) + (l_ * lin(G['tint']) / max(float(lin(G['tint']) @ W709), .05)) * k_
++        l_ = (base @ W709)[..., None]; base = np.maximum(l_ + (base - l_) * G['sat'], 0) * G['gain']; return np.maximum(base, 0) ** G['gamma']
++    c = lit(G)
++    for i, g in G['who'].items(): c = c * (1 - who[..., None]) + lit({**G, 'who': {}, **g}) * who[..., None]
++    d = U['dep']; f = fig * P['a'] > .5; z0, z1 = (np.percentile(d[f], 1), np.percentile(d[f], 99)) if f.any() else (0, 1); near = np.clip(1 - (d - z0) / max(z1 - z0, 1e-3), 0, 1)
++    if G['haze']: h = lin(G['hazec']) if G['hazec'] else lin(cv2.resize(world, (1, 1), interpolation=cv2.INTER_AREA)[0, 0]); k = ((1 - near) ** 1.4 * min(G['haze'], .6) * (1 - .6 * head))[..., None]; l_ = (c @ W709)[..., None]; c = c * (1 - k) + h * k * np.clip(.35 + .65 * l_ / max(float((l_[..., 0] * f).sum() / max(f.sum(), 1)), 1e-3), .3, 2.2)       # air takes colour, never the form
++    L, _ = lines(P, u); L = blur(L * min(1, .72 * G['line'] ** .5), .42 * u * G['line']) * 1.25; ink = np.clip(A, 0, 1) ** 1.5 * .10 if G['linec'] is None else lin(G['linec']); L = np.clip(L, 0, .94)[..., None] * (1 - .55 * np.clip(U['emi'].max(2), 0, 1))[..., None]; c = c * (1 - L) + ink * L
++    # three layers: the monsters, things behind them, things in front; and the shadow on a ground that is only there to take it (catch)
++    small = lambda x: cv2.resize(x.astype(np.float32), size, interpolation=cv2.INTER_AREA); a = P['a']; m_fig, m_fore = a * fig, a * np.clip(P['lay'][..., 1] / np.maximum(a, 1e-3), 0, 1); m_back = np.clip(a - m_fig - m_fore, 0, 1); catch = ((U['tag'][..., 0] > .5) & (U['tag'][..., 1] < .1)).astype(np.float32) * m_back; m_back = m_back - catch
++    dark = np.zeros_like(a); ground = np.maximum(catch, m_back)
++    if ground.max() > .5:                                                                             # what the monster takes away from the ground and from the things of the place: its cast shadow, and the dark line where it touches them
++        if 'key' in info['sun']: e = P['L_key'] / np.maximum(a, 1e-3); full = np.clip(N @ np.array(info['sun']['key'], np.float32), 0, 1); q = np.where(full > .06, np.clip(e / np.maximum(full, .06), 0, 1), 1); q = cv2.medianBlur((q * 255).astype(np.uint8), 2 * max(1, round(.003 * H)) + 1).astype(np.float32) / 255; dark = (1 - q) * .62
++        dark = np.clip(dark + np.clip(1 - ao * 1.12, 0, 1) * 1.2, 0, 1) * ground
++    out = dict(size=size, shade=np.clip(small(dark), 0, 1), head=np.clip(small(head * m_fig), 0, 1), near=np.clip(small(near * m_fig), 0, 1), who=np.clip(small(P['lay'][..., 2]), 0, 1))
++    for k, m in (('fig', m_fig), ('front', m_fore), ('back', m_back)): q = small(m); out[k] = np.clip(q, 0, 1); out[k + '_pic'] = tone(small(c * m[..., None]) / np.maximum(q, 1e-3)[..., None])
++    return out
++
++
++def tone(x):
++    """Light to picture: a soft shoulder that keeps the colour."""
++    m = x.max(2, keepdims=True); k = np.where(m > .62, .62 + .38 * (1 - np.exp(-(m - .62) / .5)), m) / np.maximum(m, 1e-5); y = x * k; over = np.clip((m - 1.1) / 4, 0, 1) * .6; return np.clip(y * (1 - over) + over, 0, 1) ** (1 / 2.2)
+diff --git a/blender/scene/make.py b/blender/scene/make.py
+new file mode 100644
+index 0000000..b05e04b
+--- /dev/null
++++ b/blender/scene/make.py
+@@ -0,0 +1,135 @@
++#!/usr/bin/env python3
++"""One tool for every picture of the game: our own monster, a painted place, one bold composition.
++  python3 blender/scene/make.py paint <name> ...          a finished picture -> build/scene/out/<name>.png
++  python3 blender/scene/make.py thumb <name>[:try] ...    a cheap thumbnail  -> build/scene/thumb/<name>[_try].png, and all of them on build/scene/thumbs.jpg, large, at 74x108 and in grey
++  python3 blender/scene/make.py sheet <name> ...          the check sheet    -> build/scene/check.jpg: large, 250x375, 74x108, grey, beside today's
++  python3 blender/scene/make.py look <name> [at=.5,.3]    the head (or the place at=) at double size, the four quarters behind it -> build/scene/look.jpg: outline, teeth, hands, feet
++  python3 blender/scene/make.py poses <slug> clips=attack:8,summon:6 views=20/-10,-30/20      -> build/scene/poses/<slug>.jpg: which second of which clip, from where
++  python3 blender/scene/make.py big <slug> ...            builds the full model of a monster once (1 to 4 minutes)
++  python3 blender/scene/make.py put <name> ... yes        writes the finished picture to its place in the game
++  python3 blender/scene/make.py list                      all shots
++Any setting can be overridden behind the names: cam.el=-20 who.face=30 world.seed=4 light.fill=.5 mix.2.k=.4   out=folder  k=1 (size)  world=plan (without the painter)  fresh=1 (forget what is kept)
++The shots stand in shots/<deck>.py, one file per deck. README.md tells how to work."""
++import ast
++import copy
++import glob
++import hashlib
++import json
++import os
++import subprocess
++import sys
++import time
++
++HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, '..', '..')); WORK = os.environ.get('SCENE_WORK', os.path.join(ROOT, 'build', 'scene')); sys.path.insert(0, HERE)
++BLENDER, PAINTER = os.environ.get('SCENE_BLENDER', '/opt/blender-venv/bin/python'), os.environ.get('SCENE_PAINTER', '/opt/paint-venv/bin/python')
++SIZE = {'monster': (960, 1440), 'spell': (1050, 1200), 'wide': (1600, 900)}
++GAME = {'monster': ('assets/monsters/{0}/{0}_pic.webp', (480, 720)), 'spell': ('assets/spells/{0}.webp', (700, 800)), 'wide': ('assets/scenes/{1}.webp', (1600, 900))}
++
++
++def shots():
++    out = {}
++    for p in sorted(glob.glob(os.path.join(HERE, 'shots', '*.py')) + glob.glob(os.path.join(HERE, 'shots', '*.json'))):
++        deck = os.path.basename(p).rsplit('.', 1)[0]
++        if p.endswith('.json'): S = json.load(open(p))
++        else: g = {}; exec(compile(open(p).read(), p, 'exec'), g); S = g['SHOTS']
++        for n, s in S.items():
++            if n in out: raise SystemExit(f'{n} stands in two files: {deck} and {out[n]["deck"]}')
++            out[n] = {**s, 'deck': deck}
++    return out
++
++
++def merge(a, b):
++    for k, v in b.items(): a[k] = merge(dict(a[k]), v) if isinstance(v, dict) and isinstance(a.get(k), dict) else v
++    return a
++def value(v):
++    try: return ast.literal_eval(v)
++    except (ValueError, SyntaxError): return v
++def put_in(C, path, v):
++    q = C; *way, last = path.split('.')
++    for x in way: q = (q[0] if isinstance(q, list) and not x.isdigit() else q); q = q[int(x)] if isinstance(q, list) else q.setdefault(x, {})
++    if isinstance(q, (list, tuple)) and not last.isdigit(): q = q[-1] if isinstance(q[-1], dict) else q[0]                       # mix.2.k: the settings of the third step
++    if isinstance(q, list): q[int(last)] = v
++    else: q[last] = v
++
++
++def listed(x): return [listed(v) for v in x] if isinstance(x, (list, tuple)) else {k: listed(v) for k, v in x.items()} if isinstance(x, dict) else x
++
++
++def make(full, K, thumb):
++    """One picture. Blender only runs if monster, camera, lamps or things of the place have changed."""
++    name, _, t = full.partition(':'); S = shots()
++    if name not in S: raise SystemExit(f'no shot called {name}; there are {", ".join(S)}')
++    C = listed(copy.deepcopy({k: v for k, v in S[name].items() if k != 'tries'})); tries = S[name].get('tries', {})
++    if t: C = merge(C, listed(copy.deepcopy(tries[t])))
++    opt = {k: K[k] for k in ('out', 'k', 'world', 'fresh', 'paint', 'spp', 'tag') if k in K}
++    for a, v in K.items():
++        if a not in opt: put_in(C, a, listed(v))
++    k = float(opt.get('k', .3 if thumb else 1)); W, H = SIZE[C.get('size', 'monster')]; over = 1.5 if thumb else 1.3; size = [round(W * k * over), round(H * k * over)]; tag = ('_' + t if t else '') + str(opt.get('tag', '')); w = [C['who']] if isinstance(C['who'], dict) else C['who']; big = os.path.join(WORK, 'big')
++    stamp = [os.path.getmtime(p) if os.path.exists(p) else 0 for p in (os.path.join(big, q['slug'] + '.blend') for q in w)]; key = hashlib.md5(json.dumps([{q: C.get(q) for q in ('who', 'cam', 'sun', 'lamp', 'set', 'soft', 'bump')}, size, stamp], sort_keys=True).encode()).hexdigest()[:10]; ps = os.path.join(WORK, 'pass', f'{name}_{key}'); [os.makedirs(os.path.join(WORK, d), exist_ok=True) for d in ('pass', 'job', 'thumb', 'out', 'world', 'paint')]
++    J = dict(name=name, shot=C, big=big, size=size, out=ps, spp=int(opt.get('spp', 6 if thumb else 8)), round=0 if thumb else 1); job = os.path.join(WORK, 'job', name + tag)
++    t0 = time.time()
++    if opt.get('fresh') or not os.path.exists(ps + '.json'):
++        json.dump(J, open(job + '_stage.json', 'w')); r = subprocess.run([BLENDER, os.path.join(HERE, 'stage.py'), job + '_stage.json'], capture_output=True, text=True)
++        if not os.path.exists(ps + '.json'): print(r.stdout[-1500:], r.stderr[-3500:]); raise SystemExit('Blender has stopped')
++        print('\n'.join(l for l in r.stdout.split('\n') if l.startswith(('STAGE', 'light model', 'no bone'))))
++    out = os.path.abspath(os.path.join(opt.get('out', os.path.join(WORK, 'thumb' if thumb else 'out')), name + tag + '.png')); os.makedirs(os.path.dirname(out), exist_ok=True)
++    J.update(out=out, out_size=(W, H), k=k, dir=WORK, tag=tag + ('_small' if thumb else ''), paint=int(opt.get('paint', 0 if thumb else 1)), world=opt.get('world'), passkey=key); J['pass'] = ps; json.dump(J, open(job + '.json', 'w')); r = subprocess.run([PAINTER, '-I', os.path.join(HERE, 'easel.py'), job + '.json'], capture_output=True, text=True); print(r.stdout.strip()); r.returncode and (print(r.stderr[-3500:]), sys.exit(1))
++    print(f'{full}: {time.time() - t0:.0f} s -> {out}', flush=True); return out
++
++
++def sheet(files, out, extra=()):
++    """Large, as in the card view, at the size of the table in colour and in grey; extra: today's pictures."""
++    code = '''
++import sys, json
++from PIL import Image
++rows, out, big = json.loads(sys.argv[1])
++R = []
++for r in rows:
++    L = []
++    for p in r:
++        i = Image.open(p).convert("RGB"); a = i.width / i.height; f = lambda h: i.resize((round(h * a), h), Image.LANCZOS); wide = a > 1; L += [f(big if not wide else big * 2 // 3), f(375 if not wide else 140)]; t = f(108 if not wide else 64); c = Image.new("RGB", (t.width, 2 * t.height + 6), "#444"); c.paste(t, (0, 0)); c.paste(t.convert("L").convert("RGB"), (0, t.height + 6)); L.append(c)
++    R.append(L)
++W = max(sum(i.width + 8 for i in l) for l in R); H = sum(max(i.height for i in l) + 10 for l in R); S = Image.new("RGB", (W, H), "#444"); y = 0
++for l in R:
++    x = 0
++    for i in l: S.paste(i, (x, y)); x += i.width + 8
++    y += max(i.height for i in l) + 10
++S.save(out, quality=88)'''
++    subprocess.run([PAINTER, '-c', code, json.dumps([files, out, extra or 560])], check=True); print('sheet ->', out)
++
++
++def look(p, out, at=None):
++    code = '''
++import sys, json
++from PIL import Image
++p, out, at = json.loads(sys.argv[1]); i = Image.open(p).convert("RGB"); w, h = i.size; H = 1000; f = 2 * H // 2; x, y = at; b = 500; l = max(0, min(w - b, int(x * w) - b // 2)); t = max(0, min(h - b, int(y * h) - b // 2)); T = [i.crop((l, t, l + b, t + b)).resize((H, H), Image.LANCZOS)]
++q = [i.crop((a * w // 2, c * h // 2, (a + 1) * w // 2, (c + 1) * h // 2)) for c in (0, 1) for a in (0, 1)]; k = H / 2 / q[0].height; q = [z.resize((round(z.width * k * 1.4), round(z.height * k * 1.4)), Image.LANCZOS) for z in q]
++S = Image.new("RGB", (H + 8 + 2 * q[0].width + 8, max(H, 2 * q[0].height + 8)), "#444"); S.paste(T[0], (0, 0)); [S.paste(z, (H + 8 + (n % 2) * (z.width + 8), (n // 2) * (z.height + 8))) for n, z in enumerate(q)]; S.save(out, quality=90)'''
++    subprocess.run([PAINTER, '-c', code, json.dumps([p, out, at or (.5, .3)])], check=True); print('look ->', out)
++
++
++def today(n, C):
++    p = os.path.join(ROOT, GAME[C.get('size', 'monster')][0].format(C.get('of', n), C['deck'])); return p if os.path.exists(p) else None
++
++
++def main():
++    A = sys.argv[1:]
++    if not A or A[0] in ('-h', 'help'): return print(__doc__)
++    cmd, names, K = A[0], [a for a in A[1:] if '=' not in a], {a.split('=', 1)[0]: value(a.split('=', 1)[1]) for a in A[1:] if '=' in a}; S = shots()
++    if cmd == 'list': [print(f'{s["deck"]:10} {n:16} {s.get("size", "monster"):8} {" ".join(s.get("tries", {}))}') for n, s in S.items()]
++    elif cmd == 'big': subprocess.run(['bash', os.path.join(HERE, 'big.sh'), os.path.join(WORK, 'big'), *names], check=True)
++    elif cmd == 'poses': r = subprocess.run([BLENDER, os.path.join(HERE, 'poses.py'), WORK, *A[1:]], capture_output=True, text=True); print(next((l for l in r.stdout.split('\n') if l.startswith('poses ->')), r.stderr[-2500:]))
++    elif cmd == 'paint': [make(n, K, False) for n in names]
++    elif cmd == 'thumb': f = [make(n, K, True) for n in names]; sheet([f[i:i + 3] for i in range(0, len(f), 3)], os.path.join(WORK, 'thumbs.jpg'), 480)
++    elif cmd == 'sheet': d = K.get('out', os.path.join(WORK, 'out')); sheet([[p for p in (os.path.join(d, n + '.png'), today(n, S[n])) if p and os.path.exists(p)] for n in names], os.path.join(WORK, 'check.jpg'), int(K.get('big', 900)))
++    elif cmd == 'look':
++        n = names[0]; J = json.load(open(os.path.join(WORK, 'job', n + str(K.get('tag', '')) + '.json'))); B = json.load(open(J['pass'] + '.json'))['bones'][0]; hd = next((B[b] for b in B if 'head' in b), None)
++        look(J['out'], os.path.join(WORK, 'look.jpg'), K.get('at') or (hd and hd[:2]))
++    elif cmd == 'put':
++        if names[-1] != 'yes': return print('Nothing written. To put pictures into the game add the word yes at the end.')
++        for n in names[:-1]:
++            p, size = GAME[S[n].get('size', 'monster')]; p = os.path.join(ROOT, p.format(S[n].get('of', n), S[n]['deck'])); subprocess.run([PAINTER, '-c', 'import sys; from PIL import Image; w, h = int(sys.argv[3]), int(sys.argv[4]); Image.open(sys.argv[1]).convert("RGB").resize((w, h), Image.LANCZOS).save(sys.argv[2], quality=88, method=6)', os.path.join(K.get('out', os.path.join(WORK, 'out')), n + '.png'), p, *map(str, size)], check=True); print('in the game:', p)
++    else: print(__doc__)
++
++
++if __name__ == '__main__': main()
+diff --git a/blender/scene/poses.py b/blender/scene/poses.py
+new file mode 100644
+index 0000000..85289bf
+--- /dev/null
++++ b/blender/scene/poses.py
+@@ -0,0 +1,26 @@
++"""Contact sheet of a monster: which second of which clip, seen from where. Called by make.py poses <slug> [clips=attack:8,summon:6] [clips=attack:.5+.7+.9] [views=20/-10,60/15] [w=230]
++views: how far the monster turns (0 looks at us) / how high the eye stands, both in degrees; the same numbers as face= and el= in a shot."""
++import json
++import math
++import os
++import sys
++WORK, slug, A = sys.argv[1], sys.argv[2], dict(x.split('=', 1) for x in sys.argv[3:]); w = int(A.get('w', 230)); os.makedirs(os.path.join(WORK, 'job'), exist_ok=True); job = os.path.join(WORK, 'job', 'poses.json')
++json.dump(dict(big=os.path.join(WORK, 'big'), round=0), open(job, 'w')); sys.argv = [sys.argv[0], job]; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
++import stage
++import bpy
++from mathutils import Vector
++from PIL import Image, ImageDraw
++kit = stage.kit; bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; sc.world = bpy.data.worlds.new('w'); nt, N, L = stage.nodes(sc.world); bg = next((n for n in nt.nodes if n.type == 'BACKGROUND'), None) or N('ShaderNodeBackground'); bg.inputs[0].default_value = (.35, .4, .5, 1); bg.inputs[1].default_value = .8
++q = stage.INDEX[slug]; size = 3 / max(q['size']); h = stage.whole(slug, 'attack', 0, size) if os.path.exists(os.path.join(WORK, 'big', slug + '.blend')) else kit.hero(slug, 'attack', 0, size=size, fx=True); ad = h['rig'].animation_data; [setattr(o, 'hide_render', 'fx' not in A) for o in h['fx']]
++acts = {a.name.split('.')[0].split('_')[0]: a for a in bpy.data.actions}; rows = []
++for c in A.get('clips', 'attack:8,summon:6').split(','):
++    n, k = c.split(':'); end = q['clips'][n]['seconds']; rows += [(n, t) for t in ([float(x) for x in k.split('+')] if '+' in k or '.' in k else [end * i / max(int(k) - 1, 1) for i in range(int(k))])]
++views = [tuple(map(float, v.split('/'))) for v in A.get('views', '20/-10,60/15').split(',')]; kit.lamp('SUN', (-3, -6, 8), '#fff2e0', 3.0, to=(0, 0, 0)); r = sc.render; r.engine = 'CYCLES'; r.film_transparent = False; sc.cycles.samples, sc.cycles.use_denoising, sc.cycles.max_bounces = 10, False, 1; r.resolution_x = r.resolution_y = w; sc.view_settings.view_transform = 'Standard'; r.image_settings.file_format = 'PNG'; tmp = os.path.join(WORK, 'job', 'pose.png'); S = Image.new('RGB', (w * len(rows), w * len(views))); d = ImageDraw.Draw(S)
++for i, (n, t) in enumerate(rows):
++    for k in list(ad.nla_tracks): ad.nla_tracks.remove(k)
++    a = acts[n]; f = a.frame_range[0] + t * 30; st = ad.nla_tracks.new().strips.new('pose', 0, a); st.action_frame_start, st.action_frame_end, st.extrapolation = f, f + 1, 'HOLD'; sc.frame_set(0)
++    for j, (turn, el) in enumerate(views):
++        h['root'].rotation_euler.z = math.radians(turn); bpy.context.view_layer.update(); lo, hi = kit.box_of(h); c = (lo + hi) / 2; R = max(hi.x - lo.x, hi.z - lo.z, (hi.y - lo.y) * .6) * 1.25; e = math.radians(el)
++        if sc.camera: bpy.data.objects.remove(sc.camera)
++        kit.camera(c + Vector((0, -math.cos(e), math.sin(e))) * R * 1.6, c, lens=50); r.filepath = tmp; bpy.ops.render.render(write_still=True); S.paste(Image.open(tmp).convert('RGB'), (i * w, j * w)); d.text((i * w + 4, j * w + 4), f'{n} {t:.2f}  {turn:.0f}/{el:.0f}', fill='#ff0')
++out = os.path.join(WORK, 'poses', slug + '.jpg'); os.makedirs(os.path.dirname(out), exist_ok=True); S.save(out, quality=85); print('poses ->', out)
+diff --git a/blender/scene/props.py b/blender/scene/props.py
+new file mode 100644
+index 0000000..f9e9273
+--- /dev/null
++++ b/blender/scene/props.py
+@@ -0,0 +1,240 @@
++"""Things of the place, built roughly in Blender so that they stand right in the eye of the camera and take the monster's shadow; the painting model works them out afterwards.
++Every one is a function(E, settings). E.at(u, v, d): a place on the picture and how far away (1 = as far as the hero); E.tall(d): height of the picture there. front=True in the shot lays a thing before the monster.
++ground rock ledge block pillar rod dial gear ship dish mirror roofs spire shaft whirl sea ribs steps slabs column mast scrap board crumbs wall
++Some stand on the ground of the hero instead: g=(to the right, away from us) in sizes of the hero, seen from his feet."""
++import math
++import bpy
++import numpy as np
++from mathutils import Matrix, Vector
++import art as kit
++from battle import nodes, rgb
++TAU = 2 * math.pi
++
++
++def paint(color, kind='stone', glow=0.0, name='x'):
++    m = kit.solid(color, .8, 0, color if glow else None, glow); m.name = f'{kind}:{name}{len(bpy.data.materials)}'; return m
++def surf(P, mat, close=False, name='surf', smooth=True, second=None, where=None):
++    P = np.asarray(P, np.float32); a, b = P.shape[:2]; I = np.arange(a * b).reshape(a, b); J = np.roll(I, -1, 1) if close else I[:, 1:]; K = I if close else I[:, :-1]; q = np.stack([K[:-1], J[:-1], J[1:], K[1:]], -1).reshape(-1, 4)
++    me = bpy.data.meshes.new(name); me.from_pydata(P.reshape(-1, 3).tolist(), [], q.tolist()); me.polygons.foreach_set('use_smooth', np.full(len(q), smooth)); me.materials.append(mat)
++    if second: me.materials.append(second); me.polygons.foreach_set('material_index', (np.asarray(where).reshape(a, b)[:-1, :b if close else b - 1] > 0).astype(np.int32).ravel())      # a second colour where the map says so
++    return kit.link(bpy.data.objects.new(name, me))
++def bumps(x, y, seed=1, oct=5):
++    g = np.random.RandomState(seed); z = np.zeros_like(x); a, f = 1.0, 1.0
++    for _ in range(oct):
++        for _ in range(3): t = g.uniform(0, TAU); z += a * np.sin((x * math.cos(t) + y * math.sin(t)) * f * 2.2 + g.uniform(0, TAU)) / 3
++        a *= .55; f *= 1.9
++    return z
++def frame(E, face=None):
++    """right, up and towards us as the eye sees them, turned by face=(degrees to the side, degrees up)"""
++    R = E.q.copy()
++    if face: R = R @ Matrix.Rotation(math.radians(face[0]), 3, 'Y') @ Matrix.Rotation(math.radians(face[1]), 3, 'X') @ Matrix.Rotation(math.radians(face[2] if len(face) > 2 else 0), 3, 'Z')
++    return R @ Vector((1, 0, 0)), R @ Vector((0, 1, 0)), R @ Vector((0, 0, 1))
++
++
++def floor(E, g, up=0.0):
++    """A place on the ground of the hero: g=(to the right, away from us, as the eye sees it), up: above it; all in sizes of the hero."""
++    b = E.hero['root'].location; r = E.q @ Vector((1, 0, 0)); r.z = 0; r.normalize(); f = -E.dir.copy(); f.z = 0; f.normalize(); r = (r - f * r.dot(f)).normalized(); return Vector((b.x, b.y, b.z)) + r * g[0] * E.R + f * g[1] * E.R + Vector((0, 0, up * E.R)), r, f
++
++
++def ribs(E, g=(0, 0), n=7, long=2.6, wide=.9, high=1.1, turn=0, color='#d8c8a8', r=.05, lean=.25, seed=1, broken=(), sink=.05, spine=False):
++    """What is left of a giant: its ribs stand out of the ground in two rows and bend over it. turn: degrees, 0 = the row runs away from us; broken: numbers of ribs that are only stumps."""
++    p, x, y = floor(E, g); a = math.radians(turn); ax = (x * math.sin(a) + y * math.cos(a)); si = (x * math.cos(a) - y * math.sin(a)); up = Vector((0, 0, 1)); m = paint(color, 'bone'); q = np.random.RandomState(seed); R = E.R
++    for i in range(n):
++        t = i / max(n - 1, 1); k = .55 + .45 * math.sin(math.pi * (.15 + .75 * t))
++        for s_ in (-1, 1):
++            j = i * 2 + (s_ > 0); h = high * k * q.uniform(.9, 1.08); w = wide * k; o = p + ax * (t - .5) * long * R + ax * q.uniform(-.04, .04) * R; top = .42 if j in broken else 1.0; T = np.linspace(0, top, 16)
++            P = [o + si * s_ * (w * (1.0 + .34 * math.sin(math.pi * v * .9) - .92 * v ** 3)) * R + up * (h * (1 - (1 - v) ** 1.7) - sink) * R + ax * lean * v ** 2 * R for v in T]; kit.tube(P, [r * R * k * (1.15 - .85 * v / (1.0 if top == 1 else 1.6)) for v in T], m, 14)
++    S = [p + ax * (t - .5) * long * 1.1 * R - up * .02 * R for t in np.linspace(0, 1, 30)]; spine and kit.tube(S, [r * 1.2 * R] * 30, m, 12)
++
++
++def steps(E, g=(0, 0), n=7, high=.10, deep=.30, wide=5.0, turn=0, color='#d8d0c4', down=True, seed=1):
++    """Broad stairs; the hero stands on the highest one, they lead down towards us (or up behind him, down=False)."""
++    p, x, y = floor(E, g); a = math.radians(turn); f = x * math.sin(a) + y * math.cos(a); si = x * math.cos(a) - y * math.sin(a); R = E.R; m = paint(color); up = Vector((0, 0, 1)); q = np.random.RandomState(seed)
++    for i in range(n):
++        z = -i * high if down else (i + 1) * high; y0 = -i * deep if down else i * deep
++        for j in range(9):                                                                              # every step of several slabs, a little uneven
++            w = wide / 9; c = p + si * (j - 4) * w * R + f * (y0 + (0 if down else deep / 2)) * R + up * (z - high / 2 + q.uniform(-.008, .004)) * R; bpy.ops.mesh.primitive_cube_add(size=1, location=c); o = bpy.context.object; o.scale = (w * .985 * R, (deep * (1 if down else 1) + (.02 if down else 0)) * R, high * R); o.rotation_euler.z = math.atan2(si.y, si.x); o.data.materials.append(m)
++    if down: bpy.ops.mesh.primitive_cube_add(size=1, location=p + f * (2.0 + deep / 2) * R - up * (high / 2) * R); o = bpy.context.object; o.scale = (wide * R, 4.0 * R, high * R); o.rotation_euler.z = math.atan2(si.y, si.x); o.data.materials.append(m)
++
++
++def slabs(E, g=(0, 0), r=.6, n=14, color='#cfc6b8', seed=1, high=.10, tip=28, hole=.18):
++    """Ground that breaks under a blow: slabs thrown up in a wreath around the place."""
++    p, x, y = floor(E, g); q = np.random.RandomState(seed); R = E.R; m = paint(color)
++    for i in range(n):
++        a = TAU * i / n + q.uniform(-.15, .15); d = r * q.uniform(.75, 1.25); w = Vector((math.cos(a), math.sin(a), 0)); t = w.cross(Vector((0, 0, 1))); lift = math.radians(q.uniform(.4, 1.2) * tip); c = p + w * d * R + Vector((0, 0, .5 * high * R)); v = w * math.cos(lift) - Vector((0, 0, math.sin(lift))); nrm = t.cross(v).normalized(); nrm = nrm if nrm.z > 0 else -nrm; l, b, h = r * q.uniform(.28, .5), r * q.uniform(.2, .42), high * q.uniform(.5, .9)
++        k = [q.uniform(.7, 1.1) for _ in range(4)]; C = [(-l * k[0], -b), (l * k[1], -b * k[2]), (l, b * k[3]), (-l, b)]; V = [c + v * u_ * R + t * v_ * R + nrm * z_ * R for z_ in (-h / 2, h / 2) for u_, v_ in C]; kit.mesh(V, [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], m, False, 'slab')
++
++
++def column(E, g=(1, 1), r=.12, high=3.0, color='#d8d0c4', flutes=16, base=True, broken=0.0, lintel=None):
++    """A standing column on the ground of the hero; broken: 0..1 how much of it has fallen; lintel=(to the right, away) of the next one: a beam goes there."""
++    p, x, y = floor(E, g); R = E.R; a = np.linspace(0, TAU, 144, endpoint=False); h = high * (1 - broken); T = np.linspace(0, 1, 14)[:, None]; q = r * R * (1 - .12 * np.abs(np.sin(a * flutes / 2))) * (1.06 - .16 * T * h / high); m = paint(color); z = p.z + T * h * R + (.05 * bumps(np.cos(a) * 3, np.sin(a) * 3, 3)[None] * R * (T > .99) if broken else 0)
++    surf(np.stack([p.x + np.cos(a) * q, p.y + np.sin(a) * q, np.broadcast_to(z, q.shape)], -1), m, True, 'column')
++    if base: bpy.ops.mesh.primitive_cube_add(size=1, location=p + Vector((0, 0, .03 * R))); o = bpy.context.object; o.scale = (2.7 * r * R, 2.7 * r * R, .10 * R); o.rotation_euler.z = math.atan2(x.y, x.x); o.data.materials.append(m)
++    if not broken:
++        for w, z_, t in ((2.4, .04, .10), (2.9, .12, .09)): bpy.ops.mesh.primitive_cube_add(size=1, location=p + Vector((0, 0, (high + z_) * R))); o = bpy.context.object; o.scale = (w * r * R, w * r * R, t * R); o.rotation_euler.z = math.atan2(x.y, x.x); o.data.materials.append(m)
++        if lintel: s_, _, _ = floor(E, lintel); d = s_ - p; bpy.ops.mesh.primitive_cube_add(size=1, location=p + d / 2 + Vector((0, 0, (high + .32) * R))); o = bpy.context.object; o.scale = (d.length + 3 * r * R, 2.6 * r * R, .30 * R); o.rotation_euler.z = math.atan2(d.y, d.x); o.data.materials.append(m)
++
++
++def ground(E, v=.86, d=1.0, u=.5, z=None, amp=.05, color='#6a6460', wide=6, seed=1, catch=False, tilt=0, cell=1.0):
++    """A piece of ground through the place (u, v) at the distance d. catch: it is not drawn, it only takes the shadow of the monster (cast in mix)."""
++    p = E.at(u, v, d); z = p.z if z is None else E.hero['root'].location.z + z; n = 260; g = np.linspace(-wide, wide, n) * E.R; X, Y = np.meshgrid(g, g); Z = z + amp * E.R * bumps(X / E.R / cell, Y / E.R / cell, seed) + (X * math.sin(math.radians(tilt)))
++    return surf(np.stack([X + p.x, Y + p.y, Z], -1), paint(color, 'catch' if catch else 'stone'), name='ground')
++
++
++def rock(E, at, size=.3, color='#2a2624', seed=1, stretch=(1.3, 1, 1), flat=.5):
++    """A boulder at (u, v, d); size in heights of the picture."""
++    n = 60; u, v = np.meshgrid(np.linspace(0, TAU, n * 2, endpoint=False), np.linspace(.001, math.pi - .001, n)); D = np.stack([np.sin(v) * np.cos(u), np.sin(v) * np.sin(u), np.cos(v)], -1); g = np.random.RandomState(seed); A = g.normal(0, 1, (18, 3)); A /= np.linalg.norm(A, axis=1)[:, None]; C = g.uniform(.72, 1, 18); r = np.minimum(np.min(np.where(D @ A.T > .05, C / np.maximum(D @ A.T, .05), 9), -1), 1.35) * flat + (1 - flat)
++    r = r + .10 * bumps(D[..., 0] * 2 + D[..., 2], D[..., 1] * 2, seed); P = D * r[..., None] * np.array(stretch) * size * E.tall(at[2]); return surf(P + np.array(E.at(*at)), paint(color), True, 'rock')
++
++
++def ledge(E, bone, size=.35, color='#2a2428', seed=1, stretch=(1.5, 1.2, .9), side=(0, 0), sink=.06):
++    """A broken rock whose flat top lies under the foot (or claw, or wheel) that hangs on this bone; side: moved to the right and away from us, in its own sizes."""
++    p = np.array(kit.spot_of(E.hero, bone)); dg = bpy.context.evaluated_depsgraph_get(); low = p[2]
++    for o in E.hero['body']:
++        e = o.evaluated_get(dg); q = np.empty(len(e.data.vertices) * 3); e.data.vertices.foreach_get('co', q); q = q.reshape(-1, 3) @ np.array(e.matrix_world.to_3x3()).T + np.array(e.matrix_world.translation); q = q[np.hypot(*(q - p)[:, :2].T) < .10 * E.R]; low = min(low, q[:, 2].min()) if len(q) else low
++    s = size * E.tall(1); n = 90; u, v = np.meshgrid(np.linspace(0, TAU, n * 2, endpoint=False), np.linspace(0, 1, n)); g = np.random.RandomState(seed); w = .62 + .16 * bumps(np.cos(u) * 1.6, np.sin(u) * 1.6, seed, 4) + .10 * np.sign(np.sin(u * 5 + seed)) * np.abs(np.sin(u * 5 + seed)) ** .5; down = np.clip((v - .35) / .65, 0, 1); r = np.where(v < .35, v / .35, 1 + .5 * down + .16 * np.round(down * 5 + bumps(np.cos(u) * 2, np.sin(u) * 2, seed + 3, 3)) / 5) * w
++    x, y = np.cos(u) * r * stretch[0], np.sin(u) * r * stretch[1]; z = -down * 1.5 * stretch[2] + .05 * bumps(x * 4, y * 4, seed + 5, 4) * (v < .5) + .03 * bumps(x * 9, y * 9 + down * 9, seed + 6, 3)
++    return surf(np.stack([x * s + p[0] + side[0] * s, y * s + p[1] + side[1] * s, z * s + low + sink * s * .3], -1), paint(color), True, 'ledge', False)
++
++
++def block(E, at, size, color='#8a8078', turn=0, face=None):
++    """A box standing upright at (u, v, d); size=(wide, deep, high) in heights of the picture there."""
++    s = E.tall(at[2]); bpy.ops.mesh.primitive_cube_add(size=1, location=E.at(*at)); o = bpy.context.object; o.scale = [q * s for q in size]; o.rotation_euler.z = math.radians(turn); o.data.materials.append(paint(color)); return o
++
++
++def pillar(E, at, r=.05, high=1.5, color='#b8b0a4', flutes=18, down=1.0):
++    """A column through the place (u, v, d), high up and down from it in heights of the picture."""
++    s = E.tall(at[2]); p = E.at(*at); a = np.linspace(0, TAU, 144, endpoint=False); q = r * s * (1 - .10 * np.abs(np.sin(a * flutes / 2))); z = np.linspace(-down * s, high * s, 12)[:, None]; P = np.stack([np.broadcast_to(p.x + np.cos(a) * q, (12, 144)), np.broadcast_to(p.y + np.sin(a) * q, (12, 144)), np.broadcast_to(p.z + z, (12, 144))], -1); return surf(P, paint(color), True, 'pillar')
++
++
++def rod(E, a, b, r=.01, color='#1a1a20', thick=None, glow=0.0):
++    """A bar from (u, v, d) to (u, v, d): mast, hand of a clock, chain, spire."""
++    p, q = E.at(*a), E.at(*b); s = E.tall((a[2] + b[2]) / 2); r1 = (thick if thick is not None else r) * s; return kit.tube([p, (p + q) / 2, q], [r * s, (r * s + r1) / 2, r1], paint(color, glow=glow), 20)
++
++
++def dial(E, at, r=.4, face=(0, 0), color='#e8dcc0', ink='#1c1a20', hour=(11, 55), glow=.0, rim='#6a5236', hands=True, deep=.04):
++    """A great clock face with strokes for the hours (no figures) and its two hands."""
++    s = E.tall(at[2]) * r; p = E.at(*at); x, y, z = frame(E, face); k = paint(ink, 'cloth'); C = lambda q, h, a: p + x * math.sin(a) * q * s + y * math.cos(a) * q * s + z * h * s
++    ring = lambda a, b, h, m: surf([[C(q, h, t) for t in np.linspace(0, TAU, 128, endpoint=False)] for q in (a, b)], m, True, 'dial'); ring(.0, .97, 0, paint(color, glow=glow)); ring(.90, .915, .006, k); ring(.60, .612, .006, k); kit.tube([C(1.0, 0, t) for t in np.linspace(0, TAU, 129)], deep * s * 1.6, paint(rim, 'metal'), 16)
++    bar = lambda q0, q1, a, w0, w1, h, m: kit.mesh([C(q0, h, a) - (x * math.cos(a) - y * math.sin(a)) * w0 * s, C(q0, h, a) + (x * math.cos(a) - y * math.sin(a)) * w0 * s, C(q1, h, a) + (x * math.cos(a) - y * math.sin(a)) * w1 * s, C(q1, h, a) - (x * math.cos(a) - y * math.sin(a)) * w1 * s], [(0, 1, 2, 3)], m, False, 'stroke')
++    for i in range(60): a = TAU * i / 60; bar(.70 if i % 5 == 0 else .85, .885, a, .030 if i % 15 == 0 else .018 if i % 5 == 0 else .005, .036 if i % 15 == 0 else .022 if i % 5 == 0 else .005, .008, k)
++    if hands: h, m = hour; bar(-.12, .50, TAU * (h % 12 + m / 60) / 12, .035, .012, .05, k); bar(-.16, .84, TAU * m / 60, .026, .008, .07, k)
++
++
++def gear(E, at, r=.3, teeth=18, face=(0, 0), color='#7a5c34', turn=0, spokes=5, deep=.16):
++    s = E.tall(at[2]) * r; p = E.at(*at); x, y, z = frame(E, face); m = paint(color, 'metal'); n = teeth * 8; A = np.linspace(0, TAU, n, endpoint=False) + turn; R = np.where((np.arange(n) % 8) < 4, 1.0, .84); f = lambda q, h: [p + (x * math.cos(a) + y * math.sin(a)) * float(b) * s + z * h * s for a, b in zip(A, np.broadcast_to(q, n))]
++    surf([f(.66, deep / 2), f(R, deep / 2), f(R, -deep / 2), f(.66, -deep / 2), f(.66, deep / 2)], m, True, 'gear', False)
++    for i in range(spokes): a = TAU * i / spokes + turn; kit.tube([p, p + (x * math.cos(a) + y * math.sin(a)) * .7 * s], [.07 * s] * 2, m, 12)
++    kit.tube([p - z * deep * s * .7, p + z * deep * s * .7], [.18 * s] * 2, m, 24)
++
++
++def ship(E, at, size=.1, heading=90, lean=0, color='#241c18', sail='#cfc6b0', lantern=True):
++    """A small sailing ship at (u, v, d), or at (u, v) on the water that lies there; size: its length in heights of the picture; lean: how far it tips over."""
++    at = at if len(at) > 2 else E.hit(*at); s = E.tall(at[2]) * size; before = set(bpy.data.objects); w, k = paint(color, 'cloth'), paint(sail, 'cloth'); t = np.linspace(0, 1, 24)[:, None]; a = np.linspace(-1, 1, 13)[None]; b = .17 * np.sin(math.pi * np.clip(t * .94 + .06, 0, 1)) ** .6; P = np.stack([np.broadcast_to(t - .5, (24, 13)), b * a * (1.0 - .25 * np.abs(a)), -.13 * (1 - np.abs(a) ** 2.2) * (.4 + .6 * np.sin(math.pi * t)) + .07 * (2 * t - 1) ** 2], -1) * s; surf(P, w); 
++    for x, h in ((-.16, .62), (.16, .72)):
++        kit.tube([Vector((x, 0, -.05)) * s, Vector((x, 0, h)) * s], [.010 * s, .006 * s], w, 8)
++        for z0, z1, q in ((.12, .36, .17), (.39, .60, .13)): g = np.linspace(-1, 1, 9); e = np.linspace(0, 1, 6); surf([[Vector((x + .06 * math.sin(math.pi * y_), q * x_, z0 + (z1 - z0) * y_)) * s for x_ in g] for y_ in e], k)
++    if lantern: bpy.ops.mesh.primitive_uv_sphere_add(radius=.03 * s, location=(-.45 * s, 0, .16 * s)); bpy.context.object.data.materials.append(paint('#ffc060', 'glow', 4))
++    r = kit.link(bpy.data.objects.new('ship', None)); [setattr(o, 'parent', r) for o in set(bpy.data.objects) - before - {r} if o.parent is None]; r.location = E.at(*at); r.rotation_euler = (math.radians(lean), 0, math.radians(heading - 90)); bpy.context.view_layer.update()
++
++
++def dish(E, at, size=.14, face=(20, 40), color='#c8ccd4', foot='#30343c'):
++    """A listening dish that looks to face=(to the side, up); size: its width in heights of the picture."""
++    s = E.tall(at[2]) * size / 2; p = E.at(*at); a, h = math.radians(face[0]), math.radians(face[1]); z = E.q @ Vector((math.sin(a) * math.cos(h), 0, math.cos(a) * math.cos(h))); z = Vector((math.sin(a) * math.cos(h), -math.cos(a) * math.cos(h), math.sin(h))); x = z.orthogonal().normalized(); y = z.cross(x); m = paint(color); t = np.linspace(0, TAU, 48, endpoint=False)
++    surf([[p + (x * math.cos(b) + y * math.sin(b)) * q * s + z * .42 * q * q * s for b in t] for q in np.linspace(.01, 1, 10)], m, True); surf([[p + (x * math.cos(b) + y * math.sin(b)) * q * s + z * (.42 * q * q - .05) * s for b in t] for q in np.linspace(1, .01, 10)], paint(foot), True); f = p + z * .75 * s; kit.tube([p, f], [.02 * s] * 2, paint(foot), 8)
++    for b in (0, 2.1, 4.2): kit.tube([p + (x * math.cos(b) + y * math.sin(b)) * .8 * s + z * .27 * s, f], [.014 * s] * 2, paint(foot), 6)
++    kit.tube([p, p - Vector((0, 0, 1.3 * s))], [.13 * s, .20 * s], paint(foot), 12)
++
++
++def mirror(E, at, r=.4, face=(0, 0), frame_='#5a4a56', glass='#7a2a6a', glow=.0, w=.09):
++    """A round mirror in a heavy frame."""
++    s = E.tall(at[2]) * r; p = E.at(*at); x, y, z = frame(E, face); C = lambda q, h, a: p + (x * math.cos(a) + y * math.sin(a)) * q * s + z * h * s; m = paint(frame_, 'metal'); T = np.linspace(0, TAU, 97); surf([[C(q, 0, t) for t in T[:-1]] for q in (.0, 1.0)], paint(glass, glow=glow), True, 'pane'); kit.tube([C(1 + w * .6, 0, t) for t in T], w * s, m, 18); kit.tube([C(1.0, w * .7, t) for t in T], w * .28 * s, paint('#c9a45a', 'metal'), 10); kit.tube([C(1 + w * 1.6, w * .4, t) for t in T], w * .3 * s, paint('#c9a45a', 'metal'), 10)
++    for i in range(16): t = TAU * i / 16; kit.tube([C(1 + w * .1, w * .8, t), C(1 + w * 1.7, w * .6, t)], [w * .22 * s, w * .3 * s], paint('#c9a45a', 'metal'), 8)
++
++
++def roofs(E, v=.8, d=(2, 6), n=40, seed=1, color='#3a4668', wall='#2a3250', size=.10, lit='#ffb84e', u=(-.1, 1.1)):
++    """A town seen from above: houses with steep roofs, some windows lit."""
++    g = np.random.RandomState(seed); z = E.at(.5, v, (d[0] + d[1]) / 2).z; A, B, L = paint(color, 'cloth'), paint(wall, 'cloth'), paint(lit, 'glow', 3)
++    for _ in range(n):
++        dd = g.uniform(*d); p = E.at(g.uniform(*u), v, dd); s = E.tall((d[0] + d[1]) / 2) * size * g.uniform(.7, 1.3); a = g.choice([0, .5]) * math.pi + g.normal(0, .25); x, y = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0)); h, l, w, r = s * g.uniform(.5, .9), s * g.uniform(.5, .9), s * .38, s * g.uniform(.5, .8); c = Vector((p.x, p.y, z)); Q = lambda i, j, k: c + x * i * l + y * j * w + Vector((0, 0, k))
++        kit.mesh([Q(-1, -1, -h), Q(1, -1, -h), Q(1, 1, -h), Q(-1, 1, -h), Q(-1, -1, h), Q(1, -1, h), Q(1, 1, h), Q(-1, 1, h), Q(-1, 0, h + r), Q(1, 0, h + r)], [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (4, 7, 8), (5, 9, 6)], B, False); kit.mesh([Q(-1.1, -1.2, h * .85), Q(1.1, -1.2, h * .85), Q(1.1, 0, h + r * 1.03), Q(-1.1, 0, h + r * 1.03), Q(1.1, 1.2, h * .85), Q(-1.1, 1.2, h * .85)], [(0, 1, 2, 3), (3, 2, 4, 5)], A, False)
++        for i in range(3):
++            if g.rand() < .55: t = (i - 1) * .55; e = .10 * s; kit.mesh([Q(t - .12, -1.02, h * .1), Q(t + .12, -1.02, h * .1), Q(t + .12, -1.02, h * .1 + 2 * e), Q(t - .12, -1.02, h * .1 + 2 * e)], [(0, 1, 2, 3)], L, False)
++
++
++def spire(E, at, r=.03, high=.4, color='#2a2c3c', roof='#1c1e2c', lit='#ffb84e'):
++    """A slim tower with a pointed roof, its foot at (u, v, d); size in heights of the picture there."""
++    s = E.tall(at[2]); p = E.at(*at); up = Vector((0, 0, 1)); q = [p + up * k * high * s for k in (0, .55, .6, .62, 1.0)]; kit.tube(q[:3], [r * s] * 3, paint(color, 'cloth'), 8); kit.tube(q[2:], [r * 1.35 * s, r * s, .001 * s], paint(roof, 'cloth'), 8)
++
++
++def shaft(E, r=2.0, low=-1.6, high=1.6, color='#3a3032', lava='#ff5208', seed=3, glow=1.0, falls=(), ledges=5):
++    """The inside of a volcano around the hero: a round broken wall, a lake of fire at its foot (low, in sizes of the hero below his middle), falls of fire at the places u=(...)."""
++    b = E.hero['root'].location; lo, hi = kit.box_of(E.hero); c = (lo + hi) / 2; R = r * E.D; H = E.R; n, k = 360, 150; a = np.linspace(0, TAU, n, endpoint=False)[None]; t = np.linspace(0, 1, k)[:, None]; z = c.z + (low + (high - low) * t) * H
++    q = bumps(np.cos(a) * 3 + t * 1.2, np.sin(a) * 3 + t * 1.5, seed, 6); step = np.floor(t * ledges + .5 * q) / ledges - t; rr = R * (1 + .16 * q + .35 * step + .12 * t); m = paint(color)
++    surf(np.stack([c.x + np.cos(a) * rr, c.y + np.sin(a) * rr, np.broadcast_to(z, rr.shape)], -1), m, True, 'wall', False)
++    g = np.linspace(-1.3, 1.3, 160); x, y = np.meshgrid(g, g); f = np.abs(bumps(x * 4, y * 4, seed + 4, 4)); z0 = c.z + low * H + .02 * H; hot = paint(lava, 'glow', glow); surf(np.stack([c.x + x * R, c.y + y * R, np.full_like(x, z0)], -1), hot); surf(np.stack([c.x + x * R, c.y + y * R, z0 + .06 * H * (f - .20)], -1), paint('#1c1214'))
++    for u in falls:
++        p = E.at(u, .5, 1 + r) - c; w = math.atan2(p.y, p.x); d = np.linspace(-.05, .05, 12)[None]; q = bumps(np.cos(w + d) * 3 + t * 1.2, np.sin(w + d) * 3 + t * 1.5, seed, 6); rr = R * .90 * (1 + .16 * q + .35 * (np.floor(t * ledges + .5 * q) / ledges - t) + .12 * t); d = d * (1 - .75 * t) + .05 * bumps(t * 5, t * 3, seed, 4) * (1 - t); surf(np.stack([c.x + np.cos(w + d * 2) * rr, c.y + np.sin(w + d * 2) * rr, np.broadcast_to(z, rr.shape)], -1), hot)
++
++
++def whirl(E, at=(.5, .75, 1.3), r=.9, deep=1.2, color='#123a52', foam='#cfe6ee', turns=2.2, seed=1, wide=5.0, lift=.18, arms=5):
++    """A whirlpool: a funnel of water at (u, v, d) with arms of foam that wind into it; r: its throat in heights of the picture, deep: how far it falls."""
++    s = E.tall(at[2]); p = E.at(*at); n, k = 900, 440; a = np.linspace(0, TAU, n, endpoint=False)[None]; t = np.linspace(0, 1, k)[:, None]; q = .06 + (wide - .06) * t ** 2.2; w = turns * np.log(q / .06 + 1) * 1.1; b = bumps(np.cos(a - w) * 2, np.sin(a - w) * 2 + q, seed, 5)
++    h = -deep * np.exp(-q / r * 1.6) * r + lift * np.exp(-((q - r * 1.7) / (r * .7)) ** 2) * (1 + .5 * b) + .035 * np.sin((a - w) * arms * 2 + 2 * b) * np.clip(q, 0, 1) + .02 * bumps(np.cos(a - w) * 9, np.sin(a - w) * 9 + q * 4, seed + 2, 3); x, y = np.cos(a) * q, np.sin(a) * q
++    f = np.sin((a - w) * arms + 1.6 * b) + .7 * bumps(np.cos(a - w) * 7, np.sin(a - w) * 7 + q * 2, seed + 4, 4) - .95 - .25 * q
++    return surf(np.stack([p.x + x * s, p.y + y * s, p.z + h * s], -1), paint(color, 'water'), True, 'whirl', True, paint(foam, 'cloth'), f)
++
++
++def sea(E, v=.6, d=2.0, wide=30, wave=.06, color='#16324a', foam='#c8dce8', seed=1, calm=1.0):
++    """Open water whose surface goes through the place (.5, v) at the distance d."""
++    p = E.at(.5, v, d); n = 420; g = np.sign(np.linspace(-1, 1, n)) * np.abs(np.linspace(-1, 1, n)) ** 2 * wide * E.R; X, Y = np.meshgrid(g, g); b = bumps(X / E.R * .9, Y / E.R * 1.6, seed, 6); return surf(np.stack([X + p.x, Y + p.y, p.z + wave * E.R * b], -1), paint(color, 'water'), False, 'sea', True, paint(foam, 'cloth'), b - 1.25 * calm)
++
++
++def mast(E, foot, tip, wide=.10, bend=.5, color='#3a3c48', n=11, r=.010, arms=2, glow=None):
++    """A lattice mast of iron from the place foot=(u, v, d) to tip=(u, v, d); bend: how far it is pulled out of the straight line, first upright, then towards its tip. wide: at the foot, in heights of the picture."""
++    a, b = E.at(*foot), E.at(*tip); s = E.tall(foot[2]); up = E.q @ Vector((0, 1, 0)); m = paint(color, 'metal'); c = a + up * (b - a).length * bend; P = [a * (1 - t) ** 2 + c * 2 * t * (1 - t) + b * t * t for t in np.linspace(0, 1, n)]; back = E.dir; L = []
++    for i, p in enumerate(P):
++        d = (P[min(i + 1, n - 1)] - P[max(i - 1, 0)]).normalized(); x = d.cross(back).normalized(); y = d.cross(x); w = wide * s * (1 - .82 * i / (n - 1)) / 2; L.append([p + x * w * q + y * w * k for q, k in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
++    for k in range(4): kit.tube([l[k] for l in L], [r * s * (1 - .5 * i / n) for i in range(n)], m, 8)
++    for i in range(n - 1):
++        for k in range(4): kit.tube([L[i][k], L[i + 1][(k + 1) % 4]], [r * s * .55] * 2, m, 6); kit.tube([L[i][k], L[i][(k + 1) % 4]], [r * s * .55] * 2, m, 6)
++    for j in range(arms): i = n - 3 - 2 * j; d = (P[i + 1] - P[i]).cross(back).normalized(); kit.tube([P[i] - d * wide * s * 1.2, P[i] + d * wide * s * 1.2], [r * s * .9] * 2, m, 8)
++    if glow: bpy.ops.mesh.primitive_uv_sphere_add(radius=r * s * 2.2, location=b); bpy.context.object.data.materials.append(paint(glow, 'glow', 4))
++
++
++def scrap(E, a, b, n=16, size=.05, spread=.10, seed=1, color='#4a4650', rust='#6a4432'):
++    """Iron that flies from the place a=(u, v, d) to b=(u, v, d): beams, plates, nuts, small at the far end and all turned towards b."""
++    q = np.random.RandomState(seed); m = [paint(color, 'metal'), paint(rust, 'metal')]; A, B = E.at(*a), E.at(*b); s = E.tall((a[2] + b[2]) / 2); d = (B - A).normalized()
++    for i in range(n):
++        t = q.uniform(0, 1); p = A.lerp(B, t) + E.q @ Vector((q.normal(0, 1), q.normal(0, 1), q.normal(0, .6))) * spread * s * (1.15 - .7 * t); z = size * s * q.uniform(.5, 1.5); k = q.randint(3); e = (d + Vector(q.normal(0, .28, 3))).normalized(); R = e.to_track_quat('X', 'Z')
++        if k == 0:
++            for h in (-.12, 0, .12): bpy.ops.mesh.primitive_cube_add(size=1, location=p + R @ Vector((0, 0, h * z * 2.2))); o = bpy.context.object; o.scale = (z * 3.6, z * (.62 if h else .12), z * (.10 if h else .5)); o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = R; o.data.materials.append(m[i % 2])      # a beam
++        elif k == 1: bpy.ops.mesh.primitive_cube_add(size=1, location=p); o = bpy.context.object; o.scale = (z * 1.7, z * 1.2, z * .10); o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = R; o.data.materials.append(m[i % 2])                                                                                          # a plate
++        else: T = [p + R @ Vector((0, math.cos(v), math.sin(v))) * z * .55 for v in np.linspace(0, TAU, 25)]; kit.tube(T, z * .2, m[i % 2], 8)                                                                                                                                     # a ring
++
++
++def board(E, r=1.15, high=.10, color='#8a5a30', g=(0, 0), grip=None):
++    """A thick round board under the hero, who stands on it; the table lies lower: ground(z=-high). grip: degrees, where its handle points."""
++    p, x, y = floor(E, g); R = E.R; a = np.linspace(0, TAU, 160, endpoint=False); m = paint(color); f = lambda q, z: np.stack([p.x + np.cos(a) * q * R, p.y + np.sin(a) * q * R, np.full_like(a, p.z + z * R)], -1)
++    surf(np.stack([f(.001, 0), f(r * .5, 0), f(r * .97, 0), f(r * .99, -high * .08), f(r, -high * .25), f(r, -high * .8), f(r * .985, -high)]), m, True, 'board')
++    if grip is not None: t = math.radians(grip); d = x * math.cos(t) + y * math.sin(t); bpy.ops.mesh.primitive_cube_add(size=1, location=p + d * (r + .28) * R - Vector((0, 0, high * .5 * R))); o = bpy.context.object; o.scale = (.70 * R, .26 * R, high * .9 * R); o.rotation_euler.z = math.atan2(d.y, d.x); o.data.materials.append(m)
++
++
++def crumbs(E, g=(0, 0), r=1.0, n=40, size=.02, color='#d8a050', seed=1, up=0.0, inner=.5):
++    """Small things strewn round the hero on the ground: crumbs, pebbles, splinters; inner: how much of the middle stays free."""
++    p, x, y = floor(E, g, up); q = np.random.RandomState(seed); m = paint(color); u, v = np.meshgrid(np.linspace(0, TAU, 9, endpoint=False), np.linspace(.01, math.pi - .01, 6)); D = np.stack([np.sin(v) * np.cos(u), np.sin(v) * np.sin(u), np.cos(v)], -1)
++    for i in range(n): a, d = q.uniform(0, TAU), r * (inner + (1 - inner) * q.uniform(0, 1) ** 1.5); s = size * E.R * math.exp(q.normal(0, .5)); c = p + x * math.cos(a) * d * E.R + y * math.sin(a) * d * E.R + Vector((0, 0, s * .5)); surf(D * s * q.uniform(.6, 1.2, (6, 9, 1)) * np.array((1.3, 1, .8)) + np.array(c), m, True, 'crumb', False)
++
++
++def wall(E, g=(0, 0), turn=0, wide=7.0, deep=.75, down=3.0, color='#7a6e70', merlon=.34, gap=.24, tall=.36, broken=(), seed=1, side=1, course=.16):
++    """The top of a castle wall under the hero, with stones laid in rows and battlements along its far edge (side=-1: the near one); broken: numbers of battlements that have fallen."""
++    p, x, y = floor(E, g); a = math.radians(turn); si, f = x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a); up = Vector((0, 0, 1)); R = E.R; q = np.random.RandomState(seed); m = [paint(color), paint('#' + ''.join(f'{int(int(color[i:i + 2], 16) * .86):02x}' for i in (1, 3, 5)))]; rz = math.atan2(si.y, si.x)
++    def stone(c, s, k): bpy.ops.mesh.primitive_cube_add(size=1, location=c); o = bpy.context.object; o.scale = [v * R for v in s]; o.rotation_euler.z = rz + q.normal(0, .012); o.data.materials.append(m[k % 2]); b = o.modifiers.new('b', 'BEVEL'); b.width = .012 * R; b.segments = 2
++    n = int(wide / .42)
++    for i in range(n):
++        for j in range(2): stone(p + si * (i - n / 2 + .5 * j) * .42 * R + f * (j - .5) * deep / 2 * R - up * (.06 + q.uniform(0, .012)) * R, (.41, deep / 2 * .985, .12), i + j)              # the walk
++    for k in range(int(down / course)):
++        for i in range(int(wide / .5)): stone(p + si * (i - wide / 1.0 + .5 * (k % 2)) * .5 * R - f * (deep / 2 - .06 + q.uniform(-.012, .012)) * R - up * (.12 + course * (k + .5)) * R, (.488, .14, course * .95), i + k)                     # its face, towards us
++    c = int(wide / (merlon + gap))
++    for i in range(c):
++        h = tall * (.28 if i in broken else 1) * q.uniform(.94, 1.04); stone(p + si * (i - c / 2) * (merlon + gap) * R + f * side * (deep / 2 - .09) * R + up * h / 2 * R, (merlon, .18, h), i)
+diff --git a/blender/scene/setup.sh b/blender/scene/setup.sh
+new file mode 100644
+index 0000000..225aed4
+--- /dev/null
++++ b/blender/scene/setup.sh
+@@ -0,0 +1,15 @@
++#!/bin/bash
++# Everything the pictures need, on a new Linux machine without a graphics card (about 3 GB): Blender as a Python module, the painter's Python, the painting model.   bash blender/scene/setup.sh
++# What is there already stays. Other places: BLENDER_VENV=... PAINT_VENV=... SCENE_MODEL=... (make.py then needs SCENE_BLENDER=$BLENDER_VENV/bin/python SCENE_PAINTER=$PAINT_VENV/bin/python)
++set -e
++cd "$(dirname "$0")/../.."
++B=${BLENDER_VENV:-/opt/blender-venv}; P=${PAINT_VENV:-/opt/paint-venv}; M=${SCENE_MODEL:-build/paint/model}
++[ -x "$B/bin/python" ] || { python3.13 -m venv "$B"; "$B/bin/pip" install -q bpy==5.3.1 numpy==2.5.5 pillow; }
++"$B/bin/python" -c 'import bpy' 2>/dev/null || { echo "Blender does not start; these libraries are missing (install them with apt-get: libx11-6 libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libgl1 libegl1):"; "$B/bin/python" -c 'import bpy'; }
++[ -x "$P/bin/python" ] || python3 -m venv "$P"
++"$P/bin/python" -c 'import cv2, OpenEXR, openvino_genai, openvino_tokenizers, PIL' 2>/dev/null || "$P/bin/pip" install -q openvino==2026.5.1 openvino-genai==2026.5.1.0 openvino-tokenizers==2026.5.1.0 numpy==2.5.5 pillow opencv-python-headless==5.1.0.95 OpenEXR==3.5.5
++# the free painting model (MIT licence, 1.1 GB), always the same version
++at=https://huggingface.co/OpenVINO/LCM_Dreamshaper_v7-int8-ov/resolve/340a03e5488f36f7f222e6efa29819850ad7e4be
++for f in {text_encoder,unet,vae_decoder,vae_encoder}/openvino_model.{xml,bin} tokenizer/openvino_{,de}tokenizer.{xml,bin}; do
++  [ -s "$M/$f" ] && continue; mkdir -p "$M/$(dirname "$f")"; curl -sSfL --retry 4 -o "$M/$f.part" "$at/$f"; mv "$M/$f.part" "$M/$f"; echo "$f"; done
++echo "READY. The full models of the monsters come next: python3 blender/scene/make.py big <slug> ...; then python3 blender/scene/make.py thumb cindermaw"
+diff --git a/blender/scene/shots/clockwork.py b/blender/scene/shots/clockwork.py
+new file mode 100644
+index 0000000..4f775e1
+--- /dev/null
++++ b/blender/scene/shots/clockwork.py
+@@ -0,0 +1,13 @@
++"""Clockwork: brass and blue steel, blue hours, one warm lamp or a pale dial as the light."""
++SHOTS = dict(
++cuculore=dict(                                                                          # night, high on the town clock: the little door has flown open, the neck shoots out over the roofs
++    who=dict(slug='cuculore', clip='attack', t=1.25, face=16, bend={'head': dict(by=(-.12, .50, .06), turn=(-14, 0, 0)), 'beak': (50, 0, 0)}),      # the head sits closer to its spring than in the clip
++    cam=dict(el=15, lens=18, fill=1.32, over=1.35, roll=-20, at=(.475, .485), nearest=.14),
++    sun=dict(key=(-.45, .8, .4), rim=(.8, .3, -.5), rim2=(-.7, -.5, -.5)), lamp=[(.2, .2, 1.5)],
++    light=dict(key=('#e6ecff', .9), rim=('#8fb4ff', 1.1), rim2=('#ffb050', .8), lamp0=('#ffe0a0', .6), fill=.28),
++    set=[['roofs', dict(v=.80, d=(3, 12), n=260, seed=2, size=.040, color='#5a6c9c', wall='#1c2444', u=(-.3, 1.3))], ['dial', dict(at=(.16, .20, 1.7), r=.30, face=(25, 0), glow=.9, color='#ffe9c0')]],
++    world=dict(words='snow covered old town at night seen from high above, steep roofs with golden lit windows, narrow streets, blue winter night, a great glowing clock face on a stone tower on the left', free=.62, seed=5,
++        plan=[('sky', ['#1a2a5c', '#30488c', '#1c2a58', '#141d40', '#101634']), ('set', {}), ('glow', .16, .2, 420, '#ffd890', .5)]),
++    mix=[('monster', {}), ('sparks', dict(n=110, x=.5, y=.5, rx=800, ry=1000, color='#cfe0ff', core='#ffffff', size=1.2, trail=1, towards=(-.3, 1), k=.6))],
++    paint=dict(free=.42), finish=dict(brush=.3)),
++)
+diff --git a/blender/scene/shots/dino.py b/blender/scene/shots/dino.py
+new file mode 100644
+index 0000000..baa2c83
+--- /dev/null
++++ b/blender/scene/shots/dino.py
+@@ -0,0 +1,12 @@
++"""Dinosaurs: amber, dust and jungle green, the heavy light before a storm."""
++SHOTS = dict(
++make_dino=dict(size='spell', of='make_dino',                                            # Feeding Time: the small one has eaten and roars; behind it, in the same pose, stands what it has become, between the ribs of the fallen
++    who=[dict(slug='regnath', clip='attack', t=.39, face=58), dict(slug='pipraptor', clip='attack', t=.96, face=58, stand=(-.43, -.62), fit=1.45)],
++    cam=dict(el=-4, lens=30, fill=.80, over=.92, roll=-4, at=(.53, .43), nearest=.3),
++    sun=dict(key=(.55, .42, .70), rim=(-.8, .45, -.45), rim2=(.8, .4, -.5)), lamp=[],
++    light=dict(key=('#ffd9a0', 1.05), rim=('#ffc070', 1.3), rim2=('#ff9a40', .8), fill=.30),
++    set=[['ground', dict(z=0, amp=.03, wide=14, color='#a87c48', cell=.35)], ['ribs', dict(g=(.1, 1.6), n=5, long=3.4, wide=1.35, high=2.5, turn=8, color='#e8d8b4', r=.08, broken=(7,))], ['crumbs', dict(g=(.9, .3), r=1.7, n=70, size=.035, inner=.1, color='#b08a58', seed=3)]],
++    world=dict(words='flat dry desert ground with cracks, small stones and long shadows, giant rib bones of a skeleton standing in it, amber dust, low golden sun behind haze, one volcano far away', free=.60, setfree=.55, seed=3,
++        plan=[('sky', ['#5a3a30', '#a86038', '#f0a048', '#ffd890', '#c08040', '#6a4226']), ('disc', .80, .40, 60, '#fff0c0', '#ffffff', 4), ('glow', .80, .40, 520, '#ffc060', .5), ('ridge', '#8a5a3c', .60, .10, 1, 3), ('ridge', '#4a3626', .64, .06, 2, 6), ('set', {}), ('cracks', dict(pts=[(.50, 1.0), (.62, .88), (.78, .80), (1.0, .76)], width=3, color='#5a3a20', forks=5, seed=3, glow=0))]),
++    mix=[('cast', {}), ('monster', {}), ('smoke', dict(x=.45, y=.80, rx=560, ry=70, color='#c8904c', k=.35, cell=130, seed=3, light='#ffd890')), ('sparks', dict(n=50, x=.5, y=.5, rx=900, ry=800, color='#ffc870', size=1.1, trail=3, seed=7, k=.7))], paint=dict(free=.40), finish=dict(brush=.3)),
++)
+diff --git a/blender/scene/shots/dragon.py b/blender/scene/shots/dragon.py
+new file mode 100644
+index 0000000..dd0de30
+--- /dev/null
++++ b/blender/scene/shots/dragon.py
+@@ -0,0 +1,24 @@
++"""Dragons: red scales, fire, basalt. Place by place another hour: crater at night, burning city."""
++SHOTS = dict(
++cindermaw=dict(                                                                          # he climbs out of the throat of the volcano, the first claw is on the edge
++    who=dict(slug='cindermaw', clip='attack', t=.96, face=4, tilt=(-36, 0), bend={'warm.R': (0, 0, 25), 'warm.L': (0, 0, -58)}), cam=dict(el=36, lens=18, fill=1.13, over=1.52, roll=-26, at=(.475, .45), nearest=.2),
++    sun=dict(key=(-.8, .55, .22), rim=(.7, -.55, -.35), rim2=(-.85, .35, -.5)), lamp=[(.45, 1.15, 1.5), dict(bone='jaw', off=(.1, -.05, .1), reach=.28)],
++    light=dict(key=('#ffe6d2', .72), rim=('#ff7a20', 1.1), rim2=('#7aa4ff', 1.0), lamp0=('#ff7a20', .5), lamp1=('#ff8a30', .35), fill=.24, haze=.45, hazec='#2a1214'),
++    set=[['shaft', dict(r=1.6, low=-1.8, high=2.0, falls=(.1, .8))]],
++    world=dict(words='looking down into the deep round shaft of a giant volcano at night, black basalt cliffs with ledges, glowing orange lava lake far below, lava falls, smoke', free=.72, seed=2,
++        plan=[('sky', ['#0c1020', '#141626', '#1a1620', '#3a1a14', '#a83a10', '#ff8a28']), ('set', {}), ('spot', .55, .80, 480, 260, '#ff7a20', .75), ('spot', .55, .82, 240, 110, '#ffc860', .8), ('shade', .1, .1, 700, 500, dict(k=.4, color='#101830'))]),
++    mix=[('sparks', dict(n=46, x=.5, y=.7, rx=700, ry=700, color='#ff7a2c', size=1.3)),
++         ('land', dict(P=[(0, .800), (.10, .782), (.24, .778), (.36, .792), (.43, .835), (.50, .905), (.64, .935), (.82, .925), (1, .89), (1, 1), (0, 1)], color='#4a3a40', dark='#0e0a10', soft=2, cell=40, free=.5)),
++         ('shade', dict(x=.28, y=.80, rx=130, ry=34, k=.8)),
++         ('monster', {})],
++    repair=[('shape', dict(soft=.5, parts=[('#1c0f0e', [(.8395, .766), (.8395, .712), (.8365, .712), (.8365, .702), (.8455, .688), (.8545, .702), (.8545, .712), (.8515, .712), (.8515, .766)])])), ('dots', dict(L=[(.8455, .721)], color='#ffd070', r=2.0))],     # a watchtower on the far rim: so large is he
++    paint=dict(free=.48), finish=dict(brush=.3)),
++dravenna=dict(                                                                         # she leaps down at us over her burning city, the point first
++    who=dict(slug='dravenna', clip='attack', t=1.35, face=22, tilt=(26, 0)), cam=dict(el=-8, lens=21, fill=1.05, over=1.10, roll=43, at=(.455, .455), nearest=.2),
++    sun=dict(key=(-.6, .35, .6), rim=(.75, -.45, -.4), rim2=(-.7, .6, -.45)), lamp=[(.5, 1.10, 1.2)],
++    light=dict(key=('#ffd9b8', .85), rim=('#ff8a30', 1.3), rim2=('#7a9cff', .9), lamp0=('#ff7a28', .7), fill=.25),
++    set=[['block', dict(at=(-.02, .95, 1.8), size=(.36, .4, .5), color='#3a3038', turn=20)], ['spire', dict(at=(.94, 1.02, 2.4), r=.06, high=.42)], ['spire', dict(at=(.22, 1.02, 3.2), r=.06, high=.30)]],
++    world=dict(words='looking up from the street of a burning medieval city at night, dark roof gables and towers in flames along the lower edge, tall blue smoke clouds, orange fire glow from below, glowing embers, stars', free=.62, seed=1,
++        plan=[('sky', ['#0c1228', '#1c2648', '#2c3560', '#4a3a50', '#a8481c', '#ff9030']), ('clouds', '#5468a0', .7, 300, .05, .75), ('set', {}), ('spot', .5, 1.02, 640, 240, '#ff9a30', .9), ('ridge', '#1a1018', .93, .10, 2, 5)]),
++    mix=[('monster', {})], paint=dict(free=.42), finish=dict(brush=.3)),
++)
+diff --git a/blender/scene/shots/dravenna_try.py b/blender/scene/shots/dravenna_try.py
+new file mode 100644
+index 0000000..0b6275e
+--- /dev/null
++++ b/blender/scene/shots/dravenna_try.py
+@@ -0,0 +1,53 @@
++SHOTS = dict(
++dr=dict(
++    who=[dict(slug='dravenna', clip='defend', t=1.0, face=50, bend={'head': (0, -25, 0)}), dict(slug='cindermaw', clip='summon', t=1.0, face=-30, fit=7.5, on=(.77, .15, 7.5))], cam=dict(el=-3, lens=26, fill=.86, over=.98, roll=-7, at=(.47, .50), nearest=.2),
++    sun=dict(key=(.62, .45, .55), rim=(-.75, .3, -.5), rim2=(.8, .3, -.4)), lamp=[],
++    light=dict(key=('#ffe2c0', 1.1), rim=('#ff9a40', 1.2), rim2=('#a8c4ff', .6), fill=.30, who={1: dict(gain=.62, tint='#8a7a90', tintk=.75, fill=.5, rim=('#ff9a50', .5))}),
++    set=[['wall', dict(g=(.05, 0), turn=-12, deep=.95, broken=(5, 6), color='#8a7c78')]],
++    world=dict(words='burning medieval city seen from a high broken castle wall at dawn, pale smoke columns, cold blue morning sky, orange fire glow between roofs far below, stone battlements in front', free=.60, setfree=.35, seed=1,
++        plan=[('sky', ['#5a78a0', '#a8b8cc', '#e8d8c4', '#f0a868', '#6a4038', '#2a2024']), ('clouds', '#e8ecf0', .6, 260, .0, .6), ('ridge', '#5a4a58', .66, .10, 2, 5), ('set', {})]),
++    mix=[('cast', {}), ('monster', {})], paint=dict(free=.42), finish=dict(brush=.3)),
++fl=dict(
++    who=dict(slug='fluxara', clip='idle', t=0, face=-22), cam=dict(el=48, lens=22, fill=.66, over=1.05, roll=-22, at=(.52, .36), nearest=.2),
++    sun=dict(key=(-.5, .7, .55), rim=(.8, .35, -.45), rim2=(-.8, .1, -.5)), lamp=[],
++    light=dict(key=('#fff0e6', 1.0), rim=('#ffb070', 1.2), rim2=('#6ae0ff', .7), fill=.34),
++    set=[['mast', dict(foot=(.10, 1.05, 1.0), tip=(.28, .56, .92), wide=.16, bend=.62)], ['scrap', dict(a=(.62, 1.05, 1.2), b=(.36, .52, 1.0), n=18, size=.035)]],
++    world=dict(words='scrap yard and iron radio masts in a wide plain at sunset, tall glowing pink and violet clouds, low sun, long shadows', free=.62, setfree=.42, seed=1,
++        plan=[('sky', ['#5a5a94', '#9a86b4', '#e8b0a8', '#ffd8a0', '#8a5a5c', '#2c2434']), ('clouds', '#ffd8c8', .6, 260, .0, .55), ('disc', .80, .60, 44, '#fff4d8', '#ffffff', 4), ('glow', .80, .60, 460, '#ffb060', .5), ('ridge', '#5a4458', .72, .06, 1, 5), ('ridge', '#2a2030', .86, .06, 1, 8), ('set', {})]),
++    mix=[('cast', {}), ('monster', {})], paint=dict(free=.42), finish=dict(brush=.3)),
++mi=dict(size='spell',
++    who=[dict(slug='vargrim', clip='attack', t=.98, face=-64, tilt=(0, 0)), dict(slug='vargrim', clip='attack', t=.42, face=62, stand=(-1.75, -.25), fit=2.7)],
++    cam=dict(el=0, lens=26, fill=.70, over=.80, roll=8, at=(.58, .41), nearest=.3),
++    sun=dict(key=(.5, .5, .6), rim=(.8, .3, -.5), rim2=(-.8, .3, -.5)), lamp=[(.62, .45, .9)],
++    light=dict(key=('#ffd0f4', 1.0), rim=('#ffb0ec', 1.3), rim2=('#ffffff', .6), lamp0=('#ff60d0', .5), fill=.40, tint='#ff5ccc', tintk=.62, who={1: dict(gain=.85, tint='#7a94c8', tintk=.45, fill=.26, rim=('#ff70d8', 1.4), key=('#ff9ae0', .8))}),
++    set=[['mirror', dict(at=(.76, .43, 1.18), r=.37, face=(-46, 0), glow=.9, glass='#ff8ae0', w=.10, frame_='#8a6a3a', front=True)], ['column', dict(g=(-1.3, 3.0), r=.16, high=4, color='#5a6088')], ['column', dict(g=(-.2, 4.2), r=.16, high=4, color='#4a5078')], ['ground', dict(z=0, amp=0, wide=16, color='#2a3054')]],
++    world=dict(words='dark deserted palace hall at night, rows of tall stone columns, polished marble floor with magenta reflections, cold moonlight', free=.54, setfree=.5, seed=1,
++        plan=[('sky', ['#0a0c20', '#161a38', '#20244a', '#161830', '#0a0a16'])]),
++    mix=[('cast', {}), ('monster', {}), ('shards', dict(n=54, x=.42, y=.52, r0=140, r1=520, color='#ff9ae6', seed=2, size=22, free=.1))],
++    paint=dict(free=.42), finish=dict(brush=.3)),
++sm=dict(size='spell',
++    who=dict(slug='bastigon', clip='attack', t=0, face=38, tilt=(0, 0)), cam=dict(el=9, lens=24, fill=.62, over=.90, roll=-8, at=(.53, .60), nearest=.2), bump=.25,
++    sun=dict(key=(-.35, .8, .35), rim=(-.6, .5, -.5), rim2=(.8, .3, -.5)), lamp=[(.40, .36, .9)],
++    light=dict(key=('#e6ecff', 1.0), rim=('#ffffff', 1.3), rim2=('#8a9cd0', .6), lamp0=('#dfe8ff', .8), fill=.30),
++    set=[['ground', dict(z=0, amp=.03, wide=14, color='#a8aec4', cell=.6)], ['slabs', dict(g=(0, 0), r=.95, n=16, color='#8a90a8')]],
++    world=dict(words='pale dust plain of a dead moon at night with craters, dust thrown up in a wide wall, black starry sky, blue planet on the horizon', free=.55, setfree=.5, seed=1,
++        plan=[('sky', ['#060814', '#0e1430', '#263058', '#5a6a94']), ('ridge', '#4a5678', .50, .08, 1, 4), ('set', {})]),
++    mix=[('cast', {}), ('monster', {}), ('fire', dict(path=[(-.02, -.08), (.18, .16), (.40, .43)], width=[96, 70, 34], table=((0, '#000000'), (.2, '#1c2a6a'), (.42, '#5a7cff'), (.66, '#b8ccff'), (.85, '#ffffff'), (1, '#ffffff')), rough=.7, tail=1.04, free=.12)), ('glow', .40, .43, 260, '#ffffff', 1.0), ('rays', dict(x=.40, y=.43, color='#e6eeff', k=1.0, long=380, n=16, sharp=3))],
++    paint=dict(free=.42), finish=dict(brush=.3)),
++tr=dict(
++    who=dict(slug='trileon', clip='attack', t=.70, face=-50), cam=dict(el=-11, lens=22, fill=.84, over=.98, roll=12, at=(.50, .495), nearest=.2),
++    sun=dict(key=(-.45, .50, .74), rim=(.8, .4, -.45), rim2=(-.8, .3, -.5)), lamp=[], bump=.3,
++    own=[('heal', dict(x=.194, y=.172, rx=.018, ry=.018)), ('heal', dict(x=.234, y=.176, rx=.018, ry=.018))],
++    light=dict(key=('#fff0d4', 1.05), rim=('#ffd08a', 1.2), rim2=('#9cc8ff', .7), fill=.36, cast=(.6, .007)),
++    set=[['ground', dict(z=0, amp=.004, wide=3, color='#d8ccb8')], ['slabs', dict(g=(.62, .35), r=.34, n=11, color='#d8ccb8')], ['column', dict(g=(-1.4, 1.6), r=.15, high=3.4, lintel=(-.2, 2.4))], ['column', dict(g=(-.2, 2.4), r=.15, high=3.4)], ['column', dict(g=(1.6, 2.2), r=.15, high=3.4, broken=.55)]],
++    world=dict(words='white marble temple with tall columns on a cliff above a deep blue sea, bright summer sky with great white clouds, warm evening sun, cracked marble floor', free=.60, setfree=.5, seed=1,
++        plan=[('sky', ['#1e5ab0', '#4a94d8', '#a8d4ec', '#2a78b8', '#c8b8a0', '#a89880']), ('clouds', '#ffffff', .7, 300, .05, .5), ('set', {})]),
++    mix=[('cast', {}), ('monster', {})], paint=dict(free=.42), finish=dict(brush=.3)),
++wf=dict(size='wide',
++    who=dict(slug='megalorn', clip='attack', t=.47, face=-52, tilt=(0, 14)), cam=dict(el=-12, lens=26, fill=1.02, over=.72, roll=0, at=(.68, .58), nearest=.3),
++    sun=dict(key=(-.35, .9, .25), rim=(-.5, .75, -.45), rim2=(.8, .3, -.5)), lamp=[dict(bone='jaw', off=(0, .1, 0), reach=.4)],
++    light=dict(key=('#c8ecff', 1.0), rim=('#d8f4ff', 1.1), rim2=('#3a9cff', .6), lamp0=('#58d0ff', .6), fill=.34, fillc='#3a98c0', haze=.3, hazec='#14506c'),
++    world=dict(words='underwater view up to the bright moonlit surface of the sea, blue green light shafts, dark rocks, deep calm water', free=.56, seed=1,
++        plan=[('sky', ['#7ad0e4', '#2a88a8', '#145a7a', '#0c3a56', '#082438', '#04121e']), ('spot', .46, -.05, 700, 330, '#d8fbff', .8), ('shape', dict(soft=2, free=.3, parts=[('#0a2030', [(.270, .098), (.285, .082), (.310, .067), (.340, .057), (.370, .053), (.400, .054), (.430, .060), (.460, .072), (.488, .090), (.460, .106), (.430, .116), (.400, .121), (.370, .122), (.340, .120), (.310, .115), (.285, .107)]), ('#04121c', [(.285, .096), (.37, .086), (.478, .090), (.37, .096)])])), ('rays', .46, -.12, '#8ae0f4', .6, 12, 900, (40, 140))]),
++    mix=[('cast', {}), ('monster', {})], paint=dict(free=.34), finish=dict(brush=.3)),
++)
+diff --git a/blender/scene/shots/fish.py b/blender/scene/shots/fish.py
+new file mode 100644
+index 0000000..71eddf8
+--- /dev/null
++++ b/blender/scene/shots/fish.py
+@@ -0,0 +1,21 @@
++"""Fish: deep blue and steel, white water, the light of the deep in the throat, a moon or a flash above."""
++SHOTS = dict(
++megalorn=dict(                                                                          # the whirlpool that wanders: he comes out of its middle, a ship tips over the rim
++    who=dict(slug='megalorn', clip='summon', t=.42, face=28, tilt=(10, 0)), cam=dict(el=20, lens=18, fill=1.0, over=1.1, roll=-28, at=(.45, .485), nearest=.2),
++    sun=dict(key=(-.55, .75, .35), rim=(.8, .45, -.4), rim2=(-.8, -.1, -.6)), lamp=[dict(bone='jaw', off=(0, .1, .0), reach=.4)],
++    light=dict(key=('#dfeeff', .95), rim=('#a8d4ff', 1.2), rim2=('#3f8cff', .7), lamp0=('#58d0ff', .6), fill=.26),
++    set=[['whirl', dict(at=(.45, .86, 1.25), r=.42, deep=1.6)]],
++    world=dict(words='giant whirlpool in a stormy sea at night seen from above, spiral arms of white foam, deep dark blue water walls, black storm clouds, a flash of lightning on the horizon, spray', free=.62, seed=1,
++        plan=[('sky', ['#0c1424', '#1c2c44', '#45607c', '#1c3a52', '#0f2a40', '#0a1c30']), ('set', {}), ('spot', .42, .82, 200, 160, '#2fb8e8', .5)]),
++    mix=[('boat', dict(x=.865, y=.545, size=92, lean=26, sail='#8f9aa4')), ('monster', {}), ('spray', dict(x=.40, y=1.02, wide=380, high=150, color='#b9d0dc', dark='#2f5468', lean=-14, fan=110, seed=4, drops=260, k=.85, free=.62))],
++    repair=[('mend', dict(x=.838, y=.198, rx=.022, ry=.022))], paint=dict(free=.42), finish=dict(brush=.3)),
++wide_fish=dict(size='wide',                                                             # the bay at night, cut by the water: a small lantern boat above, below he comes up from the dark; the left third stays calm
++    who=dict(slug='megalorn', clip='summon', t=.42, face=26, tilt=(6, 0)), cam=dict(el=8, lens=22, fill=.79, over=.70, roll=-34, at=(.745, .665), nearest=.3),
++    sun=dict(key=(-.55, .82, .15), rim=(-.4, .8, -.5), rim2=(.8, .3, -.5)), lamp=[dict(bone='jaw', off=(0, .1, 0), reach=.4)],
++    light=dict(key=('#9fd0f0', .60), rim=('#bfe4ff', 1.0), rim2=('#2a80ff', .6), lamp0=('#58d0ff', .9), fill=.20, fillc='#3a88b8', haze=.5, hazec='#0a2c44'),
++    world=dict(words='underwater photo of the deep dark ocean at night, blue light shafts falling from the water surface near the top edge, rippled surface seen from below, moonlit sky above it, dark rocks far below, empty calm water', free=.56, seed=1,
++        plan=[('sky', ['#0c1830', '#1c3454', '#26486a', '#1c6486', '#0f4460', '#0a2c44', '#061a2a', '#030c14']), ('disc', .20, .09, 30, '#f4f6ff', '#ffffff', 3), ('glow', .20, .09, 260, '#8ab4e0', .5), ('poly', '#9fd4ea', [(0, .236), (.10, .228), (.22, .240), (.36, .230), (.50, .241), (.64, .231), (.78, .240), (.90, .230), (1, .238), (1, .252), (.88, .246), (.76, .256), (.62, .246), (.50, .257), (.36, .246), (.22, .256), (.10, .244), (0, .252)], 2),
++              ('rays', .20, -.12, '#4ab0dc', .55, 12, 900, (40, 110)), ('rays', .80, .10, '#4ab0dc', .45, 9, 700, (55, 125)), ('ridge', '#04101a', 1.0, .16, 1, 5, 6)]),
++    mix=[('monster', dict(sink=(.72, 1.04, '#051a2a', .9))), ('bubbles', dict(n=26, x=.84, y=.52, rx=170, ry=190, size=4))],
++    repair=[('shade', dict(x=.12, y=.62, rx=800, ry=540, k=.62, color='#10283a')), ('boat', dict(x=.845, y=.226, size=66, lean=-4, sails=True, sail='#5a6a7c'))], paint=dict(free=.34), finish=dict(brush=.3)),
++)
+diff --git a/blender/scene/shots/hero.py b/blender/scene/shots/hero.py
+new file mode 100644
+index 0000000..517c92d
+--- /dev/null
++++ b/blender/scene/shots/hero.py
+@@ -0,0 +1,11 @@
++"""Heroes: violet and magenta armour, night, thunder, stone."""
++SHOTS = dict(
++lancerin=dict(                                                                          # thunder over the cathedral: he comes down with the lightning, the point first
++    who=dict(slug='lancerin', clip='attack', t=1.13, face=-30, tilt=(40, 0)), cam=dict(el=-20, lens=18, fill=.95, over=1.1, roll=-20, at=(.51, .49), nearest=.2),
++    sun=dict(key=(-.6, .5, .55), rim=(.75, .5, -.45), rim2=(-.8, .3, -.5)), lamp=[(.80, .10, 1.4)],
++    light=dict(key=('#e6e0ff', .9), rim=('#f0ecff', 1.5), rim2=('#ff4fc0', .9), lamp0=('#cfd8ff', .5), fill=.26),
++    set=[['spire', dict(at=(.12, .98, 1.6), r=.05, high=.34)], ['spire', dict(at=(.30, 1.0, 2.6), r=.05, high=.24)], ['spire', dict(at=(.90, 1.0, 2.2), r=.05, high=.30)]],
++    world=dict(words='gothic cathedral roofs and stone spires at night far below towering thunder clouds, one great white lightning bolt, violet and dark blue storm sky, rain', free=.62, seed=1,
++        plan=[('sky', ['#141026', '#2a2048', '#4a3a78', '#33305c', '#1a1a34', '#0e0e1e']), ('clouds', '#6a5c9c', .7, 260, 0, .6), ('spot', .80, .10, 420, 420, '#cfc6ff', .8), ('bolt', [(.86, 0), (.74, .22), (.80, .40), (.60, .62), (.66, .84)], 13, '#b8a8ff', '#ffffff'), ('set', {}), ('ridge', '#141428', .92, .08, 2, 3)]),
++    mix=[('glow', dict(x=.82, y=.10, r=420, color='#c8c0ff', k=.55)), ('monster', {})], paint=dict(free=.42), finish=dict(brush=.3)),
++)
+diff --git a/blender/scene/shots/kitchen.py b/blender/scene/shots/kitchen.py
+new file mode 100644
+index 0000000..4263c7f
+--- /dev/null
++++ b/blender/scene/shots/kitchen.py
+@@ -0,0 +1,13 @@
++"""Kitchen: the food itself is the hero; late sun from a window, warm wood, steam."""
++SHOTS = dict(
++cheeseburger=dict(                                                                      # the slice has just been laid on, the bun comes down, late sun from the right
++    who=dict(slug='cheeseburger', clip='summon', t=0, face=-40), cam=dict(el=6, lens=26, fill=.86, over=.99, roll=-7, at=(.5, .465), nearest=.4),
++    sun=dict(key=(.75, .55, .30), rim=(-.6, .5, -.6), rim2=(.7, .3, -.6)), lamp=[],
++    light=dict(key=('#ffd8a0', 1.05), rim=('#ff9a50', .7), rim2=('#fff0c8', 1.0), fill=.30, hue=.4),
++    set=[['ground', dict(z=0, amp=0, wide=9, color='#6a3a20')]],
++    world=dict(words='rustic kitchen in late golden sun, big window with panes on the right, copper pots hanging in the dark on the left, worn oak table with grain, steam in warm light rays, painted background', free=.62, seed=2,
++        plan=[('slope', ['#1c1210', '#3a2018', '#7a4020', '#ffb050'], 70), ('poly', '#ffd890', [(.72, .06), (1.05, .02), (1.05, .60), (.74, .56)], 14), ('poly', '#5a3018', [(.88, .0), (.905, .0), (.905, .6), (.88, .6)], 4), ('poly', '#5a3018', [(.72, .27), (1.05, .25), (1.05, .275), (.72, .295)], 4), ('spot', .16, .13, 90, 70, '#a8542a', .9, .5), ('spot', .36, .10, 70, 60, '#8a4422', .9, .5), ('set', {}), ('spot', .5, .86, 420, 90, '#c06a2c', .6)]),
++    mix=[('rays', dict(x=1.05, y=.05, color='#ffcf80', k=.4, long=900)), ('monster', {}), ('smoke', dict(x=.36, y=.20, rx=260, ry=300, color='#ffe6c0', k=.22, cell=150, seed=3))],
++    bump=.3, repair=[('shade', dict(x=.44, y=.876, rx=430, ry=62, k=.85, soft=1.3, color='#2a0e06')), ('smoke', dict(x=.30, y=.16, rx=230, ry=330, color='#ffe2b8', k=.42, cell=190, seed=5, stretch=(.6, 1.6)))],
++    paint=dict(free=.40), finish=dict(brush=.25)),
++)
+diff --git a/blender/scene/shots/myth.py b/blender/scene/shots/myth.py
+new file mode 100644
+index 0000000..f08e796
+--- /dev/null
++++ b/blender/scene/shots/myth.py
+@@ -0,0 +1,11 @@
++"""Myth: marble, bronze and liquid gold; furnace light against blue night."""
++SHOTS = dict(
++trileon=dict(                                                                           # he bursts out of the goldsmith's door into the night alley
++    who=dict(slug='trileon', clip='attack', t=.76, face=60), cam=dict(el=-14, lens=20, fill=.96, over=.975, roll=-34, at=(.505, .46), nearest=.2),
++    sun=dict(key=(-.30, .72, .60), rim=(.8, .35, -.45), rim2=(-.8, .4, -.5)), lamp=[(.72, .30, 1.7)],
++    light=dict(key=('#d6e0ff', .66), rim=('#ffa040', 1.7), rim2=('#7aa8ff', .8), lamp0=('#ff9a3a', .6), fill=.17),
++    set=[['ground', dict(v=.90, d=1.0, amp=.012, wide=5, color='#3a3c4c', cell=.2)], ['block', dict(at=(-.12, .40, 2.6), size=(.9, .3, 2.4), color='#4a4e66', turn=18)], ['block', dict(at=(1.22, .40, 2.0), size=(.6, .3, 3.0), color='#4a4038', turn=-18)]],
++    world=dict(words='narrow old town alley at night, wet cobblestones, a wide open workshop door with glowing furnace fire inside, golden sparks and smoke, cold blue moonlight on the stone walls, hanging sign', free=.70, seed=5,
++        plan=[('sky', ['#141a34', '#1c2444', '#20243e', '#1a1c30', '#14141f']), ('set', {}), ('poly', '#ff9a34', [(.46, .10), (.94, .14), (.94, .84), (.46, .80)], 8), ('spot', .70, .45, 320, 420, '#ffd070', .8), ('glow', .70, .5, 600, '#ff7a20', .5), ('spot', .16, .30, 300, 420, '#4a5c96', .7)]),
++    bump=.25, mix=[('shade', dict(x=.36, y=.90, rx=430, ry=60, k=.8, color='#0c0810')), ('monster', {}), ('smoke', dict(x=.22, y=.87, rx=330, ry=90, color='#6a5a60', k=.6, cell=110, seed=2, light='#e0a878')), ('sparks', dict(n=46, x=.68, y=.70, rx=300, ry=380, color='#ffb050', core='#ffc878', size=1.3, trail=4, free=0))], paint=dict(free=.42), finish=dict(brush=.3)),
++)
+diff --git a/blender/scene/shots/spells.py b/blender/scene/shots/spells.py
+new file mode 100644
+index 0000000..7fe0cc0
+--- /dev/null
++++ b/blender/scene/shots/spells.py
+@@ -0,0 +1,28 @@
++"""Spells that every deck can play: one deed, one light, one accent."""
++SHOTS = dict(
++smite=dict(size='spell',                                                                # a white star goes right through the turret of the great tank and out below
++    who=dict(slug='bastigon', clip='attack', t=.6, face=-44, tilt=(-6, -10), bend={'gun': (28, 0, 0), 'turret': dict(by=(0, 0, .10), turn=(0, -10, 0))}), cam=dict(el=20, lens=24, fill=.98, over=.98, roll=12, at=(.48, .565), nearest=.2), bump=.25,
++    sun=dict(key=(.55, .75, .05), rim=(.7, .5, -.5), rim2=(-.7, .3, -.6)), lamp=[(.64, .42, .75)],
++    light=dict(key=('#dfe8ff', .95), rim=('#ffffff', 1.4), rim2=('#66749c', .3), lamp0=('#ffffff', 1.0), fill=.17),
++    set=[['ground', dict(z=0, amp=.05, wide=14, color='#4c5470', cell=.5)]],
++    world=dict(words='grey dust desert of a dead moon at night, pale cratered ground with long black shadows, dust clouds, low hills on the horizon, black starry sky, one blinding white light from the upper right', free=.55, seed=1,
++        plan=[('sky', ['#04060e', '#080c1a', '#101630', '#1c2442']), ('ridge', '#1a2038', .40, .10, 1, 4), ('set', {}), ('shade', .1, .9, 700, 420, dict(k=.6, color='#101430')), ('glow', 1.0, .02, 620, '#cfdcff', .8)]),
++    mix=[('monster', {}), ('fire', dict(path=[(.445, .855), (.405, .95), (.36, 1.06)], width=[20, 34, 52], table=((0, '#000000'), (.2, '#1c2a5a'), (.42, '#5a7cdc'), (.66, '#b8ccff'), (.85, '#ffffff'), (1, '#ffffff')), rough=.6, tail=1.04, free=.1)), ('glow', .445, .86, 120, '#dfe8ff', .9),
++         ('cracks', dict(pts=[(.625, .48), (.575, .61), (.505, .73), (.445, .86)], width=7, color='#7a9cff', core='#ffffff', forks=7, seed=5, rough=.16, free=.05, glow=.8)),
++         ('fire', dict(path=[(1.08, -.08), (.86, .18), (.62, .48)], width=[84, 58, 24], table=((0, '#000000'), (.2, '#1c2a6a'), (.42, '#5a7cff'), (.66, '#b8ccff'), (.85, '#ffffff'), (1, '#ffffff')), rough=.7, tail=1.04, free=.12)),
++         ('rays', dict(x=.625, y=.47, color='#e6eeff', k=1.0, long=330, n=16, sharp=3)), ('glow', .625, .47, 210, '#ffffff', 1.0), ('stones', dict(n=44, x=.63, y=.47, r=520, towards=(-.3, -1), color='#1c2a26', light='#dfe8ff', size=13, spread=1.5, free=.1)),
++         ('smoke', dict(x=.55, y=1.0, rx=760, ry=150, color='#7a84a4', k=.8, cell=150, seed=2, light='#c8d4f4', free=.5))],
++    paint=dict(free=.42), finish=dict(brush=.3)),
++mirror=dict(size='spell',                                                               # his own image leaps out of the glass at him and bites first, splinters fly
++    who=[dict(slug='vargrim', clip='attack', t=.85, face=-28, tilt=(6, 0)), dict(slug='vargrim', clip='attack', t=.49, face=146, on=(.27, .815, .66), fit=1.55)],
++    cam=dict(el=4, lens=22, fill=.86, over=.95, roll=0, at=(.57, .42), nearest=.3),
++    sun=dict(key=(-.3, .55, .75), rim=(.6, .6, -.6), rim2=(-.8, .2, -.5)), lamp=[(.66, .40, 1.5)],
++    light=dict(key=('#ffd0f4', .9), rim=('#ff5ad0', 1.5), rim2=('#ffffff', .9), lamp0=('#ff50c8', .7), fill=.26, tint='#ff86dc', tintk=.22, who={1: dict(gain=.62, fill=.18, tint=None, rim=('#ff7ae0', 2.2))}),
++    set=[['pillar', dict(at=(.06, .6, 2.4), r=.075, high=1.6, color='#5a5070')], ['pillar', dict(at=(.28, .6, 3.6), r=.075, high=1.6, color='#453e5c')], ['ground', dict(v=.965, d=1.35, amp=0, wide=16, color='#3a3050')], ['mirror', dict(at=(.62, .40, 1.55), r=.38, face=(-18, 0), glow=.16, glass='#432052', w=.12)]],
++    world=dict(words='dark deserted palace hall at night, rows of tall stone columns, polished marble floor with magenta reflections, a great round mirror in a heavy golden frame, cracked glowing glass, cold moonlight through a high window', free=.54, setfree=.5, seed=1,
++        plan=[('sky', ['#0a0a1a', '#121228', '#1a1734', '#120f22', '#08070f']), ('set', {}), ('poly', '#6a80c0', [(.135, .06), (.185, .05), (.185, .40), (.135, .42)], 4), ('spot', .60, .97, 420, 80, '#c040a8', .8), ('spot', .62, .38, 330, 330, '#e060cc', .75), ('glow', .62, .42, 520, '#8a2080', .25)]),
++    mix=[('shade', dict(x=.02, y=.45, rx=420, ry=900, k=.6, color='#141026')), ('spot', .63, .37, 330, 330, '#e858c4', .62, 1.2), ('glow', .63, .37, 250, '#ff9ce6', .5),
++         ('cracks', dict(pts=[(.56, .40), (.42, .22), (.36, .16)], width=4, color='#ff9ae6', core='#fff0fc', forks=5, seed=2, free=.12, glow=.3)), ('cracks', dict(pts=[(.72, .30), (.86, .12), (.92, .08)], width=4, color='#ff9ae6', core='#fff0fc', forks=5, seed=4, free=.12, glow=.3)), ('cracks', dict(pts=[(.80, .50), (.98, .58)], width=4, color='#ff9ae6', core='#fff0fc', forks=4, seed=6, free=.12, glow=.3)), ('cracks', dict(pts=[(.70, .62), (.76, .78)], width=4, color='#ff9ae6', core='#fff0fc', forks=4, seed=8, free=.12, glow=.3)),
++         ('monster', {}), ('shards', dict(n=54, x=.42, y=.52, r0=140, r1=520, color='#ff9ae6', seed=2, size=17, free=.1))],
++    paint=dict(free=.42), finish=dict(brush=.3)),
++)
+diff --git a/blender/scene/shots/tech.py b/blender/scene/shots/tech.py
+new file mode 100644
+index 0000000..769a1c7
+--- /dev/null
++++ b/blender/scene/shots/tech.py
+@@ -0,0 +1,12 @@
++"""Machines: graphite and cyan light, one sunset or one star behind."""
++SHOTS = dict(
++fluxara=dict(                                                                           # the manta glides out of the sunset over a sea of fog; the domes on the hills are as small as beads
++    who=dict(slug='fluxara', clip='idle', t=.5, face=-20), cam=dict(el=62, lens=22, fill=1.0, over=1.03, roll=-35, at=(.50, .43), nearest=.2),
++    sun=dict(key=(.55, .70, .45), rim=(.75, .45, -.5), rim2=(-.8, .1, -.5)), lamp=[],
++    light=dict(key=('#f6eeff', .86), rim=('#ff8a3c', 1.9), rim2=('#5ad8ff', .6), fill=.24),
++    world=dict(words='sea of pale pink fog between dark hills at sunset seen from high above, small white observatory domes and thin radio masts on the hilltops, low orange sun in the upper right, blue shade, deep valley', free=.60, seed=4,
++        plan=[('slope', ['#20263c', '#3c4060', '#6a5a70', '#b07a70', '#ffb070'], 140), ('ridge', '#7a5c70', .40, .10, 1, 3, 6), ('clouds', '#d8a696', .6, 240, .34, .58, 3), ('ridge', '#4a4058', .62, .13, 1, 5, 5), ('clouds', '#c89a9c', .6, 200, .56, .80, 5), ('ridge', '#24243a', .90, .17, 1, 8, 4), ('glow', .98, .06, 520, '#ff9a48', .9)]),
++    mix=[('shade', dict(x=.44, y=.74, rx=460, ry=120, k=.45, color='#2a2440')), ('monster', {})],
++    repair=[('mend', dict(x=.625, y=.712, rx=.125, ry=.095)), ('shape', dict(soft=.6, parts=[('#6c6078', [(0.181, 0.738), (0.1803, 0.734), (0.1784, 0.7301), (0.1753, 0.7267), (0.1712, 0.7238), (0.1663, 0.7216), (0.1608, 0.7203), (0.155, 0.7198), (0.1492, 0.7203), (0.1437, 0.7216), (0.1388, 0.7238), (0.1347, 0.7267), (0.1316, 0.7301), (0.1297, 0.734), (0.129, 0.738)]), ('#e8a888', [(0.181, 0.738), (0.1803, 0.734), (0.1784, 0.7301), (0.1753, 0.7267), (0.1712, 0.7238), (0.1663, 0.7216), (0.1608, 0.7203), (0.165, 0.738)]), ('#5a4e68', [(0.251, 0.757), (0.2506, 0.7545), (0.2494, 0.7521), (0.2475, 0.75), (0.245, 0.7482), (0.2419, 0.7469), (0.2386, 0.7461), (0.235, 0.7458), (0.2314, 0.7461), (0.2281, 0.7469), (0.225, 0.7482), (0.2225, 0.75), (0.2206, 0.7521), (0.2194, 0.7545), (0.219, 0.757)]), ('#1c1a2c', [(.8255, .566), (.8275, .497), (.8285, .497), (.8305, .566)])])), ('dots', dict(L=[(.828, .496), (.155, .7345)], color='#ff6a3a', r=2.2))],   # two domes and a mast with its lamp
++    paint=dict(free=.42), finish=dict(brush=.3)),
++)
+diff --git a/blender/scene/shots/try2.py b/blender/scene/shots/try2.py
+new file mode 100644
+index 0000000..fe0121d
+--- /dev/null
++++ b/blender/scene/shots/try2.py
+@@ -0,0 +1,46 @@
++SHOTS = dict(
++cb=dict(
++    who=dict(slug='cheeseburger', clip='attack', t=0, face=-38, bend={'cheese3_2': dict(by=(0, 0, -.18)), 'cheese3_1': dict(by=(0, 0, -.06))}), cam=dict(el=9, lens=30, fill=.72, over=.97, roll=0, at=(.5, .54), nearest=.4), bump=.35,
++    sun=dict(key=(.72, .60, .32), rim=(-.6, .5, -.6), rim2=(.7, .4, -.55)), lamp=[],
++    light=dict(key=('#ffdca4', 1.1), rim=('#ff9a50', .6), rim2=('#fff0c8', 1.1), fill=.34, hue=.4, hand=.35),
++    set=[['ground', dict(z=-.10, amp=0, wide=12, color='#4a2a18')], ['board', dict(r=.86, high=.10, color='#c08a50', grip=-35)], ['crumbs', dict(r=.86, n=34, size=.012, inner=.84, color='#e0b060')]],
++    world=dict(words='rustic kitchen in late golden sun, big window with panes on the right, copper pots hanging in the dark on the left, round wooden board on an old oak table, steam in warm light rays', free=.60, setfree=.4, seed=2,
++        plan=[('slope', ['#1c1210', '#3a2018', '#7a4020', '#ffb050'], 70), ('poly', '#ffd890', [(.70, .06), (1.05, .02), (1.05, .52), (.72, .50)], 14), ('poly', '#5a3018', [(.86, .0), (.885, .0), (.885, .52), (.86, .52)], 4), ('poly', '#5a3018', [(.70, .25), (1.05, .23), (1.05, .255), (.70, .275)], 4), ('spot', .16, .13, 90, 70, '#a8542a', .9, .5), ('spot', .36, .10, 70, 60, '#8a4422', .9, .5), ('set', {})]),
++    mix=[('cast', {}), ('rays', dict(x=1.05, y=.05, color='#ffcf80', k=.35, long=900)), ('monster', {}), ('smoke', dict(x=.40, y=.16, rx=250, ry=300, color='#ffe6c0', k=.30, cell=170, seed=3, stretch=(.6, 1.6)))],
++    paint=dict(free=.40), finish=dict(brush=.25)),
++ci=dict(
++    who=dict(slug='cindermaw', clip='attack', t=.33, face=6), cam=dict(el=-9, lens=20, fill=.84, over=1.08, roll=-10, at=(.48, .46), nearest=.2),
++    sun=dict(key=(-.55, .65, .5), rim=(.6, -.6, -.4), rim2=(-.8, .4, -.5)), lamp=[(.45, 1.10, 1.3)],
++    light=dict(key=('#ffe0c8', .95), rim=('#ff8a30', 1.2), rim2=('#8ab0ff', .8), lamp0=('#ff7a20', .5), fill=.28),
++    set=[['ground', dict(z=0, amp=.035, wide=1.15, color='#3c3c4a', cell=.22)]],
++    world=dict(words='rim of a volcano crater at night, blue black basalt rock, wide lake of glowing lava behind the rim, high blue grey smoke clouds lit orange from below, distant dark crater wall, embers', free=.62, setfree=.45, seed=2,
++        plan=[('sky', ['#1c2a48', '#34425e', '#5a5468', '#b0603c', '#ffa040', '#ff8020']), ('clouds', '#8a7484', .7, 260, .0, .55), ('ridge', '#262a3c', .56, .20, 1, 4), ('spot', .5, .66, 700, 130, '#ffb040', .95), ('set', {})]),
++    mix=[('cast', {}), ('monster', {}), ('sparks', dict(n=46, x=.5, y=.7, rx=700, ry=700, color='#ff7a2c', size=1.3))], paint=dict(free=.42), finish=dict(brush=.3)),
++cu=dict(
++    who=dict(slug='cuculore', clip='attack', t=1.25, face=16, bend={'head': dict(by=(-.12, .50, .06), turn=(-14, 0, 0)), 'beak': (20, 0, 0)}),
++    cam=dict(el=14, lens=23, fill=1.18, over=1.22, roll=-20, at=(.475, .47), nearest=.14),
++    sun=dict(key=(.45, .75, .45), rim=(-.7, .4, -.55), rim2=(.8, .1, -.5)), lamp=[],
++    own=[('tint', dict(x=.70, y=.60, rx=.34, ry=.30, like='#cf8262', color='#6e3c22', near=.32, soft=.05))],
++    light=dict(key=('#ffe8cc', 1.0), rim=('#ffd08a', 1.0), rim2=('#8fb4ff', .8), fill=.34),
++    set=[['roofs', dict(v=.80, d=(3, 12), n=260, seed=2, size=.040, color='#7a8cc0', wall='#2a3460', u=(-.3, 1.3))]],
++    world=dict(words='snow covered old town in a mountain valley at blue dusk seen from high above, steep white roofs with golden lit windows, church tower, narrow streets, pink evening sky behind snowy mountains', free=.62, seed=5,
++        plan=[('sky', ['#5a78c0', '#a8a0d0', '#f0b8a8', '#6a78b0', '#3a4a88', '#26305c']), ('ridge', '#8a90c4', .46, .16, 1, 4), ('ridge', '#5a68a4', .54, .10, 1, 7), ('set', {})]),
++    mix=[('monster', {}), ('sparks', dict(n=110, x=.5, y=.5, rx=800, ry=1000, color='#cfe0ff', core='#ffffff', size=1.2, trail=1, towards=(-.3, 1), k=.6))],
++    paint=dict(free=.42), finish=dict(brush=.3)),
++me=dict(
++    who=dict(slug='megalorn', clip='summon', t=.42, face=28, tilt=(10, 0), bend={'pec1.R': (0, 0, -50)}), cam=dict(el=20, lens=20, fill=.92, over=1.05, roll=-24, at=(.46, .46), nearest=.2),
++    sun=dict(key=(-.55, .75, .35), rim=(.8, .45, -.4), rim2=(-.8, -.1, -.6)), lamp=[dict(bone='jaw', off=(0, .1, .0), reach=.4)],
++    light=dict(key=('#eef6ff', 1.05), rim=('#c8e6ff', 1.2), rim2=('#3f8cff', .7), lamp0=('#58d0ff', .5), fill=.34),
++    set=[['whirl', dict(at=(.45, .86, 1.25), r=.42, deep=1.6)], ['ship', dict(at=(.86, .56), size=.13, heading=60, lean=16, sail='#e8e0cc', color='#3a2a20')]],
++    world=dict(words='giant whirlpool in a stormy sea seen from above, spiral arms of white foam, deep teal water walls, dark storm clouds with a break of pale light on the horizon, spray', free=.60, setfree=.6, seed=1,
++        plan=[('sky', ['#2a3c50', '#5a7a90', '#c8dce0', '#2a5a72', '#174a60', '#0e3448']), ('set', dict(soft=1.6)), ('spot', .42, .82, 200, 160, '#2fb8e8', .5)]),
++    mix=[('monster', {}), ('spray', dict(x=.40, y=1.0, wide=460, high=230, color='#e8f4f8', dark='#5a8ca4', lean=-10, fan=110, seed=4, drops=500, k=.9, free=.5))], paint=dict(free=.42), finish=dict(brush=.3)),
++la=dict(
++    who=dict(slug='lancerin', clip='attack', t=1.13, face=-30, tilt=(40, 0), bend={'foot': (45, 0, 0)}), cam=dict(el=-20, lens=18, fill=.95, over=1.1, roll=-20, at=(.51, .49), nearest=.2),
++    sun=dict(key=(-.6, .5, .55), rim=(.75, .5, -.45), rim2=(-.8, .3, -.5)), lamp=[(.80, .10, 1.4)],
++    light=dict(key=('#e6e0ff', .95), rim=('#f0ecff', 1.4), rim2=('#ff4fc0', .9), lamp0=('#cfd8ff', .5), fill=.30),
++    set=[['spire', dict(at=(.12, .98, 1.6), r=.05, high=.34)], ['spire', dict(at=(.30, 1.0, 2.6), r=.05, high=.24)], ['spire', dict(at=(.90, 1.0, 2.2), r=.05, high=.30)]],
++    world=dict(words='gothic cathedral roofs and stone spires at night far below towering thunder clouds, one great white lightning bolt, violet and dark blue storm sky, rain', free=.62, seed=1,
++        plan=[('sky', ['#141026', '#2a2048', '#4a3a78', '#33305c', '#1a1a34', '#0e0e1e']), ('clouds', '#6a5c9c', .7, 260, 0, .6), ('spot', .80, .10, 420, 420, '#cfc6ff', .8), ('bolt', [(.86, 0), (.74, .22), (.80, .40), (.60, .62), (.66, .84)], 13, '#b8a8ff', '#ffffff'), ('set', {}), ('ridge', '#141428', .92, .08, 2, 3)]),
++    mix=[('glow', dict(x=.82, y=.10, r=420, color='#c8c0ff', k=.55)), ('monster', {})], paint=dict(free=.42), finish=dict(brush=.3)),
++)
+diff --git a/blender/scene/stage.py b/blender/scene/stage.py
+new file mode 100644
+index 0000000..bec1962
+--- /dev/null
++++ b/blender/scene/stage.py
+@@ -0,0 +1,224 @@
++"""Step 1, in Blender: our own monsters in a new pose, seen by a daring camera, as passes and not yet as a picture.
++   /opt/blender-venv/bin/python blender/scene/stage.py job.json          (make.py writes the job and calls it)
++Nothing is lit here for good: every lamp is rendered alone on white clay, the own colour, the form and the distance lie beside it.
++light.py puts them together afterwards, so light, line and colour change in seconds without Blender.
++
++A shot (see shots/*.py) has
++who:  one monster or a list, the first is the hero: slug, clip, t (second), face (0 looks at us, 90 to the right), tilt (degrees about the x and the y axis),
++      fit (longest side in this small world, 3), scales=14 (a drawing of scales where the skin comes very near), bend={part of a bone's name: (x, y, z degrees) or dict(turn=, by=(x, y, z) moved, size=)}, on=(u, v, d) the place of a second one on the picture, or stand=(to the right, away) on the ground of the hero
++cam:  el (where the eye stands: -20 from below, 30 from above), lens, roll, at=(u, v) where the middle of the hero (or the bone pin=) stands,
++      fill (how much of the height it takes), over (how much of the width it may take, 1.2 = cut at the sides), nearest (how near the eye may come)
++sun:  key, rim, rim2: where the light comes from as the eye sees it (x right, y up, z towards us)
++lamp: lamps in the picture: [(u, v, d), ...]: fire, a star, a lantern; strength 1 at the middle of the hero
++set:  things of the place from props.py: [name, settings], drawn roughly here and painted over later (shadow=True: it takes light away from the monster)
++(u, v) is a place on the picture from its left and its top, d the distance: 1 = as far as the hero."""
++import json, math, os, sys, time
++JOB = json.load(open(sys.argv[1])); sys.argv = sys.argv[:1]
++HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, '..', '..')); os.chdir(ROOT)
++sys.path[:0] = [os.path.join(ROOT, 'blender'), HERE]
++import bpy
++import numpy as np
++from mathutils import Euler, Matrix, Vector
++import art as kit
++from battle import nodes, soften
++
++BIG = JOB['big']
++INDEX = {q['slug']: q for q in json.load(open('assets/monsters/index.json'))}
++kit.dress = lambda *a, **k: None                      # no finished surfaces: the light is laid on later
++
++
++# ------------------------------------------------------------------ the monsters
++def whole(slug, clip, t, size):
++    """The monster as its maker built it, with every triangle and large paint (make.py big <slug> builds the file)."""
++    with bpy.data.libraries.load(os.path.join(BIG, slug + '.blend')) as (src, dst):
++        dst.objects, dst.actions = src.objects, src.actions
++    root = kit.link(bpy.data.objects.new(slug, None)); body, fx, rig = [], [], None
++    acts = {a.name.split('.')[0].split('_')[0]: a for a in dst.actions if a}
++    for o in dst.objects:
++        if o.type not in ('MESH', 'ARMATURE'): continue
++        kit.link(o)
++        if o.parent is None: o.parent = root
++        if o.type == 'ARMATURE': rig = o
++        elif '_fx' in o.name: fx.append(o); o.visible_shadow = False
++        else: body.append(o)
++    ad = rig.animation_data; ad.action = None
++    for k in list(ad.nla_tracks): ad.nla_tracks.remove(k)
++    a = acts[clip]; f = a.frame_range[0] + t * 30; st = ad.nla_tracks.new().strips.new('pose', 0, a)
++    st.action_frame_start, st.action_frame_end, st.extrapolation = f, f + 1, 'HOLD'
++    if JOB['round']:
++        for o in body: soften(o, 1)
++    root.scale = (size,) * 3; bpy.context.view_layer.update()
++    return dict(root=root, rig=rig, body=body, fx=fx)
++
++
++def bend(h, B):
++    """Turns single bones further than the clip does. {part of the name: (x, y, z) degrees about the bone's own axes, or {'turn': (x, y, z), 'by': (x, y, z) to move it in the world, 'size': k}}"""
++    rig = h['rig']; dg = bpy.context.evaluated_depsgraph_get(); M = {b.name: b.matrix_basis.copy() for b in rig.evaluated_get(dg).pose.bones}
++    for t in list(rig.animation_data.nla_tracks): rig.animation_data.nla_tracks.remove(t)
++    for b in rig.pose.bones: b.matrix_basis = M[b.name]
++    for k, r in B.items():
++        hit = [b for b in rig.pose.bones if b.name == k] or [b for b in rig.pose.bones if k in b.name]
++        if not hit: print('no bone called', k, 'only', [b.name for b in rig.pose.bones])
++        for b in hit:
++            r_ = r if isinstance(r, dict) else dict(turn=r)
++            if 'by' in r_: bpy.context.view_layer.update(); m = rig.matrix_world @ b.matrix; m.translation += Vector(r_['by']); b.matrix = rig.matrix_world.inverted() @ m
++            if 'turn' in r_: b.matrix_basis = b.matrix_basis @ Euler([math.radians(q) for q in r_['turn']]).to_matrix().to_4x4()
++            if 'size' in r_: b.matrix_basis = b.matrix_basis @ Matrix.Scale(r_['size'], 4)
++    bpy.context.view_layer.update()
++
++
++def actor(c, n):
++    s = c.get('size') or c.get('fit', 3.0) / max(INDEX[c['slug']]['size'])
++    if os.path.exists(os.path.join(BIG, c['slug'] + '.blend')): h = whole(c['slug'], c.get('clip', 'attack'), c.get('t', .5), s)
++    else: print('light model of the game for', c['slug']); h = kit.hero(c['slug'], c.get('clip', 'attack'), c.get('t', .5), size=s, fx=True)
++    if c.get('bend'): bend(h, c['bend'])
++    for o in h['fx']: o.hide_render = not c.get('fx')
++    if c.get('hide'):
++        for o in h['body']: o.hide_render = o.hide_render or any(k in o.name for k in c['hide'])
++    r = h['root']; t = c.get('tilt', (0, 0))
++    r.rotation_euler = (Matrix.Rotation(math.radians(t[0]), 3, 'X') @ Matrix.Rotation(math.radians(t[1]), 3, 'Y') @ Matrix.Rotation(math.radians(c.get('face', 20)), 3, 'Z')).to_euler()
++    bpy.context.view_layer.update(); lo, hi = kit.box_of(h); r.location -= (lo + hi) / 2; r.location += Vector(c.get('pos', (0, 0, 0))); bpy.context.view_layer.update()
++    h['s'], h['n'] = s, n; return h
++
++
++HEAD = ('head', 'jaw', 'horn', 'ear', 'beak', 'mask', 'eye', 'muzzle', 'snout', 'crest')
++def head_map(h, words):
++    """Every point knows how much it belongs to the head: the head is never hazed, blurred or covered."""
++    for o in h['body']:
++        gi = {g.index for g in o.vertex_groups if any(x in g.name.lower() for x in words)}; o.data = o.data.copy(); v = np.zeros(len(o.data.vertices), np.float32)
++        for p in o.data.vertices: v[p.index] = min(1, sum(g.weight for g in p.groups if g.group in gi))
++        a = o.data.attributes.new('is_head', 'FLOAT', 'POINT'); a.data.foreach_set('value', v)
++
++
++def points(h, step=5):
++    dg, l = bpy.context.evaluated_depsgraph_get(), []
++    for o in h['body']:
++        if o.hide_render: continue
++        e = o.evaluated_get(dg); co = np.empty(len(e.data.vertices) * 3); e.data.vertices.foreach_get('co', co)
++        l.append(co.reshape(-1, 3)[::step] @ np.array(e.matrix_world.to_3x3()).T + np.array(e.matrix_world.translation))
++    return np.concatenate(l)
++
++
++# ------------------------------------------------------------------ the eye
++class Eye:
++    """The camera, and the way from a place on the picture to a place in the world."""
++    def __init__(s, h, c, ar):
++        s.ar, s.lens = ar, c.get('lens', 28); el, az = math.radians(c.get('el', -8)), math.radians(c.get('az', 0)); k = s.lens / 36
++        s.dir = Vector((math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el))); P = points(h); lo, hi = P.min(0), P.max(0); aim = Vector((lo + hi) / 2); s.R = float(np.linalg.norm(hi - lo)) / 2
++        pin = c.get('pin'); u0, v0 = c.get('at', (.5, .46)); target = Vector(kit.spot_of(h, pin)) if pin else None
++        q = s.dir.to_track_quat('Z', 'Y').to_matrix() @ Matrix.Rotation(math.radians(c.get('roll', 0)), 3, 'Z'); Q = np.array(q); fill, over = c.get('fill', .95), c.get('over', 1.2)
++
++        def look(dist, aim, n=12):
++            for _ in range(n):
++                eye = aim + s.dir * dist; X = (P - np.array(eye)) @ Q; z = np.maximum(-X[:, 2], .02 * s.R); x, y = X[:, 0] / z * k, X[:, 1] / z * k
++                x0, x1, y0, y1 = np.percentile(x, .4), np.percentile(x, 99.6), np.percentile(y, .4), np.percentile(y, 99.6)
++                if pin: w = (np.array(target - eye)) @ Q; mx, my, zz = w[0] / -w[2] * k, w[1] / -w[2] * k, -w[2]
++                else: mx, my, zz = (x0 + x1) / 2, (y0 + y1) / 2, dist
++                aim = aim + q @ Vector(((mx - (u0 - .5) * ar) * zz / k, (my - (.5 - v0)) * zz / k, 0)) * .55
++            return aim, max((y1 - y0) / fill, (x1 - x0) / ar / over), float(np.percentile(-X[:, 2], .1))
++        dist = 9 * s.R; good = None                                           # from far away nearer and nearer, until it is large enough or too near
++        while True:
++            a2, have, near = look(dist, aim)
++            if have >= 1 or near < c.get('nearest', .4) * s.R: break
++            good, aim = dist, a2; dist *= .95
++        dist = good or dist; aim, have, near = look(dist, aim, 40)
++        s.eye, s.q, s.D = aim + s.dir * dist, q, dist
++        o = kit.camera(s.eye, aim, lens=s.lens); o.rotation_euler = q.to_euler(); o.data.clip_start, o.data.clip_end = .02, 4000; s.cam = o; bpy.context.view_layer.update()
++
++    def at(s, u, v, d=1.0): z = d * s.D; k = 36 / s.lens * z; return s.eye + s.q @ Vector(((u - .5) * s.ar * k, (.5 - v) * k, -z))
++    def hit(s, u, v):
++        """the place on the picture (u, v), on whatever lies there already: a ship on the slope of a wave, a tower on a hill"""
++        bpy.context.view_layer.update(); w = (s.at(u, v, 1) - s.eye).normalized(); ok, p, *_ = bpy.context.scene.ray_cast(bpy.context.evaluated_depsgraph_get(), s.eye, w); d = ((p - s.eye) @ (s.q @ Vector((0, 0, -1)))) / s.D if ok else 1.5; return (u, v, d)
++    def tall(s, d=1.0): return d * s.D * 36 / s.lens                          # height of the picture there
++    def way(s, d): return (s.q @ Vector(d)).normalized()                      # a direction as the eye sees it -> in the world
++    def where(s, p): x = s.q.transposed() @ (Vector(p) - s.eye); k = s.lens / 36; return [round(float(q), 4) for q in (x.x / -x.z * k / s.ar + .5, .5 - x.y / -x.z * k, -x.z / s.D)]
++
++
++# ------------------------------------------------------------------ white clay that writes down what it is
++SHINE = dict(metal=(1, .8), gem=(.1, 1), bone=(0, .3), skin=(0, .22), cloth=(0, .04), hair=(0, .3), face=(0, 0), glow=(0, 0), stone=(0, .06), water=(.4, 1), catch=(1, 0))
++def bare(m, layer, bump=.6, scales=0):
++    """layer: 0 hero, 1, 2 other monsters, 3 thing of the place behind, 4 thing in front."""
++    nt, N, L = nodes(m); out = next((n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL' and n.is_active_output), None) or N('ShaderNodeOutputMaterial')
++    p = next((n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'), None); kind = m.name.split(':')[0].split('|')[0].split('.')[0]; src, val, nrm, em = None, (.5, .5, .5, 1), None, None
++    if p:
++        i = p.inputs['Base Color']; src, val = (i.links[0].from_socket if i.is_linked else None), tuple(i.default_value); e = p.inputs['Emission Color']; pw = p.inputs['Emission Strength'].default_value
++        if p.inputs['Normal'].is_linked: nrm = p.inputs['Normal'].links[0].from_socket
++        if pw > 0 and e.is_linked: em = e.links[0].from_socket
++        elif pw > 0 and max(tuple(e.default_value)[:3]) > .02: em = tuple(e.default_value)
++    else:
++        e = next((n for n in nt.nodes if n.type == 'EMISSION'), None)
++        if e: i = e.inputs[0]; src, val = (i.links[0].from_socket if i.is_linked else None), tuple(i.default_value); em = src or val
++    if kind in ('glow', 'fx') and em is None: em = src or val
++    for n in nt.nodes:
++        if n.type == 'NORMAL_MAP': n.inputs['Strength'].default_value = bump
++    d = N('ShaderNodeBsdfDiffuse'); d.inputs[0].default_value = (1, 1, 1, 1); g = N('ShaderNodeNewGeometry')
++    if nrm: L(nrm, d.inputs['Normal'])
++
++    def aov(name, v, color=True):
++        o = N('ShaderNodeOutputAOV'); o.aov_name = name; s = o.inputs['Color' if color else 'Value']
++        if hasattr(v, 'links'): L(v, s)
++        else: s.default_value = v
++
++    def pack(a, b, c):
++        o = N('ShaderNodeCombineColor')
++        for i, v in enumerate((a, b, c)):
++            if hasattr(v, 'links'): L(v, o.inputs[i])
++            else: o.inputs[i].default_value = v
++        return o.outputs[0]
++
++    def cam(v): t = N('ShaderNodeVectorTransform'); t.vector_type, t.convert_from, t.convert_to = 'NORMAL', 'WORLD', 'CAMERA'; L(v, t.inputs[0]); return t.outputs[0]
++    metal, gloss = SHINE.get(kind, (0, .15)); hd = N('ShaderNodeAttribute'); hd.attribute_name = 'is_head'; ao = N('ShaderNodeAmbientOcclusion'); ao.samples = 4; ao.inputs['Distance'].default_value = .5; ob = N('ShaderNodeObjectInfo')
++    aov('col', src or val); aov('emi', em or (0, 0, 0, 1)); aov('nrm', cam(nrm or g.outputs['Normal'])); aov('geo', cam(g.outputs['Normal']))
++    aov('lay', pack(float(layer < 3), float(layer == 4), float(layer in (1, 2)))); aov('tag', pack(metal, gloss, hd.outputs['Fac'])); aov('aux', pack(ao.outputs['AO'], ob.outputs['Random'], (abs(hash(m.name)) % 97) / 97))
++    pos = N('ShaderNodeNewGeometry').outputs['Position']; mp = N('ShaderNodeMapping'); L(pos, mp.inputs['Vector']); mp.inputs['Scale'].default_value = (1.0, .35, .22); mp.inputs['Rotation'].default_value = (.5, .3, .6)           # the hand of a painter: large blotches, strokes along the body, fine grain
++    def cloud(scale, rough, way, warp=.0): n = N('ShaderNodeTexNoise'); n.inputs['Scale'].default_value, n.inputs['Detail'].default_value, n.inputs['Roughness'].default_value, n.inputs['Distortion'].default_value = scale, 4, rough, warp; L(way, n.inputs['Vector']); return n.outputs[0]
++    def cells(): n = N('ShaderNodeTexVoronoi'); n.feature = 'DISTANCE_TO_EDGE'; n.inputs['Scale'].default_value = scales; L(pos, n.inputs['Vector']); o = N('ShaderNodeMath'); o.inputs[1].default_value = 1; L(n.outputs[0], o.inputs[0]); return o.outputs[0]                    # over 1: light.py knows that these are scales
++    if scales and kind in ('skin', 'x', 'body'): aov('hnd', pack(cloud(3.0, .55, pos, .4), cloud(13.0, .6, mp.outputs[0], .6), cells()))
++    else: aov('hnd', pack(cloud(3.0, .55, pos, .4), cloud(13.0, .6, mp.outputs[0], .6), cloud(26.0, .6, pos)) if layer < 3 else (.5, .5, .5, 1))
++    aov('dep', N('ShaderNodeCameraData').outputs['View Z Depth'], False); L(d.outputs[0], out.inputs[0])
++
++
++# ------------------------------------------------------------------ render
++def main():
++    import props
++    t0 = time.time(); C = JOB['shot']; W, H = JOB['size']; ar = W / H; bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; sc.world = bpy.data.worlds.new('w'); sc.render.fps = 24
++    nt, N, L = nodes(sc.world); (next((n for n in nt.nodes if n.type == 'BACKGROUND'), None) or N('ShaderNodeBackground')).inputs[1].default_value = 0
++    who = C['who'] if isinstance(C['who'], list) else [C['who']]; H_, done = [], set()
++    for i, c in enumerate(who):
++        h = actor(c, i); H_.append(h); head_map(h, c.get('head', HEAD))
++        for m in set(bpy.data.materials) - done: bare(m, min(i, 2), C.get('bump', .6), c.get('scales', 0)); done.add(m)
++    E = Eye(H_[0], C.get('cam', {}), ar); E.hero, E.all = H_[0], H_
++    for c, h in zip(who, H_):
++        if 'stand' in c:                                                    # stand=(to the right, away from us): its feet on the ground of the hero, in his sizes
++            h['root'].location = props.floor(E, c['stand'])[0]; bpy.context.view_layer.update()
++        if 'on' in c:
++            for _ in range(3): lo, hi = kit.box_of(h); h['root'].location += E.at(*c['on']) - (Vector(kit.spot_of(h, c['pin'])) if c.get('pin') else (lo + hi) / 2); bpy.context.view_layer.update()
++    for q in C.get('set', []):
++        name, K = q[0], dict(q[1]) if len(q) > 1 else {}; front, shadow = K.pop('front', False), K.pop('shadow', False); old = set(bpy.data.objects); getattr(props, name)(E, **K)
++        for o in set(bpy.data.objects) - old: o.visible_shadow = shadow                                    # walls and roofs do not take the light from the monster unless asked
++        for m in set(bpy.data.materials) - done: bare(m, 4 if front else 3, 1.0); done.add(m)
++    lo, hi = kit.box_of(H_[0]); mid = (lo + hi) / 2; lamps = []
++    for k, soft in (('key', .16), ('rim', .2), ('rim2', .2)):
++        if C.get('sun', {}).get(k): d = E.way(C['sun'][k][:3]); lamps.append((k, kit.lamp('SUN', mid + d * 50, power=math.pi, to=mid, size=C.get('soft', soft))))
++    for i, p in enumerate(C.get('lamp', [])[:2]):
++        at = Vector(kit.spot_of(H_[0], p['bone'])) + E.q @ Vector(p.get('off', (0, 0, 0))) if isinstance(p, dict) else E.at(*p[:3]); r = p.get('reach', 1) * E.R if isinstance(p, dict) else (at - mid).length
++        lamps.append((f'lamp{i}', kit.lamp('POINT', at, power=4 * math.pi ** 2 * r * r / 100, size=.12 * E.R)))
++    import addon_utils; addon_utils.enable('cycles'); r, c = sc.render, sc.cycles; r.engine = 'CYCLES'; c.device, c.use_adaptive_sampling, c.use_denoising = 'CPU', False, False; c.max_bounces = c.diffuse_bounces = c.glossy_bounces = 0; c.transparent_max_bounces = 4
++    c.pixel_filter_type = 'BLACKMAN_HARRIS'; r.film_transparent = True; r.threads_mode, r.threads = 'FIXED', JOB.get('threads', 4); r.use_persistent_data = True; r.resolution_x, r.resolution_y, r.resolution_percentage = W, H, 100
++    v = bpy.context.view_layer
++    for n in ('col', 'emi', 'nrm', 'geo', 'lay', 'tag', 'aux', 'hnd'): q = v.aovs.add(); q.name, q.type = n, 'COLOR'
++    q = v.aovs.add(); q.name, q.type = 'dep', 'VALUE'
++    r.image_settings.media_type = 'MULTI_LAYER_IMAGE'; r.image_settings.file_format, r.image_settings.color_depth, r.image_settings.exr_codec = 'OPEN_EXR_MULTILAYER', '16', 'ZIPS'
++    t1 = time.time()
++    for i, (k, o) in enumerate(lamps or [('none', None)]):                    # one lamp after the other: a lamp that is alone makes no grain
++        for _, o2 in lamps: o2.hide_render = o2 is not o
++        if i == 1:                                                            # colour, form and distance are written down once; the other lamps need only their light
++            for m in bpy.data.materials: [m.node_tree.nodes.remove(n) for n in list(m.node_tree.nodes) if n.type == 'OUTPUT_AOV'] if m.node_tree else None
++            for q in list(v.aovs): v.aovs.remove(q)
++        c.samples = JOB['spp'] if i == 0 else max(3, JOB['spp'] // 2); r.filepath = f"{JOB['out']}_{k}.exr"; bpy.ops.render.render(write_still=True)
++    info = dict(lamps=[k for k, _ in lamps], ar=ar, at={k: list(map(float, E.q.transposed() @ (o.location - E.eye))) for k, o in lamps if k.startswith('lamp')}, D=E.D, R=E.R, lens=E.lens, sun={k: list(map(float, E.q.transposed() @ E.way(C['sun'][k][:3]))) for k, _ in lamps if k in C.get('sun', {})}, up=list(map(float, E.q.transposed() @ Vector((0, 0, 1)))),
++                bones=[{b.name: E.where(kit.spot_of(h, b.name)) for b in h['rig'].pose.bones} for h in H_], horizon=E.where(E.eye + Vector((E.q @ Vector((0, 0, -1)))[:2] + (0,)).normalized() * 1e4)[1])
++    json.dump(info, open(JOB['out'] + '.json', 'w')); print('STAGE', JOB['name'], (W, H), len(lamps), 'lamps', 'scene', round(t1 - t0, 1), 's render', round(time.time() - t1, 1), 's', flush=True)
++
++
++if __name__ == '__main__': main()
+diff --git a/docs/LESSONS.md b/docs/LESSONS.md
+index 9af9e76..4b8ac75 100644
+--- a/docs/LESSONS.md
++++ b/docs/LESSONS.md
+@@ -151,6 +151,11 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
+ - Spell pictures cut into the figure; monster cards show it whole.
+ - Glossy gold, medals and cut-outs looked like a phone game → a printed card, mostly picture.
+ - Old large models misled painters → `tools/stale.py`, or read `<slug>_web.glb`.
++- A painting model loses crests, changes colours and adds horns → it paints only the place; our own monster is laid in from Blender and put back pixel by pixel (`blender/scene/README.md`).
++- A finished render looks like plastic → render every lamp alone on white clay and lay the light on afterwards in two soft steps, shade in the colour of the painted place, shine only on metal and gems.
++- A head from the side on a long neck looks like a toy → rear the beast up towards us, wide lens near the head, the look goes past our shoulder; wings and tail may leave the picture, weapons not.
++- Whole pictures as trials cost hours → six thumbnails with the rough plan (6 s each), chosen at 74 x 108 and in grey, then two or three seeds of the place, then one finished pass (3 minutes).
++- The painter washes small things away (a ship, a lamp) → give them `free=.1`, or draw them after him (`repair`).
+ 
+ ## Interface
+ - Badges, target arrows and pulsing buttons were "too much guidance" → a thin still outline, a white circle, only when needed. Measure what is covered: now 7 % at rest.

@@ -1,0 +1,91 @@
+{
+  "slug": "cerbaros",
+  "name": "Cerbaros, Three at the Gate",
+  "deck": "Myth",
+  "role": "medium",
+  "attribute": "DARK",
+  "type": "Beast",
+  "level": 6,
+  "atk": 2400,
+  "defense": 2100,
+  "accent": "#ffb52e",
+  "range": "melee",
+  "reach": 4.6,
+  "lore": "One head watches the road in, one watches the road out. The third has never been seen to sleep, and nobody who asked what it was watching has walked away on either road.",
+  "model": "cerbaros.glb",
+  "art": "cerbaros_art.png",
+  "tris": 38428,
+  "bones": 48,
+  "size": [
+    5.05,
+    4.0,
+    4.43
+  ],
+  "min": [
+    -2.62,
+    -3.25,
+    0.0
+  ],
+  "max": [
+    2.44,
+    0.75,
+    4.43
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.467,
+      "loop": false,
+      "hit": 0.867
+    },
+    "defend": {
+      "seconds": 2.133,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.433
+      ]
+    },
+    "summon": {
+      "seconds": 2.267,
+      "loop": false
+    }
+  },
+  "_warn": [
+    "fx part on bone ['fireB']: it will be visible all the time",
+    "fx part on bone ['fireB']: it will be visible all the time",
+    "fx part on bone ['fireA']: it will be visible all the time",
+    "fx part on bone ['fireA']: it will be visible all the time",
+    "fx part on bone ['fireB']: it will be visible all the time",
+    "fx part on bone ['fireB']: it will be visible all the time",
+    "fx part on bone ['fireA']: it will be visible all the time",
+    "fx part on bone ['fireA']: it will be visible all the time",
+    "fx part on bone ['fireB']: it will be visible all the time",
+    "fx part on bone ['fireB']: it will be visible all the time",
+    "fx part on bone ['fireA']: it will be visible all the time",
+    "fx part on bone ['fireA']: it will be visible all the time",
+    "fx part on bone ['fireB']: it will be visible all the time",
+    "fx part on bone ['fireB']: it will be visible all the time",
+    "fx part on bone ['fireA']: it will be visible all the time",
+    "fx part on bone ['fireA']: it will be visible all the time",
+    "fx part on bone ['fireB']: it will be visible all the time",
+    "fx part on bone ['fireB']: it will be visible all the time",
+    "fx part on bone ['fireA']: it will be visible all the time",
+    "fx part on bone ['fireA']: it will be visible all the time",
+    "fx part on bone ['fireB']: it will be visible all the time",
+    "fx part on bone ['fireB']: it will be visible all the time",
+    "fx part on bone ['fireA']: it will be visible all the time",
+    "fx part on bone ['fireA']: it will be visible all the time",
+    "fx part on bone ['fireB']: it will be visible all the time",
+    "fx part on bone ['fireB']: it will be visible all the time",
+    "fx part on bone ['fireA']: it will be visible all the time",
+    "fx part on bone ['fireA']: it will be visible all the time",
+    "fx part on bone ['fireB']: it will be visible all the time",
+    "fx part on bone ['fireB']: it will be visible all the time",
+    "fx part on bone ['fireA']: it will be visible all the time",
+    "fx part on bone ['fireA']: it will be visible all the time"
+  ]
+}

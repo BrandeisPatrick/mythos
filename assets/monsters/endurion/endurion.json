@@ -1,0 +1,63 @@
+{
+  "slug": "endurion",
+  "name": "Endurion, Watchman of the Long Night",
+  "lore": "While the others sleep it is still driving. It has seen every hour of the night twice, and what it lights up has no hour left to hide in.",
+  "attribute": "LIGHT",
+  "level": 6,
+  "atk": 2300,
+  "defense": 2100,
+  "range": "ranged",
+  "accent": "#c6e61e",
+  "deck": "Racer",
+  "type": "Machine",
+  "model": "endurion.glb",
+  "art": "endurion_art.png",
+  "tris": 20872,
+  "bones": 51,
+  "size": [
+    4.84,
+    5.57,
+    1.82
+  ],
+  "min": [
+    -2.24,
+    -3.27,
+    0.82
+  ],
+  "max": [
+    2.6,
+    2.3,
+    2.64
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.467,
+      "loop": false,
+      "hit": 1.333
+    },
+    "defend": {
+      "seconds": 2.133,
+      "loop": false,
+      "guard": [
+        0.533,
+        1.6
+      ]
+    },
+    "summon": {
+      "seconds": 2.067,
+      "loop": false
+    }
+  },
+  "_warn": [
+    "fx part on bone ['jet_mL']: it will be visible all the time",
+    "fx part on bone ['jet_mL']: it will be visible all the time",
+    "fx part on bone ['jet_mL']: it will be visible all the time",
+    "fx part on bone ['jet_mR']: it will be visible all the time",
+    "fx part on bone ['jet_mR']: it will be visible all the time",
+    "fx part on bone ['jet_mR']: it will be visible all the time"
+  ]
+}

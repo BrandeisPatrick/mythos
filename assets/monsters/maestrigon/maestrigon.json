@@ -1,0 +1,64 @@
+{
+  "slug": "maestrigon",
+  "name": "Maestrigon, House without a Master",
+  "deck": "Puppet",
+  "attribute": "DARK",
+  "type": "Machine",
+  "level": 8,
+  "atk": 3000,
+  "defense": 2500,
+  "range": "ranged",
+  "accent": "#c86aff",
+  "lore": "It kneels so that the audience can see. Every night the curtain in its chest goes up, three figures dance, and nobody has ever found out who pulls the strings of the one that pulls theirs.",
+  "model": "maestrigon.glb",
+  "art": "maestrigon_art.png",
+  "tris": 55820,
+  "bones": 37,
+  "size": [
+    3.35,
+    4.16,
+    4.7
+  ],
+  "min": [
+    -1.59,
+    -1.93,
+    -0.05
+  ],
+  "max": [
+    1.76,
+    2.24,
+    4.64
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 4.267,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.667,
+      "loop": false,
+      "hit": 1.333
+    },
+    "defend": {
+      "seconds": 2.333,
+      "loop": false,
+      "guard": [
+        0.533,
+        1.533
+      ]
+    },
+    "summon": {
+      "seconds": 2.8,
+      "loop": false
+    },
+    "hit": {
+      "seconds": 1.333,
+      "loop": false
+    },
+    "defeat": {
+      "seconds": 3.2,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

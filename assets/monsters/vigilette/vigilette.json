@@ -1,0 +1,56 @@
+{
+  "slug": "vigilette",
+  "name": "Vigilette, Scout of the Dawn Yard",
+  "deck": "Starship",
+  "attribute": "WIND",
+  "type": "Machine",
+  "accent": "#9fd0ff",
+  "level": 3,
+  "atk": 1300,
+  "defense": 1500,
+  "lore": "It flies ahead of the fleet and has never been hit, because it has never blinked at the wrong moment. The admirals see what it saw, one hour late.",
+  "range": "ranged",
+  "model": "vigilette.glb",
+  "art": "vigilette_art.png",
+  "tris": 15784,
+  "bones": 10,
+  "size": [
+    2.25,
+    3.21,
+    0.73
+  ],
+  "min": [
+    -1.13,
+    -1.95,
+    0.91
+  ],
+  "max": [
+    1.12,
+    1.26,
+    1.63
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.333,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.2,
+      "loop": false,
+      "hit": 1.033
+    },
+    "defend": {
+      "seconds": 1.867,
+      "loop": false,
+      "guard": [
+        0.3,
+        1.433
+      ]
+    },
+    "summon": {
+      "seconds": 1.867,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

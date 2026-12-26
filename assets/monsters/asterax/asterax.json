@@ -1,0 +1,62 @@
+{
+  "slug": "asterax",
+  "name": "Asterax, Keeper of the Winding House",
+  "deck": "Myth",
+  "role": "medium",
+  "attribute": "EARTH",
+  "type": "Rock",
+  "level": 6,
+  "atk": 2500,
+  "defense": 1900,
+  "accent": "#ffb52e",
+  "range": "melee",
+  "reach": 4.0,
+  "lore": "They built him a house with nine hundred corners so that he would never find the door. In the end the house learned the way better than he did. Now it goes out by itself, and whoever stands before it is already inside.",
+  "model": "asterax.glb",
+  "art": "asterax_art.png",
+  "tris": 16860,
+  "bones": 33,
+  "size": [
+    4.89,
+    3.5,
+    3.35
+  ],
+  "min": [
+    -2.45,
+    -1.88,
+    0.0
+  ],
+  "max": [
+    2.45,
+    1.62,
+    3.35
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 4.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.467,
+      "loop": false,
+      "hit": 0.9
+    },
+    "defend": {
+      "seconds": 2.133,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.433
+      ]
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
+    }
+  },
+  "_warn": [
+    "fx part on bone ['heart']: it will be visible all the time",
+    "fx part on bone ['heart']: it will be visible all the time",
+    "fx part on bone ['heart']: it will be visible all the time"
+  ]
+}

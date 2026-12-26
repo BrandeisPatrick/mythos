@@ -1,0 +1,56 @@
+{
+  "slug": "gorrath",
+  "name": "Gorrath, Labyrinth Colossus",
+  "attribute": "EARTH",
+  "type": "Rock",
+  "level": 6,
+  "atk": 2300,
+  "defense": 2600,
+  "accent": "#5dff9b",
+  "deck": "Myth",
+  "range": "melee",
+  "lore": "The maze was built to hold it. Centuries later the walls still move out of its way, and every path they open leads under its maul.",
+  "model": "gorrath.glb",
+  "art": "gorrath_art.png",
+  "tris": 115194,
+  "bones": 85,
+  "size": [
+    2.98,
+    2.62,
+    3.88
+  ],
+  "min": [
+    -1.51,
+    -1.63,
+    -0.05
+  ],
+  "max": [
+    1.47,
+    1.0,
+    3.83
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.8,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.4,
+      "loop": false,
+      "hit": 1.0
+    },
+    "defend": {
+      "seconds": 2.133,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.6
+      ]
+    },
+    "summon": {
+      "seconds": 2.067,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

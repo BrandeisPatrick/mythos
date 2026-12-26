@@ -1,0 +1,58 @@
+{
+  "slug": "domelet",
+  "name": "Domelet, Gate Breaker",
+  "deck": "Dino",
+  "type": "Dinosaur",
+  "role": "small",
+  "attribute": "EARTH",
+  "level": 4,
+  "atk": 1700,
+  "defense": 1400,
+  "accent": "#ffc04a",
+  "range": "melee",
+  "reach": 3.6,
+  "lore": "A sea shell lies in the amber of his brow, and nobody has told him that the sea is gone. He knocks at every gate to ask. Not one of them was ever closed again.",
+  "model": "domelet.glb",
+  "art": "domelet_art.png",
+  "tris": 36466,
+  "bones": 30,
+  "size": [
+    0.75,
+    2.76,
+    1.75
+  ],
+  "min": [
+    -0.37,
+    -1.09,
+    -0.01
+  ],
+  "max": [
+    0.37,
+    1.67,
+    1.74
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.4,
+      "loop": false,
+      "hit": 1.1
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.6
+      ]
+    },
+    "summon": {
+      "seconds": 2,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

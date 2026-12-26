@@ -1,0 +1,57 @@
+{
+  "slug": "umbrisse",
+  "name": "Umbrisse, Lady of the Long Rain",
+  "deck": "Undead",
+  "role": "small",
+  "attribute": "WATER",
+  "type": "Spellcaster",
+  "level": 4,
+  "atk": 1800,
+  "defense": 1100,
+  "accent": "#3f9ea6",
+  "range": "ranged",
+  "lore": "It has rained at every funeral since she began to attend them. She says that it is a coincidence, and folds her umbrella very slowly.",
+  "model": "umbrisse.glb",
+  "art": "umbrisse_art.png",
+  "tris": 25507,
+  "bones": 49,
+  "size": [
+    2.08,
+    2.01,
+    2.74
+  ],
+  "min": [
+    -1.17,
+    -0.66,
+    0.02
+  ],
+  "max": [
+    0.91,
+    1.35,
+    2.76
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.5,
+      "loop": false,
+      "hit": 1.1
+    },
+    "defend": {
+      "seconds": 2.0,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.5
+      ]
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

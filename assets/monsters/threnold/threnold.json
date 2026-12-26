@@ -1,0 +1,57 @@
+{
+  "slug": "threnold",
+  "name": "Threnold, Harpist of the Quiet Ground",
+  "deck": "Undead",
+  "role": "small",
+  "attribute": "DARK",
+  "type": "Spellcaster",
+  "level": 4,
+  "atk": 1700,
+  "defense": 1300,
+  "accent": "#3f9ea6",
+  "range": "ranged",
+  "lore": "He plays one note each evening. The front row has been dead for a century and still rises for it, out of politeness.",
+  "model": "threnold.glb",
+  "art": "threnold_art.png",
+  "tris": 26890,
+  "bones": 60,
+  "size": [
+    1.79,
+    1.31,
+    2.78
+  ],
+  "min": [
+    -0.76,
+    -0.47,
+    -0.01
+  ],
+  "max": [
+    1.03,
+    0.84,
+    2.76
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.6,
+      "loop": false,
+      "hit": 1.133
+    },
+    "defend": {
+      "seconds": 2.1,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.533
+      ]
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

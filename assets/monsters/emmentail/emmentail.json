@@ -1,0 +1,62 @@
+{
+  "slug": "emmentail",
+  "name": "Emmentail, the Rolling Blade",
+  "deck": "Kitchen",
+  "role": "normal",
+  "attribute": "WIND",
+  "type": "Beast",
+  "level": 3,
+  "atk": 1300,
+  "defense": 900,
+  "accent": "#ff8a1e",
+  "range": "melee",
+  "reach": 3.0,
+  "lore": "The cellar stood shut for a hundred years, and the wheel ripened. Whoever opened the door only heard it start to roll.",
+  "model": "emmentail.glb",
+  "art": "emmentail_art.png",
+  "tris": 12420,
+  "bones": 6,
+  "size": [
+    1.15,
+    2.23,
+    2.13
+  ],
+  "min": [
+    -0.58,
+    -1.1,
+    0.08
+  ],
+  "max": [
+    0.56,
+    1.14,
+    2.21
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.4,
+      "loop": false,
+      "hit": 0.767
+    },
+    "defend": {
+      "seconds": 1.8,
+      "loop": false,
+      "guard": [
+        0.267,
+        1.333
+      ]
+    },
+    "summon": {
+      "seconds": 2.0,
+      "loop": false
+    },
+    "defeat": {
+      "seconds": 1.733,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

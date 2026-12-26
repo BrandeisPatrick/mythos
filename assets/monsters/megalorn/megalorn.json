@@ -1,0 +1,57 @@
+{
+  "slug": "megalorn",
+  "name": "Megalorn, Tooth of the First Ocean",
+  "deck": "Shark",
+  "attribute": "WATER",
+  "type": "Megalodon",
+  "level": 8,
+  "atk": 3000,
+  "defense": 2300,
+  "accent": "#5cc8ff",
+  "range": "melee",
+  "reach": 4.6,
+  "lore": "Old charts mark a whirlpool in the open sea and warn of it. On every chart it is in a different place.",
+  "model": "megalorn.glb",
+  "art": "megalorn_art.png",
+  "tris": 42574,
+  "bones": 31,
+  "size": [
+    5.81,
+    4.42,
+    2.94
+  ],
+  "min": [
+    -3.57,
+    -2.55,
+    1.14
+  ],
+  "max": [
+    2.24,
+    1.87,
+    4.09
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.6,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.8,
+      "loop": false,
+      "hit": 1.2
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.667
+      ]
+    },
+    "summon": {
+      "seconds": 2.533,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

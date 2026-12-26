@@ -1,0 +1,62 @@
+{
+  "slug": "quickstep",
+  "name": "Quickstep, the Sprinter",
+  "deck": "Sports",
+  "type": "Warrior",
+  "role": "small",
+  "attribute": "WIND",
+  "level": 3,
+  "atk": 1500,
+  "defense": 700,
+  "range": "melee",
+  "reach": 3.2,
+  "lore": "The others warm up for an hour. Quickstep has already been to the far goal, and back, and says the grass is good.",
+  "accent": "#f47b20",
+  "model": "quickstep.glb",
+  "art": "quickstep_art.png",
+  "tris": 27041,
+  "bones": 45,
+  "size": [
+    0.81,
+    1.32,
+    2.08
+  ],
+  "min": [
+    -0.4,
+    -0.69,
+    -0.01
+  ],
+  "max": [
+    0.4,
+    0.63,
+    2.06
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.8,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 3.067,
+      "loop": false,
+      "hit": 0.833
+    },
+    "defend": {
+      "seconds": 2.067,
+      "loop": false,
+      "guard": [
+        0.3,
+        1.367
+      ]
+    },
+    "fall": {
+      "seconds": 2.2,
+      "loop": false
+    },
+    "summon": {
+      "seconds": 2.333,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

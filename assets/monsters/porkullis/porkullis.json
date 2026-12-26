@@ -1,0 +1,62 @@
+{
+  "slug": "porkullis",
+  "name": "Porkullis, the Glazed Gate",
+  "deck": "Kitchen",
+  "role": "normal",
+  "attribute": "FIRE",
+  "type": "Beast",
+  "level": 4,
+  "atk": 1600,
+  "defense": 1300,
+  "accent": "#ff8a1e",
+  "range": "melee",
+  "reach": 3.6,
+  "lore": "Three hours over the embers, honey twice, one clove for every gate it has broken. It came out of the oven by itself, through the wall.",
+  "model": "porkullis.glb",
+  "art": "porkullis_art.png",
+  "tris": 24884,
+  "bones": 13,
+  "size": [
+    2.36,
+    4.1,
+    2.01
+  ],
+  "min": [
+    -1.18,
+    -2.47,
+    -0.0
+  ],
+  "max": [
+    1.18,
+    1.64,
+    2.0
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 4.8,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.4,
+      "loop": false,
+      "hit": 0.733
+    },
+    "defend": {
+      "seconds": 2.0,
+      "loop": false,
+      "guard": [
+        0.3,
+        1.5
+      ]
+    },
+    "summon": {
+      "seconds": 2.0,
+      "loop": false
+    },
+    "defeat": {
+      "seconds": 1.933,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

@@ -1,0 +1,57 @@
+{
+  "slug": "fairquill",
+  "name": "Fairquill, Terror of the Back Nine",
+  "deck": "Sports",
+  "role": "small",
+  "attribute": "EARTH",
+  "level": 3,
+  "atk": 1200,
+  "defense": 2000,
+  "accent": "#f47b20",
+  "range": "ranged",
+  "lore": "The ninth hole lay behind a castle wall, and the club would not move it. So the members built this. The wall is gone, and the score still stands at one under.",
+  "type": "Machine",
+  "model": "fairquill.glb",
+  "art": "fairquill_art.png",
+  "tris": 27306,
+  "bones": 12,
+  "size": [
+    2.29,
+    3.11,
+    3.37
+  ],
+  "min": [
+    -1.09,
+    -1.35,
+    0.01
+  ],
+  "max": [
+    1.2,
+    1.76,
+    3.38
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 3.467,
+      "loop": false,
+      "hit": 1.4
+    },
+    "defend": {
+      "seconds": 2.267,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.533
+      ]
+    },
+    "summon": {
+      "seconds": 3.0,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

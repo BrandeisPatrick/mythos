@@ -1,0 +1,57 @@
+{
+  "slug": "rotorix",
+  "name": "Rotorix, the Bird That Loads Again",
+  "deck": "Pixel",
+  "accent": "#ff8a24",
+  "attribute": "WIND",
+  "type": "Arcade Phoenix",
+  "level": 4,
+  "atk": 1700,
+  "defense": 1300,
+  "range": "melee",
+  "reach": 4.2,
+  "lore": "Every time it ends, it ends a little brighter, and begins again one feather larger.",
+  "model": "rotorix.glb",
+  "art": "rotorix_art.png",
+  "tris": 13738,
+  "bones": 32,
+  "size": [
+    4.37,
+    1.27,
+    4.15
+  ],
+  "min": [
+    -2.19,
+    -0.67,
+    0.31
+  ],
+  "max": [
+    2.19,
+    0.6,
+    4.46
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.4,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.267,
+      "loop": false,
+      "hit": 0.933
+    },
+    "defend": {
+      "seconds": 2.067,
+      "loop": false,
+      "guard": [
+        0.3,
+        1.4
+      ]
+    },
+    "summon": {
+      "seconds": 2.6,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

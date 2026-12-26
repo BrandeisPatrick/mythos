@@ -1,0 +1,57 @@
+{
+  "slug": "voltlynx",
+  "name": "Voltlynx, Grid Runner",
+  "deck": "Tech",
+  "attribute": "LIGHT",
+  "type": "Machine",
+  "level": 4,
+  "atk": 1700,
+  "defense": 1300,
+  "accent": "#efff2e",
+  "range": "melee",
+  "reach": 3.3,
+  "lore": "It was built to carry a single spark from one end of the dark city to the other. The city has long been lit, and still no one has found the word that tells it to stop.",
+  "model": "voltlynx.glb",
+  "art": "voltlynx_art.png",
+  "tris": 118711,
+  "bones": 59,
+  "size": [
+    0.97,
+    2.55,
+    2.46
+  ],
+  "min": [
+    -0.51,
+    -1.1,
+    0.01
+  ],
+  "max": [
+    0.47,
+    1.45,
+    2.47
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.533,
+      "loop": false,
+      "hit": 1.233
+    },
+    "defend": {
+      "seconds": 2.267,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.6
+      ]
+    },
+    "summon": {
+      "seconds": 2.133,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

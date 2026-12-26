@@ -1,0 +1,56 @@
+{
+  "slug": "frostvane",
+  "name": "Frostvane, Glacier Wyvern",
+  "deck": "Dragon",
+  "attribute": "WATER",
+  "type": "Dragon",
+  "level": 6,
+  "atk": 2300,
+  "defense": 1900,
+  "accent": "#8fe8ff",
+  "range": "ranged",
+  "lore": "Sailors swore the silver vane on the northern cape always pointed towards the coming winter. They were right to fear the day it turned its head and looked at them.",
+  "model": "frostvane.glb",
+  "art": "frostvane_art.png",
+  "tris": 46844,
+  "bones": 58,
+  "size": [
+    4.65,
+    5.54,
+    3.84
+  ],
+  "min": [
+    -2.32,
+    -2.74,
+    -0.02
+  ],
+  "max": [
+    2.32,
+    2.8,
+    3.83
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.6,
+      "loop": false,
+      "hit": 1.267
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.533
+      ]
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

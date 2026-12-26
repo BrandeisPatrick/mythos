@@ -1,0 +1,56 @@
+{
+  "slug": "zeppelord",
+  "name": "Zeppelord, Admiral of the Copper Sky",
+  "deck": "Clockwork",
+  "attribute": "WIND",
+  "type": "Warrior",
+  "level": 7,
+  "atk": 2700,
+  "defense": 2500,
+  "accent": "#ffb06a",
+  "range": "ranged",
+  "lore": "He was given command of the sky on the condition that he never land. In two hundred years he has touched the ground once, to accept its surrender.",
+  "model": "zeppelord.glb",
+  "art": "zeppelord_art.png",
+  "tris": 118542,
+  "bones": 99,
+  "size": [
+    2.59,
+    2.74,
+    4.03
+  ],
+  "min": [
+    -1.1,
+    -1.22,
+    0.0
+  ],
+  "max": [
+    1.49,
+    1.52,
+    4.04
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.533,
+      "loop": false,
+      "hit": 1.333
+    },
+    "defend": {
+      "seconds": 2.4,
+      "loop": false,
+      "guard": [
+        0.533,
+        1.667
+      ]
+    },
+    "summon": {
+      "seconds": 2.067,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

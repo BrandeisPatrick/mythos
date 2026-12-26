@@ -1,0 +1,57 @@
+{
+  "slug": "hallmar",
+  "name": "Hallmar, Voice of the North",
+  "deck": "Puppy",
+  "role": "ace",
+  "attribute": "WATER",
+  "type": "Beast",
+  "level": 7,
+  "atk": 2700,
+  "defense": 2400,
+  "accent": "#9fdcff",
+  "range": "ranged",
+  "lore": "The sledge went through the ice with everything it carried, and he pulled the rope until there was nothing left to pull. On still nights he calls the others, and the frost answers for them.",
+  "model": "hallmar.glb",
+  "art": "hallmar_art.png",
+  "tris": 49862,
+  "bones": 37,
+  "size": [
+    2.01,
+    3.86,
+    3.67
+  ],
+  "min": [
+    -1.0,
+    -1.93,
+    0.0
+  ],
+  "max": [
+    1.01,
+    1.93,
+    3.67
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "defend": {
+      "seconds": 2.3,
+      "loop": false,
+      "guard": [
+        0.233,
+        1.6
+      ]
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
+    },
+    "attack": {
+      "seconds": 2.7,
+      "loop": false,
+      "hit": 1.4
+    }
+  },
+  "_warn": []
+}

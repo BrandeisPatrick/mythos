@@ -1,0 +1,57 @@
+{
+  "slug": "blockard",
+  "name": "Blockard, Stack Builder",
+  "attribute": "EARTH",
+  "type": "Arcade Warrior",
+  "deck": "Arcade",
+  "level": 6,
+  "atk": 2400,
+  "defense": 2000,
+  "range": "melee",
+  "reach": 3.4,
+  "accent": "#ffc53a",
+  "lore": "He raised the last fortress of a world that was switched off. When no one came to storm it, he went looking.",
+  "model": "blockard.glb",
+  "art": "blockard_art.png",
+  "tris": 101286,
+  "bones": 93,
+  "size": [
+    2.2,
+    1.19,
+    2.83
+  ],
+  "min": [
+    -1.37,
+    -0.7,
+    0.0
+  ],
+  "max": [
+    0.83,
+    0.49,
+    2.83
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.533,
+      "loop": false,
+      "hit": 1.2
+    },
+    "defend": {
+      "seconds": 2.267,
+      "loop": false,
+      "guard": [
+        0.6,
+        1.6
+      ]
+    },
+    "summon": {
+      "seconds": 2.1,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

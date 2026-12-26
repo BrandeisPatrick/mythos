@@ -1,0 +1,57 @@
+{
+  "slug": "kaizuro",
+  "name": "Kaizuro, White Circuit Samurai",
+  "attribute": "LIGHT",
+  "type": "Machine Warrior",
+  "deck": "Tech",
+  "level": 6,
+  "atk": 2500,
+  "defense": 1600,
+  "range": "melee",
+  "reach": 3.6,
+  "accent": "#5fe9ff",
+  "lore": "He has drawn his sword nine times. Witnesses describe nine clicks of the sheath, and nothing before them.",
+  "model": "kaizuro.glb",
+  "art": "kaizuro_art.png",
+  "tris": 119611,
+  "bones": 72,
+  "size": [
+    1.6,
+    1.95,
+    2.93
+  ],
+  "min": [
+    -0.48,
+    -0.57,
+    0.0
+  ],
+  "max": [
+    1.11,
+    1.38,
+    2.93
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.6,
+      "loop": false,
+      "hit": 1.2
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.533,
+        1.6
+      ]
+    },
+    "summon": {
+      "seconds": 2.0,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

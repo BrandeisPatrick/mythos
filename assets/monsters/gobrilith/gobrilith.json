@@ -1,0 +1,57 @@
+{
+  "slug": "gobrilith",
+  "name": "Gobrilith, Catapult of the Dark Slope",
+  "deck": "Shark",
+  "attribute": "WATER",
+  "type": "Goblin Shark",
+  "level": 4,
+  "atk": 1600,
+  "defense": 1500,
+  "accent": "#ff6a3a",
+  "range": "melee",
+  "reach": 3.6,
+  "lore": "Fishermen measured how near one may come to it. The figure has been corrected twice, both times by their widows.",
+  "model": "gobrilith.glb",
+  "art": "gobrilith_art.png",
+  "tris": 27822,
+  "bones": 26,
+  "size": [
+    2.33,
+    2.11,
+    0.92
+  ],
+  "min": [
+    -1.7,
+    -1.5,
+    0.98
+  ],
+  "max": [
+    0.63,
+    0.62,
+    1.89
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.6,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.133,
+      "loop": false,
+      "hit": 0.867
+    },
+    "defend": {
+      "seconds": 1.867,
+      "loop": false,
+      "guard": [
+        0.4,
+        1.367
+      ]
+    },
+    "summon": {
+      "seconds": 2.067,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

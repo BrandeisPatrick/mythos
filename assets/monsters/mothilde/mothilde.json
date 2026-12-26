@@ -1,0 +1,58 @@
+{
+  "slug": "mothilde",
+  "name": "Mothilde, Moth of the Lost Chapel",
+  "deck": "Undead",
+  "role": "small",
+  "attribute": "WIND",
+  "type": "Zombie",
+  "level": 3,
+  "atk": 1200,
+  "defense": 1600,
+  "accent": "#3f9ea6",
+  "range": "melee",
+  "reach": 4.0,
+  "lore": "One night the windows of the chapel flew away, and they took the scythes along.",
+  "model": "mothilde.glb",
+  "art": "mothilde_art.png",
+  "tris": 34064,
+  "bones": 42,
+  "size": [
+    2.36,
+    0.89,
+    3.29
+  ],
+  "min": [
+    -1.01,
+    -0.54,
+    0.07
+  ],
+  "max": [
+    1.34,
+    0.35,
+    3.36
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.6,
+      "loop": false,
+      "hit": 1.2
+    },
+    "defend": {
+      "seconds": 2.1,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.5
+      ]
+    },
+    "summon": {
+      "seconds": 2.4,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

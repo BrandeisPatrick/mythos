@@ -1,0 +1,74 @@
+{
+  "slug": "tetranyx",
+  "name": "Tetranyx, Fourfold Knot",
+  "deck": "Topology",
+  "accent": "#3dffc0",
+  "type": "Dragon",
+  "role": "fusion",
+  "attribute": "DARK",
+  "level": 6,
+  "atk": 2500,
+  "defense": 2000,
+  "range": "melee",
+  "reach": 3.8,
+  "lore": "Turn it a quarter and look at it in a mirror: it has not moved. It has only decided whom to bite.",
+  "model": "tetranyx.glb",
+  "art": "tetranyx_art.png",
+  "tris": 25570,
+  "bones": 80,
+  "size": [
+    3.96,
+    4.08,
+    3.34
+  ],
+  "min": [
+    -1.99,
+    -1.84,
+    0.21
+  ],
+  "max": [
+    1.97,
+    2.24,
+    3.55
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 5.333,
+      "loop": true
+    },
+    "stance": {
+      "seconds": 5.333,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.6,
+      "loop": false,
+      "hit": 1.2
+    },
+    "defend": {
+      "seconds": 2.0,
+      "loop": false,
+      "guard": [
+        0.4,
+        1.4
+      ]
+    },
+    "summon": {
+      "seconds": 2.533,
+      "loop": false
+    },
+    "tie": {
+      "seconds": 2.133,
+      "loop": false
+    },
+    "untie": {
+      "seconds": 2.133,
+      "loop": false
+    },
+    "defeat": {
+      "seconds": 1.333,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

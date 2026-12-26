@@ -1,0 +1,57 @@
+{
+  "slug": "stadiodon",
+  "name": "Stadiodon, the Home Ground",
+  "deck": "Sports",
+  "role": "ace",
+  "attribute": "EARTH",
+  "type": "Machine",
+  "level": 8,
+  "atk": 2800,
+  "defense": 2900,
+  "accent": "#f47b20",
+  "range": "ranged",
+  "lore": "Every team dreams of playing at home. One night the home ground rose from its foundations with every light burning, and since then it has never once been the visitor.",
+  "model": "stadiodon.glb",
+  "art": "stadiodon_art.png",
+  "tris": 25246,
+  "bones": 22,
+  "size": [
+    5.09,
+    4.92,
+    4.76
+  ],
+  "min": [
+    -2.54,
+    -2.87,
+    0.35
+  ],
+  "max": [
+    2.54,
+    2.05,
+    5.11
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 4.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 3.067,
+      "loop": false,
+      "hit": 1.467
+    },
+    "defend": {
+      "seconds": 2.333,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.667
+      ]
+    },
+    "summon": {
+      "seconds": 3.2,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

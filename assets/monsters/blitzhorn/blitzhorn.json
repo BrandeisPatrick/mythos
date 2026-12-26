@@ -1,0 +1,57 @@
+{
+  "slug": "blitzhorn",
+  "name": "Blitzhorn, Breaker of Lines",
+  "deck": "Sports",
+  "role": "medium",
+  "attribute": "EARTH",
+  "type": "Machine",
+  "level": 6,
+  "atk": 2500,
+  "defense": 1700,
+  "accent": "#f47b20",
+  "range": "ranged",
+  "lore": "There was a line here once, painted white from end to end. The gun was set down behind it and given one ball. Nobody has found the line since, or the ball.",
+  "model": "blitzhorn.glb",
+  "art": "blitzhorn_art.png",
+  "tris": 26870,
+  "bones": 14,
+  "size": [
+    1.99,
+    4.69,
+    2.76
+  ],
+  "min": [
+    -0.99,
+    -2.18,
+    -0.0
+  ],
+  "max": [
+    0.99,
+    2.51,
+    2.76
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 3.0,
+      "loop": false,
+      "hit": 1.333
+    },
+    "defend": {
+      "seconds": 2.133,
+      "loop": false,
+      "guard": [
+        0.4,
+        1.467
+      ]
+    },
+    "summon": {
+      "seconds": 2.8,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

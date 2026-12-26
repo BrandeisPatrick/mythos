@@ -1,0 +1,57 @@
+{
+  "slug": "serrath",
+  "name": "Serrath, Saw of the Shallows",
+  "deck": "Shark",
+  "attribute": "WATER",
+  "type": "Sawshark",
+  "level": 4,
+  "atk": 1800,
+  "defense": 1200,
+  "accent": "#ff6a3a",
+  "range": "melee",
+  "reach": 3.4,
+  "lore": "The carpenters of the coast once asked to borrow its saw. They got it back through the keel.",
+  "model": "serrath.glb",
+  "art": "serrath_art.png",
+  "tris": 31012,
+  "bones": 27,
+  "size": [
+    2.54,
+    2.33,
+    0.95
+  ],
+  "min": [
+    -1.69,
+    -1.52,
+    0.97
+  ],
+  "max": [
+    0.85,
+    0.81,
+    1.92
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.4,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.067,
+      "loop": false,
+      "hit": 0.7
+    },
+    "defend": {
+      "seconds": 1.867,
+      "loop": false,
+      "guard": [
+        0.367,
+        1.4
+      ]
+    },
+    "summon": {
+      "seconds": 2,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

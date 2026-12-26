@@ -1,0 +1,67 @@
+{
+  "slug": "monopard",
+  "name": "Monopard, Hunter in the Slipstream",
+  "lore": "It hunts where the air has already been broken. The one in front hears nothing, sees a red dot in the mirror, and then the mirror is gone.",
+  "attribute": "WIND",
+  "level": 4,
+  "atk": 1900,
+  "defense": 800,
+  "reach": 3.8,
+  "accent": "#c6e61e",
+  "deck": "Racer",
+  "type": "Machine",
+  "range": "melee",
+  "model": "monopard.glb",
+  "art": "monopard_art.png",
+  "tris": 21820,
+  "bones": 50,
+  "size": [
+    4.73,
+    6.9,
+    2.41
+  ],
+  "min": [
+    -2.23,
+    -3.89,
+    0.44
+  ],
+  "max": [
+    2.5,
+    3.01,
+    2.85
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.4,
+      "loop": false,
+      "hit": 1.2
+    },
+    "defend": {
+      "seconds": 2.067,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.5
+      ]
+    },
+    "summon": {
+      "seconds": 2.067,
+      "loop": false
+    }
+  },
+  "_warn": [
+    "fx part on bone ['jet_main']: it will be visible all the time",
+    "fx part on bone ['jet_main']: it will be visible all the time",
+    "fx part on bone ['jet_main']: it will be visible all the time",
+    "fx part on bone ['jet_a']: it will be visible all the time",
+    "fx part on bone ['jet_a']: it will be visible all the time",
+    "fx part on bone ['jet_a']: it will be visible all the time",
+    "fx part on bone ['jet_b']: it will be visible all the time",
+    "fx part on bone ['jet_b']: it will be visible all the time",
+    "fx part on bone ['jet_b']: it will be visible all the time"
+  ]
+}

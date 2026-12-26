@@ -1,0 +1,61 @@
+{
+  "slug": "cinderin",
+  "name": "Cinderin, Ember Form",
+  "lore": "He never carries arrows. He draws the string, thinks of every hearth that ever went cold, and lets one of them burn again.",
+  "range": "ranged",
+  "attribute": "LIGHT",
+  "type": "Hero",
+  "deck": "Hero",
+  "role": "form",
+  "accent": "#ff3d98",
+  "level": 5,
+  "atk": 2200,
+  "defense": 1700,
+  "model": "cinderin.glb",
+  "art": "cinderin_art.png",
+  "tris": 43375,
+  "bones": 102,
+  "size": [
+    1.41,
+    1.4,
+    2.92
+  ],
+  "min": [
+    -0.78,
+    -0.64,
+    -0.01
+  ],
+  "max": [
+    0.63,
+    0.76,
+    2.91
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 4.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.533,
+      "loop": false,
+      "hit": 1.367
+    },
+    "defend": {
+      "seconds": 2.0,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.533
+      ]
+    },
+    "summon": {
+      "seconds": 2.667,
+      "loop": false
+    },
+    "defeat": {
+      "seconds": 2.067,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

@@ -1,0 +1,62 @@
+{
+  "slug": "spinarok",
+  "name": "Spinarok, Tide Tyrant",
+  "deck": "Dino",
+  "type": "Dinosaur",
+  "role": "ace",
+  "attribute": "WATER",
+  "level": 8,
+  "atk": 3100,
+  "defense": 1900,
+  "accent": "#ff9a3a",
+  "range": "melee",
+  "reach": 5.1,
+  "lore": "The shoal in his sail set out before there were kings. When it stands above the flood, the river halts to learn which way it is to run.",
+  "model": "spinarok.glb",
+  "art": "spinarok_art.png",
+  "tris": 49136,
+  "bones": 33,
+  "size": [
+    1.74,
+    6.63,
+    3.5
+  ],
+  "min": [
+    -0.94,
+    -3.2,
+    -0.03
+  ],
+  "max": [
+    0.79,
+    3.43,
+    3.47
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.6,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.867,
+      "loop": false,
+      "hit": 1.333
+    },
+    "defend": {
+      "seconds": 2.533,
+      "loop": false,
+      "guard": [
+        0.533,
+        1.767
+      ]
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
+    },
+    "defeat": {
+      "seconds": 1.533,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

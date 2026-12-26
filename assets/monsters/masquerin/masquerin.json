@@ -1,0 +1,62 @@
+{
+  "slug": "masquerin",
+  "name": "Masquerin, the One Who Changes",
+  "lore": "Seven cities claim his face as their own, and he has given each of them a different one.",
+  "range": "melee",
+  "attribute": "LIGHT",
+  "type": "Hero",
+  "deck": "Hero",
+  "role": "small",
+  "accent": "#ff3d98",
+  "level": 4,
+  "atk": 1600,
+  "defense": 1400,
+  "reach": 4.2,
+  "model": "masquerin.glb",
+  "art": "masquerin_art.png",
+  "tris": 42551,
+  "bones": 67,
+  "size": [
+    1.93,
+    1.78,
+    2.85
+  ],
+  "min": [
+    -1.0,
+    -1.13,
+    0.0
+  ],
+  "max": [
+    0.93,
+    0.64,
+    2.86
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 4.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.933,
+      "loop": false,
+      "hit": 1.133
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.6
+      ]
+    },
+    "summon": {
+      "seconds": 3.067,
+      "loop": false
+    },
+    "defeat": {
+      "seconds": 2.133,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

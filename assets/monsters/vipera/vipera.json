@@ -1,0 +1,57 @@
+{
+  "slug": "vipera",
+  "name": "Vipera, Gorgon Archer",
+  "attribute": "DARK",
+  "type": "Reptile",
+  "level": 5,
+  "atk": 2200,
+  "defense": 1700,
+  "accent": "#7dffb4",
+  "deck": "Myth",
+  "role": "medium",
+  "range": "ranged",
+  "lore": "She covered her own eyes in bronze, for she had grown tired of the silence that followed every glance. The snakes still look, and they have never been known to miss.",
+  "model": "vipera.glb",
+  "art": "vipera_art.png",
+  "tris": 118673,
+  "bones": 127,
+  "size": [
+    1.76,
+    1.82,
+    2.33
+  ],
+  "min": [
+    -0.89,
+    -0.87,
+    -0.0
+  ],
+  "max": [
+    0.87,
+    0.95,
+    2.33
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.5,
+      "loop": false,
+      "hit": 1.533
+    },
+    "defend": {
+      "seconds": 2.067,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.4
+      ]
+    },
+    "summon": {
+      "seconds": 2.067,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

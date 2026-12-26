@@ -1,0 +1,56 @@
+{
+  "slug": "pavorion",
+  "name": "Pavorion, King of a Hundred Eyes",
+  "deck": "Bird",
+  "attribute": "LIGHT",
+  "type": "Winged Beast",
+  "level": 7,
+  "atk": 2700,
+  "defense": 2500,
+  "range": "ranged",
+  "accent": "#e6cf5a",
+  "lore": "Each eye closed once, for a single blink, and in that blink a kingdom went missing. Since then they take turns.",
+  "model": "pavorion.glb",
+  "art": "pavorion_art.png",
+  "tris": 54760,
+  "bones": 40,
+  "size": [
+    4.56,
+    3.21,
+    3.13
+  ],
+  "min": [
+    -2.31,
+    -1.02,
+    0
+  ],
+  "max": [
+    2.25,
+    2.19,
+    3.12
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.667,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.6,
+      "loop": false,
+      "hit": 1.6
+    },
+    "defend": {
+      "seconds": 2.4,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.733
+      ]
+    },
+    "summon": {
+      "seconds": 2.3,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

@@ -1,0 +1,57 @@
+{
+  "slug": "apix",
+  "name": "Apix, Hive Courier",
+  "deck": "Tech",
+  "role": "small",
+  "attribute": "WIND",
+  "type": "Machine",
+  "level": 3,
+  "atk": 1700,
+  "defense": 1400,
+  "accent": "#4dffc3",
+  "range": "ranged",
+  "lore": "It has carried nine thousand messages between the towers and has opened none of them. Those who tried to read one over its shoulder received three replies, all of them sharp.",
+  "model": "apix.glb",
+  "art": "apix_art.png",
+  "tris": 117512,
+  "bones": 140,
+  "size": [
+    1.93,
+    1.05,
+    1.54
+  ],
+  "min": [
+    -0.97,
+    -0.46,
+    0.24
+  ],
+  "max": [
+    0.97,
+    0.59,
+    1.77
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.933,
+      "loop": false,
+      "hit": 1.533
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.633
+      ]
+    },
+    "summon": {
+      "seconds": 2.067,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

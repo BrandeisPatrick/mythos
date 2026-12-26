@@ -1,0 +1,57 @@
+{
+  "slug": "morelin",
+  "name": "Morelin, Spore Conjurer",
+  "attribute": "EARTH",
+  "type": "Plant",
+  "level": 3,
+  "atk": 1400,
+  "defense": 1900,
+  "accent": "#ff7a45",
+  "deck": "Magician",
+  "role": "small",
+  "range": "ranged",
+  "lore": "He planted a single spell beneath the old oak and forgot which one. The village that stood there is very quiet now, and the mushrooms greet him by name.",
+  "model": "morelin.glb",
+  "art": "morelin_art.png",
+  "tris": 119868,
+  "bones": 105,
+  "size": [
+    1.63,
+    1.28,
+    1.44
+  ],
+  "min": [
+    -0.69,
+    -0.8,
+    -0.03
+  ],
+  "max": [
+    0.94,
+    0.48,
+    1.41
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.667,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.5,
+      "loop": false,
+      "hit": 1.6
+    },
+    "defend": {
+      "seconds": 2.067,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.4
+      ]
+    },
+    "summon": {
+      "seconds": 1.933,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

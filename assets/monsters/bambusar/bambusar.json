@@ -1,0 +1,58 @@
+{
+  "slug": "bambusar",
+  "name": "Bambusar, Lance of the Whispering Grove",
+  "deck": "Garden",
+  "role": "medium",
+  "attribute": "WIND",
+  "type": "Plant",
+  "level": 6,
+  "atk": 2400,
+  "defense": 1700,
+  "accent": "#5dffa0",
+  "range": "melee",
+  "reach": 4.0,
+  "lore": "It grows an arm's length in a night, and it does not ask what is standing there. When the wind goes through the cuts, the whole grove whispers one name; so far it has always been the name of the one who came to cut it.",
+  "model": "bambusar.glb",
+  "art": "bambusar_art.png",
+  "tris": 31810,
+  "bones": 46,
+  "size": [
+    2.26,
+    2.67,
+    4.33
+  ],
+  "min": [
+    -1.26,
+    -1.49,
+    -0.03
+  ],
+  "max": [
+    1.0,
+    1.19,
+    4.3
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.733,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.533,
+      "loop": false,
+      "hit": 0.9
+    },
+    "defend": {
+      "seconds": 2.267,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.7
+      ]
+    },
+    "summon": {
+      "seconds": 2.4,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

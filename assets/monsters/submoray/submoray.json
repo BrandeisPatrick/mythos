@@ -1,0 +1,67 @@
+{
+  "slug": "submoray",
+  "name": "Submoray, the Long Bite",
+  "deck": "Kitchen",
+  "role": "recipe",
+  "needs": [
+    "loafric",
+    "tomatoad",
+    "porkullis"
+  ],
+  "attribute": "WATER",
+  "type": "Beast",
+  "level": 6,
+  "atk": 2600,
+  "defense": 2000,
+  "accent": "#ff8a1e",
+  "range": "melee",
+  "reach": 3.6,
+  "lore": "It lives in the smoke behind the ovens. They glazed it, they hung it over beech wood for nine nights, and on the tenth morning the hook was empty.",
+  "model": "submoray.glb",
+  "art": "submoray_art.png",
+  "tris": 24360,
+  "bones": 20,
+  "size": [
+    2.86,
+    4.01,
+    2.83
+  ],
+  "min": [
+    -1.15,
+    -2.06,
+    0.03
+  ],
+  "max": [
+    1.71,
+    1.95,
+    2.86
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.133,
+      "loop": false,
+      "hit": 0.733
+    },
+    "defend": {
+      "seconds": 1.933,
+      "loop": false,
+      "guard": [
+        0.3,
+        1.467
+      ]
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
+    },
+    "defeat": {
+      "seconds": 1.933,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

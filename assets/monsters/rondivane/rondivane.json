@@ -1,0 +1,57 @@
+{
+  "slug": "rondivane",
+  "name": "Rondivane, Fork of the Wind",
+  "deck": "Bird",
+  "attribute": "WIND",
+  "type": "Winged Beast",
+  "level": 4,
+  "atk": 1700,
+  "defense": 1200,
+  "range": "melee",
+  "reach": 3.4,
+  "accent": "#c8482c",
+  "lore": "It left in autumn with the last warm day under its wing, and has been bringing it back ever since. Whoever stands in the way feels only a draught.",
+  "model": "rondivane.glb",
+  "art": "rondivane_art.png",
+  "tris": 24128,
+  "bones": 26,
+  "size": [
+    2.24,
+    2.76,
+    1.95
+  ],
+  "min": [
+    -1.44,
+    -0.88,
+    0
+  ],
+  "max": [
+    0.8,
+    1.87,
+    1.94
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.667,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.4,
+      "loop": false,
+      "hit": 0.967
+    },
+    "defend": {
+      "seconds": 2.1,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.533
+      ]
+    },
+    "summon": {
+      "seconds": 2,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

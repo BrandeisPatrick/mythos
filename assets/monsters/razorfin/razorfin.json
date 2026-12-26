@@ -1,0 +1,56 @@
+{
+  "slug": "razorfin",
+  "name": "Razorfin, Reef Lancer",
+  "deck": "Fish",
+  "attribute": "WATER",
+  "type": "Fish",
+  "level": 4,
+  "atk": 1800,
+  "defense": 1200,
+  "accent": "#4fd8ff",
+  "range": "melee",
+  "lore": "He won his lance from the old king of the northern ice, and has not once been seen to walk since. Sailors who hear laughter ahead of the wave are advised to count their hulls.",
+  "model": "razorfin.glb",
+  "art": "razorfin_art.png",
+  "tris": 119990,
+  "bones": 65,
+  "size": [
+    1.12,
+    2.73,
+    1.84
+  ],
+  "min": [
+    -0.67,
+    -1.65,
+    -0.0
+  ],
+  "max": [
+    0.46,
+    1.08,
+    1.84
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.667,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.133,
+      "loop": false,
+      "hit": 0.867
+    },
+    "defend": {
+      "seconds": 2.067,
+      "loop": false,
+      "guard": [
+        0.367,
+        1.5
+      ]
+    },
+    "summon": {
+      "seconds": 2.0,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

@@ -1,0 +1,57 @@
+{
+  "slug": "boundra",
+  "name": "Boundra, Sky Dunker",
+  "deck": "Sports",
+  "attribute": "WIND",
+  "type": "Beast",
+  "level": 4,
+  "atk": 1800,
+  "defense": 1000,
+  "accent": "#4fc3ff",
+  "range": "melee",
+  "reach": 3.5,
+  "lore": "It left the ground in the final second of a match played before the walls of the old city were built. The clock still waits for it to come down.",
+  "model": "boundra.glb",
+  "art": "boundra_art.png",
+  "tris": 116969,
+  "bones": 63,
+  "size": [
+    0.96,
+    1.74,
+    1.65
+  ],
+  "min": [
+    -0.59,
+    -0.42,
+    -0.0
+  ],
+  "max": [
+    0.37,
+    1.32,
+    1.65
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.667,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.533,
+      "loop": false,
+      "hit": 1.2
+    },
+    "defend": {
+      "seconds": 2.067,
+      "loop": false,
+      "guard": [
+        0.4,
+        1.4
+      ]
+    },
+    "summon": {
+      "seconds": 2.0,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

@@ -1,0 +1,70 @@
+{
+  "slug": "grilled_cheese",
+  "name": "Grilled Cheese",
+  "role": "fusion",
+  "needs": [
+    "bun",
+    "cheddar"
+  ],
+  "attribute": "LIGHT",
+  "type": "Food",
+  "level": 4,
+  "atk": 2100,
+  "defense": 1700,
+  "accent": "#ffa53a",
+  "range": "melee",
+  "reach": 3.6,
+  "lore": "Two halves of a bun and a slice that lets go of neither: the night shift lives on it.",
+  "deck": "Kitchen",
+  "model": "grilled_cheese.glb",
+  "art": "grilled_cheese_art.png",
+  "tris": 15920,
+  "bones": 12,
+  "size": [
+    2.93,
+    2.91,
+    1.48
+  ],
+  "min": [
+    -1.46,
+    -1.45,
+    -0.05
+  ],
+  "max": [
+    1.47,
+    1.46,
+    1.43
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
+    },
+    "attack": {
+      "seconds": 2.333,
+      "loop": false,
+      "hit": 0.967
+    },
+    "defend": {
+      "seconds": 1.933,
+      "loop": false,
+      "guard": [
+        0.3,
+        1.467
+      ]
+    },
+    "defeat": {
+      "seconds": 2.0,
+      "loop": false
+    },
+    "apart": {
+      "seconds": 1.433,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

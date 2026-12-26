@@ -1,0 +1,57 @@
+{
+  "slug": "balaenor",
+  "name": "Balaenor, Marsh Sentinel",
+  "deck": "Bird",
+  "attribute": "WATER",
+  "type": "Winged Beast",
+  "level": 5,
+  "atk": 2000,
+  "defense": 2500,
+  "range": "melee",
+  "reach": 3.5,
+  "accent": "#e9c98a",
+  "lore": "It has stood in the reeds since morning and has not decided anything yet. Those who mistake that for sleep are the reason it is so well fed.",
+  "model": "balaenor.glb",
+  "art": "balaenor_art.png",
+  "tris": 32704,
+  "bones": 27,
+  "size": [
+    4.4,
+    2.55,
+    2.42
+  ],
+  "min": [
+    -2.26,
+    -1.44,
+    0
+  ],
+  "max": [
+    2.14,
+    1.11,
+    2.42
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 4,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.6,
+      "loop": false,
+      "hit": 1.033
+    },
+    "defend": {
+      "seconds": 2.4,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.733
+      ]
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

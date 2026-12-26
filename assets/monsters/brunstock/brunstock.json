@@ -1,0 +1,58 @@
+{
+  "slug": "brunstock",
+  "name": "Brunstock, Gate of the Pack",
+  "deck": "Puppy",
+  "role": "medium",
+  "attribute": "EARTH",
+  "type": "Beast",
+  "level": 5,
+  "atk": 2100,
+  "defense": 2300,
+  "accent": "#ff8a5a",
+  "reach": 2.9,
+  "lore": "Three armies have asked him to move aside, each more politely than the last. The gate behind him was never locked; nobody has come near enough to find out.",
+  "range": "melee",
+  "model": "brunstock.glb",
+  "art": "brunstock_art.png",
+  "tris": 35480,
+  "bones": 31,
+  "size": [
+    1.67,
+    2.86,
+    2.07
+  ],
+  "min": [
+    -0.81,
+    -1.82,
+    0.0
+  ],
+  "max": [
+    0.86,
+    1.04,
+    2.07
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.233,
+        1.733
+      ]
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
+    },
+    "attack": {
+      "seconds": 2.3,
+      "loop": false,
+      "hit": 1.033
+    }
+  },
+  "_warn": []
+}

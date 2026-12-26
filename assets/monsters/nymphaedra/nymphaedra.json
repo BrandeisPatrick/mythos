@@ -1,0 +1,58 @@
+{
+  "slug": "nymphaedra",
+  "name": "Nymphaedra, Crown of the Black Pond",
+  "deck": "Garden",
+  "role": "small",
+  "attribute": "WATER",
+  "type": "Plant",
+  "level": 3,
+  "atk": 1000,
+  "defense": 2100,
+  "accent": "#38e8c0",
+  "range": "melee",
+  "reach": 3.2,
+  "lore": "Every morning the light in the pond is a little nearer to the gate.",
+  "model": "nymphaedra.glb",
+  "art": "nymphaedra_art.png",
+  "tris": 24854,
+  "bones": 67,
+  "size": [
+    2.91,
+    3.04,
+    2.07
+  ],
+  "min": [
+    -1.46,
+    -1.55,
+    0.08
+  ],
+  "max": [
+    1.46,
+    1.5,
+    2.15
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 4.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.667,
+      "loop": false,
+      "hit": 1.0
+    },
+    "defend": {
+      "seconds": 2.4,
+      "loop": false,
+      "guard": [
+        0.4,
+        1.767
+      ]
+    },
+    "summon": {
+      "seconds": 2.6,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

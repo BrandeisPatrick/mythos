@@ -1,0 +1,59 @@
+{
+  "slug": "gravemir",
+  "name": "Gravemir, the Last Gravedigger",
+  "deck": "Undead",
+  "role": "medium",
+  "attribute": "EARTH",
+  "type": "Zombie",
+  "level": 5,
+  "atk": 2100,
+  "defense": 2300,
+  "accent": "#4fe0b0",
+  "range": "melee",
+  "reach": 3.9,
+  "lore": "He buried the whole village, one after another, and did it well. When the work ran out he began again at the first grave, with the same spade, in the other direction.",
+  "model": "gravemir.glb",
+  "art": "gravemir_art.png",
+  "tris": 108042,
+  "bones": 90,
+  "size": [
+    2.11,
+    1.98,
+    3.05
+  ],
+  "min": [
+    -1.03,
+    -0.94,
+    -0.04
+  ],
+  "max": [
+    1.08,
+    1.04,
+    3.02
+  ],
+  "clips": {
+    "attack": {
+      "seconds": 2.533,
+      "loop": false,
+      "hit": 1.333
+    },
+    "defend": {
+      "seconds": 2.067,
+      "loop": false,
+      "guard": [
+        0.4,
+        1.5
+      ]
+    },
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "summon": {
+      "seconds": 1.933,
+      "loop": false,
+      "land": 1.5
+    }
+  },
+  "_warn": []
+}

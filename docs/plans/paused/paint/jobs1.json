@@ -1,0 +1,60 @@
+[
+{
+"name": "cindermaw",
+"ref": "refs/cindermaw.webp",
+"what": "creature",
+"say": "The red dragon with golden belly bands and gold ringed black horns rises with both wings spread wide out of an erupting volcano, fountains of lava behind it, glowing sparks."
+},
+{
+"name": "dravenna",
+"ref": "refs/dravenna.webp",
+"what": "knight",
+"say": "The knight in red dragon scale armour with a closed horned dragon helmet, a long ivory lance and a great red shield with a golden flame lands on a snowy mountain peak in the first sun, cape flying, a red dragon flies behind in the mist."
+},
+{
+"name": "cuculore",
+"ref": "refs/cuculore.webp",
+"what": "creature",
+"say": "A living wooden cuckoo clock on golden bird legs, a big white and blue bird shoots out of its little door on a blue spring neck, beak open, calling. It stands on a snowy roof at midnight above an old town with warm windows, moonlight, snowflakes."
+},
+{
+"name": "smite",
+"ref": "refs/smite.webp",
+"what": "scene",
+"say": "A spell: a burning meteor falls from the night sky straight at a tyrannosaur that looks up and roars, the whole valley lit orange, sparks, long shadows.",
+"w": 576,
+"h": 656
+},
+{
+"name": "lancerin",
+"ref": "refs/lancerin.webp",
+"what": "hero",
+"say": "The masked hero in black, violet and pink armour with a huge violet lance dives down with a lightning strike, long pink scarf flying, dark towers and storm clouds below."
+},
+{
+"name": "nodurath",
+"ref": "refs/nodurath.webp",
+"what": "dragon",
+"say": "The silver violet dragon whose endless body is tied into one great knot coils in a dark violet hall of floating stone rings, soft light runs along its body, calm and mighty."
+},
+{
+"name": "cheeseburger",
+"ref": "refs/cheeseburger.webp",
+"what": "burger",
+"say": "A giant legendary cheeseburger with a shining sesame bun, a dark grilled patty and melting golden cheese stands on a hot iron grill like a king, flames and steam rise around it, warm light. No face."
+},
+{
+"name": "maestrigon",
+"ref": "refs/maestrigon.webp",
+"what": "puppet",
+"say": "The great dark puppet theatre creature hangs on glowing violet strings above an empty stage, red curtains, one spotlight from above, dust in the light, mysterious."
+},
+{
+"name": "wide_fish",
+"ref": "refs/wide_fish.webp",
+"what": "scene",
+"say": "The gigantic dark blue shark with white belly rises at the right side out of the deep over a sunken ship wreck, mouth open, rays of light from above, small fish flee, the left third is calm dark water.",
+"w": 896,
+"h": 512
+}
+]

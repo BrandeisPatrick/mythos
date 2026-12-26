@@ -1,0 +1,58 @@
+{
+  "slug": "tidewrath",
+  "name": "Tidewrath, Admiral of the Drowned Fleet",
+  "attribute": "WATER",
+  "type": "Sea Serpent Lord",
+  "deck": "Fish",
+  "role": "fusion",
+  "accent": "#ffd76a",
+  "lore": "The fleet went down with every lantern lit, and its admiral gave one last order to the thing that had sunk it. It has obeyed him ever since, and the drowned still answer when the bell is struck.",
+  "level": 8,
+  "atk": 3000,
+  "defense": 2300,
+  "range": "melee",
+  "reach": 3.7,
+  "model": "tidewrath.glb",
+  "art": "tidewrath_art.png",
+  "tris": 119936,
+  "bones": 136,
+  "size": [
+    3.6,
+    3.32,
+    4.29
+  ],
+  "min": [
+    -1.75,
+    -1.84,
+    0.01
+  ],
+  "max": [
+    1.85,
+    1.48,
+    4.3
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.333,
+      "loop": false,
+      "hit": 0.9
+    },
+    "defend": {
+      "seconds": 2.267,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.6
+      ]
+    },
+    "summon": {
+      "seconds": 2.167,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

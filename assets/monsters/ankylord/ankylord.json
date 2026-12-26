@@ -1,0 +1,58 @@
+{
+  "slug": "ankylord",
+  "name": "Ankylord, Siege Tail",
+  "deck": "Dino",
+  "type": "Dinosaur",
+  "role": "medium",
+  "attribute": "EARTH",
+  "level": 5,
+  "atk": 2000,
+  "defense": 2700,
+  "accent": "#e0a050",
+  "range": "melee",
+  "reach": 3.5,
+  "lore": "Three kings laid siege to the hill before one of them noticed that it was breathing. The beetle in its hammer has seen them all from close by.",
+  "model": "ankylord.glb",
+  "art": "ankylord_art.png",
+  "tris": 41626,
+  "bones": 34,
+  "size": [
+    2.54,
+    5.31,
+    1.5
+  ],
+  "min": [
+    -1.27,
+    -2.1,
+    -0.02
+  ],
+  "max": [
+    1.27,
+    3.21,
+    1.48
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.733,
+      "loop": false,
+      "hit": 1.267
+    },
+    "defend": {
+      "seconds": 2.467,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.7
+      ]
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

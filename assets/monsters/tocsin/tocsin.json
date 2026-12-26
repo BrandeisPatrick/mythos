@@ -1,0 +1,57 @@
+{
+  "slug": "tocsin",
+  "name": "Tocsin, Bell of the Seventh Gate",
+  "deck": "Puppy",
+  "role": "medium",
+  "attribute": "THUNDER",
+  "type": "Beast",
+  "level": 6,
+  "atk": 2400,
+  "defense": 1900,
+  "accent": "#ffc24a",
+  "range": "ranged",
+  "lore": "It has rung for fire, for flood and for war, and once for a wedding by mistake. The old gate is gone; the watch now stands wherever the bell does.",
+  "model": "tocsin.glb",
+  "art": "tocsin_art.png",
+  "tris": 37676,
+  "bones": 37,
+  "size": [
+    1.12,
+    2.93,
+    2.51
+  ],
+  "min": [
+    -0.46,
+    -1.56,
+    0.0
+  ],
+  "max": [
+    0.66,
+    1.36,
+    2.51
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.233,
+        1.467
+      ]
+    },
+    "summon": {
+      "seconds": 2.1,
+      "loop": false
+    },
+    "attack": {
+      "seconds": 2.4,
+      "loop": false,
+      "hit": 1.267
+    }
+  },
+  "_warn": []
+}

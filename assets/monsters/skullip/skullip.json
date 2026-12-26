@@ -1,0 +1,58 @@
+{
+  "slug": "skullip",
+  "name": "Skullip, Lantern Pup",
+  "deck": "Undead",
+  "attribute": "DARK",
+  "type": "Zombie",
+  "level": 3,
+  "role": "small",
+  "atk": 1300,
+  "defense": 1100,
+  "accent": "#4fe0b0",
+  "range": "melee",
+  "reach": 4.4,
+  "lore": "It was buried with a lit lantern so that it would not fear the dark, and it has carried the flame ever since. The key at its collar opens a house that fell down four hundred years ago; it still waits at the door.",
+  "model": "skullip.glb",
+  "art": "skullip_art.png",
+  "tris": 110722,
+  "bones": 65,
+  "size": [
+    0.63,
+    2.69,
+    1.5
+  ],
+  "min": [
+    -0.31,
+    -1.25,
+    0.01
+  ],
+  "max": [
+    0.32,
+    1.45,
+    1.51
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.667,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.633,
+      "loop": false,
+      "hit": 1.4
+    },
+    "defend": {
+      "seconds": 2.233,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.533
+      ]
+    },
+    "summon": {
+      "seconds": 2.0,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

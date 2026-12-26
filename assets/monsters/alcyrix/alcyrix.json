@@ -1,0 +1,57 @@
+{
+  "slug": "alcyrix",
+  "name": "Alcyrix, Riverbolt",
+  "deck": "Bird",
+  "attribute": "WATER",
+  "type": "Winged Beast",
+  "level": 4,
+  "atk": 1800,
+  "defense": 1100,
+  "range": "melee",
+  "reach": 3.4,
+  "accent": "#f0802c",
+  "lore": "It waits above the water until the river forgets that it is there. The splash is only ever heard by those it was not meant for.",
+  "model": "alcyrix.glb",
+  "art": "alcyrix_art.png",
+  "tris": 31368,
+  "bones": 27,
+  "size": [
+    0.65,
+    1.55,
+    1.37
+  ],
+  "min": [
+    -0.33,
+    -0.93,
+    -0.01
+  ],
+  "max": [
+    0.33,
+    0.62,
+    1.36
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.4,
+      "loop": false,
+      "hit": 1
+    },
+    "defend": {
+      "seconds": 2.133,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.533
+      ]
+    },
+    "summon": {
+      "seconds": 2,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
