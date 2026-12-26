@@ -36,6 +36,35 @@ Filmed against small, huge, nobody and on a crowded table. Before → after the 
 - **kernelith** 8: hauled up, light runs out, falls on him. Nothing changed.
 - **maestrigon** 7 → 8: pulled, and he fell away; now the strings jerk him towards the hands.
 
+### Fish
+- **gobrilith** 8: the jaws shoot out of the face to the enemy.
+- **malleor** 7: the hammer falls from above; at the blow his own body hides the head.
+- **serrath** 8: two cuts of the saw, there and back.
+- **carcharion** 8: a circle round its own place, then the bite.
+- **rhincora** 6 → 8: the stars were small and pale against so big a shark; now twice the size and a wider swarm.
+- **megalorn** 8: rears up, opens the great mouth, falls on him.
+
+### Topology
+- **torulon** 8, stands up as a wheel and jumps at him. **catenyx** 9, the free ring drops over him. **trefyrn** 8, unties itself and winds round him.
+- **tetranyx** 7: a tumbling knot, the least clear of the six. **pentavyrn** 9, the star closes like a flower. **nodurath** 9, winds round and bites from above.
+
+### Hero
+- **masquerin** 7: the masks fly, then it stands with its arm out a little long. **galerin** 8, a whole turn with both fans.
+- **cinderin** 7: clear, but one plain arrow. **murarin** 7, the shield as a ram. **lancerin** 7, a clean thrust. **aurorin** 8, the great sword with its light.
+
+### Tech
+- **medusync** 8, one stroke of the bell and the ray. **solenake** 7, coils up and strikes. **lodegar** 7, a saw blade that jumps in.
+- **coilopter** 6 → 7: its shots were hairlines; now twice as thick, still over quickly.
+- **fluxara** 9, three sickles of current. **polarion** 8, throws its feathers and calls them back.
+
+### Bird
+- **tytonelle** 8, grips and pushes off. **balaenor** 7, swings the great beak. **alcyrix** 7, a short dive, a little above small enemies.
+- **rondivane** 6 → 8: one stiff wing stood up and did not seem to hit; now a whole roll through him with both wings, without the white line.
+- **pavorion** 8, eight eyes fly. **kondorath** 8, stoops with the claws.
+
+### Undead
+- **taperling** 5 → 8: its jaw sits in the ruff, no bite can be seen; now it dives head first, the candle as a lance, and the flame flares up three times.
+
 ## Already right
 
 kickstar, trileon, krullor, clepsamir, rotorix, pinxel, tetranyx, papyrath, khepharon, verdorm, springald, cheddar, burger.
