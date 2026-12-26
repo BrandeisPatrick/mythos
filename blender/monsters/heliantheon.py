@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 from myth import *
 from myth import _kit
 
-m = Beast('heliantheon', 'Heliantheon, Gate of the Sun', role='fusion', attribute='LIGHT', type='Beast', level=8, atk=2600, defense=3200, accent='#ffd977', range='melee', reach=4.4,
+m = Beast('heliantheon', 'Heliantheon, Gate of the Sun', role='ace', attribute='LIGHT', type='Beast', level=8, atk=2600, defense=3200, accent='#ffd977', range='melee', reach=4.4,
           lore='There was a chariot once, and a driver, and four horses that knew the way. The driver let go of the reins a long time ago. The horses have grown together with the wheel since, '
                'and they still open the gate for the sun every morning, and close it behind whoever came to stop them.')
 WC = A(0, .42, 2.15)                                                                # the middle of the wheel
