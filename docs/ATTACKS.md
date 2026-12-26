@@ -19,9 +19,6 @@ From the review of 26 December 2026: 138 monsters filmed through the real camera
 - *Runners* are lifted 0.35 m on their way only if their clip does not leap itself; who must stay level stands in `LEVEL`.
 - *Head room* comes from the measuring (`look.high`), the soft shadow follows the heart of the body.
 
-### Still open: the kits
-Done with the next build of these decks, as it needs new files: smoke of the Troopers (`puff()` in `blender/decks/trooper.py`) and the Racers as torn ribbons instead of round clouds; ice blades of the Norse (`blow()` in `blender/decks/norse.py`) only where ice strikes. What the game mutes today (sickles of the Racers, ring of the Norse, second rings of Undead, Starship and Tech) may then leave the kits.
-
 ## Second look
 48 attacks judged by somebody who did not make them (small, huge, nobody; one of each deck on a crowded table). 1 to 10, after the repairs; 7 is good, 9 is as good as the great card duels.
 

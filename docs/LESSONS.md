@@ -118,7 +118,8 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 ## Effects
 - Effects chosen by the card's attribute set a bell on fire → choose by what the body is made of (`game/vfx.js`).
 - Flames in front or always on hide the monster → beside or behind it, nearly nothing at rest.
-- Round puffs look like cotton → thin torn ribbons and rings on the ground.
+- Round puffs look like cotton → thin torn ribbons (`torn()` in `blender/forge.py`) and rings on the ground.
+- A new shape for an effect needs no new monster → draft, `tools/graft.mjs <slug> clips=none`, `tools/slim.mjs <slug>`, measure. Read the line `effects a -> b triangles`: 0 means nothing was swapped.
 - Glowing parts on `fx_*` bones got ink dots and swelled the measured size → use the material `fx`.
 - One overbright point at a thin triangle tinted the whole screen → colours are clamped (`TAME` in `game/world.js`).
 

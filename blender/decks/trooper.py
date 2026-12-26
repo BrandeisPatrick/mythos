@@ -738,13 +738,7 @@ class Trooper(Human):
         for i in range(n):
             b = f'fx_{name}{i}'
             s.bone(b, (0, 0, 0), (0, 0, .2))
-            rs = np.random.default_rng(i)
-            g = None
-            for j in range(4):
-                q = r * rs.uniform(.36, .78)
-                e = ball((q, q, q * .8), 9, 6).move(*(rs.uniform(-1, 1, 3) * [r * 1.1, r * 1.1, r * .3] + [0, 0, r * .5]))
-                g = e if g is None else g + e
-            g.grad(col[0], col[1], 'z').use('fx'); g.col[:, 3] = .30 + .40 * smoothstep(g.v[:, 2], 0, r)
+            g = torn(r * 1.5, i, col[0], col[1], .6).move(0, 0, r * .6)
             s.add(g, b, fx=True)
             out.append(b)
         s.dusts = out

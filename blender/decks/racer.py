@@ -377,18 +377,8 @@ def flame(path, w, thick=.05, res=6):
 
 # ================================================================ effects
 def puff(R, seed, c0='#a89a90', c1='#fbf4ea', alpha=.62):
-    """A round cloud of tyre smoke: balls melted into one soft skin, warm grey below, cream above, half clear."""
-    rnd = np.random.default_rng(seed)
-    gs = [ball((R * .9, R * .9, R * .75), 12, 8)]
-    for a in np.linspace(0, 2 * np.pi, 6)[:-1] + seed:
-        d = A(math.cos(a), math.sin(a), rnd.uniform(-.1, .7))
-        gs.append(ball(R * rnd.uniform(.42, .6), 10, 7).move(*(d / np.linalg.norm(d) * R * rnd.uniform(.55, .8))))
-    g = fuse(gs, voxel=R * .13, smooth=5, tris=140)
-    g.col[:, :3] = mix(c0, c1, smoothstep(g.v[:, 2], -R * .8, R * .7))
-    g.col[:, 3] = alpha * (.55 + .45 * smoothstep(g.v[:, 2], -R * .9, R * .2))
-    g.sharp = 180
-    g.mat, g.surf = 'fx', None
-    return g
+    """Tyre smoke: torn ribbons, warm grey below, cream above."""
+    return torn(R * 1.25, seed, c0, c1, alpha)
 
 
 def sweep(r0, r1, a0, a1, c0, c1, alpha=.8, seg=36):
