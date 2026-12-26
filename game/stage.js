@@ -22,6 +22,7 @@ const box = () => { const w = innerWidth, h = innerHeight, ph = tall() ? Math.ma
 export function place(page, d) {
   const { w, h, pw, ph } = box(), { up, cut } = VIEW[d], mid = page === 'deck' ? cut : VIEW[d].mid;
   if (tall()) { const s = page === 'deck' ? Math.max(0.6, w / pw) : page === 'rivals' ? Math.max(0.72, w / pw) : 1, x = w / 2 - mid * pw * s; return { s, x: Math.min(0, Math.max(w - pw * s, x)), y: page === 'vs' ? h - ph : 0 }; }
+  if (page === 'deck' && w < h * 1.55) return { s: 1, y: 0, x: Math.min(0, Math.max(w - pw, w * 0.5 - cut * pw)) }; // a tablet: the painting stands above, the cards lie below
   const s = page === 'deck' ? Math.max(0.84, h / ph) : page === 'vs' ? Math.max(0.92, h / ph) : page === 'rivals' ? Math.max(0.9, h / ph) : 1, y = (h - ph * s) * (page === 'deck' || page === 'vs' ? Math.min(0.3, up + 0.1) : up);
   if (s === 1 && !['deck', 'vs', 'rivals'].includes(page)) return { s, y, x: (w - pw) / 2 };
   return { s, y, x: Math.min(0, w * ({ deck: 0.186, vs: 0.25, rivals: 0.24 }[page]) - mid * pw * s) };

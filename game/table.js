@@ -788,7 +788,7 @@ const back_ = () => { try { localStorage.removeItem(LEFT_); } catch {} };
 function open(greet) {
   try { localStorage.removeItem(LEFT_); } catch {}
   if (begun) window.load?.out();
-  $('side').before($('info')); held.clear(); look = null; $('pile').classList.remove('elect'); $('pile').hidden = $('log').hidden = true; tense(); lobby.off(); document.body.classList.remove('choosing'); dye(document.body, names[ME]); $('table').inert = false; $('over').hidden = $('room').hidden = true;
+  $('side').before($('info')); held.clear(); look = null; $('pile').classList.remove('elect'); $('pile').hidden = $('log').hidden = true; tense(); lobby.off(); document.body.classList.remove('choosing'); dye(document.body, names[ME]); $('table').inert = false; $('over').hidden = $('room').hidden = $('meet').hidden = true;
   guard(); ground(arena); if (!fast) world.reset(); draw(); save(); if (!fast) world.run(); fit();
   if (fast) { sound.load(); sound.music(names[ME]); } else { const own = d.side.flatMap((q) => [...q.hand, ...q.deck, ...q.extra]).filter((c) => c.type === 'monster').map((c) => c.slug); for (const p of [0, 1]) if (CALLS.has(names[p])) own.push(...d.servants(p).map((c) => c.slug)); world.keep(own, names); fetching(); }
   const g = game, start = () => { if (g !== game) return; if (d.turn === 1 && !fast) for (let i = 0; i < 5; i++) sound.play('draw', { delay: 0.12 + i * 0.13, gain: 0.7, rate: 1 + 0.03 * i }); if (d.winner === null && (d.player !== ME || d.ask)) rival(); }, first = () => { if (g !== game) return; if (greet === true || fast) return greet ? meet(start) : start(); const st = stock(goods(), () => g === game); if (!greet) return start(); /* 'late': a duel that goes on. When everything is still on the device nobody sees a pause */ const t = performance.now(), wait_ = () => { if (g !== game) return; if (st.done) start(); else if (performance.now() - t > 900) meet(start); else setTimeout(wait_, 60); }; wait_(); };
@@ -823,6 +823,7 @@ function choose(name = d ? names[ME] : kept) {
 // Every page outside the duel (lobby.js). The deck and the rival chosen there, and who has been beaten, are kept there.
 let kept = ''; try { kept = localStorage['mythos-deck'] ?? ''; } catch {} const newcomer = !kept; let begun = false, prize = null; // begun: the page has opened, with whatever it opened; prize: whether the win of this duel, once it is written down, was the first against that deck
 const score = () => (prize ??= lobby.road.win(names[1 - ME]));
+const beaten = () => lobby.decks.filter((n) => lobby.road.won(n)); // the rival knows a little more with every one of them
 const lobby = createLobby({
   get decks() { return decks; }, stored: () => stored(), guard, guest: () => (asked ? { stale, caller } : null), fetch: lay_in, fight: (rival) => begin(lobby.deck, rival, undefined, 0, true),
   play() { if (stale) return invite(); if (asked) return room(lobby.deck); if (lobby.saved && restore()) return; begin(lobby.deck, lobby.rival, undefined, 0, true); },

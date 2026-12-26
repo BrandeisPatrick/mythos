@@ -19,10 +19,11 @@ const who = fetch('assets/monsters/index.json').then((r) => r.json()).then((raw)
 })().catch(() => {});
 // The line is what has really come, but never faster than the eye; the cards turn with it, the great one last.
 function step() {
-  if (box.hidden) return; const t = (now() - start) / BRING, p = goal ? 1 : window.load.part * 0.94; shown = Math.max(shown, goal?.hurry ? 1 : Math.min(p, t)); $('bar').style.setProperty('--p', shown.toFixed(3)); box.setAttribute('aria-valuenow', Math.round(shown * 100));
+  if (box.hidden) return; if (goal && table()) return turned(); const t = (now() - start) / BRING, p = goal ? 1 : window.load.part * 0.94; shown = Math.max(shown, goal?.hurry ? 1 : Math.min(p, t)); $('bar').style.setProperty('--p', shown.toFixed(3)); box.setAttribute('aria-valuenow', Math.round(shown * 100));
   cards.forEach((c, i) => { if (shown >= (i + 1) / (cards.length + 0.15)) c.classList.add('up'); }); if (goal && shown >= 1) { for (const c of cards) c.classList.add('up'); setTimeout(turned, goal.hurry || calm() ? 60 : 640); return; } requestAnimationFrame(step);
 }
-window.load.full = async () => { goal = { hurry: false }; while (!start && !box.hidden) await wait(30); return all; }; // everything is here: resolves when the last card lies open
+const table = () => !document.body.classList.contains('choosing'); // a duel that goes on or has begun meanwhile: the show is over at once
+window.load.full = async () => { goal = { hurry: false }; while (!start && !box.hidden && !table()) await wait(30); if (!table()) return all; }; // everything is here: resolves when the last card lies open
 window.load.leave = async () => {
   const home = document.body.dataset.s === 'home', col = $('ask'), mine = $('bring').querySelector('.nm'), end = () => { box.hidden = true; $('bring').hidden = true; }; $('boot').remove(); box.classList.add('leaving'); if (!home || calm() || !col.textContent || col.textContent !== mine.textContent) { box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'both' }).finished.then(end, end); return; }
   const by = col.getBoundingClientRect().bottom - mine.getBoundingClientRect().bottom, key = $('play'), k = key.offsetHeight, o = { duration: 420, easing: 'cubic-bezier(.35,.1,.15,1)', fill: 'both' }; $('start').classList.add('opens');

@@ -49,7 +49,7 @@ body[data-s=card] #shade{background:color-mix(in srgb,var(--night) 84%,#0000)}bo
 #bar{position:relative;display:block;width:26.4rem;height:.4rem;margin-top:1.8rem;border-radius:.2rem;overflow:hidden;translate:0 50%;background:rgb(255 255 255/.26)}#bar i{position:absolute;inset:0;border-radius:inherit;background:#fff;transform-origin:0 0;transform:scaleX(var(--p,0))}
 .tell{display:flex;align-items:center;gap:.5rem;--base:min(6.4rem,30rem/var(--n,3))}.tell .glyph{width:1.7rem;height:1.7rem;filter:drop-shadow(0 0 .3rem #0008)}.tell .card :is(em,.cost,.name){display:none}.tell .card .pic::after{background:none}
 .turner{position:relative;flex:none;--w:calc(var(--base)*var(--g,1));width:var(--w);aspect-ratio:59/86}.turner>.card{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .55s cubic-bezier(.3,.9,.3,1),filter .4s;transform:perspective(70rem) rotateY(180deg)}.turner.up>.card,.turner>.card.back{transform:perspective(70rem) rotateY(0)}.turner.up>.card.back{transform:perspective(70rem) rotateY(-180deg)}
-.leaving #sorry{display:none}
+#load.leaving{pointer-events:none}.leaving #sorry{display:none}
 
 /* ---- home */
 .named{display:flex;align-items:center;gap:1.4rem}.named .key{margin-top:.6rem;width:max(44px,4.4rem)}.walk{position:absolute;right:var(--pr);bottom:var(--pb);display:grid;grid-template-columns:repeat(2,max(46px,5.4rem));height:max(46px,5.4rem);border-radius:1.4rem}.walk button{display:grid;place-items:center;border-radius:inherit}.walk button::before{width:2.4rem;height:2.4rem;--i:var(--i-to)}#prev::before{scale:-1 1}
@@ -114,6 +114,10 @@ body:is([data-s=vs],.doors) :is(#half,#slant){visibility:visible}body:is([data-s
 #room h2{margin:0 0 auto;font:800 2.8rem/1.1 var(--big);padding-top:.4rem;text-wrap:balance}#meetup{display:flex;align-items:center;gap:2rem;margin:1.6rem 0}#qr{flex:none;width:15.6rem;height:15.6rem;padding:.9rem;border-radius:1.2rem;background:#fff}#qr svg{display:block;width:100%;height:100%;fill:#141a30!important}#side_{flex:1;display:grid;gap:1.6rem;justify-items:stretch}#room .lead{width:100%;font-size:2.2rem}
 #code{display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem;margin:0;user-select:text;-webkit-user-select:text}#code b{display:grid;place-items:center;height:4.6rem;border-radius:.9rem;background:rgb(255 255 255/.94);color:#1b2140;font:700 2.7rem/1 var(--text)}#joining{display:grid;gap:1.4rem}#typed,#address{width:100%;height:max(48px,5.4rem);padding:0 1.2rem;border:0;border-radius:1.1rem;color:#1b2140;background:rgb(255 255 255/.94);font:700 max(16px,2.4rem)/1 var(--text);text-align:center;text-transform:uppercase;letter-spacing:.12em;user-select:text;-webkit-user-select:text}#address{text-transform:none;letter-spacing:0;font-size:16px;font-weight:500;text-align:left}
 #waits{flex:1;margin:0;font-weight:700;font-size:max(13px,1.5rem);line-height:1.2;text-wrap:balance;color:#fff}#waits:not(.here)::before{animation:wait 2.4s ease-in-out infinite}@keyframes wait{50%{opacity:.35}}#room .foot .k{flex:none}#room .foot{margin-top:auto;min-height:var(--k44)}
+
+/* ---- a tablet lying down: room above the cards, and sheets no higher than what they hold */
+@media(orientation:landscape) and (max-aspect-ratio:31/20){#shade::after{background:linear-gradient(90deg,color-mix(in srgb,var(--night) 50%,#0000),#0000 40%),linear-gradient(#0000 30%,color-mix(in srgb,var(--night) 82%,#0000) 52%,var(--night) 66%)}}
+@media(orientation:landscape) and (min-height:600px){.sheet .slab{height:fit-content;margin-block:auto}#room .slab{min-height:36rem}}
 
 /* ---- upright: the painting above, the column below */
 @media(orientation:portrait){
