@@ -129,18 +129,6 @@ Decided 26 December. This is the plan to build from: take out what is built (its
 - What one sees: The fallen card flies out of the rival's graveyard into the jaws ('attack' clip), the dinosaur grows by a third and dissolves into Regnath's 'summon'. 1.9 s. The rival's graveyard glows as soon as food lies in it.
 - Differs: The only deck that needs something of the rival's: first a won fight, then the meal.
 
-### Puppet: Curtain Up (stack)
-
-**Two puppets lift the curtain for Maestrigon; each turn he cuts a string, and a rival monster strikes its own side.**
-
-- Price: Two puppets of your table, open or set. They hang on his strings.
-- Ace: maestrigon, level 8, 2700/2500. Once a turn he cuts a string: a face-up rival monster strikes the strongest other one on its side or, alone there, its own player ('main feud 0 part 1').
-- A duel: Turn 1: Matronyx set. Turn 2: Umbrelace, Curtain Up: Maestrigon cuts the first string at once. He had come by own turn 2/3/4 in 55/67/72 % of duels, ever 78 %. Won 51 %.
-- Old rule: Pulled Strings moves from all puppets to Maestrigon and costs a string each time.
-- Cards: The Show Goes On x3 as today: A face-up rival monster strikes the strongest other one on its side or, alone there, its own player. If set, you may open it when a rival monster attacks. Common: field 2, equip 2, mirror 2, bolt 2, pit 2, draw 2, deny, dusk. Small, all L4 x3: kernelith 1800/2300, umbrelace 1600/1600, springald 1500/1500, gantodile 1400/1600, matronyx 1100/2100.
-- What one sees: Strings pull both puppets up out of the light, the curtain relic opens, Maestrigon is let down with 'summon'. 1.8 s. The two hang small on strings beside him (new token kind Puppet).
-- Differs: The only ace that lets the rival's monsters do the fighting.
-
 ### Trooper: All Aboard (stack)
 
 **As long as one soldier stands, another lands each turn; three climb into the tank Bastigon.**

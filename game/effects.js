@@ -24,7 +24,7 @@ export const EFFECTS = Object.fromEntries(Object.entries({
   // Undead
   skullip: 'stand double', ossuard: 'fall raise', cairnhound: 'stand lord 300', threnold: 'come token 1', umbrisse: 'come drop', foliander: 'flip token 2', loamund: 'come token 2', obsequia: 'main kill 2000 give 1', necrolance: 'turn token 1', mothilde: 'fall raise', selvedine: 'main raise 0 give 1', catafalco: 'stand lord 300', threnumbra: 'turn token 1',
   // Puppet
-  kernelith: 'stand strings', gantodile: 'stand snip 500', matronyx: 'fall avenge', umbrelace: 'come weaken 400', maestrigon: 'main weaken 600 rest',
+  maestrigon: 'main feud 0 part 1',
   // Garden
   rosabriar: 'hurt heal 500', sylvagrand: 'turn grow 300', nymphaedra: 'fall heal 600',
   // Dino
@@ -76,7 +76,7 @@ const DEED = {
   double: () => 'When you give it up for a bigger monster: it counts as two', past: () => 'it may attack past the defenders this turn', guard: () => 'it turns to defence, also after an attack',
   surge: (n) => `if it is your second this turn, it gains ${n} ATK until the turn ends`,
   feed: (n) => `that one gains ${n} ATK`, tick: (n) => (n > 1 ? `the hand moves ${n} more hours on` : 'the hand moves one more hour on'), wrap: () => 'your rival’s strongest fallen monster becomes a mummy as well',
-  muster: (n) => `When one lands: it gains ${n} ATK`, snip: (n) => `When you pull a string: the one on it loses ${n} ATK`, strings: () => 'Once a turn: you may pull a second string',
+  muster: (n) => `When one lands: it gains ${n} ATK`,
   land: () => 'the rider lands on his feet and defends',
   columns: () => 'While a column of yours stands: it cannot fall in battle',
   tiers: (n) => `Each tier gives ${n} ATK and DEF, and once a turn a small cake from your hand goes on top, five at most. A lost battle takes only the top tier`,
@@ -87,12 +87,12 @@ const DEED = {
 // The same deeds when their owner starts them and chooses what they hit; and what he gives for them.
 const CHOSEN = {
   kill: (n) => `destroy a face-up rival monster with ${n} ATK or less`, return: () => 'a rival monster goes back to the hand', tire: () => 'a face-up rival monster cannot attack next turn', row: () => 'destroy a card behind your rival’s monsters, or your rival’s field spell',
-  raise: () => 'a small fallen monster comes back', spit: () => 'a swallowed shark swims out in attack at its side', veil: () => 'another face-up monster turns face-down in defence', hide: () => 'it turns face-down in defence', twice: () => 'it may attack twice this turn',
+  raise: () => 'a small fallen monster comes back', spit: () => 'a swallowed shark swims out in attack at its side', feud: () => 'a face-up rival monster strikes the strongest other one on its side or, alone there, its own player', veil: () => 'another face-up monster turns face-down in defence', hide: () => 'it turns face-down in defence', twice: () => 'it may attack twice this turn',
 };
 DEED.twice = CHOSEN.twice;
 const FORM = 'When the hero takes this form', DISH = 'When it is served'; // for those that wait beside the deck and are brought by a spell
 const PRICE = { card: () => 'give a card from your hand', life: (n) => `pay ${n} life`, give: (n) => ['give up another of your monsters', 'give up a pupil', 'give up an ink creature'][n], rest: () => 'instead of attacking', part: () => 'throw off a part' };
-const SPEND = { draxelor: 'spend a cube' }; // what an ace gives of its fuel, in the words of its deck
+const SPEND = { draxelor: 'spend a cube', maestrigon: 'cut a string' }; // what an ace gives of its fuel, in the words of its deck
 // role: of the monster, as in its file.
 export const effectText = (slug, role) => plain(sentence(slug, role)), sentence = (slug, role) => { const f = EFFECTS[slug], pay = f?.cost && f.when !== 'main' ? (f.cost === 'card' ? 'Costs a card from your hand. ' : `Costs ${f.pay} life. `) : ''; return !f ? '' : f.when === 'stand' ? `${pay}${DEED[f.deed](f.n)}.` : f.when === 'main' ? `Once a turn${f.cost === 'free' ? '' : `, ${(f.cost === 'part' && SPEND[slug]) || PRICE[f.cost](f.pay)}`}: ${(CHOSEN[f.deed] ?? DEED[f.deed])(f.n)}.` : `${pay}${(f.when === 'come' && { form: FORM, recipe: DISH }[role]) || WHEN[f.when]}: ${DEED[f.deed](f.n)}.`; };
 
@@ -122,6 +122,7 @@ export const DO = {
   feed: (d, p, n, m, z) => DO.grow(d, p, n, m, z), // m: the giant it was given up for
   tick: (d, p, n) => d.tick(p, n),
   wrap: (d, p) => { const l = d.side[1 - p].grave.filter((c) => c.type === 'monster').sort((a, b) => d.info(b).atk - d.info(a).atk); return l.length ? d.wrap(1 - p, l[0].slug) : []; },
+  feud: (d, p, n, m, z, x, at) => (at === undefined ? [] : d.feud(1 - p, at)),
   spit: (d, p, n, m) => { const c = m.parts.reduce((a, b) => (d.info(b).atk > d.info(a).atk ? b : a)); m.parts = m.parts.filter((x) => x !== c); const e = d.rise(p, { type: 'monster', ...c }, 'atk', 'belly'); d.side[p].field[e.z].late = d.turn; return [e]; }, // it hunts from the next turn on
   soar: (d, p, n, m, z) => { const s = d.side[p]; s.field[z] = null; s.sky = [...(s.sky ?? []), { m, z }]; return [{ e: 'soar', p, z, slug: m.slug, id: m.id }]; }, // it comes back in begin()
   lock: (d, p, n, m, z, x, at) => { const s = d.side[p]; s.aims = [...(s.aims ?? []), { id: d.side[1 - p].field[at].id, by: m.id }]; return [{ e: 'aim', p, z, t: at, id: d.side[1 - p].field[at].id }]; }, // the shot falls in upkeep()

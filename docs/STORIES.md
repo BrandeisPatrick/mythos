@@ -63,9 +63,9 @@ A boarding school whose pupils never went home.
 
 The master of the theatre is gone. The strings still move.
 
-- **Play:** Instead of attacking, pull a string: a rival monster must strike its own side.
-- **Motion:** They never walk, they are carried. All strings run up to the hands of the great one.
-- **Units:** Gantodile · Matronyx · Springald · Umbrelace > Kernelith > Maestrigon
+- **Play:** *Curtain Up*: two small puppets lift the curtain for Maestrigon and hang on its strings. Each turn it cuts one, and a rival monster must strike its own side.
+- **Motion:** They never walk, they are carried. Strings pull the two up out of the light, and on the same strings the great one is let down. The two hang small beside it.
+- **Units:** Gantodile · Matronyx · Springald · Umbrelace · Kernelith > Maestrigon
 
 ## Yokai
 

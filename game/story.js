@@ -29,6 +29,10 @@ const TURN = 2 * Math.PI, SCENES = {
     start: (h, at) => { for (const w of [0.1, 0.35]) h.after(w, () => h.ring(at, '#4c9a2a', 1.6 + w * 3)); }, done: (h, at) => { h.burst('earth', at.clone().setY(0.2), 1.4, 1.5); h.ring(at, '#4c9a2a', 2.8); } },
   // Both hold still in their guard, a ring of gold runs out from under each to where he will rise. They stay and carry him: the band that is left hangs in rites.js.
   heliantheon: { time: 0.75, come: 1.35, stay: true, start(h, at, S) { for (const [i, s] of S.entries()) { h.play(s.m, 'defend', 0.15); h.after(i * 0.12, () => h.ring(s.m.root.position.clone(), '#d99a1c', 1.9)); } h.after(0.4, () => h.ring(at, '#d99a1c', 2.2)); }, done: (h, at) => { h.burst('light', at.clone().setY(0.3), 1.2, 1.4); h.ring(at, '#d99a1c', 3); } },
+  // Strings pull both puppets up out of the light, one after the other, and on the same strings the great one is let down.
+  maestrigon: { time: 0.8, come: 1.15, pay(m, { from, at, t, i }) {
+    const k = Math.min(1, Math.max(0, (t - i * 0.15) / 0.85)), up = k * k * k; m.root.position.set(from.x + (at.x - from.x) * 0.5 * mild(k), 5.6 * up - 0.12 * Math.sin(Math.PI * Math.min(1, k * 3)), from.z); m.root.rotation.z = 0.16 * Math.sin(k * 9) * (1 - k); m.u.uGone.value = Math.max(0, (k - 0.6) / 0.4);
+  }, done: (h, at) => h.ring(at, '#8a1c30', 2.4) },
 };
 export function createStory(h) {
   const coming = new Map(), key = (p, z) => `${p} ${z}`; // who is awaited on which zone, and how he comes: show(m, s) -> a promise

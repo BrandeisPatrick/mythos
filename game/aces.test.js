@@ -12,6 +12,7 @@ const PAY = {
   // The rituals. stay: who pays stays on the table; sorts: the deck itself has a word on who pays first.
   Myth: { on: ['amphorax', 'trileon'], more: 'strixaspis', stay: true, sorts: true },
   Garden: { on: ['girasolde'], more: 'amanitor', mon: { leaf: 1 } },
+  Puppet: { on: ['gantodile', 'springald'], more: 'kernelith', keep: true },
 };
 const DECKS = Object.keys(STYLES).filter((n) => STYLES[n].ace && n !== 'Pixel' ), name = (n) => (n === 'Arcade' ? 'Pixel' : n), deck = (n) => buildDeck(soon.filter((c) => c.deck === name(n)), n);
 let ids = 900; const spell = (kind) => ({ type: 'spell', kind, id: ++ids }), hand = (slug) => ({ type: 'monster', slug, id: ++ids }), mon = (slug, o = {}) => ({ id: ++ids, slug, pos: 'atk', hidden: false, attacked: false, turned: false, plus: 0, guard: 0, ...o });
@@ -57,11 +58,11 @@ for (const way of DECKS) {
     assert.equal(outdated(d.me), false); assert.equal(outdated({ ...d.me, deck: [...d.me.deck, spell('way')] }), true);
   });
   test(`${way}: the computer brings its ace from both seats, and two devices see the same`, () => {
-    for (const p of [0, 1]) { let seen = 0; for (let s = 1; s <= 8; s++) {
+    for (const p of [0, 1]) { let seen = 0; for (let s = 1; s <= 16; s++) {
       const two = p ? ['Dragon', way] : [way, 'Dragon'], make = () => { const d = new Duel(soon, deck(two[0]), deck(two[1]), s, two); d.minds = ['ask', 'ask']; d.choice = true; d.begin(); return d; }, d = make(), moves = [[], []]; let came = false;
       for (let i = 0; d.winner === null && i < 900; i++) { const who = d.ask ? d.ask.p : d.player, m = d.ask ? (d.ask.ids ? { a: 'answer', id: d.ask.ids[0] } : { a: 'answer', z: reply(d, d.ask) }) : sent(d, think(d)), a = cleanAction(m); assert.ok(a, JSON.stringify(m)); d.do({ ...a, p: who }); moves[who].push([a, d.check()]); came ||= stands(d, p) >= 0; }
       assert.ok(d.winner !== null); assert.ok(kept(d, 32 + 2 + deck('Dragon').length), 'no card is lost or doubled'); assert.ok(replay(make(), moves)); seen += came;
-    } assert.ok(seen >= 4, `${seen} of 8 duels from seat ${p}`); }
+    } assert.ok(seen >= 8, `${seen} of 16 duels from seat ${p}`); }
   });
 }
 test('Fish: once a turn the giant spits a shark out, to hunt from the next turn on; when it leaves, the others swim free', () => {
@@ -103,3 +104,8 @@ test('Garden: a plant blooms when its owner\u2019s next turn begins, open or set
   const m = d.me.field[0], n = EFFECTS.sylvagrand.n, was = d.atk(0, m); assert.equal(m.slug, 'sylvagrand'); for (const k of [1, 2]) { d.finish(); assert.equal(d.atk(0, m), was + (k - 1) * n); d.finish(); assert.equal(d.atk(0, m), was + k * n); } assert.equal(m.leaf, undefined);
 });
 test('Crimson Harvest: the strongest fallen plant grows back in defence, already in bloom', () => { const d = set('Garden'), c = spell('sign'); d.me.field = Array(5).fill(null); d.me.hand = [c, d.card]; assert.equal(d.canPlay(c), false); d.me.grave = ['girasolde', 'sylvagrand', 'nepelikar'].map(hand); d.do({ a: 'play', id: c.id }); const z = d.me.field.findIndex(Boolean); assert.deepEqual([d.me.field[z].slug, d.me.field[z].pos], ['nepelikar', 'def']); go(d); assert.equal(stands(d), z); });
+test('Puppet: once a turn a string is cut, and a rival monster strikes its own side; he attacks as well', () => {
+  const d = set('Puppet'); go(d); const z = stands(d); d.foe.field[0] = mon('clubossus'); d.foe.field[1] = mon('patty'); d.foe.field[2] = mon('bun', { hidden: true, pos: 'def' }); assert.deepEqual(d.marks(d.me.field[z]), [0, 1]); refused(d, () => d.do({ a: 'power', z, at: 2 }));
+  const ev = d.do({ a: 'power', z, at: 0 }); assert.deepEqual(ev.map((e) => e.e).slice(0, 3), ['effect', 'shed', 'feud']); assert.equal(d.foe.field[1], null); assert.ok(d.foe.field[0]); assert.ok(d.canAttack(z)); assert.equal(d.canStart(z), false); assert.equal(d.me.grave.filter((c) => c.slug).length, 1, 'the puppet falls from its string');
+  d.finish(); d.finish(); d.foe.field = [mon('clubossus'), null, null, null, null]; const life = d.foe.life; d.do({ a: 'power', z, at: 0 }); assert.equal(d.foe.life, life - d.info({ slug: 'clubossus' }).atk, 'alone it strikes its own player'); d.finish(); d.finish(); assert.equal(d.canStart(z), false, 'no string is left');
+});

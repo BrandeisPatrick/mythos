@@ -16,7 +16,7 @@ test('every effect belongs to a monster that exists, has a deed, a sentence and 
   const planned = new Set([...fs.readFileSync(new URL('../blender/BRIEFS.md', import.meta.url), 'utf8').matchAll(/^- \*\*(\w+)\*\*/gm)].map((m) => m[1])); // written down, on the way
   for (const [slug, f] of Object.entries(EFFECTS)) {
     assert.ok(by[slug] || planned.has(slug), slug); assert.ok(['come', 'flip', 'win', 'hurt', 'fall', 'gone', 'light', 'bench', 'given', 'leave', 'hold', 'turn', 'stand', 'main'].includes(f.when), slug); assert.equal(f.when === 'main' || by[slug]?.role === 'form', ['card', 'life', 'give', 'rest', 'part', 'free'].includes(f.cost) || by[slug]?.role === 'form', slug); // a form may have its price
-    assert.ok(f.when === 'stand' ? ['aura', 'dread', 'hard', 'pierce', 'double', 'lord', 'toll', 'gear', 'muster', 'snip', 'strings', 'peal', 'face', 'tiers', 'columns'].includes(f.deed) : DO[f.deed], slug); assert.match(effectText(slug), /^[A-Z].*[a-z]\.$/);
+    assert.ok(f.when === 'stand' ? ['aura', 'dread', 'hard', 'pierce', 'double', 'lord', 'toll', 'gear', 'muster', 'peal', 'face', 'tiers', 'columns'].includes(f.deed) : DO[f.deed], slug); assert.match(effectText(slug), /^[A-Z].*[a-z]\.$/);
     assert.doesNotMatch(effectText(slug), /undefined|NaN/);
   }
   assert.equal(effectText('small'), '');
@@ -69,7 +69,7 @@ test('aura and dread reach the others only while the monster lies open', () => {
   assert.equal(d.atk(0, a), 2000); assert.equal(d.atk(0, m), by.maridelle.atk); t.hidden = false; assert.equal(d.atk(0, a), 1800); assert.equal(d.atk(0, m), by.maridelle.atk - 200);
 });
 test('who falls may take the winner along or call for help from the deck', () => {
-  const d = duel(); d.me.field[0] = mon('boss'); d.foe.field[0] = mon('matronyx'); const l = d.attack(0, 0); assert.deepEqual(l.filter((x) => x.e === 'destroy').map((x) => [x.p, x.slug, x.why]), [[1, 'matronyx', 'battle'], [0, 'boss', 'effect']]); assert.equal(d.me.field[0], null); assert.equal(d.foe.field[0], null);
+  const d = duel(); d.me.field[0] = mon('boss'); d.foe.field[0] = mon('morelin'); const l = d.attack(0, 0); assert.deepEqual(l.filter((x) => x.e === 'destroy').map((x) => [x.p, x.slug, x.why]), [[1, 'morelin', 'battle'], [0, 'boss', 'effect']]); assert.equal(d.me.field[0], null); assert.equal(d.foe.field[0], null);
   const f = duel(); f.me.field[0] = mon('boss'); f.foe.field[0] = mon('salvard'); f.foe.deck.push(hand('weak')); const e = f.attack(0, 0); assert.ok(kinds(e).includes('rise')); assert.equal(f.foe.field.filter(Boolean).length, 1);
 });
 test('the first damage of an attack is enough to win: nothing happens after the end', () => {

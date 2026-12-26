@@ -25,6 +25,11 @@ const KIND = {
     const s = new THREE.Shape(); s.moveTo(-0.3, 0); s.quadraticCurveTo(-0.08, 0.46, 0.27, 0.58); s.quadraticCurveTo(0.12, 0.26, 0.23, 0); const fin = new THREE.ExtrudeGeometry(s, { depth: 0.07, bevelEnabled: false, curveSegments: 6 }).translate(0, 0, -0.035), foam = new THREE.RingGeometry(0.66, 1, 18).rotateX(-Math.PI / 2).scale(0.44, 1, 0.2).translate(0, 0.02, 0).toNonIndexed(); // a ring of foam lies round it
     tint(fin, (x, y) => (y > 0.5 ? '#8fb6d6' : '#31597f')); tint(foam, () => '#dff4ff'); return one(fin, foam);
   }, dress: () => new THREE.MeshLambertMaterial({ vertexColors: true, emissive: '#2a4a68', emissiveIntensity: 0.35 }), wide: () => 1 },
+  // A little puppet that hangs on its string from the hands of the great one.
+  Puppet: { row: 0.52, shape: () => {
+    const head = new THREE.IcosahedronGeometry(0.12, 1).translate(0, 0.62, 0), gown = new THREE.ConeGeometry(0.19, 0.4, 7).translate(0, 0.34, 0).toNonIndexed(), string = new THREE.BoxGeometry(0.022, 1.5, 0.022).translate(0, 1.46, 0).toNonIndexed(), bar = new THREE.BoxGeometry(0.34, 0.045, 0.06).translate(0, 0.52, 0).toNonIndexed();
+    return one(tint(head, () => '#f4ead2'), tint(gown, (x, y) => (y > 0.3 ? '#b3263c' : '#7d1428')), tint(string, () => '#ffe9b8'), tint(bar, () => '#f4ead2'));
+  }, dress: () => new THREE.MeshLambertMaterial({ vertexColors: true, emissive: '#ffffff', emissiveIntensity: 0.08 }), wide: () => 1 },
 };
 
 // A plant in bloom has an open flower at its feet; of one that is still set it stands on the card.

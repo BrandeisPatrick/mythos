@@ -8,7 +8,7 @@ const root = path.resolve(import.meta.dirname, '..'), o = { deck: 'Hero,Kitchen,
 const s = await serve(), b = await browser(), errs = [], need = (ok, why) => { if (!ok) throw new Error(why); };
 // What pays: on the table, in the hand, and what else there has to be. The first one on the table is what still lacks in the first picture.
 const PRICE = { Fish: { on: ['serrath', 'rhincora', null, 'malleor'] }, Candy: { on: ['cupalier', 'slicerath', null, 'macarella'], hand: ['krullor'] }, Tech: { on: ['coilopter', 'fluxara'], hand: ['medusync'], mon: { parts: [{ slug: 'solenake', id: 890 }] } }, Pixel: { on: ['gelbit', 'voxalier', null, 'tesserax'], hand: ['pinxel'] },
-  Myth: { on: ['amphorax', 'strixaspis', null, 'trileon'], hand: ['make'], stay: true }, Garden: { on: ['girasolde', null, null, 'amanitor'], hand: ['make'], mon: { leaf: 1 } } };
+  Myth: { on: ['amphorax', 'strixaspis', null, 'trileon'], hand: ['make'], stay: true }, Garden: { on: ['girasolde', null, null, 'amanitor'], hand: ['make'], mon: { leaf: 1 } }, Puppet: { on: ['gantodile', 'kernelith', null, 'springald'] } };
 async function ace(p, deck, size, shot) {
   const q = PRICE[deck], slug = STYLES[deck].ace, free = !STYLES[deck].make, beside = '.beside[data-k=extra][data-p="0"]', tap = (x, n = 0) => p.evaluate(([x, n]) => { const e = [...document.querySelectorAll(x)].at(n); if (!e) throw new Error(`nothing at ${x}`); e.click(); }, [x, n]), quiet = () => p.waitForFunction(() => !game.busy && game.world.mode === 'board', null, { timeout: 30000 });
   await p.evaluate(({ on, hand = [], more = {}, mon = {} }) => {
