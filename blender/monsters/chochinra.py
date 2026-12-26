@@ -148,20 +148,46 @@ for i, P in enumerate(TL[:1]):
     m.add(chain_w(m, g, tl[i], np.interp(g.t, [0, .1, 1], [0, 0, 3])).brush(tailp))
 
 # ---------------------------------------------------------------- fire of the dead, and mist
+def sheet_(P, w, a):
+    """A ribbon of flame that stands upright and leans outwards; hot below, red at its upper edge."""
+    U_ = np.stack([.35 * sin(a), -.35 * cos(a), 0 * a + .94], 1)
+    k = (-1, -.45, .25, 1); n = len(P)
+    V_ = np.vstack([P + U_ * (x * w)[:, None] for x in k])
+    c = np.vstack([np.column_stack([np.tile(rgb(col), (n, 1)), al * np.minimum(1, 6 * np.minimum(np.linspace(0, 1, n), 1 - np.linspace(0, 1, n)))]) for col, al in (('#ffcf80', .0), ('#fff0b8', .95), ('#ff9a48', .85), ('#d8443a', .0))])
+    return Geo(V_, [(i * n + j, i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j) for i in range(3) for j in range(n - 1)], c, mat='fx', sharp=180)
+
+
 HIT = 33
-WISP = []
-for i, (x, z) in enumerate(((0, 1.35), (.75, 1.0), (-.75, 1.05))):
-    n = fx_bone(m, f'fx_wisp{i}', (0, -.55, .95)); WISP.append((n, x, z))
-    c = A(0, -.55, .95); s = (1.25, .85, .85)[i]
-    q = np.linspace(0, 1, 13)
-    for r, col, mat, al in ((.20, (V1, '#ff8a3a'), 'fx', .55), (.125, ('#ffb04a', '#ffe3a0'), 'glow:#ffb45a', 1)):
-        g = tube(c + np.stack([.05 * sin(q * 6) * q, -r * 1.1 + q * r * 5.2, .05 * q * sin(q * 5 + 1)], 1) * s, list(s * r * np.sin(pi * np.clip(q * .82 + .10, 0, 1)) ** .8 * (1 - q) ** .7 * (q > 0)), 12, 1, sharp=180)
-        g.col[:, :3] = ramp([(0, col[1]), (1, col[0])], smoothstep(g.v[:, 1], c[1] - .1, c[1] + .7 * s)); g.col[:, 3] = al
-        m.add(g.use(mat), n, fx=True)
-END = A(0, -6.0, 1.3)
-fx_ring(m, 'fx_ring', END, A(0, .75, .55), .95, .20, ('#ffcf86', V1), .85)
-fx_mist(m, 'fx_burst', END, .9, 7, 4, (V0, V1, '#ff9a4a'), .7, .5)
-fx_drops(m, 'fx_drops', END, 11, 1.0, .055)
+OUT_ = A(0, -.62, 1.08)                                                    # its mouth
+END = A(0, -6.1, 1.2)
+
+
+def tongue(P, r, cols, al, side=9):
+    """One tongue of flame along points P: fat in front, torn to a thin end behind."""
+    q = np.linspace(0, 1, len(P))
+    g = tube(P, list(r * np.sin(pi * np.clip(q * .80 + .13, 0, 1)) ** .75 * (1 - q) ** .8 * (q > 0)), side, 1, sharp=180)
+    g.col[:, :3] = ramp([(0, cols[0]), (.45, cols[1]), (1, cols[2])], np.repeat(q, side)[:len(g.v)] if len(g.v) == side * len(P) else np.clip((g.v[:, 1] - P[0][1]) / (P[-1][1] - P[0][1] + 1e-9), 0, 1))
+    g.col[:, 3] = al
+    return g.use('fx')
+
+
+fx_bone(m, 'fx_ghost', OUT_, FRONT)                                        # ONE ghost flame, as large as the lantern: a round head with two dark eyes, and three tails
+q = np.linspace(0, 1, 11)
+for x, z, L_, r, k in ((0, .0, 1.75, .46, 0), (.20, .16, 1.45, .24, 1.6), (-.22, .10, 1.55, .24, 3.1)):
+    P_ = OUT_ + np.stack([x * smoothstep(q, 0, .5) + .13 * q * sin(q * 6 + k), -.42 + L_ * q, z * smoothstep(q, 0, .5) + .13 * q * sin(q * 5 + k + 1)], 1)
+    m.add(tongue(P_, r, ('#ffd487', '#ff9a48', '#e0483a'), .80), 'fx_ghost')
+P_ = OUT_ + np.stack([0 * q, -.50 + 1.15 * q, .02 + .06 * q * sin(q * 6)], 1)
+m.add(tongue(P_, .30, ('#fffbe2', '#fff0b8', '#ffc265'), .97), 'fx_ghost')
+for e in (1, -1):
+    m.add(tube([OUT_ + A(e * .13, -.02, .33), OUT_ + A(e * .17, -.14, .29), OUT_ + A(e * .15, -.27, .19)], [.015, .060, .015], 7, 3, sharp=180).paint('#3a1420').use('fx'), 'fx_ghost')
+WRAP = []
+for i in range(3):                                                        # and round him it winds upwards in three tongues
+    n = fx_bone(m, f'fx_wrap{i}', END * [1, 1, 0]); WRAP.append(n)
+    q = np.linspace(0, 1, 15); a_ = 2 * pi * i / 3 + q * 3.7
+    P_ = END * [1, 1, 0] + np.stack([(.95 - .25 * q) * sin(a_), -(.95 - .25 * q) * cos(a_), .10 + 2.35 * q ** 1.1], 1)
+    w_ = .30 * np.sin(pi * np.clip(q, .03, .985)) ** .7
+    g = sheet_(P_, w_, a_)
+    m.add(g, n)
 fx_mist(m, 'fx_fog', (0, 0, .12), 1.05, 7, 2, (N1, N2, N3), .6, .16)
 fx_moon(m, 'fx_moon', A(0, -.95, 1.15), A(0, -1, .25), .72, .80)
 
@@ -172,18 +198,23 @@ SOFT = [dict(d, bones=[b if '.' not in b else b.replace('1.L', '1.L') for b in d
 m.stance({'core': dict(rot=(-17, 0, 0)), 'up': (-6, 0, 0), 'tail0_1': (17, 0, 0), **both('slv1', 0, -46, -14), **both('slv2', 0, -16, 0)})
 arms = lambda x=0, y=0, z=0, b=0: (lambda y: {**{k: v['rot'] for k, v in both('slv1', x, y, z).items()}, **{k: v['rot'] for k, v in both('slv2', x * .6 + b, y * .5, z * .5).items()}})(y * (.35 if y < 0 else 1.5))
 m.move('idle', 90, merge({0: {}, 45: {'core': dict(loc=(0, 0, .055), rot=(2, 0, 0)), 'up': (-4, 0, 0), **arms(0, -5, -4)}, 90: {}}, {f: {'lid': k} for f, k in ((60, (0, 0, 0)), (64, (40, 0, 0)), (69, (0, 0, 0)))}), soft=SOFT, loop=True, step=3)
-K = {0: {}, 10: {'core': dict(loc=(0, .22, -.10), rot=(12, 0, -8), scale=(1.05, .90, 1.05)), 'up': (5, 0, 0), 'lid': (30, 0, 0), **arms(20, -20, 40)},
-     24: {'core': dict(loc=(0, .42, .10), rot=(-22, 0, 6), scale=(.97, 1.06, .97)), 'up': (2, 0, 0), 'lid': (30, 0, 0), **arms(-10, -55, 35), 'tong1': (-40, 0, 0), 'tong2': (-60, 0, 0)},
-     28: {'core': dict(loc=(0, -.35, .02), rot=(16, 0, 0), scale=(1, 1, 1)), 'up': (-34, 0, 0), 'lid': (-14, 0, 0), **arms(20, -62, -40), 'tong1': (28, 0, 0), 'tong2': (40, 0, 0)},
-     38: {'core': dict(loc=(0, -.40, .02), rot=(13, 0, 0)), 'up': (-30, 0, 0), 'lid': (-14, 0, 0), **arms(14, -50, -34), 'tong1': (20, 0, 0), 'tong2': (24, 0, 0)},
-     50: {'core': dict(loc=(0, -.1, -.03), rot=(4, 0, 0)), 'up': (3, 0, 0), 'lid': (30, 0, 0)}, 66: {}}
-for i, (n, x, z) in enumerate(WISP):
-    d = 2 * i
-    show(K, n, (26 + d, .2, (0, 0, 0)), (28 + d, 1.0, (x * .5, -1.3, (z - .95) * .5 + .1)), (HIT + d, 1.1, (x * .25, -5.1, z - 1.05 + .15)), (HIT + 2 + d, 0, (0, -5.4, .3)))
-show(K, 'fx_burst', (HIT - 1, .2), (HIT + 4, 1.0), (HIT + 12, 1.15), (HIT + 17, 0, (0, 0, .15), (0, 0, 60)))
-show(K, 'fx_ring', (HIT, .2), (HIT + 6, 1.1), (HIT + 10, 1.25), (HIT + 13, 0))
-show(K, 'fx_drops', (HIT, .2), (HIT + 6, 1.0), (HIT + 12, 1.1, (0, 0, -.2)), (HIT + 15, 0, (0, 0, -.4)))
-m.move('attack', 66, K, soft=SOFT, hit=HIT)
+# A bellows: it folds up over its breath, springs open and blows out one great ghost flame. That throws it back, and it swings on its handle until it hangs still.
+TOP_ = Z0 + H + .12 - (ZM - .2)                                            # from its middle up to the handle
+hang_ = lambda a, y=0., sc=(1, 1, 1): dict(rot=(a, 0, 0), loc=(0, y + TOP_ * math.sin(math.radians(a)), -TOP_ * (1 - math.cos(math.radians(a)))), scale=sc)
+SHUTL = {'lid': (30, 0, 0), 'tong1': (-50, 0, 0), 'tong2': (-70, 0, 0)}
+K = {0: {}, 6: {'core': dict(loc=(0, .06, .04), rot=(-4, 0, 0), scale=(.98, 1.05, .98)), 'up': (-10, 0, 0), 'lid': (0, 0, 0), **arms(0, -30, -10)},
+     14: {'core': dict(loc=(0, .16, -.12), rot=(-6, 0, -5), scale=(1.17, .47, 1.17)), 'up': (6, 0, 0), **SHUTL, **arms(20, 5, 30)}, 19: {'core': dict(loc=(0, .20, -.12), rot=(-9, 0, 3), scale=(1.20, .43, 1.20)), 'up': (6, 0, 0), **SHUTL, **arms(20, 10, 34)},
+     HIT - 8: {'core': dict(loc=(0, .24, -.13), rot=(-12, 0, 0), scale=(1.22, .40, 1.22)), 'up': (6, 0, 0), **SHUTL, **arms(22, 12, 36)},
+     HIT - 5: {'core': dict(loc=(0, -.34, .08), rot=(16, 0, 0), scale=(.90, 1.30, .90)), 'up': (-38, 0, 0), 'lid': (-14, 0, 0), **arms(20, -60, -40), 'tong1': (26, 0, 0), 'tong2': (36, 0, 0)},
+     HIT - 2: {'core': dict(loc=(0, -.12, .06), rot=(10, 0, 0), scale=(.95, 1.14, .95)), 'up': (-34, 0, 0), 'lid': (-14, 0, 0), **arms(20, -66, -46), 'tong1': (22, 0, 0), 'tong2': (30, 0, 0)},
+     HIT + 2: {'core': hang_(-24, .42, (1.03, .95, 1.03)), 'up': (-16, 0, 0), 'lid': (-10, 0, 0), **arms(4, -40, -30), 'tong1': (10, 0, 0), 'tong2': (10, 0, 0)}, HIT + 9: {'core': hang_(17, .40), 'up': (-6, 0, 0), 'lid': (10, 0, 0), **arms(0, -18, 0), 'tong1': (0, 0, 0), 'tong2': (0, 0, 0)},
+     HIT + 16: {'core': hang_(-11, .28), 'up': (-4, 0, 0), 'lid': (0, 0, 0)}, HIT + 23: {'core': hang_(6, .12), 'up': (0, 0, 0)}, 66: {}}
+for f, k, y, z, r in ((HIT - 6, (.35, .30, .35), .10, 0, 0), (HIT - 5, (.80, .70, .80), -.45, .02, 0), (HIT - 4, (1.0, 1.0, 1.0), -1.35, .06, 20), (HIT - 2, (1.05, 1.05, 1.05), -3.25, .12, 60), (HIT, (1.05, .95, 1.05), -5.05, .10, 95), (HIT + 1, (.95, .60, .95), -5.45, .08, 110), (HIT + 2, .02, -5.5, .06, 120)):
+    K.setdefault(f, {}).update(fx_ghost=dict(scale=k, loc=(0, y, z), rot=(0, 8 * math.sin(math.radians(r * 3)), 0)))
+K.setdefault(HIT - 7, {})['fx_ghost'] = dict(scale=HIDDEN, loc=(0, .1, 0)); K.setdefault(HIT + 3, {})['fx_ghost'] = dict(scale=HIDDEN, loc=(0, -5.5, 0))
+for i, n in enumerate(WRAP):
+    show(K, n, (HIT, (1.1, 1.1, .12), (0, 0, 0), (0, 0, 0)), (HIT + 4, (1.05, 1.05, .85), (0, 0, 0), (0, 0, -60)), (HIT + 9, (.95, .95, 1.05), (0, 0, .05), (0, 0, -115)), (HIT + 14, (.65, .65, 1.15), (0, 0, .30), (0, 0, -150)), (HIT + 18, (.10, .10, .8), (0, 0, 1.2), (0, 0, -170)))
+m.move('attack', 66, K, soft=SOFT, step=1, hit=HIT)
 # It folds flat like a real lantern, behind a pale moon, and swings open again.
 FL = {'core': dict(loc=(0, .10, .02), rot=(-8, 0, 0), scale=(1.10, .62, 1.10)), 'up': (6, 0, 0), 'lid': (38, 0, 0), **arms(35, -30, -75, 0), 'tong1': (-50, 0, 0), 'tong2': (-70, 0, 0)}
 FL2 = merge(dict([(0, FL)]))[0]; FL2['core'] = dict(loc=(0, .26, .04), rot=(-14, 0, 0), scale=(1.14, .56, 1.14))
