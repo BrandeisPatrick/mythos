@@ -166,11 +166,11 @@ BIG = [shroom(f'fx_big{i}', G_ + A_(sin(a) * .55, -cos(a) * .55, -.03), .75 + .2
 def hat(name, p, h, w, lean=(0, 0)):
     """A mushroom that wears his own hat: the green leaf with its golden rim, on a pale stem."""
     b = fxbone(m, name, p); p = A_(*p); top = p + UP * h + A_(*lean, 0)
-    g = tube([p, p + UP * h * .5 + A_(*lean, 0) * .3, top - UP * .02], [w * .17, w * .12, w * .10], 7, 2, sharp=181); k = (g.v[:, 2] - p[2]) / h; m.add(fxcol(g, k, (IV0, IV2, IV1), 1.), b)
-    S = 18; prof = [(.10, .02), (.55, -.10), (1.0, -.20), (1.03, -.15), (.86, .10), (.58, .27), (.26, .40), (.06, .54), (.004, .60)]; a = np.linspace(0, 2 * pi, S, endpoint=False)
+    g = spindle([p, p + UP * h * .5 + A_(*lean, 0) * .3, top - UP * .02], [w * .17, w * .12, w * .10], 5); k = (g.v[:, 2] - p[2]) / h; m.add(fxcol(g, k, (IV0, IV2, IV1), 1.), b)
+    S = 12; prof = [(.10, .0), (1.0, -.20), (1.03, -.14), (.82, .12), (.40, .34), (.004, .58)]; a = np.linspace(0, 2 * pi, S, endpoint=False)
     v = np.vstack([np.stack([r * w * (1 + .06 * np.cos(a * 6) * (r > .5)) * cos(a), r * w * (1 + .06 * np.cos(a * 6) * (r > .5)) * sin(a), np.full(S, z * w)], 1) for r, z in prof]) + top; r = np.repeat(range(len(prof)), S)
     g = Geo(v, [(j * S + i, j * S + (i + 1) % S, (j + 1) * S + (i + 1) % S, (j + 1) * S + i) for j in range(len(prof) - 1) for i in range(S)], mat='fx', sharp=181); fxcol(g, 0, (K1, K1), 1.)
-    C = [rgb(x) for x in ('#5c6a34', '#8a9a58', TRIM, TRIM, K2, K3, '#7cc83c', '#b4ea5c', '#e6ffa0')]; g.col[:, :3] = [np.array(C[j]) * (1 if j in (2, 3) else .86 + .14 * np.cos(a[i % S] * 6)) for i, j in enumerate(r)]
+    C = [rgb(x) for x in ('#5c6a34', TRIM, TRIM, K2, '#6cb83a', '#d8f890')]; g.col[:, :3] = [np.array(C[j]) * (1 if j in (1, 2) else .86 + .14 * np.cos(a[i % S] * 6)) for i, j in enumerate(r)]
     m.add(g, b)
     return b
 

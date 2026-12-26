@@ -60,14 +60,24 @@ const LEAVES = {
   medusync: 0.8,
 };
 export const leaves = (card) => LEAVES[card.slug] ?? 0;
+// Whoever closes round his enemy, or goes right through him, comes this much nearer than his foremost point would (metres of the model). Only against one who falls and against the crest: a shield keeps everybody out.
+const INTO = {
+  amphorax: 0.75,
+};
+export const into = (card) => INTO[card.slug] ?? 0;
+// Whoever does not stop at the one he strikes down but runs on through him, this far (metres of the model).
+const THROUGH = {
+  heliantheon: 4.4,
+};
+export const through = (card) => THROUGH[card.slug] ?? 0;
 // How a blow falls, and so how the beaten one goes down: down (pressed to the floor), up (thrown up), side (swept aside), hold (held, then let go), roll (turned over once in the jaws), pull (jerked towards the attacker). Everybody else pushes.
 const FORCE = {
   down: 'malleor aurippos trileon amanitor catafalco crostaceus kurohane pinxel skyhook sarakappa meteorn clubossus burger ankylord strixaspis kondorath tesserax foliander salvard quartermane aurorin kernelith',
-  up: 'hardknock torteron tricerion skaldvegg umbrisse',
-  side: 'glacendra serrath stegorin shizuren voxalier driftara akridos kartouche rondivane velocyne cheeseburger galerin',
+  up: 'hardknock torteron tricerion skaldvegg umbrisse cindermaw',
+  side: 'heliantheon glacendra serrath stegorin shizuren voxalier driftara akridos kartouche rondivane velocyne cheeseburger galerin',
   roll: 'gantodile',
   pull: 'maestrigon',
-  hold: 'bun gelbit gobrilith carcharion megalorn snaptome markadder regnath slicerath obsequia vargrim amphorax matronyx selkarth',
+  hold: 'nepelikar snaptrix bun gelbit gobrilith carcharion megalorn snaptome markadder regnath slicerath obsequia vargrim amphorax matronyx selkarth',
 };
 const FORCES = Object.fromEntries(Object.entries(FORCE).flatMap(([k, l]) => l.split(' ').map((s) => [s, k])));
 export const force = (card) => FORCES[card.slug] ?? 'push';
@@ -77,7 +87,7 @@ export const leans = (card) => LEANS.has(card.slug);
 // Light of a clip that does the work of the body, or says the same thing twice: it stays away while its owner strikes.
 export const mutes = (card) => ({ Racer: /^fx_arc\d?$/, Norse: /^fx_ring/, Undead: /^fx_ring2$/, Starship: /^fx_ring2$/, Tech: /^fx_(ring|wave|pulse)2$/ })[card.deck];
 // How soon the blow falls after the tap, in seconds: the small ones strike quickly, the great ones take their time. A line that is drawn round somebody has to be followed with the eye.
-export const beat = (card) => ({ tetranyx: 0.95, trefyrn: 1, pentavyrn: 1.1, nodurath: 1.25 })[card.slug] ?? (card.range === 'melee' ? [0.68, 0.76, 0.88, 1] : [0.82, 0.82, 0.9, 1])[Math.min(3, Math.max(0, Math.ceil(card.level / 2) - 1))];
+export const beat = (card) => ({ tetranyx: 0.95, trefyrn: 1, pentavyrn: 1.1, nodurath: 1.25, nepelikar: 1.05 })[card.slug] ?? (card.range === 'melee' ? [0.68, 0.76, 0.88, 1] : [0.82, 0.82, 0.9, 1])[Math.min(3, Math.max(0, Math.ceil(card.level / 2) - 1))];
 // How much longer the card lies there, in seconds: until the end of a long body has left it.
 export const stays = (card) => ({ torulon: 0.45, catenyx: 0.5, trefyrn: 0.75, tetranyx: 0.85, pentavyrn: 0.95, nodurath: 1.35 })[card.slug] ?? 0;
 // How long it takes to become visible. Whoever comes from somewhere, or in pieces, has to be seen at once; the others take shape on their place.

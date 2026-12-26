@@ -57,6 +57,9 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - The beaten one always fell the same and never landed → from above he goes down, from below up, from the side sideways (`FORCE` in `acts.js`), and he touches the ground before he goes.
 - A clip of falling that begins in the waiting pose makes the beaten one stand up first → start it past its first seventh and bring it to the floor when he lands. A long body tipped backwards stands on its tail → it rolls on its side.
 - A shield that holds looked dead → it swells and rings, its owner gives way by the strength of the blow, the attacker rebounds. A flash does not help: a thin rim in the attacker's colour does.
+- The one who holds gave way in the same moment as he was touched, so every blow at a shield seemed to miss → he gives way 0.06 s later, the attacker rebounds after 0.12 s.
+- Who stops at his foremost point only pokes: arms never close, a chariot stands on its victim and hides him → `INTO` and `THROUGH` in `acts.js`; the victim of one who drives through is flung to the side of the eye.
+- Flames, mist and gusts that the game adds stayed behind in the air as drops, balls and hoops → small, on hands, weapon and tail, gone in 0.3 s, and none of it while the clip has a wind of its own.
 - The short stop came before the touch → 0.05 s after it, and only the bodies: what flies flies on.
 - What the clip carries leaves its shadow, its stone or its light behind → everything follows the body. The place of a bone is only known after `updateWorldMatrix`: read too early, it put the shadow metres away.
 - Rings and lights are torn when the way to the target is stretched → stretch only long thin rays, move everything else.
@@ -161,6 +164,8 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - A straight line of light behind a wing looks like a plank → no line; let the body itself turn through the enemy.
 - Shots sized for the monster vanish on the board → film them at real size; often twice the size, set in the keys, is right.
 - A star of light at a muzzle floats off it when the way is stretched → none; the ray begins a little inside the muzzle.
+- After a new clip the effects of the old one stay in the file, unseen but counted: up to 2,400 triangles → `tools/slim.mjs <slug>` takes out what no clip shows; the look stays the same.
+- Round effects eat triangles through caps and extra rings → whatever flies past or is small gets 5 to 8 sides and only the rings that carry its shape (`spindle()` in `blender/decks/garden.py`): a third of the triangles, no difference in the films.
 - A full build for a new attack risks changing body, pictures and paint → `tools/graft.mjs` puts the clip and its effects from a draft (5 to 20 s) into the finished model; everything else stays byte for byte.
 - Never film or test a folder that is being edited → use a separate worktree.
 - Snapshots miss a 1.3 s clip → `world.stop()`, then `go()` and `draw()`.

@@ -167,7 +167,7 @@ class Knots:
         for i, (_, P, F) in enumerate(marks):
             s.bone(f'fx_mark{i}', P, P + (0, 0, .3), 'root')
             for z, w in ((-.10, .045), (.10, .045)):
-                g = tube([P + F[:, 1] * (z + w * u) for u in np.linspace(-1, 1, 4)], [s.r * 1.09 + .004] * 4, 14, 1, cap='none', up=F[:, 2], sharp=180).paint('#d6fff0').use('fx:' + MINT)
+                g = tube([P + F[:, 1] * (z + w * u) for u in np.linspace(-1, 1, 2)], [s.r * 1.10 + .004] * 2, 12, 1, cap='none', up=F[:, 2], sharp=180).paint('#d6fff0').use('fx:' + MINT)
                 g.col[:, 3] = .85
                 s.add(g, f'fx_mark{i}')
 

@@ -15,11 +15,28 @@ From the review of 26 December 2026: 138 monsters filmed through the real camera
 - *At the blow the game adds little:* the attacker's own material flying on in the direction of the blow (`game/vfx.js`), a ring on the shield that holds, pieces of the crest. Metal throws sparks, marble chips, wood splinters, fire licks for a quarter of a second. Leave such things out of the clip, or enter what doubles in `mutes` (`game/acts.js`).
 - *How the beaten one falls* follows the blow: enter a new clip in `FORCE` (down, up, side, hold; everybody else pushes).
 - *Shooters* are leaned back, into the shot and back again by the game. A clip that throws the body itself: enter it in `LEANS`.
+- *Who closes round his enemy* comes nearer than his tip (`INTO`), *who runs on through him* does not stop (`THROUGH`), both in metres of the model. A shield stops them all the same.
 - *Runners* are lifted 0.35 m on their way only if their clip does not leap itself; who must stay level stands in `LEVEL`.
 - *Head room* comes from the measuring (`look.high`), the soft shadow follows the heart of the body.
 
 ### Still open: the kits
 Done with the next build of these decks, as it needs new files: smoke of the Troopers (`puff()` in `blender/decks/trooper.py`) and the Racers as torn ribbons instead of round clouds; ice blades of the Norse (`blow()` in `blender/decks/norse.py`) only where ice strikes. What the game mutes today (sickles of the Racers, ring of the Norse, second rings of Undead, Starship and Tech) may then leave the kits.
+
+## Second look
+48 attacks judged by somebody who did not make them (small, huge, nobody; one of each deck on a crowded table). 1 to 10, after the repairs; 7 is good, 9 is as good as the great card duels.
+
+| Deck | |
+|---|---|
+| Magician | **quartowl** 8 a fan of pages · **arcanthe** 8 two moons meet on him · **folianix** 8 falling stars · **snaptome** 8 bites and shakes · **blottle** 7 a roller of ink, soon gone · **markadder** 7 a quick bite, small beside a huge one |
+| Egypt | **khepharon** 9 the pyramid opens and shines · **selkarth** 9 holds and stings · **mantepher** 8 throws its sickle light · **papyrath** 8 signs and sand · **akridos** 7 the scale strikes, reads slowly · **khepsol** 7 the sun grinds, the push is weak |
+| Myth | **trileon** 9 leaps and lands on him · **stylodrax** 8 one golden breath · **strixaspis** 8 drops its stone · **aurippos** 7 hooves out of the block · **amphorax** 7 (was 6) now its arms close round him · **heliantheon** 7 (was 5) now it drives on through him |
+| Dragon | **cindermaw** 9 the floor tears open · **frostvane** 9 one stream of ice · **ashkarion** 8 a great cut from the air · **rimelda** 8 arrow and ice · **glacendra** 7 long wind-up, pale spear · **dravenna** 7 a plain thrust |
+| Garden | **snaptrix** 9 a second trap shuts · **verdantis** 8 roots run to him · **nepelikar** 8 acid jet and jug · **girasolde** 8 spits seeds · **amanitor** 7 mushrooms under the staff · **sylvagrand** 7 the whirl of petals is dark and small from afar |
+| Dino | **regnath** 9 bites and shakes · **ankylord** 8 the club · **stegorin** 8 the tail · **tricerion** 8 horns up · **pipraptor** 8 leaps with the claws · **domelet** 7 the bump is short |
+| Undead | **obsequia** 9 a cage of ribs · **catafalco** 9 strikes with the coffin · **foliander** 8 folds him into a page · **umbrisse** 8 souls lift him out of the hole · **hushby** 8 grows and swallows · **taperling** 7 hops on him |
+| Shadow | **kohakura** 8 tails and fox fires · **origamune** 8 throws its pearl · **shizuren** 8 one clean cut · **sarakappa** 7 a wave with a fork · **kurohane** 7 staff and gust · **chochinra** 7 a bellows of flame |
+
+Weakest that remain: heliantheon (stands stiff while it drives), dravenna, sylvagrand, khepsol, domelet.
 
 ## New attack clips
 

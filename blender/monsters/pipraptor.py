@@ -129,9 +129,8 @@ for i in range(4):                                                       # a sho
 # ================================================================ motion
 LEGS = [('foot' + s, tuple(b + '.' + s for b in ('leg1', 'leg2', 'foot', 'toe'))) for s in 'LR']
 base = {'jaw': (1, 0, 0), **{b: (0, 0, z) for b, z in zip(tail, (2, 4, 5, 5, 4, 3))}}
-for n in range(3):
+for n in range(2):
     dust(m, f'fx_dust{n}', .36, 6)
-sweep(m, 'fx_hit', (0, -2.0, .9), .34, .60, -60, 80, CREAM, .6, (0, 0, 90))
 mo = Motion(m, base, LEGS, [(tail, 7.0, 4.5, .5)])
 K0 = lambda: Keys(m, (0, .05, .92))
 foot = lambda W, b, f: (W[f][b][1][0], W[f][b][1][1], 0)
@@ -169,8 +168,8 @@ tip = np.mean([W[HIT]['toe.' + s][0] @ (V(q * .111, -.15, .11) - m.bones['toe.' 
 print('claws at the blow', np.round(tip, 2))
 m.bone('fx_claws', tuple(tip + V(0, 0, .55)), tuple(tip + V(0, 0, .85)), 'root'); torn(m, 'fx_torn', .6, 6, ahead=.7); mo.fxb += ['fx_claws', 'fx_torn']
 for x in (-.24, 0, .24):                                                              # three cuts, before the claws and drawn down by them
-    m.add(ribbon([tip + V(x * .8, -.10, .62), tip + V(x, -.34, .25), tip + V(x * 1.15, -.36, -.18), tip + V(x * 1.3, -.16, -.55)], .085, (1, 0, 0) if x else (1, 0, .01), SAND, '#ffffff', .85, (.5, 1), 4), 'fx_claws')
-    m.add(ribbon([tip + V(x * .8 + .02, -.12, .62), tip + V(x, -.36, .25), tip + V(x * 1.15, -.38, -.18), tip + V(x * 1.3, -.18, -.55)], .070, (0, 1, 0), SAND, '#ffffff', .85, (.5, 1), 4), 'fx_claws')
+    m.add(ribbon([tip + V(x * .8, -.10, .62), tip + V(x, -.34, .25), tip + V(x * 1.15, -.36, -.18), tip + V(x * 1.3, -.16, -.55)], .085, (1, 0, 0) if x else (1, 0, .01), SAND, '#ffffff', .85, (.5, 1), 2), 'fx_claws')
+    m.add(ribbon([tip + V(x * .8 + .02, -.12, .62), tip + V(x, -.36, .25), tip + V(x * 1.15, -.38, -.18), tip + V(x * 1.3, -.18, -.55)], .070, (0, 1, 0), SAND, '#ffffff', .85, (.5, 1), 2), 'fx_claws')
 mo.clip('attack', 72, K, hit=HIT, fx=[dict(bone='fx_dust0', start=17, peak=21, hold=22, end=29, loc=foot(W, 'toe.R', 18)), dict(bone='fx_dust1', start=24, peak=29, hold=30, end=38, loc=(0, -1.15, 0)), dict(bone='fx_torn', start=37, peak=41, hold=42, end=51, loc=(0, -2.45, 0)),
         dict(bone='fx_claws', start=HIT - 1, peak=HIT + 2, hold=HIT + 4, end=HIT + 9)])
 
