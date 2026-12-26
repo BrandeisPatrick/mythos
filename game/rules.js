@@ -125,10 +125,11 @@ export const STYLES = {
     call: 'stack', ace: 'bastigon',
     sign: { name: 'Fire from Orbit', text: 'Give up one of your monsters. Your rival’s two strongest face-up monsters are destroyed.' },
     mix: [15], spells: { sign: 3, field: 2, equip: 2, pit: 2, deny: 2, draw: 2, gale: 1, revive: 1, smite: 1, mirror: 1 } },
-  Bird: { way: 'Flight', n: 500, name: 'Above the Storm', text: 'Your birds may take off, also after an attack: nobody can reach them until your next turn. When one lands, it has 500 more ATK for that turn.',
-    win: 'Strike, take off, land, strike harder.', weak: 'With all birds in the air, nobody guards you.',
+  Bird: { way: 'Take Off', name: 'Take Off', text: 'Two of your small birds fly up together. When your next turn begins, they come down as the condor Kondorath.',
+    win: 'Two birds go up, the condor comes down, strikes, and is gone again.', weak: 'The one turn in which they are in the air and do not guard you.',
+    call: 'stack', ace: 'kondorath',
     sign: { name: 'Feather Storm', text: 'All face-up rival monsters turn to defence. Your rival cannot attack next turn.' },
-    mix: [12, 3, 2], spells: { sign: 3, field: 2, equip: 2, mirror: 1, gale: 1, dusk: 1, draw: 2, pit: 1 } },
+    mix: [15], spells: { sign: 3, field: 2, equip: 2, mirror: 2, dusk: 2, draw: 2, pit: 2, gale: 1, smite: 1 } },
   Starship: { way: 'Mark', n: 300, name: 'Locked On', text: 'Once a turn, mark a rival monster. As long as the mark lies on it: it has 300 less ATK and DEF for each of your ships.',
     win: 'The more ships you have, the weaker their best one is.', weak: 'Every ship it loses is a gun less.',
     sign: { name: 'Shields Up', text: 'None of your monsters can be destroyed until your next turn begins.' },
@@ -217,7 +218,7 @@ const plainly = ({ z, id }) => (z === undefined ? { id } : { z });
 // free: no card is needed for it, one touch on the great one is enough.
 export const CALL = {
   fusion: { who: (d, p) => d.side[p].extra, from: (d, card, p, z) => (d.info(card).role === 'form' ? d.mask(card, p, z) : LOOPS[card.slug] ? d.ties(card, p) : d.joins(card, p)), run: (d, card, of) => (d.info(card).role === 'form' ? d.change(card, of[0].z) : d.merge(card, of)) },
-  stack: { free: true, who: (d, p) => d.side[p].extra.slice(0, 1), from: (d, card, p, z, given) => d.offer(p, given), run: (d, card, of) => { if (d.me.style === 'Tech') d.me.pulled = true; return d.become(card, of, true); } },
+  stack: { free: true, who: (d, p) => d.side[p].extra.slice(0, 1), from: (d, card, p, z, given) => d.offer(p, given), run: (d, card, of) => (d.me.style === 'Bird' ? d.takeOff(card, of) : ((d.me.pulled ||= d.me.style === 'Tech'), d.become(card, of, true))) },
   ritual: { who: (d, p) => d.side[p].extra.slice(0, 1), from: (d, card, p, z, given) => d.offer(p, given), run: (d, card, of) => (RITE[d.me.style] ?? ((e) => e.become(card, of)))(d, card, of) },
 };
 // The price of each ace: seats, one for each that pays, with what fits there (c: its card, m: as it stands on the table, or undefined in the hand); hand: so many of them may come from the hand. The first seat is always one of the table, and the ace comes to its place.
@@ -235,6 +236,7 @@ const OFFER = {
   Puppet: () => ({ seats: [any, any] }),
   Trooper: () => ({ seats: [any, any, any] }),
   Undead: () => { const pupil = (c) => c.level === 1; return { seats: [pupil, pupil, pupil] }; },
+  Bird: () => ({ seats: [any, any] }),
 };
 // The offerings of the rituals: a card and one kind of offering for each deck, never from the hand.
 // first(x): who is taken first, the lowest before all others (without it: whoever has attacked, then the weakest); stay: nobody leaves the table for it, so the ace needs a place of its own.
@@ -380,10 +382,15 @@ export class Duel {
     return this.sign(l.map((c) => c.id), scout(this, l).id);
   }
   sign(ids, id) { const p = this.me, l = ids.map((x) => p.deck.splice(p.deck.findIndex((c) => c.id === x), 1)[0]), card = l.find((c) => c.id === id); p.deck.push(...l.filter((c) => c !== card)); p.hand.push(card); return [{ e: 'draw', p: this.player, card, draft: true }]; }
-  // Birds that took off come back at the start of their owner's turn: to their own zone, or to another; who finds none stays up.
+  // Two birds fly up together and are in the sky as one from now on: at the start of their owner's next turn the ace comes down where the first of them stood. from: the zones they left.
+  takeOff(card, of) {
+    const n = this.player, p = this.me, out = [{ e: 'style', p: n }], two = of.map(({ z }) => { const m = p.field[z]; this.unmark(n, m); p.field[z] = null; out.push({ e: 'soar', p: n, z, slug: m.slug, id: m.id }); return { slug: m.slug, id: m.id }; });
+    p.extra.splice(p.extra.findIndex((c) => c.id === card.id), 1); p.sky = [...(p.sky ?? []), { m: { id: card.id, slug: card.slug, pos: 'atk', hidden: false, plus: 0, guard: 0, dash: 0, parts: two }, z: of[0].z, from: of.map((x) => x.z) }]; return [...out, ...this.after()];
+  }
+  // Whoever is in the air comes back at the start of its owner's turn: to its own zone, or to another; who finds none stays up.
   alight() {
     const p = this.me, n = this.player, up = p.sky ?? [], out = []; if (!up.length) return out; p.sky = [];
-    for (const x of up) { const z = this.vacant(n, x.z) ? x.z : this.free(n); if (z === undefined) { p.sky.push(x); continue; } const m = { ...x.m, attacked: false, fought: false, used: false, calm: false, turned: false, again: false, stuck: 0 }; delete m.late; p.field[z] = m; out.push({ e: 'alight', p: n, z, slug: m.slug, id: m.id }); if (this.is(n, 'Bird')) { m.dash = (m.dash ?? 0) + this.n(n); out.push({ e: 'boost', p: n, z, by: this.n(n) }); } out.push(...this.fire('light', n, m, z)); }
+    for (const x of up) { const z = this.vacant(n, x.z) ? x.z : this.free(n); if (z === undefined) { p.sky.push(x); continue; } const m = { ...x.m, attacked: false, fought: false, used: false, calm: false, turned: false, again: false, stuck: 0 }; delete m.late; p.field[z] = m; out.push(x.from ? { e: 'summon', p: n, z, hidden: false, slug: m.slug, fuse: true, air: true } : { e: 'alight', p: n, z, slug: m.slug, id: m.id }); }
     return out;
   }
   // Aim was taken in the last turn: now the shots fall on those who still stand open, also if the ship itself is lost. z: the ship, or null.
@@ -491,7 +498,7 @@ export class Duel {
 
   // ---- the same duel on two screens: plain data in, and a short sum of the whole state to compare
   // One move of the player whose turn it is: { a: 'summon', id, hidden, tributes, to (the zone, if chosen) } | { a: 'play', id, z, at (see marks), as (what a spell brings from beside the deck, see makes), tributes and ids (who pays for it, as in 'call') } | { a: 'attack', z, t }
-  // | { a: 'turn', z } | { a: 'set', id } | { a: 'power', z, at, and what is given for it: id a card, tributes a monster } | { a: 'pull', t (a ship marks this rival monster) } | { a: 'fly', z (the bird takes off) } | { a: 'split', z (the kitchen takes this dish apart) } | { a: 'call', as (the ace beside the deck), tributes and ids (who pays, zones and cards of the hand; without them the duel chooses) } | { a: 'finish', ids (put away, if there are too many) },
+  // | { a: 'turn', z } | { a: 'set', id } | { a: 'power', z, at, and what is given for it: id a card, tributes a monster } | { a: 'pull', t (a ship marks this rival monster) } | { a: 'split', z (the kitchen takes this dish apart) } | { a: 'call', as (the ace beside the deck), tributes and ids (who pays, zones and cards of the hand; without them the duel chooses) } | { a: 'finish', ids (put away, if there are too many) },
   // and { a: 'answer', z, id (the card given for it) } of the player who is asked. With p, the move is refused unless it is that player's turn. A bad move throws and changes nothing.
   do({ a, p, id, z, t, at, as, ids, hidden, tributes, to } = {}) {
     const zone = (q) => Number.isInteger(q) && q >= 0 && q < RULES.zones;
@@ -507,7 +514,6 @@ export class Duel {
     if (a === 'power') { const g = tributes ?? []; this.need(zone(z) && Array.isArray(g) && g.every(zone), 'There is no such zone.'); return this.start(z, { id, give: g[0], at: at ?? undefined }); }
     if (a === 'attack') { this.need(zone(z) && (t === undefined || t === null || zone(t)), 'There is no such zone.'); return this.attack(z, t ?? null); }
     if (a === 'pull') { this.need(zone(t), 'There is no such zone.'); return this.pull(t); }
-    if (a === 'fly') { this.need(zone(z), 'There is no such zone.'); return this.fly(z); }
     if (a === 'split') { this.need(zone(z), 'There is no such zone.'); return this.split(z); }
     if (a === 'dock') { this.need(zone(z), 'There is no such zone.'); return this.dock(id, z); }
     if (a === 'turn') { this.need(zone(z), 'There is no such zone.'); return this.turnTo(z); }
@@ -789,9 +795,6 @@ export class Duel {
   pull(t) {
     this.need(this.canPull(t), 'You cannot mark that one now.'); const { id } = this.foe.field[t]; this.me.pulled = true; this.me.mark = id; return [{ e: 'style', p: this.player }, { e: 'aim', p: this.player, z: this.ranks(this.player)[0], t, id }];
   }
-  // Birds: any open one may take off, also after its attack. It comes back in begin().
-  canFly(z) { const m = this.me.field[z]; return this.is(this.player, 'Bird') && this.winner === null && open(m) && !m.token; }
-  fly(z) { this.need(this.canFly(z), 'It cannot take off now.'); return DO.soar(this, this.player, 0, this.me.field[z], z); }
   // One of p's open monsters strikes the strongest other one on its own side. It is the work of a card: no effect answers it, and whatever life it costs is p's.
   feud(p, z) {
     const f = this.side[p].field, m = f[z], target = this.ranks(p).find((q) => q !== z) ?? null, t = f[target], A = this.atk(p, m); if (!t) return [{ e: 'feud', p, z, target, slug: m.slug, atk: A, against: 0 }, ...this.hurt(p, A)]; // nobody else stands open there: its own player
@@ -1057,7 +1060,11 @@ function nears(d, p) { if (!STYLES[d.side[p].style]?.ace || !d.side[p].extra.len
 const WISH = 1.6;
 // The ace is called as soon as its price is there: now, or, if that leaves its owner better off, after those who pay for it have struck. Null: not now.
 function hail(d) {
-  const c = STYLES[d.me.style]?.ace && d.me.hand.find((y) => d.brings(y.kind)), can = (t) => (c ? t.calls().filter((y) => y.ok) : t.hails()), [x] = can(d); if (!x) return null; const go = (t) => { const [y] = can(t); if (y) c ? t.play(c.id, undefined, undefined, y.card.id) : t.call(y.card.id); }, up = outlook(d, go); if (up < outlook(d) - 1.5) return null;
+  const c = STYLES[d.me.style]?.ace && d.me.hand.find((y) => d.brings(y.kind)), can = (t) => (c ? t.calls().filter((y) => y.ok) : t.hails()), [x] = can(d); if (!x) return null;
+  if (d.me.style === 'Bird') { // first whoever can strikes and a new guard is set; then the two go up, if their owner lives through the turn without them
+    const left = d.me.field.filter(Boolean).length - 2; return blow(d, true) || d.me.hand.some((y) => d.canSummon(y)) || danger(d, left) >= d.me.life - 1000 ? null : () => d.call(x.card.id);
+  }
+   const go = (t) => { const [y] = can(t); if (y) c ? t.play(c.id, undefined, undefined, y.card.id) : t.call(y.card.id); }, up = outlook(d, go); if (up < outlook(d) - 1.5) return null;
   if (d.phase === 'main' && d.canBattle() && outlook(d, (t) => { for (let i = 0; i < 10 && t.winner === null; i++) { const b = blow(t, true); if (!b) break; t.attack(...b); } if (t.winner === null) go(t); }) > up) return null;
   return () => (c ? d.play(c.id, undefined, undefined, x.card.id) : d.call(x.card.id));
 }
@@ -1175,6 +1182,7 @@ function powers(d, s) {
       tire: () => { at = s.target(l); const x = foe.field[at]; return d.atk(1 - p, x) >= s.best ? 0.5 * dear(d, 1 - p, x) : 0.4; }, row: () => { at = s.rear(l); return s.behind(at); }, veil: () => { at = s.blind(l); return at === null ? 0 : 0.4 + dear(d, 1 - p, foe.field[at]); },
       burn: () => (f.n / 1000) * (foe.life <= 3000 ? 1.6 : 1), heal: () => f.n / (me.life < 3000 ? 900 : 1600), draw: () => f.n, drop: () => 1.1, raise: () => 1.4, call: () => 1.4, weaken: () => (f.n / 1000) * s.open.length + (A <= s.wall && A + f.n > s.wall ? 1 : 0), token: () => 0.7 * Math.min(f.n, RULES.zones - s.own.length), hide: () => (d.is(p, 'Shadow') ? 1.4 : 0),
       lock: () => { at = s.target(l); return 0.7 * dear(d, 1 - p, foe.field[at]) - (foe.life < 1500 ? 0.4 : 0); },
+      lift: () => { const T = Math.max(0, ...s.open.map((x) => d.atk(1 - p, x))), hit = danger(d, s.own.length - 1); return d.canAttack(z) || hit >= me.life - 1000 ? 0 : (T >= A ? 0.6 * dear(d, p, m) : 0.4) - hit / 2500; },
       spit: () => 1.2, feud: () => { at = top(l, (z) => quarrel(d, 1 - p, z)); return at === null ? 0 : quarrel(d, 1 - p, at); },
       grow: () => (A < s.wall && A + f.n > s.wall ? 1.9 : 0.9) * (f.n / 800), twice: () => (!foe.field.some(Boolean) ? A / 900 : foe.field.filter((x) => x && plain(x) && d.power(1 - p, x) < A).length > (d.has(m, 'hard') ? 0 : 1) ? 1.8 : foe.field.filter(Boolean).length === 1 && s.open.some((x) => d.power(1 - p, x) < A) ? A / 1000 : 0),
     }[f.deed]?.() ?? 0.8, g = at ?? undefined; // 0.8: a deed that nobody has valued yet
@@ -1307,15 +1315,10 @@ export function think(d, tricks = TRICKS.length) { // tricks: how many of them i
   const first = d.phase === 'main' && plan(); if (first) return first;
   const t = strings(d); if (t !== null) return () => d.do({ a: 'pull', t });
   const next = blow(d); if (next) return () => d.attack(...next);
-  return (d.phase === 'battle' && plan(true)) || rest(d) || flock(d);
+  return (d.phase === 'battle' && plan(true)) || rest(d);
 }
-// Which bird takes off at the end of the turn: one that would be beaten where it stands, as long as nothing worse happens to its owner.
-function flock(d) {
-  const p = d.player, q = 1 - p, f = d.me.field, l = [0, 1, 2, 3, 4].filter((z) => d.canFly(z)); if (!l.length) return null;
-  const foes = d.foe.field.filter(open).map((m) => d.atk(q, m)).sort((a, b) => b - a), T = foes[0] ?? 0, left = f.filter(Boolean).length - 1, hit = foes.slice(left).reduce((a, x) => a + x, 0);
-  if (hit >= d.me.life - 1500 || hit > 0.4 * d.me.life) return null;
-  const up = (z) => (d.power(p, f[z]) <= T ? 0.5 * dear(d, p, f[z]) : 0) + 0.5 - hit / 1800, z = top(l, up); return up(z) > 0.3 ? () => d.fly(z) : null;
-}
+// What the rival could take with his next attacks if only so many of yours stood guard, in life points.
+function danger(d, guards) { return d.foe.hushed || d.me.shield ? 0 : d.foe.field.filter(open).map((m) => d.atk(1 - d.player, m)).sort((a, b) => b - a).slice(guards).reduce((a, x) => a + x, 0); }
 // Before the turn ends: whoever would throw cards away, has done nothing with a full hand, or trails plays what there is, also cards it does not know well.
 function rest(d) {
   const { me, foe, player: p } = d, q = 1 - p; if (!(me.hand.length > RULES.most || (me.hand.length > 3 && !me.summoned) || (trails(d) && me.hand.length > 2))) return null;

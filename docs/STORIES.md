@@ -143,9 +143,9 @@ A library at night. The ink spills, and what is written wakes up.
 
 The flock flies south, and one condor breaks the storm for all.
 
-- **Play:** In the air nobody can attack a bird, but it cannot guard you. When it lands, it is stronger.
-- **Motion:** Real flight: wing beat, glide, talons first.
-- **Units:** Tytonelle · Balaenor · Alcyrix · Rondivane > Pavorion > Kondorath
+- **Play:** *Take Off*: two birds fly up together, and when the next turn begins they come down as the condor Kondorath. Each of the two can lift him out of reach once more, also after his attack.
+- **Motion:** Real flight: wing beat, glide, talons first. Two small birds circle over him, one leaves with each flight.
+- **Units:** Tytonelle · Balaenor · Alcyrix · Rondivane · Pavorion > Kondorath
 
 ## Norse
 

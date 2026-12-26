@@ -5,7 +5,7 @@ sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), p) for 
 from undead import *
 from undead import _stitch
 
-m = Token('hushby', 'Hushby, Ghost of the Back Row', deck='Undead', role='token', attribute='DARK', type='Spirit', level=1, atk=500, defense=300, accent=TEAL,
+m = Token('hushby', 'Hushby, Ghost of the Back Row', deck='Undead', role='small', attribute='DARK', type='Spirit', level=1, atk=500, defense=300, accent=TEAL,
           range='melee', reach=3.1, lore='Present at every lesson since the roof came down. It raises a corner of the sheet when it knows the answer. Nobody has called on it yet.')
 SEG = 60
 m.bone('root', (0, 0, 0), (0, 0, .2))

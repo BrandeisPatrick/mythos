@@ -97,7 +97,7 @@ function stands(p, z) {
 // The gear a racer is seen in: what is still to be shown does not count yet.
 const driven = (p, m, z) => (!m || m.hidden || !d.is(p, 'Racer') ? 0 : ahead.find((x) => x.e === 'gear' && x.p === p && x.z === z)?.was ?? d.gear(m));
 // What has gathered under one body: the parts of a machine, the tiers of a cake, the sharks in a belly, cubes. It is seen at the monster itself (tokens.js, and the parts that hang on a machine); here in words, for whoever listens.
-const HEAP = { Tech: ['', 'machines'], Candy: ['Candy', 'tiers'], Fish: ['Fish', 'swallowed'], Pixel: ['Pixel', 'cubes'], Arcade: ['Pixel', 'cubes'], Puppet: ['Puppet', 'strings'], Trooper: ['Trooper', 'shots'], Undead: ['Undead', 'pupils'] }; // the token of a deck, and its word
+const HEAP = { Tech: ['', 'machines'], Candy: ['Candy', 'tiers'], Fish: ['Fish', 'swallowed'], Pixel: ['Pixel', 'cubes'], Arcade: ['Pixel', 'cubes'], Puppet: ['Puppet', 'strings'], Trooper: ['Trooper', 'shots'], Undead: ['Undead', 'pupils'], Bird: ['Bird', 'birds'] }; // the token of a deck, and its word
 const grownTo = (p, m) => { const n = m.parts?.length ?? 0, h = HEAP[names[p]]; return m.column ? 'a column' : m.leaf && !m.hidden ? 'in bloom' : m.hidden || !n || !h ? '' : `${n + (names[p] === 'Tech' && !isAce(d.cards[m.slug]) ? 1 : 0)} ${h[1]}`; };
 const gain = (p, m, z) => (names[p] === 'Garden' ? ['Garden', m.leaf ? 1 : 0] : m.hidden ? undefined : HEAP[names[p]]?.[0] ? [HEAP[names[p]][0], isAce(d.cards[m.slug]) ? m.parts?.length ?? 0 : 0] : d.is(p, 'Racer') ? ['Racer', driven(p, m, z)] : undefined);
 // Whoever the insects have wrapped stands in its zone and blocks it.
@@ -105,7 +105,7 @@ const wrapped = (p, z) => { const slug = d.side[p].tomb?.[z]; return slug && !ah
 // Who is aimed at, as far as it has been shown: until its shot has been seen.
 const aimed_ = (p) => [...[...(d.side[p].aims ?? []), ...(d.side[p].mark !== undefined && d.is(p, 'Starship') && d.ranks(p).length ? [{ id: d.side[p].mark, by: d.side[p].field[d.ranks(p)[0]].id }] : [])].filter((a) => !ahead.some((x) => x.e === 'aim' && x.id === a.id)), ...ahead.filter((x) => x.e === 'shot' && x.p === p).map((x) => ({ id: x.id, by: x.by }))];
 // Who is up in the air, and over which zone: only a shadow is seen of him.
-const flying = (p) => [...(d.side[p].sky ?? []).filter((x) => !ahead.some((e) => e.e === 'soar' && e.id === x.m.id)).map((x) => ({ id: x.m.id, z: x.z })), ...ahead.filter((e) => e.e === 'alight' && e.p === p).map((e) => ({ id: e.id, z: e.z }))];
+const flying = (p) => [...(d.side[p].sky ?? []).flatMap((x) => (x.from ? x.m.parts.map((c, i) => ({ id: c.id, z: x.from[i] })) : [{ id: x.m.id, z: x.z }])).filter((x) => !ahead.some((e) => e.e === 'soar' && e.id === x.id)), ...ahead.filter((e) => e.e === 'alight' && e.p === p).map((e) => ({ id: e.id, z: e.z }))];
 const fallen = (p) => { const g = d.side[p].grave, n = ahead.reduce((q, x) => q + ((x.to ?? x.p) !== p ? 0 : x.e === 'snare' || (x.e === 'drop' && !x.kept) || (x.e === 'destroy' && x.why !== 'return' && !x.kept) || x.card === true ? (x.under && x.why !== 'battle' ? 2 : 1) : x.e === 'gale' ? x.n : 0), 0); return n ? g.slice(0, -n) : g; }; // whoever still has to fall does not lie in the graveyard yet
 // So many runes of the winter are lit: one for each 1000 life that is seen to be lost, four at most.
 const runes_ = (p) => { const x = ahead.find((e) => e.e === 'life' && e.p === p), now = x ? x.now - x.by : d.side[p].life; return Math.max(0, Math.min(4, Math.floor((RULES.life - now) / 1000))); };
@@ -300,7 +300,6 @@ function tell() {
       else if (mine()) {
         const prey = d.canAttack(z) ? d.foe.field.map((f, i) => (f ? i : -1)).filter((i) => i >= 0) : []; // one in the way: straight at it; several: they light up, and one is chosen
         if (d.canAttack(z) && d.direct(z)) add('Attack', 'atk', () => attack(z, null)); else if (prey.length) add('Attack', 'atk', () => (prey.length === 1 ? attack(z, prey[0]) : call()));
-        if (d.canFly(z)) add('Take off', 'up', () => act({ a: 'fly', z }), false);
         if (d.canSplit(z)) add(names[ME] === 'Topology' ? 'Untie' : 'Take apart', 'deck', () => act({ a: 'split', z }), false);
         if (d.canTurn(z)) { const guard = m.pos === 'atk'; add(guard ? 'Defend' : 'To attack', guard ? 'def' : 'atk', () => act({ a: 'turn', z }), false); }
         if (d.canStart(z)) add('Power', 'spark', () => power(z), !acts.length, priceOf(m.slug)); if (d.me.hushed) hint = 'Your monsters cannot attack this turn.';
@@ -538,6 +537,9 @@ async function play(events) {
     if (pays(e)) { // from the table they rise themselves, from the hand they come as cards, and all meet where the new one will stand
       const two = events.filter(pays), to = events.find((x) => x.fuse); if (two[0] !== e || fast) { draw(); continue; } if (e.stay) { draw(); await wait(350); } // who stays turns to its new place first
       if (to.p !== ME) await banner(monsterCard(d.cards[to.slug]), 1300); plate(0, null); plate(1, null); $('harm').textContent = ''; sound.play('fuse'); await on(world.fuse(s(to.p), two.map((x) => x.z ?? (x.e === 'offer' ? { ...d.cards[x.slug], yard: s(x.p) } : d.cards[x.card.slug])), to.z, (came) => { if (came) { events = events.filter((x, k) => k <= i || !pays(x)); /* all of that has been seen */ if (!d.side[to.p].field[to.z]) was[to.p][to.z] = { id: `${to.slug} ${d.turn}`, slug: to.slug, pos: 'atk', hidden: false }; } ahead = ahead.filter((x) => (x.part && !came) || (!pays(x) && !(came && x === to))); draw(); }, set.cam !== 'board', d.cards[to.slug])); continue;
+    }
+    if (e.air && !fast) { // the birds that were up in the air come down as one
+      if (e.p !== ME) await banner(monsterCard(d.cards[e.slug]), 900); plate(0, null); plate(1, null); $('harm').textContent = ''; enters(e.p, d.cards[e.slug]); await on(world.fuse(s(e.p), [], e.z, () => { ahead = rest; draw(); }, set.cam !== 'board', d.cards[e.slug])); if (world.mode === 'close') world.home(); continue;
     }
     if (e.why === 'split' && !fast) { // its parts come out of it, each to its own zone
       const l = rest.filter((x) => x.e === 'rise' && x.from === 'split' && x.p === e.p); if (l.length && await on(world.part(s(e.p), e.z, l, () => { for (const x of l) if (!d.side[x.p].field[x.z]) was[x.p][x.z] = { id: `${x.slug} ${d.turn}`, slug: x.slug, pos: 'atk', hidden: false }; ahead = rest.filter((x) => !l.includes(x)); draw(); for (const x of l) heard(x, []); }))) { events = events.filter((x) => !l.includes(x)); continue; }

@@ -40,6 +40,11 @@ const KIND = {
     const head = new THREE.IcosahedronGeometry(0.13, 1).translate(0, 0.5, 0), gown = new THREE.ConeGeometry(0.2, 0.5, 8).translate(0, 0.25, 0).toNonIndexed(), light = new THREE.IcosahedronGeometry(0.05, 0).translate(0.17, 0.3, 0.08);
     return one(tint(head, () => '#e9f7f2'), tint(gown, (x, y) => (y > 0.3 ? '#8fd0cc' : '#3f8f94')), tint(light, () => '#ffe08a'));
   }, dress: () => new THREE.MeshLambertMaterial({ vertexColors: true, emissive: '#bff5ee', emissiveIntensity: 0.22 }), wide: () => 1 },
+  // A small bird that circles over the great one.
+  Bird: { ring: true, high: 3.7, shape: () => {
+    const wing = (k) => { const g = new THREE.BufferGeometry(), v = [[-0.02, 0, -0.13], [-0.02, 0, 0.16], [k * 0.3, 0.13, -0.02], [k * 0.3, 0.13, -0.02], [-0.02, 0, 0.16], [k * 0.62, 0.02, 0.15]]; g.setAttribute('position', new THREE.Float32BufferAttribute([...v, ...[...v].reverse()].flat(), 3)); g.computeVertexNormals(); return g; }, body = new THREE.OctahedronGeometry(0.1, 1).scale(0.8, 0.8, 2.6);
+    const all = [tint(wing(1), () => '#f3f7ff'), tint(wing(-1), () => '#c9dcf2'), tint(body, (x, y, z) => (z < -0.18 ? '#f0a83c' : '#ffffff'))]; for (const g of all) g.rotateY(Math.PI / 2); return one(...all);
+  }, dress: () => new THREE.MeshLambertMaterial({ vertexColors: true, emissive: '#ffffff', emissiveIntensity: 0.18, side: THREE.DoubleSide }), wide: () => 1.25 },
 };
 
 // A plant in bloom has an open flower at its feet; of one that is still set it stands on the card.
@@ -69,7 +74,7 @@ export function createTokens(scene, { calm = false } = {}) {
         const m = mesh(kind); let at = used.get(kind) ?? 0;
         list.forEach((o, i) => {
           if (at >= ROOM) return; const e = 1 - (1 - o.k) ** 3, w = k.wide(i) * x.seen;
-          if (k.ring) { const a = (calm ? 0 : turn * 0.55) + i / Math.max(1, list.length) * 2 * Math.PI + s.at.x; P.set(s.at.x + Math.cos(a) * 1.3, 0.02 - 0.6 * (1 - e), s.at.z + 0.15 + Math.sin(a) * 0.55); Q.setFromAxisAngle(Y, -a + Math.PI / 2); S.setScalar(w); } // it swims with the round edge ahead
+          if (k.ring) { const a = (calm ? 0 : turn * 0.55) + i / Math.max(1, list.length) * 2 * Math.PI + s.at.x; P.set(s.at.x + Math.cos(a) * (k.high ? 1.75 : 1.3), (k.high ?? 0.02) - 0.6 * (1 - e), s.at.z + 0.15 + Math.sin(a) * 0.55); Q.setFromAxisAngle(Y, -a + Math.PI / 2); S.setScalar(w); } // it swims with the round edge ahead
           else { const way = s.p ? 1 : -1; const head = k.lie || s.at.x > 0.1 ? 1 : -1; /* on the side of its head, towards the middle: the tail lies over the other corner */ P.set(s.at.x + head * (CORNER[0] - (k.row ? 0.55 : 0) + i * (k.row ?? 0)), (i * (k.step ?? 0)) + (k.lie ? 0.02 : (o.out ? 0.35 : 0.9) * (1 - e)), s.at.z + CORNER[1] + (k.row ? 0.28 : 0) + (k.lie ? way * i * k.lie - (s.p ? 2 * k.lie : 0) : 0)); Q.setFromAxisAngle(Y, k.lie && s.p ? Math.PI : 0); const q = o.out ? e : Math.min(1, o.k * 2.5), squash = o.out ? 0 : Math.sin(Math.PI * o.k) * 0.12 * o.k; S.set(w * q * (1 + squash), Math.max(1e-3, q * x.seen * (1 - squash)), w * q * (1 + squash)); }
           m.setMatrixAt(at++, M.compose(P, Q, S));
         }); used.set(kind, at);
