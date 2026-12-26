@@ -29,7 +29,7 @@ async function one(deck, size) {
   const [w, h] = size.split('x').map(Number), phone = Math.min(w, h) < 600, c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: phone, isMobile: phone, deviceScaleFactor: 2 }), p = await c.newPage(); p.on('pageerror', (e) => errs.push(`${deck} ${size} ${e.message}`));
   await c.route('https://**/*', (r) => { const m = r.request().url().match(/npm\/three@[^/]+\/(.*)$/); return m ? r.fulfill({ path: path.join(root, 'node_modules/three', m[1]), contentType: 'text/javascript' }) : r.abort(); });
   await c.route('**/assets/monsters/index.json', (r) => r.fulfill({ body: JSON.stringify(index), contentType: 'application/json' })); await p.addInitScript(() => { localStorage['mythos-cam'] ??= 'board'; localStorage['mythos-gfx'] ??= 'low'; });
-  const shot = async (n, ms = 500) => { await p.waitForTimeout(ms); const f = path.join(root, o.out, `${deck}_${size}_${n}.jpg`); await p.screenshot({ path: f, type: 'jpeg', quality: 86 }); console.log(path.relative(root, f)); };
+  const shot = async (n, ms = 500) => { await p.waitForTimeout(ms); const f = path.join(root, o.out, `${deck}_${size}_${n}.jpg`); await p.screenshot({ path: f, type: 'jpeg', quality: 86, timeout: 120000 }); console.log(path.relative(root, f)); };
   try {
     await p.goto(`${s.url}/index.html`); await p.waitForFunction(() => window.game, null, { timeout: 20000 });
     if (o.duel) {
