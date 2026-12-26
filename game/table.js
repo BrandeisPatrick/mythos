@@ -95,10 +95,10 @@ function stands(p, z) {
 }
 // The gear a racer is seen in: what is still to be shown does not count yet.
 const driven = (p, m, z) => (!m || m.hidden || !d.is(p, 'Racer') ? 0 : ahead.find((x) => x.e === 'gear' && x.p === p && x.z === z)?.was ?? d.gear(m));
-// What has grown together in one body: the level of a Pixel monster, the parts of a machine, the tiers of a cake, the sharks in a belly. It is seen at the monster itself (tokens.js, and the parts that hang on a machine); here in words, for whoever listens.
-const levelOf = (p, m, z) => ahead.find((x) => x.e === 'lives' && x.p === p && x.z === z)?.was ?? m.lv ?? 1;
-const grownTo = (p, m, z) => { const n = m.parts?.length ?? 0; return m.hidden ? '' : d.is(p, 'Arcade') ? `level ${levelOf(p, m, z)} of ${STYLES.Arcade.most}` : n && names[p] === 'Tech' ? `${Math.min(n + 1, STYLES.Tech.n)} machines in one` : n && names[p] === 'Candy' ? `${n} ${n > 1 ? 'tiers' : 'tier'}` : n && names[p] === 'Fish' ? `${n} swallowed` : ''; };
-const gain = (p, m, z) => (m.hidden ? undefined : d.is(p, 'Arcade') ? ['Pixel', levelOf(p, m, z) - 1] : names[p] === 'Candy' ? ['Candy', m.parts?.length ?? 0] : names[p] === 'Fish' ? ['Fish', m.parts?.length ?? 0] : d.is(p, 'Racer') ? ['Racer', driven(p, m, z)] : undefined);
+// What has gathered under one body: the parts of a machine, the tiers of a cake, the sharks in a belly, cubes. It is seen at the monster itself (tokens.js, and the parts that hang on a machine); here in words, for whoever listens.
+const HEAP = { Tech: ['', 'machines'], Candy: ['Candy', 'tiers'], Fish: ['Fish', 'swallowed'], Pixel: ['Pixel', 'cubes'], Arcade: ['Pixel', 'cubes'] }; // the token of a deck, and its word
+const grownTo = (p, m) => { const n = m.parts?.length ?? 0, h = HEAP[names[p]]; return m.hidden || !n || !h ? '' : `${n + (names[p] === 'Tech' && !isAce(d.cards[m.slug]) ? 1 : 0)} ${h[1]}`; };
+const gain = (p, m, z) => (m.hidden ? undefined : HEAP[names[p]]?.[0] ? [HEAP[names[p]][0], isAce(d.cards[m.slug]) ? m.parts?.length ?? 0 : 0] : d.is(p, 'Racer') ? ['Racer', driven(p, m, z)] : undefined);
 // Whoever the insects have wrapped stands in its zone and blocks it.
 const wrapped = (p, z) => { const slug = d.side[p].tomb?.[z]; return slug && !ahead.some((x) => x.p === p && x.z === z && ['wrap', 'destroy'].includes(x.e)) ? { id: `tomb ${p} ${z} ${slug}`, slug, pos: 'def', hidden: false, mummy: true } : null; };
 // Who is aimed at, as far as it has been shown: until its shot has been seen.
@@ -146,7 +146,7 @@ const circle = (b) => { const c = b.classList, on = b.getAttribute('aria-pressed
 function zone(p, z) {
   const m = stands(p, z);
   if (!m) return p === ME ? landing(z) : el('div');
-  const b = el('button'), c = d.cards[m.slug], known = p === ME || !m.hidden, yet = m.hidden ? 0 : ahead.reduce((n, x) => n + (x.e === 'boost' && x.p === p && (x.z === undefined || x.z === z) ? x.by : ['gear', 'lives'].includes(x.e) && x.p === p && x.z === z ? (x.n - x.was) * d.n(p) : 0), 0), gear = driven(p, m, z), grown = known && grownTo(p, m, z); // what is still to be shown does not count yet
+  const b = el('button'), c = d.cards[m.slug], known = p === ME || !m.hidden, yet = m.hidden ? 0 : ahead.reduce((n, x) => n + (x.e === 'boost' && x.p === p && (x.z === undefined || x.z === z) ? x.by : x.e === 'gear' && x.p === p && x.z === z ? (x.n - x.was) * d.n(p) : 0), 0), gear = driven(p, m, z), grown = known && grownTo(p, m); // what is still to be shown does not count yet
   b.dataset.z = z;
   if (known) { const n = el('span', `nums ${m.pos}`), a = Math.max(0, (d.player === p && m.pos === 'atk' && !m.hidden ? d.strike(p, m) : d.atk(p, m)) - yet), f = d.def(p, m); /* on its own turn: what it strikes with */ n.append(el('em', a > c.atk ? 'up' : a < c.atk ? 'down' : '', pt(a)), el('em', f > c.defense ? 'up' : f < c.defense ? 'down' : '', pt(f))); b.append(n); if (m.hidden) b.classList.add('veiled'); }
   b.setAttribute('aria-label', `${p === ME ? 'Your' : 'Rival'} ${known ? `${c.name}, ATK ${pt(d.atk(p, m))}, DEF ${pt(d.def(p, m))}` : 'face-down monster'}, ${m.pos === 'atk' ? 'attack' : 'defence'} position${gear ? `, gear ${gear} of 3` : ''}${grown ? `, ${grown}` : ''}`);
@@ -578,7 +578,6 @@ async function play(events) {
     if (e.ground) { const q = names[d.side[1 - e.p].ground ? 1 - e.p : ME]; if (arena !== q) { sound.music(q); await on(there(q)); } } // the duel moves to the ground that is left
     if (e.e === 'battle') { await on(battle(e, rest)); for (const x of rest) if (x.e === 'destroy' && x.why === 'battle') was[x.p][x.z] = null; } // they fell with the blow
     if (e.tide && !fast && !e.swum) { const l = events.filter((x) => x.tide); for (const x of l) x.swum = true; await on(Promise.all(l.map((x, i) => world.dive(s(x.p), x.z, d.cards[x.slug], i * 0.22)))); }
-    if (e.e === 'lives') { draw(); spot(e.p, e.z)?.classList.add(e.up ? 'grow' : 'shrink'); await wait(fast ? 300 : 460); }
     if (e.e === 'seed' || e.e === 'grown') { draw(); await wait(rest[0]?.e === e.e ? 120 : e.e === 'seed' ? 420 : 260); }
     if (e.e === 'dock' || e.e === 'shed') { draw(); spot(e.p, e.z)?.classList.add(e.e === 'dock' ? 'grow' : 'shrink'); await wait(e.e === 'dock' && !fast ? 1050 : 380); }
     if (e.e === 'soar') { if (!fast) await on(world.soar(s(e.p), e.z)); draw(); await wait(80); }
@@ -625,7 +624,7 @@ function heard(e, rest) {
   if (e.e === 'style') voice(e.p, 'power');
   if (e.e === 'effect') voice(e.p, 'power', { gain: 0.8, rate: 1.12 });
   if (e.e === 'boost') voice(e.p, e.by < 0 ? 'dark' : 'equip', { gain: 0.6 });
-  if (e.e === 'dock') voice(e.p, 'equip', { gain: 0.8, delay: fast ? 0 : 0.85 / set.speed }); if (e.e === 'shed') voice(e.p, 'swing', { gain: 0.6 }); if (e.e === 'soar' || e.e === 'alight') voice(e.p, 'wind', { gain: 0.6, rate: e.e === 'soar' ? 1.1 : 0.9 }); if (e.e === 'aim') voice(e.p, 'pick', { gain: 0.7, rate: 0.8 }); if (e.e === 'shot') voice(e.p, 'bolt', { gain: 0.8 }); if (e.e === 'seed') voice(e.p, 'set', { gain: 0.7 }); if (e.e === 'grown') voice(e.p, 'tap', { gain: 0.6, rate: 0.9 }); if (e.e === 'lives') voice(e.p, e.up ? 'equip' : 'dark', { gain: 0.5, rate: e.up ? 1 + 0.12 * e.n : 1.2 }); if (e.e === 'wrap') voice(e.p, 'soul', { gain: 0.7 }); if (e.e === 'gear' && e.n > e.was) voice(e.p, 'fire', { gain: 0.45, rate: 1 + 0.25 * e.n }); if (e.tide) voice(e.p, 'water', { gain: 0.6 });
+  if (e.e === 'dock') voice(e.p, 'equip', { gain: 0.8, delay: fast ? 0 : 0.85 / set.speed }); if (e.e === 'shed') voice(e.p, 'swing', { gain: 0.6 }); if (e.e === 'soar' || e.e === 'alight') voice(e.p, 'wind', { gain: 0.6, rate: e.e === 'soar' ? 1.1 : 0.9 }); if (e.e === 'aim') voice(e.p, 'pick', { gain: 0.7, rate: 0.8 }); if (e.e === 'shot') voice(e.p, 'bolt', { gain: 0.8 }); if (e.e === 'seed') voice(e.p, 'set', { gain: 0.7 }); if (e.e === 'grown') voice(e.p, 'tap', { gain: 0.6, rate: 0.9 }); if (e.e === 'wrap') voice(e.p, 'soul', { gain: 0.7 }); if (e.e === 'gear' && e.n > e.was) voice(e.p, 'fire', { gain: 0.45, rate: 1 + 0.25 * e.n }); if (e.tide) voice(e.p, 'water', { gain: 0.6 });
   if (e.e === 'gale') voice(e.p, 'wind');
   if (e.e === 'hush' || e.e === 'tire' || e.e === 'drop') voice(e.p, 'dark', { gain: 0.8 });
   if (e.e === 'coin') voice(e.p, 'pick');

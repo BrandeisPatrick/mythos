@@ -38,7 +38,7 @@ export const EFFECTS = Object.fromEntries(Object.entries({
   // Arcade
   joystrix: 'come draw 1', glitchara: 'main drop 0 life 800', blockard: 'fall call 1700', vectorion: 'main burn 800 rest', hiscorion: 'come kill 2400', parryx: 'win draw 1', galaxira: 'come row 1', cabinox: 'flip burn 800', tiltaron: 'stand double', ultimax: 'come burn 800',
   // Pixel
-  voxalier: 'win draw 1', pinxel: 'fall pass', rotorix: 'hurt up', tesserax: 'main drop 0 rest', draxelor: 'main gift 0 rest',
+  draxelor: 'main twice 0 part 1',
   // Topology
   strophane: 'stand face', sellaphyr: 'come return 2000', trefyrn: 'stand face', ampulvora: 'come return', nodurath: 'main grow 600 card',
   // Starship
@@ -76,8 +76,8 @@ const DEED = {
   double: () => 'When you give it up for a bigger monster: it counts as two', past: () => 'it may attack past the defenders this turn', guard: () => 'it turns to defence, also after an attack',
   surge: (n) => `if it is your second this turn, it gains ${n} ATK until the turn ends`,
   feed: (n) => `that one gains ${n} ATK`, tick: (n) => (n > 1 ? `the hand moves ${n} more hours on` : 'the hand moves one more hour on'), wrap: () => 'your rival’s strongest fallen monster becomes a mummy as well',
-  up: () => 'it goes up a level', gift: () => 'another monster of yours goes up a level', plant: () => 'a small plant from your deck lies behind as a seed',
-  muster: (n) => `When one lands: it gains ${n} ATK`, snip: (n) => `When you pull a string: the one on it loses ${n} ATK`, strings: () => 'Once a turn: you may pull a second string', pass: () => 'your strongest other monster goes up a level',
+  plant: () => 'a small plant from your deck lies behind as a seed',
+  muster: (n) => `When one lands: it gains ${n} ATK`, snip: (n) => `When you pull a string: the one on it loses ${n} ATK`, strings: () => 'Once a turn: you may pull a second string',
   land: () => 'the rider lands on his feet and defends',
   tiers: (n) => `Each tier gives ${n} ATK and DEF, and once a turn a small cake from your hand goes on top, five at most. A lost battle takes only the top tier`,
   face: () => 'While it stands open: the monster that faces it cannot attack',
@@ -92,8 +92,9 @@ const CHOSEN = {
 DEED.twice = CHOSEN.twice;
 const FORM = 'When the hero takes this form', DISH = 'When it is served'; // for those that wait beside the deck and are brought by a spell
 const PRICE = { card: () => 'give a card from your hand', life: (n) => `pay ${n} life`, give: (n) => ['give up another of your monsters', 'give up a pupil', 'give up an ink creature'][n], rest: () => 'instead of attacking', seed: () => 'give up a seed', part: () => 'throw off a part' };
+const SPEND = { draxelor: 'spend a cube' }; // what an ace gives of its fuel, in the words of its deck
 // role: of the monster, as in its file.
-export const effectText = (slug, role) => plain(sentence(slug, role)), sentence = (slug, role) => { const f = EFFECTS[slug], pay = f?.cost && f.when !== 'main' ? (f.cost === 'card' ? 'Costs a card from your hand. ' : `Costs ${f.pay} life. `) : ''; return !f ? '' : f.when === 'stand' ? `${pay}${DEED[f.deed](f.n)}.` : f.when === 'main' ? `Once a turn${f.cost === 'free' ? '' : `, ${PRICE[f.cost](f.pay)}`}: ${(CHOSEN[f.deed] ?? DEED[f.deed])(f.n)}.` : `${pay}${(f.when === 'come' && { form: FORM, recipe: DISH }[role]) || WHEN[f.when]}: ${DEED[f.deed](f.n)}.`; };
+export const effectText = (slug, role) => plain(sentence(slug, role)), sentence = (slug, role) => { const f = EFFECTS[slug], pay = f?.cost && f.when !== 'main' ? (f.cost === 'card' ? 'Costs a card from your hand. ' : `Costs ${f.pay} life. `) : ''; return !f ? '' : f.when === 'stand' ? `${pay}${DEED[f.deed](f.n)}.` : f.when === 'main' ? `Once a turn${f.cost === 'free' ? '' : `, ${(f.cost === 'part' && SPEND[slug]) || PRICE[f.cost](f.pay)}`}: ${(CHOSEN[f.deed] ?? DEED[f.deed])(f.n)}.` : `${pay}${(f.when === 'come' && { form: FORM, recipe: DISH }[role]) || WHEN[f.when]}: ${DEED[f.deed](f.n)}.`; };
 
 // The deeds. d: the duel, p: whose monster, m: the monster, z: its zone, x: the zone of the monster it fought, at: what its owner chose
 // (see Duel.marks); without it the strongest face-up monster is hit. Nothing done: an empty list.
@@ -121,9 +122,6 @@ export const DO = {
   feed: (d, p, n, m, z) => DO.grow(d, p, n, m, z), // m: the giant it was given up for
   plant: (d, p) => { const s = d.side[p], i = s.deck.findIndex((c) => c.type === 'monster' && !d.tier(c)); if (i < 0 || s.deck.length < 2 || !d.is(p, 'Garden') || !s.back.includes(null)) return []; const [c] = s.deck.splice(i, 1); return d.sow(p, c); },
   tick: (d, p, n) => d.tick(p, n),
-  up: (d, p, n, m, z) => (d.is(p, 'Arcade') ? d.climb(p, z, 1) : []),
-  pass: (d, p, n, m) => { const z = d.ranks(p).find((q) => d.side[p].field[q] !== m); return z === undefined ? [] : DO.up(d, p, n, m, z); },
-  gift: (d, p, n, m, z, x, at) => DO.up(d, p, n, m, at - 5),
   wrap: (d, p) => { const l = d.side[1 - p].grave.filter((c) => c.type === 'monster').sort((a, b) => d.info(b).atk - d.info(a).atk); return l.length ? d.wrap(1 - p, l[0].slug) : []; },
   spit: (d, p, n, m) => { const c = m.parts.reduce((a, b) => (d.info(b).atk > d.info(a).atk ? b : a)); m.parts = m.parts.filter((x) => x !== c); const e = d.rise(p, { type: 'monster', ...c }, 'atk', 'belly'); d.side[p].field[e.z].late = d.turn; return [e]; }, // it hunts from the next turn on
   soar: (d, p, n, m, z) => { const s = d.side[p]; s.field[z] = null; s.sky = [...(s.sky ?? []), { m, z }]; return [{ e: 'soar', p, z, slug: m.slug, id: m.id }]; }, // it comes back in begin()

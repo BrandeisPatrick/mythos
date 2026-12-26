@@ -119,9 +119,9 @@ One night race above the city. Every lap the engine gets hotter.
 
 An old arcade machine, left on overnight. Level one begins.
 
-- **Play:** Win a fight, go up a level. Lose, drop one. Only level one can fall.
-- **Motion:** Moves in few hard steps like an old game, and bursts into cubes.
-- **Units:** Gelbit · Tesserax · Rotorix · Pinxel > Voxalier > Draxelor
+- **Play:** *Match Three*: three small monsters, one of them may come from the hand, become three cubes under the boss Draxelor. Once a turn a cube buys him a second attack.
+- **Motion:** Moves in few hard steps like an old game. The three line up, blink twice and are the boss; three gold cubes stand at his feet.
+- **Units:** Gelbit · Tesserax · Rotorix · Pinxel · Voxalier > Draxelor
 
 ## Shark
 

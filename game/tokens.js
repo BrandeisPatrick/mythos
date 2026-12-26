@@ -1,17 +1,18 @@
-// What a monster has gathered, as small things that lie at its feet: a cube for every level a Pixel monster has won, a tier for every cake that went into one,
+// What a monster has gathered, as small things that lie at its feet: a cube for each of those the boss of the Pixels is made of, a tier for every cake that went into one,
 // for each swallowed shark a fin that circles the big one, and as many arrows of light on its track as the gear a racer drives in. No numbers and no steps in the interface: whoever wants to know looks at the monster.
 // A kind is one instanced mesh, so a full table costs two calls and a few hundred triangles; a kind that nobody plays is never made.
 import * as THREE from 'three';
 
 const MOST = 6, ROOM = 10 * MOST; // of one monster; of the whole table
-const CORNER = [-1.0, 1.12]; // the front left corner of its zone, as you see it, on both sides of the table: beside the numbers, before the body
+// row: they stand side by side before the monster, step: one on the other, lie: flat on the floor, ring: round it.
+const CORNER = [-1.0, 1.12]; // a front corner of its zone, as you see it, on both sides of the table: beside the numbers, before the body
 const GROW = 0.42, GO = 0.3; // seconds
 
 const tint = (g, f) => { const p = g.getAttribute('position'), n = g.getAttribute('normal'), c = new THREE.Color(), a = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) c.set(f(p.getX(i), p.getY(i), p.getZ(i), n.getY(i), n.getX(i))).toArray(a, i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };
 const one = (...l) => { const g = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'color']) g.setAttribute(k, new THREE.Float32BufferAttribute(l.flatMap((x) => [...x.getAttribute(k).array]), 3)); for (const x of l) x.dispose(); return g; }; // several shapes as one
 const KIND = {
   // Light in a cube, brighter on top: it needs no lamp.
-  Pixel: { step: 0.31, shape: () => tint(new THREE.BoxGeometry(0.27, 0.27, 0.27).translate(0, 0.145, 0), (x, y, z, up, side) => (up > 0.5 ? '#fff0b0' : side < -0.5 ? '#ffc93d' : side > 0.5 ? '#d98a12' : '#ffb21f')), dress: () => new THREE.MeshBasicMaterial({ vertexColors: true }), wide: () => 1 },
+  Pixel: { row: 0.36, shape: () => tint(new THREE.BoxGeometry(0.27, 0.27, 0.27).translate(0, 0.145, 0), (x, y, z, up, side) => (up > 0.5 ? '#fff0b0' : side < -0.5 ? '#ffc93d' : side > 0.5 ? '#d98a12' : '#ffb21f')), dress: () => new THREE.MeshBasicMaterial({ vertexColors: true }), wide: () => 1 },
   // Sponge, icing that runs over the edge, and a cherry: the next tier hides it, so only the uppermost wears one. Each is a little smaller than the one it stands on.
   Candy: { step: 0.215, shape: () => {
     const cake = new THREE.LatheGeometry([[0.001, 0], [0.27, 0], [0.275, 0.125], [0.305, 0.135], [0.305, 0.185], [0.27, 0.215], [0.001, 0.215]].map((q) => new THREE.Vector2(...q)), 14).toNonIndexed(), cherry = new THREE.IcosahedronGeometry(0.085, 1).translate(0, 0.265, 0); cake.computeVertexNormals();
@@ -48,7 +49,7 @@ export function createTokens(scene, { calm = false } = {}) {
         list.forEach((o, i) => {
           if (at >= ROOM) return; const e = 1 - (1 - o.k) ** 3, w = k.wide(i) * x.seen;
           if (k.ring) { const a = (calm ? 0 : turn * 0.55) + i / Math.max(1, list.length) * 2 * Math.PI + s.at.x; P.set(s.at.x + Math.cos(a) * 1.3, 0.02 - 0.6 * (1 - e), s.at.z + 0.15 + Math.sin(a) * 0.55); Q.setFromAxisAngle(Y, -a + Math.PI / 2); S.setScalar(w); } // it swims with the round edge ahead
-          else { const way = s.p ? 1 : -1; P.set(s.at.x + CORNER[0], (i * (k.step ?? 0)) + (k.lie ? 0.02 : (o.out ? 0.35 : 0.9) * (1 - e)), s.at.z + CORNER[1] + (k.lie ? way * i * k.lie - (s.p ? 2 * k.lie : 0) : 0)); Q.setFromAxisAngle(Y, k.lie && s.p ? Math.PI : 0); const q = o.out ? e : Math.min(1, o.k * 2.5), squash = o.out ? 0 : Math.sin(Math.PI * o.k) * 0.12 * o.k; S.set(w * q * (1 + squash), Math.max(1e-3, q * x.seen * (1 - squash)), w * q * (1 + squash)); }
+          else { const way = s.p ? 1 : -1; const head = k.lie || s.at.x > 0.1 ? 1 : -1; /* on the side of its head, towards the middle: the tail lies over the other corner */ P.set(s.at.x + head * (CORNER[0] - (k.row ? 0.55 : 0) + i * (k.row ?? 0)), (i * (k.step ?? 0)) + (k.lie ? 0.02 : (o.out ? 0.35 : 0.9) * (1 - e)), s.at.z + CORNER[1] + (k.row ? 0.28 : 0) + (k.lie ? way * i * k.lie - (s.p ? 2 * k.lie : 0) : 0)); Q.setFromAxisAngle(Y, k.lie && s.p ? Math.PI : 0); const q = o.out ? e : Math.min(1, o.k * 2.5), squash = o.out ? 0 : Math.sin(Math.PI * o.k) * 0.12 * o.k; S.set(w * q * (1 + squash), Math.max(1e-3, q * x.seen * (1 - squash)), w * q * (1 + squash)); }
           m.setMatrixAt(at++, M.compose(P, Q, S));
         }); used.set(kind, at);
       }
