@@ -12,6 +12,7 @@ const PAY = {
   // The rituals. stay: who pays stays on the table; sorts: the deck itself has a word on who pays first.
   Myth: { on: ['amphorax', 'trileon'], more: 'strixaspis', stay: true, sorts: true },
   Norse: { on: ['vargrim', 'hrafnor'], more: 'verdorm' },
+  Magician: { on: ['blottle', 'blottle'], more: 'blottle', mon: { token: true } },
   Garden: { on: ['girasolde'], more: 'amanitor', mon: { leaf: 1 } },
   Puppet: { on: ['gantodile', 'springald'], more: 'kernelith', keep: true },
   Trooper: { on: ['skirrow', 'salvard', 'arcwright'], more: 'meteorn', keep: true },
@@ -119,4 +120,9 @@ test('Trooper: as long as one stands another one lands each turn, the strongest 
   const d = open('Trooper'), next = () => { d.finish(); return d.finish(); }; d.minds = [() => null, () => null]; d.me.field = Array(5).fill(null); d.foe.deck = d.foe.deck.map((c) => ({ ...c, type: 'spell', kind: 'mend', slug: undefined })); d.foe.hand = []; assert.ok(!next().some((e) => e.e === 'rise'), 'nobody lands on an empty table');
   d.me.field[0] = mon('salvard', { hidden: true, pos: 'def' }); const e = next().find((x) => x.e === 'rise'); assert.deepEqual([e.slug, e.from, d.me.field[e.z].pos], ['meteorn', 'deck', 'def']); next(); assert.equal(d.me.field.filter(Boolean).length, 3); assert.ok(d.calls()[0].ok); d.do({ a: 'call', as: d.me.extra[0].id }); assert.ok(!next().some((x) => x.e === 'rise'), 'the tank is there');
   const z = stands(d); d.foe.field[1] = mon('clubossus'); d.foe.field[2] = mon('bun', { hidden: true, pos: 'def' }); assert.deepEqual(d.marks(d.me.field[z]), [1]); d.do({ a: 'power', z, at: 1 }); assert.equal(d.foe.field[1], null, 'however strong it is'); assert.ok(d.canAttack(z)); assert.equal(d.me.field[z].parts.length, 2);
+});
+test('Magician: every spell spills an ink creature as long as there is a place, only Write and the traps do not; ink alone pays, and the great book lives on it', () => {
+  const d = set('Magician', { less: 1 }), l = ['mend', 'sign', 'mirror'].map(spell), ink = () => d.me.field.filter((m) => m?.token).length; d.me.field[4] = mon('snaptome'); d.me.hand.push(...l); assert.equal(d.calls()[0].missing[0], 'blottle', 'a comrade is no ink'); d.do({ a: 'play', id: l[2].id }); assert.equal(ink(), 1); d.do({ a: 'play', id: l[0].id }); assert.equal(ink(), 2); d.do({ a: 'play', id: l[1].id }); assert.equal(ink(), 4, 'two at once'); assert.equal(d.canPlay(spell('sign')), false, 'no room');
+  const had = d.me.hand.length; go(d); const z = stands(d); assert.equal(ink(), 2); assert.equal(d.cards.blottle.role, 'token', 'the mark must not get lost again'); assert.ok(!d.me.grave.some((c) => c.slug), 'ink is no card'); assert.equal(d.me.hand.length, had - 1); d.do({ a: 'power', z, tributes: [d.gives(z)[0]] }); assert.equal(ink(), 1); assert.equal(d.me.hand.length, had); assert.equal(d.canStart(z), false); refused(d, () => d.do({ a: 'power', z, tributes: [4] }));
+  const e = set('Magician'); e.me.field = Array(5).fill(null); const c = spell('sign'); e.me.hand = [c]; e.do({ a: 'play', id: c.id }); assert.equal(e.me.field.filter((m) => m?.token).length, 2, 'two at once');
 });

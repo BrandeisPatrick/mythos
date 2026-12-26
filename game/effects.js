@@ -7,8 +7,8 @@ export const EFFECTS = Object.fromEntries(Object.entries({
   // Dragon
   scorvane: 'given feed 600', quarrix: 'given feed 400', rimelda: 'hurt drop', geodrun: 'win grow 300', frostvane: 'come tire', shenlao: 'main row 1 rest', cindermaw: 'main kill 2400 rest', ashkarion: 'gone land', glacendra: 'gone land', kaishenar: 'gone land',
   // Magician
-  morelin: 'fall avenge', pyrelle: 'stand double', ozymar: 'come kill 1800', vesper: 'main veil 0 life 800', bibliarch: 'turn draw 1', sigrune: 'hurt draw 1', astrowl: 'flip tire', candelorn: 'fall draw 1', arcanthe: 'come draw 2',
-  quartowl: 'main draw 1 give 2', markadder: 'hurt draw 1', snaptome: 'come drop', folianix: 'main kill 2400 give 2',
+  morelin: 'fall avenge', pyrelle: 'stand double', ozymar: 'come kill 1800', vesper: 'main veil 0 life 800', bibliarch: 'turn draw 1', sigrune: 'hurt draw 1', astrowl: 'flip tire', candelorn: 'fall draw 1',
+  folianix: 'main draw 1 give 2',
   // Fish
   megalorn: 'main spit 0 free', shagrune: 'flip tire', threscia: 'come return 2000', tidewrath: 'come return',
   // Tech

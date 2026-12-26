@@ -135,9 +135,9 @@ Blood in the water. The small one hunts, and the bigger one comes for it.
 
 A library at night. The ink spills, and what is written wakes up.
 
-- **Play:** Every spell wakes a small ink creature. Give them up to open a bigger book.
+- **Play:** Every spell spills a small ink creature. *Write* makes two of them the great book Folianix, and he turns more ink into cards.
 - **Motion:** It rises out of its own book like a pop-up; when it falls, the book snaps shut.
-- **Units:** Quartowl · Markadder > Snaptome > Folianix > Arcanthe
+- **Units:** Quartowl · Markadder · Snaptome · Arcanthe > Folianix
 
 ## Bird
 
