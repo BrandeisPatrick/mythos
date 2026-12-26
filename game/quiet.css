@@ -1,0 +1,79 @@
+/* The quiet table: at rest there is the table, both lives lying on it, the hand as a small closed fan, one square for the end of the turn. Everything else comes when it matters and goes again.
+   States on the body: near (the edges are awake), yours, done, chosen (a monster), picked (a card), strip (something is read or done right where it stands), drag, fight. */
+:root{--lens:blur(3px) saturate(1.45) brightness(.62);--glass:linear-gradient(155deg,rgb(255 255 255/.26),rgb(255 255 255/.05) 42%,rgb(255 255 255/.13));
+  --rim:inset 0 0 0 1px rgb(255 255 255/.24),inset 1.4px 1.5px .8px -.3px rgb(255 255 255/.95),inset -1.1px -1.2px .8px -.4px rgb(255 255 255/.5),inset 0 0 14px -4px rgb(255 255 255/.45);--cast:var(--rim),0 3px 12px rgb(6 10 30/.3);
+  --key:54px;--slow:.45s cubic-bezier(.3,.7,.2,1)}
+:root[data-tier=weak]{--glass:linear-gradient(155deg,rgb(74 84 124/.82),rgb(34 41 74/.8))}
+
+/* every piece a rounded square: the corner is a quarter of the short side */
+.gear,.round,.act.small,.onward,#skip{border-radius:12px}.btn{border-radius:13px}#over .btn{border-radius:12px}.seg,.switch{border-radius:11px}.seg button{border-radius:11px}.switch::before{border-radius:9px;width:32px}#whose button{border-radius:11px}#whose .face{border-radius:9px}#versus,#rival,#rival i,#shelf button,#shelf i,.parts i,.pick.waits::after,.medal.gold::after{border-radius:25%}.parts{border-radius:14px}.flames,.pop,.news,.act .price{border-radius:9px}#pile.elect #cards [aria-pressed=true] .go{border-radius:10px}.slab{border-radius:24px}
+.card em{border-radius:calc(var(--u)*5)}.card .cost{border-radius:calc(var(--u)*5.5)}
+
+/* ---- life, on the table before its owner. It grows when it changes, and the tile of whoever plays is lit in his colour */
+.plate,#top,#low{left:0;top:0;right:auto;bottom:auto;translate:-50% -50%;height:auto;display:block;padding:0;border-radius:13px;transition:opacity .2s,background .3s,box-shadow .3s}
+.plate::before{content:none}
+.life,#top .life{display:block;margin:0;padding:3px 13px 4px;font-size:31px;line-height:1.05;text-align:center;transform-origin:50% 100%;transition:transform var(--slow)}
+#top .life{font-size:27px;transform-origin:50% 0}
+.yours #low,body:not(.yours):not(.choosing) #top,:root[data-lens] :is(.yours #low.pane,body:not(.yours):not(.choosing) #top.pane){outline:none;background:color-mix(in srgb,var(--f) 62%,#fff0);box-shadow:inset 0 0 0 2px #fff,0 4px 16px rgb(6 10 30/.3)}
+.plate.big .life{transform:scale(1.45)}
+.plate.low .life{color:#ffc4bb}
+.life.hit,.life.up{animation:none}
+.plate .pop{left:50%;top:auto;bottom:calc(100% + 26px)}#top .pop{bottom:auto;top:calc(100% + 26px)}
+/* the face: when the edges are awake, and as the target of a blow */
+.plate .face,.yours #low .face,body:not(.yours):not(.choosing) #top .face{position:absolute;top:50%;width:42px;height:42px;border-radius:11px;translate:0 -50%;box-shadow:0 0 0 1.5px #fffc,0 3px 10px #0006;opacity:0;scale:.7;transition:opacity .25s,scale .25s;pointer-events:none}
+#low .face{left:calc(100% + 8px)}#top .face{right:calc(100% + 8px)}
+.near .plate .face,.plate:is(.told,.aim) .face,.asks #top .face{opacity:1!important;scale:1!important}
+#top.aim .face{box-shadow:0 0 0 2px #fff,0 0 0 6px var(--danger),0 0 24px 6px var(--danger)!important}#top.over .face{scale:1.25!important}
+#top.aim::after{content:"";position:absolute;inset:-14px -14px -18px -64px}
+/* how many cards the rival holds: small backs, laid beside his life */
+#fan1{--p:min(12px,84px/max(1,var(--n)));position:absolute;left:50%;top:calc(100% + 2px);translate:-50% 0;width:calc(var(--n)*var(--p));height:16px;background:url(../assets/cards/back.webp) 0 0/calc(var(--p) - 1.5px) 15px;background-repeat:space no-repeat;filter:drop-shadow(0 1px 1.5px #0009);transition:translate .3s}
+.plate.big #fan1{opacity:0}
+/* the piles in numbers: only when asked. What a deck gathers stays, small, and grows before it strikes */
+#low .counts{left:2px;bottom:calc(100% + 5px)}#top .counts{right:calc(100% + 8px);top:7px}:is(.near,.asks) #top .counts,#top:is(.told,.aim) .counts{right:calc(100% + 58px)}.counts{height:24px;gap:8px}.counts span{border-radius:8px;padding:3px 7px}.near .counts .deck,.near .counts .grave,.told .counts span{display:flex}.near .plate .counts{visibility:visible!important}.near .counts .hand{display:none}
+.counts .gauge{padding:0;transform:scale(.72);transform-origin:0 100%;transition:transform var(--slow)}#top .counts .gauge{transform-origin:100% 50%}.counts .gauge.soon,.near .counts .gauge{transform:none}.gauge.soon{filter:drop-shadow(0 0 9px #ffcf5c)!important}
+.gauge.clockwork,.gauge.clockwork::before{border-radius:9px}
+
+/* ---- the edges: menu and log */
+#menu,#jot{position:absolute;z-index:3;top:calc(10px + var(--st));left:calc(10px + var(--sl));width:44px;height:44px;transition:opacity var(--slow),background .3s,box-shadow .3s}#jot{left:calc(62px + var(--sl))}
+body:not(.near) #menu{opacity:.42;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}body:not(.near) #jot{opacity:0;pointer-events:none}
+:is(.fight,.choosing,.drag) #jot,#table:has(~#over:not([hidden])) #jot{visibility:hidden}.fight #jot{opacity:0!important}
+.asked #menu{visibility:visible}
+
+/* ---- the end of the turn: one square with its words, only while the turn is yours */
+#side{right:calc(12px + var(--sr)*.35);bottom:auto;top:50%;translate:0 -50%}@media(orientation:portrait){#side{top:auto;translate:none;bottom:calc(12px + var(--sb))}}
+#end,.yours #end{width:68px;height:68px;border-radius:17px;transition:transform .3s cubic-bezier(.3,1.5,.5,1),opacity .3s,background .3s}#end span{font-size:18px}#end::after{content:"";position:absolute;inset:-12px}#end::before{content:none!important}
+body:not(.yours) #end:not(.soon){opacity:0}
+.yours.done #end{box-shadow:var(--rim),0 0 0 2px #fff,0 0 22px 4px color-mix(in oklab,var(--f) 65%,#fff0)}
+.crowd #side,.picked #side,.chosen #side{opacity:0;pointer-events:none}
+#skip{border-radius:15px;opacity:0}.fight #skip{opacity:.75}
+
+/* ---- the hand: laid out open, and drawn small while it is closed, so that opening it moves nothing but one layer */
+#hand{--k:.6;--sink:23px;--w:76px;--stay:46px;--pitch:min(calc(var(--w) - 1px),calc((100vw - 48px - var(--w))/max(1,var(--of,6) - 1)));left:0;right:0;padding:0 0 calc(9px + var(--sb));min-height:0;overflow:visible!important;touch-action:none;transform-origin:50% 100%;transform:translate(0,var(--sink)) scale(var(--k));transition:transform .24s cubic-bezier(.2,.9,.25,1);will-change:transform}
+#hand button+button{margin-left:calc(var(--pitch) - var(--w))}#hand button{touch-action:none!important;pointer-events:none}#hand button .card{pointer-events:auto}/* only what is seen of a card can be touched */
+#hand.open{transform:translate(var(--dx,0px),0)}body:not(.yours) #hand:not(.open),.drag #hand,.chosen #hand:not(.open){--sink:44px}.fight #hand,.fight #hand.open{transform:translateY(120%)}
+#hand .card{--w:76px;--ring:0 0 0 0 #0000}#hand:not(.open) .card{rotate:calc(var(--t,0)*2.6deg);translate:0 calc(var(--t,0)*var(--t,0)*1.8px)}
+#hand:not(.open) .card :is(em,.cost){opacity:0}#hand .card :is(em,.cost){transition:opacity .2s}
+#hand:not(.open) .no .card{translate:0 calc(var(--t,0)*var(--t,0)*1.8px + 20px)}
+#hand [aria-pressed=true] .card,#hand .seen .card,#hand .under .card{--ring:0 0 0 2.5px #fff;rotate:0deg;translate:0 0;transform:translateY(-10px) scale(1.16)}#hand .seen,#hand .under{z-index:4}
+#hand:not(.open) [aria-pressed=true] .card{transform:translateY(-34px) scale(1.1)}
+#hand.some.open .seen .card{transform:translateY(3px) scale(1.06)}#hand.some.open button:not(.seen) .card{transform:translateY(74px);rotate:0deg;translate:0 0}#hand.some.open button:not(.seen) .card :is(em,.cost){opacity:0} /* one is read: the others sink, and can still be touched */
+@media(hover:hover){#hand button:hover .card{transform:translateY(-8px)}#hand.some.open .seen:hover .card{transform:translateY(3px) scale(1.06)}#hand.some.open button:not(.seen):hover .card{transform:translateY(66px)}}
+#ghost .card{--w:60px;left:-30px;top:-88px;rotate:0deg;transform:perspective(320px) rotateX(50deg);transition:top .14s}#ghost .card :is(em,.cost){opacity:0}#ghost.laid{transition:transform .12s ease-out}#ghost.laid .card{top:-44px;opacity:.95} /* it is carried flat over the table: small, and over a free place it lies there as it will */
+
+/* ---- numbers under the monsters: always whole; when somebody is chosen his and those he can reach are larger */
+#mat .nums{transition:opacity .3s,scale .3s;transform-origin:50% 100%}
+.chosen #mat #f0 [aria-pressed=true] .nums,.chosen #mat #f1 .aim .nums{scale:1.22;opacity:1}.chosen #mat #f0 button:not([aria-pressed=true]):not(.aim) .nums{opacity:.6;scale:.88}
+
+/* ---- the strip: whatever was touched says and does what it can right where it stands */
+#acts{gap:6px;align-items:flex-end}#acts.right .word{order:9}.act:not(.small),.act.small{width:var(--key);min-width:var(--key);height:var(--key);padding:0;border-radius:14px;font-size:12.5px}.act.small{width:44px;min-width:44px;height:44px;border-radius:11px}
+.act:not(.small){width:auto;min-width:var(--key);padding:0 6px}.act:not(.small)::before{width:24px;height:24px}.act .price{border-radius:7px}
+.word{margin:0;max-width:236px;padding:7px 11px 8px;border-radius:13px;color:#fff;background:rgb(16 21 46/.62);-webkit-backdrop-filter:blur(8px) saturate(1.5);backdrop-filter:blur(8px) saturate(1.5);box-shadow:var(--cast);font-size:15px;line-height:1.2;text-align:left;text-wrap:pretty;animation:in .15s ease-out}.word b{display:block;font-size:16px}
+:root[data-tier=weak] .word{background:rgb(24 30 60/.92);-webkit-backdrop-filter:none;backdrop-filter:none}
+.mini{position:relative;flex:none;height:67px;border-radius:5px;animation:in .15s ease-out;filter:drop-shadow(0 3px 8px #0006)}.mini::after{content:"";position:absolute;inset:-4px}button.word{display:block;font:500 15px/1.2 var(--text)}.mini .card{--w:46px;transform:none!important}.mini .card :is(em,.cost,.name){display:none}.mini .card .pic::after{background:none}
+.flames{height:44px;padding:0 14px;color:#fff;background:var(--glass);-webkit-backdrop-filter:var(--lens);backdrop-filter:var(--lens);box-shadow:var(--cast)}
+
+#shelf{opacity:.8}
+
+/* computers: the same table, a little larger */
+@media(orientation:portrait){#acts{flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100vw - 16px)}#acts.talks .word{flex:1 1 60%;max-width:none}#fan1{left:auto;right:calc(100% + 4px);top:50%;translate:0 -50%}.near #fan1,#top.aim #fan1,#top.told #fan1{right:calc(100% + 56px)}#top .counts,:is(.near,.asks) #top .counts,#top:is(.told,.aim) .counts{right:0;top:calc(100% + 5px)}}
+@media(min-width:1001px) and (min-height:561px){:root{--key:66px}#hand{--w:112px;--k:.56;--sink:26px;--stay:98px}#hand .card{--w:112px}.life{font-size:42px}#top .life{font-size:38px}#mat .nums{font-size:24px}.word{font-size:16px;max-width:300px}.act:not(.small){font-size:14px}#side{right:24px}#end,.yours #end{width:84px;height:84px;border-radius:21px}#end span{font-size:21px}#menu{top:18px;left:18px}#jot{top:18px;left:72px}button.word{font-size:16px}.mini{height:76px}.mini .card{--w:52px}}

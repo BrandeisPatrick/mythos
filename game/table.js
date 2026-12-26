@@ -60,17 +60,30 @@ const spellFace = (kind, p) => spellCard(spell(kind, p), spellName(kind, p), nam
 const made = (n) => fused[n]?.filter((c) => c.role === 'form') ?? [], boss_ = (n) => made(n).at(-1) ?? (decks[n]?.at(-1).level < 5 ? fused[n]?.at(-1) : null) ?? decks[n]?.at(-1);
 // Decks that gather something show it beside the name plate: the hour on the clock, the landings that have been made. What is still to be shown does not count yet.
 const GAUGE = { Clockwork: (n) => `${n} o’clock, the bell strikes at twelve`, Trooper: (n, of) => `${n} of ${of} landings` }, counted = [0, 0];
-function gauge(p) { const say = GAUGE[names[p]]; if (!say) return []; if (!ahead.some((x) => x.e === 'count' && x.p === p)) counted[p] = d.side[p].count; const n = counted[p], e = el('span', `gauge ${names[p].toLowerCase()}`); e.style.setProperty('--n', n); e.setAttribute('role', 'img'); e.setAttribute('aria-label', say(n, STYLES[names[p]].n)); return [e]; }
+function gauge(p) { const say = GAUGE[names[p]]; if (!say) return []; if (!ahead.some((x) => x.e === 'count' && x.p === p)) counted[p] = d.side[p].count; const n = counted[p], e = el('span', `gauge ${names[p].toLowerCase()}`); e.style.setProperty('--n', n); e.setAttribute('role', 'img'); e.setAttribute('aria-label', say(n, STYLES[names[p]].n)); e.classList.toggle('soon', n >= (names[p] === 'Clockwork' ? 9 : (STYLES[names[p]].n ?? 3) - 1)); return [e]; }
 const face = (c, p) => (c.type === 'spell' ? spellFace(c.kind, p) : monsterCard(d.cards[c.slug]));
 const mine = () => d.player === ME && !busy && d.winner === null;
 
-function life(p, now = d.side[p].life, still = fast) { $('life' + s(p)).textContent = pt(now); $('life' + s(p)).parentNode.style.setProperty('--k', Math.max(0, Math.min(1, now / RULES.life)).toFixed(3)); world.toll(s(p), now, RULES.life, still); }
+// ---- the quiet table: what is not needed now is almost gone, and comes back by itself when it changes, at the start of a turn and at a touch of the edge
+const body_ = document.body.classList, last_ = [null, null], hush = {}; let press = false, hover = false;
+const bide = (k, ms, f) => { clearTimeout(hush[k]); const go = () => (body_.contains('fight') ? (hush[k] = setTimeout(go, 300)) : f()); hush[k] = setTimeout(go, ms); }; // not while a fight hides it
+const wake = (ms = 3500) => { body_.add('near'); bide('near', ms, () => body_.remove('near')); }; // the edges: faces, menu, log, the piles in numbers
+const swell = (p) => { const e = $('life' + s(p)).parentNode; e.classList.add('big'); bide('life' + s(p), 1900, () => e.classList.remove('big')); };
+// The hand: closed it is a small fan; under a finger, for a card that is read and when one of its cards is asked for it opens.
+const asks_ = () => ['pay', 'away'].includes(pick?.mode) || !!chance?.pay, shown_ = () => (pick?.card && !pick.mode && !drag?.on ? pick.id : !pick && look?.card ? look.card.id : null);
+function unfold() {
+  const h = $('hand'), id = shown_(), some = id !== null && held.has(id); for (const [k, b] of held) b.classList.toggle('seen', k === id); h.classList.toggle('some', some);
+  const open = !drag?.on && (some || press || hover || asks_() || !!h.querySelector(':focus-visible')); if (!open) h.style.removeProperty('--dx'); h.classList.toggle('open', open); body_.toggle('crowd', open && innerWidth < 1000); }
+// It opens round the finger: the card that was touched stays under it.
+function widen(x) { const h = $('hand'); if (h.classList.contains('open')) return; const r = h.getBoundingClientRect(), k = +getComputedStyle(h).getPropertyValue('--k') || 0.5, c = r.left + r.width / 2, half = [...h.children].reduce((n, b) => n + b.offsetWidth + (parseFloat(getComputedStyle(b).marginLeft) || 0), 0) / 2, room = Math.max(0, innerWidth / 2 - half - 8); h.style.setProperty('--dx', `${Math.max(-room, Math.min(room, (x - c) * (1 - 1 / k))).toFixed(0)}px`); }
+function life(p, now = d.side[p].life, still = fast) { if (last_[s(p)] !== now) { if (last_[s(p)] !== null) swell(p); last_[s(p)] = now; } $('life' + s(p)).parentNode.classList.toggle('low', now <= 2000); $('life' + s(p)).textContent = pt(now); $('life' + s(p)).parentNode.style.setProperty('--k', Math.max(0, Math.min(1, now / RULES.life)).toFixed(3)); world.toll(s(p), now, RULES.life, still); }
 const dye = (e, deck) => { e.style.setProperty('--f', DECK[deck][0]); e.style.setProperty('--ft', DECK[deck][1]); }; // a deck's colour, and the letters on it
 // Name plate, picture of the deck's boss, and how many cards lie where.
 function sign(p) {
   const q = d.side[p], f = $('face' + s(p)), boss = boss_(names[p]), deck = names[p];
   if (f.dataset.deck !== deck) { f.dataset.deck = deck; dye(f.parentNode, deck); f.replaceChildren(); if (boss?.card) f.append(portrait(boss, 2.2)); }
   $(p === ME ? 'count0' : 'backs').replaceChildren(...[p !== ME && ['hand', q.hand.length, 'cards in hand'], ['deck', q.deck.length, 'cards left in the deck', q.deck.length < 5], ['grave', fallen(p).length, 'cards in the graveyard']].filter(Boolean).map(([k, n, say, few]) => { const e = el('span', few ? `${k} few` : k, n); e.setAttribute('role', 'img'); e.setAttribute('aria-label', `${n} ${say}`); return e; }), ...gauge(p));
+  if (p !== ME) { let f = $('fan1'); if (!f) { f = el('i'); f.id = 'fan1'; $('top').append(f); } f.style.setProperty('--n', q.hand.length); f.setAttribute('role', 'img'); f.setAttribute('aria-label', `${q.hand.length} cards in the rival’s hand`); }
 }
 // The rules are done with a move before its first picture. ahead: its events that are still to be shown; until then a zone looks as it was.
 let ahead = [], was = [[], []];
@@ -122,8 +135,11 @@ function settle() {
   for (const b of document.querySelectorAll('.yard,.beside')) { const [x, y, w, h] = world.rect(+b.dataset.p, b.dataset.k ?? 'grave'); b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; b.style.width = `${w.toFixed(1)}px`; b.style.height = `${h.toFixed(1)}px`; }
   if (fight) return; const dark = world.veil; $('mat').style.opacity = dark > 0.02 ? (1 - dark).toFixed(2) : '';
   for (const p of [0, 1]) [...$('f' + p).children].forEach((b, z) => { b.classList.toggle('faint', world.faint(p, z)); const [x, y, w, h] = world.rect(p, z); b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; b.style.width = `${w.toFixed(1)}px`; b.style.height = `${h.toFixed(1)}px`; if (p && b.dataset.z) { const top = world.head(0, 4 - z)?.[1] ?? 1e4; b.style.setProperty('--up', `${Math.max(0, Math.min(26, y + h + 12 - top)).toFixed(0)}px`); } }); // the rival's numbers make way for the head of whoever stands before them
-  place();
+  seat_(); place();
 }
+// Life lies on the table before its owner: yours at the near left corner, the rival's at the far right one.
+let safe_ = null; const notch = () => (safe_ ??= [parseFloat(getComputedStyle($('menu')).left) - 10 || 0, parseFloat(getComputedStyle($('side')).right) - 12 || 0]); // what the notch takes on either side
+function seat_() { const wide = innerWidth > innerHeight, [l, r] = notch(); for (const [id, x, z] of [['low', -9.06, 8.55], wide ? ['top', 14.7, -6] : ['top', 9.9, -10.6]]) { const [a, b] = world.floor(x, z), e = $(id), w = e.offsetWidth, h = e.offsetHeight; e.style.transform = `translate(${Math.round(Math.max(w / 2 + 8 + l, Math.min(innerWidth - r - w / 2 - 8, a)))}px,${Math.round(Math.max(h / 2 + 4, Math.min(innerHeight - h / 2 - 4, b)))}px)`; } }
 world.onframe = settle; world.under = () => !!document.querySelector('#pile:not([hidden]),#room:not([hidden]),#setup:not([hidden]),#help:not([hidden]),#sure:not([hidden]),#tour:not([hidden]),#choice:not([hidden])'); // a page lies over the table
 // The circle on the ground under a zone says what a finger can do there.
 const circle = (b) => { const c = b.classList, on = b.getAttribute('aria-pressed') === 'true'; return c.contains('over') || c.contains('call') ? 'over' : b.dataset.land ? 'place' : on ? (c.contains('aim') ? 'give' : 'on') : c.contains('aim') ? 'aim' : ''; };
@@ -182,7 +198,7 @@ function hand() {
   const l = [...fusions(), ...d.side[ME].hand.filter((c) => !ahead.some((x) => (x.e === 'draw' && x.card?.id === c.id) || (x.tide && x.id === c.id)))], h = $('hand'); for (const id of held.keys()) if (!l.some((c) => c.id === id)) held.delete(id);
   const now = l.map(handCard); h.style.setProperty('--n', Math.max(l.length, 4)); now.forEach((b, i) => b.style.setProperty('--t', i - (l.length - 1) / 2));
   if (now.length !== h.children.length || now.some((b, i) => b !== h.children[i])) h.replaceChildren(...now);
-  h.classList.toggle('long', now.length > 1 && now.at(-1).offsetLeft + now.at(-1).offsetWidth - now[0].offsetLeft > h.clientWidth); // only a hand that is too wide scrolls sideways
+  h.style.setProperty('--of', l.length); unfold();
 }
 // ---- the row of what waits beside the deck and is brought by a spell: a hero's forms, a kitchen's sandwiches. What can be made now is lit. One touch lights up what it is made of, one more makes it.
 const spells = () => [pick?.with, pick?.card, ...d.side[ME].hand, ...d.side[ME].back].filter((c) => c?.type === 'spell' && !c.up && d.brings(c.kind));
@@ -286,8 +302,13 @@ function tell() {
     else look = null;
   }
   const on = !!((pick && pick.mode !== 'away') || look || chance); // upright the card would lie over what is aimed at
-  $('big').replaceChildren(...(big ? [big] : [])); $('title').textContent = head || (big?.querySelector('b')?.textContent ?? ''); $('lore').textContent = text; $('lore').classList.toggle('tale', !!big?.dataset.slug && !EFFECTS[big.dataset.slug]); $('hint').textContent = hint; $('acts').replaceChildren(...acts);
-  $('say').dataset.of = look && look.p !== ME && !chance ? (pal ? 'Friend\u2019s card' : 'Rival\u2019s card') : ''; $('info').classList.toggle('theirs', !!$('say').dataset.of); for (const [id, p] of [['low', ME], ['top', 1 - ME]]) $(id).classList.toggle('told', !!look?.deck && look.p === p); /* how many cards he has: told when he is asked */ $('info').classList.toggle('open', on && !(pick?.mode === 'aim' && tall.matches)); document.body.classList.toggle('picked', !!pick?.card); room4();
+  $('big').replaceChildren(...(big ? [big] : [])); $('title').textContent = head || (big?.querySelector('b')?.textContent ?? ''); $('lore').textContent = text; $('lore').classList.toggle('tale', !!big?.dataset.slug && !EFFECTS[big.dataset.slug]); $('hint').textContent = hint;
+  // Everything about what was touched stands right at it: its small picture (a touch makes it large), what it does, the moves. Your own monster shows only its moves, unless it has a power of its own.
+  const at = $('pile').hidden && $('log').hidden && anchor(), strip = [], card_ = $('big').firstChild, ofHand = at?.closest?.('#hand'), wordy = big && text && !(pick?.z !== undefined && !EFFECTS[big.dataset.slug]) && !(pick?.mode && pick.mode !== 'make' && !chance), named = head || big?.querySelector('b')?.textContent;
+  if (at && card_ && !ofHand && !(pick?.mode && !chance)) { const b = el('button', 'mini'), c = card_.cloneNode(true); b.append(c); b.setAttribute('aria-label', 'Read the card'); b.onclick = () => enlarge(card_); strip.push(b); }
+  if (at && wordy) { const say = !big?.dataset.slug || EFFECTS[big.dataset.slug] || chance, b = el('button', 'word', say ? text : ''); if (named) b.prepend(el('b', '', named)); b.onclick = () => card_ ? enlarge(card_) : see(null); strip.push(b); } else if (at && !big && text && look?.deck) strip.push(el('p', 'word', text));
+  $('acts').classList.toggle('talks', strip.some((x) => x.className === 'word')); $('acts').replaceChildren(...strip, ...acts); body_.toggle('strip', !!at);
+  $('say').dataset.of = look && look.p !== ME && !chance ? (pal ? 'Friend\u2019s card' : 'Rival\u2019s card') : ''; $('info').classList.toggle('theirs', !!$('say').dataset.of); for (const [id, p] of [['low', ME], ['top', 1 - ME]]) $(id).classList.toggle('told', !!look?.deck && look.p === p); /* how many cards he has: told when he is asked */ $('info').classList.toggle('open', on && !body_.contains('strip') && !(pick?.mode === 'aim' && tall.matches)); document.body.classList.toggle('picked', !!pick?.card); document.body.classList.toggle('chosen', pick?.z !== undefined); unfold(); room4();
 }
 // On a phone on its side the card gives way to a long sentence, so that your own life stays in sight.
 const flat = matchMedia('(max-height:560px) and (orientation:landscape)');
@@ -311,7 +332,7 @@ function see(x) {
 // ---- the log: every move of the duel, newest at the bottom
 const log = createLog({ get d() { return d; }, get names() { return names; }, get me() { return ME; }, spellName, foe: () => (pal ? 'Friend' : 'Rival'), see: (x) => { if (!$('over').hidden) $('log').append($('info')); see(x); } }); // after the end the table is veiled: the card shows itself in the log's own layer
 function lines(stay) { const l = $('lines'), at = l.scrollTop, end = l.scrollHeight - l.clientHeight - at < 40; l.replaceChildren(...log.lines()); l.scrollTop = stay && !end ? at : 1e6; } // whoever reads further up is left in peace
-$('book').onclick = $('story').onclick = () => { if (!d) return; $('pile').hidden = $('setup').hidden = true; $('log').hidden = false; lines(); $('log').querySelector('.shut').focus({ preventScroll: true }); };
+$('book').onclick = $('story').onclick = $('jot').onclick = () => { if (!d) return; $('pile').hidden = $('setup').hidden = true; $('log').hidden = false; lines(); $('log').querySelector('.shut').focus({ preventScroll: true }); };
 const unlog = () => { if ($('log').hidden) return false; $('log').hidden = true; if (look) see(null); $('side').before($('info')); return true; };
 $('log').onclick = (e) => { if (e.target === $('log') || e.target.closest('.shut')) unlog(); };
 async function copy(t) { // the old way still works where a page may not use the clipboard
@@ -947,14 +968,15 @@ function invited() { // the link was opened in a page that is already here
 }
 addEventListener('hashchange', invited);
 
+let enlarge = null; // set just below: a card as large as the screen allows
 tilting($('big'), 0.3);
 // The opened card, tapped once more: as large as the screen allows, and it turns with the finger. Beside it what it does, and for a monster its title and its story.
 {
   const box = $('large'), close = () => { box.hidden = true; box.replaceChildren(); }, tilt = tilting(box, 1); let at = [0, 0];
   $('big').onpointerdown = box.onpointerdown = (e) => { at = [e.clientX, e.clientY]; };
   const tapped = (e) => Math.hypot(e.clientX - at[0], e.clientY - at[1]) < 12; // turning it is not a tap
-  $('big').onclick = (e) => {
-    const c = $('big').firstChild; if (!c || !tapped(e)) return; const big = c.cloneNode(true), m = d.cards[c.dataset.slug], say = m ? effectText(m.slug) : $('lore').textContent, t = el('div', 'tale'); big.style.transform = '';
+  $('big').onclick = (e) => { if ($('big').firstChild && tapped(e)) enlarge($('big').firstChild); };
+  enlarge = (c) => { const big = c.cloneNode(true), m = d.cards[c.dataset.slug], say = m ? effectText(m.slug) : $('lore').textContent, t = el('div', 'tale'); big.style.transform = '';
     box.replaceChildren(big); box.hidden = false; if (say && big.offsetWidth < 300) t.append(el('p', '', say)); if (m) /* a card this large tells it itself */ t.append(el('h3', '', m.name.split(', ')[1]), el('p', 'lore', m.lore)); if (t.firstChild) box.append(t); tilt?.nudge();
   };
   box.onclick = (e) => { if (tapped(e)) close(); };
@@ -967,7 +989,8 @@ $('other').onclick = choose;
 // ------------------------------------------------------------ buttons beside what you chose, and an arrow while you drag an attack
 const mid = (e) => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r]; };
 const lying = (c) => $('b0').children[d.side[ME].back.findIndex((x) => x && (c ? x === c : x.kind === 'way' && x.up))] ?? null; // a card of yours behind the monsters
-const anchor = () => (pick?.card ? held.get(pick.id) ?? $('b0').children[pick.back] : pick?.z !== undefined ? $('f0').children[pick.z] : pick?.mode === 'pull' ? lying() : look?.z !== undefined && look.p !== ME ? $('f1').children[look.z] : look?.p === ME && (look.card || look.deck) ? lying(look.card) : null);
+const anchor = () => (chance && !look ? $('b0').children[chance.i] : look?.deck ? $('life' + s(look.p)) : look?.card && held.has(look.card.id) ? held.get(look.card.id) : pick?.card ? held.get(pick.id) ?? $('b0').children[pick.back] : pick?.z !== undefined ? $('f0').children[pick.z] : pick?.mode === 'pull' ? lying() : look?.z !== undefined ? $('f' + s(look.p)).children[look.z] : look?.p === ME && look.card ? $('b0').children[d.side[ME].back.indexOf(look.card)] ?? beside_(look) : look?.card ? $('b1').children[d.side[look.p].back.indexOf(look.card)] ?? beside_(look) : null);
+const beside_ = (l) => { const k = d.side[l.p].ground === l.card ? 'ground' : d.side[l.p].extra.includes(l.card) ? 'extra' : null; return k && document.querySelector(`.beside[data-p="${s(l.p)}"][data-k=${k}]`); }; // what lies beside the zones
 // One plain arrow, bent upwards, from a to b (points on the screen).
 function arrow(a, b) {
   const [line, head] = $('arrows').children, far = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - far * 0.16], t = Math.atan2(b[1] - m[1], b[0] - m[0]), w = (o, l) => `${(b[0] + Math.cos(t + o) * l).toFixed(1)} ${(b[1] + Math.sin(t + o) * l).toFixed(1)}`;
@@ -977,21 +1000,36 @@ const upright_ = matchMedia('(max-width:1000px) and (orientation:portrait)'); //
 function place() {
   const e = $('acts'), a = anchor(), pull = drag?.on && !drag.card;
   const blow = chance?.when === 'attack' && $('f1').children[chance.z]; $('arrows').classList.toggle('on', !!(pull || blow));
-  if (blow) arrow(mid(blow).slice(0, 2), mid(chance.t === null ? $('face0') : $('f0').children[chance.t]));
+  if (blow) arrow(mid(blow).slice(0, 2), mid(chance.t === null ? $('life0') : $('f0').children[chance.t]));
   document.body.classList.toggle('asked', !!chance); // the answer lies under the thumb, where the turn is ended otherwise
-  if (chance) { const r = $('end').getBoundingClientRect(); e.style.transform = `translate(${Math.round(r.right - e.offsetWidth / 2)}px,${Math.round(r.top + (r.height - e.offsetHeight) / 2)}px)`; return; }
   if (['away', 'make'].includes(pick?.mode) && mine()) { e.style.transform = `translate(${Math.round(mid($('hand'))[0])}px,${Math.round((upright_.matches ? (pick.mode === 'make' ? $('shelf') : document.querySelector('#low .counts')) : $('hand')).getBoundingClientRect().top - e.offsetHeight - 8)}px)`; return; }
-  if (!a || !mine() || document.body.classList.contains('fight')) return;
-  const [x, y, r] = mid(a), W = innerWidth, w = e.offsetWidth / 2 + 8, big = $('info').classList.contains('open') && !upright_.matches ? $('big').getBoundingClientRect().right + 14 : 0; // never over the card that is being read
-  if (e.childElementCount) e.style.transform = `translate(${Math.round(Math.max(w + (big && x - w < big ? big - 8 : 0), Math.min(W - w, x)))}px,${Math.round(pick?.card ? Math.min(r.top - 12, upright_.matches ? $('low').getBoundingClientRect().top - 14 : 1e4) - e.offsetHeight : Math.min(r.bottom + 10, innerHeight - e.offsetHeight - 8))}px)`;
+  if (!a || document.body.classList.contains('fight')) return;
+  const [x, y, r] = mid(a.closest('#hand') ? a.firstChild : a), card_ = !!a.closest('#hand,#b0,#low,#f1,#b1'), W = innerWidth, w = e.offsetWidth / 2 + 8;
+  if (a.closest('#hand') && !pick?.mode && !upright_.matches) { const right = x < W / 2, half = r.width / 2 + 8 + e.offsetWidth / 2, low = innerHeight - (parseFloat(getComputedStyle($('hand')).getPropertyValue('--stay')) || 60); e.classList.toggle('right', right); let X = right ? x + half : x - half, Y = low - 8 - e.offsetHeight; const q = $('life0').getBoundingClientRect(); if (X - e.offsetWidth / 2 < q.right + 6 && X + e.offsetWidth / 2 > q.left - 6 && Y < q.bottom + 6 && Y + e.offsetHeight > q.top - 6) Y = q.top - 10 - e.offsetHeight; X = Math.max(e.offsetWidth / 2 + 8, Math.min(W - e.offsetWidth / 2 - 8, X)); e.style.transform = `translate(${Math.round(X)}px,${Math.round(Math.max(8, Y))}px)`; return; } e.classList.remove('right');
+  if (e.childElementCount) e.style.transform = `translate(${Math.round(Math.max(w, Math.min(W - w, x)))}px,${Math.round(Math.max(8, chance && !look && chance.may.length < 2 && !upright_.matches ? innerHeight - e.offsetHeight - 30 : card_ ? r.top - (look?.deck ? 42 : 8) - e.offsetHeight : look?.deck ? r.bottom + 54 : Math.min(r.bottom + 14, innerHeight - e.offsetHeight - 8)))}px)`;
   if (pull) arrow([x, y], drag.hit ? mid(drag.hit.id === 'top' ? $('face1') : drag.hit) : drag.at);
 }
 // Cards and attackers can be dragged: a card onto the table, an attacker onto its target.
 let drag = null, dragged = false;
+addEventListener('pointerdown', (e) => { // the hand opens under the finger, the edges wake
+  tap = null; if (!d || e.button || body_.contains('choosing') || body_.contains('fight')) return; const b = under_(e); if (b) { tap = { b, x: e.clientX, y: e.clientY, finger: e.pointerId }; b.classList.add('under'); widen(e.clientX); press = true; unfold(); }
+  if (!b && e.target.closest?.('#table') && !e.target.closest('#side,#hand,#acts') && (e.clientY < 40 || e.clientX < 40 || e.clientX > innerWidth - 40 || e.target.closest('.plate,#menu'))) wake();
+}, true);
+for (const k of ['pointerup', 'pointercancel']) addEventListener(k, () => { if (press) { press = false; setTimeout(unfold, 40); } });
+// Which card is meant is settled when the finger comes down, by the column it is in: afterwards the hand opens and everything moves. The lower edge of the screen belongs to the hand.
+let tap = null;
+function under_(e) {
+  const on = e.target.closest?.('#hand button'), h = $('hand'), l = [...h.children]; if (!l.length || (!on && e.target.closest?.('button,#acts,#side,#shelf,.slab,#large'))) return null;
+  const at = l.map((b) => b.getBoundingClientRect()), band = h.classList.contains('open') ? innerHeight - 50 - (parseFloat(getComputedStyle(h).paddingBottom) - 9 || 0) : at[0].top - 6; if (e.clientY < band) return on;
+  let hit = null, least = 26; at.forEach((r, i) => { const m = (r.left + r.right) / 2, half = Math.max(22, (at[1] ? Math.abs(at[1].left - at[0].left) : r.width) / 2), w = Math.abs(e.clientX - m) - half; if (w < least) { least = w; hit = l[i]; } }); return hit ?? on;
+}
+function lifted_(e, ok) { const t = tap; if (e.pointerId !== t?.finger) return; tap = null; for (const b of held.values()) b.classList.remove('under'); if (!ok || dragged || Math.hypot(e.clientX - t.x, e.clientY - t.y) > 14 || !t.b.isConnected) return; dragged = true; setTimeout(() => { dragged = false; }, 40); t.b.onclick(); }
+if (matchMedia('(hover:hover)').matches) { $('hand').addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse' && !e.buttons) { widen(e.clientX); hover = true; unfold(); } }); $('hand').addEventListener('pointerleave', () => { hover = false; unfold(); }); addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && d && !e.buttons && (e.clientY < 70 || e.clientX < 50)) wake(1500); }); }
+$('hand').addEventListener('focusin', () => unfold()); $('hand').addEventListener('focusout', () => setTimeout(unfold));
 addEventListener('pointerdown', (e) => {
   if (drag || e.button || !d || (!mine() && !(busy && d.player === ME && d.winner === null && !chance))) return;
-  const b = e.target.closest?.('#hand button,#f0 button[data-z]'); if (!b) return;
-  drag = { x: e.clientX, y: e.clientY, finger: e.pointerId, b, card: b.dataset.id && [...d.me.hand, ...d.me.extra].find((c) => c.id === +b.dataset.id), z: +b.dataset.z };
+  const b = tap?.b ?? e.target.closest?.('#f0 button[data-z]'); if (!b) return;
+  drag = { x: e.clientX, y: e.clientY, finger: e.pointerId, b, card: b.dataset.id && [...d.me.hand, ...d.me.extra].find((c) => c.id === +b.dataset.id), z: +b.dataset.z }; if (drag.card) b.classList.add('under');
 });
 let ban = null; // the card that forbids your attacks this turn
 function lift() {
@@ -1000,15 +1038,18 @@ function lift() {
   drag.on = true;
   if (c) { pick = { id: c.id, card: c }; if (c.type === 'monster' ? needs(c) : playable(c) && (d.aims(c) || d.marks(c)?.length > 1)) Object.assign(pick, c.type === 'monster' ? { mode: 'tribute', give: [], hidden: false } : { mode: 'aim' }); $('ghost').replaceChildren(face(c, ME)); $('ghost').hidden = false; draw(); }
   else { const left = !!pick?.mode; pick = { z: drag.z }; if (left) { hand(); for (const b of $('mat').querySelectorAll('#f0 .aim,#b0 .aim,#b1 .aim')) b.classList.remove('aim'); } row(1 - ME); tell(); for (const b of $('f0').children) if (b.dataset.z) b.setAttribute('aria-pressed', b === drag.b); settle(); } // the row the finger is on stays as it is
-  drag.b.classList.add('held'); document.body.classList.add('drag'); return true;
+  drag.b.classList.add('held'); document.body.classList.add('drag'); unfold(); return true;
 }
 addEventListener('pointermove', (e) => {
   if (e.pointerId !== drag?.finger) return;
   const x = e.clientX - drag.x, y = e.clientY - drag.y; drag.at = [e.clientX, e.clientY];
+  if (!drag.on && drag.card) { // level along the open hand: whoever is under the finger is meant; slanting upwards the first one is taken out
+    drag.from ??= [drag.x, drag.y]; const X = Math.abs(e.clientX - drag.from[0]), flat_ = X > 16 && drag.from[1] - e.clientY < X * 0.2, b = flat_ && document.elementFromPoint(e.clientX, e.clientY)?.closest('#hand button'), c = b && b !== drag.b && [...d.me.hand, ...d.me.extra].find((q) => q.id === +b.dataset.id); if (c) { drag.b.classList.remove('under'); Object.assign(drag, { b, card: c, x: e.clientX, y: Math.max(drag.y, e.clientY), slid: true }); } if (drag.slid || Math.abs(x) > 8) drag.b.classList.add('under');
+  }
   if (!drag.on) { if (drag.card ? -y < 14 || (-y < Math.abs(x) * 0.7 && e.clientY > drag.b.getBoundingClientRect().top) : Math.hypot(x, y) < 16) return; /* steeply, or once the finger has left the card upwards */ if (!lift()) { if (!drag.card && busy && d.player === ME && !chance && d.me.field[drag.z]?.pos === 'atk') { drag.wait = true; return; } drag = null; return; } }
-  $('ghost').style.transform = `translate(${e.clientX}px,${e.clientY}px)`;
   const to = document.elementFromPoint(e.clientX, e.clientY)?.closest(drag.card ? '#f0 .land,#mat .aim,#top.aim' : '#f1 .aim,#top.aim') ?? near(e.clientX, e.clientY);
   if (to !== drag.hit) { drag.hit?.classList.remove('over'); to?.classList.add('over'); drag.hit = to; }
+  { const g = $('ghost'), q = to?.dataset.land !== undefined && mid(to); g.classList.toggle('laid', !!q); g.style.transform = `translate(${q ? q[0] : e.clientX}px,${q ? q[1] : e.clientY}px)`; } // over a free place it lies down there
   place();
 });
 // The body counts like the ground it stands on, and a little beside it as well.
@@ -1022,12 +1063,12 @@ function near(x, y) {
 function drop(e, ok) {
   if (e.pointerId !== drag?.finger) return;
   if (drag.on && !drag.card && !drag.hit) drag.hit = document.elementFromPoint(e.clientX, e.clientY)?.closest('#f1 .aim,#top.aim') ?? near(e.clientX, e.clientY); // the finger has not moved since the drag was taken up
-  const g = drag; drag = null; if (!g.on) { if (g.wait && ok && busy && d.player === ME && d.winner === null) { const b = document.elementFromPoint(e.clientX, e.clientY)?.closest('#f1 [data-z],#top'); if (b || e.clientY < innerHeight * 0.4) later = { z: g.z, id: d.me.field[g.z]?.id, t: b?.dataset.z === undefined ? null : +b.dataset.z }; } return; } // drawn while the last move was still being shown: the blow follows as soon as it may
+  const g = drag; drag = null; for (const b of held.values()) b.classList.remove('under'); if (!g.on && g.slid && ok) { dragged = true; setTimeout(() => { dragged = false; }, 40); g.b.onclick(); return; } if (!g.on) { if (g.wait && ok && busy && d.player === ME && d.winner === null) { const b = document.elementFromPoint(e.clientX, e.clientY)?.closest('#f1 [data-z],#top'); if (b || e.clientY < innerHeight * 0.4) later = { z: g.z, id: d.me.field[g.z]?.id, t: b?.dataset.z === undefined ? null : +b.dataset.z }; } return; } // drawn while the last move was still being shown: the blow follows as soon as it may
   dragged = true; setTimeout(() => { dragged = false; }, 40); $('ghost').hidden = true; g.b.classList.remove('held'); document.body.classList.remove('drag'); g.hit?.classList.remove('over');
   const y = e.clientY, c = g.card;
   if (!ok || !mine()) { pick = null; return d && draw(); }
   if (!c) { if (g.hit) return attack(g.z, g.hit.id === 'top' ? null : +g.hit.dataset.z); if (d.direct(g.z) && y < innerHeight * 0.4) return attack(g.z, null); return draw(); }
-  if (y > $('hand').getBoundingClientRect().top + 24) { pick = null; return draw(); }
+  if (y > innerHeight - 46) { pick = null; return draw(); } // back to the others
   if (pick?.mode) return g.hit ? g.hit.onclick({ target: g.hit }) : draw();
   if (g.hit && !g.hit.dataset.land && g.hit.dataset.z !== undefined && d.canDock(c) && d.docks().includes(+g.hit.dataset.z)) return act({ a: 'dock', id: c.id, z: +g.hit.dataset.z }); // let go over a machine it snaps on
   if (c.type === 'monster' && !extra(c) && !d.canSummon(c)) { pick = null; return draw(); }
@@ -1046,15 +1087,16 @@ addEventListener('pointerup', (e) => {
   if (busy && d.player === ME && d.winner === null && !chance && !fast) { const r = $('end').getBoundingClientRect(); if (e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom && getComputedStyle($('end')).visibility === 'visible') return ready_(!soon); if (u.b) ready_(false); }
   if (u.q && !u.b.isConnected) setTimeout(() => { const n = document.querySelector(u.q); if (clicked >= t || !n || n.disabled) return; helped = { q: u.q, t: Date.now() }; n.click(); }, 60);
 }, true);
-addEventListener('pointerup', (e) => drop(e, true)); addEventListener('pointercancel', (e) => drop(e, false));
+addEventListener('pointerup', (e) => { drop(e, true); lifted_(e, true); }); addEventListener('pointercancel', (e) => { drop(e, false); lifted_(e, false); });
 addEventListener('click', (e) => { if (dragged) { e.stopPropagation(); e.preventDefault(); } }, true);
-$('mat').onclick = (e) => { if (e.target !== $('mat')) return; if (pick && mine()) { pick = null; draw(); } else if (look) see(null); }; // the empty table lets go
+$('mat').onclick = (e) => { if (e.target.closest('button')) return; if (pick && mine()) { pick = null; draw(); } else if (look) see(null); }; // the empty table lets go
 
 addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (document.body.classList.contains('fight')) skip(); else if (unlog()); else if (!$('pile').hidden) shut(); else if (look) see(null); else if (pick && !busy) { pick = null; draw(); } } });
 // Keep the table clear of the hand and the plates.
 function fit() {
+  safe_ = null;
   const top = $('top').offsetTop + $('top').offsetHeight, hand = $('hand').offsetHeight, wide = innerWidth > innerHeight, flat = wide && innerHeight < 560; // offsets, because the hand may be moved out of sight just now
-  if (innerWidth > 1000 && !flat) world.resize([24, 170, hand - 6, 260]); else if (wide) { const side = Math.round(Math.min(186, innerWidth * 0.2)); world.resize([8, side, hand - 4, side]); } else world.resize([top + 6, 6, hand + $('low').offsetHeight - 4, 6]);
+  if (innerWidth > 1000 && !flat) world.resize([20, 190, 74, 190]); else if (wide) { const side = Math.round(Math.min(160, innerWidth * 0.165)); world.resize([4, side, 34, side]); } else world.resize([54, 6, 96, 6]);
   settle(); room4();
 }
 addEventListener('resize', () => { if (d && !document.body.classList.contains('choosing')) fit(); });

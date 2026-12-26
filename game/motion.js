@@ -6,6 +6,7 @@
 //   loose   tails, wing tips, ears, hair, cloth and tentacles are springs in the world: they stay behind, swing past and settle
 // Springs are solved exactly for any step, so 30 and 60 pictures a second look alike. No memory is asked for while it runs.
 import * as THREE from 'three';
+import { hovers } from './acts.js';
 
 // ---- which bone is what, by its name. Sides (L, R) and what belongs to an effect (fx) are cut off before.
 // Loose: [name, swings a second, damping (1 = no swinging), furthest turn, share of a breeze], the first that fits.
@@ -91,7 +92,7 @@ export function rig(gltf, card, body) {
     return n;
   });
   legs.forEach((l, i) => { const [a, b, c] = l.map((x) => at.get(x)); nodes[a].leg = i; for (let x = c; x >= 0; x = nodes[x].up) nodes[x].c = true; l.at_ = [a, b, c]; });
-  const lands = arrival(gltf, mixer, heart, body);
+  const lands = hovers(card) ? null : arrival(gltf, mixer, heart, body); // who flies in brakes by himself
   mixer.stopAllAction(); mixer.uncacheRoot(body); body.updateMatrixWorld(true);
   const quads = legs.some((l) => { for (let x = nodes[l.at_[0]].up; x >= 0; x = nodes[x].up) if (nodes[x].kind === 2) return true; return false; });
   for (const n of nodes) if (n.kind === 2 && n.c) n.share *= 0.3; // a chest that stands on legs of its own cannot give way much
@@ -114,11 +115,11 @@ function arrival(gltf, mixer, heart, body) {
   const end = y.at(-1), drop = y[0] - end; let i = 0; if (drop > 0.8) { while (i < y.length - 1 && y[i] > end + drop * 0.12) i++; } else { i = y.length - 1; while (i > 0 && Math.abs(y[i] - end) < 0.12) i--; i++; }
   return { T: clamp(i * step, 0.5, E - 0.5), E, falls: drop > 0.8 };
 }
-// The entrance of a great one: it hangs in the air for a moment, comes down ever faster, and its weight is there. The landing never comes before its body is whole.
-const landing = (c) => clamp(c.T, 1.05, Math.max(1.05, c.E - 0.75));
+// The entrance of a great one: it hangs in the air for a moment, comes down ever faster, and its weight is there.
+const landing = (c) => clamp(c.T, 0.7, Math.max(0.7, c.E - 0.75));
 function comes(c, t) {
   const L = landing(c); if (t >= L) return c.T + (c.E - c.T) * ((t - L) / Math.max(0.01, c.E - L)); if (!c.falls) return t * c.T / L;
-  const h = L - 0.42, S = c.T * 0.16; return t < h ? S * (1 - (1 - t / h) ** 2) : S + (c.T - S) * ((t - h) / 0.42) ** 1.9;
+  const h = Math.min(0.25, L - 0.42), S = c.T * 0.16; return t < h ? S * (1 - (1 - t / h) ** 2) : S + (c.T - S) * ((t - h) / (L - h)) ** 1.6;
 }
 const lifted = (c, t) => { const L = landing(c), u = t - (L - 0.55); if (c.falls || u <= 0 || t >= L) return 0; if (u < 0.3) return smooth_(u / 0.3); return u < 0.42 ? 1 : 1 - ((u - 0.42) / 0.13) ** 2; }; // who comes out of the ground rises a little too far and then sets down
 const smooth_ = (x) => x * x * (3 - 2 * x);
