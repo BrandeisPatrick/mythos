@@ -90,16 +90,17 @@ L = 90
 m.move('idle', L, merge(glim(L, 1, 4), {0: {}, 26: {'body': dict(loc=(0, 0, -.012)), 'skull': (2, 0, 0)}, 40: {'skull': (0, 0, 0)}, 46: {'skull': (0, 13, 0)}, 66: {'skull': (0, 13, 0)}, 71: {'skull': (0, 0, 0)}, 90: {}},
                         feet({0: (0, 0), 48: (0, 0), 51: (0, .03, 0), 54: (0, 0), 57: (0, .03, 0), 60: (0, 0), 90: (0, 0)})), loop=True, step=2)
 H = 27
+# It ducks, jumps at him with its jaw wide open, face and candle first, bites, hangs on and tugs at him twice, lets go and hops home.
 K = merge(glim(62, 1, 3), {
-    8: {'body': dict(loc=(0, .06, -.07)), 'skull': (-16, 0, 0), 'jaw': (0, 0, 0)}, 12: {'body': dict(loc=(0, .07, -.09)), 'skull': (-20, 0, 0), 'root': dict(loc=(0, 0, 0))},
-    20: {'root': dict(loc=(0, -1.55, .95), rot=(-10, 0, 0)), 'body': dict(loc=(0, 0, .02)), 'skull': (-26, 0, 0), 'jaw': (26, 0, 0)},
-    25: {'jaw': (30, 0, 0)}, H: {'root': dict(loc=(0, -2.55, .22), rot=(24, 0, 0)), 'skull': (30, 0, 0), 'jaw': (0, 0, 0), 'body': dict(loc=(0, 0, 0))},
-    30: {'root': dict(loc=(0, -2.62, 0), rot=(12, 0, 0)), 'body': dict(loc=(0, 0, -.08)), 'skull': (22, 0, 0)}, 38: {'root': dict(loc=(0, -2.62, 0), rot=(0, 0, 0)), 'body': dict(loc=(0, 0, 0)), 'skull': (4, 0, 0)},
-    44: {'root': dict(loc=(0, -1.95, .28))}, 49: {'root': dict(loc=(0, -1.3, 0)), 'body': dict(loc=(0, 0, -.05))}, 54: {'root': dict(loc=(0, -.6, .26))}, 59: {'root': dict(loc=(0, 0, 0)), 'body': dict(loc=(0, 0, -.045)), 'skull': (5, 0, 0)}, 62: {}},
-    feet({0: (0, 0), 12: (0, 0), 16: (-.05, -.05, 40), 24: (.05, .05, -20), 29: (0, 0, 0), 39: (0, 0), 44: (.02, .02, 25), 49: (0, 0), 54: (.02, .02, 25), 59: (0, 0), 62: (0, 0)}))
-ring_(m, K, H, (0, -3.05, 0), .85, 14)
-crumbs(m, K, H, (0, -3.0, .06), .5, .42)
-m.move('attack', 62, K, hit=H)
+    8: {'body': dict(loc=(0, .06, -.07)), 'skull': (6, 0, 0), 'jaw': (0, 0, 0)}, 12: {'body': dict(loc=(0, .08, -.10)), 'skull': (10, 0, 0), 'jaw': (4, 0, 0), 'root': dict(loc=(0, 0, 0))},
+    20: {'root': dict(loc=(0, -1.55, .72), rot=(-4, 0, 0)), 'body': dict(loc=(0, 0, .03)), 'skull': (-4, 0, 0), 'jaw': (34, 0, 0)},
+    24: {'root': dict(loc=(0, -2.30, .60), rot=(8, 0, 0)), 'skull': (-6, 0, 0), 'jaw': (44, 0, 0)}, H: {'root': dict(loc=(0, -2.60, .34), rot=(16, 0, 0)), 'skull': (18, 0, 0), 'jaw': (-3, 0, 0), 'body': dict(loc=(0, 0, 0))},
+    30: {'root': dict(loc=(0, -2.62, .16), rot=(10, 0, 0)), 'body': dict(loc=(0, .03, -.04)), 'skull': (10, 16, 10), 'jaw': (-3, 0, 0)}, 33: {'root': dict(loc=(0, -2.40, .04), rot=(-4, 0, 0)), 'body': dict(loc=(0, .10, -.06)), 'skull': (-4, -26, -16), 'jaw': (-2, 0, 0)},
+    36: {'root': dict(loc=(0, -2.50, 0), rot=(0, 0, 0)), 'body': dict(loc=(0, .07, -.07)), 'skull': (2, 22, 13), 'jaw': (0, 0, 0)}, 39: {'root': dict(loc=(0, -2.46, 0)), 'body': dict(loc=(0, .05, -.05)), 'skull': (2, 0, 0), 'jaw': (18, 0, 0)}, 42: {'body': dict(loc=(0, 0, -.06)), 'jaw': (0, 0, 0)},
+    46: {'root': dict(loc=(0, -1.80, .28)), 'body': dict(loc=(0, 0, .01))}, 50: {'root': dict(loc=(0, -1.2, 0)), 'body': dict(loc=(0, 0, -.05))}, 55: {'root': dict(loc=(0, -.5, .24))}, 59: {'root': dict(loc=(0, 0, 0)), 'body': dict(loc=(0, 0, -.045)), 'skull': (5, 0, 0)}, 62: {}},
+    feet({0: (0, 0), 12: (0, 0), 16: (-.05, -.05, 40), 24: (.05, .05, -20), 30: (.02, .02, 10), 34: (0, 0, 0), 41: (0, 0), 46: (.02, .02, 25), 50: (0, 0), 55: (.02, .02, 25), 59: (0, 0), 62: (0, 0)}))
+crumbs(m, K, H + 5, (0, -2.5, .06), .45, .30)
+m.move('attack', 62, K, step=1, hit=H)
 G0, G1 = 12, 42
 K = merge(glim(56, 1, 3), {G0: {'body': dict(loc=(0, .02, -.135)), 'skull': (12, 0, 0), 'jaw': (-3, 0, 0)}, 25: {'body': dict(loc=(0, .02, -.135)), 'skull': (12, 0, 0)}, 28: {'root': dict(loc=(0, .07, 0)), 'skull': (6, 7, 0), 'jaw': (12, 0, 0)},
                            30: {'jaw': (0, 0, 0)}, 32: {'jaw': (9, 0, 0), 'skull': (9, -6, 0)}, 34: {'jaw': (0, 0, 0)}, 37: {'skull': (12, 3, 0)}, G1: {'body': dict(loc=(0, .02, -.135)), 'skull': (12, 0, 0), 'root': dict(loc=(0, .05, 0))}, 50: {'root': dict(loc=(0, 0, 0)), 'body': dict(loc=(0, 0, .015)), 'skull': (-3, 0, 0)}, 56: {}},
