@@ -1,0 +1,68 @@
+# The style we want
+
+The one page about taste. It holds what the owner of the game has said and chosen, newest word first where two of them differ.
+**Read it before you make anything that is seen, moves or is played. Whenever the owner says something about taste, it goes in here in the same commit as the change it led to** (a rule in its section, a line in the diary at the end).
+Numbers and methods stand elsewhere: painting `blender/decks/_LOOK.md`, measured taste in monsters `blender/decks/_JUDGE.md`, card pictures `blender/ART.md`, spells with a body `blender/decks/_SPELLS.md`, stories `docs/STORIES.md`, play `docs/PLAY.md`, speed `docs/PERFORMANCE.md`. Where they differ from this page, this page wins.
+
+## In one breath
+A 3D duel of cards like the early ones, in a clean anime look: few smooth round shapes, rich painted texture, one main colour per deck, one light. The picture tells it, not a text. Serious, cool, calm to look at, simple to understand.
+
+## Monsters
+- **Smooth and round.** Few big forms, soft edges. Detail comes from the texture, never from more shapes. Many loose parts without texture look like plastic.
+- **Anime look:** clear light and shadow in two steps, a fine dark outline, strong clean colours. Our references for skill are the best anime games, for creatures the great duel monsters; nothing is ever copied.
+- **One deck, one idea.** Its monsters are one family: same building rule, same materials, same colours. Whoever sees two of them sees that they belong together and which one is the greater. Small leads to middle leads to great.
+- **One main colour per deck**, different from all others.
+- **Six monsters per deck**, no more. What is left over is put away, never deleted.
+- **Cool, not creepy.** The puppets are the exception: they may be both.
+- Not everything needs a face. A spaceship is a spaceship, a burger is a burger.
+- People: real human posture, covered faces, clothed or armoured, adult. No simple human faces, they look bad.
+- What won in the owner's choices: a shell that opens round one light; one bold closed outline; the thing that *is* the weapon. What lost: a person holding a weapon, toys, crowds of small parts.
+
+## Movement
+- **Every entrance and every attack must make sense for this one monster:** would this thing really arrive like that, really fight like that? No common box, no flames on a bell, no lightning on a sandwich.
+- **Inside a deck they share the idea but not the move.** Six monsters that all fly over and bump with the head are one animation, not six.
+- **Nothing appears out of nowhere, least of all a head.** Whatever is there at the end is seen coming: out of the card, out of the ground, out of the body.
+- **Enough frames.** Fast or winding movement gets a key on every frame; it flows, it never jumps or stiffens. Wind up, strike, follow through, settle.
+- A shot starts at the muzzle and ends on the target. Both fighters are in the picture; the camera stays far enough away.
+- **Calm.** No film cuts, no shaking, no flicker, no white flashes: they gave the owner a headache.
+- Whoever is attacked always answers with his guard or his fall, whatever position he stands in.
+- Light and fire belong on the monster and to its nature, not over the whole picture.
+
+## The table
+- Seen from above at an angle, nicely lit, always **lying wide**; upright phones work but never come first.
+- **The picture is the table.** Controls cover as little as possible and come when they are needed.
+- **Counters never stand in the interface. They are part of the thing that counts:** the landings light up on the landing ground that the spell has called, the hours on the clock, levels, tiers and gears on the monster itself. No thing on the table, no counter.
+- Every deck has its own battleground. Smooth, detailed surfaces, much texture and shadow, few different colours. Not empty and pale.
+- The grid is quiet: open places show a soft white circle only while a card is being placed. No badges or arrows on targets.
+- Graveyards are real objects. Spells that stay stand on the table as an object, spells that strike call one up.
+
+## Interface
+- **Liquid Glass and square:** clear panes that bend the picture behind them, small round corners, flat signs in one colour.
+- **Less text.** The interface guides, not words. No instructions where a shape or a light can show it.
+- What you touch explains itself right where you touch it, also in the rival's turn.
+- Numbers in full hundreds (1500, 2300).
+- Two kinds of cards, monster and spell. A card is a real, physical card, and its picture is what counts; little text, few elements.
+- Deck choice and loading show the painted wide pictures, not live models. Nobody starts before everything is loaded.
+
+## Play
+- Rules like the very first duels. The logic is very simple and intuitive: the story of a deck is its rule, in one sentence.
+- Every deck plays differently; all are balanced; nobody loses without having seen why.
+
+## How we work
+- Research first, then several drafts side by side, then review agents who look at pictures from the real game, then the owner's choice.
+- Show, do not tell: real screenshots and moving pictures, before and after, few words.
+- Every tested better version goes to the play link at once.
+- Everything original: names, texts, pictures, models.
+
+## Diary
+| Date | The word | What it changed |
+|---|---|---|
+| 26 Dec 2026 | The head looks as if it appears out of nowhere; more frames, or better ones | Movement: nothing out of nowhere, a key on every frame |
+| 26 Dec 2026 | Counters never in the interface but on the object the spell has summoned, for example the troopers | The table: counters are part of the thing |
+| 26 Dec 2026 | Entrances and attacks of the topology deck need a review and new ones | Movement: same idea, never the same move |
+| 25 Dec 2026 | Some attacks and entrances do not make sense | Movement: every one must make sense for this monster |
+| 25 Dec 2026 | Find the arrangement that distracts least | Interface: the quiet table (7 % covered instead of 20 %) |
+| 25 Dec 2026 | More Liquid Glass and square; a better anime look | Interface; Monsters: light in steps, outline |
+| 25 Dec 2026 | Painted pictures in the deck choice; six monsters at most; numbers in full hundreds | Interface, Monsters |
+| 25 Dec 2026 | Story first; the logic is very simple, very intuitive | Play |
+| 25 Dec 2026 | The big show of cuts gives a headache | Movement: calm |
