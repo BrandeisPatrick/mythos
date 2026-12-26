@@ -10,7 +10,7 @@
   "defense": 2100,
   "accent": "#8fdcff",
   "range": "melee",
-  "reach": 3.0,
+  "reach": 3,
   "lore": "Nine crews tried to take the beach. Each of them left one shield behind, and in the morning he had it on. He is waiting for a tenth. There is a gap on the left side that lets in the wind.",
   "model": "skaldvegg.glb",
   "art": "skaldvegg_art.png",
