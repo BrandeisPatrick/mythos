@@ -45,7 +45,7 @@
       "hit": 1.1
     },
     "defend": {
-      "seconds": 2.0,
+      "seconds": 2,
       "loop": false,
       "guard": [
         0.4,

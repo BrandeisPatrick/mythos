@@ -49,7 +49,7 @@ def rolled(F, a):
 
 
 class Trail:
-    def __init__(t, loop, neck, ahead=None, back=None):
+    def __init__(t, loop, neck, ahead=None, back=None, soft=0.):
         t.L, t.n = loop.L, neck.L
         x = np.linspace(0, loop.L, int(loop.L / .04))
         P, F = loop.at(np.minimum(x, loop.L - 1e-6))
@@ -69,6 +69,9 @@ class Trail:
             d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))])
             X.insert(0, (-neck.L - d[1:])[::-1]); Q.insert(0, q[1:][::-1]); N.insert(0, carry(N[0][0], T)[1:][::-1])
         t.X, t.P, t.N = np.concatenate(X), np.vstack(Q), np.vstack(N)
+        if soft > 0:                                                      # soft: where the line has left its knot no corner stays, neither at the root of the neck nor where a bridge meets a winding
+            k = soft * (1 - smoothstep(t.X, .3, 1.9))[:, None]
+            t.P = t.P * (1 - k) + soften_(t.P, 170) * k
         t.T = unit(np.gradient(t.P, t.X, axis=0))
         t.first, t.last = t.X[0], t.X[-1]
 

@@ -52,13 +52,6 @@ Done with the next build of these decks, as it needs new files: smoke of the Tro
 - **fluxara** The tail hangs and whips, the front lifts; waves 2.5 times as wide and stronger, starting between the lobes and gone by H+6.
 - **polarion** The swords stop on the target; the body throws itself forward (hips -.45) and recoils; he calls them back with open arms.
 
-### Topology
-- **torulon** Its rolling is seen: marks on the ring, a spark that turns with it, fewer degrees a second.
-- **catenyx** The ring rounder and lower; it really closes round him.
-- **trefyrn** Soft curves where the line leaves the body (longer bridge); no step in the line against huge ones; the light starts in time when nobody is there.
-- **pentavyrn** The points lean in and close; the head comes down and bites; the star travels along the line while it opens.
-- **nodurath** The crowned head rises above the coil and bites at the crush; the rest of the knot tidier; a spark runs on the line.
-
 ### Bird
 - **tytonelle** Tip 2.5; pushes off after the grip; rings smaller.
 - **balaenor** Tip 2.7; the beak itself is on the enemy at H.

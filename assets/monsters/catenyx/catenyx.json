@@ -9,7 +9,7 @@
   "atk": 1700,
   "defense": 1400,
   "range": "melee",
-  "reach": 3.0,
+  "reach": 3,
   "lore": "Two rings that have never been apart. One of them bites; the other one makes sure of it.",
   "model": "catenyx.glb",
   "art": "catenyx_art.png",
@@ -18,7 +18,7 @@
   "size": [
     2.71,
     1.88,
-    2.0
+    2
   ],
   "min": [
     -1.36,
@@ -45,7 +45,7 @@
       "hit": 1.167
     },
     "defend": {
-      "seconds": 2.0,
+      "seconds": 2,
       "loop": false,
       "guard": [
         0.4,

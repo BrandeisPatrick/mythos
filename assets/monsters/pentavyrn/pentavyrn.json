@@ -10,7 +10,7 @@
   "atk": 2800,
   "defense": 2200,
   "range": "melee",
-  "reach": 4.0,
+  "reach": 4,
   "lore": "Follow the line and it draws you a star. By the time you see it, you stand in the middle.",
   "model": "pentavyrn.glb",
   "art": "pentavyrn_art.png",
@@ -46,7 +46,7 @@
       "hit": 1.533
     },
     "defend": {
-      "seconds": 2.0,
+      "seconds": 2,
       "loop": false,
       "guard": [
         0.4,

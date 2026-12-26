@@ -163,11 +163,18 @@ class Knots:
         R = max(np.linalg.norm(s.loops[0].P - s.C, axis=1)) + s.r
         axis = np.cross(s.E3, (1, 0, 0))
         fx = s.burst((0, -r - .1, 1.0), .75, flat=False)
+        marks = [(q, *s.loops[0].at(q * s.loops[0].L)) for q in (.22, .47, .72)]        # three bands of light on the ring, so that one sees it turn
+        for i, (_, P, F) in enumerate(marks):
+            s.bone(f'fx_mark{i}', P, P + (0, 0, .3), 'root')
+            for z, w in ((-.10, .045), (.10, .045)):
+                g = tube([P + F[:, 1] * (z + w * u) for u in np.linspace(-1, 1, 4)], [s.r * 1.09 + .004] * 4, 14, 1, cap='none', up=F[:, 2], sharp=180).paint('#d6fff0').use('fx:' + MINT)
+                g.col[:, 3] = .85
+                s.add(g, f'fx_mark{i}')
 
         def key(f):
             tip = float(kf(f, (0, 0), (4, -.05), (13, 1), (44, 1), (59, 0)))
             tuck = float(kf(f, (0, 0), (11, 1), (45, 1), (60, 0)))
-            turn_ = float(kf(f, (0, 0), (13, -50), ease=smoothstep) if f <= 13 else -50 + 1000 * ((f - 13) / (HIT - 13)) ** 1.8 if f <= HIT else 950 + 130 * smoothstep(f, HIT, 58))     # three rounds in all
+            turn_ = float(kf(f, (0, 0), (13, -50), ease=smoothstep) if f <= 13 else -50 + 530 * ((f - 13) / (HIT - 13)) ** 1.6 if f <= HIT else 480 - 120 * smoothstep(f, HIT, 56))     # it rolls as far as it goes, one round and a half, and off the blow it rolls back
             y = float(kf(f, (0, 0), (13, .55)) if f <= 13 else .55 - (.55 + r - R + .15) * ((f - 13) / (HIT - 13)) ** 1.6 if f <= HIT else kf(f, (HIT, -(r - R + .15)), (56, .10), (L - 4, 0)))
             hop = .22 * math.sin(math.pi * min(1, f / 13)) + (1.15 * math.sin(math.pi * (f - HIT) / 23) if HIT < f < HIT + 23 else 0)       # it springs back off the blow
             Q = spin((1, 0, 0), turn_) @ spin(axis, 90 * tip)
@@ -176,12 +183,16 @@ class Knots:
             body = dict(loc=(0, y, (R - s.C[2] + .02) * max(0, tip) + hop), rot=euler_(Q))
             neck = s.lies(loop, tuck=tuck, inside=-1.5, over=.2, long=s.neck.L * .95)
             k = s.fly(0., loop, neck, body=body, ear=26 * tuck, jaw=float(kf(f, (0, 0), (6, 24), (11, 6), (48, 0))), x=f / L)
-            return k | s.pulse(Trail(loop, neck), ((f - 12) * .55) % loop.L, float(np.interp(f, (12, 17, HIT, HIT + 4), (0, .8, 1.1, 0))), body)
+            tr, go = Trail(loop, neck), s.placed(body)
+            for i, (q, P0, G) in enumerate(marks):
+                P, F = tr.at(q * loop.L); z = float(np.interp(f, (9, 14, 46, 54), (0, 1, 1, 0)))
+                k[f'fx_mark{i}'] = dict(rot=euler_(go[1] @ F @ G.T), loc=tuple(go[0](P) - P0), scale=max(z, forge.HIDDEN))
+            return k | s.pulse(tr, .97 * loop.L, float(np.interp(f, (10, 16, HIT, HIT + 3, 44, 52), (0, 1, 1.25, 1, .9, 0))), body)      # and one spark that goes round with it
         s.bake('attack', key, L, 1, hit=HIT, fx=fx(HIT))
 
     def cuff(s, L=74, HIT=35):
         r = s.info['reach']
-        fx = s.burst((0, -r, .75), 1.15)
+        fx = s.burst((0, -r, .5), 1.15)
         d, R0 = .47, .74
         c0 = s.C + s.E1 * d
         e1, e2 = s.E1 * R0, (s.E2 - .42 * s.E3) * R0
@@ -190,7 +201,7 @@ class Knots:
             t = float(kf(f, (0, 0), (12, -.10), ease=smoothstep) if f <= 12 else -.10 + 1.10 * bow((f - 12) / (HIT - 6 - 12), 1.5) if f <= HIT - 6 else kf(f, (HIT - 6, 1), (HIT + 12, 1), (L - 9, 0)))
             wide = float(kf(f, (0, 1), (12, .95), (HIT - 10, 1.95), (HIT - 5, 1.95), (HIT, 1.30), (HIT + 9, 1.36), (HIT + 17, 1.75), (L - 9, 1)))
             lift = 2.0 * math.sin(math.pi * min(1, max(0, t))) if f <= HIT - 6 else 1.7 * math.sin(math.pi * min(1, max(0, 1 - t)))
-            goal = np.array((0, -r, .85 + .10 * math.sin(f * 1.1) * (HIT < f < HIT + 10)))
+            goal = np.array((0, -r, .62 + .05 * math.sin(f * 1.1) * (HIT < f < HIT + 10)))
             c = mix(c0, goal, t) + (0, 0, lift)
             u = lambda a: a * TAU + PI / 2
             a, b = mix(e1, (R0, 0, 0), max(0, t)) * wide, mix(e2, (0, R0, 0), max(0, t)) * wide
@@ -205,7 +216,7 @@ class Knots:
             stand = float(kf(f, (0, 0), (12, 8), (HIT - 6, -34), (HIT + 12, -30), (L - 9, 0)))
             loop = s.loop(0, lean=stand)
             bite = float(kf(f, (0, 0), (HIT - 9, -.35), (HIT, 1), (HIT + 5, .92), (HIT + 9, 1), (HIT + 16, .4), (L - 12, 0)))
-            neck = s.neck_way(loop.at(0.), (0, -1.0 * max(bite, 0) - .7 * min(bite, 0), -.05 * max(bite, 0) - .25 * min(bite, 0)), dip=12 * bite)
+            neck = s.neck_way(loop.at(0.), (0, -1.05 * max(bite, 0) - .7 * min(bite, 0), -.38 * max(bite, 0) - .25 * min(bite, 0)), dip=30 * max(bite, 0) + 12 * min(bite, 0))
             body = dict(loc=(0, y, .45 * go + float(kf(f, (0, 0), (12, .1), (16, 0)))), rot=(0, 0, 0))
             back = lambda P: P - np.array(body['loc'])                    # the thrown ring goes its own way, not the body's
             own = Loop_(back(b.P[:-1]), b.N[0])
@@ -222,34 +233,47 @@ class Knots:
         P0, G = s.spark0[1]
         return {'fx_spark1': dict(rot=euler_(R @ F @ G.T), loc=tuple(go(P) - P0), scale=size)}
 
-    def noose(s, L=88, HIT=42, rounds=1.2, R=(1.75, 1.12), high=(1.5, .95), rise=.55, arc=0.):
+    def noose(s, L=88, HIT=42, rounds=1.2, R=(1.75, 1.12), high=(1.5, .95), rise=.55, arc=.22, crown=0., tidy=0.):
         """The line runs out of its knot round the rival and pulls tight; then it slips off over his head and runs home."""
         r = s.info['reach']
         fx = s.burst((0, -r, .25), R[1] + .35)
-        out, home = 11, L - 12
+        out, home = 11, L - 12                                            # crown: the head does not end in the ring, it rises so many metres over the rival and bites down on him; tidy: how far the rest of the knot is smoothed while the line is out
 
         def key(f):
             wide = float(kf(f, (0, R[0]), (HIT - 7, R[0]), (HIT, R[1]), (HIT + 9, R[1] * 1.04), (HIT + 18, R[0] * 1.15), (L, R[0] * 1.15)))
             z = float(kf(f, (0, high[0]), (HIT - 8, high[1] + .25), (HIT, high[1]), (HIT + 9, high[1]), (HIT + 22, high[0] + 1.7), (L, high[0] + 1.7)))
             coil_up = float(kf(f, (0, 0), (9, 1), (15, 0)))                # drawn back, like a snake
             tight = float(kf(f, (0, 0), (9, -.05), (HIT - 6, .06), (HIT, -.10), (HIT + 12, -.04), (L - 8, 0)))
-            loop = s.loop(0, size=1 + tight)
+            away = float(kf(f, (0, 0), (out + 2, 0), (out + 14, 1), (HIT + 12, 1), (home - 2, 0)))
+            loop = s.loop(0, size=(1 + tight) * (1 - .10 * tidy * away), wide=1 - tidy * away, high=1 - .7 * tidy * away)
             body = dict(loc=(0, float(kf(f, (0, 0), (9, .35), (18, -.15), (HIT, .10), (HIT + 9, .14), (L - 8, 0))), 0), rot=(float(kf(f, (0, 0), (9, -8), (18, 5), (HIT, -4), (L - 8, 0))), 0, 0))
             neck = s.neck_way(loop.at(0.), (0, .40 * coil_up, .10 * coil_up), dip=-8 * coil_up)
             H, T = neck.at(0.)[0], -neck.at(0.)[1][:, 1]
             hub = np.array((0, -r, z)) - body['loc']
             c = coil(hub, wide, rounds + 1.5, 62, 1, rise * (rounds + 1.5))
-            c = c[np.argmin(np.linalg.norm(c[:24] - H, axis=1)) * 0:]
             d = np.linalg.norm(c[0] - H)
-            bridge = hermite(H, T * 1.15 * d + (0, 0, arc * d), c[0], unit(c[1] - c[0]) * 1.15 * d)
+            bridge = hermite(H, T * 1.45 * d + (0, 0, arc * d), c[0], unit(c[1] - c[0]) * 1.45 * d)
+            run = lambda p: np.sum(np.linalg.norm(np.diff(p, axis=0), axis=1))
+            there, down = run(bridge) + TAU * wide * rounds, 0.
+            if crown:                                                     # out of the winding, up behind him, and over his head down again
+                c = c[:int(rounds * 48)]
+                T1 = unit(c[-1] - c[-2]); over = hub + (0, 0, crown); in_ = unit(hub - c[-1] * (1, 1, 0) - hub * (0, 0, 1))
+                top = hermite(c[-1], T1 * 2.4, over - in_ * wide * .75 + (0, 0, .35), in_ * 1.1 + (0, 0, .5))
+                fall = hermite(top[-1], unit(top[-1] - top[-2]) * 1.0, over + in_ * wide * .10 - (0, 0, .75), np.array((0, 0, -1.6)))
+                c = curve(c, top, fall); there = run(bridge) + run(c); down = run(fall)
             ahead = curve(bridge, c)
-            there = np.sum(np.linalg.norm(np.diff(bridge, axis=0), axis=1)) + TAU * wide * rounds
-            t = bow((f - out) / (HIT - 5 - out), 1.35) if f < HIT + 9 else 1 - bow((f - HIT - 9) / (home - HIT - 9), 1.5)
-            k = s.fly(-there * t, loop, neck, ahead=ahead, body=body, ear=float(kf(f, (0, 0), (9, 18), (HIT, 22), (home, 0))), jaw=float(kf(f, (0, 0), (9, 14), (HIT - 5, 22), (HIT, 3), (home, 0))), x=f / L,
+            if crown:                                                     # it stands over him for a moment, and the blow is the bite
+                go = there - down
+                x = go * bow((f - out) / (HIT - 6 - out), 1.35) if f < HIT - 6 else go + down * float(np.clip((f - HIT + 5) / 5, 0, 1)) ** 1.7 if f < HIT + 9 else there * (1 - bow((f - HIT - 9) / (home - HIT - 9), 1.5))
+                t = x / there
+            else:
+                t = bow((f - out) / (HIT - 5 - out), 1.35) if f < HIT + 9 else 1 - bow((f - HIT - 9) / (home - HIT - 9), 1.5)
+            soft = float(np.clip(there * t / 1.6, 0, 1))
+            k = s.fly(-there * t, loop, neck, ahead=ahead, soft=soft, body=body, ear=float(kf(f, (0, 0), (9, 18), (HIT, 22), (home, 0))), jaw=float(kf(f, (0, 0), (9, 14), (HIT - 5, 22), (HIT, 3), (home, 0))), x=f / L,
                       heart=float(kf(f, (0, 1), (10, 1.3), (HIT - 6, .75), (HIT, 1.35), (HIT + 14, .9), (L - 6, 1))), thick=lambda u: 1 + .05 * np.sin(TAU * (f / L - 2 * u)))
-            tr = Trail(loop, neck, ahead)
-            p = (f - (HIT - 13)) / 15                                     # the spark catches up with the head at the blow
-            return k | s.pulse(tr, mix(loop.L * .6, -neck.L - there * t + .5, bow(p, 1.3)), float(np.interp(p, (0, .1, .9, 1.15), (0, 1.1, 1.3, 0))), body)
+            tr = Trail(loop, neck, ahead, soft=soft)
+            p = (f - (HIT - 21)) / 23                                     # the spark catches up with the head at the blow
+            return k | s.pulse(tr, mix(loop.L * .55, -neck.L - there * t + .5, bow(p, 1.3)), float(np.interp(p, (0, .1, .9, 1.15), (0, 1.1, 1.3, 0))), body)
         s.bake('attack', key, L, 1, hit=HIT, fx=fx(HIT))
 
     def rotor(s, L=78, HIT=36, rounds=3):
@@ -287,14 +311,18 @@ class Knots:
             low = min(loop.P[:, 2]) - s.r                                 # it lies on the ground, whatever its size
             body = dict(loc=(0, (-r - s.C[1]) * over, arc + float(kf(f, (0, 0), (11, .25), (24, 0))) - level * .22), rot=euler_(spin((1, 0, 0), -flat * level) @ spin(s.E3, -72 * float(smoothstep(f, 12, 32)) - 288 * float(smoothstep(f, HIT + 12, L - 12)))))
             bite = float(kf(f, (0, 0), (HIT - 11, -.5), (HIT, 1), (HIT + 8, .9), (HIT + 16, 0)))
-            neck = s.neck_way(loop.at(0.), (0, (-.9 * max(0, bite) + .25 * min(0, bite)) * level, (.35 - .85 * max(0, bite)) * level), dip=float(kf(f, (0, 0), (30, 10), (HIT, 44), (HIT + 8, 40), (L - 14, 0))))
+            b_ = max(0, bite) * level; P0, F0_ = loop.at(0.)
+            H0 = P0 + np.array((-F0_[:, 1][0] * .34, -s.ahead, s.rise)) + (0, .25 * min(0, bite) * level, .35 * level)
+            jaws = s.C + s.E3 * 2.05 + s.E2 * .55                         # over the middle of the star: there it comes down on him
+            neck = s.neck_way(loop.at(0.), (0, .25 * min(0, bite) * level, .35 * level) + (jaws - H0) * b_, dip=float(kf(f, (0, 0), (30, 6), (HIT - 6, 12), (HIT, 62), (HIT + 8, 58), (L - 14, 0))))
             k = s.fly(0., loop, neck, body=body, ear=float(kf(f, (0, 0), (11, 16), (HIT, 24), (L - 10, 0))), jaw=float(kf(f, (0, 0), (HIT - 9, 30), (HIT, 4), (L - 20, 0))), x=f / L)
-            p = (f - 24) / (HIT - 24)                                     # follow the line, and it draws you a star
-            return k | s.pulse(Trail(loop, neck), min(.999, max(0, p)) * loop.L, float(np.interp(p, (0, .08, .95, 1.15), (0, 1.1, 1.3, 0))), body)
+            p, q = (f - 24) / (HIT - 24), (f - HIT - 7) / (L - 18 - HIT)  # follow the line, and it draws you a star; and once more while it opens
+            p, w = (p, float(np.interp(p, (0, .08, .95, 1.15), (0, 1.1, 1.3, 0)))) if q <= 0 else (q, float(np.interp(q, (0, .1, .88, 1), (0, 1.1, 1.0, 0))))
+            return k | s.pulse(Trail(loop, neck), min(.999, max(0, p)) * loop.L, w, body)
         s.bake('attack', key, L, 1, hit=HIT, fx=fx(HIT))
 
     def unravel(s, L=112, HIT=56):
-        s.noose(L, HIT, rounds=2.1, R=(2.35, 1.55), high=(1.7, .55), rise=.62, arc=.55)
+        s.noose(L, HIT, rounds=1.75, R=(2.35, 1.55), high=(1.7, .55), rise=.62, arc=.55, crown=3.3, tidy=.62)
 
 
 def euler_(R):
