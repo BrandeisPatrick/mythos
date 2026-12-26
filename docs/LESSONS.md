@@ -105,6 +105,9 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 ## Tools and tests
 - A field added by hand to a monster's `.json` is gone after the next build: two knots lost their mark "only by fusion" and lay six times in the deck → such facts belong into the build script (`role=`, `needs=`); after every build `npm test`, and read its line `# fail`.
 - Side films hid faults → `tools/fights.mjs` films every attack through the real camera: small enemy, huge one, nobody. `tools/motion.mjs` shows the move itself; `rev=` gives the picture before.
+- Whoever flies past his enemy came back sliding → `course()` in `blender/decks/warship.py`: a closed loop with a key on every frame, the nose follows the way; the walk home may cut in at any moment and still looks right.
+- What stands on the body and leaves it in the attack (a fighter, a bomb) stayed behind when the way was stretched → hang it on a bone `fx_*` with scale 1 at both ends of every clip, or let the real thing sink away and a light of the kit (`bolt`, `send`) fly on.
+- A star of light at a muzzle floats off it when the way is stretched → none; the ray begins a little inside the muzzle.
 - A full build for a new attack risks changing body, pictures and paint → `tools/graft.mjs` puts the clip and its effects from a draft (5 to 20 s) into the finished model; everything else stays byte for byte.
 - Never film or test a folder that is being edited → use a separate worktree.
 - Snapshots miss a 1.3 s clip → `world.stop()`, then `go()` and `draw()`.

@@ -104,13 +104,6 @@ Helps: Dino deck, Tech deck, quickstep, skaldvegg, vargrim, heliantheon, amphora
 ### Tech
 - **coilopter** (Hangs before the enemy like a boxer and fires needles into the floor.) Runner that passes by, H31, end 72. 0-10 nose down, rotors spin up. 10-22 swoops in a side curve. 22-36 passes 2.5 m before the enemy, side-on, both guns turned on him; six teal tracers from the muzzles to his chest, two at 25, 28 and H31. 36-48 pulls up steeply, bank 60 degrees. 48-72 comes home nose first.
 
-### Starship
-- **bombarque** (A bomber that never flies over anybody; three dark specks slide out in front of it.) Becomes a runner, reach about 1, high over the enemy; drop its LATE; model a little larger. H35, end 74. 0-10 climbs to 3 m, bays closed. 10-30 flies level until it is above the enemy, bays open at 24 and glow. Three suns fall at 29, 32 and 35. H35 the first bursts upwards in torn ribbons of fire, 38 the second, 41 the third behind him. 41-55 flies on, banks, the bays are dark now. 55-74 comes home round the side.
-- **hangarde** (Its fighters are ten dots large and their rays are torn off by the stretching.) Shooter, ace, H35, end 96. Fighters 2.5 times as large (.7 m). 0-8 the catapult light runs along the deck. 8 and 14 each fighter is thrown off, and the hull dips each time. 14-28 they curve out left and right. 28-35 they dive and cross over him, three short tracers each, under 1.6 m long so that they stay with their fighter. H35 hit. 35-50 they pull up past him. 50-84 they come home round the sides and land one after the other, the hull dips again. 84-96 rest.
-- **dawnkeel** (The flagship rolls like the scout and has the thinnest ray of the fleet.) Shooter, ace, H35, end 88. No rolling at all. 0-16 rises heavily .5 m, nose up 8 degrees. 16-30 light runs from the engines along the spine to the needle. 30 the nose sinks to level. 33 one great ray .45 m thick leaves. H35 until 46 it stands on him. Meanwhile the ship is pushed back .6 m, nose up 6 degrees. 46-60 the engines catch it. 60-88 sinks back.
-- **vigilette** (Same bank and same ray as its sisters, the broken ring round it does nothing.) Shooter, H31, end 66. 0-10 the dart slides back in its broken ring, like an arrow on a bow. 10-24 the ring spins ever faster and its gap lights up. 24-27 the dart shoots .9 m forward through the ring and spits a dart of light 1.2 m long, 4 to 6 frames in the air. H31 hit. 31-44 the ring runs out, the dart springs back, the ship tips 10 degrees back. 44-66 rest. No bank.
-- **velocyne** (An interceptor that stands still and fires the same ray as the others.) Becomes a runner, H31, end 66. 0-8 drops back, the sickle wings open 35 degrees. 8-28 flies a low fast curve. H31 the sickles snap shut across him in passing, two short lines of light at the edges. 31-38 flies on 1.5 m. 38-48 pulls up, bank 70 degrees. 48-66 home nose first. After this only corvantis has bank and ray.
-
 ### Candy
 - **macarella** (The tower stands and two small discs fly that nobody sees; the tower itself is the best weapon it has.) Shooter, H42, end 76. 0-12 squashes. 12-30 winds up against itself like a whip, the storeys one after another. 30, 33 and 36 the three top storeys shoot off in full size, spinning, slightly tilted (fx copies, the storeys themselves hidden), 12 frames in the air. H42, 45 and 48 they hit. 50-66 they bounce up, sail back and drop, plop, plop, plop, on the tower, which squashes each time.
 - **cupalier** (Twin of torteron: a cake that throws a row of spikes out of the ground while it stands.) Shooter, H39, end 84. 0-14 turns its cut slice to the enemy while the tiers rise one by one. 14-30 squashes, the cut opens 25 degrees wider and light grows inside. 30 the light flows out as one flat fan-shaped blade of strawberry and gold, bright core, seen flying to 39. H39 it cuts through him. 39-52 the cake is thrown back .35 m and tips 12 degrees, the cherry jumps. 52-84 wobbles to rest. No shards.
@@ -258,9 +251,6 @@ Helps: Dino deck, Tech deck, quickstep, skaldvegg, vargrim, heliantheon, amphora
 - **vexillor** The beam goes up brighter, then comes down as one straight pillar through the enemy, or on the shield if he holds.
 - **arcwright** The rings climb the coil in the wind up; the arcs jagged and changing; no other lightning.
 - **meteorn** The hammer lands on him; the helmet is free in the wind up; engines burn while it drops, legs brace; torn dust.
-
-### Starship
-- **corvantis** One bank only, then the broadside: both barrels 3 frames apart before H, thicker rays, a kick after each.
 
 ### Bird
 - **tytonelle** Tip 2.5; pushes off after the grip; rings smaller.
