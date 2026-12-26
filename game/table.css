@@ -54,13 +54,6 @@ h2{font:700 var(--title)/1 var(--big);margin:0;text-wrap:balance}
 #mat .def em:last-of-type::before{content:"";width:.95em;height:.95em;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 3l7.500 2.600v5.700c0 4.700-3.200 7.900-7.500 9.700-4.300-1.800-7.500-5-7.500-9.700V5.600z%22 fill=%22%23fff%22 stroke=%22%23151a2d%22 stroke-width=%223%22 paint-order=%22stroke%22/%3E%3C/svg%3E") center/contain no-repeat}/* only who defends has a sign: a shield */
 #mat .atk .up:first-of-type,#mat .def .up:last-of-type{color:#8ff0b4}#mat .atk .down:first-of-type,#mat .def .down:last-of-type{color:#ffaba2}
 #mat .veiled .nums{opacity:.7}#mat .rest .nums{opacity:.5}#mat .faint .nums{opacity:0}
-/* the gear of a racer: three slanting notches, lit one after the other */
-#mat .gears{flex:none;width:1.15em;height:.82em;--on:#ffcf7a;--off:#ffffff47;background:linear-gradient(90deg,var(--on) calc(var(--k)*33.34%),var(--off) 0);-webkit-mask:repeating-linear-gradient(90deg,#000 0 24%,#0000 25% 33.33%);mask:repeating-linear-gradient(90deg,#000 0 24%,#0000 25% 33.33%);transform:skewX(-16deg)}
-@media (orientation:portrait){#mat .nums .gears{position:absolute;left:50%;bottom:-.2em;width:2em;height:.36em;margin-left:-1em}}
-/* the lives of a pixel monster: one small square for each time it still stands up again */
-#mat .steps{flex:none;height:.42em;width:calc(var(--of)*.62em - .2em);background:linear-gradient(90deg,#ffd873 calc(var(--k)*.62em - .1em),#ffffff52 0);-webkit-mask:repeating-linear-gradient(90deg,#000 0 .42em,#0000 .42em .62em);mask:repeating-linear-gradient(90deg,#000 0 .42em,#0000 .42em .62em)}
-#mat .tick .steps{animation:shift .3s ease-out}#mat .nums .steps{position:absolute;left:50%;bottom:-.36em;transform:translateX(-50%)}
-#mat .tick .gears{animation:shift .3s ease-out}@keyframes shift{from{scale:1.6 1.9;translate:.3em 0}}
 #mat .bound .atk em:first-of-type::before{content:"";width:.8em;height:.8em;background:#ffb1a8;-webkit-mask:var(--i-lock) center/contain no-repeat;mask:var(--i-lock) center/contain no-repeat}/* no attack this turn: a lock */
 #mat button::before{content:"";position:absolute;inset:0;border-radius:var(--r);transition:background var(--quick),box-shadow var(--quick)}
 #mat [aria-pressed=true]::before{box-shadow:inset 0 0 0 3px #ffffffd9;background:#ffffff33}@media(hover:hover){#mat button:hover::before{background:#ffffff40}}#mat .set::before{box-shadow:none}
@@ -72,7 +65,9 @@ h2{font:700 var(--title)/1 var(--big);margin:0;text-wrap:balance}
 #mat .land::before{inset:5%;box-shadow:inset 0 0 0 2px #ffffff73}#mat .over::before{background:#ffffff4d!important;box-shadow:inset 0 0 0 4px #fff!important}
 /* the graveyards on the table are sculptures (graves.js): here is only where they can be touched, and the number of the fallen on the front edge */
 #mat .yard{position:absolute;left:0;top:0;border-radius:var(--r);pointer-events:auto;display:grid;place-items:end center;background:none}
-.yard span{display:none}/* how many lie there stands on the heap when it is opened */
+#mat .heap{position:absolute;left:0;top:0;display:grid;place-items:center;pointer-events:none}
+/* how many lie there stands on the thing itself: once its owner was asked (a tap), while the edges are awake, and always on a deck that runs out */
+:is(.yard,.heap) span{opacity:0;font-style:normal;transition:opacity var(--quick);color:#fff;font-weight:700;font-size:20px;line-height:1;font-variant-numeric:lining-nums tabular-nums;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;stroke-linejoin:round}.near :is(.yard,.heap) span,:is(.yard,.heap):is(.told,.few) span{opacity:1}.heap.few span{color:#ffaba2}
 /* beside the zones: the fused monster that waits and the spell of the ground */
 #mat .beside{position:absolute;left:0;top:0;border-radius:var(--r);pointer-events:auto;background:none}.fight .beside{display:none}@media(orientation:portrait){.beside{display:none!important}}
 
@@ -83,21 +78,11 @@ h2{font:700 var(--title)/1 var(--big);margin:0;text-wrap:balance}
 .plate .face{position:relative;flex:none;height:100%;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 3px #fff,0 3px 10px rgb(28 36 84/.3);transition:box-shadow .2s ease-out}
 .yours #low .face,body:not(.yours):not(.choosing) #top .face{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--f),0 3px 10px rgb(28 36 84/.3)}
 .life{font-weight:700;font-size:32px;line-height:1;font-variant-numeric:tabular-nums lining-nums}
-.life,.counts span{-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;stroke-linejoin:round}
+.life{-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;stroke-linejoin:round}
 #top.aim .face{box-shadow:0 0 0 3px #fff,0 0 0 7px var(--danger)}#top.over .face{scale:1.12}
 .asks #top .face{box-shadow:0 0 0 3px #fff,0 0 0 7px var(--f)}
 .pop{z-index:2;position:absolute;left:50%;top:50%;padding:4px 10px 5px;border-radius:var(--r);font-weight:700;font-size:var(--title);line-height:1;color:#fff;background:var(--good);pointer-events:none;animation:pop 1.3s both;font-variant-numeric:lining-nums}.pop.hurt{background:var(--danger)}
 .life.hit,.life.up{animation:up .4s}
-.counts{position:absolute;display:flex;align-items:center;gap:14px;height:28px;cursor:pointer}.counts::after{content:"";position:absolute;inset:-8px}.counts:empty{display:none}#top .counts{top:calc(100% + 10px);right:0}#low .counts{bottom:calc(100% + 10px);left:0}
-.counts span{display:none;align-items:center;gap:5px;font-weight:700;font-size:17px;line-height:1;font-variant-numeric:lining-nums tabular-nums}.told .counts span,.counts .gauge,.counts .few{display:flex}/* always there: what the deck gathers, and a deck that runs out */
-.plate:not(.told) .counts:not(:has(.gauge,.few)){visibility:hidden}
-.counts span::before{content:"";width:18px;height:18px;background:currentColor;-webkit-mask:var(--i-deck) center/contain no-repeat;mask:var(--i-deck) center/contain no-repeat}.counts .hand::before{-webkit-mask-image:var(--i-hand);mask-image:var(--i-hand)}.counts .grave::before{-webkit-mask-image:var(--i-grave);mask-image:var(--i-grave)}.counts .few{color:#ffaba2}
-.counts .gauge{position:relative;flex:none;width:36px;height:36px;filter:drop-shadow(0 1px 3px rgb(8 11 30/.5))}.counts .gauge::before{content:"";position:absolute;inset:0;width:auto;height:auto;margin:0;-webkit-mask:none;mask:none}
-/* the clock: what has passed of the twelve hours is gold, and the hand points to the hour */
-.gauge.clockwork{border-radius:50%;overflow:hidden}.gauge.clockwork::before{border-radius:50%;background:conic-gradient(#ffd873 calc(var(--n)*30deg),#e8ebf5b0 0);transition:background .2s}.gauge.clockwork::after{content:"";position:absolute;left:50%;top:15%;width:3px;height:35%;margin-left:-1.5px;border-radius:2px;background:#222a48;transform-origin:50% 100%;rotate:calc(var(--n)*30deg);transition:rotate .25s}
-/* the landings: three places, one filled for each */
-.counts .gauge.trooper{width:42px;height:16px}.gauge.trooper::before{background:linear-gradient(90deg,#ffd873 calc(var(--n)*33.34%),#ffffff52 0);-webkit-mask:repeating-linear-gradient(90deg,#000 0 28%,#0000 29% 33.33%);mask:repeating-linear-gradient(90deg,#000 0 28%,#0000 29% 33.33%)}
-.counts .grow{animation:up .4s}
 
 /* the menu: log, settings, the way out. The one button of the table: the end of the turn */
 #menu{position:absolute;left:calc(var(--gap) + var(--sl));top:calc(var(--gap) + var(--st));z-index:3;transition:opacity var(--quick),visibility var(--quick),scale var(--quick)}
@@ -301,7 +286,7 @@ body:not(.yours) #shelf .lit i{filter:grayscale(.85) brightness(.5);box-shadow:0
   .life{font-size:28px}.plate{gap:10px}#end{height:48px;min-width:112px;padding:0 18px}
   #hand{--room:calc(100vw - 326px - var(--sl) - var(--sr));--max:68px;--min:60px;left:calc(158px + var(--sl));right:calc(136px + var(--sr));padding:8px 10px calc(9px + var(--sb));min-height:calc(var(--max)*1.458 + 17px + var(--sb))}
   #info{left:calc(var(--gap) + var(--sl));top:calc(var(--gap) + var(--st));transform:none;width:176px;gap:6px}#info.tight #big+#say #title{display:block}
-  #big .card{--w:calc(min(164px,(100dvh - 124px)*.68) - var(--less,0px))}#say{gap:4px;padding:var(--s2) var(--s3)}#lore{font-size:var(--small);line-height:1.16}body:has(#info.open) #menu,body:has(#info.open) #low .counts{visibility:hidden}
+  #big .card{--w:calc(min(164px,(100dvh - 124px)*.68) - var(--less,0px))}#say{gap:4px;padding:var(--s2) var(--s3)}#lore{font-size:var(--small);line-height:1.16}body:has(#info.open) #menu{visibility:hidden}
   #start{--pad:28px;--col:264px}#logo{width:84px;top:calc(var(--gap) + 4px + var(--st))}#hero{bottom:calc(142px + var(--sb));gap:var(--s1)}#launch{gap:10px;bottom:calc(var(--s6) + var(--sb))}#play{min-height:50px;font-size:20px}#launch :is(#all,#friend){min-height:var(--touch);font-size:16px;padding:0}#rival{width:36px;height:36px;right:7px;bottom:61px}
   .ask #decks{grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px var(--s1)}.pick{padding:3px 0;gap:4px}.pick i{width:56px;height:56px}.pick.waits::after{top:38px}.pick.waits::before{top:44px}
 

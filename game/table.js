@@ -58,9 +58,10 @@ const spell = (kind, p) => spellOf(kind, names[p]), spellName = (kind, p) => (ki
 const spellFace = (kind, p) => spellCard(spell(kind, p), spellName(kind, p), names[p]);
 // Decks with few monsters whose great ones, forms or recipes, wait beside the deck: they show themselves with the greatest of these.
 const made = (n) => fused[n]?.filter((c) => c.role === 'form') ?? [], boss_ = (n) => made(n).at(-1) ?? (decks[n]?.at(-1).level < 5 ? fused[n]?.at(-1) : null) ?? decks[n]?.at(-1);
-// Decks that gather something show it beside the name plate: the hour on the clock, the landings that have been made. What is still to be shown does not count yet.
-const GAUGE = { Clockwork: (n) => `${n} o’clock, the bell strikes at twelve`, Trooper: (n, of) => `${n} of ${of} landings` }, counted = [0, 0];
-function gauge(p) { const say = GAUGE[names[p]]; if (!say) return []; if (!ahead.some((x) => x.e === 'count' && x.p === p)) counted[p] = d.side[p].count; const n = counted[p], e = el('span', `gauge ${names[p].toLowerCase()}`); e.style.setProperty('--n', n); e.setAttribute('role', 'img'); e.setAttribute('aria-label', say(n, STYLES[names[p]].n)); e.classList.toggle('soon', n >= (names[p] === 'Clockwork' ? 9 : (STYLES[names[p]].n ?? 3) - 1)); return [e]; }
+// What a deck gathers is shown by the thing its power has put on the table, never by the interface: the hour by the clock, the landings by the landing ground (props.js). Here in words, for whoever listens. What is still to be shown does not count yet.
+const TALLY = { Clockwork: (n) => `${n} o’clock, the bell strikes at twelve`, Trooper: (n, of) => `${n} of ${of} landings` }, counted = [0, 0];
+const hour = (p) => { const say = TALLY[names[p]]; if (!say || !d.is(p, names[p])) return ''; const { n: of } = STYLES[names[p]]; if (!ahead.some((x) => x.e === 'count' && x.p === p)) counted[p] = d.side[p].count; if (!fast) world.count(s(p), counted[p], of, counted[p] >= (names[p] === 'Clockwork' ? 9 : of - 1)); return say(counted[p], of); };
+const now_ = (p) => { const n = hour(p); return n ? ` ${n}.` : ''; };
 const face = (c, p) => (c.type === 'spell' ? spellFace(c.kind, p) : monsterCard(d.cards[c.slug]));
 const mine = () => d.player === ME && !busy && d.winner === null;
 
@@ -78,11 +79,11 @@ function unfold() {
 function widen(x) { const h = $('hand'); if (h.classList.contains('open')) return; const r = h.getBoundingClientRect(), k = +getComputedStyle(h).getPropertyValue('--k') || 0.5, c = r.left + r.width / 2, half = [...h.children].reduce((n, b) => n + b.offsetWidth + (parseFloat(getComputedStyle(b).marginLeft) || 0), 0) / 2, room = Math.max(0, innerWidth / 2 - half - 8); h.style.setProperty('--dx', `${Math.max(-room, Math.min(room, (x - c) * (1 - 1 / k))).toFixed(0)}px`); }
 function life(p, now = d.side[p].life, still = fast) { if (last_[s(p)] !== now) { if (last_[s(p)] !== null) swell(p); last_[s(p)] = now; } $('life' + s(p)).parentNode.classList.toggle('low', now <= 2000); $('life' + s(p)).textContent = pt(now); $('life' + s(p)).parentNode.style.setProperty('--k', Math.max(0, Math.min(1, now / RULES.life)).toFixed(3)); world.toll(s(p), now, RULES.life, still); }
 const dye = (e, deck) => { e.style.setProperty('--f', DECK[deck][0]); e.style.setProperty('--ft', DECK[deck][1]); }; // a deck's colour, and the letters on it
-// Name plate, picture of the deck's boss, and how many cards lie where.
+// Name plate, picture of the deck's boss, how many cards are left in the deck (the number stands on it) and in the rival's hand.
 function sign(p) {
   const q = d.side[p], f = $('face' + s(p)), boss = boss_(names[p]), deck = names[p];
   if (f.dataset.deck !== deck) { f.dataset.deck = deck; dye(f.parentNode, deck); f.replaceChildren(); if (boss?.card) f.append(portrait(boss, 2.2)); }
-  $(p === ME ? 'count0' : 'backs').replaceChildren(...[p !== ME && ['hand', q.hand.length, 'cards in hand'], ['deck', q.deck.length, 'cards left in the deck', q.deck.length < 5], ['grave', fallen(p).length, 'cards in the graveyard']].filter(Boolean).map(([k, n, say, few]) => { const e = el('span', few ? `${k} few` : k, n); e.setAttribute('role', 'img'); e.setAttribute('aria-label', `${n} ${say}`); return e; }), ...gauge(p));
+  const h = document.querySelector(`.heap[data-p="${s(p)}"]`), n = q.deck.length; h.firstChild.textContent = n || ''; h.classList.toggle('few', n < 5); h.setAttribute('role', 'img'); h.setAttribute('aria-label', `${n} cards left in ${p === ME ? 'your' : 'the rival’s'} deck`);
   if (p !== ME) { let f = $('fan1'); if (!f) { f = el('i'); f.id = 'fan1'; $('top').append(f); } f.style.setProperty('--n', q.hand.length); f.setAttribute('role', 'img'); f.setAttribute('aria-label', `${q.hand.length} cards in the rival’s hand`); }
 }
 // The rules are done with a move before its first picture. ahead: its events that are still to be shown; until then a zone looks as it was.
@@ -93,12 +94,10 @@ function stands(p, z) {
 }
 // The gear a racer is seen in: what is still to be shown does not count yet.
 const driven = (p, m, z) => (!m || m.hidden || !d.is(p, 'Racer') ? 0 : ahead.find((x) => x.e === 'gear' && x.p === p && x.z === z)?.was ?? d.gear(m));
-// What has grown together in one body, as small steps under its numbers: [how many, of how many]. The level of a Pixel monster, the parts of a machine, the tiers of a cake, the sharks in a belly.
+// What has grown together in one body: the level of a Pixel monster, the parts of a machine, the tiers of a cake, the sharks in a belly. It is seen at the monster itself (tokens.js, and the parts that hang on a machine); here in words, for whoever listens.
 const levelOf = (p, m, z) => ahead.find((x) => x.e === 'lives' && x.p === p && x.z === z)?.was ?? m.lv ?? 1;
-function steps(p, m, z) {
-  if (m.hidden) return null; const n = m.parts?.length ?? 0; if (d.is(p, 'Arcade')) return [levelOf(p, m, z), STYLES.Arcade.most, 'level'];
-  return n && names[p] === 'Tech' ? [Math.min(n + 1, STYLES.Tech.n), STYLES.Tech.n, 'parts'] : n && names[p] === 'Candy' ? [n, n, n > 1 ? 'tiers' : 'tier'] : m.belly?.length ? [m.belly.length, m.belly.length, 'swallowed'] : null;
-}
+const grownTo = (p, m, z) => { const n = m.parts?.length ?? 0; return m.hidden ? '' : d.is(p, 'Arcade') ? `level ${levelOf(p, m, z)} of ${STYLES.Arcade.most}` : n && names[p] === 'Tech' ? `${Math.min(n + 1, STYLES.Tech.n)} parts` : n && names[p] === 'Candy' ? `${n} ${n > 1 ? 'tiers' : 'tier'}` : m.belly?.length ? `${m.belly.length} swallowed` : ''; };
+const gain = (p, m, z) => (m.hidden ? undefined : d.is(p, 'Arcade') ? ['Pixel', levelOf(p, m, z) - 1] : names[p] === 'Candy' ? ['Candy', m.parts?.length ?? 0] : names[p] === 'Fish' ? ['Fish', m.belly?.length ?? 0] : d.is(p, 'Racer') ? ['Racer', driven(p, m, z)] : undefined);
 // Whoever the insects have wrapped stands in its zone and blocks it.
 const wrapped = (p, z) => { const slug = d.side[p].tomb?.[z]; return slug && !ahead.some((x) => x.p === p && x.z === z && ['wrap', 'destroy'].includes(x.e)) ? { id: `tomb ${p} ${z} ${slug}`, slug, pos: 'def', hidden: false, mummy: true } : null; };
 // Who is aimed at, as far as it has been shown: until its shot has been seen.
@@ -111,15 +110,15 @@ function bed(p, z, c) {
   for (const x of ahead) if (x.p === p) { if (x.e === 'rise' && x.back === z) return { type: 'monster', slug: x.slug, id: x.id, up: true, seed: 1 }; if (x.z === z && x.e === 'seed') return null; if (x.z === z && x.e === 'grown') return { ...c, seed: x.n + 1 }; }
   return c;
 }
-const seenSide = (p) => ({ ...d.side[p], sky: flying(p), aims: aimed_(p), knots: d.side[p].field.flatMap((_, z) => { const m = stands(p, z), x = stands(1 - p, 4 - z); return m && x && !x.hidden && d.has(m, 'face') ? [z] : []; }), ready: p === ME && (fusions().length > 0 || d.side[p].extra.some((c) => tool(c))), extra: waiting(p), pairs: p === ME ? couples().zones : [], ground: ahead.some((x) => x.e === 'land' && x.kind === 'field' && x.p === p) ? null : ahead.some((x) => x.ground && x.p === p) ? { type: 'spell', kind: 'field' } : d.side[p].ground, grave: fallen(p), field: d.side[p].field.map((_, z) => { const m = stands(p, z), drive = driven(p, m, z); return drive ? { ...m, drive } : m ?? wrapped(p, z); }), back: d.side[p].back.map((c_, z) => { const c = bed(p, z, c_); return c ?? (ahead.some((x) => x.p === p && (x.e === 'snare' ? x.z : x.e === 'spell' ? x.from : -1) === z) ? { type: 'spell' } : null); }) });
+const seenSide = (p) => ({ ...d.side[p], sky: flying(p), aims: aimed_(p), knots: d.side[p].field.flatMap((_, z) => { const m = stands(p, z), x = stands(1 - p, 4 - z); return m && x && !x.hidden && d.has(m, 'face') ? [z] : []; }), ready: p === ME && (fusions().length > 0 || d.side[p].extra.some((c) => tool(c))), extra: waiting(p), pairs: p === ME ? couples().zones : [], ground: ahead.some((x) => x.e === 'land' && x.kind === 'field' && x.p === p) ? null : ahead.some((x) => x.ground && x.p === p) ? { type: 'spell', kind: 'field' } : d.side[p].ground, grave: fallen(p), field: d.side[p].field.map((_, z) => { const m = stands(p, z); return m ? { ...m, drive: driven(p, m, z), gain: gain(p, m, z) } : wrapped(p, z); }), back: d.side[p].back.map((c_, z) => { const c = bed(p, z, c_); return c ?? (ahead.some((x) => x.p === p && (x.e === 'snare' ? x.z : x.e === 'spell' ? x.from : -1) === z) ? { type: 'spell' } : null); }) });
 function draw() {
   for (const p of [0, 1]) if (!ahead.some((x) => x.e === 'life' && x.p === p)) life(p, undefined, true); // without a blow the marks are simply there
   $('who1').textContent = titleOf(names[1 - ME]); $('who0').textContent = titleOf(names[ME]); $('top').setAttribute('aria-label', pal ? 'Friend' : 'Rival'); $('low').setAttribute('aria-label', 'You');
   sign(0); sign(1);
   row(0); row(1); hand(); shelf();
-  for (const b of document.querySelectorAll('.yard')) { const p = +b.dataset.p ? 1 - ME : ME, n = fallen(p).length; b.classList.toggle('full', n > 0); b.firstChild.textContent = n; b.setAttribute('aria-label', `${p === ME ? 'Your' : 'The rival’s'} graveyard, ${n} cards`); }
+  for (const b of document.querySelectorAll('.yard')) { const p = +b.dataset.p ? 1 - ME : ME, n = fallen(p).length; b.classList.toggle('full', n > 0); b.firstChild.textContent = n || ''; b.setAttribute('aria-label', `${p === ME ? 'Your' : 'The rival’s'} graveyard, ${n} cards`); }
   for (const b of document.querySelectorAll('.beside')) { const p = +b.dataset.p ? 1 - ME : ME, c = b.dataset.k === 'extra' ? waiting(p)[0] : d.side[p].ground; b.hidden = !c; if (!c) continue; const ready = p === ME && !!c.slug && fusions().some((x) => x.id === c.id); b.setAttribute('aria-label', `${p === ME ? 'Your' : 'The rival’s'} ${c.slug ? `fused monster, ${d.cards[c.slug].name}${ready ? ', ready' : ''}` : `ground, ${spellName(c.kind, p)}`}`); b.classList.toggle('aim', p !== ME && b.dataset.k === 'ground' && goals().back.includes(5)); }
-  if (!fast) world.sync({ side: [seenSide(ME), seenSide(1 - ME)], colors: [DECK[names[ME]][0], DECK[names[1 - ME]][0]], crests: [emblemOf(names[ME]), emblemOf(names[1 - ME])], decks: [names[ME], names[1 - ME]], cards: d.cards, face: (kind, p) => { const q = p ? 1 - ME : ME; return { ...spell(kind, q), kind, name: spellName(kind, q), deck: names[q] }; } });
+  if (!fast) hour(0), hour(1), world.sync({ side: [seenSide(ME), seenSide(1 - ME)], colors: [DECK[names[ME]][0], DECK[names[1 - ME]][0]], crests: [emblemOf(names[ME]), emblemOf(names[1 - ME])], decks: [names[ME], names[1 - ME]], cards: d.cards, face: (kind, p) => { const q = p ? 1 - ME : ME; return { ...spell(kind, q), kind, name: spellName(kind, q), deck: names[q] }; } });
   $('end').disabled = !mine(); document.body.classList.toggle('yours', d.player === ME); document.body.classList.toggle('done', mine() && !moves());
   tell(); settle(); repile(); refetch(); beckon();
 }
@@ -132,7 +131,7 @@ function settle() {
   for (const p of [0, 1]) for (const b of $('b' + p).children) if (b.dataset.back) { const [x, y, w, h] = world.rect(p, +b.dataset.back, true); b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; b.style.width = `${w.toFixed(1)}px`; b.style.height = `${h.toFixed(1)}px`; }
   const fight = world.mode !== 'board'; world.open(!fight && !!$('f0').querySelector('.land')); for (const p of [0, 1]) [...$('f' + p).children].forEach((b, z) => world.mark(p, z, circle(b)));
   document.body.classList.toggle('fight', fight); document.body.classList.toggle('between', world.waiting);
-  for (const b of document.querySelectorAll('.yard,.beside')) { const [x, y, w, h] = world.rect(+b.dataset.p, b.dataset.k ?? 'grave'); b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; b.style.width = `${w.toFixed(1)}px`; b.style.height = `${h.toFixed(1)}px`; }
+  for (const b of document.querySelectorAll('.yard,.beside,.heap')) { const [x, y, w, h] = world.rect(+b.dataset.p, b.dataset.k ?? 'grave'); b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; b.style.width = `${w.toFixed(1)}px`; b.style.height = `${h.toFixed(1)}px`; }
   if (fight) return; const dark = world.veil; $('mat').style.opacity = dark > 0.02 ? (1 - dark).toFixed(2) : '';
   for (const p of [0, 1]) [...$('f' + p).children].forEach((b, z) => { b.classList.toggle('faint', world.faint(p, z)); const [x, y, w, h] = world.rect(p, z); b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; b.style.width = `${w.toFixed(1)}px`; b.style.height = `${h.toFixed(1)}px`; if (p && b.dataset.z) { const top = world.head(0, 4 - z)?.[1] ?? 1e4; b.style.setProperty('--up', `${Math.max(0, Math.min(26, y + h + 12 - top)).toFixed(0)}px`); } }); // the rival's numbers make way for the head of whoever stands before them
   seat_(); place();
@@ -146,12 +145,10 @@ const circle = (b) => { const c = b.classList, on = b.getAttribute('aria-pressed
 function zone(p, z) {
   const m = stands(p, z);
   if (!m) return p === ME ? landing(z) : el('div');
-  const b = el('button'), c = d.cards[m.slug], known = p === ME || !m.hidden, yet = m.hidden ? 0 : ahead.reduce((n, x) => n + (x.e === 'boost' && x.p === p && (x.z === undefined || x.z === z) ? x.by : ['gear', 'lives'].includes(x.e) && x.p === p && x.z === z ? (x.n - x.was) * d.n(p) : 0), 0), gear = driven(p, m, z), grown = known && steps(p, m, z); // what is still to be shown does not count yet
+  const b = el('button'), c = d.cards[m.slug], known = p === ME || !m.hidden, yet = m.hidden ? 0 : ahead.reduce((n, x) => n + (x.e === 'boost' && x.p === p && (x.z === undefined || x.z === z) ? x.by : ['gear', 'lives'].includes(x.e) && x.p === p && x.z === z ? (x.n - x.was) * d.n(p) : 0), 0), gear = driven(p, m, z), grown = known && grownTo(p, m, z); // what is still to be shown does not count yet
   b.dataset.z = z;
   if (known) { const n = el('span', `nums ${m.pos}`), a = Math.max(0, (d.player === p && m.pos === 'atk' && !m.hidden ? d.strike(p, m) : d.atk(p, m)) - yet), f = d.def(p, m); /* on its own turn: what it strikes with */ n.append(el('em', a > c.atk ? 'up' : a < c.atk ? 'down' : '', pt(a)), el('em', f > c.defense ? 'up' : f < c.defense ? 'down' : '', pt(f))); b.append(n); if (m.hidden) b.classList.add('veiled'); }
-  if (gear && known) { const i = el('i', 'gears'); i.style.setProperty('--k', gear); b.lastChild.append(i); } // three notches: the gear it drives in
-  if (grown) { const i = el('i', 'steps'); i.style.setProperty('--k', grown[0]); i.style.setProperty('--of', grown[1]); b.lastChild.append(i); }
-  b.setAttribute('aria-label', `${p === ME ? 'Your' : 'Rival'} ${known ? `${c.name}, ATK ${pt(d.atk(p, m))}, DEF ${pt(d.def(p, m))}` : 'face-down monster'}, ${m.pos === 'atk' ? 'attack' : 'defence'} position${gear ? `, gear ${gear} of 3` : ''}${grown ? (grown[2] === 'level' ? `, level ${grown[0]} of ${grown[1]}` : `, ${grown[0]} ${grown[2]}`) : ''}`);
+  b.setAttribute('aria-label', `${p === ME ? 'Your' : 'Rival'} ${known ? `${c.name}, ATK ${pt(d.atk(p, m))}, DEF ${pt(d.def(p, m))}` : 'face-down monster'}, ${m.pos === 'atk' ? 'attack' : 'defence'} position${gear ? `, gear ${gear} of 3` : ''}${grown ? `, ${grown}` : ''}`);
   if (chance && touched(p, z)) b.classList.add('aim'); // who strikes, and whom
   if ((d.side[p].hushed || (m.pos === 'atk' && d.faced(p, z))) && known) { b.classList.add('bound'); b.setAttribute('aria-label', `${b.getAttribute('aria-label')}, cannot attack this turn`); }
   if (mine()) {
@@ -191,7 +188,7 @@ const call = () => { for (const b of $('f1').children) if (b.classList.contains(
 const open_ = () => mine() && pick?.z !== undefined && !pick.mode && d.canAttack(pick.z) && d.direct(pick.z), tall = matchMedia('(orientation:portrait)');
 const below = () => tall.matches && goals().back.includes(5); // upright there is no room for the ground's card: the plate stands for it
 const target = () => $('top').classList.toggle('aim', open_() || below());
-$('top').onclick = (e) => { if (!d || e.target.closest('.counts')) return; if (open_()) attack(pick.z, null); else if (below()) aimed(5); else see({ p: 1 - ME, deck: true }); }; // the counts below it only open the graveyard
+$('top').onclick = (e) => { if (!d) return; if (open_()) attack(pick.z, null); else if (below()) aimed(5); else see({ p: 1 - ME, deck: true }); };
 // The cards in the hand keep their elements, so that a finger that holds one never loses it.
 const held = new Map();
 function hand() {
@@ -296,8 +293,8 @@ function tell() {
       }
     }
   } else if (look) {
-    if (look.card) { const c = look.card; big = face(c, look.p); if (c.type === 'spell') { const x = spell(c.kind, look.p); text = x.text; if (c.kind === 'way' && c.up) pulls(); } else text = own(c.slug); }
-    else if (look.deck) { big = spellFace('way', look.p); text = rule(look.p); if (!d.on(look.p)) hint = 'Works once this card is on the table.'; else pulls(); }
+    if (look.card) { const c = look.card; big = face(c, look.p); if (c.type === 'spell') { const x = spell(c.kind, look.p); text = x.text; if (c.kind === 'way' && c.up) { text += now_(look.p); pulls(); } } else text = own(c.slug); }
+    else if (look.deck) { big = spellFace('way', look.p); text = rule(look.p); if (!d.on(look.p)) hint = 'Works once this card is on the table.'; else { text += now_(look.p); pulls(); } }
     else if (d.side[look.p].field[look.z]) { [big, text] = body(look.p, d.side[look.p].field[look.z]); if (mine() && look.p !== ME && d.canPull(look.z)) { const t = look.z; add(...PULL[names[ME]], () => act({ a: 'pull', t })); } }
     else look = null;
   }
@@ -308,7 +305,7 @@ function tell() {
   if (at && card_ && !ofHand && !(pick?.mode && !chance)) { const b = el('button', 'mini'), c = card_.cloneNode(true); b.append(c); b.setAttribute('aria-label', 'Read the card'); b.onclick = () => enlarge(card_); strip.push(b); }
   if (at && wordy) { const say = !big?.dataset.slug || EFFECTS[big.dataset.slug] || chance, b = el('button', 'word', say ? text : ''); if (named) b.prepend(el('b', '', named)); b.onclick = () => card_ ? enlarge(card_) : see(null); strip.push(b); } else if (at && !big && text && look?.deck) strip.push(el('p', 'word', text));
   $('acts').classList.toggle('talks', strip.some((x) => x.className === 'word')); $('acts').replaceChildren(...strip, ...acts); body_.toggle('strip', !!at);
-  $('say').dataset.of = look && look.p !== ME && !chance ? (pal ? 'Friend\u2019s card' : 'Rival\u2019s card') : ''; $('info').classList.toggle('theirs', !!$('say').dataset.of); for (const [id, p] of [['low', ME], ['top', 1 - ME]]) $(id).classList.toggle('told', !!look?.deck && look.p === p); /* how many cards he has: told when he is asked */ $('info').classList.toggle('open', on && !body_.contains('strip') && !(pick?.mode === 'aim' && tall.matches)); document.body.classList.toggle('picked', !!pick?.card); document.body.classList.toggle('chosen', pick?.z !== undefined); unfold(); room4();
+  $('say').dataset.of = look && look.p !== ME && !chance ? (pal ? 'Friend\u2019s card' : 'Rival\u2019s card') : ''; $('info').classList.toggle('theirs', !!$('say').dataset.of); for (const [id, p] of [['low', ME], ['top', 1 - ME]]) { const on = !!look?.deck && look.p === p; $(id).classList.toggle('told', on); for (const b of document.querySelectorAll(`:is(.yard,.heap)[data-p="${s(p)}"]`)) b.classList.toggle('told', on); } /* how many cards he has: told when he is asked */ $('info').classList.toggle('open', on && !body_.contains('strip') && !(pick?.mode === 'aim' && tall.matches)); document.body.classList.toggle('picked', !!pick?.card); document.body.classList.toggle('chosen', pick?.z !== undefined); unfold(); room4();
 }
 // On a phone on its side the card gives way to a long sentence, so that your own life stays in sight.
 const flat = matchMedia('(max-height:560px) and (orientation:landscape)');
@@ -363,11 +360,10 @@ for (const b of document.querySelectorAll('.beside')) b.onclick = () => { // the
   if (!d) return; const p = +b.dataset.p ? 1 - ME : ME, c = b.dataset.k === 'extra' ? waiting(p)[fusions().length && p === ME ? 0 : (turned[p] = (turned[p] + 1) % (d.side[p].extra.length || 1))] : d.side[p].ground; if (!c || (p === ME && join(c))) return; if (b.classList.contains('aim')) return aimed(5);
   if (p === ME && c.slug && fusions().some((x) => x.id === c.id) && mine()) { look = null; pick = pick?.id === c.id ? null : { id: c.id, card: c }; draw(); } else see({ p, card: c });
 };
-$('low').onclick = (e) => { if (d && !e.target.closest('.counts')) see({ p: ME, deck: true }); };
-for (const [id, p] of [['count0', 0], ['backs', 1]]) $(id).onclick = () => { if (d) pile(p ? 1 - ME : ME); };
+$('low').onclick = (e) => { if (d) see({ p: ME, deck: true }); };
 function backs(p) { // set cards: yours can be looked at, the rival's only when they lie open
   const hits = p === ME ? [] : goals().back;
-  return d.side[p].back.map((c, z) => { if (!c || (p !== ME && !c.up && !hits.includes(z))) return el('div'); const b = el('button', 'set'); b.dataset.back = z; b.setAttribute('aria-label', `${p === ME ? 'Your' : 'The rival’s'} card, ${p !== ME && !c.up ? 'set' : c.slug ? `${d.cards[c.slug].name}, a seed, ${c.seed} more ${c.seed === 1 ? 'turn' : 'turns'}` : spellName(c.kind, p)}`);
+  return d.side[p].back.map((c, z) => { if (!c || (p !== ME && !c.up && !hits.includes(z))) return el('div'); const b = el('button', 'set'); b.dataset.back = z; b.setAttribute('aria-label', `${p === ME ? 'Your' : 'The rival’s'} card, ${p !== ME && !c.up ? 'set' : c.slug ? `${d.cards[c.slug].name}, a seed, ${c.seed} more ${c.seed === 1 ? 'turn' : 'turns'}` : spellName(c.kind, p)}${c.up && c.kind === 'way' && hour(p) ? `, ${hour(p)}` : ''}`);
     if (hits.includes(z)) { b.classList.add('aim'); b.onclick = () => aimed(z); return b; }
     if (p === ME && chance?.may.includes(z)) { b.classList.add('aim'); b.setAttribute('aria-pressed', chance.i === z); b.onclick = () => { chance.i = z; chance.pay = false; look = null; draw(); }; return b; }
     const use = p === ME && mine() && !c.up && !spell(c.kind, p).trap; if (use) b.setAttribute('aria-pressed', pick?.id === c.id); // played from the table like from the hand
@@ -564,7 +560,7 @@ async function play(events) {
     if (e.e === 'coin') await banner(el('span', 'style', e.heads ? 'Heads' : 'Tails'), 700);
     if (e.e === 'boost') { draw(); for (const b of $('f' + s(e.p)).children) if (b.dataset.z && (e.z === undefined || +b.dataset.z === e.z)) b.classList.add(e.by < 0 ? 'shrink' : 'grow'); await wait(420); }
     if (e.e === 'feud') { if (!fast) world.power(s(e.p), e.z); voice(e.p, 'swing'); await wait(260); voice(e.p, 'hit_heavy'); for (const b of $('f' + s(e.p)).children) if (+b.dataset.z === e.target) b.classList.add('shrink'); await wait(380); } // one of its own strikes it
-    if (e.e === 'count') { counted[e.p] = e.now; sign(e.p); if (!e.out) $(e.p === ME ? 'count0' : 'backs').querySelector('.gauge')?.classList.add('grow'); await wait(e.out ? 60 : 300); }
+    if (e.e === 'count') { const more = e.now > counted[e.p]; counted[e.p] = e.now; hour(e.p); if (!fast && !e.out && more && !(rest[0]?.e === 'style' && rest[0].p === e.p)) world.relic(e.p); await wait(e.out ? 60 : fast ? 300 : ['bell', 'guns'].includes(events.slice(i + 1).find((x) => ['bell', 'guns', 'count'].includes(x.e))?.e) ? 700 : 450); } // its thing on the table says it; before the great moment one sees that all of it is lit
     if (e.e === 'bell' || e.e === 'guns') { sound.play(e.e === 'bell' ? 'seal_1' : 'fire', e.e === 'bell' ? { gain: 1, rate: 0.55 } : { gain: 0.9 }); if (fast) await wait(500); else await on(world.cast(e.e, s(1 - e.p))); } // the great moment of the clock, and of those who have held out
     if (e.e === 'wrap') { draw(); await wait(fast ? 200 : 700); }
     if (e.e === 'hush' && e.p === ME) ban = events.slice(0, i).findLast((x) => x.e === 'spell' && x.p !== ME && x.kind); if (ban && e.e === 'hush' && e.p === ME) ban = { type: 'spell', kind: ban.kind };
@@ -572,14 +568,14 @@ async function play(events) {
     if (e.ground) { const q = names[d.side[1 - e.p].ground ? 1 - e.p : ME]; if (arena !== q) { sound.music(q); await on(there(q)); } } // the duel moves to the ground that is left
     if (e.e === 'battle') { await on(battle(e, rest)); for (const x of rest) if (x.e === 'destroy' && x.why === 'battle') was[x.p][x.z] = null; } // they fell with the blow
     if (e.tide && !fast && !e.swum) { const l = events.filter((x) => x.tide); for (const x of l) x.swum = true; await on(Promise.all(l.map((x, i) => world.dive(s(x.p), x.z, d.cards[x.slug], i * 0.22)))); }
-    if (e.e === 'lives') { draw(); spot(e.p, e.z)?.classList.add('tick'); await wait(300); }
+    if (e.e === 'lives') { draw(); spot(e.p, e.z)?.classList.add(e.up ? 'grow' : 'shrink'); await wait(fast ? 300 : 460); }
     if (e.e === 'seed' || e.e === 'grown') { draw(); await wait(rest[0]?.e === e.e ? 120 : e.e === 'seed' ? 420 : 260); }
     if (e.e === 'dock' || e.e === 'shed') { draw(); spot(e.p, e.z)?.classList.add(e.e === 'dock' ? 'grow' : 'shrink'); await wait(e.e === 'dock' && !fast ? 1050 : 380); }
     if (e.e === 'soar') { if (!fast) await on(world.soar(s(e.p), e.z)); draw(); await wait(80); }
     if (e.e === 'alight') { draw(); await wait(fast ? 200 : 950); }
     if (e.e === 'aim') { draw(); await wait(450); }
     if (e.e === 'shot') { if (!fast) await on(world.shoot(s(e.p), e.z, s(1 - e.p), e.t)); }
-    if (e.e === 'gear') { draw(); spot(e.p, e.z)?.classList.add('tick'); await wait(rest[0]?.e === 'gear' ? 60 : 300); }
+    if (e.e === 'gear') { draw(); spot(e.p, e.z)?.classList.add(e.n > e.was ? 'grow' : 'shrink'); await wait(rest[0]?.e === 'gear' ? 60 : 300); }
     if (e.e === 'destroy') { draw(); await wait(e.tide ? 40 : { battle: 120, tribute: 250 }[e.why] ?? (rest[0]?.e === 'rise' ? 250 : rest[0]?.e === 'destroy' ? 160 : 600)); } // several in a row fall together
     if (e.e === 'life') {
       const why = !e.told && e.src && (e.src.slug ?? e.src.kind); if (why && why !== cause && !fast) { cause = why; const { p, slug, kind } = e.src; if (told(`life ${why}`, p)) { card(slim(p, slug ? d.cards[slug].name : spellName(kind, p)), 900); await wait(200); } else await banner(slug ? monsterCard(d.cards[slug]) : spellFace(kind, p), 850); } // which card costs or brings it
@@ -1002,11 +998,11 @@ function place() {
   const blow = chance?.when === 'attack' && $('f1').children[chance.z]; $('arrows').classList.toggle('on', !!(pull || blow));
   if (blow) arrow(mid(blow).slice(0, 2), mid(chance.t === null ? $('life0') : $('f0').children[chance.t]));
   document.body.classList.toggle('asked', !!chance); // the answer lies under the thumb, where the turn is ended otherwise
-  if (['away', 'make'].includes(pick?.mode) && mine()) { e.style.transform = `translate(${Math.round(mid($('hand'))[0])}px,${Math.round((upright_.matches ? (pick.mode === 'make' ? $('shelf') : document.querySelector('#low .counts')) : $('hand')).getBoundingClientRect().top - e.offsetHeight - 8)}px)`; return; }
+  if (['away', 'make'].includes(pick?.mode) && mine()) { e.style.transform = `translate(${Math.round(mid($('hand'))[0])}px,${Math.round((upright_.matches ? (pick.mode === 'make' ? $('shelf') : $('low')) : $('hand')).getBoundingClientRect().top - e.offsetHeight - 8)}px)`; return; }
   if (!a || document.body.classList.contains('fight')) return;
   const [x, y, r] = mid(a.closest('#hand') ? a.firstChild : a), card_ = !!a.closest('#hand,#b0,#low,#f1,#b1'), W = innerWidth, w = e.offsetWidth / 2 + 8;
   if (a.closest('#hand') && !pick?.mode && !upright_.matches) { const right = x < W / 2, half = r.width / 2 + 8 + e.offsetWidth / 2, low = innerHeight - (parseFloat(getComputedStyle($('hand')).getPropertyValue('--stay')) || 60); e.classList.toggle('right', right); let X = right ? x + half : x - half, Y = low - 8 - e.offsetHeight; const q = $('life0').getBoundingClientRect(); if (X - e.offsetWidth / 2 < q.right + 6 && X + e.offsetWidth / 2 > q.left - 6 && Y < q.bottom + 6 && Y + e.offsetHeight > q.top - 6) Y = q.top - 10 - e.offsetHeight; X = Math.max(e.offsetWidth / 2 + 8, Math.min(W - e.offsetWidth / 2 - 8, X)); e.style.transform = `translate(${Math.round(X)}px,${Math.round(Math.max(8, Y))}px)`; return; } e.classList.remove('right');
-  if (e.childElementCount) e.style.transform = `translate(${Math.round(Math.max(w, Math.min(W - w, x)))}px,${Math.round(Math.max(8, chance && !look && chance.may.length < 2 && !upright_.matches ? innerHeight - e.offsetHeight - 30 : card_ ? r.top - (look?.deck ? 42 : 8) - e.offsetHeight : look?.deck ? r.bottom + 54 : Math.min(r.bottom + 14, innerHeight - e.offsetHeight - 8)))}px)`;
+  if (e.childElementCount) e.style.transform = `translate(${Math.round(Math.max(w, Math.min(W - w, x)))}px,${Math.round(Math.max(8, chance && !look && chance.may.length < 2 && !upright_.matches ? innerHeight - e.offsetHeight - 30 : card_ ? r.top - 8 - e.offsetHeight : look?.deck ? r.bottom + (tall.matches ? 12 : 28) : Math.min(r.bottom + 14, innerHeight - e.offsetHeight - 8)))}px)`;
   if (pull) arrow([x, y], drag.hit ? mid(drag.hit.id === 'top' ? $('face1') : drag.hit) : drag.at);
 }
 // Cards and attackers can be dragged: a card onto the table, an attacker onto its target.

@@ -45,7 +45,7 @@ await p.evaluate(async () => {
   await w.go(1, 0.05);
   w.draw();
 });
-await p.screenshot({ path: `build/look/resume_${w}.png` }); { const x = await p.evaluate(() => [document.querySelector('.gauge.clockwork')?.style.getPropertyValue('--n'), game.world.field[1][4]?.id, game.d.side[1].tomb.filter(Boolean).length].join(' ')); if (!/^7 tomb \S.* 1$/.test(x)) errs.push(`after the reload: ${x}`); }
+await p.screenshot({ path: `build/look/resume_${w}.png` }); { const x = await p.evaluate(() => [game.world.relics.find((r) => r?.deck === 'Clockwork')?.lit, game.world.field[1][4]?.id, game.d.side[1].tomb.filter(Boolean).length].join(' ')); if (!/^7 tomb \S.* 1$/.test(x)) errs.push(`after the reload: ${x}`); }
 console.log(errs.join('\n') || 'ok');
 await b.close();
 s.close();

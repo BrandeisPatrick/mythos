@@ -25,6 +25,7 @@ The owner: **"Some spells can have models on the field too."** A card that stays
 - Best of all are relics that ARE something: a ghost pupil climbing out of its grave, a shark leaping out of its wave. A small scene in one outline, no tool lying about.
 - From the steep camera a flat thing vanishes. Give it height and one clear light against a dark floor.
 - Parts below y = 0 are hidden by the floor, use that: rising and sinking look wonderful.
+- **A relic that counts carries the count itself** (`relic_trooper`, `relic_clockwork`), nothing in the interface does: one light for each step on a bone of its own, `tick1` to `tickN` (`blender/props/ticks.py`; `tick1b` for a second piece that goes with the first), dark sockets under them, so that one sees how many are missing. The game lights the first n and turns a bone called `hand` (`game/props.js`, `count`); no clip may move them. These two relics have more than 12 bones for it.
 - A deed may be big and brave: the ring of fangs 5.5 wide, the bell with its rings of tone, the mirror that opens like wings.
 
 ## Round two

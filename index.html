@@ -47,9 +47,9 @@ html{background:#141a30}#load{position:fixed;inset:0;z-index:100;display:grid;gr
 <main id="table" inert>
   <h1 class="off">Mythos duel</h1>
   <canvas id="view" aria-hidden="true"></canvas>
-  <div id="mat"><button class="yard" data-p="1"><span>0</span></button><button class="yard" data-p="0"><span>0</span></button><div id="b1"></div><div id="f1"></div><div id="f0"></div><div id="b0"></div><button class="beside" data-p="1" data-k="extra" hidden></button><button class="beside" data-p="0" data-k="extra" hidden></button><button class="beside" data-p="1" data-k="ground" hidden></button><button class="beside" data-p="0" data-k="ground" hidden></button></div>
-  <section class="plate pane" id="top"><i class="face" id="face1"></i><b id="who1" class="off">Rival</b><span class="life" id="life1">8000</span><div class="counts" id="backs"></div></section>
-  <section class="plate pane" id="low"><i class="face" id="face0"></i><b id="who0" class="off">You</b><span class="life" id="life0">8000</span><div class="counts" id="count0"></div></section>
+  <div id="mat"><button class="yard" data-p="1"><span>0</span></button><button class="yard" data-p="0"><span>0</span></button><i class="heap" data-p="1" data-k="deck"><span></span></i><i class="heap" data-p="0" data-k="deck"><span></span></i><div id="b1"></div><div id="f1"></div><div id="f0"></div><div id="b0"></div><button class="beside" data-p="1" data-k="extra" hidden></button><button class="beside" data-p="0" data-k="extra" hidden></button><button class="beside" data-p="1" data-k="ground" hidden></button><button class="beside" data-p="0" data-k="ground" hidden></button></div>
+  <section class="plate pane" id="top"><i class="face" id="face1"></i><b id="who1" class="off">Rival</b><span class="life" id="life1">8000</span></section>
+  <section class="plate pane" id="low"><i class="face" id="face0"></i><b id="who0" class="off">You</b><span class="life" id="life0">8000</span></section>
   <svg id="arrows" aria-hidden="true"><path/><path/></svg>
   <aside id="info"><div id="big"></div><div id="say" class="pane"><b id="title"></b><p id="lore"></p><p id="hint" class="off" role="status"></p></div></aside>
   <button id="menu" class="gear pane" aria-label="Menu" title="Menu"></button>
