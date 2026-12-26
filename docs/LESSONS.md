@@ -220,3 +220,6 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - Try every way through a small duel instead of thinking of wrong turns: it found a deck that runs empty and an ingredient that already lay in the graveyard. Somebody who presses anything is a test too: 1120 of 5000 lost in the first version.
 - Before writing a sentence, look whether a number, a dark card, a white button or a sign can say it. Of about eight sentences two were left.
 - Say of every proof what it ran on: four decks on the real rules, nineteen on a stand-in, and no person yet.
+
+## Saved duels
+- A rule that repairs old saved duels must leave a duel of today as it is. Test it for every deck: when stacks came without a card of their own, a reload gave them one that does not exist.

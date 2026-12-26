@@ -206,7 +206,7 @@ export const outdated = (o) => !!STYLES[LIKE[o.style] ?? o.style]?.ace && [...o.
 // A duel that was saved before its deck had a card to call with gets one, and whoever no longer waits beside the deck goes into it.
 export function renew(d) {
   for (const s of d.side) {
-    if (STYLES[s.style]?.call && ![...s.deck, ...s.hand, ...s.grave].some((c) => c.kind === 'make')) s.hand.push({ type: 'spell', kind: 'make', id: ++d.ids });
+    if (STYLES[s.style]?.make && ![...s.deck, ...s.hand, ...s.grave].some((c) => c.kind === 'make')) s.hand.push({ type: 'spell', kind: 'make', id: ++d.ids });
     s.deck.push(...s.extra.filter((c) => !d.info(c).extra && !(LOOPS[c.slug] > 1)).map(({ extra, ...c }) => c)); s.extra = s.extra.filter((c) => d.info(c).extra || LOOPS[c.slug] > 1);
   }
 }
