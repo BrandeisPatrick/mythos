@@ -110,6 +110,8 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - Never film or test a folder that is being edited → use a separate worktree.
 - Snapshots miss a 1.3 s clip → `world.stop()`, then `go()` and `draw()`.
 - "Browser has been closed" is mostly your own time limit → long tests in the background, low graphics, at most two heavy jobs.
+- A new button that a robot does not know lets it turn in circles ("side null won") → `grep "hand.at(-1)" tools/*.mjs` finds the robots: play, pair, trial, live.
+- Waiting only until something was possible made the computer call at once and small → it compares with what one more card would bring, and calls early only when it wins something now.
 - An empty or old log read as green → release only after `tools/chain.sh` says GREEN, then compare the live files with the tested commit.
 - A robot that fails after a rule change gets a new expectation, as strict as before; never loosen the gate.
 
