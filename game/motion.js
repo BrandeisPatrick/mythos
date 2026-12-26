@@ -1,12 +1,12 @@
 // Weight and life for every monster, laid over its clips: nothing in the files changes. world.js calls rig() once per file, move() once per monster, and then
 // for every picture before(dt), its mixer, after(dt). Per monster it does four things:
-//   time    the attack gathers slowly, strikes fast and stands a moment at the blow; the blow itself falls exactly when it did before
+//   time    the attack gathers slowly, strikes fast and swings through after the blow; what is shot is a quarter of a second in the air; the blow itself falls exactly when it did before
 //   body    hips lead, chest and head follow a little later; it leans against its own movement and gives way to a blow; it breathes, shifts its weight and looks about
 //   feet    whatever the body does, legs that carry it are bent anew so that the feet stay where the clip puts them (two bones and a foot)
 //   loose   tails, wing tips, ears, hair, cloth and tentacles are springs in the world: they stay behind, swing past and settle
 // Springs are solved exactly for any step, so 30 and 60 pictures a second look alike. No memory is asked for while it runs.
 import * as THREE from 'three';
-import { hovers } from './acts.js';
+import { hovers, grabs, leaves } from './acts.js';
 
 // ---- which bone is what, by its name. Sides (L, R) and what belongs to an effect (fx) are cut off before.
 // Loose: [name, swings a second, damping (1 = no swinging), furthest turn, share of a breeze], the first that fits.
@@ -100,13 +100,13 @@ export function rig(gltf, card, body) {
 }
 
 // ---- time: which moment of a clip is shown at which moment. Every clip is a chain of even pushes, as fast at its end as at its start; so the wind-up is stretched
-// and runs out into a hold, the strike is drawn together and is fastest when it lands, and after the blow it stays a moment before it lets go. 0, the blow and the end stay.
+// and runs out into a hold, the strike is drawn together and is fastest when it lands, and after the blow it runs on and slows down towards the end (who holds on to his enemy stays a moment). 0, the blow and the end stay.
 function curves(gltf, card) {
   const clip = gltf.animations.find((c) => c.name === 'attack'), H = card.clips?.attack?.hit; if (!clip || !H || H >= clip.duration) return {};
   const step = 1 / 30, n = Math.ceil(H / step) + 1, fast = new Float32Array(n + 1); // how fast the body turns in itself, thirty times a second
   for (const t of clip.tracks) { if (/^fx/.test(t.name) || t.getValueSize() !== 4) continue; const f = t.createInterpolant(); let a = null; for (let i = 0; i <= n; i++) { const r = f.evaluate(Math.min(i * step, clip.duration)); if (a) fast[i] += Math.sqrt(Math.max(0, 1 - Math.abs(a[0] * r[0] + a[1] * r[1] + a[2] * r[2] + a[3] * r[3]))); a ??= new Float32Array(4); a.set(r); } }
   let top = n - 1; for (let i = Math.max(1, n - 11); i <= n; i++) if (fast[i] > fast[top]) top = i; let p = top; while (p > 1 && fast[p] > fast[top] * 0.22 && (n - p) * step < 0.42) p--;
-  const P = Math.min((p - 1) * step, H - 0.1); return P > 0.15 ? { attack: { H, P, E: clip.duration } } : { attack: { H, P: 0, E: clip.duration } };
+  const P = Math.min((p - 1) * step, H - 0.1); const R = leaves(card); return { attack: { H, P: P > 0.15 ? P : 0, E: clip.duration, R: R > 0.2 && R < H ? R : 0, holds: grabs(card) > 0 } };
 }
 // When a monster has come to stand in its entrance: { T, E, falls }. falls: it came down from above.
 function arrival(gltf, mixer, heart, body) {
@@ -124,9 +124,10 @@ function comes(c, t) {
 const lifted = (c, t) => { const L = landing(c), u = t - (L - 0.55); if (c.falls || u <= 0 || t >= L) return 0; if (u < 0.3) return smooth_(u / 0.3); return u < 0.42 ? 1 : 1 - ((u - 0.42) / 0.13) ** 2; }; // who comes out of the ground rises a little too far and then sets down
 const smooth_ = (x) => x * x * (3 - 2 * x);
 function shown(c, t, speed) {
-  const { H, P, E } = c;
+  const { H, P, E, R } = c, w = Math.min(0.24 * speed, H * 0.4);
+  if (R && t < H && H - R < w) { const T = H - w; return t >= T ? R + (H - R) * ((t - T) / w) ** 1.1 : shown({ H: R, P: Math.max(0, Math.min(P, R - 0.1)), E }, t * R / T, speed * R / T); } // what flies is seen flying
   if (t < H) { if (!P) return t; const d = Math.min(H - P, Math.max(0.12 * speed, (H - P) * 0.55)), s = H - d; if (t < s) { const u = 1 - t / s; return P * (1 - u ** 1.35); } return P + (H - P) * ((t - s) / d) ** 1.45; }
-  const L = E - H, u = Math.min(1, (t - H) / L); return H + L * u ** 1.22;
+  const L = E - H, u = Math.min(1, (t - H) / L); return H + L * (c.holds ? u ** 1.22 : 1 - (1 - u) ** 1.35);
 }
 // The way to the enemy: a small step back first, then ever faster until it lands.
 export const dash = (x) => 1.13 * x ** 2.1 - 0.13 * x;
