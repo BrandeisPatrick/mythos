@@ -209,7 +209,7 @@ tail = sheet(ttop, lambda k: .92 - .75 * abs(k - .5), TC, .03, nu=TC * 5 + 1, nv
 m.add(tail.paint('#ffffff').use('bone').tile('brushed', plain=True).brush(quills(TC)), bones=['tail1', 'tail2'], power=4)
 
 # ================================================================ stance: how a wing folds
-X = effects(m, hit=(0, -2.9, .75), ward=(0, -1.45, 1.15), R=1.0, big=.85, ice=6, flakes=6)
+X = effects(m, hit=(0, -2.9, .75), ward=(0, -1.45, 1.15), R=1.0, big=.85, ice=6, flakes=6, crumb=quill_)
 
 
 def wings(open_=0., up=0., sweep=0., twist=0.):
@@ -245,18 +245,20 @@ else:
                                 56: ps(at=(0, 0, .004), neck=(2, 0, -10), head=(-2, -9, -14), jaw=0, w=wings(.35, 57, 10)), 70: ps(at=(0, 0, .010), neck=(0, 0, -8), head=(-4, -6, -10), jaw=9, tail=-3, w=wings(.36, 60, 10)), IDLE: STILL},
                                lids((0, 1), (48, 1), (51, .08), (55, 1), (IDLE, 1))), loop=True, step=3)
 
-    ATT, HIT, LAND = 74, 33, -2.0
+    ATT, HIT = 74, 33                                                    # two beats straight up, he tips over and falls on him beak first with half closed wings, goes through, opens them wide and swings off
     ST = {}
-    for l, i in (('l.L', 1), ('l.R', 0)):
-        ST[l] = track({0: (0, 0, 0, 0), 9: (0, 0, 0, 0), 14: (0, -.10, .30, 50), 20: (0, -.75, 1.05, 60), 27: (0, -1.55, .95, 20), 31 + i: (0, LAND - .05, .03, -8), HIT + i: (0, LAND - .05, 0, 0), 46: (0, LAND - .05, 0, 0), 49 + i: (0, LAND * .85, .35, 30), 56: (0, LAND * .35, .55, 20), 63 + i: (0, 0, 0, 0), ATT: (0, 0, 0, 0)})
-    K = merge({0: STILL, 7: ps(body=(8, 0, 0), at=(0, .06, -.20), chest=(6, 0, 0), neck=(10, 0, 0), head=(-14, 0, 0), tail=10, w=wings(.70, 58, 10)), 10: ps(body=(6, 0, 0), at=(0, .06, -.22), chest=(6, 0, 0), neck=(10, 0, 0), head=(-14, 0, 0), tail=12, w=wings(1, 70, 4)),
-               15: ps(body=(-10, 0, 0), at=(0, -.15, .38), chest=(-4, 0, 0), neck=(4, 0, 0), head=(2, 0, 0), tail=-16, w=wings(1, -28, -8)), 21: ps(body=(10, 0, 0), at=(0, -.80, .98), neck=(4, 0, 0), head=(-2, 0, 0), jaw=16, tail=8, w=wings(1, 52, 6)),
-               27: ps(body=(34, 0, 0), at=(0, -1.50, .72), chest=(6, 0, 0), neck=(8, 0, 0), head=(-10, 0, 0), jaw=24, tail=-10, w=wings(.80, 30, 34)), HIT: ps(body=(40, 0, 0), at=(0, LAND + .02, -.06), chest=(12, 0, 0), neck=(20, 0, 0), head=(-14, 0, 0), jaw=2, tail=-24, w=wings(.88, 46, 26)),
-               44: ps(body=(36, 0, 0), at=(0, LAND + .03, -.05), chest=(10, 0, 0), neck=(14, 0, 8), head=(-10, 0, 12), jaw=4, tail=-20, w=wings(.86, 40, 24)), 50: ps(body=(-6, 0, 0), at=(0, LAND * .80, .36), neck=(4, 0, 0), tail=10, w=wings(1, 56, 0)),
-               56: ps(body=(-8, 0, 0), at=(0, LAND * .35, .52), neck=(6, 0, 0), tail=14, w=wings(1, -12, 0)), 64: ps(body=(3, 0, 0), at=(0, 0, -.10), neck=(4, 0, 0), tail=4, w=wings(.7, 44, 8)), ATT: STILL}, lids((0, 1), (20, .8), (HIT, .5), (46, 1), (ATT, 1)))
-    blow(m, K, HIT, stay=12)
-    whirl(m, K, 7, 28, .9)
-    m.move('attack', ATT, K, ST, hit=HIT)
+    for l, i in (('l.L', 1), ('l.R', 0)):                                # the feet hang, then lie back under the tail
+        ST[l] = track({0: (0, 0, 0, 0), 8: (0, 0, 0, 0), 12: (0, .02, .62, 50), 17: (0, -.02, 1.45, 60), 21: (0, .28, 1.95, 78), 26: (0, -.35, 1.75, 95), 30: (0, -1.10, 1.35, 95), HIT: (0, -1.60, 1.02, 90), 37: (0, -2.0, .55, 55), 41: (0, -2.30, .38, 20), 46: (0, -2.05, .62, 30),
+                       53: (0, -1.25, .85, 40), 60: (0, -.40, .42, 20), 65 + i: (0, 0, 0, 0), ATT: (0, 0, 0, 0)})
+    K = merge({0: STILL, 6: ps(body=(8, 0, 0), at=(0, .06, -.21), chest=(6, 0, 0), neck=(8, 0, 0), head=(-12, 0, 0), tail=10, w=wings(.9, 66, 6)), 10: ps(body=(-14, 0, 0), at=(0, .02, .30), chest=(-4, 0, 0), neck=(4, 0, 0), head=(4, 0, 0), tail=-14, w=wings(1, -30, -6)),
+               14: ps(body=(-12, 0, 0), at=(0, .02, .82), neck=(6, 0, 0), head=(4, 0, 0), tail=8, w=wings(1, 60, 4)), 18: ps(body=(-2, 0, 0), at=(0, 0, 1.40), neck=(12, 0, 0), head=(4, 0, 0), jaw=8, tail=-10, w=wings(1, -22, -4)),
+               22: ps(body=(26, 0, 0), at=(0, -.12, 1.66), chest=(8, 0, 0), neck=(14, 0, 0), head=(-2, 0, 0), jaw=18, tail=4, w=wings(.86, 34, 22)), 26: ps(body=(52, 0, 0), at=(0, -.62, 1.40), chest=(8, 0, 0), neck=(2, 0, 0), head=(-12, 0, 0), jaw=8, tail=2, w=wings(.52, 26, 44)),
+               30: ps(body=(56, 0, 0), at=(0, -1.42, .92), chest=(6, 0, 0), neck=(-4, 0, 0), head=(-20, 0, 0), jaw=0, tail=0, w=wings(.40, 20, 52)), HIT: ps(body=(50, 0, 0), at=(0, -1.98, .52), chest=(6, 0, 0), neck=(-4, 0, 0), head=(-22, 0, 0), jaw=0, tail=-4, w=wings(.44, 22, 50)),
+               36: ps(body=(34, 0, 0), at=(0, -2.34, .24), chest=(8, 0, 0), neck=(10, 0, 0), head=(-8, 0, 0), jaw=2, tail=-22, w=wings(.80, 44, 24)), 40: ps(body=(4, 0, 0), at=(0, -2.42, .30), chest=(-2, 0, 0), neck=(2, 0, 6), head=(-4, 0, 8), jaw=20, tail=-24, w=wings(1, 70, -4)),
+               44: ps(body=(-12, 0, 0), at=(0, -2.24, .52), neck=(6, 0, 6), head=(0, 0, 8), jaw=22, tail=14, w=wings(1, -26, -8)), 49: ps(body=(-12, 0, 0), at=(0, -1.72, .74), neck=(8, 0, 0), tail=16, w=wings(1, 58, 0)), 54: ps(body=(-10, 0, 0), at=(0, -1.12, .78), neck=(6, 0, 0), tail=14, w=wings(1, -18, 0)),
+               60: ps(body=(-6, 0, 0), at=(0, -.40, .36), neck=(6, 0, 0), tail=12, w=wings(1, 54, 0)), 66: ps(body=(4, 0, 0), at=(0, 0, -.11), neck=(4, 0, 0), tail=4, w=wings(.7, 44, 8)), ATT: STILL}, lids((0, 1), (18, 1), (24, .7), (HIT, .3), (40, 1), (ATT, 1)))
+    spray(m, K, HIT, m.track(ATT, K, ST)(HIT, 'head', (0, -1.0, 1.5)), (0, -.45, .8), .95, 1.9, 2.0)
+    m.move('attack', ATT, K, ST, hit=HIT, step=1)
 
     DEF, GA, GB = 62, 13, 44                                             # he closes both wings before himself like a cloak
     CLOAK = lambda k=0: ps(body=(8, 0, 0), at=(0, .10 + .06 * k, -.20 - .03 * k), chest=(6, 0, 0), neck=(14 + 4 * k, 0, 0), head=(-12, 0, 0), jaw=8 * k, tail=8, w=wings(.86, 6 - 4 * k, -58 - 5 * k))

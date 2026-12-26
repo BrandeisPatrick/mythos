@@ -237,17 +237,21 @@ else:
     ATT, HIT = 66, 34
     hands({0: Z4, 9: (.02, -.02, .04, 0), 17: (.16, -.16, .16, 0), 25: (.16, .14, -.06, 0), 40: (.14, .10, -.04, 0), 56: Z4, ATT: Z4},
           {0: Z4, 9: (-.02, .06, .04, 0), 17: (-.20, .34, .34, -40), 21: (-.18, .24, .42, -30), 24: (-.10, -.30, .24, 30), 28: (.02, -.26, -.06, 50), 42: (0, -.10, -.02, 10), 56: Z4, ATT: Z4})
-    STP = {'l.L': track({0: Z4, 13: Z4, 18: (0, -.16, .16, 24), 23: (0, -.34, 0, 0), 48: (0, -.34, 0, 0), 53: (0, -.17, .10, 16), 58: Z4, ATT: Z4})}
-    K = merge({0: STILL, 9: ps(body=(8, 0, -8), at=(0, .03, -.05), chest=(6, 0, -10), neck=(-4, 0, 8), head=(-4, 0, 8), ear=10, tail=(8, 0, 0)), 17: ps(body=(-12, 0, -22), at=(0, .06, .06), chest=(-14, 0, -26), neck=(6, 0, 20), head=(6, 0, 22), ear=16, tail=(-14, 0, 0)),
-               20: ps(body=(-12, 0, -20), at=(0, .04, .07), chest=(-14, 0, -24), neck=(6, 0, 20), head=(6, 0, 20), ear=16, tail=(-14, 0, 0)), 24: ps(body=(18, 0, 12), at=(0, -.20, .00), chest=(18, 0, 16), neck=(-8, 0, -10), head=(-12, 0, -14), jaw=10, ear=24, tail=(16, 0, 0), cone=0),
-               30: ps(body=(24, 0, 16), at=(0, -.22, -.05), chest=(20, 0, 18), neck=(-12, 0, -14), head=(-16, 0, -16), jaw=14, ear=20, tail=(10, 0, 0), cone=0), 42: ps(body=(14, 0, 6), at=(0, -.20, -.02), chest=(10, 0, 4), neck=(-8, 0, 0), head=(-8, 0, 0), jaw=10, ear=6, tail=(-6, 0, 0), cone=0),
-               50: ps(body=(6, 0, 0), at=(0, -.10, 0), chest=(5, 0, 0), neck=(-4, 0, 0), cone=0), 58: ps(body=(4, 0, 0), chest=(4, 0, 0), neck=(-4, 0, 0), cone=1.12), ATT: STILL}, lids((0, 1), (17, .6), (24, 1.2), (44, 1), (ATT, 1)))
+    HOP = {0: Z4, 9: Z4, 12: (0, -.02, .22, 26), 17: (0, -.10, .52, 36), 21: (0, -.26, .42, 10), 24: (0, -.40, .02, -6), 26: (0, -.40, 0, 0), 48: (0, -.40, 0, 0)}
+    STP = {l: track({**HOP, 53 + i: (0, -.20, .12, 16), 58 + i: Z4, ATT: Z4}) for l, i in (('l.L', 1), ('l.R', 0))}                     # it throws with a hop, both feet off the ground, and comes down with the throw
+    K = merge({0: STILL, 8: ps(body=(16, 0, -10), at=(0, .06, -.17), chest=(10, 0, -12), neck=(-6, 0, 10), head=(-10, 0, 10), ear=12, tail=(16, 0, 0)), 13: ps(body=(-10, 0, -22), at=(0, .02, .26), chest=(-12, 0, -24), neck=(4, 0, 20), head=(4, 0, 22), ear=16, tail=(-6, 0, 0)),
+               18: ps(body=(-16, 0, -26), at=(0, -.06, .50), chest=(-18, 0, -30), neck=(8, 0, 24), head=(8, 0, 26), ear=16, tail=(-22, 0, 0)), 21: ps(body=(2, 0, -8), at=(0, -.18, .40), chest=(0, 0, -6), neck=(0, 0, 6), head=(-2, 0, 6), jaw=8, ear=20, tail=(-16, 0, 4)),
+               24: ps(body=(24, 0, 14), at=(0, -.32, -.02), chest=(22, 0, 20), neck=(-10, 0, -12), head=(-14, 0, -16), jaw=14, ear=26, tail=(26, 0, 0), cone=0), 27: ps(body=(30, 0, 18), at=(0, -.36, -.16), chest=(24, 0, 22), neck=(-14, 0, -16), head=(-20, 0, -18), jaw=14, ear=22, tail=(40, 0, -8), cone=0),
+               32: ps(body=(22, 0, 12), at=(0, -.34, -.10), chest=(18, 0, 14), neck=(-12, 0, -10), head=(-16, 0, -12), jaw=12, ear=14, tail=(14, 0, 10), cone=0), 37: ps(body=(10, 0, 4), at=(0, -.30, .02), chest=(8, 0, 2), neck=(-8, 0, 0), head=(-8, 0, 0), jaw=16, ear=-6, tail=(-14, 0, 6), cone=0),
+               43: ps(body=(14, 0, 4), at=(0, -.28, -.04), chest=(10, 0, 2), neck=(-8, 0, 4), head=(-10, 0, 6), jaw=6, ear=4, tail=(4, 0, -8), cone=0), 50: ps(body=(6, 0, 0), at=(0, -.18, 0), chest=(5, 0, 0), neck=(-4, 0, 0), cone=0), 58: ps(body=(4, 0, 0), chest=(4, 0, 0), neck=(-4, 0, 0), cone=1.12), ATT: STILL}, lids((0, 1), (17, .6), (24, 1.2), (44, 1), (ATT, 1)))
     K[23] = {'cone': dict(scale=1.)}
-    p0, p1 = A(-.05, -.55, 1.05) - CP, A(0, -5.75, .85) - CP
-    for n, sp in (('fx_cone', 540), ('fx_trail', 0)):
-        show(m, K, n, *[(f, .9 if n == 'fx_cone' else (1, min(1, .2 + .25 * (f - 23)), 1), tuple(p0 + (p1 - p0) * k + A(0, 0, .55 * sin(pi * k))), (0, sp * k, 0)) for f, k in zip(range(23, HIT + 1), np.linspace(0, 1, HIT - 22))], *([] if n == 'fx_cone' else [(HIT + 4, (.3, .1, .3), tuple(p1))]))
-    blow(m, K, HIT, stay=12)
-    m.move('attack', ATT, K, STP, hit=HIT)
+    p0, p1 = A(-.05, -.75, 1.05) - CP, A(0, -5.85, .95) - CP
+    way = lambda k: tuple(p0 + (p1 - p0) * k + A(0, 0, .50 * sin(pi * k)))
+    KS = np.linspace(0, 1, HIT - 22)
+    show(m, K, 'fx_cone', *[(f, float(np.interp(k, [0, .25, 1], [1.0, 2.3, 2.6])), way(k), (0, 620 * k, 0)) for f, k in zip(range(23, HIT + 1), KS)])
+    show(m, K, 'fx_trail', *[(f, (2.0 * min(1, .3 + 2.2 * k), 1.35 * min(1, .1 + 2 * k), 2.0 * min(1, .3 + 2.2 * k)), way(k), (-14 * cos(pi * k), 0, 0)) for f, k in zip(range(23, HIT + 1), KS)], (HIT + 4, (.6, .25, .6), tuple(p1)))
+    splinters(m, K, HIT, tuple(p1 + CP), (0, -.5, .8), 1.7, .62)
+    m.move('attack', ATT, K, STP, hit=HIT, step=1)
 
     DEF, GA, GB = 62, 13, 44                                             # it turns its back and hides behind the tail
     hands({0: Z4, DEF: Z4}, {0: Z4, DEF: Z4})
