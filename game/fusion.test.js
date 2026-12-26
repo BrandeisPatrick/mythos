@@ -5,10 +5,10 @@ import { Duel, CALL, RULES, STYLES, buildDeck, renew, think, reply, spellOf } fr
 const FAMILY = { Kitchen: 'Cook', Topology: 'Tie', Dragon: 'Bond', Hero: 'Quick Change' }, whole = (n) => buildDeck(soon.filter((c) => c.deck === n), n), open = (way, foe = 'Fish', seed = 7, minds = [reply, reply]) => { const d = new Duel(soon, whole(way), whole(foe), seed, [way, foe]); d.minds = minds; d.begin(); return d; };
 let ids = 900; const spell = (kind) => ({ type: 'spell', kind, id: ++ids }), hand = (slug) => ({ type: 'monster', slug, id: ++ids }), mon = (slug, o = {}) => ({ id: ++ids, slug, pos: 'atk', hidden: false, attacked: false, turned: false, plus: 0, guard: 0, ...o });
 const TWO = { Kitchen: ['bun', 'patty', 'burger'], Topology: ['torulon', 'catenyx', 'trefyrn'], Dragon: ['rimelda', 'frostvane', 'glacendra'] }, MEET = Object.entries(TWO);
-const set = (way, inHand, onField = [], o) => { const d = open(way, 'Fish', 7, ['ask', 'ask']), c = spell('make'); d.turn = 3; d.me.hand = [c, ...inHand.map(hand)]; d.foe.hand = []; d.me.field = [0, 1, 2, 3, 4].map((z) => (onField[z] ? mon(onField[z], o) : null)); return { d, c, x: d.me.extra.find((y) => y.slug === TWO[way]?.[2]) }; };
+const set = (way, inHand, onField = [], o) => { const d = open(way, 'Sports', 7, ['ask', 'ask']), c = spell('make'); d.turn = 3; d.me.hand = [c, ...inHand.map(hand)]; d.foe.hand = []; d.me.field = [0, 1, 2, 3, 4].map((z) => (onField[z] ? mon(onField[z], o) : null)); return { d, c, x: d.me.extra.find((y) => y.slug === TWO[way]?.[2]) }; };
 
 test('a deck that calls has its own name for the card, three copies of it, and one in every first hand', () => {
-  for (const [n, s] of Object.entries(STYLES)) { assert.equal(!!s.call, !!s.make, n); if (s.call) assert.ok(CALL[s.call], n); assert.equal(!!s.call, n in FAMILY, n); }
+  for (const [n, s] of Object.entries(STYLES)) { assert.equal(!!s.call && !CALL[s.call].free, !!s.make, n); assert.equal(s.call === 'fusion', n in FAMILY, n); }
   for (const [way, name] of Object.entries(FAMILY)) {
     assert.equal(spellOf('make', way).name, name); assert.ok(spellOf('make', way).text.length < 95, `${way}: one short sentence`); const l = whole(way), main = l.filter((c) => !c.extra); assert.equal(main.length, 32); assert.equal(main.filter((c) => c.kind === 'make').length, RULES.copies);
     for (let s = 0; s < 40; s++) for (const p of [0, 1]) { const d = new Duel(soon, whole(p ? 'Fish' : way), whole(p ? way : 'Fish'), s, p ? ['Fish', way] : [way, 'Fish']), h = d.side[p].hand; assert.equal(h.length, RULES.hand + p * RULES.second, 'among the usual ones, not beside them'); assert.ok(h.some((c) => c.kind === 'make') && h.some((c) => c.kind === 'way') && h.some((c) => c.slug && !d.tier(c)), `${way} ${s}`); }
@@ -55,7 +55,7 @@ test('every way of calling has its edge, sign and word, on the card and on those
   for (const way of Object.keys(FAMILY)) { const k = CALLING[STYLES[way].call]; assert.equal(facts({ ...spellOf('make', way), kind: 'make', deck: way }).call, k); for (const c of soon.filter((x) => x.deck === way)) assert.equal(facts(c).call, c.extra || c.slug === 'nodurath' ? k : undefined, c.slug); }
 });
 test('a duel saved before these cards existed goes on: the deck gets one, and who no longer waits goes into the deck', () => {
-  const { d } = set('Kitchen', ['bun', 'patty']), side = d.side[0]; for (const l of ['hand', 'deck', 'grave']) side[l] = side[l].filter((c) => c.kind !== 'make'); d.side[1].extra.push({ type: 'monster', slug: 'megalorn', id: 9999, extra: true });
+  const { d } = set('Kitchen', ['bun', 'patty']), side = d.side[0]; for (const l of ['hand', 'deck', 'grave']) side[l] = side[l].filter((c) => c.kind !== 'make'); d.side[1].extra.push({ type: 'monster', slug: 'quickstep', id: 9999, extra: true });
   const old = Duel.from?.(JSON.parse(JSON.stringify(d))) ?? d; renew(old); assert.equal(old.side[0].hand.filter((c) => c.kind === 'make').length, 1); assert.equal(old.side[1].extra.length, 0); assert.ok(old.side[1].deck.some((c) => c.id === 9999 && !c.extra)); const again = old.side[0].hand.length; renew(old); assert.equal(old.side[0].hand.length, again, 'only once');
 });
 test('whatever is still needed is a card of this game, on both sides, with any hand', () => {

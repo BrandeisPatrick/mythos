@@ -46,11 +46,11 @@ export function createProps(loader, { scene, small = false, calm = false }) {
   const off = (x) => { x.mixer.stopAllAction(); x.mixer.uncacheRoot(x.own); scene.remove(x.root); busy.delete(x); for (const { m } of x.glow ?? []) m.dispose(); };
   return {
     // The relic of side p: deck (or null when no power card lies open), at, and whether it is seen to come and go. It waits until its card has landed; stands: the card may dissolve under it.
-    sync(p, deck, at, fly, landed, stands) {
-      const old = relics[p], want = deck && RELICS.includes(deck) ? deck : null; if ((old?.deck ?? null) === want && (!want || old.at.equals(at))) return;
+    sync(p, deck, at, fly, landed, stands, size = LARGE) {
+      const old = relics[p], want = deck && RELICS.includes(deck) ? deck : null; if ((old?.deck ?? null) === want && (!want || (old.at.equals(at) && old.size === size))) return;
       if (old) { relics[p] = null; old.gone = true; if (old.body) { if (fly && !calm && old.body.clips.rise) { play(old.body, 'rise', 0.1, { back: true }); old.body.then = () => off(old.body); } else off(old.body); } }
-      if (!want) return; const r = relics[p] = { deck: want, at: at.clone(), body: null };
-      Promise.all([model(`relic_${fileOf(want)}`), landed]).then(([g]) => { if (r.gone) return; stands?.(); const b = r.body = make(g); b.tally = told[p]; lit(b, 0, true); b.root.position.copy(r.at); b.root.rotation.y = p ? Math.PI : 0; b.root.scale.setScalar(LARGE); if (p && b.ticks) leans(b); scene.add(b.root); busy.add(b);
+      if (!want) return; const r = relics[p] = { deck: want, at: at.clone(), body: null, size };
+      Promise.all([model(`relic_${fileOf(want)}`), landed]).then(([g]) => { if (r.gone) return; stands?.(); const b = r.body = make(g); b.tally = told[p]; lit(b, 0, true); b.root.position.copy(r.at); b.root.rotation.y = p ? Math.PI : 0; b.root.scale.setScalar(size); if (p && b.ticks && size === LARGE) leans(b); scene.add(b.root); busy.add(b);
         const rest = () => { play(b, 'idle', 0.25, { loop: true }); b.then = null; }; if (fly && !calm && play(b, 'rise', 0)) b.then = rest; else rest(); b.rest = rest; }, () => {});
     },
     // The power does something: its relic makes its gesture. True if there is one to see.
@@ -68,8 +68,8 @@ export function createProps(loader, { scene, small = false, calm = false }) {
     get lively() { return [...busy].some((b) => b.left < Infinity || b.stir > 0); }, // something comes, goes or strikes: every picture counts
     step(dt) { for (const b of [...busy]) { b.mixer.update(dt); lit(b, dt); if (b.left < Infinity && (b.left -= dt) <= 0) { b.left = Infinity; b.then?.(); } } },
     // Where the relic of side p ends at the top, for whoever draws beside it.
-    top: (p) => (relics[p]?.body ? V.copy(relics[p].at).setY(1.25 * LARGE) : null),
-    get state() { return relics.map((r) => r && { deck: r.deck, there: !!r.body, at: r.at.toArray(), doing: r.body?.now?.getClip().name ?? '', lit: r.body?.ticks?.filter((t) => t.k > 0.5).length, hand: r.body?.hand && +(r.body.hand.at * 180 / Math.PI).toFixed(1) }); }, // for automated checks
+    top: (p) => (relics[p]?.body ? V.copy(relics[p].at).setY(1.25 * relics[p].size) : null),
+    get state() { return relics.map((r) => r && { deck: r.deck, there: !!r.body, free: r.size !== LARGE, at: r.at.toArray(), doing: r.body?.now?.getClip().name ?? '', lit: r.body?.ticks?.filter((t) => t.k > 0.5).length, hand: r.body?.hand && +(r.body.hand.at * 180 / Math.PI).toFixed(1) }); }, // for automated checks
     clear() { for (const p of [0, 1]) { const r = relics[p]; relics[p] = told[p] = null; if (r) { r.gone = true; if (r.body) off(r.body); } } for (const b of [...busy]) off(b); },
     dispose() { this.clear(); for (const f of files.values()) f.then((g) => g.scene.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); for (const k of ['map', 'normalMap', 'emissiveMap', 'roughnessMap']) o.material[k]?.dispose(); o.material.dispose(); } })).catch(() => {}); files.clear(); },
   };

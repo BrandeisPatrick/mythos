@@ -112,6 +112,11 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - A show that knew only figures on the table had nothing to show for cards from the hand → the parts are a list of zones and cards; the cards fly to where they are needed. Film both: `node tools/story.mjs join:bun+patty*:burger:1`.
 - A change of form froze the game in one camera setting, the test used another → test scenes in every camera setting.
 
+## Aces
+- An ace that is called without a card can be paid by mistake → the first tap shows it large with those who pay, the second calls it.
+- The computer threw its small ones away one by one → pieces that have come together count for more than each alone (`nears`), and the ace is called before or after the attacks, whichever leaves it better off (`hail`): the ace in 86 % of its duels.
+- Rings of light added on a grey floor turn white → a deep colour, two at most.
+
 ## Camera and fights
 - Cuts, streaks, tilts and flashes taken from anime scenes gave a headache → one camera that leans in from the player's seat and does not shake.
 - What is splendid once annoys the tenth time → full show once a duel, then short.

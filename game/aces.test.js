@@ -1,0 +1,65 @@
+// Decks that live for one ace (STYLES.X.ace), called by a stack, a sum or a ritual. What all of them have in common is tested with one row for each deck; what is special about a deck stands below.
+import test from 'node:test'; import assert from 'node:assert/strict'; import { all, soon, sent, whole as kept } from './cast.js';
+import { Duel, CALL, RULES, STYLES, buildDeck, isAce, outdated, think, reply } from './rules.js'; import { CALLING, facts } from '../viewer/print.js'; import { cleanAction, replay } from './net.js'; import { effectText } from './effects.js';
+
+// on: who stands on the table and pays, zone by zone; hand: who pays from the hand; more: another one who could pay as well; keep: they become its fuel; side: what else must be there.
+const PAY = {
+  Fish: { on: ['serrath', 'malleor'], more: 'rhincora', keep: true },
+};
+const DECKS = Object.keys(STYLES).filter((n) => STYLES[n].ace && n !== 'Pixel' ), name = (n) => (n === 'Arcade' ? 'Pixel' : n), deck = (n) => buildDeck(soon.filter((c) => c.deck === name(n)), n);
+let ids = 900; const spell = (kind) => ({ type: 'spell', kind, id: ++ids }), hand = (slug) => ({ type: 'monster', slug, id: ++ids }), mon = (slug, o = {}) => ({ id: ++ids, slug, pos: 'atk', hidden: false, attacked: false, turned: false, plus: 0, guard: 0, ...o });
+const open = (a, b = 'Dragon', seed = 7, minds = ['ask', 'ask']) => { const d = new Duel(soon, deck(a), deck(b), seed, [a, b]); d.begin(); d.turn = 3; d.minds = minds; return d; };
+// The table with the whole price on it. less: so many of those who pay are missing.
+function set(way, { less = 0, more = false } = {}) {
+  const q = PAY[way], d = open(way), all_ = [...q.on.map((slug, z) => ({ slug, z })), ...(q.hand ?? []).map((slug) => ({ slug }))].slice(0, less ? -less : undefined); d.ask = null; d.me.hand = []; d.foe.hand = []; d.me.field = Array(5).fill(null); d.foe.field = Array(5).fill(null);
+  for (const x of all_) if (x.z === undefined) d.me.hand.push(hand(x.slug)); else d.me.field[x.z] = mon(x.slug, q.mon); if (more) d.me.field[4] = mon(q.more, q.mon); q.side?.(d); if (CALL[STYLES[way].call].free) d.card = null; else d.me.hand.push(d.card = spell('make')); return d;
+}
+const go = (d, given = {}) => d.do(d.card ? { a: 'play', id: d.card.id, as: d.me.extra[0].id, ...given } : { a: 'call', as: d.me.extra[0].id, ...given }), stands = (d, p = 0) => d.side[p].field.findIndex((m) => m && isAce(d.info(m)));
+const refused = (d, f) => { const was = d.check(); assert.throws(f); assert.equal(d.check(), was, 'a refused move changes nothing'); };
+
+test('every deck that lives for an ace: 32 cards, two aces beside them, no power card, one sentence, one colour', () => {
+  assert.deepEqual(DECKS.filter((n) => !PAY[n]), [], 'every one of them has its row here');
+  for (const n of DECKS) {
+    const l = deck(n), main = l.filter((c) => !c.extra), s = STYLES[n], c = soon.find((x) => x.slug === s.ace); assert.equal(main.length, 32, n); assert.deepEqual(l.filter((x) => x.extra).map((x) => x.slug), [s.ace, s.ace]); assert.ok(!main.some((x) => x.kind === 'way' || x.slug === s.ace), n); assert.equal(main.filter((x) => x.kind === 'make').length, s.make ? 3 : 0); assert.equal(!!s.make, !CALL[s.call].free, n);
+    assert.ok(s.text.split(' ').length <= 26, `${n}: ${s.text}`); assert.ok(effectText(s.ace).length > 10, n); assert.equal(facts(c).call, CALLING[s.call]); assert.equal(facts(c).cost, 0); for (const x of all.filter((y) => y.slug === s.ace)) assert.deepEqual([x.level, x.atk, x.defense], [c.level, c.atk, c.defense], 'packed as written');
+    for (const slug of new Set(main.map((x) => x.slug).filter(Boolean))) { const d = open(n); assert.equal(d.cost({ slug }, 0), 0); assert.equal(facts(soon.find((x) => x.slug === slug)).cost, 0, 'no coin'); }
+    for (let i = 0; i < 20; i++) for (const p of [0, 1]) { const d = new Duel(soon, deck(p ? 'Dragon' : n), deck(p ? n : 'Dragon'), i, p ? ['Dragon', n] : [n, 'Dragon']), h = d.side[p].hand; assert.equal(h.length, RULES.hand + p * RULES.second); assert.ok(h.some((x) => x.slug) && (!s.make || h.some((x) => x.kind === 'make')), `${n}: the first hand`); }
+  }
+});
+for (const way of DECKS) {
+  const q = PAY[way], all_ = [...q.on, ...(q.hand ?? [])];
+  test(`${way}: a piece of the price is missing`, () => { const d = set(way, { less: 1 }), [x] = d.calls(); assert.equal(x.ok, false); assert.equal(x.missing.length, 1); assert.ok(d.cards[x.missing[0]]); assert.equal(d.hails().length, 0); refused(d, () => go(d)); });
+  test(`${way}: the price is there, it is paid, and the ace stands where the first one stood`, () => {
+    const d = set(way), [x] = d.calls(), was = d.me.field.map((m) => m?.id), first = x.of.find((y) => y.z !== undefined)?.z; assert.ok(x.ok); assert.equal(x.of.length, all_.length); assert.equal(d.me.summoned, false);
+    const ev = go(d), z = stands(d); assert.ok(z >= 0); if (first !== undefined && !q.stay) assert.equal(z, first); const m = d.me.field[z]; assert.deepEqual([m.pos, m.hidden], ['atk', false]); assert.ok(ev.find((e) => e.e === 'summon' && e.slug === STYLES[way].ace).fuse); assert.equal(d.me.summoned, false, 'it is not the summon of the turn'); assert.equal(d.me.extra.length, 1);
+    if (!q.stay) assert.ok(was.every((id) => !id || !d.me.field.some((y) => y?.id === id)), 'who paid is gone'); assert.equal(m.parts?.length ?? 0, q.keep ? all_.length : 0); if (q.keep) assert.ok(!d.me.grave.some((c) => c.slug), 'fuel lies in no graveyard'); assert.ok(d.canAttack(z), 'called before the battle it attacks at once'); assert.equal(d.calls()[0].why, 'one', 'never two of them');
+  });
+  test(`${way}: not in the first turn, and not while its owner may only set`, () => { const d = set(way); d.turn = 2; assert.equal(d.calls()[0].why, 'turn'); refused(d, () => go(d)); d.turn = 3; d.me.barred = true; assert.equal(d.calls()[0].why, 'barred'); refused(d, () => go(d)); });
+  test(`${way}: called after the first attack it waits for the next turn`, () => { const d = set(way); d.phase = 'battle'; go(d); const z = stands(d); assert.equal(d.canAttack(z), !!q.quick); d.finish(); d.minds = [reply, reply]; d.foe.field = d.foe.field.map(() => null); if (d.ask) d.ask = null; });
+  test(`${way}: the ace falls: into the graveyard, and the second one waits; sent back it goes beside the deck again`, () => {
+    let d = set(way); go(d); let z = stands(d), n = d.me.field[z].parts?.length ?? 0; const back = d.me.extra.length; d.destroy(0, z, 'effect'); d.after(); assert.ok(d.me.grave.some((c) => isAce(d.info(c)))); assert.equal(d.me.extra.length, back); assert.equal([...d.me.grave, ...d.me.field.filter(Boolean)].filter((c) => c.slug && !isAce(d.info(c))).length >= n, true, 'no fuel is lost');
+    d = set(way); go(d); z = stands(d); d.bounce(0, z); d.after(); assert.equal(d.me.extra.length, 2); assert.ok(!d.me.hand.some((c) => c.slug && isAce(d.info(c)))); assert.ok(!d.me.extra.some((c) => c.parts));
+  });
+  test(`${way}: another one may pay, whoever has attacked goes first, and nobody else is taken`, () => {
+    if (!q.more || q.stay) return; const d = set(way, { more: true }), [x] = d.calls(); d.me.field[4].attacked = true; if (!q.lead) assert.ok(d.calls()[0].of.some((y) => y.z === 4)); d.me.field[4].attacked = false; const g = d.trade(x.card, x.of, { z: 4 }) ?? x.of; assert.equal(g.length, all_.length); assert.ok(g.some((y) => y.z === 4), 'the fifth one can pay');
+    refused(d, () => go(d, { tributes: [4] })); const given = { tributes: g.flatMap((y) => y.z ?? []), ids: g.flatMap((y) => y.id ?? []) }; assert.ok(cleanAction({ a: d.card ? 'play' : 'call', ...(d.card ? { id: 1 } : {}), as: 3, ...given })); go(d, given); assert.ok(!d.me.field[4] || isAce(d.info(d.me.field[4])));
+  });
+  test(`${way}: it can fall into a trap as it comes${STYLES[way].make ? ', and the card can be stopped' : ''}`, () => { const d = set(way); d.foe.back[0] = spell('pit'); go(d); assert.equal(d.ask?.when, 'summon'); d.do({ a: 'answer', z: 0 }); assert.equal(stands(d), -1); if (!STYLES[way].make) return; const e = set(way), was = e.me.field.filter(Boolean).length; e.foe.back[0] = spell('deny'); e.foe.hand = [hand('bun')]; go(e); e.do({ a: 'answer', z: 0 }); assert.equal(stands(e), -1); assert.equal(e.me.extra.length, 2); assert.equal(e.me.field.filter(Boolean).length, was, 'nothing is paid'); });
+  test(`${way}: saved and gone on, the same duel; one from before is not taken up again`, () => {
+    const d = set(way), keep = ['ask', 'chain', 'side', 'turn', 'player', 'phase', 'winner', 'ids', 'studied', 'rolls'], o = JSON.parse(JSON.stringify(Object.fromEntries(keep.map((k) => [k, d[k]])))), e = new Duel(soon, [], [], 1, [way, 'Dragon']); Object.assign(e, o); e.minds = d.minds; e.card = d.card; assert.equal(e.check(), d.check()); go(d); go(e); assert.equal(e.check(), d.check());
+    assert.equal(outdated(d.me), false); assert.equal(outdated({ ...d.me, deck: [...d.me.deck, spell('way')] }), true);
+  });
+  test(`${way}: the computer brings its ace from both seats, and two devices see the same`, () => {
+    for (const p of [0, 1]) { let seen = 0; for (let s = 1; s <= 8; s++) {
+      const two = p ? ['Dragon', way] : [way, 'Dragon'], make = () => { const d = new Duel(soon, deck(two[0]), deck(two[1]), s, two); d.minds = ['ask', 'ask']; d.choice = true; d.begin(); return d; }, d = make(), moves = [[], []]; let came = false;
+      for (let i = 0; d.winner === null && i < 900; i++) { const who = d.ask ? d.ask.p : d.player, m = d.ask ? (d.ask.ids ? { a: 'answer', id: d.ask.ids[0] } : { a: 'answer', z: reply(d, d.ask) }) : sent(d, think(d)), a = cleanAction(m); assert.ok(a, JSON.stringify(m)); d.do({ ...a, p: who }); moves[who].push([a, d.check()]); came ||= stands(d, p) >= 0; }
+      assert.ok(d.winner !== null); assert.ok(kept(d, 32 + 2 + deck('Dragon').length), 'no card is lost or doubled'); assert.ok(replay(make(), moves)); seen += came;
+    } assert.ok(seen >= 4, `${seen} of 8 duels from seat ${p}`); }
+  });
+}
+test('Fish: once a turn the giant spits a shark out, to hunt from the next turn on; when it leaves, the others swim free', () => {
+  const d = set('Fish'); d.me.field[1].plus = 0; go(d); const z = stands(d), ev = d.do({ a: 'power', z }); assert.deepEqual(ev.map((e) => e.e), ['effect', 'rise']); const out = d.me.field.find((m) => m && !isAce(d.info(m))); assert.equal(out.slug, 'serrath', 'the stronger one'); assert.equal(out.pos, 'atk'); assert.equal(d.canAttack(d.me.field.indexOf(out)), false); assert.ok(d.canAttack(z)); assert.equal(d.canStart(z), false, 'once a turn'); assert.equal(d.me.field[z].parts.length, 1);
+  d.destroy(0, z, 'battle'); const l = d.after(); assert.deepEqual(l.map((e) => [e.e, e.from]), [['rise', 'belly']]); assert.equal(d.me.field[l[0].z].pos, 'def'); const e = set('Fish'); go(e); e.me.field = e.me.field.map((m) => m ?? mon('rhincora')); assert.equal(e.canStart(stands(e)), false, 'no place for it');
+  const f = set('Fish'); go(f); f.destroy(0, stands(f), 'effect'); f.after(); const c = spell('revive'); f.me.field = Array(5).fill(null); f.me.hand = [c]; f.do({ a: 'play', id: c.id }); assert.equal(f.me.field[stands(f)].parts, undefined, 'called back from the graveyard it has nothing in its belly');
+});
+test('Drowning Current: only a face-up one with 2000 ATK or less', () => { const d = set('Fish'), c = spell('sign'); d.me.hand = [c]; d.foe.field[0] = mon('patty'); d.foe.field[1] = mon('ashkarion'); d.foe.field[2] = mon('bun', { hidden: true, pos: 'def' }); assert.deepEqual(d.marks(c), [0]); refused(d, () => d.do({ a: 'play', id: c.id, at: 1 })); d.do({ a: 'play', id: c.id, at: 0 }); assert.equal(d.foe.hand.at(-1).slug, 'patty'); });

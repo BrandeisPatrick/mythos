@@ -1,10 +1,27 @@
 // The card that calls the great ones (Cook, Tie, Bond, Quick Change), clicked through on the page: touch it, its button, the fan of what can be made, and the one who comes; before that the pile beside the deck without the card. Pictures of each step.
+// For a deck that lives for its ace (STYLES.X.ace): the ace that waits, with a piece of its price missing; the price complete; the ace large; another one pays instead; the ace that stands; and its power, if it has fuel.
 //   node tools/row.mjs [deck=Hero,Kitchen,Topology,Dragon size=844x390,390x844 out=build/row duel=1]
 // Monsters that are not built yet borrow the picture and the figure of another one.
-import path from 'node:path'; import fs from 'node:fs'; import { serve, browser } from './sheet.mjs'; import { index, step } from './trial.mjs';
+import path from 'node:path'; import fs from 'node:fs'; import { serve, browser } from './sheet.mjs'; import { index, step } from './trial.mjs'; import { STYLES } from '../game/rules.js';
 
 const root = path.resolve(import.meta.dirname, '..'), o = { deck: 'Hero,Kitchen,Topology,Dragon', size: '844x390,390x844', out: 'build/row', duel: '', ...Object.fromEntries(process.argv.slice(2).map((x) => x.split('='))) }; fs.mkdirSync(path.join(root, o.out), { recursive: true });
 const s = await serve(), b = await browser(), errs = [], need = (ok, why) => { if (!ok) throw new Error(why); };
+// What pays: on the table, in the hand, and what else there has to be. The first one on the table is what still lacks in the first picture.
+const PRICE = { Fish: { on: ['serrath', 'rhincora', null, 'malleor'] } };
+async function ace(p, deck, size, shot) {
+  const q = PRICE[deck], slug = STYLES[deck].ace, free = !STYLES[deck].make, beside = '.beside[data-k=extra][data-p="0"]', tap = (x, n = 0) => p.evaluate(([x, n]) => { const e = [...document.querySelectorAll(x)].at(n); if (!e) throw new Error(`nothing at ${x}`); e.click(); }, [x, n]), quiet = () => p.waitForFunction(() => !game.busy && game.world.mode === 'board', null, { timeout: 30000 });
+  await p.evaluate(({ on, hand = [], more = {} }) => {
+    const d = game.d, m = (slug, i) => ({ id: 900 + i, slug, pos: 'atk', hidden: false, attacked: false, turned: false, plus: 0, guard: 0 }), card = (x, i) => (d.cards[x] ? { type: 'monster', slug: x, id: 700 + i } : { type: 'spell', kind: x, id: 700 + i });
+    window.first = m(on[0], 0); d.turn = 5; d.player = 0; d.side[1].field = [null, m('bun', 20), m('patty', 21), null, null]; d.side[1].life = 5200; d.side[0].field = [0, 1, 2, 3, 4].map((z) => (z && on[z] ? m(on[z], z) : null)); d.side[0].field[4] = null; d.side[0].back[3] = { type: 'spell', kind: 'mirror', id: 804 }; d.side[0].hand = [...hand, 'mend', 'equip'].map(card); Object.assign(d.side[0], more); game.draw();
+  }, q); await p.waitForFunction(() => game.world.field.flat().filter(Boolean).every((x) => x.m || x.hidden), null, { timeout: 25000 }).catch(() => {});
+  await p.evaluate(() => { game.d.side[0].field.forEach((x, z) => { if (x && z > 1) { (window.kept ??= [])[z] = x; game.d.side[0].field[z] = null; } }); game.draw(); }); await shot('1_waits', 1800);
+  await tap(beside); const can = () => p.evaluate(() => [...document.querySelectorAll('#calls .called')].map((x) => ({ slug: x.dataset.slug, ok: x.classList.contains('ok'), off: x.querySelectorAll('.parts i:not(.on)').length }))), l = await can(); need(l.length === 1 && l[0].slug === slug && !l[0].ok && l[0].off, `with a piece missing it is dark: ${JSON.stringify(l)}`); await shot('2_lacks'); await tap(beside);
+  await p.evaluate(() => { const f = game.d.side[0].field; f[0] = window.first; (window.kept ?? []).forEach((x, z) => { f[z] = x; }); game.draw(); }); await shot('3_ready', 2200); need(await p.evaluate(() => game.d.hails().length), 'the price is there');
+  await tap(beside); need((await can())[0]?.ok, 'and it shines'); const paid = () => p.evaluate(() => [...document.querySelectorAll('#f0 .use')].map((x) => +x.dataset.z)); const was = await paid(), other = await p.evaluate((l) => [0, 1, 2, 3, 4].find((z) => game.d.side[0].field[z] && !l.includes(z)), was);
+  if (other !== undefined) { await tap(`#f0 [data-z="${other}"]`); const now = await paid(); need(now.includes(other) && now.length === was.length, `another one pays: ${was} became ${now}`); } await shot('4_large'); const pays = await paid(); await tap('#calls .ok'); await quiet(); await shot('5_stands', 1500);
+  need(await p.evaluate(([slug, l]) => { const f = game.d.side[0].field; return f.some((m) => m?.slug === slug) && l.every((z) => !f[z] || f[z].slug === slug); }, [slug, pays]), 'it stands there, and who paid is gone'); if (await p.evaluate((slug) => { const z = game.d.side[0].field.findIndex((m) => m?.slug === slug); return game.d.canStart(z); }, slug)) { await tap(`#f0 [aria-label*="${await p.evaluate((slug) => game.d.cards[slug].name, slug)}"]`); await shot('6_touched'); await tap('#acts [data-act=Power]'); await p.waitForTimeout(300); if (await p.$('#f1 .aim')) await tap('#f1 .aim'); await quiet(); await shot('7_power', 1200); }
+  console.log('ok  ', deck, size, 'called, and the table is back');
+}
 async function one(deck, size) {
   const [w, h] = size.split('x').map(Number), phone = Math.min(w, h) < 600, c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: phone, isMobile: phone, deviceScaleFactor: 2 }), p = await c.newPage(); p.on('pageerror', (e) => errs.push(`${deck} ${size} ${e.message}`));
   await c.route('https://**/*', (r) => { const m = r.request().url().match(/npm\/three@[^/]+\/(.*)$/); return m ? r.fulfill({ path: path.join(root, 'node_modules/three', m[1]), contentType: 'text/javascript' }) : r.abort(); });
@@ -17,6 +34,7 @@ async function one(deck, size) {
       for (; i < 700; i++) { const r = await p.evaluate(step); did[r] = (did[r] ?? 0) + 1; if (r === 'done') break; if (r === 'wait') await p.waitForTimeout(20); } need(i < 700, `the duel did not end: ${JSON.stringify(did)}`); need(did.make > 0, `nothing was made: ${JSON.stringify(did)}`); console.log(deck, size, 'a whole duel', JSON.stringify(did)); return;
     }
     await p.evaluate((n) => { game.begin(n, 'Fish', 5); }, deck); if (await p.isVisible('#upright')) await p.click('#upright');
+    if (STYLES[deck].ace) return await ace(p, deck, size, shot);
     await p.evaluate((n) => { // the middle of a duel
       const d = game.d, m = (slug, x) => ({ id: 900 + Math.random(), slug, pos: 'atk', hidden: false, attacked: false, turned: false, plus: 0, guard: 0, ...x }), foe = Object.values(d.cards).filter((c) => c.deck === 'Fish' && !c.extra).sort((x, y) => x.level - y.level), hand = (...l) => l.map((x, i) => (d.cards[x] ? { type: 'monster', slug: x, id: 700 + i } : { type: 'spell', kind: x, id: 700 + i }));
       d.turn = 5; d.player = 0; d.side[1].field = [null, m(foe[2].slug), m(foe.at(-2).slug), null, null]; d.side[1].life = 5200; d.side[0].back[4] = { type: 'spell', kind: 'way', id: 704, up: true }; d.side[0].back[3] = { type: 'spell', kind: 'mirror', id: 804 };

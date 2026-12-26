@@ -12,6 +12,7 @@ const VERB = { summon: 'Summon', rise: 'Revive', set: 'Set', spell: 'Spell', sna
 export function createLog(ctx) {
   let rows = [];
   const who = (p) => (p === ctx.me ? 'You' : ctx.foe()), name = (p, c) => (!c ? 'a hidden card' : c.slug ? ctx.d.cards[c.slug]?.name ?? c.slug : ctx.spellName(c.kind, p));
+  const called = (p) => (STYLES[ctx.names[p]].ace ? STYLES[ctx.names[p]].name : 'Fuse'); // the deck's own word for it
   const row = (r) => { rows.push({ out: [], ...r }); if (rows.length > MOST) rows.splice(0, rows.length - MOST); return rows.at(-1); };
 
   function note(events) {
@@ -69,7 +70,7 @@ export function createLog(ctx) {
   }
   function sentence(r) {
     const w = who(r.p), a = r.a ? name(r.p, r.a) : 'a hidden card', b = r.b ? name(1 - r.p, r.b) : '';
-    const s = { turn: `Turn ${r.n}, ${w}`, summon: r.by ? `${w}: ${name(r.p, r.by)}: ${a}` : r.hidden ? `${w}: set ${r.a ? a : 'a hidden monster'}` : `${w}: summon ${a}`, rise: `${w}: ${a} comes to the field`, position: `${w}: ${a} to ${r.pos === 'def' ? 'defence' : 'attack'}`, set: `${w}: set ${a}`, spell: `${w}: play ${a}`, snare: `${w}: opens the set card ${a}`, battle: r.direct ? `${w}: ${a} attacks directly with ${pt(r.atk)}` : `${w}: ${a} ${pt(r.atk)} attacks ${b} ${pt(r.against)}${r.pos === 'def' ? ' DEF' : ''}`, style: `${w}: ${a} works`, effect: `${w}: ${a} uses its effect`, win: `${w}: victory (${r.why})` }[r.t];
+    const s = { turn: `Turn ${r.n}, ${w}`, summon: r.by ? `${w}: ${name(r.p, r.by)}: ${a}` : r.hidden ? `${w}: set ${r.a ? a : 'a hidden monster'}` : r.from === 'fuse' ? `${w}: ${called(r.p)}: ${a}` : `${w}: summon ${a}`, rise: `${w}: ${a} comes to the field`, position: `${w}: ${a} to ${r.pos === 'def' ? 'defence' : 'attack'}`, set: `${w}: set ${a}`, spell: `${w}: play ${a}`, snare: `${w}: opens the set card ${a}`, battle: r.direct ? `${w}: ${a} attacks directly with ${pt(r.atk)}` : `${w}: ${a} ${pt(r.atk)} attacks ${b} ${pt(r.against)}${r.pos === 'def' ? ' DEF' : ''}`, style: `${w}: ${a} works`, effect: `${w}: ${a} uses its effect`, win: `${w}: victory (${r.why})` }[r.t];
     return [s, ...r.out.map(result)].join('. ');
   }
 
@@ -91,7 +92,7 @@ export function createLog(ctx) {
     const say = el('span', 'off', sentence(r)), chips = el('div', 'chips'); chips.append(...r.out.map(chip));
     if (r.t === 'turn') { e.append(el('b', '', r.n), el('span', 'whose', who(r.p)), chips, say); return e; }
     if (r.t === 'win') { e.classList.add('win'); e.append(el('b', '', r.p === ctx.me ? 'Victory' : 'Defeat'), say); return e; }
-    const head = el('div', 'head'), text = (p, c) => el('b', '', c ? (c.slug ? short(ctx.d.cards[c.slug]) : name(p, c)) : '?'), verb = r.t === 'position' ? (r.pos === 'def' ? 'To defence' : 'To attack') : r.by ? name(r.p, r.by) : r.t === 'summon' && r.hidden ? 'Set' : r.from === 'deck' ? 'Reinforce' : r.from === 'fuse' ? 'Fuse' : r.from === 'land' ? 'Lands' : r.from === 'split' ? 'Back again' : r.from === 'belly' ? 'Swims free' : r.from === 'form' ? (r.t === 'rise' ? 'Stands again' : 'Change') : r.t === 'snare' && !SPELLS[r.a.kind]?.trap ? 'Answer' : VERB[r.t];
+    const head = el('div', 'head'), text = (p, c) => el('b', '', c ? (c.slug ? short(ctx.d.cards[c.slug]) : name(p, c)) : '?'), verb = r.t === 'position' ? (r.pos === 'def' ? 'To defence' : 'To attack') : r.by ? name(r.p, r.by) : r.t === 'summon' && r.hidden ? 'Set' : r.from === 'deck' ? 'Reinforce' : r.from === 'fuse' ? called(r.p) : r.from === 'land' ? 'Lands' : r.from === 'split' ? 'Back again' : r.from === 'belly' ? 'Swims free' : r.from === 'form' ? (r.t === 'rise' ? 'Stands again' : 'Change') : r.t === 'snare' && !SPELLS[r.a.kind]?.trap ? 'Answer' : VERB[r.t];
     const who1 = text(r.p, r.a); if (!r.a) who1.textContent = 'Hidden card'; head.append(...(verb ? [el('i', 'verb', verb), who1] : [who1, icon('atk')])); if (r.t === 'battle') { head.children[0].append(el('em', '', pt(r.atk))); if (r.b) { const f = text(1 - r.p, r.b), v = el('em', '', pt(r.against)); f.append(v); if (r.pos === 'def') f.append(icon('def', 'tiny')); head.append(f); } else head.append(icon('heart', 'red')); }
     const mid = el('div', 'mid'); mid.append(head); if (r.out.length) mid.append(chips);
     e.append(thumb(r.p, r.a), mid); if (r.b) e.append(thumb(1 - r.p, r.b)); e.append(say); return e;

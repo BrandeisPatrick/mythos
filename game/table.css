@@ -69,7 +69,7 @@ h2{font:700 var(--title)/1 var(--big);margin:0;text-wrap:balance}
 /* how many lie there stands on the thing itself: once its owner was asked (a tap), while the edges are awake, and always on a deck that runs out */
 :is(.yard,.heap) span{opacity:0;font-style:normal;transition:opacity var(--quick);color:#fff;font-weight:700;font-size:20px;line-height:1;font-variant-numeric:lining-nums tabular-nums;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;stroke-linejoin:round}.near :is(.yard,.heap) span,:is(.yard,.heap):is(.told,.few) span{opacity:1}.heap.few span{color:#ffaba2}
 /* beside the zones: the fused monster that waits and the spell of the ground */
-#mat .beside{position:absolute;left:0;top:0;border-radius:var(--r);pointer-events:auto;background:none}.fight .beside{display:none}@media(orientation:portrait){.beside{display:none!important}}
+#mat .beside{position:absolute;left:0;top:0;border-radius:var(--r);pointer-events:auto;background:none}.fight .beside{display:none}@media(orientation:portrait){.beside[data-k=ground]{display:none!important}}
 
 /* who plays: his face, and how much life he has; whoever's turn it is wears a ring in the colour of his deck. How many cards he holds is told when he is asked (a tap) */
 .plate{position:absolute;display:flex;align-items:center;gap:12px;height:var(--ph);z-index:2;cursor:pointer;color:#fff;transition:opacity var(--quick),visibility var(--quick)}
@@ -252,7 +252,7 @@ body:not(.choosing) .plate.struck{animation:jolt .4s}#ouch{position:fixed;inset:
 .called[aria-pressed=true] .card,.called.ok:active .card{--ring:0 0 0 3px #fff;transform:translateY(-2px) scale(1.03)}@media(hover:hover){.called:hover .card{transform:translateY(-3px)}}
 .parts{display:flex;justify-content:center;gap:3px;max-width:calc(var(--w) + 14px)}.parts i{position:relative;flex:0 1 30px;width:30px;min-width:0;aspect-ratio:1;border-radius:9px;overflow:hidden;background:var(--ink);box-shadow:0 0 0 1.5px #ffffff4d;filter:grayscale(.9) brightness(.42)}.parts .on{filter:none;box-shadow:0 0 0 2px #fff,0 2px 6px #0006}.parts .tool{margin-right:4px;box-shadow:0 0 0 2px #8a5cf0}
 .parts b,.sum{position:absolute;display:grid;place-items:center;background:var(--ink);color:#fff;font:700 11px/1 var(--text)}.parts b{right:0;bottom:0;width:14px;height:14px;border-radius:5px 0 0;z-index:1}.called{position:relative}.sum{right:-4px;top:-4px;width:26px;height:26px;border-radius:8px;font-size:15px;box-shadow:0 0 0 1.5px #fff}
-.parts img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.parts .whole{left:4%;top:4%;width:92%;height:92%;object-fit:contain}
+.parts img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.why{font:600 12px/1.2 var(--text);text-align:center;padding:5px 9px;border-radius:8px;background:#10142ecc;color:#fff;max-width:calc(var(--w) + 20px)}.parts .whole{left:4%;top:4%;width:92%;height:92%;object-fit:contain}
 .fee{display:flex;align-items:center;gap:3px;padding:0 7px;border-radius:9px;background:var(--ink);color:#fff;font:700 13px/1 var(--text)}.fee::before{content:"";width:13px;height:13px;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
 .calls #top,.calls #info{opacity:0;pointer-events:none}.calls #f1 .nums{opacity:0!important}.fight #calls{display:none}
 

@@ -1,6 +1,6 @@
 # Calling the ace: four ideas for 23 decks
 
-Every deck now lives for one great monster, and there are only four ways to bring it. Fusion: a card turns named monsters into one. Ritual: a card and an offering. Stack: equal ones lie down under the great one and are its fuel. Sum: a leader and others add up exactly. Each deck has its own word and picture, and the call takes the place of the deck's old rule. The great ones wait open beside the deck and can come from your second turn. I played the numbers in 4,554 computer duels on a test copy: every deck won between 43 and 58 percent. No person has played it, and nothing is built into the game yet.
+Every deck now lives for one great monster, and there are only four ways to bring it. Fusion: a card turns named monsters into one. Ritual: a card and an offering. Stack: equal ones lie down under the great one and are its fuel. Sum: a leader and others add up exactly. Each deck has its own word and picture, and the call takes the place of the deck's old rule. The great ones wait open beside the deck and can come from your second turn. I played the numbers in 4,554 computer duels on a test copy: every deck won between 43 and 58 percent. No person has played it, and Fish is the first of the 19 that is built.
 
 Decided 26 December. This is the plan to build from: take out what is built (its rule then stands in PLAY.md and STORIES.md), delete the file when it is empty. All numbers come from the computer playing itself on a test copy; no person has played it.
 
@@ -153,18 +153,6 @@ Decided 26 December. This is the plan to build from: take out what is built (its
 - What one sees: The fallen card flies out of the rival's graveyard into the jaws ('attack' clip), the dinosaur grows by a third and dissolves into Regnath's 'summon'. 1.9 s. The rival's graveyard glows as soon as food lies in it.
 - Differs: The only deck that needs something of the rival's: first a won fight, then the meal.
 
-### Fish: Swallow (stack)
-
-**The giant shark Megalorn swallows two small sharks; each turn he can spit one out to hunt beside him.**
-
-- Price: Two small sharks of your table, open or set. They lie in his belly.
-- Ace: megalorn, level 8, 2500/2200. Once a turn he spits a shark out: it stands beside him in attack and may attack next turn; needs a free place. If he leaves the table, the rest swim free in defence.
-- A duel: Turn 1: Rhincora. Turn 2: Serrath, Swallow: Megalorn. Turn 3: he spits Rhincora out. He had come by own turn 2/3/4 in 53/68/74 % of duels, ever 82 %. Won 45 %.
-- Old rule: Endless Tide is the call: swallowed sharks are fuel, no longer 500 ATK each.
-- Cards: Drowning Current x3, weaker: A face-up rival monster with 2000 ATK or less returns to the hand. Without the limit the deck won about 70 %. Common: field 2, bolt 2, draw 2, equip 2, mirror 2, pit 2, dusk, revive. Small, all L4 x3: rhincora 1700/1900, carcharion 1600/1000, serrath 1500/1000, malleor 1400/1300, gobrilith 1200/1500.
-- What one sees: Two fins circle, Megalorn comes up from below with 'summon' and both are gone. 1.7 s. One fin circles his feet for each shark inside (token kind Fish, built).
-- Differs: The fuel comes back alive; killing him gives two sharks back.
-
 ### Candy: Layer Cake (stack)
 
 **Two cakes become the castle Marchipane; each turn another cake on top makes it stronger.**
@@ -312,12 +300,8 @@ Decided 26 December. This is the plan to build from: take out what is built (its
 ## Order of building
 
 1. Finish fusion first: merge the built branch (worktree count) into lab, then add the first-turn rule in game/rules.js recipe() for the five great ones and the face-down card in game/world.js pile().
-2. Common part in game/rules.js: CALL.ritual, CALL.stack, CALL.sum as { who, from, run }; one price function per deck beside CALL; callable(), call(as), put(), pile(), offer(), lead(); cost() = 0 and buildDeck() for the 19 decks; first hand in the constructor; begin(), stow() and destroy() for fuel, columns and flight. Change one deck at a time by setting STYLES.X.call, so the others play on as today.
-3. New moves 'call' and 'wind' in Duel.do(), game/net.js (ACTIONS, cleanAction, raise VERSION) and game/cast.js (SENT). renew() for saved duels: a deck that has changed its way starts anew instead of being repaired.
-4. Tests: rewrite what counts 30 or 32 cards or expects a power card, LIFT, gears, levels or seeds. For each deck one test: price missing, price complete, paid, ace falls, ace sent back, called after the first attack, first turn.
-5. The look of the four ideas once: viewer/print.js CALLING (colour, word, sign), viewer/icons.css, tools/icons.mjs. Then game/table.js waits(), serve(), parts(), fan(): one screen for all, opened by a tap on the ace or its relic, with a reason on the dark card.
-6. Relics beside the deck: game/world.js (the line that calls props.sync from the open power card) and game/props.js sync(); also upright on a phone, where the pile beside the deck is not drawn today (rests(), shown()).
-7. Stacks, as spending a part is built already: Fish, Candy, Tech, Arcade, then Puppet, Trooper, Undead, Bird last (alight() lands him). New token kinds in game/tokens.js KIND: Puppet, Trooper, Undead, Bird.
+2. to 6. are built with the first deck, Fish: rules, move, tests, the look of the four ideas, relics.
+7. Stacks still to come: Candy, Tech, Arcade, then Puppet, Trooper, Undead, Bird last (alight() lands him). For each: STYLES, OFFER, numbers (`python3 tools/numbers.py`), effects, SCENES in game/story.js, a row in game/aces.test.js and in PRICE of tools/row.mjs, texts. New token kinds in game/tokens.js KIND: Puppet, Trooper, Undead, Bird.
 8. Sums: Racer, Sports, Starship, Shadow (reveal() without the old chain), then Clockwork (wind(), clock hand in props.js count). Level dots on the zone edge as one token kind with 'lie'.
 9. Rituals: Norse, Garden, Magician, then Myth (columns: destroy, turn, attack), Egypt and Dino (graveyards that glow and give cards: game/graves.js).
 10. The computer player: think() must save up for the price (keep the leader, do not spend the pupils, wait for seven loops), reply() must know the new aces. Testers measured up to 50 points more aces from this alone.

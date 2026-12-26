@@ -2,7 +2,7 @@
 // ME is this player's side in the rules (a guest in a shared duel is side 1); on the screen and in the scene side 0 is always yours.
 import { pt } from './points.js';
 import { stock } from './read.js';
-import { Duel, knit, buildDeck, think, reply, renew, spellOf, STYLES, SPELLS, RULES, NEEDS, LOOPS } from './rules.js';
+import { Duel, CALL, knit, isAce, outdated, buildDeck, think, reply, renew, spellOf, STYLES, SPELLS, RULES, NEEDS, LOOPS } from './rules.js';
 import { DECK, BASE, FACE, HEAD, GROUNDS, el, short, emblem, emblemOf, artOf, drawn, fileOf, titleOf, monsterCard, paintingOf, portrait, spellCard, cardBack, tilting } from '../viewer/look.js';
 import { CALLING } from '../viewer/print.js';
 import { EFFECTS, effectText } from './effects.js';
@@ -58,7 +58,7 @@ function worth(e, rest) {
 const spell = (kind, p) => spellOf(kind, names[p]), spellName = (kind, p) => (kind === 'field' ? DECK[names[p]][2] : spell(kind, p).name);
 const spellFace = (kind, p) => spellCard(spell(kind, p), spellName(kind, p), names[p]);
 // Decks with few monsters whose great ones, forms or recipes, wait beside the deck: they show themselves with the greatest of these.
-const made = (n) => fused[n]?.filter((c) => c.role === 'form') ?? [], boss_ = (n) => made(n).at(-1) ?? (decks[n]?.at(-1).level < 5 ? fused[n]?.at(-1) : null) ?? decks[n]?.at(-1);
+const made = (n) => fused[n]?.filter((c) => c.role === 'form') ?? [], boss_ = (n) => fused[n]?.find(isAce) ?? made(n).at(-1) ?? (decks[n]?.at(-1).level < 5 ? fused[n]?.at(-1) : null) ?? decks[n]?.at(-1);
 // What a deck gathers is shown by the thing its power has put on the table, never by the interface: the hour by the clock, the landings by the landing ground (props.js). Here in words, for whoever listens. What is still to be shown does not count yet.
 const TALLY = { Clockwork: (n) => `${n} o’clock, the bell strikes at twelve`, Trooper: (n, of) => `${n} of ${of} landings` }, counted = [0, 0];
 const hour = (p) => { const say = TALLY[names[p]]; if (!say || !d.is(p, names[p])) return ''; const { n: of } = STYLES[names[p]]; if (!ahead.some((x) => x.e === 'count' && x.p === p)) counted[p] = d.side[p].count; if (!fast) world.count(s(p), counted[p], of, counted[p] >= (names[p] === 'Clockwork' ? 9 : of - 1)); return say(counted[p], of); };
@@ -97,8 +97,8 @@ function stands(p, z) {
 const driven = (p, m, z) => (!m || m.hidden || !d.is(p, 'Racer') ? 0 : ahead.find((x) => x.e === 'gear' && x.p === p && x.z === z)?.was ?? d.gear(m));
 // What has grown together in one body: the level of a Pixel monster, the parts of a machine, the tiers of a cake, the sharks in a belly. It is seen at the monster itself (tokens.js, and the parts that hang on a machine); here in words, for whoever listens.
 const levelOf = (p, m, z) => ahead.find((x) => x.e === 'lives' && x.p === p && x.z === z)?.was ?? m.lv ?? 1;
-const grownTo = (p, m, z) => { const n = m.parts?.length ?? 0; return m.hidden ? '' : d.is(p, 'Arcade') ? `level ${levelOf(p, m, z)} of ${STYLES.Arcade.most}` : n && names[p] === 'Tech' ? `${Math.min(n + 1, STYLES.Tech.n)} parts` : n && names[p] === 'Candy' ? `${n} ${n > 1 ? 'tiers' : 'tier'}` : m.belly?.length ? `${m.belly.length} swallowed` : ''; };
-const gain = (p, m, z) => (m.hidden ? undefined : d.is(p, 'Arcade') ? ['Pixel', levelOf(p, m, z) - 1] : names[p] === 'Candy' ? ['Candy', m.parts?.length ?? 0] : names[p] === 'Fish' ? ['Fish', m.belly?.length ?? 0] : d.is(p, 'Racer') ? ['Racer', driven(p, m, z)] : undefined);
+const grownTo = (p, m, z) => { const n = m.parts?.length ?? 0; return m.hidden ? '' : d.is(p, 'Arcade') ? `level ${levelOf(p, m, z)} of ${STYLES.Arcade.most}` : n && names[p] === 'Tech' ? `${Math.min(n + 1, STYLES.Tech.n)} parts` : n && names[p] === 'Candy' ? `${n} ${n > 1 ? 'tiers' : 'tier'}` : n && names[p] === 'Fish' ? `${n} swallowed` : ''; };
+const gain = (p, m, z) => (m.hidden ? undefined : d.is(p, 'Arcade') ? ['Pixel', levelOf(p, m, z) - 1] : names[p] === 'Candy' ? ['Candy', m.parts?.length ?? 0] : names[p] === 'Fish' ? ['Fish', m.parts?.length ?? 0] : d.is(p, 'Racer') ? ['Racer', driven(p, m, z)] : undefined);
 // Whoever the insects have wrapped stands in its zone and blocks it.
 const wrapped = (p, z) => { const slug = d.side[p].tomb?.[z]; return slug && !ahead.some((x) => x.p === p && x.z === z && ['wrap', 'destroy'].includes(x.e)) ? { id: `tomb ${p} ${z} ${slug}`, slug, pos: 'def', hidden: false, mummy: true } : null; };
 // Who is aimed at, as far as it has been shown: until its shot has been seen.
@@ -111,7 +111,7 @@ function bed(p, z, c) {
   for (const x of ahead) if (x.p === p) { if (x.e === 'rise' && x.back === z) return { type: 'monster', slug: x.slug, id: x.id, up: true, seed: 1 }; if (x.z === z && x.e === 'seed') return null; if (x.z === z && x.e === 'grown') return { ...c, seed: x.n + 1 }; }
   return c;
 }
-const seenSide = (p) => ({ ...d.side[p], sky: flying(p), aims: aimed_(p), knots: d.side[p].field.flatMap((_, z) => { const m = stands(p, z), x = stands(1 - p, 4 - z); return m && x && !x.hidden && d.has(m, 'face') ? [z] : []; }), ready: p === ME && mine() && !!tool() && d.makes().length > 0, ground: ahead.some((x) => x.e === 'land' && x.kind === 'field' && x.p === p) ? null : ahead.some((x) => x.ground && x.p === p) ? { type: 'spell', kind: 'field' } : d.side[p].ground, grave: fallen(p), field: d.side[p].field.map((_, z) => { const m = stands(p, z); return m ? { ...m, drive: driven(p, m, z), gain: gain(p, m, z) } : wrapped(p, z); }), back: d.side[p].back.map((c_, z) => { const c = bed(p, z, c_); return c ?? (ahead.some((x) => x.p === p && (x.e === 'snare' ? x.z : x.e === 'spell' ? x.from : -1) === z) ? { type: 'spell' } : null); }) });
+const seenSide = (p) => ({ ...d.side[p], sky: flying(p), aims: aimed_(p), knots: d.side[p].field.flatMap((_, z) => { const m = stands(p, z), x = stands(1 - p, 4 - z); return m && x && !x.hidden && d.has(m, 'face') ? [z] : []; }), lone: !!STYLES[names[p]].ace, asleep: !!STYLES[names[p]].ace && d.turn < 3 + p, ready: p === ME && (free_() ? hail_() && CALLING[STYLES[names[ME]].call].rim : mine() && !!tool() && d.makes().length > 0), ground: ahead.some((x) => x.e === 'land' && x.kind === 'field' && x.p === p) ? null : ahead.some((x) => x.ground && x.p === p) ? { type: 'spell', kind: 'field' } : d.side[p].ground, grave: fallen(p), field: d.side[p].field.map((_, z) => { const m = stands(p, z); return m ? { ...m, drive: driven(p, m, z), gain: gain(p, m, z) } : wrapped(p, z); }), back: d.side[p].back.map((c_, z) => { const c = bed(p, z, c_); return c ?? (ahead.some((x) => x.p === p && (x.e === 'snare' ? x.z : x.e === 'spell' ? x.from : -1) === z) ? { type: 'spell' } : null); }) });
 function draw() {
   for (const p of [0, 1]) if (!ahead.some((x) => x.e === 'life' && x.p === p)) life(p, undefined, true); // without a blow the marks are simply there
   $('who1').textContent = titleOf(names[1 - ME]); $('who0').textContent = titleOf(names[ME]); $('top').setAttribute('aria-label', pal ? 'Friend' : 'Rival'); $('low').setAttribute('aria-label', 'You');
@@ -124,7 +124,7 @@ function draw() {
   tell(); settle(); repile(); refetch(); beckon();
 }
 // Is there anything left to do this turn? If not, the button for the end of it lights up.
-const moves = () => d.me.hand.some((c) => playable(c) || d.canDock(c)) || [0, 1, 2, 3, 4].some((z) => d.canPull(z)) || d.me.field.some((m, z) => m?.pos === 'def' && d.canBattle() && d.canTurn(z) && (d.direct(z) || (m.hidden ? 0 : d.atk(ME, m)) > Math.min(...d.foe.field.map((f) => (!f ? 1e9 : f.hidden ? 1e9 : f.pos === 'atk' ? d.atk(1 - ME, f) : d.def(1 - ME, f)))))) || d.me.field.some((m, z) => d.canStart(z)) || d.me.field.some((m, z) => m && d.canAttack(z) && (d.direct(z) || d.foe.field.some((f) => f)));
+const moves = () => d.hails().length > 0 || d.me.hand.some((c) => playable(c) || d.canDock(c)) || [0, 1, 2, 3, 4].some((z) => d.canPull(z)) || d.me.field.some((m, z) => m?.pos === 'def' && d.canBattle() && d.canTurn(z) && (d.direct(z) || (m.hidden ? 0 : d.atk(ME, m)) > Math.min(...d.foe.field.map((f) => (!f ? 1e9 : f.hidden ? 1e9 : f.pos === 'atk' ? d.atk(1 - ME, f) : d.def(1 - ME, f)))))) || d.me.field.some((m, z) => d.canStart(z)) || d.me.field.some((m, z) => m && d.canAttack(z) && (d.direct(z) || d.foe.field.some((f) => f)));
 const row = (p) => { $('f' + s(p)).replaceChildren(...[0, 1, 2, 3, 4].map((z) => zone(p, z))); $('b' + s(p)).replaceChildren(...backs(p)); if (p !== ME) target(); };
 // Buttons and numbers lie exactly over the zones of the 3D table, wherever the camera is.
 function settle() {
@@ -142,7 +142,7 @@ let safe_ = null; const notch = () => (safe_ ??= [parseFloat(getComputedStyle($(
 function seat_() { const wide = innerWidth > innerHeight, [l, r] = notch(); for (const [id, x, z] of [['low', -9.06, 8.55], wide ? ['top', 14.7, -6] : ['top', 9.9, -10.6]]) { const [a, b] = world.floor(x, z), e = $(id), w = e.offsetWidth, h = e.offsetHeight; e.style.transform = `translate(${Math.round(Math.max(w / 2 + 8 + l, Math.min(innerWidth - r - w / 2 - 8, a)))}px,${Math.round(Math.max(h / 2 + 4, Math.min(innerHeight - h / 2 - 4, b)))}px)`; } }
 world.onframe = settle; world.under = () => !!document.querySelector('#pile:not([hidden]),#room:not([hidden]),#setup:not([hidden]),#help:not([hidden]),#sure:not([hidden]),#tour:not([hidden]),#choice:not([hidden])'); // a page lies over the table
 // The circle on the ground under a zone says what a finger can do there.
-const circle = (b) => { const c = b.classList, on = b.getAttribute('aria-pressed') === 'true'; return c.contains('use') ? 'on' : c.contains('over') || c.contains('call') ? 'over' : b.dataset.land ? 'place' : on ? (c.contains('aim') ? 'give' : 'on') : c.contains('aim') ? 'aim' : ''; };
+const circle = (b) => { const c = b.classList, on = b.getAttribute('aria-pressed') === 'true'; return c.contains('use') ? (b.dataset.pay || 'on') : c.contains('over') || c.contains('call') ? 'over' : b.dataset.land ? 'place' : on ? (c.contains('aim') ? 'give' : 'on') : c.contains('aim') ? 'aim' : ''; };
 function zone(p, z) {
   const m = stands(p, z);
   if (!m) return p === ME ? landing(z) : el('div');
@@ -204,31 +204,39 @@ function hand() {
 const tool = () => (pick?.card?.kind === 'make' ? pick.card : d.side[ME].hand.find((c) => d.brings(c.kind))), calling = () => (pick?.mode === 'call' ? { p: ME, ...pick } : look?.calls ? look : null);
 const round_ = (c, cls = '') => { const i = el('i', cls); i.append(portrait(c)); return i; };
 const what = (x) => (x.z !== undefined ? d.side[ME].field[x.z]?.slug : d.side[ME].hand.find((c) => c.id === x.id)?.slug); // a zone or a card of the hand
-const waits = (p, z) => { const l = (p === ME ? d.calls(p).map((x) => (z === undefined || d.info(x.card).role !== 'form' ? x : d.recipe(x.card, z, p))) : d.side[p].extra.map((card) => ({ card, of: [], missing: NEEDS[card.slug] ?? [], ok: false }))); return l.sort((a, b) => d.info(a.card).atk - d.info(b.card).atk); }; // what lies in the rival's hand stays unknown: only what it is made of
-const serve = (x) => { const c = tool(), z = pick?.z; if (!c || !x.ok || !mine()) return; look = pick = null; $('calls').replaceChildren(); act({ a: 'play', id: c.id, as: x.card.id, ...(z === undefined ? {} : { z }) }); };
+const waits = (p, z) => { const l = (p === ME ? d.calls(p).map((x) => (z === undefined || d.info(x.card).role !== 'form' ? x : d.recipe(x.card, z, p))) : d.side[p].extra.map((card) => ({ card, of: [], missing: NEEDS[card.slug] ?? (isAce(d.cards[card.slug]) ? d.offer(p, []).missing : []), ok: false })).slice(0, STYLES[names[p]].ace ? 1 : undefined)); if (p === ME && calling()?.give) l[0] = d.recipe(l[0].card, undefined, ME, calling().give); return l.sort((a, b) => d.info(a.card).atk - d.info(b.card).atk); }; // what lies in the rival's hand stays unknown: only what it is made of
+const serve = (x) => { if (free_()) return hail(x); const c = tool(), z = pick?.z; if (!c || !x.ok || !mine()) return; look = pick = null; $('calls').replaceChildren(); act({ a: 'play', id: c.id, as: x.card.id, ...(z === undefined ? {} : { z }) }); };
 const sum = (slug) => (LOOPS[slug] && d.cards[slug].deck === 'Topology' ? LOOPS[slug] : 0); // the knots are counted
 function parts(x, p, first) { // first: the card that calls is shown as well
   const e = el('span', 'parts'), put = (c, on) => { const i = round_(d.cards[c], on ? 'on' : ''); i.title = short(d.cards[c]); if (sum(c)) i.append(el('b', '', sum(c))); e.append(i); };
-  if (first) { const i = el('i', p === ME && !tool() ? 'tool' : 'tool on'), q = new Image(); q.alt = ''; q.src = artOf('make', names[p]); i.title = spellName('make', p); i.append(q); e.append(i); }
-  for (const y of x.of) put(what(y), true); for (const slug of x.missing) put(slug, p !== ME);
+  if (first && !free_(p)) { const i = el('i', p === ME && !tool() ? 'tool' : 'tool on'), q = new Image(); q.alt = ''; q.src = artOf('make', names[p]); i.title = spellName('make', p); i.append(q); e.append(i); }
+  if (x.why && !x.missing.length) return el('span', 'why', WHY[x.why]); for (const y of x.of) put(what(y), true); for (const slug of x.missing) put(slug, p !== ME);
   if (p === ME && d.fee(x.card)) { const n = el('b', 'fee', `−${pt(d.fee(x.card))}`); n.style.setProperty('--m', 'var(--i-heart)'); e.append(n); } if (p === ME && d.asks(x.card)) { const n = el('b', 'fee', '−1'); n.style.setProperty('--m', 'var(--i-hand)'); e.append(n); } return e;
 }
 let near_ = null; // the one under the finger: what it would take lights up before it is called
-function lights() { // on the table a white circle under each, in the hand they stand up
-  const o = calling(), l = !o || o.p !== ME ? [] : near_ ? near_.of : fanned.filter((x) => x.ok || x.card.id === o.to).flatMap((x) => x.of);
-  for (const b of $('f0').children) if (b.dataset.z) b.classList.toggle('use', l.some((x) => x.z === +b.dataset.z)); for (const [id, b] of held) b.classList.toggle('kin', l.some((x) => x.id === id));
+function lights() { // on the table a white circle under each, in the hand they stand up; an ace that needs no card shows who pays as soon as the price is there, in the colour of its idea
+  const o = calling(), rest = !o && !pick && hail_(), rim = free_() ? CALLING[STYLES[names[ME]].call].rim : '', l = rest ? rest.of : !o || o.p !== ME ? [] : near_ ? near_.of : fanned.filter((x) => x.ok || x.card.id === o.to).flatMap((x) => x.of);
+  for (const b of $('f0').children) if (b.dataset.z) b.dataset.pay = rim, b.classList.toggle('use', l.some((x) => x.z === +b.dataset.z)); for (const [id, b] of held) b.classList.toggle('kin', l.some((x) => x.id === id));
 }
 let fanned = [];
 function fan() {
   const o = calling(), box = $('calls'); near_ = null; document.body.classList.toggle('calls', !!o); if (!o) { fanned = []; box.replaceChildren(); return lights(); }
-  const all = waits(o.p, o.z), can = all.filter((x) => x.ok), own_ = !!o.card; fanned = own_ && can.length ? can : all; if (own_ && fanned.length === 1 && can.length) pick.to = o.to = fanned[0].card.id; const alone = fanned.length === 1 || !own_;
+  const all = waits(o.p, o.z), can = all.filter((x) => x.ok), own_ = !!o.card; fanned = own_ && can.length ? can : all; const bare_ = free_(o.p); if (own_ && fanned.length === 1 && can.length) pick.to = o.to = fanned[0].card.id; const alone = fanned.length === 1 || !own_;
   box.style.setProperty('--n', fanned.length); box.setAttribute('aria-label', o.p === ME ? 'Waiting beside your deck' : 'Waiting beside the rival’s deck');
   box.replaceChildren(...fanned.map((x) => {
-    const b = el('button', 'called'), c = d.cards[x.card.slug]; b.dataset.as = x.card.id; b.dataset.slug = c.slug; b.append(monsterCard({ ...c, extra: true }), parts(x, o.p, !own_)); if (sum(c.slug)) b.append(el('b', 'sum', sum(c.slug))); b.classList.toggle('ok', x.ok && (own_ || !!tool())); b.setAttribute('aria-pressed', o.to === x.card.id);
+    const b = el('button', 'called'), c = d.cards[x.card.slug]; b.dataset.as = x.card.id; b.dataset.slug = c.slug; b.append(monsterCard({ ...c, extra: true }), parts(x, o.p, !own_)); if (sum(c.slug)) b.append(el('b', 'sum', sum(c.slug))); b.classList.toggle('ok', x.ok && (own_ || bare_ || !!tool())); b.setAttribute('aria-pressed', o.to === x.card.id);
     b.setAttribute('aria-label', `${short(c)}${o.p !== ME ? '' : x.ok ? ', everything is there' : `, still needs ${x.missing.map((n) => short(d.cards[n])).join(' and ') || 'a free zone'}`}`);
     for (const k of ['pointerdown', 'pointerenter', 'focus']) b.addEventListener(k, () => { near_ = x; lights(); }); for (const k of ['pointerleave', 'pointercancel', 'blur']) b.addEventListener(k, () => { near_ = null; lights(); });
-    b.onclick = () => { if (!alone && x.ok) return serve(x); const at = pick?.mode === 'call' ? pick : look; if (at.to === x.card.id) { if (own_ && x.ok) return serve(x); return enlarge(b.querySelector('.card')); } at.to = x.card.id; draw(); }; return b;
+    b.onclick = () => { if ((!alone || (bare_ && mine())) && x.ok) return serve(x); const at = pick?.mode === 'call' ? pick : look; if (at.to === x.card.id) { if (own_ && x.ok) return serve(x); return enlarge(b.querySelector('.card')); } at.to = x.card.id; draw(); }; return b;
   })); lights();
+}
+// ---- an ace that needs no card (CALL.stack, CALL.sum): as soon as its price is there it glows beside the deck, and so do those who pay. A tap on it shows it large, a tap on that one calls it; a tap on another of yours meanwhile lets that one pay instead.
+const WHY = { turn: 'From your second turn on', one: 'It stands there already', barred: 'Not this turn', room: 'Needs a free zone' };
+const free_ = (p = ME) => !!CALL[STYLES[names[p]].call]?.free, hail_ = () => (free_() && mine() ? d.hails()[0] : undefined);
+const hail = (x) => { if (!x.ok || !mine()) return; look = pick = null; $('calls').replaceChildren(); world.relic?.(s(ME)); act({ a: 'call', as: x.card.id, tributes: x.of.flatMap((y) => y.z ?? []), ids: x.of.flatMap((y) => y.id ?? []) }); };
+function trade(y) { // y: { z } or { id }. True: the tap was meant for the price
+  const o = calling(), x = free_() && o?.p === ME && mine() && waits(ME)[0]; if (!x?.ok) return false; if (x.of.some((q) => q.z === y.z && q.id === y.id)) return true;
+  const g = d.trade(x.card, x.of, y); if (g) { o.give = look.give = g; draw(); } return !!g;
 }
 const extra = (c) => !!(c.extra ?? d.cards[c.slug]?.extra), needs = (c) => d.cost(c, ME);
 const settable = (c) => mine() && d.canSet(c);
@@ -238,7 +246,7 @@ function handCard(c) {
   if (!b) {
     b = el('button'); held.set(c.id, b); b.append(face(c, ME)); for (const i of b.querySelectorAll('img')) i.decoding = 'sync'; b.dataset.id = c.id;
     b.setAttribute('aria-label', c.type === 'spell' ? spellName(c.kind, ME) : `${d.cards[c.slug].name}${cost ? `, needs ${cost} of your monsters` : ''}`);
-    b.onclick = () => { if (gives(c)) return; if (!mine()) return see({ p: ME, card: c }); look = null; pick = pick?.id === c.id ? null : { id: c.id, card: c }; draw(); };
+    b.onclick = () => { if (gives(c) || trade({ id: c.id })) return; if (!mine()) return see({ p: ME, card: c }); look = null; pick = pick?.id === c.id ? null : { id: c.id, card: c }; draw(); };
   }
   const giving = ['pay', 'away'].includes(pick?.mode) || !!chance?.pay, give = giving; // a card of the hand is given for something, or put away
   b.classList.toggle('no', pick?.mode === 'call' ? c !== tool() : giving ? !give : mine() && !ok && !d.brings(c.kind)); b.classList.toggle('give', give); b.setAttribute('aria-pressed', pick?.id === c.id || (pick?.mode === 'away' && pick.ids.includes(c.id)));
@@ -247,7 +255,7 @@ function handCard(c) {
 const CALLS = new Set(['Undead', 'Magician']); // decks whose small ones come from nowhere
 const PULL = { Puppet: ['Pull', 'pull'], Starship: ['Mark', 'aim'] }; // what is done once a turn to a rival monster: the button and its sign
 // How many monsters have to be given up; lit: already chosen (or there at all).
-const verb = () => { const { verb, name } = STYLES[names[ME]].make; return verb ?? name; }; // the button is named like the card
+const verb = () => { const { verb, name } = STYLES[names[ME]].make ?? STYLES[names[ME]]; return verb ?? name; }; // the button is named like the card
 const flames = (n, lit = 0, what = 'Tribute') => el('span', 'flames', `${what} ${Math.min(n, lit)}/${n}`);
 
 const priceOf = (slug) => { const f = EFFECTS[slug]; return f?.cost === 'life' && ['heart', `−${pt(f.pay)}`]; }; // life that is paid, on the button that pays it
@@ -267,7 +275,7 @@ function tell() {
   else if (pick?.mode === 'away') { hint = `Six cards stay in your hand. Choose ${pick.over - pick.ids.length} to put away.`; acts.push(flames(pick.over, pick.ids.length, 'Put away')); back(); }
   else if (calling()) { // the fan says who can be called; here only the one that is meant, what it does, and the button
     const o = calling(), x = fanned.find((y) => y.card.id === o.to); if (x && EFFECTS[x.card.slug]) { head = short(d.cards[x.card.slug]); text = own(x.card.slug); }
-    if (x?.ok && o.p === ME && mine() && tool()) add(verb(), CALLING[STYLES[names[ME]].call].sign, () => serve(x), true, priceOf(x.card.slug)); add('Back', 'x', () => { pick = look = null; draw(); }); acts.at(-1).className = 'act small';
+    if (x?.ok && o.p === ME && mine() && (free_() || tool())) add(verb(), CALLING[STYLES[names[ME]].call].sign, () => serve(x), true, priceOf(x.card.slug)); add('Back', 'x', () => { pick = look = null; draw(); }); acts.at(-1).className = 'act small';
   }
   else if (pick?.card) {
     const c = pick.card;
@@ -302,7 +310,7 @@ function tell() {
     }
   } else if (look && !look.calls) {
     if (look.card) { const c = look.card; big = face(c, look.p); if (c.type === 'spell') { const x = spell(c.kind, look.p); text = x.text; if (c.kind === 'way' && c.up) { text += now_(look.p); pulls(); } } else text = own(c.slug); }
-    else if (look.deck) { big = spellFace('way', look.p); text = rule(look.p); if (!d.on(look.p)) hint = 'Works once this card is on the table.'; else { text += now_(look.p); pulls(); } }
+    else if (look.deck) { const { ace } = STYLES[names[look.p]]; big = ace ? monsterCard(d.cards[ace]) : spellFace('way', look.p); text = rule(look.p); if (ace); else if (!d.on(look.p)) hint = 'Works once this card is on the table.'; else { text += now_(look.p); pulls(); } }
     else if (d.side[look.p].field[look.z]) { [big, text] = body(look.p, d.side[look.p].field[look.z]); if (mine() && look.p !== ME && d.canPull(look.z)) { const t = look.z; add(...PULL[names[ME]], () => act({ a: 'pull', t })); } }
     else look = null;
   }
@@ -365,7 +373,7 @@ const beckon = () => { for (const b of document.querySelectorAll('.yard')) world
 for (const b of document.querySelectorAll('.yard')) { b.onclick = () => { if (d) pile(+b.dataset.p ? 1 - ME : ME); }; for (const e of ['pointerenter', 'pointerleave', 'focus', 'blur']) b.addEventListener(e, beckon); }
 for (const b of document.querySelectorAll('.beside')) b.onclick = () => { // the great ones that wait to be called, and the spell of the ground: open to both
   if (!d) return; const p = +b.dataset.p ? 1 - ME : ME, all = b.dataset.k === 'extra'; if (all ? !d.side[p].extra.length : !d.side[p].ground) return; if (b.classList.contains('aim')) return aimed(5); if (!all) return see({ p, card: d.side[p].ground });
-  const open = calling()?.p === p && !calling().card; pick = null; look = open ? null : { p, calls: true, to: d.side[p].extra.length === 1 ? d.side[p].extra[0].id : null }; draw();
+  const open = calling()?.p === p && !calling().card; pick = null; look = open ? null : { p, calls: true, to: d.side[p].extra.length === 1 || STYLES[names[p]].ace ? d.side[p].extra[0].id : null }; draw();
 };
 $('low').onclick = (e) => { if (d) see({ p: ME, deck: true }); };
 function backs(p) { // set cards: yours can be looked at, the rival's only when they lie open
@@ -379,7 +387,7 @@ function backs(p) { // set cards: yours can be looked at, the rival's only when 
 
 // ------------------------------------------------------------ the player's moves
 function tapMine(z) {
-  if (!mine()) return see({ p: ME, z });
+  if (!mine()) return see({ p: ME, z }); if (trade({ z })) return;
   look = null;
   if (pick?.mode === 'tribute') {
     const g = pick.give, i = g.indexOf(z), c = pick.card; if (i >= 0) g.splice(i, 1); else g.push(z);
@@ -758,7 +766,7 @@ function tiles() {
     [[pic(small, 'mini'), sg('0'), ic('to'), ic('hand'), sg('+2')], 'No monster of yours against one of theirs: draw two.'],
     [[spellCard(spellOf('way', l[0].deck), spellOf('way', l[0].deck).name, l[0].deck)], 'Your deck\u2019s own spell works while it lies on the table.'],
   ];
-  const way = l[0].deck, great = STYLES[way].call && fused[way]?.find((x) => x.needs || x.role === 'form') || STYLES[way].call && fused[way]?.[0]; if (great) { const from = great.needs?.map((n) => l.find((x) => x.slug === n)) ?? (great.role === 'form' ? [small] : [small, l.find((x) => x !== small && LOOPS[x.slug] === LOOPS[small.slug]) ?? small]); T.splice(2, 0, [[...from.flatMap((x, i) => [...(i ? [sg('+')] : []), pic(x, 'mini')]), ic(CALLING[STYLES[way].call].sign), c(great)], `${STYLES[way].make.name} calls the great ones who wait beside your deck.`]); }
+  const way = l[0].deck, great = STYLES[way].call && fused[way]?.find((x) => x.needs || x.role === 'form') || STYLES[way].call && fused[way]?.[0]; if (STYLES[way].ace) T.splice(1, 1, [[pic(small, 'mini'), sg('+'), pic(small, 'mini'), ic(CALLING[STYLES[way].call].sign), c(great)], STYLES[way].text]), T.splice(T.findIndex((x) => x[1].startsWith('Your deck\u2019s own')), 1); else if (great) { const from = great.needs?.map((n) => l.find((x) => x.slug === n)) ?? (great.role === 'form' ? [small] : [small, l.find((x) => x !== small && LOOPS[x.slug] === LOOPS[small.slug]) ?? small]); T.splice(2, 0, [[...from.flatMap((x, i) => [...(i ? [sg('+')] : []), pic(x, 'mini')]), ic(CALLING[STYLES[way].call].sign), c(great)], `${STYLES[way].make.name} calls the great ones who wait beside your deck.`]); }
   $('tiles').replaceChildren(...T.map(([pic, say]) => { const e = el('div', 'tile'), r = el('div'); r.style.setProperty('--t', pic.reduce((n, x) => n + 9 + (x.classList.contains('across') ? 90 : x.classList.contains('card') ? 62 : x.classList.contains('mini') ? 38 : x.classList.contains('pic') ? 78 : x.classList.contains('gap') ? 4 : x.classList.contains('sg') ? 11 * x.textContent.length : 22), -9)); r.append(...pic); e.append(r, el('p', '', say)); return e; }), el('p', 'goal', 'Bring the rival from 8000 to 0. Tap any card to read it.'));
 }
 // What is fetched, and in which order: the pictures of your hand, the monsters that can come next, the sounds, the music.
@@ -770,6 +778,7 @@ function coming() {
   for (const p of pal ? [ME] : by) {
     const n = on(p).length; add(d.side[p].hand.filter((c) => M(c) && !low(c) && n >= (names[p] === 'Dragon' ? 1 : RULES.tributes(of(c).level))));
     if (d.side[p].hand.some((c) => d.brings(c.kind))) add(d.calls(p).filter((x) => x.ok).map((x) => x.card)); // it can be called
+    if (STYLES[names[p]].ace && d.side[p].extra.length && n) add([d.side[p].extra[0]]); // the ace, as soon as somebody stands there who could pay
   }
   for (const p of pal ? [ME] : by) if (CALLS.has(names[p])) add(d.servants(p)); // whom it calls from nowhere
   return [...new Set(out)];
@@ -1110,7 +1119,7 @@ function save() {
   if (pal) return; if (d.winner !== null) { if (d.winner === ME) score(); return forget(); } // a win counts from the deciding move on, not from its last picture
   const t = JSON.stringify({ by: tab, names, arena, seed: d.seed, log: log.rows, slugs: Object.keys(d.cards), ...Object.fromEntries(KEEP.map((k) => [k, d[k]])) }); for (const at of places) try { at()[SAVE] = t; } catch {}
 }
-const fits = (o) => { try { return o.names.every((n) => decks[n]) && o.side.every((p) => p.life > 0 && p.field.length === RULES.zones && p.back.length === RULES.zones) && o.side.every((p) => [...p.deck, ...p.hand, ...p.field, ...p.grave, ...(p.extra ?? [])].every((c) => !c?.slug || cards.some((q) => q.slug === c.slug))); } catch { return false; } };
+const fits = (o) => { try { return !o.side.some(outdated) && o.names.every((n) => decks[n]) && o.side.every((p) => p.life > 0 && p.field.length === RULES.zones && p.back.length === RULES.zones) && o.side.every((p) => [...p.deck, ...p.hand, ...p.field, ...p.grave, ...(p.extra ?? [])].every((c) => !c?.slug || cards.some((q) => q.slug === c.slug))); } catch { return false; } };
 const gone_home = () => { try { return !!localStorage[LEFT_]; } catch { return false; } }; // the duel was left on purpose: the start page offers it
 let saved = null; const stored = () => places.map(peek).find(fits) ?? null; // saved: the duel the start page offers to go on with
 function restore() {

@@ -50,6 +50,7 @@ try {
           const free = own.find((x) => x.classList.contains('aim') && x.getAttribute('aria-pressed') !== 'true'); if (free) return go(free, 'choose'); // a fusion with only one possible pair has both chosen already
           if (btn('Summon')) return go(btn(game.d.turn % 5 === 4 ? 'Set' : 'Summon'), 'summon');
           if (btn('Dock')) return go(btn('Dock'), 'dock');
+          const ace = game.d.hails().length && !document.querySelector('#calls .called') && document.querySelector('.beside[data-k=extra][data-p="0"]'); if (ace) { ace.click(); return 'ace'; } // it glows beside the deck: a tap shows it large, the next one calls it
           const verb = ['Cook', 'Tie', 'Bond', 'Change'].map(btn).find(Boolean), called = [...document.querySelectorAll('#calls .ok')]; if (called.length) return go(verb ?? called.at(-1), 'call'); if (verb) return go(verb, 'fan'); if (document.querySelector('#calls .called')) return go(btn('Back'), 'back');
           if (btn('Play')) return go(btn('Play'), 'play');
           if (btn('Power')) return go(btn('Power'), 'power');

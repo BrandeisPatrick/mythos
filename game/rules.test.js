@@ -78,7 +78,7 @@ test('after the first attack cards can still be played, but whoever arrives then
 test('every opening hand holds the own rule and a monster that can be summoned; a saved duel starts from empty decks', () => {
   assert.doesNotThrow(() => new Duel(cards, [], [], 1, ['Dragon', 'Fish']));
   for (const n of Object.keys(STYLES)) { const own = cards.slice(0, 3);
-    for (let i = 0; i < 60; i++) for (const s of new Duel(cards, buildDeck(own, n), buildDeck(own, n), i * 77 + 5, [n, n]).side) { assert.ok(s.hand.length === 5 || s.hand.length === 6); assert.ok(s.hand.some((c) => c.kind === 'way'), n); assert.ok(s.hand.some((c) => c.type === 'monster' && cards.find((x) => x.slug === c.slug).level <= 4), n); } }
+    for (let i = 0; i < 60; i++) for (const s of new Duel(cards, buildDeck(own, n), buildDeck(own, n), i * 77 + 5, [n, n]).side) { assert.ok(s.hand.length === 5 || s.hand.length === 6); assert.equal(s.hand.some((c) => c.kind === 'way'), !STYLES[n].ace, n); assert.ok(s.hand.some((c) => c.type === 'monster' && cards.find((x) => x.slug === c.slug).level <= 4), n); } }
 });
 test('spells', () => {
   const d = duel(); d.me.field[0] = mon('small'); d.foe.field[1] = mon('boss'); d.foe.field[2] = mon('small');
@@ -140,7 +140,7 @@ test('a deck has its power only while its own spell lies on the table', () => {
   d.play(c.id); assert.equal(d.cost(boss), 0); assert.equal(d.on(0), true); assert.equal(d.canPlay(d.me.hand[1]), false); d.finish(); d.me.hand = [g]; d.play(g.id); d.finish(); assert.equal(d.cost(boss), 1); assert.equal(d.canPlay(d.me.hand[1]), true);
 });
 test('the opening hand always holds the deck\u2019s own spell', () => {
-  for (let i = 0; i < 40; i++) { const l = buildDeck(cards, 'Fish'), d = new Duel(cards, l, l, i, ['Fish', 'Fish']); for (const p of d.side) { assert.ok(p.hand.some((c) => c.kind === 'way')); assert.equal(p.hand.length, 5 + d.side.indexOf(p)); } }
+  for (let i = 0; i < 40; i++) { const l = buildDeck(cards, 'Candy'), d = new Duel(cards, l, l, i, ['Candy', 'Candy']); for (const p of d.side) { assert.ok(p.hand.some((c) => c.kind === 'way')); assert.equal(p.hand.length, 5 + d.side.indexOf(p)); } }
 });
 test('Dragon: beside its own rider a dragon needs no tribute', () => {
   const d = styled('Dragon'), c = inHand('shenlao'); d.me.hand = [c]; d.me.field[0] = mon('small'); assert.equal(d.cost(c), 1); d.me.field[0] = mon('kaivorn', { hidden: true }); assert.equal(d.cost(c), 1); d.me.field[0].hidden = false; assert.equal(d.cost(c), 0);
@@ -154,15 +154,6 @@ test('Magician: every spell leaves an ink creature while there is a place; the c
   const w = book(), way = spell('way'); w.me.back[4] = null; w.me.hand = [way]; w.play(way.id); assert.equal(blots(w.me), 0, 'it works from the next spell on'); const r = book(), back = spell('revive'), burn = spell('burn'), old = inHand('boss'); r.me.field = [mon('small'), mon('small'), null, mon('small'), mon('small')]; r.me.grave = [old]; r.me.hand = [back, burn]; const all_ = lying(r).length;
   r.play(back.id); assert.equal(r.me.field[2].id, old.id, 'whoever is called back has the last place'); assert.equal(lying(r).length, all_); r.play(burn.id); assert.equal(r.foe.life, 8000 - SPELLS.burn.n, 'a full table stops no spell'); assert.equal(blots(r.me), 0);
   for (const [kind, k] of [['hush', 1], ['dusk', 1], ['mirror', 0]]) { const a = book('Fish', 'Magician'); a.minds = ['ask', 'ask']; a.foe.back[0] = spell(kind); a.me.field[0] = mon('small'); a.attack(0); a.do({ a: 'answer', z: 0 }); assert.equal(blots(a.foe), k, `${kind} as an answer`); }
-});
-test('Fish: whoever is given up is swallowed and makes the great one stronger; when that one falls or goes back they swim free, in defence', () => {
-  const { n } = STYLES.Fish, fed = (more = {}) => { const d = styled('Fish'), c = inHand('boss'), two = [mon('small'), mon('wall')]; d.me.field[0] = two[0]; d.me.field[1] = two[1]; d.me.hand = [c]; Object.assign(d.me, more); const ev = d.summon(c.id, { tributes: [0, 1] }); return { d, ev, m: d.me.field[2], ids: two.map((x) => x.id) }; };
-  let { d, ev, m, ids } = fed(); assert.deepEqual(ev.at(-1), { e: 'boost', p: 0, z: 2, by: 2 * n, kept: 2 }); assert.deepEqual([d.atk(0, m), d.def(0, m)], [2900 + 2 * n, 2300]); assert.deepEqual(m.belly.map((c) => c.id), ids); assert.equal(d.me.grave.length, 0, 'they lie in no graveyard');
-  d.finish(); const s = spell('smite'); d.me.hand = [s]; ev = d.play(s.id, undefined, 2); assert.deepEqual(ev.slice(-2), [{ e: 'rise', p: 0, z: 2, slug: 'small', from: 'belly' }, { e: 'rise', p: 0, z: 1, slug: 'wall', from: 'belly' }]); assert.deepEqual([2, 1].map((z) => [d.foe.field[z].id, d.foe.field[z].pos, d.foe.field[z].plus]), ids.map((id) => [id, 'def', 0])); assert.deepEqual(d.foe.grave.map((c) => c.slug), ['boss']);
-  ({ d, ids } = fed()); d.finish(); d.me.field[0] = mon('boss', { plus: 2000 }); ev = d.attack(0, 2); assert.deepEqual(kindsOf(ev), ['battle', 'destroy', 'life', 'rise', 'rise'], 'in battle as well'); ({ d, ids } = fed()); d.foe.field[0] = null; d.bounce(0, 2); d.after(); assert.deepEqual([d.me.hand.map((c) => c.slug), d.me.field.filter(Boolean).map((x) => x.id).sort()], [['boss'], [...ids].sort()]);
-  ({ d, ids } = fed()); d.me.field = [mon('small'), mon('small'), d.me.field[2], mon('small'), mon('small')]; d.finish(); const t = spell('smite'); d.me.hand = [t]; d.play(t.id, undefined, 2); assert.equal(d.foe.field[2].id, ids[0]); assert.deepEqual(d.foe.grave.map((c) => c.id).sort(), [d.foe.grave[0].id, ids[1]].sort(), 'who finds no place is lost'); assert.equal(d.foe.grave.length, 2);
-  ({ d, m, ids } = fed()); const c = inHand('boss'), third = mon('small'); d.me.field[0] = third; d.me.hand = [c]; d.me.summoned = false; d.summon(c.id, { tributes: [0, 2] }); const great = d.me.field.find(Boolean); assert.deepEqual(new Set(great.belly.map((x) => x.id)), new Set([...ids, third.id, m.id]), 'a great one that is given up brings along whom it holds'); assert.equal(d.atk(0, great), 2900 + 4 * n);
-  const e = styled('Fish'), b = inHand('mid'); e.me.back[4] = null; e.me.field[0] = mon('small'); e.me.hand = [b]; e.summon(b.id, { tributes: [0] }); assert.equal(e.atk(0, e.me.field.find(Boolean)), 2400); assert.equal(e.me.grave.length, 1, 'only with the spell on the table');
 });
 const dust = [['bonelet', 1, 400, 500], ['graveling', 2, 700, 700]].map(([slug, level, atk, defense]) => ({ slug, level, atk, defense, deck: 'Undead', role: 'token' })), servant = (slug) => mon(slug, { token: true, pos: 'def' }); // invented servants
 const night = (a = 'Undead', b, more = []) => { const d = styled(a, b); d.cards = Object.fromEntries([...cards, ...dust, ...more].map((c) => [c.slug, c])); return d; };
@@ -218,9 +209,6 @@ const sign = (way, set) => { const d = styled(way), c = spell('sign'); d.me.hand
 test('Dragon: the call brings the dragon of an open rider out of the deck', () => {
   const { d, c } = sign('Dragon'); d.me.hand = [c]; d.me.deck.push(inHand('shenlao')); assert.equal(d.canPlay(c), false); d.me.field[2] = mon('kaivorn'); const n = d.me.deck.length; d.play(c.id); assert.ok(d.me.field.some((m) => m?.slug === 'shenlao')); assert.equal(d.me.deck.length, n - 1); assert.equal(d.me.summoned, false);
 });
-test('Fish: the strongest goes back to the hand', () => {
-  const { d, c, play } = sign('Fish'); assert.equal(d.canPlay(c), false); d.foe.field[0] = mon('small'); d.foe.field[1] = mon('boss'); const id = d.foe.field[1].id, ev = play(); assert.equal(ev.at(-1).why, 'return'); assert.deepEqual(d.foe.hand, [{ type: 'monster', slug: 'boss', id }]); assert.equal(d.foe.grave.length, 0); assert.ok(d.foe.field[0]);
-});
 test('Tech: the fallen become parts', () => {
   const { d, c, play } = sign('Tech'); d.me.field[0] = mon('small'); assert.equal(d.canPlay(c), false); d.me.grave.push(inHand('small'), inHand('boss')); const n = d.me.deck.length; assert.throws(() => play()); assert.throws(() => play(1)); play(0); assert.equal(d.atk(0, d.me.field[0]), 1800 + 1500); assert.equal(d.me.deck.length, n + 1); assert.equal(d.me.grave.filter((x) => x.type === 'monster').length, 1);
 });
@@ -256,9 +244,9 @@ test('Arcade: two levels at once, up to the last one. Band: loud together, for o
 test('monsters marked extra stay beside the deck, for later', () => {
   const list = buildDeck([...cards, { slug: 'fused', level: 9, atk: 3500, defense: 3000, extra: true }], 'Tech'); assert.equal(list.length, 33); const d = new Duel(cards, list, buildDeck(cards, 'Tech'), 3, ['Tech', 'Tech']); assert.equal(d.side[0].deck.length + d.side[0].hand.length, 32); assert.deepEqual(d.side[0].extra.map((c) => c.slug), ['fused']); assert.equal(d.side[1].extra.length, 0);
 });
-test('every style: 30 cards and two of the deck\u2019s own spell, known spells, legal duels to the end', () => {
+test('every style: 32 cards, two of them the deck\u2019s own spell where it has one, known spells, legal duels to the end', () => {
   for (const [k, s] of Object.entries(STYLES)) {
-    assert.equal(s.mix.reduce((a, b) => a + b) + Object.values(s.spells).reduce((a, b) => a + b), 30, k); assert.ok(Object.keys(s.spells).every((x) => SPELLS[x])); assert.ok(s.spells.sign >= 2 && s.spells.sign <= 3 && Math.max(...Object.values(s.spells)) <= RULES.copies, k);
+    assert.equal(s.mix.reduce((a, b) => a + b) + Object.values(s.spells).reduce((a, b) => a + b), s.ace ? 32 : 30, k); assert.ok(Object.keys(s.spells).every((x) => SPELLS[x])); assert.ok(s.spells.sign >= 2 && s.spells.sign <= 3 && Math.max(...Object.values(s.spells)) <= RULES.copies, k);
     for (const o of Object.keys(STYLES)) for (let seed = 1; seed <= 4; seed++) {
       const d = new Duel(cards, buildDeck(cards.slice(0, 3), k), buildDeck(cards.slice(0, 3), o), seed, [k, o]); d.begin();
       for (let i = 0; d.winner === null; i++) {
@@ -323,8 +311,7 @@ test('nothing happens after the end', () => {
   for (const two of [[null, 'Candy'], ['Candy', null]]) { const d = styled(...two); d.me.field[0] = mon('boss'); d.foe.field[0] = mon('small', { plus: 1100 }); d.me.field[0].plus = 100; d.foe.life = 100; assert.equal(d.attack(0, 0).at(-1).e, 'win'); }
 });
 test('a face-down monster that goes back is marked as unknown', () => {
-  const { d, play } = sign('Fish'); d.foe.field[0] = mon('boss', { hidden: true, pos: 'def' }); assert.equal(play().at(-1).hidden, true); assert.equal(d.foe.hand.length, 1);
-  const e = sign('Sports'); e.d.me.field[0] = mon('small', { hidden: true, pos: 'def' }); assert.equal(e.play(0).find((x) => x.e === 'destroy').hidden, true);
+    const e = sign('Sports'); e.d.me.field[0] = mon('small', { hidden: true, pos: 'def' }); assert.equal(e.play(0).find((x) => x.e === 'destroy').hidden, true);
 });
 test('the rival takes a win that lies on the table', () => {
   const run = (d) => { for (let f = think(d); f && d.winner === null; f = think(d)) f(); return d.winner; };
@@ -344,7 +331,6 @@ test('Trooper: whoever holds out gets the strongest small one of the deck at the
   assert.deepEqual([d.me.field[2].pos, d.canTurn(2)], ['def', false]); d.foe.field[0] = mon('boss'); d.foe.field[3] = mon('wall', { hidden: true, pos: 'def' }); ev = next(d); assert.deepEqual([d.me.count, d.canTurn(2), d.me.field.filter(Boolean).length], [2, true, 3]); assert.ok(d.foe.field[0]); ev = next(d);
   assert.deepEqual(ev.slice(2).map((e) => [e.e, e.p, e.z ?? e.now]), [['count', 0, 3], ['style', 0, undefined], ['rise', 0, 3], ['guns', 0, undefined], ['destroy', 1, 0], ['destroy', 1, 3], ['count', 0, 0]]); assert.ok(d.foe.field.every((m) => !m), 'also who lies face-down'); assert.equal(d.canAttack(0), false); d.turnTo(0); d.attack(0); assert.equal(d.foe.life, 8000 - 800, 'the way is free'); assert.equal(d.me.count, 0, 'then it begins anew');
   const e = styled('Trooper', 'Starship'); e.me.field[0] = mon('small'); e.foe.field[1] = mon('small'); e.me.count = n - 1; e.finish(); e.me.shield = true; e.finish(); assert.ok(e.foe.field[1], 'behind the shields nobody falls'); e.me.count = 1; e.me.field = [null, null, null, null, null]; next(e); assert.equal(e.me.count, 1, 'an empty table loses time, not the landings before'); e.me.field[0] = mon('small'); e.me.back[4] = null; assert.ok(!next(e).some((x) => x.e === 'rise'));
-  const g = styled('Trooper', 'Fish'); g.me.field[0] = mon('small'); g.foe.field[0] = mon('boss', { belly: [inHand('small')] }); g.me.count = n - 1; assert.equal(next(g).at(-1).from, 'belly', 'whoever was swallowed swims free at once');
 });
 test('Trooper: one is given up, the two strongest open rivals fall', () => {
   const { d, c, play } = sign('Trooper'); d.me.field[1] = mon('small'); d.foe.field[4] = mon('boss', { hidden: true, pos: 'def' }); assert.equal(d.canPlay(c), false); d.foe.field[0] = mon('small'); d.foe.field[1] = mon('mid', { pos: 'def' }); d.foe.field[3] = mon('boss');
@@ -491,7 +477,7 @@ test('moves that are wrong, or come out of turn, are refused and change nothing'
 });
 
 test('a rival that knows fewer tricks seldom plays the others: only before it would throw them away', () => {
-  const kinds = (k) => { const seen = {}; for (let s = 0; s < 12; s++) { const d = new Duel(cards, buildDeck(cards.slice(0, 3), 'Candy'), buildDeck(cards.slice(0, 3), 'Fish'), s, ['Candy', 'Fish']); d.begin(); for (let i = 0; d.winner === null && i < 900; i++) { const f = think(d, k), ev = f ? f() : d.finish(); for (const e of ev) if (e.e === 'spell' && !e.from && e.kind !== 'way') seen[e.kind] = (seen[e.kind] ?? 0) + 1; } } return seen; }, sum = (o) => Object.values(o).reduce((a, x) => a + x, 0), none = kinds(0), every = kinds(TRICKS.length);
+  const kinds = (k) => { const seen = {}; for (let s = 0; s < 12; s++) { const d = new Duel(cards, buildDeck(cards.slice(0, 3), 'Racer'), buildDeck(cards.slice(0, 3), 'Western'), s, ['Racer', 'Western']); d.begin(); for (let i = 0; d.winner === null && i < 900; i++) { const f = think(d, k), ev = f ? f() : d.finish(); for (const e of ev) if (e.e === 'spell' && !e.from && e.kind !== 'way') seen[e.kind] = (seen[e.kind] ?? 0) + 1; } } return seen; }, sum = (o) => Object.values(o).reduce((a, x) => a + x, 0), none = kinds(0), every = kinds(TRICKS.length);
   assert.equal(none.sign, undefined); assert.ok(sum(none) < 0.7 * sum(every), `${sum(none)} against ${sum(every)}`); assert.ok(Object.keys(every).length > 5);
 });
 
@@ -516,7 +502,7 @@ test('six monsters in every deck, and no card more than three times where all si
 });
 
 test('two devices notice when a hand, a grave, a mark or a bird in the air differs', () => {
-  const set = { count: (s) => { s.count = 5; }, tomb: (s) => { s.tomb[2] = 'mid'; }, mark: (s) => { s.mark = 5; }, sky: (s) => { s.sky = [{ m: mon('small', { id: 9 }), z: 1 }]; }, lv: (s) => { s.field[0].lv = 2; }, belly: (s) => { s.field[0].belly = [{ type: 'monster', slug: 'small', id: 9 }]; }, leaf: (s) => { s.field[0].leaf = 1; }, awake: (s) => { s.field[0].awake = true; } };
+  const set = { count: (s) => { s.count = 5; }, tomb: (s) => { s.tomb[2] = 'mid'; }, mark: (s) => { s.mark = 5; }, sky: (s) => { s.sky = [{ m: mon('small', { id: 9 }), z: 1 }]; }, lv: (s) => { s.field[0].lv = 2; }, parts: (s) => { s.field[0].parts = [{ slug: 'small', id: 9 }]; }, leaf: (s) => { s.field[0].leaf = 1; }, awake: (s) => { s.field[0].awake = true; } };
   const at = () => { const x = duel(); x.me.field[0] = mon('small'); x.me.field[0].id = 5; return x; }, same = at().check(); assert.equal(at().check(), same); for (const [k, f] of Object.entries(set)) { const x = at(); f(x.me); assert.notEqual(x.check(), same, k); const copy = JSON.parse(JSON.stringify(x.side)), y = at(); y.side = copy; assert.equal(y.check(), x.check(), `${k}: a duel that was kept goes on the same`); }
 });
 test('Garden: whoever stands in the open grows with every turn, three times at most, and is planted anew when it falls', () => {

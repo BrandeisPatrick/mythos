@@ -127,8 +127,8 @@ An old arcade machine, left on overnight. Level one begins.
 
 Blood in the water. The small one hunts, and the bigger one comes for it.
 
-- **Play:** A big shark swallows the sharks you give up for it, and each makes it stronger. Beaten, it spits them out again.
-- **Motion:** A fin first, one circle, then the bite from below.
+- **Play:** *Swallow*: two small sharks go into the belly of Megalorn, who waits beside the deck. Each turn it spits one out to hunt beside it; when it falls, the rest swim free.
+- **Motion:** Two fins circle and go under, and the giant comes up from below. One fin circles its feet for each shark inside.
 - **Units:** Gobrilith · Malleor · Serrath · Carcharion > Rhincora > Megalorn
 
 ## Magician
