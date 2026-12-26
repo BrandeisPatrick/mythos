@@ -342,21 +342,28 @@ else:
     m.move('idle', IDLE, merge({0: STILL, 30: ps(body=(1, 1.6, 0), at=(0, 0, -.03), neck=(-1, 0, 2), head=(6, 0, 5), jaw=3, tail=2, up=4), 60: ps(at=(0, 0, -.07), neck=(1.2, 0, 0), head=(7, 0, 0), jaw=6, tail=-2, up=-3),
                                 90: ps(body=(1, -1.6, 0), at=(0, 0, -.03), neck=(-1, 0, -2), head=(6, 0, -5), jaw=3, tail=2, up=4), IDLE: STILL}, eyelids((0, 1), (72, 1), (76, .1), (81, 1), (IDLE, 1))), loop=True, step=3)
 
-    ATT, HIT = 88, 44
-    K = merge({0: STILL, 14: ps(body=(-9, 0, 0), at=(0, .22, .04), neck=(-5, 0, 0), bow=-9, head=(10, 0, 0), jaw=4, tail=8, up=32, sweep=8), 24: ps(body=(-11, 0, 0), at=(0, .28, .05), neck=(-7, 0, 0), bow=-11, head=(8, 0, 0), jaw=8, tail=10, up=38, sweep=10),
-               34: ps(body=(7, 0, 0), at=(0, -.42, -.16), neck=(9, 0, 0), bow=5, head=(-24, 0, 0), jaw=38, tail=-8, up=-14, sweep=-14), 46: ps(body=(7, 0, 0), at=(0, -.40, -.15), neck=(8.5, 0, 2.5), bow=5, head=(-23, 0, 6), jaw=36, tail=-6, up=-8, sweep=-10),
-               58: ps(body=(7, 0, 0), at=(0, -.40, -.15), neck=(8.5, 0, -2.5), bow=5, head=(-23, 0, -6), jaw=34, tail=-6, up=-4, sweep=-8), 72: ps(body=(2, 0, 0), at=(0, -.15, -.07), neck=(2, 0, 0), head=(4, 0, 0), jaw=4, up=10), ATT: STILL}, eyelids((0, 1), (22, .6), (34, 1.15), (62, 1), (ATT, 1)))
-    MF = m.track(ATT, K)
-    for i in range(2):
-        t = HIT - 10 + 7 * i
-        o = lambda f, e=0.: tuple(MF(f, 'head', MO) - MO + A(0, -e, -.4 * e))
-        show(m, K, f'fx_polar{i}', (t, (.25, .08, .25), o(t), (0, 0, 0)), (t + 5, (.95, .8, .95), o(t + 5), (0, 40, 0)), (t + 10, (1.1, 1.05, 1.1), o(t + 10), (0, 90, 0)), (t + 16, (1.0, 1.0, 1.0), o(t + 16, .3), (0, 140, 0)), (t + 21, (.15, .5, .15), o(t + 21, .9), (0, 175, 0)))
-    for i in range(3):
-        t = HIT + 2 * i
-        r = (0, 0, (0, 62, -58)[i])
-        show(m, K, f'fx_light{i}', (t, (.5, .5, .10), (0, 0, 0), r), (t + 6, (1.0, 1.0, 1.05), (0, 0, 0), r), (t + 18, (1.12, 1, 1.0), (0, 0, .1), tuple(A(*r) + A(0, 0, 14))), (t + 26, (1.2, 1, .06), (0, 0, .2), tuple(A(*r) + A(0, 0, 20))))
-    blow(m, K, HIT, stay=20)
-    m.move('attack', ATT, K, hit=HIT)
+    ATT, HIT = 88, 44                                                    # he rears like a ship on a wave, light fills the hull, the sails clap forward and roll it out as a curtain of northern light
+    K = merge({0: STILL, 10: ps(body=(-6, 0, 0), at=(0, .16, .00), neck=(-3, 0, 0), bow=-5, head=(10, 0, 0), jaw=4, tail=6, up=8, sweep=16), 18: ps(body=(-13, 0, 0), at=(0, .30, .22), neck=(-4, 0, 0), bow=-8, head=(12, 0, 0), jaw=6, tail=10, up=14, sweep=30),
+               27: ps(body=(-25, 0, 0), at=(0, .46, .56), neck=(-2, 0, 0), bow=-10, head=(20, 0, 0), jaw=10, tail=14, up=20, sweep=38), 33: ps(body=(-28, 0, 0), at=(0, .46, .64), neck=(-1, 0, 0), bow=-10, head=(20, 0, 0), jaw=16, tail=14, up=20, sweep=36),
+               37: ps(body=(-16, 0, 0), at=(0, .16, .40), neck=(3, 0, 0), bow=-2, head=(4, 0, 0), jaw=30, tail=4, up=-2, sweep=0), 41: ps(body=(-1, 0, 0), at=(0, -.22, .06), neck=(6, 0, 0), bow=3, head=(-14, 0, 0), jaw=38, tail=-8, up=-20, sweep=-40),
+               HIT: ps(body=(6, 0, 0), at=(0, -.38, -.12), neck=(8, 0, 0), bow=5, head=(-20, 0, 0), jaw=36, tail=-12, up=-26, sweep=-50), 50: ps(body=(8, 0, 0), at=(0, -.42, -.20), neck=(8, 0, 2), bow=4, head=(-18, 0, 3), jaw=24, tail=-8, up=-22, sweep=-40),
+               58: ps(body=(2, 1.4, 0), at=(0, -.30, -.08), neck=(5, 0, -2), bow=2, head=(-8, 0, -3), jaw=12, tail=2, up=-4, sweep=-12), 68: ps(body=(-2, -1.4, 0), at=(0, -.12, -.02), neck=(1, 0, 0), head=(5, 0, 0), jaw=5, tail=5, up=8, sweep=6), 78: ps(body=(1, .8, 0), at=(0, -.02, -.06), head=(8, 0, 0), jaw=2, up=-2), ATT: STILL}, eyelids((0, 1), (22, .6), (36, 1.15), (62, 1), (ATT, 1)))
+    ST = {}
+    for l, i in (('f.L', 1), ('f.R', 0)):                                # the forelegs leave the ground, paw the air and come down with the blow
+        ST[l] = track({0: (0, 0, 0, 0), 11 + i: (0, 0, 0, 0), 18 + i: (0, -.05, .42, 24), 27 + i: (0, -.18 - .12 * i, 1.32, 34), 33 + i: (0, -.30 + .16 * i, 1.46, 26), 38 + i: (0, -.42, .86, 8), 43 + i: (0, -.42, .02, -4), 46 + i: (0, -.42, 0, 0), 60 + 6 * i: (0, -.42, 0, 0), 64 + 6 * i: (0, -.18, .16, 14), 69 + 6 * i: (0, 0, 0, 0), ATT: (0, 0, 0, 0)})
+    MF = m.track(ATT, K, ST)
+    for i in range(3):                                                   # three folds of one curtain: gathered in the hull, then rolled out one close behind the other
+        go_, foot = 34 + i, A(0, -4.7, 0)
+        hull = lambda f: np.asarray(MF(f, 'body', (0, -.10 + .45 * i, 2.05))) - foot
+        ks = [(f, (.40 + .16 * g, .40 + .20 * g, .10 + .85 * g), tuple(hull(f)), (0, 0, 90 + 24 * (i - 1) + 3 * (f - 14))) for f, g in ((14 + 2 * i, .0), (20 + i, .35), (27, .8), (32, 1.), (go_, 1.05))]
+        a0, a1 = hull(go_), A(0, -.55 + .60 * i, .02)
+        for f in range(go_ + 1, HIT + i + 1):
+            k = (f - go_) / (HIT + i - go_); e = k ** .85
+            ks.append((f, (.58 + .60 * min(1, 1.8 * k), .6 + .5 * k, .92 + .18 * sin(pi * k)), tuple(a0 + (a1 - a0) * A(e, e, 1 - (1 - k) ** 2)), (12 * sin(pi * k), 0, (90 + 24 * (i - 1) + 63) * max(0, 1 - 2.2 * k))))
+        h = HIT + i
+        ks += [(h + 3, (1.2, 1.1, 1.0), tuple(a1 + A(0, -.35, 0)), (16, 0, 0)), (h + 7, (1.26, 1.1, .80), tuple(a1 + A(0, -.80, .05)), (44, 0, 0)), (h + 12, (1.26, 1.0, .34), tuple(a1 + A(0, -1.20, .06)), (70, 0, 0)), (h + 16, (1.30, 1.0, .04), tuple(a1 + A(0, -1.45, .05)), (80, 0, 0))]
+        show(m, K, f'fx_light{i}', *ks)
+    m.move('attack', ATT, K, ST, hit=HIT, step=1)
 
     DEF, GA, GB = 72, 17, 52                                             # both sails come forward and close before him
     WALL = lambda k=0: ps(body=(3, 0, 0), at=(0, .18 + .12 * k, -.16 - .03 * k), neck=(-6, 0, 0), bow=-6 - 2 * k, head=(18, 0, 0), jaw=6 + 8 * k, tail=6, up=-20 - 3 * k, sweep=-46 - 3 * k, fold=10)

@@ -41,6 +41,9 @@ def xp(t):
 
 
 m.add(box.use('stone').brush(armour(lambda t: 1 - t.soft(np.abs(t.wy - .15) - .97), lambda t: [t.band(t.wy, .15 + k, .020) for k in (-.76, .76)], xp, low=.12)), 'box')
+m.bone('fx_box', (0, .15, BZ), (0, .15, BZ + .3))                           # the same box once more, on a bone of its own: this one flies
+twin = slab([(.15 - BL, .52, .52, BZ - .34, BZ + .34), (.15 - BL + .10, .58, .58, BZ - .40, BZ + .40), (.15 + BL - .10, .58, .58, BZ - .40, BZ + .40), (.15 + BL, .52, .52, BZ - .34, BZ + .34)], .07, 0)
+m.add(twin.use('stone').brush(armour(lambda t: 1 - t.soft(np.abs(t.wy - .15) - .97), lambda t: [t.band(t.wy, .15 + k, .020) for k in (-.76, .76)], xp, low=.12)), 'fx_box')
 for y in (-.52, .82):                                                      # the grips that hold it
     for q in (1, -1):
         m.add(slab([(y - .09, .045, .045, .98, 1.44), (y + .09, .045, .045, .98, 1.44)], .02, .010).move(q * .585).use('metal').brush(lambda t: (metal(t, GREY, 0.), t.paint('#e0a020', t.band(t.wz, 1.10, .06)))), 'hull')
@@ -81,9 +84,7 @@ g = barrel([(-.30, .10, .11), (-.22, .13, .14), (.24, .13, .14), (.30, .070, .07
 m.add(g.use('metal').brush(lambda t: (metal(t, GREY, 0.), t.paint(IVO, t.band(t.z, .56, .14)), t.paint('#e0a020', t.band(t.z, .12, .05)), inside(t, '#0f1214'))), 'gun')
 
 # ---- light and wind
-m.flash((0, -2.27, GZ), 'gun', .15, .5)
-for i in range(3):
-    m.round_(f'slug{i}', .06, .8)
+torn(m, 'crash', 2.1, 1.7, 8, EARTH_); torn(m, 'planks', 2.3, 1.5, 7, (IVO, GRN_L, GRN_D), seed=4)
 m.dust(14, r=.17, col=('#7f7460', '#c2b697')); m.shockring('ring', 1.0, .14); m.shockring('ring2', 1.0, .2, '#ffd98a', '#c08a3a', .7)
 m.stance({'hull': dict(rot=(3, -4, 0), loc=(0, 0, .22)), 'duct.L': (8, 0, 0), 'duct.R': (8, 0, 0)})
 
@@ -100,15 +101,17 @@ def ducts(K, tr):
 K = {}; T(K, 'hull', {0: (0, 0, 0), 24: (.8, 1.5, 0, .03, 0, .06), 48: (0, 0, 0), 72: (-.8, -1.5, 0, -.03, 0, .06), 96: (0, 0, 0)}); ducts(K, {0: (0, 0), 24: (-4, 0), 72: (4, 0), 96: (0, 0)})
 m.move('idle', 96, K, live=spin(96, 4), loop=True, step=2)
 
-K, S, FLY = {}, (22, 27, 32), 5                                             # nose down, three rounds, each throws it back a little
-hu = {0: (0, 0, 0), 9: (-6, 0, 0, 0, .30, .22), 18: (9, 4, 0, 0, -.1, .10)}; gu = {0: (0, 0, 0)}
-for i, f in enumerate(S):
-    hu.update({f: (9, 4, 0, 0, -.1 + .1 * i, .10), f + 2: (5.5, 4, 0, 0, .06 + .1 * i, .13)}); gu.update({f: (0, 0, 0), f + 1: (0, 0, 0, 0, .17, 0), f + 4: (0, 0, 0)})
-    show(K, 'fx_muzzle', (f - 1, .2), (f + 1, 1.), (f + 3, .15))
-    e = ((-.5, .55, 0)[i], -6.6 - .25 * i, .15); m.fly(K, f'fx_slug{i}', f, f + FLY, (0, -2.7, 1.25), e); m.puff(K, f + FLY, (e[0], e[1], .1), .6, 4, 18, .6, 1., first=4 * i)
-hu.update({44: (-3, 0, 0, 0, .2, .1), 66: (0, 0, 0)}); T(K, 'hull', hu); T(K, 'gun', gu); ducts(K, {0: (0, 0), 9: (-14, 0), 18: (16, 0), 34: (10, 0), 46: (-8, 0), 66: (0, 0)})
-e = (0, -6.8, .04); show(K, 'fx_ring', (S[0] + FLY, .2, e), (S[0] + FLY + 6, 1., e), (S[0] + FLY + 15, 1.35, e), (S[0] + FLY + 16, .01, e)); show(K, 'fx_ring2', (S[2] + FLY, .2, e), (S[2] + FLY + 6, .9, e), (S[2] + FLY + 15, 1.2, e), (S[2] + FLY + 16, .01, e))
-m.move('attack', 66, K, live=spin(66, 4), step=1, hit=S[0] + FLY)
+K, H, GO, END = {}, 27, 15, -10.                                            # it swings the box on its grips and throws it; lighter, it jumps up; a new one comes down out of the belly
+T(K, 'hull', {0: (0, 0, 0), 4: (-3, 0, 0, 0, .15, .35), 8: (-9, 0, 0, 0, .55, .80), 12: (4, 3, 0, 0, .10, .92), GO: (13, 4, 0, 0, -.55, .85), 19: (4, 4, 0, 0, -.45, 1.15), H: (-7, 4, 0, 0, .10, 1.75), 32: (-3, 13, 0, .10, .30, 1.70), 38: (3, -10, 0, -.08, .22, 1.35), 45: (1, 6, 0, .04, .10, .85), 53: (0, -2, 0, 0, .04, .40), 66: (0, 0, 0)})
+T(K, 'box', {0: (0, 0, 0), 3: (6, 0, 0), 8: (36, 0, 0), 12: (0, 0, 0), GO: (-46, 0, 0), GO + 1: (-46, 0, 0), 46: (0, 0, 0, 0, 0, .70), 49: (0, 0, 0, 0, 0, .70), 58: (0, 0, 0, 0, 0, -.06), 62: (0, 0, 0), 66: (0, 0, 0)})
+for f, k in ((0, 1.), (GO - 1, 1.), (GO, .001), (47, .001), (49, .72), (56, 1.), (66, 1.)): K.setdefault(f, {}).setdefault('box', {})['scale'] = k
+ducts(K, {0: (0, 0), 7: (-16, 0), 15: (20, 0), 26: (-8, 0), 34: (4, 0), 46: (-6, 0), 66: (0, 0)})
+C0 = A(0, .15, BZ); way = {GO - 1: (0, -1.05, 1.95), GO + 3: (0, -3.4, 3.5), GO + 7: (0, -6.6, 4.1), H - 1: (0, END + .75, 1.75), H: (0, END + .10, 1.10)}
+fr = sorted(way); F = np.arange(GO - 1, H + 1); P = np.stack([pchip(fr, [way[f][i] for f in fr], F.astype(float)) for i in range(3)], 1)
+R_ = pchip([GO - 1, GO + 3, GO + 7, H], [-44., -150., -280., -398.], F.astype(float))                     # one tumble, and it lands on its corner
+show(K, 'fx_box', *((int(f), 1., tuple(p - C0), (r, 10 * smoothstep(f, GO, H) * 2.4, 0)) for f, p, r in zip(F, P, R_)), (H + 2, 1.05, (0, END - .05 - .15, .95 - BZ), (-404., 26, 0)), (H + 4, .5, (0, END - .2, .7 - BZ), (-410., 30, 0)))
+burst(K, 'planks', H, (0, END, .25), 1., 18); burst(K, 'crash', H + 1, (0, END, .03), 1., 20)
+m.move('attack', 66, K, live=spin(66, 4), step=1, hit=H)
 
 K, GA, GB = {}, 15, 48                                                      # it sets the box down and turns both fans against the enemy
 T(K, 'hull', {0: (0, 0, 0), GA: (-3, 4, 0, 0, 0, -.60), 28: (-3, 4, 0, 0, 0, -.60), 31: (-5, 4, 0, 0, .14, -.58), 38: (-3, 4, 0, 0, 0, -.60), GB: (-3, 4, 0, 0, 0, -.60), 66: (0, 0, 0)}); ducts(K, {0: (0, 0), GA: (76, 14), GB: (76, 14), 66: (0, 0)})

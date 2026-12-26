@@ -59,11 +59,16 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - What a monster throws of itself (nib, moon, ink) is hidden on the body in the same frame as its copy leaves, and it comes home: never two, never none.
 - `move()` keys every second frame, and an odd frame of the blow falls between → `step=1` for attacks.
 - Whether only the attack changed is checked, not believed: compare meshes, pictures and the other clips of the light model with the last commit.
+- A flat disc that is spun about the wrong axis flips like a coin → look at the part from all sides first, then choose the axis; to roll, it has to stand on its edge.
+- What hangs at a moving mouth or claw drifts off it when it has keys of its own → place it frame by frame from the body (`more=` with `a.at()`).
+- A small flyer that climbs two metres leaves the picture → lift it by half its own height at most.
 - The strongest card strikes like the weakest → rank decides time, size and weight, and the ace never copies a small one.
 - What flies away is missing on the body, and what is missing comes back → hide the part, send its copy on an `fx_*` bone, let the copy sail home and drop on again (macarons, tiles).
 - Quaternions know no full turns: a spin of 720 degrees between two keys stands still → a key on every frame, less than 150 degrees apart.
 - Keys on an `fx_*` bone without a size hide it on that frame → always write `scale` along with them.
 - A stream made of four pieces falls apart when the way is stretched → one long bone that grows out of the mouth, lumps running along it on bones of their own.
+- A sickle of light drawn at a fixed place stands behind the fist → hang it on the hand (`swoosh`, `swings` in `blender/decks/team.py`), larger than the glove, and with two faces: light shows from its front only.
+- A man who turns has his feet, arms and cape worked out without the turn → turn the hips last, about their own axis (`hammer` in `blender/monsters/overtime.py`), all else follows, the cape too.
 - Dark effects show nothing: light does not paint dark → the copy of a dark part is painted two steps lighter.
 - What runs over the floor to the enemy breaks up or is squeezed, because every way has another length → a chain of pieces, each half as long again as its share; written words may have gaps, a crack may not (`crack()` in `blender/decks/undead.py`).
 - Fast long parts (tails, sleeves) arrive after the blow, because springs hold them back → start them six frames before the body; judge the tips, not the roots.
@@ -131,9 +136,12 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 ## Tools and tests
 - A field added by hand to a monster's `.json` is gone after the next build: two knots lost their mark "only by fusion" and lay six times in the deck → such facts belong into the build script (`role=`, `needs=`); after every build `npm test`, and read its line `# fail`.
 - A new effect makes Blender lay out the texture anew: the file differs, the look does not → compare triangles, the other clips and two pictures, not bytes. If only the move changes, the body stays the same to the last byte.
-- Side films hid faults → `tools/fights.mjs` films every attack through the real camera: small enemy, huge one, nobody. `tools/motion.mjs` shows the move itself; `rev=` gives the picture before.
+- Side films hid faults → `tools/fights.mjs` films every attack through the real camera: small enemy, huge one, nobody; `from=1` from the other seat, `mates=3` on a crowded table. `tools/motion.mjs` shows the move itself; `rev=` gives the picture before.
 - Whoever flies past his enemy came back sliding → `course()` in `blender/decks/warship.py`: a closed loop with a key on every frame, the nose follows the way; the walk home may cut in at any moment and still looks right.
 - What stands on the body and leaves it in the attack (a fighter, a bomb) stayed behind when the way was stretched → hang it on a bone `fx_*` with scale 1 at both ends of every clip, or let the real thing sink away and a light of the kit (`bolt`, `send`) fly on.
+- A ray that comes down steeply (a tower, a tall muzzle) counts as high as it is long and is not stretched → lay it level in the clip, call its bone `fx_b…` and give its height in `HIGH` (`game/acts.js`); the world tilts it down to the enemy.
+- A pillar from the sky hung over the floor, because the world lifts what lands to the height of the enemy → it reaches four metres of the model through the floor and out of the picture above.
+- Thin flat rings cannot be seen from the player's seat → rings that load a gun or a coil are thick bands (`fx_coil`, `fx_climb`), and they light one after another towards the muzzle.
 - A thick ray is moved instead of stretched and hangs free before the ship → at most a fifth as thick as long; on a pale floor deep blue outside, white only in the core; whoever is as long as the gap backs away before he fires.
 - A star of light at a muzzle floats off it when the way is stretched → none; the ray begins a little inside the muzzle.
 - A full build for a new attack risks changing body, pictures and paint → `tools/graft.mjs` puts the clip and its effects from a draft (5 to 20 s) into the finished model; everything else stays byte for byte.

@@ -260,22 +260,22 @@ def ps(at=(0, 0, 0), body=0, tilt=0, turn=0, neck=0, head=0, scale=1., sea=1., f
 
 m.stance({})
 ST = ps()
-rings_fx(m, ['fx_w0', 'fx_w1'], 1.0); rings_fx(m, ['fx_g0', 'fx_g1'], 1.0, 'ring')
+rings_fx(m, ['fx_w0', 'fx_w1'], 1.0); rings_fx(m, ['fx_g0'], 1.0, 'ring')
 fxb(m, 'fx_sun', WC + A(0, -1.2, 0), (0, -1, 0))
 m.add((wreath(1.75, 34, .18, .8) + disc_ring(1.62, 1.50, 60, GF[0], GF[1], .30, .06)).aim(WC + A(0, -1.75, -.2), (0, -1, .05)), 'fx_sun')
-fxb(m, 'fx_arc', (0, -3.0, 1.2))
-m.add((sweep_arc(1.25, 20, 160, .36, .85).rot(0, 90, 0).move(.45, 0, 0) + sweep_arc(1.25, 20, 160, .36, .85).rot(0, 90, 0).move(-.45, 0, 0)).move(0, -2.5, 1.0), 'fx_arc')
 dust = Dust(m, 'chip', 14, .10, 51)
 m.move('idle', 100, {0: ST, 25: ps((0, 0, .035), -1, 1, 1, 2, -1, fan=1, each=(3, -2, -1, 2)), 50: ps((0, 0, -.02), 1, 0, 0, -2, 2, fan=-1, each=(-2, 3, 2, -2)), 75: ps((0, 0, .03), 0, -1, -1, 1, 0, fan=1, each=(1, 1, -3, 3)), 100: ST}, loop=True, step=2, more=gallop(100, 1, 11, 1))
 cv = lambda pts: (lambda f: float(pchip(sorted(pts), [pts[k_] for k_ in sorted(pts)], float(f))))
-AT = A(0, -3.3, 0)
-K = {0: ST, 14: ps((0, .32, .16), -15, neck=-8, head=6, fan=4), 23: ps((0, -.55, .42), -20, neck=-6, head=2, fan=3), 31: ps((0, -1.50, -.16), 16, neck=14, head=-10, fan=-3), 38: ps((0, -1.55, -.10), 13, neck=10, head=-6, fan=-2), 50: ps((0, -1.40, .02), 4, neck=0), 66: ps((0, -.15, .06), -3, neck=-3), 82: ST}
-show(K, 'fx_arc', (26, .5), (31, 1.0), (37, 1.1, (0, 0, -.1)), (42, .2, (0, 0, -.2)))
-show(K, 'fx_w0', (30, .2, tuple(AT)), (38, 1.5, tuple(AT)), (51, 1.8, tuple(AT)), (58, .05, tuple(AT)))
-for i, n in enumerate(('fx_g0', 'fx_g1')):
-    show(K, n, (30 + 4 * i, .2, tuple(AT)), (41 + 4 * i, 2.1, tuple(AT)), (47 + 4 * i, .05, tuple(AT)))
-dust.go(K, 31, AT + UP * .3, 20, 1.3, 1.6)
-m.move('attack', 82, K, step=2, more=gallop(82, 2, cv({0: 11, 14: 24, 40: 16, 82: 11}), cv({0: 0, 14: -.6, 34: 6, 82: 10}), cv({0: 0, 16: 0, 24: .9, 31: .2, 40: 0, 82: 0})), hit=31)
+# a chariot does not leap: the wheel is drawn back half a turn, the four pull, and all of it drives into him, through him, and spins out
+fxb(m, 'fx_band', (0, .4, .03))
+q_ = np.linspace(0, 1, 15); g = sweep(np.stack([.05 * sin(q_ * 9), .3 + 3.3 * q_, 0 * q_ + .035], 1), UP, .46 * (1 - q_ ** 1.6 * .85), .012, 0, 6)
+g.col = np.concatenate([ramp([(0, GF[0]), (.35, GF[1]), (1, GF[2])], g.t), (.85 * (1 - g.t) ** 1.1)[:, None]], 1); m.add(g.use('fx'), 'fx_band')      # the light it leaves on the ground behind it
+K = {0: ST, 6: ps((0, .20, .0), -5, neck=-8, head=8, fan=2), 11: ps((0, .46, .02), -9, neck=-16, head=14, fan=5), 16: ps((0, .52, .03), -8, neck=-12, head=8, fan=4, each=(4, -4, -3, 3)), 21: ps((0, .10, .04), 2, neck=4, head=-2, fan=1, each=(-3, 3, 4, -4)), 26: ps((0, -.75, .04), 9, neck=14, head=-10, fan=-3, each=(4, -3, -4, 3)),
+     31: ps((0, -1.75, -.02), 15, neck=20, head=-14, fan=-5), 34: ps((0, -2.05, .0), 13, neck=12, head=-4, fan=-3, each=(-4, 4, 3, -3)), 38: ps((0, -2.40, .02), 11, neck=16, head=-10, fan=-3, each=(4, -3, -4, 4)), 42: ps((0, -2.60, .02), 6, neck=8, head=-4, fan=-1), 48: ps((0, -2.62, .03), -5, neck=-10, head=8, fan=3), 56: ps((0, -2.25, .02), -2, neck=-4, head=4, fan=2, each=(2, -2, -2, 2)), 68: ps((0, -.70, .02), 2, neck=3, fan=0), 82: ST}
+yb = lambda f: float(pchip([0, 16, 31, 42, 56, 82], [0, .52, -1.75, -2.60, -2.25, 0], float(f)))
+show(K, 'fx_band', *[(f, ((.9, float(s_), 1) if 0 else float(s_)), (0, yb(f), 0)) for f, s_ in zip(range(20, 53), np.concatenate([smoothstep(np.arange(20, 32), 18, 31), np.ones(11), 1 - smoothstep(np.arange(43, 53), 42, 53)]))])
+dust.go(K, 31, A(0, -3.9, 1.3), 19, 1.2, .9)
+m.move('attack', 82, K, step=1, more=gallop(82, 5, cv({0: 11, 8: 14, 16: 20, 28: 30, 40: 28, 50: 14, 82: 11}), cv({0: 0, 5: -2, 11: -5, 15: -4.5, 22: 1, 31: 11, 42: 22.5, 52: 28, 64: 29.8, 82: 30}), cv({0: 0, 22: 0, 30: .45, 36: .2, 44: 0, 82: 0})), hit=31)
 G = ps((0, .16, -.10), 6, neck=22, head=12, fan=-5)
 K = {0: ST, 12: G, 26: ps((0, .22, -.13), 7, neck=24, head=13, fan=-5), 42: G, 56: ps((0, 0, .04), -2, neck=-4), 70: ST}
 show(K, 'fx_sun', (12, .2), (20, 1), (41, 1.03), (48, .05)); show(K, 'fx_w1', (12, .4), (21, 2.0), (41, 2.05), (48, .05))
