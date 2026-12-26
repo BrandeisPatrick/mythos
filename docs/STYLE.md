@@ -42,6 +42,7 @@ A 3D duel of cards like the early ones, in a clean anime look: few smooth round 
 - **Liquid Glass and square:** clear panes that bend the picture behind them, small round corners, flat signs in one colour.
 - **Less text.** The interface guides, not words. No instructions where a shape or a light can show it.
 - What you touch explains itself right where you touch it, also in the rival's turn.
+- **Life points, buttons and rules must be clear at one glance, as a player who knows the great duel games expects them:** what the number is and whose, whose turn it is, what a button will do, and why something cannot be done. Tested on people who have never seen the game, not judged by those who built it.
 - Numbers in full hundreds (1500, 2300).
 - Two kinds of cards, monster and spell. A card is a real, physical card, and its picture is what counts; little text, few elements.
 - Deck choice and loading show the painted wide pictures, not live models. Nobody starts before everything is loaded.
@@ -60,6 +61,7 @@ A 3D duel of cards like the early ones, in a clean anime look: few smooth round 
 ## Diary
 | Date | The word | What it changed |
 |---|---|---|
+| 26 Dec 2026 | Review the life points, the buttons, how clear the rules are and what players expect, with the best known duel game as reference | Interface: clear at one glance, tested blind |
 | 26 Dec 2026 | Get inspired from common card games | Interface: learn from the well-known ones |
 | 26 Dec 2026 | A proper, better looking interface like a professional game; a proper loading screen; deck screens too | Interface: every screen a real game has |
 | 26 Dec 2026 | Review the attacks in the game with an enemy, without one, with different creatures; many reviewers; keep every lesson in the repo | Movement: right against everybody; `docs/LESSONS.md` |
