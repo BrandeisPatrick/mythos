@@ -59,6 +59,9 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - What a monster throws of itself (nib, moon, ink) is hidden on the body in the same frame as its copy leaves, and it comes home: never two, never none.
 - `move()` keys every second frame, and an odd frame of the blow falls between → `step=1` for attacks.
 - Whether only the attack changed is checked, not believed: compare meshes, pictures and the other clips of the light model with the last commit.
+- A flat disc that is spun about the wrong axis flips like a coin → look at the part from all sides first, then choose the axis; to roll, it has to stand on its edge.
+- What hangs at a moving mouth or claw drifts off it when it has keys of its own → place it frame by frame from the body (`more=` with `a.at()`).
+- A small flyer that climbs two metres leaves the picture → lift it by half its own height at most.
 - The strongest card strikes like the weakest → rank decides time, size and weight, and the ace never copies a small one.
 - What flies away is missing on the body, and what is missing comes back → hide the part, send its copy on an `fx_*` bone, let the copy sail home and drop on again (macarons, tiles).
 - Quaternions know no full turns: a spin of 720 degrees between two keys stands still → a key on every frame, less than 150 degrees apart.
@@ -66,6 +69,9 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - A stream made of four pieces falls apart when the way is stretched → one long bone that grows out of the mouth, lumps running along it on bones of their own.
 - Dark effects show nothing: light does not paint dark → the copy of a dark part is painted two steps lighter.
 - What runs over the floor to the enemy breaks up or is squeezed, because every way has another length → a chain of pieces, each half as long again as its share; written words may have gaps, a crack may not (`crack()` in `blender/decks/undead.py`).
+- Fast long parts (tails, sleeves) arrive after the blow, because springs hold them back → start them six frames before the body; judge the tips, not the roots.
+- A flame that flies with its tip in front goes backwards → the round hot end leads.
+- `tools/graft.mjs` does not see effects that glow or are made of bone: their mesh is then left as it was, and a removed effect stays in the picture → a full build for those.
 - An effect that grows out of a point looks conjured → let it stand ready under the floor and rise (`cage()`), or lie flat and fold up.
 - Whoever holds something long can only slam it if his hands slide to its end → place the thing by the hands, never by its foot (`heave()` in `blender/monsters/catafalco.py`).
 - The enemy's place and the monster do the same thing in the same picture (book and pages clap shut, umbrella and rain fly up) → cause and blow are one, even six metres apart.
@@ -73,6 +79,10 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - Six cars that all arrive nose first are one attack → each hits with another part of itself: flank, rim, bonnet, needle, ring, light.
 - A second frame of stillness after the blow is the hardest to forgive → what struck goes on: the weight swings through, the spring snatches the bird home, the beak pecks twice.
 - One sees nothing of the part that does the work → open the body for it: the tower lifts its roof, and the bell is seen ringing.
+
+- An effect that ends squashed or at a small size creeps home to its bone, seen, until the clip ends → a key with scale 0 on the frame after its last one (`gone()` in `blender/decks/garden.py`).
+- Something wide lying at the enemy is torn when the way is stretched → pieces under 1.6 m, or a long thin one made of three, each drawn open where the last one ends.
+- A tail or neck curled in the waiting pose stays curled in the blow and looks stuck → take the curl of the stance out in the attack.
 
 ## Fusion
 - The zone stood empty for a moment → the old figures dissolve 0.14 s later than the new one appears (`fades` in `game/story.js`).

@@ -188,26 +188,38 @@ def pearl(t):
 
 m.add(ball(.19, 28, 18).move(*PE).use('glow:#ffedc0').brush(lambda t: pearl(_local(t, PE))), 'pearl')
 
-# ---------------------------------------------------------------- effects: darts of paper, ink, mist
-HIT = 37
-C0 = HB + A(0, -.75, -.02)
-DT = []
-for i in range(7):
-    n = fx_bone(m, f'fx_dart{i}', C0); DT.append(n)
-    s = .30
-    V_ = np.array([(0, -1.0, 0), (.62, .55, .16), (0, .30, .02), (-.62, .55, .16), (0, .42, -.26)]) * s + C0
-    g = Geo(np.vstack([V_[[0, 1, 2]], V_[[0, 2, 3]], V_[[0, 2, 4]], V_[[0, 4, 2]]]), [(0, 1, 2), (3, 4, 5), (6, 7, 8), (9, 10, 11)], mat='fx', sharp=1)
-    g.col[:, :3] = np.array([rgb(c) for c in (P2, P2, P1, P2, P1, P0, V1, V1, V1, V1, V1, V1)]); g.col[:, 3] = 1
-    m.add(g, n)
-    tl = sweep(C0 + np.stack([0 * s_[:9], np.linspace(.12, 1.15, 9), 0 * s_[:9]], 1), UP, .07 * np.linspace(1, .05, 9), .006, 0, 6)
-    tl.col = np.concatenate([np.tile(rgb(N2), (len(tl.v), 1)), (.7 * (1 - tl.t))[:, None]], 1)
-    m.add(tl.use('fx'), n)
-END = A(0, -6.1, 1.3)
-for i, (x, z, r_) in enumerate(((.25, .15, 40), (-.3, -.1, -35), (.0, .05, 95))):
-    fx_cut(m, f'fx_cut{i}', END + A(x, .1 * i, z), unit(A(.25 * i - .2, .9, .5)), A(sin(math.radians(r_)), 0, cos(math.radians(r_))), 1.0, .26)
-fx_mist(m, 'fx_burst', END, 1.0, 8, 4, (N1, N2, N3), .5, .55)
-fx_drops(m, 'fx_drops', END, 12, 1.15, .06)
-fx_ring(m, 'fx_ring', END * [1, 1, 0] + UP * .04, UP, 1.2, .2, (P1, N2), .75)
+# ---------------------------------------------------------------- effects: the pearl in flight, the ribbon behind it, the blades it opens into; mist
+HIT, HITS = 37, 28                                                        # the blow; the head strikes the pearl
+fx_bone(m, 'fx_pearl', PE)
+g = ball(.19, 18, 12).move(*PE); g.use('fx')
+g.col = np.column_stack([ramp([(0, '#d8bd86'), (.4, '#ffeec4'), (1, '#fffbe8')], (g.v[:, 2] - PE[2]) / .38 + .5), np.ones(len(g.v))])
+m.add(g, 'fx_pearl')
+RED, RED1 = '#c8463a', '#8e2c34'
+RIB = []
+for i in range(4):                                                        # the ribbon: folded over and over, red outside and white inside; every piece rides behind the one before
+    n = fx_bone(m, f'fx_paper{i}', PE); RIB.append(n)
+    n_, st = 5, .23
+    w = np.array([.36 * (1 - .20 * i - .04 * j) for j in range(n_ + 1)])
+    P0_ = np.stack([.03 * (-1) ** np.arange(n_ + 1), .10 + st * np.arange(n_ + 1), .10 * (-1) ** np.arange(n_ + 1)], 1) + PE
+    T_ = unit(A(.80, 0, .60))                                             # neither lying nor standing: seen from every side
+    V_, C_, F_ = [], [], []
+    for j in range(n_):
+        q = [P0_[j] - T_ * w[j], P0_[j] + T_ * w[j], P0_[j + 1] + T_ * w[j + 1], P0_[j + 1] - T_ * w[j + 1]]
+        V_ += q; F_.append(tuple(range(4 * j, 4 * j + 4)))
+        c = (RED, P2)[(i * n_ + j) % 2]; C_ += [np.append(rgb(c), 1.)] * 2 + [np.append(rgb((RED1, P1)[(i * n_ + j) % 2]), 1.)] * 2
+    m.add(Geo(np.array(V_), F_, np.array(C_), mat='fx', sharp=1), n)
+END = A(0, -6.1, 1.25)
+BL = []
+for i in range(6):                                                        # six blades of paper, each with one fold; closed they stand like a bud
+    t_ = 2 * pi * i / 6
+    n = fx_bone(m, f'fx_blade{i}', END); BL.append((n, t_))
+    L_, W_ = 2.0, .52
+    q = A((0, 0, 0), (W_, .72, .14), (0, L_, 0), (-W_, .72, .14), (0, .70, -.14))
+    V_ = np.vstack([q[[0, 1, 4]], q[[1, 2, 4]], q[[0, 4, 3]], q[[4, 2, 3]]])
+    hi_, lo_ = ((P2, P1), (RED, RED1))[i % 2]
+    g = Geo(V_, [(0, 1, 2), (3, 4, 5), (6, 7, 8), (9, 10, 11)], mat='fx', sharp=1)
+    g.col = np.column_stack([np.array([rgb(hi_)] * 6 + [rgb(lo_)] * 6), np.ones(12)])
+    m.add(g.rot(0, 0, math.degrees(t_)).move(*END), n)
 fx_mist(m, 'fx_fog', (0, .1, .12), 1.6, 9, 2, (N1, N2, N3), .5, .14)
 fx_ring(m, 'fx_wind', (0, -.1, 1.4), A(0, -1, .2), 1.15, .14, (P1, N3), .7)
 
@@ -231,19 +243,53 @@ def neck(*r, **kw):
 
 z3 = (0, 0, 0)
 m.move('idle', 96, {0: neck(z3, z3, z3, z3, z3), 48: neck((0, 3, 0), (2, 2, 0), (-3, -3, 0), (-3, -2, 0), (3, 0, 4), head=(2, 0, 3), fan=.90), 96: neck(z3, z3, z3, z3, z3)}, wave(96), SOFT, loop=True, step=3)
-K = {0: neck(z3, z3, z3, z3, z3), 12: neck((-8, 0, 0), (-10, 0, 0), (-8, 0, 0), (14, 0, 0), (24, 0, 0), head=(10, 0, 0), fan=.25), 24: neck((-10, 0, 0), (-14, 0, 0), (-16, 0, 0), (-6, 0, 0), (12, 0, 0), head=(6, 0, 0), fan=1.12),
-     29: neck((-10, 0, 0), (-15, 0, 0), (-17, 0, 0), (-7, 0, 0), (12, 0, 0), head=(4, 0, 0), fan=1.14), 33: neck((12, 0, 0), (20, 0, 0), (20, 0, 0), (2, 0, 0), (-20, 0, 0), head=(-18, 0, 0), jaw=34, fan=1.05),
-     44: neck((11, 0, 0), (18, 0, 0), (18, 0, 0), (2, 0, 0), (-18, 0, 0), head=(-16, 0, 0), jaw=28, fan=1.0), 56: neck((2, 0, 0), (2, 0, 0), z3, z3, z3, jaw=0, fan=.8), 72: neck(z3, z3, z3, z3, z3)}
-for i, n in enumerate(DT):
-    b = 2 * pi * i / 7; o = A(.75 * cos(b), 0, .60 * sin(b)); st = 31 + i % 4
-    show(K, n, (st, .3, (0, .1, 0), (0, 0, 0)), (st + 2, 1.0, tuple(o * .55 + A(0, -1.3, -.05)), (0, 40 * i, 0)), (HIT + i % 4 - 1, 1.1, tuple(o * .35 + A(0, -4.7, -1.0)), (18, 40 * i + 200, 0)), (HIT + 1 + i % 4, 0, tuple(A(0, -5.0, -1.0)), (18, 40 * i + 240, 0)))
-for i in range(3):
-    show(K, f'fx_cut{i}', (HIT + 2 * i - 1, .3), (HIT + 2 * i + 2, 1.0), (HIT + 2 * i + 7, 1.08), (HIT + 2 * i + 11, 0))
-show(K, 'fx_burst', (HIT, .3), (HIT + 6, 1.0, (0, 0, 0), (0, 0, 40)), (HIT + 15, 1.1, (0, 0, .1), (0, 0, 80)), (HIT + 20, 0, (0, 0, .2), (0, 0, 100)))
-show(K, 'fx_drops', (HIT, .2), (HIT + 6, 1.0), (HIT + 12, 1.1, (0, 0, -.3)), (HIT + 15, 0, (0, 0, -.5)))
-show(K, 'fx_ring', (HIT + 1, .2), (HIT + 8, 1.05), (HIT + 12, 1.2), (HIT + 15, 0))
-show(K, 'fx_wind', (20, .3, (0, 0, .7)), (26, 1.0, (0, .1, .8)), (30, 1.15, (0, .1, .8)), (33, 0, (0, .1, .8)))
-m.move('attack', 72, K, wave(72, 3), SOFT, hit=HIT)
+TURN = lambda ax, d: tuple(math.degrees(v) for v in Quaternion(Vector([float(x) for x in ax]), math.radians(d)).to_euler('XYZ'))
+# A fold runs from the tip of the tail through the whole body up to the head; there it becomes the blow. The pearl flies, its ribbon behind it, opens into six blades round the enemy, and comes back.
+RUN = lambda f, t: .24 * math.exp(-((f - t) / 2.6) ** 2)
+
+
+def fold_(a, f):
+    n = len(body_b)
+    up = [RUN(f, 11 + (n - j) * 1.35) if j else 0. for j in range(n + 1)]                   # how high each joint of the tail is lifted; joint 0 is the middle of the body
+    was = 0.
+    for j, b in enumerate(body_b):
+        h0, t0, _ = m.bones[b]; d = t0 - h0; L_ = np.linalg.norm(d)
+        sl = math.asin(max(-.8, min(.8, (up[j + 1] - up[j]) / L_)))
+        ax = unit(np.cross(d, UP) + 1e-6)
+        a._set(b, Quaternion(Vector(ax), sl - was) @ quat((0, 1.0 * sin(2 * pi * f / 72 - j * .7) * min(1, f / 8, (72 - f) / 8), 0))); was = sl
+
+
+PL = A(-.34, -.42, .10)                                                    # where it waits for the blow, from its place
+K = {0: neck(z3, z3, z3, z3, z3), 11: neck((-6, 0, 0), (-9, 0, 0), (-10, 0, 0), (4, 0, 0), (18, 0, 0), head=(10, 0, 0), fan=.35), 18: neck((-9, 0, 0), (-14, 0, 0), (-16, 0, 0), (-4, 0, 0), (18, 0, 0), head=(12, 0, 0), fan=.70),
+     23: neck((-12, 0, 0), (-19, 0, 0), (-21, 0, 0), (-8, 0, 0), (16, 0, 0), head=(16, 0, 0), fan=1.05), HITS - 2: neck((-6, 0, 0), (-8, 0, 0), (-8, 0, 0), (2, 0, 0), (16, 0, 0), head=(18, 0, 0), fan=1.15),
+     HITS: neck((9, 0, 0), (15, 0, 0), (15, 0, 0), (4, 0, 0), (-10, 0, 0), head=(4, 0, 0), fan=1.12), HITS + 3: neck((15, 0, 0), (24, 0, 0), (24, 0, 0), (2, 0, 0), (-24, 0, 0), head=(-22, 0, 0), jaw=22, fan=.9),
+     HIT: neck((11, 0, 0), (17, 0, 0), (17, 0, 0), (0, 0, 0), (-20, 0, 0), head=(-18, 0, 0), jaw=30, fan=1.18), HIT + 7: neck((5, 0, 0), (8, 0, 0), (7, 0, 0), (0, 0, 0), (-8, 0, 0), head=(-8, 0, 0), jaw=12, fan=1.10),
+     HIT + 16: neck((-3, 0, 0), (-5, 0, 0), (-5, 0, 0), z3, (6, 0, 0), head=(2, 0, 0), jaw=0, fan=.85), HIT + 22: neck((2, 0, 0), (2, 0, 0), z3, z3, (2, 0, 0), head=(4, 0, 0), fan=.92), 72: neck(z3, z3, z3, z3, z3)}
+BACK = HIT + 22                                                            # it is home again
+for f, l, k in ((0, (0, 0, 0), 1), (10, (-.05, -.05, .04), 1.10), (20, PL * [.9, .9, 1], 1.45), (HITS - 1, PL, 1.55), (HITS, PL, .001), (BACK - 1, PL * .3, .001), (BACK, PL * .3, 1.25), (BACK + 5, (0, 0, -.05), .97), (BACK + 9, (0, 0, .02), 1), (72, (0, 0, 0), 1)):
+    K.setdefault(f, {})['pearl'] = dict(loc=tuple(l), scale=k)
+OUT = A(0, -6.1, 1.25) - PE
+fly = {HITS: PL, HITS + 3: PL + (OUT - PL) * .34 + A(0, 0, .12), HITS + 6: PL + (OUT - PL) * .68 + A(0, 0, .12), HIT: OUT, HIT + 3: OUT + A(0, .0, -.05), HIT + 10: OUT + A(0, .1, -.30), HIT + 15: PL + (OUT - PL) * .55 + A(0, 0, -.45), HIT + 19: PL + (OUT - PL) * .20 + A(0, 0, -.25), BACK: PL * .3}
+x_ = sorted(fly); path_ = lambda f: tuple(float(pchip(x_, [fly[k][i] for k in x_], min(max(float(f), HITS), BACK))) for i in range(3))
+for f in range(HITS, BACK + 1):
+    K.setdefault(f, {}).update(fx_pearl=dict(scale=1.55 + .35 * float(smoothstep(f, HITS, HITS + 3)) - .65 * float(smoothstep(f, HIT + 12, BACK)), loc=path_(f), rot=(0, 0, 0)))
+for q in (HITS - 1, BACK + 1):
+    K.setdefault(q, {})['fx_pearl'] = dict(scale=HIDDEN, loc=path_(q))
+for i, n in enumerate(RIB):
+    for f in range(HITS, HIT + 5):
+        o = A(*path_(f)) + A(0, .16 + i * .66, .05 * math.sin(f * .9 - i * 1.4))
+        grow = float(smoothstep(f, HITS + .3 + i * .9, HITS + 1.8 + i * .9)) * (1 - float(smoothstep(f, HIT - 1 + (3 - i) * .8, HIT + 1.2 + (3 - i) * .8)))
+        K.setdefault(f, {})[n] = dict(scale=HIDDEN if grow <= .01 else (min(1, .3 + grow), min(1, .3 + grow), max(grow, .02)), loc=tuple(o), rot=(8 * math.sin(f * .8 - i), 70 * math.sin(.35 * (f - HITS) - i * .8), 0))
+    K.setdefault(HITS - 1, {})[n] = dict(scale=HIDDEN, loc=path_(HITS)); K.setdefault(HIT + 5, {})[n] = dict(scale=HIDDEN, loc=path_(HIT))
+for i, (n, t_) in enumerate(BL):
+    ax = A(cos(t_), sin(t_), 0)
+    for f in range(HIT - 1, HIT + 18):
+        u = f - HIT
+        size = float(np.interp(u, [-1, 0, 2, 4, 10, 15, 17], [.15, .55, 1.05, 1.0, 1.02, .55, .02])); lift_ = float(np.interp(u, [-1, 0, 2, 4, 10, 15, 17], [84, 62, 10, 16, 20, 74, 86])); spin = float(np.interp(u, [-1, 3, 10, 17], [-40, 20, 44, 100]))
+        q = Quaternion(Vector((0, 0, 1)), math.radians(spin)) @ Quaternion(Vector([float(v) for v in ax]), math.radians(lift_))
+        K.setdefault(f, {})[n] = dict(scale=size, loc=(0, 0, 0) if u < 10 else tuple((A(*path_(f)) + PE - END) * [1, 1, 1] * float(smoothstep(u, 10, 17))), rot=tuple(math.degrees(v) for v in q.to_euler('XYZ')))
+    K.setdefault(HIT - 2, {})[n] = dict(scale=HIDDEN, rot=(0, 0, 0)); K.setdefault(HIT + 18, {})[n] = dict(scale=HIDDEN, rot=(0, 0, 0))
+m.move('attack', 72, K, fold_, SOFT, step=1, hit=HIT)
 SH = lambda k=1.42, y=-.62: dict(rot=(-8, 0, 0), loc=(0, y, -.42), scale=k)
 G = lambda k=1.42, y=-.62, d=0: neck((-6, 0, 0), (-12, 0, 0), (-10 - d, 0, 0), (18, 0, 0), (26, 0, 0), head=(-6, 0, 0), fan=1.22, shield=SH(k, y))
 K = {0: neck(z3, z3, z3, z3, z3), 6: neck(z3, z3, z3, z3, z3, fan=.2), 14: G(), 26: G(), 30: G(1.30, -.48, 6), 38: G(), 46: G(), 55: neck(z3, z3, z3, z3, z3, fan=.3), 68: neck(z3, z3, z3, z3, z3)}

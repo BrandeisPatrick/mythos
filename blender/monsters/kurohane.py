@@ -164,8 +164,6 @@ for i, x in enumerate((-.17, .17)):
 
 # ---------------------------------------------------------------- effects
 END = A(0, -3.55, 1.05)
-fx_cut(m, 'fx_cut', END, unit(A(.75, -.2, .55)), A(0, -1, -.45), 1.75, .52)
-fx_mist(m, 'fx_burst', END, 1.0, 8, 5, (N1, N2, N3), .6, .5)
 fx_drops(m, 'fx_drops', END, 11, 1.05, .060)
 fx_ring(m, 'fx_ring', END * [1, 1, 0] + UP * .05, UP, 1.3, .24, (P1, N2), .75)
 fx_mist(m, 'fx_fog', (0, 0, .12), 1.25, 8, 2, (N1, N2, N3), .5, .14)
@@ -209,17 +207,22 @@ def jump(z, y, lean):
 
 COIL = pose(m.fight(1, .75, 1.0, 34, 22, (0, .1 / U)), A(-.78, .42, 1.15), (-.35, -.65, .70), A(.45, -.62, 1.05), k=.12, up=-6, sweep=16)
 HIT = 29
+FLOOR = -.40                                                              # how steeply the staff points down when its head lies on the floor
 HOP = AIR(.62, -.95, 1.28, 26, A(-.42, -.75, 2.75), (-.10, .72, .70), 12, -10)
 HOP2 = AIR(.55, -1.35, 1.34, 18, A(-.40, -1.15, 2.72), (-.08, .45, .89), 6, -4)
-DOWN = lambda k=1.05, y=-1.75, dz=0: pose(m.fight(-1, .72, 1.15, 22, 26, (0, y / U)), A(-.16, y - .86, 1.10 + dz), (.02, -.965, -.12), A(.72, y + .15, 1.30), k=k, up=6, sweep=22, palm=(1, 0, .2))
+# It comes down out of the air with the staff in both wings' swing: through him, down to the floor, and the staff bounces there twice.
+def DOWN(z=1.10, dip=-.12, y=-1.75, deep=.72, lean=26, k=1.05, up=6, sweep=22):
+    return pose(m.fight(-1, deep, 1.15, 22, lean, (0, y / U)), A(-.16, y - .86, z), (.02, -.965, dip), A(.72, y + .15, 1.30 - .3 * (1.10 - z)), k=k, up=up, sweep=sweep, palm=(1, 0, .2))
+
+
+OVR = AIR(.42, -1.62, 1.36, 34, A(-.32, -1.75, 2.42), (-.05, -.35, .94), 0, 6)
 BACK = pose(m.fight(1, .30, .9, 16, 4, (0, -.5 / U)), A(-.62, -.80, 1.25), (-.12, -.25, 1), A(.42, -1.0, 1.35), k=.62, sweep=6)
 K = {}
-show(K, 'fx_cut', (HIT - 3, .35, (0, 1.0, .9)), (HIT, 1.0, (0, 0, 0)), (HIT + 6, 1.08, (0, -.10, 0)), (HIT + 12, 0, (0, -.25, 0)))
-show(K, 'fx_burst', (HIT, .3), (HIT + 6, 1.0, (0, 0, 0), (0, 0, 40)), (HIT + 14, 1.1, (0, 0, .1), (0, 0, 80)), (HIT + 19, 0, (0, 0, .2), (0, 0, 100)))
-show(K, 'fx_drops', (HIT, .2), (HIT + 6, 1.0), (HIT + 11, 1.1, (0, 0, -.2)), (HIT + 14, 0, (0, 0, -.4)))
-show(K, 'fx_ring', (HIT, .2), (HIT + 7, 1.1), (HIT + 11, 1.25), (HIT + 14, 0))
+show(K, 'fx_drops', (HIT + 3, .2, (0, 0, -.75)), (HIT + 8, .95, (0, 0, -.55)), (HIT + 12, 1.05, (0, 0, -.75)), (HIT + 15, (1, .1, 1), (0, 0, -1.0)))
+show(K, 'fx_ring', (HIT + 4, .2), (HIT + 10, 1.0), (HIT + 14, 1.15), (HIT + 17, 0))
 show(K, 'fx_fog', (13, .3), (19, 1.0, (0, .1, 0), (0, 0, 40)), (28, 1.1, (0, .1, 0), (0, 0, 70)), (36, 0, (0, .1, .1), (0, 0, 100)))
-m.play('attack', 70, {12: COIL, 15: COIL, 21: HOP, 25: HOP2, HIT: DOWN(), 34: DOWN(1.0, -1.80, -.03), 42: DOWN(.95, -1.78), 56: BACK}, K, m.hang, SOFT, hit=HIT)
+m.play('attack', 70, {12: COIL, 15: COIL, 21: HOP, 25: HOP2, HIT - 2: OVR, HIT: DOWN(1.22, .02), HIT + 4: DOWN(.76, FLOOR, -1.80, .86, 38, 1.22, -16, 30), HIT + 7: DOWN(.98, FLOOR + .20, -1.78, .78, 32, 1.12, -6, 24), HIT + 10: DOWN(.78, FLOOR + .02, -1.78, .84, 36, 1.02, -4, 20), HIT + 12: DOWN(.86, FLOOR + .09, -1.76, .80, 33, .98, 0, 18),
+                          HIT + 14: DOWN(.80, FLOOR + .03, -1.74, .80, 33, .94, 2, 16), HIT + 28: BACK}, K, m.hang, SOFT, step=1, hit=HIT)
 CLOAK = lambda k=.95, d=.55, y=0: pose(m.fight(1, d, 1.0, 10, 14, (0, y / U)), A(-.20, -.42 + y, 1.42 - .2 * d), (.06, -.10, 1), A(.26, -.46 + y, 1.40), k=k, up=-8, sweep=-104)
 K = {}
 for i, f in enumerate((13, 28)):
