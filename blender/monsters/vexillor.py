@@ -63,11 +63,12 @@ for i in range(9):
 m.add(many(SL).use('stone').brush(lambda t: (SOIL(t), t.shade(.35, t.stripes(t.wz + .3 * t.noise(.5, 2, 1, 'w'), .19, .12), '#1c1916'))), 'ground')
 
 # ---- the beam: the main thing. One bone for the pillar out of the pod, one for the pillar that comes down on the enemy
-for b, z0_, k, top in (('fx_beam', 2.5, 1., 7.1), ('fx_strike', 0., 1.55, 5.4)):
+for b, z0_, k, top in (('fx_beam', 2.5, 1., 7.1), ('fx_strike', -4., 2., 15.)):   # the one that comes down is a straight pillar, reaches through the floor and out of the picture
     m.bone(b, (0, 0, z0_), (0, 0, z0_ + .4), 'pod' if b == 'fx_beam' else None)
-    for r0, r1, c, al in ((.54, .74, '#ff8f22', .20), (.36, .46, '#ffb03c', .34), (.17, .20, '#fff2cc', .92)):
-        z = np.linspace(z0_, top, 20); g = tube([(0, 0, q) for q in z], list(np.linspace(r0, r1, 20) * k), 28, 1, cap='flat', sharp=180); g.f = [f for f in g.f if abs(np.ptp(g.v[list(f)][:, 2])) > 1e-4]
+    for r0, r1, c, al in ((.54, .74, '#ff8f22', .20), (.36, .46, '#ffb03c', .34), (.17, .20, '#fff2cc', .92)) if b == 'fx_beam' else ((.62, .62, '#ff8a1e', .42), (.40, .40, '#ffb846', .72), (.19, .19, '#fff4d4', 1.)):
+        n_ = 20 if b == 'fx_beam' else 6; z = np.linspace(z0_, top, n_); g = tube([(0, 0, q) for q in z], list(np.linspace(r0, r1, n_) * k), 28 if b == 'fx_beam' else 18, 1, cap='flat', sharp=180); g.f = [f for f in g.f if abs(np.ptp(g.v[list(f)][:, 2])) > 1e-4]
         m.add(fade(g, c, lambda v, al=al, z0_=z0_, top=top: al * (1 - smoothstep(v[:, 2], z0_ + .45 * (top - z0_), top - .1))), b, fx=True)
+torn(m, 'crown', 4.2, 3.4, 9, FIRE_, seed=3)
 m.bone('fx_seam', (0, 0, 2.6), (0, 0, 2.9), 'pod')
 for r, al in ((.95, .22), (1.25, .10)): m.add(fade(ball((r, r, r * 1.5), 24, 14).move(0, 0, 3.4), '#ff9a2a', al), 'fx_seam', fx=True)
 m.dust(16, r=.21, col=('#7f7460', '#c2b697')); m.shockring('ring', 1.0, .14); m.shockring('ring2', 1.0, .2, '#ffd98a', '#c08a3a', .7)
@@ -86,11 +87,11 @@ OP, SH = 5, -21                                                             # op
 K = {}; beam(K, (0, 1.), (24, w(1.10)), (48, w(.94)), (72, w(1.12)), (96, 1.)); T(K, 'pod', {0: (0, 0, 0), 48: (.4, .3, 0), 96: (0, 0, 0)})
 m.move('idle', 96, K, live=claws([{0: OP, 24 + 8 * i: OP + 3.5, 72: OP - 1, 96: OP} for i in range(4)]), loop=True, step=3)
 
-K, HIT = {}, 30                                                             # the beam goes thin, shoots up, and comes down on the enemy
-beam(K, (0, 1.), (10, w(.35)), (15, w(.30)), (18, w(1.75)), (23, w(1.5)), (26, w(.25)), (44, w(.25)), (58, 1.), (72, 1.)); e = (0, -7.4, 0)
-show(K, 'fx_strike', (HIT - 3, w(.15), (0, -7.4, 0)), (HIT, w(1.25), e), (HIT + 6, w(1.05), e), (HIT + 12, w(.7), e), (HIT + 18, w(.05), e))
-T(K, 'pod', {0: (0, 0, 0), 14: (0, 0, 0, 0, 0, -.16), 18: (0, 0, 0, 0, 0, .10), 25: (3, 0, 0), HIT: (9, 3, 0, 0, 0, -.05), HIT + 8: (6, 2, 0), 56: (0, 0, 0)}); T(K, 'ground', {0: (0, 0, 0), 16: (0, 0, 0), 18: (0, 0, 0, 0, 0, .05), 22: (0, 0, 0)})
-impact(m, K, HIT, (0, -7.4), 1.75, 12); m.move('attack', 72, K, live=claws({0: OP, 13: -12, 18: 26, 27: 18, HIT + 2: 24, 54: OP, 72: OP}), step=1, hit=HIT)
+K, HIT = {}, 30                                                             # the beam goes thin, shoots up brighter than ever, and out of the sky it comes down on the enemy, straight as a post
+beam(K, (0, 1.), (9, w(.40)), (13, w(.32)), (16, w(1.9, 1.5)), (20, w(2.3, 1.9)), (24, w(1.6, 1.9)), (27, w(.35, 1.6)), (44, w(.3)), (58, 1.), (72, 1.)); e = lambda z: (0, -7.4, 4. + z)
+show(K, 'fx_strike', (22, w(.55), e(17.)), (24, w(.7), e(13.5)), (27, w(.85), e(7.)), (HIT, w(1.15), e(0)), (HIT + 3, w(1.25), e(0)), (HIT + 9, w(1.05), e(0)), (HIT + 14, w(.55), e(0)), (HIT + 19, w(.04), e(0)))
+T(K, 'pod', {0: (0, 0, 0), 13: (0, 0, 0, 0, 0, -.26), 16: (0, 0, 0, 0, 0, .16), 20: (-2, 0, 0, 0, 0, .06), 25: (3, 0, 0), HIT: (10, 3, 0, 0, 0, -.06), HIT + 8: (6, 2, 0), 56: (0, 0, 0)}); T(K, 'ground', {0: (0, 0, 0), 14: (0, 0, 0), 16: (0, 0, 0, 0, 0, .06), 21: (0, 0, 0)})
+burst(K, 'crown', HIT, (0, -7.4, .05), 1., 18); m.move('attack', 72, K, live=claws({0: OP, 12: -14, 16: 30, 27: 18, HIT + 2: 26, 54: OP, 72: OP}), step=1, hit=HIT)
 
 K, GA, GB = {}, 14, 48                                                      # the claws shut on the light, the pod draws itself into the crater
 beam(K, (0, 1.), (GA - 5, w(.4, .7)), (GA - 1, w(.05, .3)), (GA, 0.), (GB + 2, 0.), (GB + 4, w(.6, .35)), (56, w(1., .69)), (62, 1.), (66, 1.)); show(K, 'fx_seam', (GA - 2, .7, z0), (GA + 3, 1., z0), (29, .95, z0), (32, 1.18, z0), (39, 1., z0), (GB, 1., z0), (GB + 4, .7, z0))

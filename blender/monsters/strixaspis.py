@@ -176,20 +176,24 @@ def ps(at=(0, 0, 0), body=0, turn=0, head=0, yaw=0, tilt=0, open_=0, flap=0, swe
 
 m.stance({})
 ST = ps()
-rings_fx(m, ['fx_w0', 'fx_w1'], 1.0); rings_fx(m, ['fx_g0', 'fx_g1'], 1.0, 'ring')
-fxb(m, 'fx_arc', (0, -3.0, .9))
-m.add(sweep_arc(.95, 20, 160, .26, .85).rot(0, 90, 0).move(0, -2.7, .75), 'fx_arc')
+rings_fx(m, ['fx_w0', 'fx_w1'], 1.0); rings_fx(m, ['fx_g1'], 1.0, 'ring')
 fxb(m, 'fx_shield', (0, -1.15, 1.35), (0, -1, 0))
 m.add((wreath(1.0, 24, .22, .8) + disc_ring(.92, .85, 48, GF[1], GF[2], .30, .05)).aim((0, -1.15, 1.35), (0, -1, .05)), 'fx_shield')
 dust = Dust(m, 'chip', 9, .05, 23)
 m.move('idle', 110, {0: ST, 20: ps(head=2, yaw=-4), 30: ps(yaw=-46, tilt=-8), 48: ps(yaw=-46, tilt=-8), 52: ps(yaw=-46, tilt=-8, eye=.1), 56: ps(yaw=-44, tilt=-6), 68: ps(yaw=38, tilt=10), 84: ps(yaw=38, tilt=10), 96: ps(yaw=0, head=-2), 110: ST}, loop=True, step=3)
-K = {0: ST, 10: ps((0, .06, -.08), 8, head=6, open_=.2), 17: ps((0, .12, .42), -16, open_=1., flap=34, leg=10), 23: ps((0, -.85, .62), 4, open_=1., flap=-20, leg=30, tail=10), 30: ps((0, -2.0, .10), -26, head=20, open_=1., flap=26, sweep=18, leg=66, claw=-30, tail=-24),
-     36: ps((0, -2.05, .06), -20, head=16, open_=1., flap=-12, sweep=10, leg=60, claw=-20, tail=-20), 46: ps((0, -1.4, .55), 0, open_=1., flap=28, leg=20), 54: ps((0, -.6, .62), 4, open_=1., flap=-22, leg=14), 62: ps((0, -.02, .22), -8, open_=.9, flap=26, leg=6), 70: ps((0, 0, -.04), 3, open_=.25), 78: ST}
-AT = A(0, -2.75, 0)
-show(K, 'fx_arc', (26, .5), (30, 1.0), (35, 1.1, (0, 0, -.1)), (40, .2, (0, 0, -.2)))
-show(K, 'fx_w0', (29, .2, tuple(AT)), (36, 1.0, tuple(AT)), (47, 1.2, tuple(AT)), (53, .05, tuple(AT))); show(K, 'fx_g0', (29, .2, tuple(AT)), (38, 1.5, tuple(AT)), (44, .05, tuple(AT)))
-dust.go(K, 30, AT + UP * .4, 18, .9, 1.0)
-m.move('attack', 78, K, hit=30)
+# its stone is its weapon: it grips it, carries it up with two heavy beats, swings and lets go; then it follows, lands on it and brings it home
+def st(y=0, z=0, r=(0, 0, 0)):
+    return {'perch': dict(loc=(0, y, z), rot=r)}
+
+
+W_ = lambda flap, **k: dict(open_=1., flap=flap, **k)
+K = {0: {**ST, **st()}, 5: {**ps((0, .02, -.10), 8, head=6, open_=.45, flap=12), **st()}, 9: {**ps((0, .0, -.05), 0, head=2, leg=-4, claw=8, **W_(36)), **st()}, 13: {**ps((0, .04, .56), 4, head=4, tail=8, leg=-4, claw=8, **W_(-30)), **st(.04, .60, (4, 0, 0))}, 16: {**ps((0, .12, .72), -6, head=8, leg=-4, claw=8, **W_(34)), **st(.12, .76, (-4, 0, 4))},
+     20: {**ps((0, .22, .92), -8, head=10, tail=6, leg=-4, claw=8, **W_(-26)), **st(.24, .96, (-12, 0, 6))}, 23: {**ps((0, .10, .94), -14, head=14, leg=8, claw=6, **W_(24)), **st(.14, .98, (-16, 0, 6))}, 25: {**ps((0, -.75, .86), -4, head=8, leg=26, claw=4, **W_(10, sweep=-6)), **st(-.92, .84, (18, 8, 8))}, 27: {**ps((0, -1.38, .74), -20, head=18, leg=54, claw=-14, tail=-12, **W_(30, sweep=10)), **st(-1.95, .90, (40, 22, 14))},
+     30: {**ps((0, -1.52, .76), -28, head=22, leg=50, claw=-20, tail=-20, **W_(38, sweep=16)), **st(-2.75, .80, (62, 34, 22))}, 32: {**ps((0, -1.62, .90), -20, head=20, leg=40, claw=-16, tail=-16, **W_(8, sweep=8)), **st(-2.86, .62, (50, 26, 24))}, 35: {**ps((0, -1.85, 1.05), -10, head=18, leg=24, tail=-6, **W_(-26)), **st(-2.80, .30, (24, 12, 26))}, 38: {**ps((0, -2.10, 1.10), -8, head=16, leg=16, **W_(24)), **st(-2.76, .0, (0, 0, 27))}, 40: {**ps((0, -2.30, 1.06), -6, head=14, leg=14, **W_(28)), **st(-2.76, .05, (-4, -2, 27))},
+     42: {**ps((0, -2.46, .96), -4, head=12, leg=10, tail=6, **W_(-10)), **st(-2.76, .0, (0, 0, 27))}, 47: {**ps((0, -2.70, .56), -6, head=10, leg=8, claw=-10, turn=16, **W_(30)), **st(-2.76, .0, (0, 0, 27))}, 52: {**ps((0, -2.76, -.05), 8, head=4, claw=8, turn=22, **W_(16)), **st(-2.76, .0, (0, 0, 27))}, 55: {**ps((0, -2.70, .04), 0, claw=8, turn=18, **W_(36)), **st(-2.70, .06, (0, 0, 22))}, 59: {**ps((0, -2.0, .74), 6, claw=8, turn=10, tail=8, **W_(-26)), **st(-2.0, .76, (6, 0, 12))}, 63: {**ps((0, -1.15, .80), -2, claw=8, turn=4, **W_(30)), **st(-1.15, .82, (-4, 0, 5))},
+     68: {**ps((0, -.32, .40), -8, claw=8, tail=4, **W_(-16)), **st(-.32, .42, (-6, 0, 0))}, 73: {**ps((0, 0, -.05), 3, open_=.5, flap=14), **st()}, 78: {**ST, **st()}}
+dust.go(K, 30, A(0, -3.05, .95), 17, 1.0, .9)
+m.move('attack', 78, K, step=1, hit=30)
 G = ps((0, .02, -.16), 16, head=4, open_=.55, flap=-10, sweep=64, eye=.6)
 K = {0: ST, 11: G, 24: ps((0, .04, -.18), 17, head=4, open_=.55, flap=-10, sweep=66, eye=.55), 38: G, 50: ps(open_=.2), 60: ST}
 show(K, 'fx_shield', (11, .2), (17, 1), (37, 1.03), (44, .05)); show(K, 'fx_w1', (11, .3), (19, 1.1), (37, 1.15), (44, .05))

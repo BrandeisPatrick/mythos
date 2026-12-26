@@ -250,10 +250,7 @@ def pose(rear=0, neck=0, neck2=0, head=0, turn=0, wing=0, wing2=0, wing3=0, swee
 # ---------------------------------------------------------------- effects
 AT = A(0, -2.6, 0)
 rings_fx(m, ['fx_w0', 'fx_w1'], 1.0)
-rings_fx(m, ['fx_g0', 'fx_g1'], 1.0, 'ring')
-fxb(m, 'fx_arc.L', (.35, -1.6, 1.1)); fxb(m, 'fx_arc.R', (-.35, -1.6, 1.1))
-for q, n in SIDES:                                                                       # the wind of one wing beat
-    m.add(sweep_arc(1.25, 100, 215, .34).scale(q, 1, 1).move(q * .35, -1.2, 1.1), 'fx_arc' + n)
+rings_fx(m, ['fx_g1'], 1.0, 'ring')
 fxb(m, 'fx_shield', (0, -1.05, 1.15), (0, -1, 0))
 g = wreath(.95, 22, .24, .8) + disc_ring(.86, .80, 48, GF[1], GF[2], .30, .05)
 m.add(g.aim((0, -1.05, 1.15), (0, -1, .1)), 'fx_shield')
@@ -265,15 +262,13 @@ wb = lambda a: dict(wing=a, wing2=a * .6, wing3=a * .5)
 m.stance({})
 g_ = lambda a=0, r=0: dict(arm=-46 + a, fore=10 - a * .5, shank=-8 + a, armR=6 + r, foreR=-8 - r * .6, shankR=10 + r)
 m.move('idle', 90, {0: STILL, 22: pose(rear=2, neck=0, head=-6, turn=3, **wb(12), **g_(6, -5)), 45: pose(rear=-1, neck=-5, head=0, turn=9, **wb(-7), **g_(-7, 6)), 68: pose(rear=2, neck=-1, head=-6, turn=6, **wb(10), **g_(4, -4)), 90: STILL}, loop=True)
-# attack: the whole block rears, comes down, and both hooves strike
-K = {0: STILL, 12: pose(rear=-8, neck=8, head=6, blk=(0, .12, .02), tip=-7, **wb(28), **g_(-10, 10)), 20: pose(rear=-12, neck=-6, head=-6, blk=(0, -.30, .42), tip=-20, **wb(42), arm=-40, fore=10, shank=-10, armR=-34, foreR=4, shankR=-14),
-     28: pose(rear=26, at=(0, -.16, 0), neck=-10, neck2=-8, head=-10, blk=(0, -1.05, .10), tip=9, **wb(-44), arm=-46, fore=30, shank=-34, armR=-40, foreR=34, shankR=-34), 32: pose(rear=28, at=(0, -.18, -.02), neck=-6, neck2=-6, head=-6, blk=(0, -1.10, .02), tip=4, **wb(-50), arm=-42, fore=32, shank=-32, armR=-36, foreR=34, shankR=-32),
-     42: pose(rear=22, at=(0, -.12, 0), neck=-6, head=-6, blk=(0, -1.08, 0), tip=0, **wb(-26), arm=-40, fore=30, shank=-30, armR=-30, foreR=30, shankR=-28), 54: pose(rear=4, blk=(0, -.45, .05), tip=-3, **wb(16), **g_()), 66: STILL}
-show(K, 'fx_arc.L', (22, .4), (27, 1), (31, 1.15), (36, .3)); show(K, 'fx_arc.R', (22, .4), (27, 1), (31, 1.15), (36, .3))
-show(K, 'fx_w0', (28, .2, tuple(AT)), (33, 1.1, tuple(AT)), (42, 1.35, tuple(AT)), (48, .05, tuple(AT)))
-show(K, 'fx_g0', (28, .2, tuple(AT)), (36, 1.6, tuple(AT)), (41, .05, tuple(AT)))
-dust.go(K, 28, AT, 18, .9, 1.0)
-m.move('attack', 66, K, hit=29)
+# attack: the whole block rears, comes down, and both hooves strike; the wings stay back over the block, and only then beat once
+bk_ = lambda a, s=-46: dict(wing=a, wing2=a * .5, wing3=a * .4, sweep=s)
+K = {0: STILL, 11: pose(rear=-8, neck=8, head=6, blk=(0, .12, .02), tip=-7, **bk_(26, -14), **g_(-10, 10)), 19: pose(rear=-12, neck=-6, head=-6, blk=(0, -.25, .40), tip=-20, **bk_(34, -28), arm=-40, fore=10, shank=-10, armR=-34, foreR=4, shankR=-14), 23: pose(rear=-12, neck=-10, head=-8, blk=(0, -.50, .50), tip=-22, **bk_(26, -38), arm=-52, fore=0, shank=-6, armR=-46, foreR=-4, shankR=-10),
+     26: pose(rear=10, at=(0, -.08, 0), neck=-12, neck2=-8, head=-10, blk=(0, -.85, .34), tip=-4, **bk_(12, -44), arm=-56, fore=16, shank=-24, armR=-50, foreR=18, shankR=-24), 29: pose(rear=26, at=(0, -.16, 0), neck=-10, neck2=-8, head=-10, blk=(0, -1.10, .06), tip=9, **bk_(4, -46), arm=-46, fore=30, shank=-34, armR=-40, foreR=34, shankR=-34), 32: pose(rear=29, at=(0, -.18, -.02), neck=-4, neck2=-6, head=-4, blk=(0, -1.16, .0), tip=5, **bk_(8, -46), arm=-40, fore=34, shank=-32, armR=-34, foreR=36, shankR=-32),
+     36: pose(rear=22, at=(0, -.14, 0), neck=-8, head=-8, blk=(0, -1.12, .02), tip=1, **bk_(36, -16), arm=-44, fore=28, shank=-28, armR=-32, foreR=28, shankR=-26), 40: pose(rear=12, at=(0, -.06, .0), neck=2, head=-2, blk=(0, -1.00, .16), tip=-5, **bk_(-34, 14), arm=-44, fore=18, shank=-18, armR=-16, foreR=12, shankR=-8), 46: pose(rear=4, neck=0, head=-4, blk=(0, -.72, .20), tip=-6, **bk_(30, -6), **g_(-4, 6)), 55: pose(rear=2, neck=2, blk=(0, -.22, .04), tip=2, **wb(10), **g_(4, -4)), 66: STILL}
+dust.go(K, 29, AT + UP * .5, 18, .9, 1.0)
+m.move('attack', 66, K, step=1, hit=29)
 # defend: it draws back towards the stone and shuts its wings before itself
 SH_ = dict(rear=12, at=(0, .14, -.04), neck=16, head=10, wing=-4, wing2=-10, wing3=-14, open_=0, arm=-6, fore=26, armR=4, foreR=18)
 K = {0: STILL, 9: pose(rear=6, at=(0, .06, 0), neck=8, **wb(20)), 16: pose(sweep=74, **SH_), 38: pose(sweep=76, **SH_), 50: pose(rear=2, **wb(8), **g_()), 60: STILL}

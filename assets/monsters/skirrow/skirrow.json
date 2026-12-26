@@ -41,7 +41,7 @@
       "hit": 1.033
     },
     "defend": {
-      "seconds": 2.0,
+      "seconds": 2,
       "loop": false,
       "guard": [
         0.4,
@@ -49,7 +49,7 @@
       ]
     },
     "summon": {
-      "seconds": 2.0,
+      "seconds": 2,
       "loop": false
     }
   },
