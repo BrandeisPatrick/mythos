@@ -1,5 +1,5 @@
 import { pt } from '../game/points.js';
-import { CALLING, facts, title } from './print.js';
+import { facts, title } from './print.js';
 import { STYLES } from '../game/rules.js';
 // Shared by the game and the arena page: card frames and the card picture itself.
 export const ELEMENT = { // the two background colours behind the art
@@ -33,7 +33,7 @@ const POWERS = ['Dragon', 'Magician', 'Tech', 'Sports', 'Myth', 'Undead', 'Garde
 const BARE = []; // their field and signature cards are still being painted
 export const drawn = (kind, deck) => (kind === 'way' ? POWERS.includes(deck) : kind === 'make' ? !!STYLES[deck]?.make : !['field', 'sign'].includes(kind) || !BARE.includes(deck)); // has a picture of its own; a deck's power without one shows the emblem before the home ground
 export const emblem = (deck) => `url(${new URL(emblemOf(deck), document.baseURI)})`; // rendered by blender/ui.py
-const picture = (src, cls = '', else_) => { const im = new Image(); im.alt = ''; im.className = cls; im.draggable = false; im.decoding = 'async'; im.onerror = () => { im.remove(); else_?.(); }; im.src = src; return im; };
+const picture = (src, cls = '') => { const im = new Image(); im.alt = ''; im.className = cls; im.draggable = false; im.decoding = 'async'; im.onerror = () => { im.remove(); }; im.src = src; return im; };
 
 // The painting of a monster (blender/paint.py). Until it has one its figure stands before the place its deck comes from.
 export const paintingOf = (c) => c.pic && `${BASE}${c.slug}/${c.pic}`;
@@ -43,9 +43,9 @@ export function portrait(c, big = 1.7) {
   if (own) i.style.cssText = `position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:none;object-position:50% ${c.deck === 'Kitchen' ? 55 : 14}%`; else if (c.deck === 'Kitchen' && big < 2) i.className = 'whole'; else i.style.cssText = `width:${k * 100}%;transform:translate(-${x}%,-${y}%)`;
   return i;
 }
-function card(x, src, before, back) { // a spell whose picture does not come shows the emblem
+function card(x, src, before, back) {
   const q = facts(x), e = el('div', `card ${q.kind}`), pic = el('i', 'pic'), name = el('b', 'name'), t = title(q.name); e.style.cssText = `--f:${(DECK[x.deck] ?? ['#8a8fa8'])[0]};--name:${t.size.toFixed(2)}`;
-  if (back) pic.style.backgroundImage = `url(${new URL(back, document.baseURI)})`; if (src) pic.append(picture(src, before ? 'figure' : '', x.slug || before ? null : () => { pic.style.backgroundImage = `url(${new URL(scene(x.deck, true), document.baseURI)})`; pic.append(picture(emblemOf(x.deck), 'figure')); })); t.rows.forEach((r, i) => name.append(el('span', '', r + (i < t.rows.length - 1 ? ' ' : '')))); e.append(pic, name);
+  if (back) pic.style.backgroundImage = `url(${new URL(back, document.baseURI)})`; if (src) pic.append(picture(src, before ? 'figure' : '')); t.rows.forEach((r, i) => name.append(el('span', '', r + (i < t.rows.length - 1 ? ' ' : '')))); e.append(pic, name);
   if (q.call) { e.classList.add('calls'); e.style.setProperty('--rim', q.call.rim); const k = el('span', 'call'); k.style.setProperty('--m', `var(--i-${q.call.sign})`); e.append(k); if (!x.slug) name.append(el('small', '', q.call.word)); else k.setAttribute('aria-label', q.call.word); } // the family sign; the word once, on the card that calls
   if (q.cost) { const k = el('span', 'cost', q.cost); k.setAttribute('role', 'img'); k.setAttribute('aria-label', `Costs ${q.cost} of your monsters`); e.append(k); } return e;
 }

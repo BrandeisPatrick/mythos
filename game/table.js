@@ -209,7 +209,7 @@ const serve = (x) => { const c = tool(), z = pick?.z; if (!c || !x.ok || !mine()
 const sum = (slug) => (LOOPS[slug] && d.cards[slug].deck === 'Topology' ? LOOPS[slug] : 0); // the knots are counted
 function parts(x, p, first) { // first: the card that calls is shown as well
   const e = el('span', 'parts'), put = (c, on) => { const i = round_(d.cards[c], on ? 'on' : ''); i.title = short(d.cards[c]); if (sum(c)) i.append(el('b', '', sum(c))); e.append(i); };
-  if (first) { const i = el('i', p === ME && !tool() ? 'tool' : 'tool on'), q = new Image(); q.alt = ''; q.src = artOf('make', names[p]); q.onerror = () => { q.src = emblemOf(names[p]); }; i.title = spellName('make', p); i.append(q); e.append(i); }
+  if (first) { const i = el('i', p === ME && !tool() ? 'tool' : 'tool on'), q = new Image(); q.alt = ''; q.src = artOf('make', names[p]); i.title = spellName('make', p); i.append(q); e.append(i); }
   for (const y of x.of) put(what(y), true); for (const slug of x.missing) put(slug, p !== ME);
   if (p === ME && d.fee(x.card)) { const n = el('b', 'fee', `−${pt(d.fee(x.card))}`); n.style.setProperty('--m', 'var(--i-heart)'); e.append(n); } if (p === ME && d.asks(x.card)) { const n = el('b', 'fee', '−1'); n.style.setProperty('--m', 'var(--i-hand)'); e.append(n); } return e;
 }

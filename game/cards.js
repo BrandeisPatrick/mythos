@@ -85,8 +85,7 @@ export function createCards(loader, { small = false } = {}) {
       if (q.cost) { const r = 11 * U, c = 13.5 * U; for (const [d, k] of [[1.7 * U, '#fff'], [0, '#f3c348']]) { g.fillStyle = k; g.beginPath(); g.arc(c, c, r + d, 0, 7); g.fill(); } g.fillStyle = '#2b1a05'; g.font = `700 ${15.5 * U}px ${PLAIN}`; g.fillText(q.cost, c, c + 2); }
       t.needsUpdate = true;
     };
-    const load = async () => { const i = own && await image(own); return i ? [i] : Promise.all([image(scene(x.deck, x.slug ? x.level >= 7 : true)), x.slug ? x.card && image(`${BASE}${x.slug}/${x.card}`) : image(emblemOf(x.deck))]); }; // without a painting: the figure, or the deck's emblem, before the place it comes from
-    draw(); Promise.all([load(), letters]).then(([l]) => draw(...l));
+    draw(); Promise.all([image(own || scene(x.deck, x.slug ? x.level >= 7 : true)), own ? null : x.slug ? x.card && image(`${BASE}${x.slug}/${x.card}`) : image(emblemOf(x.deck)), letters]).then((l) => draw(l[0], l[1])); // without a painting: the figure before the place it comes from
     return m;
   }
 
