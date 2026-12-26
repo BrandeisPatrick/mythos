@@ -9,7 +9,7 @@
 //   open()     the door behind How to play in the settings
 import { DECK, el, short, titleOf, artOf, monsterCard, paintingOf, spellCard } from '../viewer/look.js';
 import { effectText } from './effects.js';
-import { SAY, VIEW, WALK, joins, kin, pack, rule, six } from './decks.js';
+import { SAY, VIEW, WALK, joins, kin, pack, plain, rule, six } from './decks.js';
 import { OUT, again, calm, colour, deep, grow, idea, ideaSign, load, long, mug, paint, painted, rectOf, rem, row, scene, sign, tall, tile } from './stage.js';
 import { createRoad } from './road.js';
 import { glass } from './glass.js';
@@ -40,7 +40,7 @@ export function createLobby(host) {
   const name = (e, d) => { e.textContent = titleOf(d); e.style.setProperty('--long', long(titleOf(d))); }, line = (e, d) => e.replaceChildren(...[ideaSign(d), el('span', '', SAY[d])].filter(Boolean));
   document.fonts?.load('800 100px "Alegreya SC"').then(() => { for (const e of document.querySelectorAll('.nm')) if (e.textContent) e.style.setProperty('--long', long(e.textContent)); }, () => {});
   let first, got = 0, want = 0; const seen = new Promise((ok) => { first = ok; }); // the first painting is there
-  function need(d) { const l = [scene(d), tile(d), tile(rival), ...rule(d, cards).filter((t) => who[t]).map((t) => paintingOf(who[t]))]; want = l.length; for (const x of l) load(x).then(() => { got++; }); } // what home opens with; the loading screen counts it
+  function need(d) { const l = [scene(d), tile(d), tile(rival), ...rule(d, cards).map(plain).filter((t) => who[t]).map((t) => paintingOf(who[t]))]; want = l.length; for (const x of l) load(x).then(() => { got++; }); } // what home opens with; the loading screen counts it
   const step = (n, d = deck) => { const l = order(); return l[(l.indexOf(d) + n + l.length) % l.length]; };
   function take(d, o = {}) { // this deck is the one from now on
     const dir = o.dir ?? 0; deck = d; try { localStorage['mythos-deck'] = d; localStorage['mythos-hue'] = `${deep(d)} ${VIEW[d].tone}`; } catch {} /* the next visit begins in this colour, before any script */
@@ -132,7 +132,7 @@ export function createLobby(host) {
   function words() { // what it does; under it whom it belongs to; its story only when the book is touched
     const x = all[now], c = x.slug && who[x.slug], p = $('p-card'), does = c ? effectText(c.slug, c.role) : x.text, k = c ? kin(deck, x.slug, cards) : null; $('cardname').textContent = c ? c.name.split(', ')[1] ?? '' : ''; $('does_').textContent = does;
     $('kin').replaceChildren(...(k ? [row(deck, k, who)] : !c && x.many > 1 ? [(() => { const e = el('div', 'tell copies'); e.setAttribute('role', 'img'); e.setAttribute('aria-label', `${x.many} of them in the deck`); for (let i = 0; i < x.many; i++) { const t = el('span', 'turner up'); t.append(spellCard(x, x.name, deck)); e.append(t); } return e; })()] : []));
-    if (k) for (const [i, e] of [...$('kin').firstChild.querySelectorAll('.turner')].entries()) if (k.filter((t) => t.length > 1)[i] === x.slug) e.classList.add('me'); // which of them it is itself
+    if (k) for (const [i, e] of [...$('kin').firstChild.querySelectorAll('.turner')].entries()) if (plain(k.filter((t) => t.length > 1)[i]) === x.slug) e.classList.add('me'); // which of them it is itself
     $('lore_').textContent = c?.lore ?? ''; $('book_').hidden = !c?.lore; $('book_').setAttribute('aria-pressed', false); p.classList.remove('tale'); $('ground').style.backgroundImage = c ? '' : `url(${new URL(artOf(x.kind, deck), document.baseURI)})`; p.classList.toggle('spell', !c);
   }
   function flip(by) { const to = now + by; if (!all[to]) return lay(0, 260); now = to; lay(0, 300); words(); if (!calm()) $('told').animate([{ opacity: 0, translate: `${by > 0 ? 1.6 : -1.6}rem 0` }, { opacity: 1, translate: '0 0' }], { duration: 280, easing: OUT }); }

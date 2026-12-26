@@ -2,7 +2,7 @@
 import * as rules from './rules.js';
 import * as print from '../viewer/print.js';
 import { DECK, el, monsterCard, spellCard, cardBack } from '../viewer/look.js';
-import { VIEW } from './decks.js';
+import { VIEW, plain } from './decks.js';
 
 const $ = (id) => document.getElementById(id), root = document.documentElement;
 const still = matchMedia('(prefers-reduced-motion:reduce)'); export const calm = () => still.matches;
@@ -53,14 +53,14 @@ export function mug(d, cls = '') {
 }
 // The idea by which a deck calls its ace (rules.js: STYLES.X.call), as far as it has one: its sign, its colour, and the word the deck has for it.
 const SIGNS = { fusion: 'fuse', ritual: 'rite', stack: 'stack', tune: 'tune' };
-export function idea(d) { const S = rules.STYLES[d], c = S?.call, x = print.CALLING?.[c]; return c ? { sign: x?.sign ?? SIGNS[c] ?? 'fuse', rim: x?.rim ?? '#8a5cf0', name: x?.word ?? c, word: S.make?.name ?? S.sign.name } : null; }
+export function idea(d) { const S = rules.STYLES[d], c = S?.call, x = print.CALLING?.[c]; return c ? { sign: x?.sign ?? SIGNS[c] ?? 'fuse', rim: x?.rim ?? '#8a5cf0', name: x?.word ?? c, word: S.make?.name ?? (S.ace ? S.name : S.sign.name) } : null; }
 export const ideaSign = (d, cls = 'idea') => { const x = idea(d); if (!x) return null; const s = sign(x.sign, cls); s.style.setProperty('--rim', x.rim); s.setAttribute('role', 'img'); s.setAttribute('aria-label', x.name); return s; };
 // A row of cards that tells how the deck works (decks.js: rule, kin). Each card a little larger than the last. turn: they lie face down until somebody turns them (.up); who: slug -> monster
 export function row(d, tokens, who, { turn = false } = {}) {
   const e = el('div', 'tell'), n = tokens.filter((t) => t.length > 1).length; let k = 0; e.style.setProperty('--n', n); e.setAttribute('aria-hidden', 'true');
   for (const t of tokens) {
     if (t === '+' || t === '>') { e.append(sign(t === '+' ? 'plus' : 'to')); continue; }
-    const c = t === 'make' ? spellCard(rules.spellOf('make', d), undefined, d) : monsterCard(who[t]), b = el('span', 'turner'); b.style.setProperty('--g', (0.86 + (0.3 * k++) / Math.max(1, n - 1)).toFixed(3)); if (turn) b.append(c, cardBack()); else { b.append(c); b.classList.add('up'); } e.append(b);
+    const c = t === 'make' ? spellCard(rules.spellOf('make', d), undefined, d) : t === 'fallen' ? cardBack() : monsterCard(who[plain(t)]), b = el('span', 'turner'); b.style.setProperty('--g', (0.86 + (0.3 * k++) / Math.max(1, n - 1)).toFixed(3)); if (turn) b.append(c, cardBack()); else { b.append(c); b.classList.add('up'); } if (t === 'fallen' || t !== plain(t)) c.append(sign('grave', 'fell')); e.append(b);
   }
   return e;
 }
