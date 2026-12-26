@@ -45,6 +45,7 @@ A 3D duel of cards like the early ones, in a clean anime look: few smooth round 
 - **Life points, buttons and rules must be clear at one glance, as a player who knows the great duel games expects them:** what the number is and whose, whose turn it is, what a button will do, and why something cannot be done. Tested on people who have never seen the game, not judged by those who built it.
 - Numbers in full hundreds (1500, 2300).
 - Two kinds of cards, monster and spell. A card is a real, physical card, and its picture is what counts; little text, few elements.
+- **Every picture in the game may get better, and we find out where ourselves:** a picture shows one moment of a story in a real place, never a figure on a stage with a coloured disc behind it. No two cards of a deck share pose, side and background. No monster on a picture that is no longer in the game.
 - Deck choice and loading show the painted wide pictures, not live models. Nobody starts before everything is loaded.
 
 ## Play
@@ -62,6 +63,7 @@ A 3D duel of cards like the early ones, in a clean anime look: few smooth round 
 ## Diary
 | Date | The word | What it changed |
 |---|---|---|
+| 26 Dec 2026 | All the art in the game can be improved; do it by reviewing ourselves | Interface: every picture is a moment in a real place |
 | 26 Dec 2026 | Mechanisms like fusion, xyz, ritual and synchro, each deck with its own design, but every deck revolves around them to bring its ace | Play: four ideas for the ace |
 | 26 Dec 2026 | Fusion is a card, as in the great duel game; it may have another name, like Cook in the burger deck, so that one grasps at once: a fusion deck | Play: the word comes from the story |
 | 26 Dec 2026 | Review the life points, the buttons, how clear the rules are and what players expect, with the best known duel game as reference | Interface: clear at one glance, tested blind |
