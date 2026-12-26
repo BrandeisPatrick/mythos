@@ -1,18 +1,4 @@
 {
-"tips": [
-"Bring your rival from 8000 life to 0.",
-"You may summon one monster each turn.",
-"Small monsters are free. Great ones cost one or two of yours.",
-"The higher attack wins, and the difference is lost as life.",
-"No monster in the way? Attack your rival directly.",
-"A monster in defence protects your life.",
-"Set a card face down. Your rival has to guess.",
-"Tap any card to read what it does.",
-"Your deck has a power of its own. It works while its card lies on the table.",
-"Tap a graveyard to see which cards are gone.",
-"Great monsters need others first. Fill the table early.",
-"Cook, Tie, Bond: such a card makes one great monster of several. One lies in your first hand."
-],
 "decks": {
 "Kitchen": [
 "Kitchen",
@@ -32,7 +18,7 @@
 ],
 "Dino": [
 "Dino",
-"A nest in the last warm valley. Bring your young through."
+"A nest in the last warm valley. Whoever wins the hunt grows into a giant."
 ],
 "Garden": [
 "Plant",
@@ -44,7 +30,7 @@
 ],
 "Clockwork": [
 "Clockwork",
-"The tower clock has stood at five to twelve for a hundred years. Bring back its parts."
+"The tower clock has stood still for a hundred years. Every gear moves it closer to twelve."
 ],
 "Candy": [
 "Cake",
@@ -84,11 +70,11 @@
 ],
 "Racer": [
 "Racer",
-"One night race above the city. Every lap the engine gets hotter."
+"One night race above the city. Two in one slipstream become one."
 ],
 "Pixel": [
 "Pixel",
-"An old arcade machine, left on overnight. Level one begins."
+"An old arcade machine, left on overnight. Match three, and the boss wakes up."
 ],
 "Fish": [
 "Shark",
@@ -104,7 +90,7 @@
 ],
 "Hero": [
 "Hero",
-"One nameless hero. Every mask is somebody he could not save."
+"One nameless hero. Every mask is somebody they could not save."
 ]
 }
 }

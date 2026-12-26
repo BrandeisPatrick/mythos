@@ -23,10 +23,8 @@ export const VIEW = {
 };
 
 const cost = (c) => RULES.tributes(c.level), at = (c) => c.slug, made = (c) => !!NEEDS[c.slug] || LOOPS[c.slug] > 2 || c.role === 'form', less = (big, l) => { const out = [...big]; for (const x of l) { const i = out.indexOf(x); if (i < 0) return null; out.splice(i, 1); } return out; };
-const HEIR = { Dino: 'pipraptor', Clockwork: 'cuculore', Sports: 'kickstar' }; // of the small ones the last before a great one: whom he looks like. Where nobody is named it is the strongest
-const LAST = ['heliantheon', 'verdantis', 'arcanthe'], last = (c) => !!c.extra || LAST.includes(c.slug); // who stands on the wide painting, in decks with two great ones
 // The six of a deck, from the smallest to the greatest.
-export const six = (deck, cards) => cards.filter((c) => c.deck === deck).sort((a, b) => (LOOPS[a.slug] ?? 0) - (LOOPS[b.slug] ?? 0) || cost(a) - cost(b) || (b.role === 'token') - (a.role === 'token') || last(a) - last(b) || (HEIR[deck] === a.slug) - (HEIR[deck] === b.slug) || a.atk - b.atk || a.defense - b.defense);
+export const six = (deck, cards) => cards.filter((c) => c.deck === deck).sort((a, b) => (LOOPS[a.slug] ?? 0) - (LOOPS[b.slug] ?? 0) || cost(a) - cost(b) || (b.role === 'token') - (a.role === 'token') || !!a.extra - !!b.extra || a.atk - b.atk || a.defense - b.defense);
 export const ace = (deck, cards) => six(deck, cards).at(-1);
 
 // Decks that live for one ace (STYLES.X.ace): the rules are asked on an empty table what its call still lacks, and once more with each monster there. { need: the row, with: { slug: the row with this one in it } }; null for all others.

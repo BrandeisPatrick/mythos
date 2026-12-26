@@ -1,6 +1,6 @@
 // A saved duel with a clock that has run to seven and a wrapped monster: are they there after a reload? Also takes the phone pictures of the table.
 import path from 'node:path';
-import { serve, browser } from './sheet.mjs';
+import { serve, browser } from './sheet.mjs'; import { stacked } from './middle.mjs';
 const [w, h, dpr] = process.argv.slice(2).map(Number);
 const s = await serve(), b = await browser(), root = process.cwd(), errs = [];
 const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dpr, hasTouch: w < 1000 }), p = await c.newPage();
@@ -44,6 +44,10 @@ await p.evaluate(async () => {
   w.draw();
 });
 await p.screenshot({ path: `build/look/resume_${w}.png` }); { const x = await p.evaluate(() => [game.world.relics.find((r) => r?.deck === 'Clockwork')?.lit, game.world.field[1][4]?.id, game.d.side[1].tomb.filter(Boolean).length].join(' ')); if (!/^7 tomb \S.* 1$/.test(x)) errs.push(`after the reload: ${x}`); }
+{ // the same with an ace that carries whom it took in
+  const took = await stacked(p, 'Fish', 'Candy'), side = () => p.evaluate(() => JSON.stringify(game.d.side)), was = await side(); await open(); await p.waitForFunction(() => window.game.d, null, { timeout: 60000, polling: 100 }); await p.waitForTimeout(800); if (await p.isVisible('#upright')) await p.click('#upright');
+  if (!took || (await side()) !== was) errs.push(`the duel of a deck that stacks is another one after the reload: ${took}`); const x = await p.evaluate(() => { const z = game.d.side[0].field.findIndex((m) => m?.slug === 'megalorn'); return z >= 0 && !!game.world.field[0][z]; }); if (!x) errs.push('Megalorn does not stand on the table after the reload'); await p.screenshot({ path: `build/look/resume_stack_${w}.png` }); if (!errs.length) console.log('ok   Megalorn is back with', took);
+}
 console.log(errs.join('\n') || 'ok');
 await b.close();
 s.close();
