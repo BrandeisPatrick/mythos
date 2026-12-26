@@ -41,6 +41,11 @@ Each line: what goes wrong → what to do.
 - **Small enemy:** thrown too far, it left the picture → 0.9 to 1.7 m by the strength of the blow (`hurl`), and on the floor before it turns to ash; whoever is held in a ring is squeezed, not thrown.
 - **Huge enemy:** a ring of fixed size cuts through him → whoever winds round fits his girth and ignores the shield (`grabs`, `m.hug`).
 - **Without an enemy:** a blow into air has no weight → the rival's crest rises where it lands, half turned to the eye, and breaks into pieces that carry its picture; when his row is empty it stands in front, not at the far edge. One wave runs on to him. Grabs must look right closing on nothing.
+- From behind and above nobody sees into a mouth or the teeth → rear up, so that it looks at the sky, or open both jaws wide enough to show from the side, and shut them one or two frames after the blow.
+- The game nearly stops the clip just before the strike or the shot (`shown`), and whoever is in the air then hangs there → gather on the ground, leap late.
+- Eight tips joined by straight edges are a cube, not a star → draw it in between two tips.
+- A draft without pictures looks white in the films → graft it into the finished model first and film that.
+- `tools/graft.mjs` does not carry over `range` and `reach` → a shooter that becomes a runner needs them in its `.json` by hand too, and its rows in `LATE`, `LEAVES` and `wave` go.
 
 ## Attacks: what the big review found
 All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 needed a change, 40 a new clip. The work list is `docs/ATTACKS.md`.
