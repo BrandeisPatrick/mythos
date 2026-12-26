@@ -31,9 +31,6 @@ Done with the next build of these decks, as it needs new files: smoke of the Tro
 ### Tech
 - **coilopter** (Hangs before the enemy like a boxer and fires needles into the floor.) Runner that passes by, H31, end 72. 0-10 nose down, rotors spin up. 10-22 swoops in a side curve. 22-36 passes 2.5 m before the enemy, side-on, both guns turned on him; six teal tracers from the muzzles to his chest, two at 25, 28 and H31. 36-48 pulls up steeply, bank 60 degrees. 48-72 comes home nose first.
 
-### Fish
-- **gobrilith** (A goblin shark that looks at the sky and bites like carcharion; its own famous jaw is never used.) Runner that stops 1.6 m farther back, H26, end 64. 0-10 head low and level. 10-20 glides in slowly. 20-23 stops dead. 23-26 the jaws shoot out of the face 1.3 m, 1.6 times their size, on a pink arm with white teeth, at chest height. H26 shut. 26-34 they pull him .6 m towards it. 34-44 they slide back in and it shakes its head. 44-64 home.
-
 ### Puppet
 - **matronyx** (An iron maiden whose doors close on nothing before they reach anybody.) Runner, ace, H26, end 76. 0-12 the doors swing wide open towards the enemy, spikes and violet light are seen. 12-22 swings in on her strings like a pendulum, open. 22-26 goes over him. H26 the doors slam round him. 26-40 shakes twice. 40-50 opens and he falls out. 50-76 swings home. Against a huge one the doors clap on his shield and spring back.
 
@@ -51,13 +48,6 @@ Done with the next build of these decks, as it needs new files: smoke of the Tro
 - **overtime** (The ace of the team repeats the kick of kickstar with a trophy in its hand.) Shooter, ace, H57, end 124: a hammer throw with the cup. 0-14 lifts it, the seven stars run into it. 14-46 two turns, ever faster, the cup at arm's length, the cape streaming. 48 the star flies out of the cup. H57 hit. 57-72 half a turn on, he stops heavily on one foot. 72-90 lifts the cup. 90-124 rest. No brown dust. Enter 1.60 as its release.
 
 ## Smaller changes
-
-### Fish
-- **malleor** The hammer lands on the enemy, not before him: burst at the hammer head; kind of fall: down.
-- **serrath** The saw passes through him; the second cut 5 frames after the first; path of the saw brighter.
-- **carcharion** One short circle or a beat of the tail before the bite; the mouth turned half to the eye; bigger shake of the head.
-- **rhincora** The beam comes from the open mouth (raise the head); a stream of stars instead of a white laser; the body follows after it.
-- **megalorn** Turned so that the open whirlpool faces the eye at 0.6 to 0.75 s; stops with its teeth at the guard ring.
 
 ### Tech
 - **medusync** Its rings travel with the ray and are gone by H+6; the arms jerk back at the shot.
