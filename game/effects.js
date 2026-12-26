@@ -19,8 +19,8 @@ export const EFFECTS = Object.fromEntries(Object.entries({
   holdfast: 'bench grow 600', quickstep: 'come past', hardknock: 'win grow 300', farthrow: 'bench draw 1', overtime: 'stand aura 200',
   jabberclaw: 'main twice 0 card', fairquill: 'bench grow 600', volanta: 'come past', helikar: 'bench draw 1', stadiodon: 'stand aura 200',
   // Myth
-  amphorax: 'stand hard', gargolet: 'fall call 1800', heliandros: 'main tire 0 card', vipera: 'flip kill 2400', gorrath: 'stand hard', solhart: 'stand aura 200', anubrax: 'main kill 2500 life 1000', zephrax: 'stand double', hoplyon: 'stand aura 100', sphyrra: 'flip draw 1', petasyr: 'come draw 1', heliantheon: 'stand aura 300',
-  strixaspis: 'hold draw 1', trileon: 'come raise', asterax: 'stand hard', cerbaros: 'stand dread 200', stylodrax: 'main tire 0 rest',
+  gargolet: 'fall call 1800', heliandros: 'main tire 0 card', vipera: 'flip kill 2400', gorrath: 'stand hard', solhart: 'stand aura 200', anubrax: 'main kill 2500 life 1000', zephrax: 'stand double', hoplyon: 'stand aura 100', sphyrra: 'flip draw 1', petasyr: 'come draw 1', heliantheon: 'stand columns',
+  asterax: 'stand hard', cerbaros: 'stand dread 200',
   // Undead
   skullip: 'stand double', ossuard: 'fall raise', cairnhound: 'stand lord 300', threnold: 'come token 1', umbrisse: 'come drop', foliander: 'flip token 2', loamund: 'come token 2', obsequia: 'main kill 2000 give 1', necrolance: 'turn token 1', mothilde: 'fall raise', selvedine: 'main raise 0 give 1', catafalco: 'stand lord 300', threnumbra: 'turn token 1',
   // Puppet
@@ -79,6 +79,7 @@ const DEED = {
   up: () => 'it goes up a level', gift: () => 'another monster of yours goes up a level', plant: () => 'a small plant from your deck lies behind as a seed',
   muster: (n) => `When one lands: it gains ${n} ATK`, snip: (n) => `When you pull a string: the one on it loses ${n} ATK`, strings: () => 'Once a turn: you may pull a second string', pass: () => 'your strongest other monster goes up a level',
   land: () => 'the rider lands on his feet and defends',
+  columns: () => 'While a column of yours stands: it cannot fall in battle',
   tiers: (n) => `Each tier gives ${n} ATK and DEF, and once a turn a small cake from your hand goes on top, five at most. A lost battle takes only the top tier`,
   face: () => 'While it stands open: the monster that faces it cannot attack',
   lock: () => 'take aim at a face-up rival monster; if that one still stands open when your next turn begins, it is destroyed',

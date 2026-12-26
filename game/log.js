@@ -20,6 +20,7 @@ export function createLog(ctx) {
     for (const [i, e] of events.entries()) {
       const mine = e.p === ctx.me, secret = e.hidden && !mine;
       if (e.e === 'destroy' && ['tribute', 'fuse'].includes(e.why)) { (rows.length && !events.slice(i).some((x) => x.e === 'summon' && !x.token) ? rows.at(-1).out : given).push({ k: 'flame', p: e.p, c: { slug: e.slug }, ...(e.why === 'fuse' ? { fuse: true } : {}) }); continue; } // named with the monster it was given up for, or with the card or the power that asked for it
+      if (e.e === 'offer') { given.push({ k: 'flame', p: e.p, c: { slug: e.slug }, fuse: true }); continue; } // what a ritual takes: statues that stay, or somebody out of a graveyard
       if (e.e === 'drop' && e.part) { given.push({ k: 'flame', p: e.p, c: { slug: e.card.slug }, fuse: true }); continue; } // an ingredient from the hand
       if (STEPS.includes(e.e) && !e.token && !(e.e === 'position' && (e.hidden || e.forced))) { // a servant that was called, a monster turned face-down again or turned by the rival: what came of a card or a power
         open = true;

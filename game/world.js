@@ -12,7 +12,7 @@ import { BASE, GROUNDS, DECK } from '../viewer/look.js';
 import { createCards, THICK } from './cards.js';
 import { createGraves } from './graves.js';
 import { createProps, DEEDS } from './props.js';
-import { createTokens } from './tokens.js';
+import { createTokens } from './tokens.js'; import { createRites } from './rites.js';
 import { createVfx, element, tint, SURFACE } from './vfx.js';
 import { quicken } from './life.js';
 import { surface, surfaceKey, work, broad, UNFILM, loadDetail } from './surface.js';
@@ -559,7 +559,7 @@ export function createWorld(canvas) {
       if (!!b !== !!behind[p][z]) { if (b) { behind[p][z] = lay(p && !b.up ? null : open(d, p, b), spot(p, z, true), p, { hidden: !b.up, from: fly ? sky(p) : null }); behind[p][z].sealed = b.up && b.kind === 'sign'; behind[p][z].no = b.id; behind[p][z].open = !!b.up; } else { const o = behind[p][z]; if (fly && (falls(d, o.no) || o.no === undefined)) gone(o.no, p, o.at.clone().setY(0.3)); if (fly && falls(d, o.no)) { scene.remove(o); o.dispose(); } else burn(o); behind[p][z] = null; } }
     }
     { const keep_ = new Set(); for (const p of [0, 1]) for (const a of d.side[p].aims ?? []) { const k = target(p, a); if (k) keep_.add(k); } for (const [k, o] of sights) o.over = !keep_.has(k); }
-    tie(d.side); for (const p of [0, 1]) circling(p, d.side[p].sky ?? []);
+    rites.sync(field, d.side); tie(d.side); for (const p of [0, 1]) circling(p, d.side[p].sky ?? []);
     for (const p of [0, 1]) for (let z = 0; z < 5; z++) { const o = behind[p][z], n = d.side[p].back?.[z]?.seed; if (o && n !== undefined) grow(o, n, !fly); }
     for (const p of [0, 1]) if (d.side[p].lone) props.sync(p, d.decks[p], post(p)[0], false, null, undefined, post(p)[1]); else { const z = d.side[p].back?.findIndex((b) => b?.up && b.kind === 'way') ?? -1; props.sync(p, z < 0 ? null : d.decks?.[p], z < 0 ? null : spot(p, z, true), fly, z < 0 ? null : behind[p][z]?.landed, () => { const o = behind[p][z]; if (o && !o.faded) fade({ tile: o }, !fly); }); }
     if (fly) { d.decks?.forEach(props.warm); DEEDS.forEach(props.ready); } bury(d, fly); laid = true; awake();
@@ -887,7 +887,7 @@ export function createWorld(canvas) {
   }
   function sway() { const at = spot(1, 2), a = 0.32 + (calm ? 0 : Math.sin(clock * 0.22) * 0.3); for (const k of ['pos', 'look']) want[k].copy(view[k]).sub(at).applyAxisAngle(V(0, 1, 0), a).add(at); }
   async function show(card, margins) {
-    const first = !star; room = margins; if (mode !== 'show') { table++; props.clear(); tokens.clear(); } mode = 'show';
+    const first = !star; room = margins; if (mode !== 'show') { table++; props.clear(); tokens.clear(); rites.clear(); } mode = 'show';
     if (star?.slug !== card.slug) {
       star = card; const none = () => ({ field: Array(5).fill(null), back: Array(5).fill(null), deck: [], grave: [] }), side = [none(), none()];
       side[1].field[2] = { id: `show-${card.slug}`, slug: card.slug, pos: 'atk', hidden: false }; sync({ side, cards: { [card.slug]: card } });
@@ -910,7 +910,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
   let playing = null;
   function keep(slugs, decks) { if (decks) { playing = decks; setTimeout(() => { cards.keep(playing); graves.keep(playing); }, 1500); } kept = new Set(slugs); // the last cards of the duel before are still burning
     const stay = new Set([...slugs, ...field.flat().map((s) => s?.info?.slug), ...[...going].map((m) => m.card.slug)]); for (const k of [...files.keys()]) if (!stay.has(k)) { made.get(k)?.then(undress, () => {}); made.delete(k); forget(k); } }
-  function reset() { table++; for (const x of up.values()) undress(x.m); up.clear(); props.clear(); tokens.clear(); home(true); }
+  function reset() { table++; for (const x of up.values()) undress(x.m); up.clear(); props.clear(); tokens.clear(); rites.clear(); home(true); }
   function home(now) { const back_ = dismiss(); mode = 'board'; waiting = false; lit = null; star = null; if (back_ && !now) { cut({ pos: seat.pos.clone().lerp(seat.look, 0.1), look: seat.look }); back(); } go(seat, 1.8); if (now) { cam.pos.copy(want.pos); cam.look.copy(want.look); cam.fov = want.fov; jump(); back(); } else after(0.3, () => mode === 'board' && back()); }
   const back = () => { for (const s of field.flat()) if (s) s.away = false; }; // whoever stood in the way turns up again when the camera is out of his reach
   const box = (m, at = m.root.position) => { const r = m.wide / 2 * 0.8; return [V(at.x - r, 0, at.z), V(at.x + r, 0, at.z), V(at.x, 0, at.z - r), V(at.x, 0, at.z + r), V(at.x, m.tall, at.z)]; };
@@ -918,7 +918,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
   // The monster with the table around it and air above, for its entrance; small ones do not fill the screen like a boss.
   const stage = (m) => { const at = m.root.position, r = Math.max(m.wide * 0.75, 2.3), h = Math.max(m.tall * 1.3, 3.2); return [V(at.x - r, 0, at.z), V(at.x + r, 0, at.z), V(at.x, 0, at.z - r), V(at.x, 0, at.z + r), V(at.x, h, at.z)]; };
   const graves = createGraves(reader((_, w) => Math.min(w, T.yard)), { scene, tween, after, add, drop, glowing, small, calm, cards });
-  const props = createProps(reader((_, w) => Math.min(w, T.yard)), { scene, small, calm }), tokens = createTokens(scene, { calm }); // spells with a body: relics on the power cards, and what a spell calls up
+  const props = createProps(reader((_, w) => Math.min(w, T.yard)), { scene, small, calm }), tokens = createTokens(scene, { calm }), rites = createRites(scene, { calm }); // spells with a body: relics on the power cards, and what a spell calls up
   // ---- the battle stage. For a fight everybody leaves the zones: the two stand face to face in the middle, yours on the left, and the rest of both sides
   // stands behind them in a loose half circle and looks on. The picture cuts there and back, so nobody slides over the table.
   let pair_ = []; // the two who fight
@@ -1086,10 +1086,10 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
   // Two of a side become one. The camera comes to them; both rise, circle each other faster and closer, turn to light and meet; the light falls where the new one will stand.
   // Taken apart. to: [{ z, slug }]. False: this one has no clip for it.
   async function part(p, z, to, gone) { const s = field[p][z]; if (calm || !s?.m) return false; hold++; return story.part(p, s, to, gone); }
-  async function fuse(p, of, z, gone, close = true, into = null) { // of: the zones they stand on, and for those who come from the hand their card; into: the card of the one they become
+  async function fuse(p, of, z, gone, close = true, into = null) { // of: the zones they stand on, and for those who come from the hand or a graveyard (yard: whose) their card; into: the card of the one they become
     const two = of.filter((q) => typeof q === 'number'), held = of.filter((q) => typeof q !== 'number');
     const thrown = !held.length ? null : (to, time) => { for (const [i, c] of held.entries()) { // they fly out of the hand as cards, side by side, and grow small where they are needed
-      const o = cards.make(c), x = i - (held.length - 1) / 2, a = sky(p).add(V(x * 1.2, -1.4, p ? 1.2 : -1.2)); o.rotation.order = 'YXZ'; scene.add(o);
+      const o = cards.make(c), x = i - (held.length - 1) / 2, a = c.yard === undefined ? sky(p).add(V(x * 1.2, -1.4, p ? 1.2 : -1.2)) : (graves.mouth(c.yard) ?? sky(p)).add(V(0, 0.4, 0)); if (c.yard !== undefined) graves.give(c.yard); o.rotation.order = 'YXZ'; scene.add(o);
       const at = (t) => { const e = mild(t); o.position.lerpVectors(a, to, e); o.position.x += x * 0.9 * Math.sin(Math.PI * Math.min(1, t * 1.1)); o.position.y += Math.sin(Math.PI * t) * 0.8; o.rotation.set((p ? -1 : 1) * (0.95 - 0.3 * e), (p ? Math.PI : 0) + x * 0.25 * (1 - e), 0); o.scale.setScalar(0.72 - 0.64 * smooth(t, 0.6, 1)); }; at(0); tween(time, at).then(() => { scene.remove(o); o.dispose(); });
     } };
     if (calm) return gone(); const left = watch(), on_ = spot(p, z), S2 = two.map((q) => field[p][q]).filter((s) => s?.m), mid = V(S2.length ? clamp(S2.reduce((n, s) => n + s.at.x / S2.length, 0), -PITCH, PITCH) : on_.x, 0, on_.z), high = 2.6, gold = '#ffd36b'; hold++;
@@ -1343,7 +1343,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     camera.position.copy(cam.pos).add(cam.kick).add(S.set(Math.sin(clock * 0.3) * drift + Math.sin(real * 47) * Math.min(cam.shake, 0.045), Math.cos(real * 59) * Math.min(cam.shake, 0.045), 0)); camera.lookAt(cam.look); if (cam.roll) camera.rotateZ(cam.roll); camera.updateMatrixWorld(); lamp.position.copy(camera.position).add(S.set(-6, 9, 0)); lamp.target.position.copy(cam.look); lamp.target.updateMatrixWorld();
     // Small in the picture: the far body does. A little play between the two, so that nothing flickers.
     const dots = renderer.getPixelRatio() * H / (2 * Math.tan(camera.fov * Math.PI / 360)); for (const m of [...field.flat().map((s) => s?.m), ...going]) if (m) { const high = Math.max(m.tall, m.wide * 0.7) * dots / camera.position.distanceTo(m.root.position); if (m.motion) m.motion.level = T.tier === 'weak' || high < 42 ? 0 : high < 75 || spare > 4 ? 1 : 2; m.which.far = high < (m.which.far ? 1.1 : 1) * (spare ? 1.6 : 1) * FAR; }
-    spots(); beyond.step(wall); vfx.step(air < 0 ? dt : air, camera); for (const p of [0, 1]) graves.show(p, W > H ? mode !== 'show' : mode === 'board' && !stage_); graves.step(clock, dt, dots); props.step(dt); tokens.step(dt, mode === 'board'); aimSun();
+    spots(); beyond.step(wall); vfx.step(air < 0 ? dt : air, camera); for (const p of [0, 1]) graves.show(p, W > H ? mode !== 'show' : mode === 'board' && !stage_); graves.step(clock, dt, dots); props.step(dt); tokens.step(dt, mode === 'board'); rites.step(dt, mode === 'board'); aimSun();
     canvas.style.opacity = 1 - veil;
   }
   let under = null, drawn = 0, draws = 0; // whether a page covers the scene: then six pictures a second are enough
@@ -1351,7 +1351,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
   const awake = () => { stirred = performance.now(); };
   for (const k of ['pointerdown', 'pointermove', 'keydown', 'wheel']) addEventListener(k, awake, { capture: true, passive: true });
   // Nothing is going on: nobody moves but in his sleep, and the camera has come to rest.
-  const still = () => (mode === 'board' || mode === 'show') && !jobs.length && !going.size && !chores.length && !props.lively && !tokens.lively && slow <= 0 && cam.pos.distanceToSquared(want.pos) < (mode === 'show' ? 1 : 0.02);
+  const still = () => (mode === 'board' || mode === 'show') && !jobs.length && !going.size && !chores.length && !props.lively && !tokens.lively && !rites.lively && slow <= 0 && cam.pos.distanceToSquared(want.pos) < (mode === 'show' ? 1 : 0.02);
   // The steps are in tier.js. composer.readBuffer is the one buffer that the scene is drawn into.
   function thrift(n) {
     const q = STEPS[n], b = composer.readBuffer, k = q.smooth ? T.samples : T.samples > 2 ? 2 : 0; spare = n; bloom.enabled = T.glow && !!q.glow; if (b.samples !== k) { b.samples = k; b.dispose(); } if (dust) dust.visible = q.specks > 0;
@@ -1394,7 +1394,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     // The white circle under a zone: 'place', 'over', 'can', 'aim', 'on', 'give' or nothing.
     mark(p, z, how) { const s = field[p][z], at = spot(p, z); marks.set(`${p} ${z}`, mode === 'board' ? how : '', at, s ? (s.lies || !s.m ? 1.75 : clamp(s.m.wide * 0.5, 1.2, 2.3)) : 1.02); },
     faint: (p, z) => { const s = field[p][z]; return !!s?.dived || !!s?.m && s.ready && s.m.u.uFade.value > 0.3; }, get veil() { return ground ? veil : 0; }, // he made room for a fight and is not back yet; how dark the table is
-    get relics() { return props.state; }, get tokens() { return tokens.state; }, body: (spell) => props.has(spell), // does this spell have an object of its own?
+    get relics() { return props.state; }, get tokens() { return tokens.state; }, get rites() { return rites.state; }, body: (spell) => props.has(spell), // does this spell have an object of its own?
     relic: (p) => props.work(p), // the deck's power does something: what stands on its card makes its gesture
     count: (p, n, of, soon) => props.count(p, n, of, soon), // what the deck has gathered, shown by that thing itself
     yard: (p, on) => graves.hint(p, on), // a graveyard that may be opened or is meant lights up

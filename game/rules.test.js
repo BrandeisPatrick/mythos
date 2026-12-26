@@ -181,12 +181,6 @@ test('Sports: who attacked makes way for a fresh teammate of the same size', () 
   const ev = d.finish(), n = STYLES.Sports.n; assert.equal(ev.find((e) => e.e === 'destroy').why, 'return'); assert.equal(d.foe.field[0].slug, 'small'); assert.notEqual(d.foe.field[0].id, m.id); assert.equal(d.foe.deck.at(-1).id, m.id);
   assert.equal(d.foe.field[0].pos, 'def'); assert.equal(d.atk(1 - d.player, d.foe.field[0]), 1800 + n); assert.equal(d.def(1 - d.player, d.foe.field[0]), 1300 + n); assert.equal(d.foe.field[1].slug, 'mid');
 });
-test('Myth: a statue that is attacked and still stands wakes, once: it turns to attack and is stronger for good', () => {
-  const { n } = STYLES.Myth, at = (o = {}, slug = 'wall', way = 'Myth') => { const d = styled(null, way); d.foe.field[1] = mon(slug, { pos: 'def', ...o }); d.me.field[0] = mon('small'); d.me.field[2] = mon('small'); return [d, d.attack(0, 1), d.foe.field[1]]; };
-  let [d, ev, m] = at(); assert.deepEqual(ev.slice(-3), [{ e: 'style', p: 1 }, { e: 'position', p: 1, z: 1, pos: 'atk', forced: true, slug: 'wall', woke: true }, { e: 'boost', p: 1, z: 1, by: n }]); assert.deepEqual([m.pos, d.atk(1, m), d.def(1, m), d.me.life], ['atk', 800 + n, 2100 + n, 7700]); next(d); next(d); assert.equal(d.atk(1, m), 800 + n, 'for good');
-  m.pos = 'def'; ev = d.attack(2, 1); assert.ok(!ev.some((e) => e.woke)); assert.deepEqual([m.pos, d.def(1, m)], ['def', 2100 + n], 'once'); [d, ev, m] = at({ hidden: true }); assert.ok(ev.some((e) => e.woke)); assert.equal(m.hidden, false); [d, ev, m] = at({}, 'small'); assert.equal(d.foe.field[1], null, 'who falls does not wake'); assert.ok(!ev.some((e) => e.woke)); [d, ev, m] = at({}, 'wall', 'Fish'); assert.equal(m.pos, 'def');
-  [d] = at(); d.foe.back[0] = spell('hush'); d.foe.field[1] = mon('wall', { pos: 'def' }); d.minds = ['ask', 'ask']; d.attack(2, 1); ev = d.do({ a: 'answer', z: 0 }); assert.ok(!ev.some((e) => e.woke), 'where no blow falls nobody wakes');
-});
 test('Dino: once a turn, after a battle that is won, the youngest grows up into the next size; nobody goes through a defender', () => {
   let d = styled('Dino'), a = mon('small'), b = mon('mid'); d.me.field[0] = b; d.me.field[1] = a; d.me.field[3] = mon('small', { hidden: true, pos: 'def' }); d.foe.field[0] = mon('wall', { pos: 'def', guard: -2000 }); d.foe.field[1] = mon('wall'); const n = d.me.deck.length, ev = d.attack(0, 0); assert.equal(d.foe.life, 8000, 'through a defender nothing is lost');
   assert.deepEqual(ev.slice(-3), [{ e: 'style', p: 0 }, { e: 'destroy', p: 0, z: 1, slug: 'small', why: 'return' }, { e: 'rise', p: 0, z: 1, slug: 'mid', from: 'deck', grew: 'small' }]); assert.deepEqual([d.me.field[1].pos, d.canAttack(1), d.me.deck.length, d.me.deck.at(-1).id], ['atk', false, n, a.id], 'it eats, and does not strike as well'); assert.ok(d.me.field[3].hidden);
@@ -214,10 +208,6 @@ test('Tech: the fallen become parts', () => {
 });
 test('Sports: the next size comes in and attacks', () => {
   const { d, play } = sign('Sports'); d.me.field[0] = mon('small'); play(0); assert.equal(d.me.field[0].slug, 'mid'); assert.equal(d.canAttack(0), true); d.me.field[1] = mon('boss'); assert.deepEqual(d.aims({ kind: 'sign' }), [0]);
-});
-test('Myth: the first light wakes everybody who still sleeps, and they may attack', () => {
-  const { d, c, play } = sign('Myth'), { n } = STYLES.Myth; assert.equal(d.canPlay(c), false, 'nobody to wake'); d.me.field[0] = mon('wall', { pos: 'def', awake: true }); assert.equal(d.canPlay(c), false); d.me.field[1] = mon('wall', { pos: 'def' }); d.me.field[2] = mon('small', { pos: 'def', hidden: true }); d.me.field[4] = mon('boss');
-  const ev = play(); assert.deepEqual(ev.filter((e) => e.woke).map((e) => e.z), [1, 2, 4]); assert.deepEqual(d.me.field.map((m) => m && [m.pos, m.hidden, m.plus, m.guard ?? 0]), [['def', false, 0, 0], ['atk', false, n, n], ['atk', false, n, n], null, ['atk', false, n, n]]); assert.deepEqual([0, 1, 2, 4].map((z) => d.canAttack(z)), [false, true, true, true]); const s = spell('sign'); d.me.hand = [s]; assert.equal(d.canPlay(s), false, 'each of them once');
 });
 test('Candy: all rivals weaker, never below nothing', () => {
   const { d, n, play } = sign('Candy', (x) => { x.foe.field[0] = mon('wall', { plus: -700 }); x.foe.field[1] = mon('small'); }); play(); assert.equal(d.atk(1, d.foe.field[1]), 1800 - n); assert.equal(d.atk(1, d.foe.field[0]), 0);
@@ -494,7 +484,7 @@ test('six monsters in every deck, and no card more than three times where all si
 });
 
 test('two devices notice when a hand, a grave, a mark or a bird in the air differs', () => {
-  const set = { count: (s) => { s.count = 5; }, tomb: (s) => { s.tomb[2] = 'mid'; }, mark: (s) => { s.mark = 5; }, sky: (s) => { s.sky = [{ m: mon('small', { id: 9 }), z: 1 }]; }, lv: (s) => { s.field[0].lv = 2; }, parts: (s) => { s.field[0].parts = [{ slug: 'small', id: 9 }]; }, leaf: (s) => { s.field[0].leaf = 1; }, awake: (s) => { s.field[0].awake = true; } };
+  const set = { count: (s) => { s.count = 5; }, tomb: (s) => { s.tomb[2] = 'mid'; }, mark: (s) => { s.mark = 5; }, sky: (s) => { s.sky = [{ m: mon('small', { id: 9 }), z: 1 }]; }, lv: (s) => { s.field[0].lv = 2; }, parts: (s) => { s.field[0].parts = [{ slug: 'small', id: 9 }]; }, leaf: (s) => { s.field[0].leaf = 1; }, column: (s) => { s.field[0].column = true; } };
   const at = () => { const x = duel(); x.me.field[0] = mon('small'); x.me.field[0].id = 5; return x; }, same = at().check(); assert.equal(at().check(), same); for (const [k, f] of Object.entries(set)) { const x = at(); f(x.me); assert.notEqual(x.check(), same, k); const copy = JSON.parse(JSON.stringify(x.side)), y = at(); y.side = copy; assert.equal(y.check(), x.check(), `${k}: a duel that was kept goes on the same`); }
 });
 test('Garden: whoever stands in the open grows with every turn, three times at most, and is planted anew when it falls', () => {
