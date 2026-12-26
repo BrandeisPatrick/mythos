@@ -39,7 +39,7 @@ for (const size of o.sizes.split(',')) {
     if (await p.isVisible('#pile.elect')) { for (let i = 0; i < 2; i++) if (await p.isVisible('#pile.elect')) await p.click('#cards button'); await p.waitForTimeout(900); }
     await shot('duel');
     if (want('hand')) { await p.click('#hand [data-id="700"]'); await shot('hand', 700); }
-    if (want('large')) { await p.evaluate(() => { const b = document.querySelector('#hand [data-id="701"]'); b.click(); }); await p.waitForTimeout(300); await p.click('#big .card'); await shot('large', 700); await p.click('#large'); }
+    if (want('large')) { await p.evaluate(() => { const b = document.querySelector('#hand [data-id="701"]'); b.click(); }); await p.waitForTimeout(300); await p.click('#acts .word'); await shot('large', 700); await p.click('#large'); }
     await p.evaluate(() => { const b = document.querySelector('#hand [aria-pressed=true]'); b?.click(); });
     if (want('pick')) { await p.evaluate(() => document.querySelector('#f0 [data-z="2"]').click()); await shot('pick', 600); await p.evaluate(() => document.querySelector('#f0 [data-z="2"]').click()); }
     if (want('grave')) { await p.evaluate(() => document.getElementById('count0').click()); await shot('grave'); await p.click('#shut'); }

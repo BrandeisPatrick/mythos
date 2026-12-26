@@ -608,7 +608,7 @@ export function createWorld(canvas) {
     }).catch((e) => { console.warn('no model for', s.info.slug, e.message); s.failed = true; return null; });
   }
   function summon(s) {
-    const m = s.m, long = Math.max(play(m, m.clips.summon ? 'summon' : 'idle', 0), 1.3);
+    const m = s.m, from = calm || !m.clips.summon ? 0 : ACTS.begins(m.card), long = Math.max(play(m, m.clips.summon ? 'summon' : 'idle', 0) - from, 1.3); if (from) m.now.time = from;
     fade(s); ring(s.at, m.glow, m.wide * 0.75); if (calm) pillar(s.at, m.glow, m.wide * 0.42, m.tall * 1.5); shine(V(s.at.x, 1.5, s.at.z), m.glow, calm ? 12 : Math.max(18, vfx.arrive(m)), 0.9);
     s.risen = tween(calm ? 0.01 : ACTS.unveil(m.card), (t) => { m.u.uGone.value = 1 - t; });
     if (m.clips.summon) after(long - 0.3, () => { if (!s.gone && m.now === m.clips.summon) play(m, 'idle', 0.45); }); else m.now.time = Math.random();
@@ -1327,6 +1327,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     relic: (p) => props.work(p), // the deck's power does something: what stands on its card makes its gesture
     yard: (p, on) => graves.hint(p, on), // a graveyard that may be opened or is meant lights up
     open(yes) { if (opening === yes) return; opening = yes; nearer(); },
+    floor: (x, z) => project(V(x, 0, z)), // a place on the table, on the screen
     head(p, z) { const s = field[p][z]; return s?.m ? project(V(s.at.x, s.m.tall, s.at.z)) : null; },
     get mode() { return mode; }, get waiting() { return waiting; }, get camera() { return camera; }, get field() { return field; }, get aim() { return want; }, set onframe(f) { tick = f; }, set under(f) { under = f; }, stands: (slug) => !!files.get(slug)?.done,
     run() { if (on) return; on = true; panes.on(true); awake(); if (!memo.dry) alive(true); requestAnimationFrame((t) => { last = t; loop(t); }); }, stop() { on = false; panes.on(false); renderer.shadowMap.autoUpdate = true; alive(false); },
