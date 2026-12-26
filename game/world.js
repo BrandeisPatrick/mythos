@@ -1058,10 +1058,6 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
       const rung = props.deed('hush', V(0, 0, 0), front, 1.25, pause), gold = '#ffd36b'; for (let i = 0; i < 3; i++) after(0.25 + i * 0.34, () => { if (left()) return; ring(V(0, 0, 0), gold, 4.5 + i * 1.6); shine(V(0, 2, 0), gold, 34, 0.5); cam.shake = Math.max(cam.shake, 0.14); });
       await rung; if (left()) return; for (const f of field[p]) if (f?.m) { ring(f.at, gold, 2); vfx.burst('light', f.at.clone().setY(0.6), 1, 0.8); } cam.shake = 0.24; await pause(0.2);
     }
-    if (what === 'guns') { // the ship behind the line fires: one shot for every monster of p, from left to right
-      const on = field[p].filter((f) => f && (f.m || f.lies)); for (const [i, f] of on.entries()) { const w = i * 0.13, end = f.at.clone().setY(0.5); vfx.comet(V(f.at.x * 0.5, 12, side * -9), end, 0.42, 1.2, 'fire', w); after(0.42 + w, () => { if (left()) return; vfx.burst('fire', end, 1.2, 1); ring(f.at, '#ff8a3c', 2.4); shine(end, '#ff7a2a', 36, 0.45); cam.shake = Math.max(cam.shake, 0.22); }); }
-      await pause(0.5 + on.length * 0.13);
-    }
     if (what === 'bloom') { const [a, b] = line(p, 0.9); vfx.bloom(a, b, 0.9); shine(V(0, 2, side * BACK), '#ffe2a0', 14, 0.9); await pause(0.45); }
     if (what === 'mirror') { if (by !== 'mirror' || !(await props.deed('mirror', V(at.x, 0, at.z - side * (clamp((m?.deep ?? m?.wide ?? 2) * 0.5, 0.6, 1.6) + 0.7)), side > 0 ? 0 : Math.PI, 1, pause))) { vfx.arc(V(at.x * 0.4, 1.2, -side * BACK), goal, 'bolt'); await pause(0.16); } if (left()) return; shatter(at, V(0, 0, side), '#c9b8ff', 22, 0.8); vfx.burst('light', goal, 1, 0.8); ring(at, '#c9b8ff', 2.4); shine(goal, '#c9b8ff', 34, 0.45); cam.shake = 0.2; await pause(0.1); }
     if (what === 'maw') { if (by === 'pit') await props.deed('pit', at.clone().setY(0), side > 0 ? 0 : Math.PI, clamp((m?.wide ?? 2) / 2.6, 0.85, 1.35), pause); if (left()) return; vfx.burst('dark', at.clone().setY(0.2), 1.3, 1.3); ring(at, '#8f3cff', 2.2); after(0.12, () => ring(at, '#8f3cff', 1.3)); shine(goal, '#7a2bff', 22, 0.6); cam.shake = 0.14; await pause(0.35); }

@@ -63,9 +63,9 @@ A boarding school whose pupils never went home.
 
 The master of the theatre is gone. The strings still move.
 
-- **Play:** Instead of attacking, pull a string: a rival monster must strike its own side.
-- **Motion:** They never walk, they are carried. All strings run up to the hands of the great one.
-- **Units:** Gantodile · Matronyx · Springald · Umbrelace > Kernelith > Maestrigon
+- **Play:** *Curtain Up*: two small puppets lift the curtain for Maestrigon and hang on its strings. Each turn it cuts one, and a rival monster must strike its own side.
+- **Motion:** They never walk, they are carried. Strings pull the two up out of the light, and on the same strings the great one is let down. The two hang small beside it.
+- **Units:** Gantodile · Matronyx · Springald · Umbrelace · Kernelith > Maestrigon
 
 ## Yokai
 
@@ -95,9 +95,9 @@ A temple broken in the war. Every stone that wakes brings it closer to standing.
 
 Planet 27 must be held until the last ship has landed.
 
-- **Play:** Hold out. Each turn one of yours still stands, a small one lands beside it. With the third landing the guns fire from orbit.
-- **Motion:** The pod hits, the hatch opens, they salute and run.
-- **Units:** Skirrow · Salvard · Vexillor · Arcwright > Meteorn > Bastigon
+- **Play:** *All Aboard*: as long as one soldier stands, another lands each turn; three of them climb into the tank Bastigon, and each turn it fires one of them off.
+- **Motion:** The pod hits, the hatch opens. They run into the light, and the tank drops from above. A lamp burns at its feet for each shot.
+- **Units:** Skirrow · Salvard · Vexillor · Arcwright · Meteorn > Bastigon
 
 ## Starship
 
