@@ -7,6 +7,9 @@ export const shot = (slug) => ({ from: FROM[slug] ?? 0.9, end: END[slug] ?? 6.1,
 const LATE = { kondorath: 0.14, pavorion: 0.09, bombarque: 0.05 }; // their gusts, feathers and bombs need this much longer than the clip says
 export const blow = (card) => { const c = card.clips.attack, l = LATE[card.slug]; return l ? { ...c, hit: c.hit + l } : c; };
 export const hovers = (card) => /Racer|Starship|Fish|Topology/.test(card.deck); // they rush in level, they do not hop
+// How high the game lifts a runner on his way (metres). Whoever strides, rolls, slides, coils or leaps in his own clip stays level.
+const LEVEL = new Set(['quickstep', 'skaldvegg', 'vargrim', 'heliantheon', 'amphorax', 'krullor', 'selkarth', 'catafalco', 'gobrilith', 'matronyx']);
+export const leap = (card) => (hovers(card) || /Dino|Tech/.test(card.deck) || LEVEL.has(card.slug) || (card.look?.high ?? 0) > 1.4 * (card.look?.tall ?? 9) ? 0 : 0.35);
 // Who winds himself round the enemy instead of running into him, and how wide his ring is at the blow (metres of the model, blender/decks/knots.py). He goes right round, no shield keeps him off.
 export const grabs = (card) => ({ catenyx: 0.96, trefyrn: 1.12, pentavyrn: 1.35, nodurath: 1.55 })[card.slug] ?? 0;
 // When the first shot leaves, in seconds of the clip. The game shows it flying for about a quarter of a second, however little the clip gives it (motion.js). Whoever gets a new clip with a shot enters its moment here.
@@ -27,6 +30,20 @@ const LEAVES = {
   cinderin: 1.23,
 };
 export const leaves = (card) => LEAVES[card.slug] ?? 0;
+// How a blow falls, and so how the beaten one goes down: down (pressed to the floor), up (thrown up), side (swept aside), hold (held, then let go). Everybody else pushes.
+const FORCE = {
+  down: 'malleor aurippos trileon amanitor catafalco crostaceus kurohane gelbit pinxel skyhook sarakappa meteorn clubossus burger ankylord strixaspis kondorath tesserax foliander salvard',
+  up: 'hardknock tricerion skaldvegg',
+  side: 'glacendra serrath stegorin shizuren voxalier driftara akridos kartouche rondivane velocyne cheeseburger',
+  hold: 'gobrilith carcharion megalorn snaptome markadder regnath slicerath obsequia vargrim amphorax matronyx selkarth',
+};
+const FORCES = Object.fromEntries(Object.entries(FORCE).flatMap(([k, l]) => l.split(' ').map((s) => [s, k])));
+export const force = (card) => FORCES[card.slug] ?? 'push';
+// Shooters whose own clip throws the body into the shot: the game does not lean them as well.
+const LEANS = new Set(['tesserax', 'origamune']);
+export const leans = (card) => LEANS.has(card.slug);
+// Light of a clip that does the work of the body, or says the same thing twice: it stays away while its owner strikes.
+export const mutes = (card) => ({ Racer: /^fx_arc\d?$/, Norse: /^fx_ring/, Undead: /^fx_ring2$/, Starship: /^fx_ring2$/, Tech: /^fx_(ring|wave|pulse)2$/ })[card.deck];
 // How soon the blow falls after the tap, in seconds: the small ones strike quickly, the great ones take their time. A line that is drawn round somebody has to be followed with the eye.
 export const beat = (card) => ({ tetranyx: 0.95, trefyrn: 1, pentavyrn: 1.1, nodurath: 1.25 })[card.slug] ?? (card.range === 'melee' ? [0.68, 0.76, 0.88, 1] : [0.82, 0.82, 0.9, 1])[Math.min(3, Math.max(0, Math.ceil(card.level / 2) - 1))];
 // How much longer the card lies there, in seconds: until the end of a long body has left it.

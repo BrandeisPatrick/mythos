@@ -12,82 +12,14 @@ From the review of 26 December 2026: 138 monsters filmed through the real camera
 - *The beat:* runners strike 0.68 / 0.76 / 0.88 / 1.00 s after the tap (level 1-2 / 3-4 / 5-6 / 7-8), shooters 0.82 / 0.82 / 0.90 / 1.00.
 - *After the blow* the clip has about 1.05 s (small) to 1.25 s (ace) to its end, 0.15 s more if the enemy falls, and is played 0.9 to 1.9 times as fast to fit.
 
-### 7. The rival's crest is nearer, faces us and really breaks
-Without an enemy the blow goes far away into a small disc seen from the edge, which simply vanishes. Bring it nearer when the row is empty, turn it half to the eye and let it break into pieces that carry its picture.
+- *At the blow the game adds little:* the attacker's own material flying on in the direction of the blow (`game/vfx.js`), a ring on the shield that holds, pieces of the crest. Metal throws sparks, marble chips, wood splinters, fire licks for a quarter of a second. Leave such things out of the clip, or enter what doubles in `mutes` (`game/acts.js`).
+- *How the beaten one falls* follows the blow: enter a new clip in `FORCE` (down, up, side, hold; everybody else pushes).
+- *Shooters* are leaned back, into the shot and back again by the game. A clip that throws the body itself: enter it in `LEANS`.
+- *Runners* are lifted 0.35 m on their way only if their clip does not leap itself; who must stay level stands in `LEVEL`.
+- *Head room* comes from the measuring (`look.high`), the soft shadow follows the heart of the body.
 
-Where: game/world.js fight(): end for the empty case = field[1 - a[0]].some(Boolean) ? BACK + 1.6 : ROW + 1.8. guard()/crest(): turned half way to the eye, k_ 1.25 for shooters. New crack(): one mesh of 16 pieces cut from the disc with its picture on them, 0.75 s, thrown in the direction of the blow and falling to the floor; only 6 splinters besides. No second effect on top.
-
-Helps: all 138 in the case without an enemy, most the 55 shooters
-
-### 8. Whoever stands in the way fades
-Neighbours stand before or right behind the fight and cover the blow or are taken for a part of the attacker.
-
-Where: game/world.js fight(), s.away: test the attacker at stand and at stand + dir*look.body*k, and take the meeting place as high as the enemy; divide the overlap by the smaller picture. Behind him: fade above 0.2 (not the direct neighbour i === 1 unless he stands in the ring or the meeting place). In front of him: fade when the lower edge cuts more than 12 % of him, or when he shares more than 0.12 with a fighter at full width (wings). For shooters add blocks at 1/3 and 2/3 of the way of the shot.
-
-Helps: drakhavn, dravenna, voxalier, megalorn, catafalco, salvard, kondorath, all shooters with a long way
-
-### 9. Head room for leapers
-The highest moment of some attacks is cut off at the top of the picture. The lean has to know the highest point of the clip.
-
-Where: tools/measure.mjs: look.high = highest row of the body until the hit (knots: until the end). Seen so far: clubossus 5.93, ashkarion 5.44, arcanthe 5.36, pentavyrn 5.29, hrafnor 4.17, cheeseburger 3.67, balaenor 3.16, alcyrix 2.78, rondivane 2.74, strixaspis 2.58. game/world.js lean_: when high > 1.15*tall, take the point setY(high*k*1.1 + 0.35) into the picture. Measure again after the rebuilds.
-
-Helps: clubossus, ashkarion, arcanthe, pentavyrn, hrafnor, balaenor, alcyrix, skyhook, strixaspis, ankylord, folianix, kondorath
-
-### 10. The soft shadow lies under the body
-The shadow stays where the root stands while the clip carries the body metres ahead, so runners and flyers float beside their own shadow.
-
-Where: game/world.js spots(): x and z from m.heart(), size and strength smaller with the height of the heart above its height at rest.
-
-Helps: all runners and flyers, most: hushby, rondivane, kartouche, strixaspis, bun, balaenor, alcyrix
-
-### 12. The beaten one falls according to the blow, and lands
-Everybody is thrown up and back in the same way and dissolves in the air. A blow from above presses him down, one from below throws him up, one from the side sideways, and he touches the ground before he goes.
-
-Where: game/acts.js new table force: down malleor aurippos trileon amanitor catafalco crostaceus kurohane gelbit pinxel skyhook sarakappa meteorn clubossus burger ankylord strixaspis kondorath tesserax foliander salvard; up hardknock tricerion skaldvegg; side glacendra serrath stegorin shizuren voxalier driftara akridos kartouche rondivane velocyne cheeseburger; hold gobrilith carcharion megalorn snaptome markadder regnath slicerath obsequia vargrim amphorax matronyx selkarth; else push. game/world.js hurl()/leave(): push (.9 + .8*might) m, .55 high; down .25 m, squeezed, on the ground after .16 s; up .6 m far and 1.4 high; side turned 50 degrees away from the eye, 1.1 m; hold .18 s at the mouth, then .5 m. 40 % of the tilt within 0.06 s; the clip fall starts only when he lands (about 0.38 s later) and rotation.x goes back to 0 in the last quarter; those without the clip end at -1.35. A little dust at the touch, no second ring and no sparks. Knots: he sinks inside the ring and does not stand up again. docs/LESSONS.md: the line about hurl at 1.3 is outdated.
-
-Helps: all 138 when the enemy falls
-
-### 13. Whoever holds gives way, and the shield answers
-A defender who holds stands as if nothing happened. He is pushed back a little and comes back slowly, the shield swells, the attacker rebounds.
-
-Where: game/world.js fight(): push back (0.25 + 0.65*might) * { small: 1.2, medium: 1, ace: .8 }[t.rank] m, quick out, back in .75 s, lean back 2 to 7 degrees; t.shed = -0.18*sin for .3 s (the shield swells); new clang(): one upright ring half turned to the eye at 0.9*shield, no floor ring; the runner rebounds .3*k m; remove the jump t.root.position.copy(B.at). Knots: the enemy is squeezed and throws the coil off at +0.3 s.
-
-Helps: all 138 when the enemy holds, most the runners against huge ones and the four knots
-
-### 14. The short stop shows the hit
-The stop begins before anything touches, and a white flash covers it. Stop just after the touch, only the bodies, while what flies flies on. No flash, a thin rim of light on the one who is hit.
-
-Where: game/world.js step(), fight(), dress(): the stop starts .05 s after the touch; during it splinters and vfx run on with wall*0.6; length for runners .03 + .11*might, shooters .02 + .05*might, +.03 if he holds. No uFlash on blows; new uHit: thin rim light in the attacker's colour, out in .25 s.
-
-Helps: all 138
-
-### 15. Strength and direction of the attacker are seen
-Every blow throws the same white splinters, sparks and double rings, straight up, whoever strikes. One number for the strength, the direction of the blow for everything that flies, and much less of it.
-
-Where: game/world.js: might = clamp((m.card.atk - 500)/2700, 0, 1), used for pieces, stop, throw and light. sparks() only for the elements spark, bolt, glow, light and fire (8 + 14*might). shatter() once, 10 + 12*might, in the colour of the enemy, on the circle of his guard. ring() only for blows of the kind down and only if the clip brings none of its own, 1.1 + 1.3*might, .5 s. One wave without an enemy. game/vfx.js strike(m, p, dir, force): use dir (today it is not used at all): what flies goes on in the direction when he falls and comes back when he holds; its own material n 26 to 44 by strength.
-
-Helps: all 138
-
-### 16. The right material at the hit
-Lightning from the sky for every machine, teal columns of fire for every ghost, brown smoke on marble and wood, and white sickles beside every car do the work that the body should do. The kits' own hit effects must follow the same rule as the game's.
-
-Where: game/vfx.js strike(): bolt never from the sky (drop the line with V(0, 8, 0)), instead small sparks on the metal at the touch; arcwright only its own golden arc. fire: no pointed drops hanging in the air, life .15 to .3 s, half as many for great ones, on the body of the one who is hit. charge() stops when the leap or the shot begins. soul: the column at 40 % height and transparent, none for obsequia, hushby and umbrisse. OWN: shizuren 'ink'; no dust or smoke for Myth and Puppet, chips of their own stone and wood instead. Kits: blender/decks/racer.py blow() (line 1097) without fx_arc and fx_arc2, smoke as torn ribbons; blender/decks/norse.py blow() (line 857) without the ring and with ice blades only where ice strikes; blender/decks/trooper.py puff() from round clouds to torn ribbons; also undead.py ring_() and starship and tech bursts without their second ring.
-
-Helps: Tech deck, Undead deck, Racer deck, Trooper deck, Norse deck, Myth deck, dravenna, ashkarion, cindermaw, meteorn, bastigon, shizuren, arcwright
-
-### 17. Shooters throw their body into the shot
-Most shooters stand like a lamp while something leaves them. The game leans every one of them back, into the shot and back again.
-
-Where: game/world.js fight() for !melee, through push()/after() in game/motion.js: push -dir .7 at hit*.3, +dir 1.4 at hit - .24, -dir .8 at the blow; for the tilt Math.max(soft, .75) during the attack, at most .13 rad, except for those that hang (hung). Not for tesserax, origamune and others whose new clip leans by itself: a flag still in acts.js.
-
-Helps: all 55 shooters, most: papyrath, fluxara, endurion, corvantis, girasolde, polarion, vexillor, kickstar, draxelor
-
-### 18. No hop for those who stride, roll, slide or coil
-The game adds the same little jump to every runner. Dinosaurs, wagons, horses and coils hop like toys.
-
-Where: game/acts.js: leap(card) instead of only hovers: 0 for Dino, Tech, Racer, quickstep, skaldvegg, vargrim, heliantheon, amphorax, krullor, selkarth, catafalco, gobrilith, matronyx; 0.35 only for real leapers whose clip does not leap itself; game/world.js uses it for the height of the run.
-
-Helps: Dino deck, Tech deck, quickstep, skaldvegg, vargrim, heliantheon, amphorax, krullor, selkarth, catafalco
+### Still open: the kits
+Done with the next build of these decks, as it needs new files: smoke of the Troopers (`puff()` in `blender/decks/trooper.py`) and the Racers as torn ribbons instead of round clouds; ice blades of the Norse (`blow()` in `blender/decks/norse.py`) only where ice strikes. What the game mutes today (sickles of the Racers, ring of the Norse, second rings of Undead, Starship and Tech) may then leave the kits.
 
 ## New attack clips
 
