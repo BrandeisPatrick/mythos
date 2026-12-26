@@ -59,7 +59,7 @@
       ]
     },
     "defeat": {
-      "seconds": 2.0,
+      "seconds": 2,
       "loop": false
     },
     "apart": {
