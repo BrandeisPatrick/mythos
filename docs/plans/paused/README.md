@@ -1,15 +1,15 @@
 # Unfinished work, paused on 26 December 2026
 
-Nothing here is in the game. The play link is version c3a0238 and works. When a piece is finished, take its files out of this folder. The order the owner chose: art, life points and buttons, fights, tutorial, more monsters.
+These items are outside the live game. The controls patch is being tested on a side copy. The play link is version c3a0238 and works. When a piece is finished, take its files out of this folder. The order the owner chose: art, life points and buttons, fights, tutorial, more monsters.
 
 ## 1. Card pictures: `paint/` (UNFINISHED)
 A stronger free picture model draws the whole card anew and keeps to a picture of our monster. One is finished: `shark.jpg` (Megalorn, made from `refs/megalorn.webp`), about four minutes on four processor cores. **The owner has not yet said yes to it** (only to painted places behind the monsters), so nothing goes into the game before that.
-- In this folder: `bash get_model.sh` fetches the model (4.4 GB). `venv/bin/python batch.py jobs1.json out` paints the next nine into `out/`: dragon, dragon rider, cuckoo clock, meteor, masked hero, knot dragon, cheeseburger, puppet theatre, wide shark. **None of the nine is done.** Their starting pictures are in `refs/`. A single picture goes like this; these are the words, the size, the seed and the steps of the shark:
+- In this folder: `bash get_model.sh` fetches the model (4.4 GB). `venv/bin/python batch.py jobs1.json out` paints the next nine into `out/`: dragon, dragon rider, cuckoo clock, meteor, masked hero, knot dragon, cheeseburger, puppet theatre, wide shark. **All nine ran in a private copy.** Repeats and the owner’s review are in progress. Keep the trials out of the game until approved. Their starting pictures are in `refs/`. A single picture goes like this; these are the words, the size, the seed and the steps of the shark:
   ```
   venv/bin/python paint.py shark2.png "Redraw this creature as a premium fantasy trading card illustration, painted by a master anime key artist. Keep exactly this creature: its colours, markings, horns, proportions. The whole body is visible, nothing is cropped. Rich painted detail in scales and light, sharp clean edges, strong rim light, deep shadows, dramatic depth, no text, no border. The gigantic dark blue shark with white belly bursts out of a huge storm wave, mouth wide open, a tiny sailing ship below shows its size, spray, thunder clouds, one ray of light." 512 768 1 4 refs/megalorn.webp
   ```
 - It needs almost 12 GB of memory. The dragon was killed twice and the rider once, because other work ran beside it: **run it alone**, no film and no browser at the same time.
-- Tried from a fresh copy: this very command made the same shark again (77 s to load, 268 s in all). Not tried in their present form: `batch.py`, and the whole download of `get_model.sh` (all its files can be reached).
+- Tried from a fresh copy: this very command made the same shark again (77 s to load, 268 s in all). The private trial ran `batch.py` successfully with all 26 model files verified.
 - `easel.patch`: the older way of painting (`blender/scene/`, our own mix of three styles), stopped because the owner picked none of its pictures. Kept for its useful parts (posing, light, framing). `git apply docs/plans/paused/paint/easel.patch`; the same as commits in `easel.bundle`.
 
 ## 2. Screens that look like a game: `screens/` (UNFINISHED)

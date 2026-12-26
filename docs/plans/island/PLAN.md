@@ -1,4 +1,6 @@
-# Mythos island: a battle royale of duels (plan, nothing is built)
+# Mythos Island
+
+Approved on 26 December 2026. Start after the new life points and buttons. Follow the order below, beginning with eight duelists on all seven lands. The owner chooses among three drafts before the 3D scene is built.
 
 The owner's plan of 26 December 2026, copied here because the page it was written on is private (only its map, two pictures of battlegrounds and the links to its sources are left out; nothing is missing without them: the table below names the lands in the order of the ring, and the last one touches the first).
 
@@ -37,11 +39,10 @@ Sixteen duelists, each with another deck, 4000 life instead of 8000. It can be w
 4. **Night falls:** after each duel the rivals move and fight each other too. One land runs wild in every match, and each night it swallows a neighbour; after six nights it covers the whole ring.
 5. **The Crown:** five sparks open the gate. The first four in play two knock-out rounds; places still free after the sixth night go to the richest.
 
-## Three picks of the owner (still open)
-If the owner says yes to the plan and nothing else, the recommended ones hold.
-1. **Moving:** tap a land and glide there (recommended), or walk freely with a character (needs a character with its own animations, a thumb stick and a much heavier scene).
-2. **Rivals:** the computer first, then a friend (recommended), or real people from the start (needs a server and enough players at once).
-3. **When:** after the new life points and buttons (recommended), or before them; both change the duel table, and the buttons are half built.
+## The owner's decisions
+1. **Travel.** Tap a land and glide there.
+2. **Rivals.** The computer first, then a friend.
+3. **When.** After the new life points and buttons.
 
 ## Order of building
 First version, small: eight duelists, all seven lands, computer rivals; the first two with five sparks meet in one final. The ground already changes in this version, through the home-ground card.

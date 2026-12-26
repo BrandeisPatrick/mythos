@@ -7,7 +7,7 @@ Goes with `blender/DECKS.md` and `blender/brush.py`. Every rule has a number and
 - **1 to 3 big** forms (over 40% of the height) make the outline, **5 to 9 middle** ones (12 to 40%), **at most 20 small** parts. A row of teeth, the claws of a foot, a string of beads count as one: join them. [S1, H]
 - At most **80 loose pieces** in the file, a boss 120. Our four best have 63 to 76, the typical one 367. [M]
 - **Nothing under 4% of the height as its own geometry** except eyes, teeth, claws. Geometry only where it changes the outline; scales, folds, rivets, gold trims, panel lines are painted. [S1, S2]
-- Black outline test at 100 px: the eight of a deck differ. Rounded edges everywhere, `soft=1`.
+- Black outline test at 100 px: the six of a deck differ. Rounded edges everywhere, `soft=1`.
 - Triangles, effects included: small **25,000**, medium **35,000**, boss **50,000** (ceiling 45,000 and 70,000). A comparable stylised creature has 12,000. [S1, H] They weigh more in our files than the pictures (0.6 against 0.36 MB). [M]
 
 ## 2. Rest
@@ -36,7 +36,8 @@ Goes with `blender/DECKS.md` and `blender/brush.py`. Every rule has a number and
 
 ## 6. Family and rank
 - Same building rule, same three materials, same three colours, same eyes, same sign. A boss obeys the rule as well. [S9]
-- **Small** = body + pattern + sign. **Medium** = + second material or weapon. **Boss** = + one unique big form + one light. Each step visible at a glance. [S9, S10]
+- Use the three visual tiers in `docs/STYLE.md` for most decks. **A** babies are small, with a few round shapes. **B** important monsters stay small and carry rich painted detail. **C** aces are large and richly detailed. Give the ace a distinctive big shape. Keep a deck's own idea when the tiers do not fit, as in Hero.
+- Compare the six together at the same camera scale. Check the outline on the table and the detail on a small card. A close crop can make a small monster look huge.
 
 ## 7. Forbidden
 Plates on plates. Rows of loose spikes, feathers or scales. Gold wire as geometry. Halos and rings behind the head, unless the deck's rule. Hovering bits at rest. Clothes on a creature whose subject is a species. A second pattern on the same part.

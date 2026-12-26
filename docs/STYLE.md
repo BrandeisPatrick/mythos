@@ -10,7 +10,11 @@ A 3D duel of cards like the early ones, in a clean anime look: few smooth round 
 ## Monsters
 - **Smooth and round.** Few big forms, soft edges. Detail comes from the texture, never from more shapes. Many loose parts without texture look like plastic.
 - **Anime look:** clear light and shadow in two steps, a fine dark outline, strong clean colours. Our references for skill are the best anime games, for creatures the great duel monsters; nothing is ever copied.
-- **One deck, one idea.** Its monsters are one family: same building rule, same materials, same colours. Whoever sees two of them sees that they belong together and which one is the greater. Small leads to middle leads to great.
+- **One deck, one idea.** Its monsters are one family: same building rule, same materials, same colours. Whoever sees two of them sees that they belong together and which one is the greater. Most decks use three visual tiers.
+  - **A · Baby.** Small and simple, with a few soft, round shapes.
+  - **B · Important monster.** Still small, with rich detail in its markings, materials and texture.
+  - **C · Ace.** Big and richly detailed. Its size and outline make it stand out on the table.
+  - **Exceptions.** Keep the deck's own idea when the tiers do not fit. Hero is one fighter in different forms.
 - **One main colour per deck**, different from all others.
 - **Six monsters per deck**, no more. What is left over is put away, never deleted.
 - **Cool, not creepy.** The puppets are the exception: they may be both.
@@ -50,6 +54,7 @@ A 3D duel of cards like the early ones, in a clean anime look: few smooth round 
 - **There is a tutorial, and it is played, not read:** the first duel teaches, and every deck can be tried out for one turn.
 
 ## Play
+- **Mythos Island.** Tap a land and glide there. Keep one land and one choice in view. Start with eight duelists, all seven lands and computer rivals. A friend can join in a later version.
 - Rules like the very first duels. The logic is very simple and intuitive: the story of a deck is its rule, in one sentence.
 - **Every deck revolves around bringing out its ace, by one of four ideas** we know from the great duel games: two become one through a card (fusion), a rite with a card and offerings (ritual), equals that lie under the great one as its fuel (like xyz), a leader and others that add up exactly (like synchro). One sign and colour for each idea, so that one sees at once what kind of deck it is; but every deck has its own design, word and card for it, from its story: the kitchen says *Cook*, not fusion.
 - **There is a tutorial, and it is played, not read:** a short real duel that cannot be lost, one new thing at a time, shown by light and shape; it can be left at any moment. Every deck lets you try out how its ace is called.
@@ -67,6 +72,8 @@ A 3D duel of cards like the early ones, in a clean anime look: few smooth round 
 ## Diary
 | Date | The word | What it changed |
 |---|---|---|
+| 26 Dec 2026 | A babies small and round, B important monsters small and detailed, C aces big and detailed. Hero can be different | Review each deck together and redesign only where needed |
+| 26 Dec 2026 | Build Island after life points and buttons. Tap and glide, computer first, then a friend | Start with eight duelists on seven lands. Show three looks before the 3D scene |
 | 26 Dec 2026 | Of six cards painted in five ways: two picked, four times none; our mixed way was never picked | Interface: the whole monster, clean, in its own world; the picture review starts again |
 | 26 Dec 2026 | Home and deck list: not like a game. Deck page and match-up: too complicated | Interface: look like a game, one thing at a time, drafts before building |
 | 26 Dec 2026 | How the ace comes is confusing | Open: the next round of the duel controls has to solve it |

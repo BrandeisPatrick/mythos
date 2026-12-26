@@ -1,6 +1,6 @@
 # Handover, 26 December 2026
 
-For whoever goes on with this game and has only this repository. The work is **paused**, nothing runs anywhere. "The owner" is the person whose game this is and who decides.
+For whoever goes on with this game and has only this repository. Work has resumed. Trials and design reviews stay private. "The owner" is the person whose game this is and who decides.
 
 ## In one minute
 Mythos is a card duel like the very first ones, in 3D: monsters rise from their cards on a table and fight. It runs in the browser (three.js, no build step, no server), was made for phones held sideways, and works on computers too. 23 decks of 6 monsters, each with its own story, colour, battleground and way of play; all of them built around bringing out one great monster, the ace. Against the computer or a friend by link.
@@ -10,7 +10,7 @@ Mythos is a card duel like the very first ones, in 3D: monsters rise from their 
 | Play link | https://brandeispatrick.github.io/mythos/ (branch `gh-pages`, version `c3a02386a9db32d8e75f463a7aeb4f802e66cdf9`, all tests green) |
 | Current branch | **`bp/confident-ride-y6ram9`**. All work is here |
 | `main` | holds only an empty first commit; the branch is about 3,000 commits ahead and none behind. **Pull request 1** (this branch into `main`) has been open since 25 December under an old title. Leave it alone: do not merge or close it without a word from the owner |
-| Since the live version | only documents, helper scripts and drafts changed, no file of the game |
+| Since the live version | Only the documents, helpers and drafts have changed here. The controls are being tested on a side copy. The art trials, Island and app prototypes are outside the game. |
 
 ## Words used here
 | Word | Meaning |
@@ -30,7 +30,7 @@ Mythos is a card duel like the very first ones, in 3D: monsters rise from their 
 Tried on Linux with Node 22, Python 3 and git, four processor cores and 16 GB of memory.
 ```
 git clone --depth 1 --branch bp/confident-ride-y6ram9 https://github.com/BrandeisPatrick/mythos
-cd mythos && npm ci && npm test          # 385 rule tests, half a minute
+cd mythos && npm ci && npm test          # run every rule test
 python3 -m http.server 8000               # in a second terminal, it keeps running; open http://localhost:8000
 ```
 - **Take the shallow copy:** about 4 GB. The whole history is several GB more, and most of it is old models. What a shallow copy lacks: older commits. `git fetch --depth 1 origin <full number>` brings a single one, `git fetch --unshallow` all.
@@ -60,14 +60,12 @@ Some older notes (`docs/plans/`, `docs/research/`) name folders below `/home/use
 
 **Read in this order:** `docs/STYLE.md` (taste, one page, wins over all), `docs/LESSONS.md` (what went wrong before), `docs/STORIES.md` and `docs/PLAY.md` (decks and rules), `docs/PERFORMANCE.md` (phones). For looks also `docs/research/`.
 
-## Your first job, step by step
-The owner put the card pictures first. Nothing of this needs money.
-1. **Get to know it.** Start the game (above), play one duel with Dragon and one with Kitchen, run `npm test`. Read `docs/STYLE.md` and `docs/LESSONS.md` to the end.
-2. **Look at the open question.** Compare `docs/plans/paused/paint/shark.jpg` (the new way) with the picture this card wears today, `assets/monsters/megalorn/megalorn_pic.webp` (every monster has its own `_pic.webp` in its folder, spells in `assets/spells/`). The monster is Megalorn, the ace of the Shark deck.
-3. **Paint the nine test pictures** (making tests is fine without asking; only the game has to wait) as `docs/plans/paused/README.md`, part 1, says: about four minutes each, 12 GB of free memory, nothing else running. Less memory? Skip to step 6 and tell the owner.
-4. **Judge them yourself first:** is it still the same monster, whole, no limb cut or bent, the head not filling the frame, standing in its own world and not pasted in front of it, readable as small as a thumb, no two alike? Paint again what fails.
-5. **Ask the owner** on a page to tap: today's picture beside the new one, large, one card at a time, and the one real question: may the model redraw the monsters themselves? Then wait. Do not build 249 pictures or put one into the game before the answer.
-6. **While you wait: the duel controls.** In a second folder (`git worktree add -b duel ../mythos-duel`, there `npm ci`): `git apply --index docs/plans/paused/duel/duel.patch`, commit, `bash tools/chain.sh`. The patch also touches `docs/STYLE.md` and `docs/LESSONS.md`; if it is refused because they have changed, add `--exclude='docs/*'` and join those two by hand. Show the duel to reviewers who have never seen the game, mend what they stumble over, make the calling of the ace simpler, show the owner before and after. Release when it is green and better.
+## Work in progress
+1. The original 385 rule tests passed. Dragon and Kitchen both reached a result in the browser.
+2. All nine card trials ran privately with the free model. Check the new pictures against the original monster at thumb size and repeat failures. Keep the pictured monster whole. The earlier shark is in `docs/plans/paused/paint/shark.jpg`.
+3. Show the owner today's art beside each new picture, one pair at a time. Ask separately whether the model may redraw the monsters. Wait before applying any art or starting the full set of 249.
+4. Review the six monsters of each deck against the three visual tiers in `docs/STYLE.md`. Draft changes where needed and keep them private for comparison. Hero is an exception.
+5. The controls patch is on a side copy for testing. Run `bash tools/chain.sh`, ask fresh reviewers to play, mend what confuses them, simplify calling the ace and show before and after. Release only the improved controls after the chain passes on that commit.
 
 ## Do not
 - Do not merge into `main` (pull request 1 is one click away from it), open another pull request, spend money or push to other branches without a word from the owner (`gh-pages` through `tools/release.sh` is allowed).
@@ -81,8 +79,8 @@ All of it lies in `docs/plans/`; `docs/plans/paused/README.md` says for each pie
 
 | What | State |
 |---|---|
-| **New card pictures** | Our own mix of styles was refused. A new way (a free picture model redraws the whole card from a picture of our monster) made one picture, the shark `docs/plans/paused/paint/shark.jpg`. The owner has seen it and not answered yet |
-| **Life points, buttons, turns** | UNFINISHED: built from a decided design (`docs/plans/paused/duel/PLAN.md`), all robots green, but no newcomer has been tested on it, nobody has judged the last pictures, and calling the ace is as confusing as before. A patch that fits this branch lies beside the design |
+| **New card pictures** | Megalorn is in `docs/plans/paused/paint/shark.jpg`. The nine trials and any repeats stay private while the owner decides how far the model may redraw. |
+| **Life points, buttons, turns** | The design in `docs/plans/paused/duel/PLAN.md` is on a side copy for fresh checks and review. Calling the ace still needs work. |
 | **Screens like a game** | UNFINISHED: two of three drafts exist (`docs/plans/paused/screens/sheet.jpg`), not judged, not shown to the owner |
 | **Tutorial** | Planned and proven by a script, not built: `docs/plans/tutorial/PLAN.md` |
 | **Remake of all 249 pictures** | Not begun. `docs/plans/art/scenes.json` has a written scene for every card, but the scenes are older than the owner's last answer and some cut the monster ("cut at the hip", "cut at the knees"). `docs/STYLE.md` wins: the whole monster, nothing cut. Go through them before painting |
@@ -92,15 +90,17 @@ All of it lies in `docs/plans/`; `docs/plans/paused/README.md` says for each pie
 - A picture model may paint the **places** behind the monsters: yes.
 - Home and choice of decks: "Not like a game". Deck page and match-up: "Too complicated".
 - Is it clear how your ace comes? "Confusing".
-- Order of the work: **art, life points and buttons, fights, tutorial, more monsters.**
+- **Monster design.** A babies are small and round. B important monsters stay small with lots of detail. C aces are large and detailed. Let decks such as Hero keep their own shape and story when this does not fit. These tiers guide the look of a deck. They do not change levels or rules.
+- **Mythos Island is approved.** Finish life points and buttons first. Start with eight duelists on all seven lands. Tap a land to glide there. Computer rivals first, then a friend. Show three looks and let the owner pick one before building the 3D scene.
+- Try private app prototypes for Steam on Mac and for mobile. Keep them separate from the web release.
 - Knows a beginner who can test the tutorial.
 - Questions come as a page to tap, one at a time with large pictures, not as text in the chat. `docs/plans/paused/ask_page.html` is the last one, as a pattern: it ran as a private page inside the former helper's program, which also kept the answers. If yours has nothing like it, a plain web page that ends with a short text to copy back into the chat is enough. The owner is reached only in the chat where you were started.
 
 ## Waiting for the owner
 1. **May the picture model redraw the monsters too,** not only the places? The shark is the example. No such picture goes into the game before a yes.
 2. **Which style for the new screens?** First finish and repair the three drafts, then ask.
-3. **The island** (below): is it a go, and the three picks in its plan.
-4. **Steam and mobile** (below): nothing decided yet.
+3. **Island look.** After checking the ground rule, show three drafts before building the scene. The mode, travel, rivals and timing are decided.
+4. **Apps.** Which devices and stores to target. No paid work, signing, submission or distribution is approved.
 5. **Do the renewed battlegrounds please?** One for each deck and a neutral one, before and after in `docs/grounds/`; asked, never answered.
 6. **A rented graphics card** for the 249 pictures, if this way is chosen: four minutes for each picture on a small machine is about 17 hours. Costs money, so ask with a real price. Nothing was ever rented.
 7. **Sixteen ideas for more decks:** `blender/decks/_NEW.md`, pictures in `blender/decks/new/`. None chosen yet.
@@ -117,16 +117,17 @@ The whole list, with what is proven and what is only reported: **`docs/OPEN.md`*
 
 ## Where it goes from here
 In the order the owner chose:
-1. **Art.** Finish the nine test pictures (`docs/plans/paused/paint/`), let the owner choose, then remake all: first the six ritual cards that still wear old pictures, then deck by deck.
+1. **Art.** Show the private trials. If approved, start with the six ritual cards that still wear old pictures, then work deck by deck.
 2. **Duel controls.** Finish, test on people who do not know the game, release. In the same go make calling the ace much simpler: one card, one touch, fewer rings and signs.
-3. **Screens** that look like a game and show one thing at a time. (Not in the owner's list; they stand here because the drafts only need a choice.)
-4. **Fights.** Another round for the weakest attacks (list above).
-5. **Tutorial,** then the beginner.
-6. **More monsters and decks.**
+3. **Mythos Island.** Follow the order in `docs/plans/island/PLAN.md` below.
+4. **Screens** that look like a game and show one thing at a time. The third draft needs finishing.
+5. **Fights.** Another round for the weakest attacks (list above).
+6. **Tutorial,** then the beginner.
+7. **More monsters and decks.**
 
-And two bigger plans of the owner, neither started:
-- **Mythos island,** a battle royale: 16 duelists on a 3D island of seven lands, the land makes a deck stronger or weaker, sparks are staked, the last one at the Crown wins. The whole plan, with its order of building: `docs/plans/island/PLAN.md`. It wants the duel controls finished first.
-- **A Steam version for Mac, and a mobile version.** Only the wish exists, no plan. What the code means for it:
+Two larger pieces of work stay separate from today's duel.
+- **Mythos Island.** First check every pairing on all seven lands. Each deck must win 45 to 55 percent across the island. Then show three looks. Wait for the owner's choice before the 3D scene. Mend unfair pairs before stakes. Version one has eight duelists and one final at the Crown. Sixteen duelists, the wild land and two knock-out rounds come later. Keep the existing duel available.
+- **Steam on Mac and mobile.** Private prototypes only. Before distribution, settle the following.
   - The game is a folder of files (about 150 MB), so it can be wrapped as an app for the Mac and for phones without being written anew. On phones it already runs in the browser: ask the owner whether an app in the stores is meant.
   - Both need what the browser does not: three.js, PeerJS and the letters inside the package instead of from public addresses; saved games in a file (today `localStorage`); a window, full screen, keys and a controller; a check on real devices.
   - A duel with a friend uses a free public meeting server of PeerJS. A sold game should not depend on it.

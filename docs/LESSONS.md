@@ -5,6 +5,7 @@ How to make this game well. Add what you learn in the same commit and replace wh
 Each line: what goes wrong → what to do.
 
 ## Models
+- Fitting every monster to the same frame hides the difference in size. Compare a deck at one table scale, then check the details again at card size. In Hero the same fighter changes form.
 - Detail built from small parts looks like plastic: our typical old monster had 367 pieces, half its triangles in crumbs → at most 80 (boss 120), paint the rest with `part.brush(fn)`.
 - "The plain thing, well made" bores → one real thing plus one danger you can say in five words. More spikes and armour do not make it cool.
 - Tall thin bodies and flat wings vanish on the table → judge at yaw -135 and 45, pitch 58, 200 px high. The back is what the player sees most; nothing there may read as a face.
@@ -146,6 +147,7 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - One overbright point at a thin triangle tinted the whole screen → colours are clamped (`TAME` in `game/world.js`).
 
 ## Cards and pictures
+- The first paintings kept a cut wing and a cut shark fin from the reference. Use a complete pose of the playable figure. Check what makes it recognisable, such as the shield on Dravenna and the lance that is Lancerin's arm.
 - A figure on a stand with an effect beside it says nothing → one gesture, one victim, one light, named in a second at 58 x 66 px (`blender/ART.md`).
 - Figure and background melt together → in grey, two stops of difference round head and weapon.
 - Spell pictures cut into the figure; monster cards show it whole.
