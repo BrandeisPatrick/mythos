@@ -105,18 +105,6 @@ Decided 26 December. This is the plan to build from: take out what is built (its
 - What one sees: The two cards fly out of the mouth of the graveyard onto the deck, the relic opens its lid, he stands with 'summon'. 1.8 s. The graveyard itself glows as soon as two lie there; mummies stand in linen as today.
 - Differs: Losing monsters is the way to the ace; nothing on the table is given.
 
-### Norse: Wake (ritual)
-
-**Give two beasts to wake the dragon ship Drakhavn; after losing 4000 life, one is enough.**
-
-- Price: Two beasts of your table, open or set. One, if you have 4000 life or less.
-- Ace: drakhavn, level 8, 3000/2700. Once a turn, pay 1000 life: a face-up rival monster with 2400 ATK or less is destroyed ('main kill 2400 life 1000', as built).
-- A duel: Turn 1: Skaldvegg. Turn 2: Hrafnor, Wake if both still stand. Turn 3 or 4: with 4000 life or less Vargrim alone is enough. He had come by own turn 2/3/4 in 30/49/66 % of duels, ever 87 %. Won 50 %.
-- Old rule: Blood of Winter melts into the price: lost life makes the call cheaper, no longer every beast stronger.
-- Cards: Wake x3: Two of your beasts wake Drakhavn; with 4000 life or less, one. The Long Winter x3 as today: All monsters on the field are destroyed, also your own. Common: draw 3, field 2, burn 2, bolt, hush, mend, equip. Small, all L4 x3: verdorm 2000/1800, hrafnor 1800/1000, vargrim 1800/1300, skvaldur 1400/1700, skaldvegg 1200/2000.
-- What one sees: The beasts turn to cold breath that runs into the rune stone, the ship breaks out of the ground with 'summon'. 1.8 s. One rune of the stone lights for each 1000 life lost; at the fourth, one of the two marks on the card goes out.
-- Differs: The worse you stand, the cheaper it gets; the only ace that is paid for with life.
-
 ### Dino: Feeding Time (ritual)
 
 **One of your dinosaurs eats a fallen rival monster and grows into the great Regnath.**

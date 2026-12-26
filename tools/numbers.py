@@ -12,5 +12,5 @@ values.write_text('\n'.join(lines + [' '.join([s, *map(str, n)]) for s, n in lef
 text, known = index.read_text(), {c['slug'] for c in json.loads(index.read_text())}
 for slug, n in new.items():
     if slug not in known: raise SystemExit(f'nobody is called {slug}')
-    text, k = re.subn(rf'(\{{"slug": "{slug}",.*?"level": )\d+(, "atk": )\d+(, "defense": )\d+', lambda m: f'{m[1]}{n[0]}{m[2]}{n[1]}{m[3]}{n[2]}', text); assert k == 1, slug
+    text, k = re.subn(rf'(\{{"slug": "{slug}",.*?"level": )\d+(,[^{{}}]*?"atk": )\d+(, "defense": )\d+', lambda m: f'{m[1]}{n[0]}{m[2]}{n[1]}{m[3]}{n[2]}', text); assert k == 1, slug
 index.write_text(text); json.loads(text)
