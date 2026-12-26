@@ -3,7 +3,7 @@ import { el, titleOf } from '../viewer/look.js';
 import { ROAD } from './decks.js';
 import { calm, mug, rem, tall } from './stage.js';
 
-const $ = (id) => document.getElementById(id), KEY = 'mythos-won', PER = () => (tall() ? 6 : 7);
+const $ = (id) => document.getElementById(id), KEY = 'mythos-won';
 export function createRoad(pick) { // pick(deck): somebody touched that stop
   const record = {}, read = () => { let o = {}; try { o = JSON.parse(localStorage[KEY] ?? '{}') || {}; } catch {} for (const n of Object.keys(o)) record[n] = Math.max(record[n] ?? 0, +o[n] || 0); }; read(); // another tab may have won some meanwhile
   const won = (d) => record[d] > 0, stops = (own) => ROAD.filter((d) => d !== own); // nobody meets the own deck there
@@ -11,7 +11,7 @@ export function createRoad(pick) { // pick(deck): somebody touched that stop
   function win(d) { read(); const first = !won(d); record[d] = (record[d] ?? 0) + 1; try { localStorage[KEY] = JSON.stringify(record); } catch {} return first; } // whether it was the first time
   // Where the stops are, in the letter size of the page: rows that wind upwards, the last one alone above them.
   function lay(n, w, h) {
-    const per = PER(), rows = Math.ceil((n - 1) / per), top = tall() ? 3.4 : 4.6, dy = (h - top - (tall() ? 3 : 3.6)) / rows, dx = (w - 7) / (per - 1), l = [];
+    const per = tall() || w < 41 ? 6 : 7, rows = Math.ceil((n - 1) / per), top = tall() ? 3.4 : 4.6, dy = (h - top - (tall() ? 3 : 3.6)) / rows, dx = (w - 7) / (per - 1), l = [];
     for (let i = 0; i < n - 1; i++) { const r = Math.floor(i / per), k = i % per, x = r % 2 ? per - 1 - k : k; l.push([3.5 + x * dx, h - 3.2 - r * dy - (k / per) * 0.7]); } l.push([w / 2, top]); return l;
   }
   const line = (l) => l.map(([x, y], i) => { if (!i) return `M${x} ${y}`; const [a, b] = l[i - 1]; if (Math.abs(a - x) < 0.1) { const way = x > l[0][0] + 1 ? 1 : -1; return `C${a + way * 3} ${b - 0.4} ${x + way * 3} ${y + 0.4} ${x} ${y}`; } return Math.abs(b - y) > 3 ? `C${a + 3} ${b - 1.5} ${x + 9} ${y + 1.5} ${x} ${y}` : `L${x} ${y}`; }).join('');

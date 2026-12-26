@@ -33,7 +33,7 @@ export function createLobby(host) {
   for (const b of document.querySelectorAll('[data-back]')) b.onclick = back;
 
   // A key with the face of whom it leads to: the word, a small VS and the face
-  function lead(b, word, d) { b.replaceChildren(el('span', '', word)); b.classList.toggle('faced', !!d); if (d) b.append(mug(d)); b.setAttribute('aria-label', d ? `${word}: ${titleOf(d)}` : word); }
+  function lead(b, word, d) { b.replaceChildren(el('span', '', word)); b.classList.toggle('faced', !!d); b.classList.toggle('long', word.length > 6); if (d) b.append(mug(d)); b.setAttribute('aria-label', d ? `${word}: ${titleOf(d)}` : word); }
   const lesson = () => (host.guest() || saved ? null : lessons?.first?.() ?? null), tryout = (b, d) => { const f = lessons?.of?.(d); b.hidden = !f; b.onclick = f ? () => f() : null; };
 
   // ---------------------------------------------------------------- home
@@ -51,7 +51,7 @@ export function createLobby(host) {
   const near = () => { if (!navigator.connection?.saveData) for (const by of [1, -1]) load(scene(step(by))); }; // the two next to it are fetched ahead, so that the arrows never wait
   // The keys that begin a duel. With an invitation: who invites, whether he is there, and one tap to be in the duel.
   function label() {
-    if (!deck) return; const g = host.guest(), l = lesson(), d = g ? g.caller?.deck : rival, word = g?.stale ? 'New link' : !g && saved ? 'Continue' : 'Duel'; for (const b of [$('play'), $('with')]) lead(b, word, WALK.includes(d) && !g?.stale ? d : null); $('pass').hidden = !l;
+    if (!deck) return; const g = host.guest(), l = lesson(), d = g ? g.caller?.deck : saved ? saved.names[1] : rival, word = g?.stale ? 'New link' : !g && saved ? 'Continue' : 'Duel'; for (const b of [$('play'), $('with')]) lead(b, word, WALK.includes(d) && !g?.stale ? d : null); $('pass').hidden = !l;
     B.classList.toggle('invited', !!g); $('friend').textContent = g ? 'Not now' : 'Friend'; $('friend').style.setProperty('--i', `var(--i-${g ? 'x' : 'pals'})`); $('rival').hidden = !!g;
     const e = $('guest'), say = g ? g.stale || (g.caller ? 'Your friend is waiting for you' : g.caller === null ? 'Your friend is not here yet' : 'A friend invites you') : ''; e.hidden = !g; e.classList.toggle('here', !!g?.caller && !g.stale); if (e.textContent !== say) e.textContent = say; host.fetch();
   }

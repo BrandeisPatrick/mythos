@@ -140,7 +140,7 @@ function settle() {
 // Life lies on the table before its owner: yours at the near left corner, the rival's at the far right one.
 let safe_ = null; const notch = () => (safe_ ??= [parseFloat(getComputedStyle($('menu')).left) - 10 || 0, parseFloat(getComputedStyle($('side')).right) - 12 || 0]); // what the notch takes on either side
 function seat_() { const wide = innerWidth > innerHeight, [l, r] = notch(); for (const [id, x, z] of [['low', -9.06, 8.55], wide ? ['top', 14.7, -6] : ['top', 9.9, -10.6]]) { const [a, b] = world.floor(x, z), e = $(id), w = e.offsetWidth, h = e.offsetHeight; e.style.transform = `translate(${Math.round(Math.max(w / 2 + 8 + l, Math.min(innerWidth - r - w / 2 - 8, a)))}px,${Math.round(Math.max(h / 2 + 4, Math.min(innerHeight - h / 2 - 4, b)))}px)`; } }
-world.onframe = settle; world.under = () => !!document.querySelector('#pile:not([hidden]),#room:not([hidden]),#setup:not([hidden]),#help:not([hidden]),#sure:not([hidden]),#tour:not([hidden]),#choice:not([hidden])'); // a page lies over the table
+world.onframe = settle; world.under = () => !!document.querySelector('#pile:not([hidden]),#room:not([hidden]),#setup:not([hidden]),#help:not([hidden]),#sure:not([hidden])'); // a page lies over the table
 // The circle on the ground under a zone says what a finger can do there.
 const circle = (b) => { const c = b.classList, on = b.getAttribute('aria-pressed') === 'true'; return c.contains('over') || c.contains('call') ? 'over' : b.dataset.land ? 'place' : on ? (c.contains('aim') ? 'give' : 'on') : c.contains('aim') ? 'aim' : ''; };
 function zone(p, z) {

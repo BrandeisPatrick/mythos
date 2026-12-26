@@ -13,7 +13,7 @@ addEventListener('pointerdown', () => { if (goal) goal.hurry = true; }, { captur
 
 const who = fetch('assets/monsters/index.json').then((r) => r.json()).then((raw) => { const l = raw.map(knit); return [l, Object.fromEntries(l.map((c) => [c.slug, c]))]; });
 (async () => {
-  const [l, by] = await who; colour(deck); await Promise.race([Promise.all([fetched(tile(deck)), fetched(scene(deck)), document.fonts.load('800 40px "Alegreya SC"').catch(() => {})]), wait(Math.max(0, 1500 - now()))]); await wait(Math.max(0, LOGO - now())); if (box.hidden) return;
+  const [l, by] = await who; colour(deck); await Promise.race([Promise.all([fetched(tile(deck)), fetched(scene(deck)), document.fonts.load('800 40px "Alegreya SC"').catch(() => {})]), wait(Math.max(0, 1500 - now()))]); await wait(Math.max(0, LOGO - now())); if (box.hidden || table()) return; // no painting over a table that is already there
   document.body.dataset.s ??= 'load'; paint(deck, 'load', { ms: 0 }); const b = $('bring'), tell = row(deck, rule(deck, l), by, { turn: true }); b.querySelector('.nm').textContent = titleOf(deck); b.querySelector('.nm').style.setProperty('--long', long(titleOf(deck))); b.querySelector('.ln').replaceChildren(...[ideaSign(deck)].filter(Boolean), SAY[deck]); $('shows').replaceChildren(tell); cards = [...tell.querySelectorAll('.turner')];
   b.hidden = false; $('boot').classList.add('out'); start = now(); requestAnimationFrame(step);
 })().catch(() => {});
@@ -25,6 +25,7 @@ function step() {
 const table = () => !document.body.classList.contains('choosing'); // a duel that goes on or has begun meanwhile: the show is over at once
 window.load.full = async () => { goal = { hurry: false }; while (!start && !box.hidden && !table()) await wait(30); if (!table()) return all; }; // everything is here: resolves when the last card lies open
 window.load.leave = async () => {
+  if (table() && document.body.dataset.s === 'load') delete document.body.dataset.s;
   const home = document.body.dataset.s === 'home', col = $('ask'), mine = $('bring').querySelector('.nm'), end = () => { box.hidden = true; $('bring').hidden = true; }; $('boot').remove(); box.classList.add('leaving'); if (!home || calm() || !col.textContent || col.textContent !== mine.textContent) { box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'both' }).finished.then(end, end); return; }
   const by = col.getBoundingClientRect().bottom - mine.getBoundingClientRect().bottom, key = $('play'), k = key.offsetHeight, o = { duration: 420, easing: 'cubic-bezier(.35,.1,.15,1)', fill: 'both' }; $('start').classList.add('opens');
   $('shows').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, fill: 'both' }); mine.style.visibility = $('bring').querySelector('.ln').style.visibility = $('bar').style.visibility = 'hidden'; for (const e of [col, $('way')]) e.animate([{ transform: `translateY(${-by}px)` }, { transform: 'none' }], o); // home's own name goes on from where this one stood

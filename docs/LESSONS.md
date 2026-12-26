@@ -82,6 +82,9 @@ Each line: what goes wrong → what to do.
 - Who becomes whom, typed by hand, was wrong for five decks → `game/decks.js` reads it from the rules, `game/decks.test.js` compares it with the stories.
 - A sheet opened at home had no step of its own in the history, and the phone's Back left the game → whatever opens there calls `guard()`; `tools/pages.mjs` walks every way back and measures every letter and key.
 - A loading line that runs ahead or jumps back is not believed → it shows what has really come, only grows, and the key opens at the very place where it lay.
+- The painting of the opening came after a duel had begun and lay over the table → whatever is shown after a wait asks first whether it is still wanted (`table()` in `game/opening.js`).
+- A name that went with the old page was still used in the rival's turn, and the rival stood still → after taking something out, let `tools/play.mjs` play a whole duel, upright and wide.
+- A style for the new sheets made the closing keys of the old pale ones white on white → a new page styles only what lies inside itself; `tools/pages.mjs` compares the key with its sheet.
 
 ## Rules and balance
 - Effects seen in one duel of a hundred are dead text → count with `tools/idea.mjs`, remove them or tie them to something that lasts: an aim kept on the target instead of the ship rose from 36 of 196 shots to 97 of 203.
