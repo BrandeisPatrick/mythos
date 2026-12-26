@@ -22,7 +22,7 @@ def steam_(f):
     out = {}
     for k in range(3):
         a = 14 + 2 * k; b = 41 + 2 * k; at = way(min(max(f - 1.5, 0), 28)); lie = f < 37; size = float(np.interp(f, [a - 3, a + 2, 28, 33], [.001, .85, .85, .001]) if lie else np.interp(f, [b, b + 7, b + 11, 67], [.001, .75, .75, .001]))
-        out[f'fx_st{k + 1}'] = dict(loc=(at[0] * .9, at[1] + 1.0, at[2] - .05) if lie else (0, -D + .84, 0), rot=(-86, 0, (k - 1) * 9) if lie else (0, 0, 0), scale=size)
+        out[f'fx_st{k + 1}'] = dict(loc=(at[0] * .9, at[1] + 1.0, at[2] - .05) if lie else (0, -D + .84, 0), rot=(-86, 0, (k - 1) * 9) if lie else (0, 0, 0), scale=size) if f < 68 else dict(scale=.001)
     return out
 
 

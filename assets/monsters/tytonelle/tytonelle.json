@@ -38,7 +38,7 @@
     "attack": {
       "seconds": 2.5,
       "loop": false,
-      "hit": 1.0
+      "hit": 1
     },
     "defend": {
       "seconds": 2.3,
