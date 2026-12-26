@@ -8,7 +8,7 @@ const LATE = { kondorath: 0.14, pavorion: 0.09 }; // their gusts, feathers and b
 export const blow = (card) => { const c = card.clips.attack, l = LATE[card.slug]; return l ? { ...c, hit: c.hit + l } : c; };
 export const hovers = (card) => /Racer|Starship|Fish|Topology/.test(card.deck); // they rush in level, they do not hop
 // How high the game lifts a runner on his way (metres). Whoever strides, rolls, slides, coils or leaps in his own clip stays level.
-const LEVEL = new Set(['quickstep', 'skaldvegg', 'vargrim', 'heliantheon', 'amphorax', 'krullor', 'selkarth', 'catafalco', 'gobrilith', 'matronyx']);
+const LEVEL = new Set(['quickstep', 'skaldvegg', 'vargrim', 'heliantheon', 'amphorax', 'krullor', 'selkarth', 'catafalco', 'gobrilith', 'matronyx', 'patty', 'cheeseburger']);
 export const leap = (card) => (hovers(card) || /Dino|Tech/.test(card.deck) || LEVEL.has(card.slug) || (card.look?.high ?? 0) > 1.4 * (card.look?.tall ?? 9) ? 0 : 0.35);
 // Who winds himself round the enemy instead of running into him, and how wide his ring is at the blow (metres of the model, blender/decks/knots.py). He goes right round, no shield keeps him off.
 export const grabs = (card) => ({ catenyx: 0.96, trefyrn: 1.12, pentavyrn: 1.35, nodurath: 1.55 })[card.slug] ?? 0;
