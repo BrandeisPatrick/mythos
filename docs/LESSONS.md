@@ -54,6 +54,11 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - What the clip carries leaves its shadow, its stone or its light behind → everything follows the body, and nobody slides home backwards.
 - Rings and lights are torn when the way to the target is stretched → stretch only long thin rays, move everything else.
 - The strongest card strikes like the weakest → rank decides time, size and weight, and the ace never copies a small one.
+- What flies away is missing on the body, and what is missing comes back → hide the part, send its copy on an `fx_*` bone, let the copy sail home and drop on again (macarons, tiles).
+- Quaternions know no full turns: a spin of 720 degrees between two keys stands still → a key on every frame, less than 150 degrees apart.
+- Keys on an `fx_*` bone without a size hide it on that frame → always write `scale` along with them.
+- A stream made of four pieces falls apart when the way is stretched → one long bone that grows out of the mouth, lumps running along it on bones of their own.
+- Dark effects show nothing: light does not paint dark → the copy of a dark part is painted two steps lighter.
 - A camera that leans twice arrives after the blow → one lean, at rest when the blow falls, and home together with the runner.
 
 ## Fusion

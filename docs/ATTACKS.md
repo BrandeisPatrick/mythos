@@ -152,10 +152,6 @@ Helps: Dino deck, Tech deck, quickstep, skaldvegg, vargrim, heliantheon, amphora
 - **vigilette** (Same bank and same ray as its sisters, the broken ring round it does nothing.) Shooter, H31, end 66. 0-10 the dart slides back in its broken ring, like an arrow on a bow. 10-24 the ring spins ever faster and its gap lights up. 24-27 the dart shoots .9 m forward through the ring and spits a dart of light 1.2 m long, 4 to 6 frames in the air. H31 hit. 31-44 the ring runs out, the dart springs back, the ship tips 10 degrees back. 44-66 rest. No bank.
 - **velocyne** (An interceptor that stands still and fires the same ray as the others.) Becomes a runner, H31, end 66. 0-8 drops back, the sickle wings open 35 degrees. 8-28 flies a low fast curve. H31 the sickles snap shut across him in passing, two short lines of light at the edges. 31-38 flies on 1.5 m. 38-48 pulls up, bank 70 degrees. 48-66 home nose first. After this only corvantis has bank and ray.
 
-### Candy
-- **macarella** (The tower stands and two small discs fly that nobody sees; the tower itself is the best weapon it has.) Shooter, H42, end 76. 0-12 squashes. 12-30 winds up against itself like a whip, the storeys one after another. 30, 33 and 36 the three top storeys shoot off in full size, spinning, slightly tilted (fx copies, the storeys themselves hidden), 12 frames in the air. H42, 45 and 48 they hit. 50-66 they bounce up, sail back and drop, plop, plop, plop, on the tower, which squashes each time.
-- **cupalier** (Twin of torteron: a cake that throws a row of spikes out of the ground while it stands.) Shooter, H39, end 84. 0-14 turns its cut slice to the enemy while the tiers rise one by one. 14-30 squashes, the cut opens 25 degrees wider and light grows inside. 30 the light flows out as one flat fan-shaped blade of strawberry and gold, bright core, seen flying to 39. H39 it cuts through him. 39-52 the cake is thrown back .35 m and tips 12 degrees, the cherry jumps. 52-84 wobbles to rest. No shards.
-
 ### Shadow
 - **origamune** (The pearl glows but never flies, the hit has no cause that can be seen.) Shooter, H37, end 72. 0-12 the neck goes back, the pearl swells and glows. 12-28 a wave of folds runs from the tail to the head. 28 the head strikes the pearl. 28-37 the pearl flies and draws a folded paper ribbon .5 m wide behind it. H37 the ribbon opens into six large red and white paper blades round him. 44-60 the pearl rolls back and the ribbon folds up. 60-72 rest.
 - **chochinra** (A small kohakura: several little flames leave a lantern that stands.) Shooter, H33, end 66: it is a bellows. 0-16 folds to 45 % of its height and sucks in air, its light flares. 16-26 trembles. 26-29 springs to 130 %, mouth open. 27-33 ONE ghost flame of 1.1 m flies. H33 it wraps round him. 33-44 the lantern jumps back .5 m and swings on its handle. 44-66 rest.
@@ -164,9 +160,6 @@ Helps: Dino deck, Tech deck, quickstep, skaldvegg, vargrim, heliantheon, amphora
 - **blottle** (Dark specks on a dark table; the wave of ink that the monster is made of does nothing.) Shooter, H34, end 72. 0-14 the bottle tips back, the wave draws up to 1.3 of its height with the nib on its crest. 14-26 curls over. 26-34 breaks: a roller of light violet ink with cream foam, 1 m high, runs along the floor. H34 slaps against him and the nib stabs from the crest; splash and a stain. 34-46 the bottle swings back empty. 46-72 the ink is drawn back into the bottle.
 - **arcanthe** (A colossal book that lies flat and throws a puff; twin of quartowl.) Shooter, ace, H40, end 78. 0-14 rises and opens upright as a V of 70 degrees, back to us half turned, the chasm between the pages shines. 14-28 two moons of .7 m rise out of it and circle the book. 31-40 they fly left and right round to him. H40 they meet on him as an eclipse with a golden rim, and in the same picture the book snaps shut. 40-44 hold. 44-60 the moons roll back into the pages. 60-78 sinks.
 - **folianix** (The bird never leaves its page and its stars are specks.) Shooter, ace, H40, end 78. 0-12 crouches on the atlas. 12-26 beats up 1.4 m above it, wings high, while the stars of the atlas light up and rise with it. 26-32 hangs. 32-36 one sharp beat downwards. 34-46 seven stars of .4 m with golden trails fall slanting from above, H40 the first, the rest at every second frame. 46-62 glides down. 62-78 folds itself onto the page.
-
-### Pixel
-- **tesserax** (Nothing flies at all; a ring opens at the enemy while the tiles stay where they are.) Shooter, H39, end 70. 0-14 the nine tiles leave the hand and form three by three before him. 14-26 they slide like a puzzle until the picture is whole and lights up. 28 push of the palm with a step of .5 m, row after row flies, tiles .45 m, 11 frames. H39 they build a wall on the enemy and slam shut on him. 39-42 hold. 42-62 they return and click onto the hand again. 62-70 rest. The flying tiles as fx copies.
 
 ### Egypt
 - **selkarth** (The tail rolls itself into a ring and the sting ends behind its own claws.) Runner, H30, end 64. 0-8 low, claws wide. 8-16 runs. 16-24 the claws close on him, the tail opens straight up and back, 2.6 m high. 24-30 it whips over the back with a key on every frame, the bulb last, never bent more than 200 degrees in all. H30 the sting is 1 m before the claws at 1.1 m height, in the body. 30-36 the bulb pumps light twice. 36-44 the tail springs up. 44-64 home. No waves on the floor.
@@ -207,10 +200,6 @@ Helps: Dino deck, Tech deck, quickstep, skaldvegg, vargrim, heliantheon, amphora
 
 ### Racer
 - **kartouche** (Twin of quartermane: drives up and stops nose first.) Runner, H36, end 68. 0-26 the weaving stays, it is his. 26-36 swings to a yaw of 70 degrees so that the broad side leads. H36 the flank slaps him, sparks along the hull. 36-44 shoots on 1.6 m. 44-68 half a circle home, nose first.
-
-### Kitchen
-- **cheeseburger** (The whole kitchen shares one jump (decks/diner.py, the attack with 70 frames).) Runner, H29, end 70. 0-10 squashes. 10-22 comes low over the floor, already turning. 22-34 spins on the spot before him, the corners of the cheese fly out to 1.7 of their width and slap him at 25, H29 and 33. 34-44 the cheese wraps itself round the bun again. 44-70 wobbles home. No jump, so burger alone keeps the leap.
-- **patty** (The same jump as bun and burger.) Runner, H28, end 68. 0-8 stands up on its edge and spins. 8-28 skims flat over the floor as a hot disc in a side curve, a ribbon of steam behind. H28 the edge hits him. 28-40 ricochets up and flips twice. 40-52 lands grill side down and sizzles. 52-68 slides home.
 
 ## Smaller changes
 
@@ -274,22 +263,12 @@ Helps: Dino deck, Tech deck, quickstep, skaldvegg, vargrim, heliantheon, amphora
 - **kurohane** The staff goes on down to the floor by 33 and bounces; no cream ribbon.
 - **kohakura** The tails whip at H, not .3 s later.
 
-### Candy
-- **crostaceus** The window is seen in the wind up; falls on after the hit, one bounce, caramel spreads under the tart.
-- **slicerath** Crouches earlier; holds longer with him in the jaws and shakes him so that it is seen.
-- **torteron** Spikes run row by row to the enemy, the last one under him and 1.6 times as large; second push of the body at H with a roar.
-
 ### Clockwork
 - **pendulux** The weight swings through and past the enemy instead of stopping on him.
 - **tickit** The near wing goes back at the hit so that the beak is seen; pecks higher against huge ones.
 - **cuculore** The bird stops at the target, pecks, and is pulled back in.
 - **tintamar** The shards stay before the shield and do not go through it.
 - **campanorex** The roof lifts so that the bell is seen swinging; the rings start in the belfry, thicker, all landed by H; drop its wave in acts.js, no second kind of ring.
-
-### Pixel
-- **gelbit** The lid snaps at .8 m height on enemy or crest and chews so that it is seen; no grey flicker.
-- **voxalier** Line of the leap beside the neighbour; the arc of the scythe goes through the enemy; no lilac flash; turns home in a curve.
-- **draxelor** The fire flows from the mouth as one stream of cubes, not as single blocks beside it.
 
 ### Racer
 - **driftara** Its effects on the side of the enemy; the rim touches him in the drift.
@@ -340,10 +319,6 @@ Helps: Dino deck, Tech deck, quickstep, skaldvegg, vargrim, heliantheon, amphora
 - **murarin** The shield hits him flat at chest height (today above him) and he steps through.
 - **lancerin** Lance lower: through the chest instead of over the head; then pulls it out.
 - **aurorin** The arc lies on the way of the blade and is gone by H+4; the sword lands on him and is lifted again.
-
-### Kitchen
-- **bun** The lid claps shut like a mouth on him at H instead of only landing.
-- **clubossus** Its storeys part in the air and thud down on him one after another at H, H+3 and H+6.
 
 ## Already right
 
