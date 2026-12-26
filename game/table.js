@@ -97,7 +97,7 @@ function stands(p, z) {
 // The gear a racer is seen in: what is still to be shown does not count yet.
 const driven = (p, m, z) => (!m || m.hidden || !d.is(p, 'Racer') ? 0 : ahead.find((x) => x.e === 'gear' && x.p === p && x.z === z)?.was ?? d.gear(m));
 // What has gathered under one body: the parts of a machine, the tiers of a cake, the sharks in a belly, cubes. It is seen at the monster itself (tokens.js, and the parts that hang on a machine); here in words, for whoever listens.
-const HEAP = { Tech: ['', 'machines'], Candy: ['Candy', 'tiers'], Fish: ['Fish', 'swallowed'], Pixel: ['Pixel', 'cubes'], Arcade: ['Pixel', 'cubes'], Puppet: ['Puppet', 'strings'], Trooper: ['Trooper', 'shots'] }; // the token of a deck, and its word
+const HEAP = { Tech: ['', 'machines'], Candy: ['Candy', 'tiers'], Fish: ['Fish', 'swallowed'], Pixel: ['Pixel', 'cubes'], Arcade: ['Pixel', 'cubes'], Puppet: ['Puppet', 'strings'], Trooper: ['Trooper', 'shots'], Undead: ['Undead', 'pupils'] }; // the token of a deck, and its word
 const grownTo = (p, m) => { const n = m.parts?.length ?? 0, h = HEAP[names[p]]; return m.column ? 'a column' : m.leaf && !m.hidden ? 'in bloom' : m.hidden || !n || !h ? '' : `${n + (names[p] === 'Tech' && !isAce(d.cards[m.slug]) ? 1 : 0)} ${h[1]}`; };
 const gain = (p, m, z) => (names[p] === 'Garden' ? ['Garden', m.leaf ? 1 : 0] : m.hidden ? undefined : HEAP[names[p]]?.[0] ? [HEAP[names[p]][0], isAce(d.cards[m.slug]) ? m.parts?.length ?? 0 : 0] : d.is(p, 'Racer') ? ['Racer', driven(p, m, z)] : undefined);
 // Whoever the insects have wrapped stands in its zone and blocks it.
@@ -250,7 +250,7 @@ function handCard(c) {
   b.classList.toggle('no', pick?.mode === 'call' ? c !== tool() : giving ? !give : mine() && !ok && !d.brings(c.kind)); b.classList.toggle('give', give); b.setAttribute('aria-pressed', pick?.id === c.id || (pick?.mode === 'away' && pick.ids.includes(c.id)));
   return b;
 }
-const CALLS = new Set(['Undead', 'Magician']); // decks whose small ones come from nowhere
+const CALLS = new Set(['Magician']); // decks whose small ones come from nowhere
 const PULL = { Starship: ['Mark', 'aim'] }; // what is done once a turn to a rival monster: the button and its sign
 // How many monsters have to be given up; lit: already chosen (or there at all).
 const verb = () => { const { verb, name } = STYLES[names[ME]].make ?? STYLES[names[ME]]; return verb ?? name; }; // the button is named like the card

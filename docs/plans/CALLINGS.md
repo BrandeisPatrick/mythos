@@ -81,18 +81,6 @@ Decided 26 December. This is the plan to build from: take out what is built (its
 - What one sees: As built: he takes a mask from the air and the cloak folds into the new shape.
 - Differs: One monster only; the question is which form, not which pieces.
 
-### Undead: Roll Call (stack)
-
-**Every teacher brings a pupil; when three pupils stand in line, the headmistress Obsequia takes them in.**
-
-- Price: Three pupils (level 1) of your table. Each time you summon a teacher (level 4), a pupil comes from your hand, else from your deck, in defence.
-- Ace: obsequia, level 8, 2900/2600. Once a turn she sends a pupil home: a face-up rival monster with 2000 ATK or less is destroyed ('main kill 2000 part 1').
-- A duel: Turn 1: Foliander brings Taperling. Turn 2: Umbrisse brings Hushby, Raise the Yard brings a third: Roll Call: Obsequia. She had come by own turn 2/3/4 in 44/55/63 % of duels, ever 74 %. Won 52 %.
-- Old rule: Night Class stays as it was told, but the three pupils now go under her instead of only being there. Pupils are real cards, no servants.
-- Cards: Raise the Yard x3, new text: Two pupils rise in defence from your graveyard or deck. Common: mend 2, mirror 2, burn 2, draw 2, hush, bolt, gale, field, pit, equip. Small, all x3: catafalco L4 1800/1900, umbrisse L4 1800/1200, foliander L4 1700/1900, taperling L1 300/600, hushby L1 500/300.
-- What one sees: The bell relic rings, the pupils line up and fade into her cloak, she steps forward with 'summon'. 1.8 s. The pupils stand small in line beside her, one leaves with each use (new token kind Undead).
-- Differs: Only the pupils pay, the teachers stay and fight on.
-
 ### Bird: Take Off (stack)
 
 **Two birds fly up together; when your next turn begins, they come down as the condor Kondorath.**

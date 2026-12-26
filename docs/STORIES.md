@@ -55,9 +55,9 @@ A cake so high that it became a castle. Every guest brings a tier.
 
 A boarding school whose pupils never went home.
 
-- **Play:** Every teacher brings a pupil. When three pupils stand, the headmistress walks in.
-- **Motion:** The bell rings, they line up, the pupils copy their teacher.
-- **Units:** Foliander · Umbrisse · Catafalco > Obsequia
+- **Play:** *Roll Call*: every teacher who is summoned brings a pupil. When three pupils stand in line, the headmistress Obsequia takes them in, and each turn she sends one home to take a rival monster along.
+- **Motion:** The bell rings, they line up and glide into the dark, and she steps out of it. The pupils stand small in line beside her.
+- **Units:** Taperling · Hushby · Foliander · Umbrisse · Catafalco > Obsequia
 
 ## Puppet
 

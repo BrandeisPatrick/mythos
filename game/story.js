@@ -48,6 +48,10 @@ const TURN = 2 * Math.PI, SCENES = {
   bastigon: { time: 0.85, come: 1.1, pay(m, { from, at, t, i, n, a0 }) {
     const k = Math.min(1, Math.max(0, (t - 0.12 - i * 0.05) / 0.72)), way = Math.atan2(at.x - from.x, at.z - from.z) || a0, turn = Math.atan2(Math.sin(way - a0), Math.cos(way - a0)); m.root.rotation.y = a0 + turn * Math.min(1, t * 5); m.root.position.lerpVectors(from, at, k * 0.94); m.root.position.x += (i - (n - 1) / 2) * 0.5 * k; m.root.position.y = 0.16 * Math.abs(Math.sin(k * 14)) * (1 - k) + 1.1 * Math.max(0, (k - 0.75) / 0.25) ** 2; m.grow = 1 - 0.35 * k; m.u.uGone.value = Math.max(0, (k - 0.72) / 0.28);
   }, start: (h, at) => { for (const w of [0, 0.4]) h.after(w, () => h.ring(at, '#b8842c', 1.6 + w * 2)); }, done: (h, at) => { h.burst('earth', at.clone().setY(0.2), 1.1, 1.3); h.ring(at, '#b8842c', 3); } },
+  // The bell has rung: they stand in line, bow and glide one after another into the dark, out of which she steps.
+  obsequia: { time: 0.95, come: 1.0, pay(m, { from, at, t, i, n, a0 }) {
+    const k = mild(Math.min(1, t * 2.2)), g = mild(Math.min(1, Math.max(0, (t - 0.45 - i * 0.09) / 0.36))), x = at.x + (i - (n - 1) / 2) * 1.05; m.root.position.set((from.x + (x - from.x) * k) * (1 - g) + at.x * g, 0.12 * Math.sin(Math.PI * k), (from.z + (at.z + 0.5 - from.z) * k) * (1 - g) + at.z * g); m.root.rotation.y = a0 * (1 - k); m.grow = 1 - 0.35 * g; m.u.uGone.value = Math.max(0, (g - 0.25) / 0.75);
+  }, start: (h, at) => h.ring(at, '#2f7f86', 2.6), done: (h, at) => { h.sparks(at.clone().setY(0.6), 1.6, '#8fd0cc', 16, 0.4); h.ring(at, '#2f7f86', 2.2); } },
 };
 export function createStory(h) {
   const coming = new Map(), key = (p, z) => `${p} ${z}`; // who is awaited on which zone, and how he comes: show(m, s) -> a promise

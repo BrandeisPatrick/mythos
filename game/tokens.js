@@ -35,6 +35,11 @@ const KIND = {
     const post = new THREE.CylinderGeometry(0.1, 0.15, 0.2, 8).translate(0, 0.1, 0).toNonIndexed(), light = new THREE.IcosahedronGeometry(0.125, 1).translate(0, 0.28, 0);
     return one(tint(post, (x, y, z, up) => (up > 0.5 ? '#9aa05a' : '#4d5230')), tint(light, (x, y) => (y > 0.3 ? '#fff2b8' : '#ffb53c')));
   }, dress: () => new THREE.MeshBasicMaterial({ vertexColors: true }), wide: () => 1 },
+  // A small ghost of a pupil: it stands in line with the others.
+  Undead: { row: 0.42, shape: () => {
+    const head = new THREE.IcosahedronGeometry(0.13, 1).translate(0, 0.5, 0), gown = new THREE.ConeGeometry(0.2, 0.5, 8).translate(0, 0.25, 0).toNonIndexed(), light = new THREE.IcosahedronGeometry(0.05, 0).translate(0.17, 0.3, 0.08);
+    return one(tint(head, () => '#e9f7f2'), tint(gown, (x, y) => (y > 0.3 ? '#8fd0cc' : '#3f8f94')), tint(light, () => '#ffe08a'));
+  }, dress: () => new THREE.MeshLambertMaterial({ vertexColors: true, emissive: '#bff5ee', emissiveIntensity: 0.22 }), wide: () => 1 },
 };
 
 // A plant in bloom has an open flower at its feet; of one that is still set it stands on the card.

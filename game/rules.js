@@ -70,10 +70,11 @@ export const STYLES = {
     call: 'ritual', ace: 'heliantheon', make: { name: 'Sunrise', text: 'Two of your statues become columns, and Heliantheon rises.' },
     sign: { name: 'First Light', text: 'Two of your fallen statues stand again in defence.' },
     mix: [15], spells: { make: 3, sign: 3, field: 2, equip: 2, draw: 2, mirror: 1, pit: 1, smite: 1, bolt: 1, mend: 1 } },
-  Undead: { way: 'School', n: 3, name: 'Night Class', text: 'When you summon a teacher: a pupil rises in defence. When three pupils stand: the headmistress walks in, from your hand or deck.',
-    win: 'Fill the class, and she comes by herself.', weak: 'Pupils are small. Whatever hits everybody.',
-    sign: { name: 'Raise the Yard', text: 'Two pupils rise in defence. Draw a card.' },
-    mix: [14, 0, 3], spells: { sign: 3, mend: 2, hush: 1, mirror: 1, burn: 2, bolt: 1, gale: 1, draw: 1, field: 1 } },
+  Undead: { way: 'Roll Call', name: 'Roll Call', text: 'Every teacher you summon brings a pupil. When three pupils stand in line, the headmistress Obsequia takes them in.',
+    win: 'Fill the class, and she takes one after another of your rival’s monsters with it.', weak: 'Pupils are small. Whatever hits everybody.',
+    call: 'stack', ace: 'obsequia',
+    sign: { name: 'Raise the Yard', text: 'Two pupils from your graveyard or your deck rise in defence.' },
+    mix: [15], spells: { sign: 3, mend: 2, mirror: 2, burn: 2, draw: 2, hush: 1, bolt: 1, gale: 1, field: 1, pit: 1, equip: 1 } },
   Garden: { way: 'Bloom', name: 'Bloom', text: 'A plant that has stood since your last turn is in bloom. Give it up, and Sylvagrand grows in its place.',
     win: 'Keep one plant through the rival’s turn, and Sylvagrand grows with every turn after it.', weak: 'Fast attacks on the only plant. Whatever removes the tree without a battle.',
     call: 'ritual', ace: 'sylvagrand', make: { name: 'Bloom', text: 'One of your plants in bloom becomes Sylvagrand.' },
@@ -233,6 +234,7 @@ const OFFER = {
   Arcade: () => ({ seats: [any, any, any], hand: 1 }),
   Puppet: () => ({ seats: [any, any] }),
   Trooper: () => ({ seats: [any, any, any] }),
+  Undead: () => { const pupil = (c) => c.level === 1; return { seats: [pupil, pupil, pupil] }; },
 };
 // The offerings of the rituals: a card and one kind of offering for each deck, never from the hand.
 // first(x): who is taken first, the lowest before all others (without it: whoever has attacked, then the weakest); stay: nobody leaves the table for it, so the ace needs a place of its own.
@@ -265,7 +267,7 @@ const SIGN = {
   Tech: { aim: (d, m, z) => d.snaps(z) && !!d.spare(), run: (d, z) => { const c = d.spare(), l = d.me.grave.includes(c) ? d.me.grave : d.me.deck; d.me.hand.push(...l.splice(l.indexOf(c), 1)); return d.snap(c.id, z); } },
   Sports: { aim: (d, m) => d.bench(m, 1) >= 0, run: (d, z, m) => { const out = d.swap(z, d.bench(m, 1), 'atk'); delete d.me.field[z].late; return [...out, ...d.fire('bench', d.player, d.me.field[z], z)]; } },
   Myth: { ok: (d) => d.free(d.player) !== undefined && d.ruins(d.player).length > 0, run: (d) => d.ruins(d.player).slice(0, 2).flatMap((c) => { if (d.free(d.player) === undefined) return []; d.me.grave.splice(d.me.grave.indexOf(c), 1); return [d.rise(d.player, c, 'def', 'grave')]; }) },
-  Undead: { ok: (d) => d.free(d.player) !== undefined, run: (d) => [...DO.token(d, d.player, 2), ...DO.draw(d, d.player, 1)] },
+  Undead: { ok: (d) => d.free(d.player) !== undefined && !!d.pupil(d.player, ['grave', 'deck']), run: (d) => [1, 2].flatMap(() => DO.pupil(d, d.player, 0, null, null, null, ['grave', 'deck'])) },
   Garden: { ok: (d) => d.free(d.player) !== undefined && d.wilted(d.player).length > 0, run: (d) => { const n = d.player, [c] = d.wilted(n); d.me.grave.splice(d.me.grave.indexOf(c), 1); const e = d.rise(n, c, 'def', 'grave'); d.me.field[e.z].leaf = 1; return [e]; } },
   Dino: { aim: (d, m, z) => d.canAttack(z) && !m.twice, run: (d, z, m) => { m.twice = true; return []; } },
   Shadow: { ok: (d) => d.free(d.player) !== undefined && d.me.deck.some((c) => c.type === 'monster' && !d.tier(c)), run: (d) => {
@@ -469,11 +471,8 @@ export class Duel {
     out.push({ e: 'bell', p }, ...this.raze(this.ranks(1 - p).map((z) => [1 - p, z]), 'effect')); for (const [z, m] of s.field.entries()) if (this.has(m, 'peal')) out.push({ e: 'effect', p, z, slug: m.slug }, ...DO.grow(this, p, EFFECTS[m.slug].n, m, z));
     return [...out, { e: 'count', p, now: 0, out: true }];
   }
-  // Undead: with three pupils in the room the headmistress comes, if she is not there yet.
-  assembly(p) {
-    const s = this.side[p], she = (c) => c.type === 'monster' && this.tier(c) === 2; if (!this.is(p, 'Undead') || small(s) < this.n(p) || this.free(p) === undefined || s.field.some((m) => m && !m.token && this.tier(m) === 2)) return [];
-    const from = [['hand', s.hand], ['deck', s.deck]].find(([, l]) => l.some(she)); if (!from) return []; const [c] = from[1].splice(from[1].findIndex(she), 1); return [{ e: 'style', p }, this.rise(p, c, 'atk', from[0])];
-  }
+  // Undead: where the next pupil of p comes from, and which card it is.
+  pupil(p, from) { for (const k of from) { const l = this.side[p][k], c = l.find((x) => x.slug && this.info(x).level === 1); if (c && (k !== 'deck' || l.length > 1)) return [k, c]; } return null; }
   // A set monster turns over. In the Night Parade the next one in line follows.
   reveal(p, m) {
     if (!m.hidden) return [];
@@ -641,7 +640,7 @@ export class Duel {
   // A hero was destroyed and everything else is done: a set Last Stand may bring him back.
   after() {
     if (this.winner !== null || this.ask || this.chain) return [];
-    const down = [...this.land(), ...this.assembly(0), ...this.assembly(1)]; if (down.length) return [...down, ...this.after()];
+    const down = this.land(); if (down.length) return [...down, ...this.after()];
     for (const p of [1 - this.player, this.player]) while (this.side[p].due.length) { // somebody may come, and his owner chooses who
       const l = this.comers(p, ...this.side[p].due.shift()); if (!l.length) continue; if (l.length === 1) return [this.fetch(p, l[0]), ...this.after()];
       this.ask = { p, when: 'pick', may: [], ids: l.map((c) => c.id) }; return [{ e: 'ask', ...this.ask }];
@@ -730,7 +729,6 @@ export class Duel {
   // Nobody has stopped the one who was summoned: its effect works, and in the pack a friend runs along.
   come(z) {
     const p = this.player, s = this.me, out = this.fire('come', p, s.field[z], z), small = s.field[z] && !this.tier(s.field[z]);
-    if (this.is(p, 'Undead') && small && this.free(p) !== undefined && this.winner === null) out.push({ e: 'style', p }, ...DO.token(this, p, 1));
     return this.is(p, 'Puppy') && small && this.winner === null ? [...out, ...this.join(p, 'def')] : out;
   }
   // A small one comes from the deck by itself, once a turn: the weakest, or the strongest.
@@ -989,7 +987,7 @@ const WHEN = {
   Tech: (d) => top(d.aims({ kind: 'sign' }), (z) => 1e4 * (d.me.field[z].parts?.length ?? 0) + d.atk(d.player, d.me.field[z])),
   Sports: (d, s) => { const o = d.aims({ kind: 'sign' }).map((z) => ({ z, up: d.info(d.me.deck[d.bench(d.me.field[z], 1)]).atk - d.atk(s.p, d.me.field[z]) + d.bonus(d.me) })).sort((a, b) => b.up - a.up)[0]; return o.up > 0 ? o.z : null; },
   Myth: (d, s) => d.ruins(s.p).length > 1 || s.own.length < 2,
-  Undead: (d, s) => s.own.length < 3 && !d.me.hand.some((c) => d.canSummon(c) && !d.cost(c)),
+  Undead: (d) => !d.stood(d.player) && d.recipe(d.me.extra[0] ?? { slug: STYLES.Undead.ace }).missing.length > 0,
   Garden: (d, s) => !s.own.some((x) => x.m.leaf) || s.own.length < 3,
   Dino: (d, s) => { const o = s.own.at(-1); return o && d.canAttack(o.z) && (!s.seen.length || s.seen.some((m) => m.hidden || d.power(s.q, m) < d.strike(s.p, o.m))) ? o.z : null; },
   Shadow: () => true,
@@ -1190,7 +1188,7 @@ function lure(d, c, wall) {
   if (d.is(d.player, 'Dragon') && d.me.hand.some((x) => x.slug && d.bonded(c.slug, x.slug))) return 1500; // the rider first: his dragon waits in the hand
   const f = EFFECTS[c.slug]; if (!f || (f.deed === 'surge' && !d.me.summoned)) return 0; const p = d.player, q = 1 - p, open = d.foe.field.filter((m) => m && !m.hidden), now = f.when === 'come' || f.when === 'flip', beaten = d.info(c).atk + d.bonus(d.me) < wall;
   const v = { draw: () => 700 * Math.min(2, f.n), burn: () => f.n, heal: () => f.n * 0.5, kill: () => (!now || d.top(q, f.n) >= 0 ? 1500 : 0), return: () => (open.length ? 1000 : 0), tire: () => (open.length ? 600 : 0), weaken: () => (open.length ? f.n : 0), row: () => (d.behind(q).length ? 800 : 0),
-    drop: () => (d.foe.hand.length ? 700 : 0), token: () => 500 * f.n, raise: () => (!now || d.me.grave.some((x) => x.type === 'monster' && !d.tier(x)) ? 1200 : 0), call: () => 1200, grow: () => f.n, hard: () => (beaten ? 1500 : 500), surge: () => 2 * f.n, tick: () => 600 * f.n, peal: () => 800, face: () => (open.length ? 1000 : 300), gear: () => 2 * d.n(p), unused: () => 1000, recall: () => (d.me.count > 1 ? 1000 : 0), aura: () => f.n * 2 * d.me.field.filter(Boolean).length, lord: () => f.n * 4 }[f.deed]?.() ?? 500;
+    drop: () => (d.foe.hand.length ? 700 : 0), token: () => 500 * f.n, raise: () => (!now || d.me.grave.some((x) => x.type === 'monster' && !d.tier(x)) ? 1200 : 0), call: () => 1200, pupil: () => 1200, grow: () => f.n, hard: () => (beaten ? 1500 : 500), surge: () => 2 * f.n, tick: () => 600 * f.n, peal: () => 800, face: () => (open.length ? 1000 : 300), gear: () => 2 * d.n(p), unused: () => 1000, recall: () => (d.me.count > 1 ? 1000 : 0), aura: () => f.n * 2 * d.me.field.filter(Boolean).length, lord: () => f.n * 4 }[f.deed]?.() ?? 500;
   return v * LURE[f.when];
 }
 // Where one that bars its opposite should stand: across from the strongest that can be barred, best beside its own.
@@ -1276,7 +1274,7 @@ export function think(d, tricks = TRICKS.length) { // tricks: how many of them i
     if (c) {
       const i = d.info(c), n = d.cost(c), arrives = i.atk + d.bonus(me) + d.lift(p, null, d.free(p) ?? 0), weak = arrives < wall;
       const f = EFFECTS[c.slug], shows = f?.when === 'come' && (n || f.deed !== 'draw' || me.life > 3000) // its effect does something: then it stays open
-        && { kill: () => d.top(q, f.n) >= 0, row: () => d.behind(q).length > 0, return: () => open.length > 0, tire: () => open.length > 0, weaken: () => open.length > 0, raise: () => me.grave.some((x) => x.type === 'monster' && !d.tier(x)), drop: () => foe.hand.length > 0, token: () => own.length < 4, past: () => d.canBattle() && !me.hushed && seen.length > 0 }[f.deed]?.() !== false;
+        && { kill: () => d.top(q, f.n) >= 0, row: () => d.behind(q).length > 0, return: () => open.length > 0, tire: () => open.length > 0, weaken: () => open.length > 0, raise: () => me.grave.some((x) => x.type === 'monster' && !d.tier(x)), drop: () => foe.hand.length > 0, token: () => own.length < 4, pupil: () => own.length < 5, past: () => d.canBattle() && !me.hushed && seen.length > 0 }[f.deed]?.() !== false;
       const airy = !n && d.on(p) && f?.when !== 'flip' && (way === 'Puppy' || (way === 'Hero' && knows('make') && [...me.hand, ...lies].some((x) => x.kind === 'make'))); // open it calls a friend, or changes
       const hide = !d.openly(c) ? true : airy ? false : shows ? holds && !n : holds ? stand < 2 || weak || !seen.length : (way === 'Shadow' && !n) || EFFECTS[c.slug]?.when === 'flip' ? true : weak && (i.defense >= 1200 || arrives < threat);
       // set only where that leaves it better off than standing open and striking what it can
@@ -1329,6 +1327,6 @@ function rest(d) {
     if (k === 'equip') { const z = top(own.filter((x) => d.aims(c).includes(x) && me.field[x].pos === 'atk'), (x) => d.atk(p, me.field[x])); if (z !== null) return () => d.play(c.id, z); continue; }
     const l = d.marks(c); return () => d.play(c.id, undefined, l ? top(l, (z) => (k === 'bolt' ? (z === 5 ? 1 : 2) : dear(d, q, foe.field[z]))) : undefined);
   }
-  const mark = trails(d) && ['Puppy', 'Undead'].includes(me.style) && own.length && me.hand.find((c) => c.kind === 'sign' && d.canPlay(c)); if (mark) return () => d.play(mark.id);
+  const mark = trails(d) && ['Puppy'].includes(me.style) && own.length && me.hand.find((c) => c.kind === 'sign' && d.canPlay(c)); if (mark) return () => d.play(mark.id);
   const set = me.hand.find((c) => d.canSet(c)); return set ? () => d.set(set.id) : null;
 }
