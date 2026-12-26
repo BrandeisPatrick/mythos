@@ -190,7 +190,51 @@ def leafy(t):
 m.add(pg.paint('#ffffff').use('cloth').brush(leafy), 'page')
 
 m.budget = 60000
-effects(m, hit=(0, -6.0, 1.0), ward=(0, -1.2, 0), W=1., H=2., big=1.15, ribs=6, clods=5, pit=(1.9, 1.5), wisps=2, windows=1)
+effects(m, hit=(0, -6.0, 1.0), ward=(0, -1.2, 0), W=1., H=2., big=1.15, ribs=0, clods=5, pit=(1.9, 1.5), wisps=2, windows=1)
+
+
+def script(n=8, y0=-.75, y1=-5.2):
+    """fx_word0..: the lines of his book run over the floor, a word after the other in three rows."""
+    rnd = np.random.default_rng(5)
+    st = (y1 - y0) / n
+    for i in range(n):
+        y = y0 + st * i
+        g = None
+        for j, x in enumerate((-.26, 0, .26)):
+            a, b = y + st * (.02 + .16 * rnd.random()), y + st * (1.42 - .22 * rnd.random())
+            q = np.array([[x, a, 0], [x, (a + b) / 2, 0], [x, b, 0]])
+            w = A(.6, 1, .6)[:, None] * [1, 0, 0]
+            d = sheet([q + w * v + [0, 0, z] for v, z in ((-.14, .020), (-.075, .024), (.075, .024), (.14, .020))], [TEAL, TEAL3, TEAL3, TEAL], [0, 1, 1, 0], False)
+            g = d if g is None else g + d
+        fx_bone(m, f'fx_word{i}', (0, y, .02), (0, -1, 0))
+        m.add(g, f'fx_word{i}')
+
+
+LW, LH = 2.0, 2.45                                                          # one of the two great leaves: along the line of fire, and how high it stands
+
+
+def great_leaf(q):
+    """A leaf of his book as large as a door; modelled standing, its lower edge on the floor beside the enemy. Written on both sides."""
+    y, z = np.linspace(-1, 1, 5), np.linspace(0, 1, 9)
+    x = lambda z: q * (.20 + .16 * np.sin(z / LH * pi) + .05 * z)
+    row = lambda zz, ys, off: np.stack([x(np.full(len(ys), zz)) + off, -6.1 + ys * LW / 2, np.full(len(ys), zz)], 1)
+    g = sheet([row(k * LH + .03, y, 0) for k in z], ['#9c8f7c', '#b9ad96', *['#cbbfa8'] * 7], [1] * 9, False)
+    for off in (.012, -.012):
+        for zz in (.10, LH - .08):                                          # the frame
+            g = g + sheet([row(zz + e, np.linspace(-.92, .92, 3), off) for e in (-.022, .022)], [INK2] * 2, [1, 1], False)
+        for yy in (-.90, .90):
+            g = g + sheet([np.stack([x(k * LH) + off, np.full(7, -6.1 + (yy + e) * LW / 2), k * LH], 1) for k in (np.linspace(.04, .967, 7),) for e in (-.016, .016)], [INK2] * 2, [1, 1], False)
+        for i in range(8):
+            zz = .34 + i * .245
+            for a, b in ((-.74, -.30 + .18 * math.sin(i * 2.3)), (-.16 + .18 * math.sin(i * 2.3), .72 - .2 * (i % 3 == 2))):
+                g = g + sheet([row(zz + e, np.array([a, b]), off) for e in (-.038, .038)], [INK3 if i % 4 else TEAL] * 2, [1, 1], False)
+    n = 'fx_leaf' + ('L' if q > 0 else 'R')
+    fx_bone(m, n, (q * .20, -6.1, .03))
+    m.add(g, n)
+
+
+script()
+great_leaf(1); great_leaf(-1)
 
 # ---------------------------------------------------------------- moves
 OPEN, SHUT = 34., 91.
@@ -228,15 +272,33 @@ m.stance(READY)
 L = 96
 m.play('idle', L, {0: READY, 48: pose(head=(4, 0, -9), lean=2), L: READY}, m.blink({}, 26, 78), book(dict(l={48: OPEN - 2.5}, r={48: OPEN - 2.5}), L), loop=True, step=3)
 H = 35
-K = eyes_({}, (0, 1), (16, .5), (H - 3, .5), (H + 2, 1.3), (H + 14, 1.1), (81, 1))
-ribs_up(m, K, H, 14)
-crumbs(m, K, H - 2, (0, -6.0, .1), 1., .8)
-whisper(m, K, H - 12, (0, -.3, .4), .9, 26)
-ring_(m, K, H - 9, (0, -.2, 0), 1.2, 15)
-A1 = pose((-.60, -.32, 1.40), (-.1, -.3, .95), (.9, .2, .1), head=(4, 0, -20), turn=-16)
-A2 = pose((.06, -.72, 1.55), (.1, -.5, .85), (.2, -.9, .2), lean=5, head=(2, 0, 10), turn=16)
-A3 = pose((.10, -.76, 1.52), (.1, -.5, .85), (.2, -.9, .2), lean=6, head=(6, -5, 8), turn=16)
-m.play('attack', 81, {13: A1, 23: A1, H - 1: A2, H + 3: A3, H + 18: A3, 68: pose(), 81: READY}, K, book(dict(page={23: 1, H: 0, H + 20: 0, 72: 1}, l={20: OPEN, H: OPEN - 8, H + 6: OPEN, 60: OPEN}), 81), hit=H)
+
+
+def spread(r, l, lean=0, go=(0, 0), head=(0, 0, 0), turn=0):
+    """Both arms do what the two covers behind him do."""
+    p = pose(right=(-r[0], r[1], r[2]), ralong=(-.75, -.25, .55), rpalm=(.2, -.95, .1), lean=lean, go=go, head=head, turn=turn)
+    m.hold(p, 1, A(l[0], l[1], l[2]) + A(go[0], go[1], 0), unit(A(.75, -.25, .55)), unit(A(-.2, -.95, .1)), (.95, .2, -.7))
+    return p
+
+
+# He throws the book wide open, its lines run out over the floor, two leaves of it rise on either side of the enemy; then he claps it shut, and they clap shut with it.
+K = eyes_({}, (0, 1), (10, .6), (H - 5, .6), (H, 1.5), (H + 12, 1.1), (81, 1))
+for i in range(8):
+    t = 8 + int(i * 1.7)
+    show(m, K, f'fx_word{i}', (t, (.5, .1, 1)), (t + 3, 1.), (H - 3 + i // 2, 1.), (H + 3 + i // 2, (.02, 1, 1)))
+for q, n in ((1, 'L'), (-1, 'R')):
+    FLAT = turned((0, 1, 0), q * 94)
+    show(m, K, 'fx_leaf' + n, (18, (1, .03, 1), (0, 0, 0), FLAT), (25, 1., (0, 0, .02), FLAT), (28, 1., (0, 0, .02), turned((0, 1, 0), q * 80)), (32, 1., (0, 0, 0), turned((0, 1, 0), q * 42)), (H, 1., (0, 0, 0), turned((0, 1, 0), -q * 6)),
+         (H + 3, 1., (0, 0, 0), turned((0, 1, 0), q * 5)), (H + 6, 1., (0, 0, 0), turned((0, 1, 0), -q * 3)), (H + 10, 1., (0, 0, 0), turned((0, 1, 0), q * 6)), (H + 19, 1., (0, 0, .02), FLAT), (H + 25, (1, .03, 1), (0, 0, -.03), FLAT))
+BACK_ = spread((.62, -.10, 1.62), (.62, -.10, 1.62), lean=-12, go=(0, .02), head=(-8, 0, 0))
+WIDE = spread((.70, -.12, 1.50), (.70, -.12, 1.50), lean=-9, go=(0, -.02), head=(-2, 0, 0))
+GATH = spread((.66, .02, 1.60), (.66, .02, 1.60), lean=-14, go=(0, .05), head=(-4, 0, 0))
+CLAP = pose((-.10, -.34, 1.40), (.35, -.2, .9), (.6, .8, 0), (.10, -.34, 1.44), lean=12, head=(12, 0, 0), go=(0, .05))
+m.play('attack', 81, {9: BACK_, 20: WIDE, 29: GATH, H: CLAP, H + 5: CLAP, H + 13: pose((-.13, -.27, 1.28), (.55, -.1, .85), (.2, .95, 0), (.13, -.27, 1.36), lean=4, head=(8, 0, 0), go=(0, .06)), H + 28: pose(), 81: READY}, K,
+       book(dict(l={9: -14, 20: -4, 29: -18, H - 3: 30, H: SHUT, H + 3: SHUT - 7, H + 7: SHUT, H + 15: SHUT, H + 29: OPEN - 4, H + 37: OPEN},
+                 r={9: -14, 20: -4, 29: -18, H - 3: 26, H: SHUT, H + 3: SHUT - 7, H + 7: SHUT, H + 13: SHUT, H + 27: OPEN - 4, H + 35: OPEN},
+                 page={9: 1, 14: .35, 19: .9, 24: .2, 29: .75, H: .5, H + 20: .5, H + 34: 1}), 81),
+       root={0: (0, 0, 0), 9: (0, .06, 0), 29: (0, .12, 0), H: (0, -.10, .0), H + 4: (0, -.16, .20), H + 9: (0, -.12, 0), H + 12: (0, -.12, .04), H + 15: (0, -.12, 0), H + 34: (0, 0, 0), 81: (0, 0, 0)}, step=1, hit=H)
 K = eyes_({}, (0, 1), (10, .4), (50, .4), (60, 1))
 IN = lambda y=0.: pose((-.13, -.27, 1.28), (.55, -.1, .85), (.2, .95, 0), (.13, -.27, 1.36), lean=4, head=(10, 0, 0), go=(0, .06 + y))
 SHK = {10: OPEN, 15: SHUT, 28: SHUT, 31: SHUT - 7, 36: SHUT, 47: SHUT, 58: OPEN}
