@@ -14,8 +14,8 @@
   "lore": "Every night it takes the sun home, and every morning it brings it back cleaner. It has asked twice for a cart.",
   "model": "khepsol.glb",
   "art": "khepsol_art.png",
-  "tris": 33508,
-  "bones": 34,
+  "tris": 33188,
+  "bones": 33,
   "size": [
     3.5,
     1.84,

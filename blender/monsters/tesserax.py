@@ -89,15 +89,31 @@ for i in range(9):
         m.ink(f'tile{i}', 'front', twice, at=(x - 1, z + 1))
         m.ink(f'tile{i}', 'back', twice, at=(x + 1, z + 1))
 
-# ---- effects: the picture flies on as one great square of light cubes
+# ---- effects: the nine tiles once more, for the throw
 COL = ('#b06cff', '#dcc0ff', '#ffffff', CYAN)
-m.bone('fx_pic', (0, -1.5, .95), (0, -1.5, 1.3), 'root')
-n9 = [(x * .15, -1.5, .95 + z * .15, .13) for x in range(-3, 4) for z in range(-3, 4) if max(abs(x), abs(z)) == 3 and not (x == 2 and z == 3) or max(abs(x), abs(z)) <= 1]
-m.cubes_fx('fx_pic', n9, colours=COL)
-m.cubes_fx('fx_pic', [(x * .3, -1.5 + .25 + .12 * k, .95 + z * .3, .10 - .02 * k) for x in (-1, 0, 1) for z in (-1, 0, 1) for k in range(3)], colours=COL, seed=2)
+MID, HOME = np.array(c(0, Y, T0 + 3)), [np.array(c((i % 3 - 1) * 3, Y, T0 + (2 - i // 3) * 3)) for i in range(9)]
+
+
+def tile_fx(i):
+    a = .145; F = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]; v, f, col = [], [], []; main = rgb('#e8dcff' if i == 4 else '#9a50f0' if i % 2 else '#2c86cc')
+
+    def sheet(P, colour):
+        n = len(v); v.extend(P); f.append((n, n + 1, n + 2, n + 3)); col.extend([(*np.clip(colour, 0, 1), 1.)] * 4)
+    B = [np.array((x, y, z)) for z in (-a, a) for x, y in ((-a, -.05), (a, -.05), (a, .05), (-a, .05))]
+    for q, k in enumerate(F): sheet([B[j] for j in k], main * (.6, 1.25, 1., .8, .85, .8)[q])
+    for r, row in enumerate(GLYPH[i] or ['......', '..ww..', '.wwww.', '.wwww.', '..ww..', '......']):
+        for u, l in enumerate(row):
+            if l == 'w':
+                w = a / 3; x, z = -a + (u + .5) * w, a - (r + .5) * w; h = w * .5; e = rgb('#ffffff' if i != 4 else '#ffb35a')
+                sheet([np.array(q) for q in ((x - h, -.056, z - h), (x + h, -.056, z - h), (x + h, -.056, z + h), (x - h, -.056, z + h))], e)
+                sheet([np.array(q) for q in ((-x + h, .056, z - h), (-x - h, .056, z - h), (-x - h, .056, z + h), (-x + h, .056, z + h))], e)
+    return Geo(np.array(v) + HOME[i], f, np.array(col), mat='fx', sharp=1)
+
+
+for i in range(9):
+    m.bone(f'fx_tile{i}', HOME[i], HOME[i] + (0, 0, .3), 'root'); m.add(tile_fx(i), f'fx_tile{i}')
 m.bone('fx_hit', (0, -6.3, 1.1), (0, -6.3, 1.5), 'root')
-m.fx_crumbs('fx_hit', (0, -6.3, 1.1), 1.0, 34, (.07, .17), colours=COL)
-m.fx_ring('fx_hit', (0, -6.3, 1.1), 1.25, 26, .13, tilt=(90, 0, 0), colours=COL)
+m.fx_crumbs('fx_hit', (0, -6.3, 1.1), 1.0, 30, (.07, .17), colours=COL)
 m.bone('fx_guard', (0, 0, .06), (0, 0, .4), 'root')
 m.fx_ring('fx_guard', (0, 0, .08), 1.6, 34, .13, colours=COL)
 
@@ -111,13 +127,50 @@ for i in range(9):
 A = lambda y=0, z=0, rx=0, chest=(0, 0, 0), head=(0, 0, 0), l=(0, 0, 0), hl=(0, 0, 0), r=(0, 0, 0), st=(0, 0, 0): {
     'hips': dict(loc=(0, y, z), rot=(rx, 0, 0)), 'chest': chest, 'head': head, 'arm.L': l, 'hand.L': hl, 'arm.R': r, 'staff': st}
 m.clip('idle', 90, keys({45: A(0, .05, 0, (1, 0, 0), (-1, 0, 0), (-3, 0, 0), (0, 0, 0), (0, 0, 0))}, drift), wave=sway(3), loop=True)
+
+RIM = [0, 1, 2, 5, 8, 7, 6, 3]                                                   # the eight places round the middle, clockwise
+BIG, STEP, WALL = 1.5, -.5, np.array((0, -6.1, 1.35))
+sm = lambda f, a, b: float(smoothstep(f, a, b))
+
+
+def tiles():
+    """The nine leave the ring round him and lie down in rows of three, two places wrong; two hard steps and the picture is whole; row after row it flies, closes on him from both sides like a wall, and comes back."""
+    out = {f: {} for f in range(71)}
+    for i in range(9):
+        o = m.hover[f'tile{i}']; row = i // 3; go = 28 + row; back = 57 + (i % 3) + row; side = i % 3 - 1
+        for f in range(71):
+            if f < go or f >= back:                                              # his own tiles
+                k = sm(f, 1 + row * 3, 7 + row * 3 + i % 3) if f < go else 1 - sm(f, back + 1, 70)
+                at = HOME[i]
+                if i != 4 and f < go:
+                    n = 2 - sm(f, 16, 18) - sm(f, 20, 22); q = RIM.index(i) + n; a, b = HOME[RIM[int(math.floor(q)) % 8]], HOME[RIM[int(math.ceil(q)) % 8]]; at = a + (b - a) * (q - math.floor(q))
+                g = 1 + (BIG - 1) * sm(f, 20, 25) if f < go else 1.
+                at = MID + (at - MID) * g + (0, STEP * .0, 0); d = (at - HOME[i]) * k - o * k
+                out[f][f'tile{i}'] = dict(loc=tuple(d), scale=1 + (g - 1) * k)
+            else:
+                out[f][f'tile{i}'] = dict(loc=tuple(-o), scale=.004)
+            w0 = MID + (HOME[i] - MID) * BIG + (0, STEP * .8, 0); shut = WALL + (HOME[i] - MID) * BIG; open_ = shut + (side * .85, (.35 if row == 1 else -.15), (1 - row) * .25)
+            if f < go or f >= back: q = dict(loc=(0, 0, 0), scale=.001)
+            else:
+                if f <= 37: u = (f - go) / (37 - go); at = w0 + (open_ - w0) * u; r = (0, 0, 0) if u <= 0 or u >= 1 else (360 * u, 0, 0); g = BIG
+                elif f <= 42: u = (0, .45, 1.10, 1.02, 1., 1.)[f - 37]; at = open_ + (shut - open_) * u; r = (0, 0, 0); g = BIG
+                else: u = sm(f, 42, back) * .5 + .5 * (f - 42) / (back - 42); at = shut + (HOME[i] - shut) * u + (side * .5 * 4 * u * (1 - u), 0, (1.0 + .3 * (1 - row)) * 4 * u * (1 - u)); r = (-360 * u, 0, 0); g = BIG + (1 - BIG) * u
+                q = dict(loc=tuple(at - HOME[i]), rot=r, scale=g)
+            out[f][f'fx_tile{i}'] = q
+    return out
+
+
 m.clip('attack', 70, keys({
-    12: A(.12, .10, -5, (-6, 0, -8), (4, 0, 6), (-46, 0, 12), (-10, 0, 0), (-22, 0, 0), (16, 0, 0)),
-    22: A(.18, .14, -6, (-8, 0, -10), (5, 0, 8), (-56, 0, 14), (-14, 0, 0), (-26, 0, 0), (20, 0, 0)),
-    30: A(-.35, .06, 9, (12, 0, 10), (-8, 0, -8), (-2, 0, -18), (10, 0, 0), (-10, 0, 0), (-14, 0, 0)),
-    42: A(-.35, .05, 8, (11, 0, 9), (-8, 0, -8), (-3, 0, -17), (9, 0, 0), (-10, 0, 0), (-13, 0, 0)),
-    56: A(0, .04)}, m.click(26, 40, lag=.8, pre=2), {31: {'fx_pic': dict(loc=(0, 0, 0))}, 32: {'fx_pic': dict(loc=(0, -.6, 0))}, 39: {'fx_pic': dict(loc=(0, -4.4, .1))}, 41: {'fx_pic': dict(loc=(0, -4.8, .12))}}), wave=sway(6),
-    fx=[dict(bone='fx_pic', start=29, peak=32, hold=39, end=41), dict(bone='fx_hit', start=38, peak=44, hold=48, end=57)], hit=39)
+    8: A(.05, .06, -3, (-3, 0, -5), (2, 0, 4), (-30, 0, 8), (-6, 0, 0), (-14, 0, 0), (10, 0, 0)),
+    15: A(.10, .10, -5, (-6, 0, -8), (4, 0, 6), (-46, 0, 12), (-10, 0, 0), (-22, 0, 0), (16, 0, 0)),
+    17: A(.10, .10, -5, (-6, 0, -3), (4, 0, 2), (-46, 0, 2), (-4, 0, 0), (-22, 0, 0), (16, 0, 0)), 21: A(.10, .10, -5, (-6, 0, -9), (4, 0, 7), (-46, 0, 16), (-12, 0, 0), (-22, 0, 0), (16, 0, 0)),
+    25: A(.26, .10, -11, (-13, 0, -14), (9, 0, 11), (-34, 0, 20), (-26, 0, 0), (-30, 0, 0), (22, 0, 0)),
+    29: A(-.52, .02, 13, (16, 0, 13), (-13, 0, -10), (-8, 0, -20), (14, 0, 0), (-6, 0, 0), (-18, 0, 0)),
+    34: A(-.55, .02, 12, (15, 0, 11), (-12, 0, -9), (-12, 0, -18), (12, 0, 0), (-8, 0, 0), (-16, 0, 0)),
+    39: A(-.58, .0, 14, (18, 0, 4), (-14, 0, -3), (-20, 0, -4), (22, 0, 0), (-18, 0, 0), (-12, 0, 0)),
+    47: A(-.30, .05, 4, (4, 0, 0), (-4, 0, 0), (-24, 0, 4), (0, 0, 0), (-12, 0, 0), (0, 0, 0)),
+    57: A(.06, .06, -4, (-5, 0, -4), (3, 0, 3), (-30, 0, 8), (-10, 0, 0), (-14, 0, 0), (8, 0, 0))}, tiles()), wave=sway(6),
+    fx=[dict(bone='fx_hit', start=38, peak=44, hold=48, end=57)], hit=39)
 body = [n for n in m.chunks if n != 'loose']
 m.clip('defend', 64, keys({6: A(.08, 0, -3, (4, 0, 0)), 11: A(), 42: A()}, m.burst(8, 29, 37, body, out=.6, up=.42, stagger=8, centre=(0, 0, .5), most=.75)),
     wave=sway(3), fx=[dict(bone='fx_guard', start=6, peak=12, hold=37, end=45)], guard=(9, 39))

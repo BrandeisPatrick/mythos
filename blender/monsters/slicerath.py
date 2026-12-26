@@ -160,17 +160,20 @@ m.ik('foot.L', ('leg1.L', 'leg2.L', 'foot.L'))
 m.ik('foot.R', ('leg1.R', 'leg2.R', 'foot.R'))
 wag = [dict(bones=tail, axis='z', amp=7, cycles=1, lag=.13)]
 m.clip('idle', 80, {24: {'jaw': (5, 0, 0)}, 40: {'hips': dict(loc=(0, .02, -.04), rot=(1, 0, 0)), 'skull': (-3, 0, -4), 'jaw': (0, 0, 0)}, 60: {'jaw': (5, 0, 0)}}, wave=wag, loop=True)
-m.clip('attack', 62, {
-    12: {'hips': dict(loc=(0, .38, -.26), rot=(-6, 0, 0)), 'skull': (-10, 0, 0), 'jaw': (10, 0, 0), 'tail1': (-14, 0, 0)},
+grip_ = lambda y, z, side, tip: {'hips': dict(loc=(side * -.005, y, z), rot=(13, 0, 6 + side * .22)), 'skull': (2, tip, -6 + side), 'jaw': (-24, 0, 0), 'tail1': (4, 0, -side * .7), 'tail2': (0, 0, -side * .5)}
+# It crouches at once, leaps, bites, and shakes what it has between its teeth three times to and fro before it lets go.
+m.clip('attack', 66, {
+    8: {'hips': dict(loc=(0, .40, -.30), rot=(-6, 0, 0)), 'skull': (-12, 0, 0), 'jaw': (6, 0, 0), 'tail1': (-16, 0, 0)},
+    13: {'hips': dict(loc=(0, .44, -.32), rot=(-8, 0, 0)), 'skull': (-14, 0, 0), 'jaw': (14, 0, 0), 'tail1': (-18, 0, 0)},
     18: {'hips': dict(loc=(0, -.7, .22), rot=(4, 0, 4)), 'skull': (-30, 0, -4), 'jaw': (34, 0, 0), 'tail1': (16, 0, 0)},
     22: {'hips': dict(loc=(0, -1.55, -.08), rot=(14, 0, 6)), 'skull': (-4, 0, -6), 'jaw': (26, 0, 0), 'tail1': (14, 0, 0)},
     24: {'hips': dict(loc=(0, -1.65, -.16), rot=(14, 0, 6)), 'skull': (6, 0, -6), 'jaw': (-24, 0, 0), 'tail1': (4, 0, 0)},
-    29: {'hips': dict(loc=(0, -1.62, -.16), rot=(14, 0, 6)), 'skull': (4, 14, -18), 'jaw': (-24, 0, 0)},
-    34: {'hips': dict(loc=(0, -1.58, -.14), rot=(12, 0, 6)), 'skull': (2, -12, 8), 'jaw': (-24, 0, 0)},
-    48: {'hips': dict(loc=(0, -.6, .05), rot=(0, 0, 0)), 'skull': (-6, 0, 0), 'jaw': (4, 0, 0)},
+    28: grip_(-1.60, -.10, 30, 16), 33: grip_(-1.56, -.10, -30, -18), 38: grip_(-1.58, -.08, 26, 14), 42: grip_(-1.56, -.06, -16, -10),
+    45: {'hips': dict(loc=(0, -1.45, .02), rot=(2, 0, 2)), 'skull': (-22, 0, 0), 'jaw': (12, 0, 0), 'tail1': (-6, 0, 0)},
+    54: {'hips': dict(loc=(0, -.6, .05), rot=(0, 0, 0)), 'skull': (-6, 0, 0), 'jaw': (4, 0, 0)},
 }, fx=[dict(bone='fx_burst', start=22, peak=31, hold=32, end=41)], wave=[dict(bones=tail, axis='x', amp=8, cycles=2, lag=.13)], hit=24,
-    ik={'foot.L': {13: (0, 0, 0), 18: (0, -.8, .42), 22: (0, -1.6, 0), 40: (0, -1.6, 0), 47: (0, -.7, .24), 54: (0, 0, 0)},
-        'foot.R': {14: (0, 0, 0), 19: (0, -.8, .36), 24: (0, -1.5, 0), 36: (0, -1.5, 0), 43: (0, -.8, .24), 50: (0, 0, 0)}})
+    ik={'foot.L': {13: (0, 0, 0), 18: (0, -.8, .42), 22: (0, -1.6, 0), 45: (0, -1.6, 0), 51: (0, -.7, .24), 57: (0, 0, 0)},
+        'foot.R': {14: (0, 0, 0), 19: (0, -.8, .36), 24: (0, -1.5, 0), 41: (0, -1.5, 0), 48: (0, -.8, .24), 54: (0, 0, 0)}})
 low = lambda y: {'hips': dict(loc=(0, y, -.30), rot=(12, 0, 0)), 'skull': (20, 0, -6), 'jaw': (-25, 0, 0), 'tail1': (-20, 0, 0), 'tail2': (-14, 0, 0)}
 m.clip('defend', 56, {8: low(-.05), 20: low(.12), 40: low(0)}, fx=[dict(bone='fx_ward', start=5, peak=11, hold=40, end=48)], wave=wag, guard=(8, 42))
 flat = {'hips': dict(loc=(0, 0, -.62), rot=(-4, 0, 8)), 'skull': (-2, 0, -14), 'jaw': (-25, 0, 0), 'tail1': (-30, 0, 40), 'tail2': (0, 0, 40), 'tail3': (0, 0, 40)}

@@ -147,12 +147,13 @@ HIT = A(0, -5.8, 1.0)
 effects(m, hit=tuple(HIT), ward=(0, -1.0, 0), W=.9, H=1.7, big=.95, ribs=0, clods=0, pit=(1.35, 1.45), wisps=2, windows=1)
 DR = []
 rnd = np.random.default_rng(5)
-for i in range(9):                                                        # drops of cold light that fall on the rival out of nothing
+for i in range(9):                                                        # drops of cold light that shoot up round the rival, blunt end first
     b = 2 * pi * i / 9 + .3
     p = A(HIT[0] + (.25 + .45 * (i % 3) / 2) * sin(b), HIT[1] - (.25 + .45 * (i % 3) / 2) * cos(b), .05)
     n_ = fx_bone(m, f'fx_drop{i}', p)
     g = lathe([(0, 0), (.075, .06), (.085, .14), (.045, .32), (0, .62)], 9, 2, 180)
     g.col = np.column_stack([ramp([(0, TEAL3), (.3, TEAL2), (1, TEAL)], g.v[:, 2] / .62), np.interp(g.v[:, 2] / .62, [0, .3, 1], [.95, .9, .15])])
+    g.v[:, 2] = .62 - g.v[:, 2]; g.f = [f[::-1] for f in g.f]
     m.add(g.use('fx').move(*p), n_); DR.append(n_)
 fx_bone(m, 'fx_pool', (HIT[0], HIT[1], .02))
 m.add(sheet([np.column_stack([k * cos(a[::2]) * .95, k * sin(a[::2]) * .8, 0 * a[::2]]) + [HIT[0], HIT[1], .02] for k in (.02, .7, .86, .95, 1.15)], ['#04070c', '#071a20', TEAL2, TEAL, TEAL], [.95, .95, .95, .8, 0]), 'fx_pool')
@@ -183,15 +184,20 @@ m.stance(READY)
 L = 96
 m.play('idle', L, {0: READY, 48: pose(lean=2, head=(-2, 0, -7), at=(-.245, -.22, 1.142)), L: READY}, m.blink({}, 30, 80), twirl({}, L), loop=True, step=3)
 H = 33
-K = eyes_({}, (0, 1), (14, .45), (H - 3, .45), (H + 2, 1.4), (H + 14, 1.1), (75, 1))
+# At her funerals the rain falls upwards: she bows, dips the umbrella to the ground as if to scoop it up, and throws it over her shoulder. With it the drops shoot up out of the pool under him.
+K = eyes_({}, (0, 1), (12, .45), (H - 4, .45), (H + 1, 1.4), (H + 14, 1.1), (75, 1))
 for i, n_ in enumerate(DR):
-    t = H - 4 + (i * 5) % 16
-    show(m, K, n_, (t, (.6, .6, .6), (0, 0, 2.7)), (t + 1, 1., (0, 0, 2.4)), (t + 5, (1, 1, 1), (0, 0, .1)), (t + 7, (1.6, 1.6, .06), (0, 0, 0)), (t + 9, .02, (0, 0, 0)))
-show(m, K, 'fx_pool', (H - 9, .1), (H - 1, 1.), (H + 14, 1.05), (H + 22, .02))
-ring_(m, K, H + 1, (0, HIT[1], 0), 1.2, 16)
-TIP = unit(A(0, -1, .34))
-m.play('attack', 75, {11: pose(unit(A(0, .35, 1)), (-.24, -.24, 1.20), -3, (-5, 0, 0)), 19: pose(unit(A(0, .30, 1)), (-.24, -.24, 1.22), -3, (-5, 0, 0)), 26: pose(TIP, (-.12, -.50, 1.28), 5, (4, 0, 0), 8), H: pose(TIP, (-.10, -.56, 1.27), 6, (5, -5, 0), 8), H + 17: pose(TIP, (-.10, -.56, 1.27), 6, (5, -5, 0), 8), 64: pose(unit(A(0, .4, 1))), 75: READY}, K,
-       twirl({H: 0, H + 17: 360, 75: 360}, 75), hit=H)
+    t = H - 3 + (i * 5) % 9 + (i % 2) * 4
+    show(m, K, n_, (t, (1.5, 1.2, 1.5), (0, 0, -1.2)), (t + 2, (1.8, 2.0, 1.8), (0, 0, .25)), (t + 7, (1.7, 2.1, 1.7), (0, 0, 2.5)), (t + 10, (1.2, 1.5, 1.2), (0, 0, 3.4)), (t + 12, (.1, .3, .1), (0, 0, 3.8)))
+show(m, K, 'fx_pool', (H - 11, .1), (H - 3, 1.), (H + 8, 1.08), (H + 13, .9), (H + 20, .02))
+UPR_ = pose(unit(A(0, .25, 1)), (-.24, -.26, 1.20), -4, (-5, 0, 0))
+DIP = pose(unit(A(.04, -1, .55)), (-.14, -.46, 1.16), 5, (2, 0, 0), 5, go=(0, .02))
+DIP2 = pose(unit(A(.02, -1, -.02)), (-.10, -.56, .98), 18, (2, 0, 0), 10, go=(0, .0))
+FLY = pose(unit(A(.0, -.30, 1)), (-.16, -.44, 1.50), -4, (-10, 0, 0), 0, go=(0, -.05))
+OVER = pose(unit(A(.12, .80, .85)), (-.26, -.16, 1.40), -9, (-12, 0, 0), -6, go=(0, .03))
+SWNG = pose(unit(A(.06, .45, 1)), (-.24, -.24, 1.26), -2, (-6, 0, 0), 2)
+m.play('attack', 75, {8: UPR_, 17: DIP, H - 5: DIP2, H: FLY, H + 5: OVER, H + 11: SWNG, H + 18: pose(unit(A(.12, .92, 1)), (-.25, -.20, 1.20), -4, (-6, 0, 0), -2), H + 29: pose(lean=1, head=(2, 0, 0)), 75: READY}, K,
+       twirl({H - 3: 0, H + 9: 200, H + 22: 340, H + 32: 360, 75: 360}, 75), step=1, hit=H)
 K = eyes_({}, (0, 1), (13, .4), (45, .4), (60, 1))
 ring_(m, K, 28, (0, -1.3, 0), 1.2, 15)
 SH = lambda y=0.: pose(unit(A(.04, -1, .05)), (-.10, -.40 + y, 1.02), 3, (10, 0, 0), 4, .6)

@@ -199,7 +199,9 @@ disc = lathe([(0, .013), (RW * .5, .013), (RW * .985, .013), (RW * .985, -.013),
 m.add(dens(disc.brush(lambda t: rosewindow(t, t.x, t.y, RW)).rot(90, 0, 0).move(*WC_), 1.7), 'window')
 
 m.budget = 60000
-effects(m, hit=(0, -6.2, 1.2), ward=(0, -1.75, 0), W=1.15, H=2.6, big=1.45, ribs=7, clods=6, pit=(2.1, 2.3), wisps=2, windows=3)
+effects(m, hit=(0, -6.2, 1.2), ward=(0, -1.75, 0), W=1.15, H=2.6, big=1.45, ribs=0, clods=6, pit=(2.1, 2.3), wisps=2, windows=3)
+crack(m, 7, -1.55, -5.2, .24)
+cage(m, (0, -6.1, 0), 6, 1.2, 3.1, .16)
 
 # ---------------------------------------------------------------- moves
 
@@ -231,15 +233,29 @@ m.stance(READY)
 L = 100
 m.play('idle', L, {0: READY, 50: pose(at=(-.68, -.22, 1.928), lean=1.5, head=(2, 0, -6)), L: READY}, m.blink({}, 34, 82), staff({}, L), loop=True, step=3)
 H = 38
-K = eyes_({}, (0, 1), (16, .6), (H - 2, .6), (H + 2, 1.4), (H + 16, 1.2), (84, 1))
-ribs_up(m, K, H + 1, 15)
-crumbs(m, K, H - 2, (0, -6.2, .1), 1.2, 1.0)
-ring_(m, K, H - 9, (-.6, -.5, 0), .9, 15)
-whisper(m, K, H - 6, (-.6, -.5, .2), .9, 28)
-UPS = pose((-.58, -.42, 2.28), (-.04, .02, 1), lean=-3, turn=-4, head=(-4, 0, 0))
-DWN = pose((-.56, -.52, 1.93), (-.04, -.02, 1), lean=4, turn=4, head=(5, 0, 0))
-TRN = pose((-.56, -.52, 1.93), (-.04, -.02, 1), (.52, -.72, 2.05), (-.1, -.3, .95), (-.2, -.9, .3), 3, 6, head=(0, -4, 0))
-m.play('attack', 84, {13: UPS, 22: UPS, 28: DWN, H: TRN, H + 17: TRN, 71: pose((-.64, -.30, 1.94)), 84: READY}, K, staff({28: 0, H: 135, H + 17: 135, 76: 360, 84: 360}, 84), hit=H)
+
+
+def ram(at, along, lean=0, turn=0, go=0., head=(0, 0, 0), foot=0.):
+    """Both hands on the staff; her left foot goes out in front."""
+    p = pose(at, along, lean=lean, turn=turn, go=go, head=head)
+    m.place(p, 'leg.L', (.14, .02 + go - foot, an[2]), (.2, -1, 0), 8)
+    al = unit(A(*along))
+    m.hold(p, 1, A(*at) + A(0, go, 0) - al * .52, al, (-.5, .8, .1), (.95, -.1, -.6))
+    return p
+
+
+# She lifts the whole staff, swings its foot forward and rams it into the floor: from there the split runs to him. Then she twists it and pulls, and the hand of ribs closes and sinks.
+K = eyes_({}, (0, 1), (14, .6), (H - 10, .6), (H - 6, 1.4), (H + 14, 1.2), (84, 1))
+cracks(m, K, 29, H - 1, H + 12)
+caged(m, K, (H - 5, 0, -16), (H - 1, .80, -20), (H + 1, 1, 4), (H + 3, 1, 1), (H + 7, .98, 6), (H + 11, .92, 11), (H + 22, 0, 14))
+UPS = ram((-.34, -.42, 2.62), (.10, .10, 1), lean=-7, turn=-6, head=(-8, 0, 0))
+OVR = ram((-.26, -.40, 2.74), (.06, .62, .80), lean=-9, turn=-10, go=.10, head=(-2, 0, 0))
+DWN = ram((-.22, -.98, 1.66), (.03, .40, .92), lean=20, turn=8, go=-.25, head=(-6, 0, 0), foot=.30)
+SNK = ram((-.22, -.99, 1.60), (.03, .38, .92), lean=23, turn=9, go=-.27, head=(-6, 0, 0), foot=.30)
+PUL = ram((-.30, -.66, 1.66), (.05, .14, 1), lean=8, turn=-8, go=-.10, head=(4, 0, 0), foot=.30)
+OUT = ram((-.40, -.44, 1.98), (.0, .05, 1), lean=2, turn=-4, go=0, head=(2, 0, 0), foot=.08)
+m.play('attack', 84, {11: UPS, 20: OVR, 24: OVR, 29: DWN, 33: SNK, H: SNK, H + 6: PUL, H + 12: PUL, H + 24: OUT, H + 34: pose((-.62, -.28, 1.95)), 84: READY}, K,
+       staff({8: 0, 22: -60, 29: 0, H - 1: 0, H + 7: 90, H + 13: 90, 72: 360, 84: 360}, 84), step=1, hit=H)
 K = eyes_({}, (0, 1), (14, .5), (48, .5), (64, 1))
 window_(m, K, 14, 48, 30)
 GD = lambda y=0., b=0.: pose((-.16, -.60, 1.70), (.03, -.10, 1), (.02, -.52, 1.36), (.0, -.10, 1), (-.8, -.2, .1), 4 + b, 4, y, (8, 0, 0))
