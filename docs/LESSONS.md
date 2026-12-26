@@ -84,6 +84,8 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - Six cars that all arrive nose first are one attack → each hits with another part of itself: flank, rim, bonnet, needle, ring, light.
 - A second frame of stillness after the blow is the hardest to forgive → what struck goes on: the weight swings through, the spring snatches the bird home, the beak pecks twice.
 - One sees nothing of the part that does the work → open the body for it: the tower lifts its roof, and the bell is seen ringing.
+- An arc of light painted over a cut runs beside the blade → turn it with the blade, its lower end on the edge, and take it away when the blade has landed.
+- A thrust at the height of one's own hip goes over the head of a small enemy, as great ones are drawn larger → aim the point down to 1 m.
 
 - An effect that ends squashed or at a small size creeps home to its bone, seen, until the clip ends → a key with scale 0 on the frame after its last one (`gone()` in `blender/decks/garden.py`).
 - Something wide lying at the enemy is torn when the way is stretched → pieces under 1.6 m, or a long thin one made of three, each drawn open where the last one ends.

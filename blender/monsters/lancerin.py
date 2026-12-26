@@ -135,14 +135,14 @@ m.play('idle', 96, {0: READY, 48: ready(1)}, loop=True, step=3)
 K, HIT = {}, 29
 AIM = pose(m.fight(1, .40, 1.25, -44, 2, (0, .3)), (-.98, 1.15, 4.35), (.10, -1, .06), (.65, -1.55, .15))
 RUN = pose(m.fight(-1, .35, 1.15, -30, 14, (0, -1.6)), (-.98, -.70, 4.30), (.10, -1, .04), (.95, -1.0, .0))
-THRUST = pose(m.fight(-1, .86, 1.55, 48, 24, (0, -3.9)), (-.15, -6.25, 4.10), (.03, -1, .03), (1.35, .85, -.15))
-HOLD = pose(m.fight(-1, .82, 1.55, 48, 21, (0, -3.9)), (-.15, -6.12, 4.10), (.03, -1, .05), (1.35, .85, -.15))
+THRUST = pose(m.fight(-1, .90, 1.55, 48, 27, (0, -3.9)), (-.15, -6.15, 3.30), (.03, -1, -.26), (1.35, .85, -.15))
+DEEP = pose(m.fight(-1, .94, 1.6, 54, 29, (0, -4.2)), (-.12, -6.70, 3.15), (.03, -1, -.24), (1.45, 1.05, -.10))
+OUT = pose(m.fight(-1, .52, 1.35, 6, 6, (0, -3.1)), (-1.00, -2.65, 4.05), (.04, -1, .03), (.85, -1.35, .10))              # drawn out again with the whole back
 BACK = pose(m.fight(-1, .24, 1.0, 34, 6, (0, -1.7)), (-1.05, -2.3, 3.95), (-.25, -.85, .42), (1.1, -.4, -.5))
-tp = lambda y: tuple(A(0, y, 4.25) * U)
-show(K, 'fx_storm', (HIT - 5, (.3, .5, .3)), (HIT, (1, 1, 1)), (HIT + 8, (.9, 1.02, .9)), (HIT + 14, (.05, 1.02, .05)))
-show(K, 'fx_hit', (HIT, .3, tp(-12.2)), (HIT + 5, .8, tp(-12.4)), (HIT + 11, 1.05, tp(-12.6)), (HIT + 14, .7, tp(-12.6)))
-show(K, 'fx_hit1', (HIT + 3, .3, tp(-9.6)), (HIT + 8, .55, tp(-9.7)), (HIT + 13, .7, tp(-9.8)), (HIT + 16, .45, tp(-9.8)))
-m.play('attack', 68, {12: AIM, 21: RUN, HIT: THRUST, 40: HOLD, 54: BACK}, K, step=1, hit=HIT)
+tp = lambda y: tuple(A(0, y, 1.95) * U)
+show(K, 'fx_storm', (HIT - 5, (.3, .5, .3)), (HIT, (1, 1, 1)), (HIT + 4, (.9, 1.02, .9)), (HIT + 9, (.05, .8, .05)))
+show(K, 'fx_hit', (HIT, .3, tp(-12.2)), (HIT + 4, .65, tp(-12.6)), (HIT + 8, .8, tp(-13.0)), (HIT + 10, .5, tp(-13.0)))
+m.play('attack', 68, {12: AIM, 21: RUN, HIT: THRUST, HIT + 4: DEEP, HIT + 11: OUT, 54: BACK}, K, step=1, hit=HIT)
 
 # ---- defend: the heavy shoulder to the front, the lance across him like a bar
 K, GA, GB = {}, 12, 44

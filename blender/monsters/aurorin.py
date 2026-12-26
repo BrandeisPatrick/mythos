@@ -167,20 +167,20 @@ m.play('idle', 120, {0: READY, 60: ready(1)}, loop=True, step=3)
 # ---- attack: one step, the blade rises behind him in one calm curve, one cut through everything
 K, HIT = {}, 34
 UPP = sword(m.fight(1, .22, 1.1, -30, -8, (0, .1)), (-.85, .10, 8.05), (-.10, .72, .69), (.75, -1.45, .55), face=(0, -.7, .7))
-HOLD = sword(m.fight(1, .26, 1.1, -34, -10, (0, .15)), (-.90, .20, 8.10), (-.10, .80, .60), (.75, -1.45, .60), face=(0, -.6, .8))
-CUT = sword(m.fight(-1, .80, 1.45, 30, 30, (0, -2.4)), (.0, -4.65, 3.85), (.02, -.985, -.14), (1.45, .35, -.55), face=(0, -.1, -1))
-KEEP = sword(m.fight(-1, .76, 1.45, 30, 27, (0, -2.4)), (.0, -4.55, 3.80), (.02, -.985, -.17), (1.45, .35, -.55), face=(0, -.1, -1))
+HOLD = sword(m.fight(1, .34, 1.15, -46, -14, (0, .35)), (-1.0, .55, 8.15), (-.16, .93, .32), (.75, -1.45, .60), face=(0, -.6, .8))
+CUT = sword(m.fight(-1, .80, 1.45, 30, 30, (0, -2.4)), (.0, -4.75, 3.75), (.02, -.97, -.21), (1.45, .35, -.55), face=(0, -.1, -1))
+LAND = sword(m.fight(-1, .92, 1.5, 36, 36, (0, -3.1)), (.05, -5.35, 3.35), (.04, -.94, -.33), (1.45, .55, -.50), face=(0, -.1, -1))
+LIFT = sword(m.fight(-1, .50, 1.3, 26, 10, (0, -2.0)), (-.45, -3.55, 4.75), (-.10, -.80, .59), (1.45, -.35, -.70), face=(0, .1, -1))       # and off him again, point up
 BACK = sword(m.fight(-1, .22, 1.0, 32, 4, (0, -1.0)), (-1.4, -2.0, 4.1), (-.40, -.85, -.35), (1.5, -.7, -.9), face=(0, -.3, 1))
 for i, (r, w) in enumerate(((9.2, 1.7), (8.0, .8))):
     b = f'fx_arc{i}'; m.bone(b, (0, 0, 0), (0, 0, .2))
     g = crescent(r * U, -58, 58, w * U, ('#ffffff', '#dfe6ff', '#7f92dc') if i == 0 else ('#fff6e0', '#f0d9a0', '#d9b45a'), 40, .75)
     v = g.v.copy(); g.v = np.stack([0 * v[:, 0], -v[:, 1], v[:, 0]], 1); m.add(g.use('fx'), b, fx=True)
-ce = A(0, -2.0, 5.0) * U
-show(K, 'fx_arc0', (HIT - 3, .75, tuple(ce), (62, 0, 0)), (HIT, 1., tuple(ce), (22, 0, 0)), (HIT + 5, 1.05, tuple(ce), (6, 0, 0)), (HIT + 11, .85, tuple(ce), (0, 0, 0)))
-show(K, 'fx_arc1', (HIT - 2, .75, tuple(ce), (50, 0, 0)), (HIT + 1, 1., tuple(ce), (12, 0, 0)), (HIT + 6, 1.05, tuple(ce), (-2, 0, 0)), (HIT + 11, .8, tuple(ce), (-6, 0, 0)))
-e = lambda y: tuple(A(0, -y, 3.4) * U)
-show(K, 'fx_hit', (HIT, .25, e(10.6)), (HIT + 5, .85, e(11.0)), (HIT + 12, 1.25, e(11.6)), (HIT + 15, .8, e(11.8)))
-m.play('attack', 82, {15: UPP, 28: HOLD, HIT: CUT, 48: KEEP, 64: BACK}, K, step=1, hit=HIT)
+ce = A(0, -2.0, 5.0) * U                                                      # the light is the way the blade has come: its lower end stays on the edge, and it is gone when the blade has landed
+way = {HIT - 3: -153, HIT - 2: -101, HIT - 1: -64, HIT: -45, HIT + 1: -39, HIT + 2: -36, HIT + 3: -35}
+for b, sc, late in (('fx_arc0', 1., 0), ('fx_arc1', 1., 3)):
+    show(K, b, *[(f, (1, 1, 1) if f < HIT + 2 else (1, (.99, .97)[f - HIT - 2], (.99, .97)[f - HIT - 2]), tuple(ce), (a_ - late, 0, 0)) for f, a_ in way.items()])
+m.play('attack', 82, {17: UPP, 28: HOLD, HIT: CUT, HIT + 4: LAND, HIT + 15: LIFT, 66: BACK}, K, step=1, hit=HIT)
 
 # ---- defend: he sets the blade before him like a wall, the free hand flat on its back
 K, GA, GB = {}, 15, 52

@@ -34,7 +34,8 @@ const LEAVES = {
   papyrath: 1.23,
   skvaldur: 0.77,
   umbrelace: 0.97,
-  cinderin: 1.23,
+  cinderin: 1.17,
+  endurion: 1.07,
   drakhavn: 1.13,
   origamune: 0.93,
   chochinra: 0.93,
@@ -58,15 +59,15 @@ const LEAVES = {
 export const leaves = (card) => LEAVES[card.slug] ?? 0;
 // How a blow falls, and so how the beaten one goes down: down (pressed to the floor), up (thrown up), side (swept aside), hold (held, then let go). Everybody else pushes.
 const FORCE = {
-  down: 'malleor aurippos trileon amanitor catafalco crostaceus kurohane pinxel skyhook sarakappa meteorn clubossus burger ankylord strixaspis kondorath tesserax foliander salvard kernelith',
+  down: 'malleor aurippos trileon amanitor catafalco crostaceus kurohane pinxel skyhook sarakappa meteorn clubossus burger ankylord strixaspis kondorath tesserax foliander salvard quartermane aurorin kernelith',
   up: 'hardknock torteron tricerion skaldvegg umbrisse',
-  side: 'glacendra serrath stegorin shizuren voxalier driftara akridos kartouche rondivane velocyne cheeseburger',
+  side: 'glacendra serrath stegorin shizuren voxalier driftara akridos kartouche rondivane velocyne cheeseburger galerin',
   hold: 'bun gelbit gobrilith carcharion megalorn snaptome markadder regnath slicerath obsequia vargrim amphorax matronyx selkarth gantodile maestrigon',
 };
 const FORCES = Object.fromEntries(Object.entries(FORCE).flatMap(([k, l]) => l.split(' ').map((s) => [s, k])));
 export const force = (card) => FORCES[card.slug] ?? 'push';
 // Shooters whose own clip throws the body into the shot: the game does not lean them as well.
-const LEANS = new Set(['tesserax', 'origamune', 'macarella', 'cupalier', 'overtime']);
+const LEANS = new Set(['tesserax', 'origamune', 'macarella', 'cupalier', 'overtime', 'endurion', 'cinderin']);
 export const leans = (card) => LEANS.has(card.slug);
 // Light of a clip that does the work of the body, or says the same thing twice: it stays away while its owner strikes.
 export const mutes = (card) => ({ Racer: /^fx_arc\d?$/, Norse: /^fx_ring/, Undead: /^fx_ring2$/, Starship: /^fx_ring2$/, Tech: /^fx_(ring|wave|pulse)2$/ })[card.deck];

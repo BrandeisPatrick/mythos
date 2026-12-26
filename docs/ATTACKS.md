@@ -55,14 +55,6 @@ Done with the next build of these decks, as it needs new files: smoke of the Tro
 - **alcyrix** Lower climb, beak forward at 1.2 m on him, rings short; flies level and never lies on its belly.
 - **pavorion** The wheel tilted to the eye; seven to nine eyes, 2.5 times as large, leave the feathers one after another; the crest shakes.
 
-### Hero
-- **masquerin** Masks and blades 1.6 times as large and on the enemy at H; today they still hang before him at 0.90 to 1.20 s.
-- **galerin** The gust as one wide crescent from the fan; a second half turn of the body after the cut.
-- **cinderin** Fire arrow twice as large with a trail of flame; string arm snaps back, bow recoils, the cloak blows.
-- **murarin** The shield hits him flat at chest height (today above him) and he steps through.
-- **lancerin** Lance lower: through the chest instead of over the head; then pulls it out.
-- **aurorin** The arc lies on the way of the blade and is gone by H+4; the sword lands on him and is lifted again.
-
 ## Already right
 
 kickstar, trileon, krullor, clepsamir, rotorix, pinxel, tetranyx, papyrath, khepharon, verdorm, springald, cheddar, burger.
