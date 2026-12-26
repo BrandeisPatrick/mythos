@@ -175,7 +175,7 @@ def skin(t):
 m.add(sheet(WP, WU, .014).brush(skin), bones=['wing.L', 'tip.L'], power=6, mirror=True)
 
 # ---------------------------------------------------------------- effects
-for i in range(3):
+for i in range(2):
     fxbone(m, f'fx_wave{i}'); m.add(sandring(.55 + .12 * i, .42, .22 + .05 * i, 40, i).move(0, 0, .5), f'fx_wave{i}')
 fxbone(m, 'fx_sun'); m.add(sunring(.62, .14).move(0, 0, .5), 'fx_sun'); m.add(sunring(.90, .06, al=.7).move(0, 0, .5), 'fx_sun')
 for i in range(2):
@@ -188,15 +188,24 @@ legs = lambda a: {**both('ub', a, 0, 0), **both('uc', a, 0, 0)}
 m.stance({'body': dict(rot=(-TILT, 0, 0), loc=(0, .10, .84)), 'head': (10, 0, 0), **case(58, 42), **both('wing', 0, -8, -4)})
 m.clip('idle', 90, {0: {}, 45: {'body': dict(loc=(0, 0, .08), rot=(-3, 0, 3)), 'sun': (0, 0, 0), **legs(5), **case(3, 2)}, 90: {}}, wave=beat(6), loop=True)
 ATT, HIT = 62, 30
-BACK = {'body': dict(loc=(0, .55, .32), rot=(-16, 0, 0)), 'head': (-6, 0, 0), **legs(-12), **case(6, 4), 'sun': dict(scale=1.05)}
-RAM = {'body': dict(loc=(0, -2.05, -.10), rot=(24, 0, 0)), 'head': (6, 0, 0), **legs(26), **case(8, 6), **both('wing', 0, 0, -26), 'sun': dict(scale=1.18)}
-fx = {}; HP = A(0, -3.35, .95)
-show(fx, 'fx_sun', (HIT, .3, to(HP)), (HIT + 5, 1.3, to(HP)), (HIT + 12, 1.8, to(HP)), (HIT + 15, .03, to(HP)))
-for i in range(3):
-    show(fx, f'fx_wave{i}', (HIT + 1 + 2 * i, .5, to((0, -3.2, .02))), (HIT + 6 + 2 * i, 1.4, to((0, -3.2, .02))), (HIT + 14 + 2 * i, (1.9, 1.9, .5), to((0, -3.2, .02))), (HIT + 18 + 2 * i, (2.1, 2.1, .03), to((0, -3.2, .02))))
-for i in range(2):
-    show(fx, f'fx_grain{i}', (HIT, .3, to(HP)), (HIT + 6, 1.4, to(HP + A(0, .1, .25))), (HIT + 14, 1.9, to(HP + A(0, .1, -.1))), (HIT + 18, .05, to(HP - A(0, 0, .5))))
-m.clip('attack', ATT, merged({14: BACK, 19: BACK, HIT: RAM, HIT + 7: RAM, 49: {'body': dict(loc=(0, -.4, .20), rot=(-8, 0, 0))}}, fx), wave=beat(6, 18), hit=HIT)
+BY = lambda y, z, r, **k: {'body': dict(loc=(0, y, z), rot=(r, 0, 0)), **k}
+S_ = lambda a, s=1.0, y=0: dict(rot=(a, 0, 0), scale=s, loc=(0, y, 0))          # a is the rolling, see SPIN
+WG = lambda z: both('wing', 0, 0, z)
+# it turns the disc on its edge, winds it up, rolls it into him like a wheel, lets it grind there, and with one more push of the wings it goes on over him
+K = {0: {'sun': S_(0)}, 9: {**BY(.34, .18, -10), 'head': (-4, 0, 0), **legs(-8), **case(4, 2), 'sun': S_(-50, 1.03, .02)}, 16: {**BY(.62, .30, -17), 'head': (-6, 0, 0), **legs(-14), **case(8, 5), 'sun': S_(-90, 1.06, .05), **WG(8)}, 20: {**BY(.50, .26, -14), 'head': (-6, 0, 0), **legs(-12), **case(8, 5), 'sun': S_(-60, 1.08, .04), **WG(6)},
+     25: {**BY(-.80, .02, 10), 'head': (0, 0, 0), **legs(12), **case(8, 5), 'sun': S_(150, 1.12), **WG(-16)}, HIT: {**BY(-1.95, -.12, 23), 'head': (6, 0, 0), **legs(26), **case(9, 6), 'sun': S_(400, 1.18, .06), **WG(-28)}, 32: {**BY(-1.90, -.10, 19), 'head': (4, 0, 0), **legs(22), **case(9, 6), 'sun': S_(520, 1.20, .02), **WG(-22)},
+     35: {**BY(-2.02, -.12, 22), 'head': (6, 0, 0), **legs(26), **case(6, 4), 'sun': S_(690, 1.18, .05), **WG(-6)}, 40: {**BY(-2.42, -.14, 27), 'head': (8, 0, 0), **legs(32), **case(11, 7), 'sun': S_(940, 1.16, -.05), **WG(-32)}, 44: {**BY(-2.30, .02, 16), 'head': (4, 0, 0), **legs(18), **case(8, 5), 'sun': S_(1030, 1.10), **WG(-10)},
+     52: {**BY(-.95, .24, -10), 'head': (-2, 0, 0), **legs(-6), **case(4, 2), 'sun': S_(1075, 1.04), **WG(4)}, 58: {**BY(-.18, .08, -4), 'sun': S_(1080)}, ATT: {'sun': S_(1080)}}
+K = dense(K, ATT)
+EDGE = Vector(DN).rotation_difference(Vector((1, 0, 0)))                     # the disc on its edge
+up_ = pchip([0, 4, 15, 47, 58, ATT], [0, 0, 1, 1, 0, 0], np.arange(ATT + 1))
+for f in range(ATT + 1):
+    a = K[f]['sun']['rot'][0]; K[f]['sun']['rot'] = tuple(deg(Quaternion((1, 0, 0), math.radians(a)) @ Quaternion().slerp(EDGE, float(up_[f]))))
+fx = {}; HP = A(0, -3.15, .75)
+for i in range(2):                                                          # what it grinds off flies up behind the ball, twice
+    f0 = HIT + 6 * i; q = 1 - 2 * i
+    show(fx, f'fx_grain{i}', (f0, .3, to(HP)), (f0 + 4, 1.1, to(HP + A(.12 * q, .15, .55)), (40, 0, 0)), (f0 + 9, 1.6, to(HP + A(.2 * q, .45, .80)), (90, 0, 0)), (f0 + 16, .05, to(HP + A(.25 * q, .8, .05)), (140, 0, 0)))
+m.clip('attack', ATT, merged(K, fx), wave=beat(6, 18), hit=HIT)
 DEF, GA, GB = 62, 13, 46                                                    # it shuts its shell and holds the sun before it like a shield
 fold = lambda k=.04: both('wing', 0, 10, 60, scale=k)
 SHELL = {'body': dict(loc=(0, .06, -.62), rot=(10, 0, 0)), 'head': (8, 0, 0), **case(-58, -42), **fold(), **legs(-14), 'sun': dict(loc=(0, -.22, -.42), rot=(14, 0, 0), scale=1.25), **both('ua', 24, 0, 0)}

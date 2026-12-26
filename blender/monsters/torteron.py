@@ -212,8 +212,13 @@ rear = {'hips': dict(loc=(0, .22, .08), rot=(-8, 0, -6)), 'waist': (-8, 0, 0), '
         'arm1.L': (-58, 0, 10), 'arm1.R': (-52, 0, -10), 'arm2.L': (-20, 0, 0), 'arm2.R': (-20, 0, 0), **fly_(20, 6)}
 down = {'hips': dict(loc=(0, -.34, -.30), rot=(18, 0, 6)), 'waist': (12, 0, 0), 'chest': (16, 0, 6), 'neck1': (-6, 0, 0), 'neck2': (-8, 0, 0), 'neck3': (-8, 0, 0), 'head': (-16, 0, 0), 'jaw': (14, 0, 0), 'tail1': (-16, 0, 0), 'tail2': (-6, 0, 0),
         'arm1.L': (22, 0, -8), 'arm1.R': (26, 0, 8), 'arm2.L': (16, 0, 0), 'arm2.R': (20, 0, 0), **fly_(-26, -16)}
-m.clip('attack', 88, {18: rear, 24: rear, 29: down, 44: {**down, 'jaw': (4, 0, 0)}, 64: {'hips': dict(loc=(0, -.06, .02)), **fly_(4)}},
-       fx=[dict(bone='fx_wave1', start=28, peak=32, hold=36, end=46), dict(bone='fx_wave2', start=32, peak=36, hold=40, end=50), dict(bone='fx_wave3', start=36, peak=41, hold=45, end=56),
+half = {'hips': dict(loc=(0, -.12, -.10), rot=(7, 0, 0)), 'waist': (2, 0, 0), 'chest': (2, 0, 0), 'neck1': (-6, 0, 0), 'neck2': (-4, 0, 0), 'head': (2, 0, 0), 'jaw': (-16, 0, 0), 'tail1': (-4, 0, 0),
+        'arm1.L': (-22, 0, 0), 'arm1.R': (-18, 0, 0), 'arm2.L': (-4, 0, 0), 'arm2.R': (-2, 0, 0), **fly_(4, -4)}
+roar = lambda k: {**down, 'hips': dict(loc=(0, -.46, -.36), rot=(20, 0, 4)), 'neck2': (-12, 0, 0), 'neck3': (-10, 0, 0), 'head': (-20, 0, 0), 'jaw': (18 + k, 0, 0), **fly_(-16 + k, 10)}
+# Both fists strike the ground: the spikes run row by row to the enemy. He lifts them once more and drives the last and largest one up under him with a roar.
+m.clip('attack', 88, {16: rear, 20: rear, 24: down, 27: down, 34: half, 40: roar(2), 44: roar(10), 49: roar(4), 66: {'hips': dict(loc=(0, -.06, .02)), **fly_(4)},
+                      35: {'fx_wave3': dict(loc=(0, -.55, 0))}, 41: {'fx_wave3': dict(loc=(0, -.55, 0))}, 48: {'fx_wave3': dict(loc=(0, -.55, 0))}, 58: {'fx_wave3': dict(loc=(0, -.55, 0))}},
+       fx=[dict(bone='fx_wave1', start=23, peak=27, hold=33, end=43), dict(bone='fx_wave2', start=29, peak=33, hold=39, end=49), dict(bone='fx_wave3', start=35, peak=41, hold=48, end=58, scale=1.55),
            dict(bone='fx_burst', start=39, peak=50, hold=51, end=61)], wave=wag, hit=40)
 shut = lambda y: {'hips': dict(loc=(0, y, -.26), rot=(6, 0, 0)), 'waist': (8, 0, 0), 'chest': (8, 0, 0), 'neck1': (8, 0, 0), 'neck2': (8, 0, 0), 'head': (-10, 0, 0), 'jaw': (-22, 0, 0),
                   'arm1.L': (-26, 0, 30), 'arm1.R': (-46, 0, -26), 'arm2.L': (-30, 0, 22), 'arm2.R': (-20, 0, -30), **both('wing1', 0, 16, -58), **both('wing2', 0, 6, -46)}

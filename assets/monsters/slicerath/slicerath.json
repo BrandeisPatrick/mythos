@@ -37,7 +37,7 @@
       "loop": true
     },
     "attack": {
-      "seconds": 2.067,
+      "seconds": 2.2,
       "loop": false,
       "hit": 0.8
     },

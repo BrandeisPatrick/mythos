@@ -1,5 +1,5 @@
 """Dawnkeel, Flagship of the Dawn Yard: a needle. Half of the ship is its nose; behind it a lit cockpit, two deep intakes, knife wings swept back and three engines.
-Nothing on it looks at you: it points."""
+Nothing on it looks at you: it points. In the attack the whole ship is one gun: light runs along the spine into the needle, and the ray throws it back."""
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
@@ -110,24 +110,26 @@ m.drive((0, 2.02, 1.53), .225, .42)
 m.drive((.60, 1.95, 1.56), .185, .38, mirror=True)
 
 # light
-for i, q in enumerate((1, -1)):
-    P = A(q * .86, -1.52, 1.36)
-    m.beam(f'beam{i}', P, (q * .30, -7.0, 1.5), .085, c=('#f4faff', '#9fd0ff', '#3f7fe0'))
-    m.halo(f'ring{i}', P + A(0, -.08, 0), .17, c=ICE, w=.14)
+TIP = A(0, -3.15, 1.47)                                                     # the ship is the gun, its needle the muzzle
+m.beam('ray', TIP, (0, -6.9, 1.4), .21, parent='root', c=('#f4faff', '#9fd0ff', '#3f7fe0'))
+for g, col, al in zip(m.parts[-3:], ('#2456dc', '#7fbcff', '#f8fcff'), (.62, .85, 1.)):      # deep outside, bright inside: it has to stand out from a pale floor
+    k = np.clip(-(g.v[:, 1] - TIP[1]) / 3.7, 0, 1); g.paint(col); g.col[:, 3] = al * smoothstep(k, 0, .04)
+bolt(m, 'run', .19, 1.1, parent='ship')
 m.halo('hit', (0, -6.9, 1.5), .95, c=ICE, disc=.32)
-m.halo('hit2', (0, -6.8, 1.5), 1.45, c=ICE, w=.05, a=.6)
 m.bubble((2.75, 3.25, 1.35), (0, -.35, 1.60))
 
 m.stance({'ship': dict(rot=(-4, 0, 0))})
 m.idle(130, 4, .05)
-m.fly('attack', 88, {
-    14: {'ship': dict(rot=(-10, 46, -26), loc=(.40, .60, .30))}, 26: {'ship': dict(rot=(6, -30, 8), loc=(-.10, .10, .12))}, 32: {'ship': dict(rot=(4, 0, 0), loc=(0, -.10, .04))},
-    36: {'ship': dict(rot=(2, 0, 0), loc=(0, .08, .05))}, 42: {'ship': dict(rot=(3, 0, 0), loc=(0, -.02, .04))}, 46: {'ship': dict(rot=(1, 0, 0), loc=(0, .12, .05))},
-    62: {'ship': dict(rot=(-6, -14, 4), loc=(-.06, .10, .22))}, 76: {'ship': dict(rot=(0, 3, 0), loc=(0, .02, .02))},
-}, jet={9: 2.2, 14: 2.0, 26: 1.9, 36: 1.5, 60: 1.}, fxk={
-    'ring0': {28: 0, 35: 1.2, 43: 0}, 'beam0': {30: 0, 35: (.9, 1, .9), 40: (.8, 1, .8), 46: (.02, 1, .02), 47: 0},
-    'ring1': {38: 0, 45: 1.2, 53: 0}, 'beam1': {40: 0, 45: (.9, 1, .9), 50: (.8, 1, .8), 56: (.02, 1, .02), 57: 0},
-    'hit': {33: 0, 38: .8, 44: .8, 50: 1.15, 60: 0}, 'hit2': {42: 0, 52: 1.1, 64: 0}}, hit=35)
+H, L = 35, 88                                                               # heavy and calm: it rises, light runs from the engines to the needle, one great ray, and the ray pushes it back
+POSE = through_({0: (0, 0, 0), 8: (-3, .10, .12), 17: (-8, .40, .50), 26: (-7, .58, .56), 31: (.5, .55, .52), 33: (1, .50, .50), 36: (-4, .90, .52), 41: (-6, 1.20, .56), 46: (-6, 1.28, .58), 58: (-1, .55, .44), 72: (1, .06, .12), L: (0, 0, 0)}, range(L + 1))
+K = {f: {'ship': dict(rot=(p, 0, 0), loc=(0, y, z))} for f, (p, y, z) in enumerate(POSE) if 0 < f < L}
+send(K, 'run', {12: (0, 1.9, 1.98), 18: (0, 1.0, 2.12), 23: (0, -.35, 2.08), 27: (0, -1.5, 1.82), 32: (0, -2.9, 1.56)}, {12: 0, 14: .8, 24: 1.15, 32: 1.3})
+S_ = through_({32: (.3, .05), 33: (.7, .35), 34: (1, .8), H: (1.05, 1), 38: (1., 1), 42: (.92, 1), 46: (.8, 1), 49: (.02, 1)}, range(32, 50))
+for f, (w, l) in zip(range(32, 50), S_):                                    # the ray stays between needle and target while the ship gives way
+    a = where(m, TIP, K[f]['ship']); d = A(0, -6.9, 1.4) - a
+    K[f]['fx_ray'] = dict(loc=tuple(a - TIP), rot=tuple(A(*look_(d)) - A(*look_(A(0, -6.9, 1.4) - TIP))), scale=(w, l * np.linalg.norm(d) / np.linalg.norm(A(0, -6.9, 1.4) - TIP), w))
+K[31]['fx_ray'], K[50]['fx_ray'] = {**K[32]['fx_ray'], 'scale': HID}, {**K[49]['fx_ray'], 'scale': HID}
+m.fly('attack', L, K, jet={8: 1.7, 16: 2.2, 28: 1.0, 36: .8, 42: 2.0, 52: 2.6, 62: 1.4}, fxk={'hit': {33: 0, 37: 1, 46: 1.15, 53: 0}}, hit=H)
 m.guard(64, extra={'mid': {'ship': dict(rot=(4, 34, 0), loc=(0, .15, .05))}, 'full': {'ship': dict(rot=(3, 38, 0), loc=(0, .18, .05))}})
 m.arrive(60)
 

@@ -9,7 +9,7 @@
   "atk": 1800,
   "defense": 1100,
   "lore": "The yard was asked for something fast and drew the wings the wrong way round on purpose. It arrives before the order to send it.",
-  "range": "ranged",
+  "range": "melee",
   "model": "velocyne.glb",
   "art": "velocyne_art.png",
   "tris": 17408,
@@ -52,5 +52,6 @@
       "loop": false
     }
   },
-  "_warn": []
+  "_warn": [],
+  "reach": 2.1
 }

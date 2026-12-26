@@ -2,7 +2,13 @@
   "slug": "clubossus",
   "name": "Clubossus",
   "role": "fusion",
-  "needs": ["bun", "patty", "patty", "cheddar", "cheddar"],
+  "needs": [
+    "bun",
+    "patty",
+    "patty",
+    "cheddar",
+    "cheddar"
+  ],
   "attribute": "FIRE",
   "type": "Food",
   "level": 8,
@@ -42,7 +48,7 @@
       "loop": false
     },
     "attack": {
-      "seconds": 2.333,
+      "seconds": 2.533,
       "loop": false,
       "hit": 0.967
     },
