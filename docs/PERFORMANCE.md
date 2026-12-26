@@ -63,6 +63,26 @@ Not in the table: at rest a phone draws 30 (weak: 20) pictures a second instead 
 
 Loading over 1.6 Mbit/s and 150 ms with the processor slowed down four times: 0.8 MB before the first tap, before and after; 4.5 MB before, 3.8 MB now until the first monster stands on its ground (22 s and 19 s in one run each, on a computer).
 
+## The heaviest tables, also in a fight
+
+After the new attacks of 26 December 2026. Ten monsters, always the five with the most triangles of a deck, great forms and tokens included; the second number is the dearest picture of any attack of the first side. Before: commit 8c6e42a.
+
+| | | weak | middle | strong |
+|---|---|---|---|---|
+| Topology, Garden | triangles before | 394k, fight 562k | 751k, 836k | 751k, 836k |
+| | now | 393k, **428k** | 744k, **744k** | 744k, 744k |
+| Undead, Garden | before | 371k, 507k | 661k, 765k | 661k, 765k |
+| | now | 368k, **397k** | 660k, 666k | 660k, 666k |
+| Kitchen, Trooper | before | 313k, 432k | 561k, 694k | 561k, 694k |
+| | now | 309k, 330k | 557k, 626k | 557k, 626k |
+| drawings, at most | before | 100 | 140 | 140 |
+| | now | 88 | 140 | 140 |
+| textures | as before | 65 MB | 212 to 221 MB | 264 to 271 MB |
+
+- The weak tier went over its limit in every fight on a full table, because the ink came back for all ten. Now only the two who fight, and whoever arrives, have ink.
+- All 138 models together: 4.26 to 4.16 million triangles, their effects 581k to about 490k, nothing larger than before by more than 5 % in triangles.
+- Still over the limit: the textures of five bosses against five bosses on the middle and the strong tier, by about a tenth. That was so before the attacks.
+
 ## What was left out
 
 - **A small file per monster** for weak phones: about 0.55 MB instead of 1.1 MB on the way, but some 130 MB more on the site (four monsters tried). Models are made small in memory instead.
@@ -71,6 +91,8 @@ Loading over 1.6 Mbit/s and 150 ms with the processor slowed down four times: 0.
 ## Measuring
 
     node tools/cost.mjs n=10 tier=weak          drawings, triangles, passes, memory, programs
+    node tools/cost.mjs n=10 tier=weak decks=Topology,Garden heavy=1 fight=1   the heaviest table, at rest and in its dearest moment of a fight
+    node tools/slim.mjs <slug>                  takes out what no clip shows and gives new effects their light list; after every new clip
     node tools/cost.mjs n=0 load=1 cpu=4        bytes and time to the first tap and first monster, slow 4G
     node tools/cost.mjs root=<other checkout>   the same for another version
     node tools/tiers.mjs                        choice, pilot, rest, settings, lost context, keeping of files

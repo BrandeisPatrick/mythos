@@ -150,6 +150,8 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 ## Speed on phones
 - Monsters are almost 90 % of the triangles → save on everything around them first; budgets in `docs/PERFORMANCE.md`, counted by `tools/cost.mjs`.
 - Shaders and pictures made during a duel stutter → prepare the monster before its card lands.
+- Counted at rest a table kept its limits, in a fight it did not: 562k triangles where 500k are allowed → `tools/cost.mjs heavy=1 fight=1` counts the dearest moment of every attack; count that one.
+- A swapped clip lost the light list of its effects, and weak phones drew all of them → `tools/slim.mjs` after every new clip.
 - A capped time step shows slow motion on slow devices → drop pictures, keep the pace.
 - Broken lines leave monsters missing → a duel starts only when every file is there; `tools/slow.mjs`.
 
