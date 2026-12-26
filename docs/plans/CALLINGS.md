@@ -105,18 +105,6 @@ Decided 26 December. This is the plan to build from: take out what is built (its
 - What one sees: The two cards fly out of the mouth of the graveyard onto the deck, the relic opens its lid, he stands with 'summon'. 1.8 s. The graveyard itself glows as soon as two lie there; mummies stand in linen as today.
 - Differs: Losing monsters is the way to the ace; nothing on the table is given.
 
-### Myth: Sunrise (ritual)
-
-**Two of your statues become columns, and between them rises Heliantheon, who cannot fall in battle while one stands.**
-
-- Price: Two statues of your table, open or set, best defence first. They stay: turned open to defence, marked column. A column cannot attack or turn. Needs a free place.
-- Ace: heliantheon, level 8, 2600/2900. While a column stands he cannot be destroyed in battle; life is lost as usual, spells and traps can destroy him. When he is gone the columns are statues again as your next turn begins.
-- A duel: Turn 1: Amphorax set. Turn 2: Strixaspis, Sunrise: Heliantheon between them. He had come by own turn 2/3/4 in 69/80/87 % of duels, ever 90 %. Won 48 %.
-- Old rule: Waking Marble is replaced: the stones no longer wake, they carry.
-- Cards: Sunrise x3: Two of your statues become columns, and Heliantheon rises. First Light x3, new text: Two of your fallen statues stand again in defence. Common: field 2, equip 2, draw 2, mirror, pit, smite, bolt, mend. Small, all L4 x3: stylodrax 1800/2300, trileon 1700/1800, aurippos 1600/1400, amphorax 1400/2200, strixaspis 1400/1700.
-- What one sees: Both statues play 'defend' and hold still, a band of gold light joins them, he rises with 'summon'. 1.6 s. The columns are the statues themselves; the band stays while he is protected.
-- Differs: The offering stays on the table and is his wall; the rival must break the columns first.
-
 ### Norse: Wake (ritual)
 
 **Give two beasts to wake the dragon ship Drakhavn; after losing 4000 life, one is enough.**

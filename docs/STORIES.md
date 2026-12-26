@@ -87,9 +87,9 @@ Every treasure in the tomb is an insect asleep. Break the seal, and it opens its
 
 A temple broken in the war. Every stone that wakes brings it closer to standing.
 
-- **Play:** A statue that survives a blow wakes up, stands to attack and stays stronger.
-- **Motion:** Marble cracks, gold runs through the seams, dust falls as it moves.
-- **Units:** Amphorax · Strixaspis · Aurippos > Trileon > Stylodrax > Heliantheon
+- **Play:** *Sunrise*: two statues become columns, and between them rises Heliantheon, who waits beside the deck. While one of them stands he cannot fall in battle.
+- **Motion:** The statues hold still in their guard, gold runs from their feet, the sun chariot rises. The band of gold lies there as long as they carry him.
+- **Units:** Amphorax · Strixaspis · Aurippos · Trileon · Stylodrax > Heliantheon
 
 ## Trooper
 

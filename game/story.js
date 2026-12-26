@@ -6,7 +6,7 @@
 // h: what the world lends: spot, tween, after, pause, play, prepare, undress, going, scene, watch, plain() (a weak device: only the short way).
 const LAYER = { bun: /^top/, patty: /^meat/, cheddar: /^cheese/, fillet: /^fish/, tomato: /^tomato/, lettuce: /^salad/ };
 const mild = (t) => t * t * (3 - 2 * t), late = (ms) => new Promise((ok) => setTimeout(ok, ms, null));
-// One line for each ace. time: seconds until those who pay are gone; come: seconds for the entrance of the ace. pay(m, x): what one of them does; x: { from, at (where the ace will stand), t: 0 to 1, e: the same, gently, i, n, a0 (how it stood), side: -1 left of it, 1 right }. at(h, at): what else is seen as it comes.
+// One line for each ace. time: seconds until those who pay are gone; come: seconds for the entrance of the ace. pay(m, x): what one of them does; x: { from, at (where the ace will stand), t: 0 to 1, e: the same, gently, i, n, a0 (how it stood), side: -1 left of it, 1 right }. start(h, at, S), done(h, at): what else is seen before and as it comes. stay: they do not leave the table.
 const TURN = 2 * Math.PI, SCENES = {
   // They circle where he will come up, faster and deeper, and go under with him.
   megalorn: { time: 0.85, come: 1.25, pay(m, { from, at, t, e, i, n }) {
@@ -24,6 +24,8 @@ const TURN = 2 * Math.PI, SCENES = {
   draxelor: { time: 0.85, come: 0.8, pay(m, { from, at, t, i, n, a0 }) {
     const k = Math.min(1, Math.floor(t * 9) / 5), line = (i - (n - 1) / 2) * 1.15; m.root.position.set(from.x + (at.x + line - from.x) * k, 0.45 * (k > 0 && k < 1 ? 1 : 0), from.z + (at.z - from.z) * k); m.root.rotation.y = a0 + Math.PI / 2 * Math.round(k * 4); m.grow = 1 - 0.5 * k; m.u.uGone.value = t > 0.66 && Math.floor((t - 0.66) * 12) % 2 ? 0.55 : 0;
   }, done: (h, at) => { h.sparks(at.clone().setY(0.8), 1.4, '#ffc93d', 26, 0.8); } },
+  // Both hold still in their guard, a ring of gold runs out from under each to where he will rise. They stay and carry him: the band that is left hangs in rites.js.
+  heliantheon: { time: 0.75, come: 1.35, stay: true, start(h, at, S) { for (const [i, s] of S.entries()) { h.play(s.m, 'defend', 0.15); h.after(i * 0.12, () => h.ring(s.m.root.position.clone(), '#d99a1c', 1.9)); } h.after(0.4, () => h.ring(at, '#d99a1c', 2.2)); }, done: (h, at) => { h.burst('light', at.clone().setY(0.3), 1.2, 1.4); h.ring(at, '#d99a1c', 3); } },
 };
 export function createStory(h) {
   const coming = new Map(), key = (p, z) => `${p} ${z}`; // who is awaited on which zone, and how he comes: show(m, s) -> a promise
@@ -59,12 +61,12 @@ export function createStory(h) {
 
   // An ace is called, see SCENES. A weak device only sees them go and it come.
   async function ace(p, S, z, into, gone, thrown) {
-    const { time, come, pay, start, done } = SCENES[into.slug], left = h.watch(), next = await Promise.race([h.prepare(into).catch(() => null), late(1500)]); if (left()) { gone(); return true; } if (!next?.clips.summon) return false;
-    const at = h.spot(p, z), plain = h.plain(), long = plain ? 0.35 : time; thrown?.(at.clone().setY(1), long); if (!plain) start?.(h, at);
-    for (const [i, s] of S.entries()) { const m = s.m, from = m.root.position.clone(), a0 = m.root.rotation.y, side = Math.sign(from.x - at.x) || (i % 2 ? 1 : -1); m.turn = undefined; h.tween(long, (t) => { if (!s.gone) pay(m, { from, at, t, e: mild(t), i, n: S.length, a0, side, p }); }); }
+    const { time, come, pay, start, done, stay } = SCENES[into.slug], left = h.watch(), next = await Promise.race([h.prepare(into).catch(() => null), late(1500)]); if (left()) { gone(); return true; } if (!next?.clips.summon) return false;
+    const at = h.spot(p, z), plain = h.plain(), long = plain ? 0.35 : time; thrown?.(at.clone().setY(1), long); if (!plain) start?.(h, at, S);
+    if (!stay) for (const [i, s] of S.entries()) { const m = s.m, from = m.root.position.clone(), a0 = m.root.rotation.y, side = Math.sign(from.x - at.x) || (i % 2 ? 1 : -1); m.turn = undefined; h.tween(long, (t) => { if (!s.gone) pay(m, { from, at, t, e: mild(t), i, n: S.length, a0, side, p }); }); }
     await h.pause(long); if (left()) { gone(); return true; }
     let over; const shown = new Promise((ok) => { over = ok; }); coming.set(key(p, z), async (m, s) => { if (plain) { await swift(m, s); return over(); } clip(m, 'summon', come, 0); appear(m, 0.3); done?.(h, at); await h.pause(come - 0.12); m.motion?.squeeze(-0.4); rest(m, s, 0.4); await h.pause(0.12); over(); });
-    for (const s of S) lets(s); gone(true); for (const s of S) fades(s.m, 0.16, 0.02); await Promise.race([shown, h.pause(3)]); coming.clear(); return true;
+    if (stay) S = []; for (const s of S) lets(s); gone(true); for (const s of S) fades(s.m, 0.16, 0.02); await Promise.race([shown, h.pause(3)]); coming.clear(); return true;
   }
 
   // One becomes several again. to: [{ z, slug }], in the order in which they are laid down.
