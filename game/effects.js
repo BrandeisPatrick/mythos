@@ -77,18 +77,18 @@ const DEED = {
   aura: (n) => `While it stands open: your other monsters have ${n} more ATK`, dread: (n) => `While it stands open: rival monsters have ${n} less ATK`, hard: () => 'When it loses a battle: it survives, once each turn', pierce: () => 'When it beats a defender: the difference is lost as life', lord: (n) => `While it stands open: your pupils have ${n} more ATK`, toll: (n) => `When a pupil of yours falls in battle: your rival loses ${n} life`, token: (n) => (n > 1 ? `${n} pupils rise at your side` : 'a pupil rises at your side'),
   double: () => 'When you give it up for a bigger monster: it counts as two', past: () => 'it may attack past the defenders this turn', guard: () => 'it turns to defence, also after an attack',
   surge: (n) => `if it is your second this turn, it gains ${n} ATK until the turn ends`,
-  feed: (n) => `that one gains ${n} ATK`, bell: () => 'the bell strikes, and all face-up rival monsters are destroyed', wrap: () => 'What it destroys in battle becomes a mummy and blocks its place, three at most',
+  feed: (n) => `that one gains ${n} ATK`, bell: () => 'the bell strikes, and all face-up rival monsters are destroyed', wrap: () => 'What it destroys in battle blocks its place as a mummy, three at most',
   pupil: () => 'a pupil comes from your hand, or else from your deck',
   land: () => 'the rider lands on his feet and defends',
   columns: () => 'While a column of yours stands: it cannot fall in battle',
-  tiers: (n) => `Each tier gives ${n} ATK and DEF, and once a turn a small cake from your hand goes on top, five at most. A lost battle takes only the top tier`,
+  tiers: (n) => `Once a turn, a small cake from your hand goes on top, up to five: ${n} ATK and DEF more`,
   face: () => 'While it stands open: the monster that faces it cannot attack',
   lock: () => 'take aim at a face-up rival monster; if that one still stands open when your next turn begins, it is destroyed',
 };
 // The same deeds when their owner starts them and chooses what they hit; and what he gives for them.
 const CHOSEN = {
   kill: (n) => `destroy a face-up rival monster${n > 9000 ? '' : ` with ${n} ATK or less`}`, return: () => 'a rival monster goes back to the hand', tire: () => 'a face-up rival monster cannot attack next turn', row: () => 'destroy a card behind your rival’s monsters, or your rival’s field spell',
-  raise: () => 'a small fallen monster comes back', spit: () => 'a swallowed shark swims out in attack at its side', lift: () => 'it rises out of reach until your next turn begins, also after its attack', mark: (n) => `mark a face-up rival monster: it has ${n} less ATK and DEF for each monster on your side, as long as she stands`, feud: () => 'a face-up rival monster strikes the strongest other one on its side or, alone there, its own player', veil: () => 'another face-up monster turns face-down in defence', hide: () => 'it turns face-down in defence', twice: () => 'it may attack twice this turn',
+  raise: () => 'a small fallen monster comes back', spit: () => 'a swallowed shark swims out in attack at its side', lift: () => 'it flies out of reach until your next turn', mark: (n) => `mark a face-up rival monster: ${n} less ATK and DEF for each of yours`, feud: () => 'a face-up rival monster strikes its own side', veil: () => 'another face-up monster turns face-down in defence', hide: () => 'it turns face-down in defence', twice: () => 'it may attack twice this turn',
 };
 DEED.twice = CHOSEN.twice;
 const FORM = 'When the hero takes this form', DISH = 'When it is served'; // for those that wait beside the deck and are brought by a spell
