@@ -192,3 +192,10 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 ## Open questions
 - Speed, heat and glass on real phones: only counted, never measured.
 - Sound: not in step with the picture, never judged by a listener.
+
+## A first lesson
+- A lesson that is a real duel with laid cards needs no second set of rules: only the order of the cards, a simple rival and a kept beginning of the turn.
+- Work out its life points and its rivals from the cards. The balance changed while the lesson was being planned, and it only had to be played again.
+- Try every way through a small duel instead of thinking of wrong turns: it found a deck that runs empty and an ingredient that already lay in the graveyard. Somebody who presses anything is a test too: 1120 of 5000 lost in the first version.
+- Before writing a sentence, look whether a number, a dark card, a white button or a sign can say it. Of about eight sentences two were left.
+- Say of every proof what it ran on: four decks on the real rules, nineteen on a stand-in, and no person yet.
