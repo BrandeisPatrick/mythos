@@ -5,7 +5,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from magician import *
 
-m = Book('blottle', 'Blottle, Tide of the Last Drop', attribute='WATER', type='Aqua', level=4, atk=1700, defense=1400, range='ranged', reach=6.2, role='small', accent='#ffd98a',
+m = Book('blottle', 'Blottle, Tide of the Last Drop', attribute='WATER', type='Aqua', level=4, atk=1700, defense=1400, range='ranged', reach=6.2, role='token', accent='#ffd98a',
          lore='Somebody knocked over the inkwell in the middle of a sentence. The ink has been looking for the end of that sentence ever since, and it no longer cares whose name stands in it.')
 m.budget = 45000
 K0, K1, K2, K3 = '#07050f', '#150c30', '#33187a', '#8a5ce6'                 # ink: nearly black, violet where the light goes through

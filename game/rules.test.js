@@ -147,11 +147,8 @@ test('Dragon: beside its own rider a dragon needs no tribute', () => {
   d.summon(c.id); assert.equal(d.me.field.filter(Boolean).length, 2); assert.equal(d.cost(inHand('boss')), 2);
 });
 const book = (...two) => { const d = styled(...(two.length ? two : ['Magician'])); d.cards = { ...d.cards, blot: { slug: 'blot', level: 1, atk: 500, defense: 500, deck: 'Magician', role: 'token' } }; return d; }, blots = (s) => s.field.filter((m) => m?.token).length; // an invented ink creature
-test('Magician: every spell leaves an ink creature while there is a place; the constellation gives them all up, for life', () => {
-  const d = book(), s = [spell('burn'), spell('burn'), spell('sign')], { n } = STYLES.Magician.sign; d.me.field[0] = mon('small'); d.me.hand = [...s]; assert.equal(d.canPlay(s[2]), false, 'without ink there is nothing to give');
-  assert.deepEqual(d.play(s[0].id).at(-1), { e: 'summon', p: 0, z: 2, hidden: false, slug: 'blot', token: true }); assert.equal(d.me.hand.length, 2, 'no card for nothing'); assert.deepEqual([d.me.field[2].pos, d.canTurn(2), d.atk(0, d.me.field[0])], ['def', false, 1800]); d.play(s[1].id); assert.equal(blots(d.me), 2);
-  const life = d.foe.life, ev = d.play(s[2].id); assert.deepEqual(ev.slice(1).map((e) => [e.e, e.why ?? e.by, e.token ?? e.p]), [['destroy', 'tribute', true], ['destroy', 'tribute', true], ['life', -2 * n, 1]]); assert.equal(d.foe.life, life - 2 * n); assert.equal(blots(d.me), 0, 'and the card itself leaves none'); assert.ok(d.me.field[0]); assert.ok(d.me.grave.every((c) => c.kind));
-  const w = book(), way = spell('way'); w.me.back[4] = null; w.me.hand = [way]; w.play(way.id); assert.equal(blots(w.me), 0, 'it works from the next spell on'); const r = book(), back = spell('revive'), burn = spell('burn'), old = inHand('boss'); r.me.field = [mon('small'), mon('small'), null, mon('small'), mon('small')]; r.me.grave = [old]; r.me.hand = [back, burn]; const all_ = lying(r).length;
+test('Magician: every spell leaves an ink creature while there is a place, also one that answers, but no trap', () => {
+  const r = book(), back = spell('revive'), burn = spell('burn'), old = inHand('boss'); r.me.field = [mon('small'), mon('small'), null, mon('small'), mon('small')]; r.me.grave = [old]; r.me.hand = [back, burn]; const all_ = lying(r).length;
   r.play(back.id); assert.equal(r.me.field[2].id, old.id, 'whoever is called back has the last place'); assert.equal(lying(r).length, all_); r.play(burn.id); assert.equal(r.foe.life, 8000 - SPELLS.burn.n, 'a full table stops no spell'); assert.equal(blots(r.me), 0);
   for (const [kind, k] of [['hush', 1], ['dusk', 1], ['mirror', 0]]) { const a = book('Fish', 'Magician'); a.minds = ['ask', 'ask']; a.foe.back[0] = spell(kind); a.me.field[0] = mon('small'); a.attack(0); a.do({ a: 'answer', z: 0 }); assert.equal(blots(a.foe), k, `${kind} as an answer`); }
 });
@@ -288,7 +285,7 @@ test('the rival takes a win that lies on the table', () => {
   d = duel(); d.me.field[0] = mon('mid'); d.foe.field[0] = mon('wall'); d.foe.field[1] = mon('small'); d.foe.life = 1500; assert.equal(run(d), 0, 'strikes the weak one when that ends the duel');
 });
 test('the rival wastes nothing plain to see', () => {
-  let d = styled('Magician'); d.me.back[4] = null; d.me.ground = spell('field'); d.me.hand = [spell('field')]; assert.equal(think(d), null, 'no second field where it leaves no ink');
+  let d = styled('Magician'); d.me.field = d.me.field.map(() => mon('wall', { pos: 'def' })); d.me.hushed = true; d.me.back[4] = null; d.me.ground = spell('field'); d.me.hand = [spell('field')]; assert.equal(think(d), null, 'no second field where there is no room for ink');
   d = duel(); d.me.field[0] = mon('mid', { pos: 'def' }); d.me.hushed = true; assert.equal(think(d), null, 'stays in defence while it cannot attack');
   const low = [...cards, { slug: 'thin', level: 4, atk: 1800, defense: 900 }]; d = new Duel(low, buildDeck(cards), buildDeck(cards), 1); d.begin(); d.turn = 3; d.me.hand = [inHand('thin')]; d.foe.field[0] = mon('mid'); think(d)(); assert.equal(d.me.field.find(Boolean).hidden, true, 'sets a weak one instead of offering it');
 });

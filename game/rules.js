@@ -46,10 +46,11 @@ export const STYLES = {
     call: 'fusion', make: { name: 'Bond', text: 'A rider and their dragon, from your hand or table, become one.' },
     sign: { name: 'Call of the Elder Wyrm', text: 'The dragon of your rider comes from your deck to his side.' },
     mix: [10, 4, 4], spells: { make: 3, sign: 3, field: 1, draw: 1, revive: 1, bolt: 1, pit: 1, smite: 1 } },
-  Magician: { way: 'Ink', name: 'Spilled Ink', text: 'When you play a spell: an ink creature rises at your side in defence.',
-    win: 'Play spells, gather ink, and give it up for a bigger book.', weak: 'Ink creatures are small. Whatever hits everybody.',
-    sign: { n: 700, name: 'Falling Constellation', text: 'Give up all your ink creatures: your rival loses 700 life for each.' },
-    mix: [9, 3, 2], spells: { sign: 2, field: 2, burn: 2, draw: 2, mend: 2, gale: 1, mirror: 1, dusk: 1, equip: 1, bolt: 1, revive: 1 } },
+  Magician: { way: 'Write', name: 'Write', text: 'Every spell you play spills an ink creature at your side. Two of them become Folianix, the great book.',
+    win: 'Play spells, and write their ink into the great book.', weak: 'Ink creatures are small. Whatever hits everybody.',
+    call: 'ritual', ace: 'folianix', make: { name: 'Write', text: 'Two of your ink creatures become Folianix. This card spills no ink.' },
+    sign: { name: 'Falling Constellation', text: 'An ink creature rises at your side, besides the one this spell spills.' },
+    mix: [12], spells: { make: 3, sign: 3, field: 2, burn: 2, draw: 2, mend: 2, gale: 1, mirror: 1, dusk: 1, equip: 1, bolt: 1, revive: 1 } },
   Fish: { way: 'Swallow', name: 'Swallow', text: 'Megalorn swallows two of your small sharks. When it leaves the table, they swim free in defence.',
     win: 'Two small sharks bring the giant, and each turn it spits one out to hunt beside it.', weak: 'The first turns. Whatever destroys small sharks before there are two.',
     call: 'stack', ace: 'megalorn',
@@ -231,6 +232,7 @@ const OFFER = {
 // first(x): who is taken first, the lowest before all others (without it: whoever has attacked, then the weakest); stay: nobody leaves the table for it, so the ace needs a place of its own.
 Object.assign(OFFER, {
   Garden: () => ({ seats: [(c, m) => !m || !!m.leaf] }), // it stood there already when the turn began
+  Magician: () => ({ seats: [0, 1].map(() => (c) => c.role === 'token'), tokens: true }), // only ink
   Norse: (d, p) => ({ seats: d.side[p].life <= STYLES.Norse.n ? [any] : [any, any] }),
   Myth: () => ({ seats: [any, any].map(() => (c, m) => !m?.column), first: (d, x) => -d.info(x).defense, stay: true }),
 });
@@ -245,7 +247,7 @@ const grown = (m, atk, def = 0) => { m.plus = (m.plus ?? 0) + atk; m.guard = (m.
 const all = (d) => d.me.field.filter(Boolean), open = (m) => !!m && !m.hidden;
 const SIGN = {
   Dragon: { ok: (d) => d.free(d.player) !== undefined && !!d.dragon(d.player), run: (d) => { const l = d.me.deck, c = d.dragon(d.player); l.splice(l.indexOf(c), 1); return [d.rise(d.player, c, 'atk', 'deck')]; } },
-  Magician: { ok: (d) => small(d.me) > 0, run: (d, z, m, n) => { const l = [0, 1, 2, 3, 4].filter((q) => d.me.field[q]?.token); return [...l.map((q) => d.destroy(d.player, q, 'tribute')), ...d.hurt(1 - d.player, n * l.length)]; } },
+  Magician: { ok: (d) => d.free(d.player) !== undefined, run: (d) => DO.token(d, d.player, 1) }, // and the one it spills, see cast()
   Fish: { mark: (d, m) => open(m) && d.atk(1 - d.player, m) <= STYLES.Fish.sign.n, run: (d, z, m, n, at) => [d.bounce(1 - d.player, at)] },
   Tech: { aim: (d, m, z) => d.snaps(z) && !!d.spare(), run: (d, z) => { const c = d.spare(), l = d.me.grave.includes(c) ? d.me.grave : d.me.deck; d.me.hand.push(...l.splice(l.indexOf(c), 1)); return d.snap(c.id, z); } },
   Sports: { aim: (d, m) => d.bench(m, 1) >= 0, run: (d, z, m) => { const out = d.swap(z, d.bench(m, 1), 'atk'); delete d.me.field[z].late; return [...out, ...d.fire('bench', d.player, d.me.field[z], z)]; } },
@@ -543,7 +545,7 @@ export class Duel {
   // Who pays for the ace of p: whoever has attacked first, then from the hand, then the weakest. given: only these, and all of them.
   offer(p, given) {
     const s = this.side[p], price = OFFER[s.style](this, p, given), { seats, hand = 0, first, stay } = price, of = [], missing = []; let left = hand; if (!seats) return price;
-    const l = [...s.field.flatMap((m, z) => (m && !m.token && !isAce(this.info(m)) ? [{ z, m, slug: m.slug, cost: (m.attacked ? 0 : 1e5) + this.atk(p, m) }] : [])), ...(hand ? s.hand.filter((c) => c.slug).map((c) => ({ id: c.id, slug: c.slug, cost: 5e4 + this.info(c).atk })) : [])].map((x) => (first ? { ...x, cost: first(this, x) } : x)).filter((x) => !given || given.some((y) => y.z === x.z && y.id === x.id)).sort((a, b) => a.cost - b.cost);
+    const l = [...s.field.flatMap((m, z) => (m && (!m.token || price.tokens) && !isAce(this.info(m)) ? [{ z, m, slug: m.slug, cost: (m.attacked ? 0 : 1e5) + this.atk(p, m) }] : [])), ...(hand ? s.hand.filter((c) => c.slug).map((c) => ({ id: c.id, slug: c.slug, cost: 5e4 + this.info(c).atk })) : [])].map((x) => (first ? { ...x, cost: first(this, x) } : x)).filter((x) => !given || given.some((y) => y.z === x.z && y.id === x.id)).sort((a, b) => a.cost - b.cost);
     for (const [i, fits] of seats.entries()) {
       const k = l.findIndex((x) => (x.z !== undefined || (i > 0 && left > 0)) && fits(this.info(x), x.m)); if (k < 0) { missing.push(fits); continue; } const [x] = l.splice(k, 1); if (x.id !== undefined) left--; of.push(x);
     }
@@ -710,7 +712,7 @@ export class Duel {
     const { when, z, t, card, at, as, given, links } = this.chain, a = this.player, p = when === 'fall' ? this.chain.p : 1 - a, s = this.side[p], out = []; this.chain = null;
     for (let i = links.length - 2; i >= 0; i -= 2) out.push({ e: 'stopped', p: links[i].p, kind: links[i].kind });
     const kind = links.length % 2 ? links[0].kind : null;
-    if (kind) { if (this.is(p, 'Magician') && !SPELLS[kind].trap) out.push(...DO.token(this, p, 1)); out.push(...this.tick(p, STYLES.Clockwork.step)); if (['summon', 'attack'].includes(when) && !this.me.field[z]) return out; } // the bell has struck him down
+    if (kind) { if (s.style === 'Magician' && !SPELLS[kind].trap) out.push(...DO.token(this, p, 1)); out.push(...this.tick(p, STYLES.Clockwork.step)); if (['summon', 'attack'].includes(when) && !this.me.field[z]) return out; } // the bell has struck him down
     if (when === 'spell') { if (!kind) return [...out, ...this.cast(card, z, at, as, given)]; this.me.grave.push(card); return [...out, { e: 'stopped', p: a, kind: card.kind, card: true }]; }
     if (when === 'fall') return kind ? [...out, ...this.rally(p)] : out;
     if (when === 'set') return kind ? [...out, ...this.blow(a, [z])] : out;
@@ -834,7 +836,7 @@ export class Duel {
   }
   // Nobody has stopped the spell: it does what it says.
   cast(card, target, at, as, given) {
-    const n = this.player, ink = this.is(n, 'Magician') && card.kind !== 'sign', out = this.owe(this.work(card, target, at, as, given), { p: n, kind: card.kind });
+    const n = this.player, ink = this.me.style === 'Magician' && card.kind !== 'make', out = this.owe(this.work(card, target, at, as, given), { p: n, kind: card.kind });
     return [...out, ...(ink && this.winner === null ? DO.token(this, n, 1) : []), ...this.tick(n, STYLES.Clockwork.step)]; // the ink comes last: a spell that brings somebody back needs the place first
   }
   work(card, target, at, as, given) {
@@ -985,7 +987,7 @@ export class Duel {
 // When to play the signature card: s is what the rival sees of the table (see think). Returns the zone it is meant for (for Fish: the rival's), or true.
 const WHEN = {
   Dragon: () => true, Kitchen: () => true,
-  Magician: (d, s) => { const k = small(d.me); return k * STYLES.Magician.sign.n >= d.foe.life || (k >= 2 && !s.spells && !d.me.hand.some((c) => c.slug && d.tier(c) && d.canSummon(c))) || k > 3; },
+  Magician: (d, s) => s.own.length < 5 && (d.stood(s.p) ? small(d.me) < 1 : small(d.me) < 2 || d.me.hand.length > 5),
   Fish: (d, s) => { const z = d.top(s.q, STYLES.Fish.sign.n); return z >= 0 && spree(d, (c) => SIGN.Fish.run(c, null, null, 0, z)) - spree(d) > 0.9 ? z : null; }, // where it opens the way
   Tech: (d) => top(d.aims({ kind: 'sign' }), (z) => 1e4 * (d.me.field[z].parts?.length ?? 0) + d.atk(d.player, d.me.field[z])),
   Sports: (d, s) => { const o = d.aims({ kind: 'sign' }).map((z) => ({ z, up: d.info(d.me.deck[d.bench(d.me.field[z], 1)]).atk - d.atk(s.p, d.me.field[z]) + d.bonus(d.me) })).sort((a, b) => b.up - a.up)[0]; return o.up > 0 ? o.z : null; },
@@ -1108,7 +1110,7 @@ function hope(d, know) {
   const effect = (c) => { const f = EFFECTS[c.slug]; return f?.deed === 'burn' && !['fall', 'turn'].includes(f.when) ? f.n : 0; };
   const new_ = me.hand.filter((c) => c.type === 'monster' && d.canSummon(c) && d.openly(c)), foes = d.foe.field.filter(Boolean).length;
   let sum = many('burn') * SPELLS.burn.n + own.reduce((a, m) => a + effect(m), 0) + Math.max(0, ...new_.map(effect));
-  if (sign && me.style === 'Magician') sum += sign * S.sign.n * (small(me) + kinds.length); if (sign && me.style === 'Egypt') sum += sign * S.sign.n;
+  if (sign && me.style === 'Egypt') sum += sign * S.sign.n;
   if (!d.canBattle() || me.hushed) return sum;
   const hits = own.filter((m, i) => !m.attacked && !m.stuck && !m.calm).map((m) => d.strike(p, m)); hits.push(...new_.map((c) => d.info(c).atk + d.bonus(me) + d.lift(p, null, 2)   ).sort((a, b) => b - a).slice(0, 1));
   const forms = [...new Set(kinds.filter((k) => d.brings(k)))].flatMap((k) => d.makes(k)).concat(d.hails().map((x) => x.card)), can = (deed) => forms.some((c) => EFFECTS[c.slug]?.deed === deed); if (forms.length) hits.push(Math.max(...forms.map((c) => d.info(c).atk)) + d.bonus(me) + Math.max(0, ...own.map((m) => m.plus ?? 0)));
@@ -1136,7 +1138,7 @@ const dear = (d, p, m) => (m.hidden && !m.known ? 1.5 : d.atk(p, m) / 1000 + 0.6
 // How much a spell that `a` plays would hurt the other side, on the same scale.
 function harm(d, a, kind) {
   const p = 1 - a, s = d.side[p], f = d.side[a], mine = Math.max(0, ...s.field.filter(Boolean).map((m) => dear(d, p, m))), dead = Math.max(0, ...d.side.flatMap((x) => x.grave).filter((c) => c.type === 'monster').map((c) => d.info(c).atk / 1000)), last = (n) => (n >= s.life ? 9 : n / 1000);
-  if (kind === 'sign') return { Dragon: 1.5, Magician: last(STYLES.Magician.sign.n * small(f)), Fish: mine - 0.3, Tech: 2, Sports: 1.4, Myth: 1.2 * Math.min(2, d.ruins(a).length), Undead: 1.8, Garden: 1.8, Dino: 2, Shadow: 1.2, Candy: 0.5 * s.field.filter(Boolean).length, Clockwork: 2, Arcade: 1.5,
+  if (kind === 'sign') return { Dragon: 1.5, Magician: 1.2, Fish: mine - 0.3, Tech: 2, Sports: 1.4, Myth: 1.2 * Math.min(2, d.ruins(a).length), Undead: 1.8, Garden: 1.8, Dino: 2, Shadow: 1.2, Candy: 0.5 * s.field.filter(Boolean).length, Clockwork: 2, Arcade: 1.5,
     Topology: 1.6, Trooper: d.ranks(p).slice(0, 2).reduce((n, z) => n + dear(d, p, s.field[z]), -1), Bird: 0.8 * s.field.filter(Boolean).length, Starship: 1.4, Puppy: 1.6, Egypt: mine - 0.3, Puppet: d.ranks(p).length > 1 ? 2 : 0, Norse: s.field.reduce((n, m) => n + (m ? dear(d, p, m) : 0), -0.5) }[f.style] ?? 1.5;
   return { way: 3, make: 2.4, field: 0.6 + 0.5 * f.field.filter(Boolean).length, smite: mine, gale: 1 + s.back.filter(Boolean).length, draw: 2.2, revive: dead, burn: last(SPELLS.burn.n), equip: 1.6, mend: 1.2, hush: 1.2, dusk: 1.6, bolt: s.back.filter(Boolean).length > 1 ? 2 : 1.2 }[kind] ?? 1;
 }
@@ -1256,7 +1258,7 @@ export function think(d, tricks = TRICKS.length) { // tricks: how many of them i
     if (hold('hush')) return hold('hush');
     if (has('hush') && !lies.includes(has('hush')) && !foe.hushed && seen.some((m) => !m.hidden) && (me.life < 5000 || wall > best)) return () => d.play(has('hush').id);
     if (has('mend') && me.life < 7000) return () => d.play(has('mend').id);
-    if ((d.is(p, 'Magician') || d.is(p, 'Clockwork')) && me.ground && has('field')) return () => d.play(has('field').id); // one more ink creature, one more hour
+    if (((way === 'Magician' && own.length < 5) || d.is(p, 'Clockwork')) && me.ground && has('field')) return () => d.play(has('field').id); // one more ink creature, one more hour
     const sign = () => {
       const c = has('sign'), z = c && WHEN[way](d, s), aims = c && d.aims(c);
       return !c ? null : aims ? (aims.includes(z) ? () => d.play(c.id, z) : null) : z === true ? () => d.play(c.id) : d.marks(c)?.includes(z) ? () => d.play(c.id, undefined, z) : null;
@@ -1330,6 +1332,6 @@ function rest(d) {
     if (k === 'equip') { const z = top(own.filter((x) => d.aims(c).includes(x) && me.field[x].pos === 'atk'), (x) => d.atk(p, me.field[x])); if (z !== null) return () => d.play(c.id, z); continue; }
     const l = d.marks(c); return () => d.play(c.id, undefined, l ? top(l, (z) => (k === 'bolt' ? (z === 5 ? 1 : 2) : dear(d, q, foe.field[z]))) : undefined);
   }
-  const mark = trails(d) && ['Magician', 'Puppy', 'Undead'].includes(me.style) && own.length && (me.style !== 'Magician' || small(me) > 1) && me.hand.find((c) => c.kind === 'sign' && d.canPlay(c)); if (mark) return () => d.play(mark.id);
+  const mark = trails(d) && ['Puppy', 'Undead'].includes(me.style) && own.length && me.hand.find((c) => c.kind === 'sign' && d.canPlay(c)); if (mark) return () => d.play(mark.id);
   const set = me.hand.find((c) => d.canSet(c)); return set ? () => d.set(set.id) : null;
 }

@@ -12,6 +12,7 @@ const PAY = {
   // The rituals. stay: who pays stays on the table; sorts: the deck itself has a word on who pays first.
   Myth: { on: ['amphorax', 'trileon'], more: 'strixaspis', stay: true, sorts: true },
   Norse: { on: ['vargrim', 'hrafnor'], more: 'verdorm' },
+  Magician: { on: ['blottle', 'blottle'], more: 'blottle', mon: { token: true } },
   Garden: { on: ['girasolde'], more: 'amanitor', mon: { leaf: 1 } },
 };
 const DECKS = Object.keys(STYLES).filter((n) => STYLES[n].ace && n !== 'Pixel' ), name = (n) => (n === 'Arcade' ? 'Pixel' : n), deck = (n) => buildDeck(soon.filter((c) => c.deck === name(n)), n);
@@ -107,4 +108,9 @@ test('Crimson Harvest: the strongest fallen plant grows back in defence, already
 test('Norse: two beasts wake the ship, with 4000 life or less one is enough; its owner pays life for each blow of its power', () => {
   const d = set('Norse', { less: 1 }), { n } = STYLES.Norse; assert.equal(d.calls()[0].missing.length, 1); d.me.life = n + 100; assert.equal(d.calls()[0].ok, false); d.me.life = n; assert.deepEqual(d.calls()[0].of, [{ z: 0 }]); go(d); const z = stands(d); assert.equal(z, 0);
   d.foe.field[1] = mon('patty'); assert.equal(d.atk(0, d.me.field[z]), 3000, 'lost life makes nobody stronger'); d.do({ a: 'power', z, at: 1 }); assert.equal(d.foe.field[1], null); assert.equal(d.me.life, n - EFFECTS.drakhavn.pay); assert.equal(d.canStart(z), false); const e = set('Norse'); e.me.life = n; assert.equal(e.calls()[0].of.length, 1, 'never more than it costs'); refused(e, () => go(e, { tributes: [0, 1] }));
+});
+test('Magician: every spell spills an ink creature as long as there is a place, only Write and the traps do not; ink alone pays, and the great book lives on it', () => {
+  const d = set('Magician', { less: 1 }), l = ['mend', 'sign', 'mirror'].map(spell), ink = () => d.me.field.filter((m) => m?.token).length; d.me.field[4] = mon('snaptome'); d.me.hand.push(...l); assert.equal(d.calls()[0].missing[0], 'blottle', 'a comrade is no ink'); d.do({ a: 'play', id: l[2].id }); assert.equal(ink(), 1); d.do({ a: 'play', id: l[0].id }); assert.equal(ink(), 2); d.do({ a: 'play', id: l[1].id }); assert.equal(ink(), 4, 'two at once'); assert.equal(d.canPlay(spell('sign')), false, 'no room');
+  const had = d.me.hand.length; go(d); const z = stands(d); assert.equal(ink(), 2); assert.equal(d.cards.blottle.role, 'token', 'the mark must not get lost again'); assert.ok(!d.me.grave.some((c) => c.slug), 'ink is no card'); assert.equal(d.me.hand.length, had - 1); d.do({ a: 'power', z, tributes: [d.gives(z)[0]] }); assert.equal(ink(), 1); assert.equal(d.me.hand.length, had); assert.equal(d.canStart(z), false); refused(d, () => d.do({ a: 'power', z, tributes: [4] }));
+  const e = set('Magician'); e.me.field = Array(5).fill(null); const c = spell('sign'); e.me.hand = [c]; e.do({ a: 'play', id: c.id }); assert.equal(e.me.field.filter((m) => m?.token).length, 2, 'two at once');
 });

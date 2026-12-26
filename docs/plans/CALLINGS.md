@@ -81,18 +81,6 @@ Decided 26 December. This is the plan to build from: take out what is built (its
 - What one sees: As built: he takes a mask from the air and the cloak folds into the new shape.
 - Differs: One monster only; the question is which form, not which pieces.
 
-### Magician: Write (ritual)
-
-**Every spell spills an ink creature; Write turns two of them into Folianix, the great book.**
-
-- Price: Two ink creatures (Blottle, level 1, 500/500, servants) from your table. Write itself spills none. Traps spill none, as today.
-- Ace: folianix, level 8, 2800/2300. Once a turn, give up an ink creature: draw a card (effect 'main draw 1 give 2').
-- A duel: Turn 1: Quartowl and one spell: one Blottle. Turn 2: Falling Constellation, then Write: Folianix. He had come by own turn 2/3/4 in 75/85/90 % of duels, ever 96 %. Won 58 % with 2900/2400, therefore 100 less now.
-- Old rule: Spilled Ink melts into the call: the ink is the offering. No power card any more.
-- Cards: Write x3: Two of your ink creatures become Folianix. Falling Constellation x3, new text: Two ink creatures rise at your side (one by the card, one by its spill). Common: field 2, burn 2, draw 2, mend 2, gale, mirror, dusk, equip, bolt, revive. Small, all x3: arcanthe L4 1900/2100, snaptome L4 1800/1500, markadder L4 1700/1000, quartowl L3 900/1800.
-- What one sees: The two creatures melt to ink and run across the table to the inkwell; Folianix opens out of the spot with 'summon'. 1.6 s. The offering are the creatures themselves.
-- Differs: The only offering that is made by playing cards, not by monsters you summon.
-
 ### Egypt: Unseal (ritual)
 
 **When two of your insects have fallen, break the seal: the pharaoh Khepharon rises from the tomb.**
