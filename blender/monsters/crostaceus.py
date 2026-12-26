@@ -11,8 +11,6 @@ R, Z, FACE = 1.12, 1.52, 34                                                 # ra
 m.bone('root', (0, 0, 0), (0, 0, .25))
 m.bone('hips', (0, 0, Z), (0, 0, Z + .4), 'root')
 m.bone('disc', (0, 0, Z), (0, -math.cos(math.radians(FACE)) * .4, Z + math.sin(math.radians(FACE)) * .4), 'hips')
-m.bone('fx_ring1', (0, -2.4, 1.3), (0, -2.4, 1.7), 'root')
-m.bone('fx_ring2', (0, -3.0, 1.2), (0, -3.0, 1.6), 'root')
 m.bone('fx_burst', (0, -3.2, 1.1), (0, -3.2, 1.5), 'root')
 m.bone('fx_ward', (0, -1.7, 1.4), (0, -1.7, 1.8), 'root')
 put = lambda g: g.rot(90 - FACE).move(0, 0, Z)                                 # built lying flat, its face up; then stood up
@@ -134,19 +132,17 @@ def blue(t):
 m.add(put(icing(join(sb), straw)), 'disc')
 m.add(put(icing(join(bl), blue)), 'disc')
 
+m.bone('pool', (0, 0, 0), (0, 0, .2), 'root')
 # ---- below: a pool of boiling caramel, the light
 po = np.array([(q * math.cos(b), q * math.sin(b)) for b, q in ((b, .78 + .07 * math.sin(b * 3 + 1) + .045 * math.sin(b * 5)) for b in np.linspace(0, 2 * np.pi, 48, endpoint=False))])
 pool = drape([(0, .055), (.40, .055), (.70, .045), (.80, .02), (.84, .0)], .80, 48, 8, .03, 4, po)
-m.add(icing(pool, lambda t: (t.paint(t.ramp(np.hypot(t.x, t.y), [(.2, '#ffb43c'), (.5, '#c85a10'), (.85, '#5a1c08')])), t.light(.4, t.band(t.z, .05, .025, .015), '#ffe0a0'))), 'root')
+m.add(icing(pool, lambda t: (t.paint(t.ramp(np.hypot(t.x, t.y), [(.2, '#ffb43c'), (.5, '#c85a10'), (.85, '#5a1c08')])), t.light(.4, t.band(t.z, .05, .025, .015), '#ffe0a0'))), 'pool')
 gl = lathe([(0, .098), (.30, .096), (.46, .088), (.47, .07), (0, .06)], 32)
-m.add(gl.paint('#ffa22e').tint('#fff0b0', smoothstep(-np.hypot(gl.v[:, 0], gl.v[:, 1]), -.42, -.05)).use('glow:#ffb040'), 'root')
+m.add(gl.paint('#ffa22e').tint('#fff0b0', smoothstep(-np.hypot(gl.v[:, 0], gl.v[:, 1]), -.42, -.05)).use('glow:#ffb040'), 'pool')
 bb = [ball(r_, 12, 7).move(x, y, .085) for x, y, r_ in ((.22, -.30, .055), (-.30, -.14, .075), (.08, .32, .045), (-.12, -.40, .035), (.40, .12, .04))]
-m.add(join(bb).paint('#ffc860').use('glow:#ffb040'), 'root')
+m.add(join(bb).paint('#ffc860').use('glow:#ffb040'), 'pool')
 
-# ---- effects: the window thrown forward as rings of coloured light
-for i, (y, z, r0) in enumerate(((-2.4, 1.3, .85), (-3.0, 1.2, 1.1))):
-    for r1, w, c in ((r0, .05, '#ffb84a'), (r0 * .78, .035, '#f0486a'), (r0 * .56, .03, '#b070e0')):
-        m.add(ring(r1, w, 48, 6).rot(90).move(0, y, z).paint(c, alpha=.8).use('fx'), f'fx_ring{i + 1}')
+# ---- effects
 burst(m, 'fx_burst', (0, -3.2, 1.1), 18, 1.25, .085, ('#ffb84a', '#f0486a', '#cf8f45', CREAM))
 doily(m, 'fx_ward', (0, -1.7, 1.4), 1.6, '#ffcf9a', n=18)
 
@@ -155,9 +151,13 @@ turn = lambda d: {'disc': dict(rot=tuple(math.degrees(x) for x in Quaternion(Vec
 m.stance({'hips': dict(rot=(0, 0, 14))})
 pose = lambda y, z, x, d=0, s=0: {'hips': dict(loc=(0, y, z), rot=(x, 0, s)), **turn(d)}
 m.clip('idle', 120, {30: {'hips': dict(loc=(0, 0, .05), rot=(2, 0, 2)), **turn(6)}, 60: {'hips': dict(loc=(0, 0, 0), rot=(-1, 0, 0)), **turn(0)}, 90: {'hips': dict(loc=(0, 0, -.04), rot=(-2, 0, -2)), **turn(-6)}}, loop=True)
+pose_ = lambda y, z, x, d=0, s=0, p=1.: {**pose(0, z, x, d, s), 'root': dict(loc=(0, y, 0)), 'pool': dict(scale=(p, 1, p))}      # its caramel comes along under it
+# It leans back until the whole window shows, tips over onto him, falls on its face after the blow, bounces once, and the caramel runs out under it.
+B_ = {'fx_burst': dict(loc=(0, 1.8, 0))}
 m.clip('attack', 72,
-       {12: pose(.40, .10, -22, -60, -6), 18: pose(.45, .12, -24, -80, -8), 23: pose(-1.0, .02, 26, 0, -14), 27: pose(-1.75, -.08, 34, 60, -14), 31: pose(-1.85, -.10, 36, 80, -14), 40: pose(-1.70, -.06, 32, 70, -14), 56: pose(-.5, .06, 6, 20, -4)},
-       fx=[dict(bone='fx_ring1', start=25, peak=31, hold=32, end=39), dict(bone='fx_ring2', start=28, peak=36, hold=37, end=45), dict(bone='fx_burst', start=27, peak=38, hold=39, end=48)], hit=27)
+       {26: B_, 38: B_, 48: B_, 9: pose_(.34, .16, -34, -50, -6), 14: pose_(.46, .30, -46, -90, -8), 17: pose_(.42, .34, -44, -96, -9), 22: pose_(-.75, .30, 6, -40, -14), 27: {**pose_(-1.75, -.02, 42, 40, -14), **B_}, 31: pose_(-1.98, -.46, 72, 62, -12, 1.35), 35: pose_(-1.94, -.18, 58, 74, -10, 1.62), 39: {**pose_(-1.92, -.45, 70, 82, -8, 1.72), **B_},
+        44: pose_(-1.80, -.36, 62, 84, -8, 1.60), 54: pose_(-.80, .12, 14, 50, -4, 1.2), 63: pose_(-.10, .05, -4, 10, 0, 1.)},
+       fx=[dict(bone='fx_burst', start=27, peak=38, hold=39, end=48)], hit=27)
 m.clip('defend', 60, {9: pose(-.35, -.05, 28, 0, -14), 22: pose(-.15, -.05, 24, 40, -14), 42: pose(-.32, -.05, 28, 60, -14)}, fx=[dict(bone='fx_ward', start=5, peak=12, hold=43, end=52)], guard=(9, 45))
 m.clip('summon', 72, {0: pose(0, -1.30, -56, -170), 10: pose(0, -1.26, -56, -150), 28: pose(0, .25, -50, -80), 42: pose(0, .18, 10, -20), 54: pose(0, -.04, -3, 0)})
 shrink(m, .92)
