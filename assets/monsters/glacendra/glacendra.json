@@ -18,7 +18,7 @@
   "bones": 68,
   "size": [
     5.82,
-    7.0,
+    7,
     5.99
   ],
   "min": [
@@ -33,11 +33,11 @@
   ],
   "clips": {
     "idle": {
-      "seconds": 3.0,
+      "seconds": 3,
       "loop": true
     },
     "attack": {
-      "seconds": 2.467,
+      "seconds": 2.6,
       "loop": false,
       "hit": 1.2
     },
