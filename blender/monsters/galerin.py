@@ -130,12 +130,24 @@ WIND = hold2(hold2(m.fight(-1, .14, .9, 62, 2, (0, .2)), -1, (.35, -1.35, 5.2), 
 DASH = hold2(hold2(m.fight(1, .20, 1.0, 20, 16, (0, -2.6)), -1, (.10, -3.75, 5.0), (.85, .10, .40), (.1, -.6, -.75)), 1, (1.55, -2.0, 4.3), (.85, .45, .1), (.3, -.5, .8))
 CUT = hold2(hold2(m.fight(-1, .42, 1.2, -44, 10, (0, -5.2)), -1, (-1.70, -5.9, 4.9), (-.75, -.65, .15), (.1, -.1, 1)), 1, (.55, -6.7, 4.5), (-.20, -.95, .10), (0, .1, 1))
 SLIDE = hold2(hold2(m.fight(-1, .48, 1.25, -56, 9, (0, -5.7)), -1, (-1.85, -5.6, 5.0), (-.95, -.15, .28), (.2, -.2, 1)), 1, (-.10, -7.1, 4.6), (-.75, -.62, .15), (0, .1, 1))
-BACK = hold2(hold2(m.fight(-1, .10, .85, 26, 2, (0, -2.4)), -1, (-1.45, -2.4, 4.9), (-.55, -.2, .8), (.6, -.7, .3)), 1, (1.60, -2.8, 3.9), (.88, -.25, 0), (.4, -.8, .45))
-o = A(0, -5.7, 4.3) * U
-for i, (f, dz, tl) in enumerate(((HIT - 2, .3, 24), (HIT + 2, -.3, -20))):
-    s_ = -1 if i else 1; p = tuple(o + A(0, 0, dz) * U)
-    show(K, f'fx_cut{i}', (f, .55, p, (0, tl, 180 + 70 * s_)), (f + 3, 1.0, p, (0, tl, 180 + 6 * s_)), (f + 7, 1.12, p, (0, tl, 180 - 26 * s_)), (f + 11, .8, p, (0, tl, 180 - 40 * s_)))
-m.play('attack', 66, {10: WIND, 19: DASH, HIT: CUT, 35: SLIDE, 50: BACK}, K, step=1, hit=HIT)
+
+
+
+def dancing(y, turn, up=0., deep=.22):
+    """Both fans wide open at his sides, the whole figure turned by `turn` about where it stands: (0, y) in heads."""
+    p = hold2(hold2(m.fight(-1, deep, 1.0, 0, 3, (0, y)), -1, (-1.80, y - .25, 4.75 + up), (-.92, -.30, .22), (.15, -.35, 1)), 1, (1.80, y - .25, 4.55 - up), (.92, -.30, .16), (-.15, -.35, 1))
+    return spun(p, turn, y)
+
+
+def spun(p, turn, y):
+    c, W = Vector((0, y * U, 0)), Matrix.Rotation(math.radians(turn), 3, 'Z'); h = dict(p['hips']); o = Vector(P_['hips']); r = h['rot']
+    h['rot'] = (r[0], r[1], r[2] + turn); h['loc'] = tuple(W @ (o + Vector(h['loc']) - c) + c - o); p['hips'] = h
+    p['_ik'] = {l: (tuple(W @ (Vector(t) - c) + c), tuple(W @ Vector(q))) for l, (t, q) in p['_ik'].items()}; return p
+
+
+ce = A(0, -5.0, 4.6) * U                                                      # one gust: it opens out of the fan that cuts and runs on through the enemy
+show(K, 'fx_cut0', (HIT - 4, .45, tuple(ce + A(-.6, .8, .1) * U), (0, 14, 262)), (HIT - 2, .95, tuple(ce + A(-.3, .3, 0) * U), (0, 12, 222)), (HIT, 1.45, tuple(ce), (0, 8, 184)), (HIT + 3, 1.75, tuple(ce + A(0, -1.0, 0) * U), (0, 6, 172)), (HIT + 6, 1.9, tuple(ce + A(0, -2.0, .1) * U), (0, 5, 166)), (HIT + 9, (.9, .9, .05), tuple(ce + A(0, -2.6, .1) * U), (0, 5, 162)))
+m.play('attack', 70, {10: WIND, 19: DASH, HIT: CUT, HIT + 5: dancing(-5.5, -100, .25, .40), HIT + 10: dancing(-5.3, -185, .1), HIT + 16: dancing(-4.4, -275, -.1), HIT + 24: dancing(-2.8, -340, 0, .12), 70: spun({**m.pose0, '_ik': dict(m.pose0['_ik'])}, -360, 0.)}, K, step=1, hit=HIT)
 
 # ---- defend: both fans close before him to one round shield
 K, GA, GB = {}, 12, 44

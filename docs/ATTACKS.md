@@ -23,29 +23,15 @@ Done with the next build of these decks, as it needs new files: smoke of the Tro
 
 ## New attack clips
 
-### Trooper
-- **skirrow** (A fighter that hardly moves, and its shot is five frames long and not seen; same strip as salvard.) Shooter that darts, H31, end 66. 0-10 the tail dips, the engine flares. 10-24 darts 2 m forward, low, banked 60 degrees. 24-28 levels out, muzzle flash at 25. 25-31 three bright tracers 1.4 m long fly one behind the other. H31 first one hits. 31-44 rolls away once, climbing sideways. 44-66 curves home nose first. Start of the shot (FROM) at the new place of the muzzle.
-- **salvard** (Twin of skirrow, although it carries a box; the box is never used.) Shooter, H27, end 66. 0-10 the fans tilt, it rises .8 m and the box swings back under it. 10-20 the box swings forward. 20 lets go, the box tumbles once through a high arc. H27 lands corner first on him and bursts open. 27-34 the machine, now lighter, jumps up .5 m and rocks. 48-62 a new box is lowered out of the belly. Box as a bone of its own beside the root, so that it reaches the target.
-- **bastigon** (A rail gun that goes off like a candle, with round white clouds.) Shooter, ace, H34, end 78. 0-8 aims. 8-16 digs its feet in. 16-30 the coils light up one after another to the muzzle. 32 a flat star 1.2 m wide at the muzzle and at once a line of light .18 m thick from the muzzle to the target, 6 frames. H34 hit. 32-34 the barrel jumps back .9 m, the hull rears 8 degrees and slides back .5 m, dust as torn ribbons behind the feet. 34-50 stands and smokes thinly. 50-78 the barrel comes out, it rolls back to its place.
-
 ### Tech
 - **coilopter** (Hangs before the enemy like a boxer and fires needles into the floor.) Runner that passes by, H31, end 72. 0-10 nose down, rotors spin up. 10-22 swoops in a side curve. 22-36 passes 2.5 m before the enemy, side-on, both guns turned on him; six teal tracers from the muzzles to his chest, two at 25, 28 and H31. 36-48 pulls up steeply, bank 60 degrees. 48-72 comes home nose first.
 
 ### Puppet
 - **matronyx** (An iron maiden whose doors close on nothing before they reach anybody.) Runner, ace, H26, end 76. 0-12 the doors swing wide open towards the enemy, spikes and violet light are seen. 12-22 swings in on her strings like a pendulum, open. 22-26 goes over him. H26 the doors slam round him. 26-40 shakes twice. 40-50 opens and he falls out. 50-76 swings home. Against a huge one the doors clap on his shield and spring back.
 
-### Myth
-- **strixaspis** (Its stone glides along by itself while the owl flutters above it.) Runner, H30, end 78. 0-10 wings up, the claws grip the stone. 10-22 carries it up to 2.2 m with two heavy beats. 22-27 swings forward and lets go at 27. H30 the stone crashes corner first on him, splinters of marble. 30-40 the owl bounces up .5 m. 44-60 lands on the stone and grips it. 60-78 carries it home. No arc.
-- **heliantheon** (Twin of aurippos: rears and hops though it is a chariot with a wheel.) Runner, ace, H31, end 82. 0-10 the wheel turns back half a turn, the horses pull at the reins. 10-28 they gallop and the wheel rolls true to the ground, a band of light behind it. H31 drives into him chest-high, the base tips 15 degrees. 31-42 drives on .8 m. 42-56 the wheel spins out. 56-82 home. No wreath, no hop.
-- **amphorax** (Stamps on the floor two metres before the enemy.) Runner, H27, end 74. 0-8 the arms are drawn in, a harmless jar. 8-22 glides over on the tips of its arms. 22-27 four arms shoot out 2.6 m, level. H27 they wrap round him. 27-36 pull him to the jar, its mouth nods over him and water gushes out there. 40-54 lets go, the arms spring back. 54-74 home. Against a huge one they wrap round the shield and are thrown off.
-
 ### Bird
 - **kondorath** (The ace of the birds stands and fans small pink sickles.) Becomes a runner, ace, H44, end 84; drop its LATE and its wave in acts.js. 0-14 two beats, up to 2.2 m. 14-30 half a circle on wide wings. 30-44 folds the wings and stoops, claws forward. H44 both claws hit, the wings break open wide behind it, dust as torn ribbons. 44-54 presses him down. 54-60 pushes off. 60-84 glides home, nose first.
 - **rondivane** (A swallow that stops at the enemy and flutters backwards; two sickles do the cutting.) Runner, H29, end 72. 0-10 up to 1 m. 10-20 drops to .6 m. 20-29 flies level, rolled 80 degrees, one wing as the blade. H29 the wing goes through him. 29-38 flies on 1.6 m past him and climbs. 38-58 wide curve home, nose first. 58-72 folds. A thin line of air at the wing tip only.
-
-### Sports
-- **skyhook** (A dunker who never dunks: the ball is pushed from the chest.) Runner, H36, end 104. 0-14 two strides, dribbling. 14-26 takes off, knee up, the ball on a straight arm over the head. 26-32 hangs at the top. 32-36 slams it down from above. H36 on the enemy. 36-48 the ball bounces up, he lands astride. 48-60 catches it. 60-104 dribbles home. The crescent of light follows the hand.
-- **overtime** (The ace of the team repeats the kick of kickstar with a trophy in its hand.) Shooter, ace, H57, end 124: a hammer throw with the cup. 0-14 lifts it, the seven stars run into it. 14-46 two turns, ever faster, the cup at arm's length, the cape streaming. 48 the star flies out of the cup. H57 hit. 57-72 half a turn on, he stops heavily on one foot. 72-90 lifts the cup. 90-124 rest. No brown dust. Enter 1.60 as its release.
 
 ## Smaller changes
 
@@ -55,27 +41,6 @@ Done with the next build of these decks, as it needs new files: smoke of the Tro
 - **lodegar** Blade low into the enemy; discs smaller and only where it cuts.
 - **fluxara** The tail hangs and whips, the front lifts; waves 2.5 times as wide and stronger, starting between the lobes and gone by H+6.
 - **polarion** The swords stop on the target; the body throws itself forward (hips -.45) and recoils; he calls them back with open arms.
-
-### Sports
-- **holdfast** Gloves at chest height, deeper coil before the push.
-- **quickstep** Rebound and two small steps after the ram; the streaks end at the hit; the side step of her defence .3 m instead of .8 m.
-- **hardknock** Runs first, then jabs at arm's length at 20 and 23, uppercut at 30; the crescent sits on the fist.
-
-### Myth
-- **aurippos** Wings back over the block at 28-32 so that the hooves are seen; one beat of the wings as follow through.
-- **stylodrax** Tail above the floor, wings back; the breath one continuous golden stream while the neck sweeps.
-
-### Topology
-- **torulon** Its rolling is seen: marks on the ring, a spark that turns with it, fewer degrees a second.
-- **catenyx** The ring rounder and lower; it really closes round him.
-- **trefyrn** Soft curves where the line leaves the body (longer bridge); no step in the line against huge ones; the light starts in time when nobody is there.
-- **pentavyrn** The points lean in and close; the head comes down and bites; the star travels along the line while it opens.
-- **nodurath** The crowned head rises above the coil and bites at the crush; the rest of the knot tidier; a spark runs on the line.
-
-### Trooper
-- **vexillor** The beam goes up brighter, then comes down as one straight pillar through the enemy, or on the shield if he holds.
-- **arcwright** The rings climb the coil in the wind up; the arcs jagged and changing; no other lightning.
-- **meteorn** The hammer lands on him; the helmet is free in the wind up; engines burn while it drops, legs brace; torn dust.
 
 ### Bird
 - **tytonelle** Tip 2.5; pushes off after the grip; rings smaller.
@@ -88,14 +53,6 @@ Done with the next build of these decks, as it needs new files: smoke of the Tro
 - **umbrelace** Closes like a spear and snaps open at the shot; needles 2.5 times as large on violet threads.
 - **kernelith** The weight falls on him from above; its sand or light runs; it swings out on its strings.
 - **maestrigon** Strings thicker, they take hold of the enemy and jerk him; both hands pull back at H.
-
-### Hero
-- **masquerin** Masks and blades 1.6 times as large and on the enemy at H; today they still hang before him at 0.90 to 1.20 s.
-- **galerin** The gust as one wide crescent from the fan; a second half turn of the body after the cut.
-- **cinderin** Fire arrow twice as large with a trail of flame; string arm snaps back, bow recoils, the cloak blows.
-- **murarin** The shield hits him flat at chest height (today above him) and he steps through.
-- **lancerin** Lance lower: through the chest instead of over the head; then pulls it out.
-- **aurorin** The arc lies on the way of the blade and is gone by H+4; the sword lands on him and is lifted again.
 
 ## Already right
 

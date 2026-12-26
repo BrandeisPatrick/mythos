@@ -159,19 +159,57 @@ def ps(at=(0, 0, 0), jar=(0, 0, 0), eye=1.):
 
 m.stance({})
 ST = ps()
-rings_fx(m, ['fx_w0', 'fx_w1'], 1.0); rings_fx(m, ['fx_g0', 'fx_g1', 'fx_g2'], 1.0, 'ring')
+rings_fx(m, ['fx_w0', 'fx_w1'], 1.0); rings_fx(m, ['fx_g2'], 1.0, 'ring')
 fxb(m, 'fx_shield', (0, -1.55, 1.10), (0, -1, 0))
 m.add((wreath(1.10, 24, .21, .8) + disc_ring(1.0, .93, 48, GF[1], GF[2], .30, .05)).aim((0, -1.58, 1.10), (0, -1, .05)), 'fx_shield')
 dust = Dust(m, 'chip', 10, .06, 11)
 m.move('idle', 100, {0: ST, 25: ps((0, 0, .03), (2, 2, 4)), 50: ps((0, 0, -.02), (-2, 0, 0)), 60: ps((0, 0, -.01), (-2, 0, -2)), 63: ps((0, 0, -.01), (-2, 0, -2), .12), 67: ps((0, 0, 0), (-1, -1, -3)), 76: ps((0, 0, .02), (1, -2, -4)), 100: ST}, loop=True, step=3, more=reach_(0, 100, 1.0, 1))
-AT = A(0, -2.9, 0)
-sl = lambda f: (float(pchip([0, 6, 16, 22, 27, 30, 74], [0, 0, 1, 1, 0, 0, 0], float(f))), float(pchip([0, 20, 28, 44, 58, 74], [0, 0, 1, 1, 0, 0], float(f))))
-K = {0: ST, 14: ps((0, .22, .10), (-20, 0, 0)), 21: ps((0, .10, .24), (-22, 0, 0)), 27: ps((0, -.95, -.02), (26, 0, 0)), 33: ps((0, -1.0, -.10), (22, 0, 0)), 45: ps((0, -.95, -.04), (12, 0, 0)), 60: ps((0, -.2, .04), (-4, 0, 0)), 74: ST}
-show(K, 'fx_w0', (26, .2, tuple(AT)), (33, 1.15, tuple(AT)), (45, 1.35, tuple(AT)), (51, .05, tuple(AT)))
-for i, n in enumerate(('fx_g0', 'fx_g1')):
-    show(K, n, (26 + 4 * i, .2, tuple(AT)), (36 + 4 * i, 1.7, tuple(AT)), (42 + 4 * i, .05, tuple(AT)))
-dust.go(K, 27, AT, 18, 1.0, 1.3)
-m.move('attack', 74, K, more=reach_(0, 74, 1.4, 1, sl), hit=27)
+# four arms shoot out and close round him, they draw him to the jar, its mouth nods over him, and the water it holds pours out
+MOUTH = J((0, 0, .02))
+fxb(m, 'fx_gush', MOUTH, UP, .4)
+q_ = np.linspace(0, 1, 11); gp = np.stack([.05 * sin(q_ * 7), -2.0 * q_, .30 * q_ - 1.05 * q_ ** 2], 1)
+for wd, c0, c1, al in ((1.0, '#8fd0e8', '#3f8fc4', .80), (.55, '#e8fbff', '#a6def0', .95)):
+    g = sweep(gp + A(0, 0, .02), UP, wd * np.interp(q_, [0, .3, .8, 1], [.20, .25, .36, .46]), wd * np.interp(q_, [0, .3, .8, 1], [.17, .16, .15, .10]), 0, 8)
+    g.col = np.concatenate([ramp([(0, c0), (.7, c1), (1, '#f2fdff')], g.t), np.full((len(g.v), 1), al)], 1); m.add(g.move(*MOUTH).use('fx'), 'fx_gush')
+fxb(m, 'fx_wash', (0, 0, .04)); g = disc_ring(1.0, .62, 32, '#e8fbff', '#4f9fd0', .85, .15); a_ = np.arctan2(g.v[:, 1], g.v[:, 0]); g.v[:, :2] *= (1 + .10 * sin(5 * a_ + 1) + .07 * sin(9 * a_))[:, None]; m.add(g.move(0, 0, .04), 'fx_wash')
+cv = lambda pts: (lambda f: float(pchip(sorted(pts), [pts[k_] for k_ in sorted(pts)], float(f))))
+out_, close_, draw_ = cv({0: 0, 19: 0, 21.5: .25, 25: .92, 27: 1, 42: 1, 47: .5, 54: 0, 74: 0}), cv({0: 0, 25: 0, 27: .40, 29: 1, 40: 1, 45: 0, 74: 0}), cv({0: 0, 27: 0, 36: 1, 42: 1, 50: 0, 74: 0})
+glide = reach_(0, 74, 1.5, 3, None, cv({0: 0, 7: .95, 12: .55, 18: .75, 22: .1, 27: 0, 74: 0}))
+
+
+def seize(a, f):
+    """The two pairs in front leave the common wave: from the shoulder outwards they turn to him, and at the end their last thirds go round behind him."""
+    glide(a, f)
+    for i in (0, 7, 1, 6):
+        C, an, d = ARMS[i]; sx = 1 if d[0] > 0 else -1; low = i in (0, 7)
+        X, Z = (.46, .62) if low else (.62, 1.22)
+        for j, bn in enumerate(C):
+            w = float(np.clip(out_(f - .45 * j) * 1.0, 0, 1)); c = close_(f - .3 * (j - 2)); dr = draw_(f)
+            if w < .004:
+                continue
+            hd, tl = np.array(a.at(bn, m.bones[bn][0])), np.array(a.at(bn, m.bones[bn][1])); L_ = np.linalg.norm(tl - hd)
+            straight = A(sx * (X + .10 * j * (1 - c)), -4.4 + dr * .5, Z) - hd
+            if j == 0:
+                straight = A(sx * .55, -.75, .55 if low else 1.0)
+            u = unit(straight)
+            if j >= 2:                                                       # wrap: inwards in front of him, then back towards the jar
+                u = unit(u * (1 - c) + c * unit((A(sx * .10, -1, 0), A(-sx * .85, -.60, .05), A(-sx * .75, .75, .05))[j - 2]))
+            to = unit(unit(tl - hd) * (1 - w) + u * w)
+            a.turn(bn, Vector(tl - hd).rotation_difference(Vector(to)) @ a.d(bn).to_quaternion())
+
+
+K = {0: ST, 7: ps((0, .16, -.12), (6, 0, 0), .5), 13: ps((0, .10, .02), (10, 0, 2)), 19: ps((0, .16, .04), (14, 0, -2)), 23: ps((0, -.35, .12), (4, 0, 0)), 27: ps((0, -.95, .14), (-8, 0, 0)), 30: ps((0, -.98, .20), (-18, 0, 0)), 34: ps((0, -1.0, .30), (-44, 0, 0)), 38: ps((0, -.98, .32), (-50, 0, 0)), 42: ps((0, -.92, .28), (-42, 0, 0)), 49: ps((0, -.72, .08), (-8, 0, 0)), 56: ps((0, -.42, -.02), (6, 0, 0), .4), 64: ps((0, -.10, .03), (-2, 0, 0)), 74: ST}
+gu, gl = cv({30: .1, 33: .75, 36: 1.0, 40: 1.0, 44: .55, 47: .04}), cv({30: .1, 35: 1.0, 47: 1.0})
+
+
+def pour(a, f):
+    seize(a, f)
+    p = a.at('jar', MOUTH); on = 30 <= f <= 46
+    a._set('fx_gush', Quaternion(), Vector(p) - Vector(MOUTH), (gu(f), gu(f), gl(f)) if on else HIDDEN)
+
+
+show(K, 'fx_wash', *[(f, .2 + 1.15 * float(smoothstep(f, 34, 48)) if f < 50 else max(.05, 1.35 * (56 - f) / 7), (0, -2.75, 0), (0, 0, 3 * (f - 34))) for f in range(34, 56)])
+m.move('attack', 74, K, step=1, more=pour, hit=27)
 cu = lambda f: float(pchip([0, 12, 38, 52, 62], [0, 1, 1, 0, 0], float(f)))
 G = ps((0, .04, -.40), (10, 0, 0), .55)
 K = {0: ST, 12: G, 25: ps((0, .08, -.42), (12, 0, 0), .5), 38: G, 50: ps((0, 0, .03)), 62: ST}

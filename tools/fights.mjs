@@ -1,6 +1,6 @@
 // Every attack as the player sees it: through the real camera of the game, against a small enemy (who falls), a huge one (who holds) and with nobody in the way.
 //   node tools/fights.mjs <slug,…|all|deck:Fish> [cases=small,huge,direct] [small=quickstep huge=drakhavn] [n=16] [every=0.15] [w=320] [part=1/2] [try=build/line] [out=build/fights]
-// Two pictures per monster: <slug>.jpg as the player sees it (two rows for each case) and <slug>_near.jpg, the same moments cut out round the fighters and twice as sharp (near=0: without). mates=1: with a neighbour on either side. from=1: the rival strikes, seen from our seat.
+// Two pictures per monster: <slug>.jpg as the player sees it (two rows for each case) and <slug>_near.jpg, the same moments cut out round the fighters and twice as sharp (near=0: without). mates=1: with a neighbour on either side, mates=3: with three of his own and two of the other's. from=1: the rival strikes, seen from our seat.
 import fs from 'node:fs';
 import path from 'node:path';
 import { serve, browser } from './sheet.mjs';
@@ -27,7 +27,7 @@ const open = async () => {
       const ground = o.ground ?? (L.GROUNDS.includes(L.fileOf(C[slug].deck)) ? L.fileOf(C[slug].deck) : 'arena'); if (look.g !== ground) { await w.setGround(ground); look.g = ground; }
       const cases = o.cases.split(','), n = +o.n, cols = Math.ceil(n / 2), cw = +o.w, cv = document.querySelector('canvas'), ch = Math.round(cw * cv.height / cv.width), sheet = document.createElement('canvas'), g = sheet.getContext('2d'); sheet.width = cw * cols; sheet.height = ch * 2 * cases.length; const close = document.createElement('canvas'), h = close.getContext('2d'), nh = Math.round(cw * 0.72); close.width = cw * cols; close.height = nh * 2 * cases.length; h.imageSmoothingQuality = g.imageSmoothingQuality = 'high';
       for (const [q, kind] of cases.entries()) {
-        const f = [none(), none()], me = +o.from ? 1 : 0, z = kind === 'direct' ? 2 : 1; f[me][z] = put(slug); if (kind !== 'direct') f[1 - me][2] = put(o[kind]); if (+o.mates) { f[me][z + 1] = put('hardknock'); if (kind !== 'direct') f[1 - me][3] = put('salvard'); }
+        const f = [none(), none()], me = +o.from ? 1 : 0, z = kind === 'direct' ? 2 : 1; f[me][z] = put(slug); if (kind !== 'direct') f[1 - me][2] = put(o[kind]); if (+o.mates) { f[me][z + 1] = put('hardknock'); if (kind !== 'direct') f[1 - me][3] = put('salvard'); } if (+o.mates > 2) { f[me][z - 1] = put('trileon'); f[me][z + 2] ??= put('ankylord'); if (kind !== 'direct') f[1 - me][1] = put('slicerath'); }
         set([none(), none()]); await w.go(2.5, 0.05); set(f); await all(); await w.go(4, 1 / 30);
         const m = w.field[me][z].m; let over = false; const go = w.fight([me, z], kind === 'direct' ? null : [1 - me, 2], { fall: kind === 'small' ? ['b'] : [], close: true, harm: 1200, crest: L.emblemOf(kind === 'direct' ? 'Fish' : C[slug].deck) }).then(() => { over = true; });
         for (let k = 0; k < 100 && m.now !== m.clips.attack && m.mixer.timeScale === 1 && !over; k++) { w.step(1 / 30); await wait(0); }
