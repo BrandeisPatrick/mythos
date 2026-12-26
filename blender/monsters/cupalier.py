@@ -160,7 +160,7 @@ for f in range(85):
     keys[f] = {'hips': dict(loc=(0, -.012 * tip if o >= 0 else .07 * soft_(f, 14, 26), 0), rot=(tip if o >= 0 else 5 * soft_(f, 14, 26) * (1 - soft_(f, 27, 30)), 0, turn), scale=(1 + q * .6, 1 - q, 1 + q * .6)),
                't2': dict(loc=(0, 0, rise(2, .34, .16)), rot=(tip * .25, 0, 0)), 't3': dict(loc=(0, 0, rise(6, .30, .20)), rot=(tip * .30, 0, 0)), 't4': dict(loc=(0, 0, rise(10, .26, .26)), rot=(tip * .35, 0, 0)), 'spire': dict(loc=(0, 0, rise(12, .18, .46)), rot=(tip * .4, 0, 0))}
     u = max(f - 27, 0) / 12; g = at_(f, (13, .001), (18, .16), (27, .36), (29, .46), (32, 1.30), (39, 1.55), (43, 1.65), (46, 1.3))
-    keys[f]['fx_blade'] = dict(loc=(0, -5.55 * u, .80 * min(u, 1) + .02 * math.sin(f)), rot=(0, 0, 0), scale=(g, g * at_(f, (39, 1), (46, .1)), g * at_(f, (40, 1), (47, .05))) if 13 < f < 47 else .001)
+    keys[f]['fx_blade'] = dict(loc=(0, -5.55 * u, .80 * min(u, 1) + .02 * math.sin(f)), rot=(0, 0, 0), scale=(g, g * at_(f, (39, 1), (46, .1)), g * at_(f, (40, 1), (47, .05))) if 13 < f < 47 else .001) if f < 48 else dict(scale=.001)
 m.clip('attack', 84, keys, fx=[dict(bone='fx_burst', start=38, peak=48, hold=49, end=58)], hit=39)
 sunk = lambda k: {'t2': dict(loc=(0, 0, -.34 * k)), 't3': dict(loc=(0, 0, -.34 * k)), 't4': dict(loc=(0, 0, -.30 * k)), 'spire': dict(loc=(0, 0, -.10 * k))}
 m.clip('defend', 60, {9: sunk(1), 22: sunk(.92), 42: sunk(1)}, fx=[dict(bone='fx_ward', start=5, peak=12, hold=43, end=52)], guard=(9, 45))

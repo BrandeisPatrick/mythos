@@ -9,7 +9,7 @@
   "defense": 1100,
   "accent": "#ff7a2e",
   "range": "melee",
-  "reach": 3.0,
+  "reach": 3,
   "lore": "Over the open fire it sings, and the whole road knows that the kitchen is open.",
   "deck": "Kitchen",
   "model": "patty.glb",

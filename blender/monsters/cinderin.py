@@ -182,6 +182,10 @@ Y0, Z0, X0 = -.95 * U, CH * U, .02 * U
 aim = A(.0, -6.3, 1.5); e = tuple(aim)
 show(K, 'fx_arrow', (14, .1, (X0, -1.4 * U, Z0 - .2 * U)), (25, .85, (X0, Y0, Z0)), (REL, 1.0, (X0, Y0 + .06 * U, Z0)), (REL + 1, (2.4, 1.7, 2.4), (X0, Y0 - .9 * U, Z0)), (REL + 3, (3.4, 2.6, 3.4), tuple(A(X0, Y0, Z0) * .5 + aim * .5)), (HIT, (3.8, 2.9, 3.8), e), (HIT + 2, (3.4, 1.6, 3.4), tuple(aim + A(0, -.5, 0))), (HIT + 4, (2.0, .3, 2.0), tuple(aim + A(0, -.8, 0))))
 show(K, 'fx_hit1', (HIT + 1, .3, e), (HIT + 5, .65, e), (HIT + 9, .8, e), (HIT + 11, .5, e))
+for i, c_ in enumerate('abc'):                                                 # the gust of the shot takes the cloak: it flies up behind him, lags, and falls back in folds
+    for f, r_ in ((REL - 4, 0), (REL, -4), (REL + 3, 16), (REL + 6, 24), (REL + 11, 15), (REL + 17, 4), (REL + 24, -4), (REL + 31, 1), (REL + 38, 0)):
+        for j in (0, 1, 2, 3):
+            if f'cape{c_}{j}' in m.bones: K.setdefault(min(f + 2 * j, 76), {})[f'cape{c_}{j}'] = dict(rot=(r_ * (.7, 1., 1.15, 1.2)[j], 0, r_ * .25 * (i - 1)))
 m.play('attack', 76, {13: SET, 25: FULL, REL - 1: AIMD, REL + 2: SNAP, REL + 8: LOOSE, 57: DOWN}, K, string(dk), step=1, hit=HIT)
 
 # ---- defend: the bow before him, a pane of embers between its horns
