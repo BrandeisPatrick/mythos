@@ -126,6 +126,7 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - A tool that waits for the table must also answer the duel: a draft or a choice of who comes (`#pile.elect`) stops everything, and it looks like a fault of the scene.
 - A deck whose price is saved over turns needs its own measure of how near it is (`hours()`): counting only pieces, the computer never pays in.
 - A computer that calls whatever it can calls the small ones too early. One line, wait while a single piece is missing for the greatest, brought Nodurath from 4 to 69 % of the duels, together with more cards to draw.
+- A pairing of 92 : 8 looked like a rule that is too strong (the sun that cannot fall); two changes of that rule moved it by two points. How the duels ended told the cause: the rival had no cards left. Count the ends before you change a rule.
 
 ## Camera and fights
 - Cuts, streaks, tilts and flashes taken from anime scenes gave a headache → one camera that leans in from the player's seat and does not shake.

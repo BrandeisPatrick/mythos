@@ -195,13 +195,13 @@ courtoise 5 2000 2600
 blitzhorn 6 2500 1700
 stadiodon 8 2800 2900
 tholodon 3 1000 2100
-strixaspis 4 1400 1700
-aurippos 4 1600 1400
-trileon 4 1700 1800
-amphorax 4 1400 2200
+strixaspis 4 1500 1400
+aurippos 4 1700 1200
+trileon 4 1700 1400
+amphorax 4 1500 1600
 cerbaros 6 2400 2300
 asterax 6 2400 2400
-stylodrax 4 1800 2300
+stylodrax 4 1800 1600
 mothilde 3 1500 1700
 selvedine 4 1800 1000
 catafalco 4 1800 1900
@@ -228,5 +228,5 @@ farthrow 5 2200 1700
 skyhook 4 2100 1700
 overtime 11 3400 3000
 arcanthe 4 1900 2100
-heliantheon 8 2600 2900
+heliantheon 8 2600 2300
 verdantis 4 1900 2000
