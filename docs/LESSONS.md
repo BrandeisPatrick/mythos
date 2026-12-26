@@ -173,6 +173,7 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - A style for the new sheets made the closing keys of the old pale ones white on white → a new page styles only what lies inside itself; `tools/pages.mjs` compares the key with its sheet.
 
 ## Rules and balance
+- An island and a land are different units of play. Group the seven lands across three islands without giving a deck the same bonus twice. Keep the neighbouring lands in order across the water and test all seven matchups for each pair.
 - Effects seen in one duel of a hundred are dead text → count with `tools/idea.mjs`, remove them or tie them to something that lasts: an aim kept on the target instead of the ship rose from 36 of 196 shots to 97 of 203.
 - Small samples lie → `tools/balance.mjs` with some 30,000 duels: every deck 45 to 55 %, no pairing beyond 70 : 30.
 - The computer does not understand a new move by itself → give each its own line of value.

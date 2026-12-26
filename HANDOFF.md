@@ -91,7 +91,7 @@ All of it lies in `docs/plans/`; `docs/plans/paused/README.md` says for each pie
 - Home and choice of decks: "Not like a game". Deck page and match-up: "Too complicated".
 - Is it clear how your ace comes? "Confusing".
 - **Monster design.** A babies are small and round. B important monsters stay small with lots of detail. C aces are large and detailed. Let decks such as Hero keep their own shape and story when this does not fit. These tiers guide the look of a deck. They do not change levels or rules.
-- **Mythos Island is approved.** Finish life points and buttons first. Start with eight duelists on all seven lands. Tap a land to glide there. Computer rivals first, then a friend. Show three looks and let the owner pick one before building the 3D scene.
+- **Mythos Island is approved.** Finish life points and buttons first. Start with eight duelists and seven lands spread across three playable islands. Each island has distinct geology that helps particular deck families. Build a navigable 3D world. Tap a land and the camera glides there, including across water. Keep the terrain and its advantage clear on a phone held sideways. Computer rivals first, then a friend.
 - Try private app prototypes for Steam on Mac and for mobile. Keep them separate from the web release.
 - Knows a beginner who can test the tutorial.
 - Questions come as a page to tap, one at a time with large pictures, not as text in the chat. `docs/plans/paused/ask_page.html` is the last one, as a pattern: it ran as a private page inside the former helper's program, which also kept the answers. If yours has nothing like it, a plain web page that ends with a short text to copy back into the chat is enough. The owner is reached only in the chat where you were started.
@@ -99,7 +99,7 @@ All of it lies in `docs/plans/`; `docs/plans/paused/README.md` says for each pie
 ## Waiting for the owner
 1. **May the picture model redraw the monsters too,** not only the places? The shark is the example. No such picture goes into the game before a yes.
 2. **Which style for the new screens?** First finish and repair the three drafts, then ask.
-3. **Island look.** After checking the ground rule, show three drafts before building the scene. The mode, travel, rivals and timing are decided.
+3. **Island look.** After checking the ground rule, show three drafts. Each must show all three islands, all seven lands and which decks benefit. Wait for the owner's choice before building the 3D scene. The mode, travel, rivals and timing are decided.
 4. **Apps.** Which devices and stores to target. No paid work, signing, submission or distribution is approved.
 5. **Do the renewed battlegrounds please?** One for each deck and a neutral one, before and after in `docs/grounds/`; asked, never answered.
 6. **A rented graphics card** for the 249 pictures, if this way is chosen: four minutes for each picture on a small machine is about 17 hours. Costs money, so ask with a real price. Nothing was ever rented.
@@ -126,7 +126,7 @@ In the order the owner chose:
 7. **More monsters and decks.**
 
 Two larger pieces of work stay separate from today's duel.
-- **Mythos Island.** First check every pairing on all seven lands. Each deck must win 45 to 55 percent across the island. Then show three looks. Wait for the owner's choice before the 3D scene. Mend unfair pairs before stakes. Version one has eight duelists and one final at the Crown. Sixteen duelists, the wild land and two knock-out rounds come later. Keep the existing duel available.
+- **Mythos Island.** First check every pairing on all seven lands. Each deck must win 45 to 55 percent across the archipelago. The grouping in the plan is a proposal. Test the existing home advantage and show any proposed changes before adopting them. A flat map, background or menu cannot stand in for the 3D journey. Mend unfair pairs before stakes. Version one ends with one final at the neutral Crown. Sixteen duelists, the wild land and two knock-out rounds come later. Keep the existing duel available.
 - **Steam on Mac and mobile.** Private prototypes only. Before distribution, settle the following.
   - The game is a folder of files (about 150 MB), so it can be wrapped as an app for the Mac and for phones without being written anew. On phones it already runs in the browser: ask the owner whether an app in the stores is meant.
   - Both need what the browser does not: three.js, PeerJS and the letters inside the package instead of from public addresses; saved games in a file (today `localStorage`); a window, full screen, keys and a controller; a check on real devices.
