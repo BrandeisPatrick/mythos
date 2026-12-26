@@ -16,5 +16,5 @@ test('no monster and no row stands twice in one table', () => {
 });
 test('every name in them is a monster of the game', () => {
   for (const [name, keys] of [...tables.filter(([n]) => /^[A-Z]+$/.test(n) && n !== 'FORCE'), ...lists, ['FORCE', struck]]) assert.deepEqual(keys.filter((x) => !known.has(x)), [], `${name}: unknown`);
-  for (const slug of struck) assert.ok(['down', 'up', 'side', 'hold'].includes(ACTS.force({ slug })));
+  for (const [, row, names] of force.matchAll(/(\w+): '([^']*)'/g)) for (const slug of names.split(' ')) assert.equal(ACTS.force({ slug }), row, `${slug} does not fall as its row in FORCE says`);
 });
