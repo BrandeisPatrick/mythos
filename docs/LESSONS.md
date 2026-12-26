@@ -85,7 +85,7 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - A thrust at the height of one's own hip goes over the head of a small enemy, as great ones are drawn larger → aim the point down to 1 m.
 
 - An effect that ends squashed or at a small size creeps home to its bone, seen, until the clip ends → a key with scale 0 on the frame after its last one (`gone()` in `blender/decks/garden.py`).
-- Something wide lying at the enemy is torn when the way is stretched → pieces under 1.6 m, or a long thin one made of three, each drawn open where the last one ends.
+- The way to the enemy differs with every fight, and the game only moves wide effects apart, it stretches none but thin rays → build a stream, a jet or a crack from pieces that lie half over one another, and let `FROM` in `game/acts.js` begin in the middle of the first.
 - A tail or neck curled in the waiting pose stays curled in the blow and looks stuck → take the curl of the stance out in the attack.
 
 ## Fusion

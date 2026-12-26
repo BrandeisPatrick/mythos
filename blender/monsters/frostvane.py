@@ -137,7 +137,9 @@ mv('idle', 90, merge({0: {}, 45: {'hips': dict(loc=(0, 0, -.045)), 'chest': (-2,
 
 # attack: two beats of the wings lift it off the floor, the neck bends back like a bow, and from up there it breathes one long cold stream down on the enemy, who freezes in it
 ATT, HIT, BR = 78, 38, 29
-fx_breath(m, 'fx_breath', ('#ffffff', '#bfeaff', '#6fb8ea'), 4., .10, .62, .82)
+BP = [(i / 6, (i + 2) / 6) for i in range(5)]
+for i, p in enumerate(BP):
+    fx_breath(m, f'fx_breath{i}', ('#ffffff', '#bfeaff', '#6fb8ea'), 4., .10, .62, .9, part=p)
 MO, T0 = fr(0, .98, -.08), A(0, -6.0, .95)
 up = lambda z, y=0., x=0.: dict(loc=(0, y, z), rot=(x, 0, 0))
 LG = lambda a: {'thigh.L': (a, 0, 0), 'thigh.R': (a, 0, 0), 'shin.L': (a * .5, 0, 0), 'shin.R': (a * .5, 0, 0), 'foot.L': (a * .9, 0, 0), 'foot.R': (a * .9, 0, 0)}
@@ -153,7 +155,11 @@ def stream(a, f):
     """The breath hangs in the mouth and points at the enemy; it is drawn out, stays while the head sweeps, and is cut off at the mouth."""
     if BR <= f <= 50:
         p = a.at('head', MO); g = float(np.interp(f, [BR, 35, 44, 50], [.10, 1, 1, 1])); w = float(np.interp(f, [BR, 34, 38, 45, 50], [.35, .85, 1.05, 1.0, .06]))
-        aim_ = Vector(T0) + Vector((.22 * sin((f - HIT) * .5), 0, 0)); v = aim_ - p; a.put('fx_breath', p, FRONT_Q.rotation_difference(v.normalized()) @ Quaternion((0, 1, 0), -f * .30), (w, max(.02, g * (v.length + .5) / 4.), w))
+        aim_ = Vector(T0) + Vector((.22 * sin((f - HIT) * .5), 0, 0)); v = aim_ - p; q = FRONT_Q.rotation_difference(v.normalized()) @ Quaternion((0, 1, 0), -f * .30); z = (v.length + .5) / 4.
+        for i, (b0, b1) in enumerate(BP):                                 # five pieces, each half over the next: whatever way it is to the enemy, the stream stays closed
+            open_ = float(np.clip((g - b0) / (b1 - b0), 0, 1))
+            if open_ > 0:
+                a.put(f'fx_breath{i}', p + v.normalized() * 4. * z * b0, q, (w, max(.02, open_ * z), w))
 
 
 FRONT_Q = Vector((0, -1, 0))
