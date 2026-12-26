@@ -59,6 +59,9 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - Whether only the attack changed is checked, not believed: compare meshes, pictures and the other clips of the light model with the last commit.
 - The strongest card strikes like the weakest → rank decides time, size and weight, and the ace never copies a small one.
 - What runs over the floor to the enemy breaks up or is squeezed, because every way has another length → a chain of pieces, each half as long again as its share; written words may have gaps, a crack may not (`crack()` in `blender/decks/undead.py`).
+- Fast long parts (tails, sleeves) arrive after the blow, because springs hold them back → start them six frames before the body; judge the tips, not the roots.
+- A flame that flies with its tip in front goes backwards → the round hot end leads.
+- `tools/graft.mjs` does not see effects that glow or are made of bone: their mesh is then left as it was, and a removed effect stays in the picture → a full build for those.
 - An effect that grows out of a point looks conjured → let it stand ready under the floor and rise (`cage()`), or lie flat and fold up.
 - Whoever holds something long can only slam it if his hands slide to its end → place the thing by the hands, never by its foot (`heave()` in `blender/monsters/catafalco.py`).
 - The enemy's place and the monster do the same thing in the same picture (book and pages clap shut, umbrella and rain fly up) → cause and blow are one, even six metres apart.

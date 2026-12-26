@@ -110,10 +110,6 @@ Helps: Dino deck, Tech deck, quickstep, skaldvegg, vargrim, heliantheon, amphora
 - **macarella** (The tower stands and two small discs fly that nobody sees; the tower itself is the best weapon it has.) Shooter, H42, end 76. 0-12 squashes. 12-30 winds up against itself like a whip, the storeys one after another. 30, 33 and 36 the three top storeys shoot off in full size, spinning, slightly tilted (fx copies, the storeys themselves hidden), 12 frames in the air. H42, 45 and 48 they hit. 50-66 they bounce up, sail back and drop, plop, plop, plop, on the tower, which squashes each time.
 - **cupalier** (Twin of torteron: a cake that throws a row of spikes out of the ground while it stands.) Shooter, H39, end 84. 0-14 turns its cut slice to the enemy while the tiers rise one by one. 14-30 squashes, the cut opens 25 degrees wider and light grows inside. 30 the light flows out as one flat fan-shaped blade of strawberry and gold, bright core, seen flying to 39. H39 it cuts through him. 39-52 the cake is thrown back .35 m and tips 12 degrees, the cherry jumps. 52-84 wobbles to rest. No shards.
 
-### Shadow
-- **origamune** (The pearl glows but never flies, the hit has no cause that can be seen.) Shooter, H37, end 72. 0-12 the neck goes back, the pearl swells and glows. 12-28 a wave of folds runs from the tail to the head. 28 the head strikes the pearl. 28-37 the pearl flies and draws a folded paper ribbon .5 m wide behind it. H37 the ribbon opens into six large red and white paper blades round him. 44-60 the pearl rolls back and the ribbon folds up. 60-72 rest.
-- **chochinra** (A small kohakura: several little flames leave a lantern that stands.) Shooter, H33, end 66: it is a bellows. 0-16 folds to 45 % of its height and sucks in air, its light flares. 16-26 trembles. 26-29 springs to 130 %, mouth open. 27-33 ONE ghost flame of 1.1 m flies. H33 it wraps round him. 33-44 the lantern jumps back .5 m and swings on its handle. 44-66 rest.
-
 ### Pixel
 - **tesserax** (Nothing flies at all; a ring opens at the enemy while the tiles stay where they are.) Shooter, H39, end 70. 0-14 the nine tiles leave the hand and form three by three before him. 14-26 they slide like a puzzle until the picture is whole and lights up. 28 push of the palm with a step of .5 m, row after row flies, tiles .45 m, 11 frames. H39 they build a wall on the enemy and slam shut on him. 39-42 hold. 42-62 they return and click onto the hand again. 62-70 rest. The flying tiles as fx copies.
 
@@ -193,12 +189,6 @@ Helps: Dino deck, Tech deck, quickstep, skaldvegg, vargrim, heliantheon, amphora
 - **pipraptor** Tip 2.3; the slash lies before the claws, not beside them; lands where the prey stood.
 - **tricerion** Comes in level and throws the head up only from H on; kind of fall: up.
 - **regnath** Neck lower against small ones; the shake twice as large; the tail stays long and level behind.
-
-### Shadow
-- **sarakappa** The game's water rings off for it; its own small wave softer and lower.
-- **shizuren** A drawing of the sword that is seen; the crescent level along the blade; ink instead of soot.
-- **kurohane** The staff goes on down to the floor by 33 and bounces; no cream ribbon.
-- **kohakura** The tails whip at H, not .3 s later.
 
 ### Candy
 - **crostaceus** The window is seen in the wind up; falls on after the hit, one bounce, caramel spreads under the tart.
