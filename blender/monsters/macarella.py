@@ -22,10 +22,10 @@ for i, (R, h, *_x) in enumerate(ROW):
     m.bone(f'm{i + 1}', C[i], C[i] + (0, 0, .2), f's{i + 1}')                       # turns
     z += h * .985
 TOP = z
-for s_, x in (('A', .55), ('B', -.55)):
-    m.bone('fx_disc' + s_, (x, -1.2, 1.9), (x, -1.2, 2.2), 'root')
+SMALL = .86                                                                      # the whole tower is made this much smaller at the end; effects are not
+for i in (6, 5, 4):
+    m.bone(f'fx_top{i + 1}', C[i] * SMALL, C[i] * SMALL + (0, 0, .3), 'root')
 m.bone('fx_burst', (0, -6.2, 1.4), (0, -6.2, 1.8), 'root')
-m.bone('fx_ring', (0, -6.2, 1.4), (0, -6.2, 1.8), 'root')
 m.bone('fx_ward', (0, -1.35, 1.7), (0, -1.35, 2.1), 'root')
 
 
@@ -90,15 +90,15 @@ m.add(icing(lathe([(0, -.02), (.09, -.02), (.135, .05), (.12, .15), (.065, .225)
 m.add(lathe(spline([(0, 0), (.60, 0), (.64, .03), (.34, .08), (.30, .14), (.92, .19), (1.10, .22), (1.13, .245), (1.08, .26), (0, .26)], 2), 48).paint('#ffffff').use('metal').surface('smooth').tile('hammered', plain=True).brush(
     lambda t: (t.paint(t.ramp(np.hypot(t.x, t.y), [(0, '#7a4a1c'), (.9, '#b87a34'), (1.1, '#ffdc90')])), t.shade(.5, t.hollow, '#3a1810'))), 'root')
 
-# ---- effects: two macarons fly like blades
-for s_, x in (('A', .55), ('B', -.55)):
-    q = macaron(.32, .20, .24, .17, 24, 2)
-    zq, r = np.abs(q.v[:, 2]), np.hypot(q.v[:, 0], q.v[:, 1])
-    q.paint('#7e1838' if s_ == 'A' else '#4a2320', 1.).tint('#d87a90' if s_ == 'A' else '#a87060', smoothstep(q.v[:, 2], 0, .1)).tint('#ffcf6a', (zq < .035) * (r > .26))
-    m.add(q.rot(16).move(x, -1.2, 1.9).use('fx'), 'fx_disc' + s_)
-    m.add(arc(.35, .52, 20, 200, 20).rot(90).rot(16).move(x, -1.2, 1.9).paint('#ffcf6a').use('fx'), 'fx_disc' + s_)
+# ---- effects: the three storeys on top once more, for the throw
+for i in (6, 5, 4):
+    R, h, deep, main, light, deco = ROW[i]
+    if i == 5:
+        deep, main, light = '#4a2320', '#8a4a38', '#c88a6a'                     # light effects cannot show a dark brown
+    q = macaron(R * SMALL, h * SMALL, .24, .17, 22, i + 1); g_, up_ = q.size[2], q.normals()[:, 2]; z_ = np.abs(q.v[:, 2])
+    q.paint(main, 1.).tint(deep, smoothstep(-up_, -.1, .9)).tint(light, smoothstep(up_, .5, 1) * .7).tint(deep, np.exp(-((z_ - (g_ + q.size[3]) / 2) / (g_ * .5)) ** 2) * .45).tint('#ff9a2e', z_ < g_ * .9)
+    m.add(q.rot(*TILT[i]).move(*(C[i] * SMALL)).use('fx'), f'fx_top{i + 1}')
 burst(m, 'fx_burst', (0, -6.2, 1.4), 16, 1.1, .085, ('#ffcf6a', '#7e1838', CREAM, '#4a2320'))
-m.add(ring(.85, .045, 56, 8).rot(90).move(0, -6.2, 1.4).paint('#ffcf6a', alpha=.75).use('fx'), 'fx_ring')
 doily(m, 'fx_ward', (0, -1.35, 1.7), 1.7, '#ffd9a0', n=18)
 
 # ---- moves
@@ -107,10 +107,40 @@ spin = lambda f: {f'm{i + 1}': (0, 0, SG[i] * f) for i in range(7)}
 sway = lambda a, b=0.: {f's{i + 1}': (a * .5, a, 0) if i else (0, 0, 0) for i in range(7)}
 m.stance({'hips': dict(rot=(0, 0, 0))})
 m.clip('idle', 180, {**{f: {**spin(2 * f), **sway(1.2 * math.sin(f / 180 * 2 * math.pi))} for f in range(20, 180, 20)}, 180: spin(360)}, loop=True)
-lift = lambda h: {f's{i + 1}': dict(loc=(0, 0, h)) for i in range(1, 7)}
-m.clip('attack', 76, fly(fly({12: {**spin(-90), **sway(-2.5)}, 20: {**spin(180), **lift(.07)}, 28: {**spin(900), **lift(.10)}, 36: {**spin(1560), **lift(.05)}, 48: {**spin(1980), **sway(1.5)}, 62: spin(2130), 76: spin(2160)},
-    'fx_discA', (26, 29, 41, 43), (.2, .2, 0), (-.40, -4.7, -.45), .35), 'fx_discB', (29, 32, 43, 45), (-.2, .2, 0), (.40, -4.7, -.55), .30),
-    fx=[dict(bone='fx_discA', start=26, peak=29, hold=41, end=43), dict(bone='fx_discB', start=29, peak=32, hold=43, end=45), dict(bone='fx_burst', start=41, peak=51, hold=52, end=60), dict(bone='fx_ring', start=41, peak=49, hold=50, end=56)], hit=42)
+
+
+def path(*rows):
+    """(frame, value)... -> a smooth curve that stands still at its turning points."""
+    F, V = np.array([r[0] for r in rows], float), np.array([r[1] for r in rows], float); d = np.diff(V) / np.diff(F); D = np.zeros(len(F)); a, b = d[:-1], d[1:]
+    D[1:-1] = np.where(a * b > 0, 2 * a * b / np.where(np.abs(a + b) < 1e-9, 1, a + b), 0)
+
+    def at(f):
+        f = min(max(f, F[0]), F[-1]); i = min(int(np.searchsorted(F, f, 'right')) - 1, len(F) - 2); h = F[i + 1] - F[i]; u = (f - F[i]) / h
+        return float((1 + 2 * u) * (1 - u) ** 2 * V[i] + u * (1 - u) ** 2 * h * D[i] + u * u * (3 - 2 * u) * V[i + 1] + u * u * (u - 1) * h * D[i + 1])
+    return at
+
+
+# The tower winds up against itself like a whip, storey after storey, and cracks: its three top storeys fly off whole, one after the other, hit, bounce up, sail home and drop back on.
+twist = path((0, 0), (14, -75), (24, -110), (30, 200), (38, 520), (50, 680), (76, 720))
+whip_ = path((0, 0), (8, 1.), (20, -6.2), (24, -6.4), (30, 7.0), (34, 5.), (41, -2.6), (48, 1.4), (55, 0), (76, 0))
+THROW = {6: (30, 42, 66), 5: (33, 45, 63), 4: (36, 48, 60)}                    # storey: it leaves, it hits, it is home
+squash = path((0, 0), (9, .10), (14, .02), (25, .07), (30, -.06), (36, .02), (44, 0), (59, 0), (61, .09), (62.6, .03), (64, .10), (65.6, .03), (67, .12), (70, -.03), (73, .01), (76, 0))
+keys = {}
+for f in range(77):
+    q = squash(f); p = {'hips': dict(scale=(1 + q * .55, 1 - q, 1 + q * .55))}
+    for i in range(7):
+        a = whip_(f - (i - 3) * .55) * (1 if i else 0); t = THROW.get(i); away = t and t[0] <= f < t[2]
+        p[f'm{i + 1}'] = (0, 0, SG[i] * twist(f)); p[f's{i + 1}'] = dict(rot=(a, a * .12, 0), scale=.004 if away else 1)
+    for i, (a, h, b) in THROW.items():
+        P0, T_ = C[i] * SMALL, np.array(((i - 5) * .28, -6.1, 1.25 + .22 * (i - 5)))
+        if f <= h:
+            u = min(max((f - a) / (h - a), 0), 1); at = P0 + (T_ - P0) * u + (0, 0, .30 * 4 * u * (1 - u)); tip = 12 * math.sin(math.pi * u)
+        else:
+            u = min((f - h) / (b - h), 1); at = T_ + (P0 - T_) * u ** .85 + (0, 0, (1.15 + .25 * (i - 4)) * 4 * u * (1 - u)); tip = -16 * math.sin(math.pi * u)
+        p[f'fx_top{i + 1}'] = dict(loc=tuple(at - P0), rot=(tip, 0, SG[i] * (47 * (f - a) if f <= h else 47 * (h - a) + 360 * round(47 * (h - a) / 360 + 1.5) * u - 47 * (h - a) * u)), scale=1 if a <= f < b else .001)
+    k = float(np.interp(f, [28, 32, 58, 67], [1, .60, .60, 1])); p['ribbon'] = dict(rot=(0, 0, -twist(f) * .5), scale=(1, k, 1))
+    keys[f] = p
+m.clip('attack', 76, keys, fx=[dict(bone='fx_burst', start=41, peak=51, hold=52, end=60)], hit=42)
 press = lambda k, f: {**spin(f), **{f's{i + 1}': dict(loc=(-(OFF[i][0] - OFF[i - 1][0]) * k, -(OFF[i][1] - OFF[i - 1][1]) * k, -.012 * k)) for i in range(1, 7)}}
 m.clip('defend', 58, {9: press(1, 60), 22: press(1, 200), 41: press(1, 320), 58: spin(360)}, fx=[dict(bone='fx_ward', start=5, peak=12, hold=41, end=50)], guard=(9, 43))
 keys = {}
@@ -125,7 +155,7 @@ for f in range(0, 73, 3):                                                   # th
         above = hgt
     keys[f] = {**p, **spin(min(f, 72) * 5), 'ribbon': dict(rot=(0, 0, -240 * (1 - min(max((f - 42) / 27, 0), 1))), scale=max(.01, min(max((f - 42) / 27, 0), 1)))}
 m.clip('summon', 72, keys)
-shrink(m, .86)
+shrink(m, SMALL)
 
 if __name__ == '__main__':
     m.finish(card=dict(clip='idle', frame=0, yaw=24, pitch=4, zoom=1.0, fov=40))
