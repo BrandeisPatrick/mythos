@@ -19,10 +19,10 @@ test('every finished monster lies in its deck, and every deck holds two cards or
 test('one effect, one owner: what is the heart of a deck is found in that deck alone', () => {
   const at = (ok) => [...new Set(soon.filter((c) => EFFECTS[c.slug] && decks.includes(c.deck) && ok(EFFECTS[c.slug])).map((c) => c.deck))].sort();
   const HEART = { Norse: ['cost life'], Magician: ['cost give 2'], Undead: ['cost give 1', 'deed token', 'deed lord'], Fish: ['deed spit'], Candy: ['deed tiers'], Shadow: ['deed hide'], Clockwork: ['deed tick', 'deed peal'],
-    Egypt: ['deed wrap'], Bird: ['when light'], Trooper: ['deed muster'], Puppet: ['deed feud'], Topology: ['deed face'], Sports: ['when bench'], Hero: ['when leave'], Racer: ['deed gear', 'deed pierce'], Dragon: ['when gone', 'deed land'], Myth: ['deed columns'] };
+    Egypt: ['deed wrap'], Bird: ['when light'], Puppet: ['deed feud'], Topology: ['deed face'], Sports: ['when bench'], Hero: ['when leave'], Racer: ['deed gear', 'deed pierce'], Dragon: ['when gone', 'deed land'], Myth: ['deed columns'] };
   for (const [n, l] of Object.entries(HEART)) for (const x of l) { const [k, v, pay] = x.split(' '); assert.deepEqual(at((f) => f[k] === v && (!pay || f.pay === +pay)), [n], x); }
   assert.deepEqual(at((f) => f.cost === 'give' && !f.pay), [], 'whoever gives up a comrade gives up a servant of his own deck'); assert.deepEqual(at((f) => f.deed === 'soar' || f.deed === 'lock'), [], 'the whole deck flies, the whole fleet takes aim');
-  assert.deepEqual(at((f) => f.deed === 'hard'), ['Racer']); assert.deepEqual(at((f) => f.deed === 'call'), ['Starship', 'Trooper']);
+  assert.deepEqual(at((f) => f.deed === 'hard'), ['Racer']); assert.deepEqual(at((f) => f.deed === 'call'), ['Starship']);
   const draws = soon.filter((c) => decks.includes(c.deck) && EFFECTS[c.slug]?.deed === 'draw').map((c) => c.deck); assert.deepEqual([...new Set(draws)].filter((n) => draws.filter((x) => x === n).length > 1), ['Magician'], 'elsewhere one monster at most draws');
 });
 test('ink is the fuel: every spell leaves a creature, and only such a one pays for a card or a monster', () => {
@@ -134,9 +134,9 @@ test('whatever takes life says which card it was; the blow itself does not', () 
   d.me.field[0] = mon('karnoth'); const ev = d.do({ a: 'attack', z: 0 }).filter((e) => e.e === 'life'); assert.equal(ev[0].src, undefined); assert.ok(ev[0].blow); assert.deepEqual(ev[1].src, { p: 0, slug: 'karnoth' });
 });
 test('who comes is chosen by whoever owns him, if the screen can ask; otherwise the best comes', () => {
-  const at = (choice) => { const d = duel(['Fish', 'Trooper']); d.choice = choice; d.foe.field[0] = mon('salvard'); d.foe.deck = [hand('skirrow'), hand('arcwright'), hand('arcwright'), hand('ordnar'), hand('bastigon')]; d.me.field[0] = mon('big'); return [d, d.do({ a: 'attack', z: 0, t: 0 })]; };
-  let [d, ev] = at(false); assert.equal(ev.at(-1).slug, 'ordnar'); assert.equal(d.ask, null);
-  [d, ev] = at(true); assert.equal(ev.at(-1).e, 'ask'); assert.equal(d.ask.when, 'pick'); assert.equal(d.ask.p, 1); assert.deepEqual(d.ask.ids.map((i) => d.foe.deck.find((c) => c.id === i).slug), ['ordnar', 'arcwright', 'skirrow']); refused(d, { a: 'answer', z: null }); refused(d, { a: 'answer', z: null, id: 1 }); refused(d, { a: 'finish' });
+  const at = (choice) => { const d = duel(['Fish', 'Trooper']); d.choice = choice; d.foe.field[0] = mon('gargolet'); d.foe.deck = [hand('skirrow'), hand('arcwright'), hand('arcwright'), hand('meteorn'), hand('bastigon')]; d.me.field[0] = mon('big'); return [d, d.do({ a: 'attack', z: 0, t: 0 })]; };
+  let [d, ev] = at(false); assert.equal(ev.at(-1).slug, 'meteorn'); assert.equal(d.ask, null);
+  [d, ev] = at(true); assert.equal(ev.at(-1).e, 'ask'); assert.equal(d.ask.when, 'pick'); assert.equal(d.ask.p, 1); assert.deepEqual(d.ask.ids.map((i) => d.foe.deck.find((c) => c.id === i).slug), ['meteorn', 'arcwright', 'skirrow']); refused(d, { a: 'answer', z: null }); refused(d, { a: 'answer', z: null, id: 1 }); refused(d, { a: 'finish' });
   const m = cleanAction({ a: 'answer', z: null, id: d.ask.ids[2] }); assert.deepEqual(kinds(d.do(m)), ['rise']); assert.equal(d.foe.field.find(Boolean).slug, 'skirrow'); assert.equal(d.ask, null); d.do({ a: 'finish' });
 });
 test('the cheap bounce reaches only 2000 ATK; only the strongest tries what is hidden', () => {
@@ -162,7 +162,6 @@ test('new moments: from the bench, given up for a giant, withstanding, and who d
   const s = duel(['Sports', 'Fish'], [reply, reply]); s.me.back[0] = up('way'); s.me.field[0] = mon('volanta', { attacked: true }); s.me.field[1] = mon('volanta', { attacked: true }); s.me.deck = [hand('helikar'), hand('low'), hand('fairquill')]; s.finish(); assert.deepEqual(s.foe.hand.map((c) => c.slug), ['low']); assert.equal(s.foe.field[1].plus, STYLES.Sports.n + EFFECTS.fairquill.n);
   const g = duel(['Dragon', 'Fish'], [reply, reply]), c = hand('cindermaw'), e = hand('shenlao'); g.me.back[0] = up('way'); g.me.hand = [c]; g.me.field[0] = mon('scorvane'); g.me.field[1] = mon('low'); g.do({ a: 'summon', id: c.id, tributes: [0, 1] }); assert.equal(g.me.field.find(Boolean).plus, EFFECTS.scorvane.n); g.me.summoned = false; g.me.hand = [e]; g.me.field = [mon('scorvane'), null, null, null, null]; g.do({ a: 'summon', id: e.id, tributes: [0] }); assert.equal(g.me.field.find(Boolean).plus, 0, 'only a giant');
   const w = duel(['Fish', 'Kitchen'], [reply, reply]); w.me.field[0] = mon('low'); w.foe.field[0] = mon('garden_club', { pos: 'def', guard: 900 }); w.do({ a: 'attack', z: 0, t: 0 }); assert.equal(w.foe.life, RULES.life + EFFECTS.garden_club.n, 'it still stands and heals');
-  for (const hidden of [false, true]) { const t = duel(['Trooper', 'Fish'], [reply, reply]); t.me.back[0] = up('way'); t.me.field[0] = mon('vexillor', { hidden, pos: hidden ? 'def' : 'atk' }); t.me.deck = [spell('mend'), hand('low'), hand('ordnar'), hand('big')]; t.finish(); t.finish(); const x = t.me.field.find((m) => m?.slug === 'ordnar'); assert.equal(x.plus, hidden ? 0 : EFFECTS.vexillor.n); assert.equal(x.pos, 'def'); }
   const f = duel(['Bird', 'Fish'], [reply, reply]); f.me.back[0] = up('way'); f.me.field[0] = mon('pavorion'); f.me.field[1] = mon('kondorath'); f.foe.field[2] = mon('big'); f.foe.back[1] = spell('pit'); f.do({ a: 'fly', z: 0 }); f.do({ a: 'fly', z: 1 }); f.finish(); const down = f.finish(); assert.deepEqual(kinds(down), ['turn', 'alight', 'boost', 'effect', 'tire', 'alight', 'boost', 'effect', 'gale', 'draw']); assert.equal(f.foe.field[2].stuck, 1); assert.equal(f.foe.back[1], null);
 });
 test('the bell and who listens to it', () => {

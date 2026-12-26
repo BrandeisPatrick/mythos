@@ -117,18 +117,6 @@ Decided 26 December. This is the plan to build from: take out what is built (its
 - What one sees: The fallen card flies out of the rival's graveyard into the jaws ('attack' clip), the dinosaur grows by a third and dissolves into Regnath's 'summon'. 1.9 s. The rival's graveyard glows as soon as food lies in it.
 - Differs: The only deck that needs something of the rival's: first a won fight, then the meal.
 
-### Trooper: All Aboard (stack)
-
-**As long as one soldier stands, another lands each turn; three climb into the tank Bastigon.**
-
-- Price: Three soldiers of your table, open or set. As your turn begins and one of yours stands, the strongest small one from your deck lands in defence, not while Bastigon stands.
-- Ace: bastigon, level 8, 2500/2700. Once a turn he spends a soldier as a shot: a face-up rival monster is destroyed ('main kill 9999 part 1'). He may attack as well.
-- A duel: Turn 1: Salvard set. Turn 2: Meteorn lands, Vexillor is summoned, All Aboard: Bastigon. He had come by own turn 2/3/4 in 38/53/63 % of duels, ever 79 %. Won 50 %.
-- Old rule: Hold the Line is the way to three; the strike from orbit at the third landing becomes the tank's three shots.
-- Cards: Fire from Orbit x3 as today: Give up one of your monsters; your rival's two strongest face-up monsters are destroyed. Common: field 2, equip 2, pit 2, deny 2, draw 2, gale, revive, smite, mirror. Small, all L4 x3: meteorn 1600/1700, arcwright 1300/1400, vexillor 1200/1500, skirrow 1000/1200, salvard 900/1800.
-- What one sees: They salute and run into the light, the tank drops from above with 'summon'. 1.8 s. Three lamps burn at his feet, one goes out with each shot (new token kind Trooper).
-- Differs: The soldiers come by themselves; the task is to keep one alive.
-
 ### Undead: Roll Call (stack)
 
 **Every teacher brings a pupil; when three pupils stand in line, the headmistress Obsequia takes them in.**

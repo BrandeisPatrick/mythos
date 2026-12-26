@@ -59,9 +59,10 @@ const spell = (kind, p) => spellOf(kind, names[p]), spellName = (kind, p) => (ki
 const spellFace = (kind, p) => spellCard(spell(kind, p), spellName(kind, p), names[p]);
 // Decks with few monsters whose great ones, forms or recipes, wait beside the deck: they show themselves with the greatest of these.
 const made = (n) => fused[n]?.filter((c) => c.role === 'form') ?? [], boss_ = (n) => fused[n]?.find(isAce) ?? made(n).at(-1) ?? (decks[n]?.at(-1).level < 5 ? fused[n]?.at(-1) : null) ?? decks[n]?.at(-1);
-// What a deck gathers is shown by the thing its power has put on the table, never by the interface: the hour by the clock, the landings by the landing ground (props.js). Here in words, for whoever listens. What is still to be shown does not count yet.
-const TALLY = { Clockwork: (n) => `${n} o’clock, the bell strikes at twelve`, Trooper: (n, of) => `${n} of ${of} landings` }, counted = [0, 0];
-const hour = (p) => { const say = TALLY[names[p]]; if (!say || !d.is(p, names[p])) return ''; const { n: of } = STYLES[names[p]]; if (!ahead.some((x) => x.e === 'count' && x.p === p)) counted[p] = d.side[p].count; if (!fast) world.count(s(p), counted[p], of, counted[p] >= (names[p] === 'Clockwork' ? 9 : of - 1)); return say(counted[p], of); };
+// What a deck gathers is shown by the thing its power has put on the table, never by the interface: the hour by the clock, who is there for the tank by the lamps of the landing ground (props.js). Here in words, for whoever listens. What is still to be shown does not count yet.
+const crew = (p) => (d.stood(p) ? 0 : [0, 1, 2, 3, 4].filter((z) => stands(p, z)).length); // who stands there and could climb in
+const TALLY = { Clockwork: (n) => `${n} o’clock, the bell strikes at twelve`, Trooper: (n) => `${n} of 3 on board` }, counted = [0, 0];
+const hour = (p) => { const deck = names[p], say = TALLY[deck], own = deck === 'Trooper'; if (!say || (!own && !d.is(p, deck))) return ''; const of = own ? 3 : STYLES[deck].n; if (own) counted[p] = Math.min(3, crew(p)); else if (!ahead.some((x) => x.e === 'count' && x.p === p)) counted[p] = d.side[p].count; if (!fast) world.count(s(p), counted[p], of, counted[p] >= (own ? 3 : 9)); return say(counted[p]); };
 const now_ = (p) => { const n = hour(p); return n ? ` ${n}.` : ''; };
 const face = (c, p) => (c.type === 'spell' ? spellFace(c.kind, p) : monsterCard(d.cards[c.slug]));
 const mine = () => d.player === ME && !busy && d.winner === null;
@@ -96,7 +97,7 @@ function stands(p, z) {
 // The gear a racer is seen in: what is still to be shown does not count yet.
 const driven = (p, m, z) => (!m || m.hidden || !d.is(p, 'Racer') ? 0 : ahead.find((x) => x.e === 'gear' && x.p === p && x.z === z)?.was ?? d.gear(m));
 // What has gathered under one body: the parts of a machine, the tiers of a cake, the sharks in a belly, cubes. It is seen at the monster itself (tokens.js, and the parts that hang on a machine); here in words, for whoever listens.
-const HEAP = { Tech: ['', 'machines'], Candy: ['Candy', 'tiers'], Fish: ['Fish', 'swallowed'], Pixel: ['Pixel', 'cubes'], Arcade: ['Pixel', 'cubes'], Puppet: ['Puppet', 'strings'] }; // the token of a deck, and its word
+const HEAP = { Tech: ['', 'machines'], Candy: ['Candy', 'tiers'], Fish: ['Fish', 'swallowed'], Pixel: ['Pixel', 'cubes'], Arcade: ['Pixel', 'cubes'], Puppet: ['Puppet', 'strings'], Trooper: ['Trooper', 'shots'] }; // the token of a deck, and its word
 const grownTo = (p, m) => { const n = m.parts?.length ?? 0, h = HEAP[names[p]]; return m.column ? 'a column' : m.leaf && !m.hidden ? 'in bloom' : m.hidden || !n || !h ? '' : `${n + (names[p] === 'Tech' && !isAce(d.cards[m.slug]) ? 1 : 0)} ${h[1]}`; };
 const gain = (p, m, z) => (names[p] === 'Garden' ? ['Garden', m.leaf ? 1 : 0] : m.hidden ? undefined : HEAP[names[p]]?.[0] ? [HEAP[names[p]][0], isAce(d.cards[m.slug]) ? m.parts?.length ?? 0 : 0] : d.is(p, 'Racer') ? ['Racer', driven(p, m, z)] : undefined);
 // Whoever the insects have wrapped stands in its zone and blocks it.
@@ -568,8 +569,8 @@ async function play(events) {
     if (e.e === 'coin') await banner(el('span', 'style', e.heads ? 'Heads' : 'Tails'), 700);
     if (e.e === 'boost') { draw(); for (const b of $('f' + s(e.p)).children) if (b.dataset.z && (e.z === undefined || +b.dataset.z === e.z)) b.classList.add(e.by < 0 ? 'shrink' : 'grow'); await wait(420); }
     if (e.e === 'feud') { if (!fast) world.power(s(e.p), e.z); voice(e.p, 'swing'); await wait(260); voice(e.p, 'hit_heavy'); for (const b of $('f' + s(e.p)).children) if (+b.dataset.z === e.target) b.classList.add('shrink'); await wait(380); } // one of its own strikes it
-    if (e.e === 'count') { const more = e.now > counted[e.p]; counted[e.p] = e.now; hour(e.p); if (!fast && !e.out && more && !(rest[0]?.e === 'style' && rest[0].p === e.p)) world.relic(e.p); await wait(e.out ? 60 : fast ? 300 : ['bell', 'guns'].includes(events.slice(i + 1).find((x) => ['bell', 'guns', 'count'].includes(x.e))?.e) ? 700 : 450); } // its thing on the table says it; before the great moment one sees that all of it is lit
-    if (e.e === 'bell' || e.e === 'guns') { sound.play(e.e === 'bell' ? 'seal_1' : 'fire', e.e === 'bell' ? { gain: 1, rate: 0.55 } : { gain: 0.9 }); if (fast) await wait(500); else await on(world.cast(e.e, s(1 - e.p))); } // the great moment of the clock, and of those who have held out
+    if (e.e === 'count') { const more = e.now > counted[e.p]; counted[e.p] = e.now; hour(e.p); if (!fast && !e.out && more && !(rest[0]?.e === 'style' && rest[0].p === e.p)) world.relic(e.p); await wait(e.out ? 60 : fast ? 300 : events.slice(i + 1).find((x) => ['bell', 'count'].includes(x.e))?.e === 'bell' ? 700 : 450); } // its thing on the table says it; before the great moment one sees that all of it is lit
+    if (e.e === 'bell') { sound.play('seal_1', { gain: 1, rate: 0.55 }); if (fast) await wait(500); else await on(world.cast('bell', s(1 - e.p))); } // the great moment of the clock
     if (e.e === 'wrap') { draw(); await wait(fast ? 200 : 700); }
     if (e.e === 'hush' && e.p === ME) ban = events.slice(0, i).findLast((x) => x.e === 'spell' && x.p !== ME && x.kind); if (ban && e.e === 'hush' && e.p === ME) ban = { type: 'spell', kind: ban.kind };
     if (e.e === 'gale' || e.e === 'hush') { draw(); await wait(300); }

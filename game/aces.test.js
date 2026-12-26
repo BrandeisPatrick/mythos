@@ -14,6 +14,7 @@ const PAY = {
   Norse: { on: ['vargrim', 'hrafnor'], more: 'verdorm' },
   Garden: { on: ['girasolde'], more: 'amanitor', mon: { leaf: 1 } },
   Puppet: { on: ['gantodile', 'springald'], more: 'kernelith', keep: true },
+  Trooper: { on: ['skirrow', 'salvard', 'arcwright'], more: 'meteorn', keep: true },
 };
 const DECKS = Object.keys(STYLES).filter((n) => STYLES[n].ace && n !== 'Pixel' ), name = (n) => (n === 'Arcade' ? 'Pixel' : n), deck = (n) => buildDeck(soon.filter((c) => c.deck === name(n)), n);
 let ids = 900; const spell = (kind) => ({ type: 'spell', kind, id: ++ids }), hand = (slug) => ({ type: 'monster', slug, id: ++ids }), mon = (slug, o = {}) => ({ id: ++ids, slug, pos: 'atk', hidden: false, attacked: false, turned: false, plus: 0, guard: 0, ...o });
@@ -113,4 +114,9 @@ test('Puppet: once a turn a string is cut, and a rival monster strikes its own s
 test('Norse: two beasts wake the ship, with 4000 life or less one is enough; its owner pays life for each blow of its power', () => {
   const d = set('Norse', { less: 1 }), { n } = STYLES.Norse; assert.equal(d.calls()[0].missing.length, 1); d.me.life = n + 100; assert.equal(d.calls()[0].ok, false); d.me.life = n; assert.deepEqual(d.calls()[0].of, [{ z: 0 }]); go(d); const z = stands(d); assert.equal(z, 0);
   d.foe.field[1] = mon('patty'); assert.equal(d.atk(0, d.me.field[z]), 3000, 'lost life makes nobody stronger'); d.do({ a: 'power', z, at: 1 }); assert.equal(d.foe.field[1], null); assert.equal(d.me.life, n - EFFECTS.drakhavn.pay); assert.equal(d.canStart(z), false); const e = set('Norse'); e.me.life = n; assert.equal(e.calls()[0].of.length, 1, 'never more than it costs'); refused(e, () => go(e, { tributes: [0, 1] }));
+});
+test('Trooper: as long as one stands another one lands each turn, the strongest first, but not beside the tank; the tank fires them off one by one', () => {
+  const d = open('Trooper'), next = () => { d.finish(); return d.finish(); }; d.minds = [() => null, () => null]; d.me.field = Array(5).fill(null); d.foe.deck = d.foe.deck.map((c) => ({ ...c, type: 'spell', kind: 'mend', slug: undefined })); d.foe.hand = []; assert.ok(!next().some((e) => e.e === 'rise'), 'nobody lands on an empty table');
+  d.me.field[0] = mon('salvard', { hidden: true, pos: 'def' }); const e = next().find((x) => x.e === 'rise'); assert.deepEqual([e.slug, e.from, d.me.field[e.z].pos], ['meteorn', 'deck', 'def']); next(); assert.equal(d.me.field.filter(Boolean).length, 3); assert.ok(d.calls()[0].ok); d.do({ a: 'call', as: d.me.extra[0].id }); assert.ok(!next().some((x) => x.e === 'rise'), 'the tank is there');
+  const z = stands(d); d.foe.field[1] = mon('clubossus'); d.foe.field[2] = mon('bun', { hidden: true, pos: 'def' }); assert.deepEqual(d.marks(d.me.field[z]), [1]); d.do({ a: 'power', z, at: 1 }); assert.equal(d.foe.field[1], null, 'however strong it is'); assert.ok(d.canAttack(z)); assert.equal(d.me.field[z].parts.length, 2);
 });

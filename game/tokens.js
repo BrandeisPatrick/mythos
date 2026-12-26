@@ -30,6 +30,11 @@ const KIND = {
     const head = new THREE.IcosahedronGeometry(0.12, 1).translate(0, 0.62, 0), gown = new THREE.ConeGeometry(0.19, 0.4, 7).translate(0, 0.34, 0).toNonIndexed(), string = new THREE.BoxGeometry(0.022, 1.5, 0.022).translate(0, 1.46, 0).toNonIndexed(), bar = new THREE.BoxGeometry(0.34, 0.045, 0.06).translate(0, 0.52, 0).toNonIndexed();
     return one(tint(head, () => '#f4ead2'), tint(gown, (x, y) => (y > 0.3 ? '#b3263c' : '#7d1428')), tint(string, () => '#ffe9b8'), tint(bar, () => '#f4ead2'));
   }, dress: () => new THREE.MeshLambertMaterial({ vertexColors: true, emissive: '#ffffff', emissiveIntensity: 0.08 }), wide: () => 1 },
+  // A lamp of the landing ground: it burns as long as the shot is not fired.
+  Trooper: { row: 0.4, shape: () => {
+    const post = new THREE.CylinderGeometry(0.1, 0.15, 0.2, 8).translate(0, 0.1, 0).toNonIndexed(), light = new THREE.IcosahedronGeometry(0.125, 1).translate(0, 0.28, 0);
+    return one(tint(post, (x, y, z, up) => (up > 0.5 ? '#9aa05a' : '#4d5230')), tint(light, (x, y) => (y > 0.3 ? '#fff2b8' : '#ffb53c')));
+  }, dress: () => new THREE.MeshBasicMaterial({ vertexColors: true }), wide: () => 1 },
 };
 
 // A plant in bloom has an open flower at its feet; of one that is still set it stands on the card.

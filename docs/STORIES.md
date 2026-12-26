@@ -95,9 +95,9 @@ A temple broken in the war. Every stone that wakes brings it closer to standing.
 
 Planet 27 must be held until the last ship has landed.
 
-- **Play:** Hold out. Each turn one of yours still stands, a small one lands beside it. With the third landing the guns fire from orbit.
-- **Motion:** The pod hits, the hatch opens, they salute and run.
-- **Units:** Skirrow · Salvard · Vexillor · Arcwright > Meteorn > Bastigon
+- **Play:** *All Aboard*: as long as one soldier stands, another lands each turn; three of them climb into the tank Bastigon, and each turn it fires one of them off.
+- **Motion:** The pod hits, the hatch opens. They run into the light, and the tank drops from above. A lamp burns at its feet for each shot.
+- **Units:** Skirrow · Salvard · Vexillor · Arcwright · Meteorn > Bastigon
 
 ## Starship
 

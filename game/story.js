@@ -36,6 +36,10 @@ const TURN = 2 * Math.PI, SCENES = {
   maestrigon: { time: 0.8, come: 1.15, pay(m, { from, at, t, i }) {
     const k = Math.min(1, Math.max(0, (t - i * 0.15) / 0.85)), up = k * k * k; m.root.position.set(from.x + (at.x - from.x) * 0.5 * mild(k), 5.6 * up - 0.12 * Math.sin(Math.PI * Math.min(1, k * 3)), from.z); m.root.rotation.z = 0.16 * Math.sin(k * 9) * (1 - k); m.u.uGone.value = Math.max(0, (k - 0.6) / 0.4);
   }, done: (h, at) => h.ring(at, '#8a1c30', 2.4) },
+  // They turn round, run to where the tank will come down and are taken up by its light; then it drops from above.
+  bastigon: { time: 0.85, come: 1.1, pay(m, { from, at, t, i, n, a0 }) {
+    const k = Math.min(1, Math.max(0, (t - 0.12 - i * 0.05) / 0.72)), way = Math.atan2(at.x - from.x, at.z - from.z) || a0, turn = Math.atan2(Math.sin(way - a0), Math.cos(way - a0)); m.root.rotation.y = a0 + turn * Math.min(1, t * 5); m.root.position.lerpVectors(from, at, k * 0.94); m.root.position.x += (i - (n - 1) / 2) * 0.5 * k; m.root.position.y = 0.16 * Math.abs(Math.sin(k * 14)) * (1 - k) + 1.1 * Math.max(0, (k - 0.75) / 0.25) ** 2; m.grow = 1 - 0.35 * k; m.u.uGone.value = Math.max(0, (k - 0.72) / 0.28);
+  }, start: (h, at) => { for (const w of [0, 0.4]) h.after(w, () => h.ring(at, '#b8842c', 1.6 + w * 2)); }, done: (h, at) => { h.burst('earth', at.clone().setY(0.2), 1.1, 1.3); h.ring(at, '#b8842c', 3); } },
 };
 export function createStory(h) {
   const coming = new Map(), key = (p, z) => `${p} ${z}`; // who is awaited on which zone, and how he comes: show(m, s) -> a promise

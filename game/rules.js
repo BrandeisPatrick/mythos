@@ -117,10 +117,11 @@ export const STYLES = {
     call: 'fusion', make: { name: 'Tie', text: 'Dragons from your hand or table tie into one: their loops add up.' },
     sign: { name: 'Loose Ends', text: 'Two dragons with one loop come from your deck and stand side by side.' },
     mix: [12, 3, 0], spells: { make: 3, sign: 3, field: 1, dusk: 1, equip: 1, hush: 1, mirror: 1, pit: 1, draw: 1, deny: 1, revive: 1 } },
-  Trooper: { way: 'Hold out', n: 3, name: 'Hold the Line', text: 'When your turn begins and one of yours still stands: a small one from your deck lands beside it. With the third landing, all rival monsters are destroyed.',
-    win: 'Survive three landings.', weak: 'An empty table: nobody lands.',
+  Trooper: { way: 'All Aboard', name: 'All Aboard', text: 'As your turn begins and one of yours stands, another soldier lands beside it. Three of them climb into the tank Bastigon.',
+    win: 'Keep one soldier alive, and the crew of the tank comes by itself.', weak: 'An empty table: nobody lands.',
+    call: 'stack', ace: 'bastigon',
     sign: { name: 'Fire from Orbit', text: 'Give up one of your monsters. Your rival’s two strongest face-up monsters are destroyed.' },
-    mix: [12, 3, 2], spells: { sign: 3, field: 2, equip: 1, gale: 1, pit: 1, deny: 2, draw: 1, revive: 1, smite: 1 } },
+    mix: [15], spells: { sign: 3, field: 2, equip: 2, pit: 2, deny: 2, draw: 2, gale: 1, revive: 1, smite: 1, mirror: 1 } },
   Bird: { way: 'Flight', n: 500, name: 'Above the Storm', text: 'Your birds may take off, also after an attack: nobody can reach them until your next turn. When one lands, it has 500 more ATK for that turn.',
     win: 'Strike, take off, land, strike harder.', weak: 'With all birds in the air, nobody guards you.',
     sign: { name: 'Feather Storm', text: 'All face-up rival monsters turn to defence. Your rival cannot attack next turn.' },
@@ -228,6 +229,7 @@ const OFFER = {
   },
   Arcade: () => ({ seats: [any, any, any], hand: 1 }),
   Puppet: () => ({ seats: [any, any] }),
+  Trooper: () => ({ seats: [any, any, any] }),
 };
 // The offerings of the rituals: a card and one kind of offering for each deck, never from the hand.
 // first(x): who is taken first, the lowest before all others (without it: whoever has attacked, then the weakest); stay: nobody leaves the table for it, so the ace needs a place of its own.
@@ -382,10 +384,7 @@ export class Duel {
   upkeep() { const out = [...this.shots(), ...this.land()]; if (this.winner !== null) return out; out.push(...this.power1()); for (const [z, m] of this.me.field.entries()) if (m && !m.hidden) out.push(...this.fire('turn', this.player, m, z)); return [...out, ...this.after()]; } // after(): whoever fell or came just now has the same rights as in a turn
   power1() {
     const n = this.player, p = this.me, own = p.field.filter(Boolean);
-    if (this.is(n, 'Trooper') && own.length) { // they have held out: the next one lands, and the last landing brings the guns
-      const now = p.count + 1, out = [{ e: 'count', p: n, now }, ...this.join(n, 'def', true)]; p.count = now % this.n(n); if (p.count) return out;
-      const l = [0, 1, 2, 3, 4].filter((z) => this.foe.field[z]).map((z) => [1 - n, z]); return [...out, { e: 'guns', p: n }, ...this.raze(l, 'effect'), { e: 'count', p: n, now: 0, out: true }];
-    }
+    if (p.style === 'Trooper' && own.length && !this.stood(n)) return this.join(n, 'def', true); // they have held out: the next one lands
     return [];
   }
   // away: the cards you put away yourself if you hold more than six; what is still too much goes by worth.
@@ -732,7 +731,7 @@ export class Duel {
   join(p, pos, strong) {
     const s = this.side[p], l = s.called || this.free(p) === undefined ? [] : s.deck.filter((c) => c.type === 'monster' && !this.tier(c)); if (!l.length) return [];
     const c = l.reduce((a, b) => ((strong ? this.info(b).atk > this.info(a).atk : this.info(b).atk < this.info(a).atk) ? b : a)); s.called = true; s.deck.splice(s.deck.indexOf(c), 1);
-    const e = this.rise(p, c, pos, 'deck'), by = strong ? s.field.reduce((n, x) => n + (this.has(x, 'muster') ? EFFECTS[x.slug].n : 0), 0) : 0; return [{ e: 'style', p }, e, ...(by ? DO.grow(this, p, by, s.field[e.z], e.z) : [])];
+    return [{ e: 'style', p }, this.rise(p, c, pos, 'deck')];
   }
   // What a card or a monster's own power may be aimed at, if you have to choose: 0 to 4 are the rival's monsters, or for a card that hits what lies behind them its zones there,
   // with 5 for the ground; 5 to 9 are your own monsters. Null: there is nothing to choose.
@@ -1188,7 +1187,7 @@ function lure(d, c, wall) {
   if (d.is(d.player, 'Dragon') && d.me.hand.some((x) => x.slug && d.bonded(c.slug, x.slug))) return 1500; // the rider first: his dragon waits in the hand
   const f = EFFECTS[c.slug]; if (!f || (f.deed === 'surge' && !d.me.summoned)) return 0; const p = d.player, q = 1 - p, open = d.foe.field.filter((m) => m && !m.hidden), now = f.when === 'come' || f.when === 'flip', beaten = d.info(c).atk + d.bonus(d.me) < wall;
   const v = { draw: () => 700 * Math.min(2, f.n), burn: () => f.n, heal: () => f.n * 0.5, kill: () => (!now || d.top(q, f.n) >= 0 ? 1500 : 0), return: () => (open.length ? 1000 : 0), tire: () => (open.length ? 600 : 0), weaken: () => (open.length ? f.n : 0), row: () => (d.behind(q).length ? 800 : 0),
-    drop: () => (d.foe.hand.length ? 700 : 0), token: () => 500 * f.n, raise: () => (!now || d.me.grave.some((x) => x.type === 'monster' && !d.tier(x)) ? 1200 : 0), call: () => 1200, grow: () => f.n, hard: () => (beaten ? 1500 : 500), surge: () => 2 * f.n, tick: () => 600 * f.n, peal: () => 800, wrap: () => 800, muster: () => 800, face: () => (open.length ? 1000 : 300), gear: () => 2 * d.n(p), unused: () => 1000, recall: () => (d.me.count > 1 ? 1000 : 0), aura: () => f.n * 2 * d.me.field.filter(Boolean).length, lord: () => f.n * 4 }[f.deed]?.() ?? 500;
+    drop: () => (d.foe.hand.length ? 700 : 0), token: () => 500 * f.n, raise: () => (!now || d.me.grave.some((x) => x.type === 'monster' && !d.tier(x)) ? 1200 : 0), call: () => 1200, grow: () => f.n, hard: () => (beaten ? 1500 : 500), surge: () => 2 * f.n, tick: () => 600 * f.n, peal: () => 800, wrap: () => 800, face: () => (open.length ? 1000 : 300), gear: () => 2 * d.n(p), unused: () => 1000, recall: () => (d.me.count > 1 ? 1000 : 0), aura: () => f.n * 2 * d.me.field.filter(Boolean).length, lord: () => f.n * 4 }[f.deed]?.() ?? 500;
   return v * LURE[f.when];
 }
 // Where one that bars its opposite should stand: across from the strongest that can be barred, best beside its own.
