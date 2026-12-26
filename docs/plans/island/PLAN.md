@@ -1,6 +1,6 @@
 # Mythos island: a battle royale of duels (plan, nothing is built)
 
-The owner's plan of 26 December 2026, copied here in full, because the page it was written on is private (it also held a map and two pictures of battlegrounds; nothing is missing without them: the table below names the lands in the order of the ring, and the last one touches the first).
+The owner's plan of 26 December 2026, copied here because the page it was written on is private (only its map, two pictures of battlegrounds and the links to its sources are left out; nothing is missing without them: the table below names the lands in the order of the ring, and the last one touches the first).
 
 You land on a 3D island of seven lands, stake sparks in card duels, and the land under the table makes your deck stronger or weaker. The last one standing at the Crown wins.
 
@@ -44,7 +44,7 @@ If the owner says yes to the plan and nothing else, the recommended ones hold.
 3. **When:** after the new life points and buttons (recommended), or before them; both change the duel table, and the buttons are half built.
 
 ## Order of building
-First version, small: eight duelists, all seven lands, computer rivals; the first two with five sparks meet in one final.
+First version, small: eight duelists, all seven lands, computer rivals; the first two with five sparks meet in one final. The ground already changes in this version, through the home-ground card.
 1. **Ground rule:** build it and let the computer play every pairing on every land. Go on only if each deck still wins 45 to 55 % across the whole island.
 2. **Look:** three drafts of the island, the owner picks.
 3. **Island:** the 3D scene and the gliding camera.

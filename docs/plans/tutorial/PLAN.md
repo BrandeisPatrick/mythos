@@ -2,7 +2,7 @@
 
 The tutorial is planned and tried out by a script, but not built yet. It is one short real duel: your Kitchen against dinosaurs that eat your cheese. In three turns you summon, strike, get hit, set a hidden card and cook the Cheeseburger, which wins with its last blow. The light shows the next step; there is only one sentence: "At 0 you win." Nobody can lose, and you can leave at any time. Each of the 23 decks also gets a small "win this turn" on its deck page. No person has tried it yet; the times are estimates.
 
-Sketches: `sketches.jpg`. `game_lesson.js` becomes `game/lesson.js`; `lesson.mjs` and `standin.mjs` are the proof as it ran before anything was built (paths inside point to the draft folder). Delete this folder when it is built.
+Sketches: `sketches.jpg`. `game_lesson.js` becomes `game/lesson.js`; `lesson.mjs` and `standin.mjs` are the proof as it ran before anything was built (paths inside point to the draft folder `build/lesson/final/`, which is this folder now; they ran against the rules of 26 December before the fusion card and are to be read as a pattern). Delete this folder when it is built.
 
 ## Idea
 

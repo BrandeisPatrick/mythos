@@ -7,5 +7,5 @@ free = lambda: int(next(l for l in open('/proc/meminfo') if l.startswith('MemAva
 for j in jobs:
     f = f"{out}/{j['name']}.png"
     if os.path.exists(f): continue
-    while free() < 10.5: time.sleep(5)
+    while free() < 12: print('waiting for memory:', round(free(), 1), 'of 12 GB free', flush=True); time.sleep(20)
     r = subprocess.run(['venv/bin/python', 'paint.py', f, S.format(what=j.get('what', 'creature')) + j['say'], str(j.get('w', 512)), str(j.get('h', 768)), str(j.get('seed', 1)), '4', j['ref']]); print(j['name'], r.returncode, time.strftime('%T'), flush=True)

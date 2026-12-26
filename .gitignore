@@ -8,3 +8,4 @@ assets/monsters/*/*.blend
 assets/monsters/*/battle/moves_*.webp
 docs/plans/paused/paint/model/
 docs/plans/paused/paint/venv/
+docs/plans/paused/paint/out/

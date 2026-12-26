@@ -35,7 +35,7 @@ The clean ones do not have prettier panels, they have **fewer pieces at rest**. 
 | 3 own monster tapped | 36.8 % | 14.4 % | 14 |
 | 5 rival's turn | 19.6 % | 0.3 % | 0 |
 
-Same measure for your copy (writes nothing into it, pictures and numbers go to the second folder; five moments, about 40 s): `bash ../run.sh timeout 100 node /tmp/claude-0/s/464533832120/scratchpad/uijudge/judge.mjs /home/user/mythos/build/lab/build/render/<name> <out folder>`. It needs `#hand [data-id]` and `#f0 [data-z]` as they are today. `pieces` there counts every card that does not touch its neighbour; count the hand as one.
+The measuring script is not kept. It counted every card that does not touch its neighbour as a piece; count the hand as one.
 
 *middle = 15–85 % across, 10–72 % down. Pictures: `refs_ui/`, only for looking at.
 

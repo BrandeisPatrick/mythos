@@ -1,4 +1,4 @@
-# paint.py out.png prompt.txt|"words" w h seed steps [ref.png ...]   one picture from words and, if given, pictures it must keep to
+# venv/bin/python paint.py out.png "words" w h seed steps [ref.png ...]   one picture from words and, if given, a picture it must keep to
 import os, sys, time, numpy as np, openvino as ov, openvino_genai as g
 from PIL import Image
 M = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'model')

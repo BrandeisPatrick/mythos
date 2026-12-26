@@ -1,12 +1,12 @@
-# Attacks: the work list
+# Attacks: guide and record
 
-From the review of 26 December 2026: 138 monsters filmed through the real camera against a small enemy, a huge one and nobody (`tools/fights.mjs`), every finding checked by a second reviewer. H is the frame of the blow, 30 frames a second. Take an entry out when it is done and filmed; delete the file when it is empty.
+From the review of 26 December 2026: 138 monsters filmed through the real camera against a small enemy, a huge one and nobody (`tools/fights.mjs`), every finding checked by a second reviewer. H is the frame of the blow, 30 frames a second. Keep this file: it is the guide and the record.
 
 > **State on 26 December, at the handover:** every entry of the first list was built and filmed. What follows is the guide for new attacks and the record of the scores. Still worth work: the monsters named under "Attacks" in `docs/OPEN.md`, nothing else.
 
 ## Shared: the game itself
 
-**Done, so new clips can count on it** (numbers of the list below stay as they were):
+**Done, so new clips can count on it**:
 - *Reach is measured.* `node tools/measure.mjs <slug>` finds the foremost point of the body at the hit (`look.tip`, between knees and head, without light and without anything on a bone `fx_*`). The game stops the runner so that this point is in the enemy, on his shield, or on the crest. `reach` in a monster's script no longer matters, except for the knots.
 - *What bursts ahead of that point is drawn back to it.* Rings and lights keep their shape; only a long thin `fx_*` ray (three times as long as wide) is stretched to the target.
 - *The curve:* the clip runs on fastest right after the blow. Do not add a hold after H, it is visible now.

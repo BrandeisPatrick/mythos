@@ -7,17 +7,17 @@ Mythos is a card duel like the very first ones, in 3D: monsters rise from their 
 
 | | |
 |---|---|
-| Play link | https://brandeispatrick.github.io/mythos/ (branch `gh-pages`, version `c3a0238`, all tests green) |
+| Play link | https://brandeispatrick.github.io/mythos/ (branch `gh-pages`, version `c3a02386a9db32d8e75f463a7aeb4f802e66cdf9`, all tests green) |
 | Current branch | **`bp/confident-ride-y6ram9`**. All work is here |
-| `main` | holds only an empty first commit. Nothing was ever merged into it, the branch is about 3,000 commits ahead and none behind |
+| `main` | holds only an empty first commit; the branch is about 3,000 commits ahead and none behind. **Pull request 1** (this branch into `main`) has been open since 25 December under an old title. Leave it alone: do not merge or close it without a word from the owner |
 | Since the live version | only documents, helper scripts and drafts changed, no file of the game |
 
 ## Words used here
 | Word | Meaning |
 |---|---|
 | **Owner** | The person whose game this is. Decides all taste and money, tests on a phone, likes pictures more than text |
-| **Ace** | The one great monster of a deck. It waits face-up beside the deck and is *called*, never drawn |
-| **Calling** | Bringing the ace out, in one of four ways. **Fusion** (violet; Dragon, Topology, Hero, Kitchen): a spell card turns named monsters into one. **Ritual** (crimson; Magician, Greek, Plant, Dino, Egypt, Norse): a spell card and monsters given up. **Stack** (orange; Shark, Tech, Undead, Cake, Trooper, Bird, Puppet, Pixel): equal monsters lie under the ace as its fuel. **Sum** (light blue; Sports, Yokai, Clockwork, Racer, Starship): the levels of several monsters add up exactly. Rules: `docs/PLAY.md` |
+| **Ace** | The great monster of a deck. It waits face-up beside the deck and is *called*, never drawn. The four fusion decks have several such forms to choose from |
+| **Calling** | Bringing the ace out, in one of four ways. **Fusion** (violet; Dragon, Topology, Hero, Kitchen): a spell card turns monsters into a greater one: a fixed pair or recipe (Dragon, Kitchen), loops that add up (Topology), a hero who takes another form (Hero). **Ritual** (crimson; Magician, Greek, Plant, Dino, Egypt, Norse): a spell card and monsters given up. **Stack** (orange; Shark, Tech, Undead, Cake, Trooper, Bird, Puppet, Pixel): equal monsters lie under the ace as its fuel. **Sum** (light blue; Sports, Yokai, Clockwork, Racer, Starship): the levels of several monsters add up exactly. Rules: `docs/PLAY.md` |
 | **Deck names** | Five decks have another name in the code and in file names: Greek = `Myth`, Shark = `Fish`, Cake = `Candy`, Plant = `Garden`, Yokai = `Shadow`. `Arcade`, `Band`, `Western` and `Puppy` in the code are old decks that cannot be chosen; the place and the crest of Pixel lie in files called `arcade` |
 | **Home-ground card, power card** | Spells every deck may have: one brings its own battleground, one is the lasting power of the deck |
 | **Monument** | A small 3D object that stands on the table for a spell that stays (`assets/props/relic_*`) |
@@ -27,12 +27,13 @@ Mythos is a card duel like the very first ones, in 3D: monsters rise from their 
 | **Page to tap** | How the owner likes to be asked: a web page with one question at a time, large pictures and buttons |
 
 ## Start
+Tried on Linux with Node 22, Python 3 and git, four processor cores and 16 GB of memory.
 ```
 git clone --depth 1 --branch bp/confident-ride-y6ram9 https://github.com/BrandeisPatrick/mythos
-cd mythos && npm ci && npm test          # 385 rule tests, about a minute
+cd mythos && npm ci && npm test          # 385 rule tests, half a minute
 python3 -m http.server 8000               # then open http://localhost:8000
 ```
-- **Take the shallow copy:** about 4 GB. The whole history is 6 GB more, and most of it is old models.
+- **Take the shallow copy:** about 4 GB. The whole history is several GB more, and most of it is old models. What a shallow copy lacks: older commits. `git fetch --depth 1 origin <full number>` brings a single one, `git fetch --unshallow` all.
 - The page loads three.js (and PeerJS for a duel with a friend) from a public address, so it needs the internet.
 - Handy in the address: `?tier=weak`, `middle` or `strong` shows the game as weaker and stronger phones do.
 - **Robots in a browser** need Playwright with Chromium: `npm i -g playwright && npx playwright install chromium`. Then for example `node tools/pages.mjs`, `node tools/touch.mjs w=844 h=390`.
@@ -53,19 +54,21 @@ python3 -m http.server 8000               # then open http://localhost:8000
 | `blender/monsters/`, `blender/decks/` | one script for each monster; the kits and rules of the decks |
 | `tools/` | robots, films, measuring, packing, release; each file says at its top what it does |
 
+Some older notes (`docs/plans/`, `docs/research/`) name folders below `/home/user/mythos/build/lab`. That was the working copy on the old machine: read it as the top of the repository; what lay in its `build/` is not kept unless the note says so.
+
 **Read in this order:** `docs/STYLE.md` (taste, one page, wins over all), `docs/LESSONS.md` (what went wrong before), `docs/STORIES.md` and `docs/PLAY.md` (decks and rules), `docs/PERFORMANCE.md` (phones). For looks also `docs/research/`.
 
 ## Your first job, step by step
 The owner put the card pictures first. Nothing of this needs money.
 1. **Get to know it.** Start the game (above), play one duel with Dragon and one with Kitchen, run `npm test`. Read `docs/STYLE.md` and `docs/LESSONS.md` to the end.
-2. **Look at the open question.** Compare `docs/plans/paused/paint/shark.jpg` (the new way) with the picture this card wears today, `assets/monsters/megalorn/megalorn_card.webp` (every monster has its own in the same place, spells in `assets/spells/`). The monster is Megalorn, the ace of the Shark deck.
-3. **Paint the nine test pictures** as `docs/plans/paused/README.md`, part 1, says: about four minutes each, 12 GB of free memory, nothing else running. Less memory? Skip to step 6 and tell the owner.
+2. **Look at the open question.** Compare `docs/plans/paused/paint/shark.jpg` (the new way) with the picture this card wears today, `assets/monsters/megalorn/megalorn_pic.webp` (every monster has its own `_pic.webp` in its folder, spells in `assets/spells/`). The monster is Megalorn, the ace of the Shark deck.
+3. **Paint the nine test pictures** (making tests is fine without asking; only the game has to wait) as `docs/plans/paused/README.md`, part 1, says: about four minutes each, 12 GB of free memory, nothing else running. Less memory? Skip to step 6 and tell the owner.
 4. **Judge them yourself first:** is it still the same monster, whole and unclipped, readable as small as a thumb, no two alike? Paint again what fails.
 5. **Ask the owner** on a page to tap: today's picture beside the new one, large, one card at a time, and the one real question: may the model redraw the monsters themselves? Then wait. Do not build 249 pictures or put one into the game before the answer.
 6. **While you wait: the duel controls.** On a side copy `git apply --index docs/plans/paused/duel/duel.patch`, then `bash tools/chain.sh`. Show the duel to reviewers who have never seen the game, mend what they stumble over, make the calling of the ace simpler, show the owner before and after. Release when it is green and better.
 
 ## Do not
-- Do not merge into `main`, open a pull request, spend money or push to other branches without a word from the owner (`gh-pages` through `tools/release.sh` is allowed).
+- Do not merge into `main` (pull request 1 is one click away from it), open another pull request, spend money or push to other branches without a word from the owner (`gh-pages` through `tools/release.sh` is allowed).
 - Do not rewrite the history of the branch, and do not delete monsters: what is not used is put away (`tools/rest.txt`).
 - Do not loosen a test to get GREEN; only add checks.
 - Do not bring back what the owner refused: arrows and badges on targets, film cuts, shaking and flashes (headache), plain human faces, sharp edges, long texts, a picture of a figure before a coloured disc.
@@ -80,16 +83,16 @@ All of it lies in `docs/plans/`; `docs/plans/paused/README.md` says for each pie
 | **Life points, buttons, turns** | UNFINISHED: built from a decided design (`docs/plans/paused/duel/PLAN.md`), all robots green, but no newcomer has been tested on it, nobody has judged the last pictures, and calling the ace is as confusing as before. A patch that fits this branch lies beside the design |
 | **Screens like a game** | UNFINISHED: two of three drafts exist (`docs/plans/paused/screens/sheet.jpg`), not judged, not shown to the owner |
 | **Tutorial** | Planned and proven by a script, not built: `docs/plans/tutorial/PLAN.md` |
-| **Remake of all 249 pictures** | Not begun. `docs/plans/art/scenes.json` has a written scene for every card |
+| **Remake of all 249 pictures** | Not begun. `docs/plans/art/scenes.json` has a written scene for every card, but the scenes are older than the owner's last answer and some cut the monster ("cut at the hip", "cut at the knees"). `docs/STYLE.md` wins: the whole monster, nothing cut. Go through them before painting |
 
 ## What the owner answered last (26 December)
-- Card art: liked the dragon as a **film still** and the dragon rider as a **painted world**; "none of these" for the shark, the cuckoo clock, the meteor spell and the wide shark picture. Liked and refused pictures: `docs/plans/art/tries/` (`M_cindermaw`, `K_dravenna` are the two liked).
+- Card art: liked the dragon as a **film still** and the dragon rider as a **painted world**; "none of these" for the shark, the cuckoo clock, the meteor spell and the wide shark picture. Liked and refused pictures: `docs/plans/art/tries/` (`M_cindermaw`, `K_dravenna` are the two liked; K = painted world, M = film still, T = drawn).
 - A picture model may paint the **places** behind the monsters: yes.
 - Home and choice of decks: "Not like a game". Deck page and match-up: "Too complicated".
 - Is it clear how your ace comes? "Confusing".
 - Order of the work: **art, life points and buttons, fights, tutorial, more monsters.**
 - Knows a beginner who can test the tutorial.
-- Questions come as a page to tap, one at a time with large pictures, not as text in the chat (`docs/plans/paused/ask_page.html` is the last one).
+- Questions come as a page to tap, one at a time with large pictures, not as text in the chat. `docs/plans/paused/ask_page.html` is the last one, as a pattern: it ran as a private page inside the former helper's program, which also kept the answers. If yours has nothing like it, a plain web page that ends with a short text to copy back into the chat is enough. The owner is reached only in the chat where you were started.
 
 ## Waiting for the owner
 1. **May the picture model redraw the monsters too,** not only the places? The shark is the example. No such picture goes into the game before a yes.
@@ -99,7 +102,7 @@ All of it lies in `docs/plans/`; `docs/plans/paused/README.md` says for each pie
 5. **Do the renewed battlegrounds please?** One for each deck and a neutral one, before and after in `docs/grounds/`; asked, never answered.
 6. **A rented graphics card** for the 249 pictures, if this way is chosen: four minutes for each picture on a small machine is about 17 hours. Costs money, so ask with a real price. Nothing was ever rented.
 7. **Sixteen ideas for more decks:** `blender/decks/_NEW.md`, pictures in `blender/decks/new/`. None chosen yet.
-8. **`main`:** should the branch be merged into it?
+8. **`main`:** should pull request 1 be merged, or closed? Until then whoever opens the repository page sees an empty project.
 
 ## Known problems
 The whole list, with what is proven and what is only reported: **`docs/OPEN.md`**. The most important:
@@ -108,7 +111,7 @@ The whole list, with what is proven and what is only reported: **`docs/OPEN.md`*
 - Six cards that call an ace still wear old pictures.
 - Weakest attacks: heliantheon, dravenna, sylvagrand, khepsol, domelet.
 - Only one unfinished duel is kept; a second one overwrites it.
-- Five great monsters have textures of 212 to 271 MB on the graphics card.
+- A full table, five great monsters against five, needs about a tenth more memory for textures than we allow.
 
 ## Where it goes from here
 In the order the owner chose:

@@ -18,7 +18,7 @@ What is known to be wrong or unproven in the version on the play link. "Checked"
 - **Six cards that call an ace by a rite still wear an old picture** (checked): Sunrise, Bloom, Wake, Write, Unseal, Feeding Time. `UNPAINTED` in `viewer/look.js` lists their decks; take a deck out of the list when its `assets/spells/make_<deck>.webp` exists.
 - "Order Up!" shows tomato and lettuce, which the kitchen no longer has.
 - Pictures of places on the cards show the battlegrounds before they were renewed.
-- The texts of Kondorath and Obsequia are a little longer than the 16 words we allow.
+- Five texts are longer than the 16 words we allow: Marchipane (`torteron`, 20), Kondorath (18), Obsequia, Dawnkeel and Aurorin (17 each).
 
 ## The table
 - **Upright phones** (reported): the clock beside the Clockwork deck and the four rune stones of Norse are tiny, though one has to read them.
@@ -40,7 +40,7 @@ Weakest first, scores of our reviewers out of 10 in `docs/ATTACKS.md`: helianthe
 - skvaldur hangs in the air before it throws · coilopter's shots last a tenth of a second · dawnkeel's ray looks short against huge enemies · campanorex hides its own bell when nobody stands opposite · rondivane's wing passes over small enemies · drakhavn's sail covers a neighbour · hangarde's fighters are tiny on the deck · gobrilith's teeth are hardly seen · gelbit's lid looks grey
 
 ## Weight
-- The textures of five great monsters take 212 to 271 MB on the graphics card.
+- A full table, five great monsters against five, needs 212 to 221 MB of textures on middle phones and 264 to 271 MB on strong ones, about a tenth over our limits (200 and 250 MB). `docs/PERFORMANCE.md`
 - The new attacks made some files heavier: polarion, rhincora, kartouche, torquebull and quartermane by 5 to 7 %; 18 monsters have over 5 % more bones.
 
 ## If one of the sixteen new decks is chosen

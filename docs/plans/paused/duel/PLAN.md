@@ -1,5 +1,7 @@
+> M, Q and T are three earlier drafts that are not kept; this plan joins them. Numbers like p06 are moments of those drafts; the pictures that are left have the same number in `drawings/`.
+
 ## summary
-The rules themselves mostly work, but the table hides them: today our five test players solved about 14 of 18 small tasks, and almost none could say why a monster can do nothing. All three new drafts lifted that to 17 or 18 of 18, so I joined their best proven parts into one design. Your life sits bottom left and the rival's top right with face, heart and number, close to what a Master Duel player expects, and before a blow it shows what would be left. One square button at the right edge ends your turn, changes its shape while the rival plays, and asks once if you would waste an attack; a card that cannot be played now keeps its buttons and says why. The test players were AI agents looking at still pictures and nobody has tested this joined version yet, so it needs a new blind test, best with a few real people on a phone.
+The rules themselves mostly work, but the table hides them: today our five simulated test players (AI helpers, no real people) solved about 14 of 18 small tasks, and almost none could say why a monster can do nothing. All three new drafts lifted that to 17 or 18 of 18, so I joined their best proven parts into one design. Your life sits bottom left and the rival's top right with face, heart and number, close to what a Master Duel player expects, and before a blow it shows what would be left. One square button at the right edge ends your turn, changes its shape while the rival plays, and asks once if you would waste an attack; a card that cannot be played now keeps its buttons and says why. The test players were AI agents looking at still pictures and nobody has tested this joined version yet, so it needs a new blind test, best with a few real people on a phone.
 
 ## life
 All sizes are CSS px at 844x390.
@@ -167,7 +169,7 @@ UPRIGHT: the word centred above the hand's place, the white button below it, the
 - 12. One ring for summoning and the end without a panel. game/table.js: landing() rings only the free place the rules would take, all places while dragging; over(). index.html: #over. game/table.css: the #over rules.
 - 13. Words. game/rules.js: trap texts lose 'Set it.'; STYLES.Dragon.text names the pair instead of 'its rider stands open'. game/table.js: help tiles still speak of a 'coin'; one wording for the price everywhere, 'costs', instead of tribute, needs and give up. Then docs/STYLE.md and docs/LESSONS.md in the same commit.
 - 14. Photograph all states again with build/hud/states.mjs when the machine is free and repeat the blind test: first p06, p10 and p18, then the states nobody has seen yet: 'End turn?', 'Summon?', swapping what is given up, a blow that costs me, equal attack, no attack in the first turn, a trap when a monster is attacked, a full table. Best with real people on a phone.
-- Drawings to build from: `drawings/02.webp` and its neighbours (the pages behind them are not kept). Decided there: 01-07, 10, 12, 13, 16, 18, 19, 21, 22, 25 and 29 ('End turn?'). All other numbers still show draft T. The folder is ignored by git. The small sword at the number is not in these drawings; see draft M in /home/user/mythos/build/lab/build/hud/M.
+- Drawings to build from: `drawings/02.webp` and its neighbours (the pages behind them are not kept). Decided there: 01-07, 10, 12, 13, 16, 18, 19, 21, 22, 25 and 29 ('End turn?'). All other numbers still show draft T. The small sword at the number is not in these drawings.
 
 ## numbers
 SOLVED = the finger goes where it really works AND the expectation matches the rules. An answer the tester himself called a guess does not count.
@@ -190,7 +192,6 @@ WHAT THIS SHOWS AND WHAT NOT
 - The joined design has not been blind tested. New in it: "End turn?", "Summon?", the second tap on a costly blow, glass on both trap buttons, swapping what is given up, my monsters at 35 % while aiming.
 - How much of the picture it covers was not measured.
 
-SOURCE: the test answers handed to me were cut off in the middle of draft Q. I read the missing ones, read-only, from this workflow's own journal (journal.jsonl of run wf_54fbc839-fee).
 
 ## lessons
 - A missing button is not a reason. Keep the button, dim it and say why beside it.

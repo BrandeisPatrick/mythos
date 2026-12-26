@@ -3,7 +3,7 @@
 Looked at on 25 Dec 2026, code state of `build/lab` 03:30 to 04:15 (others were working in it; line numbers drift, names hold).
 Labels: **SAW** = a still I looked at, **READ** = a source, **KNOW** = from memory, not checked. I could not watch moving pictures of Master Duel,
 so every time in seconds given for Master Duel is KNOW and rough. Times for our game are measured on a hand-moved clock at speed 1x (frame step 0.25 to 0.6 s).
-Stills of Master Duel lie in `ref/`, for looking only. Nothing of theirs is proposed here.
+Stills of Master Duel were used for looking only and are not kept, nor are ours in `shots/`. Nothing of theirs is proposed here.
 
 ## 1. The verdict in five sentences
 

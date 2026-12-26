@@ -8,4 +8,4 @@ A 3D card duel in the browser (three.js), monsters built in Blender.
 - **Tests:** `npm test` for the rules, `bash tools/chain.sh` for everything before a release, `bash tools/release.sh` puts a tested version on the play link.
 - **Looking at movement:** `node tools/motion.mjs <monster> clips=attack,summon both=1` films a monster in the real game as a strip of pictures.
 - **Monsters:** one script each in `blender/monsters/`, the kits of the decks in `blender/decks/`. `blender/README.md` says how they are built and packed.
-- Write plainly in code and commits; no names of people, no names of models.
+- Write plainly in code and commits; no names of people, no names of models (the address a tool downloads from may name one).
