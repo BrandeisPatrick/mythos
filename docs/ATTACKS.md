@@ -91,11 +91,6 @@ Helps: Dino deck, Tech deck, quickstep, skaldvegg, vargrim, heliantheon, amphora
 
 ## New attack clips
 
-### Trooper
-- **skirrow** (A fighter that hardly moves, and its shot is five frames long and not seen; same strip as salvard.) Shooter that darts, H31, end 66. 0-10 the tail dips, the engine flares. 10-24 darts 2 m forward, low, banked 60 degrees. 24-28 levels out, muzzle flash at 25. 25-31 three bright tracers 1.4 m long fly one behind the other. H31 first one hits. 31-44 rolls away once, climbing sideways. 44-66 curves home nose first. Start of the shot (FROM) at the new place of the muzzle.
-- **salvard** (Twin of skirrow, although it carries a box; the box is never used.) Shooter, H27, end 66. 0-10 the fans tilt, it rises .8 m and the box swings back under it. 10-20 the box swings forward. 20 lets go, the box tumbles once through a high arc. H27 lands corner first on him and bursts open. 27-34 the machine, now lighter, jumps up .5 m and rocks. 48-62 a new box is lowered out of the belly. Box as a bone of its own beside the root, so that it reaches the target.
-- **bastigon** (A rail gun that goes off like a candle, with round white clouds.) Shooter, ace, H34, end 78. 0-8 aims. 8-16 digs its feet in. 16-30 the coils light up one after another to the muzzle. 32 a flat star 1.2 m wide at the muzzle and at once a line of light .18 m thick from the muzzle to the target, 6 frames. H34 hit. 32-34 the barrel jumps back .9 m, the hull rears 8 degrees and slides back .5 m, dust as torn ribbons behind the feet. 34-50 stands and smokes thinly. 50-78 the barrel comes out, it rolls back to its place.
-
 ### Tech
 - **coilopter** (Hangs before the enemy like a boxer and fires needles into the floor.) Runner that passes by, H31, end 72. 0-10 nose down, rotors spin up. 10-22 swoops in a side curve. 22-36 passes 2.5 m before the enemy, side-on, both guns turned on him; six teal tracers from the muzzles to his chest, two at 25, 28 and H31. 36-48 pulls up steeply, bank 60 degrees. 48-72 comes home nose first.
 
@@ -181,11 +176,6 @@ Helps: Dino deck, Tech deck, quickstep, skaldvegg, vargrim, heliantheon, amphora
 - **trefyrn** Soft curves where the line leaves the body (longer bridge); no step in the line against huge ones; the light starts in time when nobody is there.
 - **pentavyrn** The points lean in and close; the head comes down and bites; the star travels along the line while it opens.
 - **nodurath** The crowned head rises above the coil and bites at the crush; the rest of the knot tidier; a spark runs on the line.
-
-### Trooper
-- **vexillor** The beam goes up brighter, then comes down as one straight pillar through the enemy, or on the shield if he holds.
-- **arcwright** The rings climb the coil in the wind up; the arcs jagged and changing; no other lightning.
-- **meteorn** The hammer lands on him; the helmet is free in the wind up; engines burn while it drops, legs brace; torn dust.
 
 ### Bird
 - **tytonelle** Tip 2.5; pushes off after the grip; rings smaller.

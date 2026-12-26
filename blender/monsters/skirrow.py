@@ -75,11 +75,13 @@ for q in (1, -1):
     m.add(turned(fin).use('stone').brush(armour(lambda t: t.soft(t.z - 1.50), lambda t: [t.band(t.z, 1.49, .016)], lambda t: t.paint('#e0a020', t.band(t.z, 1.42, .05)), low=0.)), 'hull')
 
 # ---- light
-m.flash((0, -3.55, GZ), 'gun', .15, .55); m.round_('slug', .055, 1.1)
+m.flash((0, -3.55, GZ), 'gun', .15, .55)
+for i in range(3): tracer(m, f'shot{i}', .20, 1.55)
+torn(m, 'spray', 1.5, 1.2, 7, EARTH_)
 m.bone('fx_jet', EC + A(0, .3, 0), EC + A(0, .8, 0), 'hull')
 for k, l, c, al in ((1., 1., '#ff8f22', .22), (.66, .8, '#ffb23c', .4), (.34, .6, '#fff0c8', .85)):
     g = tube([(0, .24, 0), (0, .5, 0), (0, .24 + .6 * l, 0), (0, .24 + 1.5 * l, 0)], [.34 * k, .37 * k, .24 * k, 0], 16, 4, sharp=180).paint(c).use('fx'); g.col[:, 3] = al * (1 - smoothstep(g.v[:, 1], .4, .24 + 1.5 * l) * .85); m.add(g.move(EC[0], EC[1] + .1, EC[2]), 'fx_jet', fx=True)
-m.dust(10, r=.15, col=('#7f7460', '#c2b697')); m.shockring('ring', 1.0, .14); m.shockring('ring2', 1.0, .2, '#ffd98a', '#c08a3a', .7)
+m.dust(10, r=.15, col=('#7f7460', '#c2b697')); m.shockring('ring', 1.0, .14)
 BANK = -7.
 m.stance({'hull': dict(rot=(-3, BANK, 0), loc=(0, 0, .16))})
 spin = lambda n: (lambda a, f: a._set('fan', quat((0, (n * f * 40. / 3 + 180) % 360 - 180, 0))))
@@ -87,11 +89,17 @@ spin = lambda n: (lambda a, f: a._set('fan', quat((0, (n * f * 40. / 3 + 180) % 
 K = {}; T(K, 'hull', {0: (0, 0, 0), 24: (.6, 1.5, 0, 0, 0, .05), 48: (0, 0, 0, 0, 0, .0), 72: (-.6, -1.5, 0, 0, 0, .05), 96: (0, 0, 0)}); T(K, 'arm.L', {0: (0, 0, 0), 48: (0, -2, 0), 96: (0, 0, 0)}); T(K, 'arm.R', {0: (0, 0, 0), 48: (0, 2, 0), 96: (0, 0, 0)})
 m.move('idle', 96, K, live=spin(1.), loop=True, step=2)
 
-K, SHOT, FLY = {}, 26, 5                                                    # it darts sideways, levels, fires, is thrown back
-T(K, 'hull', {0: (0, 0, 0), 10: (2, 22, 6, .55, .25, .10), 20: (3, -BANK, 0, .1, 0, -.10), SHOT: (3, -BANK, 0, 0, 0, -.10), SHOT + 3: (-6, -BANK, 0, 0, .55, .06), SHOT + 12: (2, -BANK - 5, 0, 0, .15, .0), 52: (1, -4, 0), 66: (0, 0, 0)}); T(K, 'gun', {0: (0, 0, 0), SHOT: (0, 0, 0), SHOT + 2: (0, 0, 0, 0, .26, 0), SHOT + 14: (0, 0, 0)})
-show(K, 'fx_muzzle', (SHOT - 1, .25), (SHOT + 1, 1.), (SHOT + 3, .75), (SHOT + 6, .1)); m.fly(K, 'fx_slug', SHOT, SHOT + FLY, (0, -4.0, .56), (0, -7.0, .5)); show(K, 'fx_jet', (2, .3), (8, 1.), (14, .8), (20, .1))
-impact(m, K, SHOT + FLY, (0, -7.0), .85, 8)
-m.move('attack', 66, K, live=spin(1.6), step=1, hit=SHOT + FLY)
+K, H, END = {}, 31, -9.5                                                    # the tail dips, it darts forward low on its side, levels, three rounds one behind the other, rolls away and comes round
+T(K, 'hull', {0: (0, 0, 0), 6: (-9, 0, 0, 0, .50, .02), 10: (-2, 22, 8, .35, .10, -.04), 14: (5, 58, 17, 1.05, -.75, -.04), 18: (3, 30, -6, 1.25, -1.55, -.08), 22: (2, -24, -13, .60, -2.15, -.06), 24: (1, -BANK, 0, .22, -2.32, -.02),
+              25: (-1, -BANK, 0, .14, -2.12, .0), 26: (0, -BANK, 0, .10, -2.24, .0), 27: (-2, -BANK, 0, .06, -2.00, .02), 28: (0, -BANK, 0, .02, -2.12, .02), 29: (-3, -BANK, 0, 0, -1.84, .05), H: (-5, 0, -4, -.08, -1.86, .16),
+              35: (-10, -80, -22, -.55, -1.95, .62), 39: (-8, -190, -58, -1.15, -1.70, 1.02), 44: (-2, -318, -122, -1.70, -1.05, 1.18), 50: (6, -398, -200, -1.62, -.05, .92), 56: (4, -390, -282, -.95, .70, .50), 61: (0, -372, -334, -.32, .45, .18), 66: (0, -360, -360)})
+gy = {0: (0, 0, 0)}
+for i, f in enumerate((24, 26, 28)):
+    gy.update({f: (0, 0, 0), f + 1: (0, 0, 0, 0, .24, 0)}); y0 = -5.95 + .1 * i
+    send(K, f'shot{i}', {f: (.12 - .05 * i, y0, .66), H + 2 * i: ((.0, .35, -.3)[i], END - .1 * i, (1.35, 1.7, 1.1)[i])})
+gy.update({34: (0, 0, 0), 66: (0, 0, 0)}); T(K, 'gun', gy); show(K, 'fx_muzzle', (23, .2), (25, 1.1), (26, .7), (27, 1.1), (28, .7), (29, 1.), (32, .1))
+show(K, 'fx_jet', (1, .3), (6, .7), (10, 1.6), (20, 1.4), (24, .5), (34, .6), (40, 1.4), (56, .8), (62, .1)); burst(K, 'spray', H, (0, END, .03), 1., 18)
+m.move('attack', 66, K, live=spin(1.6), step=1, hit=H)
 
 K, GA, GB = {}, 12, 44                                                      # it lies on its side and shows only the edge of its belly
 T(K, 'hull', {0: (0, 0, 0), GA: (0, 52, 8, .35, .2, .42), 26: (0, 50, 8, .35, .2, .46), 29: (0, 60, 8, .50, .25, .44), 35: (0, 52, 8, .35, .2, .42), GB: (0, 52, 8, .35, .2, .42), 60: (0, 0, 0)}); m.puff(K, 6, (0, 0, 0), 1.3, 10, 18, .25, .9)
