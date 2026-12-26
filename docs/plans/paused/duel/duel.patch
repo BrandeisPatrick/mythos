@@ -1,5 +1,5 @@
 diff --git a/docs/LESSONS.md b/docs/LESSONS.md
-index aba638e..0c08ac1 100644
+index 8c23e4c..addcf02 100644
 --- a/docs/LESSONS.md
 +++ b/docs/LESSONS.md
 @@ -157,6 +157,30 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
@@ -44,7 +44,7 @@ index aba638e..0c08ac1 100644
  - Whoever flies past his enemy came back sliding → `course()` in `blender/decks/warship.py`: a closed loop with a key on every frame, the nose follows the way; the walk home may cut in at any moment and still looks right.
  - What stands on the body and leaves it in the attack (a fighter, a bomb) stayed behind when the way was stretched → hang it on a bone `fx_*` with scale 1 at both ends of every clip, or let the real thing sink away and a light of the kit (`bolt`, `send`) fly on.
 diff --git a/docs/STYLE.md b/docs/STYLE.md
-index 7b28889..03e75d2 100644
+index 62f2b21..6a5f7ff 100644
 --- a/docs/STYLE.md
 +++ b/docs/STYLE.md
 @@ -34,14 +34,20 @@ A 3D duel of cards like the early ones, in a clean anime look: few smooth round
@@ -70,7 +70,7 @@ index 7b28889..03e75d2 100644
  - **Life points, buttons and rules must be clear at one glance, as a player who knows the great duel games expects them:** what the number is and whose, whose turn it is, what a button will do, and why something cannot be done. Tested on people who have never seen the game, not judged by those who built it.
  - Numbers in full hundreds (1500, 2300).
  - Two kinds of cards, monster and spell. A card is a real, physical card, and its picture is what counts; little text, few elements.
-@@ -70,7 +76,7 @@ A 3D duel of cards like the early ones, in a clean anime look: few smooth round
+@@ -76,7 +82,7 @@ A 3D duel of cards like the early ones, in a clean anime look: few smooth round
  | 26 Dec 2026 | All the art in the game can be improved; do it by reviewing ourselves | Interface: every picture is a moment in a real place |
  | 26 Dec 2026 | Mechanisms like fusion, xyz, ritual and synchro, each deck with its own design, but every deck revolves around them to bring its ace | Play: four ideas for the ace |
  | 26 Dec 2026 | Fusion is a card, as in the great duel game; it may have another name, like Cook in the burger deck, so that one grasps at once: a fusion deck | Play: the word comes from the story |
@@ -1870,7 +1870,7 @@ index 0000000..f93eb78
 +  assert.ok(n > 20);
 +});
 diff --git a/game/world.js b/game/world.js
-index d10c70c..d1a3753 100644
+index 3b25e8b..0459aed 100644
 --- a/game/world.js
 +++ b/game/world.js
 @@ -112,7 +112,7 @@ function shade(u) {
@@ -2000,7 +2000,7 @@ index d10c70c..d1a3753 100644
 +      return project(V(s.at.x, m.high ?? m.tall, s.at.z));
 +    },
      get mode() { return mode; }, get waiting() { return waiting; }, get camera() { return camera; }, get field() { return field; }, get aim() { return want; }, set onframe(f) { tick = f; }, set under(f) { under = f; }, stands: (slug) => !!files.get(slug)?.done,
-     run() { if (on) return; on = true; panes.on(true); awake(); if (!memo.dry) alive(true); requestAnimationFrame((t) => { last = t; loop(t); }); }, stop() { on = false; panes.on(false); renderer.shadowMap.autoUpdate = true; alive(false); },
+     run() { if (on) return; on = true; panes.on(true); awake(); if (!memo.dry) alive(true); requestAnimationFrame((t) => { last = t; loop(t); }); }, stop() { on = false; work(true); /* no picture follows that would do what still waits */ panes.on(false); renderer.shadowMap.autoUpdate = true; alive(false); },
      draw() { panes.look(W, H, 1); if (!lost) beyond.paint(); },
 diff --git a/index.html b/index.html
 index db0be8c..da1eeb3 100644
@@ -2046,10 +2046,10 @@ index db0be8c..da1eeb3 100644
  <section id="over" hidden><i id="hero_" aria-hidden="true"></i><div class="col"><h2 class="nm"></h2><p id="why"></p><div id="row"></div><div class="lead_"><button id="again" class="lead">Rematch</button><button id="retry_" class="key glass" hidden>Try</button></div><div class="ways"><button id="tell" class="glass">Share</button><button id="other" class="glass">Home</button></div></div><button id="story_" class="key glass" aria-label="Log of this duel" title="Log of this duel"></button></section>
  <section id="log" hidden role="dialog" aria-label="Log"><div class="slab"><header><h2>Log</h2><button id="copylog" class="round" aria-label="Copy the log" title="Copy the log"></button><button class="act small shut" aria-label="Close" title="Close"></button></header><ol id="lines" tabindex="0"></ol></div></section>
 diff --git a/tools/chain.sh b/tools/chain.sh
-index 371e20c..4d33e03 100755
+index d634b29..3bbb42d 100755
 --- a/tools/chain.sh
 +++ b/tools/chain.sh
-@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."; L=build/chain; mkdir -p $L build/sheets build/look; rm
+@@ -6,7 +6,7 @@ node() { command timeout -k 10 900 node "$@"; local c=$?; [ $c -lt 124 ] || echo
  a() { node tools/touch.mjs w=844 h=390 > $L/touch_wide.log 2>&1; node tools/pair.mjs > $L/pair.log 2>&1; node tools/play.mjs duel w=1280 h=720 seed=7 decks=1 > $L/play_wide.log 2>&1; node tools/leave.mjs "[[1280,720,1],[390,844,2]]" > $L/leave.log 2>&1; node tools/hand.mjs size=852x393 notch=1 > $L/hand.log 2>&1; node tools/hand.mjs size=667x375 > $L/hand_small.log 2>&1; node tools/pages.mjs > $L/pages_wide.log 2>&1; }
  b() { node tools/touch.mjs w=390 h=844 > $L/touch_tall.log 2>&1; node tools/net.mjs > $L/net.log 2>&1; node tools/play.mjs duel w=390 h=844 seed=9 > $L/play_tall.log 2>&1; node tools/resume.mjs 1280 720 1 > $L/resume.log 2>&1; node tools/row.mjs size=844x390 out=build/chain/row > $L/row.log 2>&1; node tools/pages.mjs w=390 h=844 > $L/pages_tall.log 2>&1; }
  npm test > $L/rules.log 2>&1; a & b & wait; bad=0

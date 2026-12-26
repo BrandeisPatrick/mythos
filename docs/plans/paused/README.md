@@ -17,8 +17,8 @@ Drafts of home, decks, deck page and match-up. `sheet.jpg` shows the two that ex
 
 ## 3. Life points, buttons, turns: `duel/` (UNFINISHED)
 The design was decided after three drafts and tests with newcomers on still pictures: `PLAN.md`, drawings in `drawings/`. All its points are built, on top of this branch, but kept out of it on purpose, so that the branch stays what the play link shows.
-- **To take it in:** `git apply --index docs/plans/paused/duel/duel.patch` from the top of the repository. The same as single commits: `duel.bundle` (`git fetch docs/plans/paused/duel/duel.bundle HEAD`; needs the whole history, not a shallow copy).
-- **Proven:** every robot of `tools/chain.sh` is green on it (391 rule tests), @JOINED@.
+- **To take it in:** `git apply --index docs/plans/paused/duel/duel.patch` from the top of the repository. The same as single commits: `duel.bundle` (`git fetch docs/plans/paused/duel/duel.bundle refs/tmp/duel`; needs the whole history, not a shallow copy).
+- **Proven:** every robot of `tools/chain.sh` is green on it (391 rule tests), first alone and then once more joined with this branch.
 - **Not proven:** nobody who is new to the game has seen it, nobody has judged the last pictures, and it was never tried on a phone. `states.mjs` photographs every state of the duel, `whole.mjs` plays through one (both expect to lie in `build/hud/`).
 - **Still to do:** calling the ace. The owner finds it confusing; this work did not change that yet. Then show the owner before and after, run `tools/chain.sh`, release.
 - `PLAN.md` was written before the four ways of calling the ace; where they differ, `docs/PLAY.md` is right. Drawings 16 and 25, which it names, are not kept.
