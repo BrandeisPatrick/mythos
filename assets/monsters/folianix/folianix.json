@@ -14,8 +14,8 @@
   "lore": "A mapmaker drew every star he could see and then, being thorough, every star that could see him. When he turned the last page it turned back. It burns once in a hundred years, and always at the same chapter.",
   "model": "folianix.glb",
   "art": "folianix_art.png",
-  "tris": 23906,
-  "bones": 52,
+  "tris": 22234,
+  "bones": 55,
   "size": [
     5.1,
     3.16,

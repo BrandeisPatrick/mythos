@@ -151,9 +151,18 @@ m.add(many([h.paint('#ffffff').use('metal') for h in hd]).brush(lambda t: t.pain
 
 m.budget = 45000
 effects(m, hit=(0, -3.3, .8), ward=(0, -1.2, 0), W=1., H=2., big=1.0, ribs=0, clods=7, pit=(1.35, 1.4), wisps=2, windows=1)
-n_ = fx_bone(m, 'fx_glow', (0, -2.0, .1), FRONT)                          # light that falls out of the open trunk
-g = sheet([np.array([(x, -2.02 - k * .2, .12 + z * .92) if k == 0 else (x * (1 + k * .9), -2.0 - 1.9 * k, .05 + z * (.92 - .25 * k)) for x, z in OL]) for k in (0, .45, 1.)], [TEAL2, TEAL, TEAL], [.55, .30, 0])
-m.add(g, n_)
+MIST = []
+for i in range(4):                                                        # torn mist that is squeezed out from under the trunk
+    rnd = np.random.default_rng(20 + i)
+    k = np.linspace(0, 1, 9)
+    x = .16 * np.sin(k * 5 + i) * k; z = .06 + .34 * k ** 1.4 + .07 * np.sin(k * 7 + i)
+    w = .26 * np.sin(pi * np.clip(k, .06, .985)) ** .6 * (1 + rnd.uniform(-.45, .35, 9))
+    al = .85 * np.minimum(1, 5 * k) * (1 - k ** 2.2)
+    P_ = np.stack([x, -1.35 * k, z], 1)
+    U_ = A(.5, 0, .85)
+    g = sheet([P_ + U_ * (q * w)[:, None] for q in (-1, -.4, .4, 1)], [TEAL, TEAL2, TEAL2, TEAL], [0 * al, al, al, 0 * al], False)
+    n_ = fx_bone(m, f'fx_mist{i}', (0, -2.55, .05), FRONT)
+    m.add(g.move(0, -2.55, 0), n_); MIST.append(n_)
 
 
 # ---------------------------------------------------------------- moves
@@ -191,6 +200,32 @@ def trunk_(tr, L):
     return live
 
 
+def heave(tr, lid, L):
+    """live() for the attack. tr: {frame: (k, forward, height, tip, up)}: k as in trunk_; the place of his hands, how far the trunk is tipped (+ back over his head, - down on the rival), and how high up its sides he holds it."""
+    x = sorted(tr); T_ = [pchip(x, [float(tr[i][j]) for i in x], np.arange(L + 1)) for j in range(5)]
+    x = sorted(lid); ld_ = pchip(x, [float(lid[i]) for i in x], np.arange(L + 1))
+    side_ = lambda h: np.interp(h, [0, 1.34, CH], [.20, .40, .235]) + .03
+
+    def live(a, f):
+        k, gy, gz, tip, h = (v[f] for v in T_)
+        M0 = a.d('chest') @ m._D(READY, 'chest').inverted()
+        p0 = M0 @ Vector(BACKP); q0 = M0.to_quaternion() @ quat(BACKR)
+        q1 = quat((tip, 0, 180))
+        p1 = Vector((0, gy, gz)) - q1 @ Vector((0, 0, h))
+        s = math.sin(pi * k)
+        a.put('trunk', p0.lerp(p1, k) + Vector((-.95 * s, 0, .32 * s)), q0.slerp(q1, k))
+        a._set('lid', quat((0, 0, ld_[f])))
+        if k > .55:
+            w = smoothstep(k, .55, .95)
+            D = a.d('trunk')
+            for q, n in ((1, '.L'), (-1, '.R')):
+                t_ = D @ Vector((-q * side_(h), -.02, h))
+                h0 = a.at('hand' + n, m.bones['hand' + n][0])
+                Wr = a.d('hand' + n).to_quaternion()
+                a.reach('upper' + n, 'fore' + n, 'hand' + n, h0.lerp(t_, w), Vector((q * .9, .3, -.6)), Wr)
+    return live
+
+
 def pose(lean=0, turn=0, go=0., drop=0., head=(0, 0, 0), step=0., wide=.17, hands='straps'):
     p = {'hips': dict(rot=(4 + lean * .45, 0, turn * .5), loc=(0, go, -.02 - drop)), 'spine': (3 + lean * .3, 0, turn * .25), 'chest': (4 + lean * .3, 0, turn * .25), 'neck': (-2 - lean * .3, 0, -turn * .4), 'head': (-9 - lean * .5 + head[0], head[1], head[2] - turn * .5), 'shout': dict(scale=.001)}
     for q, k in ((1, 'L'), (-1, 'R')):
@@ -209,14 +244,22 @@ m.stance(READY)
 L = 96
 m.play('idle', L, {0: READY, 48: pose(1.5, head=(2, 0, 8)), 70: pose(-1, head=(0, 0, 0)), L: READY}, m.blink({}, 30, 82), trunk_({}, L), loop=True, step=3)
 H = 30
-K = eyes_({}, (0, 1), (14, .5), (H + 6, .5), (H + 12, 1.3), (87, 1))
-crumbs(m, K, H - 6, (0, -2.0, .08), 1.1, .7)
-ring_(m, K, H - 6, (0, -1.9, 0), 1.3, 16)
-show(m, K, 'fx_glow', (H - 2, (.8, .1, .8)), (H + 4, 1.), (H + 18, 1.), (H + 25, (.8, .05, .8)))
-whisper(m, K, H, (0, -3.2, .2), 1.2, 26)
-DOWN = pose(10, 0, -1.05, .16, (4, 0, 0), .10, .24, 'box')
-m.play('attack', 87, {8: pose(12, 14, .05, .10), 17: pose(-6, -8, -.45, .04, step=.12, hands='box'), 24: DOWN, H + 18: DOWN, 62: pose(4, -6, -.55, .06, hands='box'), 74: pose(6, 6, 0, .05), 87: READY}, K,
-       trunk_(dict(k={8: 0, 21: 1, H + 24: 1, 70: 0}, y={0: -1.0, 17: -1.5, 24: -1.82, H + 20: -1.82, 60: -1.2, 70: -.75}, z={14: .3, 20: .42, 24: 0, H + 20: 0, 58: .30, 70: 0}, lid={24: 0, H + 1: 118, H + 15: 118, H + 22: 0}), 87), hit=H)
+# He swings the trunk off his back, takes two heavy steps with it, heaves it over his head and slams it down on the rival, open side first. The lid claps shut, and he shoulders it again.
+K = eyes_({}, (0, 1), (14, .5), (H - 2, .5), (H + 2, 1.3), (87, 1))
+crumbs(m, K, H, (0, -2.6, .08), 1.2, .55)
+for i, n_ in enumerate(MIST):
+    r = (-100, -38, 38, 100)[i]
+    show(m, K, n_, (H, (.5, .15, .5), (0, 0, 0), (0, 0, r)), (H + 3, (1., .85, 1.), (0, 0, 0), (0, 0, r)), (H + 9, (1.1, 1.25, 1.1), (.25 * math.sin(math.radians(r)), -.25 * math.cos(math.radians(r)), .05), (0, 0, r)), (H + 16, (.5, 1.4, .25), (.5 * math.sin(math.radians(r)), -.5 * math.cos(math.radians(r)), .15), (0, 0, r)))
+# where his feet are: each step a stride, the body falls into it
+S1 = pose(12, 6, -.34, .10, (2, 0, 0), .16, .20, 'box')
+S2 = pose(4, -5, -.70, .05, (0, 0, 0), -.16, .20, 'box')
+HIGH = pose(-13, 0, -.86, .02, (-12, 0, 0), .14, .22, 'box')
+SLAM = pose(24, 0, -1.12, .24, (-8, 0, 0), .18, .26, 'box')
+REST_ = pose(17, 0, -1.10, .18, (-4, 0, 0), .18, .26, 'box')
+m.play('attack', 87, {7: pose(12, 14, .06, .10), 13: S1, 18: S2, 24: HIGH, 26: HIGH, H: SLAM, H + 4: REST_, H + 7: SLAM, H + 12: REST_, H + 21: pose(-2, 4, -.70, .05, step=-.10, hands='box'), H + 30: pose(8, -8, -.30, .06, step=.08, hands='box'), H + 42: pose(8, 6, 0, .07), 87: READY}, K,
+       heave({0: (0, -.6, 1.2, 0, 1.1), 3: (0, -.6, 1.2, 0, 1.1), 14: (.97, -1.00, 1.25, 4, 1.02), 18: (1, -1.25, 1.45, 8, .90), 24: (1, -1.05, 1.98, 42, .62), 26: (1, -1.08, 2.02, 46, .60), H - 1: (1, -1.72, 1.34, -44, .55), H: (1, -1.76, .94, -72, .55),
+              H + 3: (1, -1.74, 1.04, -62, .55), H + 7: (1, -1.76, .92, -75, .55), H + 12: (1, -1.72, 1.02, -60, .60), H + 21: (1, -1.22, 1.32, 2, .95), H + 29: (.92, -.95, 1.30, 6, 1.05), H + 41: (0, -.6, 1.2, 0, 1.1), 87: (0, -.6, 1.2, 0, 1.1)},
+             {0: 0, 14: 0, 25: 112, H - 1: 118, H + 3: 96, H + 7: 0, H + 9: 14, H + 11: 0, 87: 0}, 87), step=1, hit=H)
 K = eyes_({}, (0, 1), (13, .45), (48, .45), (66, 1))
 BH_ = lambda b=0.: pose(8, 0, .28 + b, .20, (8, 0, 0), 0, .22, 'box')
 window_(m, K, 15, 47, 29)

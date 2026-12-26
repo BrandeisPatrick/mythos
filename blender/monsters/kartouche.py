@@ -39,10 +39,12 @@ c.fx_set(-3.3, R=.22, high=.8, arc=1.4)
 c.stance({})
 c.keep = dict(r=8)
 c.drive('idle', 72, {0: {}, 12: dict(z=.05, r=-8, x=.03), 26: dict(z=-.02, r=4), 38: dict(z=.04, r=9, x=-.03), 54: dict(z=0, r=-3)}, loop=True)
-H = 36
+H = 36                                                                          # it weaves up to him, throws itself broadside and slaps him with the whole flank
 K = {}
-c.gust(K, 14, c.jets, 2.2, 20); c.blow(K, H)
-c.drive('attack', 68, {8: dict(y=.35, p=-2), 15: dict(y=.1, x=.65, r=-38, yaw=10, z=.12), 24: dict(y=-.8, x=-.6, r=42, yaw=-20, z=.15), H: dict(y=-1.7, x=0, r=-6, yaw=8, p=-4, z=.0), H + 4: dict(y=-1.85, r=0, yaw=0, p=3), H + 12: dict(y=-1.6, p=8, z=.15), 60: dict(y=-.05, p=0, z=.0)}, K, hit=H)
+c.gust(K, 14, c.jets, 2.2, 20)
+c.graze(K, H, (.2, -3.3, 1.0), (.75, -1, .35), 1.7, lag=.5)
+c.drive('attack', 68, {8: dict(y=.35, p=-2), 15: dict(y=.1, x=.65, r=-38, yaw=10, z=.12), 23: dict(y=-.6, x=-.75, r=40, yaw=-24, z=.15), 29: dict(y=-1.1, x=-.60, r=20, yaw=14, z=.12), H: dict(y=-1.75, x=-.15, r=-20, yaw=76, z=.10), H + 3: dict(y=-2.15, x=.1, r=-26, yaw=88), H + 8: dict(y=-2.65, x=.75, r=-16, yaw=92, z=.14),
+                       H + 14: dict(y=-2.3, x=1.25, r=-34, yaw=150, z=.16), H + 21: dict(y=-.9, x=.9, r=-30, yaw=262, z=.12), 64: dict(y=-.03, x=.03, r=4, yaw=352, z=.02), 68: dict(yaw=360)}, K, hit=H, step=1)
 K = {}
 c.screen(K, 10, 22, .9)
 c.drive('defend', 58, {6: dict(z=.04), 15: dict(p=-14, y=.35, z=.10, spinF=2), 27: dict(p=-15, y=.38, z=.12, r=-14, spinF=5), 41: dict(p=-14, y=.35, z=.10, r=0, spinF=8), 51: dict(p=2, y=0, z=.02), 58: dict(spinF=9)}, K, guard=(14, 43))

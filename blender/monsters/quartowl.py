@@ -117,10 +117,6 @@ m.add(g.use('metal').brush(lambda t: gilt(t, 1 + 0 * t.x, 0)), 'foot.L', mirror=
 HIT = 32
 C_ = A(0, -.75, .95)
 LV = [fx_leaf(m, f'fx_leaf{i}', C_, .30) for i in range(5)]
-END = A(0, -6.0, 1.25)
-fx_star(m, 'fx_star', END, A(0, .8, .5), .95, .85)
-fx_mist(m, 'fx_burst', END, .85, 7, 4, (D0, D2, D3), .8, .5)
-fx_ring(m, 'fx_ring', END * [1, 1, 0] + UP * .04, UP, 1.0, .18, (A2, D2), .75)
 fx_star(m, 'fx_ward', A(0, -.85, .85), A(0, -1, .2), .85, .8)
 fx_ring(m, 'fx_pool', (0, 0, .03), UP, .95, .16, (A2, D2), .7)
 
@@ -138,15 +134,15 @@ m.stance(W_(-26, 11))
 SOFT = [dict(bones=[n + s], w=.45, gain=.5, amp=2.0, phase=i, most=20, axis=(0, 0, 1)) for i, n in enumerate(('leafa', 'leafb')) for s in ('.L', '.R')]
 m.move('idle', 90, {0: {}, 30: {'head': (0, 0, 22)}, 45: {'body': dict(loc=(0, 0, .012)), 'head': (0, 0, 22), **W_(7, 2)}, 62: {'head': (4, 14, -16)}, 78: {'head': (4, 14, -16)}, 90: {}}, None, SOFT, loop=True, step=3)
 Z = lambda z=0, y=0, r=0: dict(loc=(0, y, z), rot=(r, 0, 0))
-K = {0: {}, 10: {'hop': Z(0, .05), 'body': dict(rot=(10, 0, 0), scale=(1.04, .94, 1.04)), 'head': (6, 0, 0), **W_(-46, 6)}, 20: {'hop': Z(.42, .12), 'body': dict(rot=(-16, 0, 0)), 'head': (10, 0, 0), **W_(44, -6, 14)},
-     25: {'hop': Z(.46, .10), 'body': dict(rot=(-18, 0, 0)), 'head': (12, 0, 0), **W_(48, -6, 16)}, 29: {'hop': Z(.34, -.15), 'body': dict(rot=(16, 0, 0)), 'head': (-14, 0, 0), **W_(-50, -10, 6)},
-     38: {'hop': Z(.30, -.16), 'body': dict(rot=(14, 0, 0)), 'head': (-12, 0, 0), **W_(-46, -8, 4)}, 50: {'hop': Z(0, -.04), 'body': dict(rot=(4, 0, 0), scale=(1.03, .95, 1.03)), **W_(10, 2)}, 66: {}}
+# it leaps, tears its wings open and claps them: five pages leave the covers as one fan
+K = {0: {}, 9: {'hop': Z(0, .06), 'body': dict(rot=(12, 0, 0), scale=(1.06, .90, 1.06)), 'head': (6, 0, 0), **W_(-46, 6)}, 15: {'hop': Z(.42, .16), 'body': dict(rot=(-12, 0, 0), scale=(.97, 1.05, .97)), 'head': (8, 0, 0), **W_(26, -4, 10)},
+     20: {'hop': Z(.70, .20), 'body': dict(rot=(-20, 0, 0)), 'head': (12, 0, 0), **W_(50, -6, 18)}, 23: {'hop': Z(.74, .18), 'body': dict(rot=(-20, 0, 0)), 'head': (12, 0, 0), **W_(54, -6, 18)}, 26: {'hop': Z(.68, -.10), 'body': dict(rot=(18, 0, 0)), 'head': (-14, 0, 0), **W_(-48, -10, 6)},
+     30: {'hop': Z(.56, -.26), 'body': dict(rot=(26, 0, 0)), 'head': (-18, 0, 0), **W_(-62, -6, 2)}, 35: {'hop': Z(.42, -.22), 'body': dict(rot=(14, 0, 0)), 'head': (-8, 0, 0), **W_(-20, 0, 8)}, 40: {'hop': Z(.22, -.12), 'body': dict(rot=(2, 0, 0)), **W_(24, 0, 12)}, 46: {'hop': Z(0, -.04), 'body': dict(rot=(8, 0, 0), scale=(1.06, .90, 1.06)), 'head': (6, 0, 0), **W_(-8, 6)}, 54: {'body': dict(rot=(-2, 0, 0), scale=(.99, 1.01, .99))}, 66: {}}
 for i, n in enumerate(LV):
-    b = 2 * pi * i / 5 + .3; o = A(.62 * cos(b), 0, .45 * sin(b)); st = 27 + i
-    show(K, n, (st, .25, (0, .3, 0), (0, 0, 0)), (st + 2, 1.0, tuple(o * .8 + A(0, -.9, .1)), (0, 50 * i, 0)), (HIT + i - 1, 1.1, tuple(o * .4 + A(0, -4.9, .3)), (10, 50 * i + 190, 0)), (HIT + 1 + i, 0, tuple(A(0, -5.1, .3)), (10, 50 * i + 230, 0)))
-show(K, 'fx_star', (HIT, .2, (0, 0, 0), (0, 0, 0)), (HIT + 6, 1.0, (0, 0, 0), (0, 25, 0)), (HIT + 12, 1.1, (0, 0, 0), (0, 45, 0)), (HIT + 16, 0, (0, 0, 0), (0, 60, 0)))
-show(K, 'fx_burst', (HIT, .3), (HIT + 6, 1.0), (HIT + 14, 1.1), (HIT + 18, 0)); show(K, 'fx_ring', (HIT + 1, .2), (HIT + 8, 1.05), (HIT + 12, 1.2), (HIT + 15, 0))
-m.move('attack', 66, K, None, SOFT, hit=HIT)
+    q = i - 2; go = 24 + abs(q) * .5; S_ = lambda f: float(np.clip((f - go) / (HIT - .5 - 24), 0, 1))
+    at = lambda f, q=q, S_=S_: A(q * (.10 + .50 * min(1, 2.2 * S_(f)) - .22 * S_(f)), .10 - 5.35 * S_(f), .62 - .30 * S_(f) + .10 * sin(pi * S_(f)) - .10 * abs(q) - (0 if f <= HIT else .05 * (f - HIT) ** 1.4)) + A(q * .09, .10 + .03 * abs(q), 0) * max(0, f - HIT)
+    way(K, n, 24, HIT + 14, at, lambda f, S_=S_: 1.9 * min(1, .35 + 3 * S_(f)) * (1 if f < HIT + 8 else max(0, (HIT + 14 - f) / 6)), lambda f, q=q: (6 - (0 if f < HIT else 26 * (f - HIT)), q * 26 + (0 if f < HIT else q * 14 * (f - HIT)), -q * 9))
+m.move('attack', 66, K, None, SOFT, step=1, hit=HIT)
 SHUT = {'hop': Z(0, .05), 'body': dict(rot=(8, 0, 0), scale=(.98, .97, .98)), 'head': dict(rot=(14, 0, 0), loc=(0, 0, -.16)), **W_(-66, 0)}
 S2 = {**SHUT, 'hop': Z(0, .16, -6)}
 K = {0: {}, 5: W_(20, 4), 12: SHUT, 26: SHUT, 30: S2, 38: SHUT, 46: SHUT, 64: {}}

@@ -1,11 +1,11 @@
-"""Bombarque, Bomber of the Dawn Yard: one wide wing with a sawn edge behind, and three small suns in long canisters, each in an open bay. In the attack it climbs,
-tips over and lets them sail down."""
+"""Bombarque, Bomber of the Dawn Yard: one wide wing with a sawn edge behind, and three small suns in long canisters, each in an open bay. In the attack it flies
+over the enemy, the three suns drop out of their bays one after the other, and it comes home round the side with the bays dark."""
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from warship import *
 
-m = War('bombarque', 'Bombarque, Bomber of the Dawn Yard', centre=(0, .1, 1.25), level=4, atk=1900, defense=1000, attribute='FIRE',
+m = War('bombarque', 'Bombarque, Bomber of the Dawn Yard', centre=(0, .1, 1.25), level=4, atk=1900, defense=1000, attribute='FIRE', range='melee', reach=1.6,
         lore='It carries three small suns and is gentle with every one of them, right up to the end. The crews say it hums on the way home.')
 Z = 1.25
 KX = (0, .28, .62, .98, 1.36, 2.06, 2.16)
@@ -46,15 +46,16 @@ def wing(t):
 
 
 m.put(w, art=wing)
-for x, yy, r, l in SUNS:
+for i, (x, yy, r, l) in enumerate(SUNS):                                    # each sun on a bone of its own, so that it can fall
+    m.bone(f'sun{i}', (x, yy, DZ(abs(x))), (x, yy - .2, DZ(abs(x))), 'ship')
     zz = DZ(abs(x)) + HH(abs(x)) / 2 - .02 + (.02 if x == 0 else 0)
     k = r / 3
     g = lathe([(0, -l / 2), (r * .55, -l / 2 + .01), (r * .9, -l / 2 + k), (r, -l / 2 + 2 * k), (r, l / 2 - 2 * k), (r * .9, l / 2 - k), (r * .55, l / 2 - .01), (0, l / 2)], 20, 1, 180)
-    m.put(g.use(WARM).aim((x, yy, zz), (0, -1, 0), (0, 0, 1)), art=lambda t: t.paint(t.ramp(t.n[:, 2], [(-1, '#c8681e'), (0, '#f0983c'), (.6, '#ffd08a'), (1, '#fff4de')])))
+    m.put(g.use(WARM).aim((x, yy, zz), (0, -1, 0), (0, 0, 1)), f'sun{i}', art=lambda t: t.paint(t.ramp(t.n[:, 2], [(-1, '#c8681e'), (0, '#f0983c'), (.6, '#ffd08a'), (1, '#fff4de')])))
     for c in (-.36, 0, .36):
-        m.hoop(r * .97, .030, r * .16, (x, yy + c * l, zz), (0, 1, 0))
+        m.hoop(r * .97, .030, r * .16, (x, yy + c * l, zz), (0, 1, 0), bone=f'sun{i}')
     for c in (-.5, .5):                                                     # the end caps
-        m.put(block((r * 1.7, .07, r * 1.7), .8, .02).move(x, yy + c * l, zz), art=lambda t: t.paint(t.ramp(t.n[:, 2], GUN)))
+        m.put(block((r * 1.7, .07, r * 1.7), .8, .02).move(x, yy + c * l, zz), f'sun{i}', art=lambda t: t.paint(t.ramp(t.n[:, 2], GUN)))
 
 # the spine: a low hull before and behind the middle well, small windows, no more than that
 f = keel([(-1.42, [(.012, Z + .02), (.03, Z), (.012, Z - .02)]), (-.92, [(.07, Z + .17), (.15, Z + .05), (.08, Z - .15)]), (-.64, [(.11, Z + .25), (.21, Z + .10), (.11, Z - .20)]), (-.56, [(.09, Z + .22), (.18, Z + .10), (.09, Z - .18)])], a=.008, b=.018)
@@ -68,30 +69,26 @@ MB = m.barrel((.115, -.80, Z - .13), .030, .62, mirror=True, rings=1, glow=False
 m.drive((.34, .70, Z + .02), .115, .26, mirror=True)
 m.drive((.94, .56, Z + .04), .090, .22, mirror=True)
 
-for i, (x, yy, r, l) in enumerate(SUNS):
-    c = A(x, yy, DZ(abs(x)) - .10)
-    m.bone(f'fx_bomb{i}', c, c + A(0, -.2, 0), 'root')
-    m.add(ball(.13, 16, 10).move(*c).use(WARM).paint('#fff0cc'), f'fx_bomb{i}')
-    for R_, al in ((.20, .40), (.29, .18)):
-        g = ball(R_, 16, 10).move(*c).use('fx').paint('#ffc070'); g.col[:, 3] = al
-        m.add(g, f'fx_bomb{i}')
-END = [(0, -5.7), (.95, -6.0), (-.95, -6.3)]
-for i, (x, y) in enumerate(END):
-    m.halo(f'hit{i}', (x, y, .75), .72, d=(0, 0, 1), c='#ffcf90', disc=.4)
-    m.halo(f'wave{i}', (x, y, .66), 1.05, d=(0, 0, 1), c='#ffa050', w=.05, a=.6)
+END = [(0, -2.2), (.95, -2.45), (-.90, -2.65)]                               # where they burst: they keep the speed of the ship
+for i in range(3):
+    bolt(m, f'bomb{i}', .33, 1.35, c=('#fff6dc', '#ffc060', '#f0701c'))
+    torn(m, f'burst{i}', (*END[i], .06), (2.3, 1.9, 2.1)[i], (1.25, 1.05, 1.15)[i], 7, seed=i + 2)
 m.bubble((2.35, 1.55, .95), (0, .02, 1.28))
 
 m.stance({'ship': dict(rot=(-3, 0, 0))})
 m.idle(110, 4.5, .06)
-K = {12: {'ship': dict(rot=(-22, 30, -20), loc=(.10, .50, .42))}, 22: {'ship': dict(rot=(18, -8, 4), loc=(0, -.10, .55))}, 30: {'ship': dict(rot=(14, 0, 0), loc=(0, -.45, .48))},
-     40: {'ship': dict(rot=(-6, 0, 0), loc=(0, -.30, .55))}, 54: {'ship': dict(rot=(-8, -10, 4), loc=(0, .16, .20))}}
-for i, (f0, (x, y)) in enumerate(zip((19, 23, 27), END)):
-    s0 = SUNS[i]
-    dx, dy = x - s0[0], y - s0[1]
-    for fr, v in {f0: dict(loc=(0, -.2, .25), scale=HID), f0 + 3: dict(loc=(0, -.5, .10), scale=1.), f0 + 9: dict(loc=(dx * .5, dy * .56, -.35), scale=1.1), f0 + 15: dict(loc=(dx, dy, -.55), scale=1.25), f0 + 18: dict(loc=(dx, dy, -.57), scale=HID)}.items():
-        K.setdefault(fr, {})[f'fx_bomb{i}'] = v
-m.fly('attack', 74, K, jet={9: 2., 22: .7, 34: 1.6, 54: .9},
-      fxk={**{f'hit{i}': {33 + 4 * i: 0, 38 + 4 * i: 1, 46 + 4 * i: 1.2, 54 + 4 * i: 0} for i in range(3)}, **{f'wave{i}': {35 + 4 * i: 0, 43 + 4 * i: 1, 51 + 4 * i: 1.2, 58 + 4 * i: 0} for i in range(3)}}, hit=35)
+H, L = 35, 74
+WAY = {6: (0, .30, .80), 13: (.10, .75, 2.5), 20: (.12, .55, 3.10), 27: (.04, -.10, 3.15), 32: (0, -.85, 3.15), H: (0, -1.40, 3.15), 38: (-.05, -2.00, 3.2), 42: (-.55, -2.75, 3.25), 47: (-1.65, -2.95, 3.05), 53: (-2.45, -1.75, 2.5), 59: (-2.15, -.15, 1.75), 65: (-1.10, .75, .9), 70: (-.25, .45, .25)}
+K = course({}, L, WAY, bank={8: 0, 38: 0, 45: -44, 53: -40, 62: -26, 69: -6}, turns=-1, nose=.45, yaw={13: 0, 38: -4, 43: -50, 48: -115, 53: -175, 59: -215, 65: -290, 70: -345}, extra={8: -8, 14: 3, 30: 3, 40: 0})
+for i, f0 in enumerate((29, 32, 35)):                                        # it sinks out of its bay, burns as a sun, bursts; a new one rises in the empty bay on the way home
+    b, (sx, sy, _, _), (x, y) = f'sun{i}', SUNS[i], END[i]
+    for f, v in {f0 - 3: dict(loc=(0, 0, 0)), f0: dict(loc=(0, 0, -.30), scale=.75), f0 + 1: dict(loc=(0, 0, -.40), scale=HID), 58 + 2 * i: dict(loc=(0, 0, -.30), scale=HID), 66 + 2 * i: dict(loc=(0, 0, 0), scale=1.)}.items():
+        K.setdefault(f, {})[b] = v
+    a = where(m, (sx, sy, Z - .25), K[f0]['ship'])
+    fall = {f0 + k: tuple(a + (A(x, y, .55) - a) * A(k / 6, k / 6, (k / 6) ** 1.6)) for k in range(7)}
+    send(K, f'bomb{i}', fall, {f0: .35, f0 + 2: 1., f0 + 6: 1.1})
+m.fly('attack', L, K, jet={6: 2.4, 16: 1.8, 36: 1.6, 44: 2.2, 60: 1.1},
+      fxk={f'burst{i}': {34 + 3 * i: 0, 36 + 3 * i: (.75, .60, .75), 39 + 3 * i: (1, 1, 1), 44 + 3 * i: (1.1, 1.12, 1.1), 50 + 3 * i: (.75, 1.2, .75), 53 + 3 * i: 0} for i in range(3)}, hit=H)
 m.guard(58, extra={'mid': {'ship': dict(rot=(-16, 6, 0), loc=(0, .15, .05))}, 'full': {'ship': dict(rot=(-22, 6, 0), loc=(0, .17, .06))}})
 m.arrive(56)
 
