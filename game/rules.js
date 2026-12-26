@@ -140,7 +140,7 @@ export const STYLES = {
     mix: [12, 3, 2], spells: { sign: 3, field: 2, equip: 1, mirror: 2, bolt: 2, deny: 1, pit: 1, draw: 1 } },
   Hero: { way: 'Many faces', name: 'Never the Same Mask', text: 'While your hero stands and you hold no Quick Change, you draw one instead of the top card.',
     win: 'Answer everything with the right form.', weak: 'One hero, alone. Spells and traps take him with his form.',
-    call: 'fusion', make: { name: 'Quick Change', text: 'Your hero takes another form. When it falls in battle, the hero stands there again.' },
+    call: 'fusion', make: { name: 'Quick Change', verb: 'Change', text: 'Your hero takes another form. When it falls in battle, the hero stands there again.' },
     sign: { n: 200, name: 'Last Stand', text: 'A hero comes from your graveyard, deck or hand, with 200 more ATK for each of your fallen forms. If it was set, you may open it when your hero is destroyed.' },
     mix: [7, 0, 0], spells: { make: 3, sign: 3, field: 2, mend: 1, deny: 2, hush: 1, bolt: 2, mirror: 2, dusk: 1, pit: 2, revive: 1, equip: 2, burn: 1 } },
   Kitchen: { way: 'Recipes', name: 'Everything in Its Place', text: 'Once a turn, you may take a dish apart: all its ingredients are back on the table.',

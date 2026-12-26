@@ -247,7 +247,7 @@ function handCard(c) {
 const CALLS = new Set(['Undead', 'Magician']); // decks whose small ones come from nowhere
 const PULL = { Puppet: ['Pull', 'pull'], Starship: ['Mark', 'aim'] }; // what is done once a turn to a rival monster: the button and its sign
 // How many monsters have to be given up; lit: already chosen (or there at all).
-const verb = () => ({ 'Quick Change': 'Change' })[STYLES[names[ME]].make.name] ?? STYLES[names[ME]].make.name; // the button is named like the card
+const verb = () => { const { verb, name } = STYLES[names[ME]].make; return verb ?? name; }; // the button is named like the card
 const flames = (n, lit = 0, what = 'Tribute') => el('span', 'flames', `${what} ${Math.min(n, lit)}/${n}`);
 
 const priceOf = (slug) => { const f = EFFECTS[slug]; return f?.cost === 'life' && ['heart', `−${pt(f.pay)}`]; }; // life that is paid, on the button that pays it
