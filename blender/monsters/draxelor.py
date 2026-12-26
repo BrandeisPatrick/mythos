@@ -135,18 +135,17 @@ for q in ('.L', '.R'):
 FIRE = ('#ff7a2e', '#ffb03a', '#ffe08a', '#ff5a1e', '#35d0f2')
 BLOW = {'hips': dict(loc=(0, -.30, -.12), rot=(4, 0, 0)), 'chest': (6, 0, 0), 'neck1': (22, 0, 0), 'neck2': (14, 0, 0), 'neck3': (4, 0, 0), 'head': (-24, 0, 0)}
 A, Z = m.where(P, BLOW, 'head', c(0, -20, 25.5)), np.array([0, -6.4, .6])
-rs = np.random.RandomState(4)
-for i in range(4):
-    p = A + (Z - A) * i / 4
-    m.bone(f'fx_fire{i}', p, p + (0, 0, .3), 'root')
-    pts = []
-    for k in range(30):
-        t = (i + rs.uniform(0, 1)) / 4
-        w = .10 + .50 * t
-        g, r = rs.uniform(0, 6.28), w * rs.uniform(.1, 1) ** .6
-        c = A + (Z - A) * t
-        pts.append((*np.round((c + (math.cos(g) * r, 0, math.sin(g) * r)) / .03) * .03, .10 + .15 * t * rs.uniform(.6, 1.2)))
-    m.cubes_fx(f'fx_fire{i}', pts, colours=FIRE, seed=i)
+rs = np.random.RandomState(4); W_ = (Z - A) / np.linalg.norm(Z - A)
+m.bone('fx_fire0', A, A + W_ * .3, 'root')                                       # the stream: one body of cubes from the mouth to the ground, it grows out of the mouth
+core = [(*np.round((A + (Z - A) * t + (rs.uniform(-1, 1) * .07 * t, 0, rs.uniform(-1, 1) * .07 * t)) / .03) * .03, .15 + .40 * t) for t in np.linspace(0, .98, 34)]
+m.cubes_fx('fx_fire0', core, colours=('#ffe08a', '#fff2c0', '#ffc24a'), seed=1)
+rim = []
+for t in np.linspace(.02, 1, 52):
+    g = t * 60 + rs.uniform(0, 1.5); r = .09 + .34 * t; rim.append((*np.round((A + (Z - A) * t + (math.cos(g) * r, 0, math.sin(g) * r)) / .03) * .03, .09 + .20 * t * rs.uniform(.7, 1.1)))
+m.cubes_fx('fx_fire0', rim, colours=FIRE, seed=2)
+for i in range(1, 4):                                                            # lumps that run along it
+    m.bone(f'fx_fire{i}', A, A + (0, 0, .3), 'root')
+    m.cubes_fx(f'fx_fire{i}', [(*(A + (math.cos(k * 1.05) * .30, rs.uniform(-.35, .35), math.sin(k * 1.05) * .30)), rs.uniform(.12, .24)) for k in range(12)], colours=FIRE, seed=i + 3)
 m.bone('fx_land', (0, -6.4, .1), (0, -6.4, .5), 'root')
 m.fx_ring('fx_land', (0, -6.4, .08), 1.3, 26, .17, colours=FIRE)
 m.fx_crumbs('fx_land', (0, -6.4, .6), 1.0, 30, (.08, .18), colours=FIRE)
@@ -157,13 +156,28 @@ wag = lambda a, c=1: [dict(bones=tail, axis='z', amp=a, cycles=c, lag=.13)]
 fl = lambda a, b=0, c=0: {**both('wing1', 0, a * .3, -a), **both('wing2', 0, 0, -b), **both('wing3', 0, 0, -c)}        # they beat forward and back
 bob = {f'bit{i}{a}': dict(loc=(0, .03, (.06, -.05, .05)[i])) for i in range(3) for a in 'LR'}
 m.clip('idle', 90, {45: {'hips': dict(loc=(0, 0, -.04)), 'chest': (2, 0, 0), 'neck1': (3, 0, -2), 'neck2': (-2, 0, -3), 'head': (3, 0, -4), 'jaw': (4, 0, 0), **fl(4, 3, 3), **bob}}, wave=wag(4), loop=True)
+
+
+def stream():
+    """The fire grows out of the mouth to the ground in seven frames, stays one stream with lumps running along it, and at the end its near end follows the rest."""
+    out = {}
+    for f in range(24, 53):
+        long = float(np.interp(f, [25, 33], [.02, 1])); wide = float(np.interp(f, [25, 28, 43, 48], [.3, 1, 1, .02])) * (1 + .06 * math.sin(f * 2.1)); gone = float(np.interp(f, [42, 49], [0, 1]))
+        p = {'fx_fire0': dict(loc=tuple((Z - A) * gone * .95), scale=(wide, max(long * (1 - gone), .01), wide) if 25 <= f < 49 else .001)}
+        for i in (1, 2, 3):
+            u = (f - 25 - i * 2.7) / 8.5; u = u - math.floor(max(u, 0)) if f < 43 else u - 1; on = f >= 25 + i * 2.7 and f < 50 and 0 <= u < 1
+            p[f'fx_fire{i}'] = dict(loc=tuple((Z - A) * min(max(u, 0), 1)), rot=(f * 31, 0, 0), scale=(.25 + .95 * u) * min(1, u * 8, (1 - u) * 6) + .001 if on else .001)
+        out[f] = p
+    return out
+
+
 m.clip('attack', 74, keys({
     10: {'hips': dict(loc=(0, .16, -.08), rot=(-5, 0, 0)), 'chest': (-6, 0, 0), 'neck1': (-10, 0, 0), 'neck2': (-14, 0, 0), 'neck3': (-8, 0, 0), 'head': (18, 0, -4), 'jaw': (-6, 0, 0), **fl(-12, -10, -8)},
     20: {'hips': dict(loc=(0, .30, -.04), rot=(-11, 0, 0)), 'chest': (-10, 0, 0), 'neck1': (-16, 0, -4), 'neck2': (-18, 0, -6), 'neck3': (-8, 0, -6), 'head': (24, 0, -6), 'jaw': (-6, 0, 0), **fl(-14, -14, -12)},
     27: {**BLOW, 'jaw': (30, 0, 0), **fl(42, 14, 16)},
     44: {**BLOW, 'jaw': (33, 0, 0), **fl(36, 10, 12)},
-    54: {'hips': dict(loc=(0, -.05, -.04), rot=(1, 0, 0)), 'chest': (2, 0, 0), 'neck1': (4, 0, 0), 'neck2': (2, 0, 0), 'head': (-4, 0, 0), 'jaw': (6, 0, 0), **fl(4)}}, m.click(26, 46)), wave=wag(9),
-    fx=[*(dict(bone=f'fx_fire{i}', start=25 + i * 2, peak=28 + i * 2, hold=42 + i, end=47 + i) for i in range(4)), dict(bone='fx_land', start=31, peak=37, hold=44, end=52)], hit=33)
+    54: {'hips': dict(loc=(0, -.05, -.04), rot=(1, 0, 0)), 'chest': (2, 0, 0), 'neck1': (4, 0, 0), 'neck2': (2, 0, 0), 'head': (-4, 0, 0), 'jaw': (6, 0, 0), **fl(4)}}, m.click(26, 46), stream()), wave=wag(9),
+    fx=[dict(bone='fx_land', start=31, peak=37, hold=44, end=52)], hit=33)
 low = {'hips': dict(loc=(0, .10, -.12)), 'chest': (4, 0, 0), 'neck1': (-10, 0, 0), 'neck2': (-8, 0, 0), 'head': (16, 0, -4), 'jaw': (-6, 0, 0), **fl(-8, 20, 24)}
 body = [n for n in m.chunks if n != 'loose' and n[:4] != 'wing']
 wings = [n for n in m.chunks if n.startswith('wing')]

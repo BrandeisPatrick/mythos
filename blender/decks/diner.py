@@ -369,6 +369,26 @@ class Stack(Monster):
         else:
             s.clip(clip, L, keys, fx=list(fx), loop=loop, **ev)
 
+    def lead(s, clip, fn, spare=()):
+        """After act: takes layers out of the simulation's soft hand where a move has to be exact. fn(i, f) -> None or dict(loc=, rot=, flaps=(degrees up, stretch) or a list of
+        them, w=how much of it counts, 1 or a share). spare(f): more bones for that frame, for instance steam that follows the body."""
+        mixed = lambda a, b, w: tuple(np.asarray(a, float) * (1 - w) + np.asarray(b, float) * w)
+        for g, pose in s.clips[clip]['keys'].items():
+            for i, l in enumerate(s.L):
+                k = fn(i, g)
+                if not k:
+                    continue
+                w = k.get('w', 1.); q = pose[l['bone']] = dict(pose.get(l['bone'], {}))
+                for part in ('loc', 'rot'):
+                    if part in k:
+                        q[part] = mixed(q.get(part, (0, 0, 0)), k[part], w)
+                if 'flaps' in k:
+                    fl = k['flaps']; fl = fl if isinstance(fl, list) else [fl] * len(l['flaps'])
+                    for (b, d), (up, far) in zip(l['flaps'], fl):
+                        q = pose[b] = dict(pose.get(b, {})); q['rot'] = mixed(q.get('rot', (0, 0, 0)), (up * d[1], -up * d[0], 0), w); q['scale'] = (1, 1 + (far - 1) * w, 1)
+            if spare:
+                pose.update(spare(g))
+
     def steams(s, at, h=1.5, r=.13):
         for i, p in enumerate(at):
             s.bone(f'fx_st{i + 1}', p, np.array(p, float) + (0, 0, .4), 'root'); steam(s, f'fx_st{i + 1}', p, h * (1 + .15 * (i % 2)), r, 5 + i)
