@@ -2,6 +2,8 @@
 
 From the review of 26 December 2026: 138 monsters filmed through the real camera against a small enemy, a huge one and nobody (`tools/fights.mjs`), every finding checked by a second reviewer. H is the frame of the blow, 30 frames a second. Take an entry out when it is done and filmed; delete the file when it is empty.
 
+> **State on 26 December, at the handover:** every entry of the first list was built and filmed. What follows is the guide for new attacks and the record of the scores. Still worth work: the monsters named under "Attacks" in `docs/OPEN.md`, nothing else.
+
 ## Shared: the game itself
 
 **Done, so new clips can count on it** (numbers of the list below stay as they were):

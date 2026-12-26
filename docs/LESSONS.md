@@ -212,6 +212,7 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - A robot that fails after a rule change gets a new expectation, as strict as before; never loosen the gate.
 
 ## Reviews
+- Blind judges are not the owner: they gave our mixed way of painting 6 of 10, the owner picked it 0 times of 6 → show the owner two or three drafts before a tool, a page or 249 pictures are built on them.
 - Trained judges find weak decks, but between two drafts they only guess → show two with different outlines, the owner decides.
 - Reviewers miss what they are not shown → whole scenes, real size, real camera, before and after, blind.
 - Pictures do not tell how it plays → let somebody play. Newcomers found a freeze that every test had passed.
@@ -223,6 +224,7 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - One owner per file. Commit only finished files, never `git add -A` or a big `.glb`.
 
 ## Open questions
+- Everything known to be open stands in `docs/OPEN.md`.
 - Speed, heat and glass on real phones: only counted, never measured.
 - Sound: not in step with the picture, never judged by a listener.
 

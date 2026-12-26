@@ -2,6 +2,7 @@
 
 A 3D card duel in the browser (three.js), monsters built in Blender.
 
+- **New here?** `HANDOFF.md` says what exists, what is half done and what waits for the owner. Keep it true: change it in the same commit that changes the state.
 - **Taste:** read `docs/STYLE.md` before you make or change anything that is seen, moves or is played. It wins over every other file. Whenever the owner of the game says something about how it should look, move, feel or play, add it there in the same commit: the rule in its section, a line in the diary. Keep it one page: replace what is no longer true instead of adding beside it.
 - **Lessons:** read `docs/LESSONS.md` before you build, animate or review; add what you learned in the same commit.
 - **Tests:** `npm test` for the rules, `bash tools/chain.sh` for everything before a release, `bash tools/release.sh` puts a tested version on the play link.

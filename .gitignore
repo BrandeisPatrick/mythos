@@ -6,3 +6,5 @@ assets/monsters/_example/
 assets/board/*.png
 assets/monsters/*/*.blend
 assets/monsters/*/battle/moves_*.webp
+docs/plans/paused/paint/model/
+docs/plans/paused/paint/venv/
