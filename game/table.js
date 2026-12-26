@@ -11,6 +11,8 @@ import { createLog } from './log.js';
 import { sound } from './sound.js';
 import { qrImage } from './qr.js';
 import { createLobby } from './lobby.js';
+import { rule as ruleOf } from './decks.js';
+import { row as rowOf } from './stage.js';
 
 const $ = (id) => document.getElementById(id);
 const pause = (ms) => new Promise((ok) => setTimeout(ok, (ms * pace) / set.speed));
@@ -759,8 +761,8 @@ function tiles() {
     [[pic(small, 'mini'), sg('0'), ic('to'), ic('hand'), sg('+2')], 'No monster of yours against one of theirs: draw two.'],
     [[spellCard(spellOf('way', l[0].deck), spellOf('way', l[0].deck).name, l[0].deck)], 'Your deck\u2019s own spell works while it lies on the table.'],
   ];
-  const way = l[0].deck, great = STYLES[way].call && fused[way]?.find((x) => x.needs || x.role === 'form') || STYLES[way].call && fused[way]?.[0]; if (STYLES[way].ace) T.splice(1, 1, [[pic(small, 'mini'), sg('+'), pic(small, 'mini'), ic(CALLING[STYLES[way].call].sign), c(great)], STYLES[way].text]), T.splice(T.findIndex((x) => x[1].startsWith('Your deck\u2019s own')), 1); else if (great) { const from = great.needs?.map((n) => l.find((x) => x.slug === n)) ?? (great.role === 'form' ? [small] : [small, l.find((x) => x !== small && LOOPS[x.slug] === LOOPS[small.slug]) ?? small]); T.splice(2, 0, [[...from.flatMap((x, i) => [...(i ? [sg('+')] : []), pic(x, 'mini')]), ic(CALLING[STYLES[way].call].sign), c(great)], `${STYLES[way].make.name} calls the great ones who wait beside your deck.`]); }
-  $('tiles').replaceChildren(...T.map(([pic, say]) => { const e = el('div', 'tile'), r = el('div'); r.style.setProperty('--t', pic.reduce((n, x) => n + 9 + (x.classList.contains('across') ? 90 : x.classList.contains('card') ? 62 : x.classList.contains('mini') ? 38 : x.classList.contains('pic') ? 78 : x.classList.contains('gap') ? 4 : x.classList.contains('sg') ? 11 * x.textContent.length : 22), -9)); r.append(...pic); e.append(r, el('p', '', say)); return e; }), el('p', 'goal', 'Bring the rival from 8000 to 0. Tap any card to read it.'));
+  const way = l[0].deck, great = STYLES[way].call && fused[way]?.find((x) => x.needs || x.role === 'form') || STYLES[way].call && fused[way]?.[0]; if (STYLES[way].ace) T.splice(1, 1, [[rowOf(way, ruleOf(way, cards), Object.fromEntries(cards.map((x) => [x.slug, x])))], STYLES[way].text]), T.splice(T.findIndex((x) => x[1].startsWith('Your deck\u2019s own')), 1); else if (great) { const from = great.needs?.map((n) => l.find((x) => x.slug === n)) ?? (great.role === 'form' ? [small] : [small, l.find((x) => x !== small && LOOPS[x.slug] === LOOPS[small.slug]) ?? small]); T.splice(2, 0, [[...from.flatMap((x, i) => [...(i ? [sg('+')] : []), pic(x, 'mini')]), ic(CALLING[STYLES[way].call].sign), c(great)], `${STYLES[way].make.name} calls the great ones who wait beside your deck.`]); }
+  $('tiles').replaceChildren(...T.map(([pic, say]) => { const e = el('div', 'tile'), r = el('div'); r.style.setProperty('--t', pic.reduce((n, x) => n + 9 + (x.classList.contains('tell') ? 72 * +x.style.getPropertyValue('--n') : x.classList.contains('across') ? 90 : x.classList.contains('card') ? 62 : x.classList.contains('mini') ? 38 : x.classList.contains('pic') ? 78 : x.classList.contains('gap') ? 4 : x.classList.contains('sg') ? 11 * x.textContent.length : 22), -9)); r.append(...pic); e.append(r, el('p', '', say)); return e; }), el('p', 'goal', 'Bring the rival from 8000 to 0. Tap any card to read it.'));
 }
 // What is fetched, and in which order: the pictures of your hand, the monsters that can come next, the sounds, the music.
 // Small ones in both hands and in the next two draws; bigger ones once their tributes stand there; the fused one once two stand there that could become it. Against a friend only what you may know: your hand, and which small ones the decks hold.

@@ -160,6 +160,9 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - Tiles, forms and lines of text looked like a website → on every page outside the duel one sharp painting from edge to edge, one column of words at the same place, one coloured key; going on moves the painting (`game/stage.js`), nothing fades through black.
 - A picture with a blurred copy behind it looks pasted on → let its own edge run on (`#hero_ .far`), so that sky stays sky and floor stays floor.
 - Who becomes whom, typed by hand, was wrong for five decks → `game/decks.js` reads it from the rules, `game/decks.test.js` compares it with the stories.
+- New rules left eleven short sentences on the pages untrue (`SAY` in `game/decks.js`, the stories in `docs/STORIES.md` and `assets/scenes/index.json`) → whoever changes how an ace comes reads that deck's two sentences beside `STYLES[deck].text`.
+- On a line that is cut the browser hands out the cached beginning of a file at every new try, the loader took it for progress, and "Waiting for the connection" never came → only what goes beyond the best so far counts (`stock` in `game/read.js`).
+- A fourth card in a row pushed the name under the Back key, but only on the fullest deck and only upright → `tools/pages.mjs` measures the pages of all decks, not of one.
 - A sheet opened at home had no step of its own in the history, and the phone's Back left the game → whatever opens there calls `guard()`; `tools/pages.mjs` walks every way back and measures every letter and key.
 - A loading line that runs ahead or jumps back is not believed → it shows what has really come, only grows, and the key opens at the very place where it lay.
 - The painting of the opening came after a duel had begun and lay over the table → whatever is shown after a wait asks first whether it is still wanted (`table()` in `game/opening.js`).
