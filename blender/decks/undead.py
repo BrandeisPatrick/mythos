@@ -1125,3 +1125,69 @@ def _face(g, at, n):
     z = np.cross(x, -n) * 1.; z = z if z[2] > 0 else -z
     g.v = np.asarray(at, float) + np.outer(g.v[:, 0], x) - np.outer(g.v[:, 1], n) + np.outer(g.v[:, 2], z)
     return g
+
+
+# ================================================================ attacks told by the body: what runs over the floor, what rises round the enemy
+def turned(axis, deg_):
+    """(x, y, z) degrees for a key: a turn about any axis of the model."""
+    return tuple(math.degrees(v) for v in Quaternion(Vector([float(x) for x in axis]), math.radians(deg_)).to_euler('XYZ'))
+
+
+def crack(m, n=7, y0=-1.4, y1=-5.3, w=.16, seed=3):
+    """fx_crack0..: a split in the floor that runs from y0 to y1, piece by piece; each piece reaches well into the next, so that it stays whole when the way is longer."""
+    rnd = np.random.default_rng(seed)
+    s = (y1 - y0) / n
+    x = np.concatenate([[0], rnd.uniform(.05, .15, n) * [(-1) ** i for i in range(n)]]); x[-1] *= .3
+    for i in range(n):
+        a, b = A(x[i], y0 + s * i, .02 + .001 * (i % 2)), A(x[i + 1], y0 + s * (i + 1), .02 + .001 * (i % 2))
+        d = b - a
+        P = np.array([a - d * .45, a + d * .12 + [.05, 0, 0], a + d * .55 - [.06, 0, 0], a + d * .9 + [.03, 0, 0], b + d * .62])
+        N = unit(np.cross(d, UP))
+        W = w * A(.05, .75, 1., .8, .05)
+        band = lambda q, z: P + N * (q * W)[:, None] + [0, 0, z]
+        g = sheet([band(q, z) for q, z in ((-1.9, 0), (-1., .002), (-.62, .003), (.62, .003), (1., .002), (1.9, 0))], [TEAL, TEAL3, '#04070c', '#04070c', TEAL3, TEAL], [0, .95, 1, 1, .95, 0], False)
+        br = A(*(a + d * .5)); q = (-1) ** i
+        side = np.array([br, br + N * q * .22 + d * .16, br + N * q * .42 + d * .20])                  # a short branch
+        T = unit(d)
+        g = g + sheet([side + T * v * A(1, .7, .05)[:, None] * .055 for v in (-1, 0, 1)], [TEAL, TEAL3, TEAL], [.1, .95, .1], False)
+        fx_bone(m, f'fx_crack{i}', a, d, .4)
+        m.add(g, f'fx_crack{i}')
+    m.fxs.cracks = n
+
+
+def cracks(m, K, f0, f1, until, gone=8):
+    """It splits open from f0 to f1 and closes again after `until`, from her end on."""
+    n = m.fxs.cracks
+    for i in range(n):
+        t = f0 + (f1 - f0) * i / n
+        t0, t1 = int(math.floor(t)), int(math.floor(t)) + max(2, int(math.ceil((f1 - f0) / n)) + 1)
+        e = until + int(gone * i / n)
+        show(m, K, f'fx_crack{i}', (t0, (.4, .08, 1)), (t1, 1.), (e, 1.), (e + 5, (.02, 1, 1)))
+    return K
+
+
+def cage(m, at, n=6, R=1.25, h=3., r=.12, curl=1.05):
+    """fx_great0..: ribs as high as a house, foot in a circle round `at`; upright they stand open, turned inwards they close over what is between them."""
+    for i in range(n):
+        t = 2 * pi * (i + .5) / n
+        d = A(sin(t), -cos(t), 0)
+        k = np.linspace(0, 1, 9)
+        P = np.stack([-R * curl * k ** 2.6 + .30 * R * sin(pi * k), 0 * k, h * (k - .10 * k ** 4)], 1)       # x outwards
+        g = tube(np.stack([P[:, 0] * d[0], P[:, 0] * d[1], P[:, 2]], 1), [r * (1.15 - .25 * sin(pi * q)) * (1 - .93 * q ** 2.6) for q in k], 7, 1)
+        g.sharp = 180
+        g.col[:, :3] = ramp([(0, TEAL0), (.10, TEAL), (.28, BONE1), (.6, BONE2), (1, BONE3)], np.clip(g.v[:, 2] / h, 0, 1))
+        p = A(*at) + d * [R, R, 0]
+        fx_bone(m, f'fx_great{i}', p)
+        m.add(g.use('bone').move(*p), f'fx_great{i}')
+    m.fxs.cage = Bag(n=n, h=h)
+
+
+def caged(m, K, *k):
+    """(frame, how far out of the ground 0..1, degrees inwards[, turn of the whole hand]) ..."""
+    c = m.fxs.cage
+    for i in range(c.n):
+        t = 2 * pi * (i + .5) / c.n
+        ax = A(cos(t), sin(t), 0)
+        late = (i * 2) % 3 * .5
+        show(m, K, f'fx_great{i}', *[(f + (int(late) if 0 < j < 2 else 0), 1., (0, 0, -(1 - up) * c.h * 1.04), turned(-ax, a)) for j, (f, up, a) in enumerate(k)])
+    return K

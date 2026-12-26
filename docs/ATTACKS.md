@@ -91,11 +91,6 @@ Helps: Dino deck, Tech deck, quickstep, skaldvegg, vargrim, heliantheon, amphora
 
 ## New attack clips
 
-### Undead
-- **obsequia** (Stands like a statue while a column burns somewhere else; in the strip it cannot be told from foliander.) All beats in frames of the clip, 30 a second; H is the blow. Shooter, H38, end 84. 0-12 lifts the staff high with both hands, the window in it turns and glows. 12-26 turns the staff over, foot forward. 26-30 rams its foot into the floor, the whole body lunges .25 m with it. 28-36 a teal crack runs over the floor to the enemy. H38 six great ribs, higher than he is, rise round HIM (middle on his feet) and close like a hand. 38-46 she twists the staff a quarter and pulls down, the ribs squeeze. 46-58 they sink into the ground. 58-84 home. No column of flame.
-- **foliander** (Stands dead with its closed cover to us, the attack happens without it; twin of obsequia.) Shooter, H35, end 81. 0-8 leans back and the cover swings open sideways, half to the eye. 8-20 a line of light runs from the pages over the floor. 20-30 the pages flutter and two huge leaves unfold from the floor left and right of the enemy. H35 they clap shut on him, and in the same picture the book itself claps shut and hops. 35-45 hold. 45-60 the leaves fold flat into the ground. 60-81 home.
-- **hushby** (The arms fall at the very moment of the boo and a column of flame does the rest.) Runner, H28, end 66. 0-10 shrinks to .8 and hides its eyes behind its hands. 10-22 floats over. 22-26 dips. H28 the arms shoot up and the sheet flares to 1.7 times its height and 1.9 times its width within 3 frames, mouth wide. 28-36 flutters large. 36-46 goes flat like a balloon that loses its air. 46-66 bobs home. No column, no ring.
-
 ### Trooper
 - **skirrow** (A fighter that hardly moves, and its shot is five frames long and not seen; same strip as salvard.) Shooter that darts, H31, end 66. 0-10 the tail dips, the engine flares. 10-24 darts 2 m forward, low, banked 60 degrees. 24-28 levels out, muzzle flash at 25. 25-31 three bright tracers 1.4 m long fly one behind the other. H31 first one hits. 31-44 rolls away once, climbing sideways. 44-66 curves home nose first. Start of the shot (FROM) at the new place of the muzzle.
 - **salvard** (Twin of skirrow, although it carries a box; the box is never used.) Shooter, H27, end 66. 0-10 the fans tilt, it rises .8 m and the box swings back under it. 10-20 the box swings forward. 20 lets go, the box tumbles once through a high arc. H27 lands corner first on him and bursts open. 27-34 the machine, now lighter, jumps up .5 m and rocks. 48-62 a new box is lowered out of the belly. Box as a bone of its own beside the root, so that it reaches the target.
@@ -152,9 +147,6 @@ Helps: Dino deck, Tech deck, quickstep, skaldvegg, vargrim, heliantheon, amphora
 ### Dino
 - **ankylord** (The same sweep as stegorin, only mirrored, although it carries a club.) Runner, H38, end 82. 0-12 turns his back. 12-26 the hind legs stretch and the club rises to 3 m. 26-32 hangs. 32-38 falls straight down, a key on every frame, the forelegs leave the ground. H38 on the enemy. 38-46 the club bounces .5 m, a crack in the ground, the body jolts. 46-82 turns back and walks home.
 
-### Racer
-- **kartouche** (Twin of quartermane: drives up and stops nose first.) Runner, H36, end 68. 0-26 the weaving stays, it is his. 26-36 swings to a yaw of 70 degrees so that the broad side leads. H36 the flank slaps him, sparks along the hull. 36-44 shoots on 1.6 m. 44-68 half a circle home, nose first.
-
 ### Kitchen
 - **cheeseburger** (The whole kitchen shares one jump (decks/diner.py, the attack with 70 frames).) Runner, H29, end 70. 0-10 squashes. 10-22 comes low over the floor, already turning. 22-34 spins on the spot before him, the corners of the cheese fly out to 1.7 of their width and slap him at 25, H29 and 33. 34-44 the cheese wraps itself round the bun again. 44-70 wobbles home. No jump, so burger alone keeps the leap.
 - **patty** (The same jump as bun and burger.) Runner, H28, end 68. 0-8 stands up on its edge and spins. 8-28 skims flat over the floor as a hot disc in a side curve, a ribbon of steam behind. H28 the edge hits him. 28-40 ricochets up and flips twice. 40-52 lands grill side down and sizzles. 52-68 slides home.
@@ -183,11 +175,6 @@ Helps: Dino deck, Tech deck, quickstep, skaldvegg, vargrim, heliantheon, amphora
 ### Myth
 - **aurippos** Wings back over the block at 28-32 so that the hooves are seen; one beat of the wings as follow through.
 - **stylodrax** Tail above the floor, wings back; the breath one continuous golden stream while the neck sweeps.
-
-### Undead
-- **taperling** Skull 25 degrees less far back, so that face, candle and bite are seen.
-- **umbrisse** The drops fall UPWARDS (keys reversed, 1.8 times as large), no column of flame; she swings back after the tilt.
-- **catafalco** Two heavy steps with the coffin held in both hands, lifts it and slams it on the enemy; light as torn mist, not a cube; the lid claps shut.
 
 ### Garden
 - **girasolde** Five seeds of sun, 2.5 times as large, with trails; a small sun opens at the hit.
@@ -225,13 +212,6 @@ Helps: Dino deck, Tech deck, quickstep, skaldvegg, vargrim, heliantheon, amphora
 - **gelbit** The lid snaps at .8 m height on enemy or crest and chews so that it is seen; no grey flicker.
 - **voxalier** Line of the leap beside the neighbour; the arc of the scythe goes through the enemy; no lilac flash; turns home in a curve.
 - **draxelor** The fire flows from the mouth as one stream of cubes, not as single blocks beside it.
-
-### Racer
-- **driftara** Its effects on the side of the enemy; the rim touches him in the drift.
-- **quartermane** The wheelie comes down with the front on him; the fan opens wide at the hit; rebounds.
-- **monopard** Stabs through (y -2.35 at H+8) and jerks out again; no sickles.
-- **endurion** Loads first, light along the wings; kicks back .4 m; the beams follow to the body; no sickles.
-- **torquebull** Needle at chest height, goes in and is pulled out; no sickles, no cotton clouds.
 
 ### Topology
 - **torulon** Its rolling is seen: marks on the ring, a spark that turns with it, fewer degrees a second.
