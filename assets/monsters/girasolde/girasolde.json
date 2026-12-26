@@ -10,7 +10,7 @@
   "defense": 1700,
   "accent": "#ffb030",
   "range": "ranged",
-  "reach": 6.0,
+  "reach": 6,
   "lore": "It follows the sun all day, and in the evening it gives the light back.",
   "model": "girasolde.glb",
   "art": "girasolde_art.png",
