@@ -1,6 +1,6 @@
 // Decks that live for one ace (STYLES.X.ace), called by a stack, a sum or a ritual. What all of them have in common is tested with one row for each deck; what is special about a deck stands below.
 import test from 'node:test'; import assert from 'node:assert/strict'; import { all, soon, sent, whole as kept } from './cast.js';
-import { Duel, CALL, RULES, STYLES, buildDeck, isAce, outdated, think, reply } from './rules.js'; import { CALLING, facts } from '../viewer/print.js'; import { cleanAction, replay } from './net.js'; import { EFFECTS, effectText } from './effects.js';
+import { Duel, CALL, RULES, STYLES, buildDeck, isAce, outdated, renew, think, reply } from './rules.js'; import { CALLING, facts } from '../viewer/print.js'; import { cleanAction, replay } from './net.js'; import { EFFECTS, effectText } from './effects.js';
 
 // fuel: so many of them, if somebody on the table has gathered parts already. mon: how they stand there.
 // on: who stands on the table and pays, zone by zone; hand: who pays from the hand; more: another one who could pay as well; keep: they become its fuel; side: what else must be there; yard: who pays out of the graveyard of side `whose`.
@@ -200,4 +200,11 @@ test('Clockwork: once a turn a gear from the hand or the table moves the clock b
   next(); d.do({ a: 'wind', z: 0 }); assert.equal(d.me.count, 7); assert.equal(d.me.field[0], null); next(); d.me.field = Array(5).fill(null); d.foe.field = [mon('clubossus'), mon('bun', { hidden: true, pos: 'def' }), null, null, null]; const [x] = d.calls(); assert.deepEqual(x.of, [{ id: l[2].id }]); assert.ok(cleanAction({ a: 'wind', id: 3 })); assert.ok(cleanAction({ a: 'wind', z: 0 }));
   const end = d.do({ a: 'wind', id: l[2].id }); assert.ok(stands(d) >= 0); assert.equal(d.me.count, 0); assert.ok(end.some((e) => e.e === 'bell')); assert.equal(d.foe.field[0], null); assert.ok(d.foe.field[1], 'what lies face-down hears nothing'); next(); d.me.hand = [hand('tickit')]; assert.equal(d.winds({ id: d.me.hand[0].id }), null, 'not while he stands');
   const e = set('Clockwork'), four = hand('cuculore'); e.me.count = 10; e.me.hand = [four]; assert.equal(e.calls()[0].missing.length, 3); e.do({ a: 'wind', id: four.id }); assert.equal(e.me.count, 2, 'ten and four is two'); const f = set('Clockwork'), five = hand('tintamar'); f.me.field = f.me.field.map(() => mon('tickit')); f.me.hand = [five]; assert.equal(f.winds({ id: five.id }), null, 'no place for him'); f.me.barred = true; assert.equal(f.winds({ z: 0 }), null);
+});
+
+test('a duel of today that was put away comes back as it was, for every deck', () => {
+  for (const style of new Set(Object.values(all).map((c) => c.deck))) {
+    const foe = style === 'Fish' ? 'Dragon' : 'Fish', of = (n) => buildDeck(Object.values(all).filter((c) => c.deck === n), n), d = new Duel(Object.values(all), of(style), of(foe), 3, [style, foe]), was = JSON.stringify(d.side);
+    renew(d); assert.equal(JSON.stringify(d.side), was, style);
+  }
 });
