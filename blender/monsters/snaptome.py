@@ -5,7 +5,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from magician import *
 
-m = Book('snaptome', 'Snaptome, the Forbidden Edition', attribute='DARK', type='Fiend', level=6, atk=2500, defense=1700, range='melee', reach=3.7, role='medium', accent='#ffcf6a',
+m = Book('snaptome', 'Snaptome, the Forbidden Edition', attribute='DARK', type='Fiend', level=6, atk=2500, defense=1700, range='melee', reach=3.1, role='medium', accent='#ffcf6a',
          lore='The chain was meant to protect the readers. Of the eleven scholars who studied it, nine agree in every point of their findings, and they can still be heard agreeing when the covers are open.')
 W, D = .86, 1.00                                                             # half width and half depth of a cover
 YB, ZH = .92, 1.02                                                           # the hinge
@@ -133,9 +133,6 @@ for n in 'fb':
 
 # ---------------------------------------------------------------- effects and moves
 END = A(0, -3.25, .95)
-fx_mist(m, 'fx_burst', END, .95, 8, 5, (D0, D2, D3), .8, .5)
-fx_star(m, 'fx_star', END, A(0, .8, .5), .95, .85)
-fx_ring(m, 'fx_ring', END * [1, 1, 0] + UP * .05, UP, 1.25, .22, (A2, D2), .75)
 LV = [fx_leaf(m, f'fx_leaf{i}', END, .27, .35) for i in range(6)]
 fx_ring(m, 'fx_pool', (0, 0, .04), UP, 1.45, .2, (A2, D2), .7)
 fx_star(m, 'fx_ward', A(0, -1.55, 1.1), A(0, -1, .2), 1.15, .75)
@@ -146,15 +143,15 @@ m.stance(J(27, 3))
 SOFT = [dict(bones=tong, w=.42, gain=.9, amp=5, phase=.4, most=45)]
 m.move('idle', 84, {0: {}, 30: J(-7, 0, body=B_(0, -.03, 1)), 42: J(5, 0, body=B_(0, .02, -1)), 84: {}}, feet(84), SOFT, loop=True, step=3)
 HIT = 30
-hop = lambda y0, y1: {17: (0, 0, 0, 0), 23: (0, y0, .42, 14), 28: (0, y1, 0, 0), 46: (0, y1, 0, 0), 53: (0, y1 * .5, .16, 0), 60: (0, 0, 0, 0)}
-K = {0: {}, 12: J(-20, 0, body=B_(.32, -.22, 6)), 17: J(-12, 0, body=B_(.30, -.20, 4)), 23: J(44, 12, body=B_(-.75, .52, -16)), 27: J(50, 14, body=B_(-1.15, .10, 2)), HIT: J(-25, -3, body=B_(-1.35, -.06, 10)),
-     34: J(-23, -3, body=B_(-1.32, -.10, 13)), 38: J(-26, -3, body=dict(loc=(0, -1.35, -.06), rot=(8, 0, 9))), 42: J(-26, -3, body=dict(loc=(0, -1.35, -.06), rot=(8, 0, -9))), 47: J(-8, 0, body=B_(-1.25, 0, 0)), 58: J(-14, 0, body=B_(-.35, .02, 0)), 70: {}}
+hop = lambda y0, y1: {14: (0, 0, 0, 0), 19: (0, y0 * .5, .34, 10), 24: (0, y0, .42, 14), 29: (0, y1, 0, 0), 47: (0, y1, 0, 0), 53: (0, y1 * .5, .16, 0), 60: (0, 0, 0, 0)}
+# it leaps with its covers wide open, snaps shut on him, and shakes what it has got
+sh_ = lambda yaw, roll=0, y=-1.62, z=-.04, r=10: dict(loc=(0, y, z), rot=(r, roll, yaw))
+K = {0: {}, 10: J(-20, 0, body=B_(.30, -.22, 6)), 14: J(-14, 0, body=B_(.32, -.22, 4)), 19: J(26, 8, body=B_(-.20, .34, -14)), 24: J(52, 16, body=B_(-1.00, .50, -12)), 27: J(50, 16, body=B_(-1.42, .22, 0)), HIT: J(-22, -3, body=sh_(0)),
+     32: J(-20, -3, body=sh_(6, 4, r=13)), 35: J(-22, -3, body=sh_(20, 9)), 39: J(-20, -3, body=sh_(-20, -9)), 43: J(-22, -3, body=sh_(20, 9)), 47: J(-20, -3, body=sh_(-16, -7)), 51: J(6, 3, body=B_(-1.10, .10, -8)), 59: J(-12, 0, body=B_(-.30, .02, 0)), 70: {}}
 for i, n in enumerate(LV):
-    b = 2 * pi * i / 6; o = A(cos(b) * 1.0, .2, sin(b) * .75)
-    show(K, n, (HIT, .3), (HIT + 7, 1.0, tuple(o), (60 * i, 40 * i, 0)), (HIT + 18, .9, tuple(o * 1.5 - UP * .25), (60 * i + 90, 40 * i + 70, 0)), (HIT + 24, 0, tuple(o * 1.6 - UP * .6), (60 * i + 120, 40 * i + 90, 0)))
-show(K, 'fx_star', (HIT - 1, .2), (HIT + 5, 1.0, (0, 0, 0), (0, 25, 0)), (HIT + 11, 1.1, (0, 0, 0), (0, 45, 0)), (HIT + 14, 0))
-show(K, 'fx_burst', (HIT, .3), (HIT + 6, 1.0), (HIT + 14, 1.1), (HIT + 18, 0)); show(K, 'fx_ring', (HIT, .2), (HIT + 8, 1.05), (HIT + 12, 1.2), (HIT + 15, 0))
-m.move('attack', 70, K, feet(70, {'f.L': hop(-.9, -1.25), 'f.R': hop(-.9, -1.25), 'b.L': hop(-.7, -1.05), 'b.R': hop(-.7, -1.05)}), SOFT, hit=HIT)
+    b = 2 * pi * i / 6; o = A(cos(b) * 1.15, -.2 - .15 * (i % 2), sin(b) * .55 + .35); st = HIT + (0, 5, 9, 1, 6, 10)[i]                      # some at the bite, the rest as he is shaken
+    way(K, n, st, st + 18, lambda f, o=o, st=st: o * (1 - .90 ** (1.7 * (f - st))) * 1.2 - UP * .0032 * (f - st) ** 2, lambda f, st=st: 1.25 * min(1, .4 + (f - st) * .2) * min(1, (st + 18 - f) / 6), lambda f, i=i, st=st: (15 * (f - st) + 60 * i, 11 * (f - st) + 40 * i, 0))
+m.move('attack', 70, K, feet(70, {'f.L': hop(-1.05, -1.50), 'f.R': hop(-1.05, -1.50), 'b.L': hop(-.85, -1.28), 'b.R': hop(-.85, -1.28)}), SOFT, step=1, hit=HIT)
 CL = lambda y=.05, z=-.30: J(-27.5, -3, body=B_(y, z, 0))
 K = {0: {}, 6: J(10, 0, body=B_(0, .05, -3)), 12: CL(), 26: CL(), 30: CL(.24, -.36), 38: CL(), 47: CL(), 64: {}}
 show(K, 'fx_ward', (9, .3, (0, .3, 0)), (15, 1.0), (27, .97), (31, 1.1), (38, 1.0), (46, 1.0), (54, 0)); show(K, 'fx_pool', (9, .3), (16, 1.0), (47, 1.05), (56, 0))
