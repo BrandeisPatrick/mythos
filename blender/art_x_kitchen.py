@@ -149,7 +149,7 @@ def rail(z=5.0, y=4.2):
 def make_kitchen():
     """Cook: the pan has been swung over the fire, and everything that was in it flies up in one bow, bread, meat, cheese, bread, and comes down as one burger."""
     dark_kitchen(.20); camera((.3, -7.4, 3.5), (.12, 0, 2.05), lens=40, focus=(0, -.8, 1.7), f=8, roll=-5); frame(.05)
-    bricks(5.0, z=(-6, 12), a='#3a3038', b='#1a161e'); rail(); pan((-.30, 0, .85), 1.80, -140, tilt=(6, -14)); stove(0, .10)
+    bricks(5.0, z=(-6, 12), a='#3a3038', b='#1a161e'); rail(); pan((-.30, 0, .85), 1.80, -118, tilt=(6, -14)); stove(0, .10)
     h = food('cheeseburger', face=-14, size=.90); h['root'].location = (-.30, 0, .95); bpy.context.view_layer.update()
     toss(h, low1=(-.08, 0, .16, 6, -14, 0), meat2=(.02, 0, .66, 8, -4, 0), cheese3=(.26, 0, 1.06, 10, 12, 0), top4=(.80, 0, 1.70, 12, 34, 0))
     studio((0, 0, 2.2), 3.6, 5); vapour_((-1.05, .6, 2.5), 1.7, 5, .20)
