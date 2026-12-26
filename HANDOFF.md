@@ -3,7 +3,7 @@
 For whoever goes on with this game and has only this repository. The work is **paused**, nothing runs anywhere. "The owner" is the person whose game this is and who decides.
 
 ## In one minute
-Mythos is a card duel like the very first ones, in 3D: monsters rise from their cards on a table and fight. It runs in the browser (three.js, no build step, no server), was made for phones held sideways, and works on computers too. 23 decks of 6 monsters, each with its own story, colour, battleground and way of play; two to four decks each share one of four ideas for calling their great monster (the ace). Against the computer or a friend by link.
+Mythos is a card duel like the very first ones, in 3D: monsters rise from their cards on a table and fight. It runs in the browser (three.js, no build step, no server), was made for phones held sideways, and works on computers too. 23 decks of 6 monsters, each with its own story, colour, battleground and way of play; all of them built around bringing out one great monster, the ace. Against the computer or a friend by link.
 
 | | |
 |---|---|
@@ -11,6 +11,20 @@ Mythos is a card duel like the very first ones, in 3D: monsters rise from their 
 | Current branch | **`bp/confident-ride-y6ram9`**. All work is here |
 | `main` | holds only an empty first commit. Nothing was ever merged into it, the branch is about 3,000 commits ahead and none behind |
 | Since the live version | only documents, helper scripts and drafts changed, no file of the game |
+
+## Words used here
+| Word | Meaning |
+|---|---|
+| **Owner** | The person whose game this is. Decides all taste and money, tests on a phone, likes pictures more than text |
+| **Ace** | The one great monster of a deck. It waits face-up beside the deck and is *called*, never drawn |
+| **Calling** | Bringing the ace out, in one of four ways. **Fusion** (violet; Dragon, Topology, Hero, Kitchen): a spell card turns named monsters into one. **Ritual** (crimson; Magician, Greek, Plant, Dino, Egypt, Norse): a spell card and monsters given up. **Stack** (orange; Shark, Tech, Undead, Cake, Trooper, Bird, Puppet, Pixel): equal monsters lie under the ace as its fuel. **Sum** (light blue; Sports, Yokai, Clockwork, Racer, Starship): the levels of several monsters add up exactly. Rules: `docs/PLAY.md` |
+| **Deck names** | Five decks have another name in the code and in file names: Greek = `Myth`, Shark = `Fish`, Cake = `Candy`, Plant = `Garden`, Yokai = `Shadow`. `Arcade`, `Band`, `Western` and `Puppy` in the code are old decks that cannot be chosen |
+| **Home-ground card, power card** | Spells every deck may have: one brings its own battleground, one is the lasting power of the deck |
+| **Monument** | A small 3D object that stands on the table for a spell that stays (`assets/props/relic_*`) |
+| **Robot** | A script in `tools/` that plays the game in a real browser and prints a line beginning with `ok` for each check |
+| **Chain** | All tests before a release: `tools/chain.sh`. GREEN = release allowed |
+| **Slug** | The short name of a monster in files: `cindermaw` is the fire dragon |
+| **Page to tap** | How the owner likes to be asked: a web page with one question at a time, large pictures and buttons |
 
 ## Start
 ```

@@ -1,6 +1,6 @@
 # Mythos island: a battle royale of duels (plan, nothing is built)
 
-The owner's plan of 26 December 2026, copied here so that it can be read without the page it was written on (https://claude.ai/artifact/ExKLySQByq8qWGn2Z5qJmM, private; it also holds a map of the island and two pictures of battlegrounds).
+The owner's plan of 26 December 2026, copied here in full, because the page it was written on is private (it also held a map and two pictures of battlegrounds; nothing is missing without them: the table below names the lands in the order of the ring, and the last one touches the first).
 
 You land on a 3D island of seven lands, stake sparks in card duels, and the land under the table makes your deck stronger or weaker. The last one standing at the Crown wins.
 
