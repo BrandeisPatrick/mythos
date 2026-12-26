@@ -127,8 +127,8 @@ def draw(pull, turn=62, aim=0., y=0., deep=.25):
 
 
 IC = (E['k3'], E['k2'], '#4f9fd8')
-fx_drop(m, 'fx_arrow', IC, .95, .06, shape='shard')
-fx_drop(m, 'fx_trail', IC, 1.7, .07, .7)
+fx_drop(m, 'fx_arrow', IC, 1.75, .115, shape='shard')
+fx_drop(m, 'fx_trail', IC, 3.2, .15, .8)
 fx_shards(m, 'fx_ice', IC, 9, .75, 1.45, 4)
 fx_ring(m, 'fx_ring', IC, 1.0)
 SH_ = [f'fx_s{i}' for i in range(5)]
@@ -150,25 +150,36 @@ def string(lo_, hi_):
         if lo_ - 1 <= f < hi_:
             b = a.at('hand.L', bp(.10, .1)); v = (b - g).normalized()
             q = Vector((0, -1, 0)).rotation_difference(v)
-            a.put('fx_arrow', g + v * .52, q, min(1, max(.05, (f - lo_ + 1) / 5)))
+            a.put('fx_arrow', g + v * .86, q, min(1, max(.05, (f - lo_ + 1) / 5)))
     return run
 
 
 m.play('idle', 90, {0: READY, 45: ready(1)}, m.blink({}, 30, 74), string(200, 201), loop=True, step=3)
 
-ATT, REL, HIT = 66, 32, 38
+ATT, REL, HIT = 66, 31, 38
 K = {}
-AIM = draw(1.85, aim=.0); D0_ = draw(.32, 40, deep=.10); LOOSE = draw(2.15, 66, aim=.05); L2 = draw(2.05, 60, aim=-.05, deep=.18)
+AIM = draw(1.90, aim=.02); HOLD_ = draw(2.0, 64, aim=.03, deep=.28); D0_ = draw(.32, 40, deep=.10)
+
+
+def after(back, up, drop, deep, lean):
+    """The arrow is off: the string arm flies back and open, the bow dips forward in the other hand."""
+    p = m.fight(1, deep, 1.0, 70, lean); p['head'] = (0, 0, 34); p['neck'] = (0, 0, 30); h = SH - .10 - .75 * deep
+    m.hold(p, 1, A(.10, -2.18, h - drop) * U, (.10, -.75 * min(1, drop * 2.2), 1), (-1, -.05, 0), (.9, .2, -.5))
+    m.hold(p, -1, A(-.55, back, h + up) * U, (.2, .5, .8), (.9, .2, .3), (-.8, .7, .35))
+    return p
+
+
+LOOSE, L2 = after(1.05, .30, .16, .24, -7), after(.80, .02, .50, .20, -2)
 A0 = A(.03, -1.0, SH - .3) * [U, 1, U]; T0 = A(0, -6.3, 1.0)
 yw = math.degrees(math.atan2(T0[0] - A0[0], -(T0[1] - A0[1]))); pt = math.degrees(math.atan2(A0[2] - T0[2], 5.3))
-show(K, 'fx_trail', (REL, 1, off(A0 + (T0 - A0) * .08), (pt, 0, yw)), (REL + 3, 1.15, off(A0 + (T0 - A0) * .55), (pt, 0, yw)), (HIT - 1, 1, off(T0), (pt, 0, yw)), (HIT + 2, .05, off(T0), (pt, 0, yw)))
+way = lambda q: off(A0 + (T0 - A0) * q)
+show(K, 'fx_trail', (REL, 1, way(.10), (pt, 0, yw)), *[(REL + i, (1, 1 + .05 * i, 1), way(.10 + .90 * (i / 7)), (pt, 0, yw)) for i in range(1, 8)], (HIT + 3, (.3, .5, .3), way(1.02), (pt, 0, yw)))
 I0 = (0, -6.3, 0)
-show(K, 'fx_ice', (HIT - 1, (.7, .1, .7), off(I0)), (HIT + 4, 1.08, off(I0)), (HIT + 7, 1, off(I0)), (HIT + 18, 1, off(I0)), (HIT + 25, (1, .02, 1), off(I0)))
-show(K, 'fx_ring', (HIT, .4, off((0, -6.3, .03))), (HIT + 9, 1.8, off((0, -6.3, .03))), (HIT + 14, 2, off((0, -6.3, -.05))))
+show(K, 'fx_ice', (HIT, (.6, .1, .6), off(I0)), (HIT + 4, 1.1, off(I0)), (HIT + 6, 1, off(I0)), (HIT + 12, 1, off(I0)), (HIT + 17, (1, .02, 1), off(I0)))
 for i, n in enumerate(SH_):
-    a = 2 * pi * i / 5; v = A(cos(a) * .9, sin(a) * .5, .9)
-    show(K, n, (HIT, .5, off(T0), (-50, 0, math.degrees(a) + 90)), (HIT + 6, 1, off(T0 + v * .7), (-50, 0, math.degrees(a) + 90)), (HIT + 13, .05, off(T0 + v * .9 - UP * .3), (-50, 0, math.degrees(a) + 90)))
-m.play('attack', ATT, {11: D0_, 23: AIM, REL - 1: AIM, REL + 2: LOOSE, 42: L2}, K, string(12, REL), step=1, hit=HIT)
+    a = 2 * pi * i / 5; v = A(cos(a) * .9, sin(a) * .5 - .4, .7)
+    show(K, n, (HIT, .5, off(T0), (-50, 0, math.degrees(a) + 90)), (HIT + 5, 1.2, off(T0 + v * .8), (-50, 0, math.degrees(a) + 90)), (HIT + 12, .05, off(T0 + v * 1.0 - UP * .5), (-50, 0, math.degrees(a) + 90)))
+m.play('attack', ATT, {11: D0_, 22: AIM, REL - 1: HOLD_, REL + 3: LOOSE, HIT + 2: L2, 50: after(.35, -.7, .30, .12, 1)}, K, string(12, REL), step=1, hit=HIT)
 
 DEF = 64
 def guard(b=0.):

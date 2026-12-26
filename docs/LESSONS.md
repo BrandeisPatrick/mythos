@@ -34,18 +34,18 @@ Each line: what goes wrong → what to do.
 
 ## Attacks
 - One move for a whole deck reads as one animation → give each monster its own verb first (roll, cuff, noose in `knots.py`), preview it as a line drawing, then build.
-- A late blow feels dead → 0.85 s after the tap, up to 1.25 s where the eye has to follow a line (`beat`).
+- A late blow feels dead, and one beat for all makes a bun as heavy as a colossus → 0.68 s after the tap for the smallest runner, 1.0 s for an ace, up to 1.25 s where the eye has to follow a line (`beat`).
 - Shots painted over the clip double it → the clip brings its own, landing 6 m ahead and 1.4 m high; the world stretches it to the target. Measure with `tools/aim.mjs`, note exceptions in `acts.js`.
-- **With an enemy:** blows ended behind shields → `tools/measure.mjs` measures body and guard, the runner stops outside. Run it after every change of shape or `defend`.
+- **With an enemy:** blows ended behind shields → `tools/measure.mjs` measures body and guard, the runner stops with his foremost point (`tip`) on the shield, or in the body of one who falls. Run it after every change of shape, `attack` or `defend`.
+- Measured in a picture, a lance is thinner than a dot, and sickles of light count as body (their parts are named `<slug>_fx`, not `fx…`) → take the tip from the points of the skin, and leave out the material `fx` and whatever hangs on bones `fx_*`.
 - **Small enemy:** thrown too far, it left the picture → keep `hurl` at 1.3; whoever is held in a ring is squeezed, not thrown.
 - **Huge enemy:** a ring of fixed size cuts through him → whoever winds round fits his girth and ignores the shield (`grabs`, `m.hug`).
 - **Without an enemy:** a blow into air has no weight → the rival's crest rises where it lands and breaks, a wave runs on to him. Grabs must look right closing on nothing.
 
 ## Attacks: what the big review found
 All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 needed a change, 40 a new clip. The work list is `docs/ATTACKS.md`.
-- A blow ends in the air or behind the shield → measure the foremost point of the body at the hit and stop there: on the shield if it holds, in the body if it falls.
-- Everybody freezes after the hit → let the clip run on fastest right after the blow, and hold no pose longer than 5 frames.
-- A shot that nobody sees makes a hit without a cause → at least 0.2 s in the air, half a metre large, lighter or darker than the table, from the body to the target.
+- Everybody froze after the hit → the time curve runs on fastest right after the blow (`shown` in `game/motion.js`); hold no pose longer than 5 frames.
+- A shot that nobody sees makes a hit without a cause → 0.24 s in the air (`LEAVES` in `game/acts.js` stretches the flight and takes the time from the wind-up), half a metre large, lighter or darker than the table, from the body to the target.
 - The effect does the work while the body stands → cover the effects: the body alone must tell the attack.
 - Twins hide in a deck → lay all six strips side by side in one colour; if two show the same poses, one of them gets another verb.
 - The same sparks, rings and lightning on every blow make all alike → only the monster's own material, as much as its strength, flying in the direction of the blow; the kits' own hit effects follow the same rule.
@@ -54,7 +54,6 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - What the clip carries leaves its shadow, its stone or its light behind → everything follows the body, and nobody slides home backwards.
 - Rings and lights are torn when the way to the target is stretched → stretch only long thin rays, move everything else.
 - The strongest card strikes like the weakest → rank decides time, size and weight, and the ace never copies a small one.
-- A camera that leans twice arrives after the blow → one lean, at rest when the blow falls, and home together with the runner.
 - Effects hang on the root and ride along with the body, so a burst meant for the enemy lands beside him → place them on the ground, frame by frame, or on the bone they leave (`free=`, `on=` in `drive`, `blender/decks/racer.py`).
 - Six cars that all arrive nose first are one attack → each hits with another part of itself: flank, rim, bonnet, needle, ring, light.
 
@@ -66,7 +65,8 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 ## Camera and fights
 - Cuts, streaks, tilts and flashes taken from anime scenes gave a headache → one camera that leans in from the player's seat and does not shake.
 - What is splendid once annoys the tenth time → full show once a duel, then short.
-- A close camera lost the runner → it first takes in his own place, then leans in 0.36 s before the blow.
+- A close camera lost the runner, and one that leaned twice arrived after the blow → one lean that takes in his way from its first fifth on (from half way on he was cut off at the lower edge), at rest when the blow falls, then home together with him.
+- Flyers and cars slid home backwards → they turn their nose home and swing round on their place.
 - Running straight away from us hides both → he curves round, so that both stand in profile at the hit.
 - Neighbours cover the fight → whoever stands before the two or right behind the attacker fades; hiding everybody was rejected.
 - Monsters set freely looked untidy → they stay on the grid.
@@ -106,8 +106,8 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 
 ## Tools and tests
 - A field added by hand to a monster's `.json` is gone after the next build: two knots lost their mark "only by fusion" and lay six times in the deck → such facts belong into the build script (`role=`, `needs=`); after every build `npm test`, and read its line `# fail`.
-- A new attack needs no new model: building again costs minutes and can change what was liked → `tools/graft.mjs` puts the clip of a five-second draft into the finished file; body, pictures and other clips stay as they are. `tools/web.mjs` only when a bone or a shape is new.
 - Side films hid faults → `tools/fights.mjs` films every attack through the real camera: small enemy, huge one, nobody. `tools/motion.mjs` shows the move itself; `rev=` gives the picture before.
+- A full build for a new attack risks changing body, pictures and paint → `tools/graft.mjs` puts the clip and its effects from a draft (5 to 20 s) into the finished model; everything else stays byte for byte.
 - Never film or test a folder that is being edited → use a separate worktree.
 - Snapshots miss a 1.3 s clip → `world.stop()`, then `go()` and `draw()`.
 - "Browser has been closed" is mostly your own time limit → long tests in the background, low graphics, at most two heavy jobs.
