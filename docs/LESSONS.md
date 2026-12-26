@@ -108,6 +108,8 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 ## Fusion
 - The zone stood empty for a moment → the old figures dissolve 0.14 s later than the new one appears (`fades` in `game/story.js`).
 - Many monsters arrive only by fusion → joining and parting need the same care as entrances. Film them with `tools/story.mjs`.
+- What could be done stood ready by itself (glowing pairs, a golden card) → players did not see why it was there. A card they hold and play is understood at once; what is missing is shown dark, not told.
+- A show that knew only figures on the table had nothing to show for cards from the hand → the parts are a list of zones and cards; the cards fly to where they are needed. Film both: `node tools/story.mjs join:bun+patty*:burger:1`.
 - A change of form froze the game in one camera setting, the test used another → test scenes in every camera setting.
 
 ## Camera and fights
@@ -177,6 +179,8 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - Never film or test a folder that is being edited → use a separate worktree.
 - Snapshots miss a 1.3 s clip → `world.stop()`, then `go()` and `draw()`.
 - "Browser has been closed" is mostly your own time limit → long tests in the background, low graphics, at most two heavy jobs.
+- A new button that a robot does not know lets it turn in circles ("side null won") → `grep "hand.at(-1)" tools/*.mjs` finds the robots: play, pair, trial, live.
+- Waiting only until something was possible made the computer call at once and small → it compares with what one more card would bring, and calls early only when it wins something now.
 - An empty or old log read as green → release only after `tools/chain.sh` says GREEN, then compare the live files with the tested commit.
 - A robot that fails after a rule change gets a new expectation, as strict as before; never loosen the gate.
 

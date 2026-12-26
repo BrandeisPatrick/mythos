@@ -52,6 +52,7 @@ A 3D duel of cards like the early ones, in a clean anime look: few smooth round 
 - Rules like the very first duels. The logic is very simple and intuitive: the story of a deck is its rule, in one sentence.
 - **Every deck revolves around bringing out its ace, by one of four ideas** we know from the great duel games: two become one through a card (fusion), a rite with a card and offerings (ritual), equals that lie under the great one as its fuel (like xyz), a leader and others that add up exactly (like synchro). One sign and colour for each idea, so that one sees at once what kind of deck it is; but every deck has its own design, word and card for it, from its story: the kitchen says *Cook*, not fusion.
 - **There is a tutorial, and it is played, not read:** a short real duel that cannot be lost, one new thing at a time, shown by light and shape; it can be left at any moment. Every deck lets you try out how its ace is called.
+- **Fusion is always a card, as in the great duel game;** every fusion deck gives it its own name from its story: Cook, Tie, Bond, Quick Change. Nobody fuses without it, and one lies in the first hand. The card and those it calls share one sign (two that become one) and one violet edge; what can be made lies side by side as real cards, below each the small pictures of what it takes: bright is there, dark is missing.
 - Every deck plays differently; all are balanced; nobody loses without having seen why.
 
 ## How we work

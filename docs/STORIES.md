@@ -167,7 +167,7 @@ One nameless hero. Every mask is somebody they could not save.
 
 You are the chef of the last kitchen on the road. Gather, cook, serve.
 
-- **Play:** Fuse ingredients into a dish: bun and meat, then cheese, then all of it twice. Un-fuse it and they are all back.
+- **Play:** The card *Cook* makes a dish of ingredients from your hand or table: bun and meat, then cheese, then all of it twice. Take it apart, and they are all back.
 - **Motion:** Bread lands, each filling drops on top with its own weight, the lid closes, steam. Taken apart, the layers slide off again.
 - **Units:** Golden Bun · Aged Cheddar · Flame Patty > House Burger · Cheeseburger · Clubossus
 
@@ -175,7 +175,7 @@ You are the chef of the last kitchen on the road. Gather, cook, serve.
 
 A dragon that is one endless line. Every loop makes it stronger.
 
-- **Play:** Two dragons side by side tie into one, and their loops add up: 1 + 2 = 3. Untie it, and both are free.
+- **Play:** The card *Tie* makes one dragon of several, from your hand or table, and their loops add up: 1 + 2 = 3. Untie it, and all are free.
 - **Motion:** The head comes first, always: it leaves the card, flies through its own knot and bites its tail. Two that tie fly round one another, and one longer dragon flies on. They fight with the shape of their knot: Torulon rolls, Catenyx throws its second ring, Trefyrn is a noose, Tetranyx a rotor, Pentavyrn a star that closes, Nodurath runs out and winds itself round the enemy twice.
 - **Units:** Torulon · Catenyx > Trefyrn > Nodurath > Tetranyx · Pentavyrn
 
@@ -191,6 +191,6 @@ You manage the last team of the league. Draft, train, win the cup.
 
 A rider can win one dragon in a lifetime. When the bond holds, the two are one.
 
-- **Play:** Rider and dragon on the table become the dragon rider. If it falls, the rider lands on their feet.
+- **Play:** The card *Bond* makes rider and dragon, from your hand or table, the dragon rider. If it falls, the rider lands on their feet.
 - **Motion:** The rider runs, leaps onto the neck, the dragon rears up in the element of both.
 - **Units:** Dravenna · Rimelda > Frostvane > Cindermaw > Glacendra · Ashkarion

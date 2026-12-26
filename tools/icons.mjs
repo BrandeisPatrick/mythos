@@ -1,7 +1,7 @@
 // The icons of the game: one colour, flat, drawn as soft lines on a field of 24, so that every one looks like the thing it stands for.
 //   node tools/icons.mjs      writes viewer/icons.css (they are masks: the colour comes from whoever uses them)
 // [what is outlined, what is drawn inside with the finer line]
-import fs from 'node:fs'; import path from 'node:path';
+import fs from 'node:fs'; import path from 'node:path'; import { CALLING } from '../viewer/print.js';
 const card = 'M7.800 3h8.400a2.500 2.500 0 0 1 2.500 2.500v13a2.500 2.500 0 0 1-2.500 2.500H7.800a2.500 2.500 0 0 1-2.500-2.500v-13A2.500 2.500 0 0 1 7.800 3z', round = 'M12 3.200a8.800 8.800 0 1 1 0 17.600 8.800 8.800 0 0 1 0-17.600z', dot = (x, y) => `M${x} ${y}v.01`;
 const I = {
   // what a card can do
@@ -9,7 +9,7 @@ const I = {
   def: ['M12 3l7.500 2.700v5.600c0 4.700-3.100 7.900-7.500 9.700-4.400-1.800-7.500-5-7.500-9.700V5.700z', 'M12 6.600l4.200 1.500v3.500c0 2.700-1.700 4.600-4.200 5.900'],
   spark: ['M11 4.500c.8 5 3.500 7.700 8.500 8.500-5 .8-7.700 3.500-8.500 8.500C10.200 16.500 7.500 13.800 2.500 13c5-.8 7.700-3.500 8.500-8.500z', 'M19 2.500v4M17 4.500h4'],
   rise: [card, 'M12 16.500V8M8.700 11.200L12 7.900l3.300 3.300'], veil: [card, 'M12 8l3 4-3 4-3-4z'], trap: [card, 'M12 7.500l2.800 4.500-2.800 4.500L9.200 12z'],
-  fuse: ['M9 6.200a5.800 5.800 0 1 1 0 11.600A5.800 5.800 0 0 1 9 6.200zM15 6.200a5.800 5.800 0 1 1 0 11.600 5.800 5.800 0 0 1 0-11.600z', ''], swap: ['M4.500 8.500h14l-3.500-3.500M19.500 15.500h-14L9 19', ''],
+  swap: ['M4.500 8.500h14l-3.500-3.500M19.500 15.500h-14L9 19', ''],
   aim: ['M12 5.500a6.500 6.500 0 1 1 0 13 6.500 6.500 0 0 1 0-13zM12 2.500v5M12 16.500v5M2.500 12h5M16.500 12h5', ''], pull: ['M5 5.500h14M12 3v5M6 5.500v10M18 5.500v10M12 8v10M6 15.500a1.600 1.600 0 1 1 0 3.200 1.600 1.600 0 0 1 0-3.200zM18 15.500a1.600 1.600 0 1 1 0 3.200 1.600 1.600 0 0 1 0-3.200zM12 18a1.600 1.600 0 1 1 0 3.200 1.600 1.600 0 0 1 0-3.200z', ''],
   turn: ['M19.500 12a7.500 7.500 0 1 1-2.200-5.300L20 9.300M20 4.500v4.800h-4.800', ''], up: ['M12 19.500V5M6 11l6-6 6 6', ''], tap: ['M9 13.500V5.200a1.700 1.700 0 0 1 3.400 0v5.600l5 1.100a2.300 2.300 0 0 1 1.800 2.700l-.8 4a3.200 3.200 0 0 1-3.100 2.600h-3.200a3.600 3.600 0 0 1-2.800-1.400l-4-5a1.600 1.600 0 0 1 2.300-2.200z', ''],
   // where cards are
@@ -29,6 +29,7 @@ const I = {
   heart: ['M12 20S4 15.300 4 9.600A4.300 4.300 0 0 1 12 7.500a4.300 4.300 0 0 1 8 2.100C20 15.300 12 20 12 20z', ''], coin: [round, 'M12 7.800l3.500 4.200-3.500 4.200L8.500 12z'], seal: [round, 'M12 7.300l1.400 3 3.300.4-2.400 2.300.6 3.300-2.900-1.600-2.900 1.600.6-3.300-2.400-2.300 3.300-.4z'], star: ['M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1.100 5.900-5.300-2.900-5.300 2.900 1.100-5.900-4.300-4.100 5.900-.8z', ''], rune: ['M12 2.800l6.300 9.200-6.300 9.200L5.700 12z', 'M12 8.300v7.400M9.700 12h4.600'],
   flame: ['M12 21a6.300 6.300 0 0 1-6.300-6.300c0-4.200 4-5.700 4.400-11.200 3.600 1.700 8.200 6.600 8.200 11.200A6.300 6.300 0 0 1 12 21z', 'M12 20.800c-1.600 0-2.600-1.200-2.600-2.800 0-1.700 1.600-2.500 2.600-4.200 1 1.700 2.600 2.500 2.600 4.200 0 1.600-1 2.800-2.600 2.800z'],
 };
-const url = ([out, fine]) => `url("data:image/svg+xml,${`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='#000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><path d='${out}'/>${fine ? `<path stroke-width='1.5' d='${fine}'/>` : ''}</svg>`.replace(/(\.\d*?)0+(?=[^\d])/g, (m, a) => (a === '.' ? '' : a)).replace(/[<>#]/g, encodeURIComponent)}")`;
+for (const c of Object.values(CALLING)) I[c.sign] = [c.line, '', c.fill, 2.4]; // the ways to call a great one: they are printed on the cards as well
+const url = ([out, fine, fill, wide = 1.9]) => `url("data:image/svg+xml,${`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='#000' stroke-width='${wide}' stroke-linecap='round' stroke-linejoin='round'><path d='${out}'/>${fine ? `<path stroke-width='1.5' d='${fine}'/>` : ''}${fill ? `<path fill='#000' stroke='none' d='${fill}'/>` : ''}</svg>`.replace(/(\.\d*?)0+(?=[^\d])/g, (m, a) => (a === '.' ? '' : a)).replace(/[<>#]/g, encodeURIComponent)}")`;
 fs.writeFileSync(path.join(import.meta.dirname, '../viewer/icons.css'), `/* written by tools/icons.mjs */\n:root{\n${Object.entries(I).map(([n, x]) => `  --i-${n}:${url(x)};`).join('\n')}\n}\n`);
 console.log(Object.keys(I).length, 'icons');

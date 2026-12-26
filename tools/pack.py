@@ -71,7 +71,7 @@ for d in sorted(p for p in root.iterdir() if p.is_dir() and not p.name.startswit
         continue
     cards.append(c)
 for c in cards:
-    if c.get('role') in ('fusion', 'form', 'recipe'): c['extra'] = True  # waits beside the deck, see Duel.fuse and Duel.makes in game/rules.js
+    if c.get('role') in ('fusion', 'form', 'recipe'): c['extra'] = True  # waits beside the deck, see CALL in game/rules.js
     if c.get('role') == 'recipe' and not c.get('needs'): sys.exit(f"{c['slug']}: a recipe needs its list of ingredients")
 for d in decks:
     own = [c for c in cards if c['deck'] == d]

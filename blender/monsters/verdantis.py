@@ -5,7 +5,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from garden import *
 
-m = Monster('verdantis', 'Verdantis, Verdict of the Old Forest', deck='Garden', role='fusion', attribute='EARTH', type='Plant', level=7, atk=2900, defense=2800, accent='#ffc83a',
+m = Monster('verdantis', 'Verdantis, Verdict of the Old Forest', deck='Garden', role='ace', attribute='EARTH', type='Plant', level=7, atk=2900, defense=2800, accent='#ffc83a',
             range='ranged', reach=6.0, lore='The stag would not bow and the serpent would not let go. In the spring there was one stem where there had been two, and it has not yet decided whether the kingdoms may stay.')
 m.budget = 70000
 SP = np.array([(0, 1.36, 1.98), (0, 1.14, 1.98), (0, .66, 1.92), (0, .10, 1.92), (0, -.46, 2.02), (0, -.80, 2.36), (0, -.88, 2.82), (0, -1.02, 3.20)])

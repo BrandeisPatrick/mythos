@@ -50,11 +50,11 @@ try {
           const free = own.find((x) => x.classList.contains('aim') && x.getAttribute('aria-pressed') !== 'true'); if (free) return go(free, 'choose'); // a fusion with only one possible pair has both chosen already
           if (btn('Summon')) return go(btn(game.d.turn % 5 === 4 ? 'Set' : 'Summon'), 'summon');
           if (btn('Dock')) return go(btn('Dock'), 'dock');
-          if (btn('Fuse')) return go(btn('Fuse'), 'fuse');
+          const verb = ['Cook', 'Tie', 'Bond', 'Change'].map(btn).find(Boolean), called = [...document.querySelectorAll('#calls .ok')]; if (called.length) return go(verb ?? called.at(-1), 'call'); if (verb) return go(verb, 'fan'); if (document.querySelector('#calls .called')) return go(btn('Back'), 'back');
           if (btn('Play')) return go(btn('Play'), 'play');
           if (btn('Power')) return go(btn('Power'), 'power');
           if (btn('Set')) return go(btn('Set'), 'set');
-          const hand = [...document.querySelectorAll('#hand button:not(.no)')];
+          const empty = !game.d.makes('make').length, hand = [...document.querySelectorAll('#hand button:not(.no)')].filter((x) => !empty || game.d.me.hand.find((c) => c.id === +x.dataset.id)?.kind !== 'make'); // a card that has nothing to call yet stays
           if (game.d.phase === 'main' && hand.length) return go(hand.at(-1), 'hand');
           if (aim.length) return go(aim[0], 'attack');
           if (btn('Attack')) return go(btn('Attack'), 'direct');

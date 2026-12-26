@@ -6,7 +6,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from magician import *
 
-m = Book('arcanthe', 'Arcanthe, Grimoire of Both Moons', attribute='DARK', type='Spellcaster', level=8, atk=2700, defense=2700, range='ranged', reach=6.4, role='fusion', accent='#ffd98a',
+m = Book('arcanthe', 'Arcanthe, Grimoire of Both Moons', attribute='DARK', type='Spellcaster', level=8, atk=2700, defense=2700, range='ranged', reach=6.4, role='ace', accent='#ffd98a',
          lore='When the library burned, the books saved each other: each one climbed into the next, until a single volume was left with all the others inside. It has been read twice, once by each moon, and it no longer waits for a third reader to open it.')
 m.budget = 70000
 V0_, V1_, V2_, V3_ = '#150c2e', '#2a1758', '#4a2a94', '#7448c0'             # a deeper violet than the small ones wear
