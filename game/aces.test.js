@@ -1,6 +1,6 @@
 // Decks that live for one ace (STYLES.X.ace), called by a stack, a sum or a ritual. What all of them have in common is tested with one row for each deck; what is special about a deck stands below.
 import test from 'node:test'; import assert from 'node:assert/strict'; import { all, soon, sent, whole as kept } from './cast.js';
-import { Duel, CALL, RULES, STYLES, buildDeck, isAce, outdated, think, reply } from './rules.js'; import { CALLING, facts } from '../viewer/print.js'; import { cleanAction, replay } from './net.js'; import { effectText } from './effects.js';
+import { Duel, CALL, RULES, STYLES, buildDeck, isAce, outdated, think, reply } from './rules.js'; import { CALLING, facts } from '../viewer/print.js'; import { cleanAction, replay } from './net.js'; import { EFFECTS, effectText } from './effects.js';
 
 // fuel: so many of them, if somebody on the table has gathered parts already. mon: how they stand there.
 // on: who stands on the table and pays, zone by zone; hand: who pays from the hand; more: another one who could pay as well; keep: they become its fuel; side: what else must be there.
@@ -10,6 +10,7 @@ const PAY = {
   Tech: { on: ['coilopter'], mon: { parts: [{ slug: 'lodegar', id: 890 }] }, hand: ['medusync'], keep: true, fuel: 3 },
   // The rituals. stay: who pays stays on the table; sorts: the deck itself has a word on who pays first.
   Myth: { on: ['amphorax', 'trileon'], more: 'strixaspis', stay: true, sorts: true },
+  Garden: { on: ['girasolde'], more: 'amanitor', mon: { leaf: 1 } },
 };
 const DECKS = Object.keys(STYLES).filter((n) => STYLES[n].ace && n !== 'Pixel' ), name = (n) => (n === 'Arcade' ? 'Pixel' : n), deck = (n) => buildDeck(soon.filter((c) => c.deck === name(n)), n);
 let ids = 900; const spell = (kind) => ({ type: 'spell', kind, id: ++ids }), hand = (slug) => ({ type: 'monster', slug, id: ++ids }), mon = (slug, o = {}) => ({ id: ++ids, slug, pos: 'atk', hidden: false, attacked: false, turned: false, plus: 0, guard: 0, ...o });
@@ -47,7 +48,7 @@ for (const way of DECKS) {
   });
   test(`${way}: another one may pay, whoever has attacked goes first, and nobody else is taken`, () => {
     if (!q.more) return; const d = set(way, { more: true }), [x] = d.calls(); d.me.field[4].attacked = true; if (!q.lead && !q.sorts) assert.ok(d.calls()[0].of.some((y) => y.z === 4)); d.me.field[4].attacked = false; const g = d.trade(x.card, x.of, { z: 4 }) ?? x.of; assert.equal(g.length, all_.length); assert.ok(g.some((y) => y.z === 4), 'the fifth one can pay');
-    refused(d, () => go(d, { tributes: [4] })); const given = { tributes: g.flatMap((y) => y.z ?? []), ids: g.flatMap((y) => y.id ?? []) }; assert.ok(cleanAction({ a: d.card ? 'play' : 'call', ...(d.card ? { id: 1 } : {}), as: 3, ...given })); go(d, given); assert.ok(q.stay ? d.me.field[4].column : !d.me.field[4] || isAce(d.info(d.me.field[4])));
+    refused(d, () => go(d, { tributes: [all_.length > 1 ? 4 : 3] })); const given = { tributes: g.flatMap((y) => y.z ?? []), ids: g.flatMap((y) => y.id ?? []) }; assert.ok(cleanAction({ a: d.card ? 'play' : 'call', ...(d.card ? { id: 1 } : {}), as: 3, ...given })); go(d, given); assert.ok(q.stay ? d.me.field[4].column : !d.me.field[4] || isAce(d.info(d.me.field[4])));
   });
   test(`${way}: it can fall into a trap as it comes${STYLES[way].make ? ', and the card can be stopped' : ''}`, () => { const d = set(way); d.foe.back[0] = spell('pit'); go(d); assert.equal(d.ask?.when, 'summon'); d.do({ a: 'answer', z: 0 }); assert.equal(stands(d), -1); if (!STYLES[way].make) return; const e = set(way), was = e.me.field.filter(Boolean).length; e.foe.back[0] = spell('deny'); e.foe.hand = [hand('bun')]; go(e); e.do({ a: 'answer', z: 0 }); assert.equal(stands(e), -1); assert.equal(e.me.extra.length, 2); assert.equal(e.me.field.filter(Boolean).length, was, 'nothing is paid'); });
   test(`${way}: saved and gone on, the same duel; one from before is not taken up again`, () => {
@@ -91,3 +92,8 @@ test('Myth: while a column stands he cannot fall in battle, but life is lost, an
   const e = set('Myth'); go(e); e.destroy(0, stands(e), 'effect'); assert.equal(e.canTurn(0), false); assert.equal(e.calls()[0].missing.length, 2, 'columns do not pay again'); e.finish(); e.finish(); assert.deepEqual(e.columns(0), []); assert.ok(e.canTurn(0)); assert.ok(e.calls()[0].missing.length === 0);
 });
 test('First Light: two fallen statues, the best walls first, stand again in defence', () => { const d = set('Myth'), c = spell('sign'); d.me.hand = [c]; d.me.field = Array(5).fill(null); assert.equal(d.canPlay(c), false); d.me.grave = ['strixaspis', 'heliantheon', 'stylodrax', 'amphorax'].map(hand); d.do({ a: 'play', id: c.id }); assert.deepEqual(d.me.field.filter(Boolean).map((m) => [m.slug, m.pos]).sort(), [['amphorax', 'def'], ['stylodrax', 'def']]); });
+test('Garden: a plant blooms when its owner\u2019s next turn begins, open or set, and only such a one pays; the tree grows with every turn', () => {
+  const d = set('Garden'); d.me.field = [mon('snaptrix', { hidden: true, pos: 'def' }), null, null, null, null]; assert.equal(d.calls()[0].missing.length, 1, 'just planted'); refused(d, () => go(d)); d.minds = [() => null, () => null]; d.finish(); assert.equal(d.side[0].field[0].leaf, undefined, 'not in the rival\u2019s turn'); d.finish(); assert.equal(d.me.field[0].leaf, 1); assert.equal(d.atk(0, d.me.field[0]), 1600, 'blooming makes nobody stronger'); go(d);
+  const m = d.me.field[0], n = EFFECTS.sylvagrand.n, was = d.atk(0, m); assert.equal(m.slug, 'sylvagrand'); for (const k of [1, 2]) { d.finish(); assert.equal(d.atk(0, m), was + (k - 1) * n); d.finish(); assert.equal(d.atk(0, m), was + k * n); } assert.equal(m.leaf, undefined);
+});
+test('Crimson Harvest: the strongest fallen plant grows back in defence, already in bloom', () => { const d = set('Garden'), c = spell('sign'); d.me.field = Array(5).fill(null); d.me.hand = [c, d.card]; assert.equal(d.canPlay(c), false); d.me.grave = ['girasolde', 'sylvagrand', 'nepelikar'].map(hand); d.do({ a: 'play', id: c.id }); const z = d.me.field.findIndex(Boolean); assert.deepEqual([d.me.field[z].slug, d.me.field[z].pos], ['nepelikar', 'def']); go(d); assert.equal(stands(d), z); });
