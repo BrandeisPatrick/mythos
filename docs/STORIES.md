@@ -111,9 +111,9 @@ The Dawn Yard sends one scout. The whole fleet follows.
 
 One night race above the city. Every lap the engine gets hotter.
 
-- **Play:** Every attack shifts one gear up. Rest, and you are back in first. Third gear slips past the wall.
-- **Motion:** Lean, drift, boost. At rest the engine still trembles.
-- **Units:** Kartouche · Driftara · Quartermane · Monopard > Endurion > Torquebull
+- **Play:** *Slipstream*: a racer of level three drives ahead, one of level four follows: together seven, they become Torquebull, who attacks at once, also in the middle of the battle.
+- **Motion:** Both race once along the row, one behind the other, and melt into one line of light. At rest the engine still trembles.
+- **Units:** Kartouche · Driftara · Quartermane · Monopard · Endurion > Torquebull
 
 ## Pixel
 

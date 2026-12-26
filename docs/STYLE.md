@@ -32,7 +32,7 @@ A 3D duel of cards like the early ones, in a clean anime look: few smooth round 
 ## The table
 - Seen from above at an angle, nicely lit, always **lying wide**; upright phones work but never come first.
 - **The picture is the table.** Controls cover as little as possible and come when they are needed.
-- **Counters never stand in the interface. They are part of the thing that counts:** the landings light up on the landing ground that the spell has called, the hours on the clock, levels as glowing cubes, tiers as small cakes and swallowed sharks as circling fins at the feet of the monster, gears as its flames and as arrows of light on its track, parts as what hangs on it. How many cards a deck or a graveyard holds stands on that pile, and only when asked. No thing on the table, no counter.
+- **Counters never stand in the interface. They are part of the thing that counts:** the hours on the clock beside the deck, tiers as small cakes, cubes, lamps, pupils and swallowed sharks as circling fins at the feet of the ace, parts as what hangs on it, levels as dots of light at the left edge of the zone, and only in the decks that add them up. How many cards a deck or a graveyard holds stands on that pile, and only when asked. No thing on the table, no counter.
 - Every deck has its own battleground. Smooth, detailed surfaces, much texture and shadow, few different colours. Not empty and pale.
 - The grid is quiet: open places show a soft white circle only while a card is being placed. No badges or arrows on targets.
 - Graveyards are real objects. Spells that stay stand on the table as an object, spells that strike call one up.

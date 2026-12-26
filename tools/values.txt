@@ -114,12 +114,12 @@ verdorm 4 1900 1800
 drakhavn 8 2900 2600
 kartouche 3 1300 1500
 gravelope 4 1700 1600
-monopard 4 1900 700
-driftara 4 1700 1300
-quartermane 4 1800 1100
-endurion 5 2300 1900
+monopard 4 1800 700
+driftara 3 1500 1300
+quartermane 4 1700 1100
+endurion 4 1900 1700
 behemotor 6 2400 2600
-torquebull 8 3100 1900
+torquebull 7 2900 1800
 pendulux 3 1400 2300
 tickit 3 1500 1700
 cuculore 4 1900 1100

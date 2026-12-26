@@ -16,7 +16,7 @@ test('every effect belongs to a monster that exists, has a deed, a sentence and 
   const planned = new Set([...fs.readFileSync(new URL('../blender/BRIEFS.md', import.meta.url), 'utf8').matchAll(/^- \*\*(\w+)\*\*/gm)].map((m) => m[1])); // written down, on the way
   for (const [slug, f] of Object.entries(EFFECTS)) {
     assert.ok(by[slug] || planned.has(slug), slug); assert.ok(['come', 'flip', 'win', 'hurt', 'fall', 'gone', 'bench', 'given', 'leave', 'hold', 'turn', 'stand', 'main'].includes(f.when), slug); assert.equal(f.when === 'main' || by[slug]?.role === 'form', ['card', 'life', 'give', 'rest', 'part', 'free'].includes(f.cost) || by[slug]?.role === 'form', slug); // a form may have its price
-    assert.ok(f.when === 'stand' ? ['aura', 'dread', 'hard', 'pierce', 'double', 'lord', 'toll', 'gear', 'peal', 'face', 'tiers', 'columns', 'wrap'].includes(f.deed) : DO[f.deed], slug); assert.match(effectText(slug), /^[A-Z].*[a-z]\.$/);
+    assert.ok(f.when === 'stand' ? ['aura', 'dread', 'hard', 'pierce', 'double', 'lord', 'toll', 'peal', 'face', 'tiers', 'columns', 'wrap'].includes(f.deed) : DO[f.deed], slug); assert.match(effectText(slug), /^[A-Z].*[a-z]\.$/);
     assert.doesNotMatch(effectText(slug), /undefined|NaN/);
   }
   assert.equal(effectText('small'), '');

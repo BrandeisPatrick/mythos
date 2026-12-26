@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { BASE, scene, artOf, emblemOf, drawn, paintingOf } from '../viewer/look.js';
-import { BADGE, EDGE, LINE, RIM, ROUND, facts, title } from '../viewer/print.js';
+import { BADGE, DOT, EDGE, LINE, RIM, ROUND, facts, title } from '../viewer/print.js';
 
 const CAPS = '"Alegreya SC", Georgia, serif', PLAIN = 'Asap, "Segoe UI", system-ui, sans-serif', DIR = 'assets/cards/', W = 440, H = 641, U = W / 100;
 const letters = Promise.all(['800 42px "Alegreya SC"', '700 42px Asap'].map((f) => document.fonts?.load?.(f).catch(() => {})));
@@ -82,6 +82,7 @@ export function createCards(loader, { small = false } = {}) {
         g.save(); g.translate(1.6 * U + b * 0.13, 1.6 * U + b * 0.13); g.scale(k, k); g.lineCap = g.lineJoin = 'round'; g.lineWidth = 2.5; g.strokeStyle = g.fillStyle = '#fff'; g.stroke(new Path2D(q.call.line)); g.fill(new Path2D(q.call.fill)); g.restore();
         if (!x.slug) { g.font = `700 ${7.5 * U}px ${PLAIN}`; g.fillStyle = '#e4d8ff'; g.fillText(q.call.word, W / 2, H - 9 * U); }
       }
+      for (let i = 0; i < q.level; i++) { const r = 2.5 * U, x0 = W - 8 * U - i * 6.1 * U; g.beginPath(); g.arc(x0, 8 * U, r, 0, 7); g.fillStyle = DOT; g.fill(); g.strokeStyle = '#0b2036'; g.lineWidth = 0.9 * U; g.stroke(); } // its level, where levels add up
       if (q.cost) { const r = 11 * U, c = 13.5 * U; for (const [d, k] of [[1.7 * U, '#fff'], [0, '#f3c348']]) { g.fillStyle = k; g.beginPath(); g.arc(c, c, r + d, 0, 7); g.fill(); } g.fillStyle = '#2b1a05'; g.font = `700 ${15.5 * U}px ${PLAIN}`; g.fillText(q.cost, c, c + 2); }
       t.needsUpdate = true;
     };

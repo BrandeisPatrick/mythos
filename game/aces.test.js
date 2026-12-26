@@ -21,6 +21,8 @@ const PAY = {
   Undead: { on: ['taperling', 'hushby', 'taperling'], more: 'hushby', keep: true },
   // flies: the call takes a turn, see below.
   Bird: { on: ['tytonelle', 'balaenor'], more: 'pavorion', keep: true, flies: true },
+  // The sums. lead: the first is a certain one; quick: it strikes in the same battle.
+  Racer: { on: ['kartouche', 'quartermane'], more: 'endurion', lead: true, quick: true },
 };
 const DECKS = Object.keys(STYLES).filter((n) => STYLES[n].ace && n !== 'Pixel' ), name = (n) => (n === 'Arcade' ? 'Pixel' : n), deck = (n) => buildDeck(soon.filter((c) => c.deck === name(n)), n);
 let ids = 900; const spell = (kind) => ({ type: 'spell', kind, id: ++ids }), hand = (slug) => ({ type: 'monster', slug, id: ++ids }), mon = (slug, o = {}) => ({ id: ++ids, slug, pos: 'atk', hidden: false, attacked: false, turned: false, plus: 0, guard: 0, ...o });
@@ -154,4 +156,9 @@ test('Dino: a dinosaur of the table eats a fallen rival monster, no ace and no f
   const d = set('Dino'), prey = d.foe.grave[0], other = hand('bun'), big = [hand('megalorn'), hand('ashkarion'), spell('mend')]; d.foe.grave = [...big]; assert.equal(d.calls()[0].missing.length, 1, 'nothing to eat'); assert.equal(d.cards[d.calls()[0].missing[0]].deck, 'Dragon', 'what is missing is a rival'); d.foe.grave.push(prey, other); const [x] = d.calls(); assert.deepEqual(x.of, [{ z: 0 }, { id: other.id }], 'the weakest first'); const n = d.foe.deck.length;
   const ev = go(d, { tributes: [0], ids: [prey.id] }); assert.deepEqual(ev.map((e) => e.e), ['spell', 'offer', 'destroy', 'summon']); assert.equal(d.foe.deck.length, n + 1); assert.equal(d.foe.deck.at(-1).id, prey.id); assert.equal(stands(d), 0); assert.ok(d.me.grave.some((c) => c.slug === 'pipraptor'));
   d.minds = [() => null, () => null]; const m = d.me.field[0], was = d.atk(0, m); d.foe.field[1] = mon('bun'); d.attack(0, 1); assert.equal(d.atk(0, m), was + EFFECTS.regnath.n);
+});
+test('Racer: a three leads, a four follows, no other sum will do; the ace comes to the place of the leader and strikes in the same battle', () => {
+  const d = set('Racer'); d.me.field = [mon('monopard'), mon('endurion'), mon('driftara'), null, null]; d.foe.life = 99999; assert.ok(d.calls()[0].ok); d.attack(0); d.attack(2); const [x] = d.calls(); assert.deepEqual(x.of, [{ z: 2 }, { z: 0 }], 'whoever has attacked goes first'); go(d); assert.equal(stands(d), 2); assert.ok(d.canAttack(2));
+  d.foe.field[0] = mon('bun', { pos: 'def' }); const life = d.foe.life; d.attack(2, 0); assert.equal(life - d.foe.life, 2900 - d.info({ slug: 'bun' }).defense, 'what is more than the shield is lost as life'); assert.equal(d.me.grave.filter((c) => c.slug).length, 2);
+  for (const l of [['driftara', 'kartouche'], ['monopard', 'endurion', 'quartermane'], ['driftara']]) { const e = set('Racer'); e.me.field = [0, 1, 2, 3, 4].map((z) => (l[z] ? mon(l[z]) : null)); assert.equal(e.calls()[0].missing.length, 1, l.join()); }
 });

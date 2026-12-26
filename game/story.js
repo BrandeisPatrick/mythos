@@ -54,6 +54,10 @@ const TURN = 2 * Math.PI, SCENES = {
   }, start: (h, at) => h.ring(at, '#2f7f86', 2.6), done: (h, at) => { h.sparks(at.clone().setY(0.6), 1.6, '#8fd0cc', 16, 0.4); h.ring(at, '#2f7f86', 2.2); } },
   // The two have left a turn ago (soar in world.js). Now a gust runs out from the place, and he comes down, talons first.
   kondorath: { time: 0.25, come: 1.3, pay() {}, start: (h, at) => h.ring(at, '#6f8fb5', 1.6), done: (h, at) => h.after(0.7, () => { h.burst('wind', at.clone().setY(0.3), 1.3, 1.3); h.ring(at, '#6f8fb5', 3); }) },
+  // The follower pulls in behind the leader, both race once along the row and melt into one line, and out of it bursts the ace.
+  torquebull: { time: 0.8, come: 0.8, pay(m, { from, at, t, i }) {
+    const k = Math.min(1, Math.max(0, (t - i * 0.07) / 0.93)), e = k * k * (3 - 2 * k), way = at.x > 0.1 ? -1 : 1, a = Math.PI * 2 * e, X = (w) => at.x + way * 2.6 * (1 - Math.cos(w)), Z = (w) => at.z - 1.15 * Math.sin(w), in_ = Math.min(1, k * 3.2); m.root.position.set(from.x + (X(a) - from.x) * in_, 0, from.z + (Z(a) - from.z) * in_); m.root.rotation.y = Math.atan2(way * Math.sin(a) * 2.6 + 1e-4, -1.15 * Math.cos(a)); m.root.rotation.z = -0.22 * way * Math.sin(Math.PI * k); m.grow = 1 - 0.3 * Math.max(0, (k - 0.7) / 0.3);
+  }, done: (h, at) => { h.sparks(at.clone().setY(0.6), 0.8, '#dfff5a', 24, 1.1); h.ring(at, '#7f9a1c', 2.8); } },
 };
 export function createStory(h) {
   const coming = new Map(), key = (p, z) => `${p} ${z}`; // who is awaited on which zone, and how he comes: show(m, s) -> a promise

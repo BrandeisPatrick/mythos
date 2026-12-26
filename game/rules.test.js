@@ -192,7 +192,7 @@ test('Candy: all rivals weaker, never below nothing', () => {
 });
 test('Dino: two attacks. Racer: past the defenders', () => {
   let { d, play } = sign('Dino', (x) => { x.me.field[0] = mon('boss'); x.foe.field[0] = mon('small'); x.foe.field[1] = mon('small'); }); play(0); d.attack(0, 0); assert.equal(d.canAttack(0), true); d.attack(0, 1); assert.equal(d.canAttack(0), false);
-  ({ d, play } = sign('Racer', (x) => { x.me.field[0] = mon('small'); x.foe.field[0] = mon('wall', { pos: 'def' }); })); assert.equal(d.direct(0), false); assert.throws(() => d.attack(0)); play(0); assert.equal(d.direct(0), true); d.attack(0); assert.equal(d.foe.life, 6200 - STYLES.Racer.n); next(d); assert.equal(d.direct(0), false);
+  ({ d, play } = sign('Racer', (x) => { x.me.field[0] = mon('small'); x.foe.field[0] = mon('wall', { pos: 'def' }); })); assert.equal(d.direct(0), false); assert.throws(() => d.attack(0)); play(0); assert.equal(d.direct(0), true); d.attack(0); assert.equal(d.foe.life, 6200); next(d); assert.equal(d.direct(0), false);
 });
 test('Shadow: a small one from the deck, set', () => {
   const { d, play } = sign('Shadow'), n = d.me.deck.length, ev = play(); assert.equal(ev.at(-1).hidden, true); assert.equal(d.me.deck.length, n - 1); const m = d.me.field.find(Boolean); assert.equal(m.hidden, true); assert.equal(m.pos, 'def');
@@ -228,8 +228,8 @@ test('Clockwork: every card played is two hours, every gear lost one back; at tw
   const e = styled('Clockwork'), big = inHand('boss'); e.me.field[0] = mon('small'); e.me.field[1] = mon('small'); e.me.hand = [big]; e.summon(big.id, { tributes: [0, 1] }); assert.equal(e.me.count, 2, 'who is given up is not lost'); e.bounce(0, e.me.field.findIndex(Boolean)); assert.deepEqual(e.after(), []); e.me.count = 0; e.me.field[0] = mon('small'); e.foe.field[0] = mon('boss'); assert.ok(!e.attack(0, 0).some((x) => x.e === 'count'), 'never below nothing'); assert.equal(e.me.count, 0);
   const c = styled('Clockwork'), s = spell('burn'); c.me.back[4] = null; c.me.hand = [s]; c.play(s.id); assert.equal(c.me.count, 0, 'only with the spell on the table');
 });
-test('Racer: a gear for every attack. Band: once more. Western: heads or tails', () => {
-  let d = styled('Racer'); const a = inHand('small'); d.me.hand = [a]; d.summon(a.id); const { n } = STYLES.Racer, m = d.me.field[2]; assert.equal(d.atk(0, m), 1800 + n); const shifts = []; d.foe.life = 99999; for (const g of [2, 3, 3]) { const ev = d.attack(2); assert.equal(d.atk(0, m), 1800 + g * n); assert.equal(d.gear(m), g); shifts.push(ev.find((e) => e.e === 'gear')); next(d); } assert.deepEqual(shifts, [{ e: 'gear', p: 0, z: 2, n: 2, was: 1 }, { e: 'gear', p: 0, z: 2, n: 3, was: 2 }, undefined]); d.finish(); d.finish(); assert.equal(d.atk(0, m), 1800 + n, 'who rests is back in first gear');
+test('Band: once more. Western: heads or tails', () => {
+  let d;
   d = styled('Band'); d.me.field[0] = mon('boss'); d.foe.field[0] = mon('small'); d.foe.field[1] = mon('small'); d.foe.field[2] = mon('small'); d.attack(0, 0); assert.equal(d.canAttack(0), true); assert.equal(d.atk(0, d.me.field[0]), 2900 + STYLES.Band.n); d.attack(0, 1); assert.equal(d.canAttack(0), false);
   const seen = new Set(); for (let i = 0; i < 40; i++) { d = duel(i + 1); d.side[0].style = 'Western'; d.side[0].back[4] = { ...spell('way'), up: true }; d.me.field[0] = mon('small'); const ev = d.attack(0); assert.equal(ev[0].e, 'coin'); seen.add(8000 - d.foe.life); } assert.deepEqual([...seen].sort(), [1800, 1800 + STYLES.Western.n]);
 });
@@ -331,14 +331,9 @@ test('Pixel is Arcade under another name', () => {
   assert.equal(STYLES.Pixel, STYLES.Arcade); const own = cards.slice(0, 3), run = (a) => { const d = new Duel(cards, buildDeck(own, a), buildDeck(own, 'Dino'), 11, [a, 'Dino']); d.begin(); while (d.winner === null) { const f = think(d); f ? f() : d.finish(); } return d.check(); };
   assert.equal(run('Pixel'), run('Arcade')); assert.equal(new Duel(cards, [], [], 1, ['Pixel']).side[0].style, 'Arcade'); assert.equal(spellOf('sign', 'Pixel').name, 'Insert Coin');
 });
-test('Racer: in first gear from the start, and past everybody with the whole force', () => {
-  const d = styled('Racer'), a = inHand('small'), s = spell('sign'); d.me.hand = [a, s]; d.foe.field[0] = mon('boss'); d.summon(a.id); d.play(s.id, 2); const [b] = d.attack(2); assert.equal(b.loss, 1800 + STYLES.Racer.n); assert.ok(!b.over); assert.equal(d.foe.life, 8000 - b.loss);
-  const e = styled('Racer'), h = inHand('small'); e.me.hand = [h]; e.summon(h.id, { hidden: true }); assert.equal(e.gear(e.me.field[2]), 1);
-});
 test('the computer plays the new decks with sense', () => {
   const run = (d) => { d.minds = [reply, reply]; for (let i = 0; i < 20 && d.winner === null && d.player === 0; i++) { const f = think(d); f ? f() : d.finish(); } return d; }, plays = (way, set) => { const { d, c } = sign(way, set); run(d); return !d.side[0].hand.includes(c); };
   let d;
-  d = styled('Racer'); d.me.field[0] = mon('small', { gear: 3 }); d.foe.field[0] = mon('boss'); d.foe.life = 1800 + 3 * STYLES.Racer.n; assert.equal(run(d).winner, 0, 'sees the win past the wall');
   d = styled('Starship'); d.me.field[0] = mon('mid'); d.me.field[1] = mon('small'); d.foe.field[0] = mon('boss'); d.foe.field[1] = mon('small', { pos: 'def' }); run(d); assert.equal(d.side[1].field[0], null, 'marks the one that stands in the way, and beats it'); assert.equal(d.side[0].field.filter(Boolean).length, 2);
   d = styled('Clockwork'); const f = spell('field'); d.me.ground = spell('field'); d.me.hand = [f]; d.me.count = 10; d.foe.field[0] = mon('boss'); run(d); assert.equal(d.side[1].field[0], null, 'one more card, and the bell strikes'); d = styled('Undead'); d.me.ground = spell('field'); d.me.hand = [spell('field')]; assert.equal(think(d), null);
   assert.equal(d.side[1].field[0], null);
@@ -393,7 +388,7 @@ test('moves that are wrong, or come out of turn, are refused and change nothing'
 });
 
 test('a rival that knows fewer tricks seldom plays the others: only before it would throw them away', () => {
-  const kinds = (k) => { const seen = {}; for (let s = 0; s < 12; s++) { const d = new Duel(cards, buildDeck(cards.slice(0, 3), 'Racer'), buildDeck(cards.slice(0, 3), 'Western'), s, ['Racer', 'Western']); d.begin(); for (let i = 0; d.winner === null && i < 900; i++) { const f = think(d, k), ev = f ? f() : d.finish(); for (const e of ev) if (e.e === 'spell' && !e.from && e.kind !== 'way') seen[e.kind] = (seen[e.kind] ?? 0) + 1; } } return seen; }, sum = (o) => Object.values(o).reduce((a, x) => a + x, 0), none = kinds(0), every = kinds(TRICKS.length);
+  const kinds = (k) => { const seen = {}; for (let s = 0; s < 12; s++) { const d = new Duel(cards, buildDeck(cards.slice(0, 3), 'Band'), buildDeck(cards.slice(0, 3), 'Dragon'), s, ['Band', 'Dragon']); d.begin(); for (let i = 0; d.winner === null && i < 900; i++) { const f = think(d, k), ev = f ? f() : d.finish(); for (const e of ev) if (e.e === 'spell' && !e.from && e.kind !== 'way') seen[e.kind] = (seen[e.kind] ?? 0) + 1; } } return seen; }, sum = (o) => Object.values(o).reduce((a, x) => a + x, 0), none = kinds(0), every = kinds(TRICKS.length);
   assert.equal(none.sign, undefined); assert.ok(sum(none) < 0.7 * sum(every), `${sum(none)} against ${sum(every)}`); assert.ok(Object.keys(every).length > 5);
 });
 

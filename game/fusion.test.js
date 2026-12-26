@@ -51,7 +51,7 @@ test('the only card waits for a much greater dish of which one piece is missing,
   assert.equal(at(8000, 'murarin'), null, 'cheese is all that is missing'); assert.equal(at(3000, 'murarin'), 'burger', 'low on life'); assert.equal(at(8000), 'burger', 'nobody in the way: it is worth it at once');
 });
 test('every way of calling has its edge, sign and word, on the card and on those it calls', () => {
-  for (const k of Object.keys(CALL)) assert.ok(CALLING[k]?.rim && CALLING[k].word && CALLING[k].line && CALLING[k].fill, k);
+  for (const k of Object.keys(CALL)) assert.ok(CALLING[k]?.rim && CALLING[k].word && (CALLING[k].line || CALLING[k].fill), k);
   for (const way of Object.keys(FAMILY)) { const k = CALLING[STYLES[way].call]; assert.equal(facts({ ...spellOf('make', way), kind: 'make', deck: way }).call, k); for (const c of soon.filter((x) => x.deck === way)) assert.equal(facts(c).call, c.extra || c.slug === 'nodurath' ? k : undefined, c.slug); }
 });
 test('a duel saved before these cards existed goes on: the deck gets one, and who no longer waits goes into the deck', () => {

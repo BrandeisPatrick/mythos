@@ -672,7 +672,7 @@ export function createWorld(canvas) {
     s.vertexShader = s.vertexShader.replace('void main() {', 'varying float vThick;\nvoid main() {').replace('#include <project_vertex>', '#include <project_vertex>\nvThick = abs(dot(normalize(normalMatrix * normal), normalize(-mvPosition.xyz)));');
     s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying float vThick;\nvoid main() {').replace('#include <opaque_fragment>', 'diffuseColor.a *= vThick * vThick;\n#include <opaque_fragment>');
   }; m.customProgramCacheKey = () => 'soft'; return m; };
-  // What a racer drives in: flames at its back, small and blue in first gear, longer and yellow in second, white-hot in third. They hang on the body and go with it.
+  // A racer has flames at its back: small and blue the small ones, long and white-hot the great one. They hang on the body and go with it.
   const plume = new THREE.ConeGeometry(1, 1, 14, 6, true).translate(0, -0.5, 0).rotateX(Math.PI / 2), FIRE = [null, [0.16, 0.45, '#2f7dff', '#a9d4ff'], [0.24, 1.15, '#ff6a12', '#ffd36b'], [0.33, 2.1, '#ff3d8a', '#fff2d8']];
   function drive(s) {
     const m = s.m, g = s.gear ?? 0; if (!m || (m.gear ?? 0) === g) return; const up = g > (m.gear ?? 0) && m.gear; m.gear = g;

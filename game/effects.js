@@ -45,7 +45,7 @@ export const EFFECTS = Object.fromEntries(Object.entries({
   // Starship
   tridorne: 'main lock 0 rest', corvantis: 'win draw 1', bombarque: 'come row 1', remendra: 'main burn 400 rest', hangarde: 'come call 1700', dawnkeel: 'stand aura 200',
   // Racer
-  kartouche: 'stand gear', quartermane: 'win grow 300', endurion: 'stand hard', behemotor: 'stand aura 200', torquebull: 'stand pierce',
+  behemotor: 'stand aura 200', torquebull: 'stand pierce',
   // Egypt
   vespharia: 'fall burn 600', khepharon: 'stand wrap',
   // Norse
@@ -83,7 +83,6 @@ const DEED = {
   tiers: (n) => `Each tier gives ${n} ATK and DEF, and once a turn a small cake from your hand goes on top, five at most. A lost battle takes only the top tier`,
   face: () => 'While it stands open: the monster that faces it cannot attack',
   lock: () => 'take aim at a face-up rival monster; if that one still stands open when your next turn begins, it is destroyed',
-  gear: () => 'While it stands open: it drives one gear higher',
 };
 // The same deeds when their owner starts them and chooses what they hit; and what he gives for them.
 const CHOSEN = {

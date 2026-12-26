@@ -114,18 +114,6 @@ Decided 26 December. This is the plan to build from: take out what is built (its
 - What one sees: The scout sends up a beam, two ships drop out of the light beside it, all three draw together into one streak, Dawnkeel slides out with 'summon'. 1.8 s. Levels as dots of light on the zone edge.
 - Differs: Most of the price comes straight from the hand; the scout only has to survive.
 
-### Racer: Slipstream (sum)
-
-**A three drives ahead, a four follows: together seven, they become the racer Torquebull, who attacks at once.**
-
-- Price: One leader of level 3 (Kartouche or Driftara) and one follower of level 4 (Quartermane, Monopard or Endurion), both of your table, also if they have already attacked. 3 + 4 = 7.
-- Ace: torquebull, level 7, 2900/1800. Attacks at once, also when called during battle. What his attack has more than the defence of a defender is lost as life ('stand pierce', as built).
-- A duel: Turn 1: Driftara. Turn 2: Monopard, both attack, Slipstream: Torquebull attacks as the third. He had come by own turn 2/3/4 in 37/53/59 % of duels, ever 69 %. Won 53 %.
-- Old rule: First Blood is replaced: no gears and arrows, the speed lies in the call during battle.
-- Cards: Overtake x3 as today: One of your monsters may attack past the defenders this turn. Common: field 2, smite 2, draw 2, equip 2, gale, hush, bolt, mirror, pit, dusk. Small, all x3: endurion L4 1900/1700, monopard L4 1800/700, quartermane L4 1700/1100, driftara L3 1500/1300, kartouche L3 1300/1500.
-- What one sees: The follower pulls in behind the leader, both race once along your row and melt into one line of light, Torquebull bursts out with 'summon'. 1.4 s. Levels as dots on the zone edge.
-- Differs: The only ace that comes in the middle of the battle and strikes in the same breath.
-
 ### Sports: Line-Up (sum)
 
 **Your goalkeeper and two players, three and four and four, make eleven: the captain Overtime runs on.**

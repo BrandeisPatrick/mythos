@@ -41,7 +41,6 @@ export function createLog(ctx) {
       if (e.e === 'life') last.push({ k: 'life', p: e.p, n: e.by });
       else if (e.e === 'destroy') last.push({ k: ['return', 'split'].includes(e.why) ? 'swap' : 'skull', p: e.p, c: secret ? null : { slug: e.slug } }); // a face-down monster that goes back to the hand or the deck was never seen
       else if (e.e === 'boost') last.push({ k: 'atk', p: e.p, n: e.by });
-      else if (e.e === 'gear') last.push({ k: 'atk', p: e.p, n: (e.n - e.was) * STYLES.Racer.n });
       else if (e.e === 'wrap') last.push({ k: 'wrap', p: e.p, c: { slug: e.slug } });
       else if (e.e === 'aim') last.push({ k: 'mark', p: 1 - e.p, c: { slug: ctx.d.side[1 - e.p].field.find((m) => m?.id === e.id)?.slug } });
       else if (e.e === 'soar') last.push({ k: 'fly', p: e.p, c: { slug: e.slug } });

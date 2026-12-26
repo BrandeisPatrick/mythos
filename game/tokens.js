@@ -1,5 +1,5 @@
 // What a monster has gathered, as small things that lie at its feet: a cube for each of those the boss of the Pixels is made of, a tier for every cake that went into one,
-// for each swallowed shark a fin that circles the big one, and as many arrows of light on its track as the gear a racer drives in. No numbers and no steps in the interface: whoever wants to know looks at the monster.
+// for each swallowed shark a fin that circles the big one; and in the decks that add up levels as many dots on the edge of its zone. No numbers and no steps in the interface: whoever wants to know looks at the monster.
 // A kind is one instanced mesh, so a full table costs two calls and a few hundred triangles; a kind that nobody plays is never made.
 import * as THREE from 'three';
 
@@ -18,8 +18,8 @@ const KIND = {
     const cake = new THREE.LatheGeometry([[0.001, 0], [0.27, 0], [0.275, 0.125], [0.305, 0.135], [0.305, 0.185], [0.27, 0.215], [0.001, 0.215]].map((q) => new THREE.Vector2(...q)), 14).toNonIndexed(), cherry = new THREE.IcosahedronGeometry(0.085, 1).translate(0, 0.265, 0); cake.computeVertexNormals();
     return one(tint(cake, (x, y, z, up) => (y < 0.13 ? '#7d4526' : up > 0.9 ? '#ff9dbf' : '#ff7eac')), tint(cherry, (x, y) => (y > 0.29 ? '#ff5a55' : '#d3122c')));
   }, dress: () => new THREE.MeshLambertMaterial({ vertexColors: true, emissive: '#ffffff', emissiveIntensity: 0.05 }), wide: (i) => 1 - 0.12 * i },
-  // Arrows of light on the ground, one before the other, the way it drives.
-  Racer: { lie: 0.3, shape: () => { const s = new THREE.Shape(); for (const [x, y] of [[-0.27, 0], [0, 0.2], [0.27, 0], [0.27, 0.17], [0, 0.37], [-0.27, 0.17]]) s.lineTo(x, y); const g = new THREE.ExtrudeGeometry(s, { depth: 0.05, bevelEnabled: false }).rotateX(-Math.PI / 2); return tint(g, (x, y, z, up) => (up > 0.5 ? '#f0ff7a' : '#8a9a1c')); }, dress: () => new THREE.MeshBasicMaterial({ vertexColors: true }), wide: () => 1 },
+  // The level of a monster, in the decks that add levels up: dots of light up the left edge of its zone, clear of its number.
+  Level: { edge: 0.36, shape: () => { const dot = new THREE.CylinderGeometry(0.088, 0.1, 0.05, 12).toNonIndexed(); return tint(dot, (x, y, z, up) => (up > 0.5 ? '#d8f1ff' : '#3f93c4')); }, dress: () => new THREE.MeshBasicMaterial({ vertexColors: true }), wide: () => 1 },
   // A fin, and the water it parts.
   Fish: { ring: true, shape: () => {
     const s = new THREE.Shape(); s.moveTo(-0.3, 0); s.quadraticCurveTo(-0.08, 0.46, 0.27, 0.58); s.quadraticCurveTo(0.12, 0.26, 0.23, 0); const fin = new THREE.ExtrudeGeometry(s, { depth: 0.07, bevelEnabled: false, curveSegments: 6 }).translate(0, 0, -0.035), foam = new THREE.RingGeometry(0.66, 1, 18).rotateX(-Math.PI / 2).scale(0.44, 1, 0.2).translate(0, 0.02, 0).toNonIndexed(); // a ring of foam lies round it
@@ -75,6 +75,7 @@ export function createTokens(scene, { calm = false } = {}) {
         list.forEach((o, i) => {
           if (at >= ROOM) return; const e = 1 - (1 - o.k) ** 3, w = k.wide(i) * x.seen;
           if (k.ring) { const a = (calm ? 0 : turn * 0.55) + i / Math.max(1, list.length) * 2 * Math.PI + s.at.x; P.set(s.at.x + Math.cos(a) * (k.high ? 1.75 : 1.3), (k.high ?? 0.02) - 0.6 * (1 - e), s.at.z + 0.15 + Math.sin(a) * 0.55); Q.setFromAxisAngle(Y, -a + Math.PI / 2); S.setScalar(w); } // it swims with the round edge ahead
+          else if (k.edge) { P.set(s.at.x - 1.08, 0.05, s.at.z + 1.42 - i * k.edge); Q.identity(); S.setScalar(Math.max(1e-3, w * e)); }
           else { const way = s.p ? 1 : -1; const head = k.lie || s.at.x > 0.1 ? 1 : -1; /* on the side of its head, towards the middle: the tail lies over the other corner */ P.set(s.at.x + head * (CORNER[0] - (k.row ? 0.55 : 0) + i * (k.row ?? 0)), (i * (k.step ?? 0)) + (k.lie ? 0.02 : (o.out ? 0.35 : 0.9) * (1 - e)), s.at.z + CORNER[1] + (k.row ? 0.28 : 0) + (k.lie ? way * i * k.lie - (s.p ? 2 * k.lie : 0) : 0)); Q.setFromAxisAngle(Y, k.lie && s.p ? Math.PI : 0); const q = o.out ? e : Math.min(1, o.k * 2.5), squash = o.out ? 0 : Math.sin(Math.PI * o.k) * 0.12 * o.k; S.set(w * q * (1 + squash), Math.max(1e-3, q * x.seen * (1 - squash)), w * q * (1 + squash)); }
           m.setMatrixAt(at++, M.compose(P, Q, S));
         }); used.set(kind, at);
