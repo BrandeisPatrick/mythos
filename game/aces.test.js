@@ -73,9 +73,9 @@ for (const way of DECKS) {
   });
   test(`${way}: the computer brings its ace from both seats, and two devices see the same`, () => {
     for (const p of [0, 1]) { let seen = 0; for (let s = 1; s <= 16; s++) {
-      const two = p ? ['Dragon', way] : [way, 'Dragon'], make = () => { const d = new Duel(soon, deck(two[0]), deck(two[1]), s, two); d.minds = ['ask', 'ask']; d.choice = true; d.begin(); return d; }, d = make(), moves = [[], []]; let came = false;
+      const two = p ? ['Myth', way] : [way, 'Myth'], make = () => { const d = new Duel(soon, deck(two[0]), deck(two[1]), s, two); d.minds = ['ask', 'ask']; d.choice = true; d.begin(); return d; }, d = make(), moves = [[], []]; let came = false;
       for (let i = 0; d.winner === null && i < 900; i++) { const who = d.ask ? d.ask.p : d.player, m = d.ask ? (d.ask.ids ? { a: 'answer', id: d.ask.ids[0] } : { a: 'answer', z: reply(d, d.ask) }) : sent(d, think(d)), a = cleanAction(m); assert.ok(a, JSON.stringify(m)); d.do({ ...a, p: who }); moves[who].push([a, d.check()]); came ||= stands(d, p) >= 0; }
-      assert.ok(d.winner !== null); assert.ok(kept(d, 32 + 2 + deck('Dragon').length), 'no card is lost or doubled'); assert.ok(replay(make(), moves)); seen += came;
+      assert.ok(d.winner !== null); assert.ok(kept(d, 32 + 2 + deck('Myth').length), 'no card is lost or doubled'); assert.ok(replay(make(), moves)); seen += came;
     } assert.ok(seen >= 8, `${seen} of 16 duels from seat ${p}`); }
   });
 }
@@ -183,7 +183,7 @@ test('Dawnkeel: once a turn her mark lies on an open rival monster; it is weaker
   const d = set('Starship'), n = EFFECTS.dawnkeel.n; go(d); const z = stands(d), big = mon('clubossus'), low = mon('patty', { pos: 'def' }), as = (m) => [d.atk(1, m), d.def(1, m)], was = [as(big), as(low)], mark = (at) => d.do({ a: 'power', z, at }); d.me.field = d.me.field.map((m, i) => (i === z ? m : null)); d.me.field[4] = mon('velocyne'); d.foe.field = [big, low, mon('bun', { hidden: true, pos: 'def' }), null, null];
   assert.deepEqual(d.marks(d.me.field[z]), [0, 1]); refused(d, () => mark(2)); const ev = mark(0); assert.deepEqual(ev.map((e) => e.e), ['effect', 'aim']); assert.deepEqual([as(big), as(low)], [was[0].map((x) => x - 2 * n), was[1]]); refused(d, () => mark(1)); assert.ok(d.canAttack(z), 'beside the attack'); d.me.field[4] = null; assert.equal(as(big)[0], was[0][0] - n, 'every monster lost is a gun less');
   d.finish(); assert.equal(d.atk(0 + 1, big), was[0][0] - n, 'also in the rival\u2019s turn'); d.finish(); assert.deepEqual(d.marks(d.me.field[z]), [1]); mark(1); assert.deepEqual(as(big), was[0], 'there is one mark'); d.me.field[z].hidden = true; assert.deepEqual(as(low), was[1]); d.me.field[z].hidden = false; assert.notDeepEqual(as(low), was[1]); d.destroy(0, z, 'effect'); assert.equal(d.me.mark, undefined, 'it goes out with her');
-  const e = set('Starship'); go(e); const q = stands(e); e.minds = [reply, reply]; e.foe.field = [mon('patty', { plus: 1100 }), null, null, null, null]; for (let i = 0; i < 20 && e.player === 0 && e.winner === null; i++) { const f = think(e); f ? f() : e.finish(); } assert.equal(e.side[1].field[0], null, 'the computer marks the one that stands in the way, and beats it'); assert.ok(e.side[0].field[q]);
+  const e = set('Starship'); go(e); const q = stands(e); e.minds = [reply, reply]; e.foe.field = [mon('patty', { plus: 1000 }), null, null, null, null]; for (let i = 0; i < 20 && e.player === 0 && e.winner === null; i++) { const f = think(e); f ? f() : e.finish(); } assert.equal(e.side[1].field[0], null, 'the computer marks the one that stands in the way, and beats it'); assert.ok(e.side[0].field[q]);
 });
 test('Shadow: only behind the lantern; whoever lies face-down turns over first, from left to right, each with its trick', () => {
   const d = set('Shadow'), down = { hidden: true, pos: 'def' }; d.me.field = [mon('kurohane'), mon('origamune'), mon('shizuren'), null, null]; assert.deepEqual(d.calls()[0].missing, ['chochinra']); d.me.field = [mon('sarakappa', down), null, mon('chochinra', down), null, mon('shizuren', down)]; d.foe.hand = [spell('mend')]; d.foe.field[1] = mon('clubossus');

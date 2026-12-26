@@ -50,6 +50,10 @@ test('the only card waits for a much greater dish of which one piece is missing,
   const at = (life, foe, pos = 'def') => { const { d } = set('Kitchen', ['bun', 'patty']); d.minds = [reply, reply]; d.me.life = life; if (foe) d.foe.field[1] = mon(foe, { pos }); d.me.summoned = true; for (let i = 0; i < 9 && d.player === 0 && d.winner === null; i++) { const f = think(d), ev = f ? f() : null; if (!f) return null; if (ev.some((e) => e.fuse)) return ev.find((e) => e.fuse).slug; } return null; };
   assert.equal(at(8000, 'murarin'), null, 'cheese is all that is missing'); assert.equal(at(3000, 'murarin'), 'burger', 'low on life'); assert.equal(at(8000), 'burger', 'nobody in the way: it is worth it at once');
 });
+test('the greatest of each deck come only from their owner\u2019s second turn on, the smaller ones at once', () => {
+  const PARTS = { Kitchen: ['bun', 'patty', 'patty', 'cheddar', 'cheddar'], Topology: ['trefyrn', 'trefyrn', 'torulon', 'catenyx'], Dragon: ['rimelda', 'frostvane', 'dravenna', 'cindermaw'], Hero: ['masquerin'] };
+  for (const way of Object.keys(FAMILY)) { const { d } = set(way, way === 'Hero' ? ['masquerin'] : [], PARTS[way]), l = () => d.calls(0), of = (slug) => l().find((x) => x.card.slug === slug); for (const slug of STYLES[way].great) assert.ok(of(slug).ok, slug); d.turn = 2; for (const slug of STYLES[way].great) assert.equal(of(slug).why, 'turn'); if (way !== 'Dragon') assert.ok(l().some((x) => x.ok), `${way}: a smaller one is free`); }
+});
 test('every way of calling has its edge, sign and word, on the card and on those it calls', () => {
   for (const k of Object.keys(CALL)) assert.ok(CALLING[k]?.rim && CALLING[k].word && (CALLING[k].line || CALLING[k].fill), k);
   for (const way of Object.keys(FAMILY)) { const k = CALLING[STYLES[way].call]; assert.equal(facts({ ...spellOf('make', way), kind: 'make', deck: way }).call, k); for (const c of soon.filter((x) => x.deck === way)) assert.equal(facts(c).call, c.extra || c.slug === 'nodurath' ? k : undefined, c.slug); }

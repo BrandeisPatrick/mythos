@@ -10,10 +10,9 @@ const names = Object.keys(STYLES).filter((n) => n !== 'Arcade' && soon.filter((c
 // What counts as the idea at work. ev: the events of one step, d: the duel after it, p: whose deck.
 const mine = (e, p) => e.p === p, end = (ev, d, p, ok) => ev.some((e) => e.e === 'turn' && e.p !== p) && d.on(p) && d.side[p].field.some((m, z) => m && ok(m, z));
 const IDEA = {
-  Dragon: (ev, d, p) => ev.some((e) => e.e === 'summon' && mine(e, p) && d.cards[e.slug].level >= 7 && !d.cards[e.slug].extra) && ev.filter((e) => e.why === 'tribute' && mine(e, p)).length === 1, Magician: (ev, d, p) => end(ev, d, p, () => d.side[p].count > 0), Myth: (ev, d, p) => end(ev, d, p, (m) => m.pos === 'def'),
-  Topology: (ev, d, p) => end(ev, d, p, (m, z) => d.beside(p, z) > 0), Norse: (ev, d, p) => end(ev, d, p, (m) => !m.hidden && d.lift(p, m) > 0), Dino: (ev, d, p) => d.on(p) && ev.some((e) => e.e === 'battle' && mine(e, p)), Fish: (ev, d, p) => ev.some((e) => e.tide && mine(e, p)),
-  Bird: (ev, d, p) => ev.some((e) => e.e === 'battle' && mine(e, p) && e.over), Hero: (ev, d, p) => ev.some((e) => e.e === 'summon' && mine(e, p) && e.form), Kitchen: (ev, d, p) => ev.some((e) => mine(e, p) && ((e.e === 'summon' && d.cards[e.slug].role === 'recipe') || e.e === 'style')),
-}, shows = (n, ev, d, p) => (IDEA[n] ?? ((l) => l.some((e) => e.e === 'style' && mine(e, p) && !e.kind)))(ev, d, p), key = (c) => c.slug ?? c.kind;
+  Dragon: (ev, d, p) => ev.some((e) => e.e === 'summon' && mine(e, p) && d.cards[e.slug].level >= 7 && !d.cards[e.slug].extra) && ev.filter((e) => e.why === 'tribute' && mine(e, p)).length === 1, Topology: (ev, d, p) => end(ev, d, p, (m, z) => d.beside(p, z) > 0),
+  Hero: (ev, d, p) => ev.some((e) => e.e === 'summon' && mine(e, p) && e.form), Kitchen: (ev, d, p) => ev.some((e) => mine(e, p) && ((e.e === 'summon' && d.cards[e.slug].role === 'recipe') || e.e === 'style')),
+}, shows = (n, ev, d, p) => (IDEA[n] ?? (STYLES[n]?.ace && ((l, _, p) => l.some((e) => mine(e, p) && (e.fuse || ['soar', 'dock', 'shed', 'aim', 'count'].includes(e.e))))) ?? ((l) => l.some((e) => e.e === 'style' && mine(e, p) && !e.kind)))(ev, d, p), key = (c) => c.slug ?? c.kind;
 function measure(n) {
   const r = { n, duels: 0, twice: 0, first: 0, sum: 0, card: {} };
   for (const m of names) if (m !== n) for (let k = 0; k < 2 * N; k++) {

@@ -123,6 +123,9 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - Whatever uses chance in a move (shuffling cards back) goes on differently after a reload → put them under the deck instead.
 - An ink creature had lost its mark as a servant with a new build, lay in the deck as a card, and those that were spilled rose at half their strength; nobody saw it, the deck was only weaker → `role=` in the build script, and a test that asks for it.
 - Two sessions that change the same very long lines collide on every push → merge inside the lines, word by word; what both only added at the same place, keep both.
+- A tool that waits for the table must also answer the duel: a draft or a choice of who comes (`#pile.elect`) stops everything, and it looks like a fault of the scene.
+- A deck whose price is saved over turns needs its own measure of how near it is (`hours()`): counting only pieces, the computer never pays in.
+- A computer that calls whatever it can calls the small ones too early. One line, wait while a single piece is missing for the greatest, brought Nodurath from 4 to 69 % of the duels, together with more cards to draw.
 
 ## Camera and fights
 - Cuts, streaks, tilts and flashes taken from anime scenes gave a headache → one camera that leans in from the player's seat and does not shake.

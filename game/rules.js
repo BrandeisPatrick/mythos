@@ -36,14 +36,14 @@ export const spellOf = (kind, style) => (kind === 'sign' && STYLES[style]?.sign 
 export const ANSWERS = ['mirror', 'pit', 'deny', 'hush', 'equip', 'dusk', 'bolt'];
 
 // call: how the deck calls its great ones, see CALL; make: the face of the spell that does it, three copies, one of them in the first hand.
-// ace: the one great monster of the deck, if the whole deck lives for it. Two copies wait beside the deck, all others are small, nobody is given up as a tribute, and there is no power card: name and text say how the ace is called, see OFFER. first: who is always in the first hand. quick: it attacks at once, also when it is called in the middle of a battle.
+// ace: the one great monster of the deck, if the whole deck lives for it. Two copies wait beside the deck, all others are small, nobody is given up as a tribute, and there is no power card: name and text say how the ace is called, see OFFER. first: who is always in the first hand. great: those of a fusion deck who come only from their owner's second turn on, as every ace does. quick: it attacks at once, also when it is called in the middle of a battle.
 // Every deck plays its own way: one rule that is always on, three copies or fewer of a signature card (kind 'sign') that no
 // other deck has, and its own mix of small, middle and boss monsters and common spells. win and weak: the plan in a few words.
 // n: the strength of the rule, as written in the text. tools/balance.mjs checks that all of them are fair.
 export const STYLES = {
   Dragon: { way: 'Riders', name: 'Wyrmblood', text: 'While its rider stands open on your side, a dragon needs no tribute.',
     win: 'Bring rider and dragon together: the two become one.', weak: 'A rider alone. Traps and spells: only in battle does he land on his feet.',
-    call: 'fusion', make: { name: 'Bond', text: 'A rider and their dragon, from your hand or table, become one.' },
+    call: 'fusion', great: ['ashkarion', 'glacendra'], make: { name: 'Bond', text: 'A rider and their dragon, from your hand or table, become one.' },
     sign: { name: 'Call of the Elder Wyrm', text: 'The dragon of your rider comes from your deck to his side.' },
     mix: [10, 4, 4], spells: { make: 3, sign: 3, field: 1, draw: 1, revive: 1, bolt: 1, pit: 1, smite: 1 } },
   Magician: { way: 'Write', name: 'Write', text: 'Every spell you play spills an ink creature at your side. Two of them become Folianix, the great book.',
@@ -121,9 +121,9 @@ export const STYLES = {
     mix: [14, 4, 2], spells: { sign: 3, field: 2, equip: 1, draw: 1, mirror: 3 } },
   Topology: { way: 'Loops', name: 'Unbroken Line', text: 'Once a turn, you may untie a dragon: it comes apart again.',
     win: 'Tie small loops into greater ones, up to seven.', weak: 'One great knot alone. Traps and spells.',
-    call: 'fusion', make: { name: 'Tie', text: 'Dragons from your hand or table tie into one: their loops add up.' },
+    call: 'fusion', great: ['nodurath'], make: { name: 'Tie', text: 'Dragons from your hand or table tie into one: their loops add up.' },
     sign: { name: 'Loose Ends', text: 'Two dragons with one loop come from your deck and stand side by side.' },
-    mix: [12, 3, 0], spells: { make: 3, sign: 3, field: 1, dusk: 1, equip: 1, hush: 1, mirror: 1, pit: 1, draw: 1, deny: 1, revive: 1 } },
+    mix: [12, 3, 0], spells: { make: 3, sign: 3, draw: 3, mirror: 2, pit: 2, hush: 1, revive: 1 } },
   Trooper: { way: 'All Aboard', name: 'All Aboard', text: 'As your turn begins and one of yours stands, another soldier lands beside it. Three of them climb into the tank Bastigon.',
     win: 'Keep one soldier alive, and the crew of the tank comes by itself.', weak: 'An empty table: nobody lands.',
     call: 'stack', ace: 'bastigon',
@@ -160,12 +160,12 @@ export const STYLES = {
     mix: [15], spells: { sign: 3, field: 2, equip: 2, mirror: 2, bolt: 2, pit: 2, draw: 2, deny: 1, dusk: 1 } },
   Hero: { way: 'Many faces', name: 'Never the Same Mask', text: 'While your hero stands and you hold no Quick Change, you draw one instead of the top card.',
     win: 'Answer everything with the right form.', weak: 'One hero, alone. Spells and traps take him with his form.',
-    call: 'fusion', make: { name: 'Quick Change', verb: 'Change', text: 'Your hero takes another form. When it falls in battle, the hero stands there again.' },
+    call: 'fusion', great: ['aurorin'], make: { name: 'Quick Change', verb: 'Change', text: 'Your hero takes another form. When it falls in battle, the hero stands there again.' },
     sign: { n: 200, name: 'Last Stand', text: 'A hero comes from your graveyard, deck or hand, with 200 more ATK for each of your fallen forms. If it was set, you may open it when your hero is destroyed.' },
     mix: [7, 0, 0], spells: { make: 3, sign: 3, field: 2, mend: 1, deny: 2, hush: 1, bolt: 2, mirror: 2, dusk: 1, pit: 2, revive: 1, equip: 2, burn: 1 } },
   Kitchen: { way: 'Recipes', name: 'Everything in Its Place', text: 'Once a turn, you may take a dish apart: all its ingredients are back on the table.',
     win: 'Gather the ingredients and cook bigger and bigger dishes.', weak: 'The first turns: every ingredient alone is small.',
-    call: 'fusion', make: { name: 'Cook', text: 'Ingredients from your hand or table become a dish.' },
+    call: 'fusion', great: ['clubossus'], make: { name: 'Cook', text: 'Ingredients from your hand or table become a dish.' },
     sign: { name: 'Order Up!', n: 3, text: 'Three cards you still lack for a dish come from your deck to your hand.' },
     mix: [18, 0, 0], spells: { make: 3, sign: 3, field: 1, draw: 3, deny: 1, mirror: 1 } },
 };
@@ -559,7 +559,7 @@ export class Duel {
   // why: what else is in the way: 'turn' (an ace comes from its owner's second turn on), 'one' (it stands there already), 'barred', 'room'. given: who is to pay, if the player has chosen them himself.
   recipe(card, z, p = this.player, given) {
     const s = this.side[p], way = CALL[STYLES[s.style]?.call], { of, missing, stay } = way.from(this, card, p, z, given), room = (!stay && of.some((x) => x.z !== undefined)) || this.free(p) !== undefined, ace = isAce(this.info(card));
-    const why = ace && this.turn < 3 ? 'turn' : ace && this.stood(p) ? 'one' : s.barred ? 'barred' : missing.length || room ? undefined : 'room';
+    const why = this.turn < 3 && (ace || STYLES[s.style].great?.includes(card.slug)) ? 'turn' : ace && this.stood(p) ? 'one' : s.barred ? 'barred' : missing.length || room ? undefined : 'room';
     return { card, of, missing, ...(why ? { why } : {}), ok: !missing.length && !why && this.winner === null && s.life > this.fee(card) && (!this.asks(card) || s.hand.length > 1) };
   }
   stood(p) { const s = this.side[p]; return [...s.field, ...(s.sky ?? []).map((x) => x.m)].some((m) => m && isAce(this.info(m))); } // there is never more than one ace on a side
@@ -1084,11 +1084,12 @@ function hail(d) {
 }
 function bring(d, c, least = 0.2) {
   const now = outlook(d), l = d.makes(c.kind).flatMap((x) => (d.info(x).role === 'form' ? [0, 1, 2, 3, 4].filter((z) => d.canMake(x, c.kind, z)) : [undefined]).map((z) => ({ c, x, z })));
-  for (const o of l) o.up = outlook(d, (t) => t.play(c.id, o.z, undefined, o.x.id)) - now + (d.dish(o.x) ? 0.6 * d.recipe(o.x).of.filter((y) => y.id).length : 0); // what went in from the hand is not lost: it is still in there
+  for (const o of l) o.up = outlook(d, (t) => t.play(c.id, o.z, undefined, o.x.id)) - now + (STYLES[d.me.style].great.includes(o.x.slug) ? 5 : 0) + (d.dish(o.x) ? 0.6 * d.recipe(o.x).of.filter((y) => y.id).length : 0); // what went in from the hand is not lost: it is still in there
   const o = top(l, (y) => y.up); if (!o) return null;
   // The only one of these cards waits for a much greater one of which a single piece is missing, as long as nothing presses and it would only stand there.
   const own = d.info(o.x).atk, one = d.me.hand.filter((y) => y.kind === c.kind).length === 1, near = d.calls().some((y) => !y.ok && y.missing.length === 1 && d.info(y.card).atk >= own + 700), calm = d.me.life > 4000 && !d.foe.field.some((m) => m && !m.hidden && d.atk(1 - d.player, m) >= own);
-  return o.up > least + (one && near && calm ? 3 : 0) ? o : null;
+  const { great } = STYLES[d.me.style], early = great?.length === 1 && (d.info(o.x).role !== 'form' || (d.turn < 3 && o.x.slug !== 'murarin')) && !great.includes(o.x.slug) && d.me.extra.some((y) => great.includes(y.slug) && d.recipe(y).missing.length < 2); // a deck with one great one saves up for it once a single piece is missing, as long as nothing presses
+  return !(early && d.me.life > 3000) && o.up > least + (one && near && calm ? 3 : 0) ? o : null;
 }
 // By how much the flagship could weaken another one with its mark now.
 function pinch(d) { const z = d.me.field.findIndex((m) => d.has(m, 'mark')); return z >= 0 && d.canStart(z) ? d.fx(d.me.field[z]).n * d.me.field.filter(Boolean).length : 0; }
@@ -1227,7 +1228,7 @@ function across(d, c) {
 // Which gear goes into the clock: whoever helps most, once a guard stands on the table.
 function winding(d) {
   const l = [...d.me.hand.filter((c) => c.slug).map((c) => ({ id: c.id })), ...[0, 1, 2, 3, 4].map((z) => ({ z }))].filter((x) => ![null, STYLES.Clockwork.n].includes(d.winds(x))); if (!l.length) return null;
-  const up = (x) => outlook(d, (t) => t.wind(x)), x = top(l, up); return up(x) > outlook(d) ? () => d.do({ a: 'wind', ...x }) : null;
+  const up = (x) => outlook(d, (t) => t.wind(x)), x = top(l, up); return up(x) > outlook(d) - 1 ? () => d.do({ a: 'wind', ...x }) : null;
 }
 function docking(d) {
   const f = d.me.field, l = d.me.hand.filter((c) => d.canDock(c)); if (!l.length || (!d.me.summoned && l.length < 2 && !d.stood(d.player))) return null;
