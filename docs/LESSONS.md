@@ -38,9 +38,9 @@ Each line: what goes wrong → what to do.
 - Shots painted over the clip double it → the clip brings its own, landing 6 m ahead and 1.4 m high; the world stretches it to the target. Measure with `tools/aim.mjs`, note exceptions in `acts.js`.
 - **With an enemy:** blows ended behind shields → `tools/measure.mjs` measures body and guard, the runner stops with his foremost point (`tip`) on the shield, or in the body of one who falls. Run it after every change of shape, `attack` or `defend`.
 - Measured in a picture, a lance is thinner than a dot, and sickles of light count as body (their parts are named `<slug>_fx`, not `fx…`) → take the tip from the points of the skin, and leave out the material `fx` and whatever hangs on bones `fx_*`.
-- **Small enemy:** thrown too far, it left the picture → keep `hurl` at 1.3; whoever is held in a ring is squeezed, not thrown.
+- **Small enemy:** thrown too far, it left the picture → 0.9 to 1.7 m by the strength of the blow (`hurl`), and on the floor before it turns to ash; whoever is held in a ring is squeezed, not thrown.
 - **Huge enemy:** a ring of fixed size cuts through him → whoever winds round fits his girth and ignores the shield (`grabs`, `m.hug`).
-- **Without an enemy:** a blow into air has no weight → the rival's crest rises where it lands and breaks, a wave runs on to him. Grabs must look right closing on nothing.
+- **Without an enemy:** a blow into air has no weight → the rival's crest rises where it lands, half turned to the eye, and breaks into pieces that carry its picture; when his row is empty it stands in front, not at the far edge. One wave runs on to him. Grabs must look right closing on nothing.
 
 ## Attacks: what the big review found
 All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 needed a change, 40 a new clip. The work list is `docs/ATTACKS.md`.
@@ -48,10 +48,12 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - A shot that nobody sees makes a hit without a cause → 0.24 s in the air (`LEAVES` in `game/acts.js` stretches the flight and takes the time from the wind-up), half a metre large, lighter or darker than the table, from the body to the target.
 - The effect does the work while the body stands → cover the effects: the body alone must tell the attack.
 - Twins hide in a deck → lay all six strips side by side in one colour; if two show the same poses, one of them gets another verb.
-- The same sparks, rings and lightning on every blow make all alike → only the monster's own material, as much as its strength, flying in the direction of the blow; the kits' own hit effects follow the same rule.
-- The beaten one always falls the same and never lands → from above he goes down, from below up, from the side sideways, and he touches the ground before he goes.
-- A shield that holds looks dead → it swells, its owner gives way a little, the attacker rebounds.
-- What the clip carries leaves its shadow, its stone or its light behind → everything follows the body, and nobody slides home backwards.
+- The same sparks, rings and lightning on every blow make all alike → only the monster's own material, as much as its strength (`might`), flying in the direction of the blow; the kits' own hit effects follow the same rule, what doubles is muted in `acts.js`.
+- The beaten one always fell the same and never landed → from above he goes down, from below up, from the side sideways (`FORCE` in `acts.js`), and he touches the ground before he goes.
+- A clip of falling that begins in the waiting pose makes the beaten one stand up first → start it past its first seventh and bring it to the floor when he lands. A long body tipped backwards stands on its tail → it rolls on its side.
+- A shield that holds looked dead → it swells and rings, its owner gives way by the strength of the blow, the attacker rebounds. A flash does not help: a thin rim in the attacker's colour does.
+- The short stop came before the touch → 0.05 s after it, and only the bodies: what flies flies on.
+- What the clip carries leaves its shadow, its stone or its light behind → everything follows the body. The place of a bone is only known after `updateWorldMatrix`: read too early, it put the shadow metres away.
 - Rings and lights are torn when the way to the target is stretched → stretch only long thin rays, move everything else.
 - What flies as a flat sheet vanishes seen from its edge → balls, stars with six points, a wave with a back; the tail lies along the way it flies.
 - What a monster throws of itself (nib, moon, ink) is hidden on the body in the same frame as its copy leaves, and it comes home: never two, never none.
@@ -64,6 +66,9 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - A stream made of four pieces falls apart when the way is stretched → one long bone that grows out of the mouth, lumps running along it on bones of their own.
 - Dark effects show nothing: light does not paint dark → the copy of a dark part is painted two steps lighter.
 - What runs over the floor to the enemy breaks up or is squeezed, because every way has another length → a chain of pieces, each half as long again as its share; written words may have gaps, a crack may not (`crack()` in `blender/decks/undead.py`).
+- Fast long parts (tails, sleeves) arrive after the blow, because springs hold them back → start them six frames before the body; judge the tips, not the roots.
+- A flame that flies with its tip in front goes backwards → the round hot end leads.
+- `tools/graft.mjs` does not see effects that glow or are made of bone: their mesh is then left as it was, and a removed effect stays in the picture → a full build for those.
 - An effect that grows out of a point looks conjured → let it stand ready under the floor and rise (`cage()`), or lie flat and fold up.
 - Whoever holds something long can only slam it if his hands slide to its end → place the thing by the hands, never by its foot (`heave()` in `blender/monsters/catafalco.py`).
 - The enemy's place and the monster do the same thing in the same picture (book and pages clap shut, umbrella and rain fly up) → cause and blow are one, even six metres apart.
@@ -73,6 +78,10 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - One sees nothing of the part that does the work → open the body for it: the tower lifts its roof, and the bell is seen ringing.
 - An arc of light painted over a cut runs beside the blade → turn it with the blade, its lower end on the edge, and take it away when the blade has landed.
 - A thrust at the height of one's own hip goes over the head of a small enemy, as great ones are drawn larger → aim the point down to 1 m.
+
+- An effect that ends squashed or at a small size creeps home to its bone, seen, until the clip ends → a key with scale 0 on the frame after its last one (`gone()` in `blender/decks/garden.py`).
+- Something wide lying at the enemy is torn when the way is stretched → pieces under 1.6 m, or a long thin one made of three, each drawn open where the last one ends.
+- A tail or neck curled in the waiting pose stays curled in the blow and looks stuck → take the curl of the stance out in the attack.
 
 ## Fusion
 - The zone stood empty for a moment → the old figures dissolve 0.14 s later than the new one appears (`fades` in `game/story.js`).
@@ -85,7 +94,7 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - A close camera lost the runner, and one that leaned twice arrived after the blow → one lean that takes in his way from its first fifth on (from half way on he was cut off at the lower edge), at rest when the blow falls, then home together with him.
 - Flyers and cars slid home backwards → they turn their nose home and swing round on their place.
 - Running straight away from us hides both → he curves round, so that both stand in profile at the hit.
-- Neighbours cover the fight → whoever stands before the two or right behind the attacker fades; hiding everybody was rejected.
+- Neighbours cover the fight → whoever stands before the two, before the place where they meet or before the way of the shot fades, also he who melts together with one from behind; hiding everybody was rejected.
 - Monsters set freely looked untidy → they stay on the grid.
 
 ## Effects

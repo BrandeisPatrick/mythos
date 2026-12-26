@@ -8,7 +8,7 @@
   "atk": 2200,
   "defense": 1800,
   "range": "melee",
-  "reach": 4.0,
+  "reach": 4,
   "role": "medium",
   "accent": "#ffd27a",
   "lore": "His temple burned down before there were maps, and he has gone on ringing its hours all the same. Whoever counts nine strokes on a quiet night should be home before he thinks of the tenth.",
@@ -24,7 +24,7 @@
   "min": [
     -1.92,
     -0.62,
-    0.0
+    0
   ],
   "max": [
     1.74,
@@ -33,7 +33,7 @@
   ],
   "clips": {
     "idle": {
-      "seconds": 3.0,
+      "seconds": 3,
       "loop": true
     },
     "attack": {
