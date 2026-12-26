@@ -1,11 +1,11 @@
 """Velocyne, Interceptor of the Dawn Yard: two sickles that reach forward past the nose, a short sharp hull between them, two engines close together.
-In the attack the sickles close like tongs and fire from their points."""
+In the attack it drops back, opens the sickles wide, comes in low and fast and snaps them shut across the enemy in passing."""
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from warship import *
 
-m = War('velocyne', 'Velocyne, Interceptor of the Dawn Yard', centre=(0, .15, 1.15), level=4, atk=1800, defense=1100, attribute='WIND',
+m = War('velocyne', 'Velocyne, Interceptor of the Dawn Yard', centre=(0, .15, 1.15), level=4, atk=1800, defense=1100, attribute='WIND', range='melee', reach=2.1,
         lore='The yard was asked for something fast and drew the wings the wrong way round on purpose. It arrives before the order to send it.')
 Z = 1.15
 h = keel([(-1.35, [(.008, Z - .02), (.016, Z - .03), (.006, Z - .045)]), (-.70, [(.05, Z + .06), (.125, Z - .02), (.05, Z - .10)]), (.05, [(.13, Z + .17), (.29, Z + .02), (.15, Z - .15)]),
@@ -62,21 +62,25 @@ for q in (1, -1):
 G = m.barrel((.17, -.20, Z - .12), .036, .86, mirror=True, rings=2, glow=False)
 m.drive((.155, 1.10, Z + .02), .135, .28, mirror=True)
 
-for i, q in enumerate((1, -1)):
-    tip = P[-1] * A(q, 1, 1)
-    b = 'wing.' + 'LR'[i]
-    m.beam(f'beam{i}', tip + A(0, -.03, 0), (q * .15, -6.4, 1.4), .085, parent=b, c=('#f4faff', '#9fd0ff', '#3f7fe0'))
-    m.halo(f'ring{i}', tip + A(0, -.06, 0), .19, parent=b, c=ICE, w=.13)
-m.halo('hit', (0, -6.4, 1.4), .7, c=ICE, disc=.35)
+for q, n in ((1, 'wing.L'), (-1, 'wing.R')):                               # the cut: the inner edge of the sickle flares as it closes
+    E = inner[int(len(P) * .56):-1:3] * A(q, 1, 1)
+    b = 'fx_edge' + n[-2:]
+    m.bone(b, E[len(E) // 2], E[len(E) // 2] + A(0, -.3, 0), n)
+    for w, c, al in ((.34, '#6fb0f4', .50), (.12, '#f4faff', .95)):
+        g = rail(E, lambda k, w=w: knife_(w * np.sin(np.pi * np.clip(k, .02, .98)) ** .7, .05), a=.002, b=.004).use('fx').paint(c)
+        g.col[:, 3] = al
+        m.add(g, b)
 m.bubble((1.65, 1.95, .95), (0, -.40, 1.15))
 
 m.stance({'ship': dict(rot=(-4, 0, 0))})
 flap = lambda a, z=0: both('wing', 0, a, z)
 m.idle(96, 6, .05, {24: flap(-2), 48: flap(2), 72: flap(-1.5)})
-m.fly('attack', 66, {
-    10: {'ship': dict(rot=(-8, 46, -30), loc=(.30, .40, .22)), **flap(-6, 6)}, 20: {'ship': dict(rot=(8, -28, 12), loc=(-.12, -.05, .06)), **flap(4, -2)}, 27: {'ship': dict(rot=(4, 0, 0), loc=(0, -.22, .02)), **flap(2, -8)},
-    32: {'ship': dict(rot=(-2, 0, 0), loc=(0, .06, .04)), **flap(-4, -5)}, 42: {'ship': dict(rot=(0, 0, 0), loc=(0, .02, .02)), **flap(0, -6)}, 53: {'ship': dict(rot=(-2, 5, 0), loc=(0, .06, .02)), **flap(-2, 0)},
-}, jet={8: 2., 20: 1.9, 30: 1.5, 46: .9}, fxk={**{f'ring{i}': {16: 0, 28: 1.2, 40: 0} for i in (0, 1)}, **{f'beam{i}': {26: 0, 31: (.9, 1, .9), 40: (.8, 1, .8), 46: (.02, 1, .02), 47: 0} for i in (0, 1)}, 'hit': {29: 0, 35: 1, 43: 1.2, 51: 0}}, hit=31)
+H, L = 31, 66
+K = course({}, L, {8: (.10, .55, .02), 15: (.95, .30, -.16), 22: (1.05, -.15, -.26), 27: (.55, -.62, -.24), H: (0, -1.20, -.20), 34: (.02, -1.78, .02), 38: (.55, -2.25, .42), 43: (1.35, -2.05, .78), 49: (1.80, -1.05, .85), 55: (1.50, .20, .68), 60: (.75, .72, .36)},
+           bank={6: -8, 13: -38, 21: 22, 27: 30, H: 0, 35: 34, 40: 68, 49: 58, 57: 34, 62: 8}, turns=1, yaw={8: -4, 14: 14, 21: -10, 27: -26, H: -14, 34: 12, 38: 52, 43: 100, 49: 160, 55: 220, 60: 292, 63: 338})
+for f, v in enumerate(through_({0: 0, 8: 35, 20: 38, 27: 34, 29: 20, H: -15, 33: -17, 38: -9, 50: 0, L: 0}, np.arange(1, L))[:, 0], 1):
+    K[f].update(flap(0, v))
+m.fly('attack', L, K, jet={6: .5, 10: 2.2, 24: 2.6, 36: 2.4, 50: 1.5}, fxk={'edge' + n: {27: 0, 30: (.7, 1, 1), 32: 1.1, 35: .9, 39: 0} for n in ('.L', '.R')}, hit=H)
 m.guard(56, extra={'mid': {**flap(0, -10), 'ship': dict(rot=(6, -20, 0), loc=(0, .15, .03))}, 'full': {**flap(3, -14), 'ship': dict(rot=(6, -26, 0), loc=(0, .17, .04))}})
 m.arrive(52, extra={0: flap(-10, 14), 28: flap(-8, 8), 38: flap(4, -2)})
 

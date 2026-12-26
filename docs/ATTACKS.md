@@ -99,13 +99,6 @@ Helps: Dino deck, Tech deck, quickstep, skaldvegg, vargrim, heliantheon, amphora
 ### Tech
 - **coilopter** (Hangs before the enemy like a boxer and fires needles into the floor.) Runner that passes by, H31, end 72. 0-10 nose down, rotors spin up. 10-22 swoops in a side curve. 22-36 passes 2.5 m before the enemy, side-on, both guns turned on him; six teal tracers from the muzzles to his chest, two at 25, 28 and H31. 36-48 pulls up steeply, bank 60 degrees. 48-72 comes home nose first.
 
-### Starship
-- **bombarque** (A bomber that never flies over anybody; three dark specks slide out in front of it.) Becomes a runner, reach about 1, high over the enemy; drop its LATE; model a little larger. H35, end 74. 0-10 climbs to 3 m, bays closed. 10-30 flies level until it is above the enemy, bays open at 24 and glow. Three suns fall at 29, 32 and 35. H35 the first bursts upwards in torn ribbons of fire, 38 the second, 41 the third behind him. 41-55 flies on, banks, the bays are dark now. 55-74 comes home round the side.
-- **hangarde** (Its fighters are ten dots large and their rays are torn off by the stretching.) Shooter, ace, H35, end 96. Fighters 2.5 times as large (.7 m). 0-8 the catapult light runs along the deck. 8 and 14 each fighter is thrown off, and the hull dips each time. 14-28 they curve out left and right. 28-35 they dive and cross over him, three short tracers each, under 1.6 m long so that they stay with their fighter. H35 hit. 35-50 they pull up past him. 50-84 they come home round the sides and land one after the other, the hull dips again. 84-96 rest.
-- **dawnkeel** (The flagship rolls like the scout and has the thinnest ray of the fleet.) Shooter, ace, H35, end 88. No rolling at all. 0-16 rises heavily .5 m, nose up 8 degrees. 16-30 light runs from the engines along the spine to the needle. 30 the nose sinks to level. 33 one great ray .45 m thick leaves. H35 until 46 it stands on him. Meanwhile the ship is pushed back .6 m, nose up 6 degrees. 46-60 the engines catch it. 60-88 sinks back.
-- **vigilette** (Same bank and same ray as its sisters, the broken ring round it does nothing.) Shooter, H31, end 66. 0-10 the dart slides back in its broken ring, like an arrow on a bow. 10-24 the ring spins ever faster and its gap lights up. 24-27 the dart shoots .9 m forward through the ring and spits a dart of light 1.2 m long, 4 to 6 frames in the air. H31 hit. 31-44 the ring runs out, the dart springs back, the ship tips 10 degrees back. 44-66 rest. No bank.
-- **velocyne** (An interceptor that stands still and fires the same ray as the others.) Becomes a runner, H31, end 66. 0-8 drops back, the sickle wings open 35 degrees. 8-28 flies a low fast curve. H31 the sickles snap shut across him in passing, two short lines of light at the edges. 31-38 flies on 1.5 m. 38-48 pulls up, bank 70 degrees. 48-66 home nose first. After this only corvantis has bank and ray.
-
 ### Shadow
 - **origamune** (The pearl glows but never flies, the hit has no cause that can be seen.) Shooter, H37, end 72. 0-12 the neck goes back, the pearl swells and glows. 12-28 a wave of folds runs from the tail to the head. 28 the head strikes the pearl. 28-37 the pearl flies and draws a folded paper ribbon .5 m wide behind it. H37 the ribbon opens into six large red and white paper blades round him. 44-60 the pearl rolls back and the ribbon folds up. 60-72 rest.
 - **chochinra** (A small kohakura: several little flames leave a lantern that stands.) Shooter, H33, end 66: it is a bellows. 0-16 folds to 45 % of its height and sucks in air, its light flares. 16-26 trembles. 26-29 springs to 130 %, mouth open. 27-33 ONE ghost flame of 1.1 m flies. H33 it wraps round him. 33-44 the lantern jumps back .5 m and swings on its handle. 44-66 rest.
@@ -114,9 +107,6 @@ Helps: Dino deck, Tech deck, quickstep, skaldvegg, vargrim, heliantheon, amphora
 - **drakhavn** (Twin of verdorm; its ray begins behind the enemy and the sail hides everything.) Shooter, ace, H44, end 88. 0-16 bow up, the sails fill backwards, away from the eye, light grows in the hull. 16-34 rises on its hind legs. 34-42 the sails clap forward. 36 the northern light rolls out of the open hull as a curtain wave, 3 m wide and 1.2 m high, on to the enemy. H44 it breaks over him. 44-58 the sails swing through, the forelegs land. 58-88 settles like a ship. Way begins at about 3 m.
 - **skaldvegg** (Hops like the wolf of its deck, which no walrus does.) Runner, H38, end 82. 0-14 heaves himself up, tusks high. 14-20 throws himself on his belly. 20-38 slides flat like a sled, snow left and right, the shields clatter. H38 the tusks jerk up 35 degrees under the enemy. 38-48 the slide ends in half a turn. 48-62 gets up on his flippers. 62-82 home. No hoop, no crown of ice.
 - **vargrim** (Stands upright at the enemy like a post; no wolf in it.) Runner, ace, H36, end 78. 0-10 crouches, breath in the cold. 10-26 two flat strides of a gallop. 26-34 one long level leap, jaws open, the chain behind. H36 bites at chest height. 36-46 drags the head down and 40 degrees sideways, forepaws on him. 46-54 tears loose, rags of snow, the torn chain whips. 54-78 trots home.
-
-### Garden
-- **sylvagrand** (Twin of verdantis: something comes out of the ground while the dragon looks on.) Shooter, ace, H42, end 92. 0-16 rears, the rose wings up and back. 16-34 petals come loose and spiral round it. 30-34 one great beat forward and up. 34-42 forty large petals and eight thorns fly as a spiral tunnel 1.4 m wide. H42 neck and jaws are thrown forward and the whirl goes round him twice and tears. 54-70 the petals fall slowly. 70-92 settles. Nothing out of the ground.
 
 ### Fish
 - **gobrilith** (A goblin shark that looks at the sky and bites like carcharion; its own famous jaw is never used.) Runner that stops 1.6 m farther back, H26, end 64. 0-10 head low and level. 10-20 glides in slowly. 20-23 stops dead. 23-26 the jaws shoot out of the face 1.3 m, 1.6 times their size, on a pink arm with white teeth, at chest height. H26 shut. 26-34 they pull him .6 m towards it. 34-44 they slide back in and it shakes its head. 44-64 home.
@@ -165,13 +155,6 @@ Helps: Dino deck, Tech deck, quickstep, skaldvegg, vargrim, heliantheon, amphora
 - **aurippos** Wings back over the block at 28-32 so that the hooves are seen; one beat of the wings as follow through.
 - **stylodrax** Tail above the floor, wings back; the breath one continuous golden stream while the neck sweeps.
 
-### Garden
-- **girasolde** Five seeds of sun, 2.5 times as large, with trails; a small sun opens at the hit.
-- **amanitor** The mushrooms at the enemy wear his own red caps, so the cause is seen.
-- **nepelikar** Acid as one thick jet with a splash; then a pitcher as high as the enemy closes round him from the ground; the bird gulps.
-- **snaptrix** Seed twice as large with a trail; the second trap has a stem out of the ground, bites and shakes, and its own head follows the movement.
-- **verdantis** Shoots brighter and larger, running to the enemy one after another from 30 to 42; the head tosses up when the blades break out.
-
 ### Dino
 - **stegorin** The tail swings on through 70 degrees after the hit; the wind up curls the body to the side.
 - **domelet** Tip 2.7; rebounds .4 m and shakes its head; dust as torn ribbons.
@@ -197,9 +180,6 @@ Helps: Dino deck, Tech deck, quickstep, skaldvegg, vargrim, heliantheon, amphora
 - **vexillor** The beam goes up brighter, then comes down as one straight pillar through the enemy, or on the shield if he holds.
 - **arcwright** The rings climb the coil in the wind up; the arcs jagged and changing; no other lightning.
 - **meteorn** The hammer lands on him; the helmet is free in the wind up; engines burn while it drops, legs brace; torn dust.
-
-### Starship
-- **corvantis** One bank only, then the broadside: both barrels 3 frames apart before H, thicker rays, a kick after each.
 
 ### Bird
 - **tytonelle** Tip 2.5; pushes off after the grip; rings smaller.
