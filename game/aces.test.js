@@ -26,6 +26,7 @@ const PAY = {
   Sports: { on: ['holdfast', 'quickstep'], hand: ['kickstar'], more: 'hardknock', lead: true },
   Starship: { on: ['corvantis', 'bombarque'], hand: ['hangarde'], more: 'velocyne', lead: true },
   Shadow: { on: ['chochinra', 'kurohane', 'origamune'], more: 'shizuren', lead: true },
+  Clockwork: { on: ['tintamar'], more: 'tintamar', side: (d) => { d.me.count = 7; } },
 };
 const DECKS = Object.keys(STYLES).filter((n) => STYLES[n].ace && n !== 'Pixel' ), name = (n) => (n === 'Arcade' ? 'Pixel' : n), deck = (n) => buildDeck(soon.filter((c) => c.deck === name(n)), n);
 let ids = 900; const spell = (kind) => ({ type: 'spell', kind, id: ++ids }), hand = (slug) => ({ type: 'monster', slug, id: ++ids }), mon = (slug, o = {}) => ({ id: ++ids, slug, pos: 'atk', hidden: false, attacked: false, turned: false, plus: 0, guard: 0, ...o });
@@ -192,4 +193,11 @@ test('Shadow: only behind the lantern; whoever lies face-down turns over first, 
 });
 test('Moonless Arrival: the lantern first if none is on the table, face-down, and it may turn over at once', () => {
   const d = set('Shadow'), c = spell('sign'), e = spell('sign'); d.me.field = Array(5).fill(null); d.me.hand = [c, e]; d.me.deck = ['shizuren', 'chochinra', 'chochinra', 'kurohane'].map(hand); d.do({ a: 'play', id: c.id }); const z = d.me.field.findIndex(Boolean); assert.deepEqual([d.me.field[z].slug, d.me.field[z].hidden, d.canTurn(z)], ['chochinra', true, true]); d.do({ a: 'play', id: e.id }); assert.deepEqual(d.me.field.filter(Boolean).map((m) => m.slug).sort(), ['chochinra', 'shizuren']);
+});
+test('Clockwork: once a turn a gear from the hand or the table moves the clock by its level; past twelve it runs on, and at exactly twelve he comes', () => {
+  const d = set('Clockwork'), l = ['tickit', 'cuculore', 'tintamar'].map(hand); d.me.field = [mon('clepsamir'), null, null, null, null]; d.me.hand = [...l]; d.me.count = 0; assert.equal(d.calls()[0].missing.length, 3); assert.deepEqual([...l.map((c) => d.winds({ id: c.id })), d.winds({ z: 0 }), d.winds({ z: 1 })], [3, 4, 5, 4, null]);
+  const ev = d.do({ a: 'wind', id: l[0].id }); assert.deepEqual(ev.map((e) => e.e), ['drop', 'count']); assert.equal(d.me.count, 3); assert.equal(d.me.grave.at(-1).slug, 'tickit'); assert.equal(d.me.summoned, false); refused(d, () => d.do({ a: 'wind', id: l[1].id })); refused(d, () => d.do({ a: 'wind', z: 0 })); const next = () => { d.finish(); d.finish(); d.ask = null; };
+  next(); d.do({ a: 'wind', z: 0 }); assert.equal(d.me.count, 7); assert.equal(d.me.field[0], null); next(); d.me.field = Array(5).fill(null); d.foe.field = [mon('clubossus'), mon('bun', { hidden: true, pos: 'def' }), null, null, null]; const [x] = d.calls(); assert.deepEqual(x.of, [{ id: l[2].id }]); assert.ok(cleanAction({ a: 'wind', id: 3 })); assert.ok(cleanAction({ a: 'wind', z: 0 }));
+  const end = d.do({ a: 'wind', id: l[2].id }); assert.ok(stands(d) >= 0); assert.equal(d.me.count, 0); assert.ok(end.some((e) => e.e === 'bell')); assert.equal(d.foe.field[0], null); assert.ok(d.foe.field[1], 'what lies face-down hears nothing'); next(); d.me.hand = [hand('tickit')]; assert.equal(d.winds({ id: d.me.hand[0].id }), null, 'not while he stands');
+  const e = set('Clockwork'), four = hand('cuculore'); e.me.count = 10; e.me.hand = [four]; assert.equal(e.calls()[0].missing.length, 3); e.do({ a: 'wind', id: four.id }); assert.equal(e.me.count, 2, 'ten and four is two'); const f = set('Clockwork'), five = hand('tintamar'); f.me.field = f.me.field.map(() => mon('tickit')); f.me.hand = [five]; assert.equal(f.winds({ id: five.id }), null, 'no place for him'); f.me.barred = true; assert.equal(f.winds({ z: 0 }), null);
 });

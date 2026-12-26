@@ -35,7 +35,7 @@ export const EFFECTS = Object.fromEntries(Object.entries({
   // Candy
   torteron: 'stand tiers 300', confectra: 'come weaken 500',
   // Clockwork
-  tickit: 'come tick 1', pendulux: 'turn tick 1', tintamar: 'flip return', campanorex: 'stand peal 500', metrantis: 'win grow 300',
+  campanorex: 'come bell',
   // Arcade
   joystrix: 'come draw 1', glitchara: 'main drop 0 life 800', blockard: 'fall call 1700', vectorion: 'main burn 800 rest', hiscorion: 'come kill 2400', parryx: 'win draw 1', galaxira: 'come row 1', cabinox: 'flip burn 800', tiltaron: 'stand double', ultimax: 'come burn 800',
   // Pixel
@@ -63,7 +63,7 @@ export const EFFECTS = Object.fromEntries(Object.entries({
   // Made way for better ones: only the tests still play them (tools/rest.txt), as with Arcade above
   tridorne: 'main lock 0 rest', remendra: 'main burn 400 rest',
   razorfin: 'stand pierce', corallance: 'come draw 1', lanternmaw: 'flip kill 2400', harborclaw: 'stand hard', maridelle: 'stand aura 200', maelstra: 'come return', thalgrim: 'main return 0 give', nerivane: 'win draw 1', abyssel: 'flip return', pagurix: 'flip draw 1', cyanelle: 'stand double',
-  mantissa: 'main kill 2000 life 1000', sprocket: 'hurt draw 1', gyrelle: 'flip return', pistonne: 'stand pierce', zeppelord: 'main row 1 rest', boilerheart: 'main grow 800 life 800', fusilex: 'come burn 400', carillette: 'stand double', prismyr: 'stand double', embrath: 'win burn 400', oriflam: 'come draw 1', wraithel: 'come drop', knellis: 'stand toll 400', gravemir: 'flip token 2', mortiva: 'come token 2', hollowmere: 'main kill 2000 give', mammorth: 'stand pierce', charonyx: 'main raise 0 life 500', cornuphon: 'stand aura 100', karnoth: 'hurt burn 300', tarrok: 'come raise', pterastorm: 'come row 1', skjalda: 'fall heal 700', hrimgard: 'come tire', bramblit: 'fall burn 500', pollenna: 'flip draw 1', scarabront: 'stand hard', thornwick: 'stand double',
+  metrantis: 'win grow 300', mantissa: 'main kill 2000 life 1000', sprocket: 'hurt draw 1', gyrelle: 'flip return', pistonne: 'stand pierce', zeppelord: 'main row 1 rest', boilerheart: 'main grow 800 life 800', fusilex: 'come burn 400', carillette: 'stand double', prismyr: 'stand double', embrath: 'win burn 400', oriflam: 'come draw 1', wraithel: 'come drop', knellis: 'stand toll 400', gravemir: 'flip token 2', mortiva: 'come token 2', hollowmere: 'main kill 2000 give', mammorth: 'stand pierce', charonyx: 'main raise 0 life 500', cornuphon: 'stand aura 100', karnoth: 'hurt burn 300', tarrok: 'come raise', pterastorm: 'come row 1', skjalda: 'fall heal 700', hrimgard: 'come tire', bramblit: 'fall burn 500', pollenna: 'flip draw 1', scarabront: 'stand hard', thornwick: 'stand double',
   jellop: 'flip weaken 400', pretzelot: 'stand double', soufflara: 'main burn 800 card', sorbelle: 'come tire', nougarde: 'stand hard', licorath: 'win grow 300', bonbaron: 'come kill 1600',
   kasaguro: 'main hide 0 rest', onibara: 'come kill 1800', shikigon: 'come drop', inkit: 'flip draw 1', tanukage: 'stand double', kagerune: 'main hide 0 rest', gekkora: 'main row 1 card', corvaine: 'stand dread 100', hayabane: 'stand pierce',
 }).map(([slug, line]) => { const [when, deed, n, cost, pay] = line.split(' '); return [slug, { when, deed, n: +n || 0, ...(cost ? { cost, pay: +pay || 0 } : {}) }]; }));
@@ -74,10 +74,10 @@ const DEED = {
   kill: (n) => `destroy your rival’s strongest face-up monster with ${n} ATK or less`, return: (n) => `your rival’s strongest face-up monster${n ? ` with ${n} ATK or less` : ''} goes back to the hand`, call: (n) => `a small monster${n > 9000 ? '' : ` with ${n} ATK or less`} comes from your deck`,
   raise: () => 'another small fallen monster comes back', tire: () => 'your rival’s strongest face-up monster cannot attack next turn', weaken: (n) => `all face-up rival monsters lose ${n} ATK`, drop: () => 'your rival loses a card from the hand',
   grow: (n) => `it gains ${n} ATK`, avenge: () => 'the monster that beat it falls as well',
-  aura: (n) => `While it stands open: your other monsters have ${n} more ATK`, peal: (n) => `When the bell strikes: it gains ${n} ATK`, dread: (n) => `While it stands open: rival monsters have ${n} less ATK`, hard: () => 'When it loses a battle: it survives, once each turn', pierce: () => 'When it beats a defender: the difference is lost as life', lord: (n) => `While it stands open: your pupils have ${n} more ATK`, toll: (n) => `When a pupil of yours falls in battle: your rival loses ${n} life`, token: (n) => (n > 1 ? `${n} pupils rise at your side` : 'a pupil rises at your side'),
+  aura: (n) => `While it stands open: your other monsters have ${n} more ATK`, dread: (n) => `While it stands open: rival monsters have ${n} less ATK`, hard: () => 'When it loses a battle: it survives, once each turn', pierce: () => 'When it beats a defender: the difference is lost as life', lord: (n) => `While it stands open: your pupils have ${n} more ATK`, toll: (n) => `When a pupil of yours falls in battle: your rival loses ${n} life`, token: (n) => (n > 1 ? `${n} pupils rise at your side` : 'a pupil rises at your side'),
   double: () => 'When you give it up for a bigger monster: it counts as two', past: () => 'it may attack past the defenders this turn', guard: () => 'it turns to defence, also after an attack',
   surge: (n) => `if it is your second this turn, it gains ${n} ATK until the turn ends`,
-  feed: (n) => `that one gains ${n} ATK`, tick: (n) => (n > 1 ? `the hand moves ${n} more hours on` : 'the hand moves one more hour on'), wrap: () => 'What it destroys in battle becomes a mummy and blocks its place, three at most',
+  feed: (n) => `that one gains ${n} ATK`, bell: () => 'the bell strikes, and all face-up rival monsters are destroyed', wrap: () => 'What it destroys in battle becomes a mummy and blocks its place, three at most',
   pupil: () => 'a pupil comes from your hand, or else from your deck',
   land: () => 'the rider lands on his feet and defends',
   columns: () => 'While a column of yours stands: it cannot fall in battle',
@@ -123,7 +123,7 @@ export const DO = {
   twice: (d, p, n, m) => { m.twice = true; return []; },
   past: (d, p, n, m) => { m.past = true; return []; },
   feed: (d, p, n, m, z) => DO.grow(d, p, n, m, z), // m: the giant it was given up for
-  tick: (d, p, n) => d.tick(p, n),
+  bell: (d, p) => [{ e: 'bell', p }, ...d.raze(d.ranks(1 - p).map((z) => [1 - p, z]))],
   feud: (d, p, n, m, z, x, at) => (at === undefined ? [] : d.feud(1 - p, at)),
   spit: (d, p, n, m) => { const c = m.parts.reduce((a, b) => (d.info(b).atk > d.info(a).atk ? b : a)); m.parts = m.parts.filter((x) => x !== c); const e = d.rise(p, { type: 'monster', ...c }, 'atk', 'belly'); d.side[p].field[e.z].late = d.turn; return [e]; }, // it hunts from the next turn on
   lift: (d, p, n, m, z) => DO.soar(d, p, n, m, z),

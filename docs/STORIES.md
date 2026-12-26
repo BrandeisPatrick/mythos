@@ -39,9 +39,9 @@ One magnet broke into pieces. The pieces want to be whole again.
 
 The tower clock has stood at five to twelve for a hundred years. Bring back its parts.
 
-- **Play:** Every card you play moves the hand on. Every gear you lose moves it back. At twelve the bell strikes.
-- **Motion:** Everything moves in ticks. At twelve all of them stop at once.
-- **Units:** Pendulux · Tickit · Clepsamir · Cuculore > Tintamar > Campanorex
+- **Play:** *Wind Up*: once a turn a gear from hand or table goes into the clock and moves it by its level. At exactly twelve the bell strikes, and Campanorex comes.
+- **Motion:** Everything moves in ticks. The gear spins into the clock beside the deck, and the hand turns with it.
+- **Units:** Pendulux · Tickit · Clepsamir · Cuculore · Tintamar > Campanorex
 
 ## Cake
 

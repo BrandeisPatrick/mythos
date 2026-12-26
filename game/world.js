@@ -599,7 +599,7 @@ export function createWorld(canvas) {
     for (const s of field.flat()) if (s?.m && s.m !== m && s.ready) { const x = s.m.root.position.x - at.x, z = s.m.root.position.z - at.z, far = Math.hypot(x, z); if (far > 0.1 && far < 7) s.m.motion?.push(x, z, 0.32 * (1 - far / 8)); }
   }
   // Decks that join and part in their own way. It comes out of the one before, so no card is laid down and no light rises.
-  const story = createStory({ spot, deck: (p) => home0(p, 'deck').setY(0.8), tween: (t, f) => tween(t, f), after: (t, f) => after(t, f), pause: (t) => pause(t), play, prepare: (c) => prepare(c), undress: (m) => undress(m), going, scene, ring: (...x) => ring(...x), burst: (...x) => vfx.burst(...x), sparks: (...x) => sparks(...x), watch: () => watch(), plain: () => T.tier === 'weak' });
+  const story = createStory({ spot, deck: (p) => home0(p, 'deck').setY(0.8), relic: (p) => post(p)[0].setY(0.8), tween: (t, f) => tween(t, f), after: (t, f) => after(t, f), pause: (t) => pause(t), play, prepare: (c) => prepare(c), undress: (m) => undress(m), going, scene, ring: (...x) => ring(...x), burst: (...x) => vfx.burst(...x), sparks: (...x) => sparks(...x), watch: () => watch(), plain: () => T.tier === 'weak' });
   function follows(s, show) {
     s.body = prepare(s.info, true).then((m) => {
       if (s.gone) return null; s.m = m; drive(s); fit(s, false); m.u.uWrap.value = 0; m.wary = s.pos === 'def'; m.home = s.at.clone(); m.face = rest(s); if (m.motion) m.motion.gaze = s.p ? 0 : Math.PI;
@@ -1065,15 +1065,19 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     if (what === 'hush') { if (by === 'hush' && await props.deed('hush', V(0, 0, 0), side > 0 ? 0 : Math.PI, 1, pause)) await pause(0.12); else if (by === 'dusk') await props.deed('dusk', at.clone().setY(0), front, m ? clamp(Math.max(m.wide / 2.7, (s.info.look?.deep ?? 2) * scaleOf(s.info) / 2.4, m.tall / 2.8), 0.9, 1.45) : 0.9, pause); if (left()) return; for (const f of z === undefined ? field[p] : [s]) if (f?.m) { ring(f.at, '#8f7cff', 1.6); vfx.burst('dark', f.at.clone().setY(0.3), 0.8, 0.4); } await pause(0.35); }
   }
 
+  // Cards that fly out of the hand of p, or out of a graveyard (yard: whose), to where they are needed.
+  const throws = (p, held) => (to, time) => { for (const [i, c] of held.entries()) { // they fly out of the hand as cards, side by side, and grow small where they are needed
+    const o = cards.make(c), x = i - (held.length - 1) / 2, a = c.yard === undefined ? sky(p).add(V(x * 1.2, -1.4, p ? 1.2 : -1.2)) : (graves.mouth(c.yard) ?? sky(p)).add(V(0, 0.4, 0)); if (c.yard !== undefined) graves.give(c.yard); o.rotation.order = 'YXZ'; scene.add(o);
+    const at = (t) => { const e = mild(t); o.position.lerpVectors(a, to, e); o.position.x += x * 0.9 * Math.sin(Math.PI * Math.min(1, t * 1.1)); o.position.y += Math.sin(Math.PI * t) * 0.8; o.rotation.set((p ? -1 : 1) * (0.95 - 0.3 * e), (p ? Math.PI : 0) + x * 0.25 * (1 - e), 0); o.scale.setScalar(0.72 - 0.64 * smooth(t, 0.6, 1)); }; at(0); tween(time, at).then(() => { scene.remove(o); o.dispose(); });
+  } };
+  // A gear goes into the clock: from its zone, or as a card out of the hand.
+  async function feed(p, q, gone) { if (calm) return gone(); hold++; if (typeof q === 'number') return story.feed(p, field[p][q], gone); throws(p, [q])(post(p)[0].setY(0.8), 0.5); gone(); await pause(0.45); }
   // Two of a side become one. The camera comes to them; both rise, circle each other faster and closer, turn to light and meet; the light falls where the new one will stand.
   // Taken apart. to: [{ z, slug }]. False: this one has no clip for it.
   async function part(p, z, to, gone) { const s = field[p][z]; if (calm || !s?.m) return false; hold++; return story.part(p, s, to, gone); }
   async function fuse(p, of, z, gone, close = true, into = null) { // of: the zones they stand on, and for those who come from the hand or a graveyard (yard: whose) their card; into: the card of the one they become
     const two = of.filter((q) => typeof q === 'number'), held = of.filter((q) => typeof q !== 'number');
-    const thrown = !held.length ? null : (to, time) => { for (const [i, c] of held.entries()) { // they fly out of the hand as cards, side by side, and grow small where they are needed
-      const o = cards.make(c), x = i - (held.length - 1) / 2, a = c.yard === undefined ? sky(p).add(V(x * 1.2, -1.4, p ? 1.2 : -1.2)) : (graves.mouth(c.yard) ?? sky(p)).add(V(0, 0.4, 0)); if (c.yard !== undefined) graves.give(c.yard); o.rotation.order = 'YXZ'; scene.add(o);
-      const at = (t) => { const e = mild(t); o.position.lerpVectors(a, to, e); o.position.x += x * 0.9 * Math.sin(Math.PI * Math.min(1, t * 1.1)); o.position.y += Math.sin(Math.PI * t) * 0.8; o.rotation.set((p ? -1 : 1) * (0.95 - 0.3 * e), (p ? Math.PI : 0) + x * 0.25 * (1 - e), 0); o.scale.setScalar(0.72 - 0.64 * smooth(t, 0.6, 1)); }; at(0); tween(time, at).then(() => { scene.remove(o); o.dispose(); });
-    } };
+    const thrown = held.length ? throws(p, held) : null;
     if (calm) return gone(); const left = watch(), on_ = spot(p, z), S2 = two.map((q) => field[p][q]).filter((s) => s?.m), mid = V(S2.length ? clamp(S2.reduce((n, s) => n + s.at.x / S2.length, 0), -PITCH, PITCH) : on_.x, 0, on_.z), high = 2.6, gold = '#ffd36b'; hold++;
     if (close) { const r = W < H ? 2.6 : 3.4, see = [V(mid.x - r, 0, mid.z), V(mid.x + r, 0, mid.z), V(mid.x, W < H ? 5.6 : 6.4, mid.z), V(mid.x, 0, mid.z + 1.6)], c = sight(see, (p ? [0.35, -0.35, 0, 0.7, -0.7] : [-0.35, 0.35, 0, -0.7, 0.7]), [0.26, 0.4], [H * 0.08, W * 0.1, H * 0.2, W * 0.1]); mode = 'close'; lit = [mid]; clear(S2, c, [see]); go(c, 5.5); await pause(0.45); if (left()) return gone(); }
     if (into && await story.join(p, S2, z, into, gone, thrown)) return; thrown?.(mid.clone().setY(high), 1.15);
@@ -1368,7 +1372,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
   const project = (v) => { P.copy(v).project(camera); return [(P.x + 1) / 2 * W, (1 - P.y) / 2 * H]; };
   resize();
   return {
-    sync, keep, toll, setGround, fight: duel_, present, triumph, cast, dive, soar, shoot, fuse, part, power, resize, home, reset, show, step,
+    sync, keep, toll, setGround, fight: duel_, present, triumph, cast, dive, soar, shoot, fuse, feed, part, power, resize, home, reset, show, step,
     preload, known: (cards) => tidy(cards, BASE), // the list of monsters is there: old versions kept from earlier visits go
     // Where a zone is on the screen: [left, top, width, height].
     rect(p, z, behindRow = false) {

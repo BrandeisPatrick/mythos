@@ -17,7 +17,6 @@ await p.evaluate(() => {
   const d = game.d, by = (n) => Object.values(d.cards).filter((x) => x.deck === n).sort((x, y) => x.level - y.level);
   const m = (x, o) => ({ id: 900 + Math.floor(Math.random() * 1e6), slug: x.slug, pos: 'atk', hidden: false, attacked: false, turned: false, plus: 0, guard: 0, dash: 0, ...o });
   d.turn = 7;
-  d.side[1].back[1] = { type: 'spell', kind: 'way', id: 78, up: true };
   d.side[1].count = 7; d.side[1].tomb[4] = by('Clockwork')[1].slug;
   d.side[1].field[2] = m(by('Clockwork')[0], { pos: 'def' });
   d.side[1].field[1] = m(by('Clockwork')[3], { pos: 'def' });

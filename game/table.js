@@ -59,10 +59,10 @@ const spell = (kind, p) => spellOf(kind, names[p]), spellName = (kind, p) => (ki
 const spellFace = (kind, p) => spellCard(spell(kind, p), spellName(kind, p), names[p]);
 // Decks with few monsters whose great ones, forms or recipes, wait beside the deck: they show themselves with the greatest of these.
 const made = (n) => fused[n]?.filter((c) => c.role === 'form') ?? [], boss_ = (n) => fused[n]?.find(isAce) ?? made(n).at(-1) ?? (decks[n]?.at(-1).level < 5 ? fused[n]?.at(-1) : null) ?? decks[n]?.at(-1);
-// What a deck gathers is shown by the thing its power has put on the table, never by the interface: the hour by the clock, who is there for the tank by the lamps of the landing ground (props.js). Here in words, for whoever listens. What is still to be shown does not count yet.
+// What a deck gathers is shown by the thing its power has put on the table, never by the interface: the hour by the clock (while a gear is picked, where the hand would stand with it), who is there for the tank by the lamps of the landing ground (props.js). Here in words, for whoever listens. What is still to be shown does not count yet.
 const crew = (p) => (d.stood(p) ? 0 : [0, 1, 2, 3, 4].filter((z) => stands(p, z)).length); // who stands there and could climb in
-const TALLY = { Clockwork: (n) => `${n} o’clock, the bell strikes at twelve`, Trooper: (n) => `${n} of 3 on board` }, counted = [0, 0];
-const hour = (p) => { const deck = names[p], say = TALLY[deck], own = deck === 'Trooper'; if (!say || (!own && !d.is(p, deck))) return ''; const of = own ? 3 : STYLES[deck].n; if (own) counted[p] = Math.min(3, crew(p)); else if (!ahead.some((x) => x.e === 'count' && x.p === p)) counted[p] = d.side[p].count; if (!fast) world.count(s(p), counted[p], of, counted[p] >= (own ? 3 : 9)); return say(counted[p]); };
+const TALLY = { Clockwork: (n) => `${n} o’clock, he comes at twelve`, Trooper: (n) => `${n} of 3 on board` }, counted = [0, 0];
+const hour = (p) => { const deck = names[p], say = TALLY[deck], crew_ = deck === 'Trooper'; if (!say) return ''; const of = crew_ ? 3 : STYLES[deck].n; if (crew_) counted[p] = Math.min(3, crew(p)); else if (!ahead.some((x) => x.e === 'count' && x.p === p)) counted[p] = d.side[p].count; const n = (p === ME && !crew_ && mine() && pick && !pick.mode && d.winds(pick.card ? { id: pick.card.id } : { z: pick.z })) || counted[p]; if (!fast) world.count(s(p), n, of, n >= (crew_ ? 3 : 7)); return say(counted[p]); };
 const now_ = (p) => { const n = hour(p); return n ? ` ${n}.` : ''; };
 const face = (c, p) => (c.type === 'spell' ? spellFace(c.kind, p) : monsterCard(d.cards[c.slug]));
 const mine = () => d.player === ME && !busy && d.winner === null;
@@ -237,7 +237,7 @@ function trade(y) { // y: { z } or { id }. True: the tap was meant for the price
 }
 const extra = (c) => !!(c.extra ?? d.cards[c.slug]?.extra), needs = (c) => d.cost(c, ME);
 const settable = (c) => mine() && d.canSet(c);
-const playable = (c) => mine() && (c.type === 'spell' ? d.canPlay(c) : d.canSummon(c) || d.canDock(c));
+const playable = (c) => mine() && (c.type === 'spell' ? d.canPlay(c) : d.canSummon(c) || d.canDock(c) || d.winds({ id: c.id }) !== null);
 function handCard(c) {
   let b = held.get(c.id); const ok = playable(c), cost = c.type === 'monster' ? needs(c) : 0;
   if (!b) {
@@ -287,6 +287,7 @@ function tell() {
       else if (mine() && d.canSummon(c)) { const n = cost && ['flame', cost]; if (d.openly(c)) add('Summon', 'rise', () => summon(c, false), true, n); add('Set', 'veil', () => summon(c, true), !acts.length, n); }
       else if (mine() && !d.me.summoned && cost) { hint = `Needs ${cost} of your monsters as tribute.`; const e = flames(cost, d.me.field.filter(Boolean).length); e.classList.add('short'); acts.push(e); }
       if (!pick.mode && mine() && d.canDock(c)) add(names[ME] === 'Candy' ? 'Stack' : 'Snap', CALLING.stack.sign, () => { const l = d.docks(); if (l.length === 1) return act({ a: 'dock', id: c.id, z: l[0] }); pick.mode = 'dock'; draw(); }, !acts.length);
+      if (!pick.mode && mine() && d.winds({ id: c.id }) !== null) add('Wind', CALLING.sum.sign, () => act({ a: 'wind', id: c.id }), !acts.length);
     }
   } else if (pick?.z !== undefined) {
     const z = pick.z, m = d.side[ME].field[z];
@@ -297,6 +298,7 @@ function tell() {
         const prey = d.canAttack(z) ? d.foe.field.map((f, i) => (f ? i : -1)).filter((i) => i >= 0) : []; // one in the way: straight at it; several: they light up, and one is chosen
         if (d.canAttack(z) && d.direct(z)) add('Attack', 'atk', () => attack(z, null)); else if (prey.length) add('Attack', 'atk', () => (prey.length === 1 ? attack(z, prey[0]) : call()));
         if (d.canSplit(z)) add(names[ME] === 'Topology' ? 'Untie' : 'Take apart', 'deck', () => act({ a: 'split', z }), false);
+        if (d.winds({ z }) !== null) add('Wind', CALLING.sum.sign, () => act({ a: 'wind', z }), false);
         if (d.canTurn(z)) { const guard = m.pos === 'atk'; add(guard ? 'Defend' : 'To attack', guard ? 'def' : 'atk', () => act({ a: 'turn', z }), false); }
         if (d.canStart(z)) add('Power', 'spark', () => power(z), !acts.length, priceOf(m.slug)); if (d.me.hushed) hint = 'Your monsters cannot attack this turn.';
       }
@@ -530,6 +532,7 @@ async function play(events) {
     if (e.form) { // the hero himself rises as light and comes down in his other form
       const key = `${e.slug}${e.p}!`; if (!fast) { if (e.p !== ME) await banner(monsterCard(d.cards[e.slug]), told(e.slug, e.p) ? 450 : 850); plate(0, null); plate(1, null); $('harm').textContent = ''; sound.play('fuse', { gain: 0.7 }); const f = e.form; await on(world.fuse(s(e.p), [e.z], e.z, () => { delete e.form; ahead = [e, ...rest]; was[e.p][e.z] = null; draw(); ahead = rest; e.form = f; }, set.cam === 'film' || (set.cam === 'smart' && !seen.has(key)))); }
     }
+    if (e.wind) { if (fast) draw(); else await on(world.feed(s(e.p), e.z ?? d.cards[e.card.slug], () => { ahead = rest; draw(); })); continue; } // a gear flies into the clock
     if (pays(e)) { // from the table they rise themselves, from the hand they come as cards, and all meet where the new one will stand
       const two = events.filter(pays), to = events.find((x) => x.fuse); if (two[0] !== e || fast) { draw(); continue; } if (e.stay) { draw(); await wait(350); } // who stays turns to its new place first
       if (to.p !== ME) await banner(monsterCard(d.cards[to.slug]), 1300); plate(0, null); plate(1, null); $('harm').textContent = ''; sound.play('fuse'); await on(world.fuse(s(to.p), two.map((x) => x.z ?? (x.e === 'offer' ? { ...d.cards[x.slug], yard: s(x.p) } : d.cards[x.card.slug])), to.z, (came) => { if (came) { events = events.filter((x, k) => k <= i || !pays(x)); /* all of that has been seen */ if (!d.side[to.p].field[to.z]) was[to.p][to.z] = { id: `${to.slug} ${d.turn}`, slug: to.slug, pos: 'atk', hidden: false }; } ahead = ahead.filter((x) => (x.part && !came) || (!pays(x) && !(came && x === to))); draw(); }, set.cam !== 'board', d.cards[to.slug])); continue;

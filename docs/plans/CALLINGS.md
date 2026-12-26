@@ -90,18 +90,6 @@ Decided 26 December. This is the plan to build from: take out what is built (its
 
 
 
-### Clockwork: Wind Up (sum)
-
-**Once a turn a gear moves the clock by its level; at exactly twelve the tower dragon Campanorex comes.**
-
-- Price: Once a turn one gear from hand or table goes to the graveyard and side.count grows by its level. Past twelve the hand runs on: ten and four is two. At exactly twelve he comes, on the place of the last gear or a free one, and the clock is at nought. Not while he stands or while you are barred.
-- Ace: campanorex, level 12, 3100/2700. When he comes the bell strikes: all face-up rival monsters are destroyed ('come bell').
-- A duel: Turn 1: Tickit, 3. Turn 2: Cuculore, 7. Turn 3: Tintamar, 12: he comes. Never earlier. He had come by own turn 2/3/4 in 0/37/49 % of duels, ever 69 %. Won 52 %.
-- Old rule: Gathering Hour is the call: the hand moves by gears, no longer by every card or loss, and the bell strikes through him.
-- Cards: The Stopped Hour x3 as today: Next turn your rival can only set monsters, not summon them face-up. Common: field 3, equip 2, mirror 2, draw 2, gale, revive, dusk, bolt, pit. Small, all x3: pendulux L3 1300/2200, tickit L3 1500/1700, clepsamir L4 1800/1400, cuculore L4 1900/1100, tintamar L5 2000/1500.
-- What one sees: The gear flies into the clock, the hand turns with ticks; at twelve everything stops for a blink, the bell strikes, he comes with 'summon'. 0.7 s, at twelve 1.9 s. The hour is read on the clock beside the deck, a tap on a gear shows where the hand would stand.
-- Differs: The sum is saved over turns; nothing on the table can be taken from it.
-
 ## Order of building
 
 1. Finish fusion first: merge the built branch (worktree count) into lab, then add the first-turn rule in game/rules.js recipe() for the five great ones and the face-down card in game/world.js pile().

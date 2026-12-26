@@ -36,8 +36,8 @@ export function createProps(loader, { scene, small = false, calm = false }) {
   }
   function awakened(b, dt, now, n, of) {
     b.stir -= dt; b.ticks.forEach((t, i) => { const to = i < n ? 1 : 0; t.k = now ? to : to > t.k ? Math.min(1, t.k + dt / UP) : Math.max(0, t.k - dt / UP); });
-    const h = b.hand; if (!h) return; const to = n / of * 2 * Math.PI; if (to !== h.to) { if (n === 0 && h.to >= 2 * Math.PI - 1e-6) h.at -= 2 * Math.PI; h.from = h.at; h.to = to; h.way = 0; } // twelve is also nought: it stays where it is
-    h.way = now ? 1 : Math.min(1, (h.way ?? 1) + dt / TURN); h.at = h.from + (h.to - h.from) * ease(h.way);
+    const h = b.hand; if (!h) return; const T = 2 * Math.PI, to = n / of * T; if (to !== h.to) { h.from = h.at; h.to = to; h.end = h.at + ((((to - h.at + Math.PI) % T) + T) % T) - Math.PI; h.way = 0; } // the shorter way round: past twelve it runs on, and twelve is also nought
+    h.way = now ? 1 : Math.min(1, (h.way ?? 1) + dt / TURN); h.at = h.from + ((h.end ?? h.to) - h.from) * ease(h.way);
   }
   function play(x, name, fade = 0.2, { loop = false, back = false } = {}) {
     const a = x.clips[name]; if (!a) return 0; if (x.now && x.now !== a) x.now.fadeOut(fade);
@@ -50,7 +50,7 @@ export function createProps(loader, { scene, small = false, calm = false }) {
       const old = relics[p], want = deck && RELICS.includes(deck) ? deck : null; if ((old?.deck ?? null) === want && (!want || (old.at.equals(at) && old.size === size))) return;
       if (old) { relics[p] = null; old.gone = true; if (old.body) { if (fly && !calm && old.body.clips.rise) { play(old.body, 'rise', 0.1, { back: true }); old.body.then = () => off(old.body); } else off(old.body); } }
       if (!want) return; const r = relics[p] = { deck: want, at: at.clone(), body: null, size };
-      Promise.all([model(`relic_${fileOf(want)}`), landed]).then(([g]) => { if (r.gone) return; stands?.(); const b = r.body = make(g); b.tally = told[p]; lit(b, 0, true); b.root.position.copy(r.at); b.root.rotation.y = p ? Math.PI : 0; b.root.scale.setScalar(size); if (p && b.ticks && size === LARGE) leans(b); scene.add(b.root); busy.add(b);
+      Promise.all([model(`relic_${fileOf(want)}`), landed]).then(([g]) => { if (r.gone) return; stands?.(); const b = r.body = make(g); b.tally = told[p]; lit(b, 0, true); b.root.position.copy(r.at); b.root.rotation.y = p ? Math.PI : 0; const read = b.hand && size !== LARGE; b.root.scale.setScalar(size * (read ? 1.4 : 1)); if (read) { b.root.rotation.x = p ? -0.35 : 0.35; b.root.position.y += 0.2 * size; } /* beside the ace a clock stands larger and turned up: it has to be read */ if (p && b.ticks && size === LARGE) leans(b); scene.add(b.root); busy.add(b);
         const rest = () => { play(b, 'idle', 0.25, { loop: true }); b.then = null; }; if (fly && !calm && play(b, 'rise', 0)) b.then = rest; else rest(); b.rest = rest; }, () => {});
     },
     // The power does something: its relic makes its gesture. True if there is one to see.

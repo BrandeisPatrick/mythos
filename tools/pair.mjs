@@ -18,7 +18,7 @@ const step = () => {
   const ace = game.d.hails().length && !document.querySelector('#calls .called') && document.querySelector('.beside[data-k=extra][data-p="0"]'); if (ace) { ace.click(); return 'click'; } // it glows beside the deck: a tap shows it large, the next one calls it
   const verb = ['Cook', 'Tie', 'Bond', 'Change', 'Sunrise', 'Bloom', 'Wake', 'Write', 'Unseal', 'Feed'].map(btn).find(Boolean), called = q('#calls .ok'); if (called.length || verb) { (called.length ? verb ?? called.at(-1) : verb).click(); return 'make'; } if (q('#calls .called').length) { btn('Back').click(); return 'click'; }
   const give = q('#hand .give:not([aria-pressed=true])')[0] ?? (!btn('Attack') && btn('Back') ? q('#f1 .aim,#b1 .aim,.beside.aim')[0] : null) ?? own.find((x) => x.classList.contains('aim') && x.getAttribute('aria-pressed') !== 'true'); // a card that is given, what a card hits, a monster that is given up
-  (give ?? btn(game.d.turn % 5 === 4 ? 'Set' : 'Summon') ?? btn('Play') ?? btn('Power') ?? btn('Set') ?? (game.d.phase === 'main' ? hand.at(-1) : null) ?? aim[0] ?? btn('Attack') ?? own.find((x) => x.classList.contains('can')) ?? document.querySelector('#end')).click();
+  (give ?? btn(game.d.turn % 5 === 4 ? 'Set' : 'Summon') ?? btn('Play') ?? btn('Power') ?? btn('Wind') ?? btn('Set') ?? (game.d.phase === 'main' ? hand.at(-1) : null) ?? aim[0] ?? btn('Attack') ?? own.find((x) => x.classList.contains('can')) ?? document.querySelector('#end')).click();
   return 'click';
 };
 try {

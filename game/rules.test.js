@@ -205,14 +205,6 @@ test('every style: 32 cards, two of them the deck\u2019s own spell where it has 
     }
   }
 });
-test('Clockwork: every card played is two hours, every gear lost one back; at twelve the bell destroys whoever stands open on the other side', () => {
-  const { n, step } = STYLES.Clockwork, d = styled('Clockwork'), own = d.me, [a, b] = ['small', 'small'].map(inHand), [burn, hush] = ['burn', 'hush'].map(spell); own.hand = [a, b, burn, hush]; assert.deepEqual([n, step], [12, 2]);
-  assert.deepEqual(d.summon(a.id).at(-1), { e: 'count', p: 0, now: 2 }); d.play(burn.id); assert.equal(own.count, 4); d.set(hush.id); assert.equal(own.count, 4, 'what is only laid down is not played yet'); d.play(hush.id); assert.equal(own.count, 6); own.summoned = false; d.summon(b.id, { hidden: true }); assert.equal(own.count, 8, 'a monster that is set is a card as well');
-  d.finish(); d.me.hushed = false; d.me.field[0] = mon('boss'); d.me.field[1] = mon('mid'); d.me.field[2] = mon('wall', { hidden: true, pos: 'def' }); assert.deepEqual(d.attack(0, 2).at(-1), { e: 'count', p: 0, now: 7 }); own.count = n - step; own.back[0] = spell('hush'); d.minds = ['ask', 'ask']; d.attack(1, 1); const ev = d.do({ a: 'answer', z: 0 });
-  assert.deepEqual(ev.slice(1), [{ e: 'count', p: 0, now: n }, { e: 'bell', p: 0 }, { e: 'destroy', p: 1, z: 0, slug: 'boss', why: 'effect' }, { e: 'destroy', p: 1, z: 1, slug: 'mid', why: 'effect' }, { e: 'count', p: 0, now: 0, out: true }], 'also in the rival’s turn, and nobody is left to attack'); assert.ok(d.me.field[2], 'what lies face-down hears nothing'); assert.ok(own.field[1]);
-  const e = styled('Clockwork'), big = inHand('boss'); e.me.field[0] = mon('small'); e.me.field[1] = mon('small'); e.me.hand = [big]; e.summon(big.id, { tributes: [0, 1] }); assert.equal(e.me.count, 2, 'who is given up is not lost'); e.bounce(0, e.me.field.findIndex(Boolean)); assert.deepEqual(e.after(), []); e.me.count = 0; e.me.field[0] = mon('small'); e.foe.field[0] = mon('boss'); assert.ok(!e.attack(0, 0).some((x) => x.e === 'count'), 'never below nothing'); assert.equal(e.me.count, 0);
-  const c = styled('Clockwork'), s = spell('burn'); c.me.back[4] = null; c.me.hand = [s]; c.play(s.id); assert.equal(c.me.count, 0, 'only with the spell on the table');
-});
 test('Band: once more. Western: heads or tails', () => {
   let d;
   d = styled('Band'); d.me.field[0] = mon('boss'); d.foe.field[0] = mon('small'); d.foe.field[1] = mon('small'); d.foe.field[2] = mon('small'); d.attack(0, 0); assert.equal(d.canAttack(0), true); assert.equal(d.atk(0, d.me.field[0]), 2900 + STYLES.Band.n); d.attack(0, 1); assert.equal(d.canAttack(0), false);
@@ -312,7 +304,7 @@ test('Pixel is Arcade under another name', () => {
 test('the computer plays the new decks with sense', () => {
   const run = (d) => { d.minds = [reply, reply]; for (let i = 0; i < 20 && d.winner === null && d.player === 0; i++) { const f = think(d); f ? f() : d.finish(); } return d; }, plays = (way, set) => { const { d, c } = sign(way, set); run(d); return !d.side[0].hand.includes(c); };
   let d;
-  d = styled('Clockwork'); const f = spell('field'); d.me.ground = spell('field'); d.me.hand = [f]; d.me.count = 10; d.foe.field[0] = mon('boss'); run(d); assert.equal(d.side[1].field[0], null, 'one more card, and the bell strikes'); d = styled('Undead'); d.me.ground = spell('field'); d.me.hand = [spell('field')]; assert.equal(think(d), null);
+  d = styled('Undead'); d.me.ground = spell('field'); d.me.hand = [spell('field')]; assert.equal(think(d), null);
   assert.equal(d.side[1].field[0], null);
   assert.equal(plays('Norse', (x) => { x.foe.field[0] = mon('boss'); x.foe.field[1] = mon('mid'); x.me.field[0] = mon('small'); }), true); assert.equal(plays('Norse', (x) => { x.foe.field[0] = mon('small'); x.me.field[0] = mon('boss'); x.me.field[1] = mon('small'); }), false);
   assert.equal(plays('Egypt', (x) => { x.foe.field[0] = mon('boss'); x.me.field[0] = mon('small'); }), true); assert.equal(plays('Egypt', (x) => { x.foe.field[0] = mon('small'); x.me.field[0] = mon('boss'); }), false);

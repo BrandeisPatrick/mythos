@@ -6,7 +6,7 @@
 // h: what the world lends: spot, tween, after, pause, play, prepare, undress, going, scene, watch, plain() (a weak device: only the short way).
 const LAYER = { bun: /^top/, patty: /^meat/, cheddar: /^cheese/, fillet: /^fish/, tomato: /^tomato/, lettuce: /^salad/ };
 const mild = (t) => t * t * (3 - 2 * t), late = (ms) => new Promise((ok) => setTimeout(ok, ms, null));
-// One line for each ace. time: seconds until those who pay are gone; come: seconds for the entrance of the ace. pay(m, x): what one of them does; x: { from, at (where the ace will stand), t: 0 to 1, e: the same, gently, i, n, a0 (how it stood), side: -1 left of it, 1 right }. start(h, at, S), done(h, at): what else is seen before and as it comes. stay: they do not leave the table. to, fly: where cards from the hand or a graveyard fly, and in which part of the time.
+// One line for each ace. time: seconds until those who pay are gone; come: seconds for the entrance of the ace. pay(m, x): what one of them does; x: { from, at (where the ace will stand), t: 0 to 1, e: the same, gently, i, n, a0 (how it stood), p, h, side: -1 left of it, 1 right }. start(h, at, S), done(h, at): what else is seen before and as it comes. stay: they do not leave the table. to, fly: where cards from the hand or a graveyard fly, and in which part of the time.
 const TURN = 2 * Math.PI, SCENES = {
   // They circle where he will come up, faster and deeper, and go under with him.
   megalorn: { time: 0.85, come: 1.25, pay(m, { from, at, t, e, i, n }) {
@@ -70,6 +70,8 @@ const TURN = 2 * Math.PI, SCENES = {
   kohakura: { time: 0.95, come: 1.1, pay(m, { from, at, t, i, a0 }) {
     const k = Math.min(1, Math.max(0, (t - i * 0.14) / 0.66)), e = mild(k), w = Math.sin(Math.PI * e); m.root.position.set(from.x + (at.x - from.x) * e, 0.1 * Math.abs(Math.sin(k * 11)), from.z + (at.z - from.z) * e + 1.1 * w); m.root.rotation.y = a0 + 0.9 * w * (from.x > at.x ? -1 : 1); m.grow = 1 - 0.35 * Math.max(0, (k - 0.7) / 0.3); m.u.uGone.value = Math.max(0, (k - 0.72) / 0.28) * 0.9;
   }, start: (h, at) => { for (const w of [0.55, 0.68, 0.81]) h.after(w, () => h.burst('dark', at.clone().setY(0.4), 0.7, 0.8)); }, done: (h, at) => { h.burst('dark', at.clone().setY(0.4), 1.3, 1.4); h.ring(at, '#7a5cff', 2.9); h.after(0.45, () => h.sparks(at.clone().setY(1.4), 1.3, '#ffb35c', 27, 0.7)); } },
+  // The last gear flies into the clock, the bell strikes twelve, and the tower takes wing.
+  campanorex: { time: 0.55, come: 1.3, to: (h, p) => h.relic(p), pay(m, { from, t, e, a0, p, h }) { m.root.position.lerpVectors(from, h.relic(p), e); m.root.position.y += 1.3 * Math.sin(Math.PI * t); m.root.rotation.y = a0 + 5 * e; m.grow = 1 - 0.85 * e; }, start: (h, at) => h.after(0.3, () => h.ring(at, '#d9a24a', 1.8)), done: (h, at) => { h.sparks(at.clone().setY(1.2), 1.4, '#ffd36b', 30, 0.8); h.ring(at, '#c8744e', 3); } },
 };
 export function createStory(h) {
   const coming = new Map(), key = (p, z) => `${p} ${z}`; // who is awaited on which zone, and how he comes: show(m, s) -> a promise
@@ -107,10 +109,16 @@ export function createStory(h) {
   async function ace(p, S, z, into, gone, thrown) {
     const { time, come, fly, to, pay, start, done, stay } = SCENES[into.slug], left = h.watch(), next = await Promise.race([h.prepare(into).catch(() => null), late(1500)]); if (left()) { gone(); return true; } if (!next?.clips.summon) return false;
     const at = h.spot(p, z), plain = h.plain(), long = plain ? 0.35 : time; thrown?.(to?.(h, p, S, at) ?? at.clone().setY(1), long * (fly ?? 1)); if (!plain) start?.(h, at, S);
-    if (pay) for (const [i, s] of S.entries()) { const m = s.m, from = m.root.position.clone(), a0 = m.root.rotation.y, side = Math.sign(from.x - at.x) || (i % 2 ? 1 : -1); m.turn = undefined; h.tween(long, (t) => { if (!s.gone) pay(m, { from, at, t, e: mild(t), i, n: S.length, a0, side, p }); }); }
+    if (pay) for (const [i, s] of S.entries()) { const m = s.m, from = m.root.position.clone(), a0 = m.root.rotation.y, side = Math.sign(from.x - at.x) || (i % 2 ? 1 : -1); m.turn = undefined; h.tween(long, (t) => { if (!s.gone) pay(m, { from, at, t, e: mild(t), i, n: S.length, a0, side, p, h }); }); }
     await h.pause(long); if (left()) { gone(); return true; }
     let over; const shown = new Promise((ok) => { over = ok; }); coming.set(key(p, z), async (m, s) => { if (plain) { await swift(m, s); return over(); } clip(m, 'summon', come, 0); appear(m, 0.3); done?.(h, at); await h.pause(come - 0.12); m.motion?.squeeze(-0.4); rest(m, s, 0.4); await h.pause(0.12); over(); });
     if (stay) S = []; for (const s of S) lets(s); gone(true); for (const s of S) fades(s.m, 0.16, 0.02); await Promise.race([shown, h.pause(3)]); coming.clear(); return true;
+  }
+
+  // A gear leaps up and spins into the clock beside the deck.
+  async function feed(p, s, gone) {
+    if (!s?.m) return gone(); const m = s.m, from = m.root.position.clone(), to = h.relic(p), a0 = m.root.rotation.y; m.turn = undefined; lets(s); gone(); s.gone = true; h.going.add(m);
+    await h.tween(h.plain() ? 0.25 : 0.5, (t) => { const e = mild(t); m.root.position.lerpVectors(from, to, e); m.root.position.y += 1.3 * Math.sin(Math.PI * t); m.root.rotation.y = a0 + 5 * e; m.grow = 1 - 0.85 * e; }); fades(m, 0.08, 0);
   }
 
   // One becomes several again. to: [{ z, slug }], in the order in which they are laid down.
@@ -129,5 +137,5 @@ export function createStory(h) {
     }
     lets(s); gone(); fades(m, plain ? 0.15 : 0.22); await Promise.race([shown, h.pause(2.2)]); coming.clear(); return true;
   }
-  return { join, part, awaited: (p, z) => coming.get(key(p, z)) };
+  return { join, part, feed, awaited: (p, z) => coming.get(key(p, z)) };
 }

@@ -18,7 +18,7 @@ test('every finished monster lies in its deck, and every deck holds two cards or
 });
 test('one effect, one owner: what is the heart of a deck is found in that deck alone', () => {
   const at = (ok) => [...new Set(soon.filter((c) => EFFECTS[c.slug] && decks.includes(c.deck) && ok(EFFECTS[c.slug])).map((c) => c.deck))].sort();
-  const HEART = { Norse: ['cost life'], Magician: ['cost give 2'], Undead: ['deed pupil'], Fish: ['deed spit'], Candy: ['deed tiers'], Shadow: ['deed hide'], Clockwork: ['deed tick', 'deed peal'],
+  const HEART = { Norse: ['cost life'], Magician: ['cost give 2'], Undead: ['deed pupil'], Fish: ['deed spit'], Candy: ['deed tiers'], Shadow: ['deed hide'], Clockwork: ['deed bell'],
     Egypt: ['deed wrap'], Bird: ['deed lift'], Puppet: ['deed feud'], Topology: ['deed face'], Hero: ['when leave'], Racer: ['deed pierce'], Starship: ['deed mark'], Dragon: ['when gone', 'deed land'], Myth: ['deed columns'] };
   for (const [n, l] of Object.entries(HEART)) for (const x of l) { const [k, v, pay] = x.split(' '); assert.deepEqual(at((f) => f[k] === v && (!pay || f.pay === +pay)), [n], x); }
   assert.deepEqual(at((f) => f.cost === 'give' && !f.pay), [], 'whoever gives up a comrade gives up a servant of his own deck'); assert.deepEqual(at((f) => f.deed === 'soar' || f.deed === 'lock'), [], 'the whole deck flies, the whole fleet takes aim');
@@ -152,11 +152,6 @@ test('what is made of a monster that has attacked cannot attack this turn, nor d
 test('new moments: given up for a giant, withstanding', () => {
   const g = duel(['Dragon', 'Fish'], [reply, reply]), c = hand('cindermaw'), e = hand('shenlao'); g.me.back[0] = up('way'); g.me.hand = [c]; g.me.field[0] = mon('scorvane'); g.me.field[1] = mon('low'); g.do({ a: 'summon', id: c.id, tributes: [0, 1] }); assert.equal(g.me.field.find(Boolean).plus, EFFECTS.scorvane.n); g.me.summoned = false; g.me.hand = [e]; g.me.field = [mon('scorvane'), null, null, null, null]; g.do({ a: 'summon', id: e.id, tributes: [0] }); assert.equal(g.me.field.find(Boolean).plus, 0, 'only a giant');
   const w = duel(['Fish', 'Kitchen'], [reply, reply]); w.me.field[0] = mon('low'); w.foe.field[0] = mon('garden_club', { pos: 'def', guard: 900 }); w.do({ a: 'attack', z: 0, t: 0 }); assert.equal(w.foe.life, RULES.life + EFFECTS.garden_club.n, 'it still stands and heals');
-});
-test('the bell and who listens to it', () => {
-  const c = duel(['Clockwork', 'Fish'], [reply, reply]), s = spell('burn'); c.me.back[0] = up('way'); c.me.field[0] = mon('campanorex'); c.me.count = STYLES.Clockwork.n - STYLES.Clockwork.step; c.me.hand = [s]; c.foe.field[0] = mon('low'); c.foe.field[1] = mon('big', { hidden: true, pos: 'def' }); c.foe.field[2] = mon('big', { pos: 'def' });
-  assert.deepEqual(c.do({ a: 'play', id: s.id }).slice(2).map((e) => [e.e, e.z ?? e.now]), [['count', 12], ['bell', undefined], ['destroy', 2], ['destroy', 0], ['effect', 0], ['boost', 0], ['count', 0]]); assert.equal(c.me.field[0].plus, EFFECTS.campanorex.n); assert.ok(c.foe.field[1], 'nobody strikes what lies face-down');
-  const t = hand('tickit'); c.me.field[0] = mon('pendulux'); c.me.hand = [t]; c.do({ a: 'summon', id: t.id }); assert.equal(c.me.count, STYLES.Clockwork.step + EFFECTS.tickit.n); c.finish(); c.finish(); assert.equal(c.me.count, STYLES.Clockwork.step + EFFECTS.tickit.n + EFFECTS.pendulux.n);
 });
 test('Starship: whom it aims at is destroyed when its next turn begins, if he still stands open, even without the ship', () => {
   const at = () => { const d = duel(['Starship', 'Fish'], [reply, reply]); d.me.field[1] = mon('tridorne'); d.me.field[2] = mon('corvantis'); d.foe.field[3] = mon('big'); d.foe.field[0] = mon('low', { hidden: true, pos: 'def' }); refused(d, { a: 'power', z: 1, at: 0 }); d.do({ a: 'power', z: 1, at: 3 }); return d; };

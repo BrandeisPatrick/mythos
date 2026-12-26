@@ -54,6 +54,7 @@ try {
           const verb = ['Cook', 'Tie', 'Bond', 'Change', 'Sunrise', 'Bloom', 'Wake', 'Write', 'Unseal', 'Feed'].map(btn).find(Boolean), called = [...document.querySelectorAll('#calls .ok')]; if (called.length) return go(verb ?? called.at(-1), 'call'); if (verb) return go(verb, 'fan'); if (document.querySelector('#calls .called')) return go(btn('Back'), 'back');
           if (btn('Play')) return go(btn('Play'), 'play');
           if (btn('Power')) return go(btn('Power'), 'power');
+          if (btn('Wind') && !btn('Summon')) return go(btn('Wind'), 'wind');
           if (btn('Set')) return go(btn('Set'), 'set');
           const empty = !game.d.makes('make').length, hand = [...document.querySelectorAll('#hand button:not(.no)')].filter((x) => !empty || game.d.me.hand.find((c) => c.id === +x.dataset.id)?.kind !== 'make'); // a card that has nothing to call yet stays
           if (game.d.phase === 'main' && hand.length) return go(hand.at(-1), 'hand');
