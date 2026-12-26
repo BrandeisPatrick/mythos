@@ -187,13 +187,6 @@ export function createVfx(scene, { small = false } = {}) {
     dust(p, r, s = 1) { const n = Math.round((s < 0.7 ? 9 : 22) * some); for (let i = 0; i < n; i++) { const a = (i + rnd()) / n * TAU, x = Math.cos(a), z = Math.sin(a); smoke(V(p.x + x * r, 0.1, p.z + z * r), DUST, 0.62 * Math.max(s, 0.85), V(x * rnd(1.6, 3), rnd(0.15, 0.5), z * rnd(1.6, 3)), rnd(0.6, 1.1)); } }, // where something heavy sets down
     // Light that grows out of the ground along a row.
     bloom(from, to, time, k = 'light') { const c = HOT(k); for (let i = 0; i < 8; i++) ray(from.clone().lerp(to, (i + rnd(0.2, 0.8)) / 8), c, { h: rnd(4, 7), w: 0.62, time: rnd(0.9, 1.3), wait: i * 0.05, lean: 0.05, a: 1 }); each(time, 60 * some, () => breath.light(from.clone().lerp(to, rnd()).add(V(0, rnd(0.2), rnd(-0.5, 0.5))), c, 1.2, 1)); },
-    // What cannot be held: rings of sound from a bell, crescents of wind from a wing. The first one arrives after `time`, the others follow it.
-    waves(from, to, time, color, wind = false) {
-      const d = V().subVectors(to, from).normalize(), u = V().crossVectors(d, UP).normalize(), v = V().crossVectors(u, d), c = new THREE.Color(color);
-      for (let i = 0; i < 3; i++) strip({ kind: wind ? 1 : 0, c, w: wind ? 0.3 : 0.1, ends: wind ? 1 : 0, time, wait: i * time * 0.42, draw(l, k) {
-        const r = 0.35 + (wind ? 0.75 : 0.6) * k, x = from.x + (to.x - from.x) * k, y = from.y + (to.y - from.y) * k, z = from.z + (to.z - from.z) * k; l.a = (wind ? 1 : 0.62) * Math.min(1, k * 5, (1 - k) * 6 + 0.15);
-        for (let j = 0; j < S; j++) { const g = wind ? (j / (S - 1) - 0.5) * 3.6 : j / (S - 1) * TAU, a = Math.cos(g) * r, b = Math.sin(g) * r, bow = wind ? (Math.cos(g) - 1) * 0.35 : 0; l.p[j].set(x + v.x * a + u.x * b + d.x * bow, y + v.y * a + u.y * b + d.y * bow, z + v.z * a + u.z * b + d.z * bow); } } });
-    },
     arc(from, to, k = 'bolt') { const c = HOT(k); for (let i = 0; i < 4; i++) bolt(from, to, c, 0.3 - i * 0.05, 0.3, 0.05 + i * 0.03, i * 0.05); },
     // The entrance: the element rises round the monster and lets go of it.
     arrive(m) {

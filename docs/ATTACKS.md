@@ -33,7 +33,7 @@ From the review of 26 December 2026: 138 monsters filmed through the real camera
 | Undead | **obsequia** 9 a cage of ribs · **catafalco** 9 strikes with the coffin · **foliander** 8 folds him into a page · **umbrisse** 8 souls lift him out of the hole · **hushby** 8 grows and swallows · **taperling** 7 hops on him |
 | Shadow | **kohakura** 8 tails and fox fires · **origamune** 8 throws its pearl · **shizuren** 8 one clean cut · **sarakappa** 7 a wave with a fork · **kurohane** 7 staff and gust · **chochinra** 7 a bellows of flame |
 
-Weakest that remain: heliantheon (stands stiff while it drives), dravenna, sylvagrand, khepsol, domelet.
+Weakest that remain: heliantheon (its wheel does not roll on the ground), dravenna, sylvagrand, khepsol, domelet.
 
 ### Puppet
 Filmed against small, huge, nobody and on a crowded table. Before → after the repair.
