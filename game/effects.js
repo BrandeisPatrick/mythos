@@ -48,7 +48,7 @@ export const EFFECTS = Object.fromEntries(Object.entries({
   // Egypt
   selkarth: 'flip kill 1800', akridos: 'come drop', vespharia: 'fall burn 600', papyrath: 'come weaken 400', khepharon: 'come wrap',
   // Norse
-  hrafnor: 'hurt drop', attefax: 'main twice 0 life 800', vargrim: 'win grow 300', steinbjorn: 'come tire', himmelhorn: 'main grow 800 life 800', verdorm: 'come weaken 500', drakhavn: 'main kill 2400 life 1000',
+  attefax: 'main twice 0 life 800', steinbjorn: 'come tire', himmelhorn: 'main grow 800 life 800', drakhavn: 'main kill 2400 life 1000',
   // Puppy
   barrowick: 'stand hard', fennock: 'come draw 1', delvern: 'flip return', kinaro: 'stand double', hallmar: 'fall heal 600', tocsin: 'stand aura 200', brunstock: 'come tire', aldermast: 'main grow 600 rest',
   // Trooper

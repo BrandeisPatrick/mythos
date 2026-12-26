@@ -557,7 +557,7 @@ export function createWorld(canvas) {
       if (!!b !== !!behind[p][z]) { if (b) { behind[p][z] = lay(p && !b.up ? null : open(d, p, b), spot(p, z, true), p, { hidden: !b.up, from: fly ? sky(p) : null }); behind[p][z].sealed = b.up && b.kind === 'sign'; behind[p][z].no = b.id; behind[p][z].open = !!b.up; } else { const o = behind[p][z]; if (fly && (falls(d, o.no) || o.no === undefined)) gone(o.no, p, o.at.clone().setY(0.3)); if (fly && falls(d, o.no)) { scene.remove(o); o.dispose(); } else burn(o); behind[p][z] = null; } }
     }
     { const keep_ = new Set(); for (const p of [0, 1]) for (const a of d.side[p].aims ?? []) { const k = target(p, a); if (k) keep_.add(k); } for (const [k, o] of sights) o.over = !keep_.has(k); }
-    rites.sync(field, d.side); tie(d.side); for (const p of [0, 1]) circling(p, d.side[p].sky ?? []);
+    rites.sync(field, d.side, post); tie(d.side); for (const p of [0, 1]) circling(p, d.side[p].sky ?? []);
     for (const p of [0, 1]) if (d.side[p].lone) props.sync(p, d.decks[p], post(p)[0], false, null, undefined, post(p)[1]); else { const z = d.side[p].back?.findIndex((b) => b?.up && b.kind === 'way') ?? -1; props.sync(p, z < 0 ? null : d.decks?.[p], z < 0 ? null : spot(p, z, true), fly, z < 0 ? null : behind[p][z]?.landed, () => { const o = behind[p][z]; if (o && !o.faded) fade({ tile: o }, !fly); }); }
     if (fly) { d.decks?.forEach(props.warm); DEEDS.forEach(props.ready); } bury(d, fly); laid = true; awake();
     nearer();

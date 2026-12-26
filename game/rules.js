@@ -136,10 +136,11 @@ export const STYLES = {
     win: 'Wrap one after another until your rival has no room left.', weak: 'Walls it cannot break.',
     sign: { n: 1000, name: 'The Weighing', text: 'The strongest face-up monster on each side is destroyed. A side without one loses 1000 life.' },
     mix: [12, 3, 2], spells: { sign: 3, field: 2, pit: 1, mirror: 1, burn: 1, equip: 1, revive: 2, bolt: 1, draw: 1 } },
-  Norse: { way: 'Rage', n: 200, most: 1000, name: 'Blood of Winter', text: 'Your monsters have 200 more ATK for every 1000 life you have lost, 1000 at most.',
-    win: 'Bleed, grow, and strike back harder.', weak: 'One great blow when little life is left. The quiet start.',
+  Norse: { way: 'Wake', n: 4000, name: 'Wake', text: 'Two of your beasts wake the dragon ship Drakhavn. With 4000 life or less, one is enough.',
+    win: 'Two beasts wake the ship. The worse you stand, the cheaper it gets.', weak: 'One great blow when little life is left.',
+    call: 'ritual', ace: 'drakhavn', make: { name: 'Wake', text: 'Two of your beasts wake Drakhavn. With 4000 life or less, one is enough.' },
     sign: { name: 'The Long Winter', text: 'All monsters on the field are destroyed, also your own.' },
-    mix: [12, 3, 2], spells: { sign: 2, field: 2, draw: 3, bolt: 1, burn: 2, hush: 1, mend: 1, equip: 1 } },
+    mix: [15], spells: { make: 3, sign: 3, draw: 3, field: 2, burn: 2, bolt: 1, hush: 1, mend: 1, equip: 1 } },
   Puppet: { way: 'Strings', name: 'Pulled Strings', text: 'Once a turn, a puppet pulls a string instead of attacking: a face-up rival monster strikes the strongest other one on its side or, alone there, its own player.',
     win: 'Let them fight each other.', weak: 'Face-down monsters. They hang on no string.',
     sign: { name: 'The Show Goes On', text: 'A face-up rival monster strikes the strongest other one on its side or, alone there, its own player. If set, you may open it when a rival monster attacks.' },
@@ -228,6 +229,7 @@ const OFFER = {
 // first(x): who is taken first, the lowest before all others (without it: whoever has attacked, then the weakest); stay: nobody leaves the table for it, so the ace needs a place of its own.
 Object.assign(OFFER, {
   Garden: () => ({ seats: [(c, m) => !m || !!m.leaf] }), // it stood there already when the turn began
+  Norse: (d, p) => ({ seats: d.side[p].life <= STYLES.Norse.n ? [any] : [any, any] }),
   Myth: () => ({ seats: [any, any].map(() => (c, m) => !m?.column), first: (d, x) => -d.info(x).defense, stay: true }),
 });
 // What the offering does where it is not simply given away.
@@ -283,7 +285,6 @@ const LIFT = {
   Racer: (d, p, z) => d.n(p) * d.gear(d.side[p].field[z]),
   Arcade: (d, p, z) => d.n(p) * ((d.side[p].field[z]?.lv ?? 1) - 1),
   Egypt: (d, p) => d.n(p) * d.side[1 - p].tomb.filter(Boolean).length,
-  Norse: (d, p) => Math.min(STYLES.Norse.most, d.n(p) * Math.floor(Math.max(0, RULES.life - d.side[p].life) / 1000)),
 };
 
 export class Duel {
@@ -1173,7 +1174,7 @@ function powers(d, s) {
     const f = EFFECTS[m.slug], l = d.marks(m), A = d.strike(p, m), others = f.cost === 'give' ? s.own.filter((x) => d.gives(z).includes(x.z)) : [], give = others[0]; let at;
     // What the monster would do instead: strike freely, or beat something.
     const blow = !d.canAttack(z) ? 0 : d.direct(z) ? A / 900 : Math.max(0, ...foe.field.filter((x) => x && plain(x) && d.power(1 - p, x) < A).map((x) => 0.4 + dear(d, 1 - p, x)));
-    const cost = { card: me.hand.length > 3 ? 0.7 : me.hand.length > 1 ? 1.1 : 1.5, life: me.life - f.pay < 1500 ? 9 : f.pay / (me.life > 5000 ? 1500 : 1000) - (d.is(p, 'Norse') ? 0.2 * s.own.length * Math.floor(f.pay / 700) : 0), give: give ? dear(d, p, give.m) : 9, rest: blow, part: 0.8 }[f.cost];
+    const cost = { card: me.hand.length > 3 ? 0.7 : me.hand.length > 1 ? 1.1 : 1.5, life: me.life - f.pay < 1500 ? 9 : f.pay / (me.life > 5000 ? 1500 : 1000), give: give ? dear(d, p, give.m) : 9, rest: blow, part: 0.8 }[f.cost];
     const gain = {
       kill: () => { if (foe.shield) return 0; at = s.target(l); const x = foe.field[at], v = dear(d, 1 - p, x); return d.power(1 - p, x) < s.strike ? 0.6 * v : v + 0.3; }, return: () => { at = s.target(l); const x = foe.field[at], v = dear(d, 1 - p, x); return plain(x) && d.power(1 - p, x) < s.strike ? 0.5 * v : 0.9 * v; },
       tire: () => { at = s.target(l); const x = foe.field[at]; return d.atk(1 - p, x) >= s.best ? 0.5 * dear(d, 1 - p, x) : 0.4; }, row: () => { at = s.rear(l); return s.behind(at); }, veil: () => { at = s.blind(l); return at === null ? 0 : 0.4 + dear(d, 1 - p, foe.field[at]); },

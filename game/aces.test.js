@@ -10,6 +10,7 @@ const PAY = {
   Tech: { on: ['coilopter'], mon: { parts: [{ slug: 'lodegar', id: 890 }] }, hand: ['medusync'], keep: true, fuel: 3 },
   // The rituals. stay: who pays stays on the table; sorts: the deck itself has a word on who pays first.
   Myth: { on: ['amphorax', 'trileon'], more: 'strixaspis', stay: true, sorts: true },
+  Norse: { on: ['vargrim', 'hrafnor'], more: 'verdorm' },
   Garden: { on: ['girasolde'], more: 'amanitor', mon: { leaf: 1 } },
 };
 const DECKS = Object.keys(STYLES).filter((n) => STYLES[n].ace && n !== 'Pixel' ), name = (n) => (n === 'Arcade' ? 'Pixel' : n), deck = (n) => buildDeck(soon.filter((c) => c.deck === name(n)), n);
@@ -97,3 +98,7 @@ test('Garden: a plant blooms when its owner\u2019s next turn begins, open or set
   const m = d.me.field[0], n = EFFECTS.sylvagrand.n, was = d.atk(0, m); assert.equal(m.slug, 'sylvagrand'); for (const k of [1, 2]) { d.finish(); assert.equal(d.atk(0, m), was + (k - 1) * n); d.finish(); assert.equal(d.atk(0, m), was + k * n); } assert.equal(m.leaf, undefined);
 });
 test('Crimson Harvest: the strongest fallen plant grows back in defence, already in bloom', () => { const d = set('Garden'), c = spell('sign'); d.me.field = Array(5).fill(null); d.me.hand = [c, d.card]; assert.equal(d.canPlay(c), false); d.me.grave = ['girasolde', 'sylvagrand', 'nepelikar'].map(hand); d.do({ a: 'play', id: c.id }); const z = d.me.field.findIndex(Boolean); assert.deepEqual([d.me.field[z].slug, d.me.field[z].pos], ['nepelikar', 'def']); go(d); assert.equal(stands(d), z); });
+test('Norse: two beasts wake the ship, with 4000 life or less one is enough; its owner pays life for each blow of its power', () => {
+  const d = set('Norse', { less: 1 }), { n } = STYLES.Norse; assert.equal(d.calls()[0].missing.length, 1); d.me.life = n + 100; assert.equal(d.calls()[0].ok, false); d.me.life = n; assert.deepEqual(d.calls()[0].of, [{ z: 0 }]); go(d); const z = stands(d); assert.equal(z, 0);
+  d.foe.field[1] = mon('patty'); assert.equal(d.atk(0, d.me.field[z]), 3000, 'lost life makes nobody stronger'); d.do({ a: 'power', z, at: 1 }); assert.equal(d.foe.field[1], null); assert.equal(d.me.life, n - EFFECTS.drakhavn.pay); assert.equal(d.canStart(z), false); const e = set('Norse'); e.me.life = n; assert.equal(e.calls()[0].of.length, 1, 'never more than it costs'); refused(e, () => go(e, { tributes: [0, 1] }));
+});

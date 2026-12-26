@@ -151,9 +151,9 @@ The flock flies south, and one condor breaks the storm for all.
 
 The beasts of the world tree. When winter comes, they fight for it to the last.
 
-- **Play:** For every 1000 life you have lost, all your beasts hit harder.
-- **Motion:** Breath in the cold, runes light up in the fur with every wound.
-- **Units:** Skvaldur · Skaldvegg · Hrafnor · Vargrim > Verdorm > Drakhavn
+- **Play:** *Wake*: two beasts wake the dragon ship Drakhavn. With 4000 life or less, one is enough.
+- **Motion:** The beasts become breath in the cold, and the ship breaks out of the ground. For each 1000 life lost a rune stone lights up beside the horn; with the fourth the price falls.
+- **Units:** Skvaldur · Skaldvegg · Hrafnor · Vargrim · Verdorm > Drakhavn
 
 ## Hero
 

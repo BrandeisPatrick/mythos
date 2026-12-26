@@ -359,10 +359,6 @@ test('Egypt: the scale takes the strongest open one of each side, and life from 
   ({ d, c, play } = sign('Egypt')); d.foe.field[2] = mon('boss'); d.me.life = n; assert.equal(d.canPlay(c), false, 'nobody dies of the price'); d.me.life = n + 100; play(); assert.equal(d.foe.field[2], null); assert.equal(d.me.life, 100);
   ({ d, play } = sign('Egypt')); d.me.field[2] = mon('small'); d.foe.life = n; play(); assert.equal(d.winner, 0);
 });
-test('Norse: stronger for every 1000 life lost, up to a limit, and never for life won', () => {
-  const d = styled('Norse'), { n, most } = STYLES.Norse, plus = (life) => { d.me.life = life; return d.atk(0, d.me.field[0]) - 1800; }; d.me.field[0] = mon('small'); d.foe.field[0] = mon('small');
-  assert.deepEqual([9000, 8000, 7001, 7000, 4500].map(plus), [0, 0, 0, n, 3 * n]); assert.equal(plus(1), Math.min(most, 7 * n)); assert.ok(STYLES.Norse.text.includes(String(pt(most)))); d.foe.life = 1; assert.equal(d.atk(1, d.foe.field[0]), 1800);
-});
 test('Norse: the winter takes everybody, on both sides', () => {
   const { d, c, play } = sign('Norse'); assert.equal(d.canPlay(c), false); d.me.field[0] = mon('small'); d.foe.field[1] = mon('boss'); d.foe.field[3] = mon('wall', { hidden: true, pos: 'def' }); const ev = play(); assert.deepEqual(ev.slice(1).map((e) => [e.p, e.z, e.why]), [[1, 1, 'spell'], [1, 3, 'spell'], [0, 0, 'spell']]); assert.ok(d.side.every((s) => s.field.every((m) => !m) && s.grave.some((x) => x.type === 'monster')));
 });
