@@ -23,9 +23,6 @@ Done with the next build of these decks, as it needs new files: smoke of the Tro
 
 ## New attack clips
 
-### Tech
-- **coilopter** (Hangs before the enemy like a boxer and fires needles into the floor.) Runner that passes by, H31, end 72. 0-10 nose down, rotors spin up. 10-22 swoops in a side curve. 22-36 passes 2.5 m before the enemy, side-on, both guns turned on him; six teal tracers from the muzzles to his chest, two at 25, 28 and H31. 36-48 pulls up steeply, bank 60 degrees. 48-72 comes home nose first.
-
 ### Fish
 - **gobrilith** (A goblin shark that looks at the sky and bites like carcharion; its own famous jaw is never used.) Runner that stops 1.6 m farther back, H26, end 64. 0-10 head low and level. 10-20 glides in slowly. 20-23 stops dead. 23-26 the jaws shoot out of the face 1.3 m, 1.6 times their size, on a pink arm with white teeth, at chest height. H26 shut. 26-34 they pull him .6 m towards it. 34-44 they slide back in and it shakes its head. 44-64 home.
 
@@ -44,13 +41,6 @@ Done with the next build of these decks, as it needs new files: smoke of the Tro
 - **carcharion** One short circle or a beat of the tail before the bite; the mouth turned half to the eye; bigger shake of the head.
 - **rhincora** The beam comes from the open mouth (raise the head); a stream of stars instead of a white laser; the body follows after it.
 - **megalorn** Turned so that the open whirlpool faces the eye at 0.6 to 0.75 s; stops with its teeth at the guard ring.
-
-### Tech
-- **medusync** Its rings travel with the ray and are gone by H+6; the arms jerk back at the shot.
-- **solenake** The coil stays on the ground, the neck stretches 1.2 m more, light runs up the coil into the bite.
-- **lodegar** Blade low into the enemy; discs smaller and only where it cuts.
-- **fluxara** The tail hangs and whips, the front lifts; waves 2.5 times as wide and stronger, starting between the lobes and gone by H+6.
-- **polarion** The swords stop on the target; the body throws itself forward (hips -.45) and recoils; he calls them back with open arms.
 
 ### Topology
 - **torulon** Its rolling is seen: marks on the ring, a spark that turns with it, fewer degrees a second.

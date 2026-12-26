@@ -1,7 +1,7 @@
 // How a monster fights and arrives, where its own clip does not say it. Measured with tools/aim.mjs.
 // Every shooter's clip sends out its own shot and lands it about six metres of the model ahead, 1.4 high. The world stretches it to where the enemy really stands.
-const FROM = { frostvane: 3, cindermaw: 3.2, blottle: 1.8, rhincora: 3, stylodrax: 2.7, girasolde: 2.1, campanorex: 1.3, tesserax: 1.9, draxelor: 2.8, skirrow: 5.4, salvard: 1.3, bastigon: 3.3, corvantis: 1.7, vigilette: 2.3, dawnkeel: 2.3, hangarde: 2.6, khepharon: 2.1, verdorm: 3.4, umbrelace: 2, clepsamir: 1.4, polarion: 1.3, medusync: 1.6, fluxara: 1.8, drakhavn: 3, mantepher: 1.7 }; // the muzzle or the mouth: up to there nothing is stretched
-const END = { skirrow: 9.5, salvard: 10, vexillor: 7.4, arcwright: 7, bastigon: 7, corvantis: 7, hangarde: 6.9, dawnkeel: 6.9, polarion: 7, stylodrax: 6.8, khepharon: 5.8 }; // where it lands, if not at 6.1
+const FROM = { frostvane: 3, cindermaw: 3.2, blottle: 1.8, rhincora: 3, stylodrax: 2.7, girasolde: 2.1, campanorex: 1.3, tesserax: 1.9, draxelor: 2.8, skirrow: 5.4, salvard: 1.3, bastigon: 3.3, corvantis: 1.7, vigilette: 2.3, dawnkeel: 2.3, hangarde: 2.6, khepharon: 2.1, verdorm: 3.4, umbrelace: 2, clepsamir: 1.4, polarion: 1.3, medusync: 1.6, coilopter: 4.9, fluxara: 1.8, drakhavn: 3, mantepher: 1.7 }; // the muzzle or the mouth: up to there nothing is stretched
+const END = { coilopter: 8.8, skirrow: 9.5, salvard: 10, vexillor: 7.4, arcwright: 7, bastigon: 7, corvantis: 7, hangarde: 6.9, dawnkeel: 6.9, polarion: 7, stylodrax: 6.8, khepharon: 5.8 }; // where it lands, if not at 6.1
 const HIGH = { arcwright: 3.6, corvantis: 1.5, khepharon: 2.7 }; // rays that end higher than the rest
 export const shot = (slug) => ({ from: FROM[slug] ?? 0.9, end: END[slug] ?? 6.1, high: (name) => (HIGH[slug] && /^fx_b/.test(name) ? HIGH[slug] : 1.4) });
 const LATE = { kondorath: 0.14, pavorion: 0.09 }; // their gusts, feathers and bombs need this much longer than the clip says
@@ -23,7 +23,10 @@ const LEAVES = {
   arcanthe: 1.07,
   mantepher: 1.07,
   rhincora: 1.3,
-  fluxara: 1.03,
+  fluxara: 0.83,
+  medusync: 0.8,
+  coilopter: 0.73,
+  polarion: 0.9,
   kickstar: 1.25,
   stylodrax: 0.73,
   girasolde: 0.83,
