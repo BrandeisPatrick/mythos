@@ -152,7 +152,7 @@ def shoot(name, p, h, w, lean):
     """A young shoot, full of light: gold at the foot, bright green, nearly white at the point."""
     b = fxbone(m, name, p); p = A_(*p); o = A_(*lean, 0)
     for x, k_, t_ in ((0, 1, 1), (.55, .62, .8), (-.55, .55, .8)):
-        s = A_(x * w * 1.2, 0, 0); g = tube([p - UP * .1 + s * .2, p + UP * h * k_ * .32 + s + o * .1, p + UP * h * k_ * .7 + s * 1.5 + o * .45, p + UP * h * k_ + s * 2.1 + o], [w * .22 * t_, w * .52 * t_, w * .34 * t_, .004], 6, 2, sharp=181)
+        s = A_(x * w * 1.2, 0, 0); g = spindle([p - UP * .1 + s * .2, p + UP * h * k_ * .32 + s + o * .1, p + UP * h * k_ * .7 + s * 1.5 + o * .45, p + UP * h * k_ + s * 2.1 + o], [w * .22 * t_, w * .52 * t_, w * .34 * t_, .004], 5)
         m.add(fxcol(g, (g.v[:, 2] - p[2]) / (h * k_), ('#e8a21e', '#8fd42a', '#c8ff5a', '#fbffd0'), 1.), b)
     return b
 

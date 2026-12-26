@@ -94,9 +94,10 @@ up_ = lambda K, n, p, f0, f1, s, z=0: stand_up(K, n, p, f0, f1, s)
 # attack: it rears with its claws high, slams them down, and the floor tears open as far as the enemy, where the rock breaks out under him
 ATT, HIT = 78, 38
 OB = ('#241420', '#3a2230', '#5a3844')
-VE = [f'fx_v{i}' for i in range(3)]
-for n, P in zip(VE, ([(.10, -1.75, .03), (-.22, -2.25, .03), (.16, -2.75, .03), (-.10, -3.35, .03)], [(-.10, -3.15, .035), (.24, -3.65, .035), (-.20, -4.20, .035), (.08, -4.85, .035)], [(.08, -4.65, .04), (-.24, -5.15, .04), (.18, -5.65, .04), (0, -6.35, .04)])):
-    fx_vein(m, n, P, ('#ffc24a', '#ff7a1e', '#a81c0e'), .20)
+VE = [f'fx_v{i}' for i in range(5)]                                                         # pieces that lie half over one another: the game moves them apart when the enemy stands farther away, and the crack stays closed
+ZIG = np.array([(.10, -1.75, .03), (-.20, -2.30, .03), (.16, -2.90, .03), (-.14, -3.50, .03), (.20, -4.10, .03), (-.18, -4.70, .03), (.14, -5.30, .03), (0, -6.10, .03)])
+for i, n in enumerate(VE):
+    fx_vein(m, n, ZIG[i:i + 4 if i == 4 else i + 3] + A(0, 0, .004 * i), ('#ffc24a', '#ff7a1e', '#a81c0e'), .20)
 SL = [f'fx_b{i}' for i in range(7)]
 for i, n in enumerate(SL):
     fx_slab(m, n, FC, OB, 1.25, .95, .26, i)
@@ -112,7 +113,7 @@ K = merge({0: {}, 7: {'hips': dict(loc=(0, .06, -.24), rot=(3, 0, 0)), 'chest': 
 paw = lambda x, d: {6 + d: (0, 0, 0), 19 + d: (x, -.42, 2.05, -38), 26: (x, -.56, 2.30, -46), 29: (x, -.86, 1.30, -26), 32: (x * .5, -.62, 0, 0), 56 + d: (x * .5, -.62, 0, 0), 60 + d: (0, -.30, .22, 10), 65 + d: (0, 0, 0)}
 W0 = lambda s: (s, s, s)
 for i, n in enumerate(VE):                                                                    # the crack runs: each piece is drawn open where the last one ends
-    f = 32 + 2 * i; show(K, n, (f, (.5, .04, 1)), (f + 2, 1), (52 + 2 * i, 1), (62 + 2 * i, (.12, 1, 1)))
+    f = 32 + i; show(K, n, (f, (.5, .04, 1)), (f + 2, 1), (52 + i, 1), (63 + i, (.12, 1, 1)))
 SIDE = [(-.62, -2.15, .52, 20), (.60, -2.75, .62, -16), (-.60, -3.35, .66, 14), (.66, -3.95, .74, -22), (-.66, -4.45, .82, 18), (.64, -5.0, .86, -12), (-.62, -5.45, .92, 26)]
 for i, (n, (x, y, s, z)) in enumerate(zip(SL, SIDE)):                                         # plates of the floor tilt up on either side of it
     f = 32 + i; q = 1 if x > 0 else -1; T = lambda t, d=0.: (off((x, y, -.06 - d)), (-10, q * t, z + 90 * q))

@@ -12,7 +12,7 @@ node tools/sheet.mjs <slug> turn yaws=0,30 zoom=3 at=0,-.3,1.7 cols=2 cell=800  
 node tools/sheet.mjs <slug> attack frames=14,16,18,20 yaw=20 out=build/sheets/x.png
 ```
 
-Only a new attack (or another clip), the monster itself stays as it is: `--draft --out=build/new`, then `node tools/graft.mjs <slug>`, `node tools/measure.mjs <slug>`, `tools/pack.py <slug>`.
+Only a new attack (or another clip), the monster itself stays as it is: `--draft --out=build/new`, then `node tools/graft.mjs <slug>`, `node tools/slim.mjs <slug>`, `node tools/measure.mjs <slug>`, `tools/pack.py <slug>`.
 
 To set up a machine: `python3.13 -m venv /opt/blender-venv && /opt/blender-venv/bin/pip install bpy==5.3.1 numpy pillow`
 and `npm install`. `blender/monsters/_example.py` is a whole small monster; read it and `forge.py` first.

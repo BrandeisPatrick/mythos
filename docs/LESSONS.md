@@ -41,6 +41,11 @@ Each line: what goes wrong → what to do.
 - **Small enemy:** thrown too far, it left the picture → 0.9 to 1.7 m by the strength of the blow (`hurl`), and on the floor before it turns to ash; whoever is held in a ring is squeezed, not thrown.
 - **Huge enemy:** a ring of fixed size cuts through him → whoever winds round fits his girth and ignores the shield (`grabs`, `m.hug`).
 - **Without an enemy:** a blow into air has no weight → the rival's crest rises where it lands, half turned to the eye, and breaks into pieces that carry its picture; when his row is empty it stands in front, not at the far edge. One wave runs on to him. Grabs must look right closing on nothing.
+- From behind and above nobody sees into a mouth or the teeth → rear up, so that it looks at the sky, or open both jaws wide enough to show from the side, and shut them one or two frames after the blow.
+- The game nearly stops the clip just before the strike or the shot (`shown`), and whoever is in the air then hangs there → gather on the ground, leap late.
+- Eight tips joined by straight edges are a cube, not a star → draw it in between two tips.
+- A draft without pictures looks white in the films → graft it into the finished model first and film that.
+- `tools/graft.mjs` does not carry over `range` and `reach` → a shooter that becomes a runner needs them in its `.json` by hand too, and its rows in `LATE`, `LEAVES` and `wave` go.
 
 ## Attacks: what the big review found
 All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 needed a change, 40 a new clip. The work list is `docs/ATTACKS.md`.
@@ -52,6 +57,9 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - The beaten one always fell the same and never landed → from above he goes down, from below up, from the side sideways (`FORCE` in `acts.js`), and he touches the ground before he goes.
 - A clip of falling that begins in the waiting pose makes the beaten one stand up first → start it past its first seventh and bring it to the floor when he lands. A long body tipped backwards stands on its tail → it rolls on its side.
 - A shield that holds looked dead → it swells and rings, its owner gives way by the strength of the blow, the attacker rebounds. A flash does not help: a thin rim in the attacker's colour does.
+- The one who holds gave way in the same moment as he was touched, so every blow at a shield seemed to miss → he gives way 0.06 s later, the attacker rebounds after 0.12 s.
+- Who stops at his foremost point only pokes: arms never close, a chariot stands on its victim and hides him → `INTO` and `THROUGH` in `acts.js`; the victim of one who drives through is flung to the side of the eye.
+- Flames, mist and gusts that the game adds stayed behind in the air as drops, balls and hoops → small, on hands, weapon and tail, gone in 0.3 s, and none of it while the clip has a wind of its own.
 - The short stop came before the touch → 0.05 s after it, and only the bodies: what flies flies on.
 - What the clip carries leaves its shadow, its stone or its light behind → everything follows the body. The place of a bone is only known after `updateWorldMatrix`: read too early, it put the shadow metres away.
 - Rings and lights are torn when the way to the target is stretched → stretch only long thin rays, move everything else.
@@ -78,6 +86,9 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - Fast long parts (tails, sleeves) arrive after the blow, because springs hold them back → start them six frames before the body; judge the tips, not the roots.
 - A flame that flies with its tip in front goes backwards → the round hot end leads.
 - `tools/graft.mjs` does not see effects that glow or are made of bone: their mesh is then left as it was, and a removed effect stays in the picture → a full build for those.
+- Whoever swallows, bites or closes round somebody touches him with open doors at H and closes in the three frames after it: the runner stops with his foremost point at the enemy, so what is already shut at H closes in front of him (iron maiden). Its row in `FORCE` is then `hold`.
+- Strings and rays that hang on the body end short of the enemy, only bones `fx_*` are drawn out to him → wind the body's own strings up and send copies on `fx_*`, held to the finger tips frame by frame (`cast()` in `blender/monsters/maestrigon.py`).
+- What hangs on strings swings like a pendulum: drawn back its head leans forward, swung out its head stays behind.
 - An effect that grows out of a point looks conjured → let it stand ready under the floor and rise (`cage()`), or lie flat and fold up.
 - Whoever holds something long can only slam it if his hands slide to its end → place the thing by the hands, never by its foot (`heave()` in `blender/monsters/catafalco.py`).
 - The enemy's place and the monster do the same thing in the same picture (book and pages clap shut, umbrella and rain fly up) → cause and blow are one, even six metres apart.
@@ -89,8 +100,10 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - A thrust at the height of one's own hip goes over the head of a small enemy, as great ones are drawn larger → aim the point down to 1 m.
 
 - An effect that ends squashed or at a small size creeps home to its bone, seen, until the clip ends → a key with scale 0 on the frame after its last one (`gone()` in `blender/decks/garden.py`).
-- Something wide lying at the enemy is torn when the way is stretched → pieces under 1.6 m, or a long thin one made of three, each drawn open where the last one ends.
+- The way to the enemy differs with every fight, and the game only moves wide effects apart, it stretches none but thin rays → build a stream, a jet or a crack from pieces that lie half over one another, and let `FROM` in `game/acts.js` begin in the middle of the first.
 - A tail or neck curled in the waiting pose stays curled in the blow and looks stuck → take the curl of the stance out in the attack.
+- The attacker rolls, slams or pulls, and the beaten one falls as always → he must share the movement: a way to fall of his own in `FORCE` (`roll`, `pull`, `game/acts.js`), made in `hurl()`; check it with a giant as prey too.
+- Snapshots cut out round the fighters clip what stands high → judge what leaves the picture only on the whole one, not on `_near`.
 
 ## Fusion
 - The zone stood empty for a moment → the old figures dissolve 0.14 s later than the new one appears (`fades` in `game/story.js`).
@@ -149,7 +162,14 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - A pillar from the sky hung over the floor, because the world lifts what lands to the height of the enemy → it reaches four metres of the model through the floor and out of the picture above.
 - Thin flat rings cannot be seen from the player's seat → rings that load a gun or a coil are thick bands (`fx_coil`, `fx_climb`), and they light one after another towards the muzzle.
 - A thick ray is moved instead of stretched and hangs free before the ship → at most a fifth as thick as long; on a pale floor deep blue outside, white only in the core; whoever is as long as the gap backs away before he fires.
+- Swords that hang on a wing cannot be carried to the enemy, and on `fx_*` they would vanish with a broken shield → the real ones leave the wing for a blink and sleep, simple twins on bones `fx_*` fly in their place and hand over again at the wing.
+- Whoever passes the enemy at a distance is a shooter, not a runner: the game sets the foremost point of a runner on the enemy, and his guns would touch him → `range='ranged'`, the way forward in the clip, `FROM` beyond the muzzle.
+- A bite that a collar or a body hides cannot be animated clearer → strike with what the player does see (the candle, not the jaw). Look from the seat first, then choose the move.
+- A straight line of light behind a wing looks like a plank → no line; let the body itself turn through the enemy.
+- Shots sized for the monster vanish on the board → film them at real size; often twice the size, set in the keys, is right.
 - A star of light at a muzzle floats off it when the way is stretched → none; the ray begins a little inside the muzzle.
+- After a new clip the effects of the old one stay in the file, unseen but counted: up to 2,400 triangles → `tools/slim.mjs <slug>` takes out what no clip shows; the look stays the same.
+- Round effects eat triangles through caps and extra rings → whatever flies past or is small gets 5 to 8 sides and only the rings that carry its shape (`spindle()` in `blender/decks/garden.py`): a third of the triangles, no difference in the films.
 - A full build for a new attack risks changing body, pictures and paint → `tools/graft.mjs` puts the clip and its effects from a draft (5 to 20 s) into the finished model; everything else stays byte for byte.
 - Never film or test a folder that is being edited → use a separate worktree.
 - Snapshots miss a 1.3 s clip → `world.stop()`, then `go()` and `draw()`.

@@ -1,14 +1,14 @@
 // How a monster fights and arrives, where its own clip does not say it. Measured with tools/aim.mjs.
 // Every shooter's clip sends out its own shot and lands it about six metres of the model ahead, 1.4 high. The world stretches it to where the enemy really stands.
-const FROM = { frostvane: 3, cindermaw: 3.2, blottle: 1.8, rhincora: 3, stylodrax: 2.7, girasolde: 2.1, campanorex: 1.3, tesserax: 1.9, draxelor: 2.8, skirrow: 5.4, salvard: 1.3, bastigon: 3.3, corvantis: 1.7, vigilette: 2.3, dawnkeel: 2.3, hangarde: 2.6, khepharon: 2.1, verdorm: 3.4, umbrelace: 2, clepsamir: 1.4, polarion: 1.3, medusync: 1.6, fluxara: 1.8, drakhavn: 3, mantepher: 1.7, endurion: 1.6 }; // the muzzle or the mouth: up to there nothing is stretched
-const END = { skirrow: 9.5, salvard: 10, vexillor: 7.4, arcwright: 7, bastigon: 7, corvantis: 7, hangarde: 6.9, dawnkeel: 6.9, polarion: 7, stylodrax: 6.8, khepharon: 5.8 }; // where it lands, if not at 6.1
+const FROM = { frostvane: 3.7, nepelikar: 1.7, cindermaw: 2.4, blottle: 1.8, rhincora: 3, stylodrax: 2.7, girasolde: 2.1, campanorex: 1.3, tesserax: 1.9, draxelor: 2.8, skirrow: 5.4, salvard: 1.3, bastigon: 3.3, corvantis: 1.7, vigilette: 2.3, dawnkeel: 2.3, hangarde: 2.6, khepharon: 2.1, verdorm: 3.4, umbrelace: 2, clepsamir: 1.4, polarion: 1.3, medusync: 1.6, fluxara: 1.8, drakhavn: 3, mantepher: 1.7, endurion: 1.7, coilopter: 4.9 }; // the muzzle or the mouth: up to there nothing is stretched
+const END = { skirrow: 9.5, salvard: 10, vexillor: 7.4, arcwright: 7, bastigon: 7, corvantis: 7, hangarde: 6.9, dawnkeel: 6.9, polarion: 7, stylodrax: 6.8, khepharon: 5.8, coilopter: 8.8 }; // where it lands, if not at 6.1
 const HIGH = { arcwright: 3.6, corvantis: 1.5, khepharon: 2.7 }; // rays that end higher than the rest
 export const shot = (slug) => ({ from: FROM[slug] ?? 0.9, end: END[slug] ?? 6.1, high: (name) => (HIGH[slug] && /^fx_b/.test(name) ? HIGH[slug] : 1.4) });
-const LATE = { kondorath: 0.14, pavorion: 0.09 }; // their gusts, feathers and bombs need this much longer than the clip says
+const LATE = {}; // their gusts, feathers and bombs need this much longer than the clip says
 export const blow = (card) => { const c = card.clips.attack, l = LATE[card.slug]; return l ? { ...c, hit: c.hit + l } : c; };
 export const hovers = (card) => /Racer|Starship|Fish|Topology/.test(card.deck); // they rush in level, they do not hop
 // How high the game lifts a runner on his way (metres). Whoever strides, rolls, slides, coils or leaps in his own clip stays level.
-const LEVEL = new Set(['quickstep', 'skaldvegg', 'vargrim', 'heliantheon', 'amphorax', 'krullor', 'selkarth', 'catafalco', 'gobrilith', 'matronyx']);
+const LEVEL = new Set(['quickstep', 'skaldvegg', 'vargrim', 'heliantheon', 'amphorax', 'krullor', 'selkarth', 'catafalco', 'gobrilith', 'matronyx', 'patty', 'cheeseburger']);
 export const leap = (card) => (hovers(card) || /Dino|Tech/.test(card.deck) || LEVEL.has(card.slug) || (card.look?.high ?? 0) > 1.4 * (card.look?.tall ?? 9) ? 0 : 0.35);
 // Who winds himself round the enemy instead of running into him, and how wide his ring is at the blow (metres of the model, blender/decks/knots.py). He goes right round, no shield keeps him off.
 export const grabs = (card) => ({ catenyx: 0.96, trefyrn: 1.12, pentavyrn: 1.35, nodurath: 1.55 })[card.slug] ?? 0;
@@ -22,18 +22,18 @@ const LEAVES = {
   folianix: 1.1,
   arcanthe: 1.07,
   mantepher: 1.07,
-  rhincora: 1.3,
-  fluxara: 1.03,
+  rhincora: 1.07,
+  fluxara: 0.83,
   kickstar: 1.25,
   stylodrax: 0.73,
   girasolde: 0.83,
   sylvagrand: 1,
   verdantis: 0.97,
   kohakura: 1.03,
-  pavorion: 1.28,
+  pavorion: 1.05,
   papyrath: 1.23,
   skvaldur: 0.77,
-  umbrelace: 1,
+  umbrelace: 0.97,
   cinderin: 1.17,
   endurion: 1.07,
   drakhavn: 1.13,
@@ -55,14 +55,29 @@ const LEAVES = {
   corvantis: 0.87,
   bombarque: 0.97,
   vigilette: 0.73,
+  coilopter: 0.73,
+  polarion: 0.9,
+  medusync: 0.8,
 };
 export const leaves = (card) => LEAVES[card.slug] ?? 0;
-// How a blow falls, and so how the beaten one goes down: down (pressed to the floor), up (thrown up), side (swept aside), hold (held, then let go). Everybody else pushes.
+// Whoever closes round his enemy, or goes right through him, comes this much nearer than his foremost point would (metres of the model). Only against one who falls and against the crest: a shield keeps everybody out.
+const INTO = {
+  amphorax: 0.75,
+};
+export const into = (card) => INTO[card.slug] ?? 0;
+// Whoever does not stop at the one he strikes down but runs on through him, this far (metres of the model).
+const THROUGH = {
+  heliantheon: 4.4,
+};
+export const through = (card) => THROUGH[card.slug] ?? 0;
+// How a blow falls, and so how the beaten one goes down: down (pressed to the floor), up (thrown up), side (swept aside), hold (held, then let go), roll (turned over once in the jaws), pull (jerked towards the attacker). Everybody else pushes.
 const FORCE = {
-  down: 'malleor aurippos trileon amanitor catafalco crostaceus kurohane pinxel skyhook sarakappa meteorn clubossus burger ankylord strixaspis kondorath tesserax foliander salvard quartermane aurorin',
-  up: 'hardknock torteron tricerion skaldvegg',
-  side: 'glacendra serrath stegorin shizuren voxalier driftara akridos kartouche rondivane velocyne cheeseburger galerin',
-  hold: 'bun gelbit gobrilith carcharion megalorn snaptome markadder regnath slicerath obsequia vargrim amphorax matronyx selkarth',
+  down: 'malleor aurippos trileon amanitor catafalco crostaceus kurohane pinxel skyhook sarakappa meteorn clubossus burger ankylord strixaspis kondorath tesserax foliander salvard quartermane aurorin kernelith',
+  up: 'hardknock torteron tricerion skaldvegg umbrisse cindermaw',
+  side: 'heliantheon glacendra serrath stegorin shizuren voxalier driftara akridos kartouche rondivane velocyne cheeseburger galerin',
+  roll: 'gantodile',
+  pull: 'maestrigon',
+  hold: 'nepelikar snaptrix bun gelbit gobrilith carcharion megalorn snaptome markadder regnath slicerath obsequia vargrim amphorax matronyx selkarth',
 };
 const FORCES = Object.fromEntries(Object.entries(FORCE).flatMap(([k, l]) => l.split(' ').map((s) => [s, k])));
 export const force = (card) => FORCES[card.slug] ?? 'push';
@@ -72,12 +87,12 @@ export const leans = (card) => LEANS.has(card.slug);
 // Light of a clip that does the work of the body, or says the same thing twice: it stays away while its owner strikes.
 export const mutes = (card) => ({ Racer: /^fx_arc\d?$/, Norse: /^fx_ring/, Undead: /^fx_ring2$/, Starship: /^fx_ring2$/, Tech: /^fx_(ring|wave|pulse)2$/ })[card.deck];
 // How soon the blow falls after the tap, in seconds: the small ones strike quickly, the great ones take their time. A line that is drawn round somebody has to be followed with the eye.
-export const beat = (card) => ({ tetranyx: 0.95, trefyrn: 1, pentavyrn: 1.1, nodurath: 1.25 })[card.slug] ?? (card.range === 'melee' ? [0.68, 0.76, 0.88, 1] : [0.82, 0.82, 0.9, 1])[Math.min(3, Math.max(0, Math.ceil(card.level / 2) - 1))];
+export const beat = (card) => ({ tetranyx: 0.95, trefyrn: 1, pentavyrn: 1.1, nodurath: 1.25, nepelikar: 1.05 })[card.slug] ?? (card.range === 'melee' ? [0.68, 0.76, 0.88, 1] : [0.82, 0.82, 0.9, 1])[Math.min(3, Math.max(0, Math.ceil(card.level / 2) - 1))];
 // How much longer the card lies there, in seconds: until the end of a long body has left it.
 export const stays = (card) => ({ torulon: 0.45, catenyx: 0.5, trefyrn: 0.75, tetranyx: 0.85, pentavyrn: 0.95, nodurath: 1.35 })[card.slug] ?? 0;
 // How long it takes to become visible. Whoever comes from somewhere, or in pieces, has to be seen at once; the others take shape on their place.
 export const unveil = (card) => (/Dragon|Undead|Norse|Myth|Shadow/.test(card.deck) ? 0.6 : 0.28);
 // What it sends out can hardly be seen in the clip: a wave as well, from this high (in heights of the body).
-export const wave = (card) => ({ kondorath: { high: 0.5, wind: true } })[card.slug];
+export const wave = (card) => ({})[card.slug];
 // The clockwork animals are wound up before they wake: one turn of the key is enough to see.
 export const begins = (card) => ({ pendulux: 0.55, tickit: 0.55, clepsamir: 0.55, cuculore: 0.55 })[card.slug] ?? 0;
