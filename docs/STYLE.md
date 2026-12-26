@@ -59,6 +59,7 @@ A 3D duel of cards like the early ones, in a clean anime look: few smooth round 
 ## How we work
 - Research first, then several drafts side by side, then review agents who look at pictures from the real game, then the owner's choice.
 - Show, do not tell: real screenshots and moving pictures, before and after, few words.
+- Questions to the owner come as a page to tap: one question at a time, large pictures, never as text in the chat.
 - Every tested better version goes to the play link at once.
 - Everything original: names, texts, pictures, models.
 - What we learn goes into `docs/LESSONS.md` in the same commit.
@@ -66,6 +67,7 @@ A 3D duel of cards like the early ones, in a clean anime look: few smooth round 
 ## Diary
 | Date | The word | What it changed |
 |---|---|---|
+| 26 Dec 2026 | Ask me on a page, not in the chat | How we work: a page to tap |
 | 26 Dec 2026 | We also need a tutorial | Interface: played, not read; its places are ready on home, deck page, defeat and in the settings |
 | 26 Dec 2026 | All the art in the game can be improved; do it by reviewing ourselves | Interface: every picture is a moment in a real place |
 | 26 Dec 2026 | Mechanisms like fusion, xyz, ritual and synchro, each deck with its own design, but every deck revolves around them to bring its ace | Play: four ideas for the ace |
