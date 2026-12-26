@@ -1,8 +1,8 @@
 // How a monster fights and arrives, where its own clip does not say it. Measured with tools/aim.mjs.
 // Every shooter's clip sends out its own shot and lands it about six metres of the model ahead, 1.4 high. The world stretches it to where the enemy really stands.
-const FROM = { frostvane: 3, cindermaw: 3.2, blottle: 1.8, rhincora: 3, stylodrax: 2.7, girasolde: 2.1, campanorex: 1.3, tesserax: 1.9, draxelor: 2.8, skirrow: 3.1, salvard: 2.1, bastigon: 3.4, corvantis: 1.7, vigilette: 2.3, dawnkeel: 2.3, hangarde: 2.6, khepharon: 2.1, verdorm: 3.4, umbrelace: 2, clepsamir: 1.4, polarion: 1.3, medusync: 1.6, fluxara: 1.8, drakhavn: 3, mantepher: 1.7 }; // the muzzle or the mouth: up to there nothing is stretched
-const END = { skirrow: 7, salvard: 6.8, vexillor: 7.4, arcwright: 7, bastigon: 7, corvantis: 7, hangarde: 6.9, dawnkeel: 6.9, polarion: 7, stylodrax: 6.8, khepharon: 5.8 }; // where it lands, if not at 6.1
-const HIGH = { corvantis: 1.5, khepharon: 2.7 }; // rays that end higher than the rest
+const FROM = { frostvane: 3, cindermaw: 3.2, blottle: 1.8, rhincora: 3, stylodrax: 2.7, girasolde: 2.1, campanorex: 1.3, tesserax: 1.9, draxelor: 2.8, skirrow: 5.4, salvard: 1.3, bastigon: 3.3, corvantis: 1.7, vigilette: 2.3, dawnkeel: 2.3, hangarde: 2.6, khepharon: 2.1, verdorm: 3.4, umbrelace: 2, clepsamir: 1.4, polarion: 1.3, medusync: 1.6, fluxara: 1.8, drakhavn: 3, mantepher: 1.7 }; // the muzzle or the mouth: up to there nothing is stretched
+const END = { skirrow: 9.5, salvard: 10, vexillor: 7.4, arcwright: 7, bastigon: 7, corvantis: 7, hangarde: 6.9, dawnkeel: 6.9, polarion: 7, stylodrax: 6.8, khepharon: 5.8 }; // where it lands, if not at 6.1
+const HIGH = { arcwright: 3.6, corvantis: 1.5, khepharon: 2.7 }; // rays that end higher than the rest
 export const shot = (slug) => ({ from: FROM[slug] ?? 0.9, end: END[slug] ?? 6.1, high: (name) => (HIGH[slug] && /^fx_b/.test(name) ? HIGH[slug] : 1.4) });
 const LATE = { kondorath: 0.14, pavorion: 0.09 }; // their gusts, feathers and bombs need this much longer than the clip says
 export const blow = (card) => { const c = card.clips.attack, l = LATE[card.slug]; return l ? { ...c, hit: c.hit + l } : c; };
@@ -14,8 +14,9 @@ export const leap = (card) => (hovers(card) || /Dino|Tech/.test(card.deck) || LE
 export const grabs = (card) => ({ catenyx: 0.96, trefyrn: 1.12, pentavyrn: 1.35, nodurath: 1.55 })[card.slug] ?? 0;
 // When the first shot leaves, in seconds of the clip. The game shows it flying for about a quarter of a second, however little the clip gives it (motion.js). Whoever gets a new clip with a shot enters its moment here.
 const LEAVES = {
-  rimelda: 1.1,
-  frostvane: 1.1,
+  rimelda: 1.03,
+  frostvane: 0.97,
+  cindermaw: 1.07,
   quartowl: 0.8,
   blottle: 0.9,
   folianix: 1.1,
@@ -25,13 +26,18 @@ const LEAVES = {
   fluxara: 1.03,
   kickstar: 1.25,
   stylodrax: 0.73,
-  girasolde: 0.95,
+  girasolde: 0.83,
+  sylvagrand: 1,
+  verdantis: 0.97,
   kohakura: 1.03,
   pavorion: 1.28,
   papyrath: 1.23,
   skvaldur: 0.87,
   umbrelace: 0.97,
+  skvaldur: 0.77,
+  umbrelace: 1,
   cinderin: 1.23,
+  drakhavn: 1.13,
   origamune: 0.93,
   chochinra: 0.93,
   macarella: 1,
@@ -39,8 +45,14 @@ const LEAVES = {
   torteron: 1,
   tesserax: 0.93,
   draxelor: 0.83,
+  overtime: 1.6,
   hangarde: 0.8,
   dawnkeel: 1.07,
+  skirrow: 0.8,
+  salvard: 0.47,
+  vexillor: 0.73,
+  arcwright: 0.8,
+  bastigon: 1.03,
   corvantis: 0.87,
   bombarque: 0.97,
   vigilette: 0.73,
@@ -52,11 +64,15 @@ const FORCE = {
   up: 'hardknock tricerion skaldvegg',
   side: 'glacendra serrath stegorin shizuren voxalier driftara akridos kartouche rondivane velocyne cheeseburger',
   hold: 'gobrilith carcharion megalorn snaptome markadder regnath slicerath obsequia vargrim amphorax matronyx selkarth gantodile maestrigon',
+  down: 'malleor aurippos trileon amanitor catafalco crostaceus kurohane pinxel skyhook sarakappa meteorn clubossus burger ankylord strixaspis kondorath tesserax foliander salvard',
+  up: 'hardknock torteron tricerion skaldvegg',
+  side: 'glacendra serrath stegorin shizuren voxalier driftara akridos kartouche rondivane velocyne cheeseburger',
+  hold: 'bun gelbit gobrilith carcharion megalorn snaptome markadder regnath slicerath obsequia vargrim amphorax matronyx selkarth',
 };
 const FORCES = Object.fromEntries(Object.entries(FORCE).flatMap(([k, l]) => l.split(' ').map((s) => [s, k])));
 export const force = (card) => FORCES[card.slug] ?? 'push';
 // Shooters whose own clip throws the body into the shot: the game does not lean them as well.
-const LEANS = new Set(['tesserax', 'origamune']);
+const LEANS = new Set(['tesserax', 'origamune', 'macarella', 'cupalier', 'overtime']);
 export const leans = (card) => LEANS.has(card.slug);
 // Light of a clip that does the work of the body, or says the same thing twice: it stays away while its owner strikes.
 export const mutes = (card) => ({ Racer: /^fx_arc\d?$/, Norse: /^fx_ring/, Undead: /^fx_ring2$/, Starship: /^fx_ring2$/, Tech: /^fx_(ring|wave|pulse)2$/ })[card.deck];

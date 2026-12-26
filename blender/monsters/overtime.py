@@ -163,7 +163,7 @@ def trophy(path=None, spin=3.75, more=None):
 
 HP = A(0, -6.4, 1.35)
 m.comet(r=.34, L=3.6)
-m.ring('fx_hit', HP, 1.35); m.flash('fx_flash', HP, 1.9); m.flash('fx_kick', A(-.10, -.70, .52) * K, 1.1)
+m.flash('fx_flash', HP, 1.9)
 m.ring('fx_ward', (0, -1.30, 1.55), 1.45, .24, al=.6); m.flash('fx_shield', (0, -1.28, 1.55), 1.3)
 for i in range(7):                                                             # the seven others: he calls, and seven stars stand behind him
     a = math.radians(18 + 24 * i)
@@ -195,27 +195,44 @@ m.stance(READY)
 L = 96                                                                        # calm: he breathes, looks along his team, weighs the cup
 m.play('idle', L, {0: READY, 24: ready(.03, .0, -3, 9, mv(CUP, 0, 0, .035)), 48: ready(.06, .06, 3, 3, mv(CUP, .02, 0, -.02), head=(0, 0, 14)), 72: ready(.05, .04, 1, 5, mv(CUP, .01, -.02, .03), head=(-3, 0, -12)), L: READY}, None, trophy(), loop=True)
 
-# he calls: the cup up, seven stars; then the star falls to his foot, and the strike of the last minute
-K0, H, L = 46, 57, 124
-side_ = ((-.60, -.02, 1.50), (0, -.15, 1), (.8, -.5, 0), (-.7, .7, -.4))
+# the throw of the last minute: he lifts the cup, the seven stars run into it, two turns with a straight arm, ever faster, and the star flies out of the cup
+K0, H, L = 48, 57, 124
 out = lambda x=.62, y=-.05, z=1.40: ((x, y, z), (0, -1, .1), (0, .1, -1), (.2, 1, -.3))
-CALL = fig(.02, (-.02, .02), 0, -5, -2, -6, 4, (-8, 0, 0), (.25, -.20, 18), (-.21, .12, -18), ((.50, -.34, 1.10), (0, -.7, .7), (-.2, -.7, -.7), (.8, .6, -.4)), LIFT)
-AIM = fig(.05, (.0, .02), 0, 3, 0, -10, -10, (0, 0, 0), (.25, -.20, 18), (-.21, .12, -18), ((.22, -.76, 1.74), (-.9, 0, .4), (.1, .2, -1), (.8, .1, -.7)), LIFT)
-BACK = fig(.12, (.04, .52), 0, 8, 0, 8, 0, (4, 0, 0), (.17, .84, 14), (-.16, .30, -8), out(.5, -.10, 1.24), side_)
-STRIDE = fig(.12, (.03, .22), .02, 14, 0, -16, 20, (0, 0, 0), (.13, .52, 6, .22, 58), (-.13, .0, -6, 0, 10), out(.52, -.34, 1.36), side_)
-COCK = fig(.12, (.09, -.16), 0, -8, 8, -32, 40, (4, 0, 0), (.18, -.42, 6), (-.30, .48, -30, .50, 78), out(.56, -.40, 1.54), mv(side_, 0, .10, 0))
-HITB = fig(.13, (.08, -.28), 0, 6, 9, 4, 8, (8, 0, 0), (.18, -.42, 6, 0, 8), (-.13, -.62, -14, .20, 26), out(.62, .06, 1.44), side_)
-THRU = fig(-.01, (.05, -.46), .06, -22, 6, 26, -30, (4, 0, 0), (.16, -.46, 4, .05, 40), (.04, -1.42, 10, 1.02, -24), out(.54, .34, 1.36), mv(side_, .02, -.10, .06))
-DOWN = fig(.18, (.0, -.66), 0, 12, 0, 10, -14, (0, 0, 0), (.17, -.40, 8, .06, 34), (-.12, -.94, -6), out(.46, .02, 1.16), side_)
-STAND = fig(.05, (.0, -.62), 0, 0, 0, 0, 0, (0, 0, 0), (.21, -.62, 12), (-.21, -.70, -12), hipL, CUP)
-HOME = fig(.07, (.0, -.26), 0, 3, -2, 0, 0, (0, 0, 0), (.22, -.62, 14, .0, 0), (-.21, .10, -16, .0, 14), hipL, CUP)
-B0 = tuple(A(-.12, -.62, .40) * K)
-top = {24: tuple(A(-.4, -.3, 3.5) * K), 34: tuple(A(-.2, -.66, 2.4) * K), 41: tuple(A(-.13, -.64, 1.2) * K), K0: B0, K0 + 2: B0, 90: tuple(A(-.5, -.6, 3.3) * K), 104: tuple(A(-.5, -.4, 2.6) * K)}
+CALL_ = lambda k=0.: fig(.02 - k * .4, (-.02, .02), 0, -5 - k * 40, -2, -6, 4, (-8, 0, 0), (.25, -.20, 18), (-.21, .12, -18), ((.50, -.34, 1.10), (0, -.7, .7), (-.2, -.7, -.7), (.8, .6, -.4)), mv(LIFT, 0, 0, k))
+CALL = CALL_()
+far_ = lambda z=1.46, y=-.06, up=.22: ((-1.02, y, z), (-1, 0, up), (0, -1, .1), (-.2, .6, -1))      # the cup at arm's length, its mouth outwards
+WIND = fig(.20, (.0, .04), 0, 14, 6, 0, -34, (0, 0, 0), (.30, -.10, 20), (-.30, .12, -20, 0, 14), out(.46, -.40, 1.30), ((-.86, .34, 1.30), (-1, .3, .1), (-.2, -1, 0), (-.2, .4, -1)))
+
+
+def TURN(q, z=1.46, low=.17, lean=8, up_=.10, y=0.):
+    return fig(low, (.0, y), 0, lean, -7, 0, 12, (0, 0, 0), (.24, y - .10, 14, up_ if q > 0 else 0, 30 if q > 0 else 0), (-.24, y + .10, -14, up_ if q < 0 else 0, 30 if q < 0 else 8), out(.66, .02, 1.34), far_(z))
+
+
+THROW = fig(.10, (.0, -.16), 0, 16, 4, 0, 30, (0, 0, 0), (.26, -.48, 12), (-.28, .22, -30, 0, 38), out(.60, .20, 1.30), ((-.62, -.72, 1.74), (-.3, -1, .35), (.9, -.3, 0), (-.7, .5, -.8)))
+AFTER = fig(.16, (.0, -.20), 0, 12, -5, 0, 34, (0, 0, 0), (.26, -.40, 14, 0, 0), (-.26, .02, -16, .12, 30), out(.60, .16, 1.24), far_(1.30, -.30, .1))
+STOMP = fig(.34, (.0, -.28), 0, 22, 0, 0, 10, (4, 0, 0), (.36, -.52, 20), (-.36, .10, -22, 0, 10), out(.56, -.20, 1.10), ((-.72, -.34, 1.06), (-.6, -.5, .6), (.6, -.8, 0), (-.8, .5, -.6)))
+HOME = fig(.07, (.0, -.14), 0, 3, -2, 0, 0, (0, 0, 0), (.22, -.40, 14), (-.21, .08, -16, .0, 14), hipL, CUP)
+yaw = lambda f: float(np.interp(f, range(L + 1), YAW))
+YAW = pchip([0, 6, 16, 24, 32, 40, 48, 57, 66, 73, L], [0, 0, -48, 40, 210, 440, 720, 940, 1062, 1080, 1080], np.arange(L + 1))
+A0 = A(-.72, -1.35, 1.90) * K
+
+
+def hammer(live):
+    """live(): the whole man turns about his own axis; cup, star and cape follow by themselves."""
+    def f_(a, f):
+        w = yaw(f)
+        if abs(w % 360) > 1e-6:
+            p = a.at('hips', a.h['hips']); a.put('hips', p, quat((0, 0, w)) @ a.d('hips').to_quaternion())
+        live(a, f)
+    return f_
+
+
 OFF = {'star': dict(scale=HIDDEN)}
-stars = merge(*[S(f'fx_s{i}', (8 + 2 * i, .2), (13 + 2 * i, 1.2), (17 + 2 * i, .9), (44, 1.), (52, 1.3), (60, .1)) for i in range(7)])
-m.play('attack', L, {10: CALL, 18: CALL, 25: AIM, 29: AIM, 35: BACK, 39: STRIDE, 42: COCK, K0: HITB, 51: THRU, 55: THRU, 62: DOWN, 74: STAND, 90: STAND, 102: HOME, L: READY},
-       merge({0: S1_, 10: {'star': dict(scale=1.5)}, 24: {'star': dict(scale=1.7)}, K0: {'star': dict(scale=1.5)}, K0 + 1: OFF, 88: OFF, 96: S1_, L: S1_}, stars, S('fx_kick', (K0, .3), (K0 + 3, 1.15), (K0 + 9, .05)),
-             m.fly(A(-.12, -.75, .45) * K, HP, K0, H, .9, .6, 1.5), S('fx_hit', (H, .3), (H + 7, 1.25), (H + 13, 1.55)), S('fx_flash', (H, .3), (H + 3, 1.15), (H + 9, .9), (H + 12, .05))), trophy(top), hit=H)
+into = A(-.38, -.16, 3.10) * K                                                  # where the star floats while the cup is up
+stars = merge(*[S(f'fx_s{i}', (1, .2), (4, 1.2), (8 + i // 2, 1.1), (13 + i // 2, .25, tuple(into - A(-2.0 * cos(math.radians(18 + 24 * i)), .75, .75 + 2.35 * sin(math.radians(18 + 24 * i)))))) for i in range(7)])
+m.play('attack', L, {7: CALL_(), 13: CALL_(.03), 20: WIND, 25: TURN(1, 1.40), 30: TURN(-1, 1.46), 35: TURN(1, 1.50), 40: TURN(-1, 1.54, .14), 44: TURN(1, 1.58, .12, 6), K0: THROW, 53: AFTER, 60: TURN(1, 1.24, .20, 10, .14, -.22), 66: TURN(-1, 1.16, .24, 12, .16, -.26), 72: STOMP, 77: STOMP, 86: fig(.03, (.0, -.26), 0, -5, -2, -6, 4, (-8, 0, 0), (.32, -.50, 18), (-.32, .10, -18), hipL, LIFT), 95: fig(.02, (.0, -.26), 0, -6, -2, -6, 4, (-8, 0, 0), (.32, -.50, 18), (-.32, .10, -18), hipL, mv(LIFT, 0, 0, .03)), 106: HOME, L: READY},
+       merge({0: S1_, 6: S1_, 16: {'star': dict(scale=1.8)}, K0 - 1: {'star': dict(scale=1.8)}, K0: OFF, 82: OFF, 94: {'star': dict(scale=1.3)}, 104: S1_, L: S1_}, stars,
+             m.fly(A0, HP, K0, H, .35, .9, 1.6), S('fx_flash', (H, .3), (H + 3, 1.15), (H + 9, .9), (H + 12, .05))), hammer(trophy()), hit=H, step=1)
 # he holds the cup before him with a straight arm: the star opens into a wall of light
 L = 70
 HOLD = lambda y=0.: fig(.20, (.0, .02 + y), 0, 12, 0, 26, -10, (2, 0, 0), (.27, .30, 40, 0, 10), (-.24, -.36, -6), ((.46, .02, 1.12), (0, -.4, 1), (-1, 0, 0), (.6, 1, -.2)), ((-.16, -.80 + y * .5, 1.56), (0, .05, 1), (.7, -.7, 0), (-.8, .1, -.7)))

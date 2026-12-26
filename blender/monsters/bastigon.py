@@ -284,17 +284,21 @@ for q2 in (1, -1):                                                           # r
 
 # ---- light and dust
 m.dust(14, r=.26, col=('#7f7460', '#c2b697'))
-m.shockring('ring', 1.0, .13); m.shockring('ring2', 1.0, .2, '#ffd98a', '#c08a3a', .7)
-MZ = A(0, L1 - .02, GC)
-m.bone('fx_muzzle', MZ, MZ + A(0, -.2, 0), 'rail')
-for k, l, c, al in ((.82, .60, '#ff9d2a', .10), (.62, .74, '#ffab38', .20), (.42, .88, '#ffc860', .45), (.22, 1., '#fff0c8', .95)):
-    r, lo_ = .36 * k, 1.1 * l
-    b = tube([(0, 0, 0), (0, -.25 * lo_, 0), (0, -.6 * lo_, 0), (0, -lo_, 0)], [.45 * r, r, .66 * r, 0], 18, 4, sharp=180).paint(c).use('fx')
-    b.col[:, 3] = al * (1 - smoothstep(-b.v[:, 1], .4 * lo_, lo_) * .8); m.add(b.move(*MZ), 'fx_muzzle', fx=True)
-m.round_('slug', .10, 1.6)
-for i in range(3):                                                           # rings of light that run along the rails while it loads
-    b = f'fx_load{i}'; c = A(0, -.62, GZ + .05); m.bone(b, c, c + A(0, -.2, 0), 'rail')
-    m.add(disc_ring(.74, .12, 28, '#ffe3a0', '#ffa52e', .8, 0.).rot(x=90).move(*c), b, fx=True)
+from decks.trooper_machines import torn, burst, EARTH_, SMOKE_
+MZ, SHOT, HF, BACK, KICK_ = A(0, L1 - .02, GC), 32, 34, .75, 1.10             # the muzzle; the shot, the blow; how far it rolls back before, how far the barrel jumps
+m.bone('fx_star', (0, 0, 0), (0, -.2, 0))                                    # a flat star of light at the muzzle, as wide as the tank is high
+for R_, c, al in ((.78, '#ff8f22', .55), (.52, '#ffd27a', .85), (.26, '#fff8e6', 1.)):
+    a = np.arange(16) * pi / 8; r = np.where(np.arange(16) % 2, .26, np.where(np.arange(16) % 4 == 0, 1., .62)) * R_
+    g = Geo(np.concatenate([[(0, -.10, 0)], np.stack([r * np.sin(a), 0 * a, r * np.cos(a)], 1)]), [(0, i + 1, (i + 1) % 16 + 1) for i in range(16)], mat='fx', sharp=180).paint(c); g.col[:, 3] = al; m.add(g, 'fx_star', fx=True)
+MZ0, AIM = A(0, MZ[1] + BACK, MZ[2]), A(0, -7.0, 1.4); LL = float(np.linalg.norm(AIM - MZ0))
+m.bone('fx_line', (0, 0, 0), (0, -.3, 0))                                    # one straight line of light from the muzzle to the enemy
+for r, c, al in ((.13, '#f0781a', .62), (.085, '#ffc35a', .9), (.045, '#fffaf0', 1.)):
+    g = tube([(0, 0, 0), (0, -LL * .5, 0), (0, -LL, 0)], r, 10, 2, cap='flat', sharp=180).paint(c).use('fx'); g.col[:, 3] = al; m.add(g, 'fx_line', fx=True)
+COILS = (-.75, -1.45, -2.10, -2.75, -3.40)
+for i, y in enumerate(COILS):                                                # five coils of light round the rails, asleep until it loads
+    c = A(0, y, GC); b = f'fx_coil{i}'; m.bone(b, c, c + A(0, -.2, 0), 'rail')
+    m.add(lathe([(.60, -.07), (.70, 0), (.60, .07), (.56, 0), (.60, -.07)], 20, 1, 180).rot(x=90).move(*c).paint('#ffb43a').use('fx'), b, fx=True); m.parts[-1].col[:, 3] = .9
+torn(m, 'earth', 2.0, 1.5, 8, EARTH_, seed=2); torn(m, 'heel0', .95, 1.3, 6, EARTH_, seed=6); torn(m, 'heel1', .95, 1.3, 6, EARTH_, seed=9); torn(m, 'smoke', 1.5, .55, 5, SMOKE_, seed=7, lean=.4)
 m.stance({})
 
 
@@ -323,19 +327,20 @@ REST = -7.                                                                   # t
 Z = (0, 0, 0)
 drive('idle', 96, None, {0: Z, 24: (.010, .15, 0), 48: Z, 72: (.010, -.10, 0), 96: Z}, {0: 14, 48: 10, 96: 14}, {0: 7, 48: 8, 96: 7}, loop=True, step=3)
 
-K, SHOT = {}, 30
-FLY, HF = 4, 34
-for i in range(3):
-    f = 12 + 5 * i
-    show(K, f'fx_load{i}', (f, .5, (0, 0, 0)), (f + 4, 1., (0, -1.3, 0)), (f + 9, .8, (0, -3.0, 0)), (f + 10, .01, (0, -3.1, 0)))
-show(K, 'fx_muzzle', (SHOT - 1, .25), (SHOT + 1, 1.), (SHOT + 4, .8), (SHOT + 8, .08))
-m.fly(K, 'fx_slug', SHOT, SHOT + FLY, (0, -4.6, 2.0), (0, -7.0, .8))
-e0 = (0, -7.0, .04)
-show(K, 'fx_ring', (HF, .2, e0), (HF + 6, 1.5, e0), (HF + 15, 2.0, e0), (HF + 16, .01, e0))
-show(K, 'fx_ring2', (HF + 3, .2, e0), (HF + 9, 1.0, e0), (HF + 18, 1.3, e0), (HF + 19, .01, e0))
-m.puff(K, HF, (0, -7.0, .1), 1.4, 9, 24, .9, 1.25); m.puff(K, SHOT + 1, (0, .4, 0), 2.6, 5, 18, .3, 1.1, first=9)
-drive('attack', 78, None, {0: Z, 10: (0, 0, 0), 22: (-.05, .6, 0), SHOT: (-.05, .6, 0), SHOT + 3: (-.03, -3.6, 0), SHOT + 11: (-.06, .8, 0), SHOT + 18: (-.03, 0, 0), 78: Z}, {0: 14, 16: 0, 56: 0, 78: 14}, {0: 7, 18: -1, 54: -1, 78: 7},
-      {0: 0, SHOT: 0, SHOT + 2: .62, SHOT + 20: 0, 78: 0}, {0: 0, 12: 44, 56: 44, 70: 0, 78: 0}, K, step=1, hit=HF)
+K = {}                                                                       # aims, rolls back and digs in, the coils light up one after another, one line of light; the barrel jumps, the hull rears
+for i in range(5):
+    f = 15 + 3 * i; show(K, f'fx_coil{i}', (f, .82), (f + 2, 1.10), (f + 4, 1.), (SHOT, 1.06), (SHOT + 2 + i % 2, .85))
+aim_ = MZ0 - AIM; tip_ = (math.degrees(math.atan2(aim_[2], -(AIM - MZ0)[1])), 0, 0)
+show(K, 'fx_star', (SHOT - 1, .3, tuple(MZ0)), (SHOT + 1, 1., tuple(MZ0)), (SHOT + 3, .95, tuple(MZ0)), (SHOT + 5, (.25, .25, .25), tuple(MZ0)))
+LINE = []
+for f, w_, l_, y_ in ((SHOT - 1, .6, .05, 0), (SHOT, .9, .45, .15), (HF - 1, 1.1, 1, .70), (HF, 1.15, 1, 1.25), (HF + 1, 1.15, 1, 1.45), (HF + 3, .8, 1, 1.60), (HF + 6, .05, 1, 1.55)):
+    o_ = MZ0 + A(0, y_, .10 * y_); d_ = AIM - o_; LINE.append((f, (w_, l_ * float(np.linalg.norm(d_)) / LL, w_), tuple(o_), (math.degrees(math.atan2(-d_[2], -d_[1])), 0, 0)))      # it stays on the muzzle while the barrel jumps back
+show(K, 'fx_line', *LINE); burst(K, 'earth', HF, (0, -7.0, .03), 1.05, 20)
+for q_ in (0, 1): burst(K, f'heel{q_}', SHOT + 1, ((1.2, -1.2)[q_], 3.5 + BACK, .03), 1., 20)
+show(K, 'fx_smoke', (SHOT + 5, (.4, .2, .4), (0, MZ0[1] + KICK_ + .3, 2.05)), (SHOT + 11, (.9, .8, .9), (0, MZ0[1] + KICK_ + .3, 2.15)), (SHOT + 20, (.9, 1.2, .9), (.1, MZ0[1] + KICK_ + .2, 2.4)), (SHOT + 30, (.15, 1.4, .15), (.2, MZ0[1] + KICK_, 2.8)))
+drive('attack', 78, {0: 0, 3: -.05, 12: -BACK, SHOT: -BACK, SHOT + 3: -BACK - .58, SHOT + 8: -BACK - .62, 54: -BACK - .40, 72: 0, 78: 0},
+      {0: Z, 6: (0, -1.4, 0), 12: (0, 1.6, 0), 17: (-.06, .3, 0), SHOT: (-.07, .9, 0), SHOT + 3: (.02, -8., 0), SHOT + 8: (.0, -5.0, 0), SHOT + 13: (-.05, 1.8, 0), SHOT + 18: (-.02, -.5, 0), 56: Z, 78: Z},
+      {0: 14, 9: 0, 60: 0, 78: 14}, {0: 7, 12: -1, SHOT: -1, SHOT + 3: 4, 50: 1, 78: 7}, {0: 0, SHOT: 0, SHOT + 2: KICK_, SHOT + 7: KICK_ * .92, 62: .12, 70: 0, 78: 0}, {0: 0, 10: 0, 17: 46, 52: 46, 62: 0, 78: 0}, K, step=1, hit=HF)
 
 K, GA, GB = {}, 14, 48
 m.puff(K, GA - 3, (0, 0, 0), 2.6, 12, 20, .4, 1.1)

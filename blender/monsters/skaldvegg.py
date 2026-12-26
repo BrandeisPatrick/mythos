@@ -155,17 +155,46 @@ else:
     K = merge({0: STILL, 28: ps(at=(0, 0, .012), chest=(-2, 0, 0), neck=(-2, 0, 6), head=(0, 0, 8), rear=1, fin=6), 55: ps(at=(0, 0, -.010), chest=(1.5, 0, 0), neck=(3, 0, 0), head=(3, 0, 0), jaw=4), 80: ps(at=(0, 0, .012), chest=(-2, 0, 0), neck=(-1, 0, -7), head=(0, 0, -9), rear=1, fin=8), IDLE: STILL}, eyelids((0, 1), (50, 1), (56, .08), (63, 1), (IDLE, 1)))
     m.move('idle', IDLE, K, loop=True, step=3)
 
-    ATT, HIT = 82, 38                                                    # he heaves himself up, throws the whole weight forward and brings the tusks down
-    ST = {}
-    for l, i in (('f.L', 1), ('f.R', 0)):
-        ST[l] = track({0: (0, 0, 0, 0), 8: (0, 0, 0, 0), 14 + i: (0, .05, .40, 20), 22 + i: (0, -.30, .72, 10), 29 + i: (0, -.95, .50, -10), 34 + i: (0, -1.15, 0, 0), 50: (0, -1.15, 0, 0), 55 + 2 * i: (0, -.80, .14, 14), 60 + 2 * i: (0, -.55, 0, 0), 66 + 2 * i: (0, -.25, .12, 14), 72 + 2 * i: (0, 0, 0, 0), ATT: (0, 0, 0, 0)})
-    BACK_ = lambda y: dict(at=(0, y, 0))
-    K = merge({0: STILL, 9: ps(body=(3, 0, 0), at=(0, .06, -.04), neck=(8, 0, 0), head=(6, 0, 0)), 20: ps(body=(-24, 0, 0), at=(0, -.10, .34), chest=(-14, 0, 0), neck=(-14, 0, 0), head=(-10, 0, 0), jaw=14, rear=20, fin=14), 26: ps(body=(-26, 0, 0), at=(0, -.35, .42), chest=(-14, 0, 0), neck=(-16, 0, 0), head=(-12, 0, 0), jaw=18, rear=22, fin=14),
-               33: ps(body=(-4, 0, 0), at=(0, -.95, .22), chest=(4, 0, 0), neck=(8, 0, 0), head=(-6, 0, 0), jaw=20, rear=4), HIT: ps(body=(7, 0, 0), at=(0, -1.15, -.03), chest=(16, 0, 0), neck=(22, 0, 0), head=(14, 0, 0), jaw=6, rear=-6, fin=-10), 50: ps(body=(6, 0, 0), at=(0, -1.13, -.02), chest=(14, 0, 0), neck=(18, 0, 0), head=(12, 0, 0), jaw=4, rear=-5),
-               61: ps(body=(-3, 0, 0), at=(0, -.62, .03), chest=(-2, 0, 0), neck=(2, 0, 0), rear=3), 74: ps(at=(0, -.06, .01), rear=1), ATT: STILL}, eyelids((0, 1), (20, 1.2), (HIT, .4), (54, 1), (ATT, 1)))
-    blow(m, K, HIT, stay=14)
-    whirl(m, K, 8, 32, .9)
-    m.move('attack', ATT, K, ST, hit=HIT)
+    ATT, HIT = 82, 38                                                    # he heaves himself up, throws himself on his belly and comes sliding like a sled; the tusks jerk up under the other one
+    YAW = track({0: (0,), 37: (0,), 40: (7,), 44: (24,), 48: (40,), 51: (46,), 55: (42,), 62: (20,), 70: (4,), 75: (0,), ATT: (0,)})                 # the slide runs out in a turn
+    GO = track({0: (0, 0), 6: (.05, 0), 13: (.10, 0), 17: (-.12, 0), 21: (-.45, 0), 30: (-.80, 0), HIT: (-1.05, 0), 44: (-1.30, .05), 50: (-1.36, .08), 60: (-.85, .05), 70: (-.20, 0), 76: (0, 0), ATT: (0, 0)})      # how far he is: y, x
+    UP_ = track({0: (0,), 6: (-.05,), 13: (.40,), 16: (.34,), 20: (-.15,), 21: (-.12,), 23: (-.15,), 34: (-.15,), HIT: (-.08,), 42: (-.12,), 50: (-.13,), 58: (-.02,), 64: (.05,), 71: (0,), ATT: (0,)})
+    ALONG = {f: dict(at=(GO(f)[1], GO(f)[0], UP_(f)[0])) for f in range(ATT + 1)}
+    LEAN = track({0: (0, 0, 0, 0, 0, 0, 0), 6: (4, 6, 8, 4, 0, -4, 0), 13: (-26, -13, -14, -16, 14, 16, 16), 16: (-20, -9, -10, -10, 18, 18, 14), 20: (7, 10, 4, -6, 10, -8, -14), 23: (7, 8, -4, -12, 8, 2, 12), 28: (7, 9, -5, -13, 8, -2, -8), 33: (8, 14, 14, 8, 10, -4, 10), 35: (8, 15, 18, 13, 8, -5, 8),
+                  HIT: (-2, -8, -20, -28, 20, 4, -12), 41: (-4, -11, -25, -33, 16, 7, -16), 45: (3, 0, -12, -18, 8, 2, 10), 50: (7, 6, -4, -8, 3, -3, -6), 58: (0, 0, 2, 0, 0, 0, 4), 66: (-3, -2, -2, 0, 0, 2, 0), 74: (0, 0, 0, 0, 0, 0, 0), ATT: (0, 0, 0, 0, 0, 0, 0)})
+    ROLL = track({0: (0,), 20: (0,), 24: (3,), 29: (-3,), 34: (0,), 44: (-7,), 50: (-4,), 60: (3,), 66: (-3,), 72: (0,), ATT: (0,)})
+    K = {}
+    for f in range(ATT + 1):
+        b, c, n, h, j, r, fin = LEAN(f)
+        K[f] = ps(body=(b, float(ROLL(f)[0]), float(YAW(f)[0])), chest=(c, 0, 0), neck=(n, 0, 0), head=(h, 0, 0), jaw=j, rear=r, fin=fin, **ALONG[f])
+    ST, HOLD = {}, A(0, .20, 0)                                          # the flippers: pushed off, spread like the runners of a sled, set down one after the other
+    for l, q, i in (('f.L', 1, 1), ('f.R', -1, 0)):
+        own = track({0: (0, 0, 0, 0), 4: (0, 0, 0, 0), 13: (.04, -.10, .50, 24), 17: (.10, -.18, .42, 0), 20: (.16, .10, .10, -16), 26: (.20, .34, .10, -20), 34: (.18, .30, .10, -20), HIT: (.12, .06, .10, -10), 44: (.18, .16, .09, -14), 50 + 2 * i: (.10, .10, .07, -8), 54 + 2 * i: (0, 0, 0, 0), ATT: (0, 0, 0, 0)})
+        plant = {52 + 0 * i: 0.}
+
+        def step(f, l=l, q=q, own=own, i=i):
+            o, fo = own(f), m.legs[l]['foot']
+            y, x = GO(f)
+            if f > 55:                                                   # two steps home, one flipper at a time
+                a = 56 + 5 * i
+                k = sum(float(smoothstep(np.array(f), s_, s_ + 5.)) for s_ in (a, a + 10)) / 2
+                lift = sum(max(0., sin(pi * (f - s_) / 5)) if s_ < f < s_ + 5 else 0. for s_ in (a, a + 10))
+                y0, x0 = GO(55); yaw = float(YAW(55)[0]) * (1 - k); y, x = y0 * (1 - k), x0 * (1 - k)
+                o = A(0, 0, .13 * lift, 14 * lift)
+            else:
+                yaw = float(YAW(f)[0])
+            t = math.radians(yaw); p = fo + A(q * o[0], o[1], 0) - HOLD
+            r = A(p[0] * cos(t) - p[1] * sin(t), p[0] * sin(t) + p[1] * cos(t), 0) + HOLD
+            return A(r[0] - fo[0] + x, r[1] - fo[1] + y, o[2], o[3])
+        ST[l] = step
+    K = merge(K, eyelids((0, 1), (13, 1.2), (34, .7), (HIT, .4), (46, .5), (54, 1), (ATT, 1)))
+    MF = m.track(ATT, K, ST)
+    for i, q in ((0, 1), (1, -1)):                                       # the snow he ploughs up, left and right of his breast
+        o = lambda f, q=q: tuple(np.asarray(MF(f, 'chest', (q * .46, -.30, .22))) - X.mouth)
+        big = track({19: (.10,), 22: (.62,), 27: (.85,), 34: (.95,), HIT: (.90,), 43: (.75,), 49: (.40,), 53: (.05,)})
+        show(m, K, f'fx_breath{i}', *[(f, tuple(2.1 * float(big(f)[0]) * A(1.25, .95 + .10 * sin(f * 1.1 + i * 2), .85)), o(f), (-24, 0, q * 118 + float(YAW(f)[0]) + 5 * sin(f * .9 + i))) for f in range(19, 54)])
+    spray(m, K, HIT, MF(HIT, 'head', (0, -1.15, .80)), (0, -.45, 1), .55, 1.35)
+    m.move('attack', ATT, K, ST, hit=HIT, step=1)
 
     DEF, GA, GB = 66, 14, 46                                             # he puts his head down, and there is only wall
     DUCK = lambda k=0: ps(body=(8 + 2 * k, 0, 0), at=(0, .10 + .06 * k, -.06), chest=(20, 0, 0), neck=(26 + 3 * k, 0, 0), head=(20, 0, 0), rear=-6)

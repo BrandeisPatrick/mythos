@@ -91,8 +91,13 @@ hd.v *= [1.5, 1.30, 1.5]                                                 # a cha
 m.gun(hd.move(0, 0, HZ + .10 * U).use('metal'), head)
 m.clasp((0, 0, 1.05 * U), (0, 0, 1), (-1, 0, 0), (1, .5, -.5))
 m.dust(12, r=.24)
+from decks.trooper_machines import torn, burst, EARTH_
+torn(m, 'earth', 1.7 * U, 2.0 * U, 6, EARTH_, seed=3)
+for q, n_ in ((1, 'l'), (-1, 'r')):                                          # the two drop engines burn: a flame out of each bell
+    o = A(q * .62 * U, 1.34 * U, CY - .34 * U); m.bone('fx_burn' + n_, o, o + A(0, .03, -.3), 'chest')
+    for k, l, c, al in ((1., 1., '#ff8a1e', .6), (.50, .72, '#ffe6a8', 1.)):
+        d = A(q * .12, .14, -1); g = tube([o, o + d * .5 * U * l, o + d * 1.2 * U * l, o + d * 2.3 * U * l], [.24 * U * k, .30 * U * k, .19 * U * k, 0], 6, 1, cap='flat', sharp=180).paint(c).use('fx'); g.col[:, 3] = al; m.add(g, 'fx_burn' + n_, fx=True)
 m.shockring('ring', 1.0, .14)
-m.shockring('ring2', 1.0, .22, '#ffd98a', '#c08a3a', .7)
 
 
 # ---- the capsule: a shield below, four walls that fall open, a cap; it rests far away until it is needed
@@ -177,17 +182,17 @@ hands = lambda a, b, c, d: m.grip2(lambda f: float(smoothstep(f, a, b)) * (1 - f
 m.play('idle', 96, {0: READY, 48: ready(1)}, loop=True, step=3)
 
 # ---- attack: a step, the hammer rises behind him, and the ground takes it
-K, HIT = {}, 31
-UPP = grip(m.fight(1, .10, .9, 40, -12, (0, .1)), (-.50, -.30, SH + .55), (-.30, .72, .55), (-.2, -.4, .9))
-OVER = grip(m.fight(1, .35, 1.1, 14, 8, (0, -1.0)), (-.10, -1.70, SH + 1.0), (.0, .10, 1.), (0, -1, 0))
-SLAM = grip(m.fight(1, .95, 1.35, -6, 34, (0, -1.7)), (-.05, -3.45, 2.45), (.02, -.93, -.18), (0, -.2, -1))
-REST = grip(m.fight(1, .90, 1.35, -6, 31, (0, -1.7)), (-.05, -3.42, 2.50), (.02, -.93, -.20), (0, -.2, -1))
-LIFT = grip(m.fight(1, .45, 1.0, 16, 10, (0, -.7)), (-.30, -1.90, SH - 2.2), (.35, -.60, .60), (.2, -1, -.3))
-at = tuple(A(0, -5.55, 0) * U + UP * .03)
-show(K, 'fx_ring', (HIT, .3, at), (HIT + 5, 1.7, at), (HIT + 13, 2.2, at), (HIT + 14, .01, at))
-show(K, 'fx_ring2', (HIT + 3, .3, at), (HIT + 9, 1.2, at), (HIT + 16, 1.55, at), (HIT + 17, .01, at))
-m.puff(K, HIT, at, 1.5, 12, 22, .5, 1.25)
-m.play('attack', 74, {13: UPP, 25: OVER, HIT: SLAM, 41: REST, 57: LIFT}, K, hands(3, 11, 58, 70), step=1, hit=HIT)
+K, HIT = {}, 31                                                            # the hammer goes up behind the shoulder and leaves the helmet free, the engines light, and he falls with it on the enemy
+UPP = grip(m.fight(1, .04, .95, 46, -14, (0, .25)), (-1.25, .10, SH + .10), (-.62, .55, .56), (-.2, -.4, .9))
+HIGH = grip(m.fight(1, -.10, .95, 34, -10, (0, -.35)), (-1.05, -.55, SH + .75), (-.42, .50, .76), (0, -.8, .6))
+OVER = grip(m.fight(1, .22, 1.15, 12, 8, (0, -1.15)), (-.42, -1.75, SH + .95), (-.16, -.12, 1.), (0, -1, 0))
+SLAM = grip(m.fight(1, 1.02, 1.55, -10, 36, (0, -1.8)), (-.05, -3.50, 2.55), (.02, -.93, -.20), (0, -.2, -1))
+SINK = grip(m.fight(1, 1.14, 1.55, -8, 40, (0, -1.8)), (-.05, -3.46, 2.30), (.02, -.94, -.16), (0, -.2, -1))
+LIFT = grip(m.fight(1, .50, 1.05, 14, 12, (0, -.8)), (-.45, -1.90, SH - 1.9), (.10, -.55, .72), (.2, -1, -.3))
+at = tuple(A(0, -5.75, 0) * U + UP * .03)
+show(K, 'fx_ring', (HIT, .3, at), (HIT + 5, 1.5, at), (HIT + 12, 2.0, at), (HIT + 13, .01, at)); burst(K, 'earth', HIT, at, 1., 20)
+for n_ in 'lr': show(K, 'fx_burn' + n_, (12, .2), (17, .7), (23, 1.1), (28, 1.25), (HIT, .9), (HIT + 5, .3), (HIT + 9, .05))
+m.play('attack', 74, {12: UPP, 20: HIGH, 26: OVER, HIT: SLAM, 36: SINK, 54: LIFT}, K, hands(3, 11, 58, 70), step=1, hit=HIT)
 
 # ---- defend: he sets the hammer down on its head before him and stands like a gate
 K = {}
