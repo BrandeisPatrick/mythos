@@ -29,10 +29,6 @@ Done with the next build of these decks, as it needs new files: smoke of the Tro
 ### Puppet
 - **matronyx** (An iron maiden whose doors close on nothing before they reach anybody.) Runner, ace, H26, end 76. 0-12 the doors swing wide open towards the enemy, spikes and violet light are seen. 12-22 swings in on her strings like a pendulum, open. 22-26 goes over him. H26 the doors slam round him. 26-40 shakes twice. 40-50 opens and he falls out. 50-76 swings home. Against a huge one the doors clap on his shield and spring back.
 
-### Bird
-- **kondorath** (The ace of the birds stands and fans small pink sickles.) Becomes a runner, ace, H44, end 84; drop its LATE and its wave in acts.js. 0-14 two beats, up to 2.2 m. 14-30 half a circle on wide wings. 30-44 folds the wings and stoops, claws forward. H44 both claws hit, the wings break open wide behind it, dust as torn ribbons. 44-54 presses him down. 54-60 pushes off. 60-84 glides home, nose first.
-- **rondivane** (A swallow that stops at the enemy and flutters backwards; two sickles do the cutting.) Runner, H29, end 72. 0-10 up to 1 m. 10-20 drops to .6 m. 20-29 flies level, rolled 80 degrees, one wing as the blade. H29 the wing goes through him. 29-38 flies on 1.6 m past him and climbs. 38-58 wide curve home, nose first. 58-72 folds. A thin line of air at the wing tip only.
-
 ## Smaller changes
 
 ### Tech
@@ -41,12 +37,6 @@ Done with the next build of these decks, as it needs new files: smoke of the Tro
 - **lodegar** Blade low into the enemy; discs smaller and only where it cuts.
 - **fluxara** The tail hangs and whips, the front lifts; waves 2.5 times as wide and stronger, starting between the lobes and gone by H+6.
 - **polarion** The swords stop on the target; the body throws itself forward (hips -.45) and recoils; he calls them back with open arms.
-
-### Bird
-- **tytonelle** Tip 2.5; pushes off after the grip; rings smaller.
-- **balaenor** Tip 2.7; the beak itself is on the enemy at H.
-- **alcyrix** Lower climb, beak forward at 1.2 m on him, rings short; flies level and never lies on its belly.
-- **pavorion** The wheel tilted to the eye; seven to nine eyes, 2.5 times as large, leave the feathers one after another; the crest shakes.
 
 ### Puppet
 - **gantodile** The jaws open so that it is seen; bites and rolls over once with him.
