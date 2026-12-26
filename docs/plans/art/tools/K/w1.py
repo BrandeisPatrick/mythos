@@ -1,0 +1,18 @@
+import json
+S=', scenery, landscape painting, anime film background art, painterly concept art, dramatic light, rich brush strokes, highly detailed'
+P=dict(
+cindermaw=['inside a huge volcanic crater at night, glowing lava lake far below, black basalt rim in the foreground, towering dark violet ash smoke, cold blue moonlight, embers','black basalt canyon with a river of lava, erupting volcano in the distance, stormy teal and violet sky, lightning in the ash cloud','black rock summit above a sea of clouds, volcano caldera glowing red from below, deep blue dusk sky, smoke plumes'],
+megalorn=['gigantic ocean wave breaking in a storm, seen from the water, spray, dark teal water, strip of orange sunset on the horizon under black clouds','huge explosion of white water in the middle of a stormy ocean, high splash column, small fishing boat with a lantern far away, dark blue grey sky','lighthouse on a rock in a night storm, giant breaking wave in the foreground, white foam, dark green sea'],
+dravenna=['snow covered mountain ridge at dawn, sharp peaks, pale rose and turquoise sky, wind blown snow, dark cliff edge in the foreground','broken ancient stone bridge above a deep misty gorge, cold morning light, high mountains','high cliff over a sea of clouds, first sunlight on far peaks, mist, old pine trees'],
+fluxara=['northern lights over a black iron sand desert, arcs of black sand rising into the air, night sky, teal and magenta glow','scrapyard of iron at night, pieces of metal floating in the air, blue storm light, northern lights','field of glossy black metal spikes like waves, giant broken magnet ruins on the horizon, stars, blue glow'],
+cuculore=['old clock tower facade with a giant clock face, little open wooden door with warm golden light inside, snowy evening, blue dusk, town roofs far below','inside of an old clock tower, giant bronze gears, warm shafts of evening light, dust','snowy roofs of an old town at blue hour seen from high above, lit windows, clock tower'],
+trileon=['ruined white marble greek temple on a cliff above the deep blue sea, midday sun, olive trees, broken columns','broken marble steps, falling columns, clouds of white dust, deep blue sky, wild flowers, sunshine','greek temple colonnade with sun shafts, dust in the air, blue sea behind'],
+smite=['burning meteor with a long fire tail falling from the night sky over a prehistoric jungle valley, orange light against dark blue, trees bending','giant falling star just above the ground, cracked glowing ground, flying rocks, dark violet storm clouds torn open in a ring','comet impact on a wide plain at night, shock wave ring of dust, dark blue mountains'],
+mirror=['huge old round mirror with a dark frame in a dark temple hall, magenta light from the glass, moonlight, broken glass flying','dark palace hall with one giant tall mirror, violet light, reflections on the black polished floor','moonlit bamboo garden at night, giant round mirror standing in black water, magenta glow'],
+wide_fish=['deep underwater, sun rays from the surface, sunken wooden ship wreck on the sea floor on the right, dark blue abyss on the left, bubbles','underwater canyon with kelp forest, light rays, ancient sunken columns, dark empty water on the left','dark blue open ocean under water, seen from below, light at the surface, silhouettes of rocks'])
+D=dict(smite=(448,512),mirror=(448,512),wide_fish=(768,432))
+J=[]
+for n,L in P.items():
+    w,h=D.get(n,(384,576))
+    for i,p in enumerate(L): J.append(dict(name=f'{n}_{"abc"[i]}',out=f'build/art/work_K/w1/{n}_{"abc"[i]}.png',prompt=p+S,w=w,h=h,steps=6,seed=11+i))
+json.dump(J,open('w1.json','w'),indent=1)
