@@ -30,7 +30,7 @@ export function createTokens(scene, { calm = false } = {}) {
   const sets = new Map(), kinds = new Map(), M = new THREE.Matrix4(), P = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0); let dirty = false, turn = 0;
   const mesh = (kind) => { let m = kinds.get(kind); if (!m) { m = new THREE.InstancedMesh(KIND[kind].shape(), KIND[kind].dress(), ROOM); m.frustumCulled = false; m.count = 0; m.visible = false; m.name = `tokens ${kind}`; scene.add(m); kinds.set(kind, m); } return m; };
   return {
-    // The monster of zone z of side p (or null), and what it has gathered: [kind, how many].
+    // The monster of zone z of side p (or null), and what it has gathered: [kind, how many]. s.coming: so many of them are still on their way through the air.
     set(p, z, s, [kind, n] = []) {
       const key = `${p} ${z}`; let x = sets.get(key); if (x && (!s || x.s !== s || (kind && x.kind !== kind))) { sets.delete(key); x.n = 0; if (x.list.length && !calm) sets.set(`${key} ${x.s.id} ${Math.random()}`, x); x = null; dirty = true; }
       if (!s || !KIND[kind] || (!x && !n)) return; if (!x) sets.set(key, x = { s, kind, n: 0, list: [] }); if (x.n !== n) { x.n = Math.min(MOST, n); dirty = true; }
@@ -39,15 +39,15 @@ export function createTokens(scene, { calm = false } = {}) {
     step(dt, show) {
       if (!sets.size && !dirty) return; turn += dt; let moves = false; const used = new Map();
       for (const [key, x] of sets) {
-        const { s, kind, list } = x, k = KIND[kind], here = s.ready || s.gone, free = here && !s.away; // it is there as soon as its monster is
-        if (here) while (list.length < x.n && (!list.length || list.at(-1).k > 0.55 || calm)) list.push({ k: calm ? 1 : 0 });
-        list.forEach((o, i) => { const to = i < x.n ? 1 : 0; o.out = !to; o.k = calm ? to : to > o.k ? Math.min(1, o.k + dt / GROW) : to < o.k ? Math.max(0, o.k - dt / GO) : o.k; if (o.k !== to) moves = true; });
-        while (list.length && list.at(-1).out && list.at(-1).k <= 0) list.pop(); if (list.length < x.n) moves = true; if (!x.n && !list.length) { sets.delete(key); continue; }
+        const { s, kind, list } = x, n = Math.max(0, x.n - (s.coming ?? 0)), k = KIND[kind], here = s.ready || s.gone, free = here && !s.away; // it is there as soon as its monster is
+        if (here) while (list.length < n && (!list.length || list.at(-1).k > 0.55 || calm)) list.push({ k: calm ? 1 : 0 });
+        list.forEach((o, i) => { const to = i < n ? 1 : 0; o.out = !to; o.k = calm ? to : to > o.k ? Math.min(1, o.k + dt / GROW) : to < o.k ? Math.max(0, o.k - dt / GO) : o.k; if (o.k !== to) moves = true; });
+        while (list.length && list.at(-1).out && list.at(-1).k <= 0) list.pop(); if (list.length < n) moves = true; if (!x.n && !list.length) { sets.delete(key); continue; }
         x.seen = calm ? +(show && free) : Math.min(1, Math.max(0, (x.seen ?? 1) + (show && free ? dt : -dt) * 4)); if (x.seen > 0 && x.seen < 1) moves = true; if (!x.seen) continue;
         const m = mesh(kind); let at = used.get(kind) ?? 0;
         list.forEach((o, i) => {
           if (at >= ROOM) return; const e = 1 - (1 - o.k) ** 3, w = k.wide(i) * x.seen;
-          if (k.ring) { const a = (calm ? 0 : turn * 0.55) + i / Math.max(1, list.length) * 2 * Math.PI + s.at.x; P.set(s.at.x + Math.cos(a) * 1.15, 0.02 - 0.6 * (1 - e), s.at.z + 0.5 + Math.sin(a) * 0.62); Q.setFromAxisAngle(Y, -a + Math.PI / 2); S.setScalar(w); } // it swims with the round edge ahead
+          if (k.ring) { const a = (calm ? 0 : turn * 0.55) + i / Math.max(1, list.length) * 2 * Math.PI + s.at.x; P.set(s.at.x + Math.cos(a) * 1.3, 0.02 - 0.6 * (1 - e), s.at.z + 0.15 + Math.sin(a) * 0.55); Q.setFromAxisAngle(Y, -a + Math.PI / 2); S.setScalar(w); } // it swims with the round edge ahead
           else { const way = s.p ? 1 : -1; P.set(s.at.x + CORNER[0], (i * (k.step ?? 0)) + (k.lie ? 0.02 : (o.out ? 0.35 : 0.9) * (1 - e)), s.at.z + CORNER[1] + (k.lie ? way * i * k.lie - (s.p ? 2 * k.lie : 0) : 0)); Q.setFromAxisAngle(Y, k.lie && s.p ? Math.PI : 0); const q = o.out ? e : Math.min(1, o.k * 2.5), squash = o.out ? 0 : Math.sin(Math.PI * o.k) * 0.12 * o.k; S.set(w * q * (1 + squash), Math.max(1e-3, q * x.seen * (1 - squash)), w * q * (1 + squash)); }
           m.setMatrixAt(at++, M.compose(P, Q, S));
         }); used.set(kind, at);

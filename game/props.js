@@ -24,6 +24,8 @@ export function createProps(loader, { scene, small = false, calm = false }) {
     if (!ticks.length) return {}; own.traverse((o) => { if (o.isMesh && /^glow/.test(o.material.name)) { o.material = o.material.clone(); glow.add(o.material); } });
     return { ticks: ticks.map((bones) => ({ bones, k: 0 })), hand, glow: [...glow].map((m) => ({ m, full: m.emissiveIntensity })), soon: 0, stir: 0 };
   }
+  // The rival's stands behind his monsters. So that its count is seen above them it stands at the far edge of its zone, and a flat one is raised towards you like a clock on a desk.
+  function leans(b) { const by = b.hand ? 0.3 : 0; b.root.position.z -= 0.35; b.root.rotation.x = by; b.root.position.y += Math.sin(by) * 0.72 * LARGE; }
   // What has been counted, as light: each step lights up with a small soft swell, the hand turns to the last one. Shortly before the great moment the light breathes. now: without the way there.
   const UP = 0.42, TURN = 0.5, Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), ease = (t) => t * t * (3 - 2 * t);
   function lit(b, dt, now) {
@@ -48,7 +50,7 @@ export function createProps(loader, { scene, small = false, calm = false }) {
       const old = relics[p], want = deck && RELICS.includes(deck) ? deck : null; if ((old?.deck ?? null) === want && (!want || old.at.equals(at))) return;
       if (old) { relics[p] = null; old.gone = true; if (old.body) { if (fly && !calm && old.body.clips.rise) { play(old.body, 'rise', 0.1, { back: true }); old.body.then = () => off(old.body); } else off(old.body); } }
       if (!want) return; const r = relics[p] = { deck: want, at: at.clone(), body: null };
-      Promise.all([model(`relic_${fileOf(want)}`), landed]).then(([g]) => { if (r.gone) return; stands?.(); const b = r.body = make(g); b.tally = told[p]; lit(b, 0, true); b.root.position.copy(r.at); b.root.rotation.y = p ? Math.PI : 0; b.root.scale.setScalar(LARGE); scene.add(b.root); busy.add(b);
+      Promise.all([model(`relic_${fileOf(want)}`), landed]).then(([g]) => { if (r.gone) return; stands?.(); const b = r.body = make(g); b.tally = told[p]; lit(b, 0, true); b.root.position.copy(r.at); b.root.rotation.y = p ? Math.PI : 0; b.root.scale.setScalar(LARGE); if (p && b.ticks) leans(b); scene.add(b.root); busy.add(b);
         const rest = () => { play(b, 'idle', 0.25, { loop: true }); b.then = null; }; if (fly && !calm && play(b, 'rise', 0)) b.then = rest; else rest(); b.rest = rest; }, () => {});
     },
     // The power does something: its relic makes its gesture. True if there is one to see.

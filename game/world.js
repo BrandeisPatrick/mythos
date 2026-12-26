@@ -696,14 +696,14 @@ export function createWorld(canvas) {
       going.add(b); tween(calm ? 0.01 : 0.55, (t) => { b.root.position.copy(from).addScaledVector(out, t); b.root.rotation.z = t * 3; b.u.uGone.value = t; }).then(() => { going.delete(b); m.root.remove(b.root); undress(b); });
     }
     for (const x of want) if (!m.hung.some((h) => h.id === x.id)) {
-      const free = [0, 1, 2].find((i) => !m.hung.some((h) => h.slot === i)), h = { id: x.id, slot: free, m: null, at: V(), turn: 0 }; m.hung.push(h); if (melts && (!fly || calm)) continue; const [a, up, deep] = SLOT[free];
+      const free = [0, 1, 2].find((i) => !m.hung.some((h) => h.slot === i)), h = { id: x.id, slot: free, m: null, at: V(), turn: 0 }; m.hung.push(h); if (melts && (!fly || calm)) continue; if (melts) s.coming = (s.coming ?? 0) + 1; const lands_ = () => { if (melts) s.coming--; }, [a, up, deep] = SLOT[free]; // its tier is there when it arrives
       prepare(x.card, true).then((b) => {
-        if (h.gone || s.gone) return undress(b); const k = clamp(m.tall * 0.56, 1.05, 1.5) / Math.max(b.tall, b.wide), end = V(a * clamp(m.wide * 0.42, 0.75, 1.25), Math.max(m.tall, 1.6) * (m.wide > 3 ? Math.max(up, 1) : up), deep).applyAxisAngle(UP_, -m.face); h.m = b; b.which.far = true; for (const l of b.lines) l.visible = false; for (const o of b.parts) o.castShadow = false; b.lines.length = 0;
+        if (h.gone || s.gone) { lands_(); return undress(b); } const k = clamp(m.tall * 0.56, 1.05, 1.5) / Math.max(b.tall, b.wide), end = V(a * clamp(m.wide * 0.42, 0.75, 1.25), Math.max(m.tall, 1.6) * (m.wide > 3 ? Math.max(up, 1) : up), deep).applyAxisAngle(UP_, -m.face); h.m = b; b.which.far = true; for (const l of b.lines) l.visible = false; for (const o of b.parts) o.castShadow = false; b.lines.length = 0;
         b.root.scale.setScalar(k); b.u.uGone.value = 0; m.root.add(b.root); play(b, 'idle', 0); h.at.copy(end); if (!fly || calm) return;
         const start = Math.atan2(end.x || 0.01, end.z), far_ = Math.max(2, m.wide * 0.9); ring(s.at, m.glow, 1.1);
         tween(0.85, (t) => { const e = 1 - (1 - t) ** 2, w = start + (1 - e) * 7, r_ = lerp(far_, Math.hypot(end.x, end.z), e); h.at.set(Math.sin(w) * r_, lerp(m.tall * 0.35, end.y, e) + Math.sin(Math.PI * t) * 0.3, Math.cos(w) * r_); h.turn = (1 - e) * 7; b.u.uGone.value = Math.max(0, 0.6 - t * 3); })
-          .then(() => { if (s.gone || h.gone) return; h.at.copy(end); h.turn = 0; const p = b.root.getWorldPosition(V()); sparks(p, 0.2, m.glow, 14, 0.6); shine(p, m.glow, 12, 0.35); if (melts) tween(0.35, (t) => { b.u.uGone.value = Math.max(b.u.uGone.value, t); }).then(() => { if (h.gone) return; h.m = null; m.root.remove(b.root); undress(b); }); });
-      }).catch(() => {});
+          .then(() => { lands_(); if (s.gone || h.gone) return; h.at.copy(end); h.turn = 0; const p = b.root.getWorldPosition(V()); sparks(p, 0.2, m.glow, 14, 0.6); shine(p, m.glow, 12, 0.35); if (melts) tween(0.35, (t) => { b.u.uGone.value = Math.max(b.u.uGone.value, t); }).then(() => { if (h.gone) return; h.m = null; m.root.remove(b.root); undress(b); }); });
+      }).catch(lands_);
     }
   }
   // They go with the body also when it leaps: held at its heart, not at its zone. Called for every picture.
