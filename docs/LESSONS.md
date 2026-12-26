@@ -41,6 +41,11 @@ Each line: what goes wrong → what to do.
 - **Small enemy:** thrown too far, it left the picture → 0.9 to 1.7 m by the strength of the blow (`hurl`), and on the floor before it turns to ash; whoever is held in a ring is squeezed, not thrown.
 - **Huge enemy:** a ring of fixed size cuts through him → whoever winds round fits his girth and ignores the shield (`grabs`, `m.hug`).
 - **Without an enemy:** a blow into air has no weight → the rival's crest rises where it lands, half turned to the eye, and breaks into pieces that carry its picture; when his row is empty it stands in front, not at the far edge. One wave runs on to him. Grabs must look right closing on nothing.
+- From behind and above nobody sees into a mouth or the teeth → rear up, so that it looks at the sky, or open both jaws wide enough to show from the side, and shut them one or two frames after the blow.
+- The game nearly stops the clip just before the strike or the shot (`shown`), and whoever is in the air then hangs there → gather on the ground, leap late.
+- Eight tips joined by straight edges are a cube, not a star → draw it in between two tips.
+- A draft without pictures looks white in the films → graft it into the finished model first and film that.
+- `tools/graft.mjs` does not carry over `range` and `reach` → a shooter that becomes a runner needs them in its `.json` by hand too, and its rows in `LATE`, `LEAVES` and `wave` go.
 
 ## Attacks: what the big review found
 All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 needed a change, 40 a new clip. The work list is `docs/ATTACKS.md`.
@@ -93,6 +98,8 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - An effect that ends squashed or at a small size creeps home to its bone, seen, until the clip ends → a key with scale 0 on the frame after its last one (`gone()` in `blender/decks/garden.py`).
 - The way to the enemy differs with every fight, and the game only moves wide effects apart, it stretches none but thin rays → build a stream, a jet or a crack from pieces that lie half over one another, and let `FROM` in `game/acts.js` begin in the middle of the first.
 - A tail or neck curled in the waiting pose stays curled in the blow and looks stuck → take the curl of the stance out in the attack.
+- The attacker rolls, slams or pulls, and the beaten one falls as always → he must share the movement: a way to fall of his own in `FORCE` (`roll`, `pull`, `game/acts.js`), made in `hurl()`; check it with a giant as prey too.
+- Snapshots cut out round the fighters clip what stands high → judge what leaves the picture only on the whole one, not on `_near`.
 
 ## Fusion
 - The zone stood empty for a moment → the old figures dissolve 0.14 s later than the new one appears (`fades` in `game/story.js`).
@@ -154,6 +161,8 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - Swords that hang on a wing cannot be carried to the enemy, and on `fx_*` they would vanish with a broken shield → the real ones leave the wing for a blink and sleep, simple twins on bones `fx_*` fly in their place and hand over again at the wing.
 - Whoever passes the enemy at a distance is a shooter, not a runner: the game sets the foremost point of a runner on the enemy, and his guns would touch him → `range='ranged'`, the way forward in the clip, `FROM` beyond the muzzle.
 - A star of light at a muzzle floats off it when the way is stretched → none; the ray begins a little inside the muzzle.
+- After a new clip the effects of the old one stay in the file, unseen but counted: up to 2,400 triangles → `tools/slim.mjs <slug>` takes out what no clip shows; the look stays the same.
+- Round effects eat triangles through caps and extra rings → whatever flies past or is small gets 5 to 8 sides and only the rings that carry its shape (`spindle()` in `blender/decks/garden.py`): a third of the triangles, no difference in the films.
 - A full build for a new attack risks changing body, pictures and paint → `tools/graft.mjs` puts the clip and its effects from a draft (5 to 20 s) into the finished model; everything else stays byte for byte.
 - Never film or test a folder that is being edited → use a separate worktree.
 - Snapshots miss a 1.3 s clip → `world.stop()`, then `go()` and `draw()`.

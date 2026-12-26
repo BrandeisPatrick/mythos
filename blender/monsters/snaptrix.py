@@ -160,10 +160,10 @@ PET = petals_fx(m, 'pet', HITP + UP * 1.2, 8, .26, .12, petalart(.26, .12, (R1, 
 NEC = comet(m, 'fx_trail', HC, 1.7, .26, ('#fff6d0', '#ffc24a', '#ff8a1e'))
 UPT = 1.05                                                                   # the second trap sits on a stem of its own, which bursts out of the ground
 STEM = fxbone(m, 'fx_stem', HITP)
-g = tube([HITP + A_(0, .10, -.2), HITP + A_(0, .16, .35), HITP + A_(0, .08, .75), HITP + UP * (UPT + .12)], [.30, .20, .16, .19], 14, 6, sharp=181)
+g = spindle([HITP + A_(0, .10, -.2), HITP + A_(0, .16, .35), HITP + A_(0, .08, .75), HITP + UP * (UPT + .12)], [.30, .20, .16, .19], 8)
 k = g.v[:, 2] / UPT; fxcol(g, k, ('#1c3a1c', '#2f6a2a', '#4f8a34', '#8a2a2a'), 1.); a = np.arctan2(g.v[:, 1] - HITP[1], g.v[:, 0]); g.col[:, :3] *= (.78 + .22 * np.cos(a * 4))[:, None]; m.add(g, STEM)
 for i in range(5):                                                           # leaves lie down round its foot
-    a = 2 * pi * (i + .3) / 5; d = A_(cos(a), sin(a), 0); g = strip([HITP + d * .12 + UP * .05, HITP + d * .5 + UP * .28, HITP + d * .95 + UP * .06], UP, .40, 'leaf', cup=1.2, thick=.012, n=7, k=5); fxcol(g, np.linalg.norm(g.v - HITP, axis=1), ('#1f4a20', '#4c8a34', '#b03a30'), 1.); m.add(g, STEM)
+    a = 2 * pi * (i + .3) / 5; d = A_(cos(a), sin(a), 0); s_ = A_(-d[1], d[0], 0); g = Geo([HITP + d * .12 + UP * .05, HITP + d * .5 + s_ * .20 + UP * .24, HITP + d * .95 + UP * .06, HITP + d * .5 - s_ * .20 + UP * .24, HITP + d * .5 + UP * .30], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)], mat='fx', sharp=181); fxcol(g, np.linalg.norm(g.v - HITP, axis=1), ('#1f4a20', '#4c8a34', '#b03a30'), 1.); m.add(g, STEM)
 
 # ---- moves: patient; then very fast
 st = lambda a, b, c, d, t=0, z=0: {'stem1': (a, 0, z), 'stem2': (b, 0, z), 'stem3': (c, 0, z), 'stem4': (d, 0, z), 'trap': (t, 0, z)}

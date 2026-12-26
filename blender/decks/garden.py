@@ -1247,41 +1247,45 @@ def fxcol(g, k, cols, al=.95, edge=None):
     return g.use('fx')
 
 
+def spindle(P, r, sides=6, up=(0, 0, 1)):
+    """A light body along a few points: only the rings that are named, no caps. What is small, or flies past in a quarter of a second, needs no more."""
+    P = np.asarray(P, float); T = np.gradient(P, axis=0); a = np.linspace(0, 2 * pi, sides, endpoint=False); V_ = []
+    for p, t, q in zip(P, T, r):
+        t = unit(t); s = np.cross(t, A_(*up)); s = unit(s if np.linalg.norm(s) > .1 else np.cross(t, A_(1, 0, 0))); n = np.cross(s, t)
+        V_.append(p + (s * cos(a)[:, None] + n * sin(a)[:, None]) * max(q, .002))
+    return Geo(np.vstack(V_), [(i * sides + k, i * sides + (k + 1) % sides, (i + 1) * sides + (k + 1) % sides, (i + 1) * sides + k) for i in range(len(P) - 1) for k in range(sides)], mat='fx', sharp=181)
+
+
 def comet(m, name, at, L, r, cols):
     """The tail of something that flies towards -Y: it hangs behind it, wide at the head and gone at the end."""
     b = fxbone(m, name, at, (0, -1, 0)); p = A_(*at)
-    for q, c in ((1, cols[1:]), (.55, cols[:2])):
-        g = tube([p, p + A_(0, L * .3, 0), p + A_(0, L * .7, 0), p + A_(0, L, 0)], [r * q, r * .85 * q, r * .4 * q, .004], 7, 2, sharp=181)
-        k = (g.v[:, 1] - p[1]) / L
-        m.add(fxcol(g, k, c, np.clip(.9 - k, 0, .9)), b)
+    g = spindle([p - A_(0, r * .6, 0), p, p + A_(0, L * .35, 0), p + A_(0, L, 0)], [.02, r, r * .75, .004]); k = (g.v[:, 1] - p[1]) / L
+    m.add(fxcol(g, k, cols, np.clip(.95 - k, 0, .95)), b)
     return b
 
 
 def jetpiece(m, name, P, r0, r1, cols, al=.95):
     """One piece of a jet along the points P. Its bone lies at the start and points along it, so that it can be drawn out."""
-    P = np.asarray(P, float); b = fxbone(m, name, P[0], P[-1] - P[0])
-    n = len(P)
-    for q, c in ((1, cols[1:]), (.5, cols[:2])):
-        g = tube(P, [(r0 + (r1 - r0) * i / (n - 1)) * q * (1 + .16 * math.sin(i * 2.1)) for i in range(n)], 9, 2, sharp=181)
-        s = np.linalg.norm(g.v - P[0], axis=1) / np.linalg.norm(P[-1] - P[0])
-        m.add(fxcol(g, .5 + .5 * np.sin(s * 9), c, al), b)
+    P = np.asarray(P, float); b = fxbone(m, name, P[0], P[-1] - P[0]); n = len(P)
+    g = spindle(P, [(r0 + (r1 - r0) * i / (n - 1)) * (1 + .16 * math.sin(i * 2.1)) for i in range(n)], 8)
+    m.add(fxcol(g, np.tile([.1, .3, .8, 1, 1, .9, .6, .2], n) + .15 * np.repeat(np.sin(np.arange(n) * 2.6), 8), cols, al), b)      # white-hot along its back
     return b
 
 
-def sunburst(m, name, at, R, cols, n=12):
+def sunburst(m, name, at, R, cols, n=11):
     """A small sun that opens: pointed rays in all directions round a bright core."""
     b = fxbone(m, name, at); p = A_(*at)
-    m.add(fxcol(ball((R * .34, R * .34, R * .34), 10, 7).move(*p), 0, cols[:2], 1.), b)
+    m.add(fxcol(ball((R * .34, R * .34, R * .34), 8, 5).move(*p), 0, cols[:2], 1.), b)
     for i in range(n):
         z = 1 - 1.35 * (i + .5) / n; a = i * 2.39996; h = math.sqrt(1 - z * z); d = A_(h * cos(a), h * sin(a), z)
-        g = tube([p + d * R * .20, p + d * R * .48, p + d * R * (1.0 if i % 2 else .8)], [R * .10, R * .13, .004], 5, 2, sharp=181)
+        g = spindle([p + d * R * .20, p + d * R * .48, p + d * R * (1.0 if i % 2 else .8)], [R * .10, R * .13, .004], 4)
         m.add(fxcol(g, np.linalg.norm(g.v - p, axis=1) / R, cols, 1.), b)
     return b
 
 
 def splash(m, name, at, R, H, cols, n=11):
     """A crown of something liquid that springs up where it lands."""
-    b = fxbone(m, name, at); p = A_(*at); S, N = n * 3, 4; a = np.linspace(0, 2 * pi, S, endpoint=False); V_, k = [], []
+    b = fxbone(m, name, at); p = A_(*at); S, N = n * 2, 4; a = np.linspace(0, 2 * pi, S, endpoint=False); V_, k = [], []
     for j in range(N):
         u = j / (N - 1); tip = .5 + .5 * np.cos(a * n); r = R * (.35 + .65 * u ** 1.3) * (1 + .08 * tip * u)
         V_.append(np.stack([r * cos(a), r * sin(a), H * u * (.45 + .55 * tip ** 1.6)], 1) + p); k.append(np.full(S, u))

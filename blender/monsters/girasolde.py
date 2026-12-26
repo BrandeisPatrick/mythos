@@ -90,7 +90,6 @@ SPIT = []
 for i in range(7):
     b = fxbone(m, f'fx_spit{i}', MO); r = (.15, .11, .09, .10, .07, .08, .06)[i]
     m.add(alight(ball((r, r * 1.35, r), 14, 9).move(*MO), '#fff6d0', '#ffa01e', MO + A_(0, -.05, .03), r * 1.4), b); SPIT.append(b)
-fxbone(m, 'fx_hit', AIM * [1, 1, 0] + UP * .04); m.add(fxring(1.3, .26, '#fff0b0', '#ffb52a', .85).move(*(AIM * [1, 1, 0] + UP * .04)), 'fx_hit')
 fxbone(m, 'fx_sun', S_ + NX * .3, NX); m.add(fxring(1.65, .18, '#fff0b0', '#ffb52a', .75).aim(S_ + NX * .3, NX, UP), 'fx_sun')
 fxbone(m, 'fx_guard', (0, .2, .04)); m.add(fxring(1.75, .18, '#fff0b0', '#ffb52a', .7).move(0, .2, .04), 'fx_guard')
 GOLD = petals_fx(m, 'gold', AIM, 10, .34, .15, petalart(.34, .15, ('#a8480a', '#ffb514', '#ffe982'), lines=5), 'ray')

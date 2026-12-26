@@ -158,7 +158,7 @@ m.act('idle', L, move={'body': dict(loc=jerks({0: Z, 30: (.05, -.03, -.03), 70: 
                        'rear': dict(rot=jerks({0: Z, 44: (0, -7, 0), 84: (0, 5, 4), 110: Z, L: Z}, 6)), 'head': dict(rot=jerks({0: Z, 20: (0, 46, 0), 26: (0, 40, 0), 60: (6, -24, 24), 98: Z, L: Z}, 4)), **jaws(jerks({0: 1, 50: .72, 56: 1.08, 62: 1, L: 1}, 3)),
                        **step('fR', {0: Z, 26: Z, 29: (0, -.04, .16), 32: (0, -.10, 0), 74: (0, -.10, 0), 77: (0, -.05, .14), 80: Z, L: Z})}, loop=True)
 # The jaws open as far as they go, laid on the side so that one sees into them; it leaps, bites, and turns over once with him, as crocodiles do. Then it lets go and creeps back.
-R0, R1 = 29, 45                                                           # it rolls
+R0, R1 = 28, 46                                                           # it rolls
 AX_ = V3(0, 0, .78)                                                        # the line it turns about lies this high
 def roll(f):
     return 360 * float(S(f, R0, R1))

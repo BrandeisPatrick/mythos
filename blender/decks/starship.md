@@ -11,7 +11,7 @@ Large plates with thin seams, rivets and a few sunk fields; ivory panels and a t
 | Colours | night navy, gunmetal, ivory panels, one thin line of dark red, small amber windows |
 | The core | ice blue (reactor, ring, hangar) or warm amber (cockpit, canisters) |
 | Engine | steel petals tinted by heat, a white-blue fire, a soft short plume |
-| Moves | `idle` a slow roll; `attack` a banked turn, then light from its own guns; `defend` turns its shield side, a calm bubble; `summon` comes from far and brakes with the nose up. No flashes, no streaks |
+| Moves | `idle` a slow roll; `attack` each its own: scout shot through its ring, interceptor's sickles snap shut, bomber flies over, carrier sends its fighters, corvette fires a broadside, the flagship is one great gun (`course`, `bolt`, `send`, `torn` in `warship.py`); `defend` turns its shield side, a calm bubble; `summon` comes from far and brakes with the nose up. No flashes, no streaks |
 
 | No. | Slug | Ship | Level, ATK / DEF | Outline | Job |
 | --- | --- | --- | --- | --- | --- |
