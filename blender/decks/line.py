@@ -10,6 +10,8 @@ What differs is only the curve, so that whoever looks at two of them counts the 
 """
 from topology import *
 from topology import _Ops  # noqa: F401
+from trail import Trail
+import knots
 
 THICK = .170                                                    # metres: every line is as thick as every other
 LEAN = 76                                                       # how far the plane lies back: both players look into the loops from the table's camera
@@ -21,10 +23,10 @@ def rosette(w, n, R, a, h, zf=None, start=None, b=0., cup=0.):
     zf = zf or n
     ph = PI / 2 if start is None else start
 
-    def f(u, size=1., wide=1., high=1.):
+    def f(u, size=1., wide=1., high=1., claw=0.):
         t = TAU * np.asarray(u, float)
         q = size * (1 + wide * (a * np.cos(n * t) + b * np.cos(2 * n * t)))
-        up = cup * (.5 + .5 * np.cos(n * t)) ** 1.2
+        up = (cup + claw) * (.5 + .5 * np.cos(n * t)) ** 1.2
         return np.stack([R * q * np.cos(w * t + ph), R * q * np.sin(w * t + ph), high * h * np.sin(zf * t) + up], -1)
     f.loops = n
     return f
@@ -77,11 +79,13 @@ class Loop:
         return P, np.stack([B, T, N], -1)
 
 
-class Line(Topo):
+class Line(knots.Knots, Topo):
     """curves: one or two functions (u) -> plane coordinates. flat: (side, back) of the section, for a line drawn flat like a ribbon."""
 
-    def __init__(s, slug, name, curves, lift=None, half=0, flat=(1., 1.), lean=LEAN, rise=.80, ahead=.62, thick=THICK, head=.70, grown=1., wears='swept', open_=0., heart=None, **info):
+    def __init__(s, slug, name, curves, lift=None, half=0, flat=(1., 1.), lean=LEAN, rise=.80, ahead=.62, thick=THICK, head=.70, grown=1., wears='swept', open_=0., heart=None, way=None, coming=None, **info):
         super().__init__(slug, name, **info)
+        s.coming = coming or {}
+        s.way = way                                                       # how it strikes: see knots.py
         s.r, s.K, s.grown, s.wears, s.open = thick, head, grown, wears, open_
         STYLE['line'], STYLE['scales'] = .026, True             # one hand draws all of them
         l = math.radians(lean)
@@ -271,6 +275,45 @@ class Line(Topo):
             k['heart'] = dict(rot=(0, 0, 90 * x), scale=max((.94 + .06 * math.sin(TAU * x)) * heart, 1e-3))       # an eighth of a turn is the same as none
         return k
 
+    def fly(s, off, loop, neck, ahead=None, back=None, cut=None, close=None, jaw=0., ear=0., body=None, thick=None, heart=1., glow=0., x=0., others=None):
+        """One moment of a dragon on its way, head first (see trail.py). off: metres by which it lies behind its place (less than 0: ahead of it).
+        cut: metres behind the head after which there is nothing yet; close: 0 the tail runs out, 1 the ring is whole. others: keys of the second ring."""
+        t = Trail(loop, neck, ahead, back)
+        w, at, P0, F0 = s.spines['a']
+        n = len(at)
+        b = at / w.L * t.L
+        q = b + off
+        P, F = t.at(q)
+        c = 1 - smoothstep(abs(off), .05, 1.1) if close is None else close
+        end, thin = b[n - 2], min(3.2, t.L * .34)
+        full = 1 + .045 * np.sin(TAU * (x - 2 * at / w.L)) if thick is None else thick(at / w.L) * np.ones(n)
+        tail = np.clip((end - b) / thin, 0, 1) ** .55
+        full = full * (tail + (1 - tail) * c)
+        if cut is not None:
+            full = full * np.clip((cut - b) / 1.6, 0, 1) ** .55
+        k = {}
+        for i in range(n):
+            pi_, fi = P[i], F[i]
+            if i == n - 1 and c < 1:                                      # between the tail and the neck there is nothing: the last piece waits inside the neck
+                pi_ = P[i] * smoothstep(c, 0, .3) + t.at(off - .22)[0] * (1 - smoothstep(c, 0, .3))
+            z = max(float(full[i]), 1e-3)
+            k[f'a{i}'] = dict(rot=knots.euler_(fi @ F0[i].T), loc=tuple(pi_ - P0[i]), scale=(z, min(1., z / .1), z))
+        nm, an, Pn, Fn = s.neck, *s.spines['n'][1:]
+        P, F = t.at((an - nm.L) * neck.L / nm.L + off, True)
+        for i in range(len(an)):
+            k[f'n{i}'] = dict(rot=knots.euler_(F[i] @ Fn[i].T), loc=tuple(P[i] - Pn[i]))
+        P, F = t.at(-neck.L + off, True)
+        k |= s.rigid_key('head', P, F, s.F0)
+        k['jaw'] = (jaw * (.5 if s.open else 1.), 0, 0)
+        k |= both('ear', 0, 0, ear)
+        if body:
+            k['body'] = body
+        if 'heart' in s.bones:
+            k['heart'] = dict(rot=(0, 0, 90 * x), scale=max((.94 + .06 * math.sin(TAU * x)) * heart, 1e-3))
+        if others:
+            k |= others
+        return k
+
     def life(s, beat=1., reach=1.6, seconds=5.):
         """All clips. beat: how heavy he is (1 the light ones, above 1 the great ones are slower)."""
         bump = lambda u, c, w: np.exp(-((((u - c + .5) % 1) - .5) / w) ** 2)
@@ -293,6 +336,44 @@ class Line(Topo):
                          body=dict(loc=(0, .1, .16 + .03 * sin(x)), rot=(24 + 1.5 * sin(x), 0, 0)))
         s.bake('stance', stance, LI, 5, loop=True)
 
+        if s.way:
+            s.sparks()
+            getattr(s, s.way)()
+        else:
+            s._bite(fr, reach)
+
+        # guard: the knot pulls tight and stands up before its head like a shield
+        LG = 60
+
+        def defend(f):
+            g = float(kf(f, (0, 0), (12, 1), (42, 1), (58, 0)))
+            jolt = float(kf(f, (0, 0), (10, 0), (15, 1), (24, 0)))
+            return s.now(float(kf(f, (0, 0), (14, .5 * S), (40, .5 * S), (LG, 0))), f / LG, out=(0, .42 * g, -.30 * g), dip=-30 * g, ear=20 * g, size=1 - .17 * g - .03 * jolt, wide=1 - .06 * g,
+                         thick=lambda u: 1 + .07 * g + .05 * jolt, body=dict(loc=(0, -.10 * g, .30 * g), rot=(40 * g, 0, 0)))
+        ways = [tube((c(np.linspace(0, 1, 120 if N == 1 else 60)) * (.95, .95, 1)) @ np.array([(1, 0, 0), (0, 0, 1), (0, -1, 0)]), .024, 5, 1, cap='none').paint(MINT, .8).use('fx:' + MINT) for c in s.curves]
+        g = ways[0]
+        for q in ways[1:]:
+            g = g + q
+        if 'heart' in s.bones:                                            # his would be too much of a tangle: two calm rings
+            g = hoop(1.55, .030) + hoop(1.15, .022) + veil(1.55, .74, alpha=.25)
+        s.light('fx_guard', g, s.C + (0, -1.25 - .5 * s.K * (s.K > 1.3), .55))                     # the knot itself, drawn in light
+        s.bake('defend', defend, LG, 2, guard=(12, 42), fx=[dict(bone='fx_guard', start=6, peak=14, end=52, hold=40)])
+
+        s.arrive(fr(s.coming.get('long', 72)), **{k: v for k, v in s.coming.items() if k != 'long'}, other=N > 1)
+        s.tied(fr(60), other=N > 1)
+
+        # defeat: the knot slips open and the line comes to rest on the floor
+        floor = s.C[2] - s.r * 1.05 - max(np.abs(c(np.linspace(0, 1, 400))[:, 2]).max() for c in s.curves)
+
+        def defeat(f):
+            g, late = float(kf(f, (0, 0), (30, 1))), float(kf(f, (4, 0), (38, 1)))
+            return s.now(.9 * S * late, 0., lean=(90 - LEAN) * g, drop=floor * float(kf(f, (0, 0), (6, -.06), (26, 1), (31, .95), (36, 1))), size=1 + .13 * late, wide=1 - .35 * late,
+                         thick=lambda u: 1 - .06 * late, heart=1 - .75 * late, out=(0, -.30 * late, -(s.rise - .10) * late), dip=float(kf(f, (0, 0), (6, -16), (28, 14), (38, 6))), jaw=float(kf(f, (0, 0), (8, 14), (30, 4))), ear=-18 * late)
+        s.bake('defeat', defeat, 40, 2)
+
+    def _bite(s, fr, reach):
+        bump = lambda u, c, w: np.exp(-((((u - c + .5) % 1) - .5) / w) ** 2)
+        S, N = s.step[0], len(s.curves)
         # attack: a wave of light and muscle runs once round the line, each loop pulls tight as it passes, and then the head shoots out
         LA, A0, A1, HIT = fr(68), fr(3), fr(26), fr(31)
         wave = lambda f: float(np.interp(f, (A0, A1), (0., 1.)))
@@ -345,59 +426,6 @@ class Line(Topo):
             s.light(f'fx_ring{i}', hoop(.55, .030 - .008 * i) + veil(.55, .7), mouth + (0, -.3 * i, 0))
         s.bake('attack', attack_all, LA, 1, hit=HIT, fx=[dict(bone=f'fx_ring{i}', start=HIT - 1 + 3 * i, peak=HIT + 5 + 4 * i, end=HIT + 17 + 4 * i, hold=HIT + 9 + 4 * i, scale=1.2 - .3 * i) for i in range(2)])
 
-        # guard: the knot pulls tight and stands up before its head like a shield
-        LG = 60
-
-        def defend(f):
-            g = float(kf(f, (0, 0), (12, 1), (42, 1), (58, 0)))
-            jolt = float(kf(f, (0, 0), (10, 0), (15, 1), (24, 0)))
-            return s.now(float(kf(f, (0, 0), (14, .5 * S), (40, .5 * S), (LG, 0))), f / LG, out=(0, .42 * g, -.30 * g), dip=-30 * g, ear=20 * g, size=1 - .17 * g - .03 * jolt, wide=1 - .06 * g,
-                         thick=lambda u: 1 + .07 * g + .05 * jolt, body=dict(loc=(0, -.10 * g, .30 * g), rot=(40 * g, 0, 0)))
-        ways = [tube((c(np.linspace(0, 1, 120 if N == 1 else 60)) * (.95, .95, 1)) @ np.array([(1, 0, 0), (0, 0, 1), (0, -1, 0)]), .024, 5, 1, cap='none').paint(MINT, .8).use('fx:' + MINT) for c in s.curves]
-        g = ways[0]
-        for q in ways[1:]:
-            g = g + q
-        if 'heart' in s.bones:                                            # his would be too much of a tangle: two calm rings
-            g = hoop(1.55, .030) + hoop(1.15, .022) + veil(1.55, .74, alpha=.25)
-        s.light('fx_guard', g, s.C + (0, -1.25 - .5 * s.K * (s.K > 1.3), .55))                     # the knot itself, drawn in light
-        s.bake('defend', defend, LG, 2, guard=(12, 42), fx=[dict(bone='fx_guard', start=6, peak=14, end=52, hold=40)])
-
-        # summon: a thread draws the figure into the air, closes, and fills with life; then the head grows out of it
-        LS = fr(66)
-
-        def summon(f):
-            t = lambda a, b: float(np.interp(f, (fr(a), fr(b)), (0, 1)))
-            g = [smoothstep(t(0 + 10 * i, 36 + 6 * i), 0, 1) for i in range(N)]
-            fill = float(kf(f, (0, .30), (fr(28), .34), (fr(46), 1.12), (fr(54), 1)))
-            return s.now(0., f / LS, drawn=[1. if q >= .999 else q for q in g], thick=lambda u: fill, head=float(kf(f, (0, 0), (fr(36), 0), (fr(52), 1.06), (LS - 4, 1))),
-                         out=(0, .3 * (1 - t(38, 56)), -.45 * (1 - smoothstep(t(38, 58), 0, 1))), heart=float(kf(f, (0, 0), (fr(34), 0), (fr(48), 1.15), (LS - 4, 1))), size=float(kf(f, (0, 1.12), (fr(36), 1.10), (fr(46), .93), (LS - 2, 1))),
-                         ear=float(kf(f, (0, -20), (fr(44), -20), (fr(56), 8), (LS, 0))), body=dict(loc=(0, 0, .35 * (1 - smoothstep(t(30, 58), 0, 1))), rot=(0, 0, 0)))
-        s.bake('summon', summon, LS, 2)
-
-        # tie: loose and wide the line threads through itself, then the loops pull tight one after the other
-        LT_ = fr(56)
-
-        def tie(f):
-            lit = float(kf(f, (0, .02), (fr(20), .3), (fr(44), 1)))
-            g = float(kf(f, (0, .12), (fr(28), 1)))
-            c = float(np.interp(f, (fr(24), fr(42)), (0, 1.1)))
-            loose = float(kf(f, (0, .30), (fr(26), .24), (fr(44), 0)))
-            back = float(kf(f, (0, 0), (fr(42), 1), (LT_, 0)))
-            return s.now(0., f / LT_, drawn=None if g >= .999 else g, thick=lambda u: 1 + .25 * bump(u, c, .06) * (fr(24) < f < fr(42)),
-                         size=lambda u: 1 + loose - .10 * back * smoothstep(c - u, -.03, .06), out=(0, .10 * back, .12 * back), ear=16 * back, high=1 + loose, heart=lit,
-                         head=float(kf(f, (0, .75), (fr(20), 1))), body=dict(loc=(0, 0, .25 * loose / .3), rot=(0, 0, float(kf(f, (0, -50), (fr(34), 0))))))
-        s.bake('tie', tie, LT_, 2)
-        s.bake('untie', lambda f: tie(LT_ - f), LT_, 2)                  # and slides apart again
-
-        # defeat: the knot slips open and the line comes to rest on the floor
-        floor = s.C[2] - s.r * 1.05 - max(np.abs(c(np.linspace(0, 1, 400))[:, 2]).max() for c in s.curves)
-
-        def defeat(f):
-            g, late = float(kf(f, (0, 0), (30, 1))), float(kf(f, (4, 0), (38, 1)))
-            return s.now(.9 * S * late, 0., lean=(90 - LEAN) * g, drop=floor * float(kf(f, (0, 0), (6, -.06), (26, 1), (31, .95), (36, 1))), size=1 + .13 * late, wide=1 - .35 * late,
-                         thick=lambda u: 1 - .06 * late, heart=1 - .75 * late, out=(0, -.30 * late, -(s.rise - .10) * late), dip=float(kf(f, (0, 0), (6, -16), (28, 14), (38, 6))), jaw=float(kf(f, (0, 0), (8, 14), (30, 4))), ear=-18 * late)
-        s.bake('defeat', defeat, 40, 2)
-
     def key_body(s, b):
         return np.array(Euler([math.radians(q) for q in b.get('rot', (0, 0, 0))], 'XYZ').to_matrix()), np.array(b.get('loc', (0, 0, 0)), float)
 
@@ -415,3 +443,6 @@ def done(m, beat=1., reach=1.6, **card):
     m.life(beat, reach)
     out = os.path.join(forge.ROOT, 'build', 'line') if '--try' in sys.argv else None
     m.finish(ao=.35, ao_dist=.45, texture=1024 if out else 2048, out=out, card=None if out else dict(dict(clip='idle', frame=0, yaw=16, pitch=34, zoom=1.10, fov=36), **card))
+
+
+knots.Loop_ = Loop

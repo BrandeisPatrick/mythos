@@ -176,7 +176,7 @@ You are the chef of the last kitchen on the road. Gather, cook, serve.
 A dragon that is one endless line. Every loop makes it stronger.
 
 - **Play:** Two dragons side by side tie into one, and their loops add up: 1 + 2 = 3. Untie it, and both are free.
-- **Motion:** The two lines find each other, thread through and pull tight. Attacks travel along the loop.
+- **Motion:** The head comes first, always: it leaves the card, flies through its own knot and bites its tail. Two that tie fly round one another, and one longer dragon flies on. They fight with the shape of their knot: Torulon rolls, Catenyx throws its second ring, Trefyrn is a noose, Tetranyx a rotor, Pentavyrn a star that closes, Nodurath runs out and winds itself round the enemy twice.
 - **Units:** Torulon · Catenyx > Trefyrn > Nodurath > Tetranyx · Pentavyrn
 
 ## Sports

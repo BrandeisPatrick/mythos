@@ -13,7 +13,7 @@
   "lore": "Two rings that have never been apart. One of them bites; the other one makes sure of it.",
   "model": "catenyx.glb",
   "art": "catenyx_art.png",
-  "tris": 19324,
+  "tris": 19516,
   "bones": 51,
   "size": [
     2.71,
@@ -40,9 +40,9 @@
       "loop": true
     },
     "attack": {
-      "seconds": 2.133,
+      "seconds": 2.467,
       "loop": false,
-      "hit": 1.0
+      "hit": 1.167
     },
     "defend": {
       "seconds": 2.0,
@@ -53,15 +53,15 @@
       ]
     },
     "summon": {
-      "seconds": 2.067,
+      "seconds": 2.333,
       "loop": false
     },
     "tie": {
-      "seconds": 1.8,
+      "seconds": 1.867,
       "loop": false
     },
     "untie": {
-      "seconds": 1.8,
+      "seconds": 1.867,
       "loop": false
     },
     "defeat": {

@@ -195,9 +195,14 @@ function limbs(scene) {
 function bendable(m, parts, limb) {
   const c = V(), h = V(), sz = V();
   for (const s of new Set(parts.filter((o) => o.isSkinnedMesh).map((o) => o.skeleton))) s.update = function () {
-    THREE.Skeleton.prototype.update.call(this); const b = m.bend, q = m.shed ?? 0; if (!limb || !(b || q)) return;
+    THREE.Skeleton.prototype.update.call(this); const b = m.bend, q = m.shed ?? 0, H = m.hug; if (!limb || !(b || q || H)) return;
     if (q) for (let i = 0; i < this.bones.length; i++) if (limb.bones[i].kind === 1 && !limb.boxes[i].isEmpty()) { // a broken shield: every piece of light shrinks into its middle
       const e = this.boneMatrices, k = i * 16; limb.boxes[i].getCenter(c); for (let r = 0; r < 3; r++) e[k + 12 + r] += q * (e[k + r] * c.x + e[k + 4 + r] * c.y + e[k + 8 + r] * c.z); for (let j = 0; j < 12; j++) e[k + j] *= 1 - q;
+    }
+    // Whoever winds round his enemy (acts.js: grabs) fits him: what lies near the middle of the enemy is pushed out, or drawn in, to his real girth. m.hug = { at, r, more, k }
+    if (H?.k) for (let i = 0, e = this.boneMatrices; i < this.bones.length; i++) {
+      const l = limb.bones[i], j = i * 16; if (l.kind === 1) { const box = limb.boxes[i]; if (box.isEmpty()) continue; box.getCenter(c); h.set(e[j] * c.x + e[j + 4] * c.y + e[j + 8] * c.z + e[j + 12], 0, e[j + 2] * c.x + e[j + 6] * c.y + e[j + 10] * c.z + e[j + 14]); } else h.setFromMatrixPosition(this.bones[i].matrixWorld);
+      const x = h.x - H.at.x, z = h.z - H.at.z, d = Math.hypot(x, z); if (d < H.r * 0.4) continue; const w = H.more * H.k * (1 - THREE.MathUtils.smoothstep(d, H.r * 1.9, H.r * 2.8)) / d; e[j + 12] += x * w; e[j + 14] += z * w;
     }
     if (!b) return; const { dir, keep, ratio } = b, less = ratio - 1, o = m.root.position.dot(dir), M = this.boneMatrices, ahead = (q) => q.dot(dir) - o - keep;
     for (let i = 0; i < this.bones.length; i++) {
@@ -425,9 +430,9 @@ export function createWorld(canvas) {
   // Once its monster stands, a card has dissolved into light.
   const outline = new THREE.ShapeGeometry((() => { const [w, h] = CARD.map((x) => x / 2), s = new THREE.Shape([[-w, -h], [w, -h], [w, h], [-w, h]].map(([x, y]) => new THREE.Vector2(x, y))), k = 0.055; s.holes.push(new THREE.Path([[-w + k, -h + k], [-w + k, h - k], [w - k, h - k], [w - k, -h + k]].map(([x, y]) => new THREE.Vector2(x, y)))); return s; })()).rotateX(-Math.PI / 2);
   const edgeRing = outline.clone().scale(1.02, 1, 1.02);
-  function fade(s, now) {
-    const o = s.tile; o.faded = true;
-    tween(now || calm ? 0.01 : 0.9, (t) => { o.clear(1 - smooth(t, 0.15, 1)); o.shine(2 * Math.sin(Math.PI * Math.min(t * 1.3, 1))); });
+  function fade(s, now, stay = 0) { // stay: so many seconds longer it lies there, because somebody is still coming out of it
+    const o = s.tile, all = now || calm ? 0.01 : 0.9; o.faded = true; if (all < 0.9) stay = 0;
+    tween(all + stay, (x) => { const t = x * (all + stay) / all; o.clear(1 - smooth(t - stay / all, 0.15, 1)); o.shine(2 * Math.sin(Math.PI * Math.min(t * 1.3, 1))); });
   }
 
   // A free place is a white circle, and it shows itself only while a card looks for one (table.js says when).
@@ -609,7 +614,7 @@ export function createWorld(canvas) {
   }
   function summon(s) {
     const m = s.m, from = calm || !m.clips.summon ? 0 : ACTS.begins(m.card), long = Math.max(play(m, m.clips.summon ? 'summon' : 'idle', 0) - from, 1.3); if (from) m.now.time = from;
-    fade(s); ring(s.at, m.glow, m.wide * 0.75); if (calm) pillar(s.at, m.glow, m.wide * 0.42, m.tall * 1.5); shine(V(s.at.x, 1.5, s.at.z), m.glow, calm ? 12 : Math.max(18, vfx.arrive(m)), 0.9);
+    fade(s, false, ACTS.stays(m.card)); ring(s.at, m.glow, m.wide * 0.75); if (calm) pillar(s.at, m.glow, m.wide * 0.42, m.tall * 1.5); shine(V(s.at.x, 1.5, s.at.z), m.glow, calm ? 12 : Math.max(18, vfx.arrive(m)), 0.9);
     s.risen = tween(calm ? 0.01 : ACTS.unveil(m.card), (t) => { m.u.uGone.value = 1 - t; });
     if (m.clips.summon) after(long - 0.3, () => { if (!s.gone && m.now === m.clips.summon) play(m, 'idle', 0.45); }); else m.now.time = Math.random();
     return long;
@@ -622,7 +627,7 @@ export function createWorld(canvas) {
     if (!s.m) return;
     const m = s.m; going.add(m); ring(m.root.position, m.glow, m.wide * 0.6); sparks(m.root.position, m.tall, m.glow, 40);
     // One that has learnt how to fall (clip 'defeat') sinks down first and dissolves on the way: a second and a half in all.
-    const down = calm ? null : m.clips.fall ?? m.clips.defeat, wait = down ? 0.65 : 0; if (down) { m.bend = null; m.mixer.timeScale = Math.max(down.getClip().duration / 1.3, 1); play(m, m.clips.fall ? 'fall' : 'defeat', 0.12); }
+    const down = calm ? null : m.clips.fall ?? m.clips.defeat, wait = down ? 0.65 : 0; if (down) { m.bend = m.hug = null; m.mixer.timeScale = Math.max(down.getClip().duration / 1.3, 1); play(m, m.clips.fall ? 'fall' : 'defeat', 0.12); }
     const late = !down && m.motion?.fall() ? 0.3 : 0; // whoever has no clip for it gives way first (motion.js), then the ash; it takes no longer than before
     tween(0.9 + wait, (t) => { m.u.uGone.value = m.u.uFell.value = Math.max(0, (t * (0.9 + wait) - wait - late) / (0.9 - late)); }).then(() => { going.delete(m); scene.remove(m.root); m.mixer.stopAllAction(); m.root.traverse((o) => { if (o.isMesh) { o.material.dispose(); o.customDepthMaterial?.dispose(); o.skeleton?.dispose(); } }); if (kept && !kept.has(m.card.slug)) keep(kept); });
   }
@@ -909,7 +914,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
   const chance_ = (s) => { let h = 7; for (const c of `${s.id}`) h = (h * 31 + c.charCodeAt(0)) % 997; return h / 997 - 0.5; }; // the same for everybody who looks on
   function dismiss() {
     beyond.leave(); if (!stage_) return false; stage_ = 0; flank = 0;
-    for (const s of field.flat()) if (s?.m) { const m = s.m; m.root.position.copy(s.at); m.root.rotation.x = 0; m.face = rest(s); m.root.rotation.y = m.turn = m.face; m.spin = 0; m.bend = null; m.shed = 0; m.mixer.timeScale = 1; s.post = null; if (m.now !== m.clips.idle && m.now !== m.clips.stance) play(m, 'idle', 0.25); }
+    for (const s of field.flat()) if (s?.m) { const m = s.m; m.root.position.copy(s.at); m.root.rotation.x = 0; m.face = rest(s); m.root.rotation.y = m.turn = m.face; m.spin = 0; m.bend = m.hug = null; m.shed = 0; m.mixer.timeScale = 1; s.post = null; if (m.now !== m.clips.idle && m.now !== m.clips.stance) play(m, 'idle', 0.25); }
     for (const m of going) m.root.visible = false; return true;
   }
   const AMBER = new THREE.Color('#ff9a3c'); // instead of a pure red over the whole picture
@@ -1112,14 +1117,14 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     await Promise.race([Promise.all([A?.body, B?.body]), new Promise((ok) => setTimeout(ok, 8000))]);
     if (left()) return; if (!A?.m) { onHit?.(); return; }
     if (B?.up) { await Promise.race([B.up.then(() => B.risen), pause(1.3)]); if (left()) return; } // just turned over: first it stands there whole
-    const m = A.m, t = B?.m, info = ACTS.blow(m.card), melee = m.card.range === 'melee', k = m.k, speed = clamp(info.hit / 0.85, 1.15, 2.1); // whoever strikes, the blow falls soon after the tap
+    const m = A.m, t = B?.m, info = ACTS.blow(m.card), melee = m.card.range === 'melee', k = m.k, speed = clamp(info.hit / ACTS.beat(m.card), 1.15, 2.1), girth = melee && t && ACTS.grabs(m.card) * k; // whoever strikes, the blow falls soon after the tap
     const staged = FILM && close && !calm, tall = W < H, first = staged && !stage_; pair_ = [A, B]; if (first) muster(); const battle = stage_, over = () => stage_ !== battle || left();
     let end = B ? B.at.clone() : V(A.at.x * 0.4, 0, a[0] ? BACK + 1.6 : -BACK - 1.6), dir = V().subVectors(end, A.at).normalize(); if (staged) dir = (tall ? V(0.7, 0, -1) : V(1, 0, -0.1)).normalize().multiplyScalar(a[0] ? -1 : 1);
     // He does not run straight away from the eye but round to the side: at the blow both are seen in profile, face to face, and the eye can stay where it is.
     if (!staged && melee) { const dx = end.x - A.at.x, way = Math.abs(dx) > 0.5 ? Math.sign(dx) : Math.abs(end.x) > 0.5 ? Math.sign(end.x) : flank || (flank = a[0] ? -1 : 1), phi = Math.max(Math.atan2(Math.abs(dir.x), Math.abs(dir.z)), (t ? 1 : 0.75) * (tall ? 0.7 : 1)); dir.set(Math.sin(phi) * way, 0, Math.cos(phi) * (a[0] ? 1 : -1)); }
     // The blow lands on the shield, not behind it, and the body stays outside: that is how far away it stops. Nobody steps back to strike.
     const L = m.card.look, shield = t ? (t.card.look?.guard ?? t.wide / t.k * 0.25) * t.k : 0, far = staged ? (tall ? 5.2 : 7) : end.distanceTo(A.at);
-    const blowAt = (melee ? m.card.reach ?? 3.2 : 6) * k, inside = L && melee ? (L.body + L.deep * 0.3) * k : 0, reach = melee || staged ? Math.min(Math.max(blowAt + shield * 0.5, inside + shield * 0.8), far) : far; // whoever shoots stays where he is if (staged) end = V(0, 0, 0.6).addScaledVector(dir, reach / 2);
+    const blowAt = (melee ? m.card.reach ?? 3.2 : 6) * k, inside = L && melee ? (L.body + L.deep * 0.3) * k : 0, reach = girth ? Math.min(blowAt, far) : melee || staged ? Math.min(Math.max(blowAt + shield * 0.5, inside + shield * 0.8), far) : far; // whoever shoots stays where he is if (staged) end = V(0, 0, 0.6).addScaledVector(dir, reach / 2);
     const stand = end.clone().addScaledVector(dir, -reach), begin = staged ? stand.clone().addScaledVector(dir, melee ? (tall ? -1.3 : -2.4) : 0) : A.at.clone(), post = B && (staged ? end.clone() : B.at), face = Math.atan2(dir.x, dir.z);
     const sg = dir.x > 0 ? 1 : -1; // to which side of the picture he strikes
     const def = t?.m?.clips?.defend ?? t?.clips.defend, G = t?.card.clips.defend, wait = def ? Math.max(0, (G.guard[0] + G.guard[1]) / 2 - info.hit) : 0, late = def ? Math.max(0, info.hit - (G.guard[0] + G.guard[1]) / 2) : 0, wait_ = wait;
@@ -1181,16 +1186,17 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
       mode = 'close'; { const spot_ = end.clone().addScaledVector(dir, -shield), two = [...room_, ...(t ? [[-1, 1].flatMap((v) => [0.3, 2].map((y) => spot_.clone().addScaledVector(V(c.pos.z - c.look.z, 0, c.look.x - c.pos.x).normalize(), v * 1.1).setY(y)))] : [])].map((q) => span(c, q)); /* the two, and the place where they meet */ for (const s of field.flat()) if (s?.m) { const o = span(c, block(s.m)); s.away = s !== A && s !== B && two.some((q) => o[4] < q[4] - 0.3 && Math.max(0, Math.min(q[2], o[2]) - Math.max(q[0], o[0])) * Math.max(0, Math.min(q[3], o[3]) - Math.max(q[1], o[1])) > 0.18 * (q[2] - q[0]) * (q[3] - q[1])); } } // only whoever really stands before them fades
       go(c, 3);
     }
-    { const keep = 0.9 * k, ratio = Math.min(blowAt > reach - shield * 0.5 + 0.05 ? (reach - shield * 0.5 - keep) / (blowAt - keep) : 1, inside > reach - shield * 0.8 + 0.05 ? (reach - shield * 0.8 - keep) / (inside - keep) : 1); if (melee || staged) { if (ratio < 1) m.bend = { dir, keep, ratio: Math.max(0.2, ratio) }; }
+    if (girth) { const l = t.card.look, own = l ? (l.wide + l.deep) / 4 * t.k : t.wide / 2, H = m.hug = { at: end, r: girth, more: clamp(own * 0.95, 0.55, 2.4) + 0.12 * k - girth, k: 0 }, h = info.hit / speed; after(wait / speed, () => tween(h * 0.6, (x) => { H.k = x * x * (3 - 2 * x); })); }
+    else { const keep = 0.9 * k, ratio = Math.min(blowAt > reach - shield * 0.5 + 0.05 ? (reach - shield * 0.5 - keep) / (blowAt - keep) : 1, inside > reach - shield * 0.8 + 0.05 ? (reach - shield * 0.8 - keep) / (inside - keep) : 1); if (melee || staged) { if (ratio < 1) m.bend = { dir, keep, ratio: Math.max(0.2, ratio) }; }
       else { const S = ACTS.shot(m.card.slug), keep = S.from * k, long = Math.max(0.8, reach - shield * 0.5 - keep), high = t ? Math.min(t.tall * 0.45, 1.7) : 1.4; m.bend = { dir, keep, ratio: Math.max(0.2, long / ((S.end - S.from) * k)), slope: (name) => (high - S.high(name) * k) / long }; } }
-    const goal = end.clone().addScaledVector(dir, t ? -Math.max(t.wide * 0.18, shield * 0.6) : 0).setY(t ? Math.min(t.tall * 0.45, 1.7) : 1.4);
+    const goal = end.clone().addScaledVector(dir, t && !girth ? -Math.max(t.wide * 0.18, shield * 0.6) : 0).setY(t ? Math.min(t.tall * 0.45, 1.7) : 1.4);
     // The defend move plays on every attack, whatever the position.
     if (def) { t.turn = Math.atan2(-dir.x, -dir.z); if (staged) blaze_(t, 0.5, 0.25); after(late / speed, () => play(t, 'defend', 0.12)); }
     await pause(wait / speed); if (left()) return;
     play(m, 'attack', 0.12); m.turn = !staged && melee ? Math.atan2(end.x - A.at.x, end.z - A.at.z) : face; onAct?.(info.hit / speed);
     if (!calm) { const h = info.hit / speed; vfx.charge(m, h * 0.8); const w = !melee && ACTS.wave(m.card); if (w) after(Math.max(0, h - 0.34), () => { if (!left()) vfx.waves(m.root.position.clone().addScaledVector(dir, m.wide * 0.25).setY(m.tall * w.high), goal, 0.34, m.glow, w.wind); }); } // what flies is in the clip of every shooter
-    const hit = info.hit / speed, from = begin.clone(), run = staged ? Math.min(hit, 0.5) : Math.min(hit * 0.62, 0.5), turn_ = stand.clone().addScaledVector(dir, -Math.min(2.6, from.distanceTo(stand) * 0.5)), leap = staged ? { small: 0.75, medium: 0.5, ace: 0.4 }[m.rank] : ACTS.hovers(m.card) ? 0 : 0.35;
-    const lunge = after(melee ? hit - run : 0, () => tween(melee ? (staged ? run - 0.14 : run * 0.92) : Math.min(hit * 0.7, 0.6), (x) => { const e = staged ? 1 - (1 - x) ** 2 : melee && !calm ? dash(x) : x * x * (3 - 2 * x), at = m.root.position; if (staged || !melee) at.lerpVectors(from, stand, e); else { const g = 1 - e; at.copy(from).multiplyScalar(g * g).addScaledVector(turn_, 2 * g * e).addScaledVector(stand, e * e); const q = x * x * (3 - 2 * x), px = (1 - q) * (turn_.x - from.x) + q * (stand.x - turn_.x), pz = (1 - q) * (turn_.z - from.z) + q * (stand.z - turn_.z); if (px * px + pz * pz > 0.01) m.turn = x > 0.7 ? face : Math.atan2(px, pz); } at.setY(melee ? Math.sin(x * Math.PI) * leap : 0); }).then(() => { if (staged && melee && !over()) { puff(stand); if (m.rank === 'ace') cam.shake = Math.max(cam.shake, 0.06); } }));
+    const hit = info.hit / speed, from = begin.clone(), run = staged ? Math.min(hit, 0.5) : girth ? hit : Math.min(hit * 0.62, 0.5), turn_ = stand.clone().addScaledVector(dir, -Math.min(2.6, from.distanceTo(stand) * 0.5)), leap = staged ? { small: 0.75, medium: 0.5, ace: 0.4 }[m.rank] : ACTS.hovers(m.card) ? 0 : 0.35;
+    const lunge = after(melee ? hit - run : 0, () => tween(melee ? (staged ? run - 0.14 : girth ? hit * 0.42 : run * 0.92) : Math.min(hit * 0.7, 0.6), (x) => { const e = staged ? 1 - (1 - x) ** 2 : melee && !calm ? dash(x) : x * x * (3 - 2 * x), at = m.root.position; if (staged || !melee) at.lerpVectors(from, stand, e); else { const g = 1 - e; at.copy(from).multiplyScalar(g * g).addScaledVector(turn_, 2 * g * e).addScaledVector(stand, e * e); const q = x * x * (3 - 2 * x), px = (1 - q) * (turn_.x - from.x) + q * (stand.x - turn_.x), pz = (1 - q) * (turn_.z - from.z) + q * (stand.z - turn_.z); if (px * px + pz * pz > 0.01) m.turn = x > 0.7 ? face : Math.atan2(px, pz); } at.setY(melee ? Math.sin(x * Math.PI) * leap : 0); }).then(() => { if (staged && melee && !over()) { puff(stand); if (m.rank === 'ace') cam.shake = Math.max(cam.shake, 0.06); } }));
     if (!t && !calm) after(Math.max(0, hit - 0.55), () => { if (!left()) guard(end, dir, tint_[1 - a[0]] ?? m.glow, Math.min(hit, 0.55), mark_); });
     if (staged && t && hit > 1.1) after(hit - 0.46 - 0.4, () => { if (over()) return; const c = shots.wary; beyond.enter(t, [t], { way: 1, sg: -sg, night: final ? 0.6 : 0 }); cut(c); go({ ...c, pos: c.pos.clone().lerp(c.look, 0.14) }, 3); }); // a long wind-up: a look at the one it is meant for
     if (staged) { // the blow comes at the picture until it fills it, then the one who takes it, alone
@@ -1209,19 +1215,19 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
       if (ends === 'kill') after(0.17, () => { if (!over()) linger_(0.55, 0.35); });
       if (ends === 'back') after(0.03, () => { linger_(0.3, 0.3); blaze_(t, 1, 0.1); blaze_(m, 0, 0.1); });
     } else if (!calm) { cam.shake = 0.02 + weight * 0.025; slow = 0.05 + weight * 0.06 + (m.rank === 'ace' ? 0.03 : 0); m.jolt = 0.03; if (t) t.jolt = 0.05; }
-    if (t) t.motion?.push(dir.x, dir.z, (lost ? 1.5 : 0.8) + weight * 0.5); if (melee) m.motion?.squeeze(-0.3); else m.motion?.push(-dir.x, -dir.z, 0.45); // a body gives way to a blow, and who shoots feels it himself
+    if (t) t.motion?.push(dir.x, dir.z, girth ? 0.3 : (lost ? 1.5 : 0.8) + weight * 0.5); if (melee) m.motion?.squeeze(-0.3); else m.motion?.push(-dir.x, -dir.z, 0.45); // a body gives way to a blow, and who shoots feels it himself
     // Three endings: the shield holds, the shield breaks and its owner is thrown back, or the blow comes back and throws the attacker home.
     const beaten = fall.includes('a');
-    if (t) { t.u.uFlash.value = 0.04; tween(0.14, (x) => { t.u.uFlash.value = 0.04 * (1 - x); }); if (!lost) tween(0.55, (x) => { t.root.position.copy(post).addScaledVector(dir, 0.28 * Math.sin(Math.min(1, x * 1.6) * Math.PI / 2) * (1 - x)); }); }
+    if (t) { t.u.uFlash.value = 0.04; tween(0.14, (x) => { t.u.uFlash.value = 0.04 * (1 - x); }); if (!lost && !girth) tween(0.55, (x) => { t.root.position.copy(post).addScaledVector(dir, 0.28 * Math.sin(Math.min(1, x * 1.6) * Math.PI / 2) * (1 - x)); }); }
     if (lost && !calm) { shatter(at.clone().setY(0), dir, t.glow, 30, 0.9); shatter(at.clone().setY(0.4), dir, '#ffffff', 10, 1.2); }
-    if (lost) { tween(0.2, (x) => { t.shed = x; }); hurl(t, dir, 1.9); }
+    if (lost) { tween(0.2, (x) => { t.shed = x; }); hurl(t, dir, girth ? 0.2 : 1.9); }
     if (t && beaten) after(staged ? 0.2 : 0.12, () => { if (left() || A.gone) return; const back = dir.clone().negate(), goal = m.heart(), gap = goal.distanceTo(at) > 3; if (gap && !calm) vfx.fly(t, at, goal, 0.16); after(gap ? 0.16 : 0, () => { if (left() || A.gone) return; if (!calm) { vfx.strike(t, m.heart(), back, staged ? 0.45 : 0.9); wave(at, back, t.glow, 0.5); cam.shake = staged ? 0.13 : 0.04; slow = staged ? 0.14 : 0.05; if (staged) { m.jolt = 0.05; rays(t.glow, { deep: past(m.heart(), m, t), at: m.heart(), rise: 0.02, stay: 0.22, dark: 0.06 }); } } hurl(m, back, 2.2); }); });
     if (final && staged) { slow = 0.34; drag = 0; } onHit?.(project(at));
     await pause(beaten && t ? (staged ? 0.62 : 0.42) : 0.24); if (left()) return;
     if (lost && B) { field[b[0]][b[1]] = null; leave(B); onFall?.('b'); }
     if (beaten) { field[a[0]][a[1]] = null; leave(A); onFall?.('a'); }
     else {
-      after(Math.max(info.seconds / speed - hit - 0.5, 0.1), () => { if (A.gone || (staged && over())) return; const s = m.root.position.clone(); m.bend = null; play(m, 'idle', 0.45); m.turn = staged ? m.eyes : m.face; walk(m, s, staged ? A.post ?? A.at : A.at, staged ? over : undefined).then(() => { m.mixer.timeScale = 1; }); });
+      after(Math.max(info.seconds / speed - hit - 0.5, 0.1), () => { if (A.gone || (staged && over())) return; const s = m.root.position.clone(); m.bend = m.hug = null; play(m, 'idle', 0.45); m.turn = staged ? m.eyes : m.face; walk(m, s, staged ? A.post ?? A.at : A.at, staged ? over : undefined).then(() => { m.mixer.timeScale = 1; }); });
     }
     if (t && !lost) after(Math.max(((G?.seconds ?? 1) - (G ? (G.guard[0] + G.guard[1]) / 2 : 0)) / speed - 0.3, 0.2), () => { if (B.gone || (staged && over())) return; t.mixer.timeScale = 1; play(t, 'idle', 0.45); if (staged) return; t.turn = t.face; t.root.position.copy(B.at); });
     await pause(staged ? (lost ? 0.85 : 0.6) : close ? (lost ? 0.5 : 0.35) : 0.25); if (left()) return;

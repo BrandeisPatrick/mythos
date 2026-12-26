@@ -13,7 +13,7 @@
   "lore": "Three loops and one dragon. Sailors and kings have tried to undo it; all of them had to pull.",
   "model": "trefyrn.glb",
   "art": "trefyrn_art.png",
-  "tris": 22950,
+  "tris": 23046,
   "bones": 62,
   "size": [
     3.67,
@@ -40,9 +40,9 @@
       "loop": true
     },
     "attack": {
-      "seconds": 2.267,
+      "seconds": 2.933,
       "loop": false,
-      "hit": 1.067
+      "hit": 1.4
     },
     "defend": {
       "seconds": 2.0,
@@ -53,15 +53,15 @@
       ]
     },
     "summon": {
-      "seconds": 2.2,
+      "seconds": 2.4,
       "loop": false
     },
     "tie": {
-      "seconds": 1.867,
+      "seconds": 2.0,
       "loop": false
     },
     "untie": {
-      "seconds": 1.867,
+      "seconds": 2.0,
       "loop": false
     },
     "defeat": {

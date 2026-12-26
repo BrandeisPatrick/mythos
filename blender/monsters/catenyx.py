@@ -6,6 +6,7 @@ from line import *
 
 m = Line('catenyx', 'Catenyx, Linked Pair', [link(-1, .74, .47), link(1, .74, .47)],
          thick=.150, head=.66, grown=.65, rise=.70, ahead=.52,
+         way='cuff', coming=dict(long=74),
          attribute='DARK', level=4, atk=1700, defense=1400, range='melee', reach=3.0,
          lore='Two rings that have never been apart. One of them bites; the other one makes sure of it.')
 

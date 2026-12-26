@@ -6,7 +6,13 @@ const HIGH = { vigilette: 2.3, velocyne: 2.1, corvantis: 1.9, dawnkeel: 1.8, han
 export const shot = (slug) => ({ from: FROM[slug] ?? 0.9, end: END[slug] ?? 6.1, high: (name) => (HIGH[slug] && /^fx_b/.test(name) ? HIGH[slug] : 1.4) });
 const LATE = { kondorath: 0.26, pavorion: 0.18, bombarque: 0.12 }; // their gusts, feathers and bombs need this much longer than the clip says
 export const blow = (card) => { const c = card.clips.attack, l = LATE[card.slug]; return l ? { ...c, hit: c.hit + l } : c; };
-export const hovers = (card) => /Racer|Starship|Fish/.test(card.deck); // they rush in level, they do not hop
+export const hovers = (card) => /Racer|Starship|Fish|Topology/.test(card.deck); // they rush in level, they do not hop
+// Who winds himself round the enemy instead of running into him, and how wide his ring is at the blow (metres of the model, blender/decks/knots.py). He goes right round, no shield keeps him off.
+export const grabs = (card) => ({ catenyx: 0.96, trefyrn: 1.12, pentavyrn: 1.35, nodurath: 1.55 })[card.slug] ?? 0;
+// How soon the blow falls after the tap, in seconds. A line that is drawn round somebody has to be followed with the eye.
+export const beat = (card) => ({ tetranyx: 0.95, trefyrn: 1, pentavyrn: 1.1, nodurath: 1.25 })[card.slug] ?? 0.85;
+// How much longer the card lies there, in seconds: until the end of a long body has left it.
+export const stays = (card) => ({ torulon: 0.45, catenyx: 0.5, trefyrn: 0.75, tetranyx: 0.85, pentavyrn: 0.95, nodurath: 1.35 })[card.slug] ?? 0;
 // How long it takes to become visible. Whoever comes from somewhere, or in pieces, has to be seen at once; the others take shape on their place.
 export const unveil = (card) => (/Dragon|Undead|Norse|Myth|Shadow/.test(card.deck) ? 0.6 : 0.28);
 // What two of them send out can hardly be seen in the clip: a wave as well, from this high (in heights of the body).
