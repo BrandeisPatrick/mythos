@@ -153,10 +153,10 @@ umbrelace 4 1600 1600
 kernelith 4 1800 2300
 maestrigon 8 2500 2300
 threnold 4 1700 1300
-umbrisse 4 1700 1200
+umbrisse 4 1800 1200
 foliander 4 1700 1900
 loamund 6 2400 2000
-obsequia 8 2700 2400
+obsequia 8 2700 2500
 taperling 1 300 600
 hushby 1 500 300
 ribbin 2 700 400

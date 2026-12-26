@@ -47,7 +47,7 @@ test('piercing goes through a defender', () => {
   d.attack(0, 0); assert.equal(d.foe.life, life - (A - 900));
 });
 test('what servants bring: they are called, made stronger, and mourned', () => {
-  const dust = { slug: 'bonelet', deck: 'Undead', role: 'token', level: 1, atk: 400, defense: 500 }, yard = () => { const d = duel(); d.cards.bonelet = dust; d.side[0].style = d.side[1].style = 'Undead'; return d; }, imp = (o) => mon('bonelet', { token: true, pos: 'def', ...o });
+  const dust = { slug: 'bonelet', deck: 'Undead', role: 'token', level: 1, atk: 400, defense: 500 }, yard = () => { const d = duel(); d.cards.bonelet = dust; d.cards.mortiva = { ...by.mortiva, deck: 'Old' }; d.side[0].style = d.side[1].style = 'Undead'; return d; }, imp = (o) => mon('bonelet', { token: true, pos: 'def', ...o });
   let d = yard(), a = hand('mortiva'); d.me.hand = [a]; d.me.field[0] = mon('weak'); assert.deepEqual(kinds(d.summon(a.id, { tributes: [0] })), ['destroy', 'summon', 'effect', 'summon', 'summon']); assert.equal(d.me.field.filter((m) => m?.token).length, 2);
   d = yard(); a = hand('mortiva'); d.me.hand = [a]; d.me.field = [0, 1, 2, 3, 4].map(() => mon('weak')); d.summon(a.id, { tributes: [0] }); assert.ok(d.me.field.every((m) => !m.token), 'there is no room');
   d = yard(); d.me.field[0] = mon('cairnhound'); d.me.field[1] = imp(); d.me.field[2] = mon('weak'); assert.deepEqual([1, 2, 0].map((z) => d.atk(0, d.me.field[z])), [400 + EFFECTS.cairnhound.n, 1000, by.cairnhound.atk]); d.me.field[0].hidden = true; assert.equal(d.atk(0, d.me.field[1]), 400);

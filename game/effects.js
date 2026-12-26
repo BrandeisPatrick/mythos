@@ -22,7 +22,8 @@ export const EFFECTS = Object.fromEntries(Object.entries({
   gargolet: 'fall call 1800', heliandros: 'main tire 0 card', vipera: 'flip kill 2400', gorrath: 'stand hard', solhart: 'stand aura 200', anubrax: 'main kill 2500 life 1000', zephrax: 'stand double', hoplyon: 'stand aura 100', sphyrra: 'flip draw 1', petasyr: 'come draw 1', heliantheon: 'stand columns',
   asterax: 'stand hard', cerbaros: 'stand dread 200',
   // Undead
-  skullip: 'stand double', ossuard: 'fall raise', cairnhound: 'stand lord 300', threnold: 'come token 1', umbrisse: 'come drop', foliander: 'flip token 2', loamund: 'come token 2', obsequia: 'main kill 2000 give 1', necrolance: 'turn token 1', mothilde: 'fall raise', selvedine: 'main raise 0 give 1', catafalco: 'stand lord 300', threnumbra: 'turn token 1',
+  foliander: 'come pupil', umbrisse: 'come pupil', catafalco: 'come pupil', obsequia: 'main kill 2000 part 1',
+  skullip: 'stand double', ossuard: 'fall raise', cairnhound: 'stand lord 300', threnold: 'come token 1', loamund: 'come token 2', necrolance: 'turn token 1', mothilde: 'fall raise', selvedine: 'main raise 0 give 1', threnumbra: 'turn token 1',
   // Puppet
   maestrigon: 'main feud 0 part 1',
   // Garden
@@ -76,6 +77,7 @@ const DEED = {
   double: () => 'When you give it up for a bigger monster: it counts as two', past: () => 'it may attack past the defenders this turn', guard: () => 'it turns to defence, also after an attack',
   surge: (n) => `if it is your second this turn, it gains ${n} ATK until the turn ends`,
   feed: (n) => `that one gains ${n} ATK`, tick: (n) => (n > 1 ? `the hand moves ${n} more hours on` : 'the hand moves one more hour on'), wrap: () => 'your rival’s strongest fallen monster becomes a mummy as well',
+  pupil: () => 'a pupil comes from your hand, or else from your deck',
   land: () => 'the rider lands on his feet and defends',
   columns: () => 'While a column of yours stands: it cannot fall in battle',
   tiers: (n) => `Each tier gives ${n} ATK and DEF, and once a turn a small cake from your hand goes on top, five at most. A lost battle takes only the top tier`,
@@ -91,7 +93,7 @@ const CHOSEN = {
 DEED.twice = CHOSEN.twice;
 const FORM = 'When the hero takes this form', DISH = 'When it is served'; // for those that wait beside the deck and are brought by a spell
 const PRICE = { card: () => 'give a card from your hand', life: (n) => `pay ${n} life`, give: (n) => ['give up another of your monsters', 'give up a pupil', 'give up an ink creature'][n], rest: () => 'instead of attacking', part: () => 'throw off a part' };
-const SPEND = { draxelor: 'spend a cube', maestrigon: 'cut a string', bastigon: 'spend a soldier as a shot' }; // what an ace gives of its fuel, in the words of its deck
+const SPEND = { draxelor: 'spend a cube', maestrigon: 'cut a string', bastigon: 'spend a soldier as a shot', obsequia: 'send a pupil home' }; // what an ace gives of its fuel, in the words of its deck
 // role: of the monster, as in its file.
 export const effectText = (slug, role) => plain(sentence(slug, role)), sentence = (slug, role) => { const f = EFFECTS[slug], pay = f?.cost && f.when !== 'main' ? (f.cost === 'card' ? 'Costs a card from your hand. ' : `Costs ${f.pay} life. `) : ''; return !f ? '' : f.when === 'stand' ? `${pay}${DEED[f.deed](f.n)}.` : f.when === 'main' ? `Once a turn${f.cost === 'free' ? '' : `, ${(f.cost === 'part' && SPEND[slug]) || PRICE[f.cost](f.pay)}`}: ${(CHOSEN[f.deed] ?? DEED[f.deed])(f.n)}.` : `${pay}${(f.when === 'come' && { form: FORM, recipe: DISH }[role]) || WHEN[f.when]}: ${DEED[f.deed](f.n)}.`; };
 
@@ -115,6 +117,8 @@ export const DO = {
   avenge: (d, p, n, m, z, x) => (x !== undefined && d.side[1 - p].field[x] ? [d.destroy(1 - p, x, 'effect')] : []),
   veil: (d, p, n, m, z, x, at) => [at > 4 ? d.veil(p, at - 5) : d.veil(1 - p, at)],
   hide: (d, p, n, m, z) => [d.veil(p, z)],
+  // A pupil, from the first of these places where one is.
+  pupil: (d, p, n, m, z, x, from = ['hand', 'deck']) => { const [k, c] = d.pupil(p, from) ?? []; if (!c || d.free(p) === undefined) return []; const l = d.side[p][k]; l.splice(l.indexOf(c), 1); return [d.rise(p, c, 'def', k)]; },
   token: (d, p, n) => Array.from({ length: n }).flatMap(() => d.servant(p)),
   twice: (d, p, n, m) => { m.twice = true; return []; },
   past: (d, p, n, m) => { m.past = true; return []; },
