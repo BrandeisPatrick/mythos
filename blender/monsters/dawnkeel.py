@@ -111,7 +111,9 @@ m.drive((.60, 1.95, 1.56), .185, .38, mirror=True)
 
 # light
 TIP = A(0, -3.15, 1.47)                                                     # the ship is the gun, its needle the muzzle
-m.beam('ray', TIP, (0, -6.9, 1.4), .40, parent='root', c=('#f4faff', '#9fd0ff', '#3f7fe0'))
+m.beam('ray', TIP, (0, -6.9, 1.4), .21, parent='root', c=('#f4faff', '#9fd0ff', '#3f7fe0'))
+for g, col, al in zip(m.parts[-3:], ('#2456dc', '#7fbcff', '#f8fcff'), (.62, .85, 1.)):      # deep outside, bright inside: it has to stand out from a pale floor
+    k = np.clip(-(g.v[:, 1] - TIP[1]) / 3.7, 0, 1); g.paint(col); g.col[:, 3] = al * smoothstep(k, 0, .04)
 bolt(m, 'run', .19, 1.1, parent='ship')
 m.halo('hit', (0, -6.9, 1.5), .95, c=ICE, disc=.32)
 m.bubble((2.75, 3.25, 1.35), (0, -.35, 1.60))
@@ -119,10 +121,10 @@ m.bubble((2.75, 3.25, 1.35), (0, -.35, 1.60))
 m.stance({'ship': dict(rot=(-4, 0, 0))})
 m.idle(130, 4, .05)
 H, L = 35, 88                                                               # heavy and calm: it rises, light runs from the engines to the needle, one great ray, and the ray pushes it back
-POSE = through_({0: (0, 0, 0), 8: (-3, .04, .12), 17: (-8, .12, .50), 26: (-7, .14, .56), 31: (.5, .06, .52), 33: (1, .02, .50), 36: (-4, .40, .52), 41: (-6, .72, .56), 46: (-6, .80, .58), 58: (-1, .34, .44), 72: (1, .06, .12), L: (0, 0, 0)}, range(L + 1))
+POSE = through_({0: (0, 0, 0), 8: (-3, .10, .12), 17: (-8, .40, .50), 26: (-7, .58, .56), 31: (.5, .55, .52), 33: (1, .50, .50), 36: (-4, .90, .52), 41: (-6, 1.20, .56), 46: (-6, 1.28, .58), 58: (-1, .55, .44), 72: (1, .06, .12), L: (0, 0, 0)}, range(L + 1))
 K = {f: {'ship': dict(rot=(p, 0, 0), loc=(0, y, z))} for f, (p, y, z) in enumerate(POSE) if 0 < f < L}
-send(K, 'run', {12: (0, 1.9, 1.98), 18: (0, 1.0, 2.12), 23: (0, -.35, 2.08), 27: (0, -1.5, 1.82), 32: (0, -3.3, 1.50)}, {12: 0, 14: .8, 24: 1.15, 32: 1.3})
-S_ = through_({32: (.3, .05), 33: (.7, .35), 34: (1, .8), H: (1.12, 1), 38: (1., 1), 42: (.92, 1), 46: (.8, 1), 49: (.02, 1)}, range(32, 50))
+send(K, 'run', {12: (0, 1.9, 1.98), 18: (0, 1.0, 2.12), 23: (0, -.35, 2.08), 27: (0, -1.5, 1.82), 32: (0, -2.9, 1.56)}, {12: 0, 14: .8, 24: 1.15, 32: 1.3})
+S_ = through_({32: (.3, .05), 33: (.7, .35), 34: (1, .8), H: (1.05, 1), 38: (1., 1), 42: (.92, 1), 46: (.8, 1), 49: (.02, 1)}, range(32, 50))
 for f, (w, l) in zip(range(32, 50), S_):                                    # the ray stays between needle and target while the ship gives way
     a = where(m, TIP, K[f]['ship']); d = A(0, -6.9, 1.4) - a
     K[f]['fx_ray'] = dict(loc=tuple(a - TIP), rot=tuple(A(*look_(d)) - A(*look_(A(0, -6.9, 1.4) - TIP))), scale=(w, l * np.linalg.norm(d) / np.linalg.norm(A(0, -6.9, 1.4) - TIP), w))
