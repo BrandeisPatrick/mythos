@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mythos: your call</title>
+<meta name="claude:search" content="A short tap-through questionnaire for the card game Mythos. One question at a time with large pictures: which of five paintings of the same card is best, are the new screens good, what should be finished first. Every tap is saved and can be changed on the last page. A visual survey, poll or preference test.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@800&family=Asap:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ece7e2,#1a1412);--ink:light-dark(#251a16,#f5ece5);--dim:light-dark(#6b584e,#c2aea2);--red:light-dark(#b3262a,#c93a38);--card:light-dark(#fff,#2d221d);--ring:light-dark(#b3262a,#ffcf5c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.4 Asap,system-ui,sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+header{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:10px;padding:8px 14px 4px}
+button{font:700 16px/1.2 Asap,system-ui,sans-serif;color:inherit;border:0;cursor:pointer;background:var(--card);border-radius:12px;min-height:48px;padding:10px 18px;touch-action:manipulation}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
+#back{width:44px;min-height:44px;padding:0;display:grid;place-items:center}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;display:block}
+h1{margin:0;font:800 clamp(22px,5.4vw,32px)/1.05 "Alegreya SC",Georgia,serif}
+#n{color:var(--dim);font-weight:700;font-variant-numeric:tabular-nums}
+#bar{grid-column:1/-1;height:4px;border-radius:2px;background:var(--card);overflow:hidden}#bar i{display:block;height:100%;width:0;background:var(--red);transition:width .25s}
+main{overflow:auto;padding:8px 14px;display:grid;place-items:center;align-content:safe center}
+#opts{display:grid;gap:10px;justify-content:center;width:100%}
+.p{position:relative;padding:0;min-height:0;background:var(--card);border-radius:10px;overflow:hidden;display:block}
+.p>button.pick{display:block;width:100%;height:100%;padding:0;border-radius:0;background:none}
+.p img{display:block;width:100%;height:100%;object-fit:cover}
+.on{box-shadow:0 0 0 4px var(--ring)}
+.big{position:absolute;right:0;top:0;width:44px;min-height:44px;padding:0;display:grid;place-items:center;border-radius:10px;background:none;color:#fff}
+.big svg{width:28px;height:28px;padding:6px;border-radius:8px;background:rgb(0 0 0/.5)}
+.p b{position:absolute;left:0;right:0;bottom:0;padding:22px 8px 8px;color:#fff;background:linear-gradient(transparent,rgb(0 0 0/.78));font:700 15px/1.15 Asap,sans-serif;text-align:center;pointer-events:none}
+.p em{position:absolute;left:8px;top:8px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--red);color:#fff;font:700 18px/1 Asap,sans-serif;pointer-events:none}
+.p small{position:absolute;right:6px;top:6px;padding:2px 7px;border-radius:6px;background:rgb(0 0 0/.55);color:#fff;font:700 13px/1.3 Asap,sans-serif;pointer-events:none}
+.cap{text-align:center;color:var(--dim);font-size:14px}
+.one{display:block;margin:auto;max-width:100%;border-radius:12px;object-fit:contain}
+footer{padding:8px 14px 14px;display:grid;gap:8px;justify-items:center}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%;max-width:760px}
+.row button{flex:1 1 0;min-width:112px}
+.row .go,.go{background:var(--red);color:#fff}
+.row [aria-pressed=true]{box-shadow:0 0 0 3px var(--ring)}
+.why button{flex:0 1 auto;min-width:0;min-height:44px;padding:8px 14px}
+textarea{width:100%;max-width:760px;min-height:52px;padding:12px;border:0;border-radius:12px;background:var(--card);color:inherit;font:500 16px/1.4 Asap,system-ui,sans-serif;resize:none}
+textarea.tall{min-height:150px}
+#note{color:var(--dim);font-size:14px;min-height:0}
+#all{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;width:100%;max-width:980px}
+#all button{padding:0;min-height:0;overflow:hidden;border-radius:10px;font-size:14px;text-align:center;background:var(--card)}
+#all img{display:block;width:100%;height:104px;object-fit:cover}#all span{display:block;padding:7px 5px 9px}
+#all .no{color:var(--dim)}
+#see{position:fixed;inset:0;background:#0d0a09;color:#fff;display:grid;grid-template-rows:minmax(0,1fr) auto;z-index:5}
+#film{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}#film img{flex:0 0 100%;width:100%;height:100%;object-fit:contain;scroll-snap-align:center}
+#see .row{padding:10px 14px 14px;margin:auto;flex-wrap:nowrap}#see button{background:#33261f;color:#fff}#see .go{background:var(--red)}#see .s{flex:0 0 52px;min-width:0;padding:0;display:grid;place-items:center}
+@media(max-height:480px){h1{font-size:22px}header{padding-top:5px}footer{padding:6px 14px 8px}button{min-height:44px;padding:8px 16px}.side{grid-template-columns:minmax(0,1fr) auto;gap:14px}textarea.tall{min-height:90px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+<header><button id="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="t">Which one?</h1><span id="n"></span><div id="bar"><i></i></div></header>
+<main id="m"><div id="opts"></div></main>
+<footer id="f"></footer>
+<div id="see" hidden><div id="film"></div><div class="row"><button class="s" id="sl" aria-label="Previous picture"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="sx">Close</button><button class="go" id="sg">This one</button><button class="s" id="sr" aria-label="Next picture"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
+<script>{
+const $=i=>document.getElementById(i),el=(t,o={},...k)=>{const e=Object.assign(document.createElement(t),o);e.append(...k);return e};
+const pic=(n,o)=>({kind:'pick',r:n==='smite'?7/8:n==='wide_fish'?16/9:2/3,o:[...o].map(k=>({k,i:n+'_'+k}))});
+const screen=(id,t,i)=>({id,t,kind:'say',i,c:[['good','Good'],['change','Change it']],why:['Too busy','Too plain','Hard to read','Colours','Not cool']});
+const Q=[
+  {id:'art_cindermaw',t:'Which dragon?',...pic('cindermaw','KNBTM')},
+  {id:'art_megalorn',t:'Which shark?',...pic('megalorn','TMNKB')},
+  {id:'art_dravenna',t:'Which dragon rider?',...pic('dravenna','NBKMT')},
+  {id:'art_cuculore',t:'Which cuckoo?',...pic('cuculore','MTKBN')},
+  {id:'art_smite',t:'Which spell card?',...pic('smite','BNTKM')},
+  {id:'art_wide_fish',t:'Which deck picture?',...pic('wide_fish','KTBNM')},
+  {id:'ai_places',t:'May a free AI model paint the places behind our monsters?',kind:'say',i:'megalorn_N',c:[['yes','Yes'],['no','No, only our own 3D']]},
+  screen('screen_home','New home screen','s_home'),screen('screen_decks','New deck wall','s_decks'),screen('screen_deck','New deck page','s_deck'),screen('screen_vs','New match-up','s_vs'),
+  {id:'ace_clear',t:'Is it clear how your ace comes?',kind:'say',i:'s_ace',c:[['clear','Clear'],['slow','Took a while'],['no','Confusing'],['later','Not played yet']]},
+  {id:'first',t:'What first? Tap in order',kind:'order',r:4/3,o:[{k:'art',i:'first_art',b:'All card art'},{k:'duel',i:'first_duel',b:'Life points and buttons',s:'Sketch'},{k:'tutorial',i:'first_tut',b:'Tutorial',s:'Sketch'},{k:'fights',i:'first_fight',b:'Better fights'},{k:'monsters',i:'first_more',b:'More monsters'}]},
+  {id:'tester',t:'Could a beginner you know test the tutorial?',kind:'say',i:'first_tut',s:'Sketch',c:[['yes','Yes'],['no','No']]},
+  {id:'more',t:'Anything else?',kind:'text'}];
+let A={},at=0,db=null,wait=0,view=null;const KEY='mythos-your-call';
+try{A=JSON.parse(localStorage[KEY]||'{}')}catch{}
+const src=i=>'img/'+i+'.webp',say=t=>{const n=$('note');if(n)n.textContent=t};
+const line={};const save=id=>{A[id].at=Date.now();try{localStorage[KEY]=JSON.stringify(A)}catch{}
+  if(!db)return;const go=async()=>{line[id]=2;while(line[id]===2){line[id]=1;try{await db.doc('answers/'+id).set({...A[id]})}catch{bad=true;say('Not saved yet. Check the connection.')}}line[id]=0};let bad;line[id]?line[id]=2:go()};
+const done=q=>{const a=A[q.id];return !!a&&(q.kind==='order'?a.v?.length>0:q.kind==='text'?!!a.note:!!a.v)};
+const go=i=>{clearTimeout(wait);at=Math.max(0,Math.min(Q.length,i));draw()};
+const next=()=>go(at+1),set=(q,x)=>{A[q.id]={...A[q.id],...x};save(q.id)};
+const choose=(q,v)=>{set(q,{v});draw();clearTimeout(wait);wait=setTimeout(next,320)};
+const btn=(t,f,c='',p)=>{const b=el('button',{textContent:t,className:c,onclick:f});if(p!==undefined)b.setAttribute('aria-pressed',p);return b};
+const fit=()=>{const q=Q[at],b=$('m').getBoundingClientRect(),w=b.width-28,h=b.height-20;if(!q){return}
+  if(q.o){const n=q.o.length;let best=[0,1];for(let c=1;c<=n;c++){const r=Math.ceil(n/c),x=Math.min((w-10*(c-1))/c,(h-10*(r-1))/r*q.r);if(x>best[0])best=[x,c]}const x=Math.max(best[0],104);$('opts').style.gridTemplateColumns=`repeat(${best[1]},${Math.floor(x)}px)`;for(const e of $('opts').children)e.style.height=Math.floor(x/q.r)+'px'}
+  const i=document.querySelector('.one');if(i){i.style.maxHeight=Math.max(90,h)+'px';i.style.display=h<80?'none':''}};
+const draw=()=>{const q=Q[at],o=$('opts'),f=$('f');o.className='';o.style.gridTemplateColumns='';$('m').querySelector('#all')?.remove();o.hidden=false;f.replaceChildren();o.replaceChildren();
+  $('back').style.visibility=at?'visible':'hidden';document.querySelector('#bar i').style.width=100*at/Q.length+'%';$('n').textContent=q?`${at+1} / ${Q.length}`:'';$('m').scrollTop=0;
+  if(!q)return end();const a=A[q.id]||{};$('t').textContent=q.t;
+  if(q.kind==='pick'){q.o.forEach((x,i)=>{const b=el('button',{className:'pick',onclick:()=>choose(q,x.k)},el('img',{src:src(x.i),alt:''}));b.setAttribute('aria-label',`Picture ${i+1} of ${q.o.length}`);const z=el('button',{className:'big',onclick:()=>look(q,i)});z.setAttribute('aria-label',`Picture ${i+1} large`);z.innerHTML='<svg viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>';o.append(el('div',{className:'p'+(a.v===x.k?' on':'')},b,z))});
+    f.append(el('div',{className:'row'},btn('None of these',()=>choose(q,'none'),'',a.v==='none'),btn(done(q)?'Next':'Skip',next)))}
+  if(q.kind==='order'){const v=[...(a.v||[])];q.o.forEach(x=>{const k=v.indexOf(x.k),b=el('button',{className:'p'+(k>=0?' on':''),onclick:()=>{k>=0?v.splice(k,1):v.push(x.k);set(q,{v});draw()}},el('img',{src:src(x.i),alt:''}),el('b',{textContent:x.b}));if(k>=0)b.append(el('em',{textContent:k+1}));if(x.s)b.append(el('small',{textContent:x.s}));o.append(b)});
+    f.append(el('div',{className:'row'},btn(v.length?'Next':'Skip',next,v.length?'go':'')))}
+  if(q.kind==='say'){o.append(el('img',{className:'one',src:src(q.i),alt:'',onload:fit}));if(q.s)o.append(el('small',{className:'cap',textContent:q.s}));f.append(el('div',{className:'row'},...q.c.map(([k,t])=>btn(t,()=>{if(k==='change'){set(q,{v:k,why:a.why||[]});draw()}else{if(q.why)set(q,{why:[],note:''});choose(q,k)}},'',a.v===k))));
+    if(a.v==='change'){const w=[...(a.why||[])];f.append(el('div',{className:'row why'},...q.why.map(t=>btn(t,()=>{w.includes(t)?w.splice(w.indexOf(t),1):w.push(t);set(q,{why:w});draw()},'',w.includes(t)))),field(q,'What should change?'),el('div',{className:'row'},btn('Next',next,'go')))}}
+  if(q.kind==='text'){o.append(field(q,'Type here, or leave it empty','tall'));o.style.gridTemplateColumns='minmax(0,1fr)';o.firstChild.style.margin='auto';f.append(el('div',{className:'row'},btn('Finish',next,'go')))}
+  f.append(el('div',{id:'note'}));requestAnimationFrame(fit);for(const x of Q[at+1]?.o||[Q[at+1]||{}])if(x.i)new Image().src=src(x.i)};
+const field=(q,p,c='')=>{const e=el('textarea',{id:'n_'+q.id,className:c,placeholder:p,value:A[q.id]?.note||''});e.setAttribute('aria-label',p);let t;e.oninput=()=>{A[q.id]={...A[q.id],note:e.value};clearTimeout(t);t=setTimeout(()=>save(q.id),500)};e.onblur=()=>{if(A[q.id]){clearTimeout(t);save(q.id)}};return e};
+const word=q=>{const a=A[q.id]||{};return !done(q)?'Open':q.kind==='pick'?(a.v==='none'?'None':''):q.kind==='order'?a.v.map(k=>q.o.find(x=>x.k===k)?.b).filter(Boolean)[0]+' first':q.kind==='text'?'Your note':q.c.find(x=>x[0]===a.v)?.[1]||''};
+const end=()=>{const l=Q.filter(q=>!done(q)&&q.kind!=='text').length;$('t').textContent=l?`${l} still open`:'Thank you!';$('opts').hidden=true;
+  const g=el('div',{id:'all'});Q.forEach((q,i)=>{const a=A[q.id]||{},w=word(q),p=q.kind==='pick'&&a.v&&a.v!=='none'?q.o.find(x=>x.k===a.v)?.i:q.i||(q.kind==='order'&&a.v?.[0]?q.o.find(x=>x.k===a.v[0])?.i:null);const b=el('button',{onclick:()=>go(i)});if(p)b.append(el('img',{src:src(p),alt:'',loading:'lazy'}));b.append(el('span',{textContent:w||'Your pick',className:done(q)?'':'no'}));b.setAttribute('aria-label',q.t+' '+(w||'answered'));g.append(b)});$('m').append(g);
+  const k=Q.findIndex(q=>!done(q)&&q.kind!=='text');$('f').append(el('div',{className:'row'},...(l?[btn('Go on',()=>go(k),'go')]:[])),el('div',{id:'note',textContent:db?'Saved. Tap a picture to change your answer.':'Saved on this device only.'}))};
+const look=(q,i)=>{view=q;const f=$('film');f.replaceChildren(...q.o.map(x=>el('img',{src:src(x.i),alt:''})));$('see').hidden=false;f.scrollTo({left:i*f.clientWidth,behavior:'instant'});$('sg').focus({preventScroll:true})};
+const now=()=>Math.round($('film').scrollLeft/$('film').clientWidth),move=d=>$('film').scrollTo({left:(now()+d)*$('film').clientWidth,behavior:'smooth'}),shut=()=>{$('see').hidden=true;view=null};
+$('sx').onclick=shut;$('sg').onclick=()=>{const q=view,x=q.o[now()];shut();choose(q,x.k)};$('sl').onclick=()=>move(-1);$('sr').onclick=()=>move(1);$('back').onclick=()=>go(at-1);
+addEventListener('keydown',e=>{if(/TEXTAREA/.test(e.target.tagName))return;if(view){if(e.key==='Escape')shut();if(e.key==='ArrowLeft')move(-1);if(e.key==='ArrowRight')move(1)}else if(e.key==='ArrowLeft')go(at-1);else if(e.key==='ArrowRight'&&at<Q.length)next()});
+new ResizeObserver(fit).observe($('m'));
+const start=()=>{const k=Q.findIndex(q=>!done(q));at=k<0||(Q[k].kind==='text')?(Object.keys(A).length?Q.length:0):k;draw()};start();
+(async()=>{try{db=await window.claude?.use?.('db')}catch{}if(!db)return;
+  const t=setTimeout(()=>say('Saving starts when the connection is back.'),10000);let first=true;
+  db.collection('answers').onSnapshot(s=>{clearTimeout(t);let news=false;for(const d of s.docs){const x=d.data();if((x.at||0)>(A[d.id]?.at||0)){A[d.id]={...x,...(x.why?{why:[...x.why]}:{}),...(Array.isArray(x.v)?{v:[...x.v]}:{})};news=true}}
+    if(first&&!s.metadata?.fromCache){first=false;const has=Object.fromEntries(s.docs.map(d=>[d.id,d.data().at||0]));for(const k in A)if((A[k].at||0)>(has[k]||0))save(k);if(news&&at===0&&!document.activeElement?.matches?.('textarea'))start()}if(at===Q.length)draw()},()=>{clearTimeout(t);say('Your answers stay on this device.')})})();
+}</script></body></html>
