@@ -81,30 +81,6 @@ Decided 26 December. This is the plan to build from: take out what is built (its
 - What one sees: As built: he takes a mask from the air and the cloak folds into the new shape.
 - Differs: One monster only; the question is which form, not which pieces.
 
-### Egypt: Unseal (ritual)
-
-**When two of your insects have fallen, break the seal: the pharaoh Khepharon rises from the tomb.**
-
-- Price: Two monsters (not Khepharon) from your own graveyard; they are shuffled into your deck. The weakest first, a tap changes it. Needs a free place.
-- Ace: khepharon, level 8, 2700/2200. What he destroys in battle, in attack or defence, is wrapped and its place is blocked, three at most (wrap() as built, only for him).
-- A duel: Turn 1: Akridos. Turn 2: Mantepher; one falls. Turn 3: The Weighing or a fight lets the second fall; Unseal: Khepharon. He had come by own turn 2/3/4 in 9/57/82 % of duels, ever 92 %. Won 49 %.
-- Old rule: Sleeper's Curse moves from all insects to the pharaoh alone. The 200 ATK for each mummy go.
-- Cards: Unseal x3: Two of your fallen insects go back into the deck, and Khepharon rises. The Weighing x3 as today: The strongest face-up monster on each side is destroyed; a side without one loses 1000 life. Common: field 2, draw 2, revive 2, pit, mirror, burn, equip, bolt. Small, all L4 x3: papyrath 1800/1900, mantepher 1600/1400, akridos 1500/1200, selkarth 1400/1500, khepsol 1200/2000.
-- What one sees: The two cards fly out of the mouth of the graveyard onto the deck, the relic opens its lid, he stands with 'summon'. 1.8 s. The graveyard itself glows as soon as two lie there; mummies stand in linen as today.
-- Differs: Losing monsters is the way to the ace; nothing on the table is given.
-
-### Dino: Feeding Time (ritual)
-
-**One of your dinosaurs eats a fallen rival monster and grows into the great Regnath.**
-
-- Price: One dinosaur of your table, open or set, and one monster from the rival's graveyard (no ace, no fused one, the weakest first). The eaten one goes under the rival's deck.
-- Ace: regnath, level 8, 3000/1600. Gains 500 ATK for each monster he destroys in battle ('win grow 500').
-- A duel: Turn 1: Stegorin set. Turn 2: Pipraptor beats a small one, Feeding Time after battle: Regnath, who fights from turn 3. He had come by own turn 2/3/4 in 62/79/85 % of duels, ever 87 %. Won 54 %.
-- Old rule: Law of the Valley melts into the call: winning a fight still feeds the young one, but it grows straight into Regnath.
-- Cards: Feeding Time x3: One of your dinosaurs eats a fallen rival monster and becomes Regnath. Primal Fury x3 as today: One of your monsters may attack twice this turn. Common: field 3, revive 2, smite, bolt, pit, mirror, draw, equip. Small, all L4 x3: tricerion 1900/2000, pipraptor 1800/900, domelet 1700/1400, ankylord 1300/2100, stegorin 1200/2000.
-- What one sees: The fallen card flies out of the rival's graveyard into the jaws ('attack' clip), the dinosaur grows by a third and dissolves into Regnath's 'summon'. 1.9 s. The rival's graveyard glows as soon as food lies in it.
-- Differs: The only deck that needs something of the rival's: first a won fight, then the meal.
-
 ### Undead: Roll Call (stack)
 
 **Every teacher brings a pupil; when three pupils stand in line, the headmistress Obsequia takes them in.**

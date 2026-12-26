@@ -145,7 +145,7 @@ export const STYLES = {
     win: 'Two beasts wake the ship. The worse you stand, the cheaper it gets.', weak: 'One great blow when little life is left.',
     call: 'ritual', ace: 'drakhavn', make: { name: 'Wake', text: 'Two of your beasts wake Drakhavn. With 4000 life or less, one is enough.' },
     sign: { name: 'The Long Winter', text: 'All monsters on the field are destroyed, also your own.' },
-    mix: [15], spells: { make: 3, sign: 3, draw: 3, field: 2, burn: 2, bolt: 1, hush: 1, mend: 1, equip: 1 } },
+    mix: [15], spells: { make: 3, sign: 3, draw: 2, field: 2, burn: 2, mend: 2, bolt: 1, hush: 1, equip: 1 } },
   Puppet: { way: 'Curtain Up', name: 'Curtain Up', text: 'Two of your small puppets lift the curtain for Maestrigon and hang on its strings.',
     win: 'Let them fight each other: a string for each of the two puppets.', weak: 'Face-down monsters. They hang on no string.',
     call: 'stack', ace: 'maestrigon',
