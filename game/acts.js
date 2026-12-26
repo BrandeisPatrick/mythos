@@ -9,3 +9,5 @@ export const blow = (card) => { const c = card.clips.attack, l = LATE[card.slug]
 export const hovers = (card) => /Racer|Starship|Fish/.test(card.deck); // they rush in level, they do not hop
 // How long it takes to become visible. Whoever comes from somewhere, or in pieces, has to be seen at once; the others take shape on their place.
 export const unveil = (card) => (/Dragon|Undead|Norse|Myth|Shadow/.test(card.deck) ? 0.6 : 0.28);
+// What two of them send out can hardly be seen in the clip: a wave as well, from this high (in heights of the body).
+export const wave = (card) => ({ campanorex: { high: 0.72 }, kondorath: { high: 0.5, wind: true } })[card.slug];
