@@ -15,9 +15,9 @@ Signs below: `+` joins, `>` becomes or leads to, `·` stands beside.
 
 A nest in the last warm valley. Bring your young through.
 
-- **Play:** When one of your dinosaurs wins a fight, your youngest eats and grows up.
-- **Motion:** The shell cracks, the young one copies the roar of the great one, and grows out of its skin.
-- **Units:** Stegorin · Ankylord · Domelet · Pipraptor > Tricerion > Regnath
+- **Play:** *Feeding Time*: one of your dinosaurs eats a fallen rival monster and grows into the great Regnath. First a won fight, then the meal.
+- **Motion:** The prey flies out of the rival's graveyard into the jaws. They snap, and the young one grows and grows until it is the great one.
+- **Units:** Stegorin · Ankylord · Domelet · Pipraptor · Tricerion > Regnath
 
 ## Plant
 
@@ -79,9 +79,9 @@ At dusk the forgotten things of a shrine wake and walk in a parade.
 
 Every treasure in the tomb is an insect asleep. Break the seal, and it opens its wings.
 
-- **Play:** What your insects beat is wrapped, and the mummy blocks its place.
-- **Motion:** The lid splits like a wing case and folds out into the insect; in defence it closes again.
-- **Units:** Khepsol · Selkarth · Akridos · Mantepher > Papyrath > Khepharon
+- **Play:** *Unseal*: when two of your insects have fallen, the seal can be broken, and the pharaoh Khepharon rises. What he beats is wrapped, and the mummy blocks its place.
+- **Motion:** The two fly out of the graveyard under the deck, the sand stirs, and he comes up through it. The lid splits like a wing case; in defence it closes again.
+- **Units:** Khepsol · Selkarth · Akridos · Mantepher · Papyrath > Khepharon
 
 ## Greek
 

@@ -28,7 +28,7 @@ const TITLE = { Myth: 'Greek', Fish: 'Shark', Candy: 'Cake', Garden: 'Plant', Sh
 export const titleOf = (deck) => TITLE[deck] ?? deck;
 export const short = (c) => c.name.split(',')[0];
 
-const UNPAINTED = ['Myth', 'Garden', 'Norse', 'Magician']; // the card that calls has no picture of its own yet: it wears that of the old power card
+const UNPAINTED = ['Myth', 'Garden', 'Norse', 'Magician', 'Egypt', 'Dino']; // the card that calls has no picture of its own yet: it wears that of the old power card
 export const emblemOf = (deck) => `assets/ui/emblem_${fileOf(deck)}.webp`, artOf = (kind, deck) => `${SPELLART}${kind === 'make' && UNPAINTED.includes(deck) ? `way_${deck.toLowerCase()}` : ['field', 'sign', 'way', 'make'].includes(kind) ? `${kind}_${deck.toLowerCase()}` : kind}.webp`;
 const POWERS = ['Dragon', 'Magician', 'Tech', 'Sports', 'Myth', 'Undead', 'Garden', 'Dino', 'Shadow', 'Candy', 'Arcade', 'Fish', 'Clockwork', 'Pixel', 'Topology', 'Starship', 'Bird', 'Egypt', 'Norse', 'Puppy', 'Puppet', 'Trooper', 'Hero', 'Kitchen'];
 const BARE = []; // their field and signature cards are still being painted

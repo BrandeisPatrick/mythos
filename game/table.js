@@ -355,18 +355,19 @@ $('copylog').onclick = async () => { // for reports: the duel in words, how it c
 };
 // A graveyard lies open to both, at any time.
 let piled = null; // whose lies open, and how many cards were in both
+const meals = (p) => { const o = calling(), x = o ? (o.p === ME && free_() ? waits(ME)[0] : null) : pick ? null : hail_(); return x?.ok ? x.of.filter((y) => y.z === undefined && d.side[p].grave.some((c) => c.id === y.id)) : []; }; // who is offered out of this graveyard: it glows, and there another one can be chosen
 function pile(p, quiet) {
   const l = d.side[p].grave; $('log').hidden = true; piled = [p, ...d.side.map((q) => q.grave.length)];
   $('whose').replaceChildren(...[ME, 1 - ME].map((q) => { const b = el('button', ''), f = $('face' + s(q)).cloneNode(true); f.removeAttribute('id'); dye(b, names[q]); b.append(f, el('b', '', q === ME ? 'You' : pal ? 'Friend' : 'Rival'), el('span', 'n', d.side[q].grave.length)); b.setAttribute('aria-pressed', q === p); b.onclick = () => { if (look) see(null); pile(q); }; return b; }));
   $('cards').classList.toggle('none', !l.length);
-  $('cards').replaceChildren(...[...l].reverse().map((c) => { const b = el('button'); b.append(face(c, p)); b.setAttribute('aria-label', c.type === 'spell' ? spellName(c.kind, p) : d.cards[c.slug].name); b.onclick = () => see({ p, card: c }); return b; }));
+  const pays_ = meals(p).map((x) => x.id); $('cards').replaceChildren(...[...l].reverse().map((c) => { const b = el('button'); b.append(face(c, p)); b.setAttribute('aria-label', c.type === 'spell' ? spellName(c.kind, p) : d.cards[c.slug].name); if (pays_.includes(c.id)) { b.setAttribute('aria-pressed', true); b.firstChild.style.boxShadow = `0 0 0 4px ${CALLING[STYLES[names[ME]].call].rim}`; } b.onclick = () => { if (trade({ id: c.id })) { $('pile').hidden = true; return draw(); } see({ p, card: c }); }; return b; }));
   $('pile').style.setProperty('--f', DECK[names[p]][0]); $('pile').hidden = false; if (!quiet) $('shut').focus({ preventScroll: true });
 }
 const repile = () => { if ($('pile').hidden || choosing() || d.side.every((q, i) => q.grave.length === piled[i + 1])) return; const at = $('cards').scrollTop; pile(piled[0], true); $('cards').scrollTop = at; };
 const shut = () => { if (choosing()) return; $('pile').hidden = true; if (look) see(null); };
 $('shut').onclick = shut; $('pile').onclick = (e) => { if (e.target === $('pile') || e.target === $('cards')) shut(); };
 // It lights up under the mouse, and while the card in your hand would call somebody back from it.
-const beckon = () => { for (const b of document.querySelectorAll('.yard')) world.yard(+b.dataset.p, b.matches(':focus-visible') || (matchMedia('(hover:hover)').matches && b.matches(':hover')) || (b.dataset.p === '0' && pick?.card?.kind === 'revive')); };
+const beckon = () => { for (const b of document.querySelectorAll('.yard')) world.yard(+b.dataset.p, b.matches(':focus-visible') || (matchMedia('(hover:hover)').matches && b.matches(':hover')) || (b.dataset.p === '0' && pick?.card?.kind === 'revive') || meals(+b.dataset.p ? 1 - ME : ME).length > 0); };
 for (const b of document.querySelectorAll('.yard')) { b.onclick = () => { if (d) pile(+b.dataset.p ? 1 - ME : ME); }; for (const e of ['pointerenter', 'pointerleave', 'focus', 'blur']) b.addEventListener(e, beckon); }
 for (const b of document.querySelectorAll('.beside')) b.onclick = () => { // the great ones that wait to be called, and the spell of the ground: open to both
   if (!d) return; const p = +b.dataset.p ? 1 - ME : ME, all = b.dataset.k === 'extra'; if (all ? !d.side[p].extra.length : !d.side[p].ground) return; if (b.classList.contains('aim')) return aimed(5); if (!all) return see({ p, card: d.side[p].ground });
@@ -535,7 +536,7 @@ async function play(events) {
     }
     if (pays(e)) { // from the table they rise themselves, from the hand they come as cards, and all meet where the new one will stand
       const two = events.filter(pays), to = events.find((x) => x.fuse); if (two[0] !== e || fast) { draw(); continue; } if (e.stay) { draw(); await wait(350); } // who stays turns to its new place first
-      if (e.p !== ME) await banner(monsterCard(d.cards[to.slug]), 1300); plate(0, null); plate(1, null); $('harm').textContent = ''; sound.play('fuse'); await on(world.fuse(s(e.p), two.map((x) => x.z ?? (x.e === 'offer' ? { ...d.cards[x.slug], yard: s(x.p) } : d.cards[x.card.slug])), to.z, (came) => { if (came) { events = events.filter((x, k) => k <= i || !pays(x)); /* all of that has been seen */ if (!d.side[to.p].field[to.z]) was[to.p][to.z] = { id: `${to.slug} ${d.turn}`, slug: to.slug, pos: 'atk', hidden: false }; } ahead = ahead.filter((x) => (x.part && !came) || (!pays(x) && !(came && x === to))); draw(); }, set.cam !== 'board', d.cards[to.slug])); continue;
+      if (to.p !== ME) await banner(monsterCard(d.cards[to.slug]), 1300); plate(0, null); plate(1, null); $('harm').textContent = ''; sound.play('fuse'); await on(world.fuse(s(to.p), two.map((x) => x.z ?? (x.e === 'offer' ? { ...d.cards[x.slug], yard: s(x.p) } : d.cards[x.card.slug])), to.z, (came) => { if (came) { events = events.filter((x, k) => k <= i || !pays(x)); /* all of that has been seen */ if (!d.side[to.p].field[to.z]) was[to.p][to.z] = { id: `${to.slug} ${d.turn}`, slug: to.slug, pos: 'atk', hidden: false }; } ahead = ahead.filter((x) => (x.part && !came) || (!pays(x) && !(came && x === to))); draw(); }, set.cam !== 'board', d.cards[to.slug])); continue;
     }
     if (e.air && !fast) { // the birds that were up in the air come down as one
       if (e.p !== ME) await banner(monsterCard(d.cards[e.slug]), 900); plate(0, null); plate(1, null); $('harm').textContent = ''; enters(e.p, d.cards[e.slug]); await on(world.fuse(s(e.p), [], e.z, () => { ahead = rest; draw(); }, set.cam !== 'board', d.cards[e.slug])); if (world.mode === 'close') world.home(); continue;

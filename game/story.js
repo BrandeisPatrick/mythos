@@ -6,7 +6,7 @@
 // h: what the world lends: spot, tween, after, pause, play, prepare, undress, going, scene, watch, plain() (a weak device: only the short way).
 const LAYER = { bun: /^top/, patty: /^meat/, cheddar: /^cheese/, fillet: /^fish/, tomato: /^tomato/, lettuce: /^salad/ };
 const mild = (t) => t * t * (3 - 2 * t), late = (ms) => new Promise((ok) => setTimeout(ok, ms, null));
-// One line for each ace. time: seconds until those who pay are gone; come: seconds for the entrance of the ace. pay(m, x): what one of them does; x: { from, at (where the ace will stand), t: 0 to 1, e: the same, gently, i, n, a0 (how it stood), side: -1 left of it, 1 right }. start(h, at, S), done(h, at): what else is seen before and as it comes. stay: they do not leave the table.
+// One line for each ace. time: seconds until those who pay are gone; come: seconds for the entrance of the ace. pay(m, x): what one of them does; x: { from, at (where the ace will stand), t: 0 to 1, e: the same, gently, i, n, a0 (how it stood), side: -1 left of it, 1 right }. start(h, at, S), done(h, at): what else is seen before and as it comes. stay: they do not leave the table. to, fly: where cards from the hand or a graveyard fly, and in which part of the time.
 const TURN = 2 * Math.PI, SCENES = {
   // They circle where he will come up, faster and deeper, and go under with him.
   megalorn: { time: 0.85, come: 1.25, pay(m, { from, at, t, e, i, n }) {
@@ -30,6 +30,11 @@ const TURN = 2 * Math.PI, SCENES = {
   // The two run together over the table as ink, flat and fast, and the great book opens out of the blot.
   folianix: { time: 0.75, come: 1.3, pay(m, { from, at, t, e, a0, i }) { const k = mild(Math.max(0, (t - 0.18) / 0.82)); m.root.position.lerpVectors(from, at, k); m.root.position.z += (i % 2 ? 1 : -1) * 0.6 * Math.sin(Math.PI * k); m.root.position.y = 0.35 * Math.sin(Math.PI * Math.min(1, t * 3)) - 0.45 * e; m.root.rotation.y = a0 + 5 * k; m.grow = 1 - 0.4 * e; },
     start: (h, at, S) => { for (const s of S) for (const w of [0.14, 0.32, 0.5, 0.66]) h.after(w, () => h.burst('ink', s.m.root.position.clone().setY(0.15), 0.5, 0.5)); }, done: (h, at) => { h.burst('ink', at.clone().setY(0.2), 1.1, 1.3); h.burst('page', at.clone().setY(1), 1.2, 1.2); h.ring(at, '#5a3aa8', 2.6); } },
+  // The two cards fly out of the graveyard onto the deck, the sand stirs, and he comes up through it.
+  khepharon: { time: 0.85, come: 1.4, to: (h, p) => h.deck(p), start: (h, at) => { for (const w of [0.35, 0.6]) h.after(w, () => { h.ring(at, '#b8862e', 1.4 + w * 2); h.burst('sand', at.clone().setY(0.1), 0.8, 0.9); }); }, done: (h, at) => { h.burst('sand', at.clone().setY(0.3), 1.4, 1.7); h.ring(at, '#b8862e', 3); } },
+  // The prey flies out of the rival's graveyard into the jaws. They snap at it, and the young one grows and grows until it is the great one.
+  regnath: { time: 1.05, come: 1.2, fly: 0.5, to: (h, p, S, at) => (S[0]?.m.root.position ?? at).clone().setY(1.5), pay(m, { from, at, t, a0 }) { const reach = Math.sin(Math.PI * Math.min(1, t / 0.5)), grow = mild(Math.max(0, (t - 0.5) / 0.5)), gulp = t > 0.46 ? Math.sin((t - 0.46) * 24) * Math.exp(-(t - 0.46) * 9) : 0; m.root.position.lerpVectors(from, at, grow); m.root.position.y = 0.45 * reach; m.root.rotation.y = a0; m.root.rotation.x = -0.28 * reach; m.grow = 1 + 0.34 * grow + 0.16 * gulp; },
+    done: (h, at) => { h.burst('dust', at.clone().setY(0.2), 1.6, 1.8); h.ring(at, '#8d4f2a', 3); } },
   // They rise a little and become breath that blows away in the cold, and the ship breaks out of the ground.
   drakhavn: { time: 0.8, come: 1.4, pay(m, { from, at, t, e, a0, side }) { m.root.position.lerpVectors(from, at, 0.55 * e); m.root.position.y = 0.7 * e; m.root.rotation.y = a0 + side * 0.5 * e; m.grow = 1 + 0.12 * e; m.u.uGone.value = Math.max(0, (t - 0.55) / 0.45) * 0.7; },
     start: (h, at, S) => { for (const [i, s] of S.entries()) for (const w of [0.2, 0.45]) h.after(w + i * 0.1, () => h.burst('frost', s.m.root.position.clone().setY(1), 0.8, 1)); }, done: (h, at) => { h.burst('frost', at.clone().setY(0.3), 1.5, 1.8); h.burst('earth', at.clone().setY(0.2), 1.1, 1.3); h.ring(at, '#3c86a8', 3); } },
@@ -84,9 +89,9 @@ export function createStory(h) {
 
   // An ace is called, see SCENES. A weak device only sees them go and it come.
   async function ace(p, S, z, into, gone, thrown) {
-    const { time, come, pay, start, done, stay } = SCENES[into.slug], left = h.watch(), next = await Promise.race([h.prepare(into).catch(() => null), late(1500)]); if (left()) { gone(); return true; } if (!next?.clips.summon) return false;
-    const at = h.spot(p, z), plain = h.plain(), long = plain ? 0.35 : time; thrown?.(at.clone().setY(1), long); if (!plain) start?.(h, at, S);
-    if (!stay) for (const [i, s] of S.entries()) { const m = s.m, from = m.root.position.clone(), a0 = m.root.rotation.y, side = Math.sign(from.x - at.x) || (i % 2 ? 1 : -1); m.turn = undefined; h.tween(long, (t) => { if (!s.gone) pay(m, { from, at, t, e: mild(t), i, n: S.length, a0, side, p }); }); }
+    const { time, come, fly, to, pay, start, done, stay } = SCENES[into.slug], left = h.watch(), next = await Promise.race([h.prepare(into).catch(() => null), late(1500)]); if (left()) { gone(); return true; } if (!next?.clips.summon) return false;
+    const at = h.spot(p, z), plain = h.plain(), long = plain ? 0.35 : time; thrown?.(to?.(h, p, S, at) ?? at.clone().setY(1), long * (fly ?? 1)); if (!plain) start?.(h, at, S);
+    if (pay) for (const [i, s] of S.entries()) { const m = s.m, from = m.root.position.clone(), a0 = m.root.rotation.y, side = Math.sign(from.x - at.x) || (i % 2 ? 1 : -1); m.turn = undefined; h.tween(long, (t) => { if (!s.gone) pay(m, { from, at, t, e: mild(t), i, n: S.length, a0, side, p }); }); }
     await h.pause(long); if (left()) { gone(); return true; }
     let over; const shown = new Promise((ok) => { over = ok; }); coming.set(key(p, z), async (m, s) => { if (plain) { await swift(m, s); return over(); } clip(m, 'summon', come, 0); appear(m, 0.3); done?.(h, at); await h.pause(come - 0.12); m.motion?.squeeze(-0.4); rest(m, s, 0.4); await h.pause(0.12); over(); });
     if (stay) S = []; for (const s of S) lets(s); gone(true); for (const s of S) fades(s.m, 0.16, 0.02); await Promise.race([shown, h.pause(3)]); coming.clear(); return true;

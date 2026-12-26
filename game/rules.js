@@ -80,10 +80,11 @@ export const STYLES = {
     call: 'ritual', ace: 'sylvagrand', make: { name: 'Bloom', text: 'One of your plants in bloom becomes Sylvagrand.' },
     sign: { name: 'Crimson Harvest', text: 'Your strongest fallen plant grows back in defence, already in bloom.' },
     mix: [15], spells: { make: 3, sign: 3, field: 2, mend: 2, pit: 2, mirror: 2, draw: 2, gale: 1 } },
-  Dino: { way: 'Growing up', name: 'Law of the Valley', text: 'Once a turn, when a dinosaur of yours wins a battle: your youngest eats and grows up, into one of the next size from your deck.',
-    win: 'Win small fights. Every meal raises the next giant.', weak: 'Walls that nobody small gets through.',
+  Dino: { way: 'Feeding Time', name: 'Feeding Time', text: 'One of your dinosaurs eats a monster from your rival’s graveyard and grows into Regnath.',
+    win: 'Win one small fight. The meal makes a giant, and he grows with every victory.', weak: 'Walls that nobody small gets through: without prey nobody grows.',
+    call: 'ritual', ace: 'regnath', make: { name: 'Feeding Time', verb: 'Feed', text: 'One of your dinosaurs eats a fallen rival monster and becomes Regnath.' },
     sign: { name: 'Primal Fury', text: 'One of your monsters may attack twice this turn.' },
-    mix: [12, 3, 2], spells: { sign: 2, field: 3, smite: 1, bolt: 1, revive: 2, pit: 1, mirror: 1, draw: 1, equip: 1 } },
+    mix: [15], spells: { make: 3, sign: 3, field: 3, revive: 2, smite: 1, bolt: 1, pit: 1, mirror: 1, draw: 1, equip: 1 } },
   Shadow: { way: 'Parade', name: 'Night Parade', text: 'When a face-down monster of yours turns over: the next one in line turns over too.',
     win: 'Set them side by side. One shows itself, and all of them come.', weak: 'Whatever hits face-down cards. Open they are plain.',
     sign: { name: 'Moonless Arrival', text: 'A small monster from your deck is set face-down on your side. It may turn over this turn.' },
@@ -137,15 +138,16 @@ export const STYLES = {
     win: 'Be many, draw more, and call the great ones.', weak: 'Small bodies. Whatever clears the field.',
     sign: { n: 2, name: 'Fetch!', text: 'Draw a card for each of your monsters, two at most.' },
     mix: [17, 4, 1], spells: { sign: 3, field: 1, deny: 1, mend: 1, pit: 1, smite: 1 } },
-  Egypt: { way: 'Mummies', n: 200, most: 3, name: 'Sleeper’s Curse', text: 'What your insects destroy in battle becomes a mummy: its place is blocked, three at most. Your insects have 200 more ATK for each.',
-    win: 'Wrap one after another until your rival has no room left.', weak: 'Walls it cannot break.',
+  Egypt: { way: 'Unseal', most: 3, name: 'Unseal', text: 'When two of your insects have fallen, break the seal: they go under your deck, and Khepharon rises.',
+    win: 'Let two insects fall for the pharaoh. Whatever he beats blocks its place for good.', weak: 'The first turns, while nobody has fallen. Walls it cannot break.',
+    call: 'ritual', ace: 'khepharon', make: { name: 'Unseal', text: 'Two of your fallen insects go under your deck, and Khepharon rises.' },
     sign: { n: 1000, name: 'The Weighing', text: 'The strongest face-up monster on each side is destroyed. A side without one loses 1000 life.' },
-    mix: [12, 3, 2], spells: { sign: 3, field: 2, pit: 1, mirror: 1, burn: 1, equip: 1, revive: 2, bolt: 1, draw: 1 } },
+    mix: [15], spells: { make: 3, sign: 3, field: 2, draw: 2, revive: 2, pit: 1, mirror: 1, burn: 1, equip: 1, bolt: 1 } },
   Norse: { way: 'Wake', n: 4000, name: 'Wake', text: 'Two of your beasts wake the dragon ship Drakhavn. With 4000 life or less, one is enough.',
     win: 'Two beasts wake the ship. The worse you stand, the cheaper it gets.', weak: 'One great blow when little life is left.',
     call: 'ritual', ace: 'drakhavn', make: { name: 'Wake', text: 'Two of your beasts wake Drakhavn. With 4000 life or less, one is enough.' },
     sign: { name: 'The Long Winter', text: 'All monsters on the field are destroyed, also your own.' },
-    mix: [15], spells: { make: 3, sign: 3, draw: 3, field: 2, burn: 2, bolt: 1, hush: 1, mend: 1, equip: 1 } },
+    mix: [15], spells: { make: 3, sign: 3, draw: 2, field: 2, burn: 2, mend: 2, bolt: 1, hush: 1, equip: 1 } },
   Puppet: { way: 'Curtain Up', name: 'Curtain Up', text: 'Two of your small puppets lift the curtain for Maestrigon and hang on its strings.',
     win: 'Let them fight each other: a string for each of the two puppets.', weak: 'Face-down monsters. They hang on no string.',
     call: 'stack', ace: 'maestrigon',
@@ -238,14 +240,21 @@ const OFFER = {
 };
 // The offerings of the rituals: a card and one kind of offering for each deck, never from the hand.
 // first(x): who is taken first, the lowest before all others (without it: whoever has attacked, then the weakest); stay: nobody leaves the table for it, so the ace needs a place of its own.
+const fallen = (f) => Object.assign((c) => f(c), { yard: true }); // a seat for a card out of the graveyard of side `yard`
 Object.assign(OFFER, {
   Garden: () => ({ seats: [(c, m) => !m || !!m.leaf] }), // it stood there already when the turn began
   Magician: () => ({ seats: [0, 1].map(() => (c) => c.role === 'token'), tokens: true }), // only ink
+  Egypt: (d, p) => ({ seats: [0, 1].map(() => fallen(any)), yard: p, stay: true }), // out of the own graveyard
+  Dino: (d, p) => ({ seats: [any, fallen((c) => !c.extra)], yard: 1 - p }), // one who eats, and the prey out of the rival's
   Norse: (d, p) => ({ seats: d.side[p].life <= STYLES.Norse.n ? [any] : [any, any] }),
   Myth: () => ({ seats: [any, any].map(() => (c, m) => !m?.column), first: (d, x) => -d.info(x).defense, stay: true }),
 });
 // What the offering does where it is not simply given away.
 const RITE = {
+  // The fallen go under the deck. (Shuffled in, a duel that was saved would go on differently.)
+  Egypt: (d, card, of) => { const n = d.player, out = of.map(({ id }) => d.unearth(n, id)); return [...out, ...d.become(card, [])]; },
+  // The prey is gone: it lies under its owner's deck. Whoever has eaten it grows.
+  Dino: (d, card, of) => [...of.filter((x) => x.id !== undefined).map(({ id }) => d.unearth(1 - d.player, id)), ...d.become(card, of.filter((x) => x.z !== undefined))],
   // They turn open to defence and carry him from now on: m.column. As their owner's turn begins without him they are statues again.
   Myth: (d, card, of) => { const n = d.player, out = of.map(({ z }) => { const m = d.me.field[z]; Object.assign(m, { column: true, pos: 'def', turned: true, hidden: false }); delete m.known; return { e: 'offer', p: n, z, slug: m.slug, stay: true }; }); return [...out, ...d.become(card, [])]; },
 };
@@ -295,7 +304,6 @@ const SIGN = {
 // Powers that add to the ATK of a deck's own monsters as long as they work. z: the zone of the monster, or the one it would come to.
 const LIFT = {
   Racer: (d, p, z) => d.n(p) * d.gear(d.side[p].field[z]),
-  Egypt: (d, p) => d.n(p) * d.side[1 - p].tomb.filter(Boolean).length,
 };
 
 export class Duel {
@@ -463,12 +471,6 @@ export class Duel {
   ruins(p) { return this.side[p].grave.filter((c) => c.type === 'monster' && !isAce(this.info(c))).sort((a, b) => this.info(b).defense - this.info(a).defense); }
   wilted(p) { return this.side[p].grave.filter((c) => c.type === 'monster' && !isAce(this.info(c))).sort((a, b) => this.info(b).atk - this.info(a).atk); } // Garden: the fallen plants, the strongest first
   columns(p) { return [0, 1, 2, 3, 4].filter((z) => this.side[p].field[z]?.column); }
-  // Dino: somebody has won, and the youngest who can grows up. It keeps its place and its position.
-  raiseUp(p) {
-    const s = this.side[p]; if (!this.is(p, 'Dino') || s.called || this.winner !== null) return [];
-    const next = (m) => s.deck.findIndex((c) => c.type === 'monster' && this.tier(c) === this.tier(m) + 1), z = [0, 1, 2, 3, 4].filter((q) => open(s.field[q]) && !s.field[q].token && next(s.field[q]) >= 0).sort((a, b) => this.tier(s.field[a]) - this.tier(s.field[b]) || this.atk(p, s.field[a]) - this.atk(p, s.field[b]))[0];
-    if (z === undefined) return []; s.called = true; const m = s.field[z], [gone, came] = this.swap(z, next(m), m.pos, p); return [{ e: 'style', p }, gone, { ...came, grew: m.slug }];
-  }
   // Clockwork: the hand moves, and at twelve the bell strikes.
   tick(p, by) {
     const s = this.side[p]; if (!this.is(p, 'Clockwork') || !by || this.winner !== null) return []; const was = s.count; s.count = Math.max(0, Math.min(STYLES.Clockwork.n, was + by)); if (s.count === was) return [];
@@ -550,16 +552,18 @@ export class Duel {
   }
   // Who pays for the ace of p: whoever has attacked first, then from the hand, then the weakest. given: only these, and all of them.
   offer(p, given) {
-    const s = this.side[p], price = OFFER[s.style](this, p, given), { seats, hand = 0, first, stay } = price, of = [], missing = []; let left = hand; if (!seats) return price;
-    const l = [...s.field.flatMap((m, z) => (m && (!m.token || price.tokens) && !isAce(this.info(m)) ? [{ z, m, slug: m.slug, cost: (m.attacked ? 0 : 1e5) + this.atk(p, m) }] : [])), ...(hand ? s.hand.filter((c) => c.slug).map((c) => ({ id: c.id, slug: c.slug, cost: 5e4 + this.info(c).atk })) : [])].map((x) => (first ? { ...x, cost: first(this, x) } : x)).filter((x) => !given || given.some((y) => y.z === x.z && y.id === x.id)).sort((a, b) => a.cost - b.cost);
+    const s = this.side[p], price = OFFER[s.style](this, p, given), { seats, hand = 0, yard, first, stay } = price, of = [], missing = []; let left = hand; if (!seats) return price;
+    const l = [...s.field.flatMap((m, z) => (m && (!m.token || price.tokens) && !isAce(this.info(m)) ? [{ z, m, slug: m.slug, cost: (m.attacked ? 0 : 1e5) + this.atk(p, m) }] : [])), ...(hand ? s.hand.filter((c) => c.slug).map((c) => ({ id: c.id, slug: c.slug, cost: 5e4 + this.info(c).atk })) : []), ...(yard === undefined ? [] : this.side[yard].grave.filter((c) => c.slug && !isAce(this.info(c))).map((c) => ({ id: c.id, slug: c.slug, yard, cost: this.info(c).atk })))].map((x) => (first ? { ...x, cost: first(this, x) } : x)).filter((x) => !given || given.some((y) => y.z === x.z && y.id === x.id)).sort((a, b) => a.cost - b.cost);
     for (const [i, fits] of seats.entries()) {
-      const k = l.findIndex((x) => (x.z !== undefined || (i > 0 && left > 0)) && fits(this.info(x), x.m)); if (k < 0) { missing.push(fits); continue; } const [x] = l.splice(k, 1); if (x.id !== undefined) left--; of.push(x);
+      const k = l.findIndex((x) => (fits.yard ? x.yard !== undefined : x.yard === undefined && (x.z !== undefined || (i > 0 && left > 0))) && fits(this.info(x), x.m)); if (k < 0) { missing.push(fits); continue; } const [x] = l.splice(k, 1); if (x.id !== undefined && x.yard === undefined) left--; of.push(x);
     }
-    const kin = Object.values(this.cards).filter((c) => c.deck === (s.style === 'Arcade' ? 'Pixel' : s.style) && !isAce(c)), had = of.map((x) => x.slug); // what is missing is told by those of the deck that would fill it
-    return { of: given && l.length ? [] : of.map(plainly), missing: (given && l.length ? seats : missing).map((fits) => { const slug = (kin.find((c) => fits(c) && !had.includes(c.slug)) ?? kin.find((c) => fits(c)) ?? {}).slug; had.push(slug); return slug; }), stay };
+    const folk = (q) => { const { style } = this.side[q]; return Object.values(this.cards).filter((c) => c.deck === (style === 'Arcade' ? 'Pixel' : style) && !isAce(c)); }, had = of.map((x) => x.slug); // what is missing is told by those of the deck that would fill it
+    return { of: given && l.length ? [] : of.map(plainly), missing: (given && l.length ? seats : missing).map((fits) => { const kin = fits.yard ? folk(yard) : folk(p), slug = (kin.find((c) => fits(c) && !had.includes(c.slug)) ?? kin.find((c) => fits(c)) ?? {}).slug; had.push(slug); return slug; }), stay };
   }
   // Another one pays instead: x takes the place of the first of them for whom that is right. Null: he cannot pay.
   trade(card, of, x) { for (let i = of.length - 1; i >= 0; i--) { const g = of.map((y, k) => (k === i ? x : y)), r = this.recipe(card, undefined, this.player, g); if (!r.missing.length) return g; } return null; }
+  // Somebody is taken out of p's graveyard and goes back into his deck, underneath.
+  unearth(p, id) { const g = this.side[p].grave, [c] = g.splice(g.findIndex((x) => x.id === id), 1); this.stow(p, 'deck', c); return { e: 'offer', p, id, slug: c.slug, yard: true }; }
   // They pay, and the ace stands where the first of them stood. keep: they are its fuel from now on (m.parts), otherwise they lie in the graveyard.
   become(card, of, keep) {
     const n = this.player, p = this.me, z = of.find((x) => x.z !== undefined)?.z ?? this.free(n), out = [], in_ = []; p.extra.splice(p.extra.findIndex((c) => c.id === card.id), 1);
@@ -909,19 +913,16 @@ export class Duel {
       if (left[0] && this.side[a].field[z] === m) { if (!left[1]) out.push(...this.fire('win', a, m, z)); if (loss) out.push(...this.fire('hurt', a, m, z)); }
       if (left[1] && this.side[d].field[target] === t) out.push(...this.fire('hold', d, t, target));
       if (left[1] && !left[0] && this.side[d].field[target] === t) out.push(...this.fire('win', d, t, target));
-      const won = !left[1] && left[0] && this.side[a].field[z] === m ? a : !left[0] && left[1] && this.side[d].field[target] === t ? d : null; // the one who stands over the other
-      if (won !== null && this.winner === null) out.push(...this.raiseUp(won));
       if (this.is(a, 'Band') && left[0] && !left[1] && !m.again && this.winner === null) { m.again = true; if (pos === 'atk') m.attacked = false; m.plus = (m.plus ?? 0) + this.n(a); out.push({ e: 'style', p: a }); }
-      for (const x of out.slice(from).filter((q) => q.e === 'destroy' && q.why === 'battle')) if (this.winner === null) out.push(...this.mourn(x), ...(x.token ? this.toll(x.p) : []));
+      for (const x of out.slice(from).filter((q) => q.e === 'destroy' && q.why === 'battle')) if (this.winner === null) out.push(...this.mourn(x, left[x.p === d ? 0 : 1]), ...(x.token ? this.toll(x.p) : []));
     }
     if (this.is(a, 'Racer') && this.me.field[z] === m && this.winner === null) { const by = this.gear(m); m.gear = Math.min(STYLES.Racer.most, (m.gear ?? 1) + 1); if (this.gear(m) > by) out.push({ e: 'gear', p: a, z, n: this.gear(m), was: by }); } // one gear up
     if (m.twice && this.me.field[z] === m && this.winner === null) m.twice = m.attacked = false;
     return out;
   }
   // One of p's monsters has fallen in battle: another takes its place, or it rises among those who beat it.
-  mourn({ p, z, under, slug, token }) {
-    if (under) { const g = this.side[p].grave; return [this.rise(p, g.splice(g.findIndex((c) => c.id === under), 1)[0], 'def', 'form', z)]; } const wrap = token ? [] : this.wrap(p, slug, z); // the form is broken, the hero is not
-    return wrap;
+  mourn({ p, z, under, slug, token }, by) { // by: who has beaten it and still stands
+    if (under) { const g = this.side[p].grave; return [this.rise(p, g.splice(g.findIndex((c) => c.id === under), 1)[0], 'def', 'form', z)]; } return token || !this.has(by, 'wrap') ? [] : this.wrap(p, slug, z); // the form is broken, the hero is not
   }
   // Tech: once a turn a machine of the hand snaps onto one that stands there; the third one makes the dragon of them. Cake: once a turn a small one becomes the top tier of the ace, five at most. m.parts: who hangs on it; they fall with it.
   docks() {
@@ -943,10 +944,10 @@ export class Duel {
   }
   // The part docked last is thrown off again, as the price of a power; the top tier, as the price of a lost battle.
   shed(n, m, z) { const c = m.parts.at(-1), [a, b] = this.adds(n, c); m.parts = m.parts.slice(0, -1); grown(m, -a, -b); this.side[n].grave.push({ type: 'monster', slug: c.slug, id: c.id }); return { e: 'shed', p: n, z, slug: c.slug, id: c.id, by: -a }; }
-  // Egypt: whoever the insects have beaten lies wrapped in its own place and blocks it. The card itself is in its owner's graveyard.
-  wrap(p, slug, z = this.free(p)) {
-    const q = 1 - p, { tomb } = this.side[p]; if (!this.is(q, 'Egypt') || z === undefined || !this.vacant(p, z) || tomb.filter(Boolean).length >= STYLES.Egypt.most) return []; tomb[z] = slug;
-    return [{ e: 'style', p: q }, { e: 'wrap', p, z, slug }];
+  // Egypt: whoever the pharaoh has beaten lies wrapped in its own place and blocks it. The card itself is in its owner's graveyard.
+  wrap(p, slug, z) {
+    const q = 1 - p, { tomb } = this.side[p]; if (!this.vacant(p, z) || tomb.filter(Boolean).length >= STYLES.Egypt.most) return []; tomb[z] = slug;
+    const at = this.side[q].field.findIndex((m) => this.has(m, 'wrap')); if (at < 0) return []; return [{ e: 'effect', p: q, z: at, slug: this.side[q].field[at].slug }, { e: 'wrap', p, z, slug }];
   }
   // A servant of p's has fallen in battle: whoever mourns it takes life for it.
   toll(p) { return this.side[p].field.flatMap((m, z) => (this.winner === null && this.has(m, 'toll') ? [{ e: 'effect', p, z, slug: m.slug }, ...this.owe(this.hurt(1 - p, EFFECTS[m.slug].n), { p, slug: m.slug })] : [])); }
@@ -1007,7 +1008,7 @@ const WHEN = {
   Bird: (d, s) => s.own.length > 0 && !d.foe.hushed && spree(d, SIGN.Bird.run) - spree(d) + 0.7 * s.seen.filter((m) => !m.hidden && !m.stuck).length > 0.6,
   Starship: (d, s) => s.own.length > 0 && s.seen.length > 0,
   Puppy: (d, s) => s.own.length >= STYLES.Puppy.sign.n,
-  Egypt: (d, s) => { const [a, b] = [s.p, s.q].map((x) => { const z = d.top(x); return z < 0 ? null : dear(d, x, d.side[x].field[z]); }); return b !== null && !d.foe.shield && (a === null ? b > 2 && d.me.life > 2500 : b - a > 0.8); },
+  Egypt: (d, s) => { const [a, b] = [s.p, s.q].map((x) => { const z = d.top(x); return z < 0 ? null : dear(d, x, d.side[x].field[z]); }); return b !== null && !d.foe.shield && (a === null ? b > 2 && d.me.life > 2500 : b - a > (d.stood(s.p) || !d.offer(s.p).missing.length ? 0.8 : 0)); }, // an insect that falls is not lost
   Puppet: (d, s) => { const z = top(d.marks({ kind: 'sign' }) ?? [], (x) => quarrel(d, s.q, x)); return z !== null && quarrel(d, s.q, z) >= 1.5 ? z : null; },
   Norse: (d, s) => { const [a, b] = [s.p, s.q].map((x) => d.side[x].field.reduce((n, m) => n + (m ? dear(d, x, m) : 0), 0)); return !d.foe.shield && b - a > 2.2; },
 };
@@ -1034,7 +1035,7 @@ function blow(d, sure) {
     const A = d.strike(p, me.field[z]), pierce = d.pierces(p, me.field[z]);
     if (d.direct(z)) return [z, null];
     // Beat the strongest thing it can; probe face-down cards only with something solid.
-    const t = top(foe.field.map((m, i) => ({ m, i })).filter((x) => x.m && (!foe.shield || pierce || x.m.pos === 'atk') && (!plain(x.m) ? !sure && z === first && A >= probe + (foe.style === 'Myth' ? 600 : 0) : d.power(q, x.m) < A)), (x) => (d.is(p, 'Egypt') && foe.tomb.filter(Boolean).length < STYLES.Egypt.most && plain(x.m) && !x.m.token ? 0.5 * d.info(x.m).atk : 0) + (plain(x.m) ? d.power(q, x.m) : 1));
+    const t = top(foe.field.map((m, i) => ({ m, i })).filter((x) => x.m && (!foe.shield || pierce || x.m.pos === 'atk') && (!plain(x.m) ? !sure && z === first && A >= probe + (foe.style === 'Myth' ? 600 : 0) : d.power(q, x.m) < A)), (x) => (d.has(me.field[z], 'wrap') && foe.tomb.filter(Boolean).length < STYLES.Egypt.most && plain(x.m) && !x.m.token ? 0.5 * d.info(x.m).atk : 0) + (plain(x.m) ? d.power(q, x.m) : 1));
     if (t) return [z, t.i];
   }
   return null;
@@ -1195,7 +1196,7 @@ function lure(d, c, wall) {
   if (d.is(d.player, 'Dragon') && d.me.hand.some((x) => x.slug && d.bonded(c.slug, x.slug))) return 1500; // the rider first: his dragon waits in the hand
   const f = EFFECTS[c.slug]; if (!f || (f.deed === 'surge' && !d.me.summoned)) return 0; const p = d.player, q = 1 - p, open = d.foe.field.filter((m) => m && !m.hidden), now = f.when === 'come' || f.when === 'flip', beaten = d.info(c).atk + d.bonus(d.me) < wall;
   const v = { draw: () => 700 * Math.min(2, f.n), burn: () => f.n, heal: () => f.n * 0.5, kill: () => (!now || d.top(q, f.n) >= 0 ? 1500 : 0), return: () => (open.length ? 1000 : 0), tire: () => (open.length ? 600 : 0), weaken: () => (open.length ? f.n : 0), row: () => (d.behind(q).length ? 800 : 0),
-    drop: () => (d.foe.hand.length ? 700 : 0), token: () => 500 * f.n, raise: () => (!now || d.me.grave.some((x) => x.type === 'monster' && !d.tier(x)) ? 1200 : 0), call: () => 1200, pupil: () => 1200, grow: () => f.n, hard: () => (beaten ? 1500 : 500), surge: () => 2 * f.n, tick: () => 600 * f.n, peal: () => 800, wrap: () => 800, face: () => (open.length ? 1000 : 300), gear: () => 2 * d.n(p), unused: () => 1000, recall: () => (d.me.count > 1 ? 1000 : 0), aura: () => f.n * 2 * d.me.field.filter(Boolean).length, lord: () => f.n * 4 }[f.deed]?.() ?? 500;
+    drop: () => (d.foe.hand.length ? 700 : 0), token: () => 500 * f.n, raise: () => (!now || d.me.grave.some((x) => x.type === 'monster' && !d.tier(x)) ? 1200 : 0), call: () => 1200, pupil: () => 1200, grow: () => f.n, hard: () => (beaten ? 1500 : 500), surge: () => 2 * f.n, tick: () => 600 * f.n, peal: () => 800, face: () => (open.length ? 1000 : 300), gear: () => 2 * d.n(p), unused: () => 1000, recall: () => (d.me.count > 1 ? 1000 : 0), aura: () => f.n * 2 * d.me.field.filter(Boolean).length, lord: () => f.n * 4 }[f.deed]?.() ?? 500;
   return v * LURE[f.when];
 }
 // Where one that bars its opposite should stand: across from the strongest that can be barred, best beside its own.
