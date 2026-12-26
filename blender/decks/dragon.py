@@ -1481,7 +1481,7 @@ def fx_flame(m, n, cols, H=1.2, r=.24, al=.95, seed=0):
     s = 1 if seed % 2 else -1
     for (x, y), h, w, c, a in (((0, 0), 1., 1., cols[1:], .82), ((0, -.05 * H), .58, .55, cols[:2], al), ((s * .20 * H, .03), .52, .50, cols[1:], .82)):
         P = [(x, y, -.04), (x + s * .05 * H * h, y, .22 * H * h), (x - s * .07 * H * h, y, .58 * H * h), (x + s * .10 * H * h, y, H * h)]
-        g = tube(np.array(P) + REST, [r * .55 * w, r * w, r * .52 * w, .004], 9, 4, sharp=180)
+        g = tube(np.array(P) + REST, [r * .55 * w, r * w, r * .52 * w, .004], 7, 2, sharp=180)
         k = (g.v[:, 2] - REST[2]) / (H * h)
         g.col[:, :3] = ramp([(0, c[0]), (.35, c[0]), (.9, c[1])], k); g.col[:, 3] = a * sm(k, 1.02, .55) * .75 + a * .25
         m.add(g.use('fx'), n)

@@ -2,16 +2,18 @@
 //   node tools/slim.mjs <slug ...> [dry=1]
 //   effects that no clip shows any more: their triangles (also those that lie in the body's lists), their bones, their tracks
 //   tracks of effect bones that say in every clip what the bone at rest says anyway
+// And it gives new effects the light list of triangles that weak phones and the view of the whole table draw (tools/web.mjs far): a swapped clip comes without one.
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 
-const root = path.resolve(import.meta.dirname, '../assets/monsters'), dry = process.argv.includes('dry=1'), fx = (n) => /^fx/.test(n ?? '');
+const slugs = process.argv.slice(2).filter((a) => !a.includes('=')), root = path.resolve(import.meta.dirname, '../assets/monsters'), dry = process.argv.includes('dry=1'), fx = (n) => /^fx/.test(n ?? '');
 await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready]);
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
-for (const slug of process.argv.slice(2).filter((a) => !a.includes('='))) {
+for (const slug of slugs) {
   const file = path.join(root, slug, `${slug}_web.glb`), was = fs.readFileSync(file), n = was.readUInt32LE(12), J = JSON.parse(was.subarray(20, 20 + n)), bin = was.subarray(28 + n, 28 + n + was.readUInt32LE(20 + n));
   const doc = await io.readBinary(was), R = doc.getRoot(), acc = R.listAccessors(), names = J.skins[0].joints.map((i) => J.nodes[i].name), v = [], w = [], same = (a, b) => a.every((x, i) => Math.abs(x - b[i]) < 1e-4) || (a.length === 4 && a.every((x, i) => Math.abs(x + b[i]) < 1e-4));
   if (acc.length !== J.accessors.length) throw new Error(`${slug}: lists do not agree`);
@@ -47,3 +49,4 @@ for (const slug of process.argv.slice(2).filter((a) => !a.includes('='))) {
   const out = Buffer.concat([head, t, mid, ...chunks]); await io.readBinary(out); if (!dry) fs.writeFileSync(file, out);
   console.log(slug.padEnd(12), `${(was.length / 1e3).toFixed(0)} -> ${(out.length / 1e3).toFixed(0)} kB, ${gone} triangles, ${dead.size} bones, ${tracks} tracks fewer`);
 }
+if (!dry && slugs.length) process.stdout.write(execFileSync('node', [path.join(import.meta.dirname, 'web.mjs'), 'far', ...slugs]));
