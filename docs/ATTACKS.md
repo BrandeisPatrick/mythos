@@ -136,9 +136,6 @@ Helps: Dino deck, Tech deck, quickstep, skaldvegg, vargrim, heliantheon, amphora
 - **skaldvegg** (Hops like the wolf of its deck, which no walrus does.) Runner, H38, end 82. 0-14 heaves himself up, tusks high. 14-20 throws himself on his belly. 20-38 slides flat like a sled, snow left and right, the shields clatter. H38 the tusks jerk up 35 degrees under the enemy. 38-48 the slide ends in half a turn. 48-62 gets up on his flippers. 62-82 home. No hoop, no crown of ice.
 - **vargrim** (Stands upright at the enemy like a post; no wolf in it.) Runner, ace, H36, end 78. 0-10 crouches, breath in the cold. 10-26 two flat strides of a gallop. 26-34 one long level leap, jaws open, the chain behind. H36 bites at chest height. 36-46 drags the head down and 40 degrees sideways, forepaws on him. 46-54 tears loose, rags of snow, the torn chain whips. 54-78 trots home.
 
-### Dragon
-- **cindermaw** (Twin of frostvane, with fire that is a row of dots.) Shooter, H38, end 78. 0-16 rears, claws high, the crack in the chest glows, wings up and not sideways. 28-32 slams both claws down. 32-38 a zigzag crack of lava with rising slabs runs to the enemy. H38 slabs and lava break up under him, 1.5 times his height, and the head thrusts forward and roars. 38-50 the body rebounds. 50-66 the slabs cool and sink. 66-78 rest.
-
 ### Garden
 - **sylvagrand** (Twin of verdantis: something comes out of the ground while the dragon looks on.) Shooter, ace, H42, end 92. 0-16 rears, the rose wings up and back. 16-34 petals come loose and spiral round it. 30-34 one great beat forward and up. 34-42 forty large petals and eight thorns fly as a spiral tunnel 1.4 m wide. H42 neck and jaws are thrown forward and the whirl goes round him twice and tears. 54-70 the petals fall slowly. 70-92 settles. Nothing out of the ground.
 
@@ -172,13 +169,6 @@ Helps: Dino deck, Tech deck, quickstep, skaldvegg, vargrim, heliantheon, amphora
 - **patty** (The same jump as bun and burger.) Runner, H28, end 68. 0-8 stands up on its edge and spins. 8-28 skims flat over the floor as a hot disc in a side curve, a ribbon of steam behind. H28 the edge hits him. 28-40 ricochets up and flips twice. 40-52 lands grill side down and sizzles. 52-68 slides home.
 
 ## Smaller changes
-
-### Dragon
-- **dravenna** Push the lance on .3 m after the hit, then pull it out by H+12; fewer flames, so that horse and lance are seen.
-- **rimelda** Arrow twice as large with a cold trail; the string arm snaps back, the bow dips; the ice crown stands under the enemy only.
-- **frostvane** Breath as one closed cold stream, a wide cone instead of pieces; rises .8 m on two beats; wings within 1.8 m so they do not cover the enemy.
-- **glacendra** Glaive .6 m lower for the level sweep, the turn carried 60 degrees further, less turning of the body before the strike.
-- **ashkarion** Sword point down and in at rest and at the end; the arc gone by H+4; smaller crack in the floor.
 
 ### Magician
 - **quartowl** Pages 1.8 times as large, five at once in a fan; the owl hops higher with the throw.

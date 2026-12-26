@@ -105,6 +105,7 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 ## Tools and tests
 - A field added by hand to a monster's `.json` is gone after the next build: two knots lost their mark "only by fusion" and lay six times in the deck → such facts belong into the build script (`role=`, `needs=`); after every build `npm test`, and read its line `# fail`.
 - Side films hid faults → `tools/fights.mjs` films every attack through the real camera: small enemy, huge one, nobody. `tools/motion.mjs` shows the move itself; `rev=` gives the picture before.
+- A full build for a new attack risks changing body, pictures and paint → `tools/graft.mjs` puts the clip and its effects from a draft (5 to 20 s) into the finished model; everything else stays byte for byte.
 - Never film or test a folder that is being edited → use a separate worktree.
 - Snapshots miss a 1.3 s clip → `world.stop()`, then `go()` and `draw()`.
 - "Browser has been closed" is mostly your own time limit → long tests in the background, low graphics, at most two heavy jobs.

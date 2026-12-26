@@ -1130,11 +1130,11 @@ show(K, 'fx_gust0', (18, .4, (0, 0, 0)), (24, 1.9, (0, 0, 0)), (31, 2.6, (0, 0, 
 show(K, 'fx_gust1', (HIT, .3, (0, -3.0, 0)), (HIT + 7, 2.0, (0, -3.0, 0)), (HIT + 13, 2.7, (0, -3.0, 0)), (HIT + 15, 0, (0, -3.0, 0)))
 for j in range(3):
     f0 = HIT - 3 + j; S_ = lambda f: .97 + .008 * (f - HIT + 3)            # one after the other they light up, together they fly on
-    show(K, f'fx_cut{j}', (f0, S_(f0)), (HIT + 5, S_(HIT + 5), (0, 0, 0)), (HIT + 9, .96, (.04, -.70, -.22)), (HIT + 12, .70, (.10, -1.65, -.55)), (HIT + 13, 0, (.10, -1.8, -.6)))
+    show(K, f'fx_cut{j}', (f0, S_(f0)), (HIT + 1, S_(HIT + 1), (0, 0, 0)), (HIT + 3, .88, (.05, -.60, -.24)), (HIT + 4, 0, (.07, -.95, -.40)))
 show(K, 'fx_star', (HIT, .3), (HIT + 2, 1.2), (HIT + 6, .8), (HIT + 9, 0))
-show(K, 'fx_seam', (HIT, (1, .2, 1)), (HIT + 3, 1.0), (HIT + 15, 1.0), (HIT + 24, (.05, 1, 1)))
-for i, n in enumerate(FL):
-    f0 = HIT + 1 + i % 3
+show(K, 'fx_seam', (HIT, (.5, .15, .5)), (HIT + 3, .55), (HIT + 12, .55), (HIT + 19, (.05, .55, .55)))
+for i, n in enumerate(FL[2:5]):                                             # three tongues on the short crack, not a wall of fire
+    f0 = HIT + 1 + i
     show(K, n, (f0, (.5, .5, .1)), (f0 + 4, (1.05, 1.05, 1.15)), (f0 + 9, (.95, .95, .92)), (f0 + 13, (.8, .8, 1.05)), (f0 + 19, (.12, .12, .25)))
 for i, (n, d) in enumerate(BIT):
     q = d * (1.4 + .5 * (i % 3)); f0 = HIT + i % 2
