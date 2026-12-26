@@ -74,6 +74,9 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - Fast long parts (tails, sleeves) arrive after the blow, because springs hold them back → start them six frames before the body; judge the tips, not the roots.
 - A flame that flies with its tip in front goes backwards → the round hot end leads.
 - `tools/graft.mjs` does not see effects that glow or are made of bone: their mesh is then left as it was, and a removed effect stays in the picture → a full build for those.
+- Whoever swallows, bites or closes round somebody touches him with open doors at H and closes in the three frames after it: the runner stops with his foremost point at the enemy, so what is already shut at H closes in front of him (iron maiden). Its row in `FORCE` is then `hold`.
+- Strings and rays that hang on the body end short of the enemy, only bones `fx_*` are drawn out to him → wind the body's own strings up and send copies on `fx_*`, held to the finger tips frame by frame (`cast()` in `blender/monsters/maestrigon.py`).
+- What hangs on strings swings like a pendulum: drawn back its head leans forward, swung out its head stays behind.
 - An effect that grows out of a point looks conjured → let it stand ready under the floor and rise (`cage()`), or lie flat and fold up.
 - Whoever holds something long can only slam it if his hands slide to its end → place the thing by the hands, never by its foot (`heave()` in `blender/monsters/catafalco.py`).
 - The enemy's place and the monster do the same thing in the same picture (book and pages clap shut, umbrella and rain fly up) → cause and blow are one, even six metres apart.
@@ -145,6 +148,8 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - A pillar from the sky hung over the floor, because the world lifts what lands to the height of the enemy → it reaches four metres of the model through the floor and out of the picture above.
 - Thin flat rings cannot be seen from the player's seat → rings that load a gun or a coil are thick bands (`fx_coil`, `fx_climb`), and they light one after another towards the muzzle.
 - A thick ray is moved instead of stretched and hangs free before the ship → at most a fifth as thick as long; on a pale floor deep blue outside, white only in the core; whoever is as long as the gap backs away before he fires.
+- Swords that hang on a wing cannot be carried to the enemy, and on `fx_*` they would vanish with a broken shield → the real ones leave the wing for a blink and sleep, simple twins on bones `fx_*` fly in their place and hand over again at the wing.
+- Whoever passes the enemy at a distance is a shooter, not a runner: the game sets the foremost point of a runner on the enemy, and his guns would touch him → `range='ranged'`, the way forward in the clip, `FROM` beyond the muzzle.
 - A star of light at a muzzle floats off it when the way is stretched → none; the ray begins a little inside the muzzle.
 - A full build for a new attack risks changing body, pictures and paint → `tools/graft.mjs` puts the clip and its effects from a draft (5 to 20 s) into the finished model; everything else stays byte for byte.
 - Never film or test a folder that is being edited → use a separate worktree.

@@ -208,10 +208,13 @@ for i, x in enumerate((-.24, -.10, .06, .20)):
 for i in range(4):
     p = TIP[(i, '.L')]
     beam(f'ray{i}.L', p, V3(1.3 + (i - 1.5) * -.30 * -1, -1.7 - .22 * (i % 2), .03), 'hand.L', 'mark')
+PULL = dict(f=None)                                         # the frame of the attack; see cast() below
 def rays(W):
     out = {}
     for n_, (A, E, ha, he) in RAY.items():
         a, e = np.array(spot(W, ha, A)), np.array(spot(W, he, E))
+        if PULL['f'] is not None and ha == 'hand.L':         # while it casts its strings at the enemy, those of the left hand are wound up
+            e = a + (e - a) * max(.03, 1 - float(S(PULL['f'], 4, 13) * (1 - S(PULL['f'], 56, 68))))
         d0, d = Vector(E - A), Vector(e - a)
         out[n_] = dict(rot=deg(d0.rotation_difference(d)), loc=tuple(a - A), scale=(1, max(d.length / d0.length, .02), 1))
     return out
@@ -320,10 +323,16 @@ for v_ in m.threads.values():
 m.drag, m.air = 4.5, 1.6
 
 # ---- effects
-m.bone('fx_ring', (0, -6.2, 0), (0, -6.2, .4), 'root')
-m.add(ripple(1.35, .32, '#c86aff', .75).move(0, -6.2, 0), 'fx_ring')
-m.bone('fx_ring2', (0, -6.2, 0), (0, -6.2, .4), 'root')
-m.add(ripple(.75, .22, '#e8a8ff', .6).move(0, -6.2, 0), 'fx_ring2')
+CATCH = [(-.62, .55), (-.20, 1.95), (.24, 1.15), (.62, 1.55), (-.45, 1.30), (.45, .70)]      # where on the enemy each of the six strings takes hold: aside, high
+FARY = -6.15
+for i, (x, z) in enumerate(CATCH):
+    A = np.array(TIP[(i % 4, '.L')] if i < 4 else TIP[(1 + (i - 4), '.R')], float)
+    E = V3(x, FARY, z); d_ = unit(E - A)
+    m.bone(f'fx_line{i}', A, E, 'root')
+    m.add(tube([A, A + d_ * .10, A * .5 + E * .5, E], [.010, .030, .026, .030], 4, 1, cap='flat', sharp=180).paint('#d48cff').use('fx'), f'fx_line{i}')
+for i, (z, r, tl) in enumerate(((.62, .80, 8), (1.15, .74, -10), (1.70, .62, 7))):            # and the loops they lay round him
+    m.bone(f'fx_loop{i}', (0, FARY, z), (0, FARY, z + .3), 'root')
+    m.add(ring(r, .036, 18, 3, sharp=180).rot(tl, tl * .6, 0).move(0, FARY, z).paint('#c868ff').use('fx'), f'fx_loop{i}')
 dark_drapes(m, 3.9, 3.3, -2.35, .08, n=6)
 
 m.stance({})
@@ -332,12 +341,53 @@ L = 128
 m.act('idle', L, move={'body': dict(loc=jerks({0: (0, 0, 0), 44: (0, -.02, .03), 96: (0, 0, 0), L: (0, 0, 0)}, 5), rot=jerks({0: (0, 0, 0), 44: (0, 0, 2.5), 96: (0, 0, 0), L: (0, 0, 0)}, 5))},
       aim={'head': jerks({0: (0, 0, 0), 24: (0, -26, 0), 30: (0, -22, -6), 70: (6, 10, 16), 108: (0, 0, 0), L: (0, 0, 0)}, 4), 'hand.R': jerks({0: (0, 0, 0), 36: (-16, 0, 0), 58: (10, 0, 6), 86: (0, 0, 0), L: (0, 0, 0)}, 4), 'arm2.R': jerks({0: (0, 0, 0), 36: (-9, 0, 0), 58: (6, 0, 0), 86: (0, 0, 0), L: (0, 0, 0)}, 4), 'hand.L': jerks({0: (0, 0, 0), 50: (-12, 0, 8), 100: (0, 0, 0), L: (0, 0, 0)}, 4)},
       push={f'fig{i}': {a: (0, 0, 0), a + 1: (d, 0, .4), a + 4: (0, 0, 0)} for i, (a, d) in enumerate(((33, 1.0), (55, -1.1), (84, .9)))}, loop=True)
-TG = (-1.3, -4.5, 0)
-m.act('attack', 80, move={'body': dict(loc={0: (0, 0, 0), 12: (0, .24, .10), 22: (0, -.22, 0), 34: (0, -.10, .16), 40: (0, -.32, -.10), 54: (0, -.2, 0), 72: (0, 0, 0)}, rot={0: (0, 0, 0), 12: (-8, 0, 14), 22: (8, 0, -14), 34: (-3, 0, -10), 40: (13, 0, -14), 56: (5, 0, -5), 72: (0, 0, 0)}),
-                          'mark': dict(loc={0: (0, 0, 0), 12: (-.3, .7, .55), 21: (-1.3, -4.5, 1.0), 26: (-1.3, -4.5, .9), 34: (-1.3, -4.3, 2.35), 40: (-1.3, -4.5, .0), 50: (-1.3, -4.5, 0), 62: (0, 0, .3), 72: (0, 0, 0)})},
-      aim={'arm1.L': {0: (0, 0, 0), 12: (-20, 0, 20), 22: (-34, 0, -48), 34: (-62, 0, -46), 40: (-10, 0, -52), 52: (-10, 0, -40), 70: (0, 0, 0)}, 'arm2.L': {0: (0, 0, 0), 12: (-34, 0, 0), 22: (6, 0, 0), 34: (-20, 0, 0), 40: (14, 0, 0), 70: (0, 0, 0)}, 'hand.L': {0: (0, 0, 0), 12: (-24, 0, 0), 22: (-20, 0, 0), 34: (-34, 0, 0), 40: (24, 0, 0), 70: (0, 0, 0)},
-           'arm1.R': {0: (0, 0, 0), 12: (6, 0, 0), 34: (-16, 0, 0), 40: (18, 0, 0), 70: (0, 0, 0)}, 'hand.R': {0: (0, 0, 0), 20: (-22, 0, 0), 34: (-26, 0, 0), 40: (20, 0, 0), 70: (0, 0, 0)}, 'head': {0: (0, 0, 0), 12: (0, 20, 0), 16: (0, 20, 0), 21: (-10, -70, -10), 40: (0, -70, -10), 46: (4, -70, -10), 66: (0, 0, 0)}},
-      push={f'fig{i}': {33: (0, 0, 0), 35: (1.5 * (i - 1) + .4, -.5, 2.), 41: (0, 0, 0)} for i in range(3)}, carry=('body', {0: .5}), fx=[dict(bone='fx_ring', start=39, peak=49, hold=50, end=63), dict(bone='fx_ring2', start=39, peak=44, hold=45, end=57)], hit=40)
+# The master of the strings: it winds the strings of its left hand up, throws them over the enemy with both hands, they lie round him in three loops, and it tears both hands back.
+HIT = 40
+def cast(W):
+    """The strings on their way: from the finger tips, wherever the hands are, out to the enemy, taut at the jerk, and home again."""
+    f = PULL['f']
+    if f is None:
+        return {}
+    out = {}
+    for i, (x, z) in enumerate(CATCH):
+        hand = 'hand.L' if i < 4 else 'hand.R'
+        A = np.array(TIP[(i % 4, '.L')] if i < 4 else TIP[(1 + (i - 4), '.R')], float); E = V3(x, FARY, z)
+        a = np.array(spot(W, hand, A)); t = i * .5
+        go = float(S(f, 19 + t, 29 + t)) * (1 - float(S(f, HIT + 9 + t, HIT + 16 + t)))
+        if go < .02:
+            continue
+        jerk = float(S(f, HIT - 2, HIT + 3) * (1 - S(f, HIT + 8, HIT + 14)))
+        sq = 1 - .45 * float(S(f, 32, HIT)) * (go > .5)                      # they close
+        e = V3(x * sq, FARY + .55 * jerk, z + .10 * jerk)
+        sag = math.sin(math.pi * min(1, go)) * .9 * (go < 1) * (f < HIT)        # thrown in a bow, not pushed
+        p_ = a + (e - a) * go + V3(0, 0, sag)
+        d0, d = Vector(E - A), Vector(p_ - a)
+        w_ = 1.0 + .35 * jerk
+        out[f'fx_line{i}'] = dict(rot=deg(d0.rotation_difference(d)), loc=tuple(a - A), scale=(w_, max(d.length / d0.length, .02), w_))
+    for i in range(3):
+        g = float(S(f, 27 + i, 31 + i)) * (1 - float(S(f, HIT + 9, HIT + 14)))
+        if g < .02:
+            continue
+        jerk = float(S(f, HIT - 2, HIT + 3) * (1 - S(f, HIT + 8, HIT + 14)))
+        r_ = (1.55 - .95 * float(S(f, 31 + i, HIT + 1))) * (.3 + .7 * g)
+        out[f'fx_loop{i}'] = dict(rot=(0, 0, 14 * (f - 27)), loc=(0, .55 * jerk, .10 * jerk + .5 * (1 - g)), scale=(r_, 1.0 + .5 * jerk, r_))
+    return out
+m.hooks.append(cast)
+def clock(f):
+    PULL['f'] = f
+    return {}
+m.act('attack', 80, move={'body': dict(loc={0: (0, 0, 0), 12: (0, .28, .08), 17: (0, .30, .08), 24: (0, -.34, -.02), 31: (0, -.36, .02), 36: (0, -.30, .06), HIT: (0, .10, -.04), HIT + 4: (0, .34, -.12), HIT + 9: (0, .24, -.06), 62: (0, .05, 0), 72: (0, 0, 0)},
+                                       rot={0: (0, 0, 0), 12: (-11, 0, 10), 17: (-12, 0, 11), 24: (13, 0, -12), 31: (12, 0, -10), 36: (9, 0, -8), HIT: (-7, 0, 5), HIT + 4: (-15, 0, 10), HIT + 9: (-9, 0, 5), 62: (-2, 0, 0), 72: (0, 0, 0)}),
+                          'mark': dict(loc={0: (0, 0, 0), 10: (-.3, .4, .5), 60: (-.2, .2, .4), 72: (0, 0, 0)})},
+      aim={'arm1.L': {0: (0, 0, 0), 12: (-26, 0, 34), 17: (-28, 0, 36), 24: (-42, 0, -46), 31: (-38, 0, -46), 36: (-40, 0, -42), HIT: (-8, 0, 18), HIT + 4: (22, 0, 36), HIT + 9: (14, 0, 28), 68: (0, 0, 0)},
+           'arm2.L': {0: (0, 0, 0), 12: (-58, 0, 0), 17: (-62, 0, 0), 24: (10, 0, 0), 31: (12, 0, 0), 36: (4, 0, 0), HIT: (-52, 0, 0), HIT + 4: (-72, 0, 0), HIT + 9: (-58, 0, 0), 68: (0, 0, 0)},
+           'hand.L': {0: (0, 0, 0), 12: (-34, 0, 0), 17: (-36, 0, 0), 24: (20, 0, 0), 31: (6, 0, 0), 36: (0, 0, 0), HIT: (-26, 0, 0), HIT + 4: (-34, 0, 0), 68: (0, 0, 0)},
+           'arm1.R': {0: (0, 0, 0), 12: (16, 0, -28), 17: (18, 0, -30), 24: (-38, 0, 34), 31: (-36, 0, 34), 36: (-36, 0, 30), HIT: (-6, 0, -16), HIT + 4: (20, 0, -34), HIT + 9: (12, 0, -26), 68: (0, 0, 0)},
+           'arm2.R': {0: (0, 0, 0), 12: (-34, 0, 0), 24: (14, 0, 0), 36: (8, 0, 0), HIT: (-40, 0, 0), HIT + 4: (-56, 0, 0), HIT + 9: (-46, 0, 0), 68: (0, 0, 0)}, 'hand.R': {0: (0, 0, 0), 14: (-24, 0, 0), 24: (22, 0, 0), 36: (6, 0, 0), HIT + 3: (-30, 0, 0), 68: (0, 0, 0)},
+           'head': {0: (0, 0, 0), 12: (-8, 14, 0), 24: (12, -10, 0), 36: (10, -10, 0), HIT + 4: (-14, 8, 0), 66: (0, 0, 0)}},
+      grip={n_: {0: 1, 8: 3, HIT + 14: 3, 66: 1} for n_ in ('arm1.L', 'arm2.L', 'hand.L', 'arm1.R', 'arm2.R', 'hand.R')},
+      push={f'fig{i}': {HIT - 1: (0, 0, 0), HIT + 1: (1.5 * (i - 1) + .4, -.5, 2.), HIT + 6: (0, 0, 0)} for i in range(3)}, carry=('body', {0: .5}), bones=clock, step=dense(18, 54, 80), hit=HIT)
+PULL['f'] = None
 m.act('defend', 70, move={'body': dict(loc={0: (0, 0, 0), 14: (0, .10, -.10), 46: (0, .10, -.10), 62: (0, 0, 0)}, rot={0: (0, 0, 0), 14: (10, 0, -6), 46: (10, 0, -6), 62: (0, 0, 0)})},
       aim={'arm1.L': {0: (0, 0, 0), 14: (-16, 0, -44), 46: (-16, 0, -44), 61: (0, 0, 0)}, 'arm1.R': {0: (0, 0, 0), 14: (30, 0, 40), 46: (30, 0, 40), 61: (0, 0, 0)}, 'head': {0: (0, 0, 0), 14: (16, 0, 0), 46: (16, 0, 0), 61: (0, 0, 0)}}, carry=('body', {0: .5}), bones=lambda f: draw_drapes(f, (7, 17), (46, 58)), guard=(16, 46))
 DN = (0, 0, 3.0)

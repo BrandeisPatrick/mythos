@@ -103,7 +103,7 @@ for i in range(12):
     m.add(g.use('bone').surface('smooth').brush(cord), bones=n, power=6)
 
 # ---- effects
-m.beam('ray', (0, -.62, 1.85), (0, -6.4, 1.45), .17, parent='root', c=('#f2fdff', '#7fe6fb', '#2fa9d6'))
+m.beam('ray', (0, -.22, 1.90), (0, -6.4, 1.45), .17, parent='root', c=('#f2fdff', '#7fe6fb', '#2fa9d6'))
 for i in range(3):
     m.halo(f'pulse{i}', (0, -1.0, 1.80), .75, c=CYAN, w=.08)
 m.halo('hit', (0, -6.4, 1.45), .85, c=CYAN, disc=.30)
@@ -134,16 +134,18 @@ def flare(a, arm=.5):
 
 m.play('idle', 110, {18: add_pose({'rig': dict(loc=(0, 0, .02))}, pump(.75), flare(-5)), 36: add_pose({'rig': dict(loc=(0, 0, .17), rot=(1, -1, 0))}, pump(.1), flare(3)),
                      72: add_pose({'rig': dict(loc=(0, 0, .08), rot=(0, 1, 0))}, pump(-.45), flare(8)), 94: add_pose({'rig': dict(loc=(0, 0, .01))}, pump(-.15), flare(3))}, wave=sway, loop=True, light={18: 1.2, 72: .92})
-fly = lambda i, f: {f: dict(loc=(0, .3, 0), scale=HID), f + 3: dict(loc=(0, .1, 0), scale=.5), f + 14: dict(loc=(0, -5.0, -.30), scale=1.25), f + 18: dict(loc=(0, -5.4, -.35), scale=HID)}
-K = {13: add_pose({'rig': dict(loc=(0, .20, .02), rot=(-10, 0, 0))}, pump(.9), flare(-10)),
-     23: add_pose({'rig': dict(loc=(0, .30, .34), rot=(-58, -4, 0))}, pump(-.9), flare(38, .8)),
-     30: add_pose({'rig': dict(loc=(0, .05, .30), rot=(-62, -4, 0))}, pump(.55), flare(24, .7)),
-     44: add_pose({'rig': dict(loc=(0, .10, .28), rot=(-56, -4, 0))}, pump(.2), flare(20, .6)),
-     58: add_pose({'rig': dict(loc=(0, .04, .10), rot=(-14, 0, 0))}, pump(-.3), flare(8))}
+fly = lambda i, f: {f: dict(loc=(0, .35, 0), scale=HID), f + 1: dict(loc=(0, .2, 0), scale=.45), f + 4: dict(loc=(0, -1.6, -.10), scale=.95), f + 8: dict(loc=(0, -4.7, -.32), scale=1.15), f + 10: dict(loc=(0, -5.2, -.35), scale=HID)}
+K = {12: add_pose({'rig': dict(loc=(0, .20, .02), rot=(-10, 0, 0))}, pump(.9), flare(-10)),
+     21: add_pose({'rig': dict(loc=(0, .10, .34), rot=(-56, -4, 0))}, pump(-1.), flare(44, .9)),
+     25: add_pose({'rig': dict(loc=(0, -.22, .32), rot=(-66, -4, 0))}, pump(.75), flare(-6, -.4)),       # the bell snaps shut and squeezes the ray out of it
+     29: add_pose({'rig': dict(loc=(0, .42, .36), rot=(-54, -4, 0))}, pump(.35), flare(66, 1.35)),       # and every arm is thrown back by the shot
+     34: add_pose({'rig': dict(loc=(0, .50, .34), rot=(-52, -2, 0))}, pump(-.25), flare(40, .9)),
+     41: add_pose({'rig': dict(loc=(0, .24, .24), rot=(-40, 0, 0))}, pump(.45), flare(12, .5)),
+     50: add_pose({'rig': dict(loc=(0, .06, .14), rot=(-18, 0, 0))}, pump(-.5), flare(16)), 61: add_pose({'rig': dict(loc=(0, 0, .04))}, pump(.3), flare(-3))}
 for i in range(3):
-    for f, v in fly(i, 26 + 6 * i).items():
+    for f, v in fly(i, 23 + 2 * i + i // 2).items():
         K.setdefault(f, {})[f'fx_pulse{i}'] = v
-m.play('attack', 74, K, fxk={'ray': {26: 0, 31: (.6, 1, .6), 38: (1, 1, 1), 46: (.02, 1, .02), 47: 0}, 'hit': {29: 0, 36: 1, 48: 1.2, 58: 0}}, wave=[{**w_, 'amp': 5} for w_ in sway], light={23: 1.5, 30: 1.1}, hit=31)
+m.play('attack', 74, K, fxk={'ray': {23: 0, 24: (.5, .15, .5), 28: (1.1, 1, 1.1), 31: (1.35, 1, 1.35), 35: (.8, 1, .8), 37: (.02, 1, .02), 38: 0}, 'hit': {29: 0, 33: 1, 38: 1.15, 44: 0}}, wave=[{**w_, 'amp': 5} for w_ in sway], light={21: 1.5, 28: 1.1}, hit=31)
 m.play('defend', 60, {9: add_pose({'rig': dict(loc=(0, .05, -.10))}, pump(1.1), flare(-16)), 18: add_pose({'rig': dict(loc=(0, .05, -.12))}, pump(1.), flare(-15)), 43: add_pose({'rig': dict(loc=(0, .05, -.10))}, pump(1.), flare(-15))},
        fxk={'shield': {4: 0, 11: 1.03, 15: 1., 28: 1.015, 41: 1., 48: 0}}, guard=(9, 43), wave=[{**w_, 'amp': 4} for w_ in sway])
 lie = add_pose({'rig': dict(loc=(0, .1, -1.40), rot=(7, -5, 0))}, pump(-.8), flare(48, 1.75))
