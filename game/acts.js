@@ -75,7 +75,7 @@ export const leans = (card) => LEANS.has(card.slug);
 // Light of a clip that does the work of the body, or says the same thing twice: it stays away while its owner strikes.
 export const mutes = (card) => ({ Racer: /^fx_arc\d?$/, Norse: /^fx_ring/, Undead: /^fx_ring2$/, Starship: /^fx_ring2$/, Tech: /^fx_(ring|wave|pulse)2$/ })[card.deck];
 // How soon the blow falls after the tap, in seconds: the small ones strike quickly, the great ones take their time. A line that is drawn round somebody has to be followed with the eye.
-export const beat = (card) => ({ tetranyx: 0.95, trefyrn: 1, pentavyrn: 1.1, nodurath: 1.25 })[card.slug] ?? (card.range === 'melee' ? [0.68, 0.76, 0.88, 1] : [0.82, 0.82, 0.9, 1])[Math.min(3, Math.max(0, Math.ceil(card.level / 2) - 1))];
+export const beat = (card) => ({ tetranyx: 0.95, trefyrn: 1, pentavyrn: 1.1, nodurath: 1.25, nepelikar: 1.05 })[card.slug] ?? (card.range === 'melee' ? [0.68, 0.76, 0.88, 1] : [0.82, 0.82, 0.9, 1])[Math.min(3, Math.max(0, Math.ceil(card.level / 2) - 1))];
 // How much longer the card lies there, in seconds: until the end of a long body has left it.
 export const stays = (card) => ({ torulon: 0.45, catenyx: 0.5, trefyrn: 0.75, tetranyx: 0.85, pentavyrn: 0.95, nodurath: 1.35 })[card.slug] ?? 0;
 // How long it takes to become visible. Whoever comes from somewhere, or in pieces, has to be seen at once; the others take shape on their place.

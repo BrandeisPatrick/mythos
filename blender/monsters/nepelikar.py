@@ -120,7 +120,6 @@ for q, b in ((1, 'fx_a'), (-1, 'fx_b')):
     for i, z in enumerate((.45, .95, 1.4)):
         for a in ((-.35, .35) if i % 2 else (0.,)):
             r = RZ(z * KZ / k * .62) * k - .04; v = turnz(q * 90) @ A_(math.sin(a), -math.cos(a), 0); thorn(m, HITP + A_(q * .30, 0, 0) + v * r + UP * z, -v, .36, .05, b, **TH)
-fxbone(m, 'fx_ring', HITP + UP * .04); m.add(fxring(1.35, .26, '#fbffd8', ACID, .85).move(*(HITP + UP * .04)), 'fx_ring')
 fxbone(m, 'fx_guard', (0, 0, .04)); m.add(fxring(1.75, .20, '#fbffd8', ACID, .7).move(0, 0, .04), 'fx_guard')
 
 ACC = ('#fdffd8', '#d6ff5a', '#8fd41e')
@@ -133,7 +132,7 @@ SPL = splash(m, 'fx_splash', HITP + UP * .05, .72, 1.25, ACC)
 doors = lambda k: {'doorL': (0, 0, -OPEN * k), 'doorR': (0, 0, OPEN * k)}       # 0 open, 1 shut, below 0 flung wide
 A.ready = doors(0) | {'root': (0, 0, 0), '@root': (0, 0, 0), 'body': (0, 0, 0), '*body': (1, 1, 1), 'lid': (0, 0, 0), '*acid': (1, 1, 1), '*glow': (1, 1, 1)}
 A.play('idle', 112, {28: doors(.10) | {'lid': (7, 0, 0), '*glow': (1.10, 1.03, 1.10), 'body': (0, 1, 0)}, 56: doors(-.05) | {'lid': (-4, 0, 0), '*glow': (.92, .98, .92), 'body': (1, 0, 0)}, 84: doors(.12) | {'lid': (8, 0, 0), '*glow': (1.10, 1.03, 1.10), 'body': (0, -1, 0)}}, loop=True, step=4)
-HIT = 38
+HIT = 45
 shut = doors(.99) | {'lid': (40, 0, 0), '*glow': (.7, .7, .7), 'body': (-7, 0, 0), '*body': (1.04, .97, 1.04)}
 burst = doors(-.22) | {'lid': (-22, 0, 0), '*glow': (1.35, 1.1, 1.2), '*acid': (1.1, 1.1, 1.1), 'body': (13, 0, 0), '*body': (.97, 1.04, .97), '@root': (0, -.18, 0)}
 K = {}
@@ -145,11 +144,11 @@ for i, b in enumerate(DR):                                                   # d
 show(K, SPL, (28, (.4, .08, .4)), (30, (.9, 1.0, .9)), (33, (1.05, 1.05, 1.05)), (36, (1.1, .5, 1.1)), (39, (1.1, .04, 1.1)))
 G = 1.62                                                                     # and out of the wet ground a jug as high as he is comes up round him and shuts like the one it came from
 for q, b in ((1, 'fx_a'), (-1, 'fx_b')):
-    show(K, b, (HIT - 8, G, (q * .42, 0, -2.6), (0, q * 14, 0)), (HIT - 5, G, (q * .42, 0, -1.2), (0, q * 24, 0)), (HIT - 3, G, (q * .40, 0, -.1), (0, q * 26, 0)), (HIT, G * 1.03, (-q * .08, 0, 0), (0, -q * 3, 0)), (HIT + 3, (G * .93, G * 1.05, G * .93), (-q * .02, 0, 0), (0, q * 1, 0)),
-         (HIT + 7, (G * 1.05, G * .95, G * 1.05), (-q * .08, 0, 0), (0, -q * 2, 0)), (HIT + 11, (G * .95, G * 1.03, G * .95), (-q * .04, 0, 0), (0, 0, 0)), (HIT + 15, G, (-q * .05, 0, 0), (0, 0, 0)), (HIT + 21, G, (-q * .05, 0, -.3), (0, 0, 0)), (HIT + 28, G, (-q * .05, 0, -2.7), (0, 0, 0)))
+    show(K, b, (HIT - 13, G, (q * .42, 0, -2.6), (0, q * 14, 0)), (HIT - 9, G, (q * .42, 0, -1.2), (0, q * 24, 0)), (HIT - 5, G, (q * .42, 0, 0), (0, q * 27, 0)), (HIT - 3, G, (q * .44, 0, 0), (0, q * 28, 0)), (HIT, G * 1.03, (-q * .08, 0, 0), (0, -q * 3, 0)), (HIT + 3, (G * .93, G * 1.05, G * .93), (-q * .02, 0, 0), (0, q * 1, 0)),
+         (HIT + 7, (G * 1.05, G * .95, G * 1.05), (-q * .08, 0, 0), (0, -q * 2, 0)), (HIT + 11, (G * .95, G * 1.03, G * .95), (-q * .04, 0, 0), (0, 0, 0)), (HIT + 17, G, (-q * .05, 0, 0), (0, 0, 0)), (HIT + 25, G, (-q * .05, 0, -.3), (0, 0, 0)), (HIT + 33, G, (-q * .05, 0, -2.7), (0, 0, 0)))
 gulp = lambda d, k: doors(d) | {'*body': (1 + k, 1 - k * .8, 1 + k), '*glow': (1 + 2 * k, 1 + k, 1 + 2 * k)}
-A.play('attack', 86, {11: shut, 17: shut | {'body': (-10, 0, 0), '*body': (1.10, .90, 1.10)}, 21: burst, 26: burst | {'body': (16, 0, 0), '*body': (.93, 1.08, .93)}, 32: burst | {'body': (11, 0, 0), 'lid': (-16, 0, 0)}, HIT: shut | {'lid': (42, 0, 0), 'body': (6, 0, 0)},
-                      44: gulp(.97, .10) | {'lid': (44, 0, 0), 'body': (-3, 0, 0)}, 50: gulp(.95, -.05) | {'lid': (36, 0, 0), 'body': (-8, 0, 0)}, 56: gulp(.92, .06) | {'lid': (40, 0, 0), 'body': (-4, 0, 0)}, 70: doors(-.10) | {'lid': (-8, 0, 0)}}, hit=HIT, fxkeys=gone(K, 86))
+A.play('attack', 96, {11: shut, 17: shut | {'body': (-10, 0, 0), '*body': (1.10, .90, 1.10)}, 21: burst, 26: burst | {'body': (16, 0, 0), '*body': (.93, 1.08, .93)}, 33: burst | {'body': (11, 0, 0), 'lid': (-16, 0, 0)}, 39: burst | {'body': (4, 0, 0), 'lid': (-6, 0, 0)}, HIT: shut | {'lid': (42, 0, 0), 'body': (6, 0, 0)},
+                      51: gulp(.97, .10) | {'lid': (44, 0, 0), 'body': (-3, 0, 0)}, 57: gulp(.95, -.05) | {'lid': (36, 0, 0), 'body': (-8, 0, 0)}, 64: gulp(.92, .06) | {'lid': (40, 0, 0), 'body': (-4, 0, 0)}, 80: doors(-.10) | {'lid': (-8, 0, 0)}}, hit=HIT, fxkeys=gone(K, 96))
 g_ = doors(1.) | {'lid': (44, 0, 0), '*glow': (.6, .6, .6), '*body': (1.03, .98, 1.03)}
 K = {}
 show(K, 'fx_guard', (8, .4), (17, 1.0), (32, .94), (50, 1.0), (58, .02))

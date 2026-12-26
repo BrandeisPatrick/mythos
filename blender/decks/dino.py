@@ -1468,9 +1468,9 @@ def torn(m, name, R=.7, n=5, col='#c9a274', at=(0, 0, 0), high=.55, al=.62, ahea
     rs = np.random.RandomState(seed + n)
     for j in range(n):
         a = 2 * math.pi * (j + rs.uniform(-.25, .25)) / n; d = unit(V(math.cos(a), math.sin(a) - ahead, 0)); L = R * rs.uniform(.7, 1.35); h = R * high * rs.uniform(.5, 1.3); s = V(-d[1], d[0], 0) * rs.uniform(-.25, .25)
-        u = np.linspace(0, 1, 6)[:, None]
+        u = np.linspace(0, 1, 4)[:, None]
         P = V(*at) + d * (.18 * R + L * u) + s * L * u ** 2 + V(0, 0, 1) * (.04 + h * np.sin(np.pi * np.minimum(u * .72, 1)) ** 1.2)
-        k = np.linspace(0, 1, 11); w = R * .15 * np.sin(np.pi * np.clip(k, .03, .97)) ** .6 * (1 + .45 * np.sin(k * 17 + j))
+        k = np.linspace(0, 1, 7); w = R * .15 * np.sin(np.pi * np.clip(k, .03, .97)) ** .6 * (1 + .45 * np.sin(k * 17 + j))
         m.add(ribbon(P, w, unit(d * .5 + V(0, 0, 1)), col, '#ecd6ac', al, (1, .15), 2), name)
 
 
