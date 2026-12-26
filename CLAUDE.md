@@ -3,6 +3,7 @@
 A 3D card duel in the browser (three.js), monsters built in Blender.
 
 - **Taste:** read `docs/STYLE.md` before you make or change anything that is seen, moves or is played. It wins over every other file. Whenever the owner of the game says something about how it should look, move, feel or play, add it there in the same commit: the rule in its section, a line in the diary. Keep it one page: replace what is no longer true instead of adding beside it.
+- **Lessons:** read `docs/LESSONS.md` before you build, animate or review; add what you learned in the same commit.
 - **Tests:** `npm test` for the rules, `bash tools/chain.sh` for everything before a release, `bash tools/release.sh` puts a tested version on the play link.
 - **Looking at movement:** `node tools/motion.mjs <monster> clips=attack,summon both=1` films a monster in the real game as a strip of pictures.
 - **Monsters:** one script each in `blender/monsters/`, the kits of the decks in `blender/decks/`. `blender/README.md` says how they are built and packed.

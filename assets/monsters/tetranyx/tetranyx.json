@@ -4,6 +4,7 @@
   "deck": "Topology",
   "accent": "#3dffc0",
   "type": "Dragon",
+  "role": "fusion",
   "attribute": "DARK",
   "level": 6,
   "atk": 2500,

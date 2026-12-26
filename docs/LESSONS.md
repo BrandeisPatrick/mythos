@@ -1,0 +1,115 @@
+# What we have learned
+
+How to make this game well. Add what you learn in the same commit and replace what is no longer true. Taste is not here: `docs/STYLE.md` wins over everything. Where older files in `blender/` differ: `_JUDGE.md` before `_COOL.md` and `_DUEL.md`, these before `DECKS.md`, that before `README.md` and `BRIEFS.md`.
+
+Each line: what goes wrong → what to do.
+
+## Models
+- Detail built from small parts looks like plastic: our typical old monster had 367 pieces, half its triangles in crumbs → at most 80 (boss 120), paint the rest with `part.brush(fn)`.
+- "The plain thing, well made" bores → one real thing plus one danger you can say in five words. More spikes and armour do not make it cool.
+- Tall thin bodies and flat wings vanish on the table → judge at yaw -135 and 45, pitch 58, 200 px high. The back is what the player sees most; nothing there may read as a face.
+- Doubled faces turn black, near sheets shine through → 4 mm apart, no mirrored frames.
+- A shared kit changed for one monster changes its whole deck → a new look is an option, the liked one stays the default.
+- Numbers, wreaths and whirls can be signs of hatred → check against "Signs" in `DECKS.md`.
+
+## Texture and look
+- Grain over painting makes glaze leathery → brushed parts stay plain; run `tools/paint.mjs` on every web model.
+- Black gaps between texture pieces make small figures dirty → `tools/fill.mjs`.
+- White monsters burn out → energy mixes over the surface light, never adds to it.
+- Ink lines cost a third more triangles, and merging points for them glued teeth together → a lighter body for ink, joining only points of the same bone (`broad()` in `game/surface.js`).
+
+## Rigs and skin
+- A long body kinks when it bends → a bone every 25 degrees of turn, every point on three bones with soft weights (`soft()` in `blender/decks/line.py`).
+- A closed ring tears when it opens → its ends get bones of their own, and in flight the neck sinks 0.42 m into the body.
+- Thinning judged at rest breaks tentacles into shards → `tools/web.mjs` judges every pose; cloth and effects stay whole.
+- Tails, ears and cloth swing only if `LOOSE` in `game/motion.js` knows the names of their bones.
+- Feet slide or sink → plant them with `m.ik`; `tools/qa.mjs` reports `low`, `jump` and `out`.
+
+## Entrances
+- A body that draws itself and grows a head at the end looks conjured → one path (`trail.py`): head first, the body follows, a key on every frame.
+- The card vanished while the tail was still coming → it stays until the end is out (`stays` in `game/acts.js`).
+- Pillars of light and slow fades hide the best second → visible after 0.28 s, 0.6 s for those that take shape on the spot (`unveil`).
+- With the shorter fade great ones hung frozen for up to a second → tune `landing` in `game/motion.js` along with it.
+- Springs and feet hop between clips → an entrance ends, and every other clip but `defeat` begins and ends, exactly in the waiting pose.
+
+## Attacks
+- One move for a whole deck reads as one animation → give each monster its own verb first (roll, cuff, noose in `knots.py`), preview it as a line drawing, then build.
+- A late blow feels dead → 0.85 s after the tap, up to 1.25 s where the eye has to follow a line (`beat`).
+- Shots painted over the clip double it → the clip brings its own, landing 6 m ahead and 1.4 m high; the world stretches it to the target. Measure with `tools/aim.mjs`, note exceptions in `acts.js`.
+- **With an enemy:** blows ended behind shields → `tools/measure.mjs` measures body and guard, the runner stops outside. Run it after every change of shape or `defend`.
+- **Small enemy:** thrown too far, it left the picture → keep `hurl` at 1.3; whoever is held in a ring is squeezed, not thrown.
+- **Huge enemy:** a ring of fixed size cuts through him → whoever winds round fits his girth and ignores the shield (`grabs`, `m.hug`).
+- **Without an enemy:** a blow into air has no weight → the rival's crest rises where it lands and breaks, a wave runs on to him. Grabs must look right closing on nothing.
+
+## Attacks: what the big review found
+(filled after the review of all 138)
+
+## Fusion
+- The zone stood empty for a moment → the old figures dissolve 0.14 s later than the new one appears (`fades` in `game/story.js`).
+- Many monsters arrive only by fusion → joining and parting need the same care as entrances. Film them with `tools/story.mjs`.
+- A change of form froze the game in one camera setting, the test used another → test scenes in every camera setting.
+
+## Camera and fights
+- Cuts, streaks, tilts and flashes taken from anime scenes gave a headache → one camera that leans in from the player's seat and does not shake.
+- What is splendid once annoys the tenth time → full show once a duel, then short.
+- A close camera lost the runner → it first takes in his own place, then leans in 0.36 s before the blow.
+- Running straight away from us hides both → he curves round, so that both stand in profile at the hit.
+- Neighbours cover the fight → whoever stands before the two or right behind the attacker fades; hiding everybody was rejected.
+- Monsters set freely looked untidy → they stay on the grid.
+
+## Effects
+- Effects chosen by the card's attribute set a bell on fire → choose by what the body is made of (`game/vfx.js`).
+- Flames in front or always on hide the monster → beside or behind it, nearly nothing at rest.
+- Round puffs look like cotton → thin torn ribbons and rings on the ground.
+- Glowing parts on `fx_*` bones got ink dots and swelled the measured size → use the material `fx`.
+- One overbright point at a thin triangle tinted the whole screen → colours are clamped (`TAME` in `game/world.js`).
+
+## Cards and pictures
+- A figure on a stand with an effect beside it says nothing → one gesture, one victim, one light, named in a second at 58 x 66 px (`blender/ART.md`).
+- Figure and background melt together → in grey, two stops of difference round head and weapon.
+- Spell pictures cut into the figure; monster cards show it whole.
+- Glossy gold, medals and cut-outs looked like a phone game → a printed card, mostly picture.
+- Old large models misled painters → `tools/stale.py`, or read `<slug>_web.glb`.
+
+## Interface
+- Badges, target arrows and pulsing buttons were "too much guidance" → a thin still outline, a white circle, only when needed. Measure what is covered: now 7 % at rest.
+- While the fan of cards moved, up to half of the touches got the wrong card → the card is fixed when the finger comes down; `tools/hand.mjs`.
+- Players did not know why they lost → every loss names its card; a special way to win lies visibly on the table.
+- Numbers ran ahead of the show → draw only what has been shown.
+- `opacity` below 1 on a parent kills blurred glass; percent corners make panes round (`game/lens.js` reads pixels); short class names (`.step`, `.pick`) clash.
+
+## Rules and balance
+- Effects seen in one duel of a hundred are dead text → count with `tools/idea.mjs`, remove them or tie them to something that lasts: an aim kept on the target instead of the ship rose from 36 of 196 shots to 97 of 203.
+- Small samples lie → `tools/balance.mjs` with some 30,000 duels: every deck 45 to 55 %, no pairing beyond 70 : 30.
+- The computer does not understand a new move by itself → give each its own line of value.
+- An event can remove a monster in the middle of a move → check that it still stands; test saved and online duels too.
+
+## Speed on phones
+- Monsters are almost 90 % of the triangles → save on everything around them first; budgets in `docs/PERFORMANCE.md`, counted by `tools/cost.mjs`.
+- Shaders and pictures made during a duel stutter → prepare the monster before its card lands.
+- A capped time step shows slow motion on slow devices → drop pictures, keep the pace.
+- Broken lines leave monsters missing → a duel starts only when every file is there; `tools/slow.mjs`.
+
+## Tools and tests
+- A field added by hand to a monster's `.json` is gone after the next build: two knots lost their mark "only by fusion" and lay six times in the deck → such facts belong into the build script (`role=`, `needs=`); after every build `npm test`, and read its line `# fail`.
+- Side films hid faults → `tools/fights.mjs` films every attack through the real camera: small enemy, huge one, nobody. `tools/motion.mjs` shows the move itself; `rev=` gives the picture before.
+- Never film or test a folder that is being edited → use a separate worktree.
+- Snapshots miss a 1.3 s clip → `world.stop()`, then `go()` and `draw()`.
+- "Browser has been closed" is mostly your own time limit → long tests in the background, low graphics, at most two heavy jobs.
+- An empty or old log read as green → release only after `tools/chain.sh` says GREEN, then compare the live files with the tested commit.
+- A robot that fails after a rule change gets a new expectation, as strict as before; never loosen the gate.
+
+## Reviews
+- Trained judges find weak decks, but between two drafts they only guess → show two with different outlines, the owner decides.
+- Reviewers miss what they are not shown → whole scenes, real size, real camera, before and after, blind.
+- Pictures do not tell how it plays → let somebody play. Newcomers found a freeze that every test had passed.
+- Rejected again and again: faces on things, dolls, toys, a person holding a weapon, parts that look stuck on.
+
+## Working with several helpers
+- A mistake in a brief multiplies: 23 of 34 redesigns were "both meh" → calibrate, three pilots, then scale.
+- Helpers read messages late and follow the old order → send the whole newest order; note the commit of every liked version.
+- One owner per file. Commit only finished files, never `git add -A` or a big `.glb`.
+
+## Open questions
+- Speed, heat and glass on real phones: only counted, never measured.
+- Sound: not in step with the picture, never judged by a listener.

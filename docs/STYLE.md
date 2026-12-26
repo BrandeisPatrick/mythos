@@ -23,7 +23,8 @@ A 3D duel of cards like the early ones, in a clean anime look: few smooth round 
 - **Inside a deck they share the idea but not the move.** Six monsters that all fly over and bump with the head are one animation, not six.
 - **Nothing appears out of nowhere, least of all a head.** Whatever is there at the end is seen coming: out of the card, out of the ground, out of the body.
 - **Enough frames.** Fast or winding movement gets a key on every frame; it flows, it never jumps or stiffens. Wind up, strike, follow through, settle.
-- A shot starts at the muzzle and ends on the target. Both fighters are in the picture; the camera stays far enough away.
+- **An attack must look right against everybody:** a small enemy, a huge one, a quite different creature, and with nobody in the way. It is judged through the real camera of the game, never only from the side.
+- A shot starts at the muzzle and ends on the target. Both fighters are in the picture from the first step to the last; the camera stays far enough away.
 - **Calm.** No film cuts, no shaking, no flicker, no white flashes: they gave the owner a headache.
 - Whoever is attacked always answers with his guard or his fall, whatever position he stands in.
 - Light and fire belong on the monster and to its nature, not over the whole picture.
@@ -37,6 +38,7 @@ A 3D duel of cards like the early ones, in a clean anime look: few smooth round 
 - Graveyards are real objects. Spells that stay stand on the table as an object, spells that strike call one up.
 
 ## Interface
+- **It must feel like a game made by professionals:** a proper opening and loading screen, a home, a deck list, a page for every deck and every card, a match-up, a result, and smooth ways between them. We learn from the well-known card games and copy none.
 - **Liquid Glass and square:** clear panes that bend the picture behind them, small round corners, flat signs in one colour.
 - **Less text.** The interface guides, not words. No instructions where a shape or a light can show it.
 - What you touch explains itself right where you touch it, also in the rival's turn.
@@ -53,10 +55,14 @@ A 3D duel of cards like the early ones, in a clean anime look: few smooth round 
 - Show, do not tell: real screenshots and moving pictures, before and after, few words.
 - Every tested better version goes to the play link at once.
 - Everything original: names, texts, pictures, models.
+- What we learn goes into `docs/LESSONS.md` in the same commit.
 
 ## Diary
 | Date | The word | What it changed |
 |---|---|---|
+| 26 Dec 2026 | Get inspired from common card games | Interface: learn from the well-known ones |
+| 26 Dec 2026 | A proper, better looking interface like a professional game; a proper loading screen; deck screens too | Interface: every screen a real game has |
+| 26 Dec 2026 | Review the attacks in the game with an enemy, without one, with different creatures; many reviewers; keep every lesson in the repo | Movement: right against everybody; `docs/LESSONS.md` |
 | 26 Dec 2026 | The head looks as if it appears out of nowhere; more frames, or better ones | Movement: nothing out of nowhere, a key on every frame |
 | 26 Dec 2026 | Counters never in the interface but on the object the spell has summoned, for example the troopers | The table: counters are part of the thing |
 | 26 Dec 2026 | Entrances and attacks of the topology deck need a review and new ones | Movement: same idea, never the same move |
