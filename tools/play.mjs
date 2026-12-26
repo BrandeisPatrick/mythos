@@ -26,8 +26,8 @@ try {
   await p.goto(`${s.url}/index.html`);
   await p.waitForFunction(() => window.game, null, { timeout: 15000 });
   await shot('decks');
-  const names = await p.$$eval('#decks button b', (l) => l.map((x) => x.textContent));
-  await p.click('#all'); await p.click('#decks button'); await p.click('#play'); await p.evaluate(() => document.getElementById('ready').click());
+  await p.click('#all'); const names = await p.$$eval('#decks [data-deck]', (l) => l.map((x) => x.dataset.deck));
+  await p.click('#decks button'); await p.click('#with'); await p.evaluate(() => document.getElementById('ready').click());
   const idle = () => p.waitForFunction(() => !game.busy || game.d.winner !== null, null, { timeout: 40000, polling: 30 });
   const wide = await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('#end,#mat,#info')].every((e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1; }));
   need(wide, 'something is off the screen');

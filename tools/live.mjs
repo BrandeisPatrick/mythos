@@ -11,7 +11,7 @@ try {
   await p.route('https://**/*', (r) => { const m = r.request().url().match(/npm\/three@[^/]+\/(.*)$/); return m ? r.fulfill({ path: path.join(root, 'node_modules/three', m[1]), contentType: 'text/javascript' }) : r.abort(); });
   await p.addInitScript((c) => { localStorage['mythos-cam'] = c; }, o.cam);
   await p.goto(`${s.url}/index.html`); await p.waitForFunction(() => window.game, null, { timeout: 15000 });
-  await p.evaluate(([a, seed]) => { const n = [...document.querySelectorAll('#decks button b')].map((x) => x.textContent); game.pace = 0.3; game.begin(a ?? n[0], n.at(-1), +seed); }, [o.a, o.seed]);
+  await p.evaluate(([a, seed]) => { const n = game.lobby.decks; game.pace = 0.3; game.begin(a ?? n[0], n.at(-1), +seed); }, [o.a, o.seed]);
   const end = Date.now() + o.secs * 1000; let last = '', n = 0;
   while (Date.now() < end) {
     const r = await p.evaluate(() => {

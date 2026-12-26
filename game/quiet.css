@@ -6,7 +6,7 @@
 :root[data-tier=weak]{--glass:linear-gradient(155deg,rgb(74 84 124/.82),rgb(34 41 74/.8))}
 
 /* every piece a rounded square: the corner is a quarter of the short side */
-.gear,.round,.act.small,.onward,#skip{border-radius:12px}.btn{border-radius:13px}#over .btn{border-radius:12px}.seg,.switch{border-radius:11px}.seg button{border-radius:11px}.switch::before{border-radius:9px;width:32px}#whose button{border-radius:11px}#whose .face{border-radius:9px}#versus,#rival,#rival i,.pick.waits::after,.medal.gold::after{border-radius:25%}.flames,.pop,.news,.act .price{border-radius:9px}#pile.elect #cards [aria-pressed=true] .go{border-radius:10px}.slab{border-radius:24px}
+.gear,.round,.act.small,.onward,#skip{border-radius:12px}.btn{border-radius:13px}.seg,.switch{border-radius:11px}.seg button{border-radius:11px}.switch::before{border-radius:9px;width:32px}#whose button{border-radius:11px}#whose .face{border-radius:9px}.flames,.pop,.news,.act .price{border-radius:9px}#pile.elect #cards [aria-pressed=true] .go{border-radius:10px}.slab{border-radius:24px}
 .card em{border-radius:calc(var(--u)*5)}.card .cost{border-radius:calc(var(--u)*5.5)}
 
 /* ---- life, on the table before its owner. It grows when it changes, and the tile of whoever plays is lit in his colour */

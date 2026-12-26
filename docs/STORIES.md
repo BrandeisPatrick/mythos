@@ -13,7 +13,7 @@ Signs below: `+` joins, `>` becomes or leads to, `·` stands beside.
 
 ## Dino
 
-A nest in the last warm valley. Bring your young through.
+A nest in the last warm valley. Whoever wins the hunt grows into a giant.
 
 - **Play:** *Feeding Time*: one of your dinosaurs eats a fallen rival monster and grows into the great Regnath. First a won fight, then the meal.
 - **Motion:** The prey flies out of the rival's graveyard into the jaws. They snap, and the young one grows and grows until it is the great one.
@@ -37,7 +37,7 @@ One magnet broke into pieces. The pieces want to be whole again.
 
 ## Clockwork
 
-The tower clock has stood at five to twelve for a hundred years. Bring back its parts.
+The tower clock has stood still for a hundred years. Every gear moves it closer to twelve.
 
 - **Play:** *Wind Up*: once a turn a gear from hand or table goes into the clock and moves it by its level. At exactly twelve the bell strikes, and Campanorex comes.
 - **Motion:** Everything moves in ticks. The gear spins into the clock beside the deck, and the hand turns with it.
@@ -109,7 +109,7 @@ The Dawn Yard sends one scout. The whole fleet follows.
 
 ## Racer
 
-One night race above the city. Every lap the engine gets hotter.
+One night race above the city. Two in one slipstream become one.
 
 - **Play:** *Slipstream*: a racer of level three drives ahead, one of level four follows: together seven, they become Torquebull, who attacks at once, also in the middle of the battle.
 - **Motion:** Both race once along the row, one behind the other, and melt into one line of light. At rest the engine still trembles.
@@ -117,7 +117,7 @@ One night race above the city. Every lap the engine gets hotter.
 
 ## Pixel
 
-An old arcade machine, left on overnight. Level one begins.
+An old arcade machine, left on overnight. Match three, and the boss wakes up.
 
 - **Play:** *Match Three*: three small monsters, one of them may come from the hand, become three cubes under the boss Draxelor. Once a turn a cube buys him a second attack.
 - **Motion:** Moves in few hard steps like an old game. The three line up, blink twice and are the boss; three gold cubes stand at his feet.

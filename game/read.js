@@ -32,8 +32,8 @@ async function bring(url, { mark = '', size = 0, part, stay = false, ...how }) {
 // Everything a duel may need is brought to the device before it begins, four files at a time; what fails is asked for again until it is there.
 // list: [{ url, mark, size, pic }] in the order of their need; live(): whether anybody still waits. -> { part: 0..1, moved: when something last arrived, done }
 export function stock(list, live = () => true) {
-  const all = [...new Map(list.map((x) => [x.url, x])).values()], sum = all.reduce((n, x) => n + (x.size || 4e4), 0), got = new Map(), names = new Set(all.map((x) => x.url)); for (const k of shelf.keys()) if (!names.has(k)) shelf.delete(k);
-  const o = { part: 0, moved: performance.now(), done: !all.length, tries: 0 }, say = (x, n) => { if (n <= (got.get(x.url) ?? 0)) return; got.set(x.url, n); o.moved = performance.now(); o.part = Math.min(1, [...all].reduce((q, y) => q + (y.size || 4e4) * (got.get(y.url) ?? 0), 0) / sum); };
+  const all = [...new Map(list.map((x) => [x.url, x])).values()], sum = all.reduce((n, x) => n + (x.size || 4e4), 0), got = new Map(), best = new Map(), names = new Set(all.map((x) => x.url)); for (const k of shelf.keys()) if (!names.has(k)) shelf.delete(k);
+  const o = { part: 0, moved: performance.now(), done: !all.length, tries: 0 }, say = (x, n) => { if (n <= (got.get(x.url) ?? 0)) return; got.set(x.url, n); if (n > (best.get(x.url) ?? 0)) { best.set(x.url, n); o.moved = performance.now(); } /* on a line that is cut the browser hands out the same beginning of a file again and again: that is no progress */ o.part = Math.min(1, [...all].reduce((q, y) => q + (y.size || 4e4) * (got.get(y.url) ?? 0), 0) / sum); };
   const one = async (x) => {
     for (let i = 0; live(); i++) try {
       if (x.pic) { const im = new Image(); im.src = i ? `${x.url}${x.url.includes('?') ? '&' : '?'}again=${i}` : x.url; await im.decode(); }

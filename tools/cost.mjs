@@ -43,14 +43,14 @@ async function open(load) {
 }
 try {
   if (o.load) {
-    const p = await open(true); await p.waitForFunction(() => window.game && !document.getElementById('play').disabled, null, { timeout: 180000 }); const tap = { ...p.sums, seconds: (Date.now() - p.start) / 1000 };
+    const p = await open(true); await p.waitForFunction(() => window.game && !document.getElementById('play').disabled, null, { timeout: 180000 }); const tap = { ...p.sums, seconds: (Date.now() - p.start) / 1000 }, say = (x) => `${mb(x.bytes)} MB in ${x.n} files, ${x.seconds.toFixed(1)} s`; console.log(`before the first tap: ${say(tap)}`); if (o.load === 'list') for (const [u, n] of p.seen) console.log('  ', (n / 1000).toFixed(0).padStart(6), 'kB', u); if (o.tap) throw null;
     await p.click('#play'); await p.waitForFunction(() => game.d && document.getElementById('meet').hidden, null, { timeout: 170000 });
-    const first = { ...p.sums, seconds: (Date.now() - p.start) / 1000 }, say = (x) => `${mb(x.bytes)} MB in ${x.n} files, ${x.seconds.toFixed(1)} s`;
-    console.log(`before the first tap: ${say(tap)}\nbefore the first card of a duel: ${say(first)}`); if (o.load === 'list') for (const [u, n] of p.seen) console.log('  ', (n / 1000).toFixed(0).padStart(6), 'kB', u);
+    const first = { ...p.sums, seconds: (Date.now() - p.start) / 1000 };
+    console.log(`before the first card of a duel: ${say(first)}`);
     await p.context().close();
   }
   if (o.n === '') throw null;
-  const p = await open(false); await p.waitForFunction(() => window.game, null, { timeout: 60000 }); if (o.show) { await p.waitForFunction(() => document.querySelector('#shot img.on'), null, { timeout: 60000 }); }
+  const p = await open(false); await p.waitForFunction(() => window.game, null, { timeout: 60000 }); if (o.show) { await p.waitForFunction(() => document.getElementById('load').hidden, null, { timeout: 60000 }); }
   for (const n of o.n.split(',').map(Number)) {
     const r = await p.evaluate(async ([n, g, decks, heavy, fight]) => {
       const w = game.world; w.stop(); if (!window.begun) { window.begun = true; game.pace = 0.01; game.begin(...decks, 3); w.stop(); document.getElementById('tilt').hidden = document.getElementById('meet').hidden = true; window.C = Object.fromEntries((await (await fetch('assets/monsters/index.json')).json()).map((c) => [c.slug, c])); }
