@@ -2,7 +2,7 @@
   "slug": "taperling",
   "name": "Taperling, Night Light of the Reading Room",
   "deck": "Undead",
-  "role": "token",
+  "role": "small",
   "attribute": "DARK",
   "type": "Zombie",
   "level": 1,

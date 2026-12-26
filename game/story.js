@@ -47,6 +47,8 @@ const TURN = 2 * Math.PI, SCENES = {
   obsequia: { time: 0.95, come: 1.0, pay(m, { from, at, t, i, n, a0 }) {
     const k = mild(Math.min(1, t * 2.2)), g = mild(Math.min(1, Math.max(0, (t - 0.45 - i * 0.09) / 0.36))), x = at.x + (i - (n - 1) / 2) * 1.05; m.root.position.set((from.x + (x - from.x) * k) * (1 - g) + at.x * g, 0.12 * Math.sin(Math.PI * k), (from.z + (at.z + 0.5 - from.z) * k) * (1 - g) + at.z * g); m.root.rotation.y = a0 * (1 - k); m.grow = 1 - 0.35 * g; m.u.uGone.value = Math.max(0, (g - 0.25) / 0.75);
   }, start: (h, at) => h.ring(at, '#2f7f86', 2.6), done: (h, at) => { h.sparks(at.clone().setY(0.6), 1.6, '#8fd0cc', 16, 0.4); h.ring(at, '#2f7f86', 2.2); } },
+  // The two have left a turn ago (soar in world.js). Now a gust runs out from the place, and he comes down, talons first.
+  kondorath: { time: 0.25, come: 1.3, pay() {}, start: (h, at) => h.ring(at, '#6f8fb5', 1.6), done: (h, at) => h.after(0.7, () => { h.burst('wind', at.clone().setY(0.3), 1.3, 1.3); h.ring(at, '#6f8fb5', 3); }) },
 };
 export function createStory(h) {
   const coming = new Map(), key = (p, z) => `${p} ${z}`; // who is awaited on which zone, and how he comes: show(m, s) -> a promise

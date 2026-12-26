@@ -723,10 +723,11 @@ export function createWorld(canvas) {
   async function soar(p, z) {
     const s = field[p][z], left = watch(); if (!s?.m || calm) return; const m = s.m, at = s.at.clone(), a0 = m.root.rotation.y, way_ = p ? -1 : 1; m.turn = undefined; ring(at, '#dff2ff', 1.4); vfx.burst('wind', at.clone().setY(0.4), 0.9, 0.7);
     await tween(0.95, (t) => { const e = t * t, w = e * 4.2; m.root.position.set(at.x + Math.sin(w) * 1.3 * e, 10.5 * e, at.z - way_ * (1 - Math.cos(w)) * 1.1 * e); m.root.rotation.y = a0 + w; m.root.rotation.z = -0.45 * Math.sin(Math.PI * Math.min(1, t * 1.2)); m.root.rotation.x = -0.35 * t; });
-    if (left()) return; s.ready = false; s.dived = true; s.kept = true; m.root.visible = false; up.set(s.id, { m, card: s.info });
+    if (left()) return; s.ready = false; s.dived = true; s.kept = true; m.root.visible = false; up.set(s.id, { m, card: s.info, p });
   }
   const shades = new Map(); // the shadows on the ground
   function circling(p, list) {
+    for (const [id, x] of up) if (x.p === p && !list.some((o) => o.id === id)) { undress(x.m); up.delete(id); } // it does not come back as itself
     for (const [id, o] of shades) if (o.p === p && !list.some((x) => x.id === id)) { scene.remove(o.mesh); shades.delete(id); }
     for (const x of list) if (!shades.has(x.id)) { const mesh = new THREE.Mesh(wing, dim); mesh.renderOrder = 1; scene.add(mesh); shades.set(x.id, { p, mesh, at: spot(p, x.z), w: x.id % 6 }); }
   }

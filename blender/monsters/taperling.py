@@ -4,7 +4,7 @@ import sys
 sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), p) for p in ('..', '../decks')]
 from undead import *
 
-m = Token('taperling', 'Taperling, Night Light of the Reading Room', deck='Undead', role='token', attribute='DARK', type='Zombie', level=1, atk=300, defense=600, accent=TEAL,
+m = Token('taperling', 'Taperling, Night Light of the Reading Room', deck='Undead', role='small', attribute='DARK', type='Zombie', level=1, atk=300, defense=600, accent=TEAL,
           range='melee', reach=3.0, lore='It was asked to keep the light on for five minutes. That was in 1794. It has not complained, but it has begun to sigh.')
 R = .34
 C = A(0, -.01, .60)

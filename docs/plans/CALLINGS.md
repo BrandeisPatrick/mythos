@@ -105,18 +105,6 @@ Decided 26 December. This is the plan to build from: take out what is built (its
 - What one sees: The fallen card flies out of the rival's graveyard into the jaws ('attack' clip), the dinosaur grows by a third and dissolves into Regnath's 'summon'. 1.9 s. The rival's graveyard glows as soon as food lies in it.
 - Differs: The only deck that needs something of the rival's: first a won fight, then the meal.
 
-### Bird: Take Off (stack)
-
-**Two birds fly up together; when your next turn begins, they come down as the condor Kondorath.**
-
-- Price: Two birds of your table, open or set, from your second turn on. They are in the sky (side.sky) until your next turn begins; nobody can reach them and they guard nobody. Then he lands on the place of the first, else on the next free one, else he waits. Only one take-off at a time.
-- Ace: kondorath, level 8, 2500/2100. He may attack in the turn he lands. Each of the two birds can lift him once, also after his attack: out of reach until your next turn begins.
-- A duel: Turn 1: Balaenor set. Turn 2: Alcyrix, Take Off. Turn 3: Kondorath lands and attacks, then rises again. He had come by own turn 2/3/4 in 0/46/65 % of duels, ever 84 %. Won 50 %.
-- Old rule: Above the Storm is the call: only this take-off and Kondorath fly, and landing adds no ATK.
-- Cards: Feather Storm x3 as today: All face-up rival monsters turn to defence; your rival cannot attack next turn. It covers the turn in the air. Common: field 2, equip 2, mirror 2, dusk 2, draw 2, pit 2, gale, smite. Small, all L4 x3: pavorion 1700/1900, rondivane 1500/1200, alcyrix 1300/1400, balaenor 1100/2000, tytonelle 900/2000.
-- What one sees: Both rise and circle over the table (built, circling); at the next turn they cross and Kondorath comes down talons first with 'summon'. 1.2 s and 1.4 s. Two small birds circle over him, one leaves with each flight (new token kind Bird).
-- Differs: The only call that takes a turn: strong, but you stand open for one.
-
 ### Clockwork: Wind Up (sum)
 
 **Once a turn a gear moves the clock by its level; at exactly twelve the tower dragon Campanorex comes.**

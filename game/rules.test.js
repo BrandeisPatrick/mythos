@@ -283,11 +283,6 @@ test('Trooper: one is given up, the two strongest open rivals fall', () => {
   const { d, c, play } = sign('Trooper'); d.me.field[1] = mon('small'); d.foe.field[4] = mon('boss', { hidden: true, pos: 'def' }); assert.equal(d.canPlay(c), false); d.foe.field[0] = mon('small'); d.foe.field[1] = mon('mid', { pos: 'def' }); d.foe.field[3] = mon('boss');
   assert.throws(() => play()); assert.throws(() => play(0)); assert.deepEqual(play(1).slice(1).map((e) => [e.e, e.p, e.z, e.why]), [['destroy', 0, 1, 'tribute'], ['destroy', 1, 3, 'spell'], ['destroy', 1, 1, 'spell']]); assert.deepEqual(d.foe.field.map((m) => m?.slug ?? null), ['small', null, null, null, 'boss']);
 });
-test('Bird: the whole flock may leave, also who has just come; a trap catches it before that, and a duel can be won against an empty sky', () => {
-  const d = styled('Bird'), a = inHand('small'); d.me.hand = [a]; d.me.field[0] = mon('small'); d.me.field[1] = mon('boss', { pos: 'def' }); const all_ = lying(d).length; d.summon(a.id); for (const z of [0, 1, 2]) { assert.ok(d.canFly(z)); d.do({ a: 'fly', z }); } assert.ok(d.me.field.every((m) => !m)); assert.equal(lying(d).length, all_);
-  d.finish(); d.me.field[3] = mon('small'); d.attack(3); assert.equal(d.foe.life, 6200); const ev = d.finish(); assert.deepEqual(ev.filter((e) => e.e === 'alight').map((e) => e.z), [0, 1, 2]); assert.deepEqual([d.me.field[1].pos, d.canTurn(1)], ['def', true], 'it lands as it took off'); assert.deepEqual([0, 1, 2].map((z) => d.me.field[z].dash), [1, 1, 1].map((x) => x * STYLES.Bird.n));
-  const e = styled('Bird'); e.me.field[0] = mon('small'); e.foe.back[0] = spell('mirror'); e.attack(0); assert.equal(e.me.field[0], null); assert.equal(e.canFly(0), false); const f = styled('Bird'); f.me.field[0] = mon('small'); f.do({ a: 'fly', z: 0 }); f.finish(); f.me.field[0] = mon('small'); f.foe.life = 1800; f.attack(0); assert.equal(f.winner, 1);
-});
 test('Bird: the storm throws all open rivals into defence, and nobody attacks in the next turn', () => {
   const { d, c, play } = sign('Bird'); assert.equal(d.canPlay(c), false); d.foe.field[0] = mon('small'); d.foe.field[1] = mon('mid', { pos: 'def' }); d.foe.field[2] = mon('boss'); d.foe.field[3] = mon('wall', { hidden: true, pos: 'def' });
   const ev = play(); assert.deepEqual(ev.slice(1).map((e) => [e.e, e.p, e.z]), [['position', 1, 0], ['position', 1, 2], ['hush', 1, undefined]]); assert.ok(d.foe.field.every((m) => !m || m.pos === 'def')); assert.equal(d.canPlay(spell('sign')), false, 'not twice for the same turn');
@@ -357,7 +352,7 @@ test('Racer: in first gear from the start, and past everybody with the whole for
 });
 test('the computer plays the new decks with sense', () => {
   const run = (d) => { d.minds = [reply, reply]; for (let i = 0; i < 20 && d.winner === null && d.player === 0; i++) { const f = think(d); f ? f() : d.finish(); } return d; }, plays = (way, set) => { const { d, c } = sign(way, set); run(d); return !d.side[0].hand.includes(c); };
-  let d = styled('Bird'); d.me.field[0] = mon('small'); d.me.field[1] = mon('small'); d.foe.field[0] = mon('boss'); run(d); assert.equal(d.side[0].sky.length, 1, 'one is out of reach'); assert.equal(d.side[0].field.filter(Boolean).length, 1, 'and one stays to guard'); d = styled('Bird'); d.me.field[0] = mon('small'); d.me.life = 2000; d.foe.field[0] = mon('boss'); run(d); assert.ok(d.side[0].field[0], 'nobody leaves a player who would fall for it');
+  let d;
   d = styled('Racer'); d.me.field[0] = mon('small', { gear: 3 }); d.foe.field[0] = mon('boss'); d.foe.life = 1800 + 3 * STYLES.Racer.n; assert.equal(run(d).winner, 0, 'sees the win past the wall');
   d = styled('Starship'); d.me.field[0] = mon('mid'); d.me.field[1] = mon('small'); d.foe.field[0] = mon('boss'); d.foe.field[1] = mon('small', { pos: 'def' }); run(d); assert.equal(d.side[1].field[0], null, 'marks the one that stands in the way, and beats it'); assert.equal(d.side[0].field.filter(Boolean).length, 2);
   d = styled('Clockwork'); const f = spell('field'); d.me.ground = spell('field'); d.me.hand = [f]; d.me.count = 10; d.foe.field[0] = mon('boss'); run(d); assert.equal(d.side[1].field[0], null, 'one more card, and the bell strikes'); d = styled('Undead'); d.me.ground = spell('field'); d.me.hand = [spell('field')]; assert.equal(think(d), null);
@@ -387,7 +382,7 @@ const moves = (d) => { // a legal move of any kind, as plain data
     if (c.type === 'spell' && d.canPlay(c)) all.push({ a: 'play', id: c.id, ...(d.aims(c) ? { z: of(d.aims(c)) } : {}) });
   }
   for (const i of z) {
-    if (d.canTurn(i)) all.push({ a: 'turn', z: i }); if (d.canPull(i)) all.push({ a: 'pull', t: i }); if (d.canFly(i)) all.push({ a: 'fly', z: i });
+    if (d.canTurn(i)) all.push({ a: 'turn', z: i }); if (d.canPull(i)) all.push({ a: 'pull', t: i });
     if (d.canAttack(i)) { const t = z.filter((q) => d.foe.field[q]); all.push({ a: 'attack', z: i, ...(d.direct(i) && (!t.length || dice() < 0.5) ? {} : { t: of(t) }) }); }
   }
   return dice() < 0.25 || !all.length ? { a: 'finish' } : of(all);
