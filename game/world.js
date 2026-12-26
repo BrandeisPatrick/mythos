@@ -634,11 +634,11 @@ export function createWorld(canvas) {
 
   // ---- glass: what guards a player, and how it breaks
   const G = 44, splinters = Array.from({ length: G }, () => ({ p: V(0, -50), v: V(), r: V(), w: V(), life: 0, s: 1 }));
-  const glass = new THREE.InstancedMesh(new THREE.CircleGeometry(0.2, 3).scale(1, 1.5, 1), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.75, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }), G); glass.frustumCulled = false; glass.renderOrder = 8; scene.add(glass);
+  const glass = new THREE.InstancedMesh(new THREE.CircleGeometry(0.2, 3).scale(1, 1.5, 1), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.6, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }), G); glass.frustumCulled = false; glass.renderOrder = 8; scene.add(glass);
   let chip = 0;
   function shatter(at, dir, color, n, force) {
     const across = V(-dir.z, 0, dir.x);
-    for (let i = 0; i < n; i++) { const c = splinters[chip = (chip + 1) % G], u = Math.random() * 2 - 1, h = Math.random() * 2.4; c.p.copy(at).addScaledVector(across, u * 1.5).setY(0.1 + h); c.v.copy(dir).multiplyScalar(2 + Math.random() * 6 * force).addScaledVector(across, u * 4 * force).setY(1 + Math.random() * 4 * force); c.r.set(Math.random() * 6, Math.random() * 6, 0); c.w.set(Math.random() * 9 - 4.5, Math.random() * 9 - 4.5, Math.random() * 5); c.life = 0.7 + Math.random() * 0.5; c.s = 0.6 + Math.random() * 1.1; glass.setColorAt(chip, new THREE.Color(color).lerp(new THREE.Color('#fff'), 0.35 + Math.random() * 0.4)); }
+    for (let i = 0; i < n; i++) { const c = splinters[chip = (chip + 1) % G], u = Math.random() * 2 - 1, h = Math.random() * 2.4; c.p.copy(at).addScaledVector(across, u * 1.5).setY(0.1 + h); c.v.copy(dir).multiplyScalar(2 + Math.random() * 6 * force).addScaledVector(across, u * 4 * force).setY(1 + Math.random() * 4 * force); c.r.set(Math.random() * 6, Math.random() * 6, 0); c.w.set(Math.random() * 9 - 4.5, Math.random() * 9 - 4.5, Math.random() * 5); c.life = 0.7 + Math.random() * 0.5; c.s = 0.35 + Math.random() * 0.6; glass.setColorAt(chip, new THREE.Color(color).lerp(new THREE.Color('#fff'), 0.35 + Math.random() * 0.4)); }
     glass.instanceColor.needsUpdate = true;
   }
   // The crest of a player: it rises where the blow will fall when no monster stands in the way, and breaks.
@@ -1177,14 +1177,15 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     }
     m.mixer.timeScale = speed; if (t) t.mixer.timeScale = speed;
     if (close && !calm && !staged) { // the eye stays where the player sits and only leans in: no cut, no turn, no roll
-      const room_ = [block(m, melee ? stand : begin), t ? block(t, end) : [end.clone().setY(0), end.clone().setY(2.4)]], mar = tall ? [H * 0.26, W * 0.1, H * 0.28, W * 0.1] : [H * 0.2, W * 0.2, H * 0.14, W * 0.2], least = seat.pos.distanceTo(seat.look) * (tall ? 0.5 : 0.4);
-      const lean_ = (y, pitch) => { const c = frame(room_.flat(), y, pitch, mar), far_ = c.pos.distanceTo(c.look); if (far_ < least) c.pos.sub(c.look).multiplyScalar(least / far_).add(c.look); return c; };
-      let c, best = 9; // whoever stands in front must not hide the other when the blow lands: the eye leans further to the side then, or looks more from above
+      const flies = t && !girth && fall.includes('b') ? [end.clone().addScaledVector(dir, 1.5), end.clone().addScaledVector(dir, 1.5).setY(t.tall * 0.8)] : [], room_ = [block(m, melee ? stand : begin), t ? [...block(t, end), ...flies] : [end.clone().setY(0), end.clone().setY(2.4)]], mar = tall ? [H * 0.26, W * 0.1, H * 0.28, W * 0.1] : [H * 0.2, W * 0.2, H * 0.14, W * 0.2], least = seat.pos.distanceTo(seat.look) * (tall ? 0.5 : 0.4);
+      const lean_ = (y, pitch, more = []) => { const c = frame([...room_.flat(), ...more], y, pitch, mar), far_ = c.pos.distanceTo(c.look); if (far_ < least) c.pos.sub(c.look).multiplyScalar(least / far_).add(c.look); return c; };
+      let c, best = 9, from_ = null; // whoever stands in front must not hide the other when the blow lands: the eye leans further to the side then, or looks more from above
       const front = [block(m, stand), room_[1]], hide = (c) => { const [p, q] = front.map((x) => span(c, x)), [f, h] = p[4] < q[4] ? [p, q] : [q, p]; return Math.max(0, Math.min(f[2], h[2]) - Math.max(f[0], h[0])) * Math.max(0, Math.min(f[3], h[3]) - Math.max(f[1], h[1])) / Math.max(1e-4, (h[2] - h[0]) * (h[3] - h[1])); };
       const mid = end.clone().lerp(stand, 0.5), across = (c) => { const x = c.pos.x - mid.x, z = c.pos.z - mid.z; return Math.abs(x * dir.x + z * dir.z) / Math.hypot(x, z); }; // 0: both in profile, 1: one of them only from behind
-      for (const y of [0.4, -0.4, 0.22, -0.22, 0.56, -0.56, ...(melee ? [] : [0.74, -0.74])]) for (const up of [0, 0.1]) { const o = lean_(y, (tall ? 0.74 : 0.6) + up), bad = (t ? hide(o) : 0) + 0.7 * across(o) + 0.25 * Math.abs(y) + 0.4 * up; if (bad < best - 0.02) { best = bad; c = o; } }
-      mode = 'close'; { const spot_ = end.clone().addScaledVector(dir, -shield), two = [...room_, ...(t ? [[-1, 1].flatMap((v) => [0.3, 2].map((y) => spot_.clone().addScaledVector(V(c.pos.z - c.look.z, 0, c.look.x - c.pos.x).normalize(), v * 1.1).setY(y)))] : [])].map((q) => span(c, q)); /* the two, and the place where they meet */ for (const s of field.flat()) if (s?.m) { const o = span(c, block(s.m)); s.away = s !== A && s !== B && two.some((q) => o[4] < q[4] - 0.3 && Math.max(0, Math.min(q[2], o[2]) - Math.max(q[0], o[0])) * Math.max(0, Math.min(q[3], o[3]) - Math.max(q[1], o[1])) > 0.18 * (q[2] - q[0]) * (q[3] - q[1])); } } // only whoever really stands before them fades
-      go(c, 3);
+      for (const y of [0.4, -0.4, 0.22, -0.22, 0.56, -0.56, ...(melee ? [] : [0.74, -0.74])]) for (const up of [0, 0.1]) { const o = lean_(y, (tall ? 0.74 : 0.6) + up), bad = (t ? hide(o) : 0) + 0.7 * across(o) + 0.25 * Math.abs(y) + 0.4 * up; if (bad < best - 0.02) { best = bad; c = o; from_ = [y, (tall ? 0.74 : 0.6) + up]; } }
+      mode = 'close'; { const spot_ = end.clone().addScaledVector(dir, -shield), two = [...room_, ...(t ? [[-1, 1].flatMap((v) => [0.3, 2].map((y) => spot_.clone().addScaledVector(V(c.pos.z - c.look.z, 0, c.look.x - c.pos.x).normalize(), v * 1.1).setY(y)))] : [])].map((q) => span(c, q)); /* the two, and the place where they meet */ for (const s of field.flat()) if (s?.m) { const o = span(c, block(s.m)); s.away = s !== A && s !== B && two.some((q, i) => { const before = o[4] < q[4] - 0.3; return (before || i !== 1) && Math.max(0, Math.min(q[2], o[2]) - Math.max(q[0], o[0])) * Math.max(0, Math.min(q[3], o[3]) - Math.max(q[1], o[1])) > (before ? 0.18 : 0.4) * (q[2] - q[0]) * (q[3] - q[1]); }); } } // whoever stands before them fades, and whoever stands right behind the one who strikes
+      // Whoever runs is seen all the way: first the eye takes in his own place too, then it leans in to where the blow falls.
+      if (melee) { go(lean_(...from_, block(m, A.at)), 3); after(Math.max(0.1, (wait + info.hit) / speed - 0.36), () => { if (!left() && mode === 'close') go(c, 2.6); }); } else go(c, 3);
     }
     if (girth) { const l = t.card.look, own = l ? (l.wide + l.deep) / 4 * t.k : t.wide / 2, H = m.hug = { at: end, r: girth, more: clamp(own * 0.95, 0.55, 2.4) + 0.12 * k - girth, k: 0 }, h = info.hit / speed; after(wait / speed, () => tween(h * 0.6, (x) => { H.k = x * x * (3 - 2 * x); })); }
     else { const keep = 0.9 * k, ratio = Math.min(blowAt > reach - shield * 0.5 + 0.05 ? (reach - shield * 0.5 - keep) / (blowAt - keep) : 1, inside > reach - shield * 0.8 + 0.05 ? (reach - shield * 0.8 - keep) / (inside - keep) : 1); if (melee || staged) { if (ratio < 1) m.bend = { dir, keep, ratio: Math.max(0.2, ratio) }; }
@@ -1205,7 +1206,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     }
     await pause(hit); await lunge; if (left()) return;
     const at = goal, lost = fall.includes('b');
-    sparks(at, 0.6, m.glow, lost || !t ? 40 : 24, 1 + weight * 0.5); if (!calm) vfx.strike(m, at, dir, ((lost || !t ? 1.3 : 0.9) + weight * 0.7) * (staged ? (t ? 0.6 : 0.36) : 1)); ring(end, m.glow, 2.2 + weight * 1.4); shine(at, m.glow, (9 + weight * 9), 0.45);
+    sparks(at, 0.6, m.glow, lost || !t ? 40 : 24, 1 + weight * 0.5); if (!calm) vfx.strike(m, at, dir, ((lost || !t ? 1.3 : 0.9) + weight * 0.7) * (staged ? (t ? 0.6 : 0.36) : 1)); ring(end, m.glow, 1.7 + weight); shine(at, m.glow, (9 + weight * 9), 0.45);
     if (!t && !calm) { shatter(end, dir, tint_[1 - a[0]] ?? m.glow, Math.round(14 + weight * 28), 0.6 + weight * 0.6); wave(end, dir, m.glow, weight); after(0.12, () => { if (!left()) wave(end, dir, m.glow, weight * 0.6); }); }
     cheer = lost || !t ? 1 : 0.6; if (staged) { beyond.strike(lost || !t ? 0.1 : 0.06); after(0.16, () => { if (!over()) shots.show(shots.after ?? shots.clash); }); after(0.25, () => { blaze_(m, 0, 0.4); if (t) blaze_(t, 0, 0.4); }); }
     if (staged) { // the heavier the blow, the longer the bodies stand still and the more the camera feels it
@@ -1220,7 +1221,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     const beaten = fall.includes('a');
     if (t) { t.u.uFlash.value = 0.04; tween(0.14, (x) => { t.u.uFlash.value = 0.04 * (1 - x); }); if (!lost && !girth) tween(0.55, (x) => { t.root.position.copy(post).addScaledVector(dir, 0.28 * Math.sin(Math.min(1, x * 1.6) * Math.PI / 2) * (1 - x)); }); }
     if (lost && !calm) { shatter(at.clone().setY(0), dir, t.glow, 30, 0.9); shatter(at.clone().setY(0.4), dir, '#ffffff', 10, 1.2); }
-    if (lost) { tween(0.2, (x) => { t.shed = x; }); hurl(t, dir, girth ? 0.2 : 1.9); }
+    if (lost) { tween(0.2, (x) => { t.shed = x; }); if (girth) t.motion?.squeeze(-0.7); else hurl(t, dir, 1.3); }
     if (t && beaten) after(staged ? 0.2 : 0.12, () => { if (left() || A.gone) return; const back = dir.clone().negate(), goal = m.heart(), gap = goal.distanceTo(at) > 3; if (gap && !calm) vfx.fly(t, at, goal, 0.16); after(gap ? 0.16 : 0, () => { if (left() || A.gone) return; if (!calm) { vfx.strike(t, m.heart(), back, staged ? 0.45 : 0.9); wave(at, back, t.glow, 0.5); cam.shake = staged ? 0.13 : 0.04; slow = staged ? 0.14 : 0.05; if (staged) { m.jolt = 0.05; rays(t.glow, { deep: past(m.heart(), m, t), at: m.heart(), rise: 0.02, stay: 0.22, dark: 0.06 }); } } hurl(m, back, 2.2); }); });
     if (final && staged) { slow = 0.34; drag = 0; } onHit?.(project(at));
     await pause(beaten && t ? (staged ? 0.62 : 0.42) : 0.24); if (left()) return;

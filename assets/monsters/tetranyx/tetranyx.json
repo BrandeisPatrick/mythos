@@ -14,7 +14,7 @@
   "model": "tetranyx.glb",
   "art": "tetranyx_art.png",
   "tris": 25570,
-  "bones": 77,
+  "bones": 80,
   "size": [
     3.96,
     4.08,

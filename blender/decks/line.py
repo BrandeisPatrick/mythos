@@ -127,6 +127,8 @@ class Line(knots.Knots, Topo):
         P, F = w.at(at)
         for k in range(n):
             s.bone(f'{nm}{k}', P[k], P[k] + F[k][:, 1] * .12, 'body')
+        for q, k in (('E', 0), ('F', 1), ('Z', n - 1)):
+            s.bone(f'{nm}{q}', P[k], P[k] + F[k][:, 1] * .12, 'body')
         s.spines[nm] = (w, at, P, F)
         squares = int(round(L / .34 / 3)) * 3                             # the net: whole squares, so that the line may run on by three of them and look the same
         s.step = getattr(s, 'step', []) + [3 * L / squares]
@@ -152,19 +154,40 @@ class Line(knots.Knots, Topo):
             s.round(cut(g, X, False, piece=2.), nm)
 
     def round(s, g, nm):
-        """Skins a part to the ring of bones; the last bone is the neighbour of the first."""
+        """Skins a part to the ring of bones, every place to three of them, so softly that a stretch built in a bend lies perfectly straight when the line is drawn out.
+        The line begins at bone 0 and ends beyond the last one: its end has bones of its own (E, F: they rest where 0 and 1 are; Z: before 0, where the last one is), so that it can also run open."""
         w, at = s.spines[nm][:2]
         n = len(at)
         x = np.asarray(g.way_s) / w.L * n
-        i = np.floor(x).astype(int)
-        f = x - i
-        W = np.zeros((len(x), n))
+        return s.soft(g, x, [f'{nm}Z'] + [f'{nm}{q}' for q in range(n)] + [f'{nm}E', f'{nm}F'], 1)
+
+    def soft(s, g, x, names, first=0):
+        c = np.floor(x + .5).astype(int)
+        t = x - c
+        W = np.zeros((len(x), len(names)))
         r = np.arange(len(x))
-        W[r, i % n] += 1 - f
-        W[r, (i + 1) % n] += f
-        use = W.any(0)
-        g.w = ('given', [f'{nm}{q}' for q in np.nonzero(use)[0]], W[:, use])
+        for d, v in ((-1, .5 * (.5 - t) ** 2), (0, .75 - t * t), (1, .5 * (.5 + t) ** 2)):
+            np.add.at(W, (r, np.clip(c + d + first, 0, len(names) - 1)), v)
+        use = W.max(0) > 1e-6
+        g.w = ('given', [q for q, u in zip(names, use) if u], W[:, use])
         return s.add(g)
+
+    def along(s, g, name='s', where=None):
+        if name != 'n':
+            return super().along(g, name, where)
+        at = s.spines[name][1]
+        x = np.clip(np.interp(g.way_s if where is None else where, at, np.arange(len(at))), 0, len(at) - 1)
+        return s.soft(g, x, [f'n{q}' for q in range(len(at))])
+
+    def bake(s, name, fn, L, step=2, extra=(), **kw):
+        def whole(f):                                                     # where nobody says otherwise the line is closed: its end lies on its beginning
+            k = fn(f)
+            for nm in s.spines:
+                if nm in 'ab' and f'{nm}0' in k and f'{nm}E' not in k:
+                    n = len(s.spines[nm][1])
+                    k |= {f'{nm}E': k[f'{nm}0'], f'{nm}F': k[f'{nm}1'], f'{nm}Z': k[f'{nm}{n - 1}']}
+            return k
+        super().bake(name, whole, L, step, extra, **kw)
 
     def skin(s, e, i=0, neck=False):
         """Outside white, inside violet, between them the seam of light. The scales are large and smooth, the lines of the net quiet."""
@@ -281,28 +304,31 @@ class Line(knots.Knots, Topo):
         t = Trail(loop, neck, ahead, back)
         w, at, P0, F0 = s.spines['a']
         n = len(at)
-        b = at / w.L * t.L
-        q = b + off
-        P, F = t.at(q)
+        gap = w.L / n
+        names = [f'a{i}' for i in range(n)] + ['aE', 'aF', 'aZ']
+        P0, F0 = np.vstack([P0, P0[[0, 1, n - 1]]]), np.concatenate([F0, F0[[0, 1, n - 1]]])
+        run = np.concatenate([at, [w.L, w.L + gap, -gap]])
+        b = run / w.L * t.L
+        P, F = t.at(b + off)
         c = 1 - smoothstep(abs(off), .05, 1.1) if close is None else close
-        end, thin = b[n - 2], min(3.2, t.L * .34)
-        full = 1 + .045 * np.sin(TAU * (x - 2 * at / w.L)) if thick is None else thick(at / w.L) * np.ones(n)
-        tail = np.clip((end - b) / thin, 0, 1) ** .55
-        full = full * (tail + (1 - tail) * c)
+        thin = min(3.2, t.L * .34)
+        full = 1 + .045 * np.sin(TAU * (x - 2 * run / w.L)) if thick is None else thick(run / w.L) * np.ones(n + 3)
+        tail = np.clip((t.L - b) / thin, 0, 1) ** .55
+        full = full * (tail + (1 - tail) * c) * (1 - .15 * (1 - c) * (1 - smoothstep(b, 0, .9)))      # in front as thick as the neck that comes out of it
+        deep = .42 * (1 - c)                                              # flying, the neck sits deeper in the body, so that no edge is seen
         if cut is not None:
             full = full * np.clip((cut - b) / 1.6, 0, 1) ** .55
+        P[-1] = P[-1] * (1 - c) + P[n - 1] * c                            # closed, what lies before the beginning is the end
+        F[-1], full[-1] = F[-1] if c < .5 else F[n - 1], full[0] * (1 - c) + full[n - 1] * c
         k = {}
-        for i in range(n):
-            pi_, fi = P[i], F[i]
-            if i == n - 1 and c < 1:                                      # between the tail and the neck there is nothing: the last piece waits inside the neck
-                pi_ = P[i] * smoothstep(c, 0, .3) + t.at(off - .22)[0] * (1 - smoothstep(c, 0, .3))
+        for i, q in enumerate(names):
             z = max(float(full[i]), 1e-3)
-            k[f'a{i}'] = dict(rot=knots.euler_(fi @ F0[i].T), loc=tuple(pi_ - P0[i]), scale=(z, min(1., z / .1), z))
+            k[q] = dict(rot=knots.euler_(F[i] @ F0[i].T), loc=tuple(P[i] - P0[i]), scale=(z, min(1., z / .1), z))
         nm, an, Pn, Fn = s.neck, *s.spines['n'][1:]
-        P, F = t.at((an - nm.L) * neck.L / nm.L + off, True)
+        P, F = t.at((an - nm.L) * neck.L / nm.L + off + deep, True)
         for i in range(len(an)):
             k[f'n{i}'] = dict(rot=knots.euler_(F[i] @ Fn[i].T), loc=tuple(P[i] - Pn[i]))
-        P, F = t.at(-neck.L + off, True)
+        P, F = t.at(-neck.L + off + deep, True)
         k |= s.rigid_key('head', P, F, s.F0)
         k['jaw'] = (jaw * (.5 if s.open else 1.), 0, 0)
         k |= both('ear', 0, 0, ear)
