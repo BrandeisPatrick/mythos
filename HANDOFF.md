@@ -18,7 +18,7 @@ Mythos is a card duel like the very first ones, in 3D: monsters rise from their 
 | **Owner** | The person whose game this is. Decides all taste and money, tests on a phone, likes pictures more than text |
 | **Ace** | The one great monster of a deck. It waits face-up beside the deck and is *called*, never drawn |
 | **Calling** | Bringing the ace out, in one of four ways. **Fusion** (violet; Dragon, Topology, Hero, Kitchen): a spell card turns named monsters into one. **Ritual** (crimson; Magician, Greek, Plant, Dino, Egypt, Norse): a spell card and monsters given up. **Stack** (orange; Shark, Tech, Undead, Cake, Trooper, Bird, Puppet, Pixel): equal monsters lie under the ace as its fuel. **Sum** (light blue; Sports, Yokai, Clockwork, Racer, Starship): the levels of several monsters add up exactly. Rules: `docs/PLAY.md` |
-| **Deck names** | Five decks have another name in the code and in file names: Greek = `Myth`, Shark = `Fish`, Cake = `Candy`, Plant = `Garden`, Yokai = `Shadow`. `Arcade`, `Band`, `Western` and `Puppy` in the code are old decks that cannot be chosen |
+| **Deck names** | Five decks have another name in the code and in file names: Greek = `Myth`, Shark = `Fish`, Cake = `Candy`, Plant = `Garden`, Yokai = `Shadow`. `Arcade`, `Band`, `Western` and `Puppy` in the code are old decks that cannot be chosen; the place and the crest of Pixel lie in files called `arcade` |
 | **Home-ground card, power card** | Spells every deck may have: one brings its own battleground, one is the lasting power of the deck |
 | **Monument** | A small 3D object that stands on the table for a spell that stays (`assets/props/relic_*`) |
 | **Robot** | A script in `tools/` that plays the game in a real browser and prints a line beginning with `ok` for each check |
@@ -55,6 +55,22 @@ python3 -m http.server 8000               # then open http://localhost:8000
 
 **Read in this order:** `docs/STYLE.md` (taste, one page, wins over all), `docs/LESSONS.md` (what went wrong before), `docs/STORIES.md` and `docs/PLAY.md` (decks and rules), `docs/PERFORMANCE.md` (phones). For looks also `docs/research/`.
 
+## Your first job, step by step
+The owner put the card pictures first. Nothing of this needs money.
+1. **Get to know it.** Start the game (above), play one duel with Dragon and one with Kitchen, run `npm test`. Read `docs/STYLE.md` and `docs/LESSONS.md` to the end.
+2. **Look at the open question.** Compare `docs/plans/paused/paint/shark.jpg` (the new way) with the picture this card wears today, `assets/monsters/megalorn/megalorn_card.webp` (every monster has its own in the same place, spells in `assets/spells/`). The monster is Megalorn, the ace of the Shark deck.
+3. **Paint the nine test pictures** as `docs/plans/paused/README.md`, part 1, says: about four minutes each, 12 GB of free memory, nothing else running. Less memory? Skip to step 6 and tell the owner.
+4. **Judge them yourself first:** is it still the same monster, whole and unclipped, readable as small as a thumb, no two alike? Paint again what fails.
+5. **Ask the owner** on a page to tap: today's picture beside the new one, large, one card at a time, and the one real question: may the model redraw the monsters themselves? Then wait. Do not build 249 pictures or put one into the game before the answer.
+6. **While you wait: the duel controls.** On a side copy `git apply --index docs/plans/paused/duel/duel.patch`, then `bash tools/chain.sh`. Show the duel to reviewers who have never seen the game, mend what they stumble over, make the calling of the ace simpler, show the owner before and after. Release when it is green and better.
+
+## Do not
+- Do not merge into `main`, open a pull request, spend money or push to other branches without a word from the owner (`gh-pages` through `tools/release.sh` is allowed).
+- Do not rewrite the history of the branch, and do not delete monsters: what is not used is put away (`tools/rest.txt`).
+- Do not loosen a test to get GREEN; only add checks.
+- Do not bring back what the owner refused: arrows and badges on targets, film cuts, shaking and flashes (headache), plain human faces, sharp edges, long texts, a picture of a figure before a coloured disc.
+- Do not copy names, pictures or texts of other games, and do not write names of people into code or commits. The repository is public.
+
 ## Half done
 All of it lies in `docs/plans/`; `docs/plans/paused/README.md` says for each piece how to go on.
 
@@ -80,7 +96,7 @@ All of it lies in `docs/plans/`; `docs/plans/paused/README.md` says for each pie
 2. **Which style for the new screens?** First finish and repair the three drafts, then ask.
 3. **The island** (below): is it a go, and the three picks in its plan.
 4. **Steam and mobile** (below): nothing decided yet.
-5. **Do the 25 new battlegrounds please?** Before and after in `docs/grounds/`; asked, never answered.
+5. **Do the renewed battlegrounds please?** One for each deck and a neutral one, before and after in `docs/grounds/`; asked, never answered.
 6. **A rented graphics card** for the 249 pictures, if this way is chosen: four minutes for each picture on a small machine is about 17 hours. Costs money, so ask with a real price. Nothing was ever rented.
 7. **Sixteen ideas for more decks:** `blender/decks/_NEW.md`, pictures in `blender/decks/new/`. None chosen yet.
 8. **`main`:** should the branch be merged into it?
