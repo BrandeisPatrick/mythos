@@ -359,7 +359,7 @@ else:
     MF = m.track(ATT, K, ST)
     puff_ = lambda f, e: tuple(np.asarray(MF(f, 'head', X.mouth)) - X.mouth + A(0, -e, 0))
     show(m, K, 'fx_breath0', (1, .25, puff_(1, 0), (14, 0, 0)), (5, (.9, .75, .9), puff_(5, 0), (14, 0, 0)), (9, (1.15, 1., 1.15), puff_(9, .1), (14, 0, 0)), (12, (.9, .7, .9), puff_(9, .5), (14, 0, 0)), (14, .1, puff_(9, .8), (14, 0, 0)))
-    show(m, K, 'fx_breath1', *[(f, k, tuple(np.asarray(MF(f, 'head', X.mouth)) - X.mouth), (-14, 0, -34)) for f, k in ((48, .2), (51, .9), (55, 1.0), (59, .6), (62, .1))])
+    show(m, K, 'fx_breath1', *[(f, k, tuple(np.asarray(MF(f, 'head', X.mouth)) - X.mouth), (-14, 0, -34)) for f, k in ((48, .2), (51, .55), (54, .6), (57, .3), (59, .05))])
     spray(m, K, 48, MF(47, 'head', (0, -1.95, 1.50)), (-.9, -.5, .7), .5, 1.3)
     m.move('attack', ATT, K, ST, hit=HIT, step=1)
 

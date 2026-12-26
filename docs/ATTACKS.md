@@ -126,11 +126,6 @@ Helps: Dino deck, Tech deck, quickstep, skaldvegg, vargrim, heliantheon, amphora
 - **selkarth** (The tail rolls itself into a ring and the sting ends behind its own claws.) Runner, H30, end 64. 0-8 low, claws wide. 8-16 runs. 16-24 the claws close on him, the tail opens straight up and back, 2.6 m high. 24-30 it whips over the back with a key on every frame, the bulb last, never bent more than 200 degrees in all. H30 the sting is 1 m before the claws at 1.1 m height, in the body. 30-36 the bulb pumps light twice. 36-44 the tail springs up. 44-64 home. No waves on the floor.
 - **mantepher** (Has two great blades and never cuts; only thin little rings fly.) Shooter, H42, end 76. 0-14 prays and rears back. 14-30 spreads the arms, within 1.8 m width. 30-34 cuts from left to right, 36-40 from right to left; each cut sends an upright black crescent with a burning gold edge, 1.8 m tall. H42 they cross on him as an X. 40-50 the arms follow through to the floor, the body dips. 50-56 hold low. 56-76 folds up again. The small sun, rings and waves go.
 
-### Norse
-- **drakhavn** (Twin of verdorm; its ray begins behind the enemy and the sail hides everything.) Shooter, ace, H44, end 88. 0-16 bow up, the sails fill backwards, away from the eye, light grows in the hull. 16-34 rises on its hind legs. 34-42 the sails clap forward. 36 the northern light rolls out of the open hull as a curtain wave, 3 m wide and 1.2 m high, on to the enemy. H44 it breaks over him. 44-58 the sails swing through, the forelegs land. 58-88 settles like a ship. Way begins at about 3 m.
-- **skaldvegg** (Hops like the wolf of its deck, which no walrus does.) Runner, H38, end 82. 0-14 heaves himself up, tusks high. 14-20 throws himself on his belly. 20-38 slides flat like a sled, snow left and right, the shields clatter. H38 the tusks jerk up 35 degrees under the enemy. 38-48 the slide ends in half a turn. 48-62 gets up on his flippers. 62-82 home. No hoop, no crown of ice.
-- **vargrim** (Stands upright at the enemy like a post; no wolf in it.) Runner, ace, H36, end 78. 0-10 crouches, breath in the cold. 10-26 two flat strides of a gallop. 26-34 one long level leap, jaws open, the chain behind. H36 bites at chest height. 36-46 drags the head down and 40 degrees sideways, forepaws on him. 46-54 tears loose, rags of snow, the torn chain whips. 54-78 trots home.
-
 ### Garden
 - **sylvagrand** (Twin of verdantis: something comes out of the ground while the dragon looks on.) Shooter, ace, H42, end 92. 0-16 rears, the rose wings up and back. 16-34 petals come loose and spiral round it. 30-34 one great beat forward and up. 34-42 forty large petals and eight thorns fly as a spiral tunnel 1.4 m wide. H42 neck and jaws are thrown forward and the whirl goes round him twice and tears. 54-70 the petals fall slowly. 70-92 settles. Nothing out of the ground.
 
@@ -261,10 +256,6 @@ Helps: Dino deck, Tech deck, quickstep, skaldvegg, vargrim, heliantheon, amphora
 ### Egypt
 - **khepsol** The sun rolls and grinds on the enemy, then he pushes it on .4 m.
 - **akridos** The sun swings on the side near to us and overhead in a bigger arc; today the pillar hides the strike.
-
-### Norse
-- **skvaldur** Cone 2.5 times as large with a trail; the whole body hops and the tail whips; ice only as splinters.
-- **hrafnor** Dives beak first with half folded wings; no hoop, no crown of ice, black feathers instead.
 
 ### Puppet
 - **gantodile** The jaws open so that it is seen; bites and rolls over once with him.

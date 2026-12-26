@@ -257,7 +257,7 @@ else:
                36: ps(body=(34, 0, 0), at=(0, -2.34, .24), chest=(8, 0, 0), neck=(10, 0, 0), head=(-8, 0, 0), jaw=2, tail=-22, w=wings(.80, 44, 24)), 40: ps(body=(4, 0, 0), at=(0, -2.42, .30), chest=(-2, 0, 0), neck=(2, 0, 6), head=(-4, 0, 8), jaw=20, tail=-24, w=wings(1, 70, -4)),
                44: ps(body=(-12, 0, 0), at=(0, -2.24, .52), neck=(6, 0, 6), head=(0, 0, 8), jaw=22, tail=14, w=wings(1, -26, -8)), 49: ps(body=(-12, 0, 0), at=(0, -1.72, .74), neck=(8, 0, 0), tail=16, w=wings(1, 58, 0)), 54: ps(body=(-10, 0, 0), at=(0, -1.12, .78), neck=(6, 0, 0), tail=14, w=wings(1, -18, 0)),
                60: ps(body=(-6, 0, 0), at=(0, -.40, .36), neck=(6, 0, 0), tail=12, w=wings(1, 54, 0)), 66: ps(body=(4, 0, 0), at=(0, 0, -.11), neck=(4, 0, 0), tail=4, w=wings(.7, 44, 8)), ATT: STILL}, lids((0, 1), (18, 1), (24, .7), (HIT, .3), (40, 1), (ATT, 1)))
-    spray(m, K, HIT, m.track(ATT, K, ST)(HIT, 'head', (0, -1.0, 1.5)), (0, -.45, .8), .95, 1.9, 2.0)
+    spray(m, K, HIT, m.track(ATT, K, ST)(HIT, 'head', (0, -1.0, 1.5)), (0, -.45, .8), .95, 1.9, 1.35)
     m.move('attack', ATT, K, ST, hit=HIT, step=1)
 
     DEF, GA, GB = 62, 13, 44                                             # he closes both wings before himself like a cloak

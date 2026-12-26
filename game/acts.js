@@ -22,9 +22,10 @@ const LEAVES = {
   kohakura: 1.12,
   pavorion: 1.28,
   papyrath: 1.23,
-  skvaldur: 0.87,
+  skvaldur: 0.77,
   umbrelace: 1,
   cinderin: 1.23,
+  drakhavn: 1.13,
 };
 export const leaves = (card) => LEAVES[card.slug] ?? 0;
 // How soon the blow falls after the tap, in seconds: the small ones strike quickly, the great ones take their time. A line that is drawn round somebody has to be followed with the eye.

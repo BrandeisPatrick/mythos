@@ -354,14 +354,14 @@ else:
     MF = m.track(ATT, K, ST)
     for i in range(3):                                                   # three folds of one curtain: gathered in the hull, then rolled out one close behind the other
         go_, foot = 34 + i, A(0, -4.7, 0)
-        hull = lambda f: np.asarray(MF(f, 'body', (0, .20 + .35 * i, 1.55))) - foot
+        hull = lambda f: np.asarray(MF(f, 'body', (0, -.10 + .45 * i, 2.05))) - foot
         ks = [(f, (.40 + .16 * g, .40 + .20 * g, .10 + .85 * g), tuple(hull(f)), (0, 0, 90 + 24 * (i - 1) + 3 * (f - 14))) for f, g in ((14 + 2 * i, .0), (20 + i, .35), (27, .8), (32, 1.), (go_, 1.05))]
-        a0, a1 = hull(go_), A(0, -1.45 + .55 * i, .02)
+        a0, a1 = hull(go_), A(0, -.55 + .60 * i, .02)
         for f in range(go_ + 1, HIT + i + 1):
             k = (f - go_) / (HIT + i - go_); e = k ** .85
             ks.append((f, (.58 + .60 * min(1, 1.8 * k), .6 + .5 * k, .92 + .18 * sin(pi * k)), tuple(a0 + (a1 - a0) * A(e, e, 1 - (1 - k) ** 2)), (12 * sin(pi * k), 0, (90 + 24 * (i - 1) + 63) * max(0, 1 - 2.2 * k))))
         h = HIT + i
-        ks += [(h + 3, (1.2, 1.1, 1.0), tuple(a1 + A(0, -.18, 0)), (16, 0, 0)), (h + 7, (1.26, 1.1, .80), tuple(a1 + A(0, -.42, .05)), (44, 0, 0)), (h + 12, (1.26, 1.0, .34), tuple(a1 + A(0, -.75, .06)), (70, 0, 0)), (h + 16, (1.30, 1.0, .04), tuple(a1 + A(0, -.95, .05)), (80, 0, 0))]
+        ks += [(h + 3, (1.2, 1.1, 1.0), tuple(a1 + A(0, -.35, 0)), (16, 0, 0)), (h + 7, (1.26, 1.1, .80), tuple(a1 + A(0, -.80, .05)), (44, 0, 0)), (h + 12, (1.26, 1.0, .34), tuple(a1 + A(0, -1.20, .06)), (70, 0, 0)), (h + 16, (1.30, 1.0, .04), tuple(a1 + A(0, -1.45, .05)), (80, 0, 0))]
         show(m, K, f'fx_light{i}', *ks)
     m.move('attack', ATT, K, ST, hit=HIT, step=1)
 
