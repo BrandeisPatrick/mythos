@@ -2,6 +2,7 @@
 # Every test before a release, two at a time, 5 to 10 minutes: tools/chain.sh
 # Results in build/chain/*.log; the last line says GREEN or RED, only then tools/release.sh may follow.
 cd "$(dirname "$0")/.."; L=build/chain; mkdir -p $L build/sheets build/look; rm -f $L/*.log
+node() { command timeout -k 10 900 node "$@"; local c=$?; [ $c -lt 124 ] || echo "FAILED out of time: $1"; return $c; } # a robot that hangs is a fault, not an hour of waiting
 a() { node tools/touch.mjs w=844 h=390 > $L/touch_wide.log 2>&1; node tools/pair.mjs > $L/pair.log 2>&1; node tools/play.mjs duel w=1280 h=720 seed=7 decks=1 > $L/play_wide.log 2>&1; node tools/leave.mjs "[[1280,720,1],[390,844,2]]" > $L/leave.log 2>&1; node tools/hand.mjs size=852x393 notch=1 > $L/hand.log 2>&1; node tools/hand.mjs size=667x375 > $L/hand_small.log 2>&1; node tools/pages.mjs > $L/pages_wide.log 2>&1; }
 b() { node tools/touch.mjs w=390 h=844 > $L/touch_tall.log 2>&1; node tools/net.mjs > $L/net.log 2>&1; node tools/play.mjs duel w=390 h=844 seed=9 > $L/play_tall.log 2>&1; node tools/resume.mjs 1280 720 1 > $L/resume.log 2>&1; node tools/row.mjs size=844x390 out=build/chain/row > $L/row.log 2>&1; node tools/pages.mjs w=390 h=844 > $L/pages_tall.log 2>&1; }
 npm test > $L/rules.log 2>&1; a & b & wait; bad=0

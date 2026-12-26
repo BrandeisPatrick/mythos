@@ -1388,7 +1388,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     floor: (x, z) => project(V(x, 0, z)), // a place on the table, on the screen
     head(p, z) { const s = field[p][z]; return s?.m ? project(V(s.at.x, s.m.tall, s.at.z)) : null; },
     get mode() { return mode; }, get waiting() { return waiting; }, get camera() { return camera; }, get field() { return field; }, get aim() { return want; }, set onframe(f) { tick = f; }, set under(f) { under = f; }, stands: (slug) => !!files.get(slug)?.done,
-    run() { if (on) return; on = true; panes.on(true); awake(); if (!memo.dry) alive(true); requestAnimationFrame((t) => { last = t; loop(t); }); }, stop() { on = false; panes.on(false); renderer.shadowMap.autoUpdate = true; alive(false); },
+    run() { if (on) return; on = true; panes.on(true); awake(); if (!memo.dry) alive(true); requestAnimationFrame((t) => { last = t; loop(t); }); }, stop() { on = false; work(true); /* no picture follows that would do what still waits */ panes.on(false); renderer.shadowMap.autoUpdate = true; alive(false); },
     draw() { panes.look(W, H, 1); if (!lost) beyond.paint(); },
     async go(s, dt = 1 / 30) { for (let t = 0; t < s; t += dt) { step(dt); await null; await new Promise((ok) => setTimeout(ok)); } }, // for automated checks
     set speed(x) { speed = x; },
