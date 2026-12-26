@@ -16,6 +16,10 @@ const TURN = 2 * Math.PI, SCENES = {
   torteron: { time: 0.8, come: 1.0, pay(m, { from, at, t, i, a0 }) {
     const k = Math.min(1, Math.max(0, (t - i * 0.22) / 0.66)); m.root.position.lerpVectors(from, at, mild(k)); m.root.position.y = 2.6 * Math.sin(Math.PI * k) + 0.75 * i * k; m.root.rotation.y = a0 + k * Math.PI; m.grow = 1 - 0.3 * k;
   }, done: (h, at) => { h.sparks(at.clone().setY(1), 1.2, '#ff9dbf', 16, 0.6); h.ring(at, '#c2457a', 2.4); } },
+  // The machine turns to its pole, shivers once as the last part clicks on, and unfolds.
+  polarion: { time: 0.7, come: 0.95, pay(m, { from, at, t, e, a0 }) {
+    m.root.position.lerpVectors(from, at, e); m.root.position.y = 0.5 * Math.sin(Math.PI * Math.min(1, t * 1.3)); const k = Math.max(0, (t - 0.72) / 0.28); m.root.rotation.y = a0 + TURN * mild(Math.min(1, t / 0.72)) + 0.09 * Math.sin(k * 26) * (1 - k); m.grow = 1 - 0.12 * k;
+  }, done: (h, at) => { h.sparks(at.clone().setY(1), 1, '#9fe8ff', 18, 0.7); h.ring(at, '#2f8fa8', 2.4); } },
 };
 export function createStory(h) {
   const coming = new Map(), key = (p, z) => `${p} ${z}`; // who is awaited on which zone, and how he comes: show(m, s) -> a promise

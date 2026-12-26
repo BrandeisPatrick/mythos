@@ -97,7 +97,7 @@ function stands(p, z) {
 const driven = (p, m, z) => (!m || m.hidden || !d.is(p, 'Racer') ? 0 : ahead.find((x) => x.e === 'gear' && x.p === p && x.z === z)?.was ?? d.gear(m));
 // What has grown together in one body: the level of a Pixel monster, the parts of a machine, the tiers of a cake, the sharks in a belly. It is seen at the monster itself (tokens.js, and the parts that hang on a machine); here in words, for whoever listens.
 const levelOf = (p, m, z) => ahead.find((x) => x.e === 'lives' && x.p === p && x.z === z)?.was ?? m.lv ?? 1;
-const grownTo = (p, m, z) => { const n = m.parts?.length ?? 0; return m.hidden ? '' : d.is(p, 'Arcade') ? `level ${levelOf(p, m, z)} of ${STYLES.Arcade.most}` : n && names[p] === 'Tech' ? `${Math.min(n + 1, STYLES.Tech.n)} parts` : n && names[p] === 'Candy' ? `${n} ${n > 1 ? 'tiers' : 'tier'}` : n && names[p] === 'Fish' ? `${n} swallowed` : ''; };
+const grownTo = (p, m, z) => { const n = m.parts?.length ?? 0; return m.hidden ? '' : d.is(p, 'Arcade') ? `level ${levelOf(p, m, z)} of ${STYLES.Arcade.most}` : n && names[p] === 'Tech' ? `${Math.min(n + 1, STYLES.Tech.n)} machines in one` : n && names[p] === 'Candy' ? `${n} ${n > 1 ? 'tiers' : 'tier'}` : n && names[p] === 'Fish' ? `${n} swallowed` : ''; };
 const gain = (p, m, z) => (m.hidden ? undefined : d.is(p, 'Arcade') ? ['Pixel', levelOf(p, m, z) - 1] : names[p] === 'Candy' ? ['Candy', m.parts?.length ?? 0] : names[p] === 'Fish' ? ['Fish', m.parts?.length ?? 0] : d.is(p, 'Racer') ? ['Racer', driven(p, m, z)] : undefined);
 // Whoever the insects have wrapped stands in its zone and blocks it.
 const wrapped = (p, z) => { const slug = d.side[p].tomb?.[z]; return slug && !ahead.some((x) => x.p === p && x.z === z && ['wrap', 'destroy'].includes(x.e)) ? { id: `tomb ${p} ${z} ${slug}`, slug, pos: 'def', hidden: false, mummy: true } : null; };
@@ -210,13 +210,13 @@ const sum = (slug) => (LOOPS[slug] && d.cards[slug].deck === 'Topology' ? LOOPS[
 function parts(x, p, first) { // first: the card that calls is shown as well
   const e = el('span', 'parts'), put = (c, on) => { const i = round_(d.cards[c], on ? 'on' : ''); i.title = short(d.cards[c]); if (sum(c)) i.append(el('b', '', sum(c))); e.append(i); };
   if (first && !free_(p)) { const i = el('i', p === ME && !tool() ? 'tool' : 'tool on'), q = new Image(); q.alt = ''; q.src = artOf('make', names[p]); i.title = spellName('make', p); i.append(q); e.append(i); }
-  if (x.why && !x.missing.length) return el('span', 'why', WHY[x.why]); for (const y of x.of) put(what(y), true); for (const slug of x.missing) put(slug, p !== ME);
+  if (x.why && !x.missing.length) return el('span', 'why', WHY[x.why]); for (const y of x.of) { put(what(y), true); if (y.z !== undefined && STYLES[names[p]].ace) for (const c of d.side[p].field[y.z]?.parts ?? []) put(c.slug, true); } for (const slug of x.missing) put(slug, p !== ME);
   if (p === ME && d.fee(x.card)) { const n = el('b', 'fee', `−${pt(d.fee(x.card))}`); n.style.setProperty('--m', 'var(--i-heart)'); e.append(n); } if (p === ME && d.asks(x.card)) { const n = el('b', 'fee', '−1'); n.style.setProperty('--m', 'var(--i-hand)'); e.append(n); } return e;
 }
 let near_ = null; // the one under the finger: what it would take lights up before it is called
 function lights() { // on the table a white circle under each, in the hand they stand up; an ace that needs no card shows who pays as soon as the price is there, in the colour of its idea
   const o = calling(), rest = !o && !pick && hail_(), rim = free_() ? CALLING[STYLES[names[ME]].call].rim : '', l = rest ? rest.of : !o || o.p !== ME ? [] : near_ ? near_.of : fanned.filter((x) => x.ok || x.card.id === o.to).flatMap((x) => x.of);
-  for (const b of $('f0').children) if (b.dataset.z) b.dataset.pay = rim, b.classList.toggle('use', l.some((x) => x.z === +b.dataset.z)); for (const [id, b] of held) b.classList.toggle('kin', l.some((x) => x.id === id));
+  for (const b of $('f0').children) if (b.dataset.z) b.dataset.pay = rim, b.classList.toggle('use', l.some((x) => x.z === +b.dataset.z)); for (const [id, b] of held) b.style.setProperty('--pay', rim || '#fff'), b.classList.toggle('kin', l.some((x) => x.id === id));
 }
 let fanned = [];
 function fan() {
@@ -292,7 +292,7 @@ function tell() {
       else if (pick.mode === 'tribute') { hint = `Choose ${cost - pick.give.length} of your monsters to give up.`; acts.push(flames(cost, pick.give.length)); back(); }
       else if (mine() && d.canSummon(c)) { const n = cost && ['flame', cost]; if (d.openly(c)) add('Summon', 'rise', () => summon(c, false), true, n); add('Set', 'veil', () => summon(c, true), !acts.length, n); }
       else if (mine() && !d.me.summoned && cost) { hint = `Needs ${cost} of your monsters as tribute.`; const e = flames(cost, d.me.field.filter(Boolean).length); e.classList.add('short'); acts.push(e); }
-      if (!pick.mode && mine() && d.canDock(c)) add(names[ME] === 'Candy' ? 'Stack' : 'Dock', 'fuse', () => { const l = d.docks(); if (l.length === 1) return act({ a: 'dock', id: c.id, z: l[0] }); pick.mode = 'dock'; draw(); }, !acts.length);
+      if (!pick.mode && mine() && d.canDock(c)) add(names[ME] === 'Candy' ? 'Stack' : 'Snap', CALLING.stack.sign, () => { const l = d.docks(); if (l.length === 1) return act({ a: 'dock', id: c.id, z: l[0] }); pick.mode = 'dock'; draw(); }, !acts.length);
     }
   } else if (pick?.z !== undefined) {
     const z = pick.z, m = d.side[ME].field[z];

@@ -47,7 +47,7 @@ export function createLog(ctx) {
       else if (e.e === 'soar') last.push({ k: 'fly', p: e.p, c: { slug: e.slug } });
       else if (e.e === 'alight') last.push({ k: 'back', p: e.p, c: { slug: e.slug } });
       else if (e.e === 'bell' || e.e === 'guns') last.push({ k: e.e, p: e.p });
-      else if (e.e === 'dock' || e.e === 'shed') last.push({ k: 'atk', p: e.p, n: e.by });
+      else if (e.e === 'dock' || e.e === 'shed') last.push(e.by ? { k: 'atk', p: e.p, n: e.by } : { k: e.e === 'dock' ? 'on' : 'off', p: e.p, c: { slug: e.slug } });
       else if (e.e === 'count' && !e.out) last.push({ k: 'count', p: e.p, n: e.now, of: STYLES[ctx.names[e.p]].n });
       else if (e.e === 'coin') last.push({ k: 'coin', p: e.p, say: e.heads ? 'Heads' : 'Tails' });
       else if (e.e === 'tire') last.push({ k: 'atk', p: e.p, no: true });
@@ -66,7 +66,7 @@ export function createLog(ctx) {
   const signed = (n) => `${n < 0 ? '−' : '+'}${pt(Math.abs(n))}`;
   function result(o) { // the same in words
     const w = who(o.p);
-    return { flame: `${name(o.p, o.c)} given up`, life: `${w} ${signed(o.n)} life`, skull: `${name(o.p, o.c)} destroyed`, swap: `${name(o.p, o.c)} goes back`, atk: o.no ? `${w} cannot attack` : `${w} ATK ${signed(o.n)}`, count: `${w} ${o.n} of ${o.of}`, level: `${w} up to level ${o.n}`, less: `${w} down to level ${o.n}`, wrap: `${name(o.p, o.c)} is wrapped`, mark: `${name(o.p, o.c)} is marked`, fly: `${name(o.p, o.c)} takes off`, back: `${name(o.p, o.c)} lands again`, bell: 'The bell strikes', guns: 'The guns fire', coin: o.say, trap: `${w} loses ${o.one ? 'a card behind the monsters' : 'the back row'}`, stop: `${name(o.p, o.c)} is stopped`, veil: `${name(o.p, o.c)} turns face-down`, down: `${name(o.p, o.c)} turns to defence`, up: `${name(o.p, o.c)} turns to attack`, token: `${name(o.p, o.c)} rises`, feud: `${name(o.p, o.by)} strikes ${o.c ? name(o.p, o.c) : w}`, gave: `${w} puts ${name(o.p, o.c)} away`, grave: `${w} buries the top card`, hand: `drew ${name(o.p, o.c)}`, drop: `${w} loses ${name(o.p, o.c)} from the hand` }[o.k];
+    return { flame: `${name(o.p, o.c)} given up`, life: `${w} ${signed(o.n)} life`, skull: `${name(o.p, o.c)} destroyed`, swap: `${name(o.p, o.c)} goes back`, atk: o.no ? `${w} cannot attack` : `${w} ATK ${signed(o.n)}`, count: `${w} ${o.n} of ${o.of}`, level: `${w} up to level ${o.n}`, less: `${w} down to level ${o.n}`, wrap: `${name(o.p, o.c)} is wrapped`, mark: `${name(o.p, o.c)} is marked`, fly: `${name(o.p, o.c)} takes off`, back: `${name(o.p, o.c)} lands again`, on: `${name(o.p, o.c)} snaps on`, off: `${name(o.p, o.c)} is spent`, bell: 'The bell strikes', guns: 'The guns fire', coin: o.say, trap: `${w} loses ${o.one ? 'a card behind the monsters' : 'the back row'}`, stop: `${name(o.p, o.c)} is stopped`, veil: `${name(o.p, o.c)} turns face-down`, down: `${name(o.p, o.c)} turns to defence`, up: `${name(o.p, o.c)} turns to attack`, token: `${name(o.p, o.c)} rises`, feud: `${name(o.p, o.by)} strikes ${o.c ? name(o.p, o.c) : w}`, gave: `${w} puts ${name(o.p, o.c)} away`, grave: `${w} buries the top card`, hand: `drew ${name(o.p, o.c)}`, drop: `${w} loses ${name(o.p, o.c)} from the hand` }[o.k];
   }
   function sentence(r) {
     const w = who(r.p), a = r.a ? name(r.p, r.a) : 'a hidden card', b = r.b ? name(1 - r.p, r.b) : '';
@@ -83,7 +83,7 @@ export function createLog(ctx) {
   const icon = (n, cls = '') => { const e = el('i', `ic ${cls}`); e.style.setProperty('--m', `var(--i-${n})`); return e; };
   function chip(o) {
     const good = o.k === 'life' || o.k === 'atk' ? o.n > 0 : false, e = el('span', `chip${o.k === 'life' && o.n < 0 ? ' bad' : good ? ' good' : ''}`); e.style.setProperty('--f', DECK[ctx.names[o.p]][0]);
-    const said = { flame: o.fuse ? 'Used' : 'Tribute', skull: 'Destroyed', swap: 'Returned', hand: 'Drew', drop: 'Discarded', gave: 'Put away', stop: 'Stopped', veil: 'Face-down', down: 'To defence', up: 'To attack', token: 'Rises', feud: 'Turned on', grave: 'Top card to graveyard', trap: o.one ? 'Back card destroyed' : 'Back row cleared', count: STYLES[ctx.names[o.p]].way, level: 'Level up', less: 'Level down', wrap: 'Wrapped', mark: 'Marked', fly: 'Takes off', back: 'Lands', bell: 'The bell strikes', guns: 'The guns fire', coin: 'Coin' }[o.k] ?? (o.no ? 'No attack' : '');
+    const said = { flame: o.fuse ? 'Used' : 'Tribute', skull: 'Destroyed', swap: 'Returned', hand: 'Drew', drop: 'Discarded', gave: 'Put away', stop: 'Stopped', veil: 'Face-down', down: 'To defence', up: 'To attack', token: 'Rises', feud: 'Turned on', grave: 'Top card to graveyard', trap: o.one ? 'Back card destroyed' : 'Back row cleared', count: STYLES[ctx.names[o.p]].way, level: 'Level up', less: 'Level down', wrap: 'Wrapped', mark: 'Marked', fly: 'Takes off', back: 'Lands', on: 'Snaps on', off: 'Spent', bell: 'The bell strikes', guns: 'The guns fire', coin: 'Coin' }[o.k] ?? (o.no ? 'No attack' : '');
     e.append(said ? el('em', '', said) : icon(o.k === 'life' ? 'heart' : 'atk'));
     const t = o.k === 'life' || (o.k === 'atk' && !o.no) ? signed(o.n) : o.k === 'count' ? `${o.n}/${o.of}` : ['level', 'less'].includes(o.k) ? o.n : o.c ? (o.c.slug ? short(ctx.d.cards[o.c.slug]) : name(o.p, o.c)) : o.say ?? (o.k === 'feud' ? who(o.p) : ''); if (t !== '') e.append(el('span', '', t)); return e;
   }

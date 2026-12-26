@@ -725,8 +725,8 @@ export function createWorld(canvas) {
   }
   // They go with the body also when it leaps: held at its heart, not at its zone. Called for every picture.
   const UP_ = V(0, 1, 0), HEART = V(); function carry(m, dt) {
-    if (!m.hung?.length) return; m.root.updateMatrixWorld(); const heart = m.root.worldToLocal(HEART.copy(m.heart())); m.heart0 ??= heart.clone();
-    for (const h of m.hung) if (h.m) { h.m.mixer.update(dt); h.m.root.position.copy(h.at).add(heart).sub(m.heart0); h.m.root.rotation.y = h.turn - m.face + 0.5; for (const k of ['uFade', 'uDim', 'uFlash', 'uInk']) h.m.u[k].value = m.u[k].value; if (m.u.uGone.value > 0) h.m.u.uGone.value = Math.max(h.m.u.uGone.value, m.u.uGone.value); }
+    if (!m.hung?.length) return; m.root.updateMatrixWorld(); const heart = m.root.worldToLocal(HEART.copy(m.heart())); if (!m.heart0 && [m.clips.idle, m.clips.stance].includes(m.now) && m.now.getEffectiveWeight() > 0.98) m.heart0 = heart.clone(); // where its heart is at rest: an ace comes with its parts, and while it unfolds nothing is measured
+    for (const h of m.hung) if (h.m) { h.m.mixer.update(dt); h.m.root.position.copy(h.at).add(heart).sub(m.heart0 ?? heart); h.m.root.rotation.y = h.turn - m.face + 0.5; for (const k of ['uFade', 'uDim', 'uFlash', 'uInk']) h.m.u[k].value = m.u[k].value; if (m.u.uGone.value > 0) h.m.u.uGone.value = Math.max(h.m.u.uGone.value, m.u.uGone.value); }
   }
   // Birds that take off: they climb in a turn out of the picture, and only a shadow circles over their zone until they swoop down again. up: by the number of the card.
   const up = new Map(), wing = new THREE.PlaneGeometry(2.7, 2.7).rotateX(-Math.PI / 2);

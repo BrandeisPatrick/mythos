@@ -2,10 +2,12 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import { all, soon, sent, whole as kept } from './cast.js';
 import { Duel, CALL, RULES, STYLES, buildDeck, isAce, outdated, think, reply } from './rules.js'; import { CALLING, facts } from '../viewer/print.js'; import { cleanAction, replay } from './net.js'; import { effectText } from './effects.js';
 
+// fuel: so many of them, if somebody on the table has gathered parts already. mon: how they stand there.
 // on: who stands on the table and pays, zone by zone; hand: who pays from the hand; more: another one who could pay as well; keep: they become its fuel; side: what else must be there.
 const PAY = {
   Fish: { on: ['serrath', 'malleor'], more: 'rhincora', keep: true },
   Candy: { on: ['cupalier', 'macarella'], more: 'slicerath', keep: true },
+  Tech: { on: ['coilopter'], mon: { parts: [{ slug: 'lodegar', id: 890 }] }, hand: ['medusync'], keep: true, fuel: 3 },
 };
 const DECKS = Object.keys(STYLES).filter((n) => STYLES[n].ace && n !== 'Pixel' ), name = (n) => (n === 'Arcade' ? 'Pixel' : n), deck = (n) => buildDeck(soon.filter((c) => c.deck === name(n)), n);
 let ids = 900; const spell = (kind) => ({ type: 'spell', kind, id: ++ids }), hand = (slug) => ({ type: 'monster', slug, id: ++ids }), mon = (slug, o = {}) => ({ id: ++ids, slug, pos: 'atk', hidden: false, attacked: false, turned: false, plus: 0, guard: 0, ...o });
@@ -33,7 +35,7 @@ for (const way of DECKS) {
   test(`${way}: the price is there, it is paid, and the ace stands where the first one stood`, () => {
     const d = set(way), [x] = d.calls(), was = d.me.field.map((m) => m?.id), first = x.of.find((y) => y.z !== undefined)?.z; assert.ok(x.ok); assert.equal(x.of.length, all_.length); assert.equal(d.me.summoned, false);
     const ev = go(d), z = stands(d); assert.ok(z >= 0); if (first !== undefined && !q.stay) assert.equal(z, first); const m = d.me.field[z]; assert.deepEqual([m.pos, m.hidden], ['atk', false]); assert.ok(ev.find((e) => e.e === 'summon' && e.slug === STYLES[way].ace).fuse); assert.equal(d.me.summoned, false, 'it is not the summon of the turn'); assert.equal(d.me.extra.length, 1);
-    if (!q.stay) assert.ok(was.every((id) => !id || !d.me.field.some((y) => y?.id === id)), 'who paid is gone'); assert.equal(m.parts?.length ?? 0, q.keep ? all_.length : 0); if (q.keep) assert.ok(!d.me.grave.some((c) => c.slug), 'fuel lies in no graveyard'); assert.ok(d.canAttack(z), 'called before the battle it attacks at once'); assert.equal(d.calls()[0].why, 'one', 'never two of them');
+    if (!q.stay) assert.ok(was.every((id) => !id || !d.me.field.some((y) => y?.id === id)), 'who paid is gone'); assert.equal(m.parts?.length ?? 0, q.keep ? q.fuel ?? all_.length : 0); if (q.keep) assert.ok(!d.me.grave.some((c) => c.slug), 'fuel lies in no graveyard'); assert.ok(d.canAttack(z), 'called before the battle it attacks at once'); assert.equal(d.calls()[0].why, 'one', 'never two of them');
   });
   test(`${way}: not in the first turn, and not while its owner may only set`, () => { const d = set(way); d.turn = 2; assert.equal(d.calls()[0].why, 'turn'); refused(d, () => go(d)); d.turn = 3; d.me.barred = true; assert.equal(d.calls()[0].why, 'barred'); refused(d, () => go(d)); });
   test(`${way}: called after the first attack it waits for the next turn`, () => { const d = set(way); d.phase = 'battle'; go(d); const z = stands(d); assert.equal(d.canAttack(z), !!q.quick); d.finish(); d.minds = [reply, reply]; d.foe.field = d.foe.field.map(() => null); if (d.ask) d.ask = null; });
@@ -68,4 +70,10 @@ test('Candy: each tier makes the ace stronger, one a turn from the hand and five
   const d = set('Candy'), { n } = STYLES.Candy, l = [1, 2, 3, 4].map(() => hand('krullor')); d.me.hand = [...l]; assert.deepEqual(d.docks(), [], 'only the ace has tiers'); go(d); const z = stands(d), m = d.me.field[z], next = () => { d.finish(); d.finish(); }; assert.deepEqual([d.atk(0, m), d.def(0, m)], [2500, 2500]);
   d.do({ a: 'dock', id: l[0].id, z }); assert.equal(d.atk(0, m), 2500 + n); refused(d, () => d.do({ a: 'dock', id: l[1].id, z })); for (const c of [l[1], l[2]]) { next(); d.do({ a: 'dock', id: c.id, z }); } assert.equal(m.parts.length, 5); next(); assert.equal(d.canDock(l[3]), false, 'five at most');
   d.finish(); d.minds = [() => null, () => null]; d.me.field[0] = mon('clubossus', { plus: 5000 }); d.me.field[1] = mon('clubossus', { plus: 5000 }); d.foe.life = 99999; d.attack(0, z); assert.equal(m.parts.length, 4); assert.equal(d.atk(1, m), 1900 + 4 * n); assert.equal(d.foe.grave.at(-1).id, l[2].id); m.parts = []; d.attack(1, z); assert.equal(d.foe.field[z], null, 'without tiers it falls');
+});
+test('Tech: once a turn a machine snaps on, without more ATK; the third makes the dragon, and he throws them off again', () => {
+  const d = set('Tech'), z = 0, l = ['solenake', 'medusync', 'lodegar'].map(hand); d.me.field = [mon('coilopter'), null, null, null, null]; d.me.hand = [...l]; assert.equal(d.calls()[0].missing.length, 2); d.do({ a: 'dock', id: l[0].id, z }); assert.equal(d.atk(0, d.me.field[z]), 1700); assert.equal(d.calls()[0].missing.length, 1, 'one a turn'); refused(d, () => d.do({ a: 'dock', id: l[1].id, z }));
+  const c = spell('sign'), dead = hand('fluxara'); d.me.hand.push(c); d.me.grave = [dead]; const e = d.do({ a: 'play', id: c.id, z }); assert.ok(e.some((x) => x.fuse)); assert.equal(d.me.field[z].slug, 'polarion', 'the salvaged one is the third'); assert.ok(d.me.field[z].parts.some((x) => x.id === dead.id)); assert.ok(d.canAttack(z));
+  d.foe.field[1] = mon('clubossus'); d.do({ a: 'power', z, at: 1 }); assert.equal(d.foe.field[1], null); assert.equal(d.me.field[z].parts.length, 2); assert.ok(d.canAttack(z)); d.me.field[1] = mon('coilopter', { parts: [{ slug: 'lodegar', id: 891 }] }); d.me.pulled = false; assert.deepEqual(d.docks(), [], 'no third one while the dragon stands');
+  const f = set('Tech'); f.destroy(0, 0, 'battle'); assert.equal(f.me.grave.filter((x) => x.slug).length, 2, 'if it falls, all of it is lost'); const g = set('Tech'); g.do({ a: 'dock', id: g.me.hand[0].id, z: 0 }); assert.equal(stands(g), 0, 'the third one from the hand calls it as well');
 });

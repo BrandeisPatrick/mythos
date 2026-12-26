@@ -103,7 +103,7 @@ h2{font:700 var(--title)/1 var(--big);margin:0;text-wrap:balance}
 #hand .no .card{translate:0 calc(var(--t,0)*var(--t,0)*var(--w)*.008 + 7px)}#hand .no .card::before{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;background:#10142e3d}/* cannot be played just now: lower, in the shade, still a printed card */
 #hand .give .card{--ring:0 0 0 3px #fff}#hand .give[aria-pressed=true] .card{--ring:0 0 0 5px var(--f)}/* one of these is given or put away */
 #hand .held{opacity:.25}
-#hand .kin .card{--ring:0 0 0 2.5px #fff;translate:0 -10px}#hand .kin .card::before{display:none}/* it goes into the one that is called */
+#hand .kin .card{--ring:0 0 0 3px var(--pay,#fff);translate:0 -10px}#hand:not(.open) .kin .card{translate:0 -14px}#hand .kin .card::before{display:none}/* it goes into the one that is called */
 .flames{display:flex;align-items:center;height:var(--touch);padding:0 20px;border-radius:99px;background:#fff;box-shadow:var(--lift);color:var(--ink);font-weight:700;font-size:16px;line-height:1;white-space:nowrap;font-variant-numeric:lining-nums}
 
 /* ------------------------------------------------------------ the chosen card; what it does stands on it in signs, the sentence beside it */
