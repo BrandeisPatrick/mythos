@@ -447,6 +447,30 @@ class Player(Folk):
         f = [(0, i + 1, (i + 1) % 32 + 1) for i in range(32)]
         s.add(Geo(np.array(v, float) + A(*at), f, np.array(c, float), mat='fx', sharp=180), name, fx=True)
 
+    def swoosh(s, name, span=105, w=.30, up=True, cols=(WARM_L, '#ffb050', '#d8480e')):
+        """The way of a hand as a sickle of light, radius 1 about the shoulder; its front end sits on the hand (see swings). up: the hand rises, else it falls."""
+        s.bone(name, (0, 0, 0), (0, 0, .3), 'root'); v, c, f, n = [], [], [], 26
+        for i in range(n + 1):
+            u = i / n; q = math.radians(span * u) * (-1 if up else 1); w_ = w * (1 - u) ** .8 * min(1, .35 + u * 5)
+            for k, al, col in ((-.25, 0., cols[1]), (.30, 1., cols[0]), (.70, .95, cols[1]), (1., 0., cols[2])):
+                r = 1 - w_ * .45 + w_ * k; v.append((0, -r * cos(q), r * sin(q))); c.append((*rgb(col)[:3], al * (1 - u) ** .7))
+        for i in range(n):
+            for j in range(3):
+                f.append((i * 4 + j, i * 4 + j + 1, i * 4 + j + 5, i * 4 + j + 4))
+        N = len(v); f += [tuple(N + k for k in q[::-1]) for q in f]; v += [(.004, y, z) for _, y, z in v]; c += c      # light shows from its front only, so it gets two
+        s.add(Geo(np.array(v, float), f, np.array(c, float), mat='fx', sharp=180), name, fx=True)
+
+    def swings(s, name, q, sizes, pt=None, out=1.06):
+        """live(): the sickle turns about the shoulder and follows the hand. sizes: [(frame, 0..1), ...], hidden before and after."""
+        n = 'L' if q > 0 else 'R'; fr, va = zip(*sizes); pt = s.grip[q][0] if pt is None else pt
+
+        def live(a, f):
+            if not fr[0] < f < fr[-1]:
+                return a.put(name, (0, 0, 0), None, HIDDEN)
+            S_, H_ = a.at('upper.' + n, a.h['upper.' + n]), a.at('hand.' + n, pt); d = H_ - S_; k = float(np.interp(f, fr, va)); r = math.hypot(d.y, d.z) * out
+            a.put(name, (H_.x, S_.y, S_.z), quat((-math.degrees(math.atan2(d.z, -d.y)), 0, 0)), (max(r * k, .001),) * 3)
+        return live
+
     def walk_on(s, ready, L=78, y0=2.75, steps=4, keys=None, live=None, swing=1., own=None, hands=None):
         """summon: out of the light of the tunnel with a player's walk, into the stance. own: {frame: pose} after the last step; hands(phase) may give other arms."""
         n, T0 = steps, 11

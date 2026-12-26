@@ -1461,6 +1461,19 @@ def dust(m, name, R=.5, n=6, col='#c9a274', at=(0, 0, 0), high=.22, al=.5, w=.30
         m.add(ribbon(P, R * w, (0, 0, 1), col, '#ecd6ac', al, (.35, 1), 3), name)
 
 
+def torn(m, name, R=.7, n=5, col='#c9a274', at=(0, 0, 0), high=.55, al=.62, ahead=0., seed=0):
+    """Dust that a heavy foot or a blow throws up: a few long torn ribbons of unequal length that shoot outwards and curl over. ahead: how much more of it flies forward (-y)."""
+    if name not in m.bones:
+        m.bone(name, at, V(*at) + V(0, 0, .3), 'root')
+    rs = np.random.RandomState(seed + n)
+    for j in range(n):
+        a = 2 * math.pi * (j + rs.uniform(-.25, .25)) / n; d = unit(V(math.cos(a), math.sin(a) - ahead, 0)); L = R * rs.uniform(.7, 1.35); h = R * high * rs.uniform(.5, 1.3); s = V(-d[1], d[0], 0) * rs.uniform(-.25, .25)
+        u = np.linspace(0, 1, 6)[:, None]
+        P = V(*at) + d * (.18 * R + L * u) + s * L * u ** 2 + V(0, 0, 1) * (.04 + h * np.sin(np.pi * np.minimum(u * .72, 1)) ** 1.2)
+        k = np.linspace(0, 1, 11); w = R * .15 * np.sin(np.pi * np.clip(k, .03, .97)) ** .6 * (1 + .45 * np.sin(k * 17 + j))
+        m.add(ribbon(P, w, unit(d * .5 + V(0, 0, 1)), col, '#ecd6ac', al, (1, .15), 2), name)
+
+
 def sweep(m, name, at, r0, r1, a0, a1, col=SAND, al=.75, rot=(0, 0, 0), parent='root'):
     """A soft crescent of air behind a bite or a tail blow."""
     if name not in m.bones:

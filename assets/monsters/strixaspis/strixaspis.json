@@ -14,8 +14,8 @@
   "lore": "The guard fell asleep on the wall and left his shield leaning against the stones, facing the dark. By morning nothing had come over the wall, and something behind the shield turned its head all the way round and looked at him.",
   "model": "strixaspis.glb",
   "art": "strixaspis_art.png",
-  "tris": 26236,
-  "bones": 31,
+  "tris": 25698,
+  "bones": 29,
   "size": [
     1.32,
     1.14,

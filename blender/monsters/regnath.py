@@ -176,14 +176,15 @@ IDLE = mo.clip('idle', 108, K, live=idle, loop=True)
 
 # attack: he draws himself up, takes two long steps and closes his jaws
 K, HIT = K0(), 37
-K.body(10, 0, .20, .08, -9); K.body(17, 0, .30, .06, -11); K.body(23, 0, -.10, -.10, 2); K.body(30, 0, -.95, -.14, 10); K.body(HIT, 0, -1.65, -.14, 10); K.body(42, 0, -1.68, -.13, 9); K.body(49, 0, -1.55, -.08, 2); K.body(60, 0, -.90, -.03, 0); K.body(72, 0, -.12, -.02, 0); K.body(80)
-K.at(10, neck=(-12, 0, 0), head=(-4, 0, 0), jaw=(-2, 0, 0)); K.at(18, neck=(-18, 0, 6), head=(6, 0, 4), jaw=(14, 0, 0)); K.at(28, neck=(2, 0, 4), head=(-6, 6, 3), jaw=(20, 0, 0)); K.at(34, neck=(20, 0, 0), head=(-18, 8, 0), jaw=(22, 0, 0))
-K.at(HIT, neck=(18, 0, 0), head=(-10, 8, 0), jaw=(-12, 0, 0)); K.at(41, neck=(22, 0, -4), head=(-14, -10, -8), jaw=(-13, 0, 0)); K.at(45, neck=(12, 0, 4), head=(-10, 10, 8), jaw=(-12, 0, 0)); K.at(53, neck=(-4, 0, 0), head=(0, 0, 0), jaw=(3, 0, 0)); K.at(66, neck=(0, 0, 0), jaw=(0, 0, 0))
-K.step(17, 25, 'R', 0, -1.20, .42, 34); K.step(26, 35, 'L', 0, -2.15, .42, 34); K.plant(33, 'R', -1.20, 0, 0, 14, -14); K.plant(HIT + 2, 'R', -1.20, 0, 0, 22, -22); K.plant(46, 'R', -1.20)
-K.step(48, 57, 'L', -2.15, -.95, .26, 14); K.step(56, 65, 'R', -1.20, 0, .24, 14); K.step(64, 74, 'L', -.95, 0, .22, 12)
+K.body(10, 0, .20, .08, -9); K.body(17, 0, .30, .06, -11); K.body(23, 0, -.10, -.10, 2); K.body(30, 0, -.95, -.18, 12); K.body(HIT, 0, -1.65, -.20, 13); K.body(42, 0, -1.68, -.19, 12); K.body(49, 0, -1.55, -.08, 2); K.body(60, 0, -.90, -.03, 0); K.body(72, 0, -.12, -.02, 0); K.body(80)
+K.at(10, neck=(-12, 0, 0), head=(-4, 0, 0), jaw=(-2, 0, 0)); K.at(18, neck=(-18, 0, 6), head=(6, 0, 4), jaw=(14, 0, 0)); K.at(28, neck=(2, 0, 4), head=(-6, 6, 3), jaw=(20, 0, 0)); K.at(34, neck=(22, 0, 0), head=(-20, 8, 0), jaw=(22, 0, 0))
+K.at(HIT, neck=(19, 0, 0), head=(-14, 6, 0), jaw=(-12, 0, 0)); K.at(41, neck=(18, 0, -10), head=(-14, -20, -17), jaw=(-13, 0, 0)); K.at(45, neck=(17, 0, 10), head=(-14, 21, 17), jaw=(-13, 0, 0)); K.at(49, neck=(14, 0, -8), head=(-12, -16, -13), jaw=(-12, 0, 0)); K.at(52, neck=(6, 0, 3), head=(-6, 7, 5), jaw=(-6, 0, 0)); K.at(57, neck=(-4, 0, 0), head=(0, 0, 0), jaw=(3, 0, 0)); K.at(66, neck=(0, 0, 0), jaw=(0, 0, 0))
+K.step(17, 25, 'R', 0, -1.20, .42, 34); K.step(26, 35, 'L', 0, -2.15, .42, 34); K.plant(33, 'R', -1.20, 0, 0, 14, -14); K.plant(HIT + 2, 'R', -1.20, 0, 0, 22, -22); K.plant(49, 'R', -1.20)
+K.step(51, 58, 'L', -2.15, -.95, .26, 14); K.step(56, 65, 'R', -1.20, 0, .24, 14); K.step(64, 74, 'L', -.95, 0, .22, 12)
 for f, a in ((17, 20), (30, -10), (HIT, 30), (50, 0)):
     K.put(f, {**both('arm1', a), **both('arm2', -a)})
-K.chain(17, tail, (9, 6, 3, 0, 0, 0), (-3, -4, -4, -3, 0, 0)); K.chain(30, tail, (-8, -6, -4, 0, 2, 3)); K.chain(HIT + 2, tail, (-14, -10, -6, -2, 0, 0), (4, 5, 5, 4, 2, 0)); K.chain(56, tail, 0, 0)
+LONG = lambda q, s=0: tuple(-q * z + s for z in (16, 22, 25, 26, 24, 18))                 # out of its curl: long and level behind him, the weight against the head
+K.chain(10, tail, (0, 0, 0, 0, 0, 0), LONG(.35)); K.chain(18, tail, (0, 1, 1, 0, 0, 0), LONG(.8)); K.chain(30, tail, (-7, -6, -4, -2, 0, 0), LONG(1)); K.chain(HIT, tail, (-9, -7, -5, -2, 0, 0), LONG(1)); K.chain(42, tail, (-8, -7, -4, -2, 0, 0), LONG(1, 5)); K.chain(46, tail, (-8, -7, -4, -2, 0, 0), LONG(1, -5)); K.chain(51, tail, (-5, -4, -2, 0, 0, 0), LONG(1, 3)); K.chain(76, tail, 0, 0)
 for f, a in ((14, 0), (20, .25), (34, .35), (HIT, .8), (43, .7), (52, 0)):
     K.put(f, eye.shut(a))
 W = mo.clip('attack', 82, K, hit=HIT)
