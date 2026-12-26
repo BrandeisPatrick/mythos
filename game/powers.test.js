@@ -19,10 +19,10 @@ test('every finished monster lies in its deck, and every deck holds two cards or
 test('one effect, one owner: what is the heart of a deck is found in that deck alone', () => {
   const at = (ok) => [...new Set(soon.filter((c) => EFFECTS[c.slug] && decks.includes(c.deck) && ok(EFFECTS[c.slug])).map((c) => c.deck))].sort();
   const HEART = { Norse: ['cost life'], Magician: ['cost give 2'], Undead: ['deed pupil'], Fish: ['deed spit'], Candy: ['deed tiers'], Shadow: ['deed hide'], Clockwork: ['deed tick', 'deed peal'],
-    Egypt: ['deed wrap'], Bird: ['deed lift'], Puppet: ['deed feud'], Topology: ['deed face'], Sports: ['when bench'], Hero: ['when leave'], Racer: ['deed pierce'], Dragon: ['when gone', 'deed land'], Myth: ['deed columns'] };
+    Egypt: ['deed wrap'], Bird: ['deed lift'], Puppet: ['deed feud'], Topology: ['deed face'], Hero: ['when leave'], Racer: ['deed pierce'], Dragon: ['when gone', 'deed land'], Myth: ['deed columns'] };
   for (const [n, l] of Object.entries(HEART)) for (const x of l) { const [k, v, pay] = x.split(' '); assert.deepEqual(at((f) => f[k] === v && (!pay || f.pay === +pay)), [n], x); }
   assert.deepEqual(at((f) => f.cost === 'give' && !f.pay), [], 'whoever gives up a comrade gives up a servant of his own deck'); assert.deepEqual(at((f) => f.deed === 'soar' || f.deed === 'lock'), [], 'the whole deck flies, the whole fleet takes aim');
-  assert.deepEqual(at((f) => f.deed === 'hard'), []); assert.deepEqual(at((f) => f.deed === 'call'), ['Starship']);
+  assert.deepEqual(at((f) => f.deed === 'hard'), []); assert.deepEqual(at((f) => f.deed === 'call'), ['Sports', 'Starship']);
   const draws = soon.filter((c) => decks.includes(c.deck) && EFFECTS[c.slug]?.deed === 'draw').map((c) => c.deck); assert.deepEqual([...new Set(draws)].filter((n) => draws.filter((x) => x === n).length > 1), [], 'one monster of a deck at most draws');
 });
 test('whoever begins a turn without a monster against some draws one card more, but not in the first turn', () => {
@@ -149,8 +149,7 @@ test('what is made of a monster that has attacked cannot attack this turn, nor d
     assert.equal(d.canAttack(z), !hit); assert.equal(d.canStart(z), !hit); d.finish(); d.finish(); assert.ok(d.canAttack(z) && d.canStart(z), 'a new turn');
   }
 });
-test('new moments: from the bench, given up for a giant, withstanding', () => {
-  const s = duel(['Sports', 'Fish'], [reply, reply]); s.me.back[0] = up('way'); s.me.field[0] = mon('volanta', { attacked: true }); s.me.field[1] = mon('volanta', { attacked: true }); s.me.deck = [hand('helikar'), hand('low'), hand('fairquill')]; s.finish(); assert.deepEqual(s.foe.hand.map((c) => c.slug), ['low']); assert.equal(s.foe.field[1].plus, STYLES.Sports.n + EFFECTS.fairquill.n);
+test('new moments: given up for a giant, withstanding', () => {
   const g = duel(['Dragon', 'Fish'], [reply, reply]), c = hand('cindermaw'), e = hand('shenlao'); g.me.back[0] = up('way'); g.me.hand = [c]; g.me.field[0] = mon('scorvane'); g.me.field[1] = mon('low'); g.do({ a: 'summon', id: c.id, tributes: [0, 1] }); assert.equal(g.me.field.find(Boolean).plus, EFFECTS.scorvane.n); g.me.summoned = false; g.me.hand = [e]; g.me.field = [mon('scorvane'), null, null, null, null]; g.do({ a: 'summon', id: e.id, tributes: [0] }); assert.equal(g.me.field.find(Boolean).plus, 0, 'only a giant');
   const w = duel(['Fish', 'Kitchen'], [reply, reply]); w.me.field[0] = mon('low'); w.foe.field[0] = mon('garden_club', { pos: 'def', guard: 900 }); w.do({ a: 'attack', z: 0, t: 0 }); assert.equal(w.foe.life, RULES.life + EFFECTS.garden_club.n, 'it still stands and heals');
 });
@@ -176,8 +175,8 @@ test('Dragon: a rider and his own dragon become one, and whatever brings it down
   const t = duel(['Dragon', 'Fish'], [reply, reply]); t.me.extra = [f]; t.me.hand = [spell('make')]; t.me.field[0] = mon('kaivorn'); t.me.field[1] = mon('shenlao'); t.foe.field[2] = mon('low', { plus: 1050 }); think(t)?.(); assert.ok(t.me.field.some((m) => m?.slug === 'kaishenar'), 'the computer joins them when only the one gets through');
 });
 test('Sports: each turn three different players are on offer; one is taken, the others go under the deck', () => {
-  const at = (mind) => { const d = duel(['Fish', 'Sports'], [reply, mind]); d.choice = true; d.foe.deck = [spell('mend'), hand('kickstar'), hand('kickstar'), hand('overtime'), hand('hardknock'), hand('quickstep')]; return [d, d.finish()]; };
-  let [d, ev] = at('ask'); assert.deepEqual([ev.at(-1).e, d.ask.when, d.ask.p], ['ask', 'draft', 1]); assert.equal(d.me.hand.length, 0, 'instead of the card that is drawn'); const n = d.me.deck.length, [a, b, c] = d.ask.ids; assert.deepEqual(d.ask.ids.map((i) => d.me.deck.find((x) => x.id === i).slug), ['kickstar', 'overtime', 'hardknock']);
-  refused(d, { a: 'finish' }); refused(d, { a: 'answer', z: null }); refused(d, { a: 'answer', z: null, id: d.me.deck[0].id }); ev = d.do({ a: 'answer', z: null, id: b, p: 1 }); assert.deepEqual(kinds(ev), ['draw']); assert.deepEqual(d.me.hand.map((x) => x.slug), ['overtime']); assert.equal(d.me.deck.length, n - 1); assert.deepEqual(d.me.deck.slice(-2).map((x) => x.id), [a, c]); assert.equal(d.ask, null); d.do({ a: 'finish' });
-  [d, ev] = at(reply); assert.equal(ev.at(-1).draft, true); assert.equal(d.ask, null); assert.equal(d.me.hand[0].slug, 'hardknock', 'the computer takes one it can bring at once');
+  const at = (mind) => { const d = duel(['Fish', 'Sports'], [reply, mind]); d.choice = true; d.foe.deck = [spell('mend'), hand('kickstar'), hand('kickstar'), hand('skyhook'), hand('hardknock'), hand('quickstep')]; return [d, d.finish()]; };
+  let [d, ev] = at('ask'); assert.deepEqual([ev.at(-1).e, d.ask.when, d.ask.p], ['ask', 'draft', 1]); assert.equal(d.me.hand.length, 0, 'instead of the card that is drawn'); const n = d.me.deck.length, [a, b, c] = d.ask.ids; assert.deepEqual(d.ask.ids.map((i) => d.me.deck.find((x) => x.id === i).slug), ['kickstar', 'skyhook', 'hardknock']);
+  refused(d, { a: 'finish' }); refused(d, { a: 'answer', z: null }); refused(d, { a: 'answer', z: null, id: d.me.deck[0].id }); ev = d.do({ a: 'answer', z: null, id: b, p: 1 }); assert.deepEqual(kinds(ev), ['draw']); assert.deepEqual(d.me.hand.map((x) => x.slug), ['skyhook']); assert.equal(d.me.deck.length, n - 1); assert.deepEqual(d.me.deck.slice(-2).map((x) => x.id), [a, c]); assert.equal(d.ask, null); d.do({ a: 'finish' });
+  [d, ev] = at(reply); assert.equal(ev.at(-1).draft, true); assert.equal(d.ask, null); assert.equal(d.me.hand[0].slug, 'skyhook', 'the computer takes the strongest');
 });

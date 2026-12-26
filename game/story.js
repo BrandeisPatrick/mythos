@@ -58,6 +58,10 @@ const TURN = 2 * Math.PI, SCENES = {
   torquebull: { time: 0.8, come: 0.8, pay(m, { from, at, t, i }) {
     const k = Math.min(1, Math.max(0, (t - i * 0.07) / 0.93)), e = k * k * (3 - 2 * k), way = at.x > 0.1 ? -1 : 1, a = Math.PI * 2 * e, X = (w) => at.x + way * 2.6 * (1 - Math.cos(w)), Z = (w) => at.z - 1.15 * Math.sin(w), in_ = Math.min(1, k * 3.2); m.root.position.set(from.x + (X(a) - from.x) * in_, 0, from.z + (Z(a) - from.z) * in_); m.root.rotation.y = Math.atan2(way * Math.sin(a) * 2.6 + 1e-4, -1.15 * Math.cos(a)); m.root.rotation.z = -0.22 * way * Math.sin(Math.PI * k); m.grow = 1 - 0.3 * Math.max(0, (k - 0.7) / 0.3);
   }, done: (h, at) => { h.sparks(at.clone().setY(0.6), 0.8, '#dfff5a', 24, 1.1); h.ring(at, '#7f9a1c', 2.8); } },
+  // The three run together, put their hands in and jump once, all at the same moment; out of the huddle comes the captain.
+  overtime: { time: 0.85, come: 1.0, pay(m, { from, at, t, i, n, a0 }) {
+    const k = mild(Math.min(1, t / 0.55)), a = (i / n) * TURN + 0.5, X = at.x + 1.05 * Math.cos(a), Z = at.z + 1.05 * Math.sin(a), j = Math.max(0, (t - 0.6) / 0.4); m.root.position.set(from.x + (X - from.x) * k, 0.16 * Math.abs(Math.sin(k * 9)) * (1 - k) + 0.7 * Math.sin(Math.PI * j), from.z + (Z - from.z) * k); m.root.rotation.y = a0 + (Math.atan2(at.x - X, at.z - Z) - a0) * k; m.root.rotation.x = 0.2 * k * (1 - j);
+  }, start: (h, at) => h.after(0.5, () => h.ring(at, '#d9601a', 1.6)), done: (h, at) => { h.burst('dust', at.clone().setY(0.2), 1.2, 1.2); h.ring(at, '#f47b20', 2.9); } },
 };
 export function createStory(h) {
   const coming = new Map(), key = (p, z) => `${p} ${z}`; // who is awaited on which zone, and how he comes: show(m, s) -> a promise

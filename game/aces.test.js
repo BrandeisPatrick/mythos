@@ -23,6 +23,7 @@ const PAY = {
   Bird: { on: ['tytonelle', 'balaenor'], more: 'pavorion', keep: true, flies: true },
   // The sums. lead: the first is a certain one; quick: it strikes in the same battle.
   Racer: { on: ['kartouche', 'quartermane'], more: 'endurion', lead: true, quick: true },
+  Sports: { on: ['holdfast', 'quickstep'], hand: ['kickstar'], more: 'hardknock', lead: true },
 };
 const DECKS = Object.keys(STYLES).filter((n) => STYLES[n].ace && n !== 'Pixel' ), name = (n) => (n === 'Arcade' ? 'Pixel' : n), deck = (n) => buildDeck(soon.filter((c) => c.deck === name(n)), n);
 let ids = 900; const spell = (kind) => ({ type: 'spell', kind, id: ++ids }), hand = (slug) => ({ type: 'monster', slug, id: ++ids }), mon = (slug, o = {}) => ({ id: ++ids, slug, pos: 'atk', hidden: false, attacked: false, turned: false, plus: 0, guard: 0, ...o });
@@ -161,4 +162,13 @@ test('Racer: a three leads, a four follows, no other sum will do; the ace comes 
   const d = set('Racer'); d.me.field = [mon('monopard'), mon('endurion'), mon('driftara'), null, null]; d.foe.life = 99999; assert.ok(d.calls()[0].ok); d.attack(0); d.attack(2); const [x] = d.calls(); assert.deepEqual(x.of, [{ z: 2 }, { z: 0 }], 'whoever has attacked goes first'); go(d); assert.equal(stands(d), 2); assert.ok(d.canAttack(2));
   d.foe.field[0] = mon('bun', { pos: 'def' }); const life = d.foe.life; d.attack(2, 0); assert.equal(life - d.foe.life, 2900 - d.info({ slug: 'bun' }).defense, 'what is more than the shield is lost as life'); assert.equal(d.me.grave.filter((c) => c.slug).length, 2);
   for (const l of [['driftara', 'kartouche'], ['monopard', 'endurion', 'quartermane'], ['driftara']]) { const e = set('Racer'); e.me.field = [0, 1, 2, 3, 4].map((z) => (l[z] ? mon(l[z]) : null)); assert.equal(e.calls()[0].missing.length, 1, l.join()); }
+});
+test('Sports: the goalkeeper on the table and two players, one of them perhaps from the hand; as the captain comes another player runs on beside him', () => {
+  const d = set('Sports'); d.me.field[0] = null; d.me.hand.push(hand('holdfast')); assert.deepEqual(d.calls()[0].missing, ['holdfast'], 'he has to stand there'); d.me.field[0] = mon('holdfast'); d.me.field[1] = null; d.me.hand.push(hand('hardknock')); assert.equal(d.calls()[0].ok, false, 'only one from the hand'); d.me.field[1] = mon('skyhook');
+  d.minds = [reply, reply]; const n = d.me.deck.length, ev = go(d), z = stands(d); assert.equal(z, 0); assert.ok(ev.some((e) => e.e === 'effect' && e.slug === 'overtime')); assert.equal(d.me.deck.length, n - 1); assert.equal(d.me.field.filter(Boolean).length, 2);
+  for (let s = 0; s < 12; s++) for (const p of [0, 1]) { const e = new Duel(soon, deck(p ? 'Dragon' : 'Sports'), deck(p ? 'Sports' : 'Dragon'), s, p ? ['Dragon', 'Sports'] : ['Sports', 'Dragon']); assert.ok(e.side[p].hand.some((c) => c.slug === 'holdfast'), 'in every first hand'); }
+});
+test('Substitution: the goalkeeper if he is missing, else the strongest other player, ready to attack', () => {
+  const d = set('Sports'), c = spell('sign'), e = spell('sign'); d.me.hand = [c, e]; d.me.field = [mon('kickstar', { attacked: true }), mon('hardknock', { attacked: true }), null, null, null]; d.me.deck = ['quickstep', 'holdfast', 'skyhook', 'kickstar'].map(hand); d.do({ a: 'play', id: c.id, z: 0 }); assert.equal(d.me.field[0].slug, 'holdfast'); d.do({ a: 'play', id: e.id, z: 1 }); assert.equal(d.me.field[1].slug, 'skyhook'); assert.ok(d.canAttack(1));
+  assert.deepEqual(d.me.deck.slice(-2).map((x) => x.slug), ['kickstar', 'hardknock']); d.me.field[2] = mon('overtime'); assert.deepEqual(d.aims({ kind: 'sign' }), [0, 1], 'the captain stays');
 });

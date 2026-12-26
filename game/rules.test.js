@@ -164,11 +164,6 @@ test('servants lie in no deck and no hand; a deck without any calls the weakest 
   const d = night('Magician', null, [{ slug: 'pup', deck: 'Magician', level: 3, atk: 1300, defense: 1100 }, { slug: 'dog', deck: 'Magician', level: 4, atk: 1800, defense: 1000 }]); assert.deepEqual(d.servants(0).map((c) => c.slug), dust.map((c) => c.slug)); for (const c of dust) delete d.cards[c.slug];
   assert.deepEqual(d.servants(0).map((c) => c.slug), ['pup']); d.servant(0); const m = d.me.field[2]; assert.deepEqual([m.slug, d.atk(0, m), d.def(0, m)], ['pup', 600, 500]); d.me.field = d.me.field.map(() => mon('small')); assert.deepEqual(d.servant(0), []);
 });
-test('Sports: who attacked makes way for a fresh teammate of the same size', () => {
-  const d = styled('Sports'), m = mon('small', { plus: 900 }); d.me.field[0] = m; d.me.field[1] = mon('mid'); d.foe.field[0] = mon('wall'); d.attack(0, 0);
-  const ev = d.finish(), n = STYLES.Sports.n; assert.equal(ev.find((e) => e.e === 'destroy').why, 'return'); assert.equal(d.foe.field[0].slug, 'small'); assert.notEqual(d.foe.field[0].id, m.id); assert.equal(d.foe.deck.at(-1).id, m.id);
-  assert.equal(d.foe.field[0].pos, 'def'); assert.equal(d.atk(1 - d.player, d.foe.field[0]), 1800 + n); assert.equal(d.def(1 - d.player, d.foe.field[0]), 1300 + n); assert.equal(d.foe.field[1].slug, 'mid');
-});
 test('Shadow: when one turns over the next face-down one in line follows, round the row, on either turn', () => {
   const set = (slug, o) => mon(slug, { pos: 'def', hidden: true, ...o }), night_ = (...two) => { const d = styled(...two); d.cards = { ...d.cards, shizuren: { slug: 'shizuren', level: 4, atk: 1500, defense: 1000 } }; return d; };
   let d = night_('Shadow'); d.me.field = [set('wall'), set('small'), mon('small'), set('shizuren'), null]; let ev = d.turnTo(1); assert.deepEqual(ev.slice(0, 5), [{ e: 'position', p: 0, z: 1, pos: 'atk' }, { e: 'style', p: 0 }, { e: 'position', p: 0, z: 3, pos: 'def', slug: 'shizuren', forced: true }, { e: 'effect', p: 0, z: 3, slug: 'shizuren' }, { e: 'draw', p: 0, card: d.me.hand[0] }]);
@@ -183,9 +178,6 @@ test('a monster goes to the chosen zone, never onto a taken one', () => {
 const sign = (way, set) => { const d = styled(way), c = spell('sign'); d.me.hand = [c]; set?.(d); return { d, c, n: STYLES[way].sign.n, play: (z) => d.do({ a: 'play', id: c.id, z }) }; };
 test('Dragon: the call brings the dragon of an open rider out of the deck', () => {
   const { d, c } = sign('Dragon'); d.me.hand = [c]; d.me.deck.push(inHand('shenlao')); assert.equal(d.canPlay(c), false); d.me.field[2] = mon('kaivorn'); const n = d.me.deck.length; d.play(c.id); assert.ok(d.me.field.some((m) => m?.slug === 'shenlao')); assert.equal(d.me.deck.length, n - 1); assert.equal(d.me.summoned, false);
-});
-test('Sports: the next size comes in and attacks', () => {
-  const { d, play } = sign('Sports'); d.me.field[0] = mon('small'); play(0); assert.equal(d.me.field[0].slug, 'mid'); assert.equal(d.canAttack(0), true); d.me.field[1] = mon('boss'); assert.deepEqual(d.aims({ kind: 'sign' }), [0]);
 });
 test('Candy: all rivals weaker, never below nothing', () => {
   const { d, n, play } = sign('Candy', (x) => { x.foe.field[0] = mon('wall', { plus: -700 }); x.foe.field[1] = mon('small'); }); play(); assert.equal(d.atk(1, d.foe.field[1]), 1800 - n); assert.equal(d.atk(1, d.foe.field[0]), 0);

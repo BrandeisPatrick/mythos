@@ -36,7 +36,7 @@ export const spellOf = (kind, style) => (kind === 'sign' && STYLES[style]?.sign 
 export const ANSWERS = ['mirror', 'pit', 'deny', 'hush', 'equip', 'dusk', 'bolt'];
 
 // call: how the deck calls its great ones, see CALL; make: the face of the spell that does it, three copies, one of them in the first hand.
-// ace: the one great monster of the deck, if the whole deck lives for it. Two copies wait beside the deck, all others are small, nobody is given up as a tribute, and there is no power card: name and text say how the ace is called, see OFFER. quick: it attacks at once, also when it is called in the middle of a battle.
+// ace: the one great monster of the deck, if the whole deck lives for it. Two copies wait beside the deck, all others are small, nobody is given up as a tribute, and there is no power card: name and text say how the ace is called, see OFFER. first: who is always in the first hand. quick: it attacks at once, also when it is called in the middle of a battle.
 // Every deck plays its own way: one rule that is always on, three copies or fewer of a signature card (kind 'sign') that no
 // other deck has, and its own mix of small, middle and boss monsters and common spells. win and weak: the plan in a few words.
 // n: the strength of the rule, as written in the text. tools/balance.mjs checks that all of them are fair.
@@ -61,10 +61,11 @@ export const STYLES = {
     call: 'stack', ace: 'polarion',
     sign: { name: 'Core Salvage', text: 'A machine from your graveyard, or else from your deck, snaps onto one of yours.' },
     mix: [15], spells: { sign: 3, field: 2, revive: 2, draw: 2, mirror: 2, deny: 1, hush: 1, dusk: 1, burn: 1, smite: 1, pit: 1 } },
-  Sports: { way: 'Draft', n: 800, offer: 3, name: 'Fresh Legs', text: 'When your turn ends, each attacker swaps with a teammate of its size from your deck, defending with 800 more ATK and DEF.',
-    win: 'Each turn three players are on offer: draft the one you need.', weak: 'Nothing it builds stays. Strong walls.',
-    sign: { name: 'Call the Champion', text: 'One of your monsters changes places with one of the next size from your deck, ready to attack.' },
-    mix: [12, 3, 2], spells: { sign: 2, field: 2, draw: 2, revive: 1, mirror: 1, dusk: 1, smite: 1, equip: 1, pit: 1, burn: 1 } },
+  Sports: { way: 'Line-Up', offer: 3, first: 'holdfast', name: 'Line-Up', text: 'Your goalkeeper Holdfast and two players of level four make eleven: the captain Overtime runs on. One of the two may come from your hand.',
+    win: 'Each turn three players are on offer: draft the one you still need.', weak: 'Whatever takes the goalkeeper off the field.',
+    call: 'sum', ace: 'overtime',
+    sign: { name: 'Substitution', text: 'One of your players changes places with one from your deck, ready to attack: the goalkeeper if he is missing, else another player.' },
+    mix: [15], spells: { sign: 3, field: 2, draw: 2, mirror: 2, equip: 2, pit: 2, revive: 1, dusk: 1, smite: 1, burn: 1 } },
   Myth: { way: 'Sunrise', name: 'Sunrise', text: 'Two of your statues become columns. Heliantheon rises between them and cannot fall in battle while one stands.',
     win: 'Two statues carry the sun, and no blow brings it down while one of them stands.', weak: 'Whatever destroys the columns, or the sun itself without a battle.',
     call: 'ritual', ace: 'heliantheon', make: { name: 'Sunrise', text: 'Two of your statues become columns, and Heliantheon rises.' },
@@ -241,6 +242,7 @@ const OFFER = {
   Bird: () => ({ seats: [any, any] }),
   // The sums: one leads, the others follow, and their levels add up exactly.
   Racer: () => ({ seats: [level(3), level(4)] }),
+  Sports: () => ({ seats: [level(3), level(4), level(4)], hand: 1 }),
 };
 // The offerings of the rituals: a card and one kind of offering for each deck, never from the hand.
 // first(x): who is taken first, the lowest before all others (without it: whoever has attacked, then the weakest); stay: nobody leaves the table for it, so the ace needs a place of its own.
@@ -271,7 +273,7 @@ const SIGN = {
   Magician: { ok: (d) => d.free(d.player) !== undefined, run: (d) => DO.token(d, d.player, 1) }, // and the one it spills, see cast()
   Fish: { mark: (d, m) => open(m) && d.atk(1 - d.player, m) <= STYLES.Fish.sign.n, run: (d, z, m, n, at) => [d.bounce(1 - d.player, at)] },
   Tech: { aim: (d, m, z) => d.snaps(z) && !!d.spare(), run: (d, z) => { const c = d.spare(), l = d.me.grave.includes(c) ? d.me.grave : d.me.deck; d.me.hand.push(...l.splice(l.indexOf(c), 1)); return d.snap(c.id, z); } },
-  Sports: { aim: (d, m) => d.bench(m, 1) >= 0, run: (d, z, m) => { const out = d.swap(z, d.bench(m, 1), 'atk'); delete d.me.field[z].late; return [...out, ...d.fire('bench', d.player, d.me.field[z], z)]; } },
+  Sports: { aim: (d, m, z) => d.bench(z) >= 0, run: (d, z) => { const out = d.swap(z, d.bench(z), 'atk'); delete d.me.field[z].late; return out; } },
   Myth: { ok: (d) => d.free(d.player) !== undefined && d.ruins(d.player).length > 0, run: (d) => d.ruins(d.player).slice(0, 2).flatMap((c) => { if (d.free(d.player) === undefined) return []; d.me.grave.splice(d.me.grave.indexOf(c), 1); return [d.rise(d.player, c, 'def', 'grave')]; }) },
   Undead: { ok: (d) => d.free(d.player) !== undefined && !!d.pupil(d.player, ['grave', 'deck']), run: (d) => [1, 2].flatMap(() => DO.pupil(d, d.player, 0, null, null, null, ['grave', 'deck'])) },
   Garden: { ok: (d) => d.free(d.player) !== undefined && d.wilted(d.player).length > 0, run: (d) => { const n = d.player, [c] = d.wilted(n); d.me.grave.splice(d.me.grave.indexOf(c), 1); const e = d.rise(n, c, 'def', 'grave'); d.me.field[e.z].leaf = 1; return [e]; } },
@@ -323,7 +325,7 @@ export class Duel {
     this.turn = 0; this.player = 0; this.phase = 'main'; this.winner = null;
     this.chain = this.ask = null; this.minds = [null, null]; // see moment()
     for (const p of this.side) { // the opening hand always holds the deck's own spell; for both players alike a monster that can be summoned at once; and the card that calls the great ones
-      const want = [(c) => c.kind === 'way', (c) => c.type === 'monster' && !this.tier(c), (c) => c.kind === 'make'], at = () => want.map((f) => p.deck.findIndex(f));
+      const { first } = STYLES[p.style] ?? {}, star = p.deck.some((c) => c.slug === first) && first, want = [(c) => c.kind === 'way', (c) => c.type === 'monster' && !this.tier(c) && (!star || c.slug === star), (c) => c.kind === 'make'], at = () => want.map((f) => p.deck.findIndex(f));
       for (const k of [0, 1, 2]) { const i = at()[k], j = [4, 0, 1, 2, 3].find((x) => !at().includes(x)); if (i >= RULES.hand) [p.deck[i], p.deck[j]] = [p.deck[j], p.deck[i]]; }
       p.hand = p.deck.splice(0, RULES.hand + (p === this.side[1] ? RULES.second : 0)); // whoever goes second starts with one card more
     }
@@ -414,10 +416,6 @@ export class Duel {
     const over = this.me.hand.length - RULES.most, l = [...new Set(away)];
     this.need(!l.length || (l.length <= over && l.every((id) => this.me.hand.some((c) => c.id === id))), 'You cannot put these away.');
     const p = this.player, own = this.me.field.filter(Boolean), out = []; for (let i = 0; i < over; i++) out.push(this.pay(p, l[i]));
-    if (this.is(p, 'Sports')) for (const [z, m] of this.me.field.entries()) { // who attacked makes way for a fresh teammate
-      const i = m?.attacked && !this.info(m).extra ? this.bench(m) : -1; // the fused captain stays
-      if (i >= 0) { if (!out.length) out.push({ e: 'style', p }); out.push(...this.swap(z, i, 'def')); grown(this.me.field[z], this.n(p), this.n(p)); out.push(...this.fire('bench', p, this.me.field[z], z)); }
-    }
     for (const m of own) { m.dash = 0; m.twice = m.past = false; if (m.stuck) m.stuck--; }
     this.me.hushed = this.me.barred = false;
     this.player = 1 - p;
@@ -461,8 +459,11 @@ export class Duel {
     this.side[p].field[z] = { id: ++this.ids, slug: c.slug, pos: 'def', hidden: false, attacked: false, turned: true, plus: half(c.atk), guard: half(c.defense), token: true, ...this.late };
     return [{ e: 'summon', p, z, hidden: false, slug: c.slug, token: true }];
   }
-  // Where in your deck a monster of the same size waits (up: one, for the next size), or -1. Who is stuck stays.
-  bench(m, up = 0) { return m.stuck ? -1 : this.me.deck.findIndex((c) => c.type === 'monster' && this.tier(c) === this.tier(m) + up); }
+  // Sports: who in your deck changes places with the one in zone z: the goalkeeper if none stands there, else the strongest other player; or -1. Who is stuck stays.
+  bench(z) {
+    const { deck, field } = this.me, m = field[z], { first } = STYLES.Sports; if (!m || m.stuck || this.tier(m)) return -1; const k = field.some((x) => x?.slug === first) ? -1 : deck.findIndex((c) => c.slug === first); if (k >= 0) return k;
+    return deck.reduce((b, c, i) => (c.slug && c.slug !== m.slug && c.slug !== first && (b < 0 || this.info(c).atk > this.info(deck[b]).atk) ? i : b), -1);
+  }
   swap(z, i, pos, n = this.player) { // a monster goes under its owner's deck, card i of the deck takes its place
     const p = this.side[n], m = p.field[z], [c] = p.deck.splice(i, 1);
     this.unmark(n, m); p.field[z] = null; this.stow(n, 'deck', { type: 'monster', slug: m.slug, id: m.id });
@@ -987,7 +988,7 @@ const WHEN = {
   Magician: (d, s) => s.own.length < 5 && (d.stood(s.p) ? small(d.me) < 1 : small(d.me) < 2 || d.me.hand.length > 5),
   Fish: (d, s) => { const z = d.top(s.q, STYLES.Fish.sign.n); return z >= 0 && spree(d, (c) => SIGN.Fish.run(c, null, null, 0, z)) - spree(d) > 0.9 ? z : null; }, // where it opens the way
   Tech: (d) => top(d.aims({ kind: 'sign' }), (z) => 1e4 * (d.me.field[z].parts?.length ?? 0) + d.atk(d.player, d.me.field[z])),
-  Sports: (d, s) => { const o = d.aims({ kind: 'sign' }).map((z) => ({ z, up: d.info(d.me.deck[d.bench(d.me.field[z], 1)]).atk - d.atk(s.p, d.me.field[z]) + d.bonus(d.me) })).sort((a, b) => b.up - a.up)[0]; return o.up > 0 ? o.z : null; },
+  Sports: (d) => { const now = outlook(d), z = top(d.aims({ kind: 'sign' }), (q) => outlook(d, (t) => SIGN.Sports.run(t, q))); return outlook(d, (t) => SIGN.Sports.run(t, z)) > now + 0.3 ? z : null; }, // the keeper who is missing, or another blow
   Myth: (d, s) => d.ruins(s.p).length > 1 || s.own.length < 2,
   Undead: (d) => !d.stood(d.player) && d.recipe(d.me.extra[0] ?? { slug: STYLES.Undead.ace }).missing.length > 0,
   Garden: (d, s) => !s.own.some((x) => x.m.leaf) || s.own.length < 3,
@@ -1190,7 +1191,7 @@ function powers(d, s) {
   return got;
 }
 // What the effect of a monster in the hand is worth just now, in ATK: a small one that draws goes before a plain one that strikes a little harder.
-const LURE = { light: 0.5, come: 1, flip: 0.6, fall: 0.5, hurt: 0.4, main: 0.6, turn: 0.8, stand: 0.4, win: 0.3, bench: 0.2, stack: 0.2, given: 0.2, leave: 0, hold: 0.6 };
+const LURE = { light: 0.5, come: 1, flip: 0.6, fall: 0.5, hurt: 0.4, main: 0.6, turn: 0.8, stand: 0.4, win: 0.3, stack: 0.2, given: 0.2, leave: 0, hold: 0.6 };
 function lure(d, c, wall) {
   if (d.is(d.player, 'Dragon') && d.me.hand.some((x) => x.slug && d.bonded(c.slug, x.slug))) return 1500; // the rider first: his dragon waits in the hand
   const f = EFFECTS[c.slug]; if (!f || (f.deed === 'surge' && !d.me.summoned)) return 0; const p = d.player, q = 1 - p, open = d.foe.field.filter((m) => m && !m.hidden), now = f.when === 'come' || f.when === 'flip', beaten = d.info(c).atk + d.bonus(d.me) < wall;
@@ -1214,11 +1215,8 @@ function docking(d) {
   const z = top(d.docks(), (q) => d.atk(d.player, f[q]) + 1e4 * (f[q].parts?.length ?? 0) - (f[q].stuck ? 900 : 0)); return () => d.dock(top(l, (c) => -d.info(c).atk).id, z);
 }
 // What a rival may know besides monsters and its deck's power, in the order in which a tour teaches it: every new one knows one more.
-// Whom the computer drafts: the strongest that can soon come to the field.
-function scout(d, l) {
-  const own = d.me.field.filter(Boolean).length, small = d.me.hand.filter((c) => c.slug && !d.tier(c)).length, big = d.me.hand.filter((c) => c.slug && d.tier(c)).length;
-  return top(l, (c) => (c.kind ? 0 : lure(d, c, 0) + d.info(c).atk + 0.4 * d.info(c).defense + (!d.tier(c) ? (small ? 0 : 900) : own + small >= d.cost(c) && !big ? 300 : -900) - (d.me.hand.some((x) => x.slug === c.slug) ? 200 : 0)));
-}
+// Whom the computer drafts: who is still missing for the captain, else the strongest.
+function scout(d, l) { return top(l, (c) => (c.kind ? 0 : wanted(d, c) + d.info(c).atk + 0.4 * d.info(c).defense - (d.me.hand.some((x) => x.slug === c.slug) ? 200 : 0))); }
 // Is it good to take a dish or a knot apart now? By how both sides stand after the attacks of this turn.
 function undo(d) {
   const l = [0, 1, 2, 3, 4].filter((z) => d.canSplit(z)); if (!l.length) return null;

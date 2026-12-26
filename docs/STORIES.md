@@ -183,9 +183,9 @@ A dragon that is one endless line. Every loop makes it stronger.
 
 You manage the last team of the league. Draft, train, win the cup.
 
-- **Play:** Each turn three players are on offer: draft one. Swap tired ones from the bench.
-- **Motion:** Walk-on from the tunnel, each with the move of his position. A swap is a hand clap at the line.
-- **Units:** Holdfast · Quickstep · Hardknock · Kickstar > Skyhook > Overtime
+- **Play:** *Line-Up*: the goalkeeper and two players, three and four and four, make eleven, and the captain Overtime runs on. Each turn three players are on offer: draft one.
+- **Motion:** Walk-on from the tunnel, each with the move of his position. The three put their hands in and jump once, together.
+- **Units:** Holdfast · Quickstep · Hardknock · Kickstar · Skyhook > Overtime
 
 ## Dragon
 

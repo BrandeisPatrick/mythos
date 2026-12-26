@@ -114,18 +114,6 @@ Decided 26 December. This is the plan to build from: take out what is built (its
 - What one sees: The scout sends up a beam, two ships drop out of the light beside it, all three draw together into one streak, Dawnkeel slides out with 'summon'. 1.8 s. Levels as dots of light on the zone edge.
 - Differs: Most of the price comes straight from the hand; the scout only has to survive.
 
-### Sports: Line-Up (sum)
-
-**Your goalkeeper and two players, three and four and four, make eleven: the captain Overtime runs on.**
-
-- Price: The goalkeeper Holdfast (level 3) of your table and two players of level 4 (Quickstep, Hardknock, Kickstar, Skyhook), at most one of them from the hand. 3 + 4 + 4 = 11.
-- Ace: overtime, level 11, 3400/3000. When he comes, a player from your deck runs on beside him ('come call 9999').
-- A duel: Turn 1: Holdfast set. Turn 2: Hardknock on the table, Quickstep from the hand: Overtime, and Skyhook runs on. He had come by own turn 2/3/4 in 49/62/69 % of duels, ever 76 %. Won 52 %.
-- Old rule: Fresh Legs goes. The draft of three stays: it is how this deck draws a card.
-- Cards: Substitution x3 (picture of Call the Champion): One of your players changes places with one from your deck, ready to attack: the goalkeeper if he is missing, else another player. Common: field 2, draw 2, mirror 2, equip 2, pit 2, revive, dusk, smite, burn. Small, all x3: holdfast L3 1300/2000, quickstep L4 1800/900, hardknock L4 2000/1200, kickstar L4 2000/1000, skyhook L4 2100/1700.
-- What one sees: The three run together, hands in, a clap, Overtime comes out of the tunnel with 'summon'. 1.7 s. Levels as shirt dots on the zone edge; the board beside the deck shows the sum of those that count.
-- Differs: The leader is one certain player, who lies in the first hand; the draft finds the rest.
-
 ### Shadow: Night Parade (sum)
 
 **The lantern leads two others, all level three: nine in all wake Kohakura, the fox with nine tails.**
