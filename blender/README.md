@@ -6,6 +6,7 @@ Each monster is one Python script that Blender runs. The script models, rigs, an
 /opt/blender-venv/bin/python blender/monsters/<slug>.py --draft                  # shape and animation only, about 5 s
 /opt/blender-venv/bin/python blender/monsters/<slug>.py --nocard --texture=1024  # with textures, to check them, about 12 s
 /opt/blender-venv/bin/python blender/monsters/<slug>.py                          # final: 2048 px textures and card art
+/opt/blender-venv/bin/python blender/monsters/<slug>.py --draft --out=build/line && node tools/graft.mjs <slug>   # only the attack is new: its clip goes into the finished model
 node tools/sheet.mjs <slug> turn                                   # four sides, as the game shows it
 node tools/sheet.mjs <slug> attack                                 # a clip as eight frames
 node tools/sheet.mjs <slug> turn yaws=0,30 zoom=3 at=0,-.3,1.7 cols=2 cell=800   # close-up (at = Blender x,y,z)

@@ -55,6 +55,8 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - Rings and lights are torn when the way to the target is stretched → stretch only long thin rays, move everything else.
 - The strongest card strikes like the weakest → rank decides time, size and weight, and the ace never copies a small one.
 - A camera that leans twice arrives after the blow → one lean, at rest when the blow falls, and home together with the runner.
+- Effects hang on the root and ride along with the body, so a burst meant for the enemy lands beside him → place them on the ground, frame by frame, or on the bone they leave (`free=`, `on=` in `drive`, `blender/decks/racer.py`).
+- Six cars that all arrive nose first are one attack → each hits with another part of itself: flank, rim, bonnet, needle, ring, light.
 
 ## Fusion
 - The zone stood empty for a moment → the old figures dissolve 0.14 s later than the new one appears (`fades` in `game/story.js`).
@@ -104,6 +106,7 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 
 ## Tools and tests
 - A field added by hand to a monster's `.json` is gone after the next build: two knots lost their mark "only by fusion" and lay six times in the deck → such facts belong into the build script (`role=`, `needs=`); after every build `npm test`, and read its line `# fail`.
+- A new attack needs no new model: building again costs minutes and can change what was liked → `tools/graft.mjs` puts the clip of a five-second draft into the finished file; body, pictures and other clips stay as they are. `tools/web.mjs` only when a bone or a shape is new.
 - Side films hid faults → `tools/fights.mjs` films every attack through the real camera: small enemy, huge one, nobody. `tools/motion.mjs` shows the move itself; `rev=` gives the picture before.
 - Never film or test a folder that is being edited → use a separate worktree.
 - Snapshots miss a 1.3 s clip → `world.stop()`, then `go()` and `draw()`.
