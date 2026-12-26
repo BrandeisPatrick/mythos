@@ -22,7 +22,7 @@ const LEAVES = {
   folianix: 1.1,
   arcanthe: 1.07,
   mantepher: 1.07,
-  rhincora: 1.3,
+  rhincora: 1.07,
   fluxara: 1.03,
   kickstar: 1.25,
   stylodrax: 0.73,
