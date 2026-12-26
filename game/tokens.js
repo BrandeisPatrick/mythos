@@ -27,6 +27,12 @@ const KIND = {
   }, dress: () => new THREE.MeshLambertMaterial({ vertexColors: true, emissive: '#2a4a68', emissiveIntensity: 0.35 }), wide: () => 1 },
 };
 
+// A plant in bloom has an open flower at its feet; of one that is still set it stands on the card.
+KIND.Garden = { shape: () => {
+  const petals = Array.from({ length: 6 }, (_, i) => new THREE.SphereGeometry(0.17, 7, 5).scale(1, 0.32, 0.62).translate(0.2, 0, 0).rotateZ(0.32).rotateY(i * Math.PI / 3).toNonIndexed()), turn = (g) => g.rotateX(0.5).translate(0, 0.4, 0); for (const g of petals) { turn(g); g.computeVertexNormals(); tint(g, (x, y) => (y > 0.46 ? '#ff7f9f' : '#d92f62')); }
+  const eye = turn(new THREE.IcosahedronGeometry(0.1, 1).translate(0, 0.05, 0)), stalk = new THREE.CylinderGeometry(0.035, 0.05, 0.4, 5).translate(0, 0.2, 0).toNonIndexed(), leaf = new THREE.SphereGeometry(0.16, 6, 4).scale(1, 0.25, 0.5).translate(0.16, 0.12, 0).toNonIndexed(); return one(...petals, tint(eye, () => '#ffc93d'), tint(stalk, () => '#4c9a2a'), tint(leaf, () => '#5fae3a'));
+}, dress: () => new THREE.MeshLambertMaterial({ vertexColors: true, emissive: '#ffffff', emissiveIntensity: 0.06 }), wide: () => 1.25 };
+
 export function createTokens(scene, { calm = false } = {}) {
   const sets = new Map(), kinds = new Map(), M = new THREE.Matrix4(), P = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0); let dirty = false, turn = 0;
   const mesh = (kind) => { let m = kinds.get(kind); if (!m) { m = new THREE.InstancedMesh(KIND[kind].shape(), KIND[kind].dress(), ROOM); m.frustumCulled = false; m.count = 0; m.visible = false; m.name = `tokens ${kind}`; scene.add(m); kinds.set(kind, m); } return m; };
@@ -40,7 +46,7 @@ export function createTokens(scene, { calm = false } = {}) {
     step(dt, show) {
       if (!sets.size && !dirty) return; turn += dt; let moves = false; const used = new Map();
       for (const [key, x] of sets) {
-        const { s, kind, list } = x, n = Math.max(0, x.n - (s.coming ?? 0)), k = KIND[kind], here = s.ready || s.gone, free = here && !s.away; // it is there as soon as its monster is
+        const { s, kind, list } = x, n = Math.max(0, x.n - (s.coming ?? 0)), k = KIND[kind], here = s.ready || s.gone || s.lies, free = here && !s.away; // it is there as soon as its monster is
         if (here) while (list.length < n && (!list.length || list.at(-1).k > 0.55 || calm)) list.push({ k: calm ? 1 : 0 });
         list.forEach((o, i) => { const to = i < n ? 1 : 0; o.out = !to; o.k = calm ? to : to > o.k ? Math.min(1, o.k + dt / GROW) : to < o.k ? Math.max(0, o.k - dt / GO) : o.k; if (o.k !== to) moves = true; });
         while (list.length && list.at(-1).out && list.at(-1).k <= 0) list.pop(); if (list.length < n) moves = true; if (!x.n && !list.length) { sets.delete(key); continue; }

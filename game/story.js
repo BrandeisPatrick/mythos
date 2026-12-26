@@ -24,6 +24,9 @@ const TURN = 2 * Math.PI, SCENES = {
   draxelor: { time: 0.85, come: 0.8, pay(m, { from, at, t, i, n, a0 }) {
     const k = Math.min(1, Math.floor(t * 9) / 5), line = (i - (n - 1) / 2) * 1.15; m.root.position.set(from.x + (at.x + line - from.x) * k, 0.45 * (k > 0 && k < 1 ? 1 : 0), from.z + (at.z - from.z) * k); m.root.rotation.y = a0 + Math.PI / 2 * Math.round(k * 4); m.grow = 1 - 0.5 * k; m.u.uGone.value = t > 0.66 && Math.floor((t - 0.66) * 12) % 2 ? 0.55 : 0;
   }, done: (h, at) => { h.sparks(at.clone().setY(0.8), 1.4, '#ffc93d', 26, 0.8); } },
+  // The plant sinks back into the earth, roots run out from it, and the great one breaks through where it stood.
+  sylvagrand: { time: 0.7, come: 1.3, pay(m, { from, t, e, a0 }) { m.root.position.copy(from).setY(-1.6 * mild(Math.max(0, (t - 0.3) / 0.7))); m.root.rotation.y = a0 + 0.7 * e; m.grow = 1 + 0.16 * Math.sin(Math.PI * Math.min(1, t * 1.6)) - 0.35 * e; },
+    start: (h, at) => { for (const w of [0.1, 0.35]) h.after(w, () => h.ring(at, '#4c9a2a', 1.6 + w * 3)); }, done: (h, at) => { h.burst('earth', at.clone().setY(0.2), 1.4, 1.5); h.ring(at, '#4c9a2a', 2.8); } },
   // Both hold still in their guard, a ring of gold runs out from under each to where he will rise. They stay and carry him: the band that is left hangs in rites.js.
   heliantheon: { time: 0.75, come: 1.35, stay: true, start(h, at, S) { for (const [i, s] of S.entries()) { h.play(s.m, 'defend', 0.15); h.after(i * 0.12, () => h.ring(s.m.root.position.clone(), '#d99a1c', 1.9)); } h.after(0.4, () => h.ring(at, '#d99a1c', 2.2)); }, done: (h, at) => { h.burst('light', at.clone().setY(0.3), 1.2, 1.4); h.ring(at, '#d99a1c', 3); } },
 };

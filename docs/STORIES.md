@@ -23,9 +23,9 @@ A nest in the last warm valley. Bring your young through.
 
 One garden, one year. What you plant in spring is a giant by autumn.
 
-- **Play:** Each turn a plant stays, it grows. Cut it down, and it leaves a seed.
-- **Motion:** Breaks through the earth, unrolls leaf by leaf. When it falls, a seed is left.
-- **Units:** Girasolde · Amanitor · Nepelikar > Snaptrix > Sylvagrand > Verdantis
+- **Play:** *Bloom*: a plant that has stood through the rival's turn is in bloom. Give it up, and Sylvagrand grows in its place, 300 stronger with every turn.
+- **Motion:** A flower opens at its feet. It sinks into the earth, and the great tree breaks through where it stood.
+- **Units:** Girasolde · Amanitor · Nepelikar · Snaptrix · Verdantis > Sylvagrand
 
 ## Tech
 

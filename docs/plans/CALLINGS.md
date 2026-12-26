@@ -117,18 +117,6 @@ Decided 26 December. This is the plan to build from: take out what is built (its
 - What one sees: The beasts turn to cold breath that runs into the rune stone, the ship breaks out of the ground with 'summon'. 1.8 s. One rune of the stone lights for each 1000 life lost; at the fourth, one of the two marks on the card goes out.
 - Differs: The worse you stand, the cheaper it gets; the only ace that is paid for with life.
 
-### Garden: Bloom (ritual)
-
-**A plant that has stood since your last turn is in bloom: give it up for Sylvagrand, which keeps growing.**
-
-- Price: Exactly one plant of your table, open or set, that already stood there when your turn began (m.leaf = 1).
-- Ace: sylvagrand, level 8, 2600/2800. Gains 300 ATK each time your turn begins ('turn grow 300').
-- A duel: Turn 1: Girasolde set. Turn 2: it is in bloom, Bloom: Sylvagrand, then Nepelikar as the summon of the turn. It had come by own turn 2/3/4 in 79/86/90 % of duels, ever 91 %. Won 46 %.
-- Old rule: Deep Roots is reduced to bloom (yes or no) for the small ones and to growth for Sylvagrand. Seeds go.
-- Cards: Bloom x3: One of your plants in bloom becomes Sylvagrand. Crimson Harvest x3, new text: Your strongest fallen plant grows back in defence, already in bloom. Common: field 2, mend 2, pit 2, mirror 2, draw 2, gale. Small, all L4 x3: verdantis 1900/2000, nepelikar 1800/1700, amanitor 1700/1300, snaptrix 1600/2100, girasolde 1500/1700.
-- What one sees: The flower on the plant opens wide, roots run from it, Sylvagrand breaks through the ground with 'summon'. 1.6 s. A plant in bloom carries an open flower at its feet, for a set one it lies on the card.
-- Differs: Needs only one, but that one must survive the rival's turn.
-
 ### Dino: Feeding Time (ritual)
 
 **One of your dinosaurs eats a fallen rival monster and grows into the great Regnath.**

@@ -276,9 +276,6 @@ test('no hidden help: whoever is far behind draws one card like anybody else', (
   const d = duel(); d.foe.life = 1000; d.finish(); assert.equal(d.me.hand.length, 1);
 });
 
-test('Garden: nothing to harvest without a seed', () => {
-  const { d, c } = sign('Garden'); d.me.field[0] = mon('small'); assert.equal(d.canPlay(c), false); d.me.back[1] = { type: 'monster', slug: 'small', id: 77, up: true, seed: 2 }; assert.equal(d.canPlay(c), true); d.me.field = Array.from({ length: 5 }, () => mon('small')); assert.equal(d.canPlay(c), false, 'nor without a place');
-});
 test('nothing happens after the end', () => {
   for (const two of [[null, 'Candy'], ['Candy', null]]) { const d = styled(...two); d.me.field[0] = mon('boss'); d.foe.field[0] = mon('small', { plus: 1100 }); d.me.field[0].plus = 100; d.foe.life = 100; assert.equal(d.attack(0, 0).at(-1).e, 'win'); }
 });
@@ -475,9 +472,4 @@ test('six monsters in every deck, and no card more than three times where all si
 test('two devices notice when a hand, a grave, a mark or a bird in the air differs', () => {
   const set = { count: (s) => { s.count = 5; }, tomb: (s) => { s.tomb[2] = 'mid'; }, mark: (s) => { s.mark = 5; }, sky: (s) => { s.sky = [{ m: mon('small', { id: 9 }), z: 1 }]; }, parts: (s) => { s.field[0].parts = [{ slug: 'small', id: 9 }]; }, leaf: (s) => { s.field[0].leaf = 1; }, column: (s) => { s.field[0].column = true; } };
   const at = () => { const x = duel(); x.me.field[0] = mon('small'); x.me.field[0].id = 5; return x; }, same = at().check(); assert.equal(at().check(), same); for (const [k, f] of Object.entries(set)) { const x = at(); f(x.me); assert.notEqual(x.check(), same, k); const copy = JSON.parse(JSON.stringify(x.side)), y = at(); y.side = copy; assert.equal(y.check(), x.check(), `${k}: a duel that was kept goes on the same`); }
-});
-test('Garden: whoever stands in the open grows with every turn, three times at most, and is planted anew when it falls', () => {
-  const { n, most, sleep } = STYLES.Garden, d = styled('Garden'), m = mon('small'), set = mon('small', { hidden: true, pos: 'def' }); d.me.field[1] = m; d.me.field[3] = set; d.me.field[4] = mon('wall', { pos: 'def' }); const ev = next(d); assert.deepEqual(ev.slice(2), [{ e: 'style', p: 0 }, { e: 'boost', p: 0, z: 1, by: n, leaf: 1 }, { e: 'boost', p: 0, z: 4, by: n, leaf: 1 }]); assert.deepEqual([d.atk(0, m), d.def(0, m), d.atk(0, set)], [1800 + n, 1300 + n, 1800]);
-  for (let i = 0; i < 4; i++) next(d); assert.deepEqual([m.leaf, d.atk(0, m), d.def(0, m)], [most, 1800 + most * n, 1300 + most * n]); assert.ok(!next(d).some((e) => e.leaf)); d.finish(); d.me.field[0] = mon('boss', { plus: 900 }); assert.deepEqual(d.attack(0, 1).at(-1), { e: 'seed', p: 0, z: 0, slug: 'small' }); assert.equal(d.foe.back[0].seed, sleep); assert.deepEqual(d.finish().filter((e) => e.e === 'grown'), [{ e: 'grown', p: 0, z: 0, n: sleep - 1 }]);
-  const up_ = next(d).find((e) => e.from === 'seed'); assert.equal(up_.id, m.id); const again = d.me.field[up_.z]; assert.deepEqual([again.plus, again.leaf, d.canAttack(up_.z)], [0, undefined, true], 'a young one again'); next(d); assert.equal(again.leaf, 1); d.me.back[4] = null; next(d); assert.equal(again.leaf, 1, 'only with the spell on the table');
 });
