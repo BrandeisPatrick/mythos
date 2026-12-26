@@ -28,7 +28,8 @@ const TITLE = { Myth: 'Greek', Fish: 'Shark', Candy: 'Cake', Garden: 'Plant', Sh
 export const titleOf = (deck) => TITLE[deck] ?? deck;
 export const short = (c) => c.name.split(',')[0];
 
-export const emblemOf = (deck) => `assets/ui/emblem_${fileOf(deck)}.webp`, artOf = (kind, deck) => `${SPELLART}${['field', 'sign', 'way', 'make'].includes(kind) ? `${kind}_${deck.toLowerCase()}` : kind}.webp`;
+const UNPAINTED = ['Myth', 'Garden', 'Norse', 'Magician', 'Egypt', 'Dino']; // the card that calls has no picture of its own yet: it wears that of the old power card
+export const emblemOf = (deck) => `assets/ui/emblem_${fileOf(deck)}.webp`, artOf = (kind, deck) => `${SPELLART}${kind === 'make' && UNPAINTED.includes(deck) ? `way_${deck.toLowerCase()}` : ['field', 'sign', 'way', 'make'].includes(kind) ? `${kind}_${deck.toLowerCase()}` : kind}.webp`;
 const POWERS = ['Dragon', 'Magician', 'Tech', 'Sports', 'Myth', 'Undead', 'Garden', 'Dino', 'Shadow', 'Candy', 'Arcade', 'Fish', 'Clockwork', 'Pixel', 'Topology', 'Starship', 'Bird', 'Egypt', 'Norse', 'Puppy', 'Puppet', 'Trooper', 'Hero', 'Kitchen'];
 const BARE = []; // their field and signature cards are still being painted
 export const drawn = (kind, deck) => (kind === 'way' ? POWERS.includes(deck) : kind === 'make' ? !!STYLES[deck]?.make : !['field', 'sign'].includes(kind) || !BARE.includes(deck)); // has a picture of its own; a deck's power without one shows the emblem before the home ground
@@ -47,6 +48,7 @@ function card(x, src, before, back) {
   const q = facts(x), e = el('div', `card ${q.kind}`), pic = el('i', 'pic'), name = el('b', 'name'), t = title(q.name); e.style.cssText = `--f:${(DECK[x.deck] ?? ['#8a8fa8'])[0]};--name:${t.size.toFixed(2)}`;
   if (back) pic.style.backgroundImage = `url(${new URL(back, document.baseURI)})`; if (src) pic.append(picture(src, before ? 'figure' : '')); t.rows.forEach((r, i) => name.append(el('span', '', r + (i < t.rows.length - 1 ? ' ' : '')))); e.append(pic, name);
   if (q.call) { e.classList.add('calls'); e.style.setProperty('--rim', q.call.rim); const k = el('span', 'call'); k.style.setProperty('--m', `var(--i-${q.call.sign})`); e.append(k); if (!x.slug) e.append(el('small', '', q.call.word)); else k.setAttribute('aria-label', q.call.word); } // the family sign; the word once, on the card that calls
+  if (q.level) { const k = el('span', 'dots'); k.style.setProperty('--n', q.level); k.setAttribute('role', 'img'); k.setAttribute('aria-label', `Level ${q.level}`); e.append(k); }
   if (q.cost) { const k = el('span', 'cost', q.cost); k.setAttribute('role', 'img'); k.setAttribute('aria-label', `Costs ${q.cost} of your monsters`); e.append(k); } return e;
 }
 export function monsterCard(c, atk = c.atk, def = c.defense) {
