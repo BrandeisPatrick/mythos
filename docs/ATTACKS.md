@@ -106,19 +106,9 @@ Helps: Dino deck, Tech deck, quickstep, skaldvegg, vargrim, heliantheon, amphora
 - **vigilette** (Same bank and same ray as its sisters, the broken ring round it does nothing.) Shooter, H31, end 66. 0-10 the dart slides back in its broken ring, like an arrow on a bow. 10-24 the ring spins ever faster and its gap lights up. 24-27 the dart shoots .9 m forward through the ring and spits a dart of light 1.2 m long, 4 to 6 frames in the air. H31 hit. 31-44 the ring runs out, the dart springs back, the ship tips 10 degrees back. 44-66 rest. No bank.
 - **velocyne** (An interceptor that stands still and fires the same ray as the others.) Becomes a runner, H31, end 66. 0-8 drops back, the sickle wings open 35 degrees. 8-28 flies a low fast curve. H31 the sickles snap shut across him in passing, two short lines of light at the edges. 31-38 flies on 1.5 m. 38-48 pulls up, bank 70 degrees. 48-66 home nose first. After this only corvantis has bank and ray.
 
-### Candy
-- **macarella** (The tower stands and two small discs fly that nobody sees; the tower itself is the best weapon it has.) Shooter, H42, end 76. 0-12 squashes. 12-30 winds up against itself like a whip, the storeys one after another. 30, 33 and 36 the three top storeys shoot off in full size, spinning, slightly tilted (fx copies, the storeys themselves hidden), 12 frames in the air. H42, 45 and 48 they hit. 50-66 they bounce up, sail back and drop, plop, plop, plop, on the tower, which squashes each time.
-- **cupalier** (Twin of torteron: a cake that throws a row of spikes out of the ground while it stands.) Shooter, H39, end 84. 0-14 turns its cut slice to the enemy while the tiers rise one by one. 14-30 squashes, the cut opens 25 degrees wider and light grows inside. 30 the light flows out as one flat fan-shaped blade of strawberry and gold, bright core, seen flying to 39. H39 it cuts through him. 39-52 the cake is thrown back .35 m and tips 12 degrees, the cherry jumps. 52-84 wobbles to rest. No shards.
-
 ### Shadow
 - **origamune** (The pearl glows but never flies, the hit has no cause that can be seen.) Shooter, H37, end 72. 0-12 the neck goes back, the pearl swells and glows. 12-28 a wave of folds runs from the tail to the head. 28 the head strikes the pearl. 28-37 the pearl flies and draws a folded paper ribbon .5 m wide behind it. H37 the ribbon opens into six large red and white paper blades round him. 44-60 the pearl rolls back and the ribbon folds up. 60-72 rest.
 - **chochinra** (A small kohakura: several little flames leave a lantern that stands.) Shooter, H33, end 66: it is a bellows. 0-16 folds to 45 % of its height and sucks in air, its light flares. 16-26 trembles. 26-29 springs to 130 %, mouth open. 27-33 ONE ghost flame of 1.1 m flies. H33 it wraps round him. 33-44 the lantern jumps back .5 m and swings on its handle. 44-66 rest.
-
-### Pixel
-- **tesserax** (Nothing flies at all; a ring opens at the enemy while the tiles stay where they are.) Shooter, H39, end 70. 0-14 the nine tiles leave the hand and form three by three before him. 14-26 they slide like a puzzle until the picture is whole and lights up. 28 push of the palm with a step of .5 m, row after row flies, tiles .45 m, 11 frames. H39 they build a wall on the enemy and slam shut on him. 39-42 hold. 42-62 they return and click onto the hand again. 62-70 rest. The flying tiles as fx copies.
-
-### Garden
-- **sylvagrand** (Twin of verdantis: something comes out of the ground while the dragon looks on.) Shooter, ace, H42, end 92. 0-16 rears, the rose wings up and back. 16-34 petals come loose and spiral round it. 30-34 one great beat forward and up. 34-42 forty large petals and eight thorns fly as a spiral tunnel 1.4 m wide. H42 neck and jaws are thrown forward and the whirl goes round him twice and tears. 54-70 the petals fall slowly. 70-92 settles. Nothing out of the ground.
 
 ### Fish
 - **gobrilith** (A goblin shark that looks at the sky and bites like carcharion; its own famous jaw is never used.) Runner that stops 1.6 m farther back, H26, end 64. 0-10 head low and level. 10-20 glides in slowly. 20-23 stops dead. 23-26 the jaws shoot out of the face 1.3 m, 1.6 times their size, on a pink arm with white teeth, at chest height. H26 shut. 26-34 they pull him .6 m towards it. 34-44 they slide back in and it shakes its head. 44-64 home.
@@ -141,10 +131,6 @@ Helps: Dino deck, Tech deck, quickstep, skaldvegg, vargrim, heliantheon, amphora
 
 ### Dino
 - **ankylord** (The same sweep as stegorin, only mirrored, although it carries a club.) Runner, H38, end 82. 0-12 turns his back. 12-26 the hind legs stretch and the club rises to 3 m. 26-32 hangs. 32-38 falls straight down, a key on every frame, the forelegs leave the ground. H38 on the enemy. 38-46 the club bounces .5 m, a crack in the ground, the body jolts. 46-82 turns back and walks home.
-
-### Kitchen
-- **cheeseburger** (The whole kitchen shares one jump (decks/diner.py, the attack with 70 frames).) Runner, H29, end 70. 0-10 squashes. 10-22 comes low over the floor, already turning. 22-34 spins on the spot before him, the corners of the cheese fly out to 1.7 of their width and slap him at 25, H29 and 33. 34-44 the cheese wraps itself round the bun again. 44-70 wobbles home. No jump, so burger alone keeps the leap.
-- **patty** (The same jump as bun and burger.) Runner, H28, end 68. 0-8 stands up on its edge and spins. 8-28 skims flat over the floor as a hot disc in a side curve, a ribbon of steam behind. H28 the edge hits him. 28-40 ricochets up and flips twice. 40-52 lands grill side down and sizzles. 52-68 slides home.
 
 ## Smaller changes
 
@@ -171,13 +157,6 @@ Helps: Dino deck, Tech deck, quickstep, skaldvegg, vargrim, heliantheon, amphora
 - **aurippos** Wings back over the block at 28-32 so that the hooves are seen; one beat of the wings as follow through.
 - **stylodrax** Tail above the floor, wings back; the breath one continuous golden stream while the neck sweeps.
 
-### Garden
-- **girasolde** Five seeds of sun, 2.5 times as large, with trails; a small sun opens at the hit.
-- **amanitor** The mushrooms at the enemy wear his own red caps, so the cause is seen.
-- **nepelikar** Acid as one thick jet with a splash; then a pitcher as high as the enemy closes round him from the ground; the bird gulps.
-- **snaptrix** Seed twice as large with a trail; the second trap has a stem out of the ground, bites and shakes, and its own head follows the movement.
-- **verdantis** Shoots brighter and larger, running to the enemy one after another from 30 to 42; the head tosses up when the blades break out.
-
 ### Dino
 - **stegorin** The tail swings on through 70 degrees after the hit; the wind up curls the body to the side.
 - **domelet** Tip 2.7; rebounds .4 m and shakes its head; dust as torn ribbons.
@@ -191,22 +170,12 @@ Helps: Dino deck, Tech deck, quickstep, skaldvegg, vargrim, heliantheon, amphora
 - **kurohane** The staff goes on down to the floor by 33 and bounces; no cream ribbon.
 - **kohakura** The tails whip at H, not .3 s later.
 
-### Candy
-- **crostaceus** The window is seen in the wind up; falls on after the hit, one bounce, caramel spreads under the tart.
-- **slicerath** Crouches earlier; holds longer with him in the jaws and shakes him so that it is seen.
-- **torteron** Spikes run row by row to the enemy, the last one under him and 1.6 times as large; second push of the body at H with a roar.
-
 ### Clockwork
 - **pendulux** The weight swings through and past the enemy instead of stopping on him.
 - **tickit** The near wing goes back at the hit so that the beak is seen; pecks higher against huge ones.
 - **cuculore** The bird stops at the target, pecks, and is pulled back in.
 - **tintamar** The shards stay before the shield and do not go through it.
 - **campanorex** The roof lifts so that the bell is seen swinging; the rings start in the belfry, thicker, all landed by H; drop its wave in acts.js, no second kind of ring.
-
-### Pixel
-- **gelbit** The lid snaps at .8 m height on enemy or crest and chews so that it is seen; no grey flicker.
-- **voxalier** Line of the leap beside the neighbour; the arc of the scythe goes through the enemy; no lilac flash; turns home in a curve.
-- **draxelor** The fire flows from the mouth as one stream of cubes, not as single blocks beside it.
 
 ### Topology
 - **torulon** Its rolling is seen: marks on the ring, a spark that turns with it, fewer degrees a second.
@@ -242,10 +211,6 @@ Helps: Dino deck, Tech deck, quickstep, skaldvegg, vargrim, heliantheon, amphora
 - **murarin** The shield hits him flat at chest height (today above him) and he steps through.
 - **lancerin** Lance lower: through the chest instead of over the head; then pulls it out.
 - **aurorin** The arc lies on the way of the blade and is gone by H+4; the sword lands on him and is lifted again.
-
-### Kitchen
-- **bun** The lid claps shut like a mouth on him at H instead of only landing.
-- **clubossus** Its storeys part in the air and thud down on him one after another at H, H+3 and H+6.
 
 ## Already right
 

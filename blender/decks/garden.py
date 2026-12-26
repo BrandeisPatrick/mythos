@@ -1236,3 +1236,69 @@ def roots(m, O, bone, n=6, L=1., r=.24, turn=.3, cols=BARKD, trunk=None):
         P.append(tube([o, o + d * l_ * .4 + UP * r * .4, o + d * l_ * .8 - UP * r * .5, o + d * l_ - UP * r * .85], [r, r * .7, r * .4, r * .08], 10, 4))
     g = fuse(P, voxel=r * .17, smooth=3, tris=1700); g.f = list({tuple(sorted(q)): q for q in g.f}.values()); g.v[:, 2] = np.maximum(g.v[:, 2], 0)
     return m.add(matt(g).brush(fibre(cols, .05)), bone)
+
+
+# ================================================================ effects of the attacks: large, few, of the plant's own stuff
+def fxcol(g, k, cols, al=.95, edge=None):
+    """Colours along k (0..1) from cols[0] to the last one; al: a number or one for each point."""
+    k = np.clip(np.broadcast_to(k, len(g.v)), 0, 1); x = np.linspace(0, 1, len(cols)); C = np.array([rgb(c) for c in cols])
+    g.col = np.concatenate([np.stack([np.interp(k, x, C[:, i]) for i in range(3)], 1), np.broadcast_to(al, len(g.v))[:, None]], 1)
+    g.sharp = 181
+    return g.use('fx')
+
+
+def comet(m, name, at, L, r, cols):
+    """The tail of something that flies towards -Y: it hangs behind it, wide at the head and gone at the end."""
+    b = fxbone(m, name, at, (0, -1, 0)); p = A_(*at)
+    for q, c in ((1, cols[1:]), (.55, cols[:2])):
+        g = tube([p, p + A_(0, L * .3, 0), p + A_(0, L * .7, 0), p + A_(0, L, 0)], [r * q, r * .85 * q, r * .4 * q, .004], 7, 2, sharp=181)
+        k = (g.v[:, 1] - p[1]) / L
+        m.add(fxcol(g, k, c, np.clip(.9 - k, 0, .9)), b)
+    return b
+
+
+def jetpiece(m, name, P, r0, r1, cols, al=.95):
+    """One piece of a jet along the points P. Its bone lies at the start and points along it, so that it can be drawn out."""
+    P = np.asarray(P, float); b = fxbone(m, name, P[0], P[-1] - P[0])
+    n = len(P)
+    for q, c in ((1, cols[1:]), (.5, cols[:2])):
+        g = tube(P, [(r0 + (r1 - r0) * i / (n - 1)) * q * (1 + .16 * math.sin(i * 2.1)) for i in range(n)], 9, 2, sharp=181)
+        s = np.linalg.norm(g.v - P[0], axis=1) / np.linalg.norm(P[-1] - P[0])
+        m.add(fxcol(g, .5 + .5 * np.sin(s * 9), c, al), b)
+    return b
+
+
+def sunburst(m, name, at, R, cols, n=12):
+    """A small sun that opens: pointed rays in all directions round a bright core."""
+    b = fxbone(m, name, at); p = A_(*at)
+    m.add(fxcol(ball((R * .34, R * .34, R * .34), 10, 7).move(*p), 0, cols[:2], 1.), b)
+    for i in range(n):
+        z = 1 - 1.35 * (i + .5) / n; a = i * 2.39996; h = math.sqrt(1 - z * z); d = A_(h * cos(a), h * sin(a), z)
+        g = tube([p + d * R * .20, p + d * R * .48, p + d * R * (1.0 if i % 2 else .8)], [R * .10, R * .13, .004], 5, 2, sharp=181)
+        m.add(fxcol(g, np.linalg.norm(g.v - p, axis=1) / R, cols, 1.), b)
+    return b
+
+
+def splash(m, name, at, R, H, cols, n=11):
+    """A crown of something liquid that springs up where it lands."""
+    b = fxbone(m, name, at); p = A_(*at); S, N = n * 3, 4; a = np.linspace(0, 2 * pi, S, endpoint=False); V_, k = [], []
+    for j in range(N):
+        u = j / (N - 1); tip = .5 + .5 * np.cos(a * n); r = R * (.35 + .65 * u ** 1.3) * (1 + .08 * tip * u)
+        V_.append(np.stack([r * cos(a), r * sin(a), H * u * (.45 + .55 * tip ** 1.6)], 1) + p); k.append(np.full(S, u))
+    g = Geo(np.vstack(V_), [(j * S + i, j * S + (i + 1) % S, (j + 1) * S + (i + 1) % S, (j + 1) * S + i) for j in range(N - 1) for i in range(S)], mat='fx', sharp=181); k = np.concatenate(k)
+    m.add(fxcol(g, k, cols, .95 - .35 * k), b)
+    return b
+
+
+def gone(K, L):
+    """After its last key an effect is really away: otherwise it would creep back to its bone, small but seen, until the clip ends."""
+    last = {}
+    for f in sorted(K):
+        for b, p in K[f].items():
+            if b.startswith('fx_') and 'scale' in p:
+                last[b] = (f, p)
+    for b, (f, p) in last.items():
+        if f + 1 < L:
+            K.setdefault(f + 1, {})[b] = p | dict(scale=HIDDEN_)
+            K.setdefault(L - 1, {})[b] = p | dict(scale=HIDDEN_)
+    return K
