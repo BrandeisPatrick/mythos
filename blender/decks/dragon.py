@@ -1517,14 +1517,14 @@ def fx_slab(m, n, cols, dark, H=1.3, W=.8, T=.24, seed=0):
     m.add(g, n)
 
 
-def fx_breath(m, n, cols, L=4., r0=.12, r1=.8, al=.8, turns=1.6, folds=5, seed=0):
+def fx_breath(m, n, cols, L=4., r0=.12, r1=.8, al=.8, turns=1.6, folds=5, seed=0, part=(0, 1)):
     """One closed stream that widens from the mouth: a soft body with a few long folds that wind once round it. The bone lies in the mouth and points along the stream; it is drawn out along it."""
-    fxb(m, n, FRONT); N, S = 26, 30
-    k = np.linspace(0, 1, N); a = np.linspace(0, 2 * pi, S, endpoint=False)
+    fxb(m, n, FRONT); N, S = (26, 30) if part == (0, 1) else (9, 20)       # part: only this share of it, soft at both ends, so that several lie half over one another
+    k = np.linspace(*part, N); a = np.linspace(0, 2 * pi, S, endpoint=False)
     for q, c, al_ in ((1, cols, al), (.55, (cols[0], cols[0], cols[1]), al)):
         V_, C = [], []
         for i, u in enumerate(k):
             r = (r0 + (r1 - r0) * u ** .85) * q; w = np.cos(folds * a + turns * 2 * pi * u + seed); end = 1 + .10 * w * u
-            V_.append(np.stack([r * end * cos(a), -L * u * (1 + .05 * w * u), r * end * sin(a)], 1) + REST)
-            C.append(np.concatenate([ramp([(0, c[0]), (.55, c[1]), (1, c[2])], np.clip(.5 - .5 * w * (.3 + .7 * u) + .15 * u, 0, 1)), np.full((S, 1), al_ * min(1, .25 + u * 6) * (1 - u ** 5 * .55))], 1))
+            V_.append(np.stack([r * end * cos(a), -L * (u - part[0]) * (1 + .05 * w * u), r * end * sin(a)], 1) + REST)
+            C.append(np.concatenate([ramp([(0, c[0]), (.55, c[1]), (1, c[2])], np.clip(.5 - .5 * w * (.3 + .7 * u) + .15 * u, 0, 1)), np.full((S, 1), al_ * min(1, .25 + u * 6) * (1 - u ** 5 * .55) * (1 if part == (0, 1) else min(1, .12 + 3.2 * (u - part[0]) / (part[1] - part[0]) if part[0] else 1, .12 + 3.2 * (part[1] - u) / (part[1] - part[0]))))], 1))
         m.add(Geo(np.vstack(V_), [(i * S + j, i * S + (j + 1) % S, (i + 1) * S + (j + 1) % S, (i + 1) * S + j) for i in range(N - 1) for j in range(S)], np.vstack(C), mat='fx', sharp=181), n)

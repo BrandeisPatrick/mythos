@@ -124,9 +124,9 @@ fxbone(m, 'fx_ring', HITP + UP * .04); m.add(fxring(1.35, .26, '#fbffd8', ACID, 
 fxbone(m, 'fx_guard', (0, 0, .04)); m.add(fxring(1.75, .20, '#fbffd8', ACID, .7).move(0, 0, .04), 'fx_guard')
 
 ACC = ('#fdffd8', '#d6ff5a', '#8fd41e')
-J0, J1 = A_(0, -.85, 1.75), A_(0, -5.8, .45)                                 # one thick jet in a bow, in three pieces that are drawn out one behind the other
+J0, J1 = A_(0, -.85, 1.75), A_(0, -5.8, .45)                                 # one thick jet in a bow, in five pieces that lie half over one another, so that it stays closed however far away the enemy stands
 bow_ = lambda q: J0 + (J1 - J0) * q + UP * 1.35 * 4 * q * (1 - q)
-JET = [jetpiece(m, f'fx_jet{i}', [bow_((i + j / 5 * 1.06) / 3) for j in range(6)], .17 + .05 * i, .22 + .05 * i, ACC) for i in range(3)]
+JET = [jetpiece(m, f'fx_jet{i}', [bow_((i + j / 4 * 2) / 6) for j in range(5)], .17 + .025 * i, .20 + .025 * i, ACC) for i in range(5)]
 SPL = splash(m, 'fx_splash', HITP + UP * .05, .72, 1.25, ACC)
 
 # ---- moves: it stands open and waits; everything it does is a door
@@ -138,7 +138,7 @@ shut = doors(.99) | {'lid': (40, 0, 0), '*glow': (.7, .7, .7), 'body': (-7, 0, 0
 burst = doors(-.22) | {'lid': (-22, 0, 0), '*glow': (1.35, 1.1, 1.2), '*acid': (1.1, 1.1, 1.1), 'body': (13, 0, 0), '*body': (.97, 1.04, .97), '@root': (0, -.18, 0)}
 K = {}
 for i, b in enumerate(JET):
-    f = 21 + 3 * i; show(K, b, (f, (.6, .05, .6)), (f + 1, (1, .4, 1)), (f + 3, 1.0), (f + 9, 1.05), (f + 11, (.75, 1, .75)), (f + 13, (.04, 1, .04)))
+    f = 21 + int(1.5 * i); show(K, b, (f, (.6, .05, .6)), (f + 1, (1, .5, 1)), (f + 2, 1.0), (f + 9, 1.05), (f + 11, (.75, 1, .75)), (f + 13, (.04, 1, .04)))
 for i, b in enumerate(DR):                                                   # drops that fly beside it
     f = 23 + 2 * i; x = (.25, -.28, .30, -.22)[i]; Q = [bow_(j / 9) + A_(x * (j / 9), 0, .25 - .3 * (j / 9) ** 2) - MO for j in range(10)]
     show(K, b, (f, .3, tuple(Q[0])), *[(f + j, (1.1, 1.5, 1.8, 2.)[i], tuple(Q[j])) for j in range(1, 10)], (f + 11, .02, tuple(Q[-1])))

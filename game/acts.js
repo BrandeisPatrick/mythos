@@ -1,7 +1,7 @@
 // How a monster fights and arrives, where its own clip does not say it. Measured with tools/aim.mjs.
 // Every shooter's clip sends out its own shot and lands it about six metres of the model ahead, 1.4 high. The world stretches it to where the enemy really stands.
-const FROM = { frostvane: 3, cindermaw: 3.2, blottle: 1.8, rhincora: 3, stylodrax: 2.7, girasolde: 2.1, campanorex: 1.3, tesserax: 1.9, draxelor: 2.8, skirrow: 5.4, salvard: 1.3, bastigon: 3.3, corvantis: 1.7, vigilette: 2.3, dawnkeel: 2.3, hangarde: 2.6, khepharon: 2.1, verdorm: 3.4, umbrelace: 2, clepsamir: 1.4, polarion: 1.3, medusync: 1.6, fluxara: 1.8, drakhavn: 3, mantepher: 1.7 }; // the muzzle or the mouth: up to there nothing is stretched
-const END = { skirrow: 9.5, salvard: 10, vexillor: 7.4, arcwright: 7, bastigon: 7, corvantis: 7, hangarde: 6.9, dawnkeel: 6.9, polarion: 7, stylodrax: 6.8, khepharon: 5.8 }; // where it lands, if not at 6.1
+const FROM = { frostvane: 3.7, nepelikar: 1.7, cindermaw: 2.4, blottle: 1.8, rhincora: 3, stylodrax: 2.7, girasolde: 2.1, campanorex: 1.3, tesserax: 1.9, draxelor: 2.8, skirrow: 5.4, salvard: 1.3, bastigon: 3.3, corvantis: 1.7, vigilette: 2.3, dawnkeel: 2.3, hangarde: 2.6, khepharon: 2.1, verdorm: 3.4, umbrelace: 2, clepsamir: 1.4, polarion: 1.3, medusync: 1.6, fluxara: 1.8, drakhavn: 3, mantepher: 1.7, endurion: 1.7, coilopter: 4.9 }; // the muzzle or the mouth: up to there nothing is stretched
+const END = { skirrow: 9.5, salvard: 10, vexillor: 7.4, arcwright: 7, bastigon: 7, corvantis: 7, hangarde: 6.9, dawnkeel: 6.9, polarion: 7, stylodrax: 6.8, khepharon: 5.8, coilopter: 8.8 }; // where it lands, if not at 6.1
 const HIGH = { arcwright: 3.6, corvantis: 1.5, khepharon: 2.7 }; // rays that end higher than the rest
 export const shot = (slug) => ({ from: FROM[slug] ?? 0.9, end: END[slug] ?? 6.1, high: (name) => (HIGH[slug] && /^fx_b/.test(name) ? HIGH[slug] : 1.4) });
 const LATE = {}; // their gusts, feathers and bombs need this much longer than the clip says
@@ -23,7 +23,7 @@ const LEAVES = {
   arcanthe: 1.07,
   mantepher: 1.07,
   rhincora: 1.07,
-  fluxara: 1.03,
+  fluxara: 0.83,
   kickstar: 1.25,
   stylodrax: 0.73,
   girasolde: 0.83,
@@ -33,7 +33,7 @@ const LEAVES = {
   pavorion: 1.05,
   papyrath: 1.23,
   skvaldur: 0.77,
-  umbrelace: 1,
+  umbrelace: 0.97,
   cinderin: 1.17,
   endurion: 1.07,
   drakhavn: 1.13,
@@ -55,14 +55,17 @@ const LEAVES = {
   corvantis: 0.87,
   bombarque: 0.97,
   vigilette: 0.73,
+  coilopter: 0.73,
+  polarion: 0.9,
+  medusync: 0.8,
 };
 export const leaves = (card) => LEAVES[card.slug] ?? 0;
 // How a blow falls, and so how the beaten one goes down: down (pressed to the floor), up (thrown up), side (swept aside), hold (held, then let go). Everybody else pushes.
 const FORCE = {
-  down: 'malleor aurippos trileon amanitor catafalco crostaceus kurohane pinxel skyhook sarakappa meteorn clubossus burger ankylord strixaspis kondorath tesserax foliander salvard quartermane aurorin',
-  up: 'hardknock torteron tricerion skaldvegg',
+  down: 'malleor aurippos trileon amanitor catafalco crostaceus kurohane pinxel skyhook sarakappa meteorn clubossus burger ankylord strixaspis kondorath tesserax foliander salvard quartermane aurorin kernelith',
+  up: 'hardknock torteron tricerion skaldvegg umbrisse',
   side: 'glacendra serrath stegorin shizuren voxalier driftara akridos kartouche rondivane velocyne cheeseburger galerin',
-  hold: 'bun gelbit gobrilith carcharion megalorn snaptome markadder regnath slicerath obsequia vargrim amphorax matronyx selkarth',
+  hold: 'bun gelbit gobrilith carcharion megalorn snaptome markadder regnath slicerath obsequia vargrim amphorax matronyx selkarth gantodile maestrigon',
 };
 const FORCES = Object.fromEntries(Object.entries(FORCE).flatMap(([k, l]) => l.split(' ').map((s) => [s, k])));
 export const force = (card) => FORCES[card.slug] ?? 'push';

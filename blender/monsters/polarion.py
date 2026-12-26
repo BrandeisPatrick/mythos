@@ -164,13 +164,15 @@ for q, s_ in ((1, '.L'), (-1, '.R')):
 
         def sword(t, Lk=Lk):
             dark(t); t.paint(t.ramp(t.n[:, 2] * .3 + .55, IVORY), t.soft(t.y - .035)); t.paint('#050912', t.soft(.008 - np.abs(t.y - .030))); t.paint(CYAN, t.soft(.009 - np.abs(t.y + .015)) * t.soft(t.x - .24) * t.soft(Lk * .72 - t.x)); groove(t, t.x - .16, .012); groove(t, t.x - .20, .008); groove(t, (t.x - Lk * .42) + t.y * .8, .007, on=t.soft(.03 - t.y))
+        g2 = wing([o, o + d * Lk * .45 + w * .03, o + d * Lk], [(.050, .050), (.095, .135), (.002, .002)], [.055, .058, .004], up=(0, 1, 0), along=tuple(w), tip=0, N=4, K=3)      # its light twin, asleep: this one flies, for only what hangs on fx_* is carried to the enemy
+        t_ = f'fx_k{k}{s_[1:]}'; m.bone(t_, o, o + d * .4); m.put(plain_(g2), t_, art=sword)
         m.put(plain_(g), b, art=sword); m.put(plain_(egg(.078, o, 10, 6)), b, art=lambda t: (steel(t, GUNMETAL), t.paint(CYAN, t.soft(.012 - np.abs(np.hypot(t.x, t.z) - .04)))))
 
 # ================================================================ lights of the clips
 RY = -7.0 / K_
-for i, x in enumerate((-.9, -.3, .3, .9)):                                   # what the blades leave in the air
-    m.beam(f't{i}', (x, -1.6, 2.5 - .3 * abs(x)), (x * .7, RY + .4, 1.9 - .3 * abs(x)), .07, parent='root', c=('#f2fdff', '#7fe6fb', '#2fa9d6'))
-m.halo('hit0', (0, RY, 1.8), 1.5, c=CYAN, disc=.35); m.halo('hit1', (0, RY, 1.8), 2.5, c=CYAN, w=.06, a=.7)
+for i, x in enumerate((-.7, .7)):                                   # what the blades leave in the air
+    m.beam(f't{i}', (x, -1.6, 2.5 - .3 * abs(x)), (x * .7, RY + .4, 1.9 - .3 * abs(x)), .12, parent='root', c=('#f2fdff', '#7fe6fb', '#2fa9d6'))
+m.halo('hit0', (0, RY, 1.8), 1.0, c=CYAN, disc=.35)
 m.halo('ring', (0, .3, .10), 2.6, d=(0, 0, 1), c=CYAN, w=.06); m.bubble((2.6, 2.8, 2.6), (0, .1, 1.9))
 
 # ================================================================ moves
@@ -203,17 +205,26 @@ m.play('idle', 130, {32: add_pose(hp(0, .02), arms((0, 5, 3), (0, 4, 2)), fan(-3
 feet = [n_ + 'f' for n_, *_ in LEGS]
 # ---- attack: the wings go back, the swords leave them, fly as one volley, and come home
 ORD = sorted(range(16), key=lambda i: (SW[i][6], SW[i][5]))
-K = {12: add_pose(hp(.12, -.08, -3), arms((-10, 14, 22), (-6, 10, 12)), fan(6), neck(-4), hd(8, 6)), 22: add_pose(hp(.18, -.10, -4), arms((-14, 20, 34), (-8, 12, 18)), fan(8), neck(-5), hd(10, 16)), 28: add_pose(hp(-.10, 0, 0), arms((8, -6, -26), (6, -4, -12)), neck(3), hd(-4, 26)), 46: add_pose(hp(-.08, 0, 0), arms((6, -4, -20), (4, -2, -8)), neck(2), hd(-2, 16)), 66: add_pose(hp(0, 0, 0), arms(), neck(0), hd(0, 2))}
-A28, A46 = {**arms((8, -6, -26), (6, -4, -12)), 'hips': dict(loc=(0, -.10, 0))}, {**arms((6, -4, -20), (4, -2, -8)), 'hips': dict(loc=(0, -.08, 0))}
-for r_, i in enumerate(ORD):
-    sw = SW[i]; b, o, d, L, par, q, k = sw; x = q * (.18 + .21 * (k % 4)); z = 2.55 - .38 * (k // 4) - .10 * (k % 4)
-    P1 = go(sw, (x * 1.6, -1.2, z + .45), (0, -1, -.04), A28, 90 * q); P2 = go(sw, (x, RY + L * .55, z - .55), (0, -1, -.10), A28, 90 * q); P3 = go(sw, (x, RY + L * .50, z - .55), (0, -1, -.10), A46, 90 * q)
-    t0 = 26 + (r_ // 4)
-    for f_, p in ((t0 + 2, P1), (t0 + 8, P2), (46, P3)):
-        K[f_] = add_pose(K.get(f_, {}), p)
-    P4 = go(sw, (q * (1.5 + .2 * k), -1.6, 3.4 - .2 * k), tuple(unit(d + A(0, -.6, 0))), {}); K[60] = add_pose(K.get(60, {}), P4); K[68 + r_ // 5] = add_pose(K.get(68 + r_ // 5, {}), {b: dict(loc=(0, 0, 0), rot=(0, 0, 0))})
+K = {10: add_pose(hp(.20, -.08, -3), arms((-10, 10, 22), (-6, 8, 12)), fan(6), neck(-4), hd(8, 6)), 21: add_pose(hp(.36, -.12, -4), arms((-16, 14, 38), (-10, 8, 20)), fan(8), neck(-6), hd(12, 14)),
+     28: add_pose(hp(-.45, -.04, 0), arms((8, -6, -30), (6, -4, -14)), neck(5), hd(-8, 28)), 33: add_pose(hp(-.38, -.02, 0), arms((8, 0, -26), (6, 0, -12)), neck(3), hd(-4, 22)), 38: add_pose(hp(.14, .02, -2), arms((0, -4, -6), (0, -4, -2)), neck(-3), hd(4, 8)),
+     46: add_pose(hp(.10, .06, -2), arms((-4, -16, 12), (-2, -14, 8)), neck(-5), hd(-6, 24)), 55: add_pose(hp(.04, .04, -1), arms((-2, -12, 8), (0, -10, 5)), neck(-3), hd(-4, 12)), 64: add_pose(hp(0, 0, 0), arms(), neck(0), hd(0, 2))}
+A28 = {**arms((8, -6, -30), (6, -4, -14)), 'hips': dict(loc=(0, -.45, -.04))}
+def twin(sw, at, to, roll=0., scale=1.):
+    b, o, d, Lk, par, q, k = sw
+    return {f'fx_k{k}{b[-1]}': dict(loc=tuple(A(*at) - o), rot=towards(d, A(*to), roll), scale=scale)}
+
+
+for r_, i in enumerate(ORD):                                                 # the sword leaves the wing, its twin flies, stands in the enemy, and comes when it is called with open arms
+    sw = SW[i]; b, o, d, L, par, q, k = sw; x = q * (.12 + .17 * (k % 4)); z = 2.55 - .38 * (k // 4) - .10 * (k % 4); t0 = 25 + (r_ // 4); go_ = (x * 1.8, -1.35, z + .45); in_ = lambda y: (x, RY + L * .35 + y, z - .75)
+    K[t0 + 2] = add_pose(K.get(t0 + 2, {}), {b: {**go(sw, go_, (0, -1, -.04), A28, 90 * q)[b], 'scale': 1.}}); K[t0 + 3] = add_pose(K.get(t0 + 3, {}), {b: {**go(sw, go_, (0, -1, -.04), A28, 90 * q)[b], 'scale': HID}})
+    h = 58 + r_ // 4; K[t0 - 1] = add_pose(K.get(t0 - 1, {}), {b: dict(loc=(0, 0, 0), rot=(0, 0, 0), scale=1.)})
+    for f_, v in ((44, dict(loc=(0, 0, 0), rot=(0, 0, 0), scale=HID)), (h, dict(loc=(0, 0, 0), rot=(0, 0, 0), scale=HID)), (h + 1, dict(loc=(0, 0, 0), rot=(0, 0, 0), scale=1.))): K[f_] = add_pose(K.get(f_, {}), {b: v})
+    back = (q * (1.9 + .16 * k), -1.9, 3.5 - .2 * k)
+    for f_, v in ((t0 + 1, twin(sw, go_, (0, -1, -.04), 90 * q, HID)), (t0 + 2, twin(sw, go_, (0, -1, -.04), 90 * q)), (t0 + 6, twin(sw, (x * 1.2, RY * .62, z - .10), (0, -1, -.10), 90 * q)), (t0 + 9, twin(sw, in_(0), (0, -1, -.12), 90 * q)), (t0 + 12, twin(sw, in_(-.10), (.03 * q, -1, -.16), 90 * q)), (43, twin(sw, in_(-.12), (0, -1, -.18), 90 * q)),
+                  (46, twin(sw, in_(.55), (.1 * q, -1, .05), 90 * q)), (53, twin(sw, back, tuple(unit(d + A(.2 * q, -.7, 0))))), (h, twin(sw, o, d)), (h + 1, twin(sw, o, d, 0., HID))):
+        K[f_] = add_pose(K.get(f_, {}), v)
 K = dict(sorted(K.items()))
-m.play('attack', 84, K, fxk={f't{i}': {28 + i % 2: 0, 32 + i % 2: (1, 1, 1), 40: (.6, 1, .6), 46: (.02, 1, .02), 47: 0} for i in range(4)} | {'hit0': {33: 0, 37: 1, 46: 1.2, 54: 0}, 'hit1': {35: 0, 44: 1, 53: 1.15, 59: 0}}, light={12: 1.2, 26: 1.5, 46: 1.}, hit=35, wave=wag(2))
+m.play('attack', 84, K, fxk={f't{i}': {27: 0, 29: (.9, .4, .9), 32: (1, 1, 1), 37: (.5, 1, .5), 41: (.02, 1, .02), 42: 0} for i in range(2)} | {'hit0': {33: 0, 37: 1, 43: 1.1, 50: 0}}, light={12: 1.2, 25: 1.5, 44: 1.4, 58: 1.}, hit=35, wave=wag(2))
 # ---- defend: sixteen swords stand as a wall before it, points down
 G = add_pose(hp(.10, -.12, 2), neck(-3), hd(8, 0)); GA = {**arms((0, -6, -18), (0, -4, -10)), 'hips': dict(loc=(0, .10, -.12))}
 W_ = add_pose({k: v for k, v in GA.items() if k != 'hips'}, G)

@@ -81,18 +81,17 @@ m.put(g, 'thorn', art=ceramic(extra=lambda t: (t.paint(INK, t.soft(t.wy - 1.90))
 for i in range(3):
     m.bone(f'fx_wave{i}', (0, -1.4, Z), (0, -1.7, Z), 'root')
     q = np.radians(np.linspace(-68, 68, 40))                                # one soft bow of light, thick in the middle, that travels forward
-    w = np.cos(q * 1.3) ** .8
+    w = np.cos(q * 1.2) ** .7
     v, col = [], []
-    for k, (o, al) in enumerate(((-.16, 0), (-.05, .55), (0, .95), (.05, 0))):
+    for k, (o, al) in enumerate(((-.42, 0), (-.16, .80), (0, 1.), (.09, 0))):
         for a, ww in zip(q, w):
-            v.append(A(np.sin(a) * (1.15 + o * ww), -1.4 + (1 - np.cos(a)) * 1.15 - o * ww * 1.4, Z)); col.append((*rgb('#8fe6fb' if k < 2 else '#c8f7ff'), al * min(1, ww * 1.4)))
+            v.append(A(np.sin(a) * (1.15 + o * ww), -1.4 + (1 - np.cos(a)) * 1.15 - o * ww * 1.4, Z)); col.append((*rgb('#1fb4e0' if k < 2 else '#e6fcff'), al * min(1, ww * 1.8)))
     n = len(q)
     f = [(k * n + j, k * n + j + 1, (k + 1) * n + j + 1, (k + 1) * n + j) for k in range(3) for j in range(n - 1)]
     G = Geo(np.array(v), f, np.array(col), mat='fx', sharp=180)
-    G2 = G.copy(); G2.v = G2.v + A(0, .02, 0); G2.v[:, 2] = Z + (np.abs(np.repeat(np.array([-.16, -.05, 0, .05]), n)) * .9)   # a little body, so that it shows from the side
+    G2 = G.copy(); G2.v = G2.v + A(0, .02, 0); G2.v[:, 2] = Z + (np.abs(np.repeat(np.array([-.42, -.16, 0, .09]), n)) * .9)   # a little body, so that it shows from the side
     m.add(G, f'fx_wave{i}'); m.add(G2, f'fx_wave{i}')
 m.halo('hit', (0, -6.3, 1.35), .95, c=CYAN, disc=.28)
-m.halo('hit2', (0, -6.2, 1.35), 1.4, c=CYAN, w=.05, a=.6)
 m.bubble((1.6, 1.85, .95), (0, .12, Z))
 
 m.stance({'rig': dict(rot=(-3, 0, 0))})
@@ -109,15 +108,18 @@ zero = flap(0)
 rel = lambda *a, **k: {b: tuple(np.array(v) - np.array(zero[b])) for b, v in flap(*a, **k).items()}       # so that every clip begins in the same pose
 tail_ = [dict(bones=['tail0', 'tail1', 'tail2', 'thorn'], axis='x', amp=7, cycles=1, lag=.13)]
 m.play('idle', 104, {13 * k: add_pose(rel(k / 8), {'rig': dict(loc=(0, 0, .06 * np.sin(2 * np.pi * k / 8)), rot=(0, 2.5 * np.sin(2 * np.pi * k / 8), 0))}) for k in range(1, 8)}, wave=tail_, loop=True, light={26: 1.08, 78: .94})
-K = {13: add_pose(rel(0, 0, -20), {'rig': dict(loc=(0, .28, .30), rot=(-16, 20, -12))}, m.burst(.05, ('slice', 'front', 'rear'), 1.2)),
-     23: add_pose(rel(0, 0, -24), {'rig': dict(loc=(0, .20, .40), rot=(-18, 0, 0))}, m.burst(.13, ('slice', 'front', 'rear', 'lobe'), 1.35)),
-     29: add_pose(rel(0, 0, 17), {'rig': dict(loc=(0, -.30, .02), rot=(10, 0, 0))}, m.burst(-.015, ('slice', 'front', 'rear'), 1.)),
-     37: add_pose(rel(0, 0, 5), {'rig': dict(loc=(0, -.12, .06), rot=(3, 0, 0))}), 48: add_pose(rel(.25, 8), {'rig': dict(loc=(0, .02, .10), rot=(-2, -8, 0))}), 60: add_pose(rel(.7, 6), {'rig': dict(loc=(0, 0, .02))})}
-for i in range(3):
-    f = 27 + 5 * i
-    for fr, v in {f: dict(loc=(0, .5, 0), scale=HID), f + 2: dict(loc=(0, .2, 0), scale=.7), f + 11: dict(loc=(0, -4.6, .10), scale=1.35), f + 14: dict(loc=(0, -5.2, .10), scale=HID)}.items():
+whip = lambda *v: {b: (x, 0, 0) for b, x in zip(('tail0', 'tail1', 'tail2', 'thorn'), v)}
+K = {12: add_pose(rel(0, 0, -20), {'rig': dict(loc=(0, .30, .26), rot=(-20, 14, -8))}, whip(14, 12, 10, 8), m.burst(.05, ('slice', 'front', 'rear'), 1.2)),
+     20: add_pose(rel(0, 0, -26), {'rig': dict(loc=(0, .34, .46), rot=(-36, 0, 0))}, whip(26, 22, 18, 14), m.burst(.13, ('slice', 'front', 'rear', 'lobe'), 1.35)),      # the front stands up, the tail hangs down
+     25: add_pose(rel(0, 0, 20), {'rig': dict(loc=(0, -.42, .10), rot=(16, 0, 0))}, whip(-8, 14, 20, 20), m.burst(-.015, ('slice', 'front', 'rear'), 1.)),
+     28: add_pose(rel(0, 0, 12), {'rig': dict(loc=(0, -.30, .06), rot=(8, 0, 0))}, whip(-34, -26, -10, 6)),                                                             # it slaps down, the tail whips up over it
+     32: add_pose(rel(0, 0, 4), {'rig': dict(loc=(0, .02, .10), rot=(-7, 0, 0))}, whip(-20, -34, -30, -22)), 38: add_pose(rel(0, 0, 6), {'rig': dict(loc=(0, .16, .12), rot=(-9, 3, 0))}, whip(8, -8, -22, -26)),
+     46: add_pose(rel(.25, 8), {'rig': dict(loc=(0, .06, .10), rot=(-2, -6, 0))}, whip(6, 12, 6, -4)), 58: add_pose(rel(.7, 6), {'rig': dict(loc=(0, 0, .02))}, whip(-3, -2, 4, 6))}
+for i, (f, e) in enumerate(((25, 38), (28, 41), (31, 44))):                  # it is born between the lobes and grows until it is as wide as the ray itself
+    for fr, v in {f - 1: dict(loc=(0, .1, 0), scale=HID), f: dict(loc=(0, .05, 0), scale=.30), f + 4: dict(loc=(0, -.9, .03), scale=1.0), e - 3: dict(loc=(0, -3.8, .08), scale=1.85), e: dict(loc=(0, -4.9, .10), scale=2.05), e + 2: dict(loc=(0, -5.1, .10), scale=(1.2, 1.2, 1.2)), e + 3: dict(loc=(0, -5.2, .10), scale=HID)}.items():
         K.setdefault(fr, {})[f'fx_wave{i}'] = v
-m.play('attack', 74, K, fxk={'hit': {34: 0, 40: 1, 50: 1.2, 58: 0}, 'hit2': {37: 0, 46: 1, 56: 1.15, 63: 0}}, light={23: 1.3, 29: .95}, wave=tail_, hit=38)
+K = dict(sorted(K.items()))
+m.play('attack', 74, K, fxk={'hit': {36: 0, 40: .9, 46: 1.1, 53: 0}}, light={20: 1.4, 25: .95}, hit=38)
 m.guard(58, extra=add_pose({b: v for b, v in rel(0, 0, 22).items()}, {'rig': dict(loc=(0, .05, -.10), rot=(8, 0, 0))}))
 m.rise(57, 9, lift=.0)
 

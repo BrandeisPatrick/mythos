@@ -3,9 +3,10 @@ import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from tech import *
+from warship import bolt, send, through_, where
 
 Z = 1.55
-m = Whole('coilopter', 'Coilopter, Beetle of the Turning Coil', centre=(0, .1, Z), level=4, atk=1600, defense=1700, attribute='WIND', range='melee', reach=4.0,
+m = Whole('coilopter', 'Coilopter, Beetle of the Turning Coil', centre=(0, .1, Z), level=4, atk=1600, defense=1700, attribute='WIND', range='ranged',
           lore='The loaders use it to lift what no crane can grip. It has never dropped a crate, though it has declined to put some of them down.')
 DX, DY, DZ, DR = 1.22, .12, Z + .20, .72                                    # the fans
 m.bone('hull', (0, .1, Z), (0, .1, Z + .4), 'rig')
@@ -143,11 +144,9 @@ g = pebble([(.24, .02, Z - .14), (.30, .02, Z - .22)], [(.14, .055), (.12, .05)]
 m.put(plain_(g), 'hull', True, lambda t: steel(t, GUNMETAL))
 
 # ================================================================ the shot
-for q, s_ in ((1, '.L'), (-1, '.R')):
-    m.beam('shot' + s_, (q * .30, -1.85, Z - .31), (q * .10, -3.9, 1.0), .085, parent='rig', c=('#f2fdff', '#7fe6fb', '#2fa9d6'))
-    m.halo('muzzle' + s_, (q * .30, -1.90, Z - .30), .20, parent='rig', c=CYAN, w=.12, disc=.3)
-m.halo('hit0', (.12, -4.1, 1.0), .55, c=CYAN, disc=.30)
-m.halo('hit1', (-.12, -4.1, 1.0), .75, c=CYAN, w=.06, a=.7)
+for i in range(6):
+    bolt(m, f'shot{i}', .19, 1.35, c=('#f2fdff', '#5fe0fb', '#138fc4'))
+m.halo('hit0', (0, -8.8, 1.4), .8, c=CYAN, disc=.30)
 m.bubble((2.15, 2.0, 1.15), (0, .1, Z + .05))
 
 m.stance({'rig': dict(rot=(7, 0, 0))})                                       # nose down, ready to dive
@@ -171,10 +170,22 @@ def merged(*maps):
 R_ = lambda y=0, z=0, rx=0, ry=0, rz=0: {'rig': dict(loc=(0, y, z), rot=(rx, ry, rz))}
 m.play('idle', 100, merged({25: add_pose(R_(0, .07, -1, 3), tilt(-3)), 50: add_pose(R_(0, .01, 0, 0), tilt(0)), 75: add_pose(R_(0, .06, 1, -3), tilt(3))}, spin(100, 5)), loop=True)
 kick = lambda y: {'gun.L': dict(loc=(0, y, 0)), 'gun.R': dict(loc=(0, y, 0))}
-m.play('attack', 72, merged({12: add_pose(R_(.40, .42, -20, 0), tilt(-18)), 20: add_pose(R_(.10, .55, 4, 14), tilt(8)), 28: add_pose(R_(-.75, .05, 16, 8), tilt(22), kick(0)), 30: kick(.16), 33: kick(.02), 34: kick(.16), 37: kick(.02), 38: kick(.16),
-                             39: add_pose(R_(-.85, .02, 10, -4), tilt(14)), 43: kick(0), 52: add_pose(R_(-.35, .32, -14, -10), tilt(-16)), 63: add_pose(R_(0, .06, -2, 0), tilt(-2))}, spin(72, 5)),
-       fxk={**{f'shot{s_}': {28: 0, 30: (1, 1, 1), 32: (.3, 1, .3), 34: (1, 1, 1), 36: (.3, 1, .3), 38: (1, 1, 1), 42: (.02, 1, .02), 43: 0} for s_ in ('.L', '.R')},
-            **{f'muzzle{s_}': {27: 0, 30: 1.2, 38: 1.1, 43: 0} for s_ in ('.L', '.R')}, 'hit0': {29: 0, 33: 1, 41: 1.1, 48: 0}, 'hit1': {31: 0, 38: 1, 47: 1.2, 54: 0}}, hit=31)
+# attack: nose down, a swoop round the side, and it passes before the enemy broadside on, both guns turned on him; six rounds, then up and home, nose first
+H, L = 31, 72
+WAY = {0: (0, 0, 0), 5: (0, .35, .06), 10: (-.15, .25, .02), 16: (-1.10, -.95, .05), 21: (-1.65, -2.25, .10), 26: (-.95, -3.10, .12), H: (.10, -3.25, .15), 36: (1.10, -3.05, .38), 41: (1.95, -2.20, .90), 48: (2.05, -.45, 1.05), 55: (1.35, .75, .75), 62: (.45, .75, .32), 67: (.08, .25, .08), L: (0, 0, 0)}
+YAW = {0: 0, 6: 0, 12: -38, 17: -30, 21: 25, 26: 74, H: 88, 36: 100, 41: 142, 48: 196, 55: 246, 62: 300, 67: 342, L: 360}
+TILT = {0: (0, 0, 0), 5: (-5, 0, 4), 10: (18, -10, 14), 16: (14, -34, 18), 21: (8, 34, 14), 26: (4, 14, 8), H: (2, -8, 4), 36: (-10, 26, -8), 41: (-20, 58, -18), 48: (-6, 46, -6), 55: (4, 32, 6), 62: (2, 16, 2), L: (0, 0, 0)}      # pitch, bank, and how far the fans lean
+AIM_ = {0: 0, 14: 0, 20: 1, 37: 1, 46: 0, L: 0}                              # how far the guns are turned on the enemy
+KICK = {0: 0, 21: 0, 22: .18, 24: .02, 25: .18, 27: .02, 28: .18, 31: .02, 36: 0, L: 0}
+F_ = np.arange(L + 1); W_, Y_, T_, G_, K1 = (through_(q, F_) for q in (WAY, YAW, TILT, AIM_, KICK))
+K = {}
+for f in F_[1:-1]:
+    a = float(Y_[f, 0]); g_ = -a * float(G_[f, 0]); d_ = (-np.sin(np.radians(g_)) * -K1[f, 0], np.cos(np.radians(g_)) * K1[f, 0], 0)
+    K[int(f)] = add_pose({'rig': dict(loc=tuple(W_[f]), rot=(T_[f, 0], T_[f, 1], a))}, tilt(float(T_[f, 2])), {b: dict(loc=(-d_[0], d_[1], 0), rot=(0, 0, g_)) for b in ('gun.L', 'gun.R')})
+for i, f in enumerate((22, 22, 25, 25, 28, 28)):
+    q = (1, -1)[i % 2]; o = where(m, (q * .30, -.35, Z - .27), K[f]['rig'], 'rig') + A(0, -1.95, -.02); n = f + (9, 9, 8, 8, 8, 8)[i]
+    send(K, f'shot{i}', {f: tuple(o), n: (.26 * q, -8.7 - .1 * (i // 2), (1.4, 1.75, 1.1)[i // 2])})
+m.play('attack', L, merged(K, spin(L, 5)), fxk={'hit0': {29: 0, 33: 1, 38: 1.1, 46: 0}}, hit=H)
 m.play('defend', 60, merged({10: add_pose(R_(.25, -.05, -16, 0), tilt(-34)), 43: add_pose(R_(.25, -.05, -16, 0), tilt(-34))}, spin(60, 4)), fxk={'shield': {4: 0, 11: 1.03, 15: 1., 28: 1.015, 41: 1., 48: 0}}, guard=(9, 43))
 m.play('summon', 62, merged({0: add_pose(R_(3.6, 2.4, 22, 26, 20), tilt(26)), 24: add_pose(R_(.8, .7, 6, -16, 6), tilt(10)), 38: add_pose(R_(-.05, -.12, -16, 4, 0), tilt(-22)), 50: add_pose(R_(0, .08, -3, 0, 0), tilt(-4))}, spin(62, 4)))
 down = add_pose(R_(.1, -1.02, -5, 10, 14), {'duct.L': (0, 16, 0), 'duct.R': (0, -10, 0)})

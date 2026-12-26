@@ -23,26 +23,7 @@ Done with the next build of these decks, as it needs new files: smoke of the Tro
 
 ## New attack clips
 
-### Tech
-- **coilopter** (Hangs before the enemy like a boxer and fires needles into the floor.) Runner that passes by, H31, end 72. 0-10 nose down, rotors spin up. 10-22 swoops in a side curve. 22-36 passes 2.5 m before the enemy, side-on, both guns turned on him; six teal tracers from the muzzles to his chest, two at 25, 28 and H31. 36-48 pulls up steeply, bank 60 degrees. 48-72 comes home nose first.
-
-### Puppet
-- **matronyx** (An iron maiden whose doors close on nothing before they reach anybody.) Runner, ace, H26, end 76. 0-12 the doors swing wide open towards the enemy, spikes and violet light are seen. 12-22 swings in on her strings like a pendulum, open. 22-26 goes over him. H26 the doors slam round him. 26-40 shakes twice. 40-50 opens and he falls out. 50-76 swings home. Against a huge one the doors clap on his shield and spring back.
-
 ## Smaller changes
-
-### Tech
-- **medusync** Its rings travel with the ray and are gone by H+6; the arms jerk back at the shot.
-- **solenake** The coil stays on the ground, the neck stretches 1.2 m more, light runs up the coil into the bite.
-- **lodegar** Blade low into the enemy; discs smaller and only where it cuts.
-- **fluxara** The tail hangs and whips, the front lifts; waves 2.5 times as wide and stronger, starting between the lobes and gone by H+6.
-- **polarion** The swords stop on the target; the body throws itself forward (hips -.45) and recoils; he calls them back with open arms.
-
-### Puppet
-- **gantodile** The jaws open so that it is seen; bites and rolls over once with him.
-- **umbrelace** Closes like a spear and snaps open at the shot; needles 2.5 times as large on violet threads.
-- **kernelith** The weight falls on him from above; its sand or light runs; it swings out on its strings.
-- **maestrigon** Strings thicker, they take hold of the enemy and jerk him; both hands pull back at H.
 
 ## Already right
 
