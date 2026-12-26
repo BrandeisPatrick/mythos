@@ -12,82 +12,14 @@ From the review of 26 December 2026: 138 monsters filmed through the real camera
 - *The beat:* runners strike 0.68 / 0.76 / 0.88 / 1.00 s after the tap (level 1-2 / 3-4 / 5-6 / 7-8), shooters 0.82 / 0.82 / 0.90 / 1.00.
 - *After the blow* the clip has about 1.05 s (small) to 1.25 s (ace) to its end, 0.15 s more if the enemy falls, and is played 0.9 to 1.9 times as fast to fit.
 
-### 7. The rival's crest is nearer, faces us and really breaks
-Without an enemy the blow goes far away into a small disc seen from the edge, which simply vanishes. Bring it nearer when the row is empty, turn it half to the eye and let it break into pieces that carry its picture.
+- *At the blow the game adds little:* the attacker's own material flying on in the direction of the blow (`game/vfx.js`), a ring on the shield that holds, pieces of the crest. Metal throws sparks, marble chips, wood splinters, fire licks for a quarter of a second. Leave such things out of the clip, or enter what doubles in `mutes` (`game/acts.js`).
+- *How the beaten one falls* follows the blow: enter a new clip in `FORCE` (down, up, side, hold; everybody else pushes).
+- *Shooters* are leaned back, into the shot and back again by the game. A clip that throws the body itself: enter it in `LEANS`.
+- *Runners* are lifted 0.35 m on their way only if their clip does not leap itself; who must stay level stands in `LEVEL`.
+- *Head room* comes from the measuring (`look.high`), the soft shadow follows the heart of the body.
 
-Where: game/world.js fight(): end for the empty case = field[1 - a[0]].some(Boolean) ? BACK + 1.6 : ROW + 1.8. guard()/crest(): turned half way to the eye, k_ 1.25 for shooters. New crack(): one mesh of 16 pieces cut from the disc with its picture on them, 0.75 s, thrown in the direction of the blow and falling to the floor; only 6 splinters besides. No second effect on top.
-
-Helps: all 138 in the case without an enemy, most the 55 shooters
-
-### 8. Whoever stands in the way fades
-Neighbours stand before or right behind the fight and cover the blow or are taken for a part of the attacker.
-
-Where: game/world.js fight(), s.away: test the attacker at stand and at stand + dir*look.body*k, and take the meeting place as high as the enemy; divide the overlap by the smaller picture. Behind him: fade above 0.2 (not the direct neighbour i === 1 unless he stands in the ring or the meeting place). In front of him: fade when the lower edge cuts more than 12 % of him, or when he shares more than 0.12 with a fighter at full width (wings). For shooters add blocks at 1/3 and 2/3 of the way of the shot.
-
-Helps: drakhavn, dravenna, voxalier, megalorn, catafalco, salvard, kondorath, all shooters with a long way
-
-### 9. Head room for leapers
-The highest moment of some attacks is cut off at the top of the picture. The lean has to know the highest point of the clip.
-
-Where: tools/measure.mjs: look.high = highest row of the body until the hit (knots: until the end). Seen so far: clubossus 5.93, ashkarion 5.44, arcanthe 5.36, pentavyrn 5.29, hrafnor 4.17, cheeseburger 3.67, balaenor 3.16, alcyrix 2.78, rondivane 2.74, strixaspis 2.58. game/world.js lean_: when high > 1.15*tall, take the point setY(high*k*1.1 + 0.35) into the picture. Measure again after the rebuilds.
-
-Helps: clubossus, ashkarion, arcanthe, pentavyrn, hrafnor, balaenor, alcyrix, skyhook, strixaspis, ankylord, folianix, kondorath
-
-### 10. The soft shadow lies under the body
-The shadow stays where the root stands while the clip carries the body metres ahead, so runners and flyers float beside their own shadow.
-
-Where: game/world.js spots(): x and z from m.heart(), size and strength smaller with the height of the heart above its height at rest.
-
-Helps: all runners and flyers, most: hushby, rondivane, kartouche, strixaspis, bun, balaenor, alcyrix
-
-### 12. The beaten one falls according to the blow, and lands
-Everybody is thrown up and back in the same way and dissolves in the air. A blow from above presses him down, one from below throws him up, one from the side sideways, and he touches the ground before he goes.
-
-Where: game/acts.js new table force: down malleor aurippos trileon amanitor catafalco crostaceus kurohane gelbit pinxel skyhook sarakappa meteorn clubossus burger ankylord strixaspis kondorath tesserax foliander salvard; up hardknock tricerion skaldvegg; side glacendra serrath stegorin shizuren voxalier driftara akridos kartouche rondivane velocyne cheeseburger; hold gobrilith carcharion megalorn snaptome markadder regnath slicerath obsequia vargrim amphorax matronyx selkarth; else push. game/world.js hurl()/leave(): push (.9 + .8*might) m, .55 high; down .25 m, squeezed, on the ground after .16 s; up .6 m far and 1.4 high; side turned 50 degrees away from the eye, 1.1 m; hold .18 s at the mouth, then .5 m. 40 % of the tilt within 0.06 s; the clip fall starts only when he lands (about 0.38 s later) and rotation.x goes back to 0 in the last quarter; those without the clip end at -1.35. A little dust at the touch, no second ring and no sparks. Knots: he sinks inside the ring and does not stand up again. docs/LESSONS.md: the line about hurl at 1.3 is outdated.
-
-Helps: all 138 when the enemy falls
-
-### 13. Whoever holds gives way, and the shield answers
-A defender who holds stands as if nothing happened. He is pushed back a little and comes back slowly, the shield swells, the attacker rebounds.
-
-Where: game/world.js fight(): push back (0.25 + 0.65*might) * { small: 1.2, medium: 1, ace: .8 }[t.rank] m, quick out, back in .75 s, lean back 2 to 7 degrees; t.shed = -0.18*sin for .3 s (the shield swells); new clang(): one upright ring half turned to the eye at 0.9*shield, no floor ring; the runner rebounds .3*k m; remove the jump t.root.position.copy(B.at). Knots: the enemy is squeezed and throws the coil off at +0.3 s.
-
-Helps: all 138 when the enemy holds, most the runners against huge ones and the four knots
-
-### 14. The short stop shows the hit
-The stop begins before anything touches, and a white flash covers it. Stop just after the touch, only the bodies, while what flies flies on. No flash, a thin rim of light on the one who is hit.
-
-Where: game/world.js step(), fight(), dress(): the stop starts .05 s after the touch; during it splinters and vfx run on with wall*0.6; length for runners .03 + .11*might, shooters .02 + .05*might, +.03 if he holds. No uFlash on blows; new uHit: thin rim light in the attacker's colour, out in .25 s.
-
-Helps: all 138
-
-### 15. Strength and direction of the attacker are seen
-Every blow throws the same white splinters, sparks and double rings, straight up, whoever strikes. One number for the strength, the direction of the blow for everything that flies, and much less of it.
-
-Where: game/world.js: might = clamp((m.card.atk - 500)/2700, 0, 1), used for pieces, stop, throw and light. sparks() only for the elements spark, bolt, glow, light and fire (8 + 14*might). shatter() once, 10 + 12*might, in the colour of the enemy, on the circle of his guard. ring() only for blows of the kind down and only if the clip brings none of its own, 1.1 + 1.3*might, .5 s. One wave without an enemy. game/vfx.js strike(m, p, dir, force): use dir (today it is not used at all): what flies goes on in the direction when he falls and comes back when he holds; its own material n 26 to 44 by strength.
-
-Helps: all 138
-
-### 16. The right material at the hit
-Lightning from the sky for every machine, teal columns of fire for every ghost, brown smoke on marble and wood, and white sickles beside every car do the work that the body should do. The kits' own hit effects must follow the same rule as the game's.
-
-Where: game/vfx.js strike(): bolt never from the sky (drop the line with V(0, 8, 0)), instead small sparks on the metal at the touch; arcwright only its own golden arc. fire: no pointed drops hanging in the air, life .15 to .3 s, half as many for great ones, on the body of the one who is hit. charge() stops when the leap or the shot begins. soul: the column at 40 % height and transparent, none for obsequia, hushby and umbrisse. OWN: shizuren 'ink'; no dust or smoke for Myth and Puppet, chips of their own stone and wood instead. Kits: blender/decks/racer.py blow() (line 1097) without fx_arc and fx_arc2, smoke as torn ribbons; blender/decks/norse.py blow() (line 857) without the ring and with ice blades only where ice strikes; blender/decks/trooper.py puff() from round clouds to torn ribbons; also undead.py ring_() and starship and tech bursts without their second ring.
-
-Helps: Tech deck, Undead deck, Racer deck, Trooper deck, Norse deck, Myth deck, dravenna, ashkarion, cindermaw, meteorn, bastigon, shizuren, arcwright
-
-### 17. Shooters throw their body into the shot
-Most shooters stand like a lamp while something leaves them. The game leans every one of them back, into the shot and back again.
-
-Where: game/world.js fight() for !melee, through push()/after() in game/motion.js: push -dir .7 at hit*.3, +dir 1.4 at hit - .24, -dir .8 at the blow; for the tilt Math.max(soft, .75) during the attack, at most .13 rad, except for those that hang (hung). Not for tesserax, origamune and others whose new clip leans by itself: a flag still in acts.js.
-
-Helps: all 55 shooters, most: papyrath, fluxara, endurion, corvantis, girasolde, polarion, vexillor, kickstar, draxelor
-
-### 18. No hop for those who stride, roll, slide or coil
-The game adds the same little jump to every runner. Dinosaurs, wagons, horses and coils hop like toys.
-
-Where: game/acts.js: leap(card) instead of only hovers: 0 for Dino, Tech, Racer, quickstep, skaldvegg, vargrim, heliantheon, amphorax, krullor, selkarth, catafalco, gobrilith, matronyx; 0.35 only for real leapers whose clip does not leap itself; game/world.js uses it for the height of the run.
-
-Helps: Dino deck, Tech deck, quickstep, skaldvegg, vargrim, heliantheon, amphorax, krullor, selkarth, catafalco
+### Still open: the kits
+Done with the next build of these decks, as it needs new files: smoke of the Troopers (`puff()` in `blender/decks/trooper.py`) and the Racers as torn ribbons instead of round clouds; ice blades of the Norse (`blow()` in `blender/decks/norse.py`) only where ice strikes. What the game mutes today (sickles of the Racers, ring of the Norse, second rings of Undead, Starship and Tech) may then leave the kits.
 
 ## New attack clips
 
@@ -98,17 +30,6 @@ Helps: Dino deck, Tech deck, quickstep, skaldvegg, vargrim, heliantheon, amphora
 
 ### Tech
 - **coilopter** (Hangs before the enemy like a boxer and fires needles into the floor.) Runner that passes by, H31, end 72. 0-10 nose down, rotors spin up. 10-22 swoops in a side curve. 22-36 passes 2.5 m before the enemy, side-on, both guns turned on him; six teal tracers from the muzzles to his chest, two at 25, 28 and H31. 36-48 pulls up steeply, bank 60 degrees. 48-72 comes home nose first.
-
-### Starship
-- **bombarque** (A bomber that never flies over anybody; three dark specks slide out in front of it.) Becomes a runner, reach about 1, high over the enemy; drop its LATE; model a little larger. H35, end 74. 0-10 climbs to 3 m, bays closed. 10-30 flies level until it is above the enemy, bays open at 24 and glow. Three suns fall at 29, 32 and 35. H35 the first bursts upwards in torn ribbons of fire, 38 the second, 41 the third behind him. 41-55 flies on, banks, the bays are dark now. 55-74 comes home round the side.
-- **hangarde** (Its fighters are ten dots large and their rays are torn off by the stretching.) Shooter, ace, H35, end 96. Fighters 2.5 times as large (.7 m). 0-8 the catapult light runs along the deck. 8 and 14 each fighter is thrown off, and the hull dips each time. 14-28 they curve out left and right. 28-35 they dive and cross over him, three short tracers each, under 1.6 m long so that they stay with their fighter. H35 hit. 35-50 they pull up past him. 50-84 they come home round the sides and land one after the other, the hull dips again. 84-96 rest.
-- **dawnkeel** (The flagship rolls like the scout and has the thinnest ray of the fleet.) Shooter, ace, H35, end 88. No rolling at all. 0-16 rises heavily .5 m, nose up 8 degrees. 16-30 light runs from the engines along the spine to the needle. 30 the nose sinks to level. 33 one great ray .45 m thick leaves. H35 until 46 it stands on him. Meanwhile the ship is pushed back .6 m, nose up 6 degrees. 46-60 the engines catch it. 60-88 sinks back.
-- **vigilette** (Same bank and same ray as its sisters, the broken ring round it does nothing.) Shooter, H31, end 66. 0-10 the dart slides back in its broken ring, like an arrow on a bow. 10-24 the ring spins ever faster and its gap lights up. 24-27 the dart shoots .9 m forward through the ring and spits a dart of light 1.2 m long, 4 to 6 frames in the air. H31 hit. 31-44 the ring runs out, the dart springs back, the ship tips 10 degrees back. 44-66 rest. No bank.
-- **velocyne** (An interceptor that stands still and fires the same ray as the others.) Becomes a runner, H31, end 66. 0-8 drops back, the sickle wings open 35 degrees. 8-28 flies a low fast curve. H31 the sickles snap shut across him in passing, two short lines of light at the edges. 31-38 flies on 1.5 m. 38-48 pulls up, bank 70 degrees. 48-66 home nose first. After this only corvantis has bank and ray.
-
-### Shadow
-- **origamune** (The pearl glows but never flies, the hit has no cause that can be seen.) Shooter, H37, end 72. 0-12 the neck goes back, the pearl swells and glows. 12-28 a wave of folds runs from the tail to the head. 28 the head strikes the pearl. 28-37 the pearl flies and draws a folded paper ribbon .5 m wide behind it. H37 the ribbon opens into six large red and white paper blades round him. 44-60 the pearl rolls back and the ribbon folds up. 60-72 rest.
-- **chochinra** (A small kohakura: several little flames leave a lantern that stands.) Shooter, H33, end 66: it is a bellows. 0-16 folds to 45 % of its height and sucks in air, its light flares. 16-26 trembles. 26-29 springs to 130 %, mouth open. 27-33 ONE ghost flame of 1.1 m flies. H33 it wraps round him. 33-44 the lantern jumps back .5 m and swings on its handle. 44-66 rest.
 
 ### Norse
 - **drakhavn** (Twin of verdorm; its ray begins behind the enemy and the sail hides everything.) Shooter, ace, H44, end 88. 0-16 bow up, the sails fill backwards, away from the eye, light grows in the hull. 16-34 rises on its hind legs. 34-42 the sails clap forward. 36 the northern light rolls out of the open hull as a curtain wave, 3 m wide and 1.2 m high, on to the enemy. H44 it breaks over him. 44-58 the sails swing through, the forelegs land. 58-88 settles like a ship. Way begins at about 3 m.
@@ -159,19 +80,6 @@ Helps: Dino deck, Tech deck, quickstep, skaldvegg, vargrim, heliantheon, amphora
 - **aurippos** Wings back over the block at 28-32 so that the hooves are seen; one beat of the wings as follow through.
 - **stylodrax** Tail above the floor, wings back; the breath one continuous golden stream while the neck sweeps.
 
-### Shadow
-- **sarakappa** The game's water rings off for it; its own small wave softer and lower.
-- **shizuren** A drawing of the sword that is seen; the crescent level along the blade; ink instead of soot.
-- **kurohane** The staff goes on down to the floor by 33 and bounces; no cream ribbon.
-- **kohakura** The tails whip at H, not .3 s later.
-
-### Clockwork
-- **pendulux** The weight swings through and past the enemy instead of stopping on him.
-- **tickit** The near wing goes back at the hit so that the beak is seen; pecks higher against huge ones.
-- **cuculore** The bird stops at the target, pecks, and is pulled back in.
-- **tintamar** The shards stay before the shield and do not go through it.
-- **campanorex** The roof lifts so that the bell is seen swinging; the rings start in the belfry, thicker, all landed by H; drop its wave in acts.js, no second kind of ring.
-
 ### Topology
 - **torulon** Its rolling is seen: marks on the ring, a spark that turns with it, fewer degrees a second.
 - **catenyx** The ring rounder and lower; it really closes round him.
@@ -183,9 +91,6 @@ Helps: Dino deck, Tech deck, quickstep, skaldvegg, vargrim, heliantheon, amphora
 - **vexillor** The beam goes up brighter, then comes down as one straight pillar through the enemy, or on the shield if he holds.
 - **arcwright** The rings climb the coil in the wind up; the arcs jagged and changing; no other lightning.
 - **meteorn** The hammer lands on him; the helmet is free in the wind up; engines burn while it drops, legs brace; torn dust.
-
-### Starship
-- **corvantis** One bank only, then the broadside: both barrels 3 frames apart before H, thicker rays, a kick after each.
 
 ### Bird
 - **tytonelle** Tip 2.5; pushes off after the grip; rings smaller.
