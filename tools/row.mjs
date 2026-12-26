@@ -33,5 +33,5 @@ async function one(deck, size) {
     await p.waitForFunction(() => game.world.mode === 'board', null, { timeout: 6000 }).catch(() => { throw new Error('the table does not come back after the scene'); }); console.log('ok  ', deck, size, 'made, and the table is back');
   } catch (e) { console.log('FAILED', deck, size, e.message); process.exitCode = 1; } finally { await c.close(); }
 }
-for (const z of o.size.split(',')) await Promise.all(o.deck.split(',').map((n) => one(n, z))); // two scenes at a time: without a graphics card more would crawl
+for (const z of o.size.split(',')) { const l = o.deck.split(','); await Promise.all([0, 1].map(async () => { while (l.length) await one(l.shift(), z); })); } // two scenes at a time: without a graphics card more would crawl
 if (errs.length) { console.log('errors', [...new Set(errs)].join('\n')); process.exitCode = 1; } await b.close(); s.close();
