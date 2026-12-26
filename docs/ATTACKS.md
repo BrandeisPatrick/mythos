@@ -26,24 +26,11 @@ Done with the next build of these decks, as it needs new files: smoke of the Tro
 ### Tech
 - **coilopter** (Hangs before the enemy like a boxer and fires needles into the floor.) Runner that passes by, H31, end 72. 0-10 nose down, rotors spin up. 10-22 swoops in a side curve. 22-36 passes 2.5 m before the enemy, side-on, both guns turned on him; six teal tracers from the muzzles to his chest, two at 25, 28 and H31. 36-48 pulls up steeply, bank 60 degrees. 48-72 comes home nose first.
 
-### Fish
-- **gobrilith** (A goblin shark that looks at the sky and bites like carcharion; its own famous jaw is never used.) Runner that stops 1.6 m farther back, H26, end 64. 0-10 head low and level. 10-20 glides in slowly. 20-23 stops dead. 23-26 the jaws shoot out of the face 1.3 m, 1.6 times their size, on a pink arm with white teeth, at chest height. H26 shut. 26-34 they pull him .6 m towards it. 34-44 they slide back in and it shakes its head. 44-64 home.
-
-### Puppet
-- **matronyx** (An iron maiden whose doors close on nothing before they reach anybody.) Runner, ace, H26, end 76. 0-12 the doors swing wide open towards the enemy, spikes and violet light are seen. 12-22 swings in on her strings like a pendulum, open. 22-26 goes over him. H26 the doors slam round him. 26-40 shakes twice. 40-50 opens and he falls out. 50-76 swings home. Against a huge one the doors clap on his shield and spring back.
-
 ### Bird
 - **kondorath** (The ace of the birds stands and fans small pink sickles.) Becomes a runner, ace, H44, end 84; drop its LATE and its wave in acts.js. 0-14 two beats, up to 2.2 m. 14-30 half a circle on wide wings. 30-44 folds the wings and stoops, claws forward. H44 both claws hit, the wings break open wide behind it, dust as torn ribbons. 44-54 presses him down. 54-60 pushes off. 60-84 glides home, nose first.
 - **rondivane** (A swallow that stops at the enemy and flutters backwards; two sickles do the cutting.) Runner, H29, end 72. 0-10 up to 1 m. 10-20 drops to .6 m. 20-29 flies level, rolled 80 degrees, one wing as the blade. H29 the wing goes through him. 29-38 flies on 1.6 m past him and climbs. 38-58 wide curve home, nose first. 58-72 folds. A thin line of air at the wing tip only.
 
 ## Smaller changes
-
-### Fish
-- **malleor** The hammer lands on the enemy, not before him: burst at the hammer head; kind of fall: down.
-- **serrath** The saw passes through him; the second cut 5 frames after the first; path of the saw brighter.
-- **carcharion** One short circle or a beat of the tail before the bite; the mouth turned half to the eye; bigger shake of the head.
-- **rhincora** The beam comes from the open mouth (raise the head); a stream of stars instead of a white laser; the body follows after it.
-- **megalorn** Turned so that the open whirlpool faces the eye at 0.6 to 0.75 s; stops with its teeth at the guard ring.
 
 ### Tech
 - **medusync** Its rings travel with the ray and are gone by H+6; the arms jerk back at the shot.
@@ -57,12 +44,6 @@ Done with the next build of these decks, as it needs new files: smoke of the Tro
 - **balaenor** Tip 2.7; the beak itself is on the enemy at H.
 - **alcyrix** Lower climb, beak forward at 1.2 m on him, rings short; flies level and never lies on its belly.
 - **pavorion** The wheel tilted to the eye; seven to nine eyes, 2.5 times as large, leave the feathers one after another; the crest shakes.
-
-### Puppet
-- **gantodile** The jaws open so that it is seen; bites and rolls over once with him.
-- **umbrelace** Closes like a spear and snaps open at the shot; needles 2.5 times as large on violet threads.
-- **kernelith** The weight falls on him from above; its sand or light runs; it swings out on its strings.
-- **maestrigon** Strings thicker, they take hold of the enemy and jerk him; both hands pull back at H.
 
 ## Already right
 

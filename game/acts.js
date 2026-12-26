@@ -22,7 +22,7 @@ const LEAVES = {
   folianix: 1.1,
   arcanthe: 1.07,
   mantepher: 1.07,
-  rhincora: 1.3,
+  rhincora: 1.07,
   fluxara: 1.03,
   kickstar: 1.25,
   stylodrax: 0.73,
@@ -33,7 +33,7 @@ const LEAVES = {
   pavorion: 1.28,
   papyrath: 1.23,
   skvaldur: 0.77,
-  umbrelace: 1,
+  umbrelace: 0.97,
   cinderin: 1.17,
   endurion: 1.07,
   drakhavn: 1.13,
@@ -59,10 +59,10 @@ const LEAVES = {
 export const leaves = (card) => LEAVES[card.slug] ?? 0;
 // How a blow falls, and so how the beaten one goes down: down (pressed to the floor), up (thrown up), side (swept aside), hold (held, then let go). Everybody else pushes.
 const FORCE = {
-  down: 'malleor aurippos trileon amanitor catafalco crostaceus kurohane pinxel skyhook sarakappa meteorn clubossus burger ankylord strixaspis kondorath tesserax foliander salvard quartermane aurorin',
-  up: 'hardknock torteron tricerion skaldvegg',
+  down: 'malleor aurippos trileon amanitor catafalco crostaceus kurohane pinxel skyhook sarakappa meteorn clubossus burger ankylord strixaspis kondorath tesserax foliander salvard quartermane aurorin kernelith',
+  up: 'hardknock torteron tricerion skaldvegg umbrisse',
   side: 'glacendra serrath stegorin shizuren voxalier driftara akridos kartouche rondivane velocyne cheeseburger galerin',
-  hold: 'bun gelbit gobrilith carcharion megalorn snaptome markadder regnath slicerath obsequia vargrim amphorax matronyx selkarth',
+  hold: 'bun gelbit gobrilith carcharion megalorn snaptome markadder regnath slicerath obsequia vargrim amphorax matronyx selkarth gantodile maestrigon',
 };
 const FORCES = Object.fromEntries(Object.entries(FORCE).flatMap(([k, l]) => l.split(' ').map((s) => [s, k])));
 export const force = (card) => FORCES[card.slug] ?? 'push';

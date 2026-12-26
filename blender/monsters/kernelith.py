@@ -175,10 +175,15 @@ for v_ in m.threads.values():
 cut_light(m, 'ca', 'body', at(1.06, 0, 1.97), (.9, -.1, .3), .62)
 m.drag, m.air = 5., 1.8
 
-m.bone('fx_a', (0, -3., 1.3), (0, -3., 1.7), 'root')
-m.add((violet_arc(.95, 1.35, 15, 165).move(0, 0, .12) + violet_arc(.95, 1.35, 195, 345).move(0, 0, -.12)).rot(10, 0, 0).move(0, -3., 1.3), 'fx_a')
-m.bone('fx_ring', (0, -3., 0), (0, -3., .3), 'root')
-m.add(ripple(1.1, .24, '#c86aff', .7).move(0, -3., 0), 'fx_ring')
+m.bone('fx_pour', at(0, 0, .02), at(0, 0, .02) + (0, 0, -.5), 'root')          # the light runs out of it while it hangs over him
+a_ = np.linspace(0, 2 * np.pi, 20, endpoint=False)
+v_, c_, f_ = [], [], []
+for z_, r_, al_, co_ in ((0, .30, .80, '#f6dcff'), (-.35, .34, .62, '#d88aff'), (-.7, .40, .38, '#b04cf0'), (-1., .50, 0, '#8a22d0')):
+    v_ += [tuple(at(0, 0, .02) + V3(r_ * math.cos(t) * (1 + .10 * math.sin(t * 5)), r_ * .7 * math.sin(t), z_)) for t in a_]; c_ += [(*rgb(co_), al_ * (.55 + .45 * math.sin(t * 5) ** 2)) for t in a_]
+f_ = [(i * 20 + j, i * 20 + (j + 1) % 20, (i + 1) * 20 + (j + 1) % 20, (i + 1) * 20 + j) for i in range(3) for j in range(20)]
+m.add(Geo(np.array(v_), f_, np.array(c_), mat='fx', sharp=180), 'fx_pour')
+m.bone('fx_ring', (0, -1.8, 0), (0, -1.8, .3), 'root')
+m.add(ripple(1.25, .24, '#c86aff', .7).move(0, -1.8, 0), 'fx_ring')
 dark_drapes(m, 3.4, 3.0, -2.15, .06, n=5)
 
 m.stance({})
@@ -208,9 +213,21 @@ def step(k, tab):
     return {'foot' + k: dict(loc=tab)}
 act('idle', L, jerks({0: 1, 28: .84, 44: .68, 60: .52, 92: 1.06, 98: 1, L: 1}, 7), {'body': dict(loc=jerks({0: Z, 36: (.05, 0, -.03), 80: (-.04, 0, .02), 110: Z, L: Z}, 7), rot=jerks({0: Z, 36: (0, 3, 0), 80: (0, -3, 2), 110: Z, L: Z}, 7)),
     **step('b', {0: Z, 76: Z, 80: (-.03, -.05, .13), 84: (-.05, -.08, 0), 106: (-.05, -.08, 0), 110: (-.02, -.04, .11), 114: Z, L: Z})}, loop=True)
-act('attack', 80, {0: 1, 13: 1.75, 24: 1.8, 28: .0, 31: .10, 34: .0, 52: .0, 68: 1}, {'body': dict(loc={0: Z, 13: (0, .36, .06), 18: (0, .38, .04), 28: (0, -1.05, -.12), 34: (0, -1.02, -.08), 48: (0, -.85, .0), 68: Z}, rot={0: Z, 13: (-15, 0, 0), 18: (-16, 0, 0), 28: (24, 0, 0), 34: (20, 0, 0), 50: (4, 0, 0), 66: Z}),
-    **step('a', {0: Z, 16: Z, 21: (0, -.55, .35), 26: (0, -1.05, 0), 52: (0, -1.05, 0), 58: (0, -.5, .2), 64: Z}), **step('b', {0: Z, 18: Z, 23: (0, -.55, .35), 28: (0, -1.0, 0), 56: (0, -1.0, 0), 62: (0, -.5, .2), 68: Z}), **step('c', {0: Z, 24: Z, 30: (0, -.35, .15), 35: (0, -.75, 0), 60: (0, -.75, 0), 65: (0, -.3, .15), 70: Z})},
-    fx=[dict(bone='fx_a', start=22, peak=28, hold=30, end=39), dict(bone='fx_ring', start=28, peak=36, hold=37, end=49)], hit=28)
+# It never runs: its strings haul it up over the enemy, its light runs out below, and they let go. It comes down on him with its whole weight and the press shuts; then it swings home on its strings.
+DROP = {0: Z, 7: (0, .10, -.12), 16: (0, .02, 1.05), 22: (0, -.80, 1.62), 25: (0, -1.22, 1.45), 28: (0, -1.52, .42), 30: (0, -1.78, -.40), 33: (0, -1.80, -.24), 36: (0, -1.80, -.38), 40: (0, -1.78, -.30), 48: (0, -1.05, .30), 57: (0, .30, .36), 65: (0, -.08, .06), 73: Z}
+dr = track(DROP)
+def dangle(sx, sy, late):
+    """The feet hang below it while it is in the air, a little behind, and stand wide when it lands."""
+    out = {}
+    for f in range(0, 81):
+        x, y, z = dr(max(0, f - late)); on = float(S(f, 27, 30) * (1 - S(f, 40, 45)))
+        zz = max(0., z) * .92
+        out[f] = (sx * on * .22 , y + sy * on * .16, zz * (1 - on))
+    out[80] = Z
+    return out
+act('attack', 80, {0: 1, 9: .7, 17: 1.85, 26: 1.95, 28: 1.5, 30: 0, 33: .16, 36: 0, 48: 0, 64: 1}, {'body': dict(loc=DROP, rot={0: Z, 7: (4, 0, 0), 16: (9, 0, 3), 22: (-9, 0, -2), 25: (-5, 0, 0), 28: Z, 30: (3, 0, 0), 36: (1, 0, 0), 48: (9, 0, 0), 57: (-11, 0, 0), 65: (4, 0, 0), 73: Z}),
+    **{a: b for k, sx, sy, l_ in (('a', 1, -1, 1), ('b', -1, -1, 2), ('c', 0, 1, 2)) for a, b in step(k, dangle(sx, sy, l_)).items()}},
+    bones=lambda f: {'fx_pour': dict(loc=dr(f), scale=(1, max(.02, float(S(f, 12, 18)) * (1.0 + max(0, dr(f)[2])) * (1 - float(S(f, 27, 30)))), 1) if 12 < f < 30 else HIDDEN)}, fx=[dict(bone='fx_ring', start=29, peak=36, hold=37, end=47)], step=dense(20, 40, 80), hit=28)
 act('defend', 70, {0: 1, 14: 0, 46: 0, 60: 1}, {'body': dict(loc={0: Z, 13: (0, .12, -.22), 46: (0, .12, -.22), 60: Z}, rot={0: Z, 13: (-4, 0, 0), 46: (-4, 0, 0), 60: Z})}, bones=lambda f: draw_drapes(f, (7, 17), (46, 58)), guard=(16, 46))
 act('summon', 88, jerks({0: 0, 46: 0, 54: .3, 62: .6, 70: 1.3, 76: 1}, 5), {'body': dict(loc={0: (0, 0, 2.9), 18: (0, 0, -.42), 23: (0, 0, -.34), 27: (0, 0, -.40), 38: (0, 0, -.40), 48: (0, 0, .06), 54: Z}, rot={0: (0, -8, 0), 18: Z, 38: Z, 44: (0, 7, 0), 52: Z}),
     **{a: b for k in 'abc' for a, b in step(k, {0: (0, 0, 2.75), 14: Z}).items()}}, limp=16)
