@@ -55,10 +55,11 @@ export const STYLES = {
     call: 'stack', ace: 'megalorn',
     sign: { n: 2000, name: 'Drowning Current', text: 'A face-up rival monster with 2000 ATK or less returns to the hand.' },
     mix: [15], spells: { sign: 3, field: 2, bolt: 2, draw: 2, equip: 2, mirror: 2, pit: 2, dusk: 1, revive: 1 } },
-  Tech: { way: 'Parts', n: 4, name: 'Iron Ascent', text: 'Snap machines from your hand onto one of yours: half of their ATK and DEF is added. With the fourth part it becomes the dragon.',
-    win: 'Snap four parts together.', weak: 'All in one body. Whatever removes it.',
-    sign: { name: 'Core Salvage', text: 'Your strongest fallen monster returns to the deck. One of your monsters gains half its ATK, rounded to a hundred.' },
-    mix: [12, 3, 2], spells: { sign: 2, field: 2, deny: 1, hush: 1, dusk: 1, revive: 2, burn: 1, smite: 1, draw: 1, mirror: 1 } },
+  Tech: { way: 'Snap', n: 3, name: 'Snap', text: 'Once a turn, a machine from your hand snaps onto an open one of yours. Three together become the dragon Axivorn.',
+    win: 'Snap three machines into the dragon.', weak: 'All in one body: if it falls before the third, everything is lost.',
+    call: 'stack', ace: 'polarion',
+    sign: { name: 'Core Salvage', text: 'A machine from your graveyard, or else from your deck, snaps onto one of yours.' },
+    mix: [15], spells: { sign: 3, field: 2, revive: 2, draw: 2, mirror: 2, deny: 1, hush: 1, dusk: 1, burn: 1, smite: 1, pit: 1 } },
   Sports: { way: 'Draft', n: 800, offer: 3, name: 'Fresh Legs', text: 'When your turn ends, each attacker swaps with a teammate of its size from your deck, defending with 800 more ATK and DEF.',
     win: 'Each turn three players are on offer: draft the one you need.', weak: 'Nothing it builds stays. Strong walls.',
     sign: { name: 'Call the Champion', text: 'One of your monsters changes places with one of the next size from your deck, ready to attack.' },
@@ -207,7 +208,7 @@ const plainly = ({ z, id }) => (z === undefined ? { id } : { z });
 // free: no card is needed for it, one touch on the great one is enough.
 export const CALL = {
   fusion: { who: (d, p) => d.side[p].extra, from: (d, card, p, z) => (d.info(card).role === 'form' ? d.mask(card, p, z) : LOOPS[card.slug] ? d.ties(card, p) : d.joins(card, p)), run: (d, card, of) => (d.info(card).role === 'form' ? d.change(card, of[0].z) : d.merge(card, of)) },
-  stack: { free: true, who: (d, p) => d.side[p].extra.slice(0, 1), from: (d, card, p, z, given) => d.offer(p, given), run: (d, card, of) => d.become(card, of, true) },
+  stack: { free: true, who: (d, p) => d.side[p].extra.slice(0, 1), from: (d, card, p, z, given) => d.offer(p, given), run: (d, card, of) => { if (d.me.style === 'Tech') d.me.pulled = true; return d.become(card, of, true); } },
   ritual: { who: (d, p) => d.side[p].extra.slice(0, 1), from: (d, card, p, z, given) => d.offer(p, given), run: (d, card, of) => (RITE[d.me.style] ?? ((e) => e.become(card, of)))(d, card, of) },
 };
 // The price of each ace: seats, one for each that pays, with what fits there (c: its card, m: as it stands on the table, or undefined in the hand); hand: so many of them may come from the hand. The first seat is always one of the table, and the ace comes to its place.
@@ -215,6 +216,12 @@ const any = () => true;
 const OFFER = {
   Fish: () => ({ seats: [any, any] }),
   Candy: () => ({ seats: [any, any] }),
+  // On one body: the machine that has most parts already, and the last one from the hand, if one may still snap on this turn. What is missing is counted in machines.
+  Tech: (d, p, given) => {
+    const s = d.side[p], z = given ? given.find((x) => x.z !== undefined)?.z : top([0, 1, 2, 3, 4].filter((q) => open(s.field[q]) && !d.tier(s.field[q])), (q) => 1e4 * (s.field[q].parts?.length ?? 0) + d.atk(p, s.field[q])), left = STYLES.Tech.n - (z === undefined || z === null || !s.field[z] ? 0 : 1 + (s.field[z].parts?.length ?? 0));
+    const l = s.pulled ? [] : s.hand.filter((c) => c.slug && (!given || given.some((x) => x.id === c.id))).sort((a, b) => d.info(a).atk - d.info(b).atk), of = left < STYLES.Tech.n ? [{ z }] : [], kin = Object.values(d.cards).filter((c) => c.deck === 'Tech' && !isAce(c)).map((c) => c.slug);
+    return left === 1 && l.length ? { of: [...of, { id: l[0].id }], missing: [] } : { of, missing: kin.slice(0, left) };
+  },
 };
 // The offerings of the rituals: a card and one kind of offering for each deck, never from the hand.
 // first(x): who is taken first, the lowest before all others (without it: whoever has attacked, then the weakest); stay: nobody leaves the table for it, so the ace needs a place of its own.
@@ -227,7 +234,6 @@ const RITE = {
   Myth: (d, card, of) => { const n = d.player, out = of.map(({ z }) => { const m = d.me.field[z]; Object.assign(m, { column: true, pos: 'def', turned: true, hidden: false }); delete m.known; return { e: 'offer', p: n, z, slug: m.slug, stay: true }; }); return [...out, ...d.become(card, [])]; },
 };
 const small = (s) => s.field.filter((m) => m?.token).length; // how many servants stand there: pupils, ink creatures
-const halved = (n) => Math.round(n / 200) * 100; // half of it, in hundreds
 const loose = (of) => (of ?? []).flatMap(({ of: in_, ...c }) => [...loose(in_), c]); // what is tied or cooked together, one by one
 const grown = (m, atk, def = 0) => { m.plus = (m.plus ?? 0) + atk; m.guard = (m.guard ?? 0) + def; };
 const all = (d) => d.me.field.filter(Boolean), open = (m) => !!m && !m.hidden;
@@ -235,11 +241,7 @@ const SIGN = {
   Dragon: { ok: (d) => d.free(d.player) !== undefined && !!d.dragon(d.player), run: (d) => { const l = d.me.deck, c = d.dragon(d.player); l.splice(l.indexOf(c), 1); return [d.rise(d.player, c, 'atk', 'deck')]; } },
   Magician: { ok: (d) => small(d.me) > 0, run: (d, z, m, n) => { const l = [0, 1, 2, 3, 4].filter((q) => d.me.field[q]?.token); return [...l.map((q) => d.destroy(d.player, q, 'tribute')), ...d.hurt(1 - d.player, n * l.length)]; } },
   Fish: { mark: (d, m) => open(m) && d.atk(1 - d.player, m) <= STYLES.Fish.sign.n, run: (d, z, m, n, at) => [d.bounce(1 - d.player, at)] },
-  Tech: { aim: (d, m) => !m.hidden && d.me.grave.some((c) => c.type === 'monster'), run: (d, z, m) => {
-    const g = d.me.grave, i = g.reduce((b, c, q) => (c.type === 'monster' && (b < 0 || d.info(c).atk > d.info(g[b]).atk) ? q : b), -1), [c] = g.splice(i, 1), by = Math.round(d.info(c).atk / 200) * 100;
-    d.stow(d.player, 'deck', c); grown(m, by);
-    return [{ e: 'boost', p: d.player, by, z }];
-  } },
+  Tech: { aim: (d, m, z) => d.snaps(z) && !!d.spare(), run: (d, z) => { const c = d.spare(), l = d.me.grave.includes(c) ? d.me.grave : d.me.deck; d.me.hand.push(...l.splice(l.indexOf(c), 1)); return d.snap(c.id, z); } },
   Sports: { aim: (d, m) => d.bench(m, 1) >= 0, run: (d, z, m) => { const out = d.swap(z, d.bench(m, 1), 'atk'); delete d.me.field[z].late; return [...out, ...d.fire('bench', d.player, d.me.field[z], z)]; } },
   Myth: { ok: (d) => d.free(d.player) !== undefined && d.ruins(d.player).length > 0, run: (d) => d.ruins(d.player).slice(0, 2).flatMap((c) => { if (d.free(d.player) === undefined) return []; d.me.grave.splice(d.me.grave.indexOf(c), 1); return [d.rise(d.player, c, 'def', 'grave')]; }) },
   Undead: { ok: (d) => d.free(d.player) !== undefined, run: (d) => [...DO.token(d, d.player, 2), ...DO.draw(d, d.player, 1)] },
@@ -541,7 +543,7 @@ export class Duel {
   }
   // Who pays for the ace of p: whoever has attacked first, then from the hand, then the weakest. given: only these, and all of them.
   offer(p, given) {
-    const s = this.side[p], { seats, hand = 0, first, stay } = OFFER[s.style](this, p), of = [], missing = []; let left = hand;
+    const s = this.side[p], price = OFFER[s.style](this, p, given), { seats, hand = 0, first, stay } = price, of = [], missing = []; let left = hand; if (!seats) return price;
     const l = [...s.field.flatMap((m, z) => (m && !m.token && !isAce(this.info(m)) ? [{ z, m, slug: m.slug, cost: (m.attacked ? 0 : 1e5) + this.atk(p, m) }] : [])), ...(hand ? s.hand.filter((c) => c.slug).map((c) => ({ id: c.id, slug: c.slug, cost: 5e4 + this.info(c).atk })) : [])].map((x) => (first ? { ...x, cost: first(this, x) } : x)).filter((x) => !given || given.some((y) => y.z === x.z && y.id === x.id)).sort((a, b) => a.cost - b.cost);
     for (const [i, fits] of seats.entries()) {
       const k = l.findIndex((x) => (x.z !== undefined || (i > 0 && left > 0)) && fits(this.info(x), x.m)); if (k < 0) { missing.push(fits); continue; } const [x] = l.splice(k, 1); if (x.id !== undefined) left--; of.push(x);
@@ -554,7 +556,7 @@ export class Duel {
   // They pay, and the ace stands where the first of them stood. keep: they are its fuel from now on (m.parts), otherwise they lie in the graveyard.
   become(card, of, keep) {
     const n = this.player, p = this.me, z = of.find((x) => x.z !== undefined)?.z ?? this.free(n), out = [], in_ = []; p.extra.splice(p.extra.findIndex((c) => c.id === card.id), 1);
-    for (const x of of) { out.push(x.z === undefined ? { ...this.pay(n, x.id), part: true } : this.destroy(n, x.z, 'fuse')); if (keep) { const { id, slug } = p.grave.pop(); in_.push({ slug, id }); out.at(-1).kept = true; } }
+    for (const x of of) { const k = p.grave.length; out.push(x.z === undefined ? { ...this.pay(n, x.id), part: true } : this.destroy(n, x.z, 'fuse')); if (keep) { in_.push(...p.grave.splice(k).map(({ id, slug }) => ({ slug, id }))); out.at(-1).kept = true; } }
     p.field[z] = { id: card.id, slug: card.slug, pos: 'atk', hidden: false, attacked: false, turned: true, plus: 0, guard: 0, dash: 0, ...(keep ? { parts: in_ } : {}), ...this.late }; if (keep) for (const c of in_) grown(p.field[z], ...this.adds(n, c));
     return [...out, { e: 'summon', p: n, z, hidden: false, slug: card.slug, fuse: true }, ...this.moment({ when: 'summon', z })];
   }
@@ -927,23 +929,22 @@ export class Duel {
     if (this.is(p, 'Garden') && !token && this.side[p].back.includes(null)) { const g = this.side[p].grave, i = g.findLastIndex((c) => c.slug === slug && !this.info(c).extra); if (i >= 0) return [...wrap, ...this.sow(p, g.splice(i, 1)[0])]; }
     return wrap;
   }
-  // Tech: a machine of the hand snaps onto one that stands there, and half of what it can do is added; the fourth part makes the dragon of it. Cake: once a turn a small one becomes the top tier of the ace, five at most. m.parts: who hangs on it; they fall with it.
+  // Tech: once a turn a machine of the hand snaps onto one that stands there; the third one makes the dragon of them. Cake: once a turn a small one becomes the top tier of the ace, five at most. m.parts: who hangs on it; they fall with it.
   docks() {
-    if (this.winner !== null || (this.me.style === 'Candy' ? this.me.pulled : !this.is(this.player, 'Tech'))) return [];
-    return [0, 1, 2, 3, 4].filter((z) => open(this.me.field[z]) && !this.me.field[z].token && (this.me.style !== 'Candy' || (this.has(this.me.field[z], 'tiers') && (this.me.field[z].parts?.length ?? 0) < STYLES.Candy.most)));
+    const { style, field, pulled } = this.me; if (this.winner !== null || pulled || !['Tech', 'Candy'].includes(style)) return [];
+    return [0, 1, 2, 3, 4].filter((z) => (style === 'Tech' ? this.snaps(z) : this.has(field[z], 'tiers') && (field[z].parts?.length ?? 0) < STYLES.Candy.most));
   }
-  canDock(card) { return card?.type === 'monster' && !this.info(card).extra && this.tier(card) < (this.me.style === 'Tech' ? 2 : 1) && this.me.hand.includes(card) && this.docks().length > 0; }
-  adds(p, c) { const { atk, defense } = this.info(c), { style } = this.side[p]; return style === 'Candy' ? [this.n(p), this.n(p)] : STYLES[style].ace ? [0, 0] : [halved(atk), halved(defense)]; } // what a part or a tier brings
+  canDock(card) { return card?.type === 'monster' && !this.info(card).extra && this.me.hand.includes(card) && this.docks().length > 0; }
+  adds(p) { return this.side[p].style === 'Candy' ? [this.n(p), this.n(p)] : [0, 0]; } // what a part or a tier brings
+  // May another machine snap onto the one in zone z? The last one only if the ace may come.
+  snaps(z) { const m = this.me.field[z]; return open(m) && !m.token && !this.tier(m) && ((m.parts?.length ?? 0) + 2 < STYLES.Tech.n || (this.me.extra.length > 0 && !this.recipe(this.me.extra[0]).why)); }
+  spare() { const { grave, deck } = this.me, l = (x) => x.filter((c) => c.type === 'monster' && !this.info(c).extra).sort((a, b) => this.info(a).atk - this.info(b).atk)[0]; return l(grave) ?? (deck.length > 1 ? l(deck) : undefined); }
+  snap(id, z) {
+    const m = this.me.field[z]; if (this.me.style === 'Tech' && (m.parts?.length ?? 0) + 2 >= STYLES.Tech.n) return this.become(this.me.extra[0], [{ z }, { id }], true);
+    const [c] = this.me.hand.splice(this.me.hand.findIndex((x) => x.id === id), 1); m.parts = [...(m.parts ?? []), { slug: c.slug, id: c.id }]; grown(m, ...this.adds(this.player)); return [{ e: 'dock', p: this.player, z, slug: c.slug, id: c.id, by: this.adds(this.player)[0] }];
+  }
   dock(id, z) {
-    const p = this.me, card = p.hand.find((c) => c.id === id); this.need(this.canDock(card), 'You cannot dock that now.'); this.need(this.docks().includes(z), 'Choose the one it goes onto.');
-    const m = p.field[z], by = this.adds(this.player, card), f = EFFECTS[card.slug], n = this.player; p.hand.splice(p.hand.indexOf(card), 1); p.pulled ||= p.style === 'Candy'; m.parts = [...(m.parts ?? []), { slug: card.slug, id: card.id }]; grown(m, ...by);
-    const out = [{ e: 'dock', p: n, z, slug: card.slug, id: card.id, by: by[0] }]; if (f?.when === 'dock') { const l = this.owe(DO[f.deed](this, n, f.n, m, z), { p: n, slug: card.slug }); if (l.length) out.push({ e: 'effect', p: n, z, slug: card.slug }, ...l); }
-    return [...out, ...(p.style === 'Tech' ? this.whole(n, m, z) : []), ...this.after()];
-  }
-  // Four parts are together: the dragon of the hand or the deck takes the place of the one they hang on, which is a part from now on.
-  whole(n, m, z) {
-    const s = this.side[n], she = (c) => c.type === 'monster' && this.tier(c) === 2; if (m.parts.length + 1 < this.n(n) || this.tier(m) === 2) return []; const l = [s.hand, s.deck].find((x) => x.some(she)); if (!l) return [];
-    const [c] = l.splice(l.findIndex(she), 1), was = { slug: m.slug, id: m.id }; grown(m, ...this.adds(n, was)); m.parts = [was, ...m.parts]; this.unmark(n, m); Object.assign(m, { id: c.id, slug: c.slug }); return [{ e: 'style', p: n }, { e: 'summon', p: n, z, hidden: false, slug: c.slug, form: was.slug }];
+    const p = this.me, card = p.hand.find((c) => c.id === id); this.need(this.canDock(card), 'You cannot dock that now.'); this.need(this.docks().includes(z), 'Choose the one it goes onto.'); p.pulled = true; return [...this.snap(id, z), ...this.after()];
   }
   // The part docked last is thrown off again, as the price of a power; the top tier, as the price of a lost battle.
   shed(n, m, z) { const c = m.parts.at(-1), [a, b] = this.adds(n, c); m.parts = m.parts.slice(0, -1); grown(m, -a, -b); this.side[n].grave.push({ type: 'monster', slug: c.slug, id: c.id }); return { e: 'shed', p: n, z, slug: c.slug, id: c.id, by: -a }; }
@@ -994,7 +995,7 @@ const WHEN = {
   Dragon: () => true, Kitchen: () => true,
   Magician: (d, s) => { const k = small(d.me); return k * STYLES.Magician.sign.n >= d.foe.life || (k >= 2 && !s.spells && !d.me.hand.some((c) => c.slug && d.tier(c) && d.canSummon(c))) || k > 3; },
   Fish: (d, s) => { const z = d.top(s.q, STYLES.Fish.sign.n); return z >= 0 && spree(d, (c) => SIGN.Fish.run(c, null, null, 0, z)) - spree(d) > 0.9 ? z : null; }, // where it opens the way
-  Tech: (d, s) => s.own.filter((x) => !x.m.hidden && (x.m.pos === 'atk' || d.canTurn(x.z))).at(-1)?.z,
+  Tech: (d) => top(d.aims({ kind: 'sign' }), (z) => 1e4 * (d.me.field[z].parts?.length ?? 0) + d.atk(d.player, d.me.field[z])),
   Sports: (d, s) => { const o = d.aims({ kind: 'sign' }).map((z) => ({ z, up: d.info(d.me.deck[d.bench(d.me.field[z], 1)]).atk - d.atk(s.p, d.me.field[z]) + d.bonus(d.me) })).sort((a, b) => b.up - a.up)[0]; return o.up > 0 ? o.z : null; },
   Myth: (d, s) => d.ruins(s.p).length > 1 || s.own.length < 2,
   Undead: (d, s) => s.own.length < 3 && !d.me.hand.some((c) => d.canSummon(c) && !d.cost(c)),
@@ -1106,7 +1107,7 @@ function tries(d, know) {
   for (const t of [0, 1, 2, 3, 4]) if (d.canPull(t)) out.push({ a: 'pull', t });
   for (const x of d.hails()) out.push({ a: 'call', as: x.card.id });
   if (know('power')) for (const z of own) if (d.canSplit(z) && !me.field[z].attacked) out.push({ a: 'split', z });
-  if (know('power')) for (const c of me.hand) if (!had.has(`${c.slug} docked`) && d.canDock(c)) { had.add(`${c.slug} docked`); out.push(...d.docks().filter((z) => d.canAttack(z)).map((z) => ({ a: 'dock', id: c.id, z }))); }
+  if (know('power')) for (const c of me.hand) if (!had.has(`${c.slug} docked`) && d.canDock(c)) { had.add(`${c.slug} docked`); out.push(...d.docks().filter((z) => d.adds(p)[0] && d.canAttack(z)).map((z) => ({ a: 'dock', id: c.id, z }))); }
   return out;
 }
 // The most that this turn can bring, roughly and rather too much: without it nothing is tried out.
@@ -1121,7 +1122,7 @@ function hope(d, know) {
   const forms = [...new Set(kinds.filter((k) => d.brings(k)))].flatMap((k) => d.makes(k)).concat(d.hails().map((x) => x.card)), can = (deed) => forms.some((c) => EFFECTS[c.slug]?.deed === deed); if (forms.length) hits.push(Math.max(...forms.map((c) => d.info(c).atk)) + d.bonus(me) + Math.max(0, ...own.map((m) => m.plus ?? 0)));
   hits.sort((a, b) => b - a); const more = (can('twice') ? hits[0] : 0) + many('equip') * SPELLS.equip.n + (me.ground ? 0 : many('field') * SPELLS.field.n * hits.length) + (sign && me.style === 'Dino' ? hits[0] ?? 0 : 0) + (own.some((m) => EFFECTS[m.slug]?.deed === 'twice') ? hits[0] : 0);
   const clear = (can('past') ? 5 : forms.length ? 1 : 0) + many('smite') + many('dusk') + sign * ({ Fish: 1, Trooper: 2, Egypt: 1, Norse: 5, Puppet: 1 }[me.style] ?? 0) + own.filter((m) => EFFECTS[m.slug]?.when === 'main').length + (d.is(p, 'Puppet') && !me.pulled ? 1 : 0), low = Math.min(...d.foe.field.filter((m) => m && plain(m)).map((m) => (d.is(p, 'Starship') && d.canPull(d.foe.field.indexOf(m)) && m.pos === 'atk' ? d.power(1 - p, m) - d.n(p) * (own.length + 1) : m.pos === 'atk' || own.some((x) => d.has(x, 'pierce')) ? d.power(1 - p, m) : 1e5)), 1e5);
-  if (hits.length && d.docks().length) sum += Math.max(0, ...me.hand.filter((c) => d.canDock(c)).map((c) => (d.is(p, 'Tech') && me.field.some((m) => m?.parts?.length === d.n(p) - 2) ? 1500 : 0) + d.adds(p, c)[0] + (EFFECTS[c.slug]?.when === 'dock' && EFFECTS[c.slug].deed === 'grow' ? EFFECTS[c.slug].n : 0)));
+  if (hits.length && d.docks().length) sum += Math.max(0, ...me.hand.filter((c) => d.canDock(c)).map((c) => d.adds(p)[0]));
   const through = Math.max(0, foes - clear); return sum + (hits.length ? more : 0) + hits.slice(0, Math.max(0, hits.length - through)).reduce((a, x) => a + x, 0) + (through && hits.length ? Math.max(0, hits[0] - low) : 0);
 }
 // A win that lies on the table: spells, powers, a summon and the attacks after them, counted together. Returns its first move. Set cards may still spoil it.
@@ -1194,7 +1195,7 @@ function powers(d, s) {
   return got;
 }
 // What the effect of a monster in the hand is worth just now, in ATK: a small one that draws goes before a plain one that strikes a little harder.
-const LURE = { light: 0.5, come: 1, flip: 0.6, fall: 0.5, hurt: 0.4, main: 0.6, turn: 0.8, stand: 0.4, win: 0.3, back: 0.6, bench: 0.2, stack: 0.2, given: 0.2, leave: 0, hold: 0.6, sprout: 0.2, dock: 0.1 };
+const LURE = { light: 0.5, come: 1, flip: 0.6, fall: 0.5, hurt: 0.4, main: 0.6, turn: 0.8, stand: 0.4, win: 0.3, bench: 0.2, stack: 0.2, given: 0.2, leave: 0, hold: 0.6, sprout: 0.2 };
 function lure(d, c, wall) {
   if (d.is(d.player, 'Dragon') && d.me.hand.some((x) => x.slug && d.bonded(c.slug, x.slug))) return 1500; // the rider first: his dragon waits in the hand
   const f = EFFECTS[c.slug]; if (!f || (f.deed === 'surge' && !d.me.summoned)) return 0; const p = d.player, q = 1 - p, open = d.foe.field.filter((m) => m && !m.hidden), now = f.when === 'come' || f.when === 'flip', beaten = d.info(c).atk + d.bonus(d.me) < wall;
@@ -1207,11 +1208,10 @@ function across(d, c) {
   const p = d.player, g = gifts(d, c) ?? [], l = [0, 1, 2, 3, 4].filter((z) => g.includes(z) || d.vacant(p, z)), v = (z) => { const x = d.foe.field[4 - z]; return (x && !x.hidden ? dear(d, 1 - p, x) : 0) + 0.1 * d.beside(p, z); };
   return l.length ? top(l, v) : undefined;
 }
-// Which small machine goes onto which: the best of the hand that is not needed for the next summon, onto the strongest that can still strike, or onto the one that then gets over the wall.
-function docking(d, wall) {
-  const p = d.player, l = d.me.hand.filter((c) => d.canDock(c)), whole = d.is(p, 'Tech') && Math.max(0, ...d.docks().map((z) => d.me.field[z].parts?.length ?? 0)) + l.length >= d.n(p) - 1; if (!l.length || (!whole && !d.me.summoned && l.length < 2 && d.me.hand.some((c) => d.canSummon(c)))) return null;
-  const f = d.me.field, z = top(d.docks(), (q) => d.atk(p, f[q]) + 700 * (f[q].parts?.length ?? 0) + (d.canAttack(q) || (f[q].pos === 'def' && d.canTurn(q)) ? 1000 : 0) - (f[q].stuck ? 900 : 0)), rise = (c) => d.adds(p, c)[0] - (d.me.style === 'Candy' ? d.info(c).atk / 10 : 0) + (EFFECTS[c.slug]?.when === 'dock' ? (EFFECTS[c.slug].deed === 'yank' ? (d.foe.field.some((m) => open(m) && m.pos === 'def') ? 900 : 0) : EFFECTS[c.slug].deed === 'draw' ? 700 : EFFECTS[c.slug].n) : 0);
-  const c = top(l, rise); return () => d.dock(c.id, z);
+// Which card of the hand goes onto which: the weakest that is not needed for the next summon, onto the one that has most parts already, or else onto the strongest.
+function docking(d) {
+  const f = d.me.field, l = d.me.hand.filter((c) => d.canDock(c)); if (!l.length || (!d.me.summoned && l.length < 2 && !d.stood(d.player))) return null;
+  const z = top(d.docks(), (q) => d.atk(d.player, f[q]) + 1e4 * (f[q].parts?.length ?? 0) - (f[q].stuck ? 900 : 0)); return () => d.dock(top(l, (c) => -d.info(c).atk).id, z);
 }
 // What a rival may know besides monsters and its deck's power, in the order in which a tour teaches it: every new one knows one more.
 // Whom the computer drafts: the strongest that can soon come to the field.
@@ -1286,14 +1286,14 @@ export function think(d, tricks = TRICKS.length) { // tricks: how many of them i
     if (c) {
       const i = d.info(c), n = d.cost(c), arrives = i.atk + d.bonus(me) + d.lift(p, null, d.free(p) ?? 0), weak = arrives < wall;
       const f = EFFECTS[c.slug], shows = f?.when === 'come' && (n || f.deed !== 'draw' || me.life > 3000) // its effect does something: then it stays open
-        && { kill: () => d.top(q, f.n) >= 0, row: () => d.behind(q).length > 0, return: () => open.length > 0, tire: () => open.length > 0, weaken: () => open.length > 0, raise: () => me.grave.some((x) => x.type === 'monster' && !d.tier(x)), drop: () => foe.hand.length > 0, token: () => own.length < 4, yank: () => open.some((m) => m.pos === 'def'), past: () => d.canBattle() && !me.hushed && seen.length > 0 }[f.deed]?.() !== false;
+        && { kill: () => d.top(q, f.n) >= 0, row: () => d.behind(q).length > 0, return: () => open.length > 0, tire: () => open.length > 0, weaken: () => open.length > 0, raise: () => me.grave.some((x) => x.type === 'monster' && !d.tier(x)), drop: () => foe.hand.length > 0, token: () => own.length < 4, past: () => d.canBattle() && !me.hushed && seen.length > 0 }[f.deed]?.() !== false;
       const airy = !n && d.on(p) && f?.when !== 'flip' && (way === 'Puppy' || (way === 'Hero' && knows('make') && [...me.hand, ...lies].some((x) => x.kind === 'make'))); // open it calls a friend, or changes
       const hide = !d.openly(c) ? true : airy ? false : shows ? holds && !n : holds ? stand < 2 || weak || !seen.length : (way === 'Shadow' && !n) || EFFECTS[c.slug]?.when === 'flip' ? true : weak && (i.defense >= 1200 || arrives < threat);
       // set only where that leaves it better off than standing open and striking what it can
       if (hide && d.openly(c) && !holds && f?.when !== 'flip' && !['Shadow', 'Kitchen'].includes(way)) { const g = gifts(d, c), as = (hidden) => outlook(d, (t) => t.summon(c.id, { hidden, tributes: g })); if (as(false) > as(true) - dare) return () => d.summon(c.id, { hidden: false, tributes: g, zone: f?.deed === 'face' ? across(d, c) : undefined }); }
       const to = !hide && f?.deed === 'face' ? across(d, c) : undefined; return () => d.summon(c.id, { hidden: hide, tributes: gifts(d, c), zone: to });
     }
-    const snap = knows('power') && docking(d, wall); if (snap) return snap;
+    const snap = knows('power') && docking(d); if (snap) return snap;
     const early = sign(); if (early) return early;
     if (way === 'Puppet' && hold('sign')) return hold('sign');
     const power = knows('power') && powers(d, { own, open, target, rear, behind, blind, wall, best, strike }); if (power) return power;

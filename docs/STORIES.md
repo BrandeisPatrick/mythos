@@ -31,9 +31,9 @@ One garden, one year. What you plant in spring is a giant by autumn.
 
 One magnet broke into pieces. The pieces want to be whole again.
 
-- **Play:** Any part snaps onto any other. The fourth part makes it the dragon.
-- **Motion:** Parts hover, turn to their pole and click on; the whole machine shivers once.
-- **Units:** Medusync · Solenake · Coilopter · Lodegar > Fluxara > Axivorn
+- **Play:** *Snap*: once a turn a machine from the hand snaps onto one on the table. Three together become the dragon Axivorn, and each turn he may throw one part off again.
+- **Motion:** A part turns to its pole and clicks on. At the third the machine turns, shivers once and unfolds. The parts hover round him.
+- **Units:** Medusync · Solenake · Coilopter · Lodegar · Fluxara > Axivorn
 
 ## Clockwork
 

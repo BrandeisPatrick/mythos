@@ -141,18 +141,6 @@ Decided 26 December. This is the plan to build from: take out what is built (its
 - What one sees: The fallen card flies out of the rival's graveyard into the jaws ('attack' clip), the dinosaur grows by a third and dissolves into Regnath's 'summon'. 1.9 s. The rival's graveyard glows as soon as food lies in it.
 - Differs: The only deck that needs something of the rival's: first a won fight, then the meal.
 
-### Tech: Snap (stack)
-
-**Each turn a machine from your hand snaps onto one on the table; three together become the dragon Axivorn.**
-
-- Price: Once a turn one machine from the hand onto an open one that stands. The two become a cluster without extra ATK. With the third the cluster is Axivorn at once; all three are his parts.
-- Ace: polarion (Axivorn), level 8, 2800/2600. Once a turn he throws off a part: a rival monster goes back to the hand ('main return 0 part 1').
-- A duel: Turn 1: Fluxara. Turn 2: Medusync snaps on, Core Salvage adds a third: Axivorn. Without it: turn 3. He had come by own turn 2/3/4 in 38/50/54 % of duels, ever 58 %. Won 46 %.
-- Old rule: Iron Ascent is the call: three parts instead of four, and a part no longer adds ATK.
-- Cards: Core Salvage x3, new text: A machine from your graveyard or deck snaps onto one of yours. Common: field 2, revive 2, draw 2, mirror 2, deny, hush, dusk, burn, smite, pit. Small, all L4 x3: fluxara 2100/1900, lodegar 1800/1200, solenake 1700/1300, coilopter 1700/1700, medusync 1400/1900.
-- What one sees: The part turns to its pole and clicks on (built); at the third the machine shivers and unfolds as Axivorn with 'summon'. 1.5 s. The parts hang on the machine and later hover round him.
-- Differs: Built on one single body, mostly from the hand; if it falls, all is lost.
-
 ### Arcade: Match Three (stack)
 
 **Three small monsters, one may come from your hand, become three cubes under the boss Draxelor.**

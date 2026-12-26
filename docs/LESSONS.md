@@ -115,6 +115,7 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 ## Aces
 - An ace that is called without a card can be paid by mistake → the first tap shows it large with those who pay, the second calls it.
 - The computer threw its small ones away one by one → pieces that have come together count for more than each alone (`nears`), and the ace is called before or after the attacks, whichever leaves it better off (`hail`): the ace in 86 % of its duels.
+- What hangs on a monster was measured from its heart in the middle of its entrance and then hung metres away → measured only while it stands at rest (`carry` in `game/world.js`).
 - Rings of light added on a grey floor turn white → a deep colour, two at most.
 
 ## Camera and fights
