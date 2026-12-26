@@ -62,6 +62,10 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - A flat disc that is spun about the wrong axis flips like a coin → look at the part from all sides first, then choose the axis; to roll, it has to stand on its edge.
 - What hangs at a moving mouth or claw drifts off it when it has keys of its own → place it frame by frame from the body (`more=` with `a.at()`).
 - A small flyer that climbs two metres leaves the picture → lift it by half its own height at most.
+- What stands on the floor at the enemy is lifted by the game if the middle of its box is higher than 0.3 m: one sees its cut foot → bury the foot, and let one unseen point far below the floor pull the middle down (`torteron.py`).
+- Two beams wider than a third of their length count as a thing and not as a ray: they hang between ship and enemy → keep them thin, let the width grow with the length, and write in `FROM` where they begin (`endurion.py`).
+- Ribbons that spread upwards from one point look like a carrot, not like fire → a closed skirt, widest just above the ground, its upper edge torn (`blaze()` in `bombarque.py`).
+- Pale pink on a pink table is no danger → dark at the foot, bright at the point, one side in shade.
 - The strongest card strikes like the weakest → rank decides time, size and weight, and the ace never copies a small one.
 - What flies away is missing on the body, and what is missing comes back → hide the part, send its copy on an `fx_*` bone, let the copy sail home and drop on again (macarons, tiles).
 - Quaternions know no full turns: a spin of 720 degrees between two keys stands still → a key on every frame, less than 150 degrees apart.

@@ -64,6 +64,20 @@ Done with the next build of these decks, as it needs new files: smoke of the Tro
 - **kernelith** The weight falls on him from above; its sand or light runs; it swings out on its strings.
 - **maestrigon** Strings thicker, they take hold of the enemy and jerk him; both hands pull back at H.
 
+## Second look
+
+Nine decks, 26 December 2026, filmed again by somebody who had not built them: small, huge, nobody, and nine of them on a crowded table. 1 to 10. Below 7 was repaired at once.
+
+- **Starship:** velocyne 9 (snaps its sickles shut on him); hangarde 8 (its fighters fly out, strike and land again); dawnkeel 8 (the whole ship is one gun); bombarque 8 (flies over him and drops three suns; the fire now stands on its foot (was 6)); vigilette 7 (shot through its own ring; the dart is twice as large now (was 6)); corvantis 7 (clear and calm, but a plain ray).
+- **Trooper:** meteorn 9 (falls out of the sky onto his fist); skirrow 8 (darts, fires, rolls away); salvard 8 (throws its box); vexillor 8 (its light comes down as a pillar); arcwright 8 (coil by coil, then the arc); bastigon 8 (loads and rears).
+- **Norse:** drakhavn 8 (both sails clap, the light rolls out); verdorm 8 (breath, and ice grows under him); vargrim 8 (gallops, bites, drags down); hrafnor 8 (dives beak first, pecks twice); skvaldur 7 (the tail throws one scale; it is small for a second); skaldvegg 7 (slides in, tusks up; the loose white crescents at his shoulders are gone (was 6)).
+- **Clockwork:** cuculore 9 (the bird shoots out on its spring); tintamar 9 (the bell bursts open like a flower); tickit 7 (pecks twice, a little timid); clepsamir 7 (a jet of sand and a dial); campanorex 7 (one sees the bell ring; the rings are thin for an ace); pendulux 7 (leaps, and the weight comes down larger (was 6)).
+- **Racer:** driftara 8 (drifts in and cuts with the rim); kartouche 8 (turns and burns him with its flames); torquebull 8 (swings round once more and rams); endurion 8 (light runs along the wings; the beams reach from ship to enemy now (was 6)); monopard 8 (a corkscrew that bores on through him (was 6)); quartermane 7 (lifts its nose and drops the bonnet on him; stands still early).
+- **Candy:** slicerath 8 (a slice of cake bites, twice); krullor 8 (a saw that saws); macarella 8 (throws its storeys and gets them back); crostaceus 8 (the pie falls open over him); torteron 8 (sharp dark spikes of sugar run to him (was 6)); cupalier 7 (one blade of light; the tower itself moves little).
+- **Kitchen:** cheddar 8 (throws its melted coat over him); patty 8 (skims in as a disc and flips); clubossus 8 (lands storey by storey); bun 7 (bites); burger 7 (heavy leap, simple); cheeseburger 7 (slaps with its cheese; from the front one hardly sees the cheese).
+- **Pixel:** voxalier 9 (rides past and mows); pinxel 8 (the great claw comes down); gelbit 7 (a chest that chews); tesserax 7 (nine tiles close on him; small); rotorix 7 (talons down; seen from behind it is a thin line); draxelor 7 (one stream of fire, a gap before its mouth).
+- **Sports:** hardknock 9 (two jabs, then up); overtime 9 (throws his star like a hammer); kickstar 8 (runs up, kicks, gets the ball back); skyhook 8 (really dunks); holdfast 7 (tackles from above, soft follow through); quickstep 7 (stays low through him now (was 6), but the smallest blow of the team).
+
 ## Already right
 
 kickstar, trileon, krullor, clepsamir, rotorix, pinxel, tetranyx, papyrath, khepharon, verdorm, springald, cheddar, burger.

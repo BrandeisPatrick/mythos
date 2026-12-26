@@ -55,8 +55,8 @@ for q, n in ((1, 'L'), (-1, 'R')):                                              
     s1 = np.cross(d, UP); s1 /= np.linalg.norm(s1)
     for ax in (s1, np.cross(s1, d)):
         Y = np.linspace(0, 1, 15)
-        v = np.vstack([p + np.outer(Y * L_, d) + np.outer((.08 + .42 * Y) * w_, ax) for w_ in (-1, -.5, 0, .5, 1)])
-        al = np.concatenate([a * .60 * smoothstep(Y, 0, .10) * (1 - .7 * smoothstep(Y, .6, 1)) for a in (0, .45, 1, .45, 0)])
+        v = np.vstack([p + np.outer(Y * L_, d) + np.outer((.09 + .16 * Y) * w_, ax) for w_ in (-1, -.5, 0, .5, 1)])
+        al = np.concatenate([a * .95 * smoothstep(Y, 0, .04) * (1 - .35 * smoothstep(Y, .8, 1)) for a in (0, .45, 1, .45, 0)])
         f = [(j * 15 + i, j * 15 + i + 1, (j + 1) * 15 + i + 1, (j + 1) * 15 + i) for j in range(4) for i in range(14)]
         c.add(Geo(v, f, np.column_stack([np.tile(rgb(lit('#b8ecff')), (75, 1)), al]), mat='fx', sharp=180), b)
 c.stance({})
@@ -74,7 +74,7 @@ for i, (b, d) in enumerate(c.f_sp):                                             
 for b in BEAM:                                                                  # the beams leave the lamps and stay on them while he is thrown back
     K.setdefault(31, {})[b] = dict(scale=HIDDEN, on='chest')
     for f in range(32, H + 13):
-        long = min(1, .06 + .94 * ((f - 32) / (H - 32)) ** 1.3); wide = 1.35 if f <= H + 4 else 1.35 * (1 - (f - H - 4) / 9)
+        long = min(1, .06 + .94 * ((f - 32) / (H - 32)) ** 1.3); wide = .45 + .90 * long if f <= H + 4 else 1.35 * (1 - (f - H - 4) / 9)
         K.setdefault(f, {})[b] = dict(scale=(wide, long, wide), on='chest')
     K.setdefault(H + 13, {})[b] = dict(scale=HIDDEN, on='chest')
 c.drive('attack', 74, {12: dict(y=.10, z=.12, p=6, r=-8), 26: dict(y=.22, z=.22, p=11, r=-10), 32: dict(y=.05, z=.16, p=0, r=-8), 36: dict(y=-.06, z=.14, p=-2), H: dict(y=.16, z=.17, p=2, r=-8), H + 5: dict(y=.50, z=.24, p=7), H + 12: dict(y=.38, z=.17, p=2, r=-6), H + 22: dict(y=.06, z=.04, p=-1), 74: dict(y=0)}, K, hit=H, step=1)

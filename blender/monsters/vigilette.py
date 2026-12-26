@@ -59,7 +59,7 @@ m.drive((0, 1.02, Z + .02), .115, .24, bone='dart')
 for q in (1, -1):                                                           # a small engine at the end of each arc
     m.drive((q * R * np.cos(np.radians(60)), CY + R * np.sin(np.radians(60)) - .02, Z - .015), .065, .16, bone='hoop')
 
-bolt(m, 'dart', .21, 1.35)
+bolt(m, 'dart', .36, 2.3)
 m.bone('fx_gap', (0, CY, Z), (0, CY, Z + .3), 'hoop')                       # as it spins, light closes the two gaps of the ring
 for q in (1, -1):
     a = np.radians(np.linspace(62, 118, 7)) * q
