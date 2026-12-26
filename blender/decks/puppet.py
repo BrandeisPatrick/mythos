@@ -50,6 +50,11 @@ def pchip(x, y):
     return f
 
 
+def dense(a, b, L, wide=3):
+    """Frames for act(step=): every one from a to b, where it moves fast, and every third elsewhere."""
+    return sorted(set(range(0, L + 1, wide)) | set(range(a, b + 1)))
+
+
 def track(keys, n=3, rest=0.):
     """{frame: value or (x, y, z)} -> fn(frame)."""
     keys = {0: (rest,) * n if n > 1 else rest, **keys} if 0 not in keys else keys
@@ -426,7 +431,7 @@ class Puppet(Monster):
                     for n in r[i]:
                         r[i][n] = _blend(r[i][n], z[n], k)
         keys, sz = {}, {n: track(k, 3, 1.) for n, k in (size or {}).items()}
-        for f in sorted(set(range(0, length + 1, step)) | {length}):
+        for f in sorted(set(range(0, length + 1, step) if np.isscalar(step) else step) | {0, length}):       # step: every so many frames, or the frames themselves
             keys[f] = s._export(r[f], f, cut, bones(f) if bones else {}, sz)
         s.clip(name, length, keys, fx=fx, loop=loop, **events)
         s.last = r

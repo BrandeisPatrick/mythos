@@ -159,7 +159,7 @@ for i in range(RUN):
         g = tube(pts, [r * k * .82, r * k, r * k, r * k * .82], sides=16, res=2, cap='round', sharp=180).paint(c); g.col[:, 3] = al
         m.add(g.use('fx'), f'fx_r{i}')
 run = lambda t0, step, wide=5: {f'r{i}': {max(int(t0 + i * step) - 3, 0): 0, int(t0 + i * step): 1.1, int(t0 + i * step) + wide: .9, int(t0 + i * step) + wide + 4: 0} for i in range(RUN)}
-m.halo('hit0', (0, -R3, 1.5), .75, c=CYAN, disc=.35); m.halo('hit1', (0, -R3, 1.5), 1.25, c=CYAN, w=.05, a=.6)
+m.halo('hit0', (0, -R3 + .1, 1.35), .62, c=CYAN, disc=.45)
 m.bubble((1.25, 1.35, 1.35), (0, .15, 1.15))
 
 # ================================================================ moves
@@ -170,17 +170,22 @@ lift = lambda k, tw=0: {f'c{i}': dict(loc=(0, 0, k * i), rot=(0, 0, tw * i)) for
 H = lambda x=0, jaw=0, z=0: {'head': (x, 0, z), 'jaw': (jaw, 0, 0)}
 wv = lambda a, n=1: [dict(bones=NECK[1:], axis='z', amp=a, cycles=n, lag=.10)]
 m.play('idle', 120, {30: add_pose(lift(.018), H(1, 3)), 60: add_pose(lift(0), H(0, 0)), 90: add_pose(lift(.018), H(-1, 3))}, wave=wv(3.2), loop=True, light={30: 1.1, 60: .9, 90: 1.1}, fxk=run(24, 5.2, 4))
-for f_ in ('attack',):
-    k = add_pose
-    m.play('attack', 80, {
-        10: k(lift(-.030, 3), N(0, -2, -3, -4, -3, 0, 2, 4), H(0, 0)),
-        26: k(lift(-.055, 7), N(0, -5, -7, -8, -6, 0, 6, 10), H(2, 6), {'rig': dict(loc=(0, .12, 0))}),
-        33: k(lift(-.060, 8), N(0, -6, -8, -9, -7, 0, 6, 12), H(0, 28), {'rig': dict(loc=(0, .16, 0))}),
-        38: k(lift(.05, -5), N(4, 10, 16, 18, 14, 4, -14, -22), H(-14, 44), {'rig': dict(loc=(0, -1.55, .0))}),
-        41: k(lift(.05, -5), N(4, 11, 17, 19, 15, 4, -15, -23), H(-6, 6), {'rig': dict(loc=(0, -1.75, 0))}),
-        52: k(lift(.03, -3), N(3, 8, 13, 15, 12, 4, -12, -18), H(-6, 4), {'rig': dict(loc=(0, -1.55, 0))}),
-        67: k(lift(0), N(0, 0, 1, 1, 0, 0, 0, 0), H(0, 0), {'rig': dict(loc=(0, -.2, 0))})},
-        fxk=run(6, 2.7, 6) | {'hit0': {37: 0, 41: 1, 48: 1.15, 56: 0}, 'hit1': {38: 0, 47: 1, 55: 1.15, 61: 0}}, light={10: 1.15, 33: 1.5, 40: .6, 60: 1.}, hit=39)
+ND = [unit(A(*m.bones[b][1]) - A(*m.bones[b][0])) for b in NECK]
+def far(k, *v):
+    """The neck bent by v degrees and drawn out by k metres, every joint a little: like a spring that is let go."""
+    return {b: dict(rot=(x, 0, 0), loc=tuple(ND[max(i - 1, 0)] * k / len(NECK) * (1.25 if i > 1 else .4))) for i, (b, x) in enumerate(zip(NECK, v))}
+k = add_pose
+m.play('attack', 80, {                                                       # the coil never leaves its place: it presses itself down, light climbs it turn by turn, and the neck shoots out of it
+    10: k(lift(-.040, 4), far(-.10, 0, -2, -3, -4, -3, 0, 2, 4), H(0, 0)),
+    24: k(lift(-.070, 9), far(-.28, 0, -7, -9, -10, -8, 0, 8, 12), H(2, 6), {'rig': dict(loc=(0, .10, 0))}),
+    33: k(lift(-.076, 10), far(-.34, 0, -8, -10, -11, -9, 0, 8, 14), H(0, 26), {'rig': dict(loc=(0, .14, 0))}),
+    36: k(lift(-.030, 0), far(.55, 6, 10, 14, 16, 12, 4, -12, -18), H(-12, 46), {'rig': dict(loc=(0, -.05, 0))}),
+    39: k(lift(-.010, -5), far(1.35, 8, 14, 18, 18, 14, 4, -18, -26), H(-10, 40), {'rig': dict(loc=(0, -.18, 0))}),
+    41: k(lift(-.012, -5), far(1.48, 8, 15, 19, 19, 15, 4, -19, -27), H(-4, 2), {'rig': dict(loc=(0, -.20, 0))}),
+    46: k(lift(-.020, -2), far(1.05, 6, 11, 15, 16, 13, 4, -14, -20), H(6, 3, 7), {'rig': dict(loc=(0, -.12, 0))}),
+    55: k(lift(.030, 2), far(.25, 1, 3, 5, 6, 5, 1, -4, -6), H(-2, 8)),
+    66: k(lift(-.010), far(-.05, 0, 0, 1, 1, 0, 0, 0, 0), H(0, 0))},
+    fxk=run(8, 2.7, 5) | {'hit0': {38: 0, 41: 1, 46: 1.1, 52: 0}}, light={10: 1.15, 33: 1.5, 40: .7, 60: 1.}, hit=39)
 G = add_pose(lift(-.045, 5), N(4, 6, -10, -16, -14, 4, 12, 14), H(4, 0))
 m.play('defend', 66, {10: G, 43: G}, fxk={'shield': {4: 0, 11: 1.03, 15: 1., 28: 1.015, 41: 1., 48: 0}} | run(4, 2.2, 5), guard=(9, 43), light={10: 1.4, 43: 1.3})
 low = add_pose({f'c{i}': dict(loc=(0, 0, -.045 * i), rot=(0, 0, -150 + 40 * i)) for i in range(FL)}, N(10, 14, 12, 8, 4, 4, 8, 8), H(4, 0))
