@@ -34,6 +34,7 @@ const LEAVES = {
   torteron: 1,
   tesserax: 0.93,
   draxelor: 0.83,
+  overtime: 1.6,
 };
 export const leaves = (card) => LEAVES[card.slug] ?? 0;
 // How soon the blow falls after the tap, in seconds: the small ones strike quickly, the great ones take their time. A line that is drawn round somebody has to be followed with the eye.
