@@ -45,8 +45,8 @@ A 3D duel of cards like the early ones, in a clean anime look: few smooth round 
 - **Life points, buttons and rules must be clear at one glance, as a player who knows the great duel games expects them:** what the number is and whose, whose turn it is, what a button will do, and why something cannot be done. Tested on people who have never seen the game, not judged by those who built it.
 - Numbers in full hundreds (1500, 2300).
 - Two kinds of cards, monster and spell. A card is a real, physical card, and its picture is what counts; little text, few elements.
-- **Every picture in the game may get better, and we find out where ourselves:** a picture shows one moment of a story in a real place, never a figure on a stage with a coloured disc behind it. No two cards of a deck share pose, side and background. No monster on a picture that is no longer in the game.
-- Every page outside the duel stands on one painted wide picture, never on live models: a thin layer of glass, one key in the deck's colour, the next rival's face on it. Going on moves the picture. Nobody starts before everything is loaded.
+- **Every picture in the game may get better, and we find out where ourselves:** a picture shows one moment of a story in a real place, never a figure on a stage with a coloured disc behind it. No two cards of a deck share pose, side and background. No monster on a picture that is no longer in the game. **The whole monster is in it, clean and complete, doing something in its own world** (picked: the dragon that rises over the lava with both wings open, the knight with the shield before snowy peaks). Refused, four times out of six in every version: heads that fill the frame, limbs cut or bent by the camera, a 3D figure set in front of a background, a flat comic drawing. A free picture model may paint the places.
+- Every page outside the duel stands on one painted wide picture, never on live models: a thin layer of glass, one key in the deck's colour, the next rival's face on it. Going on moves the picture. Nobody starts before everything is loaded. **It must look like a game, not like a website** (a big word at the left with a button under it and tiles in a grid read as a website), **and show one thing at a time:** the page of a deck and the match-up as first built were too complicated. New screens are shown as drafts to choose from before they are built.
 - **There is a tutorial, and it is played, not read:** the first duel teaches, and every deck can be tried out for one turn.
 
 ## Play
@@ -67,6 +67,10 @@ A 3D duel of cards like the early ones, in a clean anime look: few smooth round 
 ## Diary
 | Date | The word | What it changed |
 |---|---|---|
+| 26 Dec 2026 | Of six cards painted in five ways: two picked, four times none; our mixed way was never picked | Interface: the whole monster, clean, in its own world; the picture review starts again |
+| 26 Dec 2026 | Home and deck list: not like a game. Deck page and match-up: too complicated | Interface: look like a game, one thing at a time, drafts before building |
+| 26 Dec 2026 | How the ace comes is confusing | Open: the next round of the duel controls has to solve it |
+| 26 Dec 2026 | First the art, then life points and buttons, fights, tutorial, more monsters; a picture model may paint the places; a beginner is there to test | The order of our work |
 | 26 Dec 2026 | Ask me on a page, not in the chat | How we work: a page to tap |
 | 26 Dec 2026 | We also need a tutorial | Interface: played, not read; its places are ready on home, deck page, defeat and in the settings |
 | 26 Dec 2026 | All the art in the game can be improved; do it by reviewing ourselves | Interface: every picture is a moment in a real place |
