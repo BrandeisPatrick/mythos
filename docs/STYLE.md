@@ -49,6 +49,7 @@ A 3D duel of cards like the early ones, in a clean anime look: few smooth round 
 
 ## Play
 - Rules like the very first duels. The logic is very simple and intuitive: the story of a deck is its rule, in one sentence.
+- **Every deck revolves around bringing out its ace, by one of four ideas** we know from the great duel games: two become one through a card (fusion), a rite with a card and offerings (ritual), equals that lie under the great one as its fuel (like xyz), a leader and others that add up exactly (like synchro). One sign and colour for each idea, so that one sees at once what kind of deck it is; but every deck has its own design, word and card for it, from its story: the kitchen says *Cook*, not fusion.
 - Every deck plays differently; all are balanced; nobody loses without having seen why.
 
 ## How we work
@@ -61,6 +62,8 @@ A 3D duel of cards like the early ones, in a clean anime look: few smooth round 
 ## Diary
 | Date | The word | What it changed |
 |---|---|---|
+| 26 Dec 2026 | Mechanisms like fusion, xyz, ritual and synchro, each deck with its own design, but every deck revolves around them to bring its ace | Play: four ideas for the ace |
+| 26 Dec 2026 | Fusion is a card, as in the great duel game; it may have another name, like Cook in the burger deck, so that one grasps at once: a fusion deck | Play: the word comes from the story |
 | 26 Dec 2026 | Review the life points, the buttons, how clear the rules are and what players expect, with the best known duel game as reference | Interface: clear at one glance, tested blind |
 | 26 Dec 2026 | Get inspired from common card games | Interface: learn from the well-known ones |
 | 26 Dec 2026 | A proper, better looking interface like a professional game; a proper loading screen; deck screens too | Interface: every screen a real game has |
