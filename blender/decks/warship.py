@@ -348,3 +348,114 @@ def glowline(m, pts, r, c='#d8eeff', soft_=2.6, n=60, bone='ship'):
     for k, a in ((soft_ * .8, .22), (soft_ * 1.4, .08)):
         g = tube(P, r * k, 8, 1).use('fx').paint(ICE); g.col[:, 3] = a
         m.add(g, bone)
+
+
+def through_(keys, frames):
+    """Smooth values between keys {frame: (a, b, ...)}, one row for every frame asked for. It never swings past a key."""
+    f = np.array(sorted(keys), float)
+    y = np.array([np.atleast_1d(keys[q]) for q in sorted(keys)], float)
+    h = np.diff(f)[:, None]
+    d = np.diff(y, axis=0) / h
+    m = np.zeros_like(y)
+    if len(f) > 2:
+        a, b = 2 * h[1:] + h[:-1], h[1:] + 2 * h[:-1]
+        same = d[:-1] * d[1:] > 0
+        with np.errstate(divide='ignore', invalid='ignore'):
+            m[1:-1] = np.where(same, (a + b) / (a / d[:-1] + b / d[1:]), 0)
+    m[0], m[-1] = d[0], d[-1]
+    x = np.asarray(frames, float)
+    i = np.clip(np.searchsorted(f, x, 'right') - 1, 0, len(f) - 2)
+    t = ((x - f[i]) / h[i, 0])[:, None]
+    return (2 * t ** 3 - 3 * t ** 2 + 1) * y[i] + (t ** 3 - 2 * t ** 2 + t) * h[i] * m[i] + (3 * t ** 2 - 2 * t ** 3) * y[i + 1] + (t ** 3 - t ** 2) * h[i] * m[i + 1]
+
+
+def course(K, L, way, bank=None, turns=0, nose=.7, extra=None, bone='ship', slow=.05, yaw=None):
+    """A flown path, a key on every frame: way {frame: (x, y, z)}, bank {frame: degrees}. The nose follows the way (nose: how much of the climb it shows) and has gone
+    round `turns` whole circles to its left at the end; where the ship hardly moves (slow, metres a frame) it keeps its heading. yaw {frame: degrees} sets the heading by hand;
+    extra {frame: degrees} is added to the pitch, plus = nose down. bank=5 lays it into its own turns, that many degrees for each degree a frame."""
+    F = np.arange(L + 1)
+    P = through_({0: (0, 0, 0), L: (0, 0, 0), **way}, F)
+    B = None if np.isscalar(bank) else through_({0: 0, L: 0, **(bank or {})}, F)[:, 0]
+    E = through_({0: 0, L: 0, **(extra or {})}, F)[:, 0]
+    V = np.gradient(P, axis=0)
+    go = np.linalg.norm(V[:, :2], axis=1)
+    if yaw is None:
+        q = (go > slow) & (F > 0) & (F < L)
+        h = np.unwrap(np.arctan2(V[q, 0], -V[q, 1]))
+        h = h - 2 * np.pi * round(h[0] / (2 * np.pi))
+        H = np.interp(F, np.r_[0, F[q], L], np.r_[0, h, 2 * np.pi * turns])
+    else:
+        H = np.radians(through_({0: 0, L: 360 * turns, **yaw}, F)[:, 0])
+    X = -np.arctan2(V[:, 2], np.maximum(go, .12)) * nose
+    w = np.array([.06, .24, .4, .24, .06])
+    ease = lambda v: np.convolve(np.r_[v[0], v[0], v, v[-1], v[-1]], w, 'valid')
+    H2, X2 = ease(H), ease(X)
+    if B is None:
+        B = ease(np.clip(np.degrees(np.gradient(H2)) * bank, -68, 68)) * np.clip(np.minimum(F, L - F) / 4, 0, 1)
+    for f in range(1, L):
+        K.setdefault(int(f), {})[bone] = dict(loc=tuple(P[f]), rot=(np.degrees(X2[f]) + E[f], B[f], np.degrees(H2[f])))
+    return K
+
+
+def where(m, p, pose, bone='ship'):
+    """Where a point of the ship (at rest) lies in a pose dict(rot, loc)."""
+    def R(r):
+        (a, b, c) = np.radians(r)
+        X = np.array([[1, 0, 0], [0, np.cos(a), -np.sin(a)], [0, np.sin(a), np.cos(a)]])
+        Y = np.array([[np.cos(b), 0, np.sin(b)], [0, 1, 0], [-np.sin(b), 0, np.cos(b)]])
+        Z = np.array([[np.cos(c), -np.sin(c), 0], [np.sin(c), np.cos(c), 0], [0, 0, 1]])
+        return Z @ Y @ X
+    h = A(*m.bones[bone][0])
+    return h + A(*pose.get('loc', (0, 0, 0))) + R(pose.get('rot', (0, 0, 0))) @ R(m._stance.get(bone, {}).get('rot', (0, 0, 0))) @ (A(*p) - h)
+
+
+def look_(d):
+    """The turn that points -Y along d."""
+    d = unit(A(*d))
+    return (np.degrees(np.arctan2(-d[2], np.hypot(d[0], d[1]))), 0, np.degrees(np.arctan2(d[0], -d[1])))
+
+
+def bolt(m, name, R, L, c=('#f4faff', '#9fd0ff', '#3f7fe0'), parent='root'):
+    """A dart of light that flies: its middle is the origin, its point looks along -Y. Send it with send()."""
+    m.bone('fx_' + name, (0, 0, 0), (0, -.3, 0), parent)
+    for w, l, col, a in ((1., 1., c[2], .42), (.66, .86, c[1], .75), (.34, .66, c[0], .98)):
+        z = np.array([-.5, -.42, -.28, -.05, .2, .5]) * L * l - (1 - l) * L * .30
+        g = lathe([(max(r, 0) * R * w, q) for r, q in zip((0, .62, 1, .80, .42, 0), z)], 8, 1, 180)
+        g.paint(col); g.col[:, 3] = a * (1 - .75 * smoothstep(g.v[:, 2], 0, .5 * L))
+        g.v = np.stack([g.v[:, 0], g.v[:, 2], -g.v[:, 1]], 1)
+        m.add(g.use('fx'), 'fx_' + name)
+
+
+def send(K, name, way, size=None):
+    """The flight of a bolt, a key on every frame: way {frame: (x, y, z)}; size {frame: scale}, else it is there from the first key to the last."""
+    a, b = min(way), max(way)
+    F = np.arange(a, b + 1)
+    P = through_(way, F)
+    V = np.gradient(P, axis=0)
+    S = through_(size, F)[:, 0] if size else np.where(F == a, .35, 1.)
+    K.setdefault(a - 1, {})['fx_' + name] = dict(loc=tuple(P[0]), rot=look_(V[0]), scale=HID)
+    for f, p, v, k in zip(F, P, V, S):
+        K.setdefault(int(f), {})['fx_' + name] = dict(loc=tuple(p), rot=look_(v), scale=float(k) or HID)
+    K.setdefault(b + 1, {})['fx_' + name] = dict(loc=tuple(P[-1]), rot=look_(V[-1]), scale=HID)
+
+
+def torn(m, name, at, h, r, n=7, c=('#fff0c8', '#ffb347', '#e0531c'), seed=0):
+    """A burst that rises from the ground in torn ribbons of its own fire. Key it with (wide, high, wide)."""
+    at = A(*at)
+    m.bone('fx_' + name, at, at + A(0, 0, .3), 'root')
+    rs = np.random.RandomState(seed)
+    for i in range(n):
+        a = 2 * np.pi * (i + rs.uniform(-.25, .25)) / n
+        d, k = A(np.cos(a), np.sin(a), 0), (1., .62, .84)[i % 3] * rs.uniform(.9, 1.1)
+        P = way3([at + d * r * .10, at + d * r * .34 + A(0, 0, h * .30 * k), at + d * r * .72 * k + A(0, 0, h * .72 * k), at + d * r * (1.05 if i % 2 else .62) * k + A(0, 0, h * k)], 7)
+        q = np.linspace(0, 1, len(P))
+        w = (r * .27 * k * np.sin(np.pi * np.clip(q * .82 + .14, 0, 1)) ** .8 + .004)[:, None]
+        side = A(-d[1], d[0], 0)
+        v = np.stack([P - side * w, P + d * w * .35, P + side * w], 1).reshape(-1, 3)      # a leaf of fire with a fold down its middle
+        g = Geo(v, [(3 * j + e, 3 * j + e + 1, 3 * j + e + 4, 3 * j + e + 3) for j in range(len(P) - 1) for e in (0, 1)], mat='fx', sharp=180).paint(c[0])
+        z = np.clip((g.v[:, 2] - at[2]) / h, 0, 1)
+        for j in range(3):
+            g.col[:, j] = np.interp(z, (0, .35, 1), [rgb(q)[j] for q in c])
+        g.col[:, 3] = .95 - .35 * z
+        m.add(g, 'fx_' + name)
+
