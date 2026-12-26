@@ -32,11 +32,11 @@
   ],
   "clips": {
     "idle": {
-      "seconds": 5.0,
+      "seconds": 5,
       "loop": true
     },
     "stance": {
-      "seconds": 5.0,
+      "seconds": 5,
       "loop": true
     },
     "attack": {
@@ -45,7 +45,7 @@
       "hit": 1.4
     },
     "defend": {
-      "seconds": 2.0,
+      "seconds": 2,
       "loop": false,
       "guard": [
         0.4,
@@ -57,11 +57,11 @@
       "loop": false
     },
     "tie": {
-      "seconds": 2.0,
+      "seconds": 2,
       "loop": false
     },
     "untie": {
-      "seconds": 2.0,
+      "seconds": 2,
       "loop": false
     },
     "defeat": {

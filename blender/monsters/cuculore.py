@@ -147,6 +147,10 @@ sw = lambda L, n, a, b, ph=0.: {f: {b: (0, a * math.sin(2 * math.pi * (n * f / L
 teeth = c.loop_teeth(L1)
 def head(x=0, y=0, z=0, **k): return {'neck2': (x * .3, y * .3, z * .3), 'neck3': (x * .3, y * .3, z * .3), 'head': dict(rot=(x * .4, y * .4, z * .4), **k)}
 def out(d, up=0., **k): return {**{f'neck{i}': dict(loc=(0, -d / 4, up / 4)) for i in (1, 2, 3, 4)}, 'head': dict(loc=(0, -d / 4, up / 4), **k)}
+def reach(d, up=0., **k):
+    """As out(), for the long way of the attack: the coil stays fixed in the house and only what lies before it is drawn out."""
+    w_ = {'neck1': .02, 'neck2': .25, 'neck3': .33, 'neck4': .33}
+    return {**{n: dict(loc=(0, -d * q, up * q)) for n, q in w_.items()}, 'head': dict(loc=(0, -d * .32, up * .32), **k)}
 IN = {**{f'neck{i}': dict(loc=(0, .13, -.04)) for i in (1, 2, 3, 4)}, 'head': dict(loc=(0, .12, -.05), scale=.5)}
 REST = {**{f'neck{i}': dict(loc=(0, 0, 0)) for i in (1, 2, 3, 4)}, 'head': dict(loc=(0, 0, 0), scale=1.)}
 SHUT, OPEN = {'shut': (-90, 0, 0)}, {'shut': (0, 0, 0)}
@@ -159,10 +163,10 @@ H, L = 36, 72
 hop = {0: 0, 24: 0, 29: 1, 34: 1, 56: 1, 60: .5, 65: 0}
 step = lambda d: {'leg.L': {0: (0, 0, 0), 25: (0, 0, 0), 29: (0, -.55 * d, .20), 34: (0, -d - .12, 0), 54: (0, -d - .12, 0), 59: (0, -.5 * d, .14), 64: (0, 0, 0), L: (0, 0, 0)}, 'leg.R': {0: (0, 0, 0), 24: (0, 0, 0), 28: (0, -.5 * d, .18), 33: (0, -d + .12, 0), 56: (0, -d + .12, 0), 61: (0, -.5 * d, .12), 66: (0, 0, 0), L: (0, 0, 0)}}
 c.play('attack', L, *[c.run(b, {0: 0, 12: 120, 34: 1440, 56: 1440, L: 1440}, 2) for b in HM], c.train(L1, {0: 0, 10: -2, 34: 22, 56: 24, L: 24}, 2), c.train(R1, {0: 0, 10: 2, 34: -22, 56: -24, L: -24}, 2),
-       {0: REST | OPEN, 9: REST | OPEN, 13: IN | OPEN, 16: SHUT, 28: SHUT | IN, 31: OPEN | IN, H: {**out(1.55, .02, scale=1.12), 'beak': (30, 0, 0)}, H + 6: {**out(1.50, .0, scale=1.1), 'beak': (0, 0, 0)}, H + 13: out(1.0, .03, scale=1.05), 56: REST, L: REST},
-       {0: {}, 14: {'body': dict(loc=(0, .10, -.17), rot=(-7, 0, 0))}, 24: {'body': dict(loc=(0, .16, -.21), rot=(-12, 0, 0))}, 29: {'body': dict(loc=(0, -.45, .16), rot=(4, 0, 0))}, H: {'body': dict(loc=(0, -.98, -.13), rot=(11, 0, 0))}, H + 12: {'body': dict(loc=(0, -.95, -.10), rot=(8, 0, 0))}, 60: {'body': dict(loc=(0, -.40, .05), rot=(-3, 0, 0))}, 66: {'body': dict(loc=(0, 0, -.05))}, L: {}},
-       {0: {}, 24: {'cone.L': (-14, 0, 0), 'cone.R': (-14, 0, 0), 'bob': (-12, 0, 0)}, H + 1: {'cone.L': (34, 0, 0), 'cone.R': (34, 0, 0), 'bob': (30, 0, 0)}, H + 12: {'cone.L': (-14, 0, 0), 'cone.R': (-14, 0, 0), 'bob': (-14, 0, 0)}, 62: {'cone.L': (12, 0, 0), 'cone.R': (12, 0, 0), 'bob': (10, 0, 0)}, L: {}},
-       c.show('fx_hit', (H - 1, .3), (H + 6, 1.25), (H + 12, 1.55), (H + 16, .01)), c.show('fx_spark', (H, .3), (H + 7, 1.2), (H + 13, .5)), ik=step(1.0), hit=H)
+       {0: REST | OPEN, 9: REST | OPEN, 13: IN | OPEN, 16: SHUT, 28: SHUT | IN, 31: OPEN | IN, 33: {**reach(.55, -.04, scale=1.), 'beak': (34, 0, 0)}, H: {**reach(1.50, -.34, scale=1.12), 'beak': (30, 0, 0)}, H + 2: {**reach(2.05, -.42, scale=1.16), 'beak': (0, 0, 0)}, H + 4: {**reach(1.90, -.30, scale=1.1), 'beak': (0, 0, 0)}, H + 7: reach(.95, .10, scale=1.), H + 8: OPEN | IN, H + 10: {'shut': (-62, 0, 0)}, H + 12: OPEN | IN, H + 15: {**out(.52, .20, scale=1.06), 'beak': (32, 0, 0)}, H + 18: {**out(.24, .10, scale=1.), 'beak': (0, 0, 0)}, H + 21: {**out(.44, .17, scale=1.04), 'beak': (28, 0, 0)}, H + 25: {**out(.08, .03, scale=1.), 'beak': (0, 0, 0)}, H + 30: out(.05, .02, scale=1.), L: REST | OPEN},   # he bites, the spring snatches him home so hard that he bounces out again, twice: cuckoo, cuckoo
+       {0: {}, 14: {'body': dict(loc=(0, .10, -.17), rot=(-7, 0, 0))}, 24: {'body': dict(loc=(0, .16, -.21), rot=(-12, 0, 0))}, 29: {'body': dict(loc=(0, -.45, .16), rot=(4, 0, 0))}, H: {'body': dict(loc=(0, -.98, -.13), rot=(11, 0, 0))}, H + 3: {'body': dict(loc=(0, -1.02, -.15), rot=(13, 0, 0))}, H + 9: {'body': dict(loc=(0, -.80, -.02), rot=(-10, 0, 0))}, H + 13: {'body': dict(loc=(0, -.86, -.12), rot=(3, 0, 0))}, H + 18: {'body': dict(loc=(0, -.80, -.06), rot=(-1, 0, 0))}, 60: {'body': dict(loc=(0, -.40, .05), rot=(-3, 0, 0))}, 66: {'body': dict(loc=(0, 0, -.05))}, L: {}},
+       {0: {}, 24: {'cone.L': (-14, 0, 0), 'cone.R': (-14, 0, 0), 'bob': (-12, 0, 0)}, H + 1: {'cone.L': (34, 0, 0), 'cone.R': (34, 0, 0), 'bob': (30, 0, 0)}, H + 9: {'cone.L': (-30, 0, 0), 'cone.R': (-30, 0, 0), 'bob': (-30, 0, 0)}, H + 16: {'cone.L': (16, 0, 0), 'cone.R': (16, 0, 0), 'bob': (16, 0, 0)}, 62: {'cone.L': (12, 0, 0), 'cone.R': (12, 0, 0), 'bob': (10, 0, 0)}, L: {}},
+       c.show('fx_hit', (H - 1, .3, (0, -1.1, -.3)), (H + 6, 1.25, (0, -1.1, -.3)), (H + 12, 1.55, (0, -1.1, -.3)), (H + 16, .01, (0, -1.1, -.3))), c.show('fx_spark', (H, .3, (0, -1.1, -.3)), (H + 7, 1.2, (0, -1.1, -.3)), (H + 13, .5, (0, -1.1, -.3))), ik=step(1.0), hit=H)
 
 c.play('defend', 64, *[c.run(b, {0: 0, 12: 60, 46: 60, 64: 0}) for b in HM], c.train(L1, {0: 0, 12: 2, 46: 2, 64: 0}, 4), c.train(R1, {0: 0, 12: -2, 46: -2, 64: 0}, 4),
        {0: REST | OPEN, 5: REST, 10: IN | OPEN, 13: SHUT, 45: SHUT | IN, 49: OPEN | IN, 55: out(.12, .04), 64: REST | OPEN},

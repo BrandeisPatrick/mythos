@@ -209,3 +209,44 @@ def fx_star(m, n, at, nrm, R=.6, al=.9):
     m.add(Geo(V_, [(0, i + 1, (i + 1) % 16 + 1) for i in range(16)], C, mat='fx', sharp=180).aim(at, nrm, UP), n)
     m.add(disc_ring(R * 1.12, R * .10, 40, A1, D2, al * .8, 0).aim(at, nrm, UP), n)
     return n
+
+
+# ---------------------------------------------------------------- what flies: solid from every side, so that it is seen whichever way the eye looks
+def fx_solid(m, n, at, g, lo, hi, al=1.0):
+    """A lit body on one bone, from colour lo at its foot to hi at its head."""
+    fx_bone(m, n, at)
+    z = g.v[:, 2]; k = (z - z.min()) / (np.ptp(z) + 1e-9)
+    g.col = np.concatenate([ramp([(0, lo), (.55, mix(lo, hi, .75)), (1, hi)], k), np.full((len(k), 1), al)], 1); g.sharp = 180
+    m.add(g.move(*at).use('fx'), n)
+    return n
+
+
+def fx_moonball(m, n, at, r, lo, hi):
+    return fx_solid(m, n, at, ball(r, 18, 10), lo, hi)
+
+
+def fx_star3(m, n, at, R=.30, trail=1.0, lo=A1, hi='#fff0b8'):
+    """A star with six points and, behind it (+Y), a tail of gold that runs out."""
+    fx_bone(m, n, at)
+    w = R * .24; V_, F, C = [], [], []
+    for ax in range(3):
+        for s_ in (1, -1):
+            tip = np.zeros(3); tip[ax] = s_ * R * (1.25 if ax == 2 else 1.0)
+            a, b = [q for q in range(3) if q != ax]; o = len(V_)
+            V_.append(tip); C.append([*rgb(lo), 1])
+            for x, y in ((1, 1), (-1, 1), (-1, -1), (1, -1)):
+                p = np.zeros(3); p[a], p[b], p[ax] = x * w, y * w, s_ * w; V_.append(p); C.append([*rgb(hi), 1])
+            F += [(o, o + 1 + j, o + 1 + (j + 1) % 4) for j in range(4)]
+    for u_ in (A(1, 0, 0), A(0, 0, 1)):
+        o = len(V_); k = np.linspace(0, 1, 6)
+        for q in k:
+            for s_ in (-1, 1):
+                V_.append(u_ * s_ * R * .34 * (1 - q) + A(0, R * .3 + trail * q, 0)); C.append([*(np.array(rgb(hi)) * (1 - q) + np.array(rgb(lo)) * q), .85 * (1 - q)])
+        F += [(o + 2 * j, o + 2 * j + 1, o + 2 * j + 3, o + 2 * j + 2) for j in range(5)]
+    m.add(Geo(np.array(V_) + np.asarray(at, float), F, np.array(C), mat='fx', sharp=180), n)
+    return n
+
+
+def way(K, n, f0, f1, at, size, rot=None):
+    """Keys on every frame: at(f), size(f), rot(f) in frames."""
+    show(K, n, *[(f, float(size(f)), tuple(at(f)), tuple(rot(f)) if rot else (0, 0, 0)) for f in range(f0, f1 + 1)])

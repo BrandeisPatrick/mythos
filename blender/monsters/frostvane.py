@@ -126,9 +126,6 @@ neck = lambda x, z=0, hd=0: {**{b: (x * k, 0, z / 4) for b, k in zip(NECK, (.7, 
 
 # ---- effects: shards of ice on a cold breath, crystals where it strikes
 IC = (E['k3'], E['k2'], '#4f9fd8')
-SH = [f'fx_s{i}' for i in range(12)]
-for i, n in enumerate(SH):
-    fx_drop(m, n, IC, .62, .10, shape='shard' if i % 2 else 'flame')
 fx_shards(m, 'fx_ice', IC, 9, .85, 1.55, 4)
 fx_shards(m, 'fx_ice2', IC, 7, .60, .95, 9)
 fx_ring(m, 'fx_ring', IC, 1.0)
@@ -138,15 +135,40 @@ for i in range(5):
 mv = lambda name, L, K, feet=FT, **k: move(m, name, L, K, feet, SOFT, **k)
 mv('idle', 90, merge({0: {}, 45: {'hips': dict(loc=(0, 0, -.045)), 'chest': (-2, 0, 0), 'jaw': (4, 0, 0), **neck(-2.2, 0, 5), **wing0(-7, 4, 5)}, 90: {}}, wag(TAIL, {0: 0, 24: 1, 66: -1, 90: 0}, 4, 2, 0)), loop=True, step=3)
 
-ATT, HIT = 72, 38
-K = merge({0: {}, 16: {'hips': dict(loc=(0, .22, -.16), rot=(-9, 0, 0)), 'chest': (-10, 0, 0), **neck(-13, 0, 12), **wings(-6, -4, -4, 10), 'jaw': (-6, 0, 0)},
-           25: {'hips': dict(loc=(0, .26, -.18), rot=(-11, 0, 0)), 'chest': (-12, 0, 0), **neck(-15, 0, 16), **wings(-9, -5, -5, 14), 'jaw': (6, 0, 0)},
-           31: {'hips': dict(loc=(0, -.34, -.20), rot=(6, 0, 0)), 'chest': (4, 0, 0), **neck(5, 0, -30), **wings(34, 8, 10, -20), 'jaw': (34, 0, 0)},
-           47: {'hips': dict(loc=(0, -.30, -.22), rot=(5, 0, 0)), 'chest': (4, 0, 0), **neck(4, 0, -28), **wings(26, 6, 8, -16), 'jaw': (32, 0, 0)}, 58: {'jaw': (4, 0, 0), **neck(-3, 0, 2)}, ATT: {}})
-fly(K, SH, 30, at_pose(m, K[31], 'head', fr(0, .95, -.08)), (0, -6.1, .75), 8, 1.3, .15, 1.15, .34)
-show(K, 'fx_ice', (HIT - 1, (.7, .1, .7), off((0, -6.1, 0))), (HIT + 4, 1.08, off((0, -6.1, 0))), (HIT + 7, 1, off((0, -6.1, 0))), (HIT + 20, 1, off((0, -6.1, 0))), (HIT + 27, (1, .02, 1), off((0, -6.1, 0))))
-show(K, 'fx_ring', (HIT, .4, off((0, -6.1, .03))), (HIT + 9, 1.9, off((0, -6.1, .03))), (HIT + 14, (2.1, 1, 2.1), off((0, -6.1, -.05))))
-mv('attack', ATT, K, hit=HIT)
+# attack: two beats of the wings lift it off the floor, the neck bends back like a bow, and from up there it breathes one long cold stream down on the enemy, who freezes in it
+ATT, HIT, BR = 78, 38, 29
+BP = [(i / 6, (i + 2) / 6) for i in range(5)]
+for i, p in enumerate(BP):
+    fx_breath(m, f'fx_breath{i}', ('#ffffff', '#bfeaff', '#6fb8ea'), 4., .10, .62, .9, part=p)
+MO, T0 = fr(0, .98, -.08), A(0, -6.0, .95)
+up = lambda z, y=0., x=0.: dict(loc=(0, y, z), rot=(x, 0, 0))
+LG = lambda a: {'thigh.L': (a, 0, 0), 'thigh.R': (a, 0, 0), 'shin.L': (a * .5, 0, 0), 'shin.R': (a * .5, 0, 0), 'foot.L': (a * .9, 0, 0), 'foot.R': (a * .9, 0, 0)}
+wn = lambda a, f=0, h=0, s=0: wings(a, f, h, s + 30)                                          # the wings stay narrow and swept back, so that they never cover the enemy
+K = merge({0: {}, 6: {'hips': up(-.26, 0, 4), 'chest': (4, 0, 0), **neck(3, 0, 4), **wn(-8, -6, -8)}, 11: {'hips': up(.22, .06, -5), 'chest': (-4, 0, 0), **neck(-3, 0, 6), **wn(44, 10, 16), **LG(10)},
+           17: {'hips': up(.46, .16, -10), 'chest': (-8, 0, 0), **neck(-9, 0, 12), **wn(-12, -8, -12), **LG(18), 'jaw': (-6, 0, 0)}, 23: {'hips': up(.86, .26, -13), 'chest': (-12, 0, 0), **neck(-17, 0, 20), **wn(42, 10, 16), **LG(24), 'jaw': (0, 0, 0)},
+           BR: {'hips': up(.88, .06, -4), 'chest': (-3, 0, 0), **neck(-3, 0, -14), **wn(6, 0, -4), **LG(28), 'jaw': (32, 0, 0)}, 34: {'hips': up(.80, -.20, 3), 'chest': (2, 0, 0), **neck(3, 0, -28), **wn(-10, -6, -10), **LG(34), 'jaw': (36, 0, 0)},
+           41: {'hips': up(.80, -.12, 4), 'chest': (3, 0, 0), **neck(4, 0, -26), **wn(38, 10, 14), **LG(30), 'jaw': (36, 0, 0)}, 47: {'hips': up(.70, -.04, 3), 'chest': (2, 0, 0), **neck(3, 0, -24), **wn(-8, -5, -8), **LG(24), 'jaw': (28, 0, 0)},
+           53: {'hips': up(.42, 0, -2), 'chest': (-2, 0, 0), **neck(-2, 0, 2), **wn(34, 8, 12), **LG(10), 'jaw': (4, 0, 0)}, 60: {'hips': up(-.02, .02, 0), **wn(24, 6, 8), **LG(0)}, 65: {'hips': up(-.26, 0, 5), 'chest': (4, 0, 0), **neck(5, 0, 2), **wn(20, 6, 6)}, ATT: {}})
+
+
+def stream(a, f):
+    """The breath hangs in the mouth and points at the enemy; it is drawn out, stays while the head sweeps, and is cut off at the mouth."""
+    if BR <= f <= 50:
+        p = a.at('head', MO); g = float(np.interp(f, [BR, 35, 44, 50], [.10, 1, 1, 1])); w = float(np.interp(f, [BR, 34, 38, 45, 50], [.35, .85, 1.05, 1.0, .06]))
+        aim_ = Vector(T0) + Vector((.22 * sin((f - HIT) * .5), 0, 0)); v = aim_ - p; q = FRONT_Q.rotation_difference(v.normalized()) @ Quaternion((0, 1, 0), -f * .30); z = (v.length + .5) / 4.
+        for i, (b0, b1) in enumerate(BP):                                 # five pieces, each half over the next: whatever way it is to the enemy, the stream stays closed
+            open_ = float(np.clip((g - b0) / (b1 - b0), 0, 1))
+            if open_ > 0:
+                a.put(f'fx_breath{i}', p + v.normalized() * 4. * z * b0, q, (w, max(.02, open_ * z), w))
+
+
+FRONT_Q = Vector((0, -1, 0))
+I0 = A(0, -6.1, 0)
+show(K, 'fx_ice', (HIT - 1, (.9, .1, .9), off(I0)), (HIT + 4, 1.15, off(I0)), (HIT + 7, 1.08, off(I0)), (HIT + 20, 1.08, off(I0)), (HIT + 27, (1.08, .02, 1.08), off(I0)))
+for n, x, y in (('fx_ice2', .85, .35), ('fx_wall0', -.95, .2)):                                # the frost creeps out to both sides
+    show(K, n, (HIT + 3, (.8, .1, .8), off(I0 + A(x, y, 0))), (HIT + 8, 1.0, off(I0 + A(x, y, 0))), (HIT + 19, .96, off(I0 + A(x, y, 0))), (HIT + 26, (.96, .02, .96), off(I0 + A(x, y, 0))))
+air_ = {k: {0: (0, 0, 0), 6: (0, 0, 0), 9: None, 57: None, 60: (0, 0, 0)} for k in (FL, FR)}
+mv('attack', ATT, K, air_, live=stream, hit=HIT, step=1)
 
 DEF = 66
 K = merge({0: {}, 13: {'hips': dict(loc=(0, .10, -.34), rot=(5, 0, 0)), 'chest': (6, 0, 0), **neck(5, 0, 8), **wings(54, 14, 18, -36)}, 46: {'hips': dict(loc=(0, .10, -.36), rot=(5, 0, 0)), 'chest': (6, 0, 0), **neck(5, 0, 8), **wings(54, 14, 18, -38)}, DEF: {}})

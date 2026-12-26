@@ -377,18 +377,8 @@ def flame(path, w, thick=.05, res=6):
 
 # ================================================================ effects
 def puff(R, seed, c0='#a89a90', c1='#fbf4ea', alpha=.62):
-    """A round cloud of tyre smoke: balls melted into one soft skin, warm grey below, cream above, half clear."""
-    rnd = np.random.default_rng(seed)
-    gs = [ball((R * .9, R * .9, R * .75), 12, 8)]
-    for a in np.linspace(0, 2 * np.pi, 6)[:-1] + seed:
-        d = A(math.cos(a), math.sin(a), rnd.uniform(-.1, .7))
-        gs.append(ball(R * rnd.uniform(.42, .6), 10, 7).move(*(d / np.linalg.norm(d) * R * rnd.uniform(.55, .8))))
-    g = fuse(gs, voxel=R * .13, smooth=5, tris=140)
-    g.col[:, :3] = mix(c0, c1, smoothstep(g.v[:, 2], -R * .8, R * .7))
-    g.col[:, 3] = alpha * (.55 + .45 * smoothstep(g.v[:, 2], -R * .9, R * .2))
-    g.sharp = 180
-    g.mat, g.surf = 'fx', None
-    return g
+    """Tyre smoke: torn ribbons, warm grey below, cream above."""
+    return torn(R * 1.25, seed, c0, c1, alpha)
 
 
 def sweep(r0, r1, a0, a1, c0, c1, alpha=.8, seg=36):
@@ -936,7 +926,7 @@ class Car(Monster):
     DEF = dict(x=0, y=0, z=0, yaw=0, p=0, r=0, h=0, sx=0, sy=0, tw=0, bp=0, by=0, hp=0, hy=0, hr=0, jaw=0, lid=0, steer=0, spinF=0, spinR=0, ff=0, rf=0, pv=0,
                FLx=0, FLy=0, FLz=0, FRx=0, FRy=0, FRz=0, RLx=0, RLy=0, RLz=0, RRx=0, RRy=0, RRz=0)
 
-    def drive(s, name, L, keys, extra=None, shake=0, jawmax=1., step=2, spinloop=True, **kw):
+    def drive(s, name, L, keys, extra=None, shake=0, jawmax=1., step=2, spinloop=True, bore=None, **kw):
         """A clip from high-level keys {frame: dict(param=value)}; a parameter is only keyed where it is named, 0 = the posture.
         x y z yaw: the whole car on the road. p: nose up, r: lean to its left, h sx sy: body over the wheels, tw: twist of the shoulders,
         bp by: bend between hips and shoulders (nose up, to its left), hp hy hr: head. jaw, lid: 0..1. steer: front wheels to its left.
@@ -981,7 +971,7 @@ class Car(Monster):
             for i, f in enumerate(frames):
                 w = smoothstep(f, 0, L)
                 K[f][f'wheel{n}'] = dict(rot=(tot[i] + miss * float(w), 0, 0))
-        hull, low = {}, {}
+        hull, low, pose_ = {}, {}, {}
         if s.fly:                                                              # where the body is lowest, frame by frame
             for g in s.parts:
                 b = g.w[1][0]
@@ -1020,6 +1010,7 @@ class Car(Monster):
             go('head', K[f]['head']['rot'])
             if 'jaw' in K[f]:
                 go('jaw', K[f]['jaw']['rot'])
+            pose_[f] = G
             if s.fly:
                 low[f] = min(((R_ @ v.T)[2] + O_[2]).min() for b, v in hull.items() for R_, O_ in (G[b],))
             for n, (q, k) in SPOTS.items():
@@ -1058,7 +1049,18 @@ class Car(Monster):
                 x, y, z = K[f]['root']['loc']
                 K[f]['root']['loc'] = (x, y, z + float(u) * min(1, f / 3 if name != 'summon' else 1, (L - f) / 3))
         for f, pose in (extra or {}).items():
+            for b, e in pose.items():
+                i = min(max(f, 0), L); j = min(frames, key=lambda q: abs(q - i)); m, up = val[j], K[j]['root']['loc'][2]
+                if e.pop('free', False):                                        # it stays where it is on the road and does not ride along with the car
+                    h, R0 = s.bones[b][0], euler(z=m['yaw']); e['loc'] = tuple(R0.T @ (h + np.asarray(e['loc']) - A(m['x'], m['y'], up)) - h)
+                    e['rot'] = tuple(math.degrees(v) for v in Matrix(R0.T @ euler(*e.get('rot', (0, 0, 0)))).to_euler('XYZ'))
+                on = e.pop('on', None)
+                if on:                                                          # its root sits on this bone of the body
+                    R1, O1 = pose_[j][on]; h = s.bones[b][0]; e['loc'] = tuple(O1 + R1 @ (h + np.asarray(e.get('loc', (0, 0, 0)), float)) - h)
             K.setdefault(f, {}).update(pose)
+        for f in frames if bore else ():                                        # the ring on its hub, with all that is fixed to it: {frame: degrees}
+            x = sorted(bore); a = float(pchip(x, [bore[i] for i in x])(f))
+            K[f]['hubRL'] = dict(rot=tuple(math.degrees(v) for v in Matrix(euler(*K[f]['hubRL']['rot']) @ euler(y=a)).to_euler('XYZ')))
         s.clip(name, L, K, **kw)
 
     def jaw(s, y, z, deg=26):
@@ -1101,6 +1103,16 @@ class Car(Monster):
         spark_out(K, s.f_sp, f)
         show(K, 'fx_arc', (f, .5 * size, (0, 0, 0)), (f + 4, 1.05 * size, (0, 0, 0)), (f + 13, 0, (0, -.1, 0)))
         show(K, 'fx_arc2', (f + 1, .5 * size, (0, 0, 0)), (f + 6, 1.12 * size, (0, 0, 0)), (f + 16, 0, (0, -.1, 0)))
+
+    def graze(s, K, f, at, way, far=1.5, spread=.45, life=9, size=2.2, drop=.5, lag=0., seed=3):
+        """Metal on metal: the sparks fly off from this place on the road, all in the direction of the blow. at, way: metres of the model; lag: frames from one spark to the next."""
+        rnd = np.random.default_rng(seed); w = A(*way); w /= np.linalg.norm(w)
+        for i, (b, d) in enumerate(s.f_sp):
+            v = w + rnd.uniform(-1, 1, 3) * A(1, 1, .8) * spread; v /= np.linalg.norm(v); h, k, f1 = s.bones[b][0], rnd.uniform(.6, 1.15), f + round(i * lag)
+            K.setdefault(f1 - 1, {})[b] = dict(scale=HIDDEN, loc=(0, 0, 0))
+            for j in range(life + 1):
+                u = j / life; e = v * far * k * (1 - (1 - u) ** 1.8) - A(*UP) * drop * u * u; t = v * 1.8 * (1 - u) ** .8 - A(*UP) * 2 * drop * u / far; q = Vector(d).rotation_difference(Vector(t))
+                K.setdefault(f1 + j, {})[b] = dict(scale=max(size * math.sin(math.pi * min(1, .3 + .7 * u)), HIDDEN), loc=tuple(A(*at) - h + e), rot=tuple(math.degrees(x) for x in q.to_euler('XYZ')), free=True)
 
     def gust(s, K, f0, bones, size=1.6, life=10):
         """The jets flare up."""

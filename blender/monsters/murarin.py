@@ -163,13 +163,13 @@ def push(p, y, z=3.7, w=.72):
 K, HIT = {}, 31
 SHUT = push(m.fight(1, .42, 1.1, -14, 4, (0, .15)), -1.45)
 STEP = push(m.fight(1, .38, 1.1, -18, 16, (0, -1.6)), -2.85, 3.6)
-RAM = push(m.fight(-1, .70, 1.3, 10, 30, (0, -3.7)), -6.35, 3.5)
-REST = push(m.fight(-1, .66, 1.3, 10, 26, (0, -3.7)), -6.2, 3.45)
+RAM = push(m.fight(-1, .70, 1.3, 10, 30, (0, -3.7)), -6.35, 3.1)
+PASS = push(m.fight(1, .60, 1.35, -12, 24, (0, -5.2)), -7.75, 3.3)              # the other foot comes through: he walks on where the enemy stood
+REST = push(m.fight(1, .46, 1.2, -16, 14, (0, -5.0)), -7.1, 3.6)
 BACK = m.fight(1, .25, .9, -10, 6, (0, -1.6))
-yk = lambda f: float(pchip([0, 13, 22, HIT, 41, 52, 66], [-1.75, -1.75, -3.3, -6.9, -6.75, -4.6, -2.0], f))
-zk = lambda f: float(pchip([0, 13, 22, HIT, 41, 66], [MID, MID + .2, MID + .35, MID + .05, MID + .02, MID + .1], f))
-show(K, 'fx_hit', (HIT, .5, (0, -7.4 * U, (MID + .5) * U)), (HIT + 5, .8, (0, -7.6 * U, (MID + .5) * U)), (HIT + 11, .95, (0, -7.6 * U, (MID + .5) * U)), (HIT + 14, .6, (0, -7.6 * U, (MID + .5) * U)))
-m.play('attack', 70, {13: SHUT, 22: STEP, HIT: RAM, 41: REST, 55: BACK}, K, shut(lambda f: ramp_(f, 3, 13, 44, 60), lambda f: (0, yk(f), zk(f)), lambda f: 9 * ramp_(f, 22, HIT, 38, 48)), step=1, hit=HIT)
+yk = lambda f: float(pchip([0, 13, 22, HIT, HIT + 7, HIT + 13, 52, 66], [-1.75, -1.75, -3.3, -6.9, -8.3, -7.7, -4.8, -2.0], f))
+zk = lambda f: float(pchip([0, 13, 22, HIT, HIT + 7, HIT + 13, 66], [MID, MID + .2, MID + .25, MID - .45, MID - .15, MID + .15, MID + .1], f))
+m.play('attack', 70, {13: SHUT, 22: STEP, HIT: RAM, HIT + 7: PASS, HIT + 13: REST, 57: BACK}, K, shut(lambda f: ramp_(f, 3, 13, 44, 60), lambda f: (0, yk(f), zk(f)), lambda f: 4 * ramp_(f, 22, HIT, 40, 50)), step=1, hit=HIT)
 
 # ---- defend: he sinks behind it, the halves lock with one ring of light on the seam
 K, GA, GB = {}, 13, 48

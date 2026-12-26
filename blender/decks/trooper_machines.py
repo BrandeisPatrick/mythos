@@ -317,3 +317,43 @@ def fade(g, c, al):
 
 
 IVORY = lambda t: t.ramp(t.n[:, 2] * .5 + .5, [(0, IVO_D), (.6, IVO), (1, '#f6f1e2')])
+
+
+# ---- what flies and what bursts, for the attacks (light of the war: amber; earth: the ground of planet 27)
+FIRE_, EARTH_, SMOKE_ = ('#fff0c8', '#ffb23c', '#d8501a'), ('#c9b48c', '#94805c', '#5f5140'), ('#b9b2a4', '#8b857a', '#57534d')
+
+
+def tracer(m, name, R, L, c=('#fff6dc', '#ffb93c', '#e2661a')):
+    """A round that is seen: its middle is the origin, its point looks along -Y. Send it with send()."""
+    b = 'fx_' + name; m.bone(b, (0, 0, 0), (0, -.2, 0))
+    for w, l, col, a in ((1., 1., c[2], .55), (.62, .84, c[1], .85), (.32, .62, c[0], 1.)):
+        z = np.array([-.5, -.42, -.28, -.05, .2, .5]) * L * l - (1 - l) * L * .30
+        g = lathe([(max(r, 0) * R * w, q) for r, q in zip((0, .62, 1, .80, .42, 0), z)], 8, 1, 180).paint(col).use('fx')
+        g.col[:, 3] = a * (1 - .75 * smoothstep(g.v[:, 2], 0, .5 * L)); g.v = np.stack([g.v[:, 0], g.v[:, 2], -g.v[:, 1]], 1); m.add(g, b, fx=True)
+
+
+def send(K, name, way, size=1.):
+    """Its flight, a key on every frame: way {frame: (x, y, z)}."""
+    a, b = min(way), max(way); fr = sorted(way); F = np.arange(a, b + 1)
+    P = np.stack([pchip(fr, [way[f][i] for f in fr], F.astype(float)) for i in range(3)], 1); V = np.gradient(P, axis=0)
+    rot = lambda d: (math.degrees(math.atan2(-d[2], math.hypot(d[0], d[1]))), 0, math.degrees(math.atan2(d[0], -d[1])))
+    show(K, 'fx_' + name, *((int(f), size * (.4 if f == a else 1.), tuple(p), rot(v)) for f, p, v in zip(F, P, V)))
+
+
+def torn(m, name, h, r, n=7, c=FIRE_, seed=0, lean=.62):
+    """A burst from the ground in torn ribbons instead of round clouds; its foot is the origin. Key it with (wide, high, wide)."""
+    b = 'fx_' + name; m.bone(b, (0, 0, 0), (0, 0, .3)); rs = np.random.RandomState(seed)
+    for i in range(n):
+        a = 2 * pi * (i + rs.uniform(-.25, .25)) / n; d, k = A(cos(a), sin(a), 0), (1., .62, .84)[i % 3] * rs.uniform(.9, 1.1)
+        P = _sp(np.array([d * r * .12, d * r * .36 + A(0, 0, h * .32 * k), d * r * .74 * k + A(0, 0, h * .74 * k), d * r * (1.05 if i % 2 else lean) * k + A(0, 0, h * k)]), 2)
+        q = np.linspace(0, 1, len(P)); w = (r * .25 * k * np.sin(np.pi * np.clip(q * .82 + .14, 0, 1)) ** .8 + .004)[:, None]; side = A(-d[1], d[0], 0)
+        v = np.stack([P - side * w, P + d * w * .35, P + side * w], 1).reshape(-1, 3)
+        g = Geo(v, [(3 * j + e, 3 * j + e + 1, 3 * j + e + 4, 3 * j + e + 3) for j in range(len(P) - 1) for e in (0, 1)], mat='fx', sharp=180).paint(c[0]); z = np.clip(g.v[:, 2] / h, 0, 1)
+        for j in range(3): g.col[:, j] = np.interp(z, (0, .4, 1), [rgb(x)[j] for x in c])
+        g.col[:, 3] = .95 - .45 * z; m.add(g, b, fx=True)
+
+
+def burst(K, name, f, at, size=1., life=18):
+    """It shoots up, stands no moment, thins out."""
+    show(K, 'fx_' + name, (f, (.35 * size, .15 * size, .35 * size), at), (f + 2, (.8 * size, .75 * size, .8 * size), at), (f + 5, size, at), (f + int(life * .6), (1.12 * size, 1.1 * size, 1.12 * size), at), (f + life, (.5 * size, 1.15 * size, .5 * size), at))
+

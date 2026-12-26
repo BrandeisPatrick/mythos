@@ -161,6 +161,22 @@ def shroom(name, p, h):
 SMALL = [shroom(f'fx_shroom{i}', (sin(a) * 1.05, -cos(a) * 1.05, 0), .30 + .10 * (i % 3)) for i, a in enumerate(2 * pi * (np.arange(7) + .5) / 7)]
 BIG = [shroom(f'fx_big{i}', G_ + A_(sin(a) * .55, -cos(a) * .55, -.03), .75 + .25 * (i % 2)) for i, a in enumerate(2 * pi * np.arange(5) / 5)]
 
+
+
+def hat(name, p, h, w, lean=(0, 0)):
+    """A mushroom that wears his own hat: the green leaf with its golden rim, on a pale stem."""
+    b = fxbone(m, name, p); p = A_(*p); top = p + UP * h + A_(*lean, 0)
+    g = spindle([p, p + UP * h * .5 + A_(*lean, 0) * .3, top - UP * .02], [w * .17, w * .12, w * .10], 5); k = (g.v[:, 2] - p[2]) / h; m.add(fxcol(g, k, (IV0, IV2, IV1), 1.), b)
+    S = 12; prof = [(.10, .0), (1.0, -.20), (1.03, -.14), (.82, .12), (.40, .34), (.004, .58)]; a = np.linspace(0, 2 * pi, S, endpoint=False)
+    v = np.vstack([np.stack([r * w * (1 + .06 * np.cos(a * 6) * (r > .5)) * cos(a), r * w * (1 + .06 * np.cos(a * 6) * (r > .5)) * sin(a), np.full(S, z * w)], 1) for r, z in prof]) + top; r = np.repeat(range(len(prof)), S)
+    g = Geo(v, [(j * S + i, j * S + (i + 1) % S, (j + 1) * S + (i + 1) % S, (j + 1) * S + i) for j in range(len(prof) - 1) for i in range(S)], mat='fx', sharp=181); fxcol(g, 0, (K1, K1), 1.)
+    C = [rgb(x) for x in ('#5c6a34', TRIM, TRIM, K2, '#6cb83a', '#d8f890')]; g.col[:, :3] = [np.array(C[j]) * (1 if j in (1, 2) else .86 + .14 * np.cos(a[i % S] * 6)) for i, j in enumerate(r)]
+    m.add(g, b)
+    return b
+
+
+HATS = [hat(f'fx_hat{i}', G_ + A_(x, y, -.03), h, w, (x * .22, y * .22)) for i, (x, y, h, w) in enumerate(((0, .05, 1.25, .62), (.72, -.10, .82, .46), (-.70, .02, .92, .48), (.30, -.62, .60, .38), (-.36, -.58, .52, .34)))]
+
 # ---- moves: he glides; the staff in the right hand, the left claw open towards the enemy
 A.grip = {'R': ((0, 0, 1), (0, 1, 0))}
 st_ = lambda R, tip, palm=(0, 1, 0): {'hand.R': tuple(R), 'tip.R': tuple(unit(tip)), 'palm.R': palm}
@@ -171,12 +187,13 @@ bow = {'hips': (10, 0, 6), 'chest': (24, 0, 4), 'neck': (6, 0, 0), 'head': (10, 
 high = {'@root': (0, -.60, .30), 'hips': (-6, 0, -14), 'chest': (-14, 0, -12), 'neck': (0, 0, 8), 'head': (0, 0, 14), 'hand.L': (.30, -.10, 1.62)} | st_((-.22, -.06, 1.74), (-.10, .55, 1))
 slam = {'@root': (0, -1.30, .0), 'hips': (16, 0, 10), 'chest': (26, 0, 10), 'neck': (-10, 0, 0), 'head': (-12, 0, -10), 'hand.L': (.62, -.10, 1.40)} | st_((-.10, -.62, .82), (.04, -.92, .16))
 K = {}
-show(K, 'fx_cut', (HIT, .3), (HIT + 6, 1.0), (HIT + 14, 1.3), (HIT + 18, .02))
-for i, b in enumerate(BIG):
-    show(K, b, (HIT - 1 + i % 3, (.6, .05, .6)), (HIT + 5 + i % 3, (1.1, 1.15, 1.1)), (HIT + 9, 1.0), (52 + i % 3, 1.0), (60 + i % 3, (.5, .05, .5), (0, 0, -.05)))
+show(K, 'fx_cut', (HIT, .3), (HIT + 6, 1.0), (HIT + 12, 1.2), (HIT + 15, .02))
+for i, b in enumerate(HATS):                                                 # where the staff strikes the ground, his own kind shoots up, the biggest first
+    f = HIT + i; show(K, b, (f, (.5, .05, .5)), (f + 3, (.8, 1.18, .8)), (f + 6, (1.10, .92, 1.10)), (f + 9, 1.0), (54 + i, 1.0), (62 + i, (.6, .05, .6), (0, 0, -.05)))
 for i, (b, d) in enumerate(SPO):
-    show(K, b, (HIT, .2, d * .15), (HIT + 8, 1.2, d * .7), (HIT + 20, .9, d * 1.0 + UP * .15), (HIT + 30, .02, d * 1.15 + UP * .35))
-A.play('attack', 74, {8: bow, 13: bow, 21: high, HIT: slam, 42: slam, 58: {'@root': (0, -.45, .08)}, 68: {'@root': (0, 0, 0)}}, hit=HIT, fxkeys=K)
+    show(K, b, (HIT + 2, .4, d * .15), (HIT + 10, 2.2, d * .8), (HIT + 20, 1.7, d * 1.15 + UP * .2), (HIT + 30, .02, d * 1.3 + UP * .45))
+up_ = slam | {'@root': (0, -1.26, .05), 'chest': (18, 0, 8), 'hand.L': (.50, -.16, 1.24)} | st_((-.16, -.60, .92), (.02, -.80, .42))
+A.play('attack', 74, {9: bow, 21: high, 24: high | {'@root': (0, -.80, .36)}, HIT: slam, HIT + 3: slam | {'chest': (30, 0, 10), '@root': (0, -1.33, -.02)}, HIT + 9: up_, 48: up_ | {'@root': (0, -1.0, .10), 'chest': (10, 0, 6)}, 60: {'@root': (0, -.45, .08)}, 68: {'@root': (0, 0, 0)}}, hit=HIT, fxkeys=gone(K, 74))
 g_ = {'@hips': (0, .08, -.10), 'hips': (8, 0, 0), 'chest': (12, 0, 0), 'neck': (6, 0, 0), 'head': (12, 0, 0), 'cap': (14, 0, 0), 'hand.L': (.34, -.62, 1.14)} | st_((-.20, -.62, 1.06), (.06, -.05, 1))
 K = {}
 show(K, 'fx_ring', (8, .3), (15, 1.0), (26, .94), (42, 1.0), (50, .02))

@@ -215,7 +215,7 @@ c.add(ball(.085, 14, 10).move(0, 0, 6.71).use('metal').surface('smooth').brush(b
 
 # ---------------------------------------------------------------- light
 for i in range(3):
-    c.fx_ring(f'fx_toll{i}', (0, 0, 0), (0, -1, 0), .75, .14, marks=12 if i == 1 else 0)
+    c.fx_ring(f'fx_toll{i}', (0, 0, 0), (0, -1, 0), .75, .26, marks=12 if i == 1 else 0)
 c.fx_ring('fx_hit', (0, -6.2, 1.5), (0, -1, 0), 1.25, .2)
 c.fx_sparks('fx_spark', (0, -6.2, 1.5), 1.6, 10, .15)
 c.fx_ring('fx_floor', (0, 0, .05), (0, 0, 1), 2.8, .22, up=(0, -1, 0))
@@ -233,21 +233,30 @@ bellk = lambda *r: {f: {'bell': (v, 0, 0)} for f, v in r}
 c.play('idle', 120, *[c.ticks(n, 120, 6, 60, back=4) for n in HM], works({0: 0, 120: T}, 5), ring_({0: 0, 120: 5}, 6), {f: {'bell': (8 * math.sin(2 * math.pi * 2 * f / 120), 0, 0)} for f in range(0, 121, 8)}, {0: b(), 120: b()}, loop=True)
 
 H, L = 46, 92
+
+
+def roof(z):
+    """The spire rises from the belfry, so that one sees the bell that strikes: {frame: metres}."""
+    h, x = eased(z), eased({0: 0, 10: -5, 18: -2, 25: -2, 32: -4, 39: 0, 46: 0, 57: -1, 70: 0, L: 0})
+    return {f: {'spire': dict(loc=(0, 0, float(h(f))), rot=(float(x(f)), 0, 0))} for f in range(L + 1)}
+
+
 K = {}
 for i in range(3):                                                        # three strokes of the bell run out as rings, the second full of marks
-    f0 = 29 + 4 * i
-    S0, S1 = A(0, -1.3, 3.1), A(0, -6.2, 1.5)
-    n = 16 - 2 * i
+    f0 = 18 + 7 * i                                                        # the whole tower bows and the bell swings out of it; one from each side of the swing; the last one lands with the blow
+    S0, S1 = A(0, (-2.5, -.6, -3.4)[i], (3.4, 3.95, 3.0)[i]), A(0, -6.2, 1.5)
+    n = 14
     k = {}
-    for j in range(5):
-        u = j / 4
-        k[f0 + round(n * u)] = {f'fx_toll{i}': dict(loc=tuple(S0 + (S1 - S0) * u), scale=.65 + .85 * u)}
+    for j in range(n + 1):
+        u = j / n
+        k[f0 + round(n * u)] = {f'fx_toll{i}': dict(loc=tuple(S0 + (S1 - S0) * u), scale=.55 + 1.05 * u ** .8)}
     k[f0 - 1] = {f'fx_toll{i}': dict(loc=tuple(S0), scale=HIDDEN)}
-    k[f0 + n + 3] = {f'fx_toll{i}': dict(loc=tuple(S1 + A(0, -.3, 0)), scale=HIDDEN)}
+    k[f0 + n + 4] = {f'fx_toll{i}': dict(loc=tuple(S1 + A(0, -.3, 0)), scale=2.0)}
+    k[f0 + n + 5] = {f'fx_toll{i}': dict(loc=tuple(S1 + A(0, -.3, 0)), scale=HIDDEN)}
     K = merge(K, k)
 c.play('attack', L, *[c.run(n, {0: 0, 8: -30, 34: 1080, 60: 1080, L: 1080}, 2) for n in HM], works({0: 0, 14: -2, 36: 22, 62: 30, L: 3 * T if 3 * T > 30 else 30}, 2), ring_({0: 0, 14: -1, 38: 14, 62: 18, L: 20}, 2), K,
-       bellk((0, 0), (14, 24), (24, -34), (32, 40), (40, -38), (48, 32), (57, -24), (67, 15), (79, -7), (L, 0)),
-       {0: b(), 14: b(-3, 0, .06, .5), 24: b(-5, 0, .10, .8), 31: b(6, 0, -.10, .9), 40: b(4, 0, -.08, .6), 52: b(3, 0, -.05, .4), 70: b(-1, 0, 0, .2), L: b()},
+       {f: {'bell': dict(rot=(r, 0, 0), loc=(0, -o, .05 * o), scale=1 + .55 * o)} for f, r, o in ((0, 0, 0), (10, 40, -.10), (18, -58, 1.15), (25, 50, .10), (32, -66, 1.45), (39, 52, .10), (46, -52, .85), (53, 38, .05), (61, -26, .10), (70, 16, 0), (80, -7, 0), (L, 0, 0))},
+       {0: b(), 10: b(-6, 0, .14, .8), 18: b(8, 0, -.14, .9), 25: b(-3, 0, .06, .6), 32: b(11, 0, -.20, .95), 39: b(0, 0, 0, .5), 46: b(6, 0, -.08, .7), 57: b(-2, 0, 0, .3), 70: b(1, 0, 0, .2), L: b()}, roof({0: 0, 5: -.04, 13: 1.18, 17: 1.08, 50: 1.10, 57: 1.02, 66: .10, 69: -.05, 73: .03, L: 0}),
        c.show('fx_hit', (H - 1, .3), (H + 7, 1.25), (H + 14, 1.5), (H + 19, .01)), c.show('fx_spark', (H, .3), (H + 8, 1.2), (H + 16, .5)), hit=H)
 
 # it closes: the storeys sink into one another behind the crown wheel, which spins as a shield

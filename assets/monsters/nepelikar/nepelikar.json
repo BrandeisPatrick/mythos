@@ -24,7 +24,7 @@
   "min": [
     -0.94,
     -1.03,
-    0.0
+    0
   ],
   "max": [
     0.94,
@@ -37,9 +37,9 @@
       "loop": true
     },
     "attack": {
-      "seconds": 2.867,
+      "seconds": 3.2,
       "loop": false,
-      "hit": 1.267
+      "hit": 1.5
     },
     "defend": {
       "seconds": 2.333,

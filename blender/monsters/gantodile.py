@@ -144,10 +144,6 @@ for v_ in m.threads.values():
 cut_light(m, 'ca', 'body', fr(-.30, .12, .62), (-.6, .1, .8), .55)
 m.drag, m.air = 5., 1.8
 
-m.bone('fx_a', (0, -2.8, .9), (0, -2.8, 1.3), 'root')
-m.add((violet_arc(.62, .95, 20, 160).rot(16, 0, 0).move(0, 0, .10) + violet_arc(.62, .95, 200, 340).rot(16, 0, 0).move(0, 0, -.10)).move(0, -2.8, .95), 'fx_a')
-m.bone('fx_ring', (0, -2.8, 0), (0, -2.8, .3), 'root')
-m.add(ripple(.75, .15, '#c86aff', .7).move(0, -2.8, 0), 'fx_ring')
 dark_drapes(m, 2.7, 1.9, -1.95, .04)
 
 m.stance({})
@@ -161,12 +157,36 @@ def step(k, tab):
 m.act('idle', L, move={'body': dict(loc=jerks({0: Z, 30: (.05, -.03, -.03), 70: (-.05, 0, .03), 104: Z, L: Z}, 6), rot=jerks({0: Z, 30: (0, 4, 3), 70: (0, -4, -3), 104: Z, L: Z}, 6)),
                        'rear': dict(rot=jerks({0: Z, 44: (0, -7, 0), 84: (0, 5, 4), 110: Z, L: Z}, 6)), 'head': dict(rot=jerks({0: Z, 20: (0, 46, 0), 26: (0, 40, 0), 60: (6, -24, 24), 98: Z, L: Z}, 4)), **jaws(jerks({0: 1, 50: .72, 56: 1.08, 62: 1, L: 1}, 3)),
                        **step('fR', {0: Z, 26: Z, 29: (0, -.04, .16), 32: (0, -.10, 0), 74: (0, -.10, 0), 77: (0, -.05, .14), 80: Z, L: Z})}, loop=True)
-FW = (0, -1.25, 0)
-m.act('attack', 76, move={'body': dict(loc={0: Z, 12: (0, .34, -.22), 17: (0, .36, -.24), 24: (0, -1.20, .24), 29: (0, -1.42, -.06), 38: (0, -1.30, .02), 48: (0, -1.05, .02), 64: Z}, rot={0: Z, 12: (8, 0, 0), 17: (8, 0, 0), 23: (-16, 0, 0), 30: (10, 0, 0), 34: (4, 0, 14), 38: (4, 0, -14), 42: (4, 0, 10), 50: Z}),
-                          'head': dict(rot={0: Z, 14: (-10, 0, 0), 22: (-6, 0, 0), 28: Z, 34: (0, 30, 0), 38: (0, -30, 0), 42: (0, 18, 0), 52: Z}), **jaws({0: 1, 13: 1.5, 22: 1.55, 26: .02, 29: .10, 32: .02, 46: .02, 58: 1}),
-                          **step('fL', {0: Z, 16: Z, 21: (0, -.7, .55), 27: FW, 50: FW, 56: (0, -.6, .2), 62: Z}), **step('fR', {0: Z, 17: Z, 22: (0, -.7, .60), 28: FW, 52: FW, 58: (0, -.6, .2), 64: Z}),
-                          **step('hL', {0: Z, 20: Z, 26: (0, -.5, .22), 31: (0, -1.0, 0), 48: (0, -1.0, 0), 54: (0, -.5, .2), 60: Z}), **step('hR', {0: Z, 21: Z, 27: (0, -.5, .22), 32: (0, -1.0, 0), 50: (0, -1.0, 0), 56: (0, -.5, .2), 62: Z})},
-      fx=[dict(bone='fx_a', start=20, peak=26, hold=28, end=36), dict(bone='fx_ring', start=26, peak=33, hold=34, end=45)], hit=26)
+# The jaws open as far as they go, laid on the side so that one sees into them; it leaps, bites, and turns over once with him, as crocodiles do. Then it lets go and creeps back.
+R0, R1 = 28, 46                                                           # it rolls
+AX_ = V3(0, 0, .78)                                                        # the line it turns about lies this high
+def roll(f):
+    return 360 * float(S(f, R0, R1))
+def round_(p, f, tuck):
+    """Where a paw is while the body turns: carried round with it, drawn in."""
+    a = math.radians(roll(f)); q = (p - AX_) * (1, 1, 1); q = V3(q[0] * tuck, q[1] * (.55 + .45 * tuck), q[2] * tuck)
+    return AX_ + V3(q[0] * math.cos(a) + q[2] * math.sin(a), q[1], -q[0] * math.sin(a) + q[2] * math.cos(a))
+BODY = {0: (0, 0, 0), 8: (0, .22, -.16), 16: (0, .30, .20), 19: (0, .20, .24), 23: (0, -.95, .34), 26: (0, -1.36, .06), 29: (0, -1.42, .0), 45: (0, -1.30, .0), 50: (0, -1.22, -.08), 60: (0, -.45, .02), 70: (0, 0, 0)}
+by = track(BODY)
+bl, br, paws = {}, {}, {k: ({}, {}) for k in FOOT}
+WALK = {'fL': (15, 25, 50, 57), 'fR': (16, 26, 56, 63), 'hL': (18, 28, 54, 61), 'hR': (19, 29, 60, 67)}   # when each leaves its place, lands beside him, leaves again, is home
+tilt = track({0: Z, 8: (7, 0, 0), 16: (-22, 0, 0), 19: (-22, 0, 0), 23: (-12, 0, 0), 26: (4, 0, 0), 29: (0, 0, 0), 45: (0, 0, 0), 50: (6, 0, 0), 60: Z, 76: Z})
+FWD = V3(0, -1.25, 0)
+for f in range(0, 77):
+    o = V3(*by(f)); a = math.radians(roll(f)); c_ = AX_ - np.array(WF, float)
+    # the body turns about the line AX_, not about its own joint
+    v = -c_; r_ = V3(v[0] * math.cos(a) + v[2] * math.sin(a), v[1], -v[0] * math.sin(a) + v[2] * math.cos(a))
+    lift_ = .10 * math.sin(math.pi * float(S(f, R0, R1)))
+    bl[f] = tuple(o + c_ + r_ + V3(0, 0, lift_)); t_ = tilt(f); br[f] = (t_[0], roll(f), t_[2])
+    for k, (T, d) in FOOT.items():
+        a0, a1, b0, b1 = WALK[k]; T = np.array(T, float)
+        w = float(S(f, a0, a1) * (1 - S(f, b0, b1))); hop = .42 * math.sin(math.pi * float(S(f, a0, a1))) + .20 * math.sin(math.pi * float(S(f, b0, b1)))
+        p_ = FWD * w + V3(0, 0, hop)
+        tk_ = 1 - .42 * float(S(f, R0, R0 + 5) * (1 - S(f, R1 - 4, R1 + 1)))
+        q_ = round_(T, f, tk_) + V3(0, 0, lift_) if R0 <= f <= R1 + 1 else T
+        paws[k][0][f] = tuple(q_ - T + p_); paws[k][1][f] = (0, roll(f), 0)
+m.act('attack', 76, move={'body': dict(loc=bl, rot=br), 'head': dict(rot={0: Z, 9: (-4, 14, 0), 17: (2, 44, 0), 23: (-2, 44, 0), 26: (2, 30, 0), 29: (0, 0, 0), 46: (0, 0, 0), 50: (6, -14, 0), 54: (0, 10, 0), 62: Z}), 'rear': dict(rot={0: Z, 14: (0, -10, 0), 24: (0, 8, 0), 29: Z, 34: (0, -26, 0), 41: (0, -20, 0), 47: (0, 10, 0), 54: Z}),
+                          **jaws({0: 1, 9: 1.6, 17: 2.15, 23: 2.25, 25: 1.5, 26: .10, 28: .22, 30: .02, 46: .02, 50: 1.5, 58: .7, 66: 1}), **{'paw' + k: dict(loc=l, rot=r) for k, (l, r) in paws.items()}}, step=1, hit=26)
 m.act('defend', 68, move={'body': dict(loc={0: Z, 12: (0, .20, -.30), 45: (0, .20, -.30), 58: Z}, rot={0: Z, 12: (6, 0, 0), 45: (6, 0, 0), 58: Z}), 'head': dict(rot={0: Z, 12: (14, 0, 0), 45: (14, 0, 0), 58: Z}), **jaws({0: 1, 12: .3, 45: .3, 56: 1})}, bones=lambda f: draw_drapes(f, (6, 15), (45, 56)), guard=(15, 45))
 UP = (0, 0, 2.6)
 m.act('summon', 80, move={'body': dict(loc={0: (0, 0, 2.55), 16: (0, 0, -.50), 20: (0, 0, -.44), 24: (0, 0, -.50), 42: (0, 0, -.50), 50: (0, 0, .10), 58: Z}, rot={0: (0, 12, 0), 16: Z}), 'head': dict(rot=jerks({0: (30, 0, 0), 56: (0, 60, 0), 66: Z}, 4)), **jaws({0: 0, 58: 0, 62: 1.3, 68: 1}),

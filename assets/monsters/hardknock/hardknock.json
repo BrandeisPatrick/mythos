@@ -39,7 +39,7 @@
     "attack": {
       "seconds": 3.133,
       "loop": false,
-      "hit": 1.0
+      "hit": 1
     },
     "defend": {
       "seconds": 2.2,
@@ -54,7 +54,7 @@
       "loop": false
     },
     "summon": {
-      "seconds": 3.0,
+      "seconds": 3,
       "loop": false
     }
   },

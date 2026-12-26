@@ -90,10 +90,13 @@ SPIT = []
 for i in range(7):
     b = fxbone(m, f'fx_spit{i}', MO); r = (.15, .11, .09, .10, .07, .08, .06)[i]
     m.add(alight(ball((r, r * 1.35, r), 14, 9).move(*MO), '#fff6d0', '#ffa01e', MO + A_(0, -.05, .03), r * 1.4), b); SPIT.append(b)
-fxbone(m, 'fx_hit', AIM * [1, 1, 0] + UP * .04); m.add(fxring(1.3, .26, '#fff0b0', '#ffb52a', .85).move(*(AIM * [1, 1, 0] + UP * .04)), 'fx_hit')
 fxbone(m, 'fx_sun', S_ + NX * .3, NX); m.add(fxring(1.65, .18, '#fff0b0', '#ffb52a', .75).aim(S_ + NX * .3, NX, UP), 'fx_sun')
 fxbone(m, 'fx_guard', (0, .2, .04)); m.add(fxring(1.75, .18, '#fff0b0', '#ffb52a', .7).move(0, .2, .04), 'fx_guard')
 GOLD = petals_fx(m, 'gold', AIM, 10, .34, .15, petalart(.34, .15, ('#a8480a', '#ffb514', '#ffe982'), lines=5), 'ray')
+
+SUNF = ('#fffbe0', '#ffd24a', '#ff9a1e')
+TR = [comet(m, f'fx_tail{i}', MO, 1.25, .20, SUNF) for i in range(5)]
+BLOOM = sunburst(m, 'fx_bloom', AIM + UP * .75, .95, SUNF)
 
 # ---- moves: it sways; it rears; it strikes
 sp = lambda *a: {f'sp{i}': v if isinstance(v, tuple) else (v, 0, 0) for i, v in enumerate(a)}
@@ -106,12 +109,15 @@ strike = sp(10, 20, 24, 14, -10, -18) | {'root': (0, 0, 0), 'hood': (0, 0, 0), '
 K = {}
 show(K, 'fx_sun', (8, .4, (0, .3, .1), (-12, 0, 0)), (18, 1.0, (0, .5, .1), (-20, 0, 0)), (23, .5, (0, .2, .1), (-8, 0, 0)), (26, .02))
 S0 = A_(0, -.95, -.30)                                                       # where the mouth is when it strikes
-for i, b in enumerate(SPIT):
-    f0 = 25 + i; to = AIM + A_(.22 * math.sin(i * 2.4), .16 * math.cos(i * 2.4), 0) - MO; mid = S0 * .5 + to * .5 + UP * .55
-    show(K, b, (f0, .3, tuple(S0)), (f0 + 2, 1.0, tuple(S0 * .82 + to * .18 + UP * .28)), (f0 + 6, 1.15, tuple(mid)), (f0 + 10, 1.0, tuple(to)), (f0 + 12, .02, tuple(to)))
-show(K, 'fx_hit', (HIT - 1, .2), (HIT + 7, 1.0), (HIT + 16, 1.35), (HIT + 21, .02))
-fly(K, GOLD, HIT, HIT + 30, far=1.4, fall=.6)
-A.play('attack', 82, {14: rear, 20: rear | {'%ray': (-.30, 0, 0)}, 26: strike, 38: strike | {'jaw': (48, 0, 0)}, 46: strike | {'jaw': (40, 0, 0)}, 66: sp(-2, -2, -2, -2, 0, 0) | {'jaw': (20, 0, 0)}}, hit=HIT, fxkeys=K)
+for i, b in enumerate(SPIT[:5]):                                             # five seeds of sun, each with its tail, one after another
+    f0 = 25 + i; to = AIM + UP * .75 + A_(.34 * math.sin(i * 2.4), 0, .26 * math.cos(i * 2.4)) - MO; size = 2.4 * .11 / (.15, .11, .09, .10, .07)[i]; n = 10
+    way = [S0 + (to - S0) * (j / n) + UP * .55 * 4 * (j / n) * (1 - j / n) for j in range(n + 1)]
+    show(K, b, (f0, .3 * size, tuple(way[0])), *[(f0 + j, size * min(1, .45 + .28 * j), tuple(way[j])) for j in range(1, n + 1)], (f0 + n + 2, .02, tuple(way[-1])))
+    v = [unit(way[min(j + 1, n)] - way[max(j - 1, 0)]) for j in range(n + 1)]
+    show(K, TR[i], (f0, .05, tuple(way[0])), *[(f0 + j, (1, min(1, .15 * j), 1) if j < n else (.7, .5, .7), tuple(way[j]), (-math.degrees(math.asin(v[j][2])), 0, math.degrees(math.atan2(v[j][0], -v[j][1])))) for j in range(1, n + 1)], (f0 + n + 2, .02, tuple(way[-1])))
+show(K, BLOOM, (HIT - 1, .15, (0, 0, 0), (0, 0, 0)), (HIT + 2, .8, (0, 0, 0), (0, 0, 14)), (HIT + 5, 1.15, (0, 0, .05), (0, 0, 26)), (HIT + 10, 1.02, (0, 0, .08), (0, 0, 38)), (HIT + 15, .6, (0, 0, .1), (0, 0, 50)), (HIT + 18, .02, (0, 0, .1), (0, 0, 56)))
+fly(K, GOLD, HIT + 1, HIT + 30, at=UP * .6, far=1.5, fall=1.1, size=1.7)
+A.play('attack', 82, {14: rear, 20: rear | {'%ray': (-.30, 0, 0)}, 25: strike, 29: strike | sp(8, 17, 20, 11, -10, -16) | {'jaw': (50, 0, 0)}, 34: strike | {'jaw': (60, 0, 0)}, 40: strike | sp(7, 15, 18, 10, -8, -14) | {'jaw': (48, 0, 0)}, 47: sp(4, 8, 9, 5, -4, -8) | {'root': (0, 0, 10), 'jaw': (30, 0, 0), '%ray': (-.20, 0, 0), 'head': (-10, 0, 0)}, 66: sp(-2, -2, -2, -2, 0, 0) | {'jaw': (20, 0, 0)}}, hit=HIT, fxkeys=gone(K, 82))
 g_ = sp(2, 8, 8, 2, -4, 2) | {'root': (0, 0, 20), 'head': (14, 0, 0), 'jaw': (0, 0, 0), 'hood': (6, 0, 0), '%ray': (.92, 0, 0), 'tail': (0, 0, 22)}
 K = {}
 show(K, 'fx_guard', (8, .4), (17, 1.0), (32, .94), (50, 1.0), (58, .02))

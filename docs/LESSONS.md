@@ -34,33 +34,113 @@ Each line: what goes wrong → what to do.
 
 ## Attacks
 - One move for a whole deck reads as one animation → give each monster its own verb first (roll, cuff, noose in `knots.py`), preview it as a line drawing, then build.
-- A late blow feels dead → 0.85 s after the tap, up to 1.25 s where the eye has to follow a line (`beat`).
+- A late blow feels dead, and one beat for all makes a bun as heavy as a colossus → 0.68 s after the tap for the smallest runner, 1.0 s for an ace, up to 1.25 s where the eye has to follow a line (`beat`).
 - Shots painted over the clip double it → the clip brings its own, landing 6 m ahead and 1.4 m high; the world stretches it to the target. Measure with `tools/aim.mjs`, note exceptions in `acts.js`.
-- **With an enemy:** blows ended behind shields → `tools/measure.mjs` measures body and guard, the runner stops outside. Run it after every change of shape or `defend`.
-- **Small enemy:** thrown too far, it left the picture → keep `hurl` at 1.3; whoever is held in a ring is squeezed, not thrown.
+- **With an enemy:** blows ended behind shields → `tools/measure.mjs` measures body and guard, the runner stops with his foremost point (`tip`) on the shield, or in the body of one who falls. Run it after every change of shape, `attack` or `defend`.
+- Measured in a picture, a lance is thinner than a dot, and sickles of light count as body (their parts are named `<slug>_fx`, not `fx…`) → take the tip from the points of the skin, and leave out the material `fx` and whatever hangs on bones `fx_*`.
+- **Small enemy:** thrown too far, it left the picture → 0.9 to 1.7 m by the strength of the blow (`hurl`), and on the floor before it turns to ash; whoever is held in a ring is squeezed, not thrown.
 - **Huge enemy:** a ring of fixed size cuts through him → whoever winds round fits his girth and ignores the shield (`grabs`, `m.hug`).
-- **Without an enemy:** a blow into air has no weight → the rival's crest rises where it lands and breaks, a wave runs on to him. Grabs must look right closing on nothing.
+- **Without an enemy:** a blow into air has no weight → the rival's crest rises where it lands, half turned to the eye, and breaks into pieces that carry its picture; when his row is empty it stands in front, not at the far edge. One wave runs on to him. Grabs must look right closing on nothing.
+- From behind and above nobody sees into a mouth or the teeth → rear up, so that it looks at the sky, or open both jaws wide enough to show from the side, and shut them one or two frames after the blow.
+- The game nearly stops the clip just before the strike or the shot (`shown`), and whoever is in the air then hangs there → gather on the ground, leap late.
+- Eight tips joined by straight edges are a cube, not a star → draw it in between two tips.
+- A draft without pictures looks white in the films → graft it into the finished model first and film that.
+- `tools/graft.mjs` does not carry over `range` and `reach` → a shooter that becomes a runner needs them in its `.json` by hand too, and its rows in `LATE`, `LEAVES` and `wave` go.
 
 ## Attacks: what the big review found
-(filled after the review of all 138)
+All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 needed a change, 40 a new clip. The work list is `docs/ATTACKS.md`.
+- Everybody froze after the hit → the time curve runs on fastest right after the blow (`shown` in `game/motion.js`); hold no pose longer than 5 frames.
+- A shot that nobody sees makes a hit without a cause → 0.24 s in the air (`LEAVES` in `game/acts.js` stretches the flight and takes the time from the wind-up), half a metre large, lighter or darker than the table, from the body to the target.
+- The effect does the work while the body stands → cover the effects: the body alone must tell the attack.
+- Twins hide in a deck → lay all six strips side by side in one colour; if two show the same poses, one of them gets another verb.
+- The same sparks, rings and lightning on every blow make all alike → only the monster's own material, as much as its strength (`might`), flying in the direction of the blow; the kits' own hit effects follow the same rule, what doubles is muted in `acts.js`.
+- The beaten one always fell the same and never landed → from above he goes down, from below up, from the side sideways (`FORCE` in `acts.js`), and he touches the ground before he goes.
+- A clip of falling that begins in the waiting pose makes the beaten one stand up first → start it past its first seventh and bring it to the floor when he lands. A long body tipped backwards stands on its tail → it rolls on its side.
+- A shield that holds looked dead → it swells and rings, its owner gives way by the strength of the blow, the attacker rebounds. A flash does not help: a thin rim in the attacker's colour does.
+- The one who holds gave way in the same moment as he was touched, so every blow at a shield seemed to miss → he gives way 0.06 s later, the attacker rebounds after 0.12 s.
+- Who stops at his foremost point only pokes: arms never close, a chariot stands on its victim and hides him → `INTO` and `THROUGH` in `acts.js`; the victim of one who drives through is flung to the side of the eye.
+- Flames, mist and gusts that the game adds stayed behind in the air as drops, balls and hoops → small, on hands, weapon and tail, gone in 0.3 s, and none of it while the clip has a wind of its own.
+- The short stop came before the touch → 0.05 s after it, and only the bodies: what flies flies on.
+- What the clip carries leaves its shadow, its stone or its light behind → everything follows the body. The place of a bone is only known after `updateWorldMatrix`: read too early, it put the shadow metres away.
+- Rings and lights are torn when the way to the target is stretched → stretch only long thin rays, move everything else.
+- What flies as a flat sheet vanishes seen from its edge → balls, stars with six points, a wave with a back; the tail lies along the way it flies.
+- What a monster throws of itself (nib, moon, ink) is hidden on the body in the same frame as its copy leaves, and it comes home: never two, never none.
+- `move()` keys every second frame, and an odd frame of the blow falls between → `step=1` for attacks.
+- Whether only the attack changed is checked, not believed: compare meshes, pictures and the other clips of the light model with the last commit.
+- A flat disc that is spun about the wrong axis flips like a coin → look at the part from all sides first, then choose the axis; to roll, it has to stand on its edge.
+- What hangs at a moving mouth or claw drifts off it when it has keys of its own → place it frame by frame from the body (`more=` with `a.at()`).
+- A small flyer that climbs two metres leaves the picture → lift it by half its own height at most.
+- What stands on the floor at the enemy is lifted by the game if the middle of its box is higher than 0.3 m: one sees its cut foot → bury the foot, and let one unseen point far below the floor pull the middle down (`torteron.py`).
+- Two beams wider than a third of their length count as a thing and not as a ray: they hang between ship and enemy → keep them thin, let the width grow with the length, and write in `FROM` where they begin (`endurion.py`).
+- Ribbons that spread upwards from one point look like a carrot, not like fire → a closed skirt, widest just above the ground, its upper edge torn (`blaze()` in `bombarque.py`).
+- Pale pink on a pink table is no danger → dark at the foot, bright at the point, one side in shade.
+- The strongest card strikes like the weakest → rank decides time, size and weight, and the ace never copies a small one.
+- What flies away is missing on the body, and what is missing comes back → hide the part, send its copy on an `fx_*` bone, let the copy sail home and drop on again (macarons, tiles).
+- Quaternions know no full turns: a spin of 720 degrees between two keys stands still → a key on every frame, less than 150 degrees apart.
+- Keys on an `fx_*` bone without a size hide it on that frame → always write `scale` along with them.
+- A stream made of four pieces falls apart when the way is stretched → one long bone that grows out of the mouth, lumps running along it on bones of their own.
+- A sickle of light drawn at a fixed place stands behind the fist → hang it on the hand (`swoosh`, `swings` in `blender/decks/team.py`), larger than the glove, and with two faces: light shows from its front only.
+- A man who turns has his feet, arms and cape worked out without the turn → turn the hips last, about their own axis (`hammer` in `blender/monsters/overtime.py`), all else follows, the cape too.
+- Dark effects show nothing: light does not paint dark → the copy of a dark part is painted two steps lighter.
+- What runs over the floor to the enemy breaks up or is squeezed, because every way has another length → a chain of pieces, each half as long again as its share; written words may have gaps, a crack may not (`crack()` in `blender/decks/undead.py`).
+- Fast long parts (tails, sleeves) arrive after the blow, because springs hold them back → start them six frames before the body; judge the tips, not the roots.
+- A flame that flies with its tip in front goes backwards → the round hot end leads.
+- `tools/graft.mjs` does not see effects that glow or are made of bone: their mesh is then left as it was, and a removed effect stays in the picture → a full build for those.
+- Whoever swallows, bites or closes round somebody touches him with open doors at H and closes in the three frames after it: the runner stops with his foremost point at the enemy, so what is already shut at H closes in front of him (iron maiden). Its row in `FORCE` is then `hold`.
+- Strings and rays that hang on the body end short of the enemy, only bones `fx_*` are drawn out to him → wind the body's own strings up and send copies on `fx_*`, held to the finger tips frame by frame (`cast()` in `blender/monsters/maestrigon.py`).
+- What hangs on strings swings like a pendulum: drawn back its head leans forward, swung out its head stays behind.
+- An effect that grows out of a point looks conjured → let it stand ready under the floor and rise (`cage()`), or lie flat and fold up.
+- Whoever holds something long can only slam it if his hands slide to its end → place the thing by the hands, never by its foot (`heave()` in `blender/monsters/catafalco.py`).
+- The enemy's place and the monster do the same thing in the same picture (book and pages clap shut, umbrella and rain fly up) → cause and blow are one, even six metres apart.
+- Effects hang on the root and ride along with the body, so a burst meant for the enemy lands beside him → place them on the ground, frame by frame, or on the bone they leave (`free=`, `on=` in `drive`, `blender/decks/racer.py`).
+- Six cars that all arrive nose first are one attack → each hits with another part of itself: flank, rim, bonnet, needle, ring, light.
+- A second frame of stillness after the blow is the hardest to forgive → what struck goes on: the weight swings through, the spring snatches the bird home, the beak pecks twice.
+- One sees nothing of the part that does the work → open the body for it: the tower lifts its roof, and the bell is seen ringing.
+- An arc of light painted over a cut runs beside the blade → turn it with the blade, its lower end on the edge, and take it away when the blade has landed.
+- A thrust at the height of one's own hip goes over the head of a small enemy, as great ones are drawn larger → aim the point down to 1 m.
+
+- An effect that ends squashed or at a small size creeps home to its bone, seen, until the clip ends → a key with scale 0 on the frame after its last one (`gone()` in `blender/decks/garden.py`).
+- The way to the enemy differs with every fight, and the game only moves wide effects apart, it stretches none but thin rays → build a stream, a jet or a crack from pieces that lie half over one another, and let `FROM` in `game/acts.js` begin in the middle of the first.
+- A tail or neck curled in the waiting pose stays curled in the blow and looks stuck → take the curl of the stance out in the attack.
+- The attacker rolls, slams or pulls, and the beaten one falls as always → he must share the movement: a way to fall of his own in `FORCE` (`roll`, `pull`, `game/acts.js`), made in `hurl()`; check it with a giant as prey too.
+- Snapshots cut out round the fighters clip what stands high → judge what leaves the picture only on the whole one, not on `_near`.
 
 ## Fusion
 - The zone stood empty for a moment → the old figures dissolve 0.14 s later than the new one appears (`fades` in `game/story.js`).
 - Many monsters arrive only by fusion → joining and parting need the same care as entrances. Film them with `tools/story.mjs`.
+- What could be done stood ready by itself (glowing pairs, a golden card) → players did not see why it was there. A card they hold and play is understood at once; what is missing is shown dark, not told.
+- A show that knew only figures on the table had nothing to show for cards from the hand → the parts are a list of zones and cards; the cards fly to where they are needed. Film both: `node tools/story.mjs join:bun+patty*:burger:1`.
 - A change of form froze the game in one camera setting, the test used another → test scenes in every camera setting.
+
+## Aces
+- An ace that is called without a card can be paid by mistake → the first tap shows it large with those who pay, the second calls it.
+- The computer threw its small ones away one by one → pieces that have come together count for more than each alone (`nears`), and the ace is called before or after the attacks, whichever leaves it better off (`hail`): the ace in 86 % of its duels.
+- What hangs on a monster was measured from its heart in the middle of its entrance and then hung metres away → measured only while it stands at rest (`carry` in `game/world.js`).
+- Rings of light added on a grey floor turn white → a deep colour, two at most.
+
+- What a player gives is best shown where it lies: who pays out of a graveyard makes that graveyard glow, and inside it the card has the edge of the idea. `OFFER` tells it, nothing in the interface does.
+- Lines from one monster to another cut through whoever stands between them at the height of the body → along the ground, before their feet (`game/rites.js`).
+- Whatever uses chance in a move (shuffling cards back) goes on differently after a reload → put them under the deck instead.
+- An ink creature had lost its mark as a servant with a new build, lay in the deck as a card, and those that were spilled rose at half their strength; nobody saw it, the deck was only weaker → `role=` in the build script, and a test that asks for it.
+- Two sessions that change the same very long lines collide on every push → merge inside the lines, word by word; what both only added at the same place, keep both.
+- A tool that waits for the table must also answer the duel: a draft or a choice of who comes (`#pile.elect`) stops everything, and it looks like a fault of the scene.
+- A deck whose price is saved over turns needs its own measure of how near it is (`hours()`): counting only pieces, the computer never pays in.
+- A computer that calls whatever it can calls the small ones too early. One line, wait while a single piece is missing for the greatest, brought Nodurath from 4 to 69 % of the duels, together with more cards to draw.
 
 ## Camera and fights
 - Cuts, streaks, tilts and flashes taken from anime scenes gave a headache → one camera that leans in from the player's seat and does not shake.
 - What is splendid once annoys the tenth time → full show once a duel, then short.
-- A close camera lost the runner → it first takes in his own place, then leans in 0.36 s before the blow.
+- A close camera lost the runner, and one that leaned twice arrived after the blow → one lean that takes in his way from its first fifth on (from half way on he was cut off at the lower edge), at rest when the blow falls, then home together with him.
+- Flyers and cars slid home backwards → they turn their nose home and swing round on their place.
 - Running straight away from us hides both → he curves round, so that both stand in profile at the hit.
-- Neighbours cover the fight → whoever stands before the two or right behind the attacker fades; hiding everybody was rejected.
+- Neighbours cover the fight → whoever stands before the two, before the place where they meet or before the way of the shot fades, also he who melts together with one from behind; hiding everybody was rejected.
 - Monsters set freely looked untidy → they stay on the grid.
 
 ## Effects
 - Effects chosen by the card's attribute set a bell on fire → choose by what the body is made of (`game/vfx.js`).
 - Flames in front or always on hide the monster → beside or behind it, nearly nothing at rest.
-- Round puffs look like cotton → thin torn ribbons and rings on the ground.
+- Round puffs look like cotton → thin torn ribbons (`torn()` in `blender/forge.py`) and rings on the ground.
+- A new shape for an effect needs no new monster → draft, `tools/graft.mjs <slug> clips=none`, `tools/slim.mjs <slug>`, measure. Read the line `effects a -> b triangles`: 0 means nothing was swapped.
 - Glowing parts on `fx_*` bones got ink dots and swelled the measured size → use the material `fx`.
 - One overbright point at a thin triangle tinted the whole screen → colours are clamped (`TAME` in `game/world.js`).
 
@@ -95,15 +175,35 @@ Each line: what goes wrong → what to do.
 ## Speed on phones
 - Monsters are almost 90 % of the triangles → save on everything around them first; budgets in `docs/PERFORMANCE.md`, counted by `tools/cost.mjs`.
 - Shaders and pictures made during a duel stutter → prepare the monster before its card lands.
+- Counted at rest a table kept its limits, in a fight it did not: 562k triangles where 500k are allowed → `tools/cost.mjs heavy=1 fight=1` counts the dearest moment of every attack; count that one.
+- A swapped clip lost the light list of its effects, and weak phones drew all of them → `tools/slim.mjs` after every new clip.
 - A capped time step shows slow motion on slow devices → drop pictures, keep the pace.
 - Broken lines leave monsters missing → a duel starts only when every file is there; `tools/slow.mjs`.
 
 ## Tools and tests
 - A field added by hand to a monster's `.json` is gone after the next build: two knots lost their mark "only by fusion" and lay six times in the deck → such facts belong into the build script (`role=`, `needs=`); after every build `npm test`, and read its line `# fail`.
-- Side films hid faults → `tools/fights.mjs` films every attack through the real camera: small enemy, huge one, nobody. `tools/motion.mjs` shows the move itself; `rev=` gives the picture before.
+- A new effect makes Blender lay out the texture anew: the file differs, the look does not → compare triangles, the other clips and two pictures, not bytes. If only the move changes, the body stays the same to the last byte.
+- Side films hid faults → `tools/fights.mjs` films every attack through the real camera: small enemy, huge one, nobody; `from=1` from the other seat, `mates=3` on a crowded table. `tools/motion.mjs` shows the move itself; `rev=` gives the picture before.
+- Whoever flies past his enemy came back sliding → `course()` in `blender/decks/warship.py`: a closed loop with a key on every frame, the nose follows the way; the walk home may cut in at any moment and still looks right.
+- What stands on the body and leaves it in the attack (a fighter, a bomb) stayed behind when the way was stretched → hang it on a bone `fx_*` with scale 1 at both ends of every clip, or let the real thing sink away and a light of the kit (`bolt`, `send`) fly on.
+- A ray that comes down steeply (a tower, a tall muzzle) counts as high as it is long and is not stretched → lay it level in the clip, call its bone `fx_b…` and give its height in `HIGH` (`game/acts.js`); the world tilts it down to the enemy.
+- A pillar from the sky hung over the floor, because the world lifts what lands to the height of the enemy → it reaches four metres of the model through the floor and out of the picture above.
+- Thin flat rings cannot be seen from the player's seat → rings that load a gun or a coil are thick bands (`fx_coil`, `fx_climb`), and they light one after another towards the muzzle.
+- A thick ray is moved instead of stretched and hangs free before the ship → at most a fifth as thick as long; on a pale floor deep blue outside, white only in the core; whoever is as long as the gap backs away before he fires.
+- Swords that hang on a wing cannot be carried to the enemy, and on `fx_*` they would vanish with a broken shield → the real ones leave the wing for a blink and sleep, simple twins on bones `fx_*` fly in their place and hand over again at the wing.
+- Whoever passes the enemy at a distance is a shooter, not a runner: the game sets the foremost point of a runner on the enemy, and his guns would touch him → `range='ranged'`, the way forward in the clip, `FROM` beyond the muzzle.
+- A bite that a collar or a body hides cannot be animated clearer → strike with what the player does see (the candle, not the jaw). Look from the seat first, then choose the move.
+- A straight line of light behind a wing looks like a plank → no line; let the body itself turn through the enemy.
+- Shots sized for the monster vanish on the board → film them at real size; often twice the size, set in the keys, is right.
+- A star of light at a muzzle floats off it when the way is stretched → none; the ray begins a little inside the muzzle.
+- After a new clip the effects of the old one stay in the file, unseen but counted: up to 2,400 triangles → `tools/slim.mjs <slug>` takes out what no clip shows; the look stays the same.
+- Round effects eat triangles through caps and extra rings → whatever flies past or is small gets 5 to 8 sides and only the rings that carry its shape (`spindle()` in `blender/decks/garden.py`): a third of the triangles, no difference in the films.
+- A full build for a new attack risks changing body, pictures and paint → `tools/graft.mjs` puts the clip and its effects from a draft (5 to 20 s) into the finished model; everything else stays byte for byte.
 - Never film or test a folder that is being edited → use a separate worktree.
 - Snapshots miss a 1.3 s clip → `world.stop()`, then `go()` and `draw()`.
 - "Browser has been closed" is mostly your own time limit → long tests in the background, low graphics, at most two heavy jobs.
+- A new button that a robot does not know lets it turn in circles ("side null won") → `grep "hand.at(-1)" tools/*.mjs` finds the robots: play, pair, trial, live.
+- Waiting only until something was possible made the computer call at once and small → it compares with what one more card would bring, and calls early only when it wins something now.
 - An empty or old log read as green → release only after `tools/chain.sh` says GREEN, then compare the live files with the tested commit.
 - A robot that fails after a rule change gets a new expectation, as strict as before; never loosen the gate.
 
@@ -121,3 +221,13 @@ Each line: what goes wrong → what to do.
 ## Open questions
 - Speed, heat and glass on real phones: only counted, never measured.
 - Sound: not in step with the picture, never judged by a listener.
+
+## A first lesson
+- A lesson that is a real duel with laid cards needs no second set of rules: only the order of the cards, a simple rival and a kept beginning of the turn.
+- Work out its life points and its rivals from the cards. The balance changed while the lesson was being planned, and it only had to be played again.
+- Try every way through a small duel instead of thinking of wrong turns: it found a deck that runs empty and an ingredient that already lay in the graveyard. Somebody who presses anything is a test too: 1120 of 5000 lost in the first version.
+- Before writing a sentence, look whether a number, a dark card, a white button or a sign can say it. Of about eight sentences two were left.
+- Say of every proof what it ran on: four decks on the real rules, nineteen on a stand-in, and no person yet.
+
+## Saved duels
+- A rule that repairs old saved duels must leave a duel of today as it is. Test it for every deck: when stacks came without a card of their own, a reload gave them one that does not exist.

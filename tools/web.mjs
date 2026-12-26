@@ -1,6 +1,6 @@
 // Makes the light version of each model that the web pages load: <slug>_web.glb
 //   node tools/web.mjs [slug ...]     no names = every monster whose model is newer than its light version
-//   node tools/web.mjs far            writes the far body (see far) into every finished file that has none, and changes nothing else in it
+//   node tools/web.mjs far            writes the far body (see far) for every part that has none into the finished files, and changes nothing else in them
 import fs from 'node:fs';
 import path from 'node:path';
 import { NodeIO } from '@gltf-transform/core';
@@ -54,13 +54,14 @@ function thin(...a) { const out = thinned(...a), [p] = a; if (out) { p.getIndice
 // the finished file (accessor number in the part's extras.far), so pictures and shapes stay byte for byte as they are; whoever does not know it sees nothing of it.
 const FAR = 24000, VEIL = 5000; // triangles: the body, its veils and lights
 async function far(f) {
-  const b = fs.readFileSync(f), n = b.readUInt32LE(12), J = JSON.parse(b.subarray(20, 20 + n)), bin = b.subarray(28 + n, 28 + n + b.readUInt32LE(20 + n)); if (J.meshes.some((m) => m.primitives.some((p) => p.extras?.far !== undefined))) return null;
+  const b = fs.readFileSync(f), n = b.readUInt32LE(12), J = JSON.parse(b.subarray(20, 20 + n)), bin = b.subarray(28 + n, 28 + n + b.readUInt32LE(20 + n)); if (J.meshes.every((m) => m.primitives.every((p) => p.extras?.far !== undefined))) return null;
   const doc = await io.readBinary(b), root = doc.getRoot(), moments = poses(doc), skin = new Map(root.listNodes().filter((q) => q.getMesh()).map((q) => [q.getMesh(), q.getSkin()])), more = []; let at = bin.length, sum = 0;
   const real = J.buffers.findIndex((x) => !x.extensions?.EXT_meshopt_compression?.fallback), veil = (p) => p.getMaterial()?.getName().split(':')[0] === 'fx', size = (p) => p.getIndices().getCount() / 3;
   let spare = J.buffers.findIndex((x) => x.extensions?.EXT_meshopt_compression?.fallback); if (spare < 0) throw new Error('not compressed: ' + f);
   const all = root.listMeshes().flatMap((m, i) => m.listPrimitives().map((p, k) => ({ p, s: skin.get(m), def: J.meshes[i].primitives[k] }))), total = (v) => all.filter((x) => veil(x.p) === v).reduce((a, x) => a + size(x.p), 0), body = total(false), light = total(true);
   const worn = all.some((x) => /^cloth/.test(x.p.getMaterial()?.getName()) && size(x.p) > 100); // a cloak lies close over the body: neither of them may move, or one shows through the other
   for (const { p, s, def } of all) {
+    if (def.extras?.far !== undefined) { sum += J.accessors[def.extras.far].count / 3; continue; } // it has one: only what came anew with a clip gets its light list
     const ratio = Math.max(veil(p) ? VEIL / light : FAR / body, 120 / size(p)), kind = p.getMaterial()?.getName().split(':')[0], wide = { fx: [0.004], cloth: [] }[kind] ?? (worn ? [0.003] : [0.012, 0.022]); let out = null; // a ring of light has to stay round
     if (ratio < 0.9 && size(p) > 150) for (const e of wide) { out = thinned(p, s, moments, ratio, e, veil(p) ? 0.5 : 0) ?? out; if (out && out.length / 3 < size(p) * ratio * 1.25) break; } // a part that hardly gives way may be a little coarser
     if (!out) { sum += size(p); continue; }
@@ -69,7 +70,7 @@ async function far(f) {
     J.accessors.push({ bufferView: J.bufferViews.length - 1, componentType: big ? 5125 : 5123, count: list.length, type: 'SCALAR' }); def.extras = { ...def.extras, far: J.accessors.length - 1 };
     const pad = Buffer.alloc(Math.ceil(enc.length / 4) * 4); pad.set(enc); more.push(pad); at += pad.length;
   }
-  if (!more.length) return { sum, extra: 0 };
+  if (!more.length) return null;
   J.buffers[real].byteLength = at; let t = Buffer.from(JSON.stringify(J)); t = Buffer.concat([t, Buffer.alloc((4 - t.length % 4) % 4, 32)]);
   const head = Buffer.alloc(20), mid = Buffer.alloc(8); head.write('glTF'); head.writeUInt32LE(2, 4); head.writeUInt32LE(28 + t.length + at, 8); head.writeUInt32LE(t.length, 12); head.write('JSON', 16); mid.writeUInt32LE(at, 0); mid.writeUInt32LE(0x004E4942, 4);
   const out = Buffer.concat([head, t, mid, bin, ...more]); fs.writeFileSync(f, out); return { sum, extra: out.length - b.length };

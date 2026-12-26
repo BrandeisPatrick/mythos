@@ -157,6 +157,14 @@ fxbone(m, 'fx_ring', HITP + UP * .04); m.add(fxring(1.5, .26, '#ffe9c4', '#e8502
 fxbone(m, 'fx_guard', (0, 0, .04)); m.add(fxring(1.75, .20, '#ffe9c4', '#e8502a', .7).move(0, .2, .04), 'fx_guard')
 PET = petals_fx(m, 'pet', HITP + UP * 1.2, 8, .26, .12, petalart(.26, .12, (R1, R2, '#ff9a5a'), lines=4), 'petal')
 
+NEC = comet(m, 'fx_trail', HC, 1.7, .26, ('#fff6d0', '#ffc24a', '#ff8a1e'))
+UPT = 1.05                                                                   # the second trap sits on a stem of its own, which bursts out of the ground
+STEM = fxbone(m, 'fx_stem', HITP)
+g = spindle([HITP + A_(0, .10, -.2), HITP + A_(0, .16, .35), HITP + A_(0, .08, .75), HITP + UP * (UPT + .12)], [.30, .20, .16, .19], 8)
+k = g.v[:, 2] / UPT; fxcol(g, k, ('#1c3a1c', '#2f6a2a', '#4f8a34', '#8a2a2a'), 1.); a = np.arctan2(g.v[:, 1] - HITP[1], g.v[:, 0]); g.col[:, :3] *= (.78 + .22 * np.cos(a * 4))[:, None]; m.add(g, STEM)
+for i in range(5):                                                           # leaves lie down round its foot
+    a = 2 * pi * (i + .3) / 5; d = A_(cos(a), sin(a), 0); s_ = A_(-d[1], d[0], 0); g = Geo([HITP + d * .12 + UP * .05, HITP + d * .5 + s_ * .20 + UP * .24, HITP + d * .95 + UP * .06, HITP + d * .5 - s_ * .20 + UP * .24, HITP + d * .5 + UP * .30], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)], mat='fx', sharp=181); fxcol(g, np.linalg.norm(g.v - HITP, axis=1), ('#1f4a20', '#4c8a34', '#b03a30'), 1.); m.add(g, STEM)
+
 # ---- moves: patient; then very fast
 st = lambda a, b, c, d, t=0, z=0: {'stem1': (a, 0, z), 'stem2': (b, 0, z), 'stem3': (c, 0, z), 'stem4': (d, 0, z), 'trap': (t, 0, z)}
 jw = lambda u, l=0: {'up': (u, 0, 0), 'lo': (-l, 0, 0)}                       # + shuts
@@ -165,16 +173,25 @@ A.play('idle', 108, {27: st(1, -1, 1, 0, 1, 1) | jw(5, 3) | {'*heart': (1.08, 1.
 HIT = 40
 K = {}
 f0 = 22
-way = HITP + UP * .3 - HC
-show(K, 'fx_drop', (f0 - 6, .15, (0, .3, .1)), (f0, 1.15, (0, -.2, .2)), (f0 + 5, 1.0, tuple(way * .42 + UP * 1.0)), (f0 + 10, .95, tuple(way * .86 + UP * .55)), (f0 + 12, .5, tuple(way)), (f0 + 14, .02, tuple(way)))
+way = HITP - HC
+T_ = way + UP * UPT
+fw = [A_(0, -.2, .2) + (T_ - A_(0, -.2, .2)) * (j / 13) + UP * 1.1 * 4 * (j / 13) * (1 - j / 13) for j in range(14)]
+show(K, 'fx_drop', (f0 - 6, .15, (0, .3, .1)), (f0, 2.0, tuple(fw[0])), *[(f0 + j, 2.0 - .02 * j, tuple(fw[j])) for j in range(1, 14)], (f0 + 16, 1.7, tuple(T_)), (f0 + 19, .02, tuple(T_)))
+v = [unit(fw[min(j + 1, 13)] - fw[max(j - 1, 0)]) for j in range(14)]
+show(K, NEC, (f0 + 1, .1, tuple(fw[0])), *[(f0 + j, (1, min(1, .14 * j), 1), tuple(fw[j]), (-math.degrees(math.asin(v[j][2])), 0, 0)) for j in range(2, 14)], (f0 + 16, .02, tuple(T_)))
+SHK = lambda f: 0 if f < HIT + 4 else 24 * math.sin((f - HIT - 4) / 3.4) * max(0, 1 - (f - HIT - 4) / 20)      # it bites and shakes what it has; the head at home does the same
+show(K, STEM, (HIT - 14, (.6, .04, .6)), (HIT - 8, (1.05, 1.12, 1.05)), (HIT - 5, 1.0), *[(f, 1.0, (0, 0, 0), (0, SHK(f) * .30, 0)) for f in range(HIT, HIT + 25, 2)], (HIT + 27, 1.0, (0, 0, 0), (0, 0, 0)), (HIT + 36, (.7, .04, .7)))
+SZ = 1.35
 for b, s in (('fx_a', 1), ('fx_b', -1)):
-    show(K, b, (HIT - 9, .1, (0, 0, -.1), (-s * 78, 0, 0)), (HIT - 4, 1.0, (0, 0, 0), (-s * 66, 0, 0)), (HIT, 1.06, (0, 0, .05), (s * 3, 0, 0)), (HIT + 4, 1.0, (0, 0, 0), (-s * 3, 0, 0)), (HIT + 24, 1.0, (0, 0, 0), (0, 0, 0)), (HIT + 34, .05, (0, 0, -.2), (0, 0, 0)))
-show(K, 'fx_ring', (HIT - 1, .2), (HIT + 6, 1.0), (HIT + 14, 1.3), (HIT + 19, .02))
-fly(K, PET, HIT + 1, HIT + 30, far=1.3, fall=1.0)
+    show(K, b, (HIT - 14, .15, (0, 0, .05), (-s * 6, 0, 0)), (HIT - 8, .95 * SZ, (0, 0, UPT * 1.1), (-s * 30, 0, 0)), (HIT - 4, SZ, (0, 0, UPT), (-s * 74, 0, 0)), (HIT - 1, SZ, (0, 0, UPT), (-s * 20, 0, 0)), (HIT, 1.05 * SZ, (0, 0, UPT + .05), (s * 4, 0, 0)),
+         *[(f, SZ, (.55 * math.sin(math.radians(SHK(f) * .30)), 0, UPT), (-s * 2, SHK(f), 0)) for f in range(HIT + 4, HIT + 25, 2)], (HIT + 27, SZ, (0, 0, UPT), (0, 0, 0)), (HIT + 36, .15, (0, 0, 0), (0, 0, 0)))
+show(K, 'fx_ring', (HIT - 14, .2), (HIT - 8, .55), (HIT - 2, .7), (HIT + 1, .02))
+fly(K, PET, HIT + 1, HIT + 28, at=UP * .5, far=1.4, fall=1.3, size=1.6)
 back = st(-8, -10, -12, -10, -14) | jw(-16, -8) | {'*heart': (1.3, 1.3, 1.3)}
 throw = st(5, 8, 8, 5, 0) | jw(-10, -6) | {'*heart': (.5, .5, .5)}
 snap = st(6, 10, 12, 8, 4) | jw(62, 30) | {'*heart': (.6, .6, .6)}
-A.play('attack', 88, {12: back, 18: back, 24: throw, 32: throw, HIT: snap, 58: snap, 74: st(-1, -2, -2, -1) | jw(4)}, hit=HIT, fxkeys=K)
+own = lambda f: snap | {'trap': (4, -SHK(f) * .9, 0), 'stem4': (8, -SHK(f) * .35, 0), 'stem2': (10, SHK(f) * .25, 0)}
+A.play('attack', 88, {11: back, 18: back | st(-10, -13, -15, -13, -18), 23: throw, 30: throw | st(2, 3, 2, 0, -8) | jw(-14, -8), 36: st(0, 2, 2, 0, -10) | jw(-18, -10) | {'*heart': (.5, .5, .5)}, HIT: snap, **{f: own(f) for f in range(HIT + 4, HIT + 25, 2)}, 74: st(-1, -2, -2, -1) | jw(4)}, hit=HIT, fxkeys=gone(K, 88))
 K = {}
 show(K, 'fx_guard', (9, .4), (18, 1.0), (32, .94), (52, 1.0), (60, .02))
 g_ = st(-10, 8, 18, 16, -14, 0) | jw(66, 32) | {'*heart': (.6, .6, .6), '%leaf': (.75, 0, 0)}

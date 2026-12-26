@@ -1,7 +1,7 @@
 // The icons of the game: one colour, flat, drawn as soft lines on a field of 24, so that every one looks like the thing it stands for.
 //   node tools/icons.mjs      writes viewer/icons.css (they are masks: the colour comes from whoever uses them)
 // [what is outlined, what is drawn inside with the finer line, what is filled, how wide the line is]
-import fs from 'node:fs'; import path from 'node:path';
+import fs from 'node:fs'; import path from 'node:path'; import { CALLING } from '../viewer/print.js';
 const card = 'M7.800 3h8.400a2.500 2.500 0 0 1 2.500 2.500v13a2.500 2.500 0 0 1-2.500 2.500H7.800a2.500 2.500 0 0 1-2.500-2.500v-13A2.500 2.500 0 0 1 7.800 3z', round = 'M12 3.200a8.800 8.800 0 1 1 0 17.600 8.800 8.800 0 0 1 0-17.600z', dot = (x, y) => `M${x} ${y}v.01`;
 const I = {
   // what a card can do
@@ -9,7 +9,7 @@ const I = {
   def: ['M12 3l7.500 2.700v5.600c0 4.700-3.100 7.900-7.500 9.700-4.400-1.800-7.500-5-7.500-9.700V5.700z', 'M12 6.600l4.200 1.500v3.500c0 2.700-1.700 4.600-4.200 5.900'],
   spark: ['M11 4.500c.8 5 3.500 7.700 8.500 8.500-5 .8-7.700 3.500-8.500 8.500C10.200 16.500 7.500 13.800 2.500 13c5-.8 7.700-3.500 8.500-8.500z', 'M19 2.500v4M17 4.500h4'],
   rise: [card, 'M12 16.500V8M8.700 11.200L12 7.900l3.300 3.300'], veil: [card, 'M12 8l3 4-3 4-3-4z'], trap: [card, 'M12 7.500l2.800 4.500-2.800 4.500L9.200 12z'],
-  fuse: ['M9 6.200a5.800 5.800 0 1 1 0 11.600A5.800 5.800 0 0 1 9 6.200zM15 6.200a5.800 5.800 0 1 1 0 11.600 5.800 5.800 0 0 1 0-11.600z', ''], swap: ['M4.500 8.500h14l-3.500-3.500M19.500 15.500h-14L9 19', ''],
+  swap: ['M4.500 8.500h14l-3.500-3.500M19.500 15.500h-14L9 19', ''],
   aim: ['M12 5.500a6.500 6.500 0 1 1 0 13 6.500 6.500 0 0 1 0-13zM12 2.500v5M12 16.500v5M2.500 12h5M16.500 12h5', ''], pull: ['M5 5.500h14M12 3v5M6 5.500v10M18 5.500v10M12 8v10M6 15.500a1.600 1.600 0 1 1 0 3.200 1.600 1.600 0 0 1 0-3.200zM18 15.500a1.600 1.600 0 1 1 0 3.200 1.600 1.600 0 0 1 0-3.200zM12 18a1.600 1.600 0 1 1 0 3.200 1.600 1.600 0 0 1 0-3.200z', ''],
   turn: ['M19.500 12a7.500 7.500 0 1 1-2.200-5.300L20 9.300M20 4.500v4.800h-4.800', ''], up: ['M12 19.500V5M6 11l6-6 6 6', ''], tap: ['M9 13.500V5.200a1.700 1.700 0 0 1 3.400 0v5.600l5 1.100a2.300 2.300 0 0 1 1.800 2.700l-.8 4a3.200 3.200 0 0 1-3.100 2.600h-3.200a3.600 3.600 0 0 1-2.800-1.400l-4-5a1.600 1.600 0 0 1 2.300-2.200z', ''],
   // where cards are
@@ -34,6 +34,7 @@ const I = {
   // the other ways to call a great one, beside the fusion: a rite with a flame, equals that lie under him, a leader whom the others add up to
   rite: ['M12 3.500c2.500 2.300 3.200 3.800 3.200 5.200a3.200 3.200 0 0 1-6.400 0c0-1.400.7-2.900 3.200-5.200zM12 19v1.700M8.500 20.700h7', '', 'M4.200 13.600h15.600a7.800 6 0 0 1-15.600 0z', 2.2], stack: ['M5.200 20h13.600M5.200 15.400h13.600', '', 'M12 3.200l6 8H6z', 2.4], tune: ['M12 4a8 8 0 1 1 0 16 8 8 0 0 1 0-16z', '', 'M12 7.200l1.500 3.300 3.300 1.500-3.300 1.500-1.500 3.300-1.500-3.300L7.200 12l3.300-1.500z', 2.2],
 };
+for (const c of Object.values(CALLING)) I[c.sign] = [c.line, '', c.fill, 2.4]; // the ways to call a great one: they are printed on the cards as well
 const url = ([out, fine, fill, wide = 1.9]) => `url("data:image/svg+xml,${`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='#000' stroke-width='${wide}' stroke-linecap='round' stroke-linejoin='round'><path d='${out}'/>${fine ? `<path stroke-width='1.5' d='${fine}'/>` : ''}${fill ? `<path fill='#000' stroke='none' d='${fill}'/>` : ''}</svg>`.replace(/(\.\d*?)0+(?=[^\d])/g, (m, a) => (a === '.' ? '' : a)).replace(/[<>#]/g, encodeURIComponent)}")`;
 fs.writeFileSync(path.join(import.meta.dirname, '../viewer/icons.css'), `/* written by tools/icons.mjs */\n:root{\n${Object.entries(I).map(([n, x]) => `  --i-${n}:${url(x)};`).join('\n')}\n}\n`);
 console.log(Object.keys(I).length, 'icons');

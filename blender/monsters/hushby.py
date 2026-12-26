@@ -5,7 +5,7 @@ sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), p) for 
 from undead import *
 from undead import _stitch
 
-m = Token('hushby', 'Hushby, Ghost of the Back Row', deck='Undead', role='token', attribute='DARK', type='Spirit', level=1, atk=500, defense=300, accent=TEAL,
+m = Token('hushby', 'Hushby, Ghost of the Back Row', deck='Undead', role='small', attribute='DARK', type='Spirit', level=1, atk=500, defense=300, accent=TEAL,
           range='melee', reach=3.1, lore='Present at every lesson since the roof came down. It raises a corner of the sheet when it knows the answer. Nobody has called on it yet.')
 SEG = 60
 m.bone('root', (0, 0, 0), (0, 0, .2))
@@ -129,16 +129,27 @@ m.stance({'body': dict(loc=(0, 0, 0)), 'head': (-4, 0, 0)})
 L = 96
 m.move('idle', L, merge(hover(L, 2), {0: {}, 34: {'arm.L': (0, 0, 0), 'head': (0, 0, 0)}, 42: {'arm.L': (0, -40, 0), 'head': (0, 0, 8)}, 62: {'arm.L': (0, -42, 0), 'head': (0, 0, 8)}, 74: {'arm.L': (0, 6, 0), 'head': (5, 0, 0)}, L: {}}), loop=True)
 H = 28
-K = merge(hover(66, 1, .0, .05), {
-    0: {}, 10: {'root': dict(loc=(0, .10, 0)), 'body': (-8, 0, 0), 'head': (-6, 0, 0), **UPA(-20)}, 21: {'root': dict(loc=(0, -2.0, .10)), 'body': (18, 0, 0), 'head': (-4, 0, 0), **UPA(10)},
-    H: {'root': dict(loc=(0, -2.45, .34)), 'body': (-6, 0, 0), 'head': (16, 0, 0), **UPA(-62, -14)}, H + 9: {'root': dict(loc=(0, -2.5, .30)), 'body': (-3, 0, 0), 'head': (18, 0, 0), **UPA(-58, -14)},
-    H + 15: {'root': dict(loc=(0, -2.4, .02)), 'body': (0, 0, 0), 'head': (12, 0, 0), **UPA(10)}, 56: {'root': dict(loc=(0, -.3, 0)), 'body': (-10, 0, 0), 'head': (4, 0, 0)}, 66: {}})
-for f, v in ((0, (1, 1, 1)), (22, (1, 1, 1)), (H, (1.12, 1.14, 1.12)), (H + 9, (1.10, 1.12, 1.10)), (H + 15, (1.03, .94, 1.03)), (H + 21, (1, 1, 1)), (66, (1, 1, 1))):
-    K.setdefault(f, {}).setdefault('body', {})
-    K[f]['body'] = {**(K[f]['body'] if isinstance(K[f]['body'], dict) else dict(rot=K[f]['body'])), 'scale': v}
-ring_(m, K, H, (0, -3.0, 0), 1.1, 16)
-whisper(m, K, H - 2, (0, -3.0, .2), .9, 24)
-m.move('attack', 66, K, hit=H)
+HIDE = {'head': (24, 0, 0), **both('arm', 0, -30, -75)}                     # the corners of the sheet before its eyes, as when it defends itself
+WILD = {'head': (-14, 0, 0), **both('arm', 0, -24, -8)}
+
+
+def sheeted(*k):
+    """(frame, (x, y, z) of the ghost, tilt of the body, (wide, tall, deep), how head and arms are held)"""
+    K = {0: {}, 66: {}}
+    for f, at_, tilt, sc, how in k:
+        K[f] = {**how, 'root': dict(loc=at_), 'body': dict(rot=(tilt, 0, 0), loc=(0, 0, .0), scale=sc)}
+    return K
+
+
+# It makes itself small, hides its eyes, floats over like that, dips, and then the whole sheet flies up over the enemy, three times as large, mouth and eyes wide. Then the air goes out of it.
+OFF = {'head': (20, 0, 0), **both('arm', 0, 34, 0)}
+K = sheeted((5, (0, .06, -.02), 6, (.92, .84, .92), HIDE), (10, (0, .12, -.03), 10, (.84, .76, .84), HIDE), (16, (0, -.75, .10), 16, (.82, .80, .82), HIDE), (22, (0, -2.0, .10), 14, (.82, .80, .82), HIDE),
+            (25, (0, -2.30, -.10), 16, (1.04, .58, 1.04), {'head': (30, 0, 0), **both('arm', 0, -4, -70)}),
+            (H - 1, (0, -2.42, .10), -2, (1.40, 1.32, 1.40), {'head': (0, 0, 0), **both('arm', 0, 4, -30)}), (H + 1, (0, -2.48, .22), -12, (1.90, 1.78, 1.80), WILD),
+            (H + 3, (0, -2.50, .20), -8, (1.74, 1.64, 1.66), {'head': (-10, 0, 7), **both('arm', 0, 6, 0)}), (H + 5, (0, -2.50, .24), -10, (1.86, 1.74, 1.76), {'head': (-12, 0, -7), **both('arm', 0, -28, -10)}),
+            (H + 8, (0, -2.48, .20), -8, (1.76, 1.68, 1.68), {'head': (-10, 0, 5), **both('arm', 0, 2, -2)}), (H + 14, (0, -2.40, .04), 4, (1.36, .74, 1.36), OFF), (H + 18, (0, -2.25, -.02), 8, (1.16, .52, 1.16), OFF),
+            (H + 24, (0, -1.6, .08), -8, (.94, 1.08, .94), {'head': (4, 0, 0), **both('arm', 0, 6, 0)}), (H + 31, (0, -.5, .04), -8, (1.02, .97, 1.02), {}))
+m.move('attack', 66, K, step=1, hit=H)
 G0, G1 = 12, 42
 FACE = {'head': (24, 0, 0), 'body': dict(rot=(4, 0, 0), loc=(0, .02, -.02), scale=(1.05, .90, 1.05)), **both('arm', 0, -30, -75)}
 K = {0: {}, G0: FACE, 26: FACE, 29: merge({0: FACE}, {0: {'root': dict(loc=(0, .10, 0))}})[0], 36: FACE, G1: {**FACE, 'root': dict(loc=(0, 0, 0))}, 49: {'head': (-6, 0, 0)}, 58: {}}

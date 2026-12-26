@@ -1481,7 +1481,7 @@ def fx_flame(m, n, cols, H=1.2, r=.24, al=.95, seed=0):
     s = 1 if seed % 2 else -1
     for (x, y), h, w, c, a in (((0, 0), 1., 1., cols[1:], .82), ((0, -.05 * H), .58, .55, cols[:2], al), ((s * .20 * H, .03), .52, .50, cols[1:], .82)):
         P = [(x, y, -.04), (x + s * .05 * H * h, y, .22 * H * h), (x - s * .07 * H * h, y, .58 * H * h), (x + s * .10 * H * h, y, H * h)]
-        g = tube(np.array(P) + REST, [r * .55 * w, r * w, r * .52 * w, .004], 9, 4, sharp=180)
+        g = tube(np.array(P) + REST, [r * .55 * w, r * w, r * .52 * w, .004], 7, 2, sharp=180)
         k = (g.v[:, 2] - REST[2]) / (H * h)
         g.col[:, :3] = ramp([(0, c[0]), (.35, c[0]), (.9, c[1])], k); g.col[:, 3] = a * sm(k, 1.02, .55) * .75 + a * .25
         m.add(g.use('fx'), n)
@@ -1491,3 +1491,40 @@ def stand_up(K, n, p, f0, f1, s=1.):
     """A flame grows at p, breathes and goes out by growing thin."""
     m_ = (f0 + f1) // 2
     show(K, n, (f0, (.5 * s, .5 * s, .08 * s), off(p)), (f0 + 5, (s, s, 1.08 * s), off(p)), (m_, (.94 * s, .94 * s, .92 * s), off(p)), (f1, (s, s, 1.05 * s), off(p)), (f1 + 7, (.15 * s, .15 * s, .7 * s), off(np.asarray(p) + UP * .25 * s)))
+
+
+def fx_vein(m, n, P, cols, w=.16, al=.95):
+    """A piece of a burning crack in the floor along P: a white-hot heart in a red bed, pointed at both ends. The bone lies at its start and points at its end, so that it can be drawn open."""
+    P = np.asarray(P, float); m.bone(n, P[0], P[0] + unit(P[-1] - P[0]) * .4, 'root')
+    k = np.linspace(0, 1, 25); s = np.append(0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))); Q = np.stack([np.interp(k * s[-1], s, P[:, i]) for i in range(3)], 1)
+    side = unit(np.cross(UP, P[-1] - P[0])); ww = w * (.35 + .65 * np.minimum(1, 6 * np.minimum(k, 1 - k))) * (1 + .22 * sin(k * 23))
+    for q, c, a, z in ((1.9, (cols[2], cols[2]), .8, 0), (1., (cols[0], cols[1]), al, .012)):
+        X = [Q + side * (ww * q * u)[:, None] + UP * z for u in (-1, 0, 1)]
+        g = Geo(np.vstack(X), [(u * 25 + i, u * 25 + i + 1, u * 25 + i + 26, u * 25 + i + 25) for u in range(2) for i in range(24)], mat='fx', sharp=181)
+        g.col[:, :3] = np.repeat([rgb(c[1]), rgb(c[0]), rgb(c[1])], 25, 0); g.col[:, 3] = a if q == 1 else np.repeat([.0, a, .0], 25)
+        m.add(g, n)
+
+
+def fx_slab(m, n, cols, dark, H=1.3, W=.8, T=.24, seed=0):
+    """A plate of the floor that the lava has broken off: dark stone, still glowing at its foot and along one edge. It stands on the ground, its broad side to the front."""
+    fxb(m, n); rs = np.random.RandomState(seed)
+    out = np.array([(-.5, -.12), (.5, -.12), (.58, .45), (.22, 1.), (-.18, .84), (-.52, .5)]) * (W, H) + rs.uniform(-.06, .06, (6, 2)) * W
+    c = out.mean(0); v = [(*(c + (p - c) * q), y) for y, q in ((-T / 2, .86), (-T / 2 + .05, 1), (T / 2 - .05, 1), (T / 2, .86)) for p in out]; v = np.array(v)[:, [0, 2, 1]]
+    f = [tuple(range(5, -1, -1)), tuple(range(18, 24))] + [(r * 6 + i, r * 6 + (i + 1) % 6, r * 6 + 6 + (i + 1) % 6, r * 6 + 6 + i) for r in range(3) for i in range(6)]
+    g = Geo(v + REST, f, mat='fx', sharp=20); g = g.subdiv(1, True)
+    z = (g.v[:, 2] - REST[2]) / H; e = z + .10 * np.sin(g.v[:, 0] * 11 + seed)
+    g.col[:, :3] = ramp([(0, cols[0]), (.10, cols[1]), (.24, cols[2]), (.36, dark[0]), (.75, dark[1]), (1, dark[2])], e); g.col[:, 3] = 1.
+    m.add(g, n)
+
+
+def fx_breath(m, n, cols, L=4., r0=.12, r1=.8, al=.8, turns=1.6, folds=5, seed=0, part=(0, 1)):
+    """One closed stream that widens from the mouth: a soft body with a few long folds that wind once round it. The bone lies in the mouth and points along the stream; it is drawn out along it."""
+    fxb(m, n, FRONT); N, S = (26, 30) if part == (0, 1) else (9, 20)       # part: only this share of it, soft at both ends, so that several lie half over one another
+    k = np.linspace(*part, N); a = np.linspace(0, 2 * pi, S, endpoint=False)
+    for q, c, al_ in ((1, cols, al), (.55, (cols[0], cols[0], cols[1]), al)):
+        V_, C = [], []
+        for i, u in enumerate(k):
+            r = (r0 + (r1 - r0) * u ** .85) * q; w = np.cos(folds * a + turns * 2 * pi * u + seed); end = 1 + .10 * w * u
+            V_.append(np.stack([r * end * cos(a), -L * (u - part[0]) * (1 + .05 * w * u), r * end * sin(a)], 1) + REST)
+            C.append(np.concatenate([ramp([(0, c[0]), (.55, c[1]), (1, c[2])], np.clip(.5 - .5 * w * (.3 + .7 * u) + .15 * u, 0, 1)), np.full((S, 1), al_ * min(1, .25 + u * 6) * (1 - u ** 5 * .55) * (1 if part == (0, 1) else min(1, .12 + 3.2 * (u - part[0]) / (part[1] - part[0]) if part[0] else 1, .12 + 3.2 * (part[1] - u) / (part[1] - part[0]))))], 1))
+        m.add(Geo(np.vstack(V_), [(i * S + j, i * S + (j + 1) % S, (i + 1) * S + (j + 1) % S, (i + 1) * S + j) for i in range(N - 1) for j in range(S)], np.vstack(C), mat='fx', sharp=181), n)

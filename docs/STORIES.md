@@ -15,145 +15,145 @@ Signs below: `+` joins, `>` becomes or leads to, `·` stands beside.
 
 A nest in the last warm valley. Bring your young through.
 
-- **Play:** When one of your dinosaurs wins a fight, your youngest eats and grows up.
-- **Motion:** The shell cracks, the young one copies the roar of the great one, and grows out of its skin.
-- **Units:** Stegorin · Ankylord · Domelet · Pipraptor > Tricerion > Regnath
+- **Play:** *Feeding Time*: one of your dinosaurs eats a fallen rival monster and grows into the great Regnath. First a won fight, then the meal.
+- **Motion:** The prey flies out of the rival's graveyard into the jaws. They snap, and the young one grows and grows until it is the great one.
+- **Units:** Stegorin · Ankylord · Domelet · Pipraptor · Tricerion > Regnath
 
 ## Plant
 
 One garden, one year. What you plant in spring is a giant by autumn.
 
-- **Play:** Each turn a plant stays, it grows. Cut it down, and it leaves a seed.
-- **Motion:** Breaks through the earth, unrolls leaf by leaf. When it falls, a seed is left.
-- **Units:** Girasolde · Amanitor · Nepelikar > Snaptrix > Sylvagrand > Verdantis
+- **Play:** *Bloom*: a plant that has stood through the rival's turn is in bloom. Give it up, and Sylvagrand grows in its place, 300 stronger with every turn.
+- **Motion:** A flower opens at its feet. It sinks into the earth, and the great tree breaks through where it stood.
+- **Units:** Girasolde · Amanitor · Nepelikar · Snaptrix · Verdantis > Sylvagrand
 
 ## Tech
 
 One magnet broke into pieces. The pieces want to be whole again.
 
-- **Play:** Any part snaps onto any other. The fourth part makes it the dragon.
-- **Motion:** Parts hover, turn to their pole and click on; the whole machine shivers once.
-- **Units:** Medusync · Solenake · Coilopter · Lodegar > Fluxara > Axivorn
+- **Play:** *Snap*: once a turn a machine from the hand snaps onto one on the table. Three together become the dragon Axivorn, and each turn he may throw one part off again.
+- **Motion:** A part turns to its pole and clicks on. At the third the machine turns, shivers once and unfolds. The parts hover round him.
+- **Units:** Medusync · Solenake · Coilopter · Lodegar · Fluxara > Axivorn
 
 ## Clockwork
 
 The tower clock has stood at five to twelve for a hundred years. Bring back its parts.
 
-- **Play:** Every card you play moves the hand on. Every gear you lose moves it back. At twelve the bell strikes.
-- **Motion:** Everything moves in ticks. At twelve all of them stop at once.
-- **Units:** Pendulux · Tickit · Clepsamir · Cuculore > Tintamar > Campanorex
+- **Play:** *Wind Up*: once a turn a gear from hand or table goes into the clock and moves it by its level. At exactly twelve the bell strikes, and Campanorex comes.
+- **Motion:** Everything moves in ticks. The gear spins into the clock beside the deck, and the hand turns with it.
+- **Units:** Pendulux · Tickit · Clepsamir · Cuculore · Tintamar > Campanorex
 
 ## Cake
 
 A cake so high that it became a castle. Every guest brings a tier.
 
-- **Play:** Each cake you give up becomes a tier, and once a turn a small one from your hand does too. A lost battle knocks off only the top one.
-- **Motion:** The tiers land one by one, the icing runs down over them.
-- **Units:** Cupalier · Macarella · Crostaceus · Krullor > Slicerath > Marchipane
+- **Play:** *Layer Cake*: two small cakes become the first tiers of Marchipane, which waits beside the deck. Each turn another one from the hand goes on top, five at most; a lost battle takes only the top one.
+- **Motion:** Both jump up and land on one another, and Marchipane grows out of them. The tiers stand as small cakes at its feet.
+- **Units:** Cupalier · Macarella · Crostaceus · Krullor · Slicerath > Marchipane
 
 ## Undead
 
 A boarding school whose pupils never went home.
 
-- **Play:** Every teacher brings a pupil. When three pupils stand, the headmistress walks in.
-- **Motion:** The bell rings, they line up, the pupils copy their teacher.
-- **Units:** Foliander · Umbrisse · Catafalco > Obsequia
+- **Play:** *Roll Call*: every teacher who is summoned brings a pupil. When three pupils stand in line, the headmistress Obsequia takes them in, and each turn she sends one home to take a rival monster along.
+- **Motion:** The bell rings, they line up and glide into the dark, and she steps out of it. The pupils stand small in line beside her.
+- **Units:** Taperling · Hushby · Foliander · Umbrisse · Catafalco > Obsequia
 
 ## Puppet
 
 The master of the theatre is gone. The strings still move.
 
-- **Play:** Instead of attacking, pull a string: a rival monster must strike its own side.
-- **Motion:** They never walk, they are carried. All strings run up to the hands of the great one.
-- **Units:** Gantodile · Matronyx · Springald · Umbrelace > Kernelith > Maestrigon
+- **Play:** *Curtain Up*: two small puppets lift the curtain for Maestrigon and hang on its strings. Each turn it cuts one, and a rival monster must strike its own side.
+- **Motion:** They never walk, they are carried. Strings pull the two up out of the light, and on the same strings the great one is let down. The two hang small beside it.
+- **Units:** Gantodile · Matronyx · Springald · Umbrelace · Kernelith > Maestrigon
 
 ## Yokai
 
 At dusk the forgotten things of a shrine wake and walk in a parade.
 
-- **Play:** They come face-down. When one shows itself, the next in line does too.
-- **Motion:** A mask turns, smoke, and there it stands. The tails of the fox light up one by one.
-- **Units:** Chochinra · Origamune · Sarakappa · Shizuren > Kurohane > Kohakura
+- **Play:** *Night Parade*: the lantern leads two others, all of level three. Face-down ones turn over first, each with its trick. Nine in all wake Kohakura, the fox with nine tails.
+- **Motion:** A mask turns, smoke, and there it stands. They walk behind the lantern and turn to smoke, and out of it comes the fox; sparks run up her tails.
+- **Units:** Chochinra · Origamune · Sarakappa · Shizuren · Kurohane > Kohakura
 
 ## Egypt
 
 Every treasure in the tomb is an insect asleep. Break the seal, and it opens its wings.
 
-- **Play:** What your insects beat is wrapped, and the mummy blocks its place.
-- **Motion:** The lid splits like a wing case and folds out into the insect; in defence it closes again.
-- **Units:** Khepsol · Selkarth · Akridos · Mantepher > Papyrath > Khepharon
+- **Play:** *Unseal*: when two of your insects have fallen, the seal can be broken, and the pharaoh Khepharon rises. What he beats is wrapped, and the mummy blocks its place.
+- **Motion:** The two fly out of the graveyard under the deck, the sand stirs, and he comes up through it. The lid splits like a wing case; in defence it closes again.
+- **Units:** Khepsol · Selkarth · Akridos · Mantepher · Papyrath > Khepharon
 
 ## Greek
 
 A temple broken in the war. Every stone that wakes brings it closer to standing.
 
-- **Play:** A statue that survives a blow wakes up, stands to attack and stays stronger.
-- **Motion:** Marble cracks, gold runs through the seams, dust falls as it moves.
-- **Units:** Amphorax · Strixaspis · Aurippos > Trileon > Stylodrax > Heliantheon
+- **Play:** *Sunrise*: two statues become columns, and between them rises Heliantheon, who waits beside the deck. While one of them stands he cannot fall in battle.
+- **Motion:** The statues hold still in their guard, gold runs from their feet, the sun chariot rises. The band of gold lies there as long as they carry him.
+- **Units:** Amphorax · Strixaspis · Aurippos · Trileon · Stylodrax > Heliantheon
 
 ## Trooper
 
 Planet 27 must be held until the last ship has landed.
 
-- **Play:** Hold out. Each turn one of yours still stands, a small one lands beside it. With the third landing the guns fire from orbit.
-- **Motion:** The pod hits, the hatch opens, they salute and run.
-- **Units:** Skirrow · Salvard · Vexillor · Arcwright > Meteorn > Bastigon
+- **Play:** *All Aboard*: as long as one soldier stands, another lands each turn; three of them climb into the tank Bastigon, and each turn it fires one of them off.
+- **Motion:** The pod hits, the hatch opens. They run into the light, and the tank drops from above. A lamp burns at its feet for each shot.
+- **Units:** Skirrow · Salvard · Vexillor · Arcwright · Meteorn > Bastigon
 
 ## Starship
 
 The Dawn Yard sends one scout. The whole fleet follows.
 
-- **Play:** Mark one rival monster. Each ship you have takes 300 off its attack and defence.
-- **Motion:** They drop out of the light behind you and slide into formation.
-- **Units:** Vigilette · Corvantis · Bombarque · Velocyne > Hangarde > Dawnkeel
+- **Play:** *Jump In*: a scout on the table and two ships, together eight, bring in the flagship Dawnkeel. She marks one rival monster: each monster on your side takes 300 off it.
+- **Motion:** The ships lift off, swing into one line, stretch into a streak of light, and the flagship slides out of it.
+- **Units:** Vigilette · Corvantis · Bombarque · Velocyne · Hangarde > Dawnkeel
 
 ## Racer
 
 One night race above the city. Every lap the engine gets hotter.
 
-- **Play:** Every attack shifts one gear up. Rest, and you are back in first. Third gear slips past the wall.
-- **Motion:** Lean, drift, boost. At rest the engine still trembles.
-- **Units:** Kartouche · Driftara · Quartermane · Monopard > Endurion > Torquebull
+- **Play:** *Slipstream*: a racer of level three drives ahead, one of level four follows: together seven, they become Torquebull, who attacks at once, also in the middle of the battle.
+- **Motion:** Both race once along the row, one behind the other, and melt into one line of light. At rest the engine still trembles.
+- **Units:** Kartouche · Driftara · Quartermane · Monopard · Endurion > Torquebull
 
 ## Pixel
 
 An old arcade machine, left on overnight. Level one begins.
 
-- **Play:** Win a fight, go up a level. Lose, drop one. Only level one can fall.
-- **Motion:** Moves in few hard steps like an old game, and bursts into cubes.
-- **Units:** Gelbit · Tesserax · Rotorix · Pinxel > Voxalier > Draxelor
+- **Play:** *Match Three*: three small monsters, one of them may come from the hand, become three cubes under the boss Draxelor. Once a turn a cube buys him a second attack.
+- **Motion:** Moves in few hard steps like an old game. The three line up, blink twice and are the boss; three gold cubes stand at his feet.
+- **Units:** Gelbit · Tesserax · Rotorix · Pinxel · Voxalier > Draxelor
 
 ## Shark
 
 Blood in the water. The small one hunts, and the bigger one comes for it.
 
-- **Play:** A big shark swallows the sharks you give up for it, and each makes it stronger. Beaten, it spits them out again.
-- **Motion:** A fin first, one circle, then the bite from below.
+- **Play:** *Swallow*: two small sharks go into the belly of Megalorn, who waits beside the deck. Each turn it spits one out to hunt beside it; when it falls, the rest swim free.
+- **Motion:** Two fins circle and go under, and the giant comes up from below. One fin circles its feet for each shark inside.
 - **Units:** Gobrilith · Malleor · Serrath · Carcharion > Rhincora > Megalorn
 
 ## Magician
 
 A library at night. The ink spills, and what is written wakes up.
 
-- **Play:** Every spell wakes a small ink creature. Give them up to open a bigger book.
+- **Play:** Every spell spills a small ink creature. *Write* makes two of them the great book Folianix, and he turns more ink into cards.
 - **Motion:** It rises out of its own book like a pop-up; when it falls, the book snaps shut.
-- **Units:** Quartowl · Markadder > Snaptome > Folianix > Arcanthe
+- **Units:** Quartowl · Markadder · Snaptome · Arcanthe > Folianix
 
 ## Bird
 
 The flock flies south, and one condor breaks the storm for all.
 
-- **Play:** In the air nobody can attack a bird, but it cannot guard you. When it lands, it is stronger.
-- **Motion:** Real flight: wing beat, glide, talons first.
-- **Units:** Tytonelle · Balaenor · Alcyrix · Rondivane > Pavorion > Kondorath
+- **Play:** *Take Off*: two birds fly up together, and when the next turn begins they come down as the condor Kondorath. Each of the two can lift him out of reach once more, also after his attack.
+- **Motion:** Real flight: wing beat, glide, talons first. Two small birds circle over him, one leaves with each flight.
+- **Units:** Tytonelle · Balaenor · Alcyrix · Rondivane · Pavorion > Kondorath
 
 ## Norse
 
 The beasts of the world tree. When winter comes, they fight for it to the last.
 
-- **Play:** For every 1000 life you have lost, all your beasts hit harder.
-- **Motion:** Breath in the cold, runes light up in the fur with every wound.
-- **Units:** Skvaldur · Skaldvegg · Hrafnor · Vargrim > Verdorm > Drakhavn
+- **Play:** *Wake*: two beasts wake the dragon ship Drakhavn. With 4000 life or less, one is enough.
+- **Motion:** The beasts become breath in the cold, and the ship breaks out of the ground. For each 1000 life lost a rune stone lights up beside the horn; with the fourth the price falls.
+- **Units:** Skvaldur · Skaldvegg · Hrafnor · Vargrim · Verdorm > Drakhavn
 
 ## Hero
 
@@ -167,7 +167,7 @@ One nameless hero. Every mask is somebody they could not save.
 
 You are the chef of the last kitchen on the road. Gather, cook, serve.
 
-- **Play:** Fuse ingredients into a dish: bun and meat, then cheese, then all of it twice. Un-fuse it and they are all back.
+- **Play:** The card *Cook* makes a dish of ingredients from your hand or table: bun and meat, then cheese, then all of it twice. Take it apart, and they are all back.
 - **Motion:** Bread lands, each filling drops on top with its own weight, the lid closes, steam. Taken apart, the layers slide off again.
 - **Units:** Golden Bun · Aged Cheddar · Flame Patty > House Burger · Cheeseburger · Clubossus
 
@@ -175,7 +175,7 @@ You are the chef of the last kitchen on the road. Gather, cook, serve.
 
 A dragon that is one endless line. Every loop makes it stronger.
 
-- **Play:** Two dragons side by side tie into one, and their loops add up: 1 + 2 = 3. Untie it, and both are free.
+- **Play:** The card *Tie* makes one dragon of several, from your hand or table, and their loops add up: 1 + 2 = 3. Untie it, and all are free.
 - **Motion:** The head comes first, always: it leaves the card, flies through its own knot and bites its tail. Two that tie fly round one another, and one longer dragon flies on. They fight with the shape of their knot: Torulon rolls, Catenyx throws its second ring, Trefyrn is a noose, Tetranyx a rotor, Pentavyrn a star that closes, Nodurath runs out and winds itself round the enemy twice.
 - **Units:** Torulon · Catenyx > Trefyrn > Nodurath > Tetranyx · Pentavyrn
 
@@ -183,14 +183,14 @@ A dragon that is one endless line. Every loop makes it stronger.
 
 You manage the last team of the league. Draft, train, win the cup.
 
-- **Play:** Each turn three players are on offer: draft one. Swap tired ones from the bench.
-- **Motion:** Walk-on from the tunnel, each with the move of his position. A swap is a hand clap at the line.
-- **Units:** Holdfast · Quickstep · Hardknock · Kickstar > Skyhook > Overtime
+- **Play:** *Line-Up*: the goalkeeper and two players, three and four and four, make eleven, and the captain Overtime runs on. Each turn three players are on offer: draft one.
+- **Motion:** Walk-on from the tunnel, each with the move of his position. The three put their hands in and jump once, together.
+- **Units:** Holdfast · Quickstep · Hardknock · Kickstar · Skyhook > Overtime
 
 ## Dragon
 
 A rider can win one dragon in a lifetime. When the bond holds, the two are one.
 
-- **Play:** Rider and dragon on the table become the dragon rider. If it falls, the rider lands on their feet.
+- **Play:** The card *Bond* makes rider and dragon, from your hand or table, the dragon rider. If it falls, the rider lands on their feet.
 - **Motion:** The rider runs, leaps onto the neck, the dragon rears up in the element of both.
 - **Units:** Dravenna · Rimelda > Frostvane > Cindermaw > Glacendra · Ashkarion

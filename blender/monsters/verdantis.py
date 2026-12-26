@@ -5,7 +5,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from garden import *
 
-m = Monster('verdantis', 'Verdantis, Verdict of the Old Forest', deck='Garden', role='fusion', attribute='EARTH', type='Plant', level=7, atk=2900, defense=2800, accent='#ffc83a',
+m = Monster('verdantis', 'Verdantis, Verdict of the Old Forest', deck='Garden', role='ace', attribute='EARTH', type='Plant', level=7, atk=2900, defense=2800, accent='#ffc83a',
             range='ranged', reach=6.0, lore='The stag would not bow and the serpent would not let go. In the spring there was one stem where there had been two, and it has not yet decided whether the kingdoms may stay.')
 m.budget = 70000
 SP = np.array([(0, 1.36, 1.98), (0, 1.14, 1.98), (0, .66, 1.92), (0, .10, 1.92), (0, -.46, 2.02), (0, -.80, 2.36), (0, -.88, 2.82), (0, -1.02, 3.20)])
@@ -146,6 +146,19 @@ fxbone(m, 'fx_sun', SC + NX * .2, NX); m.add(fxring(1.75, .20, '#fff3c4', '#ffb5
 fxbone(m, 'fx_guard', (0, 0, .04)); m.add(fxring(2.05, .22, '#fff3c4', '#ffb52a', .7).move(0, 0, .04), 'fx_guard')
 PET = petals_fx(m, 'pet', HITP + UP * 1.6, 12, .34, .13, petalart(.34, .13, ('#a8480a', '#ffb514', '#ffe982'), lines=5), 'ray')
 
+
+
+def shoot(name, p, h, w, lean):
+    """A young shoot, full of light: gold at the foot, bright green, nearly white at the point."""
+    b = fxbone(m, name, p); p = A_(*p); o = A_(*lean, 0)
+    for x, k_, t_ in ((0, 1, 1), (.55, .62, .8), (-.55, .55, .8)):
+        s = A_(x * w * 1.2, 0, 0); g = spindle([p - UP * .1 + s * .2, p + UP * h * k_ * .32 + s + o * .1, p + UP * h * k_ * .7 + s * 1.5 + o * .45, p + UP * h * k_ + s * 2.1 + o], [w * .22 * t_, w * .52 * t_, w * .34 * t_, .004], 5)
+        m.add(fxcol(g, (g.v[:, 2] - p[2]) / (h * k_), ('#e8a21e', '#8fd42a', '#c8ff5a', '#fbffd0'), 1.), b)
+    return b
+
+
+RUN = [shoot(f'fx_shoot{i}', (((-1) ** i) * (.34 - .03 * i), -1.75 - .72 * i, 0), 1.15 + .20 * i, .34 + .03 * i, (0, -.45)) for i in range(6)]
+
 # ---- moves: proud; the weight on the hind legs, one hoof lifted, the head turned to the enemy
 HH, FH = .74, .60
 F = lambda **k: {f'foot.{a}': b for a, b in k.items()}
@@ -158,15 +171,16 @@ rear = {'@hips': (0, .26, .10), 'hips': (-26, 0, 0), 'belly': (0, 0, 0), 'chest'
 stamp = {'@hips': (0, -.32, -.16), 'hips': (12, 0, 0), 'belly': (0, 0, 0), 'chest': (12, 0, 0), 'neck1': (14, 0, 0), 'neck2': (10, 0, 0), 'neck3': (4, 0, 0), 'head': (-16, 0, 0), '%ray': (-.10, 0, 0), 'sole.fR': (0, 0, 0)} | F(hL=(.46, 1.14, HH), hR=(-.46, .90, HH), fL=(.50, -1.14, FH), fR=(-.50, -.94, FH)) | cape(-6, -12, -8)
 K = {}
 show(K, 'fx_sun', (13, .3, (0, .55, .10), (-34, 0, 0)), (21, .85, (0, .60, .12), (-34, 0, 0)), (27, .5, (0, .2, 0), (-10, 0, 0)), (30, .02, (0, -.2, -.2)))
-for i, b in enumerate(SHOOT):
-    f0 = 28 + 2 * i
-    show(K, b, (f0, (.6, .05, .6)), (f0 + 5, (1.05, 1.1, 1.05)), (f0 + 8, 1.0), (62 + i, 1.0), (70 + i, (.4, .05, .4), (0, 0, -.1)))
+for i, b in enumerate(RUN):                                                  # a wave of shoots that runs to him: each springs up, and sinks when the next but one stands
+    f0 = 29 + 2 * i
+    show(K, b, (f0, (.5, .05, .5)), (f0 + 2, (.9, .95, .9)), (f0 + 4, (1.08, 1.12, 1.08)), (f0 + 7, 1.0), (f0 + 13, 1.0), (f0 + 21, (.5, .04, .5)))
 for i, b in enumerate(BIG):
     f0 = HIT - 4 + i
     show(K, b, (f0, (.6, .05, .6)), (f0 + 5, (1.05, 1.1, 1.05)), (f0 + 9, 1.0), (66 + i, 1.0), (76 + i, (.4, .05, .4), (0, 0, -.1)))
 show(K, 'fx_ring', (HIT - 2, .2), (HIT + 6, 1.0), (HIT + 15, 1.35), (HIT + 20, .02))
 fly(K, PET, HIT + 1, HIT + 32, far=1.5, fall=1.5, size=1.1)
-A.play('attack', 88, {14: rear, 21: rear, 28: stamp, 52: stamp | {'@hips': (0, -.32, -.12)}, 70: {'@hips': (0, -.05, -.05), 'foot.fL': (.46, -.80, FH + .3)}}, hit=HIT, fxkeys=K)
+toss = stamp | {'@hips': (0, -.16, -.10), 'hips': (2, 0, 0), 'chest': (0, 0, 0), 'neck1': (-6, 0, 0), 'neck2': (-8, 0, 0), 'neck3': (-6, 0, 0), 'head': (-30, 0, 0), '%ray': (-.22, 0, 0)} | cape(18, 2, 6)
+A.play('attack', 88, {14: rear, 21: rear | {'@hips': (0, .28, .14)} | cape(36, 6, 14), 28: stamp, 33: stamp | {'@hips': (0, -.36, -.22), 'neck1': (22, 0, 0), 'neck2': (16, 0, 0), 'neck3': (10, 0, 0), 'head': (4, 0, 0)}, HIT: toss, 48: toss | {'head': (-22, 0, 0), 'neck2': (-4, 0, 0)}, 58: stamp | {'@hips': (0, -.20, -.12), 'neck1': (4, 0, 0), 'neck2': (2, 0, 0), 'neck3': (2, 0, 0), 'head': (-2, 0, 0), 'chest': (4, 0, 0), 'hips': (4, 0, 0)} | cape(4), 72: {'@hips': (0, -.05, -.05), 'foot.fL': (.46, -.80, FH + .3)}}, hit=HIT, fxkeys=gone(K, 88))
 g_ = {'@hips': (0, .18, -.30), 'hips': (4, 0, 0), 'belly': (0, 0, 0), 'chest': (8, 0, 0), 'neck1': (18, 0, 0), 'neck2': (18, 0, 0), 'neck3': (14, 0, 0), 'head': (14, 0, 0), '%ray': (.45, 0, 0), 'sole.fR': (0, 0, 0)} | F(hL=(.50, 1.26, HH), hR=(-.50, 1.18, HH), fL=(.50, -.62, FH), fR=(-.50, -.56, FH)) | cape(10, -52, 4)
 K = {}
 for i, b in enumerate(WALL):

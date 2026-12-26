@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { BASE, scene, artOf, emblemOf, drawn, paintingOf } from '../viewer/look.js';
-import { BADGE, EDGE, LINE, RIM, ROUND, facts, title } from '../viewer/print.js';
+import { BADGE, DOT, EDGE, LINE, RIM, ROUND, facts, title } from '../viewer/print.js';
 
 const CAPS = '"Alegreya SC", Georgia, serif', PLAIN = 'Asap, "Segoe UI", system-ui, sans-serif', DIR = 'assets/cards/', W = 440, H = 641, U = W / 100;
 const letters = Promise.all(['800 42px "Alegreya SC"', '700 42px Asap'].map((f) => document.fonts?.load?.(f).catch(() => {})));
@@ -61,7 +61,7 @@ export function createCards(loader, { small = false } = {}) {
 
   // The front of a monster or a spell. x: a monster as in index.json, or { kind, name, deck }
   function front(x) {
-    const key = x.slug ?? `${x.kind} ${x.deck}`; if (faces.has(key)) return faces.get(key);
+    const key = x.slug ? `${x.slug}${x.extra ? ' waits' : ''}` : `${x.kind} ${x.deck}`; if (faces.has(key)) return faces.get(key);
     const q = facts(x), [g, t] = sheet(), m = plain(t, relief('front')), own = x.slug ? paintingOf(x) : drawn(x.kind, x.deck) && artOf(x.kind, x.deck); faces.set(key, m); m.userData.deck = x.deck;
     const e = EDGE * U, w = W - 2 * e, h = H - 2 * e, cover = (i) => { const s = Math.max(w / i.width, h / i.height); g.drawImage(i, e + (w - i.width * s) / 2, e + (h - i.height * s) / 2, i.width * s, i.height * s); };
     const fade = (x0, y0, x1, y1, stops) => { const o = g.createLinearGradient(x0, y0, x1, y1); for (const [at, c] of stops) o.addColorStop(at, c); return o; };
@@ -70,13 +70,19 @@ export function createCards(loader, { small = false } = {}) {
       g.textAlign = 'center'; g.font = `700 ${19 * U}px ${PLAIN}`; g.fillStyle = '#fff'; g.fillText(value, x + w / 2, u + h / 2 + 2);
     };
     const draw = (picture, figure) => {
-      g.textBaseline = 'middle'; g.fillStyle = RIM[q.kind]; g.fillRect(0, 0, W, H);
+      g.textBaseline = 'middle'; g.fillStyle = q.call?.rim ?? RIM[q.kind]; g.fillRect(0, 0, W, H);
       g.save(); g.beginPath(); g.roundRect(e, e, w, h, ROUND * U); g.clip(); g.fillStyle = '#171a2c'; g.fillRect(e, e, w, h); if (picture) cover(picture);
       if (figure) { const s = Math.min((w * 0.94) / figure.width, (h * 0.72) / figure.height); g.drawImage(figure, (W - figure.width * s) / 2, H * 0.44 - (figure.height * s) / 2, figure.width * s, figure.height * s); }
       g.fillStyle = fade(0, H * 0.58, 0, H, [[0, '#080a1800'], [0.6, '#080a18b8'], [1, '#080a18e6']]); g.fillRect(e, H * 0.58, w, H * 0.42); g.restore();
       g.strokeStyle = '#080914d9'; g.lineWidth = 0.9 * U; g.beginPath(); g.roundRect(e, e, w, h, ROUND * U); g.stroke();
-      const { rows, size } = title(q.name), s = size * U, low = H - (x.slug ? 37 : 8) * U; g.textAlign = 'center'; g.font = `800 ${s}px ${CAPS}`; for (const [d, c] of [[3, '#000c'], [0, '#fff']]) { g.fillStyle = c; rows.forEach((r, i) => g.fillText(r, W / 2, low - s * 0.45 - (rows.length - 1 - i) * s * 0.96 + d)); }
+      const { rows, size } = title(q.name), s = size * U, low = H - (x.slug ? 37 : q.call ? 15 : 8) * U; g.textAlign = 'center'; g.font = `800 ${s}px ${CAPS}`; for (const [d, c] of [[3, '#000c'], [0, '#fff']]) { g.fillStyle = c; rows.forEach((r, i) => g.fillText(r, W / 2, low - s * 0.45 - (rows.length - 1 - i) * s * 0.96 + d)); }
       if (x.slug) { badge(BADGE.atk, 1.5 * U, q.atk); badge(BADGE.def, W - 49.5 * U, q.def); }
+      if (q.call) { // the family sign, and on the card that calls its word
+        const b = 24 * U, k = b * 0.74 / 24; g.beginPath(); g.roundRect(1.6 * U, 1.6 * U, b, b, 7 * U); g.fillStyle = q.call.rim; g.fill(); g.strokeStyle = LINE; g.lineWidth = 1.7 * U; g.stroke();
+        g.save(); g.translate(1.6 * U + b * 0.13, 1.6 * U + b * 0.13); g.scale(k, k); g.lineCap = g.lineJoin = 'round'; g.lineWidth = 2.5; g.strokeStyle = g.fillStyle = '#fff'; g.stroke(new Path2D(q.call.line)); g.fill(new Path2D(q.call.fill)); g.restore();
+        if (!x.slug) { g.font = `700 ${7.5 * U}px ${PLAIN}`; g.fillStyle = '#e4d8ff'; g.fillText(q.call.word, W / 2, H - 9 * U); }
+      }
+      for (let i = 0; i < q.level; i++) { const r = 2.5 * U, x0 = W - 8 * U - i * 6.1 * U; g.beginPath(); g.arc(x0, 8 * U, r, 0, 7); g.fillStyle = DOT; g.fill(); g.strokeStyle = '#0b2036'; g.lineWidth = 0.9 * U; g.stroke(); } // its level, where levels add up
       if (q.cost) { const r = 11 * U, c = 13.5 * U; for (const [d, k] of [[1.7 * U, '#fff'], [0, '#f3c348']]) { g.fillStyle = k; g.beginPath(); g.arc(c, c, r + d, 0, 7); g.fill(); } g.fillStyle = '#2b1a05'; g.font = `700 ${15.5 * U}px ${PLAIN}`; g.fillText(q.cost, c, c + 2); }
       t.needsUpdate = true;
     };

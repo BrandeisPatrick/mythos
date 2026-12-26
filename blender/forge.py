@@ -244,6 +244,23 @@ class Geo:
         return s
 
 
+def torn(R, seed, c0='#a89a90', c1='#fbf4ea', alpha=.62, n=5):
+    """Smoke and dust as an anime draws them: thin torn ribbons that curl round one place, thick in the middle, gone at both ends. R: about how far they reach. No round balls: those look like cotton."""
+    rnd = np.random.default_rng(seed + 11); k = np.linspace(0, 1, 11); v, f, col = [], [], []
+    a0, a1 = (rgb(c)[:3] for c in (c0, c1))
+    for i in range(n):
+        turn, r, high = 2 * np.pi * i / n + rnd.uniform(-.4, .4), R * rnd.uniform(.5, .95), rnd.uniform(-.5, .6)
+        a = turn + (1.5 + rnd.uniform(0, .9)) * k; q = r * (1.05 - .45 * k)
+        mid = np.stack([q * np.cos(a), q * np.sin(a), R * (high + .55 * k ** 1.5 - .15)], 1)
+        w = R * rnd.uniform(.2, .32) * np.sin(np.pi * np.clip(k, .02, .98)) ** .7; rag = 1 + .5 * rnd.uniform(-1, 1, (2, 11))
+        up = np.stack([.35 * np.cos(a), .35 * np.sin(a), np.ones(11)], 1); o = sum(len(x) for x in v)
+        v.append(np.concatenate([mid + up * (w * h)[:, None] for h in (-rag[0], 0 * k, rag[1])]))
+        c = a0 + (a1 - a0) * np.clip(.5 + v[-1][:, 2:3] / (1.8 * R), 0, 1); fade = np.sin(np.pi * k) ** .8
+        col.append(np.concatenate([c, (alpha * 1.25 * np.concatenate([.12 * fade, fade, .3 * fade]))[:, None].clip(0, .95)], 1))
+        f += [(o + 11 * j + t, o + 11 * j + t + 1, o + 11 * j + t + 12, o + 11 * j + t + 11) for j in (0, 1) for t in range(10)]
+    return Geo(np.concatenate(v), f, np.concatenate(col), mat='fx', sharp=180)
+
+
 def _flip(n):
     return n[:-2] + '.R' if n.endswith('.L') else n[:-2] + '.L' if n.endswith('.R') else n
 

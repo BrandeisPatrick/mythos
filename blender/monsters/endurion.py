@@ -55,20 +55,29 @@ for q, n in ((1, 'L'), (-1, 'R')):                                              
     s1 = np.cross(d, UP); s1 /= np.linalg.norm(s1)
     for ax in (s1, np.cross(s1, d)):
         Y = np.linspace(0, 1, 15)
-        v = np.vstack([p + np.outer(Y * L_, d) + np.outer((.08 + .42 * Y) * w_, ax) for w_ in (-1, -.5, 0, .5, 1)])
-        al = np.concatenate([a * .60 * smoothstep(Y, 0, .10) * (1 - .7 * smoothstep(Y, .6, 1)) for a in (0, .45, 1, .45, 0)])
+        v = np.vstack([p + np.outer(Y * L_, d) + np.outer((.09 + .16 * Y) * w_, ax) for w_ in (-1, -.5, 0, .5, 1)])
+        al = np.concatenate([a * .95 * smoothstep(Y, 0, .04) * (1 - .35 * smoothstep(Y, .8, 1)) for a in (0, .45, 1, .45, 0)])
         f = [(j * 15 + i, j * 15 + i + 1, (j + 1) * 15 + i + 1, (j + 1) * 15 + i) for j in range(4) for i in range(14)]
         c.add(Geo(v, f, np.column_stack([np.tile(rgb(lit('#b8ecff')), (75, 1)), al]), mat='fx', sharp=180), b)
 c.stance({})
 c.keep = dict(r=8)
 c.drive('idle', 96, {0: {}, 24: dict(z=.06, r=-5, p=.8), 48: dict(z=-.02, r=2, p=-.6), 72: dict(z=.06, r=6)}, loop=True)
-H = 40
+H = 40                                                                          # the light runs along the wings into the two lamps, he rises with it, and the shot throws him back
 K = {}
-for b in BEAM:
-    show(K, b, (30, .05, (0, 0, 0)), (33, .4, (0, 0, 0)), (H, 1, (0, 0, 0)), (H + 8, 1, (0, 0, 0)))
-    K.setdefault(H + 14, {})[b] = dict(scale=(.02, 1, .02), loc=(0, 0, 0)); K.setdefault(H + 15, {})[b] = dict(scale=HIDDEN, loc=(0, 0, 0))
-c.blow(K, H)
-c.drive('attack', 74, {12: dict(y=.25, z=.10, p=3, r=-8), 24: dict(y=.40, z=.14, p=1, r=-8), 32: dict(y=.35, z=.14, p=0, r=-8), H: dict(y=.62, z=.15, p=1.5, r=-8), H + 10: dict(y=.55, z=.14, p=.5, r=-8), 64: dict(y=0, z=.02, p=0, r=0)}, K, hit=H)
+for i, (b, d) in enumerate(c.f_sp):                                             # ten sparks of it, five on either wing
+    q, f0 = (1, -1)[i % 2], 5 + 3.0 * (i // 2)
+    for j in range(15):
+        u = j / 14; Y = .62 - 2.15 * u ** 1.15; X = float(w(Y)) - .06; h = c.bones[b][0]; p = c.at(q * (X + (.62 - X) * smoothstep(u, .80, 1)), Y, .86 - .22 * float(smoothstep(u, .75, 1)))
+        t = c.at(q * float(w(Y - .1)), Y - .1, 0) - c.at(q * float(w(Y)), Y, 0); r_ = Vector(d).rotation_difference(Vector(t))
+        K.setdefault(round(f0 + j), {})[b] = dict(scale=max(2.8 * math.sin(math.pi * min(.97, .15 + .85 * u)), HIDDEN), loc=tuple(p - h), rot=tuple(math.degrees(x) for x in r_.to_euler('XYZ')), on='hips')
+    K.setdefault(round(f0) - 1, {})[b] = dict(scale=HIDDEN, loc=(0, 0, 0)); K.setdefault(round(f0) + 15, {})[b] = dict(scale=HIDDEN, loc=(0, 0, 0))
+for b in BEAM:                                                                  # the beams leave the lamps and stay on them while he is thrown back
+    K.setdefault(31, {})[b] = dict(scale=HIDDEN, on='chest')
+    for f in range(32, H + 13):
+        long = min(1, .06 + .94 * ((f - 32) / (H - 32)) ** 1.3); wide = .45 + .90 * long if f <= H + 4 else 1.35 * (1 - (f - H - 4) / 9)
+        K.setdefault(f, {})[b] = dict(scale=(wide, long, wide), on='chest')
+    K.setdefault(H + 13, {})[b] = dict(scale=HIDDEN, on='chest')
+c.drive('attack', 74, {12: dict(y=.10, z=.12, p=6, r=-8), 26: dict(y=.22, z=.22, p=11, r=-10), 32: dict(y=.05, z=.16, p=0, r=-8), 36: dict(y=-.06, z=.14, p=-2), H: dict(y=.16, z=.17, p=2, r=-8), H + 5: dict(y=.50, z=.24, p=7), H + 12: dict(y=.38, z=.17, p=2, r=-6), H + 22: dict(y=.06, z=.04, p=-1), 74: dict(y=0)}, K, hit=H, step=1)
 K = {}
 c.screen(K, 12, 26)
 c.drive('defend', 64, {8: dict(z=.06), 18: dict(p=58, z=.75, y=.55, r=-8), 30: dict(p=62, z=.80, y=.55, r=-10), 46: dict(p=58, z=.75, y=.55, r=-8), 57: dict(p=-2, z=.05, y=0, r=0)}, K, guard=(16, 48))

@@ -174,14 +174,19 @@ CH = 6.35
 SET = pose(m.fight(-1, .08, .95, 60, 0), (-.18, -2.10, CH - .35), (-.08, 0, 1), (.10, -1.55, CH - .35))
 FULL = pose(m.fight(-1, .14, 1.05, 74, -4, (0, .1)), (-.14, -2.25, CH), (-.12, 0, 1), (.34, .52, CH), lp=(1, .9, .25))
 AIMD = pose(m.fight(-1, .15, 1.05, 76, -4, (0, .1)), (-.14, -2.27, CH), (-.12, 0, 1), (.36, .60, CH), lp=(1, .9, .25))
-LOOSE = pose(m.fight(-1, .14, 1.05, 72, -1, (0, .1)), (-.14, -2.36, CH - .03), (-.12, .10, 1), (.95, 1.25, CH + .1), lp=(1, .9, .1))
+SNAP = pose(m.fight(-1, .20, 1.1, 82, -9, (0, .35)), (-.20, -1.95, CH + .22), (-.14, .42, 1), (1.20, 1.45, CH - .05), lp=(1, .9, .1))       # the string is gone: the arm flies back, the bow kicks up, he leans away
+LOOSE = pose(m.fight(-1, .12, 1.05, 66, -1, (0, .15)), (-.16, -2.25, CH - .25), (-.10, -.12, 1), (1.45, .75, CH - .75), lp=(1, .7, -.3))
 DOWN = pose(m.fight(-1, .06, .85, 44, -2), (-1.0, -1.45, 5.4), (-.18, 0, 1), (1.25, -.10, 4.4))
 dk = lambda f: float(sstep(f, 12, 15) * (f <= REL))
 Y0, Z0, X0 = -.95 * U, CH * U, .02 * U
 aim = A(.0, -6.3, 1.5); e = tuple(aim)
-show(K, 'fx_arrow', (14, .1, (X0, -1.4 * U, Z0 - .2 * U)), (25, .85, (X0, Y0, Z0)), (REL, 1.0, (X0, Y0 + .06 * U, Z0)), (HIT, 1.15, e), (HIT + 2, .4, e))
-show(K, 'fx_hit', (HIT, .3, e), (HIT + 5, .95, e), (HIT + 12, 1.25, e), (HIT + 15, .8, e)); show(K, 'fx_hit1', (HIT + 3, .25, e), (HIT + 9, .65, e), (HIT + 15, .85, e), (HIT + 18, .5, e))
-m.play('attack', 76, {13: SET, 25: FULL, REL - 1: AIMD, REL + 3: LOOSE, 48: LOOSE, 62: DOWN}, K, string(dk), step=1, hit=HIT)
+show(K, 'fx_arrow', (14, .1, (X0, -1.4 * U, Z0 - .2 * U)), (25, .85, (X0, Y0, Z0)), (REL, 1.0, (X0, Y0 + .06 * U, Z0)), (REL + 1, (2.4, 1.7, 2.4), (X0, Y0 - .9 * U, Z0)), (REL + 3, (3.4, 2.6, 3.4), tuple(A(X0, Y0, Z0) * .5 + aim * .5)), (HIT, (3.8, 2.9, 3.8), e), (HIT + 2, (3.4, 1.6, 3.4), tuple(aim + A(0, -.5, 0))), (HIT + 4, (2.0, .3, 2.0), tuple(aim + A(0, -.8, 0))))
+show(K, 'fx_hit1', (HIT + 1, .3, e), (HIT + 5, .65, e), (HIT + 9, .8, e), (HIT + 11, .5, e))
+for i, c_ in enumerate('abc'):                                                 # the gust of the shot takes the cloak: it flies up behind him, lags, and falls back in folds
+    for f, r_ in ((REL - 4, 0), (REL, -4), (REL + 3, 16), (REL + 6, 24), (REL + 11, 15), (REL + 17, 4), (REL + 24, -4), (REL + 31, 1), (REL + 38, 0)):
+        for j in (0, 1, 2, 3):
+            if f'cape{c_}{j}' in m.bones: K.setdefault(min(f + 2 * j, 76), {})[f'cape{c_}{j}'] = dict(rot=(r_ * (.7, 1., 1.15, 1.2)[j], 0, r_ * .25 * (i - 1)))
+m.play('attack', 76, {13: SET, 25: FULL, REL - 1: AIMD, REL + 2: SNAP, REL + 8: LOOSE, 57: DOWN}, K, string(dk), step=1, hit=HIT)
 
 # ---- defend: the bow before him, a pane of embers between its horns
 K, GA, GB = {}, 13, 46

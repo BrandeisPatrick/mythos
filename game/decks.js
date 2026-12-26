@@ -6,7 +6,7 @@ const { NEEDS, LOOPS, RULES, STYLES, buildDeck, spellOf } = rules;
 export const SAY = {
   Dragon: 'Rider and dragon become one.', Kitchen: 'Gather, cook, serve.', Clockwork: 'At twelve the bell strikes.', Dino: 'First a won fight, then the meal.', Sports: 'Each turn, draft the one you need.', Myth: 'Two columns carry the rising sun.',
   Trooper: 'Hold out until the third landing.', Racer: 'Two in the slipstream become one.', Garden: 'Planted in spring, a giant by autumn.', Undead: 'Three pupils, and she walks in.', Pixel: 'Match three, and the boss appears.', Fish: 'The big one swallows the small.',
-  Bird: 'Two fly up, the condor comes down.', Norse: 'Two beasts wake the dragon ship.', Egypt: 'Break the seal, and it opens its wings.', Starship: 'One scout first, then the whole fleet.', Tech: 'The pieces want to be whole again.', Shadow: 'One shows itself, and all of them come.',
+  Bird: 'Two fly up, the condor comes down.', Norse: 'Two beasts wake the dragon ship.', Egypt: 'Break the seal, and it opens its wings.', Starship: 'One scout first, then the whole fleet.', Tech: 'The pieces want to be whole again.', Shadow: 'Follow the lantern, and the fox wakes.',
   Magician: 'The ink spills, and it wakes up.', Topology: 'Every loop makes it stronger.', Candy: 'Every guest brings a tier.', Hero: 'One hero, five forms.', Puppet: 'Let them fight each other.',
 };
 export const WALK = Object.keys(SAY); // from red over gold, green and blue to violet: the order of the wall and of the arrows

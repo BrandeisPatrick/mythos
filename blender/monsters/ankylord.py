@@ -149,27 +149,38 @@ for f, a in ((26, 0), (30, 1), (31, 1), (36, 0), (72, 0), (76, 1), (77, 1), (82,
     K.put(f, eye.shut(a))
 IDLE = mo.clip('idle', 96, K, live=idle, loop=True)
 
-# attack: he turns the other way than the stegosaur, loads the club far behind him, and lets it come round low
+# attack: he turns his back on the enemy, the hind legs stretch, the club goes up as high as a house and falls straight down on him. No sweep: that is the stegosaur's
 K, HIT = K0(), 38
-A0, A1, A2 = (0, 0, 0), (-60, -.05, -.35), (-124, -.12, -.80)
-for f, (yw, x, y), z, r_ in ((9, (16, 0, .08), .01, -2), (22, A1, -.05, 3), (33, A2, -.12, 6), (HIT, (-132, -.12, -.86), -.12, 4), (45, (-132, -.12, -.86), -.08, -2), (52, A2, -.03, 0), (64, A1, -.02, 0), (77, A0, 0, 0)):
-    K.body(f, x, y, z, 0, r_, yw)
-for a, b, l, p, q in ((10, 17, 'FR', A0, A1), (12, 20, 'L', A0, A1), (14, 22, 'FL', A0, A1), (17, 25, 'R', A0, A1), (22, 29, 'FR', A1, A2), (25, 32, 'L', A1, A2), (27, 34, 'FL', A1, A2), (29, 36, 'R', A1, A2),
-                      (50, 57, 'FL', A2, A1), (52, 59, 'R', A2, A1), (55, 62, 'FR', A2, A1), (57, 64, 'L', A2, A1), (63, 70, 'FL', A1, A0), (65, 72, 'R', A1, A0), (68, 75, 'FR', A1, A0), (70, 78, 'L', A1, A0)):
+A0, A1, A2 = (0, 0, 0), (-88, -.02, -.28), (-177, 0, -.62)
+for f, (yw, x, y), z, p_ in ((4, (6, 0, .03), -.03, 0), (10, A1, -.05, 0), (17, A2, -.10, -3), (24, (-178, 0, -.60), .06, 13), (28, (-178, 0, -.58), .12, 19), (32, (-178, 0, -.60), .13, 20), (35, (-178, 0, -.80), .02, 6), (HIT, (-178, 0, -1.05), -.10, -9),
+                             (41, (-178, 0, -1.04), -.12, -10), (44, (-178, 0, -1.0), -.10, -5), (48, (-178, 0, -.98), -.11, -3), (54, A2, -.04, 0), (64, A1, -.02, 0), (77, A0, 0, 0)):
+    K.body(f, x, y, z, p_, 0, yw)
+for a, b, l, p, q in ((3, 9, 'FR', A0, A1), (4, 10, 'L', A0, A1), (6, 12, 'FL', A0, A1), (7, 13, 'R', A0, A1), (10, 16, 'FR', A1, A2), (11, 17, 'L', A1, A2), (13, 19, 'FL', A1, A2), (14, 20, 'R', A1, A2),
+                      (51, 58, 'FL', A2, A1), (53, 60, 'R', A2, A1), (56, 63, 'FR', A2, A1), (58, 65, 'L', A2, A1), (64, 71, 'FL', A1, A0), (66, 73, 'R', A1, A0), (69, 76, 'FR', A1, A0), (71, 78, 'L', A1, A0)):
     K.wheel(a, b, l, p, q, .13)
-K.chain(9, tail, (-2, -1, 0, 0, 0, 0), (6, 6, 5, 3, 0, 0)); K.chain(27, tail, (-4, -3, -2, 0, 0, 0), (20, 20, 16, 8, 2, 0)); K.chain(33, tail, (2, 1, 0, 0, 0, 0), (12, 12, 10, 6, 0, 0)); K.chain(HIT, tail, (4, 3, 0, 0, 0, 0), (-22, -26, -24, -14, -4, 0)); K.chain(44, tail, (3, 2, 0, 0, 0, 0), (-28, -34, -30, -18, -4, 0)); K.chain(58, tail, 0, 0)
-K.at(9, neck=(-4, 0, 12), head=(-4, 0, 10)); K.at(22, neck=(4, 0, 20), head=(4, 0, 18)); K.at(HIT, neck=(6, 0, -22), head=(4, 0, -24), jaw=(12, 0, 0)); K.at(50, neck=(0, 0, -14), head=(0, 0, -12), jaw=(0, 0, 0)); K.at(72, neck=(0, 0, 0), head=(0, 0, 0))
-for f, a in ((24, 0), (34, .6), (44, .5), (54, 0)):
+FL_ = lambda f, l, z, p=0: K.turned(f, l, *A2, lift=z, pitch=p)                      # as the club comes down the fore legs leave the ground
+for l, d in (('FL', 0), ('FR', 1)):
+    FL_(33, l, 0); FL_(HIT + d, l, .20, 14); FL_(HIT + 3 + d, l, .30, 20); FL_(HIT + 7 + d, l, 0); FL_(49, l, 0)
+up = lambda q: tuple(q * x for x in (30, 32, 27, 13, 3, 0)); level = tuple(-z for z in (4, 8, 9, 6, 2, 0))
+for f, xs in ((7, (-3, -2, 0, 0, 0, 0)), (15, (-4, -3, 0, 2, 0, 0)), (20, up(.35)), (25, up(.92)), (28, up(1.05)), (31, up(1.10)), (33, up(1.0)), (35, up(.62)), (36, up(.40)), (37, up(.17)), (HIT, (-3, -4, -3, 0, 0, 0)), (HIT + 1, (-3, -4, -2, 0, 0, 0)), (HIT + 2, (0, 0, 1, 1, 0, 0)), (HIT + 5, (9, 12, 9, 4, 0, 0)), (HIT + 8, (-1, -1, 0, 0, 0, 0)), (HIT + 11, (2, 2, 1, 0, 0, 0)), (54, (0, 0, 0, 0, 0, 0))):
+    K.chain(f, tail, xs, level if 12 < f < 54 else 0)
+K.at(6, neck=(0, 0, -16), head=(2, 0, -16)); K.at(17, neck=(2, 0, -14), head=(4, 0, -18)); K.at(29, neck=(-10, 0, -10), head=(-8, 0, -16), jaw=(4, 0, 0)); K.at(HIT, neck=(4, 0, -4), head=(8, 0, -6), jaw=(14, 0, 0)); K.at(HIT + 3, neck=(16, 0, -4), head=(16, 0, -8), jaw=(6, 0, 0)); K.at(HIT + 8, neck=(-4, 0, -10), head=(-2, 0, -14), jaw=(0, 0, 0)); K.at(74, neck=(0, 0, 0), head=(0, 0, 0))
+for f, a in ((24, 0), (34, .5), (HIT, 1), (HIT + 3, .8), (52, 0)):
     K.put(f, eye.shut(a))
 W = mo.clip('attack', 82, K, hit=HIT)
 at_ = lambda f: W[f]['tail5'][0] @ (V(0, 3.0, .70) - m.bones['tail5'][0]) + W[f]['tail5'][1]
-P = np.array([at_(f) for f in range(HIT - 7, HIT + 4)])
-print('club at the blow', np.round(at_(HIT), 2), 'lowest', np.round(P[:, 2].min(), 2))
+print('club at the blow', np.round(at_(HIT), 2), 'highest', np.round(max(at_(f)[2] for f in range(20, 36)), 2), 'lowest', np.round(min(at_(f)[2] for f in range(HIT, 50)), 2), 'bounces', np.round(at_(HIT + 5)[2], 2))
+P = np.array([at_(f) for f in range(33, HIT + 1)])
 m.bone('fx_hit', tuple(P.mean(0)), tuple(P.mean(0) + V(0, 0, .3)), 'root')
-mo.fxb.append('fx_hit')
-m.add(ribbon(P[::2], .26, (0, 0, 1), SAND, CREAM, .55, (.1, 1), 5), 'fx_hit')
-mo.clip('attack', 82, K, hit=HIT, fx=[dict(bone='fx_dust0', start=19, peak=25, hold=26, end=35, loc=foot(W, 'toe.L', 22)), dict(bone='fx_dust1', start=33, peak=39, hold=40, end=50, loc=foot(W, 'toe.R', 36)), dict(bone='fx_dust2', start=31, peak=37, hold=38, end=48, loc=foot(W, 'toe.L', 34)),
-        dict(bone='fx_dust3', start=HIT - 1, peak=HIT + 5, hold=HIT + 6, end=HIT + 16, loc=(P[7][0], P[7][1], 0), scale=1.1), dict(bone='fx_hit', start=HIT - 1, peak=HIT + 2, hold=HIT + 3, end=HIT + 10)])
+m.add(ribbon(P, .30, (1, 0, 0), SAND, CREAM, .55, (.05, 1), 4), 'fx_hit')
+G = V(at_(HIT + 1)[0], at_(HIT + 1)[1], .035); m.bone('fx_crack', tuple(G), tuple(G + V(0, 0, .3)), 'root')
+for i in range(7):                                                                   # the floor cracks under it
+    a = 2 * math.pi * (i + .3 * (i % 2)) / 7; L = 1.05 if i % 2 else .72; d = V(math.cos(a), math.sin(a), 0); s = V(-d[1], d[0], 0); u = np.linspace(0, 1, 6)
+    Q = [G + d * L * q + s * .10 * (-1) ** k * (0 < k < 5) for k, q in enumerate(u)]; w = .060 * (1 - u) + .006
+    m.add(fxgeo(np.array([q + s * x * v for q, v in zip(Q, w) for x in (-1, 1)]), grid(np.array([q + s * x * v for q, v in zip(Q, w) for x in (-1, 1)]).reshape(6, 2, 3)), '#2a1a10', .85), 'fx_crack')
+torn(m, 'fx_torn', .95, 7, at=(0, 0, 0))
+mo.fxb += ['fx_hit', 'fx_crack', 'fx_torn']
+mo.clip('attack', 82, K, hit=HIT, fx=[dict(bone='fx_hit', start=HIT - 3, peak=HIT, hold=HIT + 1, end=HIT + 6), dict(bone='fx_crack', start=HIT, peak=HIT + 3, hold=62, end=74), dict(bone='fx_torn', start=HIT, peak=HIT + 5, hold=HIT + 6, end=HIT + 16, loc=(G[0], G[1], 0))])
 
 # defend: he lies down like a stone, and nothing soft is left to hit
 K = K0()

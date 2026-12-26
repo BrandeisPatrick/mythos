@@ -218,9 +218,16 @@ m.stance({})
 ST = ps()
 MO = h(1.0, -.24)
 FIRE = []
-for i in range(6):
+for i in range(4):
     n = fxb(m, f'fx_sun{i}', MO, FRONT, .4)
-    m.add(flame(1.35, .40, i * 1.7).rot(0, i * 60, 0).move(*MO), n); FIRE.append(n)
+    m.add(flame(1.0, .34, i * 1.7).rot(0, i * 60, 0).move(*(MO + A(0, .45, 0))), n); FIRE.append(n)
+LB = 4.0                                                                     # the stream: one closed body of golden light, thin at the lips, round at its end
+fxb(m, 'fx_breath', MO, UP, .4)
+q_ = np.linspace(0, 1, 19)
+for wd, c0, c1, al in ((1.0, '#ffb63c', '#f08a1e', .62), (.62, '#ffe08a', '#ffc24a', .92)):
+    w_ = wd * np.interp(q_, [0, .10, .45, .85, .95, 1], [.10, .15, .30, .44, .36, .02])
+    g = sweep(np.stack([.05 * sin(q_ * 8) * q_, -LB * q_, .04 * sin(q_ * 7 + 1) * q_], 1), UP, w_, w_ * .92, 0, 12)
+    g.col = np.concatenate([ramp([(0, c0), (1, c1)], g.t), (al * (1 - .55 * smoothstep(g.t, .78, 1.0)))[:, None]], 1); m.add(g.move(*MO).use('fx'), 'fx_breath')
 rings_fx(m, ['fx_w0', 'fx_w1'], 1.0); rings_fx(m, ['fx_g0', 'fx_g1'], 1.0, 'ring')
 fxb(m, 'fx_shield', (0, -2.1, 1.9), (0, -1, 0))
 m.add((wreath(1.75, 32, .19, .8) + disc_ring(1.62, 1.50, 56, GF[1], GF[2], .28, .05)).aim((0, -2.15, 1.9), (0, -1, .05)), 'fx_shield')
@@ -229,17 +236,31 @@ m.move('idle', 100, {0: ST, 25: ps(at=(0, 0, -.015), chest=1, neck=(1, 2, 1, -2)
                      75: ps(at=(0, 0, -.01), neck=(1, 1, 1, 0), yaw=-9, head=1, wing=3, fold=-2, jaw=-4), 100: ST}, loop=True, step=3)
 FT = {'f.L': {0: (0, 0, 0, 0), 10: (0, 0, 0, 0), 15: (0, -.10, .42, 16), 20: (.04, -.34, 0, 0), 56: (.04, -.34, 0, 0), 62: (0, -.15, .14, 0), 68: (0, 0, 0, 0), 80: (0, 0, 0, 0)}}
 FT['f.R'] = {k_ + (2 if 5 < k_ < 70 else 0): (-v[0], *v[1:]) for k_, v in FT['f.L'].items()}
-K = {0: ST, 14: ps(at=(0, .30, .02), hips=-10, chest=-8, neck=(-10, -10, -6, 8), head=4, jaw=-10, wing=16, fold=-14, tail=8), 21: ps(at=(0, -.16, -.20), hips=4, chest=4, neck=(16, 18, 10, -12), head=-10, jaw=20, wing=-6, fold=8, sweep=22, tail=-6),
-     44: ps(at=(0, -.18, -.22), hips=4, chest=5, neck=(17, 20, 10, -14), head=-10, jaw=24, wing=-8, fold=10, sweep=24, tail=-8), 58: ps(at=(0, 0, -.04), neck=(3, 3, 0, 0), jaw=-4, wing=6, fold=-4), 80: ST}
-AT = A(0, -6.4, 0)
-for i, n in enumerate(FIRE):
-    t0 = 19 + 3 * i
-    G0 = A(0, -.75, -1.05)                                                   # the head has come down: that is where the mouth is
-    to = lambda q: tuple(G0 + A(.12 * (i % 3 - 1) * q, -3.6 * q, -.55 * q))
-    show(K, n, (t0, .35, to(0)), (t0 + 3, .9, to(.30)), (t0 + 7, 1.4, to(.78)), (t0 + 10, 1.65, to(1.0)), (t0 + 14, (.5, .5, .5), to(1.04)))
-show(K, 'fx_w0', (28, .2, tuple(AT)), (36, 1.4, tuple(AT)), (50, 1.7, tuple(AT)), (57, .05, tuple(AT))); show(K, 'fx_g0', (29, .2, tuple(AT)), (39, 2.0, tuple(AT)), (45, .05, tuple(AT)))
-dust.go(K, 30, AT, 20, 1.1, 1.4)
-m.move('attack', 80, K, FT, hit=30)
+# it draws breath with its wings swept back and its tail up, and then one single stream comes, and the neck leads it across him
+BR = dict(at=(0, -.16, -.20), hips=4, wing=16, fold=-6, sweep=-26)
+K = {0: ST, 9: ps(at=(0, .20, .02), hips=-6, chest=-6, neck=(-8, -8, -4, 6), yaw=-4, head=2, jaw=-6, wing=12, fold=-8, sweep=-8, tail=8), 17: ps(at=(0, .30, .03), hips=-10, chest=-9, neck=(-12, -12, -8, 10), yaw=-12, head=6, jaw=-8, wing=22, fold=-14, sweep=-20, tail=14), 22: ps(chest=2, neck=(12, 14, 8, -10), yaw=-16, head=-8, jaw=22, tail=16, **BR),
+     26: ps(chest=4, neck=(17, 19, 10, -13), yaw=-12, head=-10, jaw=27, tail=17, **BR), 30: ps(chest=4, neck=(16, 18, 10, -12), yaw=-6, head=-10, jaw=25, tail=16, **BR), 37: ps(chest=5, neck=(17, 20, 10, -14), yaw=9, head=-10, jaw=27, tail=13, **BR), 43: ps(chest=4, neck=(16, 18, 10, -12), yaw=15, head=-10, jaw=25, tail=15, **BR), 49: ps(chest=3, neck=(13, 15, 8, -10), yaw=6, head=-8, jaw=16, tail=14, **{**BR, 'at': (0, -.12, -.16)}),
+     56: ps(at=(0, 0, -.06), chest=-2, neck=(2, 2, -2, 2), yaw=-2, head=0, jaw=-8, wing=10, fold=-6, sweep=-8, tail=10), 66: ps(at=(0, .03, .0), neck=(-2, -2, 0, 1), jaw=-3, wing=-3, fold=2, tail=3), 80: ST}
+cv = lambda pts: (lambda f: float(pchip(sorted(pts), [pts[k_] for k_ in sorted(pts)], float(f))))
+long_, thick = cv({21: .05, 23: .35, 26: .72, 30: 1.0, 80: 1.0}), cv({21: .15, 26: .85, 30: 1.0, 34: .94, 38: 1.05, 42: .97, 46: .92, 51: .40, 54: .02, 80: .02})
+side_ = cv({21: -7, 30: 0, 37: 6, 43: 9, 54: 3, 80: 0})                      # degrees: the stream turns less than the head, so that it stays on him
+_live = {}
+
+
+def stream(a, f):
+    """The breath hangs at the mouth, whatever the neck does. Five lumps of light run along inside it, so that one sees it flow."""
+    on = 21 <= f <= 53
+    p = a.at('head', MO); y = side_(f); q = Quaternion((0, 0, 1), math.radians(y)) @ Quaternion((1, 0, 0), math.radians(8))
+    tk, L_ = thick(f), long_(f)
+    a._set('fx_breath', q, Vector(p) - Vector(MO), (tk, L_, tk) if on else HIDDEN)
+    for i, n in enumerate(FIRE):
+        k = ((f - 21) / 13 + i / len(FIRE)) % 1; d = q @ Vector((0, -LB * k * L_, 0)); vis = on and k * 13 <= f - 21 + 1
+        s_ = (.40 + .75 * k) * tk * min(1, k * 7, (1 - k) * 6)
+        a._set(n, q @ Quaternion((0, 1, 0), math.radians(40 * f + 70 * i)), Vector(p) + d - Vector(MO), max(s_, .02) if vis and s_ > .03 else HIDDEN)
+
+
+dust.go(K, 31, A(0, -6.5, .5), 20, 1.0, 1.0)
+m.move('attack', 80, K, FT, step=1, more=stream, hit=30)
 G = ps(at=(0, .20, -.34), hips=2, chest=6, neck=(-6, -14, -8, 26), head=22, jaw=-10, wing=-30, fold=34, sweep=62, tail=-8, open_=0)
 K = {0: ST, 13: G, 26: ps(at=(0, .26, -.36), hips=2, chest=6, neck=(-6, -14, -8, 28), head=24, jaw=-10, wing=-31, fold=36, sweep=65, tail=-10, open_=0), 42: G, 56: ps(wing=8, fold=-6), 70: ST}
 show(K, 'fx_shield', (13, .2), (20, 1), (41, 1.03), (48, .05)); show(K, 'fx_w1', (13, .4), (22, 1.9), (41, 1.95), (48, .05))

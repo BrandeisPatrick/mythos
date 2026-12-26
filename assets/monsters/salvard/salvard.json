@@ -13,8 +13,8 @@
   "range": "ranged",
   "model": "salvard.glb",
   "art": "salvard_art.png",
-  "tris": 26232,
-  "bones": 28,
+  "tris": 22576,
+  "bones": 27,
   "size": [
     4.86,
     4.6,

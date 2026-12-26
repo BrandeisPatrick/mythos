@@ -4,7 +4,7 @@ import sys
 sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), p) for p in ('..', '../decks')]
 from undead import *
 
-m = Token('taperling', 'Taperling, Night Light of the Reading Room', deck='Undead', role='token', attribute='DARK', type='Zombie', level=1, atk=300, defense=600, accent=TEAL,
+m = Token('taperling', 'Taperling, Night Light of the Reading Room', deck='Undead', role='small', attribute='DARK', type='Zombie', level=1, atk=300, defense=600, accent=TEAL,
           range='melee', reach=3.0, lore='It was asked to keep the light on for five minutes. That was in 1794. It has not complained, but it has begun to sigh.')
 R = .34
 C = A(0, -.01, .60)
@@ -90,16 +90,17 @@ L = 90
 m.move('idle', L, merge(glim(L, 1, 4), {0: {}, 26: {'body': dict(loc=(0, 0, -.012)), 'skull': (2, 0, 0)}, 40: {'skull': (0, 0, 0)}, 46: {'skull': (0, 13, 0)}, 66: {'skull': (0, 13, 0)}, 71: {'skull': (0, 0, 0)}, 90: {}},
                         feet({0: (0, 0), 48: (0, 0), 51: (0, .03, 0), 54: (0, 0), 57: (0, .03, 0), 60: (0, 0), 90: (0, 0)})), loop=True, step=2)
 H = 27
-K = merge(glim(62, 1, 3), {
-    8: {'body': dict(loc=(0, .06, -.07)), 'skull': (-16, 0, 0), 'jaw': (0, 0, 0)}, 12: {'body': dict(loc=(0, .07, -.09)), 'skull': (-20, 0, 0), 'root': dict(loc=(0, 0, 0))},
-    20: {'root': dict(loc=(0, -1.55, .95), rot=(-10, 0, 0)), 'body': dict(loc=(0, 0, .02)), 'skull': (-26, 0, 0), 'jaw': (26, 0, 0)},
-    25: {'jaw': (30, 0, 0)}, H: {'root': dict(loc=(0, -2.55, .22), rot=(24, 0, 0)), 'skull': (30, 0, 0), 'jaw': (0, 0, 0), 'body': dict(loc=(0, 0, 0))},
-    30: {'root': dict(loc=(0, -2.62, 0), rot=(12, 0, 0)), 'body': dict(loc=(0, 0, -.08)), 'skull': (22, 0, 0)}, 38: {'root': dict(loc=(0, -2.62, 0), rot=(0, 0, 0)), 'body': dict(loc=(0, 0, 0)), 'skull': (4, 0, 0)},
-    44: {'root': dict(loc=(0, -1.95, .28))}, 49: {'root': dict(loc=(0, -1.3, 0)), 'body': dict(loc=(0, 0, -.05))}, 54: {'root': dict(loc=(0, -.6, .26))}, 59: {'root': dict(loc=(0, 0, 0)), 'body': dict(loc=(0, 0, -.045)), 'skull': (5, 0, 0)}, 62: {}},
-    feet({0: (0, 0), 12: (0, 0), 16: (-.05, -.05, 40), 24: (.05, .05, -20), 29: (0, 0, 0), 39: (0, 0), 44: (.02, .02, 25), 49: (0, 0), 54: (.02, .02, 25), 59: (0, 0), 62: (0, 0)}))
-ring_(m, K, H, (0, -3.05, 0), .85, 14)
-crumbs(m, K, H, (0, -3.0, .06), .5, .42)
-m.move('attack', 62, K, hit=H)
+# It ducks, leaps and tips over in the air: head first, the burning candle in front like a lance. The flame flares up on the enemy, it pokes twice more, turns back onto its feet and hops home.
+FL = lambda w, h: {'flame': dict(scale=(w, h, w), rot=(0, 0, 0))}
+dive = lambda y, z, r: {'root': dict(loc=(0, y, z), rot=(r, 0, 0))}
+K = merge({0: FL(1, 1), 8: FL(.9, .8), 12: FL(.8, .65), 17: FL(1.3, 1.5), 22: FL(1.5, 1.9), 25: FL(1.5, 1.7), H: FL(1.5, 1.4), 29: FL(3.4, 3.1), 32: FL(1.9, 1.7), 34: FL(3.0, 2.7), 37: FL(1.8, 1.7), 39: FL(3.2, 3.0), 43: FL(1.6, 1.8), 48: FL(1, 1.2), 55: FL(1.05, .9), 62: FL(1, 1)}, {
+    0: dive(0, 0, 0), 8: {'body': dict(loc=(0, .06, -.07)), 'skull': (6, 0, 0)}, 12: {**dive(0, 0, 0), 'body': dict(loc=(0, .08, -.10)), 'skull': (12, 0, 0)},
+    15: {**dive(-.30, .42, 4), 'body': dict(loc=(0, 0, .03)), 'skull': (0, 0, 0)}, 18: dive(-.72, .92, 38), 21: dive(-1.08, 1.12, 78), 24: dive(-1.38, 1.08, 98), H: {**dive(-1.95, .92, 104), 'skull': (8, 0, 0)},
+    29: dive(-2.40, .86, 106), 32: {**dive(-1.95, .96, 96), 'skull': (-4, 0, 0)}, 34: {**dive(-2.50, .80, 108), 'skull': (8, 0, 0)}, 37: {**dive(-2.05, .90, 94), 'skull': (-4, 0, 0)}, 39: {**dive(-2.60, .74, 110), 'skull': (10, 0, 0)},
+    42: dive(-2.25, .84, 84), 45: {**dive(-1.90, .62, 34), 'skull': (0, 0, 0)}, 48: {**dive(-1.62, 0, 0), 'body': dict(loc=(0, 0, 0))}, 50: {**dive(-1.62, 0, 0), 'body': dict(loc=(0, 0, -.07))}, 55: {**dive(-.75, .32, -4), 'body': dict(loc=(0, 0, .02))},
+    59: {**dive(0, 0, 0), 'body': dict(loc=(0, 0, -.05)), 'skull': (5, 0, 0)}, 62: {'body': dict(loc=(0, 0, 0)), 'skull': (0, 0, 0)}},
+    feet({0: (0, 0), 12: (0, 0), 15: (-.05, -.05, 40), 21: (.03, -.03, 20), 24: (-.03, .03, 30), 29: (.05, -.03, 10), 34: (-.03, .05, 10), 39: (.05, -.03, 10), 45: (0, 0, 20), 48: (0, 0, 0), 50: (0, 0), 55: (.02, .02, 25), 59: (0, 0), 62: (0, 0)}))
+m.move('attack', 62, K, step=1, hit=H)
 G0, G1 = 12, 42
 K = merge(glim(56, 1, 3), {G0: {'body': dict(loc=(0, .02, -.135)), 'skull': (12, 0, 0), 'jaw': (-3, 0, 0)}, 25: {'body': dict(loc=(0, .02, -.135)), 'skull': (12, 0, 0)}, 28: {'root': dict(loc=(0, .07, 0)), 'skull': (6, 7, 0), 'jaw': (12, 0, 0)},
                            30: {'jaw': (0, 0, 0)}, 32: {'jaw': (9, 0, 0), 'skull': (9, -6, 0)}, 34: {'jaw': (0, 0, 0)}, 37: {'skull': (12, 3, 0)}, G1: {'body': dict(loc=(0, .02, -.135)), 'skull': (12, 0, 0), 'root': dict(loc=(0, .05, 0))}, 50: {'root': dict(loc=(0, 0, 0)), 'body': dict(loc=(0, 0, .015)), 'skull': (-3, 0, 0)}, 56: {}},

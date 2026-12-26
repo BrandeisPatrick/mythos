@@ -32,7 +32,7 @@ A 3D duel of cards like the early ones, in a clean anime look: few smooth round 
 ## The table
 - Seen from above at an angle, nicely lit, always **lying wide**; upright phones work but never come first.
 - **The picture is the table.** Controls cover as little as possible and come when they are needed.
-- **Counters never stand in the interface. They are part of the thing that counts:** the landings light up on the landing ground that the spell has called, the hours on the clock, levels as glowing cubes, tiers as small cakes and swallowed sharks as circling fins at the feet of the monster, gears as its flames and as arrows of light on its track, parts as what hangs on it. How many cards a deck or a graveyard holds stands on that pile, and only when asked. No thing on the table, no counter.
+- **Counters never stand in the interface. They are part of the thing that counts:** the hours on the clock beside the deck, tiers as small cakes, cubes, lamps, pupils and swallowed sharks as circling fins at the feet of the ace, parts as what hangs on it, levels as dots of light at the left edge of the zone, and only in the decks that add them up. How many cards a deck or a graveyard holds stands on that pile, and only when asked. No thing on the table, no counter.
 - Every deck has its own battleground. Smooth, detailed surfaces, much texture and shadow, few different colours. Not empty and pale.
 - The grid is quiet: open places show a soft white circle only while a card is being placed. No badges or arrows on targets.
 - Graveyards are real objects. Spells that stay stand on the table as an object, spells that strike call one up.
@@ -52,6 +52,8 @@ A 3D duel of cards like the early ones, in a clean anime look: few smooth round 
 ## Play
 - Rules like the very first duels. The logic is very simple and intuitive: the story of a deck is its rule, in one sentence.
 - **Every deck revolves around bringing out its ace, by one of four ideas** we know from the great duel games: two become one through a card (fusion), a rite with a card and offerings (ritual), equals that lie under the great one as its fuel (like xyz), a leader and others that add up exactly (like synchro). One sign and colour for each idea, so that one sees at once what kind of deck it is; but every deck has its own design, word and card for it, from its story: the kitchen says *Cook*, not fusion.
+- **There is a tutorial, and it is played, not read:** a short real duel that cannot be lost, one new thing at a time, shown by light and shape; it can be left at any moment. Every deck lets you try out how its ace is called.
+- **Fusion is always a card, as in the great duel game;** every fusion deck gives it its own name from its story: Cook, Tie, Bond, Quick Change. Nobody fuses without it, and one lies in the first hand. The card and those it calls share one sign (two that become one) and one violet edge; what can be made lies side by side as real cards, below each the small pictures of what it takes: bright is there, dark is missing.
 - Every deck plays differently; all are balanced; nobody loses without having seen why.
 
 ## How we work

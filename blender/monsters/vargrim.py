@@ -321,32 +321,47 @@ else:
     m.move('idle', IDLE, merge({0: STILL, 24: ps(at=(0, 0, .012), chest=(-1.5, 0, 0), neck=(-2, 0, 4), head=(1, 0, 5), jaw=2, ear=4, tail=(2, 0, 5)), 48: ps(at=(0, -.01, -.012), chest=(1, 0, 0), neck=(3, 0, 6), head=(-2, 0, 8), jaw=5, tail=(-3, 0, -4)),
                                 72: ps(at=(0, 0, .010), chest=(-1.5, 0, 0), neck=(-1, 0, -5), head=(1, 0, -6), jaw=1, ear=-6, tail=(1, 0, -5)), IDLE: STILL}, lids((0, 1), (60, 1), (63, .1), (67, 1), (IDLE, 1))), loop=True, step=3)
 
-    ATT, HIT, LAND = 78, 36, -2.02
+    ATT, HIT = 78, 36                                                    # two flat strides of a gallop, one long level leap with open jaws, then he hangs on, drags down and tears loose
+    GO = track({0: (0,), 9: (.16,), 12: (.04,), 26: (-.62,), 34: (-1.78,), HIT: (-1.95,), 40: (-2.0,), 46: (-1.86,), 54: (-1.80,), 64: (-.95,), 75: (0,), ATT: (0,)})
+    Z = track({0: (0,), 9: (-.32,), 12: (-.16,), 14: (-.10,), 17: (-.24,), 20: (-.12,), 22: (-.10,), 25: (-.26,), 28: (-.06,), 31: (.20,), 34: (.24,), HIT: (.14,), 39: (-.12,), 45: (-.27,), 50: (-.10,), 54: (-.05,), 64: (-.02,), ATT: (0,)})
+    FRONT_ = {'f': {0: (0, 0, 0), 9: (-.16, 0, 0), 10: (-.10, .06, 10), 12: (-.42, .30, 26), 14: (-.62, .04, -8), 17: (.26, 0, 8), 19: (.24, .30, 58), 22: (-.60, .06, -8), 25: (.30, 0, 10), 27: (.16, .34, 60), 30: (-.50, .62, 20), 33: (-.74, .74, -6), HIT: (-.66, .70, -14), 40: (-.52, .44, -8), 43: (-.44, .16, 0), 46: (-.42, 0, 0), 48: (-.48, 0, 0)},
+              'h': {0: (0, 0, 0), 9: (-.16, 0, 0), 12: (.06, 0, 18), 14: (.52, .12, 56), 16: (.10, .26, 40), 18: (-.48, .03, 0), 22: (.30, 0, 24), 24: (.56, .22, 62), 26: (-.10, .24, 30), 28: (-.52, .02, 0), 30: (-.02, 0, 22), 32: (.52, .16, 56), 34: (.72, .40, 74), HIT: (.62, .34, 66), 38: (.24, .05, 20), 40: (.10, 0, 0)}}
     ST = {}
     for l in m.legs:
         i = 1 if l[-1] == 'L' else 0
-        if l[0] == 'f':
-            t = {0: (0, 0, 0, 0), 5: (0, 0, 0, 0), 10: (0, -.06, 0, 0), 15: (0, -.10, .10, 25), 20: (0, -.95, .66, 52), 25: (0, -1.95, .58, 18), 30 + i: (0, LAND - .16, 0, -4), 33 + i: (0, LAND - .16, 0, 0), 52: (0, LAND - .16, 0, 0)}
-            t.update(walk(LAND - .16, 53, 75, i))
-        else:
-            t = {0: (0, 0, 0, 0), 12: (0, 0, 0, 0), 17: (0, .02, .02, 34), 21: (0, -.32, .52, 80), 26: (0, -1.20, .66, 66), 32 - i: (0, LAND + .02, .05, 10), 35 - i: (0, LAND + .02, 0, 0), 52: (0, LAND + .02, 0, 0)}
-            t.update(walk(LAND + .02, 53, 75, 1 - i))
-        t[ATT] = (0, 0, 0, 0)
-        ST[l] = track(t)
-    CR = ps(body=(6, 0, 0), at=(0, .18, -.30), chest=(3, 0, 0), loin=(-6, 0, 0), neck=(20, 0, 0), head=(-26, 0, 0), jaw=6, ear=26, tail=(12, 0, 0))
-    BITE = ps(body=(7, 0, 0), at=(0, LAND - .06, -.20), chest=(3, 0, 0), loin=(-4, 0, 0), neck=(24, 0, 0), head=(-14, 0, 0), jaw=1, ear=30, tail=(-12, 0, 0))
-    K = merge({0: STILL, 8: CR, 12: CR, 17: ps(body=(-24, 0, 0), at=(0, -.34, .20), chest=(-4, 0, 0), loin=(6, 0, 0), neck=(12, 0, 0), head=(6, 0, 0), jaw=14, ear=20, tail=(-14, 0, 0)),
-               23: ps(body=(-8, 0, 0), at=(0, -1.18, .60), chest=(-3, 0, 0), loin=(5, 0, 0), neck=(6, 0, 0), head=(-6, 0, 0), jaw=34, ear=26, tail=(-22, 0, 0)),
-               29: ps(body=(9, 0, 0), at=(0, -1.76, .22), chest=(2, 0, 0), neck=(-6, 0, 0), head=(-12, 0, 0), jaw=40, ear=26, tail=(-20, 0, 0)),
-               33: ps(body=(8, 0, 0), at=(0, LAND + .02, -.18), chest=(3, 0, 0), loin=(-5, 0, 0), neck=(12, 0, 0), head=(-18, 0, 0), jaw=38, ear=30, tail=(-4, 0, 0)),
-               HIT: BITE, 41: ps(body=(7, 0, 0), at=(0, LAND - .05, -.19), chest=(2, 0, 6), neck=(20, 0, 10), head=(-14, 8, 10), jaw=2, ear=30, tail=(-10, 0, 8)),
-               47: ps(body=(7, 0, 0), at=(0, LAND - .04, -.17), chest=(2, 0, -6), neck=(18, 0, -10), head=(-14, -8, -10), jaw=2, ear=28, tail=(-8, 0, -8)),
-               54: ps(at=(0, LAND * .98, -.05), neck=(6, 0, 0), head=(-4, 0, 0), jaw=2, ear=6), 64: ps(at=(0, LAND * .50, -.02), neck=(3, 0, -5), head=(0, 0, -5), tail=(0, 0, 8)), 75: ps(at=(0, 0, -.01)), ATT: STILL}, lids((0, 1), (12, .6), (22, 1.3), (HIT, .5), (50, 1), (ATT, 1)))
+        rel = track({**FRONT_[l[0]], ATT: tuple(FRONT_[l[0]].values())[-1]})
+        till = 48 if l[0] == 'f' else 40                                 # from here on the paw is set down and stays where it is
+        y0 = float(GO(till)[0] + rel(till)[0])
+        home = track({**walk(y0, 54, 75, i if l[0] == 'f' else 1 - i), 0: (0, y0, 0, 0), 53: (0, y0, 0, 0), ATT: (0, 0, 0, 0)})
+
+        def step(f, rel=rel, till=till, home=home, i=i):
+            if f >= till:
+                return home(f)
+            g = f - (1.2 * i if 10 < f < 30 else 0)                      # the left paw a little after the right one
+            y, z, p = rel(g)
+            return A(0, GO(f)[0] + y, max(z, 0), p)
+        ST[l] = step
+    P_ = {0: STILL, 9: ps(body=(6, 0, 0), chest=(3, 0, 0), loin=(-8, 0, 0), neck=(20, 0, 0), head=(-24, 0, 0), jaw=10, ear=26, tail=(12, 0, 0)),
+          13: ps(body=(-7, 0, 0), chest=(-5, 0, 0), loin=(9, 0, 0), neck=(17, 0, 0), head=(-8, 0, 0), jaw=8, ear=28, tail=(-10, 0, 0)), 17: ps(body=(7, 0, 0), chest=(6, 0, 0), loin=(-15, 0, 0), neck=(22, 0, 0), head=(-20, 0, 0), jaw=12, ear=30, tail=(6, 0, 0)),
+          22: ps(body=(-6, 0, 0), chest=(-5, 0, 0), loin=(10, 0, 0), neck=(16, 0, 0), head=(-8, 0, 0), jaw=10, ear=30, tail=(-14, 0, 0)), 26: ps(body=(6, 0, 0), chest=(6, 0, 0), loin=(-16, 0, 0), neck=(24, 0, 0), head=(-24, 0, 0), jaw=16, ear=30, tail=(4, 0, 0)),
+          30: ps(body=(-9, 0, 0), chest=(-6, 0, 0), loin=(9, 0, 0), neck=(19, 0, 0), head=(-14, 0, 0), jaw=34, ear=34, tail=(-20, 0, 0)), 34: ps(body=(-1, 0, 0), chest=(-4, 0, 0), loin=(8, 0, 0), neck=(20, 0, 0), head=(-22, 0, 0), jaw=46, ear=36, tail=(-26, 0, 0)),
+          HIT: ps(body=(3, 0, 0), chest=(0, 0, 0), loin=(4, 0, 0), neck=(26, 0, 0), head=(-20, 0, 0), jaw=4, ear=36, tail=(-20, 0, 0)), 39: ps(body=(8, 0, 3), chest=(4, 0, 4), loin=(-2, 0, 0), neck=(30, 4, 10), head=(-14, 6, 8), jaw=2, ear=34, tail=(-4, 0, -6)),
+          45: ps(body=(10, 3, 8), chest=(6, 3, 9), loin=(-6, 0, -4), neck=(30, 8, 20), head=(2, 14, 16), jaw=2, ear=32, tail=(6, 0, -14)), 47: ps(body=(9, 1, 5), chest=(4, 1, 5), loin=(-5, 0, -2), neck=(24, 2, 10), head=(-6, 4, 6), jaw=4, ear=32, tail=(4, 0, -6)),
+          51: ps(body=(-4, -2, -5), chest=(-5, -2, -8), loin=(2, 0, 3), neck=(-2, -4, -16), head=(-14, -8, -14), jaw=22, ear=24, tail=(-8, 0, 12)), 56: ps(neck=(4, 0, -4), head=(-4, 0, -6), jaw=8, ear=10, tail=(-4, 0, 4)), 65: ps(neck=(6, 0, 4), head=(-2, 0, 5), jaw=3, tail=(0, 0, 8)), 75: ps(), ATT: STILL}
+    for f in P_:
+        P_[f]['body']['loc'] = (0, float(GO(f)[0]), float(Z(f)[0]))
+    for f in range(1, ATT):                                              # the way and the height of the body on every frame
+        P_.setdefault(f, {}).setdefault('body', None)
+    turn_ = track({f: P_[f]['body']['rot'] for f in P_ if P_[f]['body']})
+    for f in P_:
+        P_[f]['body'] = dict(rot=tuple(turn_(f)), loc=(0, float(GO(f)[0]), float(Z(f)[0])))
+    K = merge(P_, lids((0, 1), (9, .6), (20, .8), (32, 1.3), (HIT, .5), (47, .5), (52, 1.1), (ATT, 1)))
     MF = m.track(ATT, K, ST)
-    frost(m, K, HIT - 5, lambda f: MF(f, 'head', X.mouth))
-    blow(m, K, HIT)
-    whirl(m, K, 4, 24, .8)
-    m.move('attack', ATT, K, ST, hit=HIT)
+    puff_ = lambda f, e: tuple(np.asarray(MF(f, 'head', X.mouth)) - X.mouth + A(0, -e, 0))
+    show(m, K, 'fx_breath0', (1, .25, puff_(1, 0), (14, 0, 0)), (5, (.9, .75, .9), puff_(5, 0), (14, 0, 0)), (9, (1.15, 1., 1.15), puff_(9, .1), (14, 0, 0)), (12, (.9, .7, .9), puff_(9, .5), (14, 0, 0)), (14, .1, puff_(9, .8), (14, 0, 0)))
+    show(m, K, 'fx_breath1', *[(f, k, tuple(np.asarray(MF(f, 'head', X.mouth)) - X.mouth), (-14, 0, -34)) for f, k in ((48, .2), (51, .55), (54, .6), (57, .3), (59, .05))])
+    spray(m, K, 48, MF(47, 'head', (0, -1.95, 1.50)), (-.9, -.5, .7), .5, 1.3)
+    m.move('attack', ATT, K, ST, hit=HIT, step=1)
 
     DEF, GA, GB = 68, 15, 48
     DG = {'f.L': {0: (0, 0, 0, 0), 2: (0, -.10, .16, 20), 6: (0, .06, 0, 6), 12: (0, .06, 0, 0), 54: (0, .06, 0, 0), 58: (0, .02, .07, 12), 62: (0, 0, 0, 0), DEF: (0, 0, 0, 0)},

@@ -1,6 +1,7 @@
 // Counts what a duel asks of a phone: draw calls, triangles, passes, dots, memory, programs, and what is loaded before the first tap and the first monster.
 // It counts the calls to WebGL itself, so any two versions of the game can be compared. It says nothing about speed: there is no graphics card here.
 //   node tools/cost.mjs [w=844 h=390 dpr=3] [tier=weak|middle|strong] [n=0,4,10, nothing: only load] [load=1] [cpu=4] [shot=name] [root=<another checkout>] [ground=arena]
+//                       [decks=Garden,Topology] [heavy=1] [fight=1]   heavy: the monsters with the most triangles of both decks, great forms and tokens as well; fight: also the dearest picture of every attack of the first side
 // tier: opens the page with ?tier=..., nothing: whatever the game chooses. load: over a throttled line (1.6 Mbit/s, 150 ms), with the processor slowed down cpu times.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -8,7 +9,7 @@ import http from 'node:http';
 import zlib from 'node:zlib';
 import { browser, types } from './sheet.mjs';
 
-const o = { w: 844, h: 390, dpr: 3, n: '0,4,10', cpu: 1, ground: 'arena', ...Object.fromEntries(process.argv.slice(2).map((x) => x.split('='))) }, own = path.resolve(import.meta.dirname, '..'), root = path.resolve(o.root ?? own);
+const o = { w: 844, h: 390, dpr: 3, n: '0,4,10', cpu: 1, ground: 'arena', decks: 'Dragon,Fish', ...Object.fromEntries(process.argv.slice(2).map((x) => x.split('='))) }, own = path.resolve(import.meta.dirname, '..'), root = path.resolve(o.root ?? own);
 // Like GitHub Pages: text goes over the line compressed.
 const s = await new Promise((ok) => { const h = http.createServer((q, a) => { const f = path.join(root, decodeURIComponent(new URL(q.url, 'http://x').pathname)); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { a.writeHead(404); return a.end(); } const type = types[path.extname(f)] ?? 'application/octet-stream', text = /text|json|gltf/.test(type), b = fs.readFileSync(f); a.writeHead(200, { 'content-type': type, 'cache-control': 'max-age=600', ...(text ? { 'content-encoding': 'gzip' } : {}) }); a.end(text ? zlib.gzipSync(b) : b); }).listen(0, '127.0.0.1', () => ok({ url: `http://127.0.0.1:${h.address().port}`, close: () => { h.closeAllConnections(); h.close(); } })); });
 const b = await browser(), errs = [], mb = (x) => +(x / 1e6).toFixed(1);
@@ -51,14 +52,18 @@ try {
   if (o.n === '') throw null;
   const p = await open(false); await p.waitForFunction(() => window.game, null, { timeout: 60000 }); if (o.show) { await p.waitForFunction(() => document.getElementById('load').hidden, null, { timeout: 60000 }); }
   for (const n of o.n.split(',').map(Number)) {
-    const r = await p.evaluate(async ([n, g]) => {
-      const w = game.world; w.stop(); if (!window.begun) { window.begun = true; game.pace = 0.01; game.begin('Dragon', 'Fish', 3); w.stop(); document.getElementById('tilt').hidden = document.getElementById('meet').hidden = true; window.C = Object.fromEntries((await (await fetch('assets/monsters/index.json')).json()).map((c) => [c.slug, c])); }
-      await w.setGround(g); const of = (d) => Object.values(C).filter((c) => c.deck === d && c.web && !c.extra).sort((a, b) => a.level - b.level), A = of('Dragon'), B = of('Fish'), pick = (l, k) => [l[0], l.at(-1), l[1], l[2], l[3]].slice(0, k), f = [A, B].map((l, p) => { const x = pick(l, p ? n >> 1 : n - (n >> 1)); return [2, 1, 3, 0, 4].reduce((a, z, i) => { a[z] = x[i] ? { id: `${n} ${p} ${i}`, slug: x[i].slug, pos: i === 2 ? 'def' : 'atk', hidden: false } : null; return a; }, Array(5).fill(null)); });
-      w.sync({ side: f.map((x, p) => ({ field: x, back: Array(5).fill(null), deck: game.d.side[p].deck, extra: game.d.side[p].extra, grave: [] })), cards: C, decks: ['Dragon', 'Fish'] });
+    const r = await p.evaluate(async ([n, g, decks, heavy, fight]) => {
+      const w = game.world; w.stop(); if (!window.begun) { window.begun = true; game.pace = 0.01; game.begin(...decks, 3); w.stop(); document.getElementById('tilt').hidden = document.getElementById('meet').hidden = true; window.C = Object.fromEntries((await (await fetch('assets/monsters/index.json')).json()).map((c) => [c.slug, c])); }
+      await w.setGround(g); const of = (d) => Object.values(C).filter((c) => c.deck === d && c.web && (heavy || !c.extra)).sort((a, b) => (heavy ? b.tris - a.tris : a.level - b.level)), [A, B] = decks.map(of), pick = (l, k) => (heavy ? l : [l[0], l.at(-1), l[1], l[2], l[3]]).slice(0, k), f = [A, B].map((l, p) => { const x = pick(l, p ? n >> 1 : n - (n >> 1)); return [2, 1, 3, 0, 4].reduce((a, z, i) => { a[z] = x[i] ? { id: `${n} ${p} ${i}`, slug: x[i].slug, pos: i === 2 ? 'def' : 'atk', hidden: false } : null; return a; }, Array(5).fill(null)); });
+      w.sync({ side: f.map((x, p) => ({ field: x, back: Array(5).fill(null), deck: game.d.side[p].deck, extra: game.d.side[p].extra, grave: [] })), cards: C, decks });
       await Promise.all(w.field.flat().filter(Boolean).map((x) => x.body)); await w.go(3.5, 0.05); w.draw(); const K = 2; spied.zero(); let t = 0; for (let i = 0; i < K; i++) { w.step(1 / 30); const a = performance.now(); w.shadows?.(); w.draw(); t += performance.now() - a; }
-      const x = spied.frame; for (const k in x) x[k] = Math.round(x[k] / K); return { ...x, ...spied.kept, tier: w.tier ?? '-', list: spied.list };
-    }, [n, o.ground]);
+      const x = spied.frame; for (const k in x) x[k] = Math.round(x[k] / K); const kept = spied.kept, top = { draws: 0, tris: 0, passes: 0 }, who = {}; if (fight) for (const z of [0, 1, 2, 3, 4]) if (w.field[0][z] && w.field[1][2]) {
+        let over = false; w.fight([0, z], [1, 2], { fall: [], close: true, harm: 1200 }).then(() => { over = true; }, () => { over = true; }); for (let i = 0; i < 400 && !over; i++) { w.step(1 / 30); if (i % 3 === 0) { spied.zero(); w.shadows?.(); w.draw(); const y = spied.frame; for (const k in top) if (y[k] > top[k]) { top[k] = Math.round(y[k]); who[k] = w.field[0][z].info.slug; } } await new Promise((ok) => setTimeout(ok, 0)); }
+      }
+      return { ...x, ...kept, top, who, tier: w.tier ?? '-', list: spied.list };
+    }, [n, o.ground, o.decks.split(','), !!+o.heavy, !!+o.fight]);
     console.log(`${String(n).padStart(2)} monsters [${r.tier}]: ${r.draws} draws (${r.shadowDraws} shadow), ${(r.tris / 1000).toFixed(0)}k triangles (${(r.shadowTris / 1000).toFixed(0)}k shadow), ${r.passes} passes, ${mb(r.dots)} M dots | textures ${mb(r.textures)} MB in ${r.pictures}, buffers ${mb(r.buffers)} MB, shapes ${mb(r.shapes)} MB | ${r.programs} programs, ${(r.source / 1000).toFixed(0)}k letters`);
+    if (+o.fight) console.log(`   in a fight at most ${r.top.draws} draws (${r.who.draws}), ${(r.top.tris / 1000).toFixed(0)}k triangles (${r.who.tris}), ${r.top.passes} passes`);
     if (o.list) console.log('   ', r.list);
     if (o.shot) { const f = path.join(own, 'build/look', `${o.shot}_${n}.png`); fs.mkdirSync(path.dirname(f), { recursive: true }); await p.screenshot({ path: f }); }
   }

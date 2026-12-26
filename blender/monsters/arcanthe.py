@@ -6,7 +6,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from magician import *
 
-m = Book('arcanthe', 'Arcanthe, Grimoire of Both Moons', attribute='DARK', type='Spellcaster', level=8, atk=2700, defense=2700, range='ranged', reach=6.4, role='fusion', accent='#ffd98a',
+m = Book('arcanthe', 'Arcanthe, Grimoire of Both Moons', attribute='DARK', type='Spellcaster', level=8, atk=2700, defense=2700, range='ranged', reach=6.4, role='ace', accent='#ffd98a',
          lore='When the library burned, the books saved each other: each one climbed into the next, until a single volume was left with all the others inside. It has been read twice, once by each moon, and it no longer waits for a third reader to open it.')
 m.budget = 70000
 V0_, V1_, V2_, V3_ = '#150c2e', '#2a1758', '#4a2a94', '#7448c0'             # a deeper violet than the small ones wear
@@ -197,12 +197,9 @@ m.add(chain_w(m, g, rb, g.t * 4).brush(ribbon))
 HIT = 40
 C_ = A(0, -1.4, 2.5)
 LV = [fx_leaf(m, f'fx_leaf{i}', C_, .38, 1.4) for i in range(7)]
-END = A(0, -6.2, 1.5)
-fx_star(m, 'fx_star', END, A(0, .8, .5), 1.8, .9)
-fx_star(m, 'fx_star2', END + A(0, .2, .1), A(0, .8, .5), 1.05, .8)
-fx_ring(m, 'fx_ring', END * [1, 1, 0] + UP * .05, UP, 1.8, .28, (A2, D2), .75)
-fx_mist(m, 'fx_burst', END, 1.3, 9, 4, (D0, D2, D3), .8, .5)
-fx_star(m, 'fx_sky', A(0, -1.25, 2.55), A(0, -1, .25), 1.15, .85)
+END = A(0, -6.1, 1.4)
+fx_moonball(m, 'fx_moon0', (0, 0, 0), .46, '#c98f3c', '#fff2c4'); fx_moonball(m, 'fx_moon1', (0, 0, 0), .46, '#1c0f3c', '#8a5ce6')
+fx_solid(m, 'fx_rim', (0, 0, 0), ring(.60, .055, 40, 6).rot(-32, 0, 0), '#ffce5e', '#fff4c8')
 fx_ring(m, 'fx_sky0', A(0, -1.2, 2.55), A(0, -1, .25), 1.55, .12, (A2, D2), .75)
 fx_star(m, 'fx_ward', A(0, -1.55, 1.85), A(0, -1, .15), 1.6, .75)
 fx_ring(m, 'fx_pool', (0, 0, .05), UP, 1.95, .24, (A2, D2), .7)
@@ -243,17 +240,26 @@ def rel(**k):
 
 SOFT = [dict(bones=c, w=.30, gain=.45, amp=2.4, phase=i * .55, most=9) for i, c in enumerate(LB)] + [dict(bones=rb, w=.34, gain=.8, amp=5, phase=.4, most=40)]
 m.move('idle', 96, {0: rel(), 24: rel(bank=4, z=.07, open_=OPEN + 7, fan=-3, wild=5), 48: rel(z=.14, open_=OPEN - 8, tilt=TILT - 3, fan=11, wild=-3), 72: rel(bank=-4, z=.07, open_=OPEN + 1, fan=3, wild=-6), 96: rel()}, None, SOFT, loop=True, step=3)
-K = {0: rel(), 14: rel(open_=66, tilt=20, y=.25, z=.12, fan=-8), 25: rel(open_=70, tilt=12, y=.34, z=.22, fan=-8), 30: rel(open_=4, tilt=58, y=-.18, z=.30, fan=26, wild=-6), 38: rel(open_=10, tilt=62, y=-.34, z=.26, fan=22, wild=-16),
-     52: rel(open_=14, tilt=56, y=-.26, z=.20, fan=16, wild=-10), 64: rel(open_=OPEN + 4, tilt=TILT + 4, z=.06), 78: rel()}
-show(K, 'fx_sky0', (31, .3, (0, .3, -.1)), (35, 1.0), (37, 1.05), (41, 0))
-show(K, 'fx_sky', (31, .2, (0, .3, -.1), (0, 0, 0)), (34, 1.0, (0, 0, 0), (0, 30, 0)), (36, 1.0, (0, -.4, 0), (0, 50, 0)), (40, .5, (0, -3.2, -.6), (0, 90, 0)), (42, 0, (0, -4.2, -.9), (0, 110, 0)))
-for i, n in enumerate(LV):
-    b = 2 * pi * i / 7; o = A(1.25 * cos(b), .1, .95 * sin(b)); st = 32 + i % 4
-    show(K, n, (st, .3, (0, .6, -.4), (0, 0, 0)), (st + 2, 1.1, tuple(o + A(0, -.6, 0)), (0, 40 * i, 0)), (HIT + i % 4 - 1, 1.2, tuple(o * .4 + A(0, -4.4, -.8)), (14, 40 * i + 200, 0)), (HIT + 1 + i % 4, 0, tuple(A(0, -4.7, -.9)), (14, 40 * i + 240, 0)))
-show(K, 'fx_star', (HIT, .2, (0, 0, 0), (0, 0, 0)), (HIT + 7, 1.0, (0, 0, 0), (0, 22, 0)), (HIT + 15, 1.08, (0, 0, 0), (0, 45, 0)), (HIT + 20, 0, (0, 0, 0), (0, 60, 0)))
-show(K, 'fx_star2', (HIT + 3, .2, (0, 0, 0), (0, 0, 0)), (HIT + 9, 1.0, (0, 0, 0), (0, -30, 0)), (HIT + 14, 1.1, (0, 0, 0), (0, -50, 0)), (HIT + 18, 0, (0, 0, 0), (0, -65, 0)))
-show(K, 'fx_burst', (HIT, .3), (HIT + 7, 1.0), (HIT + 16, 1.1), (HIT + 21, 0)); show(K, 'fx_ring', (HIT + 1, .2), (HIT + 9, 1.05), (HIT + 14, 1.2), (HIT + 17, 0))
-m.move('attack', 78, K, None, SOFT, hit=HIT)
+# it stands up open, its two moons rise from the chasm and go round it, one flies left, one right; where they meet, the book is shut
+K = {0: rel(), 7: rel(open_=20, tilt=26, z=-.12, y=.06, fan=6), 14: rel(open_=50, tilt=60, z=.22, y=.10, fan=-2, wild=5), 21: rel(open_=44, tilt=66, z=.38, y=.12, fan=2, wild=-4), 27: rel(open_=36, tilt=62, z=.44, y=.20, fan=6, wild=4), 32: rel(open_=24, tilt=54, z=.46, y=.34, fan=12, wild=8), 36: rel(open_=22, tilt=70, z=.40, y=.05, fan=10, wild=-12),
+     38: rel(open_=56, tilt=78, z=.36, y=-.20, fan=-2, wild=-10), HIT: rel(open_=88, tilt=82, z=.32, y=-.42, fan=-8), 43: rel(open_=86, tilt=80, z=.30, y=-.30, fan=-8), 50: rel(open_=42, tilt=62, z=.28, y=.02, fan=4, wild=4), 58: rel(open_=34, tilt=56, z=.26, y=.06, fan=6, wild=-4), 62: rel(open_=50, tilt=46, z=.12, y=.08, fan=-2, wild=4), 70: rel(open_=OPEN - 4, tilt=TILT, z=-.04), 78: rel()}
+CH = A(0, -.55, 2.05)                                                        # in the chasm
+for q, n in ((-1, 'fx_moon0'), (1, 'fx_moon1')):
+    def at(f, q=q):
+        if f <= 32:                                                          # out of the pages, once round behind the book
+            k = smoothstep(f, 14, 20); a = radians_(270) * (max(0, f - 15) / 17) ** 1.15
+            return CH + (A(q * 2.15 * sin(a), -2.05 * cos(a) + .55, .30 + .55 * sin(a / 2) ** 2) - A(0, 0, 0)) * k
+        if f <= HIT:
+            k = (f - 32) / (HIT - 32); s0 = at(32)
+            return A(s0[0] * cos(k * pi / 2) ** .75, s0[1] + (END[1] - s0[1]) * k ** 1.1, s0[2] + (END[2] - s0[2]) * k + .25 * sin(pi * k))
+        if f <= HIT + 4:
+            return END
+        k = float(smoothstep(f, HIT + 4, 60))                                # and home between the covers
+        return END + (CH - END) * k + A(q * .62 * sin(pi * k) ** .7, 0, -.35 * sin(pi * k))
+    size = lambda f, q=q: min(1, .12 + (f - 14) * .16) if f < HIT else ((1.25, 1.5, 1.5, 1.4, 1.25)[f - HIT] * (1.05 if q > 0 else .92) if f < HIT + 5 else 1.0 if f < 54 else max(.05, (61 - f) / 7))
+    way(K, n, 14, 60, at, size, lambda f, q=q: (-14 * (f - 14), 0, 0))
+way(K, 'fx_rim', HIT, HIT + 9, lambda f: END, lambda f: (1.1, 1.55, 1.75, 1.80, 1.75, 1.6, 1.35, 1.0, .6, .2)[f - HIT])
+m.move('attack', 78, K, None, SOFT, step=1, hit=HIT)
 SH = lambda r=0: rel(open_=87, tilt=0, yaw=82, y=.10 + r * .012, z=-.36, bank=0)             # shut: a wall of board and gilt, turned to the enemy
 K = {0: rel(), 6: rel(open_=OPEN - 8, z=.08), 15: SH(), 28: SH(), 32: SH(8), 40: SH(), 49: SH(), 60: rel(open_=48, tilt=22, yaw=30, z=-.08), 72: rel()}
 show(K, 'fx_ward', (12, .3, (0, .3, 0)), (18, 1.0), (28, .97), (32, 1.08), (40, 1.0), (49, 1.0), (56, 0)); show(K, 'fx_pool', (9, .3), (17, 1.0), (49, 1.04), (58, 0))

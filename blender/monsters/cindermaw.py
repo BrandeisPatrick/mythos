@@ -82,9 +82,6 @@ SOFT = [dict(bones=TAIL, w=.32, gain=.8, amp=2.2, axis=(0, 0, 1), most=28)]
 wings = lambda a, f=0, h=0, s=0: merge({0: both('warm', 0, a, s)}, {0: both('wfore', 0, f, 0)}, {0: both('whand', 0, h, 0)}, {0: {k: v for i in (1, 2, 3) for k, v in both(f'wf{i}b', 0, a * .2, 0).items()}})[0]
 neck = lambda x, z=0, hd=0: {**{b: (x * k, 0, z / 4) for b, k in zip(NECK, (.6, 1, 1, 1))}, 'head': (hd, 0, z / 4)}
 FC = ('#fff0b0', '#ff9a2a', '#c8301c')
-JET = [f'fx_j{i}' for i in range(14)]
-for n in JET:
-    fx_drop(m, n, FC, 1.05, .24)
 CR = [f'fx_k{i}' for i in range(13)]
 for i, n in enumerate(CR):
     fx_flame(m, n, FC, 1.45, .30, seed=i)
@@ -94,16 +91,42 @@ mv('idle', 90, merge({0: {}, 45: {'hips': dict(loc=(0, 0, -.05)), 'chest': (-2, 
 
 
 up_ = lambda K, n, p, f0, f1, s, z=0: stand_up(K, n, p, f0, f1, s)
+# attack: it rears with its claws high, slams them down, and the floor tears open as far as the enemy, where the rock breaks out under him
 ATT, HIT = 78, 38
-K = merge({0: {}, 14: {'hips': dict(loc=(0, .24, -.14), rot=(-6, 0, 0)), 'chest': (-7, 0, 0), **neck(-8, 0, 6), **wings(-6, -4, -4, 8), 'jaw': (-7, 0, 0)}, 26: {'hips': dict(loc=(0, .32, -.10), rot=(-9, 0, 0)), 'chest': (-9, 0, 0), **neck(-10, 0, 10), **wings(-9, -5, -6, 12), 'jaw': (6, 0, 0)},
-           32: {'hips': dict(loc=(0, -.42, -.24), rot=(7, 0, 0)), 'chest': (6, 0, 0), **neck(4, 0, -22), **wings(26, 8, 8, -14), 'jaw': (30, 0, 0)}, 52: {'hips': dict(loc=(0, -.38, -.22), rot=(6, 0, 0)), 'chest': (5, 0, 0), **neck(3.5, 0, -20), **wings(20, 6, 6, -10), 'jaw': (27, 0, 0)}, 63: {'jaw': (0, 0, 0), **neck(-2)}, ATT: {}})
-T0 = A(0, -6.5, .55)
-fly(K, JET, 31, at_pose(m, K[32], 'head', fr(0, .98, -.08)), T0, 8, 1.35, .15, 1.25, .36)
-for i, n in enumerate(CR[:9]):
-    a = 2 * pi * i / 8; p = T0 * [1, 1, 0] + (A(cos(a), .8 * sin(a), 0) * 1.05 if i < 8 else 0)
-    up_(K, n, p, HIT - 1 + i % 3, HIT + 17 + i % 3, (.95 if i < 8 else 1.7), math.degrees(a))
-show(K, 'fx_ring', (HIT, .5, off(T0 * [1, 1, 0] + UP * .03)), (HIT + 12, 2.7, off(T0 * [1, 1, 0] + UP * .03)), (HIT + 17, 2.9, off(T0 * [1, 1, 0] - UP * .05)))
-mv('attack', ATT, K, hit=HIT)
+OB = ('#241420', '#3a2230', '#5a3844')
+VE = [f'fx_v{i}' for i in range(5)]                                                         # pieces that lie half over one another: the game moves them apart when the enemy stands farther away, and the crack stays closed
+ZIG = np.array([(.10, -1.75, .03), (-.20, -2.30, .03), (.16, -2.90, .03), (-.14, -3.50, .03), (.20, -4.10, .03), (-.18, -4.70, .03), (.14, -5.30, .03), (0, -6.10, .03)])
+for i, n in enumerate(VE):
+    fx_vein(m, n, ZIG[i:i + 4 if i == 4 else i + 3] + A(0, 0, .004 * i), ('#ffc24a', '#ff7a1e', '#a81c0e'), .20)
+SL = [f'fx_b{i}' for i in range(7)]
+for i, n in enumerate(SL):
+    fx_slab(m, n, FC, OB, 1.25, .95, .26, i)
+BIG = [f'fx_t{i}' for i in range(5)]
+for i, n in enumerate(BIG):
+    fx_slab(m, n, FC, OB, 2.45 - .25 * (i % 3), .98, .34, 10 + i)
+FA, FB = front_
+rear = lambda k=0.: {'hips': dict(loc=(0, .62 + .06 * k, .16), rot=(-30 - 2 * k, 0, 0)), 'chest': (-13 - 2 * k, 0, 0), **neck(5, 0, 20 + 3 * k), **wings(-13 - 2 * k, -4, -4, 20), 'jaw': (4 + 6 * k, 0, 0), **{b: (8, 0, 0) for b in TAIL[:2]}}
+SLAM = {'hips': dict(loc=(0, -.40, -.32), rot=(9, 0, 0)), 'chest': (10, 0, 0), **neck(6, 0, -14), **wings(4, 6, 6, 16), 'jaw': (0, 0, 0)}
+ROAR = {'hips': dict(loc=(0, -.62, -.26), rot=(6, 0, 0)), 'chest': (6, 0, 0), **neck(9, 0, -38), **wings(-4, -2, -2, 12), 'jaw': (38, 0, 0)}
+BACK = {'hips': dict(loc=(0, -.16, -.04), rot=(-3, 0, 0)), 'chest': (-3, 0, 0), **neck(-1, 0, -8), **wings(-7, -3, -3, 6), 'jaw': (22, 0, 0)}
+K = merge({0: {}, 7: {'hips': dict(loc=(0, .06, -.24), rot=(3, 0, 0)), 'chest': (5, 0, 0), **neck(4, 0, 6), **wings(6, 3, 3), 'jaw': (-7, 0, 0)}, 19: rear(), 26: rear(1), 32: SLAM, HIT: ROAR, 43: ROAR, 52: BACK, 64: {'hips': dict(loc=(0, .02, -.08)), 'jaw': (0, 0, 0), **neck(1)}, ATT: {}})
+paw = lambda x, d: {6 + d: (0, 0, 0), 19 + d: (x, -.42, 2.05, -38), 26: (x, -.56, 2.30, -46), 29: (x, -.86, 1.30, -26), 32: (x * .5, -.62, 0, 0), 56 + d: (x * .5, -.62, 0, 0), 60 + d: (0, -.30, .22, 10), 65 + d: (0, 0, 0)}
+W0 = lambda s: (s, s, s)
+for i, n in enumerate(VE):                                                                    # the crack runs: each piece is drawn open where the last one ends
+    f = 32 + i; show(K, n, (f, (.5, .04, 1)), (f + 2, 1), (52 + i, 1), (63 + i, (.12, 1, 1)))
+SIDE = [(-.62, -2.15, .52, 20), (.60, -2.75, .62, -16), (-.60, -3.35, .66, 14), (.66, -3.95, .74, -22), (-.66, -4.45, .82, 18), (.64, -5.0, .86, -12), (-.62, -5.45, .92, 26)]
+for i, (n, (x, y, s, z)) in enumerate(zip(SL, SIDE)):                                         # plates of the floor tilt up on either side of it
+    f = 32 + i; q = 1 if x > 0 else -1; T = lambda t, d=0.: (off((x, y, -.06 - d)), (-10, q * t, z + 90 * q))
+    show(K, n, (f, W0(.55 * s), *T(4, .8 * s)), (f + 3, W0(s), *T(34)), (f + 5, W0(s), *T(27)), (54 + i, W0(s), *T(29, .10 * s)), (66 + i // 2, W0(s), *T(36, 1.45 * s)))
+T0 = A(0, -6.3, 0)
+for i, n in enumerate(BIG):                                                                   # and under the enemy it breaks out: five great ones that lean away from the middle
+    a = math.radians((90, 18, 162, -54, -126)[i]); d = A(cos(a), sin(a), 0); f = HIT - 2 + (i > 0) + i // 3; r = .66 if i else .52
+    yaw = math.degrees(a) + 90; rot = lambda t: (0, 0, yaw) if t == 0 else tuple(math.degrees(e) for e in (Quaternion(Vector(np.cross(UP, d)), math.radians(t)) @ Quaternion((0, 0, 1), math.radians(yaw))).to_euler('XYZ'))
+    p = lambda h, o=0.: off(T0 + d * (r + o) + UP * h)
+    show(K, n, (f, .8, p(-2.6), rot(2)), (f + 2, 1.0, p(-.5), rot(7)), (f + 4, 1.0, p(.12, .06), rot(11)), (f + 7, 1.0, p(-.04, .07), rot(12)), (55 + i, 1.0, p(-.22, .08), rot(13)), (67 + i, .96, p(-2.7, .08), rot(14)))
+for i, n in enumerate(CR[:4]):                                                                # the fire that pushes them up stands between them
+    a = 2 * pi * i / 3; stand_up(K, n, T0 + (A(cos(a), sin(a), 0) * .38 if i < 3 else 0), HIT - 1 + i % 2, HIT + 11 + i, 1.15 if i < 3 else 1.75)
+mv('attack', ATT, K, {FA: paw(.22, 0), FB: paw(-.22, 1), hind[0]: {}, hind[1]: {}}, hit=HIT, step=1)
 
 DEF = 68
 g_ = {'hips': dict(loc=(0, .14, -.40), rot=(4, 0, 0)), 'chest': (5, 0, 0), **neck(3, 0, 6), **wings(52, 14, 16, -36), 'jaw': (-7, 0, 0)}

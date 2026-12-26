@@ -1,5 +1,6 @@
 """Illustrations for spells, traps and deck powers: our own monsters in the middle of a deed, on their own battlegrounds, lit like a film.
   /opt/blender-venv/bin/python blender/art.py <name> [...] [spp=96 w=700 out=folder draft=1]   -> assets/spells/<name>.webp
+  ... alone=1   -> build/alone/<name>.png: only the figures, same camera, same light, clear background (alone=2: with the fire and light that belong to them, see front())
 A picture is a function decorated with @art in here or in blender/art_*.py. Rules: one deed, one hero, one main colour with one warm or cold
 opposite; the light comes from the deed itself; something in front (blurred), the hero in the middle, a place behind it; the lower quarter
 stays quiet, the card's name and keyword cover it. Units as in the game: a small monster is about 2 high, a boss 3 to 4. x right, y away, z up.
@@ -22,7 +23,7 @@ from battle import nodes, rgb, setup  # noqa: E402
 
 ROOT = os.path.join(HERE, '..')
 ARTS, TAU, rnd = {}, 2 * math.pi, np.random.RandomState(7)
-OPT = {'spp': 96, 'w': 700, 'out': '', 'draft': 0}
+OPT = {'spp': 96, 'w': 700, 'out': '', 'draft': 0, 'alone': 0}
 GRADE = {}
 
 
@@ -529,14 +530,27 @@ def flame(at, h, w, color, tip=None, power=7, tongues=9, seed=1):
         tube(path, rad, shine(tip if tip and k % 3 == 0 else color, power * g.uniform(.6, 1.2), g.uniform(.35, .7)), 10)
 
 
+def front(o, k=1):
+    """Says that a thing belongs to the figures and not to the place (a pan, a light on a body): it stays when they are rendered alone. k 2: only their fire and light."""
+    o['front'] = k; return o
+
+
+def alone(k):
+    """Hides the place from the camera, but not from the light: monsters and what is marked with front() up to k remain."""
+    for o in bpy.data.objects:
+        if o.type == 'MESH': o.visible_camera = o.visible_camera and (bool(o.find_armature()) or 0 < o.get('front', 0) <= k)
+    bpy.context.scene.render.film_transparent = True
+
+
 # ------------------------------------------------------------------ development
-def develop(path, w):
+def develop(path, w, clear=False):
     """Linear light to a finished picture: a lens glow in three sizes, a filmic curve, colour, a darker rim."""
     from PIL import Image
     im = bpy.data.images.load(path)
     W, H = im.size
     a = np.empty(W * H * 4, np.float32); im.pixels.foreach_get(a)
-    a = np.maximum(a.reshape(H, W, 4)[::-1, :, :3], 0)
+    seen = np.clip(a.reshape(H, W, 4)[::-1, :, 3:], 0, 1); a = np.maximum(a.reshape(H, W, 4)[::-1, :, :3], 0)
+    if clear: a = np.where(seen > .004, a / np.maximum(seen, .004), 0)
     bpy.data.images.remove(im)
 
     def blur(x, s):
@@ -573,6 +587,7 @@ def develop(path, w):
         a = a + (k * .02 * blur(np.random.RandomState(1).normal(0, 1, (H, W)), .7) * (1 - np.abs(2 * L[..., 0] - 1)))[..., None]
     y, x = np.mgrid[-1:1:H * 1j, -1:1:W * 1j]
     a *= (1 - GRADE['vignette'] * np.clip((x * x + y * y) / 2, 0, 1) ** 1.3)[..., None]
+    if clear: a = np.dstack([a, seen])
     return Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8))
 
 
@@ -588,17 +603,20 @@ def make(name):
     sc.view_settings.view_transform, sc.view_settings.exposure = 'Standard', 0
     r = sc.render
     r.image_settings.file_format, r.image_settings.color_depth = 'OPEN_EXR', '16'
+    k = int(OPT['alone'])
+    if k: r.image_settings.color_mode = 'RGBA'; alone(k)
     w = 350 if d else int(OPT['w'])
     r.resolution_x, r.resolution_y = w, round(w * 8 / 7)
     tmp = f'/tmp/art_{name}_{os.getpid()}.exr'
     r.filepath = tmp
     bpy.ops.render.render(write_still=True)
-    im = develop(tmp, w)
+    im = develop(tmp, w, bool(k))
     if GRADE.get('flip'):  # a picture may be turned round left to right (only where no sign or letter gives it away)
         im = im.transpose(Image.FLIP_LEFT_RIGHT)
     os.remove(tmp)
-    out = OPT['out'] or os.path.join(ROOT, 'assets', 'spells')
+    out = OPT['out'] or os.path.join(ROOT, *(('build', 'alone') if k else ('assets', 'spells')))
     os.makedirs(out, exist_ok=True)
+    if k: im.save(os.path.join(out, name + '.png')); return print(f'{name} alone {im.size} -> {out}', flush=True)
     im.save(os.path.join(out, name + '.webp'), quality=84, method=6)
     print(f'{name} {im.size} -> {out}', flush=True)
 

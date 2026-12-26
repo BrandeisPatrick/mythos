@@ -105,34 +105,69 @@ for i, (y, R) in enumerate(((-4.4, .62), (-5.4, .92), (-6.4, 1.22))):
     m.add(hoop(R, .24 * R, .30 * R, '#4fa8ee', waves=9, amp=.02 * R, seg=84, alpha=.75).rot(90, 0, 0).move(0, y, 1.6), n)
 m.bone('fx_pull', (0, -3.6, 1.7), (0, -3.6, 2.0), 'root')
 m.add(hoop(1.0, .18, .2, '#7fc4f4', waves=7, amp=.04, seg=56, alpha=.6).rot(90, 0, 0).move(0, -3.6, 1.7), 'fx_pull')
-m.bone('fx_stream', (0, -3.1, 1.75), (0, -3.1, 2.1), 'root')
-for r_, al in ((.34, .42), (.20, .75)):
-    g = tube([(0, -3.05, 1.80), (0, -4.0, 1.72), (0, -5.2, 1.60), (0, -6.4, 1.50)], [r_ * .7, r_, r_ * 1.35, r_ * 1.9], 24, 6, cap='none', sharp=180)
-    u = (-g.v[:, 1] - 3.05) / 3.35
-    g.col[:, :3] = mix('#4fa8ee', '#e4f6ff', (al > .5) * .6 + .3 * u)
-    g.col[:, 3] = al * smoothstep(u, 0, .12) * (1 - smoothstep(u, .70, 1.0))
-    m.add(g.use('fx'), 'fx_stream')
+
+
+def star_(r, seed=0):
+    """One star of its back: six points in space, so that it is a star from every side; white in the middle, blue at the tips."""
+    P = [A(1, 0, 0), A(-1, 0, 0), A(0, 1, 0), A(0, -1, 0), A(0, 0, 1), A(0, 0, -1)]
+    V, C, F = [], [], []
+    for a in (1, -1):
+        for b in (1, -1):
+            for c in (1, -1):
+                k = len(V)
+                x, y, z = P[0] * a, P[2] * b, P[4] * c
+                V += [q * r for q in (x, y, z, (x + y) * .15, (y + z) * .15, (z + x) * .15, (x + y + z) * .12)]        # between two tips it draws in: without that it is a cube
+                C += [(*rgb('#8fd0ff'), 1.)] * 3 + [(*rgb('#ffffff'), 1.)] * 4
+                F += [(k + p, k + q, k + 6) for p, q in ((0, 3), (3, 1), (1, 4), (4, 2), (2, 5), (5, 0))]
+    return Geo(np.array(V), F, np.array(C), mat='fx', sharp=180)
+
+
+MOUTH, AIM = A(0, -3.05, 1.95), A(0, -6.15, 1.45)
+SWARM = 14
+for i in range(SWARM):
+    n = f'fx_star{i}'
+    m.bone(n, tuple(MOUTH), tuple(MOUTH + A(0, 0, .3)), 'root')
+    m.add(star_(.62 - .20 * ((i * 5) % 4) / 3).rot(15 * i, 0, 27 * i).move(*MOUTH), n)
 m.bone('fx_splash', (0, -6.3, 1.4), (0, -6.3, 1.8), 'root')
 m.add(drops(20, 1.3, (.03, .075), 8, shape=lambda r: (lambda a, q: A(math.cos(a) * q, r.uniform(-.7, .5), math.sin(a) * q))(r.uniform(0, 6.28), r.uniform(.5, 1.3))).move(0, -6.3, 1.5), 'fx_splash')
 
 m.stance({})
 Z = (0, 0, 0)
 m.swim('idle', 114, cycles=1, loop=True, bob=.05)
-H = 42
+H = 42          # it draws the water in, its throat swells, it raises its head, and out of the open mouth comes its own sky: a swarm of stars
 ring = lambda a, b, d: dict(scale=[(0, 0), (a, 0), (b, 1), (b + 7, 1.25), (b + 12, 0), (84, 0)], loc=[(0, (0, d, .15)), (a, (0, d, .15)), (b, Z), (b + 12, (0, -.5, 0)), (84, (0, -.5, 0))], rot=[(0, Z), (84, (0, 60, 0))])
+
+
+def star_way(i):
+    """One after another out of the mouth, each on its own turn round the line of fire, and at the end they burst apart."""
+    go_, there = 32 + i * .85, H + i * .85
+    ph = i * 2.4
+    side = lambda k, w: A(math.cos(ph + 3.6 * k), 0, math.sin(ph + 3.6 * k)) * w
+    L_, S_, R_ = [(0, Z)], [(0, 0), (go_ - .5, 0)], [(0, Z), (84, (0, 700 if i % 2 else -700, 240))]
+    for f in range(math.ceil(go_), math.ceil(there)):
+        k = (f - go_) / (there - go_)
+        L_.append((f, tuple((AIM - MOUTH) * k + side(k, .14 + .62 * math.sin(math.pi * min(1, k * .9))) + A(0, 0, .16 * math.sin(math.pi * k))))); S_.append((f, .5 + 1.5 * min(1, 2.4 * k)))
+    e = AIM - MOUTH + side(1, .38)
+    out_ = A(math.cos(ph) * 1.4, -.55, .35 + 1.1 * math.sin(ph))
+    L_ += [(there, tuple(e)), (there + 4, tuple(e + out_ * .6)), (there + 10, tuple(e + out_ - A(0, 0, .25))), (84, tuple(e + out_ - A(0, 0, .25)))]
+    S_ += [(there, 2.1), (there + 4, 1.6), (there + 10, 0), (84, 0)]
+    return dict(loc=L_, scale=S_, rot=R_)
+
+
 m.swim('attack', 84, {
-    'body': dict(loc=[(0, Z), (18, (0, .75, .12)), (30, (0, .85, .16)), (38, (0, -.25, .0)), (52, (0, -.10, .0)), (68, (0, .1, .03)), (84, Z)], rot=[(0, Z), (18, (-9, 0, 0)), (30, (-11, 0, 0)), (38, (7, 0, 0)), (52, (5, 0, 0)), (68, (-1, 0, 0)), (84, Z)]),
-    'neck': dict(rot=[(0, Z), (30, (-5, 0, 0)), (38, (3, 0, 0)), (54, (2, 0, 0)), (84, Z)]),
-    'head': dict(rot=[(0, Z), (18, (-9, 0, 0)), (30, (-11, 0, 0)), (38, (3, 0, 0)), (54, (2, 0, 0)), (84, Z)]),
-    'jaw': dict(rot=[(0, Z), (14, (25, 0, 0)), (29, (30, 0, 0)), (34, (-2, 0, 0)), (39, (15, 0, 0)), (53, (13, 0, 0)), (62, (-6, 0, 0)), (84, Z)]),
-    'chest': dict(scale=[(0, 1), (14, 1), (30, (1.10, 1.0, 1.10)), (39, (.98, 1.0, .98)), (56, 1), (84, 1)]),
-    **{b: dict(rot=[(0, Z), (18, (4, 0, 0)), (30, (5, 0, 0)), (39, (-6, 0, 0)), (56, (-1, 0, 0)), (84, Z)]) for b in m.tail},
-    'pec1.L': dict(rot=[(0, Z), (18, (0, -10, 0)), (30, (0, -16, 0)), (39, (0, 16, 16)), (58, (0, 4, 0)), (84, Z)]), 'pec1.R': dict(rot=[(0, Z), (18, (0, 10, 0)), (30, (0, 16, 0)), (39, (0, -16, -16)), (58, (0, -4, 0)), (84, Z)]),
-    'fx_pull': dict(scale=[(0, 0), (9, 0), (14, 1.2), (28, .55), (31, 0), (84, 0)], loc=[(0, (0, -1.2, 0)), (9, (0, -1.2, 0)), (30, (0, .75, .05)), (84, (0, .75, .05))], rot=[(0, Z), (84, (0, -120, 0))]),
-    'fx_stream': dict(scale=[(0, 0), (35, 0), (37, (.6, .3, .6)), (H, 1), (52, (1.05, 1.02, 1.05)), (57, (.2, 1.02, .2)), (58, 0), (84, 0)]),
-    'fx_ring1': ring(35, 39, 1.2), 'fx_ring2': ring(37, 42, 2.2), 'fx_ring3': ring(39, 45, 3.0),
-    'fx_splash': dict(scale=[(0, 0), (H - 1, 0), (H + 6, 1), (H + 14, 1.3), (H + 19, 0), (84, 0)], loc=[(0, Z), (H, Z), (H + 19, (0, 0, -.5)), (84, (0, 0, -.5))]),
-}, cycles=2, gain=[(0, 1), (18, .5), (H, .3), (60, 1), (84, 1)], extra=(H,), hit=H)
+    'body': dict(loc=[(0, Z), (18, (0, .75, .12)), (28, (0, .90, .18)), (33, (0, .10, .16)), (38, (0, -.75, .10)), (H, (0, -.85, .08)), (50, (0, -.34, .06)), (58, (0, .06, .04)), (68, (0, .12, .03)), (84, Z)],
+                 rot=[(0, Z), (18, (-8, 0, 0)), (28, (-15, 0, 0)), (34, (-9, 0, 0)), (39, (-3, 0, 0)), (50, (0, 0, 0)), (60, (-4, 0, 0)), (84, Z)]),
+    'neck': dict(rot=[(0, Z), (28, (-7, 0, 0)), (36, (-5, 0, 0)), (48, (-4, 0, 0)), (62, (2, 0, 0)), (84, Z)]),
+    'head': dict(rot=[(0, Z), (18, (-9, 0, 0)), (28, (-14, 0, 0)), (36, (-9, 0, 0)), (48, (-7, 0, 0)), (62, (3, 0, 0)), (84, Z)]),
+    'jaw': dict(rot=[(0, Z), (14, (22, 0, 0)), (24, (26, 0, 0)), (28, (2, 0, 0)), (32, (30, 0, 0)), (36, (42, 0, 0)), (50, (36, 0, 0)), (60, (-6, 0, 0)), (84, Z)]),
+    'chest': dict(scale=[(0, 1), (14, 1), (28, (1.12, 1.0, 1.12)), (32, (1.13, 1.0, 1.13)), (40, (.97, 1.0, .97)), (56, 1), (84, 1)]),
+    **{b: dict(rot=[(0, Z), (18, (4, 0, 0)), (28, (6, 0, 0)), (38, (-7, 0, 0)), (46, (-3, 0, 5)), (54, (0, 0, -5)), (64, (0, 0, 3)), (84, Z)]) for b in m.tail},
+    'pec1.L': dict(rot=[(0, Z), (18, (0, -10, 0)), (28, (0, -20, 0)), (38, (0, 20, 18)), (50, (0, 10, 6)), (60, (0, -6, 0)), (84, Z)]), 'pec1.R': dict(rot=[(0, Z), (18, (0, 10, 0)), (28, (0, 20, 0)), (38, (0, -20, -18)), (50, (0, -10, -6)), (60, (0, 6, 0)), (84, Z)]),
+    'fx_pull': dict(scale=[(0, 0), (9, 0), (13, 1.1), (24, .5), (27, 0), (84, 0)], loc=[(0, (0, -1.2, 0)), (9, (0, -1.2, 0)), (26, (0, .75, .15)), (84, (0, .75, .15))], rot=[(0, Z), (84, (0, -120, 0))]),
+    'fx_ring1': dict(scale=[(0, 0), (84, 0)]), 'fx_ring2': dict(scale=[(0, 0), (84, 0)]), 'fx_ring3': dict(scale=[(0, 0), (84, 0)]),
+    **{f'fx_star{i}': star_way(i) for i in range(SWARM)},
+    'fx_splash': dict(scale=[(0, 0), (H - 1, 0), (H + 6, .7), (H + 14, .9), (H + 19, 0), (84, 0)], loc=[(0, Z), (H, Z), (H + 19, (0, 0, -.5)), (84, (0, 0, -.5))]),
+}, cycles=2, gain=[(0, 1), (18, .5), (H, .3), (60, 1), (84, 1)], extra=range(85), step=1, hit=H, rear=[(0, 1), (18, .9), (28, .8), (38, .25), (50, .15), (62, .6), (76, 1), (84, 1)])
 guard(m, 68, turn=26, roll=12, back=.6, R=2.25, at=(0, -1.0, 1.9), curl=9, jaw=-5)
 rise(m, 78, z=4.4, back=1.0, splash=1.1)
 

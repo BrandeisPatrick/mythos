@@ -5,7 +5,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from magician import *
 
-m = Book('blottle', 'Blottle, Tide of the Last Drop', attribute='WATER', type='Aqua', level=4, atk=1700, defense=1400, range='ranged', reach=6.2, role='small', accent='#ffd98a',
+m = Book('blottle', 'Blottle, Tide of the Last Drop', attribute='WATER', type='Aqua', level=4, atk=1700, defense=1400, range='ranged', reach=6.2, role='token', accent='#ffd98a',
          lore='Somebody knocked over the inkwell in the middle of a sentence. The ink has been looking for the end of that sentence ever since, and it no longer cares whose name stands in it.')
 m.budget = 45000
 K0, K1, K2, K3 = '#07050f', '#150c30', '#33187a', '#8a5ce6'                 # ink: nearly black, violet where the light goes through
@@ -131,12 +131,31 @@ m.add(g.brush(nibp), 'nib')
 # ---------------------------------------------------------------- effects
 HIT = 34
 END = A(0, -6.1, 1.0)
-CC = ('#d8c0ff', K3, K1)
-fx_cut(m, 'fx_cut', A(0, -1.6, 1.4), A(1, 0, .15), A(0, -1, -.2), 1.7, .55, 85, CC, .95)
-SH = [fx_drops(m, f'fx_shot{i}', A(0, -1.9, 1.2), 5, .42, .085, 3 + i, (K1, K3), A(0, -1, 0)) for i in range(4)]
 fx_drops(m, 'fx_splash', END, 14, 1.35, .11, 8, (K1, K3), A(0, .1, .6))
-fx_ring(m, 'fx_ring', END * [1, 1, 0] + UP * .05, UP, 1.5, .30, ('#d8c0ff', K2), .85)
-fx_star(m, 'fx_star', END, A(0, .8, .5), 1.0, .9)
+
+
+def roller(w=1.15, n=17):
+    """A breaking wave that runs along the floor (towards -Y): a steep back, a hollow face, a lip that falls over, foam along the crest."""
+    P = np.array([(.95, .0), (.62, .16), (.34, .50), (.10, .86), (-.22, 1.04), (-.52, .98), (-.66, .78), (-.58, .70), (-.40, .80), (-.18, .74), (-.08, .48), (-.20, .20), (-.46, .02)])
+    P = spline(P, 2); k = np.linspace(0, 1, len(P)); u = np.linspace(-1, 1, n); h = np.sqrt(np.clip(1 - np.abs(u) ** 2.4, 0, 1)) * (1 + .10 * sin(u * 9 + 1)) * .92 + .06
+    V_ = np.stack([np.repeat(u[:, None] * w, len(P), 1), P[None, :, 0] * .82 * (.55 + .45 * h[:, None]) + .34 * u[:, None] ** 2, P[None, :, 1] * h[:, None]], -1)
+    foam = smoothstep(np.abs(k - .47) + .05 * sin(u[:, None] * 17) , .19, .10)
+    C = ramp([(0, '#5a34b4'), (.30, '#9a78ec'), (.62, '#c4a8ff'), (1, '#6a42cc')], np.repeat(k[None], n, 0).ravel()).reshape(n, len(P), 3)
+    C = C + (np.array(rgb('#fff6e2')) - C) * foam[..., None]
+    ix = np.arange(n * len(P)).reshape(n, len(P))
+    F = [(ix[i, j], ix[i + 1, j], ix[i + 1, j + 1], ix[i, j + 1]) for i in range(n - 1) for j in range(len(P) - 1)]
+    return Geo(V_.reshape(-1, 3), F, np.concatenate([C.reshape(-1, 3), np.ones((n * len(P), 1))], 1), mat='fx', sharp=180)
+
+
+fx_bone(m, 'fx_roller', (0, 0, 0)); m.add(roller(), 'fx_roller')
+k_ = np.linspace(0, 1, 9)
+g = sweep(np.outer((k_ - 1) * 1.62, Tn), up_, np.interp(k_, [0, .30, .42, .56, .88, 1], [.120, .300, .340, .285, .064, .004]), .034 * (1 - .6 * k_) + .002, -np.interp(k_, [0, .15, .45, .8, 1], [1.05, .95, .55, .35, 0]), 10)
+g.col = np.concatenate([ramp([(0, '#8a4c18'), (.25, '#d8932e'), (.6, '#f6bc54'), (1, '#fff0c0')], g.t), np.ones((len(g.v), 1))], 1)
+fx_bone(m, 'fx_nib', (0, 0, 0)); m.add(g.use('fx'), 'fx_nib')              # the point of it is at the bone
+a_ = np.linspace(0, 2 * pi, 40, endpoint=False); r_ = 1.0 + .16 * sin(3 * a_ + .8) + .24 * np.clip(sin(7 * a_ + 1.2), 0, 1) ** 2
+fx_bone(m, 'fx_stain', (0, 0, 0))
+m.add(Geo(np.vstack([[0, 0, .03]] + [np.stack([r_ * q * cos(a_), r_ * q * sin(a_), 0 * a_ + .03], 1) for q in (.90, 1.0)]), [(0, 1 + j, 1 + (j + 1) % 40) for j in range(40)] + [(1 + j, 41 + j, 41 + (j + 1) % 40, 1 + (j + 1) % 40) for j in range(40)],
+          np.vstack([[*rgb(K0), 1]] + [[*rgb(K1), 1]] * 40 + [[*rgb(K3), 1]] * 40), mat='fx', sharp=180), 'fx_stain')
 fx_ring(m, 'fx_pool', (0, .16, .09), UP, 1.7, .24, ('#d8c0ff', K2), .75)
 fx_mist(m, 'fx_wall', A(0, -1.25, .75), 1.25, 13, 6, (K0, K2, K3), .95, .85)
 
@@ -154,14 +173,25 @@ def P_(a=0, curl=0, side=0, nib=0, tw=0):
 m.stance(P_(0, 0, 0, 0))
 SOFT = [dict(bones=B[2:], w=.34, gain=.4, amp=1.4, phase=.3, most=7)]
 m.move('idle', 90, {0: P_(), 22: P_(-2, 1.5, 2.2), 45: P_(-3.5, 4, 0, 3), 68: P_(-1, 1.5, -2.2), 90: P_()}, None, SOFT, loop=True, step=3)
-K = {0: P_(), 14: P_(-13, -8, 0, -10), 23: P_(-16, -10, 0, -16), 30: {**P_(11, 1, 0, 6), 'pool': dict(scale=(1.06, 1, 1.06))}, 34: P_(12, 1, 0, 0), 46: P_(8, 1, 0, 2), 58: P_(-2, 0), 72: P_()}
-show(K, 'fx_cut', (26, .4, (0, .5, .6), (-30, 0, 0)), (30, 1.0, (0, 0, 0), (0, 0, 0)), (34, 1.1, (0, -.3, -.2), (14, 0, 0)), (39, 0, (0, -.5, -.3), (20, 0, 0)))
-for i, n in enumerate(SH):
-    o = A((i - 1.5) * .28, 0, .22 * (i % 2))
-    show(K, n, (28 + i, .3, tuple(o)), (31 + i, 1.0, tuple(o * 1.4 + A(0, -1.6, .15))), (HIT + i, 1.1, tuple(o + A(0, -4.0, -.1))), (HIT + 2 + i, 0, tuple(A(0, -4.3, -.2))))
-show(K, 'fx_splash', (HIT, .2), (HIT + 6, 1.0), (HIT + 13, 1.12, (0, 0, -.25)), (HIT + 18, 0, (0, 0, -.5))); show(K, 'fx_ring', (HIT + 1, .2), (HIT + 9, 1.05), (HIT + 15, 1.2), (HIT + 19, 0))
-show(K, 'fx_star', (HIT, .2, (0, 0, 0), (0, 0, 0)), (HIT + 6, 1.0, (0, 0, 0), (0, 24, 0)), (HIT + 13, 1.05, (0, 0, 0), (0, 44, 0)), (HIT + 17, 0, (0, 0, 0), (0, 55, 0)))
-m.move('attack', 72, K, None, SOFT, hit=HIT)
+# the whole wave is the blow: it draws up, curls over and breaks into a roller that runs to him, the nib rides on it and stabs. Then the ink runs home
+W1 = lambda s, z, a=0, c=0, side=0, n=0, p=1.0, well=(0, 0, 0): {**P_(a, c, side, n), 'w1': dict(rot=(a * .7, side * .7, 0), scale=(s, z, s)), 'pool': dict(scale=(p, 1, p)), 'well': dict(rot=well)}
+K = {0: W1(1, 1), 8: W1(1.06, .86, -4, 2, 0, 0, 1.10, (4, 0, 0)), 15: W1(.94, 1.26, -14, -8, 0, -10, .88, (-9, 0, 0)), 21: W1(.95, 1.30, -10, -4, 0, -14, .86, (-10, 0, 0)), 25: W1(1.0, 1.16, 14, 4, 0, -6, .95, (-4, 0, 0)), 28: W1(1.06, .74, 24, 6, 0, 0, 1.10, (6, 0, 0)), 31: W1(1.02, .30, 26, 10, 0, 0, 1.22, (9, 0, 0)), 34: W1(.90, .12, 24, 14, 0, 0, 1.10, (8, 0, 0)),
+     40: W1(.70, .06, 16, 10, 0, 0, .92, (3, 0, 0)), 47: W1(.62, .06, 6, 6, 0, 0, .84, (-3, 0, 0)), 54: W1(.80, .46, -10, -4, 0, -8, 1.04, (-3, 0, 0)), 62: W1(1.0, 1.08, -5, -3, 0, -4, 1.02), 72: W1(1, 1)}
+for f in range(0, 73):                                                       # the nib leaves with the roller and grows again with the wave
+    K.setdefault(f, {}).setdefault('nib', {}); r0 = K[f]['nib'] if isinstance(K[f]['nib'], tuple) else None
+    if r0 is None and not K[f]['nib']:
+        del K[f]['nib']
+    if f <= 27 or f >= 48:
+        K[f]['nib'] = dict(rot=r0 or (0, 0, 0), scale=1.0 if f <= 27 else float(smoothstep(f, 48, 60)) + .001) if (r0 or f in (27, 48, 52, 56, 60)) else K[f].get('nib', (0, 0, 0))
+    elif 'nib' in K[f]:
+        K[f]['nib'] = dict(rot=r0 or (0, 0, 0), scale=.001)
+K[28]['nib'] = dict(rot=(0, 0, 0), scale=.001)
+R_ = lambda f: float(np.clip((f - 27) / (HIT - 27), 0, 1)) ** 1.12
+way(K, 'fx_roller', 27, HIT + 6, lambda f: A(0, -1.10 - 4.70 * R_(f) - (.10 * (f - HIT) if f > HIT else 0), 0), lambda f: .55 + .55 * min(1, (f - 27) / 3) if f <= HIT else (1.18, 1.10, .92, .66, .36, .08)[f - HIT - 1], lambda f: (0, 0, 0))
+way(K, 'fx_nib', 28, 47, lambda f: A(0, -2.55 - 3.75 * R_(f), 1.34 - .30 * R_(f) + .16 * sin(pi * R_(f))) if f <= HIT else A(0, -6.30 + .06 * (f - HIT), 1.05 - .09 * max(0, f - HIT - 2)), lambda f: 1.12 if f < 42 else max(.05, (47 - f) / 5), lambda f: (-46 * float(smoothstep(f, 26, 30)) + 10 * R_(f) + 16 * float(smoothstep(f, HIT - 2, HIT + 2)), 0, 0))
+way(K, 'fx_stain', HIT - 1, 60, lambda f: A(0, -5.9 + 5.7 * float(smoothstep(f, HIT + 9, 58)), 0), lambda f: min(1.25, .3 + .19 * (f - HIT + 1)) if f < HIT + 9 else 1.25 - .65 * float(smoothstep(f, HIT + 9, 60)))
+way(K, 'fx_splash', HIT, HIT + 14, lambda f: A(0, 0, .30 + .05 * (f - HIT) - .012 * (f - HIT) ** 2), lambda f: min(1.15, .3 + .17 * (f - HIT)) if f < HIT + 9 else max(.05, 1.15 * (HIT + 14 - f) / 5))
+m.move('attack', 72, K, None, SOFT, step=1, hit=HIT)
 G_ = {**P_(-1, 5, 0, 16), 'w1': dict(rot=(-1, 0, 0), scale=(1.14, 1.06, 1.06)), 'pool': dict(scale=(1.10, 1, 1.10))}      # the wave closes over itself like a shell
 K = {0: P_(), 7: P_(-4, -2), 15: G_, 29: G_, 33: P_(-6, 3, 0, 10), 40: G_, 48: G_, 68: P_()}
 show(K, 'fx_wall', (11, .3, (0, .3, -.4)), (18, 1.0), (32, 1.05), (48, 1.0), (56, 0, (0, .2, -.5))); show(K, 'fx_pool', (9, .3), (17, 1.0), (48, 1.05), (57, 0))

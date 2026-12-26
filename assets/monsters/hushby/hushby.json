@@ -2,7 +2,7 @@
   "slug": "hushby",
   "name": "Hushby, Ghost of the Back Row",
   "deck": "Undead",
-  "role": "token",
+  "role": "small",
   "attribute": "DARK",
   "type": "Spirit",
   "level": 1,

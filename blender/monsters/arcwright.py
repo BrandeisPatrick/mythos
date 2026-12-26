@@ -84,17 +84,20 @@ for i in range(3):                                                        # the 
 
 # ---- light
 OUT = 5.4
-for i in range(3):
-    b = f'fx_arc{i}'; m.bone(b, (0, 0, 0), (0, -.3, 0)); u = np.linspace(0, 1, 22); am = .34 * sin(pi * u) ** .8
-    P = np.stack([am * sin(u * 9 + i * 2.1), -u * OUT, am * cos(u * 7.5 + i * 2.1) * .8], 1)
-    for r, c, al in ((.085, '#ff9f2e', .34), (.036, '#ffe2a0', .92)):
-        g = tube(P, r * (.35 + .65 * sin(pi * np.clip(u * .92 + .06, 0, 1))), 7, 2, sharp=180).paint(c).use('fx'); g.col[:, 3] = al; m.add(g, b, fx=True)
+for i in range(6):                                                          # six jagged arcs, never the same: two or three stand at a time, one takes over from the other
+    b = f'fx_bolt{i}'; m.bone(b, (0, 0, 0), (0, -.3, 0)); rs = np.random.RandomState(i + 11); u = np.concatenate([[0], (np.arange(1, 11) + rs.uniform(-.28, .28, 10)) / 11, [1]]); am = .36 * np.sin(pi * u) ** .55; sg = np.where(np.arange(12) % 2, 1, -1) * rs.uniform(.45, 1., 12); a_ = 2 * pi * i / 6
+    P = np.stack([am * (sg * cos(a_) + .35 * rs.uniform(-1, 1, 12)), -u * OUT, am * (sg * sin(a_) + .35 * rs.uniform(-1, 1, 12))], 1)
+    for r, c, al in ((.12, '#f08a1c', .60), (.052, '#fff0c0', 1.)):
+        g = tube(P, r * (.55 + .45 * np.sin(pi * np.clip(u * .92 + .06, 0, 1))), 5, 1, sharp=180).paint(c).use('fx'); g.col[:, 3] = al; m.add(g, b, fx=True)
+torn(m, 'spray', 1.5, 1.2, 7, FIRE_, seed=5)
+for i in range(4):                                                          # the rings that climb the coil: thick, so that they are seen from above
+    b = f'fx_climb{i}'; m.bone(b, (0, 0, 0), (0, 0, .2)); g = lathe([(.84, -.09), (1., 0), (.84, .09), (.78, 0), (.84, -.09)], 22, 1, 180).paint('#ffb43a').use('fx'); g.col[:, 3] = .92; m.add(g, b, fx=True)
 m.bone('fx_ball', (0, 0, 0), (0, 0, .2))
 for r, al, c in ((.24, .28, '#ff9f2e'), (.14, .55, '#ffc45a'), (.07, .95, '#fff0c8')):
     g = ball(r, 18, 12).paint(c).use('fx'); g.col[:, 3] = al; m.add(g, 'fx_ball', fx=True)
 for i in range(3):
     m.shockring(f'hoop{i}', 1.0, .08, '#ffe3a0', '#ffb43a', .85)
-m.dust(9, r=.18, col=('#7f7460', '#c2b697')); m.shockring('ring', 1.0, .14); m.shockring('ring2', 1.0, .2, '#ffd98a', '#c08a3a', .7)
+m.dust(9, r=.18, col=('#7f7460', '#c2b697')); 
 m.stance({'tower': (0, 0, 14)})
 
 K = {}; T(K, 'hull', {0: (0, 0, 0), 48: (0, 0, 0, 0, 0, .012), 96: (0, 0, 0)}); T(K, 'crown', {0: (0, 0, 0), 32: (0, 0, 40), 64: (0, 0, 80), 96: (0, 0, 120)})      # the crown turns by a third: it looks the same again
@@ -102,16 +105,16 @@ m.move('idle', 96, K, loop=True, step=3)
 
 K, ON, OFF_ = {}, 26, 46
 T(K, 'tower', {0: (0, 0, 0), 14: (0, 0, -14), 56: (0, 0, -14), 72: (0, 0, 0)}); T(K, 'crown', {0: (0, 0, 0), ON: (0, 0, 120), 46: (0, 0, 240), 72: (0, 0, 360)})
-T(K, 'hull', {0: (0, 0, 0), ON - 2: (1.2, 0, 0), ON + 2: (-1.8, 0, 0), 46: (-1.2, 0, 0), 60: (0, 0, 0)}); T(K, 'coil', {0: (0, 0, 0), 20: (0, 0, 0, 0, 0, -.06), ON + 2: (0, 0, 0, 0, 0, .08), 58: (0, 0, 0)})
-S0, E0 = A(0, -1.02, CZ), A(0, -7.0, .7); D0 = E0 - S0
+T(K, 'hull', {0: (0, 0, 0), ON - 3: (2.2, 0, 0, 0, 0, -.03), ON + 1: (-4.0, 0, 0, 0, .10, .03), 38: (-2.0, 0, 0, 0, .06, 0), 46: (-1.2, 0, 0), 60: (0, 0, 0)}); T(K, 'coil', {0: (0, 0, 0), 20: (0, 0, 0, 0, 0, -.14), ON + 1: (0, 0, 0, 0, 0, .12), 58: (0, 0, 0)})
+S0, E0 = A(0, -1.02, CZ), A(0, -7.0, CZ); D0 = E0 - S0
 rx, k = -math.degrees(math.atan2(D0[2], -D0[1])), np.linalg.norm(D0) / OUT
-for i in range(3):                                                        # rings climb the coil while it loads
-    f = 6 + 6 * i; show(K, f'fx_hoop{i}', (f, .75, (0, .05, 1.8)), (f + 7, .62, (0, .05, 2.7)), (f + 12, .95, (0, .05, CZ)), (f + 13, .01, (0, .05, CZ)))
-show(K, 'fx_ball', (16, .2, tuple(S0)), (ON, 1.3, tuple(S0)), (OFF_, 1.0, tuple(S0)), (OFF_ + 5, .05, tuple(S0)))
-for i in range(3):
-    sw = lambda f, i=i: (rx + 1.4 * sin(f * .35 + i), 0, 1.8 * cos(f * .30 + 2 * i)); fr = list(range(ON + i, OFF_ + 1, 4))
-    show(K, f'fx_arc{i}', (ON - 2 + i, (.4, .06, .4), tuple(S0), sw(ON - 2)), (ON + 2 + i, (1, k, 1), tuple(S0), sw(ON + 2)), *[(f, (1, k, 1), tuple(S0), sw(f)) for f in fr if f > ON + 3 + i], (OFF_ + 5, (.05, k, .05), tuple(S0), sw(OFF_ + 5)))
-impact(m, K, ON + 3, (0, -7.0), 1.2)
+for i, f in enumerate((1, 6, 11, 15)):                                      # rings of light climb the coil, each faster than the last, and run together in the crown
+    n = 9 - i; show(K, f'fx_climb{i}', (f, .6, (0, .05, 1.5)), (f + 2, .98, (0, .05, 1.8)), (f + n - 2, .90, (0, .05, 2.95)), (f + n, 1.10, (0, .05, CZ)), (f + n + 2, .40, (0, .05, CZ)))
+show(K, 'fx_ball', (12, .3, tuple(S0)), (ON - 3, 1.8, tuple(S0)), (ON + 2, 1.2, tuple(S0)), (OFF_ - 4, 1.0, tuple(S0)), (OFF_ + 3, .05, tuple(S0)))
+for i, f in enumerate((ON - 2, ON, ON + 4, ON + 7, ON + 11, ON + 14)):      # each reaches out, swings a little, thins away while the next one is there
+    sw = lambda f, i=i: (rx + 1.0 * sin(f * .35 + i), 0, 1.2 * cos(f * .30 + 2 * i))
+    show(K, f'fx_bolt{i}', (f, (.25, k, .25), tuple(S0), sw(f)), (f + 2, (1, k, 1), tuple(S0), sw(f + 2)), (f + 4, (1.1, k, 1.1), tuple(S0), sw(f + 4)), (f + 7, (.12, k, .12), tuple(S0), sw(f + 7)))
+burst(K, 'spray', ON + 3, (0, -7.0, .05), 1.1, 18)
 m.move('attack', 74, K, step=1, hit=ON + 3)
 
 K, GA, GB = {}, 14, 48
