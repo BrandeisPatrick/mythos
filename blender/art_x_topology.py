@@ -128,13 +128,13 @@ def void():
     stage(None); backdrop('#1a1040', '#0b0820', '#150e36'); GRADE.update(finish=.8, vignette=.42, contrast=1.06, bloom=.36); m = solid('#3a2a78', .6, 0, '#2a1c66', .55); eye = V3((0, -7.6, 2.5))
     for c, r, tip, turn, w in (((-6.5, 17, -1.0), 8.5, 74, 24, .55), ((7.5, 22, 7.0), 9.0, 96, -30, .60), ((1.0, 34, 3.0), 13, 84, 8, .5)):
         R = Euler((math.radians(tip), 0, math.radians(turn))).to_matrix(); P = [V3(c) + R @ V3((r * math.cos(a), r * math.sin(a), 1.4 * math.sin(3 * a))) for a in np.linspace(0, TAU, 200)]
-        tube(P, w, m, 24); bare(tube([p + (eye - p).normalized() * w * 1.03 for p in P], .05, shine('#3dffc0', .22), 8))
+        tube(P, w, m, 24); bare(tube([p + (eye - p).normalized() * w * 1.03 for p in P], .05, shine('#3dffc0', .13), 8))
 
 
 @art
 def make_topology():
     """Tie: two dragons, two lines, laid through each other four times, over, under, over, under, until they are one knot; out of its top the two heads pass each other, and the light runs along both."""
-    void(); camera((0, -7.6, 2.5), (0, 0, 1.93), lens=47, focus=(0, -.6, 1.8), f=8); frame(.045)
+    void(); camera((0, -7.6, 2.5), (0, 0, 1.95), lens=45, focus=(0, -.6, 1.8), f=8); frame(.045)
     for s in (-1, 1):
         P = []; c, d = math.cos(math.radians(45)), s * math.sin(math.radians(45))
         for i in range(260):
