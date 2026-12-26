@@ -70,6 +70,10 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - Effects hang on the root and ride along with the body, so a burst meant for the enemy lands beside him → place them on the ground, frame by frame, or on the bone they leave (`free=`, `on=` in `drive`, `blender/decks/racer.py`).
 - Six cars that all arrive nose first are one attack → each hits with another part of itself: flank, rim, bonnet, needle, ring, light.
 
+- An effect that ends squashed or at a small size creeps home to its bone, seen, until the clip ends → a key with scale 0 on the frame after its last one (`gone()` in `blender/decks/garden.py`).
+- Something wide lying at the enemy is torn when the way is stretched → pieces under 1.6 m, or a long thin one made of three, each drawn open where the last one ends.
+- A tail or neck curled in the waiting pose stays curled in the blow and looks stuck → take the curl of the stance out in the attack.
+
 ## Fusion
 - The zone stood empty for a moment → the old figures dissolve 0.14 s later than the new one appears (`fades` in `game/story.js`).
 - Many monsters arrive only by fusion → joining and parting need the same care as entrances. Film them with `tools/story.mjs`.

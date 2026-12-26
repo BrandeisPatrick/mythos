@@ -134,9 +134,6 @@ Helps: Dino deck, Tech deck, quickstep, skaldvegg, vargrim, heliantheon, amphora
 - **skyhook** (A dunker who never dunks: the ball is pushed from the chest.) Runner, H36, end 104. 0-14 two strides, dribbling. 14-26 takes off, knee up, the ball on a straight arm over the head. 26-32 hangs at the top. 32-36 slams it down from above. H36 on the enemy. 36-48 the ball bounces up, he lands astride. 48-60 catches it. 60-104 dribbles home. The crescent of light follows the hand.
 - **overtime** (The ace of the team repeats the kick of kickstar with a trophy in its hand.) Shooter, ace, H57, end 124: a hammer throw with the cup. 0-14 lifts it, the seven stars run into it. 14-46 two turns, ever faster, the cup at arm's length, the cape streaming. 48 the star flies out of the cup. H57 hit. 57-72 half a turn on, he stops heavily on one foot. 72-90 lifts the cup. 90-124 rest. No brown dust. Enter 1.60 as its release.
 
-### Dino
-- **ankylord** (The same sweep as stegorin, only mirrored, although it carries a club.) Runner, H38, end 82. 0-12 turns his back. 12-26 the hind legs stretch and the club rises to 3 m. 26-32 hangs. 32-38 falls straight down, a key on every frame, the forelegs leave the ground. H38 on the enemy. 38-46 the club bounces .5 m, a crack in the ground, the body jolts. 46-82 turns back and walks home.
-
 ## Smaller changes
 
 ### Fish
@@ -161,13 +158,6 @@ Helps: Dino deck, Tech deck, quickstep, skaldvegg, vargrim, heliantheon, amphora
 ### Myth
 - **aurippos** Wings back over the block at 28-32 so that the hooves are seen; one beat of the wings as follow through.
 - **stylodrax** Tail above the floor, wings back; the breath one continuous golden stream while the neck sweeps.
-
-### Dino
-- **stegorin** The tail swings on through 70 degrees after the hit; the wind up curls the body to the side.
-- **domelet** Tip 2.7; rebounds .4 m and shakes its head; dust as torn ribbons.
-- **pipraptor** Tip 2.3; the slash lies before the claws, not beside them; lands where the prey stood.
-- **tricerion** Comes in level and throws the head up only from H on; kind of fall: up.
-- **regnath** Neck lower against small ones; the shake twice as large; the tail stays long and level behind.
 
 ### Shadow
 - **sarakappa** The game's water rings off for it; its own small wave softer and lower.

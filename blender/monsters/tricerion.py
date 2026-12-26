@@ -166,9 +166,9 @@ IDLE = mo.clip('idle', 96, K, live=idle, loop=True)
 
 # attack: he scrapes the ground, comes in two heavy bounds and throws the horns up
 K, HIT = K0(), 38
-K.body(8, 0, .10, .02, -3); K.body(14, 0, .22, -.06, 3); K.body(23, 0, .32, -.13, 5); K.body(28, 0, -.25, .06, -3); K.body(33, 0, -1.10, -.05, 5); K.body(HIT, 0, -1.75, -.02, -2); K.body(43, 0, -1.80, .02, -5); K.body(50, 0, -1.60, -.02, 0); K.body(60, 0, -.85, -.01, 1); K.body(70, 0, -.10, -.01, 0); K.body(76)
+K.body(8, 0, .10, .02, -3); K.body(14, 0, .22, -.06, 3); K.body(23, 0, .32, -.13, 5); K.body(28, 0, -.25, .06, -3); K.body(33, 0, -1.10, -.05, 5); K.body(HIT, 0, -1.78, -.12, 6); K.body(41, 0, -1.90, .02, -5); K.body(45, 0, -1.92, .10, -11); K.body(51, 0, -1.70, -.05, 2); K.body(60, 0, -.85, -.01, 1); K.body(70, 0, -.10, -.01, 0); K.body(76)
 K.at(8, neck=(-8, 0, 0), head=(-10, 0, 0), jaw=(8, 0, 0)); K.at(16, neck=(10, 0, 4), head=(14, 4, 4), jaw=(0, 0, 0)); K.at(24, neck=(16, 0, 0), head=(20, 0, 0)); K.at(35, neck=(16, 0, 0), head=(16, 0, 0))
-K.at(HIT, neck=(2, 0, 0), head=(-8, 0, 0), jaw=(12, 0, 0)); K.at(42, neck=(-10, 0, 0), head=(-14, 0, 0), jaw=(20, 0, 0)); K.at(48, neck=(-7, 0, 0), head=(-9, 4, 0), jaw=(12, 0, 0)); K.at(60, neck=(0, 0, 0), head=(0, -3, 0), jaw=(2, 0, 0)); K.at(68, head=(0, 0, 0))
+K.at(HIT, neck=(15, 0, 0), head=(17, 0, 0), jaw=(4, 0, 0)); K.at(40, neck=(-4, 0, 0), head=(-10, 0, 0), jaw=(14, 0, 0)); K.at(43, neck=(-17, 0, 0), head=(-26, 0, 0), jaw=(22, 0, 0)); K.at(47, neck=(-14, 0, 0), head=(-20, 5, 0), jaw=(16, 0, 0)); K.at(53, neck=(4, 0, 0), head=(4, -4, 0), jaw=(4, 0, 0)); K.at(60, neck=(0, 0, 0), head=(0, -3, 0), jaw=(2, 0, 0)); K.at(68, head=(0, 0, 0))
 K.plant(6, 'FR'); K.plant(9, 'FR', -.12, .20, 0, 14, 16); K.plant(12, 'FR', -.12, .01); K.plant(16, 'FR', .26, .0, 0, 14, -14); K.plant(19, 'FR', -.05, .16, 0, 10, 14); K.plant(22, 'FR', .02)
 K.step(23, 29, 'FR', .02, -1.10, .34, 26); K.step(24, 31, 'FL', 0, -1.25, .34, 26); K.step(31, 37, 'FR', -1.10, -1.95, .28, 26); K.step(32, HIT + 1, 'FL', -1.25, -2.05, .28, 26)
 K.step(25, 32, 'L', 0, -1.05, .30, 30); K.step(27, 34, 'R', 0, -.95, .30, 30); K.step(34, 41, 'L', -1.05, -1.75, .22, 24); K.step(35, 42, 'R', -.95, -1.60, .22, 24)
@@ -184,7 +184,7 @@ print('horns at the blow', np.round(tip, 2))
 foot = lambda W, b, f: (W[f][b][1][0], W[f][b][1][1], 0)
 mo.clip('attack', 78, K, hit=HIT, fx=[dict(bone='fx_dust0', start=12, peak=17, hold=18, end=27, loc=foot(W, 'fing.R', 14)), dict(bone='fx_dust1', start=30, peak=35, hold=36, end=44, loc=foot(W, 'fing.L', 31)),
         dict(bone='fx_dust2', start=33, peak=38, hold=39, end=47, loc=foot(W, 'toe.R', 34)), dict(bone='fx_dust3', start=38, peak=43, hold=45, end=54, loc=foot(W, 'fing.L', 40)),
-        dict(bone='fx_hit', start=HIT - 1, peak=HIT + 4, hold=HIT + 6, end=HIT + 13, loc=tuple(tip + V(0, .2, -.3) - V(0, -3.3, 1.7)), scale=1.1)])
+        dict(bone='fx_hit', start=HIT, peak=HIT + 4, hold=HIT + 5, end=HIT + 10, loc=tuple(tip + V(0, .1, .55) - V(0, -3.3, 1.7)), scale=1.1)])
 
 # defend: he spreads the fore legs, drops the frill like a gate, and gives way by a hand's breadth
 K = K0()

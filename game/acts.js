@@ -11,8 +11,9 @@ export const hovers = (card) => /Racer|Starship|Fish|Topology/.test(card.deck); 
 export const grabs = (card) => ({ catenyx: 0.96, trefyrn: 1.12, pentavyrn: 1.35, nodurath: 1.55 })[card.slug] ?? 0;
 // When the first shot leaves, in seconds of the clip. The game shows it flying for about a quarter of a second, however little the clip gives it (motion.js). Whoever gets a new clip with a shot enters its moment here.
 const LEAVES = {
-  rimelda: 1.1,
-  frostvane: 1.1,
+  rimelda: 1.03,
+  frostvane: 0.97,
+  cindermaw: 1.07,
   quartowl: 0.8,
   blottle: 0.9,
   folianix: 1.1,
@@ -22,7 +23,9 @@ const LEAVES = {
   fluxara: 1.03,
   kickstar: 1.25,
   stylodrax: 0.73,
-  girasolde: 0.95,
+  girasolde: 0.83,
+  sylvagrand: 1,
+  verdantis: 0.97,
   kohakura: 1.12,
   pavorion: 1.28,
   papyrath: 1.23,
