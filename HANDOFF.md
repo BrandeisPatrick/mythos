@@ -46,10 +46,11 @@ python3 -m http.server 8000               # then open http://localhost:8000
 | Place | What |
 |---|---|
 | `game/rules.js` | all rules and decks (`STYLES`, `CALL`); no picture in it, tested by `game/*.test.js` |
-| `game/table.js`, `world.js` | the duel on the screen; the 3D world, camera, fights |
+| `game/table.js`, `world.js` | the duel on the screen, the player's moves and the saved duel; the 3D world, camera, fights |
+| `game/acts.js`, `effects.js`, `rites.js`, `story.js` | how single monsters fight and arrive; what they can do; the shows around calling an ace |
 | `game/lobby.js`, `stage.js`, `road.js`, `opening.js` | home, decks, deck page, match-up, end; loading |
-| `game/net.js`, `life.js` | duel with a friend; saved duels |
-| `viewer/look.js`, `print.js` | how a monster is lit; how a card is drawn |
+| `game/net.js`, `tier.js` | duel with a friend, phone to phone; how much a device can bear |
+| `viewer/look.js`, `print.js`, `toon.js` | names, colours and pictures of decks and cards; what is printed on a card; how a monster is dressed for the duel |
 | `assets/monsters/index.json` | the 138 monsters of the game. The other 222 folders are put away, not deleted (the owner wants it so) |
 | `blender/monsters/`, `blender/decks/` | one script for each monster; the kits and rules of the decks |
 | `tools/` | robots, films, measuring, packing, release; each file says at its top what it does |
