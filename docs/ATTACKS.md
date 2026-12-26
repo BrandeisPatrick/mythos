@@ -39,9 +39,6 @@ Done with the next build of these decks, as it needs new files: smoke of the Tro
 ### Fish
 - **gobrilith** (A goblin shark that looks at the sky and bites like carcharion; its own famous jaw is never used.) Runner that stops 1.6 m farther back, H26, end 64. 0-10 head low and level. 10-20 glides in slowly. 20-23 stops dead. 23-26 the jaws shoot out of the face 1.3 m, 1.6 times their size, on a pink arm with white teeth, at chest height. H26 shut. 26-34 they pull him .6 m towards it. 34-44 they slide back in and it shakes its head. 44-64 home.
 
-### Puppet
-- **matronyx** (An iron maiden whose doors close on nothing before they reach anybody.) Runner, ace, H26, end 76. 0-12 the doors swing wide open towards the enemy, spikes and violet light are seen. 12-22 swings in on her strings like a pendulum, open. 22-26 goes over him. H26 the doors slam round him. 26-40 shakes twice. 40-50 opens and he falls out. 50-76 swings home. Against a huge one the doors clap on his shield and spring back.
-
 ### Myth
 - **strixaspis** (Its stone glides along by itself while the owl flutters above it.) Runner, H30, end 78. 0-10 wings up, the claws grip the stone. 10-22 carries it up to 2.2 m with two heavy beats. 22-27 swings forward and lets go at 27. H30 the stone crashes corner first on him, splinters of marble. 30-40 the owl bounces up .5 m. 44-60 lands on the stone and grips it. 60-78 carries it home. No arc.
 - **heliantheon** (Twin of aurippos: rears and hops though it is a chariot with a wheel.) Runner, ace, H31, end 82. 0-10 the wheel turns back half a turn, the horses pull at the reins. 10-28 they gallop and the wheel rolls true to the ground, a band of light behind it. H31 drives into him chest-high, the base tips 15 degrees. 31-42 drives on .8 m. 42-56 the wheel spins out. 56-82 home. No wreath, no hop.
@@ -111,12 +108,6 @@ Done with the next build of these decks, as it needs new files: smoke of the Tro
 ### Norse
 - **skvaldur** Cone 2.5 times as large with a trail; the whole body hops and the tail whips; ice only as splinters.
 - **hrafnor** Dives beak first with half folded wings; no hoop, no crown of ice, black feathers instead.
-
-### Puppet
-- **gantodile** The jaws open so that it is seen; bites and rolls over once with him.
-- **umbrelace** Closes like a spear and snaps open at the shot; needles 2.5 times as large on violet threads.
-- **kernelith** The weight falls on him from above; its sand or light runs; it swings out on its strings.
-- **maestrigon** Strings thicker, they take hold of the enemy and jerk him; both hands pull back at H.
 
 ### Hero
 - **masquerin** Masks and blades 1.6 times as large and on the enemy at H; today they still hang before him at 0.90 to 1.20 s.
