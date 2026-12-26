@@ -67,6 +67,8 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - Quaternions know no full turns: a spin of 720 degrees between two keys stands still → a key on every frame, less than 150 degrees apart.
 - Keys on an `fx_*` bone without a size hide it on that frame → always write `scale` along with them.
 - A stream made of four pieces falls apart when the way is stretched → one long bone that grows out of the mouth, lumps running along it on bones of their own.
+- A sickle of light drawn at a fixed place stands behind the fist → hang it on the hand (`swoosh`, `swings` in `blender/decks/team.py`), larger than the glove, and with two faces: light shows from its front only.
+- A man who turns has his feet, arms and cape worked out without the turn → turn the hips last, about their own axis (`hammer` in `blender/monsters/overtime.py`), all else follows, the cape too.
 - Dark effects show nothing: light does not paint dark → the copy of a dark part is painted two steps lighter.
 - What runs over the floor to the enemy breaks up or is squeezed, because every way has another length → a chain of pieces, each half as long again as its share; written words may have gaps, a crack may not (`crack()` in `blender/decks/undead.py`).
 - Fast long parts (tails, sleeves) arrive after the blow, because springs hold them back → start them six frames before the body; judge the tips, not the roots.
