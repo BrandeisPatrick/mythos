@@ -269,7 +269,7 @@ function tell() {
   else if (pick?.mode === 'away') { hint = `Six cards stay in your hand. Choose ${pick.over - pick.ids.length} to put away.`; acts.push(flames(pick.over, pick.ids.length, 'Put away')); back(); }
   else if (calling()) { // the fan says who can be called; here only the one that is meant, what it does, and the button
     const o = calling(), x = fanned.find((y) => y.card.id === o.to); if (x && EFFECTS[x.card.slug]) { head = short(d.cards[x.card.slug]); text = own(x.card.slug); }
-    if (x?.ok && o.p === ME && mine() && (free_() || tool())) add(verb(), CALLING[STYLES[names[ME]].call].sign, () => serve(x), true, priceOf(x.card.slug)); add('Back', 'x', () => { pick = look = null; draw(); }); acts.at(-1).className = 'act small';
+    if (x?.ok && o.p === ME && mine() && (free_() || tool())) add(verb(), CALLING[STYLES[names[ME]].call].sign, () => serve(x)); add('Back', 'x', () => { pick = look = null; draw(); }); acts.at(-1).className = 'act small';
   }
   else if (pick?.card) {
     const c = pick.card;
