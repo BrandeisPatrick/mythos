@@ -7,7 +7,7 @@ import path from 'node:path'; import fs from 'node:fs'; import { serve, browser 
 const root = path.resolve(import.meta.dirname, '..'), o = { deck: 'Hero,Kitchen,Topology,Dragon', size: '844x390,390x844', out: 'build/row', duel: '', ...Object.fromEntries(process.argv.slice(2).map((x) => x.split('='))) }; fs.mkdirSync(path.join(root, o.out), { recursive: true });
 const s = await serve(), b = await browser(), errs = [], need = (ok, why) => { if (!ok) throw new Error(why); };
 // What pays: on the table, in the hand, and what else there has to be. The first one on the table is what still lacks in the first picture.
-const PRICE = { Fish: { on: ['serrath', 'rhincora', null, 'malleor'] } };
+const PRICE = { Fish: { on: ['serrath', 'rhincora', null, 'malleor'] }, Candy: { on: ['cupalier', 'slicerath', null, 'macarella'], hand: ['krullor'] } };
 async function ace(p, deck, size, shot) {
   const q = PRICE[deck], slug = STYLES[deck].ace, free = !STYLES[deck].make, beside = '.beside[data-k=extra][data-p="0"]', tap = (x, n = 0) => p.evaluate(([x, n]) => { const e = [...document.querySelectorAll(x)].at(n); if (!e) throw new Error(`nothing at ${x}`); e.click(); }, [x, n]), quiet = () => p.waitForFunction(() => !game.busy && game.world.mode === 'board', null, { timeout: 30000 });
   await p.evaluate(({ on, hand = [], more = {} }) => {

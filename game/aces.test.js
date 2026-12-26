@@ -5,6 +5,7 @@ import { Duel, CALL, RULES, STYLES, buildDeck, isAce, outdated, think, reply } f
 // on: who stands on the table and pays, zone by zone; hand: who pays from the hand; more: another one who could pay as well; keep: they become its fuel; side: what else must be there.
 const PAY = {
   Fish: { on: ['serrath', 'malleor'], more: 'rhincora', keep: true },
+  Candy: { on: ['cupalier', 'macarella'], more: 'slicerath', keep: true },
 };
 const DECKS = Object.keys(STYLES).filter((n) => STYLES[n].ace && n !== 'Pixel' ), name = (n) => (n === 'Arcade' ? 'Pixel' : n), deck = (n) => buildDeck(soon.filter((c) => c.deck === name(n)), n);
 let ids = 900; const spell = (kind) => ({ type: 'spell', kind, id: ++ids }), hand = (slug) => ({ type: 'monster', slug, id: ++ids }), mon = (slug, o = {}) => ({ id: ++ids, slug, pos: 'atk', hidden: false, attacked: false, turned: false, plus: 0, guard: 0, ...o });
@@ -63,3 +64,8 @@ test('Fish: once a turn the giant spits a shark out, to hunt from the next turn 
   const f = set('Fish'); go(f); f.destroy(0, stands(f), 'effect'); f.after(); const c = spell('revive'); f.me.field = Array(5).fill(null); f.me.hand = [c]; f.do({ a: 'play', id: c.id }); assert.equal(f.me.field[stands(f)].parts, undefined, 'called back from the graveyard it has nothing in its belly');
 });
 test('Drowning Current: only a face-up one with 2000 ATK or less', () => { const d = set('Fish'), c = spell('sign'); d.me.hand = [c]; d.foe.field[0] = mon('patty'); d.foe.field[1] = mon('ashkarion'); d.foe.field[2] = mon('bun', { hidden: true, pos: 'def' }); assert.deepEqual(d.marks(c), [0]); refused(d, () => d.do({ a: 'play', id: c.id, at: 1 })); d.do({ a: 'play', id: c.id, at: 0 }); assert.equal(d.foe.hand.at(-1).slug, 'patty'); });
+test('Candy: each tier makes the ace stronger, one a turn from the hand and five at most; a lost battle takes only the top one', () => {
+  const d = set('Candy'), { n } = STYLES.Candy, l = [1, 2, 3, 4].map(() => hand('krullor')); d.me.hand = [...l]; assert.deepEqual(d.docks(), [], 'only the ace has tiers'); go(d); const z = stands(d), m = d.me.field[z], next = () => { d.finish(); d.finish(); }; assert.deepEqual([d.atk(0, m), d.def(0, m)], [2500, 2500]);
+  d.do({ a: 'dock', id: l[0].id, z }); assert.equal(d.atk(0, m), 2500 + n); refused(d, () => d.do({ a: 'dock', id: l[1].id, z })); for (const c of [l[1], l[2]]) { next(); d.do({ a: 'dock', id: c.id, z }); } assert.equal(m.parts.length, 5); next(); assert.equal(d.canDock(l[3]), false, 'five at most');
+  d.finish(); d.minds = [() => null, () => null]; d.me.field[0] = mon('clubossus', { plus: 5000 }); d.me.field[1] = mon('clubossus', { plus: 5000 }); d.foe.life = 99999; d.attack(0, z); assert.equal(m.parts.length, 4); assert.equal(d.atk(1, m), 1900 + 4 * n); assert.equal(d.foe.grave.at(-1).id, l[2].id); m.parts = []; d.attack(1, z); assert.equal(d.foe.field[z], null, 'without tiers it falls');
+});

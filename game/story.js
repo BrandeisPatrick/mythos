@@ -12,6 +12,10 @@ const TURN = 2 * Math.PI, SCENES = {
   megalorn: { time: 0.85, come: 1.25, pay(m, { from, at, t, e, i, n }) {
     const a = Math.atan2(from.z - at.z, from.x - at.x) * (1 - e) + (i / n + e * 1.15) * TURN, r = 1.9 - 0.7 * e, k = Math.min(1, t * 2.2); m.root.position.set(at.x + Math.cos(a) * r, 0, at.z + Math.sin(a) * r * 0.75); m.root.position.lerpVectors(from, m.root.position.clone(), mild(k)); m.root.position.y = 0.2 * Math.sin(Math.PI * k) - 1.7 * Math.max(0, t - 0.55) / 0.45; m.root.rotation.y = -a; m.grow = 1 - 0.35 * e;
   }, start: (h, at) => { for (const w of [0, 0.45]) h.after(w, () => h.ring(at, '#3f8fbe', 1.8 + w * 2)); }, done: (h, at) => { h.burst('water', at.clone().setY(0.3), 1.5, 1.6); h.ring(at, '#5fb4dc', 2.8); } },
+  // Each jumps up and lands on the one before: two tiers, and out of them grows the ace.
+  torteron: { time: 0.8, come: 1.0, pay(m, { from, at, t, i, a0 }) {
+    const k = Math.min(1, Math.max(0, (t - i * 0.22) / 0.66)); m.root.position.lerpVectors(from, at, mild(k)); m.root.position.y = 2.6 * Math.sin(Math.PI * k) + 0.75 * i * k; m.root.rotation.y = a0 + k * Math.PI; m.grow = 1 - 0.3 * k;
+  }, done: (h, at) => { h.sparks(at.clone().setY(1), 1.2, '#ff9dbf', 16, 0.6); h.ring(at, '#c2457a', 2.4); } },
 };
 export function createStory(h) {
   const coming = new Map(), key = (p, z) => `${p} ${z}`; // who is awaited on which zone, and how he comes: show(m, s) -> a promise

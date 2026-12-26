@@ -47,9 +47,9 @@ The tower clock has stood at five to twelve for a hundred years. Bring back its 
 
 A cake so high that it became a castle. Every guest brings a tier.
 
-- **Play:** Each cake you give up becomes a tier, and once a turn a small one from your hand does too. A lost battle knocks off only the top one.
-- **Motion:** The tiers land one by one, the icing runs down over them.
-- **Units:** Cupalier · Macarella · Crostaceus · Krullor > Slicerath > Marchipane
+- **Play:** *Layer Cake*: two small cakes become the first tiers of Marchipane, which waits beside the deck. Each turn another one from the hand goes on top, five at most; a lost battle takes only the top one.
+- **Motion:** Both jump up and land on one another, and Marchipane grows out of them. The tiers stand as small cakes at its feet.
+- **Units:** Cupalier · Macarella · Crostaceus · Krullor · Slicerath > Marchipane
 
 ## Undead
 

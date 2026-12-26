@@ -140,7 +140,7 @@ test('a deck has its power only while its own spell lies on the table', () => {
   d.play(c.id); assert.equal(d.cost(boss), 0); assert.equal(d.on(0), true); assert.equal(d.canPlay(d.me.hand[1]), false); d.finish(); d.me.hand = [g]; d.play(g.id); d.finish(); assert.equal(d.cost(boss), 1); assert.equal(d.canPlay(d.me.hand[1]), true);
 });
 test('the opening hand always holds the deck\u2019s own spell', () => {
-  for (let i = 0; i < 40; i++) { const l = buildDeck(cards, 'Candy'), d = new Duel(cards, l, l, i, ['Candy', 'Candy']); for (const p of d.side) { assert.ok(p.hand.some((c) => c.kind === 'way')); assert.equal(p.hand.length, 5 + d.side.indexOf(p)); } }
+  for (let i = 0; i < 40; i++) { const l = buildDeck(cards, 'Dragon'), d = new Duel(cards, l, l, i, ['Dragon', 'Dragon']); for (const p of d.side) { assert.ok(p.hand.some((c) => c.kind === 'way')); assert.equal(p.hand.length, 5 + d.side.indexOf(p)); } }
 });
 test('Dragon: beside its own rider a dragon needs no tribute', () => {
   const d = styled('Dragon'), c = inHand('shenlao'); d.me.hand = [c]; d.me.field[0] = mon('small'); assert.equal(d.cost(c), 1); d.me.field[0] = mon('kaivorn', { hidden: true }); assert.equal(d.cost(c), 1); d.me.field[0].hidden = false; assert.equal(d.cost(c), 0);
@@ -256,14 +256,6 @@ test('every style: 32 cards, two of them the deck\u2019s own spell where it has 
     }
   }
 });
-test('Candy: cakes that are given up become tiers, and one small one a turn; a lost battle takes only the top one', () => {
-  const { n } = STYLES.Candy, d = styled('Candy'), c = inHand('boss'), [a, b, mid] = ['small', 'small', 'mid'].map(inHand), two = [mon('small'), mon('wall')]; d.me.field[0] = two[0]; d.me.field[1] = two[1]; d.me.hand = [c, a, b, mid]; const all_ = lying(d).length, dock = (x) => d.do({ a: 'dock', id: x.id, z: 2 });
-  assert.deepEqual(d.summon(c.id, { tributes: [0, 1] }).at(-1), { e: 'boost', p: 0, z: 2, by: 2 * n, kept: 2 }); const m = d.me.field[2]; assert.deepEqual([d.atk(0, m), d.def(0, m), d.me.grave.length], [2900 + 2 * n, 2300 + 2 * n, 0]); assert.equal(d.canDock(mid), false, 'only a small one'); assert.deepEqual(dock(a), [{ e: 'dock', p: 0, z: 2, slug: 'small', id: a.id, by: n }]); assert.throws(() => dock(b), undefined, 'once a turn'); assert.deepEqual([d.atk(0, m), d.def(0, m)], [2900 + 3 * n, 2300 + 3 * n]); next(d); dock(b); assert.equal(lying(d).length, all_);
-  d.finish(); d.me.field = [1, 2, 3, 4, 5].map(() => mon('boss', { plus: 3000 })); const ev = d.attack(0, 2); assert.deepEqual(ev.slice(1), [{ e: 'style', p: 0 }, { e: 'shed', p: 0, z: 2, slug: 'small', id: b.id, by: -n }, { e: 'life', p: 0, by: -(5900 - 2900 - 4 * n), now: 8000 - (3000 - 4 * n), blow: true }]); assert.equal(d.atk(0, m), 2900 + 3 * n); assert.equal(d.foe.grave.at(-1).id, b.id);
-  d.foe.life = 99999; for (const [z, left] of [[1, 2], [2, 1], [3, 0]]) { d.attack(z, 2); assert.equal(d.foe.field[2].parts.length, left); } assert.deepEqual([d.atk(0, m), d.def(0, m)], [2900, 2300]); d.attack(4, 2); assert.equal(d.foe.field[2], null, 'a plain cake falls'); assert.equal(lying(d).filter((x) => x.id < 5000).length - 5, all_);
-  const e = styled('Candy'); e.me.field[0] = mon('small', { parts: [{ slug: 'small', id: 7001 }], plus: n }); e.me.field[1] = mon('wall'); e.foe.field[0] = mon('boss'); e.attack(0, 0); assert.equal(e.me.field[0].parts.length, 0, 'also when it strikes'); e.me.field[0].parts = [{ slug: 'small', id: 7002 }]; const g = inHand('boss'); e.me.hand = [g]; e.summon(g.id, { tributes: [0, 1] }); assert.equal(e.me.field.find(Boolean).parts.length, 3, 'a cake with tiers brings all of them along');
-  e.finish(); const s = spell('smite'); e.me.hand = [s]; e.play(s.id, undefined, 2); assert.equal(e.foe.field[2], null); assert.equal(e.foe.grave.filter((x) => x.slug).length, 5, 'without a battle no tier helps'); const o = styled('Candy'); o.me.field[0] = mon('small'); o.me.hand = [inHand('small')]; o.me.back[4] = null; assert.equal(o.canDock(o.me.hand[0]), false);
-});
 test('Clockwork: every card played is two hours, every gear lost one back; at twelve the bell destroys whoever stands open on the other side', () => {
   const { n, step } = STYLES.Clockwork, d = styled('Clockwork'), own = d.me, [a, b] = ['small', 'small'].map(inHand), [burn, hush] = ['burn', 'hush'].map(spell); own.hand = [a, b, burn, hush]; assert.deepEqual([n, step], [12, 2]);
   assert.deepEqual(d.summon(a.id).at(-1), { e: 'count', p: 0, now: 2 }); d.play(burn.id); assert.equal(own.count, 4); d.set(hush.id); assert.equal(own.count, 4, 'what is only laid down is not played yet'); d.play(hush.id); assert.equal(own.count, 6); own.summoned = false; d.summon(b.id, { hidden: true }); assert.equal(own.count, 8, 'a monster that is set is a card as well');
@@ -281,7 +273,7 @@ test('Arcade: a level up for a battle won, one down for a battle lost, and only 
 });
 
 test('the texts name the numbers that the rules use, as a number or as a word', () => {
-  const all = [...Object.entries(STYLES), ...Object.entries(SPELLS), ...Object.entries(STYLES).map(([k, s]) => [`${k} card`, s.sign])];
+  const all = [...Object.entries(STYLES).map(([k, s]) => [k, s.ace ? { ...s, text: `${s.text} ${effectText(s.ace)}` } : s]), ...Object.entries(SPELLS), ...Object.entries(STYLES).map(([k, s]) => [`${k} card`, s.sign])];
   const WORDS = { 2: 'two|second|twice', 3: 'three|third', 4: 'four|fourth', 5: 'five|fifth', 12: 'twelve|twelfth' }, says = (s, n) => s.text.includes(String(pt(n))) || (!!WORDS[n] && new RegExp(`\\b(${WORDS[n]})\\b`, 'i').test(s.text)); assert.ok(says({ text: 'the fourth part' }, 4) && !says({ text: 'often' }, 3));
   for (const [k, s] of all) { for (const x of ['n', 'step', 'most']) if (s[x] > (x === 'n' ? 2 : 1) && !(k === 'Arcade' && x === 'most') && k !== 'Pixel') assert.ok(says(s, s[x]), `${k}, ${x} ${s[x]}: ${s.text}`); }
   assert.equal(spellOf('sign', 'Fish').name, STYLES.Fish.sign.name); assert.equal(spellOf('burn', 'Fish'), SPELLS.burn);

@@ -288,7 +288,7 @@ function tell() {
     } else {
       const cost = needs(c);
       text = own(c.slug);
-      if (pick.mode === 'dock') { hint = names[ME] === 'Candy' ? 'Choose the cake it goes onto.' : 'Choose the machine it snaps onto.'; back(); }
+      if (pick.mode === 'dock') { hint = names[ME] === 'Candy' ? 'Choose the one it goes onto.' : 'Choose the machine it snaps onto.'; back(); }
       else if (pick.mode === 'tribute') { hint = `Choose ${cost - pick.give.length} of your monsters to give up.`; acts.push(flames(cost, pick.give.length)); back(); }
       else if (mine() && d.canSummon(c)) { const n = cost && ['flame', cost]; if (d.openly(c)) add('Summon', 'rise', () => summon(c, false), true, n); add('Set', 'veil', () => summon(c, true), !acts.length, n); }
       else if (mine() && !d.me.summoned && cost) { hint = `Needs ${cost} of your monsters as tribute.`; const e = flames(cost, d.me.field.filter(Boolean).length); e.classList.add('short'); acts.push(e); }

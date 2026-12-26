@@ -1,7 +1,7 @@
 // What single monsters can do, in the manner of 2009: a moment and a deed. One line each; monsters that are not listed simply fight.
 // when: come (you summon it face-up) | flip (it is turned over) | win (it destroys a monster in battle) | hurt (its attack takes life)
 //       | bench (it comes from the bench) | given (it is given up for a giant) | dock (it is docked onto a machine) | sprout (it grows back from its seed) | leave (the hero leaves this form) | hold (it is attacked and still stands) | light (the bird lands) | fall (it falls in battle) | turn (your turn begins) | stand (as long as it lies open on the field)
-//       | main (its owner starts it, once a turn, for a price: card (one from the hand) | life n | give (another monster of his; give 1 or 2: a servant) | rest (it does not attack) | seed n | part n | tier | free)
+//       | main (its owner starts it, once a turn, for a price: card (one from the hand) | life n | give (another monster of his; give 1 or 2: a servant) | rest (it does not attack) | seed n | part n | free)
 import { plain } from './points.js';
 export const EFFECTS = Object.fromEntries(Object.entries({
   // Dragon
@@ -32,7 +32,7 @@ export const EFFECTS = Object.fromEntries(Object.entries({
   // Shadow
   chochinra: 'flip drop', sarakappa: 'flip tire', shizuren: 'flip draw 1', kasaguro: 'main hide 0 rest', origamune: 'main hide 0 rest', kurohane: 'flip row 1', kohakura: 'main hide 0 rest', onibara: 'come kill 1800', shikigon: 'come drop',
   // Candy
-  macarella: 'flip return', torteron: 'main tire 0 rest', confectra: 'come weaken 500', krullor: 'hurt heal 400', crostaceus: 'come glue 2', slicerath: 'main kill 2000 tier',
+  torteron: 'stand tiers 300', confectra: 'come weaken 500',
   // Clockwork
   tickit: 'come tick 1', pendulux: 'turn tick 1', tintamar: 'flip return', campanorex: 'stand peal 500', metrantis: 'win grow 300',
   // Arcade
@@ -76,9 +76,10 @@ const DEED = {
   double: () => 'When you give it up for a bigger monster: it counts as two', past: () => 'it may attack past the defenders this turn', guard: () => 'it turns to defence, also after an attack', yank: () => 'your rival’s strongest face-up defender is pulled into attack',
   surge: (n) => `if it is your second this turn, it gains ${n} ATK until the turn ends`,
   feed: (n) => `that one gains ${n} ATK`, tick: (n) => (n > 1 ? `the hand moves ${n} more hours on` : 'the hand moves one more hour on'), wrap: () => 'your rival’s strongest fallen monster becomes a mummy as well',
-  glue: (n) => `your rival’s ${n > 1 ? `${n > 2 ? n : 'two'} strongest face-up monsters` : 'strongest face-up monster'} cannot attack next turn`, up: () => 'it goes up a level', gift: () => 'another monster of yours goes up a level', plant: () => 'a small plant from your deck lies behind as a seed',
+  up: () => 'it goes up a level', gift: () => 'another monster of yours goes up a level', plant: () => 'a small plant from your deck lies behind as a seed',
   muster: (n) => `When one lands: it gains ${n} ATK`, snip: (n) => `When you pull a string: the one on it loses ${n} ATK`, strings: () => 'Once a turn: you may pull a second string', pass: () => 'your strongest other monster goes up a level',
   land: () => 'the rider lands on his feet and defends',
+  tiers: (n) => `Each tier gives ${n} ATK and DEF, and once a turn a small cake from your hand goes on top, five at most. A lost battle takes only the top tier`,
   face: () => 'While it stands open: the monster that faces it cannot attack',
   lock: () => 'take aim at a face-up rival monster; if that one still stands open when your next turn begins, it is destroyed',
   gear: () => 'While it stands open: it drives one gear higher',
@@ -90,7 +91,7 @@ const CHOSEN = {
 };
 DEED.twice = CHOSEN.twice;
 const FORM = 'When the hero takes this form', DISH = 'When it is served'; // for those that wait beside the deck and are brought by a spell
-const PRICE = { card: () => 'give a card from your hand', life: (n) => `pay ${n} life`, give: (n) => ['give up another of your monsters', 'give up a pupil', 'give up an ink creature'][n], rest: () => 'instead of attacking', tier: () => 'give the top tier', seed: () => 'give up a seed', part: () => 'throw off a docked part' };
+const PRICE = { card: () => 'give a card from your hand', life: (n) => `pay ${n} life`, give: (n) => ['give up another of your monsters', 'give up a pupil', 'give up an ink creature'][n], rest: () => 'instead of attacking', seed: () => 'give up a seed', part: () => 'throw off a docked part' };
 // role: of the monster, as in its file.
 export const effectText = (slug, role) => plain(sentence(slug, role)), sentence = (slug, role) => { const f = EFFECTS[slug], pay = f?.cost && f.when !== 'main' ? (f.cost === 'card' ? 'Costs a card from your hand. ' : `Costs ${f.pay} life. `) : ''; return !f ? '' : f.when === 'stand' ? `${pay}${DEED[f.deed](f.n)}.` : f.when === 'main' ? `Once a turn${f.cost === 'free' ? '' : `, ${PRICE[f.cost](f.pay)}`}: ${(CHOSEN[f.deed] ?? DEED[f.deed])(f.n)}.` : `${pay}${(f.when === 'come' && { form: FORM, recipe: DISH }[role]) || WHEN[f.when]}: ${DEED[f.deed](f.n)}.`; };
 
@@ -119,7 +120,6 @@ export const DO = {
   yank: (d, p) => { const f = d.side[1 - p].field, z = [0, 1, 2, 3, 4].filter((q) => f[q] && !f[q].hidden && f[q].pos === 'def').sort((a, b) => d.def(1 - p, f[b]) - d.def(1 - p, f[a]))[0]; if (z === undefined) return []; f[z].pos = 'atk'; return [{ e: 'position', p: 1 - p, z, pos: 'atk', forced: true, slug: f[z].slug }]; },
   past: (d, p, n, m) => { m.past = true; return []; },
   feed: (d, p, n, m, z) => DO.grow(d, p, n, m, z), // m: the giant it was given up for
-  glue: (d, p, n) => d.ranks(1 - p).slice(0, n).map((t) => { d.side[1 - p].field[t].stuck = p === d.player ? 1 : 2; return { e: 'tire', p: 1 - p, z: t }; }),
   plant: (d, p) => { const s = d.side[p], i = s.deck.findIndex((c) => c.type === 'monster' && !d.tier(c)); if (i < 0 || s.deck.length < 2 || !d.is(p, 'Garden') || !s.back.includes(null)) return []; const [c] = s.deck.splice(i, 1); return d.sow(p, c); },
   tick: (d, p, n) => d.tick(p, n),
   up: (d, p, n, m, z) => (d.is(p, 'Arcade') ? d.climb(p, z, 1) : []),

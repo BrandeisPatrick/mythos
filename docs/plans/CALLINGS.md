@@ -153,18 +153,6 @@ Decided 26 December. This is the plan to build from: take out what is built (its
 - What one sees: The fallen card flies out of the rival's graveyard into the jaws ('attack' clip), the dinosaur grows by a third and dissolves into Regnath's 'summon'. 1.9 s. The rival's graveyard glows as soon as food lies in it.
 - Differs: The only deck that needs something of the rival's: first a won fight, then the meal.
 
-### Candy: Layer Cake (stack)
-
-**Two cakes become the castle Marchipane; each turn another cake on top makes it stronger.**
-
-- Price: Two small cakes of your table, open or set. They become its first two tiers.
-- Ace: torteron (Marchipane), level 7, 1900/1900 and 300/300 for each tier, so 2500/2500 when it comes. Once a turn a small cake from your hand goes on top, five tiers at most. A lost battle costs only the top tier; without tiers it falls.
-- A duel: Turn 1: Crostaceus set. Turn 2: Slicerath, Layer Cake: 2500/2500. Turn 3: Cupalier from the hand on top: 2800/2800. It had come by own turn 2/3/4 in 59/74/83 % of duels, ever 88 %. Won 50 %.
-- Old rule: Tier upon Tier is the call and Marchipane's power; no other cake carries tiers.
-- Cards: Melting Crown x3 as today: All rival monsters lose 300 ATK and DEF. Common: field 2, equip 2, dusk 2, draw 2, mirror 2, pit 2, gale, revive. Small, all L4 x3: slicerath 1800/1600, krullor 1700/1200, crostaceus 1500/1900, cupalier 1400/1800, macarella 1300/1800.
-- What one sees: Both cakes jump up and land as tiers, the icing runs down, the castle stands with 'summon'. 1.7 s. The tiers stand as small cakes at its feet (token kind Candy, built).
-- Differs: The only stack that is refilled; its fuel is armour, not a shot.
-
 ### Tech: Snap (stack)
 
 **Each turn a machine from your hand snaps onto one on the table; three together become the dragon Axivorn.**
