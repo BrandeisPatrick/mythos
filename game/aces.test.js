@@ -25,6 +25,7 @@ const PAY = {
   Racer: { on: ['kartouche', 'quartermane'], more: 'endurion', lead: true, quick: true },
   Sports: { on: ['holdfast', 'quickstep'], hand: ['kickstar'], more: 'hardknock', lead: true },
   Starship: { on: ['corvantis', 'bombarque'], hand: ['hangarde'], more: 'velocyne', lead: true },
+  Shadow: { on: ['chochinra', 'kurohane', 'origamune'], more: 'shizuren', lead: true },
 };
 const DECKS = Object.keys(STYLES).filter((n) => STYLES[n].ace && n !== 'Pixel' ), name = (n) => (n === 'Arcade' ? 'Pixel' : n), deck = (n) => buildDeck(soon.filter((c) => c.deck === name(n)), n);
 let ids = 900; const spell = (kind) => ({ type: 'spell', kind, id: ++ids }), hand = (slug) => ({ type: 'monster', slug, id: ++ids }), mon = (slug, o = {}) => ({ id: ++ids, slug, pos: 'atk', hidden: false, attacked: false, turned: false, plus: 0, guard: 0, ...o });
@@ -182,4 +183,13 @@ test('Dawnkeel: once a turn her mark lies on an open rival monster; it is weaker
   assert.deepEqual(d.marks(d.me.field[z]), [0, 1]); refused(d, () => mark(2)); const ev = mark(0); assert.deepEqual(ev.map((e) => e.e), ['effect', 'aim']); assert.deepEqual([as(big), as(low)], [was[0].map((x) => x - 2 * n), was[1]]); refused(d, () => mark(1)); assert.ok(d.canAttack(z), 'beside the attack'); d.me.field[4] = null; assert.equal(as(big)[0], was[0][0] - n, 'every monster lost is a gun less');
   d.finish(); assert.equal(d.atk(0 + 1, big), was[0][0] - n, 'also in the rival\u2019s turn'); d.finish(); assert.deepEqual(d.marks(d.me.field[z]), [1]); mark(1); assert.deepEqual(as(big), was[0], 'there is one mark'); d.me.field[z].hidden = true; assert.deepEqual(as(low), was[1]); d.me.field[z].hidden = false; assert.notDeepEqual(as(low), was[1]); d.destroy(0, z, 'effect'); assert.equal(d.me.mark, undefined, 'it goes out with her');
   const e = set('Starship'); go(e); const q = stands(e); e.minds = [reply, reply]; e.foe.field = [mon('patty', { plus: 1100 }), null, null, null, null]; for (let i = 0; i < 20 && e.player === 0 && e.winner === null; i++) { const f = think(e); f ? f() : e.finish(); } assert.equal(e.side[1].field[0], null, 'the computer marks the one that stands in the way, and beats it'); assert.ok(e.side[0].field[q]);
+});
+test('Shadow: only behind the lantern; whoever lies face-down turns over first, from left to right, each with its trick', () => {
+  const d = set('Shadow'), down = { hidden: true, pos: 'def' }; d.me.field = [mon('kurohane'), mon('origamune'), mon('shizuren'), null, null]; assert.deepEqual(d.calls()[0].missing, ['chochinra']); d.me.field = [mon('sarakappa', down), null, mon('chochinra', down), null, mon('shizuren', down)]; d.foe.hand = [spell('mend')]; d.foe.field[1] = mon('clubossus');
+  const n = d.me.deck.length, ev = go(d); assert.deepEqual(ev.filter((e) => e.forced).map((e) => e.z), [0, 2, 4]); assert.deepEqual(ev.filter((e) => e.e === 'effect').map((e) => e.slug), ['sarakappa', 'chochinra', 'shizuren']); assert.equal(stands(d), 2, 'where the lantern stood'); assert.equal(d.foe.hand.length, 0); assert.equal(d.me.deck.length, n - 1); assert.equal(d.foe.field[1].stuck > 0, true); assert.equal(d.me.grave.filter((c) => c.slug).length, 3);
+  const e = set('Shadow'); e.me.field = [mon('shizuren', down), mon('sarakappa', down), null, null, null]; const k = e.me.deck.length; e.turnTo(0); assert.equal(e.me.field[1].hidden, true, 'alone only its own trick'); assert.equal(e.me.deck.length, k - 1);
+  const two = set('Shadow'); two.me.field = [mon('chochinra'), mon('chochinra'), mon('kurohane'), null, null]; assert.ok(two.calls()[0].ok, 'a second lantern may follow');
+});
+test('Moonless Arrival: the lantern first if none is on the table, face-down, and it may turn over at once', () => {
+  const d = set('Shadow'), c = spell('sign'), e = spell('sign'); d.me.field = Array(5).fill(null); d.me.hand = [c, e]; d.me.deck = ['shizuren', 'chochinra', 'chochinra', 'kurohane'].map(hand); d.do({ a: 'play', id: c.id }); const z = d.me.field.findIndex(Boolean); assert.deepEqual([d.me.field[z].slug, d.me.field[z].hidden, d.canTurn(z)], ['chochinra', true, true]); d.do({ a: 'play', id: e.id }); assert.deepEqual(d.me.field.filter(Boolean).map((m) => m.slug).sort(), ['chochinra', 'shizuren']);
 });

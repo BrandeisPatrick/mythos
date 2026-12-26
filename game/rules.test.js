@@ -164,13 +164,6 @@ test('servants lie in no deck and no hand; a deck without any calls the weakest 
   const d = night('Magician', null, [{ slug: 'pup', deck: 'Magician', level: 3, atk: 1300, defense: 1100 }, { slug: 'dog', deck: 'Magician', level: 4, atk: 1800, defense: 1000 }]); assert.deepEqual(d.servants(0).map((c) => c.slug), dust.map((c) => c.slug)); for (const c of dust) delete d.cards[c.slug];
   assert.deepEqual(d.servants(0).map((c) => c.slug), ['pup']); d.servant(0); const m = d.me.field[2]; assert.deepEqual([m.slug, d.atk(0, m), d.def(0, m)], ['pup', 600, 500]); d.me.field = d.me.field.map(() => mon('small')); assert.deepEqual(d.servant(0), []);
 });
-test('Shadow: when one turns over the next face-down one in line follows, round the row, on either turn', () => {
-  const set = (slug, o) => mon(slug, { pos: 'def', hidden: true, ...o }), night_ = (...two) => { const d = styled(...two); d.cards = { ...d.cards, shizuren: { slug: 'shizuren', level: 4, atk: 1500, defense: 1000 } }; return d; };
-  let d = night_('Shadow'); d.me.field = [set('wall'), set('small'), mon('small'), set('shizuren'), null]; let ev = d.turnTo(1); assert.deepEqual(ev.slice(0, 5), [{ e: 'position', p: 0, z: 1, pos: 'atk' }, { e: 'style', p: 0 }, { e: 'position', p: 0, z: 3, pos: 'def', slug: 'shizuren', forced: true }, { e: 'effect', p: 0, z: 3, slug: 'shizuren' }, { e: 'draw', p: 0, card: d.me.hand[0] }]);
-  assert.deepEqual(ev.slice(5), [{ e: 'style', p: 0 }, { e: 'position', p: 0, z: 0, pos: 'def', slug: 'wall', forced: true }]); assert.ok(d.me.field.every((m) => !m?.hidden)); assert.deepEqual([0, 1, 3].map((z) => d.canTurn(z)), [true, false, true], 'they have only shown themselves'); assert.equal(d.foe.life, 8000);
-  d = night_(null, 'Shadow'); d.me.field[0] = mon('boss'); d.foe.field[4] = set('wall'); d.foe.field[1] = set('small'); ev = d.attack(0, 4); assert.equal(ev.find((e) => e.e === 'battle').flipped, true); assert.equal(d.foe.field[4], null); assert.equal(d.foe.field[1].hidden, false); assert.ok(ev.findIndex((e) => e.forced) < ev.findIndex((e) => e.e === 'battle'));
-  d = night_(null, 'Shadow'); d.foe.back[4] = null; d.me.field[0] = mon('boss'); d.foe.field[4] = set('wall'); d.foe.field[1] = set('small'); d.attack(0, 4); assert.ok(d.foe.field[1].hidden, 'only with the spell on the table');
-});
 test('a monster goes to the chosen zone, never onto a taken one', () => {
   const d = styled(null), a = inHand('small'); d.me.hand = [a]; d.me.field[4] = mon('wall'); assert.throws(() => d.do({ a: 'summon', id: a.id, to: 4 })); assert.equal(d.me.hand.length, 1); d.do({ a: 'summon', id: a.id, to: 3 }); assert.equal(d.me.field[3].slug, 'small');
 });

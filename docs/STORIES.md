@@ -71,9 +71,9 @@ The master of the theatre is gone. The strings still move.
 
 At dusk the forgotten things of a shrine wake and walk in a parade.
 
-- **Play:** They come face-down. When one shows itself, the next in line does too.
-- **Motion:** A mask turns, smoke, and there it stands. The tails of the fox light up one by one.
-- **Units:** Chochinra · Origamune · Sarakappa · Shizuren > Kurohane > Kohakura
+- **Play:** *Night Parade*: the lantern leads two others, all of level three. Face-down ones turn over first, each with its trick. Nine in all wake Kohakura, the fox with nine tails.
+- **Motion:** A mask turns, smoke, and there it stands. They walk behind the lantern and turn to smoke, and out of it comes the fox; sparks run up her tails.
+- **Units:** Chochinra · Origamune · Sarakappa · Shizuren · Kurohane > Kohakura
 
 ## Egypt
 

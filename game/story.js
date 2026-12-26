@@ -66,6 +66,10 @@ const TURN = 2 * Math.PI, SCENES = {
   dawnkeel: { time: 0.85, come: 1.05, pay(m, { from, at, t, i, a0 }) {
     const k = mild(Math.min(1, t / 0.62)), j = Math.max(0, (t - 0.62) / 0.38), X = at.x + (i - 1) * 1.1 * (1 - j); m.root.position.set(from.x + (X - from.x) * k, 1.5 * k, from.z + (at.z - from.z) * k); m.root.rotation.y = a0; m.root.rotation.x = -0.12 * Math.sin(Math.PI * k); m.grow = 1 - 0.45 * j;
   }, start: (h, at) => { h.ring(at, '#7fc4e8', 1.4); h.after(0.45, () => h.sparks(at.clone().setY(1.5), 1.1, '#d8f4ff', 22, 0.5)); }, done: (h, at) => { h.burst('light', at.clone().setY(1.2), 1.1, 1.3); h.ring(at, '#7fc4e8', 3); } },
+  // The lantern goes ahead, the others walk behind it in one winding line; one after another they turn to smoke where the fox will stand, and out of the smoke she comes.
+  kohakura: { time: 0.95, come: 1.1, pay(m, { from, at, t, i, a0 }) {
+    const k = Math.min(1, Math.max(0, (t - i * 0.14) / 0.66)), e = mild(k), w = Math.sin(Math.PI * e); m.root.position.set(from.x + (at.x - from.x) * e, 0.1 * Math.abs(Math.sin(k * 11)), from.z + (at.z - from.z) * e + 1.1 * w); m.root.rotation.y = a0 + 0.9 * w * (from.x > at.x ? -1 : 1); m.grow = 1 - 0.35 * Math.max(0, (k - 0.7) / 0.3); m.u.uGone.value = Math.max(0, (k - 0.72) / 0.28) * 0.9;
+  }, start: (h, at) => { for (const w of [0.55, 0.68, 0.81]) h.after(w, () => h.burst('dark', at.clone().setY(0.4), 0.7, 0.8)); }, done: (h, at) => { h.burst('dark', at.clone().setY(0.4), 1.3, 1.4); h.ring(at, '#7a5cff', 2.9); h.after(0.45, () => h.sparks(at.clone().setY(1.4), 1.3, '#ffb35c', 27, 0.7)); } },
 };
 export function createStory(h) {
   const coming = new Map(), key = (p, z) => `${p} ${z}`; // who is awaited on which zone, and how he comes: show(m, s) -> a promise

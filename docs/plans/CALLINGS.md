@@ -102,18 +102,6 @@ Decided 26 December. This is the plan to build from: take out what is built (its
 - What one sees: The gear flies into the clock, the hand turns with ticks; at twelve everything stops for a blink, the bell strikes, he comes with 'summon'. 0.7 s, at twelve 1.9 s. The hour is read on the clock beside the deck, a tap on a gear shows where the hand would stand.
 - Differs: The sum is saved over turns; nothing on the table can be taken from it.
 
-### Shadow: Night Parade (sum)
-
-**The lantern leads two others, all level three: nine in all wake Kohakura, the fox with nine tails.**
-
-- Price: The lantern Chochinra (level 3) and two other small ones (level 3, a second Chochinra too) of your table. Face-down ones turn over first, from left to right, and each does its trick; if that ends the duel, stop. 3 + 3 + 3 = 9.
-- Ace: kohakura, level 9, 2700/2000. Instead of attacking she may turn face-down in defence ('main hide 0 rest').
-- A duel: Turn 1: Chochinra set. Turn 2: Moonless Arrival sets Shizuren, Sarakappa is set as the summon: Night Parade, three tricks and Kohakura. She had come by own turn 2/3/4 in 46/58/65 % of duels, ever 79 %. Won 48 %.
-- Old rule: Night Parade is the call: the chain happens once, when the lantern leads. When one is turned over alone, only its own trick works.
-- Cards: Moonless Arrival x3: A small monster from your deck is set face-down on your side, the lantern first if you have none on the table; it may turn over this turn. Tricks when turned over: Chochinra: your rival loses a card from the hand. Shizuren: draw a card. Sarakappa: a face-up rival monster cannot attack next turn. Common: mirror 2, pit 2, equip 2, draw 2, dusk 2, smite, field, gale, burn. Small, all L3 x3: kurohane 1600/1700, origamune 1400/1400, shizuren 1400/1300, sarakappa 1300/1700, chochinra 1000/1900.
-- What one sees: The lantern lights up, the others turn one after another in smoke and walk behind it, the smoke becomes the fox with 'summon'; her tails light up. At most 2 s with three tricks. Levels as small flames on the zone edge.
-- Differs: Paid for face-down, and the price itself does something on the way.
-
 ## Order of building
 
 1. Finish fusion first: merge the built branch (worktree count) into lab, then add the first-turn rule in game/rules.js recipe() for the five great ones and the face-down card in game/world.js pile().

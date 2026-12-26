@@ -86,10 +86,11 @@ export const STYLES = {
     call: 'ritual', ace: 'regnath', make: { name: 'Feeding Time', verb: 'Feed', text: 'One of your dinosaurs eats a fallen rival monster and becomes Regnath.' },
     sign: { name: 'Primal Fury', text: 'One of your monsters may attack twice this turn.' },
     mix: [15], spells: { make: 3, sign: 3, field: 3, revive: 2, smite: 1, bolt: 1, pit: 1, mirror: 1, draw: 1, equip: 1 } },
-  Shadow: { way: 'Parade', name: 'Night Parade', text: 'When a face-down monster of yours turns over: the next one in line turns over too.',
-    win: 'Set them side by side. One shows itself, and all of them come.', weak: 'Whatever hits face-down cards. Open they are plain.',
-    sign: { name: 'Moonless Arrival', text: 'A small monster from your deck is set face-down on your side. It may turn over this turn.' },
-    mix: [12, 3, 2], spells: { sign: 3, smite: 1, mirror: 1, field: 1, pit: 2, gale: 1, equip: 1, burn: 1, draw: 1, dusk: 1 } },
+  Shadow: { way: 'Parade', name: 'Night Parade', text: 'The lantern Chochinra leads two others from your table: nine in all wake the fox Kohakura. Face-down ones turn over first and do their tricks.',
+    win: 'Set all three. As they turn over, each does its trick, and the fox stands there.', weak: 'Whatever finds the lantern face-down.',
+    call: 'sum', ace: 'kohakura',
+    sign: { name: 'Moonless Arrival', text: 'A small monster from your deck is set face-down on your side, the lantern first if you have none on the table. It may turn over this turn.' },
+    mix: [15], spells: { sign: 3, mirror: 2, pit: 2, equip: 2, draw: 2, dusk: 2, smite: 1, field: 1, gale: 1, burn: 1 } },
   Candy: { way: 'Layer Cake', n: 300, most: 5, name: 'Layer Cake', text: 'Two of your small cakes become the first tiers of Marchipane, which waits beside your deck.',
     win: 'Two cakes bring Marchipane, and each turn another tier makes it stronger.', weak: 'Whatever removes it without a battle.',
     call: 'stack', ace: 'torteron',
@@ -222,7 +223,7 @@ const plainly = ({ z, id }) => (z === undefined ? { id } : { z });
 export const CALL = {
   fusion: { who: (d, p) => d.side[p].extra, from: (d, card, p, z) => (d.info(card).role === 'form' ? d.mask(card, p, z) : LOOPS[card.slug] ? d.ties(card, p) : d.joins(card, p)), run: (d, card, of) => (d.info(card).role === 'form' ? d.change(card, of[0].z) : d.merge(card, of)) },
   stack: { free: true, who: (d, p) => d.side[p].extra.slice(0, 1), from: (d, card, p, z, given) => d.offer(p, given), run: (d, card, of) => (d.me.style === 'Bird' ? d.takeOff(card, of) : ((d.me.pulled ||= d.me.style === 'Tech'), d.become(card, of, true))) },
-  sum: { free: true, who: (d, p) => d.side[p].extra.slice(0, 1), from: (d, card, p, z, given) => d.offer(p, given), run: (d, card, of) => d.become(card, of) },
+  sum: { free: true, who: (d, p) => d.side[p].extra.slice(0, 1), from: (d, card, p, z, given) => d.offer(p, given), run: (d, card, of) => (d.me.style === 'Shadow' ? d.parade(card, of) : d.become(card, of)) },
   ritual: { who: (d, p) => d.side[p].extra.slice(0, 1), from: (d, card, p, z, given) => d.offer(p, given), run: (d, card, of) => (RITE[d.me.style] ?? ((e) => e.become(card, of)))(d, card, of) },
 };
 // The price of each ace: seats, one for each that pays, with what fits there (c: its card, m: as it stands on the table, or undefined in the hand); hand: so many of them may come from the hand. The first seat is always one of the table, and the ace comes to its place.
@@ -245,6 +246,7 @@ const OFFER = {
   Racer: () => ({ seats: [level(3), level(4)] }),
   Sports: () => ({ seats: [level(3), level(4), level(4)], hand: 1 }),
   Starship: () => ({ seats: [level(2), level(3), level(3)], hand: 2 }),
+  Shadow: () => ({ seats: [(c) => c.slug === 'chochinra', level(3), level(3)] }),
 };
 // The offerings of the rituals: a card and one kind of offering for each deck, never from the hand.
 // first(x): who is taken first, the lowest before all others (without it: whoever has attacked, then the weakest); stay: nobody leaves the table for it, so the ace needs a place of its own.
@@ -281,7 +283,7 @@ const SIGN = {
   Garden: { ok: (d) => d.free(d.player) !== undefined && d.wilted(d.player).length > 0, run: (d) => { const n = d.player, [c] = d.wilted(n); d.me.grave.splice(d.me.grave.indexOf(c), 1); const e = d.rise(n, c, 'def', 'grave'); d.me.field[e.z].leaf = 1; return [e]; } },
   Dino: { aim: (d, m, z) => d.canAttack(z) && !m.twice, run: (d, z, m) => { m.twice = true; return []; } },
   Shadow: { ok: (d) => d.free(d.player) !== undefined && d.me.deck.some((c) => c.type === 'monster' && !d.tier(c)), run: (d) => {
-    const [c] = d.me.deck.splice(d.me.deck.findIndex((x) => x.type === 'monster' && !d.tier(x)), 1), { p, z, slug } = d.rise(d.player, c, 'def', 'deck');
+    const l = d.me.deck, lamp = (x) => x.slug === 'chochinra', k = d.me.field.some((x) => x && lamp(x)) ? -1 : l.findIndex(lamp), [c] = l.splice(k >= 0 ? k : l.findIndex((x) => x.type === 'monster' && !d.tier(x)), 1), { p, z, slug } = d.rise(d.player, c, 'def', 'deck');
     Object.assign(d.me.field[z], { hidden: true, turned: false });
     return [{ e: 'summon', p, z, hidden: true, slug }];
   } },
@@ -484,13 +486,12 @@ export class Duel {
   }
   // Undead: where the next pupil of p comes from, and which card it is.
   pupil(p, from) { for (const k of from) { const l = this.side[p][k], c = l.find((x) => x.slug && this.info(x).level === 1); if (c && (k !== 'deck' || l.length > 1)) return [k, c]; } return null; }
-  // A set monster turns over. In the Night Parade the next one in line follows.
-  reveal(p, m) {
-    if (!m.hidden) return [];
-    m.hidden = false; delete m.known;
-    const f = this.side[p].field, z = f.indexOf(m), out = this.fire('flip', p, m, z); if (!this.is(p, 'Shadow') || this.winner !== null) return out;
-    const q = [1, 2, 3, 4].map((i) => (z + i) % RULES.zones).find((i) => f[i]?.hidden); if (q === undefined) return out;
-    return [...out, { e: 'style', p }, { e: 'position', p, z: q, pos: f[q].pos, slug: f[q].slug, forced: true }, ...this.reveal(p, f[q])];
+  // A set monster turns over.
+  reveal(p, m) { if (!m.hidden) return []; m.hidden = false; delete m.known; return this.fire('flip', p, m, this.side[p].field.indexOf(m)); }
+  // The Night Parade: whoever pays and lies face-down turns over first, from left to right, each with its trick. If that ends the duel, nobody comes.
+  parade(card, of) {
+    const n = this.player, out = []; for (const z of of.map((x) => x.z).sort((a, b) => a - b)) { const m = this.me.field[z]; if (m.hidden) out.push({ e: 'position', p: n, z, pos: m.pos, slug: m.slug, forced: true }, ...this.reveal(n, m)); if (this.winner !== null) return out; }
+    return [...out, ...this.become(card, of)];
   }
   // It turns face-down in defence, and not back again in this turn. known: both have seen what it is.
   veil(p, z) { const m = this.side[p].field[z]; m.hidden = m.known = m.turned = true; m.pos = 'def'; return { e: 'position', p, z, pos: 'def', hidden: true, slug: m.slug }; }
@@ -1175,7 +1176,7 @@ function powers(d, s) {
     const gain = {
       kill: () => { if (foe.shield) return 0; at = s.target(l); const x = foe.field[at], v = dear(d, 1 - p, x); return d.power(1 - p, x) < s.strike ? 0.6 * v : v + 0.3; }, return: () => { at = s.target(l); const x = foe.field[at], v = dear(d, 1 - p, x); return plain(x) && d.power(1 - p, x) < s.strike ? 0.5 * v : 0.9 * v; },
       tire: () => { at = s.target(l); const x = foe.field[at]; return d.atk(1 - p, x) >= s.best ? 0.5 * dear(d, 1 - p, x) : 0.4; }, row: () => { at = s.rear(l); return s.behind(at); }, veil: () => { at = s.blind(l); return at === null ? 0 : 0.4 + dear(d, 1 - p, foe.field[at]); },
-      burn: () => (f.n / 1000) * (foe.life <= 3000 ? 1.6 : 1), heal: () => f.n / (me.life < 3000 ? 900 : 1600), draw: () => f.n, drop: () => 1.1, raise: () => 1.4, call: () => 1.4, weaken: () => (f.n / 1000) * s.open.length + (A <= s.wall && A + f.n > s.wall ? 1 : 0), token: () => 0.7 * Math.min(f.n, RULES.zones - s.own.length), hide: () => (d.is(p, 'Shadow') ? 1.4 : 0),
+      burn: () => (f.n / 1000) * (foe.life <= 3000 ? 1.6 : 1), heal: () => f.n / (me.life < 3000 ? 900 : 1600), draw: () => f.n, drop: () => 1.1, raise: () => 1.4, call: () => 1.4, weaken: () => (f.n / 1000) * s.open.length + (A <= s.wall && A + f.n > s.wall ? 1 : 0), token: () => 0.7 * Math.min(f.n, RULES.zones - s.own.length), hide: () => { const T = Math.max(0, ...s.open.map((x) => d.atk(1 - p, x))); return T < A ? 0 : T < d.def(p, m) ? 1.5 : 0.4; },
       mark: () => { const now = outlook(d), up = (t) => outlook(d, (c) => c.start(z, { at: t, give: give?.z })); at = top(l, up); return up(at) - now + 0.3; }, // it costs nothing
       lock: () => { at = s.target(l); return 0.7 * dear(d, 1 - p, foe.field[at]) - (foe.life < 1500 ? 0.4 : 0); },
       lift: () => { const T = Math.max(0, ...s.open.map((x) => d.atk(1 - p, x))), hit = danger(d, s.own.length - 1); return d.canAttack(z) || hit >= me.life - 1000 ? 0 : (T >= A ? 0.6 * dear(d, p, m) : 0.4) - hit / 2500; },
@@ -1267,8 +1268,8 @@ export function think(d, tricks = TRICKS.length) { // tricks: how many of them i
     { const c = !STYLES[way]?.ace && has('make'), o = c && bring(d, c); if (o) return () => d.play(c.id, o.z, undefined, o.x.id); } // the deck's own card calls a great one
     { const go = hail(d); if (go) return go; }
     if (!after && knows('power')) { const go = undo(d); if (go) return go; }
-    // A set monster turns over when that strikes something: the ambush deck's own, or one with an effect for it.
-    const strikes = d.is(p, 'Shadow') && own.filter((x) => x.m.hidden).length > 1, trick = (slug) => { const f = EFFECTS[slug]; return f?.when === 'flip' && (f.deed === 'kill' ? d.top(q, f.n) >= 0 : f.deed === 'return' ? seen.length > 0 : true); };
+    // A set monster turns over when it has an effect for it.
+    const trick = (slug) => { const f = EFFECTS[slug]; return f?.when === 'flip' && (f.deed === 'kill' ? d.top(q, f.n) >= 0 : f.deed === 'return' ? seen.length > 0 : true); };
     const pick = () => {
       const can = me.hand.filter((c) => d.canSummon(c) && worthy(c)), free = can.filter((c) => !d.cost(c));
       // Holding a two-tribute monster with one body on the field: bring a second body first, then the giant.
@@ -1282,9 +1283,9 @@ export function think(d, tricks = TRICKS.length) { // tricks: how many of them i
       const f = EFFECTS[c.slug], shows = f?.when === 'come' && (n || f.deed !== 'draw' || me.life > 3000) // its effect does something: then it stays open
         && { kill: () => d.top(q, f.n) >= 0, row: () => d.behind(q).length > 0, return: () => open.length > 0, tire: () => open.length > 0, weaken: () => open.length > 0, raise: () => me.grave.some((x) => x.type === 'monster' && !d.tier(x)), drop: () => foe.hand.length > 0, token: () => own.length < 4, pupil: () => own.length < 5, past: () => d.canBattle() && !me.hushed && seen.length > 0 }[f.deed]?.() !== false;
       const airy = !n && d.on(p) && f?.when !== 'flip' && (way === 'Puppy' || (way === 'Hero' && knows('make') && [...me.hand, ...lies].some((x) => x.kind === 'make'))); // open it calls a friend, or changes
-      const hide = !d.openly(c) ? true : airy ? false : shows ? holds && !n : holds ? stand < 2 || weak || !seen.length : (way === 'Shadow' && !n) || EFFECTS[c.slug]?.when === 'flip' ? true : weak && (i.defense >= 1200 || arrives < threat);
+      const hide = !d.openly(c) ? true : airy ? false : shows ? holds && !n : holds ? stand < 2 || weak || !seen.length : EFFECTS[c.slug]?.when === 'flip' ? true : weak && (i.defense >= 1200 || arrives < threat);
       // set only where that leaves it better off than standing open and striking what it can
-      if (hide && d.openly(c) && !holds && f?.when !== 'flip' && !['Shadow', 'Kitchen'].includes(way)) { const g = gifts(d, c), as = (hidden) => outlook(d, (t) => t.summon(c.id, { hidden, tributes: g })); if (as(false) > as(true) - dare) return () => d.summon(c.id, { hidden: false, tributes: g, zone: f?.deed === 'face' ? across(d, c) : undefined }); }
+      if (hide && d.openly(c) && !holds && f?.when !== 'flip' && way !== 'Kitchen') { const g = gifts(d, c), as = (hidden) => outlook(d, (t) => t.summon(c.id, { hidden, tributes: g })); if (as(false) > as(true) - dare) return () => d.summon(c.id, { hidden: false, tributes: g, zone: f?.deed === 'face' ? across(d, c) : undefined }); }
       const to = !hide && f?.deed === 'face' ? across(d, c) : undefined; return () => d.summon(c.id, { hidden: hide, tributes: gifts(d, c), zone: to });
     }
     const snap = knows('power') && docking(d); if (snap) return snap;
@@ -1294,7 +1295,7 @@ export function think(d, tricks = TRICKS.length) { // tricks: how many of them i
     for (const { m, z } of own) {
       if (!d.canTurn(z)) continue; const holds = way === 'Myth' && !isAce(d.info(m)); // the statues guard, the sun strikes
       const strong = d.atk(p, m) >= wall;
-      if (!after && m.pos === 'def' && ((strong && !me.hushed && (!holds || stand > 1)) || (m.hidden && !(m.known && d.has({ ...m, hidden: false }, 'hard')) && (strikes || trick(m.slug))))) return () => d.turnTo(z);
+      if (!after && m.pos === 'def' && ((strong && !me.hushed && (!holds || stand > 1)) || (m.hidden && !(m.known && d.has({ ...m, hidden: false }, 'hard')) && trick(m.slug)))) return () => d.turnTo(z);
       if (dare && !after && m.pos === 'def' && !strong && !holds && way !== 'Kitchen' && !me.hushed && d.canBattle() && outlook(d, (t) => t.turnTo(z)) > outlook(d) - dare) return () => d.turnTo(z);
       if (m.pos === 'atk' && ((!strong && d.def(p, m) > d.atk(p, m)) || (holds && !stand) || ((after || !d.canBattle()) && holds))) return () => d.turnTo(z);
     }

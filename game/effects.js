@@ -31,7 +31,7 @@ export const EFFECTS = Object.fromEntries(Object.entries({
   // Dino
   lyrhadon: 'stand aura 100', spinarok: 'main twice 0 card', regnath: 'win grow 500', karnarok: 'come weaken 600',
   // Shadow
-  chochinra: 'flip drop', sarakappa: 'flip tire', shizuren: 'flip draw 1', kasaguro: 'main hide 0 rest', origamune: 'main hide 0 rest', kurohane: 'flip row 1', kohakura: 'main hide 0 rest', onibara: 'come kill 1800', shikigon: 'come drop',
+  chochinra: 'flip drop', sarakappa: 'flip tire', shizuren: 'flip draw 1', kohakura: 'main hide 0 rest',
   // Candy
   torteron: 'stand tiers 300', confectra: 'come weaken 500',
   // Clockwork
@@ -65,7 +65,7 @@ export const EFFECTS = Object.fromEntries(Object.entries({
   razorfin: 'stand pierce', corallance: 'come draw 1', lanternmaw: 'flip kill 2400', harborclaw: 'stand hard', maridelle: 'stand aura 200', maelstra: 'come return', thalgrim: 'main return 0 give', nerivane: 'win draw 1', abyssel: 'flip return', pagurix: 'flip draw 1', cyanelle: 'stand double',
   mantissa: 'main kill 2000 life 1000', sprocket: 'hurt draw 1', gyrelle: 'flip return', pistonne: 'stand pierce', zeppelord: 'main row 1 rest', boilerheart: 'main grow 800 life 800', fusilex: 'come burn 400', carillette: 'stand double', prismyr: 'stand double', embrath: 'win burn 400', oriflam: 'come draw 1', wraithel: 'come drop', knellis: 'stand toll 400', gravemir: 'flip token 2', mortiva: 'come token 2', hollowmere: 'main kill 2000 give', mammorth: 'stand pierce', charonyx: 'main raise 0 life 500', cornuphon: 'stand aura 100', karnoth: 'hurt burn 300', tarrok: 'come raise', pterastorm: 'come row 1', skjalda: 'fall heal 700', hrimgard: 'come tire', bramblit: 'fall burn 500', pollenna: 'flip draw 1', scarabront: 'stand hard', thornwick: 'stand double',
   jellop: 'flip weaken 400', pretzelot: 'stand double', soufflara: 'main burn 800 card', sorbelle: 'come tire', nougarde: 'stand hard', licorath: 'win grow 300', bonbaron: 'come kill 1600',
-  inkit: 'flip draw 1', tanukage: 'stand double', kagerune: 'main hide 0 rest', gekkora: 'main row 1 card', corvaine: 'stand dread 100', hayabane: 'stand pierce',
+  kasaguro: 'main hide 0 rest', onibara: 'come kill 1800', shikigon: 'come drop', inkit: 'flip draw 1', tanukage: 'stand double', kagerune: 'main hide 0 rest', gekkora: 'main row 1 card', corvaine: 'stand dread 100', hayabane: 'stand pierce',
 }).map(([slug, line]) => { const [when, deed, n, cost, pay] = line.split(' '); return [slug, { when, deed, n: +n || 0, ...(cost ? { cost, pay: +pay || 0 } : {}) }]; }));
 
 const WHEN = { come: 'When you summon it', flip: 'When it is turned over', win: 'When it destroys a monster in battle', hurt: 'When its attack takes life', fall: 'When it falls in battle', gone: 'When it falls', turn: 'When your turn begins', given: 'When you give it up for a giant', leave: 'When the hero leaves this form', hold: 'When it is attacked and still stands' };
