@@ -47,6 +47,8 @@ Each line: what goes wrong → what to do.
 ## Fusion
 - The zone stood empty for a moment → the old figures dissolve 0.14 s later than the new one appears (`fades` in `game/story.js`).
 - Many monsters arrive only by fusion → joining and parting need the same care as entrances. Film them with `tools/story.mjs`.
+- What could be done stood ready by itself (glowing pairs, a golden card) → players did not see why it was there. A card they hold and play is understood at once; what is missing is shown dark, not told.
+- A show that knew only figures on the table had nothing to show for cards from the hand → the parts are a list of zones and cards; the cards fly to where they are needed. Film both: `node tools/story.mjs join:bun+patty*:burger:1`.
 - A change of form froze the game in one camera setting, the test used another → test scenes in every camera setting.
 
 ## Camera and fights

@@ -1008,9 +1008,9 @@ function bring(d, c, least = 0.2) {
   const now = outlook(d), l = d.makes(c.kind).flatMap((x) => (d.info(x).role === 'form' ? [0, 1, 2, 3, 4].filter((z) => d.canMake(x, c.kind, z)) : [undefined]).map((z) => ({ c, x, z })));
   for (const o of l) o.up = outlook(d, (t) => t.play(c.id, o.z, undefined, o.x.id)) - now + (d.dish(o.x) ? 0.6 * d.recipe(o.x).of.filter((y) => y.id).length : 0); // what went in from the hand is not lost: it is still in there
   const o = top(l, (y) => y.up); if (!o) return null;
-  // The only one of these cards waits for a much greater one of which a single piece is missing, as long as nothing presses.
+  // The only one of these cards waits for a much greater one of which a single piece is missing, as long as nothing presses and it would only stand there.
   const own = d.info(o.x).atk, one = d.me.hand.filter((y) => y.kind === c.kind).length === 1, near = d.calls().some((y) => !y.ok && y.missing.length === 1 && d.info(y.card).atk >= own + 700), calm = d.me.life > 4000 && !d.foe.field.some((m) => m && !m.hidden && d.atk(1 - d.player, m) >= own);
-  return o.up > least + (one && near && calm ? 1.5 : 0) ? o : null;
+  return o.up > least + (one && near && calm ? 3 : 0) ? o : null;
 }
 // The rival monster whose turning helps the attacks of this turn most, or null.
 function strings(d) { const l = [0, 1, 2, 3, 4].filter((t) => d.canPull(t)); if (!l.length || !d.canBattle() || d.me.hushed) return null; const now = spree(d), gain = new Map(l.map((t) => [t, spree(d, (c) => c.pull(t)) - now])), t = top(l, (x) => gain.get(x)); return gain.get(t) > 0.1 ? t : null; }

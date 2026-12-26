@@ -16,8 +16,8 @@ test('Hero: thirty cards and two of its power, one hero, five forms beside the d
 const hero = (o = {}, minds) => { const d = duel('Hero', minds), c = spell('make'), c2 = spell('make'); d.me.hand = [c, c2]; d.me.field[1] = mon('masquerin', o); return { d, c, c2 }; };
 test('the spell puts a form over the hero: his strength, his place and what he has done stay; the old form waits again', () => {
   const { d, c, c2 } = hero({ plus: 700 }), n = count(d); refused(d, { a: 'play', id: c.id }); refused(d, { a: 'play', id: c.id, as: 1 }); refused(d, { a: 'play', id: c.id, as: id(d, 'lancerin'), z: 2 });
-  const ev = d.do({ a: 'play', id: c.id, as: id(d, 'lancerin') }); assert.deepEqual(kinds(ev), ['spell', 'summon']); assert.equal(ev[0].make, 'lancerin'); assert.equal(ev[1].form, 'masquerin'); const m = d.me.field[1]; assert.equal(m.slug, 'lancerin'); assert.equal(d.atk(0, m), 2400 + 700); assert.equal(d.me.extra.length, 4); assert.equal(count(d), n);
-  d.do({ a: 'attack', z: 1 }); assert.equal(d.foe.life, RULES.life - 3100); d.do({ a: 'play', id: c2.id, as: id(d, 'cinderin') }); assert.equal(d.canAttack(1), false, 'a new face is no new attack'); assert.ok(d.me.extra.some((x) => x.slug === 'lancerin')); assert.equal(count(d), n);
+  const ev = d.do({ a: 'play', id: c.id, as: id(d, 'lancerin') }); assert.deepEqual(kinds(ev), ['spell', 'summon']); assert.equal(ev[0].make, 'lancerin'); assert.equal(ev[1].form, 'masquerin'); const m = d.me.field[1]; assert.equal(m.slug, 'lancerin'); assert.equal(d.atk(0, m), d.cards.lancerin.atk + 700); assert.equal(d.me.extra.length, 4); assert.equal(count(d), n);
+  d.do({ a: 'attack', z: 1 }); assert.equal(d.foe.life, RULES.life - d.cards.lancerin.atk - 700); d.do({ a: 'play', id: c2.id, as: id(d, 'cinderin') }); assert.equal(d.canAttack(1), false, 'a new face is no new attack'); assert.ok(d.me.extra.some((x) => x.slug === 'lancerin')); assert.equal(count(d), n);
 });
 test('no hero, no form; two heroes, and it is chosen which', () => {
   const { d, c } = hero(); d.me.field[1] = null; assert.equal(d.canPlay(c), false); d.me.field[1] = mon('masquerin', { attacked: true }); d.me.field[3] = mon('masquerin'); assert.deepEqual(d.recipe(d.me.extra[0]).of, [{ z: 3 }], 'by itself the one who can still strike');
@@ -31,7 +31,7 @@ test('broken in battle, the plain hero stands there again; a spell takes both', 
 });
 test('what the forms do', () => {
   const take = (slug, set) => { const x = hero(); set?.(x.d); x.ev = x.d.do({ a: 'play', id: x.c.id, as: id(x.d, slug) }); return x; };
-  let { d } = take('galerin'); d.do({ a: 'attack', z: 1 }); d.do({ a: 'attack', z: 1 }); assert.equal(d.foe.life, RULES.life - 3600); assert.equal(d.canAttack(1), false);
+  let { d } = take('galerin'); d.do({ a: 'attack', z: 1 }); d.do({ a: 'attack', z: 1 }); assert.equal(d.foe.life, RULES.life - 2 * d.cards.galerin.atk); assert.equal(d.canAttack(1), false);
   ({ d } = take('alarin', (x) => { waits(x, 'alarin'); x.foe.field[0] = mon('big'); })); d.do({ a: 'attack', z: 1 }); assert.equal(d.foe.life, RULES.life - 1800);
   ({ d } = take('cinderin', (x) => { x.foe.field[0] = mon('low'); x.foe.field[1] = mon('big'); })); assert.equal(d.foe.field[0], null); assert.ok(d.foe.field[1]);
   ({ d } = take('murarin', (x) => { x.do({ a: 'attack', z: 1 }); })); assert.equal(d.me.field[1].pos, 'def', 'also after an attack'); assert.equal(d.canTurn(1), false);
@@ -51,7 +51,7 @@ test('Last Stand: a hero comes back, stronger for every form that has fallen', (
 });
 test('the computer takes the form that helps, and sees the win', () => {
   const play = (d) => { d.minds = [reply, reply]; for (let i = 0; i < 20 && d.winner === null && d.player === 0; i++) { const f = think(d); f ? f() : d.finish(); } return d; };
-  let { d } = hero(); waits(d, 'alarin'); d.foe.field[0] = mon('big'); d.foe.life = 1800; assert.equal(play(d).winner, 0, 'past the wall'); ({ d } = hero()); d.foe.life = 3600; assert.equal(play(d).winner, 0, 'twice'); ({ d } = hero()); d.foe.field[0] = mon('low', { plus: 300 }); play(d); assert.equal(d.side[1].field[0], null, 'burns what stands in the way');
+  let { d } = hero(); waits(d, 'alarin'); d.foe.field[0] = mon('big'); d.foe.life = 1800; assert.equal(play(d).winner, 0, 'past the wall'); ({ d } = hero()); d.foe.life = 2 * d.cards.galerin.atk; assert.equal(play(d).winner, 0, 'twice'); ({ d } = hero()); d.foe.field[0] = mon('low', { plus: 300 }); play(d); assert.equal(d.side[1].field[0], null, 'burns what stands in the way');
 });
 const twins = (way, seeds) => { // the computer plays, and every move goes to a second device as plain data
   let made = 0; const others = [...new Set(soon.map((c) => c.deck).filter((n) => n && n !== way && STYLES[n]))];
@@ -85,8 +85,8 @@ test('taken apart, once a turn, everything is back on the table; who finds no pl
   const f = cook([], ['patty', 'cheddar', 'bun']); make(f, 'cheeseburger'); f.phase = 'battle'; for (const z of [1, 2, 3]) f.me.field[z] = mon('tomato'); f.do({ a: 'split', z: 0 }); assert.equal(f.me.hand.length, 1); assert.equal(f.canAttack(0), false); const g = cook([], ['patty', 'bun']); g.me.back[4] = null; make(g, 'burger'); assert.equal(g.canSplit(0), false, 'only with the spell on the table');
 });
 test('Order Up brings what the next dish still lacks, the card that cooks among it', () => {
-  const d = cook(['bun', 'bun'], ['patty']), c = spell('sign'), pan = spell('make'); d.me.hand.push(c, pan); d.me.deck = ['bun', 'bun', 'patty', 'cheddar', 'cheddar'].map(hand); const ev = d.do({ a: 'play', id: c.id }); assert.deepEqual(ev.filter((e) => e.e === 'draw').map((e) => e.card.slug), ['cheddar', 'patty']); assert.equal(d.me.deck.length, 3);
-  const e = cook(['bun', 'patty']), o = spell('sign'); e.me.hand.push(o); e.me.deck = [hand('bun'), hand('cheddar'), spell('burn'), spell('make')]; assert.deepEqual(e.do({ a: 'play', id: o.id }).filter((x) => x.e === 'draw').map((x) => x.card.slug ?? x.card.kind), ['make', 'cheddar'], 'none in the hand: Cook comes first');
+  const d = cook(['bun', 'bun'], ['patty']), c = spell('sign'), pan = spell('make'); d.me.hand.push(c, pan); d.me.deck = ['bun', 'bun', 'patty', 'cheddar', 'cheddar'].map(hand); const ev = d.do({ a: 'play', id: c.id }); assert.deepEqual(ev.filter((e) => e.e === 'draw').map((e) => e.card.slug), ['patty', 'cheddar', 'cheddar']); assert.equal(d.me.deck.length, 2);
+  const e = cook(['bun', 'patty']), o = spell('sign'); e.me.hand.push(o); e.me.deck = [hand('bun'), hand('cheddar'), spell('burn'), spell('make')]; assert.deepEqual(e.do({ a: 'play', id: o.id }).filter((x) => x.e === 'draw').map((x) => x.card.slug ?? x.card.kind), ['make', 'cheddar', 'bun'], 'none in the hand: Cook comes first');
 });
 test('the greatest burger takes two patties and two slices, in burgers or one by one', () => {
   const d = cook(['patty', 'cheddar'], ['cheddar', null, 'bun', 'patty']), n = count(d); assert.deepEqual(can(d), ['burger', 'cheeseburger', 'clubossus']); make(d, 'cheeseburger'); assert.deepEqual(can(d), ['clubossus']); make(d, 'clubossus'); assert.deepEqual(d.me.field.find((m) => m?.of).of.map((c) => c.slug).sort(), ['bun', 'cheddar', 'cheddar', 'patty', 'patty']); assert.equal(d.me.hand.length, 0); assert.equal(count(d), n);

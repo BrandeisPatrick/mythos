@@ -1,6 +1,6 @@
 // Nothing becomes one without the deck's own card: Cook, Tie, Bond, Quick Change. What all these decks have in common; what each of them does stands in makes.test.js and powers.test.js.
 import test from 'node:test'; import assert from 'node:assert/strict'; import { soon } from './cast.js';
-import { Duel, CALL, RULES, STYLES, buildDeck, think, reply, spellOf } from './rules.js'; import { cleanAction, ACTIONS } from './net.js';
+import { Duel, CALL, RULES, STYLES, buildDeck, renew, think, reply, spellOf } from './rules.js'; import { CALLING, facts } from '../viewer/print.js'; import { cleanAction, ACTIONS } from './net.js';
 
 const FAMILY = { Kitchen: 'Cook', Topology: 'Tie', Dragon: 'Bond', Hero: 'Quick Change' }, whole = (n) => buildDeck(soon.filter((c) => c.deck === n), n), open = (way, foe = 'Fish', seed = 7, minds = [reply, reply]) => { const d = new Duel(soon, whole(way), whole(foe), seed, [way, foe]); d.minds = minds; d.begin(); return d; };
 let ids = 900; const spell = (kind) => ({ type: 'spell', kind, id: ++ids }), hand = (slug) => ({ type: 'monster', slug, id: ++ids }), mon = (slug, o = {}) => ({ id: ++ids, slug, pos: 'atk', hidden: false, attacked: false, turned: false, plus: 0, guard: 0, ...o });
@@ -45,4 +45,16 @@ test('if what it needs is given away while the card is being answered, nothing h
 test('the computer calls with every one of these decks, and never leaves the greater one lying', () => {
   for (const way of Object.keys(FAMILY)) { let made = 0; for (let s = 1; s <= 12; s++) { const d = open(way, 'Norse', s); for (let i = 0; d.winner === null && i < 900; i++) { const f = think(d), ev = f ? f() : d.finish(); made += ev.some?.((e) => e.p === 0 && (e.fuse || e.form)) ?? 0; } } assert.ok(made >= 12, `${way}: ${made} in 12 duels`); }
   const { d } = set('Kitchen', ['bun', 'patty', 'cheddar']); d.minds = [reply, reply]; think(d)(); assert.ok(d.me.field.some((m) => m?.slug === 'cheeseburger'));
+});
+test('the only card waits for a much greater dish of which one piece is missing, unless something presses', () => {
+  const at = (life, foe, pos = 'def') => { const { d } = set('Kitchen', ['bun', 'patty']); d.minds = [reply, reply]; d.me.life = life; if (foe) d.foe.field[1] = mon(foe, { pos }); d.me.summoned = true; for (let i = 0; i < 9 && d.player === 0 && d.winner === null; i++) { const f = think(d), ev = f ? f() : null; if (!f) return null; if (ev.some((e) => e.fuse)) return ev.find((e) => e.fuse).slug; } return null; };
+  assert.equal(at(8000, 'murarin'), null, 'cheese is all that is missing'); assert.equal(at(3000, 'murarin'), 'burger', 'low on life'); assert.equal(at(8000), 'burger', 'nobody in the way: it is worth it at once');
+});
+test('every way of calling has its edge, sign and word, on the card and on those it calls', () => {
+  for (const k of Object.keys(CALL)) assert.ok(CALLING[k]?.rim && CALLING[k].word && CALLING[k].line && CALLING[k].fill, k);
+  for (const way of Object.keys(FAMILY)) { const k = CALLING[STYLES[way].call]; assert.equal(facts({ ...spellOf('make', way), kind: 'make', deck: way }).call, k); for (const c of soon.filter((x) => x.deck === way)) assert.equal(facts(c).call, c.extra || c.slug === 'nodurath' ? k : undefined, c.slug); }
+});
+test('a duel saved before these cards existed goes on: the deck gets one, and who no longer waits goes into the deck', () => {
+  const { d } = set('Kitchen', ['bun', 'patty']), side = d.side[0]; for (const l of ['hand', 'deck', 'grave']) side[l] = side[l].filter((c) => c.kind !== 'make'); d.side[1].extra.push({ type: 'monster', slug: 'megalorn', id: 9999, extra: true });
+  const old = Duel.from?.(JSON.parse(JSON.stringify(d))) ?? d; renew(old); assert.equal(old.side[0].hand.filter((c) => c.kind === 'make').length, 1); assert.equal(old.side[1].extra.length, 0); assert.ok(old.side[1].deck.some((c) => c.id === 9999 && !c.extra)); const again = old.side[0].hand.length; renew(old); assert.equal(old.side[0].hand.length, again, 'only once');
 });
