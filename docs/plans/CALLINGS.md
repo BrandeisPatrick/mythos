@@ -156,7 +156,6 @@ Decided 26 December. This is the plan to build from: take out what is built (its
 2. to 6. are built with the first deck, Fish: rules, move, tests, the look of the four ideas, relics.
 7. Stacks still to come: Candy, Tech, Arcade, then Puppet, Trooper, Undead, Bird last (alight() lands him). For each: STYLES, OFFER, numbers (`python3 tools/numbers.py`), effects, SCENES in game/story.js, a row in game/aces.test.js and in PRICE of tools/row.mjs, texts. New token kinds in game/tokens.js KIND: Puppet, Trooper, Undead, Bird.
 8. Sums: Racer, Sports, Starship, Shadow (reveal() without the old chain), then Clockwork (wind(), clock hand in props.js count). Level dots on the zone edge as one token kind with 'lie'.
-9. Rituals: Norse, Garden, Magician, then Myth (columns: destroy, turn, attack), Egypt and Dino (graveyards that glow and give cards: game/graves.js).
 10. The computer player: think() must save up for the price (keep the leader, do not spend the pupils, wait for seven loops), reply() must know the new aces. Testers measured up to 50 points more aces from this alone.
 11. Movement: game/story.js join() gets one short scene per deck from 'seen', with the clips there are; film each with tools/motion.mjs and look at it.
 12. Texts: STYLES, docs/STORIES.md, docs/PLAY.md, deck page and tutorial. Remove the old rules from code and text in the same commit as the new one of that deck.
