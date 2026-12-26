@@ -79,13 +79,11 @@ def robe(t):
 m.wing('case', [(.03, .02, 1.40), (.20, .04, 1.42), (.36, .12, 1.33), (.46, .24, 1.18)], (0, 3, 6, 10), (1.62, 1.86, 1.74, 1.30), 0, robe, down=(0, .93, -.30), split=.6, curve=.15, nv=12, thick=.026)
 
 # ---------------------------------------------------------------- effects
-for i in range(3):
-    fxbone(m, f'fx_wave{i}'); m.add(sandring(.70 + .22 * i, .5, .28, 44, i).move(0, 0, .5), f'fx_wave{i}')
-    fxbone(m, f'fx_ring{i}'); m.add(sunring(.50 + .16 * i, .13).move(0, 0, .5), f'fx_ring{i}')
+fxbone(m, 'fx_wave1'); m.add(sandring(.92, .5, .28, 44, 1).move(0, 0, .5), 'fx_wave1')
 fxbone(m, 'fx_sun'); m.add(sunring(1.05, .18).move(0, 0, .5), 'fx_sun'); m.add(sunring(.76, .06, al=.75).move(0, 0, .5), 'fx_sun')
 for i in range(2):
     fxbone(m, f'fx_swirl{i}'); m.add(swirl(.95, 1.3, 2.3, .18, 40, phase=pi * i).move(0, 0, .5), f'fx_swirl{i}')
-    fxbone(m, f'fx_grain{i}'); m.add(grains(14, .45, .034, i + 3).move(0, 0, .5), f'fx_grain{i}')
+    fxbone(m, f'fx_cut{i}'); m.add(sickle().move(0, 0, .5), f'fx_cut{i}')
 
 # ---------------------------------------------------------------- movement
 arms = lambda up, el, inn=0, ed=0: {**both('uarm', -up, 0, inn), **both('crook', -el, 0, 0), **both('edge', -ed, 0, 0)}
@@ -94,19 +92,25 @@ m.stance({'head': (-4, 0, 14), 'chest': (6, 0, -10), 'uarm.L': (-14, 0, 6), 'uar
 sway = dict(bones=ab, axis='x', amp=2.5, cycles=1, lag=.15)
 m.clip('idle', 100, {0: {}, 50: {'body': dict(loc=(0, 0, .02)), 'chest': (3, 0, -3), 'head': (-2, 0, -10), **arms(-4, 5), **case(5)}, 100: {}}, wave=[sway], loop=True)
 ATT, HIT = 76, 42
-LIFT = {'body': dict(loc=(0, .10, .04), rot=(-6, 0, 0)), 'chest': (-14, 0, 0), 'head': (12, 0, -6), **arms(44, 6, -6, -30), **case(14, 14)}
-CROSS = {'body': dict(loc=(0, -.10, -.06), rot=(4, 0, 0)), 'chest': (16, 0, 0), 'head': (-16, 0, -6), **arms(-6, -44, -20), **case(-28, 0)}
-SEND = {'body': dict(loc=(0, -.24, -.04), rot=(8, 0, 0)), 'chest': (20, 0, 0), 'head': (-24, 0, -6), **arms(18, -50, 10, 34), **case(24, 20)}
+one = lambda d, up, el, z=0, ed=0: {'uarm' + d: (-up, 0, z if d == '.L' else -z), 'crook' + d: (-el, 0, 0), 'edge' + d: (-ed, 0, 0)}      # one arm alone; z > 0 opens it to its own side
+
+
+def B(y=0, z=0, r=0, chest=(0, 0, 0), head=(0, 0, 0), c=0):
+    return {'body': dict(loc=(0, y, z), rot=(r, 0, 0)), 'chest': chest, 'head': head, **case(c, max(0, c) * .7)}
+
+
+# it ends its prayer, spreads both sickles and cuts: left to right, right to left. Each cut leaves a crescent of black glass in the air
+K = {0: {}, 8: {**B(.04, -.02, -2, (10, 0, 4), (6, 0, 0), -14), **one('.L', 6, 10, -8, 6), **one('.R', 6, 10, -8, 6)}, 14: {**B(.16, .06, -8, (-14, 0, 8), (12, 0, -6), 4), **one('.L', 22, 10, 6, -8), **one('.R', 22, 10, 6, -8)},
+     22: {**B(.20, .08, -8, (-18, 0, 20), (12, 0, -18), 18), **one('.L', 46, -6, 34, -22), **one('.R', 34, -4, 22, -14)}, 29: {**B(.18, .06, -7, (-14, 0, 30), (10, 0, -26), 24), **one('.L', 54, -10, 42, -30), **one('.R', 38, -6, 26, -18)},
+     31: {**B(.02, .0, 0, (4, 0, 14), (-4, 0, -14), 14), **one('.L', 34, -30, 14, 4), **one('.R', 44, -8, 32, -22)}, 34: {**B(-.22, -.10, 7, (20, 0, -30), (-16, 0, 24), 4), **one('.L', -8, -50, -34, 34), **one('.R', 52, -10, 40, -30)}, 36: {**B(-.18, -.08, 5, (12, 0, -28), (-10, 0, 24), 6), **one('.L', -14, -44, -36, 34), **one('.R', 54, -10, 42, -30)},
+     38: {**B(-.26, -.08, 7, (18, 0, -4), (-14, 0, 4), 14), **one('.L', -14, -36, -20, 24), **one('.R', 32, -32, 12, 6)}, 40: {**B(-.34, -.13, 9, (24, 0, 22), (-20, 0, -20), 22), **one('.L', -12, -34, -10, 20), **one('.R', -8, -50, -34, 34)}, 44: {**B(-.40, -.20, 11, (30, 0, 30), (-24, 0, -28), 26), **one('.L', -14, -36, -6, 26), **one('.R', -10, -44, -36, 36)},
+     50: {**B(-.36, -.20, 10, (28, 0, 22), (-22, 0, -22), 22), **one('.L', -16, -40, -8, 30), **one('.R', -9, -42, -28, 32)}, 56: {**B(-.24, -.13, 6, (18, 0, 10), (-12, 0, -12), 10), **one('.L', -8, -26, -4, 16), **one('.R', -10, -32, -14, 22)}, 66: {**B(-.02, .02, -2, (-4, 0, 0), (4, 0, 0), -8), **one('.L', 6, 6, 0, -4), **one('.R', 6, 6, 0, -4)}, 76: {}}
 fx = {}
-T_ = A(0, -6.2, 0); SU = A(0, -1.75, 1.95)
-show(fx, 'fx_sun', (16, .1, to((0, -1.2, 2.75))), (24, .62, to((0, -1.25, 2.75))), (31, .75, to(SU)), (34, .8, to(SU)), (HIT, 1.35, to(T_ + A(0, 0, 1.45))), (HIT + 9, 1.7, to(T_ + A(0, 0, 1.45))), (HIT + 13, .03, to(T_)))
-for i in range(3):
-    p = SU + (T_ + A(0, 0, 1.45) - SU) * (.15 + .28 * i)
-    show(fx, f'fx_ring{i}', (35 + 2 * i, .3, to(p)), (39 + 2 * i, 1.1, to(p)), (46 + 2 * i, 1.4, to(p)), (49 + 2 * i, .03, to(p)))
-    show(fx, f'fx_wave{i}', (HIT + 2 * i, .4, to(T_)), (HIT + 6 + 2 * i, 1.1, to(T_)), (HIT + 14 + 2 * i, (1.6, 1.6, .5), to(T_)), (HIT + 18 + 2 * i, (1.8, 1.8, .03), to(T_)))
-for i in range(2):
-    show(fx, f'fx_grain{i}', (HIT, .3, to(T_ + A(0, 0, 1))), (HIT + 8, 1.5, to(T_ + A(0, 0, 1.5))), (HIT + 17, 1.9, to(T_ + A(0, 0, .9))), (HIT + 21, .05, to(T_)))
-m.clip('attack', ATT, merged({14: LIFT, 22: LIFT, 30: CROSS, 33: CROSS, 38: SEND, 54: SEND}, fx), wave=[sway], hit=HIT)
+T_ = A(0, -6.1, 1.4)
+for i, (go, q) in enumerate(((32, 1), (38, -1))):
+    p0 = A(q * .30, -1.75, 1.75); cr = lambda f, go=go: min(1, max(0, (f - go) / (HIT - go))) ** 1.05
+    show(fx, f'fx_cut{i}', *[(f, (.60 + .65 * min(1, (f - go) / 2)) if f <= HIT else (1.40, 1.50, 1.48, 1.35, 1.05, .6, .12)[f - HIT - 1], to(p0 + (T_ - p0) * cr(f)), (0, q * 38, 0)) for f in range(go, HIT + 8)])
+m.clip('attack', ATT, merged(dense(K, ATT), fx), wave=[sway], hit=HIT)
 DEF, GA, GB = 64, 13, 48
 WARD = {'body': dict(loc=(0, .16, -.12), rot=(-2, 0, 0)), 'chest': (4, 0, 0), 'head': (-4, 0, -4), **arms(6, -6, -30, 10), **case(18, 8)}
 WAR2 = {**WARD, 'body': dict(loc=(0, .30, -.18), rot=(-2, 0, 0))}
