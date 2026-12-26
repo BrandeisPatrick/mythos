@@ -7,7 +7,8 @@
   "level": 8,
   "atk": 3000,
   "defense": 2300,
-  "range": "ranged",
+  "range": "melee",
+  "reach": 3.9,
   "accent": "#c8424a",
   "lore": "It has not moved its wings since the last mountain rose. When it does, the valley below writes down the date.",
   "model": "kondorath.glb",
@@ -31,7 +32,7 @@
   ],
   "clips": {
     "idle": {
-      "seconds": 4.0,
+      "seconds": 4,
       "loop": true
     },
     "attack": {

@@ -192,11 +192,11 @@ def breeches(t):
 m.add(thigh.use('hair').surface('smooth').brush(breeches), bones=['hips', 'leg1.L'], power=3, mirror=True)
 m.feet(toe=.29, r=.048, leg=(.058, .052), claw=.62, paint='#5d7690', dark='#14253a', scute=.075, horn='#10151f', talon=True)
 
-# ---- effects: five eyes leave the wheel and look at the enemy
+# ---- effects: eight eyes leave the wheel and look at the enemy
 def eye_fx(r):
     v, f, cl = [], [], []
     rings = [(1.25, SKY, 0.), (1.0, '#e9f2b0', .75), (.8, GOLD, .9), (.62, COPPER, .9), (.5, '#4fd0ea', .95), (.34, '#1a4fb0', 1.), (.22, '#0c1c48', 1.), (0., '#0c1c48', 1.)]
-    n = 28
+    n = 20
     for k, c, al in rings:
         for a in np.linspace(0, 2 * np.pi, n, endpoint=False):
             v.append((r * k * math.cos(a), 0, r * k * (1.15 if math.sin(a) > 0 else 1.0) * math.sin(a)))
@@ -208,11 +208,12 @@ def eye_fx(r):
 
 
 shots = []
-for i, (x, z) in enumerate(((-1.45, 1.9), (-.8, 2.75), (0, 3.15), (.8, 2.75), (1.45, 1.9))):
+EYES = [(-1.45, 1.9), (1.45, 1.9), (-1.15, 2.45), (1.15, 2.45), (-.62, 2.88), (.62, 2.88), (0, 3.15), (0, 2.25)]
+for i, (x, z) in enumerate(EYES):                                             # one after another, left and right in turn; the first one is there when the blow falls
     b = m.bone(f'fx_eye{i}', (x, .2, z), (x, .2, z + .4), 'root')
-    m.add(eye_fx(.27).move(x, .2, z), b)
-    k = 24 + 2 * abs(i - 2)
-    shots.append(fly(b, (k, k + 28), y={k: 0, k + 8: -.35, k + 26: -5.6}, x={k: 0, k + 8: 0, k + 26: -x * .82}, z={k: 0, k + 8: .10, k + 26: 1.25 - z}, grow={k: .2, k + 7: 1.1, k + 20: 1, k + 25: .8, k + 28: 0}))
+    m.add(eye_fx(.60 if i < 7 else .72).move(x, .2, z), b)
+    k, e = 31 + 1.6 * i, 48 + 1.6 * i
+    shots.append(fly(b, (k, e + 7), y={k: -.05, k + 3: -.55, e: -6.3, e + 7: -6.6}, x={k: 0, k + 4: x * .10, e: -x * .80, e + 7: -x * .72}, z={k: 0, k + 4: .16, e: 1.42 - z, e + 7: 1.42 - z}, grow={k: .35, k + 4: 1.0, e: 1.0, e + 2: 1.18, e + 7: 0}))
 m.bone('fx_ring', (0, 0, .03), (0, 0, .5), 'root')
 m.add(ripple(1.3, .22, WHITE, .6) + ripple(1.8, .18, GOLD, .4), 'fx_ring')
 
@@ -221,10 +222,15 @@ m.settle = True
 m.ready = {'pitch': 3, 'neck': 20, 'head': -16, 'chesty': 6, 'necky': 8, 'fy.L': -.42, 'fz.L': .40, 'frot.L': 18, 'toes.L': 34, 'fy.R': .02, 'z': -.03, 'x': -.03, 'open': .30, 'flap': 8, 'twist': 20}      # a step towards the rival, wings let down like a rooster before the fight
 m.act('idle', 110, {'heady': {20: 0, 30: 26, 50: 26, 60: -22, 80: -22, 92: 0}, 'necky': {20: 0, 32: 10, 50: 10, 62: -10, 80: -10, 94: 0}},
       loop=True, wave={'chest': (1.4, 2, 0), 'neck': (2.4, 2, .1), 'z': (.012, 2, .25)}, bones=lambda f: wheel_pose({0: 1}, {0: 0})(f) | {'train': (2.0 * math.sin(2 * math.pi * f / 110), 0, 1.6 * math.sin(4 * math.pi * f / 110))})
+def tremble(f):                                                                # the crown trembles with the wheel
+    a = 9 * math.sin(f * 1.7) * math.sin(math.pi * min(1, max(0, (f - 12) / 40)))
+    return {'crest': dict(rot=(a * .8, 0, a))}
+
+
 m.act('attack', 78, {
-    'z': {10: -.14, 22: .05, 30: -.08, 50: 0}, 'y': {10: .16, 24: -.06, 30: -.20, 50: 0}, 'pitch': {10: -8, 24: 4, 30: 12, 50: 0}, 'neck': {10: -10, 24: 4, 30: 18, 48: 0}, 'head': {10: 10, 30: -10, 48: 0}, 'jaw': {18: 0, 28: 20, 44: 4, 52: 0},
-    'open': {8: 0, 18: .85, 44: .85, 60: 0}, 'flap': {8: 0, 20: 34, 30: -6, 44: 10, 60: 0}, 'twist': {8: 0, 20: 40, 30: 60, 46: 30, 60: 0}},
-    bones=together(wheel_pose({0: 1, 10: .90, 22: 1.06, 46: 1.04, 64: 1, 78: 1}, {0: 0, 11: -10, 25: 34, 32: 46, 46: 30, 64: 0, 78: 0}, (12, 44, 3.2)), *shots), hit=48)
+    'z': {10: -.16, 22: .08, 31: .12, 38: -.10, 48: -.12, 60: 0}, 'y': {10: .22, 22: .16, 31: -.06, 38: -.30, 48: -.26, 62: 0}, 'pitch': {10: -8, 24: -12, 31: 0, 38: 16, 48: 12, 62: 0}, 'neck': {10: -10, 24: -12, 31: 0, 38: 22, 48: 16, 62: 0}, 'head': {10: 10, 24: 6, 38: -14, 48: -10, 62: 0}, 'jaw': {22: 0, 31: 22, 48: 14, 56: 0},
+    'open': {8: 0, 20: .85, 50: .85, 64: 0}, 'flap': {8: 0, 22: 44, 30: 40, 38: -12, 50: 6, 64: 0}, 'twist': {8: 0, 22: 40, 32: 60, 48: 30, 62: 0}},
+    bones=together(wheel_pose({0: 1, 10: .84, 20: .80, 29: 1.08, 50: 1.05, 66: 1, 78: 1}, {0: 0, 10: 6, 24: -30, 34: -34, 41: -12, 50: -16, 66: 0, 78: 0}, (10, 58, 4.2)), tremble, *shots), step=1, hit=48)
 # the wheel bends over the bird, the wings close below it
 m.act('defend', 72, {'hug': {4: 0, 15: 1, 52: 1, 66: 0}, 'z': {14: -.24, 21: -.30, 52: -.24, 66: 0}, 'y': {14: .06, 20: .20, 28: .12, 52: .10, 66: 0}, 'pitch': {14: 6, 20: -2, 28: 4, 52: 4, 66: 0},
                      'neck': {15: 18, 52: 18, 66: 0}, 'head': {15: -8, 52: -8, 66: 0}}, guard=(15, 52), bones=wheel_pose({0: 1, 72: 1}, {0: 0, 15: 52, 21: 44, 28: 50, 52: 50, 66: 0, 72: 0}))

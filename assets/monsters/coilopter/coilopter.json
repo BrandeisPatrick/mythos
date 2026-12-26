@@ -8,8 +8,7 @@
   "level": 4,
   "atk": 1600,
   "defense": 1700,
-  "range": "melee",
-  "reach": 4.0,
+  "range": "ranged",
   "lore": "The loaders use it to lift what no crane can grip. It has never dropped a crate, though it has declined to put some of them down.",
   "model": "coilopter.glb",
   "art": "coilopter_art.png",
@@ -41,7 +40,7 @@
       "hit": 1.033
     },
     "defend": {
-      "seconds": 2.0,
+      "seconds": 2,
       "loop": false,
       "guard": [
         0.3,
