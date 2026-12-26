@@ -146,8 +146,8 @@ export const STYLES = {
   Kitchen: { way: 'Recipes', name: 'Everything in Its Place', text: 'Once a turn, you may take a dish apart: all its ingredients are back on the table.',
     win: 'Gather the ingredients and cook bigger and bigger dishes.', weak: 'The first turns: every ingredient alone is small.',
     call: 'fusion', make: { name: 'Cook', text: 'Ingredients from your hand or table become a dish.' },
-    sign: { name: 'Order Up!', n: 2, text: 'Two cards you still lack for a dish come from your deck to your hand.' },
-    mix: [18, 0, 0], spells: { make: 3, sign: 3, field: 1, draw: 2, dusk: 1, deny: 1, mirror: 1 } },
+    sign: { name: 'Order Up!', n: 3, text: 'Three cards you still lack for a dish come from your deck to your hand.' },
+    mix: [18, 0, 0], spells: { make: 3, sign: 3, field: 1, draw: 3, deny: 1, mirror: 1 } },
 };
 for (const s of [...Object.values(STYLES).flatMap((s) => [s, s.sign, s.make]), ...Object.values(SPELLS)]) if (s?.text) s.text = short(s.text); // as it is read, see points.js
 STYLES.Pixel = STYLES.Arcade; // the same rules under another name, see LIKE
@@ -171,6 +171,14 @@ export function buildDeck(monsters, style) {
   for (const [k, n] of Object.entries(STYLES[style] ? { way: 2, ...spells } : spells)) for (let i = 0; i < n; i++) out.push({ type: 'spell', kind: k });
   for (const m of monsters) if (m.extra || knots(m) > 1) out.push({ type: 'monster', slug: m.slug, extra: true });
   return out;
+}
+
+// A duel that was saved before its deck had a card to call with gets one, and whoever no longer waits beside the deck goes into it.
+export function renew(d) {
+  for (const s of d.side) {
+    if (STYLES[s.style]?.call && ![...s.deck, ...s.hand, ...s.grave].some((c) => c.kind === 'make')) s.hand.push({ type: 'spell', kind: 'make', id: ++d.ids });
+    s.deck.push(...s.extra.filter((c) => !d.info(c).extra && !(LOOPS[c.slug] > 1)).map(({ extra, ...c }) => c)); s.extra = s.extra.filter((c) => d.info(c).extra || LOOPS[c.slug] > 1);
+  }
 }
 
 export function random(seed) { // small repeatable generator, so that a duel can be replayed in tests
@@ -999,7 +1007,10 @@ function outlook(d, first) {
 function bring(d, c, least = 0.2) {
   const now = outlook(d), l = d.makes(c.kind).flatMap((x) => (d.info(x).role === 'form' ? [0, 1, 2, 3, 4].filter((z) => d.canMake(x, c.kind, z)) : [undefined]).map((z) => ({ c, x, z })));
   for (const o of l) o.up = outlook(d, (t) => t.play(c.id, o.z, undefined, o.x.id)) - now + (d.dish(o.x) ? 0.6 * d.recipe(o.x).of.filter((y) => y.id).length : 0); // what went in from the hand is not lost: it is still in there
-  const o = top(l, (y) => y.up); return o && o.up > least ? o : null;
+  const o = top(l, (y) => y.up); if (!o) return null;
+  // The only one of these cards waits for a much greater one of which a single piece is missing, as long as nothing presses.
+  const own = d.info(o.x).atk, one = d.me.hand.filter((y) => y.kind === c.kind).length === 1, near = d.calls().some((y) => !y.ok && y.missing.length === 1 && d.info(y.card).atk >= own + 700), calm = d.me.life > 4000 && !d.foe.field.some((m) => m && !m.hidden && d.atk(1 - d.player, m) >= own);
+  return o.up > least + (one && near && calm ? 1.5 : 0) ? o : null;
 }
 // The rival monster whose turning helps the attacks of this turn most, or null.
 function strings(d) { const l = [0, 1, 2, 3, 4].filter((t) => d.canPull(t)); if (!l.length || !d.canBattle() || d.me.hushed) return null; const now = spree(d), gain = new Map(l.map((t) => [t, spree(d, (c) => c.pull(t)) - now])), t = top(l, (x) => gain.get(x)); return gain.get(t) > 0.1 ? t : null; }

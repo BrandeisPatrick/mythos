@@ -45,7 +45,7 @@ h2{font:700 var(--title)/1 var(--big);margin:0;text-wrap:balance}
 #table{position:fixed;inset:0;background:var(--ink)}
 #view{position:absolute;inset:0;width:100%;height:100%;display:block}
 .choosing #table{background:color-mix(in oklab,var(--f) 40%,var(--ink))}/* what the picture fades through when the ground changes: dark, so that nothing flashes */
-.choosing :is(#mat,.plate,#menu,#info,#side,#hand,#acts,#arrows,#shelf){visibility:hidden}
+.choosing :is(#mat,.plate,#menu,#info,#side,#hand,#acts,#arrows,#calls){visibility:hidden}
 #mat{position:absolute;inset:0;overflow:hidden;transition:opacity var(--quick)}
 #mat button,#mat div div{position:absolute;left:0;top:0;touch-action:none}#mat>div{position:static}
 #mat .nums{position:absolute;width:max-content;left:50%;bottom:-9px;transform:translate(-50%,calc(-1*var(--up,0px)));display:flex;align-items:center;gap:.4em;white-space:nowrap;color:#fff;font-weight:700;font-size:clamp(18px,1.6vw,24px);line-height:1.1;font-variant-numeric:lining-nums tabular-nums;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;stroke-linejoin:round}/* a plain number with an edge of ink: legible on any ground, and nothing else */
@@ -103,8 +103,7 @@ h2{font:700 var(--title)/1 var(--big);margin:0;text-wrap:balance}
 #hand .no .card{translate:0 calc(var(--t,0)*var(--t,0)*var(--w)*.008 + 7px)}#hand .no .card::before{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;background:#10142e3d}/* cannot be played just now: lower, in the shade, still a printed card */
 #hand .give .card{--ring:0 0 0 3px #fff}#hand .give[aria-pressed=true] .card{--ring:0 0 0 5px var(--f)}/* one of these is given or put away */
 #hand .held{opacity:.25}
-#hand .fused{animation:gift .4s ease-out}#hand .fused .card{--ring:0 0 0 2px #f0c14b}@keyframes gift{from{translate:0 -40px;opacity:0}}/* the fused monster's card: a golden edge, it comes in from above */
-#hand .kin .card{box-shadow:0 0 16px 3px #ffc23d73}/* it goes into what is ready */
+#hand .kin .card{--ring:0 0 0 2.5px #fff;translate:0 -10px}#hand .kin .card::before{display:none}/* it goes into the one that is called */
 .flames{display:flex;align-items:center;height:var(--touch);padding:0 20px;border-radius:99px;background:#fff;box-shadow:var(--lift);color:var(--ink);font-weight:700;font-size:16px;line-height:1;white-space:nowrap;font-variant-numeric:lining-nums}
 
 /* ------------------------------------------------------------ the chosen card; what it does stands on it in signs, the sentence beside it */
@@ -137,7 +136,7 @@ h2{font:700 var(--title)/1 var(--big);margin:0;text-wrap:balance}
 @keyframes struck-number{0%{opacity:0;scale:1.3}14%{opacity:1;scale:1}70%{opacity:1;translate:0 -.12em}100%{opacity:0;translate:0 -.4em}}
 #skip{position:absolute;right:calc(var(--gap) + var(--sr));bottom:calc(var(--gap) + var(--sb));width:52px;height:52px;border-radius:50%;background:#fff;box-shadow:var(--lift);color:var(--ink);opacity:0;pointer-events:none;z-index:4}#skip::before{content:"";position:absolute;inset:14px;background:currentColor;-webkit-mask:var(--i-skip) center/contain no-repeat;mask:var(--i-skip) center/contain no-repeat}.fight #skip{opacity:1;pointer-events:auto}
 /* during a blow only the two fighters' names, the damage and Skip are on the screen */
-.fight :is(#mat,#low,#top,#info,#info.open,#side,#menu,#acts,#arrows,#shelf){opacity:0!important;visibility:hidden;pointer-events:none!important}.fight #hand{transform:translateY(110%)}
+.fight :is(#mat,#low,#top,#info,#info.open,#side,#menu,#acts,#arrows,#calls){opacity:0!important;visibility:hidden;pointer-events:none!important}.fight #hand{transform:translateY(110%)}
 
 /* ------------------------------------------------------------ what is announced in the middle */
 #banner{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:var(--s3);pointer-events:none;z-index:4}
@@ -238,7 +237,7 @@ body:not(.choosing) .plate.struck{animation:jolt .4s}#ouch{position:fixed;inset:
 #crest{--d:88px;display:block;height:0}#crest:empty{display:none}#crest .medal{position:absolute;translate:0 -100%;margin-top:0;border-radius:var(--r);animation:in .2s .25s backwards}#crest .medal i{outline:4px solid var(--c)}
 #row{--d:44px;justify-content:flex-start!important;margin-bottom:var(--s4)}#row:empty{display:none}#row{align-items:center;gap:var(--s3)}#row b{font-size:var(--body);font-variant-numeric:tabular-nums}.tally{width:min(200px,34vw);height:10px;border-radius:5px;overflow:hidden;background:color-mix(in srgb,currentColor 18%,transparent)}.tally::before{content:"";display:block;height:100%;border-radius:5px;background:currentColor;transform-origin:0 50%;transform:scaleX(var(--n));animation:tally .7s .5s backwards}@keyframes tally{from{transform:scaleX(var(--was))}}
 .away #over #why{display:block}.away #over #why::after{content:"Your friend is away.";display:block}:is(.choosing #banner,#banner:has(~#over:not([hidden])))::after{content:none}
-#table:has(~#over:not([hidden])) :is(#mat,.plate,#menu,#info,#side,#hand,#acts,#arrows,#shelf,#skip,.vs,#harm){visibility:hidden}
+#table:has(~#over:not([hidden])) :is(#mat,.plate,#menu,#info,#side,#hand,#acts,#arrows,#calls,#skip,.vs,#harm){visibility:hidden}
 #start:has(~#room:not([hidden]))>*{pointer-events:none}
 
 /* one card, as large as the screen allows, on nothing but ink */
@@ -247,22 +246,21 @@ body:not(.choosing) .plate.struck{animation:jolt .4s}#ouch{position:fixed;inset:
 #large>.tale{display:grid;gap:var(--s2);max-width:min(84vw,460px);text-align:center}#large p{margin:0;text-wrap:balance}#large h3{margin:0;font:700 var(--body)/1.05 var(--big)}#large p+h3{border-top:1px solid #ffffff40;padding-top:var(--s3);margin-top:var(--s1)}
 @media(orientation:landscape){#large{grid-auto-flow:column}#large .card,#large:has(h3) .card{--w:min(calc((100dvh - 32px)*.686),48vw,520px)}#large>.tale{max-width:360px;text-align:left}#large p{text-wrap:pretty}}
 
-/* what waits beside the deck and is brought by a spell: a small row of round pictures at the left edge. Lit: it can be made now */
-#shelf{--d:52px;position:absolute;left:calc(var(--gap) + var(--sl));top:50%;translate:0 -50%;z-index:4;display:flex;flex-direction:column;gap:6px;transition:opacity var(--quick)}#shelf:empty{display:none}
-#shelf button{position:relative;width:var(--d);height:var(--d);border-radius:50%}#shelf button::after{content:"";position:absolute;inset:-3px}
-#shelf i,.parts i{position:relative;display:block;width:100%;height:100%;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 30%,color-mix(in oklab,var(--f) 45%,#fff),var(--f));filter:grayscale(.85) brightness(.5);box-shadow:0 0 0 1.5px #ffffff59;transition:filter .25s,box-shadow .25s}#shelf img,.parts img{position:absolute;left:50%;top:50%;height:auto}#shelf .whole,.parts .whole{left:4%;top:4%;width:92%;height:92%;object-fit:contain}
-#shelf .lit i,.parts .on{filter:none;box-shadow:0 0 0 2.5px #fff,0 0 14px 3px color-mix(in oklab,var(--f) 70%,#fff)}#shelf .on i{filter:none;box-shadow:0 0 0 2.5px var(--f)}#shelf .gone{opacity:.35}#shelf .swap::before{content:"";position:absolute;right:-4px;bottom:-4px;z-index:1;width:18px;height:18px;border-radius:50%;background:var(--i-swap) center/12px no-repeat,#fff}
-#shelf [aria-pressed=true]{scale:1.14}#shelf [aria-pressed=true] i{box-shadow:0 0 0 3px #fff,0 0 22px 7px #ffffffb3}#shelf .call i{animation:called .5s 2}@keyframes called{50%{box-shadow:0 0 0 4px #fff,0 0 26px 10px #fff}}
-body:not(.yours) #shelf .lit i{filter:grayscale(.85) brightness(.5);box-shadow:0 0 0 1.5px #ffffff59}
-.parts{display:flex;gap:5px;padding:6px;border-radius:26px;background:var(--ink)}.parts i{width:36px;height:36px}
-#hand .part .card{--ring:0 0 0 2.5px #fff,0 0 18px 5px color-mix(in oklab,var(--f) 70%,#fff);transform:translateY(-8px)}
-.shelved #info{margin-left:calc(var(--d,52px) + 12px)}
+/* calling the great ones: real cards side by side over the far half of the table, under each small pictures of what it takes; dim: not there */
+#calls{position:absolute;left:50%;top:calc(10px + var(--st));translate:-50% 0;z-index:4;display:flex;justify-content:center;gap:14px;--w:min(116px,25dvh,(100vw - 330px)/var(--n,5) - 14px)}@media(orientation:landscape){.calls #acts{flex-wrap:wrap;width:min-content;min-width:44px}.calls #acts.talks{width:180px}.calls #acts .word{flex:1 0 100%}}#calls:empty{display:none}
+.called{display:grid;justify-items:center;gap:9px;padding:0;background:none;border-radius:10px;transition:transform var(--quick)}.called .card{--w:inherit;transition:transform var(--quick)}.called:not(.ok) .card::before{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;background:#10142e59}
+.called[aria-pressed=true] .card,.called.ok:active .card{--ring:0 0 0 3px #fff;transform:translateY(-2px) scale(1.03)}@media(hover:hover){.called:hover .card{transform:translateY(-3px)}}
+.parts{display:flex;justify-content:center;gap:3px;max-width:calc(var(--w) + 14px)}.parts i{position:relative;flex:0 1 30px;width:30px;min-width:0;aspect-ratio:1;border-radius:9px;overflow:hidden;background:var(--ink);box-shadow:0 0 0 1.5px #ffffff4d;filter:grayscale(.9) brightness(.42)}.parts .on{filter:none;box-shadow:0 0 0 2px #fff,0 2px 6px #0006}.parts .tool{margin-right:4px;box-shadow:0 0 0 2px #8a5cf0}
+.parts b,.sum{position:absolute;display:grid;place-items:center;background:var(--ink);color:#fff;font:700 11px/1 var(--text)}.parts b{right:0;bottom:0;width:14px;height:14px;border-radius:5px 0 0;z-index:1}.called{position:relative}.sum{right:-4px;top:-4px;width:26px;height:26px;border-radius:8px;font-size:15px;box-shadow:0 0 0 1.5px #fff}
+.parts img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.parts .whole{left:4%;top:4%;width:92%;height:92%;object-fit:contain}
+.fee{display:flex;align-items:center;gap:3px;padding:0 7px;border-radius:9px;background:var(--ink);color:#fff;font:700 13px/1 var(--text)}.fee::before{content:"";width:13px;height:13px;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
+.calls #top,.calls #info{opacity:0;pointer-events:none}.fight #calls{display:none}
 
 /* ------------------------------------------------------------ a phone or tablet held upright: two bars, above and below the table; at the start the sheet lies at the bottom */
 @media(max-width:1000px) and (orientation:portrait){
   :root{--ph:48px;--gap:14px}
   .life{font-size:28px}.plate{gap:10px}
-  #shelf{--d:40px;flex-direction:row;gap:9px;top:auto;translate:0 0;bottom:calc(226px + var(--sb))}.shelved #info{margin-left:0}
+  #calls{top:calc(var(--ph) + 20px + var(--st));gap:8px;--w:min(118px,(100vw - 16px)/var(--n,5) - 8px)}
   #hand [aria-pressed=true] .card{transform:translateY(-8px)}#hand{--room:calc(100vw - 20px);--max:84px;--min:68px;left:0;right:0;padding:14px 10px calc(8px + var(--sb));min-height:calc(var(--max)*1.458 + 22px + var(--sb))}
   #banner:has(>.who.us){padding-bottom:calc(236px + var(--sb))}
   #low,#side{bottom:calc(144px + var(--sb))}#end{height:48px;min-width:116px;padding:0 20px}
@@ -282,7 +280,7 @@ body:not(.yours) #shelf .lit i{filter:grayscale(.85) brightness(.5);box-shadow:0
 /* ------------------------------------------------------------ a phone on its side: the table in the middle, everything else in the corners */
 @media(max-height:560px) and (orientation:landscape){
   :root{--ph:46px;--gap:12px;--title:26px;--word:clamp(48px,8vw,72px)}
-  #shelf{--d:36px;gap:5px;top:calc(var(--ph) + 16px + var(--st));translate:0 0}.shelved #info{margin-left:46px}
+
   .life{font-size:28px}.plate{gap:10px}#end{height:48px;min-width:112px;padding:0 18px}
   #hand{--room:calc(100vw - 326px - var(--sl) - var(--sr));--max:68px;--min:60px;left:calc(158px + var(--sl));right:calc(136px + var(--sr));padding:8px 10px calc(9px + var(--sb));min-height:calc(var(--max)*1.458 + 17px + var(--sb))}
   #info{left:calc(var(--gap) + var(--sl));top:calc(var(--gap) + var(--st));transform:none;width:176px;gap:6px}#info.tight #big+#say #title{display:block}
