@@ -32,10 +32,8 @@ const LEAVES = {
   kohakura: 1.03,
   pavorion: 1.28,
   papyrath: 1.23,
-  skvaldur: 0.87,
-  umbrelace: 0.97,
   skvaldur: 0.77,
-  umbrelace: 1,
+  umbrelace: 0.97,
   cinderin: 1.23,
   drakhavn: 1.13,
   origamune: 0.93,
@@ -60,14 +58,10 @@ const LEAVES = {
 export const leaves = (card) => LEAVES[card.slug] ?? 0;
 // How a blow falls, and so how the beaten one goes down: down (pressed to the floor), up (thrown up), side (swept aside), hold (held, then let go). Everybody else pushes.
 const FORCE = {
-  down: 'malleor aurippos trileon amanitor catafalco crostaceus kurohane gelbit pinxel skyhook sarakappa meteorn clubossus burger ankylord strixaspis kondorath tesserax foliander salvard kernelith',
-  up: 'hardknock tricerion skaldvegg',
+  down: 'malleor aurippos trileon amanitor catafalco crostaceus kurohane pinxel skyhook sarakappa meteorn clubossus burger ankylord strixaspis kondorath tesserax foliander salvard kernelith',
+  up: 'hardknock torteron tricerion skaldvegg umbrisse',
   side: 'glacendra serrath stegorin shizuren voxalier driftara akridos kartouche rondivane velocyne cheeseburger',
-  hold: 'gobrilith carcharion megalorn snaptome markadder regnath slicerath obsequia vargrim amphorax matronyx selkarth gantodile maestrigon',
-  down: 'malleor aurippos trileon amanitor catafalco crostaceus kurohane pinxel skyhook sarakappa meteorn clubossus burger ankylord strixaspis kondorath tesserax foliander salvard',
-  up: 'hardknock torteron tricerion skaldvegg',
-  side: 'glacendra serrath stegorin shizuren voxalier driftara akridos kartouche rondivane velocyne cheeseburger',
-  hold: 'bun gelbit gobrilith carcharion megalorn snaptome markadder regnath slicerath obsequia vargrim amphorax matronyx selkarth',
+  hold: 'bun gelbit gobrilith carcharion megalorn snaptome markadder regnath slicerath obsequia vargrim amphorax matronyx selkarth gantodile maestrigon',
 };
 const FORCES = Object.fromEntries(Object.entries(FORCE).flatMap(([k, l]) => l.split(' ').map((s) => [s, k])));
 export const force = (card) => FORCES[card.slug] ?? 'push';
