@@ -31,11 +31,6 @@ Done with the next build of these decks, as it needs new files: smoke of the Tro
 ### Tech
 - **coilopter** (Hangs before the enemy like a boxer and fires needles into the floor.) Runner that passes by, H31, end 72. 0-10 nose down, rotors spin up. 10-22 swoops in a side curve. 22-36 passes 2.5 m before the enemy, side-on, both guns turned on him; six teal tracers from the muzzles to his chest, two at 25, 28 and H31. 36-48 pulls up steeply, bank 60 degrees. 48-72 comes home nose first.
 
-### Norse
-- **drakhavn** (Twin of verdorm; its ray begins behind the enemy and the sail hides everything.) Shooter, ace, H44, end 88. 0-16 bow up, the sails fill backwards, away from the eye, light grows in the hull. 16-34 rises on its hind legs. 34-42 the sails clap forward. 36 the northern light rolls out of the open hull as a curtain wave, 3 m wide and 1.2 m high, on to the enemy. H44 it breaks over him. 44-58 the sails swing through, the forelegs land. 58-88 settles like a ship. Way begins at about 3 m.
-- **skaldvegg** (Hops like the wolf of its deck, which no walrus does.) Runner, H38, end 82. 0-14 heaves himself up, tusks high. 14-20 throws himself on his belly. 20-38 slides flat like a sled, snow left and right, the shields clatter. H38 the tusks jerk up 35 degrees under the enemy. 38-48 the slide ends in half a turn. 48-62 gets up on his flippers. 62-82 home. No hoop, no crown of ice.
-- **vargrim** (Stands upright at the enemy like a post; no wolf in it.) Runner, ace, H36, end 78. 0-10 crouches, breath in the cold. 10-26 two flat strides of a gallop. 26-34 one long level leap, jaws open, the chain behind. H36 bites at chest height. 36-46 drags the head down and 40 degrees sideways, forepaws on him. 46-54 tears loose, rags of snow, the torn chain whips. 54-78 trots home.
-
 ### Fish
 - **gobrilith** (A goblin shark that looks at the sky and bites like carcharion; its own famous jaw is never used.) Runner that stops 1.6 m farther back, H26, end 64. 0-10 head low and level. 10-20 glides in slowly. 20-23 stops dead. 23-26 the jaws shoot out of the face 1.3 m, 1.6 times their size, on a pink arm with white teeth, at chest height. H26 shut. 26-34 they pull him .6 m towards it. 34-44 they slide back in and it shakes its head. 44-64 home.
 
@@ -88,10 +83,6 @@ Done with the next build of these decks, as it needs new files: smoke of the Tro
 - **balaenor** Tip 2.7; the beak itself is on the enemy at H.
 - **alcyrix** Lower climb, beak forward at 1.2 m on him, rings short; flies level and never lies on its belly.
 - **pavorion** The wheel tilted to the eye; seven to nine eyes, 2.5 times as large, leave the feathers one after another; the crest shakes.
-
-### Norse
-- **skvaldur** Cone 2.5 times as large with a trail; the whole body hops and the tail whips; ice only as splinters.
-- **hrafnor** Dives beak first with half folded wings; no hoop, no crown of ice, black feathers instead.
 
 ### Puppet
 - **gantodile** The jaws open so that it is seen; bites and rolls over once with him.
