@@ -215,13 +215,6 @@ Helps: Dino deck, Tech deck, quickstep, skaldvegg, vargrim, heliantheon, amphora
 - **slicerath** Crouches earlier; holds longer with him in the jaws and shakes him so that it is seen.
 - **torteron** Spikes run row by row to the enemy, the last one under him and 1.6 times as large; second push of the body at H with a roar.
 
-### Clockwork
-- **pendulux** The weight swings through and past the enemy instead of stopping on him.
-- **tickit** The near wing goes back at the hit so that the beak is seen; pecks higher against huge ones.
-- **cuculore** The bird stops at the target, pecks, and is pulled back in.
-- **tintamar** The shards stay before the shield and do not go through it.
-- **campanorex** The roof lifts so that the bell is seen swinging; the rings start in the belfry, thicker, all landed by H; drop its wave in acts.js, no second kind of ring.
-
 ### Pixel
 - **gelbit** The lid snaps at .8 m height on enemy or crest and chews so that it is seen; no grey flicker.
 - **voxalier** Line of the leap beside the neighbour; the arc of the scythe goes through the enemy; no lilac flash; turns home in a curve.

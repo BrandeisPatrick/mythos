@@ -33,7 +33,7 @@ export const beat = (card) => ({ tetranyx: 0.95, trefyrn: 1, pentavyrn: 1.1, nod
 export const stays = (card) => ({ torulon: 0.45, catenyx: 0.5, trefyrn: 0.75, tetranyx: 0.85, pentavyrn: 0.95, nodurath: 1.35 })[card.slug] ?? 0;
 // How long it takes to become visible. Whoever comes from somewhere, or in pieces, has to be seen at once; the others take shape on their place.
 export const unveil = (card) => (/Dragon|Undead|Norse|Myth|Shadow/.test(card.deck) ? 0.6 : 0.28);
-// What two of them send out can hardly be seen in the clip: a wave as well, from this high (in heights of the body).
-export const wave = (card) => ({ campanorex: { high: 0.72 }, kondorath: { high: 0.5, wind: true } })[card.slug];
+// What it sends out can hardly be seen in the clip: a wave as well, from this high (in heights of the body).
+export const wave = (card) => ({ kondorath: { high: 0.5, wind: true } })[card.slug];
 // The clockwork animals are wound up before they wake: one turn of the key is enough to see.
 export const begins = (card) => ({ pendulux: 0.55, tickit: 0.55, clepsamir: 0.55, cuculore: 0.55 })[card.slug] ?? 0;

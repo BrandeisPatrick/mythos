@@ -60,6 +60,8 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - The strongest card strikes like the weakest → rank decides time, size and weight, and the ace never copies a small one.
 - Effects hang on the root and ride along with the body, so a burst meant for the enemy lands beside him → place them on the ground, frame by frame, or on the bone they leave (`free=`, `on=` in `drive`, `blender/decks/racer.py`).
 - Six cars that all arrive nose first are one attack → each hits with another part of itself: flank, rim, bonnet, needle, ring, light.
+- A second frame of stillness after the blow is the hardest to forgive → what struck goes on: the weight swings through, the spring snatches the bird home, the beak pecks twice.
+- One sees nothing of the part that does the work → open the body for it: the tower lifts its roof, and the bell is seen ringing.
 
 ## Fusion
 - The zone stood empty for a moment → the old figures dissolve 0.14 s later than the new one appears (`fades` in `game/story.js`).
