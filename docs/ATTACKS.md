@@ -119,11 +119,6 @@ Helps: Dino deck, Tech deck, quickstep, skaldvegg, vargrim, heliantheon, amphora
 - **origamune** (The pearl glows but never flies, the hit has no cause that can be seen.) Shooter, H37, end 72. 0-12 the neck goes back, the pearl swells and glows. 12-28 a wave of folds runs from the tail to the head. 28 the head strikes the pearl. 28-37 the pearl flies and draws a folded paper ribbon .5 m wide behind it. H37 the ribbon opens into six large red and white paper blades round him. 44-60 the pearl rolls back and the ribbon folds up. 60-72 rest.
 - **chochinra** (A small kohakura: several little flames leave a lantern that stands.) Shooter, H33, end 66: it is a bellows. 0-16 folds to 45 % of its height and sucks in air, its light flares. 16-26 trembles. 26-29 springs to 130 %, mouth open. 27-33 ONE ghost flame of 1.1 m flies. H33 it wraps round him. 33-44 the lantern jumps back .5 m and swings on its handle. 44-66 rest.
 
-### Magician
-- **blottle** (Dark specks on a dark table; the wave of ink that the monster is made of does nothing.) Shooter, H34, end 72. 0-14 the bottle tips back, the wave draws up to 1.3 of its height with the nib on its crest. 14-26 curls over. 26-34 breaks: a roller of light violet ink with cream foam, 1 m high, runs along the floor. H34 slaps against him and the nib stabs from the crest; splash and a stain. 34-46 the bottle swings back empty. 46-72 the ink is drawn back into the bottle.
-- **arcanthe** (A colossal book that lies flat and throws a puff; twin of quartowl.) Shooter, ace, H40, end 78. 0-14 rises and opens upright as a V of 70 degrees, back to us half turned, the chasm between the pages shines. 14-28 two moons of .7 m rise out of it and circle the book. 31-40 they fly left and right round to him. H40 they meet on him as an eclipse with a golden rim, and in the same picture the book snaps shut. 40-44 hold. 44-60 the moons roll back into the pages. 60-78 sinks.
-- **folianix** (The bird never leaves its page and its stars are specks.) Shooter, ace, H40, end 78. 0-12 crouches on the atlas. 12-26 beats up 1.4 m above it, wings high, while the stars of the atlas light up and rise with it. 26-32 hangs. 32-36 one sharp beat downwards. 34-46 seven stars of .4 m with golden trails fall slanting from above, H40 the first, the rest at every second frame. 46-62 glides down. 62-78 folds itself onto the page.
-
 ### Pixel
 - **tesserax** (Nothing flies at all; a ring opens at the enemy while the tiles stay where they are.) Shooter, H39, end 70. 0-14 the nine tiles leave the hand and form three by three before him. 14-26 they slide like a puzzle until the picture is whole and lights up. 28 push of the palm with a step of .5 m, row after row flies, tiles .45 m, 11 frames. H39 they build a wall on the enemy and slam shut on him. 39-42 hold. 42-62 they return and click onto the hand again. 62-70 rest. The flying tiles as fx copies.
 
@@ -166,11 +161,6 @@ Helps: Dino deck, Tech deck, quickstep, skaldvegg, vargrim, heliantheon, amphora
 - **patty** (The same jump as bun and burger.) Runner, H28, end 68. 0-8 stands up on its edge and spins. 8-28 skims flat over the floor as a hot disc in a side curve, a ribbon of steam behind. H28 the edge hits him. 28-40 ricochets up and flips twice. 40-52 lands grill side down and sizzles. 52-68 slides home.
 
 ## Smaller changes
-
-### Magician
-- **quartowl** Pages 1.8 times as large, five at once in a fan; the owl hops higher with the throw.
-- **markadder** Stop at a reach of 2.8, its own effects .7 m nearer, snaps back by H+6 like a snake.
-- **snaptome** Reach about 3.1 so that the jaws of the book close on him; shake him 20 degrees twice.
 
 ### Fish
 - **malleor** The hammer lands on the enemy, not before him: burst at the hammer head; kind of fall: down.

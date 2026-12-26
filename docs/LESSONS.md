@@ -53,6 +53,10 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - A shield that holds looks dead → it swells, its owner gives way a little, the attacker rebounds.
 - What the clip carries leaves its shadow, its stone or its light behind → everything follows the body, and nobody slides home backwards.
 - Rings and lights are torn when the way to the target is stretched → stretch only long thin rays, move everything else.
+- What flies as a flat sheet vanishes seen from its edge → balls, stars with six points, a wave with a back; the tail lies along the way it flies.
+- What a monster throws of itself (nib, moon, ink) is hidden on the body in the same frame as its copy leaves, and it comes home: never two, never none.
+- `move()` keys every second frame, and an odd frame of the blow falls between → `step=1` for attacks.
+- Whether only the attack changed is checked, not believed: compare meshes, pictures and the other clips of the light model with the last commit.
 - The strongest card strikes like the weakest → rank decides time, size and weight, and the ace never copies a small one.
 - Effects hang on the root and ride along with the body, so a burst meant for the enemy lands beside him → place them on the ground, frame by frame, or on the bone they leave (`free=`, `on=` in `drive`, `blender/decks/racer.py`).
 - Six cars that all arrive nose first are one attack → each hits with another part of itself: flank, rim, bonnet, needle, ring, light.

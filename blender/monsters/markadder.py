@@ -5,7 +5,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from magician import *
 
-m = Book('markadder', 'Markadder, Serpent between the Lines', attribute='DARK', type='Reptile', level=4, atk=1800, defense=1200, range='melee', reach=3.5, role='small', accent='#ff8fa6',
+m = Book('markadder', 'Markadder, Serpent between the Lines', attribute='DARK', type='Reptile', level=4, atk=1800, defense=1200, range='melee', reach=2.8, role='small', accent='#ff8fa6',
          lore='It always knows the page. Those who close the book on it in anger will find the place again without trouble, for it is the only passage in the house that hisses.')
 BW, BD, BH = .74, .56, .15
 OY = .25
@@ -120,11 +120,8 @@ fg = [tube([HB + A(q * .072, -.36, -.015), HB + A(q * .076, -.385, -.09), HB + A
 m.add((fg[0] + fg[1]).use('metal').brush(lambda t: gilt(t, 1 + 0 * t.x, 0)), 'head')
 
 # ---------------------------------------------------------------- effects and moves
-END = A(0, -3.2, .95)
-fx_cut(m, 'fx_cut', END, unit(A(.85, -.2, .5)), A(0, -1, -.1), 1.30, .40, 80, (A2, R1, D1))
+END = A(0, -2.5, .95)
 LV = [fx_leaf(m, f'fx_leaf{i}', END, .23, .3) for i in range(5)]
-fx_mist(m, 'fx_burst', END, .8, 7, 5, (D0, D2, D3), .8, .5)
-fx_ring(m, 'fx_ring', END * [1, 1, 0] + UP * .04, UP, 1.0, .18, (A2, D2), .75)
 fx_star(m, 'fx_ward', A(0, -.95, 1.0), A(0, -1, .2), .85, .8)
 fx_ring(m, 'fx_pool', (0, OY, .03), UP, 1.15, .16, (A2, D2), .7)
 
@@ -142,15 +139,14 @@ SOFT = [dict(bones=tb, w=.45, gain=.6, amp=3, phase=.5, most=25)]
 m.move('idle', 84, {0: P_(), 21: P_((0, 0, 0, 0, 0), (5, -7, 5, -5, 4), (0, 0, 10)), 42: P_((-2, -3, -2, 0, 2), (0, 0, 0, 0, 0), (0, 0, 0), 5), 63: P_((0, 0, 0, 0, 0), (-5, 7, -5, 5, -4), (0, 0, -10)), 84: P_()}, None, SOFT, loop=True, step=3)
 HIT = 27
 JMP = lambda y, z, r=0: dict(loc=(0, y, z), rot=(r, 0, 0))
-K = {0: P_(), 12: P_((-14, -22, -26, 10, 24), (0, 8, -8, 6, 0), (18, 0, 0), 0, .05, -.05), 19: P_((-16, -26, -30, 12, 28), (0, 10, -10, 8, 0), (20, 0, 0), 6, .06, -.06, bk=JMP(.12, 0)),
-     24: P_((22, 26, 26, 0, -20), (0, 0, 0, 0, 0), (-46, 0, 0), 48, -.10, .10, bk=JMP(-.65, .22, 6)), HIT: P_((28, 30, 20, -6, -18), (0, 0, 0, 0, 0), (-48, 0, 0), 16, -.30, .14, 1.10, bk=JMP(-1.15, .10, 6)),
-     31: P_((28, 30, 20, -6, -18), (0, 0, 0, 0, 0), (-48, 0, 0), 6, -.30, .10, 1.10, bk=JMP(-1.20, 0, 0)), 39: P_((24, 26, 18, -6, -16), (0, 6, -6, 0, 0), (-40, 0, 0), 4, -.2, .06, 1.06, bk=JMP(-1.20, 0, 0)), 48: P_((-8, -12, -12, 4, 10), (0, 0, 0, 0, 0), (8, 0, 0), bk=JMP(-.6, .20, 0)), 56: P_(bk=JMP(-.10, 0)), 68: P_()}
-show(K, 'fx_cut', (HIT - 3, .35, (0, 1.0, .2)), (HIT, 1.0, (0, 0, 0)), (HIT + 6, 1.07, (0, -.1, 0)), (HIT + 12, 0, (0, -.2, 0)))
+# a snake: the neck is a drawn bow, the bite is over before one has seen it, and the head is back at once
+K = {0: P_(), 10: P_((-12, -20, -24, 10, 22), (0, 8, -8, 6, 0), (16, 0, 0), 0, .05, -.04), 17: P_((-17, -28, -32, 12, 30), (0, 10, -10, 8, 0), (22, 0, 0), 8, .08, -.06, bk=JMP(.14, 0)), 20: P_((-17, -29, -34, 12, 32), (0, 8, -8, 6, 0), (20, 0, 0), 24, .08, -.06, bk=JMP(.12, .03, 2)),
+     24: P_((20, 24, 24, 0, -18), (0, 0, 0, 0, 0), (-44, 0, 0), 56, -.10, .10, bk=JMP(-.65, .22, 6)), 26: P_((27, 30, 21, -5, -18), (0, 0, 0, 0, 0), (-48, 0, 0), 44, -.26, .14, 1.08, bk=JMP(-1.05, .13, 6)), HIT: P_((29, 31, 20, -6, -18), (0, 0, 0, 0, 0), (-48, 0, 0), 4, -.32, .14, 1.10, bk=JMP(-1.18, .08, 5)),
+     29: P_((28, 29, 18, -4, -16), (4, 6, 4, 0, 0), (-40, 0, 14), 2, -.28, .10, 1.08, bk=JMP(-1.20, .02, 2)), 33: P_((-10, -18, -22, 6, 20), (0, 6, -6, 4, 0), (12, 0, 0), 0, 0, 0, bk=JMP(-1.16, 0, 0)), 37: P_((-14, -22, -26, 10, 26), (0, 8, -8, 6, 0), (16, 0, 0), 8, .04, -.04, bk=JMP(-1.10, 0, -2)), 44: P_((-8, -14, -16, 6, 16), (0, 2, -2, 0, 0), (10, 0, 0), 2, .02, -.02, bk=JMP(-.62, .20, -3)), 51: P_((-2, -4, -4, 0, 2), bk=JMP(-.10, 0, 2)), 57: P_((2, 3, 2, 0, -2)), 68: P_()}
 for i, n in enumerate(LV):
-    b = 2 * pi * i / 5; o = A(cos(b) * .8, .1, sin(b) * .6)
-    show(K, n, (HIT, .3), (HIT + 7, 1.0, tuple(o), (60 * i, 40 * i, 0)), (HIT + 17, .9, tuple(o * 1.5 - UP * .2), (60 * i + 90, 40 * i + 70, 0)), (HIT + 23, 0, tuple(o * 1.6 - UP * .5), (60 * i + 120, 40 * i + 90, 0)))
-show(K, 'fx_burst', (HIT, .3), (HIT + 6, 1.0), (HIT + 13, 1.1), (HIT + 17, 0)); show(K, 'fx_ring', (HIT, .2), (HIT + 7, 1.05), (HIT + 11, 1.2), (HIT + 14, 0))
-m.move('attack', 68, K, None, SOFT, hit=HIT)
+    b = 2 * pi * i / 5 + .4; o = A(cos(b) * .85, -.25, abs(sin(b)) * .75 + .05)
+    way(K, n, HIT, HIT + 20, lambda f, o=o: o * (1 - .90 ** (1.9 * (f - HIT))) * 1.15 - UP * .0030 * (f - HIT) ** 2, lambda f: 1.25 * min(1, .4 + (f - HIT) * .2) * min(1, (HIT + 20 - f) / 6), lambda f, i=i: (16 * (f - HIT) + 60 * i, 11 * (f - HIT) + 40 * i, 0))
+m.move('attack', 68, K, None, SOFT, step=1, hit=HIT)
 CO = lambda y=0, s=1.0: P_((24, -58, -66, 60, 44), (24, 20, -30, -30, 0), (14, 0, 0), 0, y, -.04, s)
 K = {0: P_(), 5: P_((-4, -6, -4, 0, 4)), 12: CO(), 26: CO(), 30: {**CO(.04, .95), 'book': JMP(.12, 0)}, 38: CO(), 46: CO(), 64: P_()}
 show(K, 'fx_ward', (9, .3, (0, .3, 0)), (15, 1.0), (27, .97), (31, 1.1), (38, 1.0), (46, 1.0), (54, 0)); show(K, 'fx_pool', (9, .3), (16, 1.0), (46, 1.05), (56, 0))

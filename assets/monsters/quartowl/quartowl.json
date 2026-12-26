@@ -14,8 +14,8 @@
   "lore": "It was returned to the library ninety years late, and it had read itself in the meantime. The fine is still open, because no clerk has dared to look it in the eye for that long.",
   "model": "quartowl.glb",
   "art": "quartowl_art.png",
-  "tris": 21748,
-  "bones": 22,
+  "tris": 20256,
+  "bones": 19,
   "size": [
     1.37,
     0.84,
