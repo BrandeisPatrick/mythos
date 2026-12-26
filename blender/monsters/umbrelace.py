@@ -338,8 +338,9 @@ for i, (x, z, k, tr) in enumerate(FL):
     p = HEADAT + (x * .3, 0, z * .3)
     m.bone(f'fx_f{i}', p, p + (0, 0, .3), 'root')
     m.add(flame(k * 1.05, RED, '#f0c0ff', tr).move(*p), f'fx_f{i}')
-m.bone('fx_ring', (0, -6.0, 1.3), (0, -6.0, 1.6), 'root')
-m.add(ripple(.85, .22, AMBER, .7).rot(90, 0, 0).move(0, -6.0, 1.3), 'fx_ring')
+for i, (x, z, k, tr) in enumerate(FL):                                      # each needle hangs on a violet thread that runs back to its mouth
+    m.bone(f'fx_t{i}', HEADAT, HEADAT + (0, -.4, 0), 'root')
+    m.add(tube([HEADAT, HEADAT + (0, -.5, 0), HEADAT + (0, -1, 0)], [.012, .020, .024], 5, 2, cap='flat', sharp=180).paint('#c46aff').use('fx'), f'fx_t{i}')
 dark_drapes(m, 3.6, 2.7, -2.25, .05, n=5)
 if 'fx_b0' in m.bones:
     del m.bones['fx_b0']
@@ -361,26 +362,37 @@ def floor_light(W):
     return {'fx_floor': dict(loc=(p.x, p.y, 0), scale=1 if W['cross'][1].z > 1.2 else HIDDEN)}
 m.hooks.append(floor_light)
 
+Z3 = (0, 0, 0)
 m.stance({})
 m.hang(220)
 sway = {'cross': dict(loc=jerks({0: (0, 0, 0), 30: (.05, .0, .05), 58: (0, 0, 0), 86: (-.05, 0, .05), 104: (0, 0, 0), 108: (0, 0, 0)}, 7), rot=jerks({0: (0, 0, 0), 30: (3, 3, 5), 58: (0, 0, 0), 86: (-3, -3, -5), 104: (0, 0, 0), 108: (0, 0, 0)}, 7))}
 wag = {f's{i}': {0: (0, 0, 0), 27: (0, 0, 7 * (-1) ** i), 54: (0, 0, 0), 81: (0, 0, -7 * (-1) ** i), 108: (0, 0, 0)} for i in range(N - 1)}
 m.act('idle', 108, move=sway, aim={**wag, 'head': jerks({0: (0, 0, 0), 40: (0, 0, 22), 46: (0, 0, 18), 92: (0, 0, 0), 108: (0, 0, 0)}, 4), 'wing1L': jerks({0: (0, 0, 0), 24: (0, -13, 0), 50: (0, 8, 0), 78: (0, -6, 0), 100: (0, 0, 0), 108: (0, 0, 0)}, 6), 'wing1R': jerks({0: (0, 0, 0), 24: (0, 13, 0), 50: (0, -8, 0), 78: (0, 6, 0), 100: (0, 0, 0), 108: (0, 0, 0)}, 6)}, loop=True)
+T0, T1 = 29, 39                                                           # the first needle leaves, the first one is there
 def breath(f):
     out = {}
     for i, (x, z, k, tr) in enumerate(FL):
-        t0, t1 = 25 + i * 1.5, 40 + i * 1.5
-        if t0 < f < t1 + 7:
+        t0, t1 = T0 + i * .5, T1 + i * .5
+        if t0 < f < t1 + 12:
             q = (f - t0) / (t1 - t0)
-            y = -(6.0 + HEADAT[1]) * min(q, 1.1200)
-            sc = float(S(q, 0, .3) * (1 - S(f, t1, t1 + 7)))
-            out[f'fx_f{i}'] = dict(loc=((x * 1.6 - HEADAT[0]) * min(q, 1), y, (z * 1.6 + 1.35 - HEADAT[2]) * min(q, 1) + .10 * math.sin(q * 9 + i)), scale=max(sc, HIDDEN), rot=(0, 40 * q, 0))
+            e = min(q, 1.0)
+            at_ = V3((x * 2.6 - HEADAT[0]) * e, -(6.0 + HEADAT[1]) * e, (z * 2.3 + 1.35 - HEADAT[2]) * e + .10 * math.sin(e * 6 + i) * (1 - e))
+            hold = 1 - float(S(f, t1 + 5, t1 + 11))                        # it sticks for a moment and is drawn back on its thread
+            at_ = at_ * hold
+            sc = 1.0 * float(S(q, 0, .15)) * (.25 + .75 * hold) * (1 - float(S(f, t1 + 10, t1 + 12)))
+            out[f'fx_f{i}'] = dict(loc=tuple(at_), scale=(max(.95 * sc, HIDDEN), max(.80 * sc, HIDDEN), max(2.2 * sc, HIDDEN)), rot=(0, 30 * e, 0))
+            d_ = at_ + V3(x * .3, 0, z * .3) + V3(0, .1, 0); L_ = float(np.linalg.norm(d_))
+            out[f'fx_t{i}'] = dict(rot=deg(Vector((0, -1, 0)).rotation_difference(Vector(d_))), loc=(0, 0, 0), scale=(1.4, max(L_, .02), 1.4)) if L_ > .15 else dict(scale=HIDDEN)
         else:
-            out[f'fx_f{i}'] = dict(scale=HIDDEN)
+            out[f'fx_f{i}'] = dict(scale=HIDDEN); out[f'fx_t{i}'] = dict(scale=HIDDEN)
     return out
-m.act('attack', 74, move={'cross': dict(loc={0: (0, 0, 0), 12: (.10, .55, .34), 18: (.10, .60, .30), 27: (-.05, -.75, -.06), 38: (-.05, -.80, .0), 58: (0, -.05, .04), 68: (0, 0, 0)}, rot={0: (0, 0, 0), 12: (-20, 0, -16), 18: (-20, 0, -16), 27: (14, 0, 14), 38: (8, 0, 10), 56: (0, 0, 0)})},
-      aim={'wing1L': {0: (0, 0, 0), 13: (0, -34, 0), 19: (0, -34, 0), 27: (0, 40, 0), 40: (0, 20, 0), 58: (0, 0, 0)}, 'wing1R': {0: (0, 0, 0), 13: (0, 34, 0), 19: (0, 34, 0), 27: (0, -40, 0), 40: (0, -20, 0), 58: (0, 0, 0)}, 'head': {0: (0, 0, 0), 14: (-28, 0, -8), 26: (16, 0, 10), 38: (12, 0, 8), 54: (0, 0, 0)}, 'jaw': {0: (0, 0, 0), 14: (-16, 0, 0), 24: (26, 0, 0), 38: (26, 0, 0), 50: (0, 0, 0)}, **{f's{i}': {0: (0, 0, 0), 14: (0, 0, 16 * (-1) ** i), 27: (0, 0, -12 * (-1) ** i), 50: (0, 0, 0)} for i in range(N - 1)}},
-      grip={'head': {0: 1, 10: 5, 40: 5, 54: 1}, 'jaw': {0: 1, 10: 12, 44: 12, 56: 1}}, carry=('cross', {0: .35, 20: .6, 74: .8}), bones=breath, fx=[dict(bone='fx_ring', start=39, peak=46, hold=48, end=58)], hit=40)
+# It shuts itself like an umbrella, wings along the body, and draws back long and thin as a spear; then it thrusts and springs open, and with that five needles fly from its mouth on their threads.
+W1 = {0: Z3, 9: (0, -10, 30), 18: (6, 4, 62), 26: (6, 4, 66), 28: (0, 0, 50), 31: (0, -46, -16), 36: (0, -34, -8), 41: (0, -42, -12), 56: (0, -8, 0), 66: Z3}
+W2 = {0: Z3, 9: (0, 0, 10), 18: (0, 10, 34), 26: (0, 10, 36), 31: (0, -18, -14), 41: (0, -10, -6), 58: Z3}
+mir = lambda t: {f: (a, -b, -c) for f, (a, b, c) in t.items()}
+m.act('attack', 74, move={'cross': dict(loc={0: Z3, 10: (.02, .42, .20), 20: (.02, .82, .10), 25: (.02, .88, .06), 30: (-.02, -.62, .0), 33: (-.02, -.50, .06), 40: (0, -.10, .22), 50: (0, .16, .10), 64: Z3}, rot={0: Z3, 10: (-6, 0, -5), 20: (3, 0, 0), 25: (4, 0, 0), 30: (9, 0, 3), 40: (-12, 0, 2), 52: (-3, 0, 0), 64: Z3})},
+      aim={'wing1L': W1, 'wing1R': mir(W1), 'wing2L': W2, 'wing2R': mir(W2), 'head': {0: Z3, 10: (-16, 0, -5), 20: (14, 0, 0), 27: (14, 0, 0), 31: (-4, 0, 6), 40: (-10, 0, 0), 56: Z3}, 'jaw': {0: Z3, 14: (6, 0, 0), 26: (6, 0, 0), 30: (30, 0, 0), 42: (28, 0, 0), 54: Z3}, **{f's{i}': {0: Z3, 12: (0, 0, 13 * (-1) ** i), 21: (0, 0, -7 * (-1) ** i), 27: (0, 0, -7 * (-1) ** i), 34: (0, 0, 12 * (-1) ** i), 50: Z3} for i in range(N - 1)}},
+      grip={'head': {0: 1, 10: 5, 44: 5, 58: 1}, 'jaw': {0: 1, 10: 12, 48: 12, 60: 1}, 'wing1L': {0: 1, 6: 3, 60: 3, 70: 1}, 'wing1R': {0: 1, 6: 3, 60: 3, 70: 1}, 'wing2L': {0: 1, 6: 3, 60: 3, 70: 1}, 'wing2R': {0: 1, 6: 3, 60: 3, 70: 1}}, carry=('cross', {0: .35, 20: .75, 74: .8}), bones=breath, step=dense(25, 48, 74), hit=40)
 m.act('defend', 66, move={'cross': dict(loc={0: (0, 0, 0), 10: (0, .30, .16), 18: (0, .35, .0), 44: (0, .35, .0), 58: (0, 0, 0)}, rot={0: (0, 0, 0), 14: (-10, 0, 10), 44: (-10, 0, 10), 58: (0, 0, 0)})},
       aim={'wing1L': {0: (0, 0, 0), 14: (0, 10, -26), 44: (0, 10, -26), 57: (0, 0, 0)}, 'wing1R': {0: (0, 0, 0), 14: (0, -10, 26), 44: (0, -10, 26), 57: (0, 0, 0)}, 'head': {0: (0, 0, 0), 14: (22, 0, 0), 44: (22, 0, 0), 57: (0, 0, 0)}, **{f's{i}': {0: (0, 0, 0), 14: (0, 0, 20 * (-1) ** i), 44: (0, 0, 20 * (-1) ** i), 57: (0, 0, 0)} for i in range(N - 1)}},
       carry=('cross', {0: .5}), bones=lambda f: draw_drapes(f, (6, 15), (44, 55)), guard=(15, 44))
