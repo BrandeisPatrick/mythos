@@ -42,7 +42,19 @@ Each line: what goes wrong → what to do.
 - **Without an enemy:** a blow into air has no weight → the rival's crest rises where it lands and breaks, a wave runs on to him. Grabs must look right closing on nothing.
 
 ## Attacks: what the big review found
-(filled after the review of all 138)
+All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 needed a change, 40 a new clip. The work list is `docs/ATTACKS.md`.
+- A blow ends in the air or behind the shield → measure the foremost point of the body at the hit and stop there: on the shield if it holds, in the body if it falls.
+- Everybody freezes after the hit → let the clip run on fastest right after the blow, and hold no pose longer than 5 frames.
+- A shot that nobody sees makes a hit without a cause → at least 0.2 s in the air, half a metre large, lighter or darker than the table, from the body to the target.
+- The effect does the work while the body stands → cover the effects: the body alone must tell the attack.
+- Twins hide in a deck → lay all six strips side by side in one colour; if two show the same poses, one of them gets another verb.
+- The same sparks, rings and lightning on every blow make all alike → only the monster's own material, as much as its strength, flying in the direction of the blow; the kits' own hit effects follow the same rule.
+- The beaten one always falls the same and never lands → from above he goes down, from below up, from the side sideways, and he touches the ground before he goes.
+- A shield that holds looks dead → it swells, its owner gives way a little, the attacker rebounds.
+- What the clip carries leaves its shadow, its stone or its light behind → everything follows the body, and nobody slides home backwards.
+- Rings and lights are torn when the way to the target is stretched → stretch only long thin rays, move everything else.
+- The strongest card strikes like the weakest → rank decides time, size and weight, and the ace never copies a small one.
+- A camera that leans twice arrives after the blow → one lean, at rest when the blow falls, and home together with the runner.
 
 ## Fusion
 - The zone stood empty for a moment → the old figures dissolve 0.14 s later than the new one appears (`fades` in `game/story.js`).
