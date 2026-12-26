@@ -24,7 +24,7 @@
   "min": [
     -0.86,
     -0.5,
-    0.0
+    0
   ],
   "max": [
     0.86,
@@ -33,7 +33,7 @@
   ],
   "clips": {
     "idle": {
-      "seconds": 4.0,
+      "seconds": 4,
       "loop": true
     },
     "attack": {

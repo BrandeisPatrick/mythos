@@ -69,10 +69,26 @@ MB = m.barrel((.115, -.80, Z - .13), .030, .62, mirror=True, rings=1, glow=False
 m.drive((.34, .70, Z + .02), .115, .26, mirror=True)
 m.drive((.94, .56, Z + .04), .090, .22, mirror=True)
 
+def blaze(name, at, h, r, c=('#fff2cc', '#ffa630', '#d8421a'), seed=0):
+    """A fire that sits on the ground: two closed skirts, one in the other, swollen low down, their upper edge torn into tongues. Key it with (wide, high, wide)."""
+    at = A(*at); m.bone('fx_' + name, at, at + A(0, 0, .3), 'root'); N_ = 15; an = np.linspace(0, 2 * np.pi, N_, endpoint=False); q = np.linspace(0, 1, 4)
+    for k, (wr, hr, al) in enumerate(((1., 1., .92), (.62, .74, 1.))):
+        to = np.abs(((an * (5 if k == 0 else 4) / (2 * np.pi) + .37 * seed + .3 * k) % 1) - .5) * 2; big = .72 + .28 * np.sin(an * 2 + seed * 1.7 + k)       # tongues, some higher
+        top = hr * h * (.34 + .66 * to ** 1.7) * big; R_ = np.interp(q, [0, .15, .4, .7, 1], [.86, 1., .84, .56, .34]) * r * wr
+        P = np.stack([np.outer(R_, np.cos(an + .22 * k)) , np.outer(R_, np.sin(an + .22 * k)), np.outer(q, top)], -1) + at
+        P[..., :2] += (.10 * r * q ** 2)[:, None, None] * np.stack([np.cos(an * 3 + seed), np.sin(an * 3 + seed)], -1)
+        F = [(i * N_ + j, i * N_ + (j + 1) % N_, (i + 1) * N_ + (j + 1) % N_, (i + 1) * N_ + j) for i in range(3) for j in range(N_)]
+        z = np.outer(q, top / h).ravel(); g = Geo(P.reshape(-1, 3), F, mat='fx', sharp=180).paint(c[0])
+        for j in range(3):
+            g.col[:, j] = np.interp(z, (0, .30, .85), [rgb(q_)[j] for q_ in ((c[1], c[1], c[2]) if k == 0 else (c[0], c[0], c[1]))])
+        g.col[:, 3] = al
+        m.add(g, 'fx_' + name)
+
+
 END = [(0, -2.2), (.95, -2.45), (-.90, -2.65)]                               # where they burst: they keep the speed of the ship
 for i in range(3):
     bolt(m, f'bomb{i}', .33, 1.35, c=('#fff6dc', '#ffc060', '#f0701c'))
-    torn(m, f'burst{i}', (*END[i], .06), (2.3, 1.9, 2.1)[i], (1.25, 1.05, 1.15)[i], 7, seed=i + 2)
+    blaze(f'burst{i}', (*END[i], .02), (2.1, 1.7, 1.9)[i], (.85, .70, .78)[i], seed=i + 2)
 m.bubble((2.35, 1.55, .95), (0, .02, 1.28))
 
 m.stance({'ship': dict(rot=(-3, 0, 0))})

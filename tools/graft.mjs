@@ -13,7 +13,7 @@ const root = path.resolve(import.meta.dirname, '..'), args = process.argv.slice(
 await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready]);
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
 const read = (b) => { const n = b.readUInt32LE(12); return { J: JSON.parse(b.subarray(20, 20 + n)), bin: b.subarray(28 + n, 28 + n + b.readUInt32LE(20 + n)) }; };
-const fx = (n) => /^fx/.test(n), effects = (J) => J.nodes.find((n) => n.mesh !== undefined && J.meshes[n.mesh].primitives.every((p) => J.materials[p.material].name.startsWith('fx')));
+const fx = (n) => /^fx/.test(n), effects = (J) => J.nodes.find((n) => n.mesh !== undefined && (/_fx$/.test(n.name) || J.meshes[n.mesh].primitives.every((p) => J.materials[p.material].name.startsWith('fx'))));
 
 function value(s, t) { const T = s.getInput().getArray(), a = [], b = []; let i = 0; while (i < T.length - 2 && T[i + 1] < t) i++; const j = Math.min(i + 1, T.length - 1), f = j === i ? 0 : Math.min(1, Math.max(0, (t - T[i]) / (T[j] - T[i]))); s.getOutput().getElement(i, a); s.getOutput().getElement(j, b); const q = a.length === 4 && a.reduce((n, x, k) => n + x * b[k], 0) < 0 ? -1 : 1, v = a.map((x, k) => x + (b[k] * q - x) * f), l = a.length === 4 ? Math.hypot(...v) : 1; return v.map((x) => x / l); }
 
@@ -26,7 +26,7 @@ for (const slug of args.filter((a) => !a.includes('='))) {
   let off = 0; for (const [name, [n]] of own) { if (fx(name)) continue; const a = J.nodes[nodes.get(name)], t = n.getTranslation(), r = n.getRotation(), q = a.rotation ?? [0, 0, 0, 1]; off = Math.max(off, ...t.map((x, i) => Math.abs(x - (a.translation ?? [0, 0, 0])[i])), 1 - Math.abs(r.reduce((s, x, i) => s + x * q[i], 0))); }
   if (off > 2e-3) throw new Error(`${slug}: the skeleton of the script and of the finished model differ by ${off.toFixed(4)}, build it anew`);
   const order = [...joints, ...fresh], at = new Map(order.map((n, i) => [n, i]));
-  for (const n of R.listNodes()) { const m = n.getMesh(); if (m && !m.listPrimitives().every((p) => p.getMaterial()?.getName().startsWith('fx'))) { n.setMesh(null); n.setSkin(null); m.dispose(); } }
+  for (const n of R.listNodes()) { const m = n.getMesh(); if (m && !/_fx$/.test(n.getName()) && !m.listPrimitives().every((p) => p.getMaterial()?.getName().startsWith('fx'))) { n.setMesh(null); n.setSkin(null); m.dispose(); } }
   const veil = R.listNodes().find((n) => n.getMesh()), s = veil?.getSkin();
   if (s) {
     const list = s.listJoints(), inv = s.getInverseBindMatrices(), M = new Float32Array(order.length * 16), v = []; order.forEach((n, i) => { const k = list.findIndex((x) => x.getName() === n); if (k >= 0) inv.getElement(k, v); M.set(k >= 0 ? v : [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], i * 16); });

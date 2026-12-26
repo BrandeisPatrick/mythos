@@ -178,11 +178,11 @@ def turn(L, n):
 
 
 c.drive('idle', 90, {0: {}, 22: dict(z=.06, r=-5, p=1.2), 45: dict(z=-.03, r=3, p=-.8), 68: dict(z=.05, r=6, p=.8)}, loop=True)
-H = 36                                                                          # a corkscrew: he turns once about his needle, goes in, and jerks himself out again
+H = 36                                                                          # a corkscrew: he turns once about his needle, bores on through him with a second turn, and jerks himself out again
 K = {}
 c.gust(K, 14, JET, 2.4, 22)
 c.graze(K, H, (0, -5.5, .95), (0, -1, .1), 1.6, spread=.6)
-c.drive('attack', 72, {8: dict(y=.35, p=-3, r=-6), 17: dict(y=.80, p=-5, z=.10, r=-22), 24: dict(y=.20, r=50, p=-2, z=.40), 29: dict(y=-.70, r=195, z=.45), 33: dict(y=-1.35, r=312, p=-5, z=.24), H: dict(y=-1.75, r=351, p=-6, z=.04, spinR=2), H + 4: dict(y=-2.42, r=372, p=-6, z=.02), H + 7: dict(y=-2.45, r=376, p=-5, z=.02), H + 12: dict(y=-1.15, r=364, p=8, z=.22, spinR=3), H + 18: dict(y=-.65, r=356, p=5, z=.18), 64: dict(y=-.04, r=359, p=0, z=.02, spinR=4), 72: dict(r=360, spinR=4)}, K, hit=H, step=1)
+c.drive('attack', 72, {8: dict(y=.35, p=-3, r=-6), 17: dict(y=.80, p=-5, z=.10, r=-22), 24: dict(y=.20, r=50, p=-2, z=.40), 29: dict(y=-.70, r=195, z=.45), 33: dict(y=-1.35, r=312, p=-5, z=.24), H: dict(y=-1.75, r=351, p=-6, z=.04, spinR=2), H + 4: dict(y=-2.35, r=470, p=-6, z=.06), H + 8: dict(y=-2.45, r=590, p=-3, z=.16), H + 13: dict(y=-1.55, r=690, p=9, z=.42, spinR=3), H + 19: dict(y=-.75, r=732, p=6, z=.26), 64: dict(y=-.04, r=721, p=0, z=.02, spinR=4), 72: dict(r=720, spinR=4)}, K, hit=H, step=1)
 K = {}
 c.screen(K, 11, 24); c.gust(K, 8, JET, 1.3, 8)
 c.drive('defend', 62, {7: dict(p=3, z=.05), 16: dict(yaw=-52, r=-66, z=.42, p=4, y=.15), 28: dict(yaw=-56, r=-70, z=.47, y=.18, spinR=2), 43: dict(yaw=-53, r=-66, z=.42, p=4, y=.15, spinR=3), 54: dict(yaw=2, r=5, z=.03, p=-1, y=0), 62: dict(spinR=3)}, K, guard=(15, 45))
