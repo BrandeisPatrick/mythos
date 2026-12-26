@@ -516,7 +516,7 @@ export class Duel {
   ties(card, p) {
     const n = LOOPS[card.slug], best = [{ cost: 0, of: [] }];
     for (const x of this.stuff(p)) { const v = LOOPS[x.slug]; if (v < n) for (let s = n; s >= v; s--) { const b = best[s - v], cost = b && b.cost + 1e4 + x.cost; if (b && !(best[s]?.cost <= cost)) best[s] = { cost, of: [...b.of, x] }; } }
-    let has = n; while (!best[has]) has--; const missing = []; for (let gap = n - has; gap > 0;) { const [slug, v] = Object.entries(LOOPS).filter(([, y]) => y <= gap && y < n && y < 4).at(-1); missing.push(slug); gap -= v; }
+    let has = n; while (!best[has]) has--; const missing = []; for (let gap = n - has; gap > 0;) { const [slug, v] = Object.entries(LOOPS).filter(([k, y]) => this.cards[k] && y <= gap && y < n && y < 4).at(-1); missing.push(slug); gap -= v; }
     return { of: best[has].of.sort((a, b) => LOOPS[b.slug] - LOOPS[a.slug]).map(plainly), missing };
   }
   // The hero who takes this form: the one in zone z, or by itself one who can still strike.
