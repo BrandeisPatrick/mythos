@@ -154,21 +154,25 @@ IDLE = mo.clip('idle', 84, K, live=idle, loop=True)
 wing = lambda a, b=0: {**both('arm1', a * .3, -a, -a * .3), **both('arm2', b, 0, -a * .5)}
 # attack: two quick strides, a leap, both great claws forward
 K, HIT = K0(), 32
-K.body(9, 0, .16, -.16, -4); K.body(13, 0, .10, -.14, 6); K.body(19, 0, -.60, -.02, 10); K.body(24, 0, -1.00, -.14, 0); K.body(28, 0, -1.30, .42, -24); K.body(HIT, 0, -1.68, .40, -30); K.body(37, 0, -1.85, .02, -6); K.body(40, 0, -1.85, -.18, 4); K.body(47, 0, -1.70, -.03, 0)
-K.body(58, 0, -.80, 0, 2); K.body(68, 0, -.05, 0, 0); K.body(72)
+K.body(9, 0, .16, -.16, -4); K.body(13, 0, .10, -.14, 6); K.body(19, 0, -.60, -.02, 10); K.body(24, 0, -1.00, -.14, 0); K.body(28, 0, -1.30, .42, -24); K.body(HIT, 0, -1.68, .40, -30); K.body(37, 0, -2.15, .02, -4); K.body(40, 0, -2.30, -.20, 8); K.body(47, 0, -2.20, -.05, 2)
+K.body(58, 0, -1.10, 0, 2); K.body(68, 0, -.05, 0, 0); K.body(72)
 K.at(9, neck=(-6, 0, 0), head=(6, 0, 0)); K.at(19, neck=(14, 0, 0), head=(-14, 0, 0), jaw=(6, 0, 0)); K.at(28, neck=(10, 0, 0), head=(14, 0, 0), jaw=(26, 0, 0)); K.at(HIT, neck=(14, 0, 0), head=(18, 0, 0), jaw=(30, 0, 0)); K.at(41, neck=(8, 0, 0), head=(-6, 0, 0), jaw=(10, 0, 0)); K.at(52, neck=(0, 0, 0), head=(0, 0, 0), jaw=(0, 0, 0))
 K.step(12, 18, 'R', 0, -.85, .20, 34); K.step(16, 22, 'L', 0, -1.15, .20, 34); K.step(20, 24, 'R', -.85, -1.20, .12, 24)
 for l, d in (('L', 0), ('R', 1)):
     y = -1.15 if l == 'L' else -1.20
-    K.plant(24 + d, l, y); K.plant(27 + d, l, y - .35, .40, 0, 10, 20); K.plant(HIT, l, y - 1.00 + .12 * d, .62 - .06 * d, 0, -58, -28); K.plant(35, l, y - 1.02, .30, 0, -30, 0); K.plant(38, l, y - .86)
-K.step(47, 53, 'L', -2.01, -.95, .14, 20); K.step(51, 57, 'R', -2.06, -.70, .14, 20); K.step(56, 62, 'L', -.95, 0, .13, 20); K.step(60, 66, 'R', -.70, 0, .13, 20)
+    K.plant(24 + d, l, y); K.plant(27 + d, l, y - .35, .40, 0, 10, 20); K.plant(HIT, l, y - 1.00 + .12 * d, .62 - .06 * d, 0, -58, -28); K.plant(35, l, y - 1.20, .26, 0, -34, -10); K.plant(38, l, y - 1.32)
+K.step(46, 52, 'L', -2.47, -1.25, .16, 20); K.step(50, 56, 'R', -2.52, -.85, .16, 20); K.step(55, 61, 'L', -1.25, 0, .15, 20); K.step(59, 66, 'R', -.85, 0, .15, 20)
 K.put(9, wing(-6, 0)); K.put(20, wing(22, 0)); K.put(27, wing(58, 10)); K.put(HIT, wing(70, 16)); K.put(38, wing(34, 6)); K.put(48, wing(0, 0))
 K.chain(9, tail, (3, 2, 1, 0, 0, 0)); K.chain(27, tail, (14, 9, 5, 2, 0, 0)); K.chain(HIT, tail, (18, 12, 7, 3, 0, 0)); K.chain(39, tail, (-8, -6, -3, 0, 0, 0)); K.chain(50, tail, 0)
 W = mo.clip('attack', 72, K, hit=HIT)
 tip = np.mean([W[HIT]['toe.' + s][0] @ (V(q * .111, -.15, .11) - m.bones['toe.' + s][0]) + W[HIT]['toe.' + s][1] for s, q in (('L', 1), ('R', -1))], 0)
 print('claws at the blow', np.round(tip, 2))
-mo.clip('attack', 72, K, hit=HIT, fx=[dict(bone='fx_dust0', start=17, peak=21, hold=22, end=29, loc=foot(W, 'toe.R', 18)), dict(bone='fx_dust1', start=24, peak=29, hold=30, end=38, loc=(0, -1.15, 0)), dict(bone='fx_dust2', start=37, peak=42, hold=43, end=52, loc=(0, -2.0, 0), scale=1.2),
-        dict(bone='fx_hit', start=HIT - 2, peak=HIT + 2, hold=HIT + 4, end=HIT + 10, loc=tuple(tip + V(0, .30, .1) - V(0, -2.0, .9)))])
+m.bone('fx_claws', tuple(tip + V(0, 0, .55)), tuple(tip + V(0, 0, .85)), 'root'); torn(m, 'fx_torn', .6, 6, ahead=.7); mo.fxb += ['fx_claws', 'fx_torn']
+for x in (-.24, 0, .24):                                                              # three cuts, before the claws and drawn down by them
+    m.add(ribbon([tip + V(x * .8, -.10, .62), tip + V(x, -.34, .25), tip + V(x * 1.15, -.36, -.18), tip + V(x * 1.3, -.16, -.55)], .085, (1, 0, 0) if x else (1, 0, .01), SAND, '#ffffff', .85, (.5, 1), 4), 'fx_claws')
+    m.add(ribbon([tip + V(x * .8 + .02, -.12, .62), tip + V(x, -.36, .25), tip + V(x * 1.15, -.38, -.18), tip + V(x * 1.3, -.18, -.55)], .070, (0, 1, 0), SAND, '#ffffff', .85, (.5, 1), 4), 'fx_claws')
+mo.clip('attack', 72, K, hit=HIT, fx=[dict(bone='fx_dust0', start=17, peak=21, hold=22, end=29, loc=foot(W, 'toe.R', 18)), dict(bone='fx_dust1', start=24, peak=29, hold=30, end=38, loc=(0, -1.15, 0)), dict(bone='fx_torn', start=37, peak=41, hold=42, end=51, loc=(0, -2.45, 0)),
+        dict(bone='fx_claws', start=HIT - 1, peak=HIT + 2, hold=HIT + 4, end=HIT + 9)])
 
 # defend: he crouches, throws both wings round himself and shows only the bars
 K = K0()

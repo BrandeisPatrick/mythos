@@ -10,7 +10,7 @@
   "defense": 2900,
   "accent": "#c8203c",
   "range": "ranged",
-  "reach": 6.0,
+  "reach": 6,
   "lore": "In the year of the axes the last wild rose of the old forest did not wither. It closed for one long winter, and what opened in the spring had wings. There are villages at the edge now, and none of them owns a saw.",
   "model": "sylvagrand.glb",
   "art": "sylvagrand_art.png",
@@ -24,7 +24,7 @@
   "min": [
     -2.77,
     -2.15,
-    -0.0
+    0
   ],
   "max": [
     3.01,
@@ -33,7 +33,7 @@
   ],
   "clips": {
     "idle": {
-      "seconds": 4.0,
+      "seconds": 4,
       "loop": true
     },
     "attack": {

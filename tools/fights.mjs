@@ -13,7 +13,7 @@ const [VW, VH] = o.size.split('x').map(Number), s = await serve(), b = await bro
 const open = async () => {
   const p = await b.newPage({ viewport: { width: VW, height: VH }, deviceScaleFactor: +o.near ? 2 : 1 }); p.on('pageerror', (e) => { bad++; console.log('PAGE', e.message.slice(0, 200)); });
   await p.route('https://**/*', (r) => { const m = r.request().url().match(/npm\/three@[^/]+\/(.*)$/); return m ? r.fulfill({ path: path.join(root, 'node_modules/three', m[1]), contentType: 'text/javascript' }) : r.abort(); });
-  if (o.try) for (const x of slugs) { const f = path.join(root, o.try, `${x}.glb`); if (!fs.existsSync(f)) continue; list.find((c) => c.slug === x).clips = JSON.parse(fs.readFileSync(f.replace('.glb', '.json'))).clips; await p.route(`**/${x}_web.glb*`, (r) => r.fulfill({ path: f, contentType: 'model/gltf-binary' })); }
+  if (o.try) for (const x of slugs) { const f = path.join(root, o.try, `${x}.glb`); if (!fs.existsSync(f)) continue; { const c = JSON.parse(fs.readFileSync(f.replace('.glb', '.json'))); Object.assign(list.find((q) => q.slug === x), { clips: c.clips, range: c.range, reach: c.reach }); } await p.route(`**/${x}_web.glb*`, (r) => r.fulfill({ path: f, contentType: 'model/gltf-binary' })); }
   if (o.try) await p.route('**/assets/monsters/index.json*', (r) => r.fulfill({ json: list }));
   await p.addInitScript(() => { localStorage['mythos-gfx'] = 'low'; localStorage['mythos-cam'] = 'board'; localStorage['mythos-upright'] = 1; }); await p.goto(`${s.url}/index.html`); await p.waitForFunction(() => window.game?.world, null, { timeout: 60000 });
   await p.evaluate(async (o) => {

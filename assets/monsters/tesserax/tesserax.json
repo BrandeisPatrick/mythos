@@ -12,8 +12,8 @@
   "lore": "Nine tiles make one picture, and he has carried them for a thousand years. Each time they close he sees it for a moment, and so does whoever stands before him.",
   "model": "tesserax.glb",
   "art": "tesserax_art.png",
-  "tris": 16976,
-  "bones": 60,
+  "tris": 16520,
+  "bones": 68,
   "size": [
     2.7,
     2.1,
