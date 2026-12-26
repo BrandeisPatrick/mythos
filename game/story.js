@@ -62,6 +62,10 @@ const TURN = 2 * Math.PI, SCENES = {
   overtime: { time: 0.85, come: 1.0, pay(m, { from, at, t, i, n, a0 }) {
     const k = mild(Math.min(1, t / 0.55)), a = (i / n) * TURN + 0.5, X = at.x + 1.05 * Math.cos(a), Z = at.z + 1.05 * Math.sin(a), j = Math.max(0, (t - 0.6) / 0.4); m.root.position.set(from.x + (X - from.x) * k, 0.16 * Math.abs(Math.sin(k * 9)) * (1 - k) + 0.7 * Math.sin(Math.PI * j), from.z + (Z - from.z) * k); m.root.rotation.y = a0 + (Math.atan2(at.x - X, at.z - Z) - a0) * k; m.root.rotation.x = 0.2 * k * (1 - j);
   }, start: (h, at) => h.after(0.5, () => h.ring(at, '#d9601a', 1.6)), done: (h, at) => { h.burst('dust', at.clone().setY(0.2), 1.2, 1.2); h.ring(at, '#f47b20', 2.9); } },
+  // The ships jump: all lift off, swing nose to nose into one line and stretch into a single streak of light, and out of it slides the flagship.
+  dawnkeel: { time: 0.85, come: 1.05, pay(m, { from, at, t, i, a0 }) {
+    const k = mild(Math.min(1, t / 0.62)), j = Math.max(0, (t - 0.62) / 0.38), X = at.x + (i - 1) * 1.1 * (1 - j); m.root.position.set(from.x + (X - from.x) * k, 1.5 * k, from.z + (at.z - from.z) * k); m.root.rotation.y = a0; m.root.rotation.x = -0.12 * Math.sin(Math.PI * k); m.grow = 1 - 0.45 * j;
+  }, start: (h, at) => { h.ring(at, '#7fc4e8', 1.4); h.after(0.45, () => h.sparks(at.clone().setY(1.5), 1.1, '#d8f4ff', 22, 0.5)); }, done: (h, at) => { h.burst('light', at.clone().setY(1.2), 1.1, 1.3); h.ring(at, '#7fc4e8', 3); } },
 };
 export function createStory(h) {
   const coming = new Map(), key = (p, z) => `${p} ${z}`; // who is awaited on which zone, and how he comes: show(m, s) -> a promise

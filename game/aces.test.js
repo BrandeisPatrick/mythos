@@ -24,6 +24,7 @@ const PAY = {
   // The sums. lead: the first is a certain one; quick: it strikes in the same battle.
   Racer: { on: ['kartouche', 'quartermane'], more: 'endurion', lead: true, quick: true },
   Sports: { on: ['holdfast', 'quickstep'], hand: ['kickstar'], more: 'hardknock', lead: true },
+  Starship: { on: ['corvantis', 'bombarque'], hand: ['hangarde'], more: 'velocyne', lead: true },
 };
 const DECKS = Object.keys(STYLES).filter((n) => STYLES[n].ace && n !== 'Pixel' ), name = (n) => (n === 'Arcade' ? 'Pixel' : n), deck = (n) => buildDeck(soon.filter((c) => c.deck === name(n)), n);
 let ids = 900; const spell = (kind) => ({ type: 'spell', kind, id: ++ids }), hand = (slug) => ({ type: 'monster', slug, id: ++ids }), mon = (slug, o = {}) => ({ id: ++ids, slug, pos: 'atk', hidden: false, attacked: false, turned: false, plus: 0, guard: 0, ...o });
@@ -171,4 +172,14 @@ test('Sports: the goalkeeper on the table and two players, one of them perhaps f
 test('Substitution: the goalkeeper if he is missing, else the strongest other player, ready to attack', () => {
   const d = set('Sports'), c = spell('sign'), e = spell('sign'); d.me.hand = [c, e]; d.me.field = [mon('kickstar', { attacked: true }), mon('hardknock', { attacked: true }), null, null, null]; d.me.deck = ['quickstep', 'holdfast', 'skyhook', 'kickstar'].map(hand); d.do({ a: 'play', id: c.id, z: 0 }); assert.equal(d.me.field[0].slug, 'holdfast'); d.do({ a: 'play', id: e.id, z: 1 }); assert.equal(d.me.field[1].slug, 'skyhook'); assert.ok(d.canAttack(1));
   assert.deepEqual(d.me.deck.slice(-2).map((x) => x.slug), ['kickstar', 'hardknock']); d.me.field[2] = mon('overtime'); assert.deepEqual(d.aims({ kind: 'sign' }), [0, 1], 'the captain stays');
+});
+test('Starship: only the scout has to stand there, the two ships may both come from the hand', () => {
+  const d = set('Starship'); d.me.field = [null, null, mon('vigilette', { hidden: true, pos: 'def' }), null, null]; d.me.hand = [hand('hangarde'), hand('bombarque'), hand('corvantis')]; const [x] = d.calls(); assert.ok(x.ok); assert.equal(x.of.filter((y) => y.id).length, 2); go(d); assert.equal(stands(d), 2); assert.equal(d.me.hand.length, 1);
+  const e = set('Starship'); e.me.field = [mon('hangarde'), mon('bombarque'), null, null, null]; e.me.hand = [hand('corvantis')]; assert.equal(e.calls()[0].ok, false, 'a scout in the hand calls nobody');
+});
+test('Dawnkeel: once a turn her mark lies on an open rival monster; it is weaker for every monster on her side, as long as she stands', () => {
+  const d = set('Starship'), n = EFFECTS.dawnkeel.n; go(d); const z = stands(d), big = mon('clubossus'), low = mon('patty', { pos: 'def' }), as = (m) => [d.atk(1, m), d.def(1, m)], was = [as(big), as(low)], mark = (at) => d.do({ a: 'power', z, at }); d.me.field = d.me.field.map((m, i) => (i === z ? m : null)); d.me.field[4] = mon('velocyne'); d.foe.field = [big, low, mon('bun', { hidden: true, pos: 'def' }), null, null];
+  assert.deepEqual(d.marks(d.me.field[z]), [0, 1]); refused(d, () => mark(2)); const ev = mark(0); assert.deepEqual(ev.map((e) => e.e), ['effect', 'aim']); assert.deepEqual([as(big), as(low)], [was[0].map((x) => x - 2 * n), was[1]]); refused(d, () => mark(1)); assert.ok(d.canAttack(z), 'beside the attack'); d.me.field[4] = null; assert.equal(as(big)[0], was[0][0] - n, 'every monster lost is a gun less');
+  d.finish(); assert.equal(d.atk(0 + 1, big), was[0][0] - n, 'also in the rival\u2019s turn'); d.finish(); assert.deepEqual(d.marks(d.me.field[z]), [1]); mark(1); assert.deepEqual(as(big), was[0], 'there is one mark'); d.me.field[z].hidden = true; assert.deepEqual(as(low), was[1]); d.me.field[z].hidden = false; assert.notDeepEqual(as(low), was[1]); d.destroy(0, z, 'effect'); assert.equal(d.me.mark, undefined, 'it goes out with her');
+  const e = set('Starship'); go(e); const q = stands(e); e.minds = [reply, reply]; e.foe.field = [mon('patty', { plus: 1100 }), null, null, null, null]; for (let i = 0; i < 20 && e.player === 0 && e.winner === null; i++) { const f = think(e); f ? f() : e.finish(); } assert.equal(e.side[1].field[0], null, 'the computer marks the one that stands in the way, and beats it'); assert.ok(e.side[0].field[q]);
 });

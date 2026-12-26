@@ -19,10 +19,10 @@ test('every finished monster lies in its deck, and every deck holds two cards or
 test('one effect, one owner: what is the heart of a deck is found in that deck alone', () => {
   const at = (ok) => [...new Set(soon.filter((c) => EFFECTS[c.slug] && decks.includes(c.deck) && ok(EFFECTS[c.slug])).map((c) => c.deck))].sort();
   const HEART = { Norse: ['cost life'], Magician: ['cost give 2'], Undead: ['deed pupil'], Fish: ['deed spit'], Candy: ['deed tiers'], Shadow: ['deed hide'], Clockwork: ['deed tick', 'deed peal'],
-    Egypt: ['deed wrap'], Bird: ['deed lift'], Puppet: ['deed feud'], Topology: ['deed face'], Hero: ['when leave'], Racer: ['deed pierce'], Dragon: ['when gone', 'deed land'], Myth: ['deed columns'] };
+    Egypt: ['deed wrap'], Bird: ['deed lift'], Puppet: ['deed feud'], Topology: ['deed face'], Hero: ['when leave'], Racer: ['deed pierce'], Starship: ['deed mark'], Dragon: ['when gone', 'deed land'], Myth: ['deed columns'] };
   for (const [n, l] of Object.entries(HEART)) for (const x of l) { const [k, v, pay] = x.split(' '); assert.deepEqual(at((f) => f[k] === v && (!pay || f.pay === +pay)), [n], x); }
   assert.deepEqual(at((f) => f.cost === 'give' && !f.pay), [], 'whoever gives up a comrade gives up a servant of his own deck'); assert.deepEqual(at((f) => f.deed === 'soar' || f.deed === 'lock'), [], 'the whole deck flies, the whole fleet takes aim');
-  assert.deepEqual(at((f) => f.deed === 'hard'), []); assert.deepEqual(at((f) => f.deed === 'call'), ['Sports', 'Starship']);
+  assert.deepEqual(at((f) => f.deed === 'hard'), []); assert.deepEqual(at((f) => f.deed === 'call'), ['Sports']);
   const draws = soon.filter((c) => decks.includes(c.deck) && EFFECTS[c.slug]?.deed === 'draw').map((c) => c.deck); assert.deepEqual([...new Set(draws)].filter((n) => draws.filter((x) => x === n).length > 1), [], 'one monster of a deck at most draws');
 });
 test('whoever begins a turn without a monster against some draws one card more, but not in the first turn', () => {

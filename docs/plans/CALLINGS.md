@@ -102,18 +102,6 @@ Decided 26 December. This is the plan to build from: take out what is built (its
 - What one sees: The gear flies into the clock, the hand turns with ticks; at twelve everything stops for a blink, the bell strikes, he comes with 'summon'. 0.7 s, at twelve 1.9 s. The hour is read on the clock beside the deck, a tap on a gear shows where the hand would stand.
 - Differs: The sum is saved over turns; nothing on the table can be taken from it.
 
-### Starship: Jump In (sum)
-
-**A scout on the table and two ships, together exactly eight, bring in the flagship Dawnkeel.**
-
-- Price: One scout of your table (level 2: Vigilette or Corvantis) and two ships of level 3 (Bombarque, Velocyne, Hangarde), each from hand or table. 2 + 3 + 3 = 8.
-- Ace: dawnkeel, level 8, 2700/2400. Once a turn, mark a rival monster: it has 300 less ATK and DEF for each monster on your side, her included, as long as she stands (marked() as built).
-- A duel: Turn 1: Corvantis set. Turn 2: Hangarde and Bombarque from the hand jump in: Dawnkeel, Velocyne as the summon of the turn. She had come by own turn 2/3/4 in 55/69/75 % of duels, ever 84 %. Won 49 %.
-- Old rule: Locked On is reduced to Dawnkeel's own power.
-- Cards: Shields Up x3 as today: None of your monsters can be destroyed until your next turn begins. Common: field 2, mirror 2, pit 2, draw 2, mend 2, smite, gale, equip, dusk. Small, all x3: hangarde L3 1900/1900, velocyne L3 1600/1100, bombarque L3 1500/1100, corvantis L2 1300/1700, vigilette L2 1100/1500.
-- What one sees: The scout sends up a beam, two ships drop out of the light beside it, all three draw together into one streak, Dawnkeel slides out with 'summon'. 1.8 s. Levels as dots of light on the zone edge.
-- Differs: Most of the price comes straight from the hand; the scout only has to survive.
-
 ### Shadow: Night Parade (sum)
 
 **The lantern leads two others, all level three: nine in all wake Kohakura, the fox with nine tails.**

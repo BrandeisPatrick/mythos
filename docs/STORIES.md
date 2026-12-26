@@ -103,9 +103,9 @@ Planet 27 must be held until the last ship has landed.
 
 The Dawn Yard sends one scout. The whole fleet follows.
 
-- **Play:** Mark one rival monster. Each ship you have takes 300 off its attack and defence.
-- **Motion:** They drop out of the light behind you and slide into formation.
-- **Units:** Vigilette · Corvantis · Bombarque · Velocyne > Hangarde > Dawnkeel
+- **Play:** *Jump In*: a scout on the table and two ships, together eight, bring in the flagship Dawnkeel. She marks one rival monster: each monster on your side takes 300 off it.
+- **Motion:** The ships lift off, swing into one line, stretch into a streak of light, and the flagship slides out of it.
+- **Units:** Vigilette · Corvantis · Bombarque · Velocyne · Hangarde > Dawnkeel
 
 ## Racer
 

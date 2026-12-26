@@ -15,7 +15,7 @@ export const lying = (d) => [...d.side.flatMap((s) => [...s.deck, ...s.hand, ...
 export const whole = (d, n) => { const l = lying(d).map((c) => c.id); return l.length === n && new Set(l).size === n; };
 // One step of the computer (f: what think() returned) as the plain move that a page would send. The duel itself stays as it is.
 const SENT = { summon: (id, { hidden, tributes, zone } = {}) => ({ a: 'summon', id, hidden: !!hidden, tributes: tributes ?? [], to: zone }), play: (id, z, at, as) => ({ a: 'play', id, z, at, as }), attack: (z, t) => ({ a: 'attack', z, t: t ?? null }), turnTo: (z) => ({ a: 'turn', z }), set: (id) => ({ a: 'set', id }),
-  start: (z, { id, give, at } = {}) => ({ a: 'power', z, id, at, tributes: give === undefined ? undefined : [give] }), pull: (t) => ({ a: 'pull', t }), dock: (id, z) => ({ a: 'dock', id, z }), split: (z) => ({ a: 'split', z }), call: (as) => ({ a: 'call', as }), do: (m) => m };
+  start: (z, { id, give, at } = {}) => ({ a: 'power', z, id, at, tributes: give === undefined ? undefined : [give] }), dock: (id, z) => ({ a: 'dock', id, z }), split: (z) => ({ a: 'split', z }), call: (as) => ({ a: 'call', as }), do: (m) => m };
 export function sent(d, f) {
   let m = null; if (!f) return { a: 'finish' }; for (const k of Object.keys(SENT)) d[k] = (...x) => { m = JSON.parse(JSON.stringify(SENT[k](...x))); return []; };
   try { f(); } finally { for (const k of Object.keys(SENT)) delete d[k]; } return m;

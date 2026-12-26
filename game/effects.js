@@ -43,7 +43,7 @@ export const EFFECTS = Object.fromEntries(Object.entries({
   // Topology
   strophane: 'stand face', sellaphyr: 'come return 2000', trefyrn: 'stand face', ampulvora: 'come return', nodurath: 'main grow 600 card',
   // Starship
-  tridorne: 'main lock 0 rest', corvantis: 'win draw 1', bombarque: 'come row 1', remendra: 'main burn 400 rest', hangarde: 'come call 1700', dawnkeel: 'stand aura 200',
+  dawnkeel: 'main mark 300 free',
   // Racer
   behemotor: 'stand aura 200', torquebull: 'stand pierce',
   // Egypt
@@ -61,6 +61,7 @@ export const EFFECTS = Object.fromEntries(Object.entries({
   // Hero: the forms
   lancerin: 'leave draw 1', galerin: 'come twice', murarin: 'come guard', alarin: 'come past', cinderin: 'come kill 2000', aurorin: 'come row 5 card',
   // Made way for better ones: only the tests still play them (tools/rest.txt), as with Arcade above
+  tridorne: 'main lock 0 rest', remendra: 'main burn 400 rest',
   razorfin: 'stand pierce', corallance: 'come draw 1', lanternmaw: 'flip kill 2400', harborclaw: 'stand hard', maridelle: 'stand aura 200', maelstra: 'come return', thalgrim: 'main return 0 give', nerivane: 'win draw 1', abyssel: 'flip return', pagurix: 'flip draw 1', cyanelle: 'stand double',
   mantissa: 'main kill 2000 life 1000', sprocket: 'hurt draw 1', gyrelle: 'flip return', pistonne: 'stand pierce', zeppelord: 'main row 1 rest', boilerheart: 'main grow 800 life 800', fusilex: 'come burn 400', carillette: 'stand double', prismyr: 'stand double', embrath: 'win burn 400', oriflam: 'come draw 1', wraithel: 'come drop', knellis: 'stand toll 400', gravemir: 'flip token 2', mortiva: 'come token 2', hollowmere: 'main kill 2000 give', mammorth: 'stand pierce', charonyx: 'main raise 0 life 500', cornuphon: 'stand aura 100', karnoth: 'hurt burn 300', tarrok: 'come raise', pterastorm: 'come row 1', skjalda: 'fall heal 700', hrimgard: 'come tire', bramblit: 'fall burn 500', pollenna: 'flip draw 1', scarabront: 'stand hard', thornwick: 'stand double',
   jellop: 'flip weaken 400', pretzelot: 'stand double', soufflara: 'main burn 800 card', sorbelle: 'come tire', nougarde: 'stand hard', licorath: 'win grow 300', bonbaron: 'come kill 1600',
@@ -87,7 +88,7 @@ const DEED = {
 // The same deeds when their owner starts them and chooses what they hit; and what he gives for them.
 const CHOSEN = {
   kill: (n) => `destroy a face-up rival monster${n > 9000 ? '' : ` with ${n} ATK or less`}`, return: () => 'a rival monster goes back to the hand', tire: () => 'a face-up rival monster cannot attack next turn', row: () => 'destroy a card behind your rival’s monsters, or your rival’s field spell',
-  raise: () => 'a small fallen monster comes back', spit: () => 'a swallowed shark swims out in attack at its side', lift: () => 'it rises out of reach until your next turn begins, also after its attack', feud: () => 'a face-up rival monster strikes the strongest other one on its side or, alone there, its own player', veil: () => 'another face-up monster turns face-down in defence', hide: () => 'it turns face-down in defence', twice: () => 'it may attack twice this turn',
+  raise: () => 'a small fallen monster comes back', spit: () => 'a swallowed shark swims out in attack at its side', lift: () => 'it rises out of reach until your next turn begins, also after its attack', mark: (n) => `mark a face-up rival monster: it has ${n} less ATK and DEF for each monster on your side, as long as she stands`, feud: () => 'a face-up rival monster strikes the strongest other one on its side or, alone there, its own player', veil: () => 'another face-up monster turns face-down in defence', hide: () => 'it turns face-down in defence', twice: () => 'it may attack twice this turn',
 };
 DEED.twice = CHOSEN.twice;
 const FORM = 'When the hero takes this form', DISH = 'When it is served'; // for those that wait beside the deck and are brought by a spell
@@ -127,6 +128,7 @@ export const DO = {
   spit: (d, p, n, m) => { const c = m.parts.reduce((a, b) => (d.info(b).atk > d.info(a).atk ? b : a)); m.parts = m.parts.filter((x) => x !== c); const e = d.rise(p, { type: 'monster', ...c }, 'atk', 'belly'); d.side[p].field[e.z].late = d.turn; return [e]; }, // it hunts from the next turn on
   lift: (d, p, n, m, z) => DO.soar(d, p, n, m, z),
   soar: (d, p, n, m, z) => { const s = d.side[p]; s.field[z] = null; s.sky = [...(s.sky ?? []), { m, z }]; return [{ e: 'soar', p, z, slug: m.slug, id: m.id }]; }, // it comes back in begin()
+  mark: (d, p, n, m, z, x, at) => { const { id } = d.side[1 - p].field[at]; d.side[p].mark = id; return [{ e: 'aim', p, z, t: at, id }]; }, // see marked()
   lock: (d, p, n, m, z, x, at) => { const s = d.side[p]; s.aims = [...(s.aims ?? []), { id: d.side[1 - p].field[at].id, by: m.id }]; return [{ e: 'aim', p, z, t: at, id: d.side[1 - p].field[at].id }]; }, // the shot falls in upkeep()
   surge: (d, p, n, m, z) => { if (!d.side[p].pulled) return []; m.dash = (m.dash ?? 0) + n; return [{ e: 'boost', p, z, by: n }]; },
   guard: (d, p, n, m, z) => { if (m.pos === 'def') return []; m.pos = 'def'; m.turned = true; return [{ e: 'position', p, z, pos: 'def', slug: m.slug, forced: true }]; },
