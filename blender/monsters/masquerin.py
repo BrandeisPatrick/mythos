@@ -128,19 +128,20 @@ m.play('idle', 120, {0: READY, 60: stand(1)}, live=storm(lambda i, f: (MK[i][1],
 K, HIT = {}, 34
 PULL = arms(m.fight(-1, .55, 1.2, -34, 6, (0, .3)), (.55, -1.5, .30), (-1.7, .5, .55)); PULL['head'] = (-2, 0, 10)
 THROW = arms(m.fight(-1, .95, 1.55, 40, 24, (0, -1.5)), (2.1, .55, 1.2), (-.45, -2.55, .45)); THROW['head'] = (-10, 0, -10)
-KEEP = arms(m.fight(-1, .92, 1.55, 38, 22, (0, -1.5)), (2.1, .5, 1.3), (-.5, -2.5, .35)); KEEP['head'] = (-10, 0, -10)
+PAST = arms(m.fight(-1, .98, 1.6, 62, 30, (0, -1.8)), (1.7, 1.35, 1.5), (-1.55, -2.0, -.15)); PAST['head'] = (-14, 0, -16)   # the arm goes on behind the masks
+RISE = arms(m.fight(-1, .60, 1.35, 30, 12, (0, -1.4)), (1.9, -.35, .15), (-1.6, -1.35, .55)); RISE['head'] = (-4, 0, -6)
 aim = A(-.1, -9.6, 4.3) * U
 
 
 def shoot(i, f):
-    n, c, s, _ = MK[i]; c = np.asarray(c); f1 = HIT + 1.6 * (i - 1); e = aim + A(((i * 5) % 8 - 3.5) * .42, -.35 * (i % 3), ((i * 3) % 8 - 3.5) * .40) * U
+    n, c, s, _ = MK[i]; c = np.asarray(c); f1 = HIT - 1 + .6 * i; e = aim + A(((i * 5) % 8 - 3.5) * .42, -.35 * (i % 3), ((i * 3) % 8 - 3.5) * .40) * U
     back = c + A(.5, 1.0, .4) * U; W = Matrix.Rotation(math.radians(-72), 3, 'X').to_quaternion() @ quat((0, 0, 40 * (i % 2) - 20)); far = e + A(((i * 5) % 8 - 3.5) * .35, -1.8, 1.0 + .3 * (i % 3)) * U
-    return track(f, (0, c, I_, 1.), (f1 - 13, back, W, 1.02), (f1, e, W, 1.1), (f1 + 8, far, W @ quat((0, 0, 90)), .9), (f1 + 13, far + A(0, 0, .6) * U, W, .001), (60, heart, I_, .001), (68 + i, (heart + c) / 2, I_, .7), (78 + i * .6, c, I_, 1.))
+    return track(f, (0, c, I_, 1.), (f1 - 13, back, W, 1.02), (f1 - 8, back * .72 + e * .28, W, 1.45), (f1, e, W, 1.65), (f1 + 7, far, W @ quat((0, 0, 90)), 1.55), (f1 + 13, far + A(0, 0, .6) * U, W, .001), (60, heart, I_, .001), (68 + i, (heart + c) / 2, I_, .7), (78 + i * .6, c, I_, 1.))
 
 
 tp = tuple(aim)
 show(K, 'fx_hit', (HIT, .35, tp), (HIT + 5, .95, tp), (HIT + 11, 1.2, tp), (HIT + 15, .7, tp))
-m.play('attack', 88, {14: PULL, 23: PULL, HIT - 3: THROW, 48: KEEP}, K, storm(shoot), step=1, hit=HIT)
+m.play('attack', 88, {17: PULL, 22: PULL, HIT - 2: THROW, HIT + 6: PAST, HIT + 18: RISE}, K, storm(shoot), step=1, hit=HIT)
 
 # ---- defend: the masks fly together before him to one wall of faces
 K, GA, GB = {}, 14, 48

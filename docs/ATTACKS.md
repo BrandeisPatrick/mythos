@@ -197,14 +197,6 @@ Helps: Dino deck, Tech deck, quickstep, skaldvegg, vargrim, heliantheon, amphora
 - **kernelith** The weight falls on him from above; its sand or light runs; it swings out on its strings.
 - **maestrigon** Strings thicker, they take hold of the enemy and jerk him; both hands pull back at H.
 
-### Hero
-- **masquerin** Masks and blades 1.6 times as large and on the enemy at H; today they still hang before him at 0.90 to 1.20 s.
-- **galerin** The gust as one wide crescent from the fan; a second half turn of the body after the cut.
-- **cinderin** Fire arrow twice as large with a trail of flame; string arm snaps back, bow recoils, the cloak blows.
-- **murarin** The shield hits him flat at chest height (today above him) and he steps through.
-- **lancerin** Lance lower: through the chest instead of over the head; then pulls it out.
-- **aurorin** The arc lies on the way of the blade and is gone by H+4; the sword lands on him and is lifted again.
-
 ## Already right
 
 kickstar, trileon, krullor, clepsamir, rotorix, pinxel, tetranyx, papyrath, khepharon, verdorm, springald, cheddar, burger.

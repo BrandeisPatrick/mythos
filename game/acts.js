@@ -28,7 +28,7 @@ const LEAVES = {
   papyrath: 1.23,
   skvaldur: 0.87,
   umbrelace: 1,
-  cinderin: 1.23,
+  cinderin: 1.17,
   macarella: 1,
   cupalier: 0.93,
   torteron: 1,
