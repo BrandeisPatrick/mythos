@@ -23,6 +23,7 @@ export function createLog(ctx) {
       if (STEPS.includes(e.e) && !e.token && !(e.e === 'position' && (e.hidden || e.forced))) { // a servant that was called, a monster turned face-down again or turned by the rival: what came of a card or a power
         open = true;
         if (e.e === 'turn') row({ t: 'turn', p: e.p, n: ctx.d.turn });
+        else if ((e.fuse || e.form) && rows.at(-1)?.t === 'spell' && rows.at(-1).a.kind === 'make' && rows.at(-1).p === e.p) { const was = rows.pop(); row({ t: 'summon', p: e.p, a: { slug: e.slug }, by: { kind: 'make' }, out: [...was.out, ...given.splice(0)] }); } // the card and whom it calls are one line: Cook, House Burger
         else if (e.e === 'summon' || e.e === 'rise') row({ t: e.e, p: e.p, a: secret ? null : { slug: e.slug }, hidden: !!e.hidden, from: e.fuse ? 'fuse' : e.form ? 'form' : e.from, out: given.splice(0) });
         else if (e.e === 'position') { const m = ctx.d.side[e.p].field[e.z]; row({ t: 'position', p: e.p, a: m && !(m.hidden && !mine) ? { slug: m.slug } : null, pos: e.pos }); }
         else if (e.e === 'set') { const c = ctx.d.side[e.p].back[e.z]; row({ t: 'set', p: e.p, a: mine && c ? { kind: c.kind } : null }); }
@@ -68,7 +69,7 @@ export function createLog(ctx) {
   }
   function sentence(r) {
     const w = who(r.p), a = r.a ? name(r.p, r.a) : 'a hidden card', b = r.b ? name(1 - r.p, r.b) : '';
-    const s = { turn: `Turn ${r.n}, ${w}`, summon: r.hidden ? `${w}: set ${r.a ? a : 'a hidden monster'}` : `${w}: summon ${a}`, rise: `${w}: ${a} comes to the field`, position: `${w}: ${a} to ${r.pos === 'def' ? 'defence' : 'attack'}`, set: `${w}: set ${a}`, spell: `${w}: play ${a}`, snare: `${w}: opens the set card ${a}`, battle: r.direct ? `${w}: ${a} attacks directly with ${pt(r.atk)}` : `${w}: ${a} ${pt(r.atk)} attacks ${b} ${pt(r.against)}${r.pos === 'def' ? ' DEF' : ''}`, style: `${w}: ${a} works`, effect: `${w}: ${a} uses its effect`, win: `${w}: victory (${r.why})` }[r.t];
+    const s = { turn: `Turn ${r.n}, ${w}`, summon: r.by ? `${w}: ${name(r.p, r.by)}: ${a}` : r.hidden ? `${w}: set ${r.a ? a : 'a hidden monster'}` : `${w}: summon ${a}`, rise: `${w}: ${a} comes to the field`, position: `${w}: ${a} to ${r.pos === 'def' ? 'defence' : 'attack'}`, set: `${w}: set ${a}`, spell: `${w}: play ${a}`, snare: `${w}: opens the set card ${a}`, battle: r.direct ? `${w}: ${a} attacks directly with ${pt(r.atk)}` : `${w}: ${a} ${pt(r.atk)} attacks ${b} ${pt(r.against)}${r.pos === 'def' ? ' DEF' : ''}`, style: `${w}: ${a} works`, effect: `${w}: ${a} uses its effect`, win: `${w}: victory (${r.why})` }[r.t];
     return [s, ...r.out.map(result)].join('. ');
   }
 
@@ -81,7 +82,7 @@ export function createLog(ctx) {
   const icon = (n, cls = '') => { const e = el('i', `ic ${cls}`); e.style.setProperty('--m', `var(--i-${n})`); return e; };
   function chip(o) {
     const good = o.k === 'life' || o.k === 'atk' ? o.n > 0 : false, e = el('span', `chip${o.k === 'life' && o.n < 0 ? ' bad' : good ? ' good' : ''}`); e.style.setProperty('--f', DECK[ctx.names[o.p]][0]);
-    const said = { flame: o.fuse ? 'Fused' : 'Tribute', skull: 'Destroyed', swap: 'Returned', hand: 'Drew', drop: 'Discarded', gave: 'Put away', stop: 'Stopped', veil: 'Face-down', down: 'To defence', up: 'To attack', token: 'Rises', feud: 'Turned on', grave: 'Top card to graveyard', trap: o.one ? 'Back card destroyed' : 'Back row cleared', count: STYLES[ctx.names[o.p]].way, level: 'Level up', less: 'Level down', wrap: 'Wrapped', mark: 'Marked', fly: 'Takes off', back: 'Lands', bell: 'The bell strikes', guns: 'The guns fire', coin: 'Coin' }[o.k] ?? (o.no ? 'No attack' : '');
+    const said = { flame: o.fuse ? 'Used' : 'Tribute', skull: 'Destroyed', swap: 'Returned', hand: 'Drew', drop: 'Discarded', gave: 'Put away', stop: 'Stopped', veil: 'Face-down', down: 'To defence', up: 'To attack', token: 'Rises', feud: 'Turned on', grave: 'Top card to graveyard', trap: o.one ? 'Back card destroyed' : 'Back row cleared', count: STYLES[ctx.names[o.p]].way, level: 'Level up', less: 'Level down', wrap: 'Wrapped', mark: 'Marked', fly: 'Takes off', back: 'Lands', bell: 'The bell strikes', guns: 'The guns fire', coin: 'Coin' }[o.k] ?? (o.no ? 'No attack' : '');
     e.append(said ? el('em', '', said) : icon(o.k === 'life' ? 'heart' : 'atk'));
     const t = o.k === 'life' || (o.k === 'atk' && !o.no) ? signed(o.n) : o.k === 'count' ? `${o.n}/${o.of}` : ['level', 'less'].includes(o.k) ? o.n : o.c ? (o.c.slug ? short(ctx.d.cards[o.c.slug]) : name(o.p, o.c)) : o.say ?? (o.k === 'feud' ? who(o.p) : ''); if (t !== '') e.append(el('span', '', t)); return e;
   }
@@ -90,7 +91,7 @@ export function createLog(ctx) {
     const say = el('span', 'off', sentence(r)), chips = el('div', 'chips'); chips.append(...r.out.map(chip));
     if (r.t === 'turn') { e.append(el('b', '', r.n), el('span', 'whose', who(r.p)), chips, say); return e; }
     if (r.t === 'win') { e.classList.add('win'); e.append(el('b', '', r.p === ctx.me ? 'Victory' : 'Defeat'), say); return e; }
-    const head = el('div', 'head'), text = (p, c) => el('b', '', c ? (c.slug ? short(ctx.d.cards[c.slug]) : name(p, c)) : '?'), verb = r.t === 'position' ? (r.pos === 'def' ? 'To defence' : 'To attack') : r.t === 'summon' && r.hidden ? 'Set' : r.from === 'deck' ? 'Reinforce' : r.from === 'fuse' ? 'Fuse' : r.from === 'land' ? 'Lands' : r.from === 'split' ? 'Back again' : r.from === 'belly' ? 'Swims free' : r.from === 'form' ? (r.t === 'rise' ? 'Stands again' : 'Change') : r.t === 'snare' && !SPELLS[r.a.kind]?.trap ? 'Answer' : VERB[r.t];
+    const head = el('div', 'head'), text = (p, c) => el('b', '', c ? (c.slug ? short(ctx.d.cards[c.slug]) : name(p, c)) : '?'), verb = r.t === 'position' ? (r.pos === 'def' ? 'To defence' : 'To attack') : r.by ? name(r.p, r.by) : r.t === 'summon' && r.hidden ? 'Set' : r.from === 'deck' ? 'Reinforce' : r.from === 'fuse' ? 'Fuse' : r.from === 'land' ? 'Lands' : r.from === 'split' ? 'Back again' : r.from === 'belly' ? 'Swims free' : r.from === 'form' ? (r.t === 'rise' ? 'Stands again' : 'Change') : r.t === 'snare' && !SPELLS[r.a.kind]?.trap ? 'Answer' : VERB[r.t];
     const who1 = text(r.p, r.a); if (!r.a) who1.textContent = 'Hidden card'; head.append(...(verb ? [el('i', 'verb', verb), who1] : [who1, icon('atk')])); if (r.t === 'battle') { head.children[0].append(el('em', '', pt(r.atk))); if (r.b) { const f = text(1 - r.p, r.b), v = el('em', '', pt(r.against)); f.append(v); if (r.pos === 'def') f.append(icon('def', 'tiny')); head.append(f); } else head.append(icon('heart', 'red')); }
     const mid = el('div', 'mid'); mid.append(head); if (r.out.length) mid.append(chips);
     e.append(thumb(r.p, r.a), mid); if (r.b) e.append(thumb(1 - r.p, r.b)); e.append(say); return e;

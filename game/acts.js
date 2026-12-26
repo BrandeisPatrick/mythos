@@ -4,8 +4,6 @@ const FROM = { frostvane: 3.7, nepelikar: 1.7, cindermaw: 2.4, blottle: 1.8, rhi
 const END = { skirrow: 9.5, salvard: 10, vexillor: 7.4, arcwright: 7, bastigon: 7, corvantis: 7, hangarde: 6.9, dawnkeel: 6.9, polarion: 7, stylodrax: 6.8, khepharon: 5.8, coilopter: 8.8 }; // where it lands, if not at 6.1
 const HIGH = { arcwright: 3.6, corvantis: 1.5, khepharon: 2.7 }; // rays that end higher than the rest
 export const shot = (slug) => ({ from: FROM[slug] ?? 0.9, end: END[slug] ?? 6.1, high: (name) => (HIGH[slug] && /^fx_b/.test(name) ? HIGH[slug] : 1.4) });
-const LATE = {}; // their gusts, feathers and bombs need this much longer than the clip says
-export const blow = (card) => { const c = card.clips.attack, l = LATE[card.slug]; return l ? { ...c, hit: c.hit + l } : c; };
 export const hovers = (card) => /Racer|Starship|Fish|Topology/.test(card.deck); // they rush in level, they do not hop
 // How high the game lifts a runner on his way (metres). Whoever strides, rolls, slides, coils or leaps in his own clip stays level.
 const LEVEL = new Set(['quickstep', 'skaldvegg', 'vargrim', 'heliantheon', 'amphorax', 'krullor', 'selkarth', 'catafalco', 'gobrilith', 'matronyx', 'patty', 'cheeseburger']);
@@ -92,7 +90,5 @@ export const beat = (card) => ({ tetranyx: 0.95, trefyrn: 1, pentavyrn: 1.1, nod
 export const stays = (card) => ({ torulon: 0.45, catenyx: 0.5, trefyrn: 0.75, tetranyx: 0.85, pentavyrn: 0.95, nodurath: 1.35 })[card.slug] ?? 0;
 // How long it takes to become visible. Whoever comes from somewhere, or in pieces, has to be seen at once; the others take shape on their place.
 export const unveil = (card) => (/Dragon|Undead|Norse|Myth|Shadow/.test(card.deck) ? 0.6 : 0.28);
-// What it sends out can hardly be seen in the clip: a wave as well, from this high (in heights of the body).
-export const wave = (card) => ({})[card.slug];
 // The clockwork animals are wound up before they wake: one turn of the key is enough to see.
 export const begins = (card) => ({ pendulux: 0.55, tickit: 0.55, clepsamir: 0.55, cuculore: 0.55 })[card.slug] ?? 0;

@@ -16,17 +16,19 @@ export function createStory(h) {
   const swift = (m, s) => { appear(m, 0.2); m.motion?.squeeze(-0.4); rest(m, s, 0); return h.pause(0.2); };
 
   // Two or more become one on zone z. gone(true): the table now shows the new one; without true only that the old ones have left. False: this deck has no such story.
-  async function join(p, S, z, into, gone) {
+  // thrown(to, time): those who come from the hand fly there as cards.
+  async function join(p, S, z, into, gone, thrown) {
     if (into?.deck !== 'Kitchen' && into?.deck !== 'Topology') return false; const left = h.watch(), next = await Promise.race([h.prepare(into).catch(() => null), late(1500)]); if (left()) { gone(); return true; }
     const dish = into.deck === 'Kitchen'; if (!next || !next.clips[dish ? 'apart' : 'tie']) return false;
-    const at = h.spot(p, z), plain = h.plain(), n = S.length, step = n > 1 ? Math.min(0.1, 0.3 / (n - 1)) : 0, fly = plain ? 0.3 : 0.5; let show;
+    const at = h.spot(p, z), plain = h.plain(), n = S.length || thrown, step = S.length > 1 ? Math.min(0.1, 0.3 / (S.length - 1)) : 0, fly = plain ? 0.3 : 0.5; let show;
     if (dish) S = [...S].sort((a, b) => (b.info.slug === 'bun') - (a.info.slug === 'bun')); // the bread first
     for (const [i, s] of S.entries()) {
       const m = s.m, from = m.root.position.clone(), a0 = m.root.rotation.y, side = Math.sign(from.x - at.x) || (i % 2 ? 1 : -1); m.turn = undefined;
       if (dish) h.after(i * step, () => h.tween(fly, (t) => { if (s.gone) return; const e = mild(t); m.root.position.lerpVectors(from, at, e).setY(plain ? 0.9 * Math.sin(Math.PI * t) : 3.1 * (1 - (1 - t) ** 2.2)); m.root.rotation.y = a0 + e * 0.7; m.grow = 1 - 0.18 * e; }));
       else { if (!plain && m.clips.untie) clip(m, 'untie', 0.95); h.tween(plain ? fly : 0.85, (t) => { if (s.gone) return; const e = mild(t); m.root.position.lerpVectors(from, at, e * 0.82); m.root.position.y = 0.25 * Math.sin(Math.PI * t); m.root.rotation.y = a0 + e * Math.atan2(Math.sin(-side * 1.2 - a0), Math.cos(-side * 1.2 - a0)); }); }
     }
-    await h.pause(n ? (dish ? fly + step * (n - 1) - 0.08 : plain ? fly : 0.72) : 0); if (left()) { gone(); return true; }
+    thrown?.(at.clone().setY(dish && !plain ? 2.9 : 0.8), dish ? fly + 0.06 : plain ? fly : 0.8);
+    await h.pause(n ? (dish ? fly + step * Math.max(0, S.length - 1) - 0.08 : plain ? fly : 0.72) : 0); if (left()) { gone(); return true; }
     if (plain) show = swift;
     else if (dish) show = async (m, s) => { const E = m.clips.summon.getClip().duration, lies = Math.max(0.5, E - 34 / 30); clip(m, 'summon', 0.78 * E / lies, 0); appear(m, 0.22); await h.pause(0.78); if (s.gone) return; m.motion?.squeeze(-0.55); rest(m, s, 0.3); await h.pause(0.16); };
     else show = async (m, s) => { clip(m, 'tie', 1.3, 0); appear(m, 0.24); await h.pause(1.22); m.motion?.squeeze(-0.3); rest(m, s, 0.35); await h.pause(0.12); };
