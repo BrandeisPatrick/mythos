@@ -145,7 +145,7 @@ m.put(plain_(g), 'hull', True, lambda t: steel(t, GUNMETAL))
 
 # ================================================================ the shot
 for i in range(6):
-    bolt(m, f'shot{i}', .19, 1.35, c=('#f2fdff', '#5fe0fb', '#138fc4'))
+    bolt(m, f'shot{i}', .40, 2.1, c=('#f2fdff', '#5fe0fb', '#138fc4'))
 m.halo('hit0', (0, -8.8, 1.4), .8, c=CYAN, disc=.30)
 m.bubble((2.15, 2.0, 1.15), (0, .1, Z + .05))
 

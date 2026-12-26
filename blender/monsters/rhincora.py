@@ -146,16 +146,16 @@ def star_way(i):
     L_, S_, R_ = [(0, Z)], [(0, 0), (go_ - .5, 0)], [(0, Z), (84, (0, 700 if i % 2 else -700, 240))]
     for f in range(math.ceil(go_), math.ceil(there)):
         k = (f - go_) / (there - go_)
-        L_.append((f, tuple((AIM - MOUTH) * k + side(k, .10 + .42 * math.sin(math.pi * min(1, k * .9))) + A(0, 0, .16 * math.sin(math.pi * k))))); S_.append((f, .35 + .75 * min(1, 2.4 * k)))
-    e = AIM - MOUTH + side(1, .30)
-    out_ = A(math.cos(ph) * 1.0, -.55, .25 + .8 * math.sin(ph))
+        L_.append((f, tuple((AIM - MOUTH) * k + side(k, .14 + .62 * math.sin(math.pi * min(1, k * .9))) + A(0, 0, .16 * math.sin(math.pi * k))))); S_.append((f, .5 + 1.5 * min(1, 2.4 * k)))
+    e = AIM - MOUTH + side(1, .38)
+    out_ = A(math.cos(ph) * 1.4, -.55, .35 + 1.1 * math.sin(ph))
     L_ += [(there, tuple(e)), (there + 4, tuple(e + out_ * .6)), (there + 10, tuple(e + out_ - A(0, 0, .25))), (84, tuple(e + out_ - A(0, 0, .25)))]
-    S_ += [(there, 1.15), (there + 4, .9), (there + 10, 0), (84, 0)]
+    S_ += [(there, 2.1), (there + 4, 1.6), (there + 10, 0), (84, 0)]
     return dict(loc=L_, scale=S_, rot=R_)
 
 
 m.swim('attack', 84, {
-    'body': dict(loc=[(0, Z), (18, (0, .75, .12)), (28, (0, .90, .18)), (33, (0, .30, .16)), (38, (0, -.42, .10)), (H, (0, -.50, .08)), (50, (0, -.34, .06)), (58, (0, .06, .04)), (68, (0, .12, .03)), (84, Z)],
+    'body': dict(loc=[(0, Z), (18, (0, .75, .12)), (28, (0, .90, .18)), (33, (0, .10, .16)), (38, (0, -.75, .10)), (H, (0, -.85, .08)), (50, (0, -.34, .06)), (58, (0, .06, .04)), (68, (0, .12, .03)), (84, Z)],
                  rot=[(0, Z), (18, (-8, 0, 0)), (28, (-15, 0, 0)), (34, (-9, 0, 0)), (39, (-3, 0, 0)), (50, (0, 0, 0)), (60, (-4, 0, 0)), (84, Z)]),
     'neck': dict(rot=[(0, Z), (28, (-7, 0, 0)), (36, (-5, 0, 0)), (48, (-4, 0, 0)), (62, (2, 0, 0)), (84, Z)]),
     'head': dict(rot=[(0, Z), (18, (-9, 0, 0)), (28, (-14, 0, 0)), (36, (-9, 0, 0)), (48, (-7, 0, 0)), (62, (3, 0, 0)), (84, Z)]),

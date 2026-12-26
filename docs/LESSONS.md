@@ -70,6 +70,10 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - A flat disc that is spun about the wrong axis flips like a coin → look at the part from all sides first, then choose the axis; to roll, it has to stand on its edge.
 - What hangs at a moving mouth or claw drifts off it when it has keys of its own → place it frame by frame from the body (`more=` with `a.at()`).
 - A small flyer that climbs two metres leaves the picture → lift it by half its own height at most.
+- What stands on the floor at the enemy is lifted by the game if the middle of its box is higher than 0.3 m: one sees its cut foot → bury the foot, and let one unseen point far below the floor pull the middle down (`torteron.py`).
+- Two beams wider than a third of their length count as a thing and not as a ray: they hang between ship and enemy → keep them thin, let the width grow with the length, and write in `FROM` where they begin (`endurion.py`).
+- Ribbons that spread upwards from one point look like a carrot, not like fire → a closed skirt, widest just above the ground, its upper edge torn (`blaze()` in `bombarque.py`).
+- Pale pink on a pink table is no danger → dark at the foot, bright at the point, one side in shade.
 - The strongest card strikes like the weakest → rank decides time, size and weight, and the ace never copies a small one.
 - What flies away is missing on the body, and what is missing comes back → hide the part, send its copy on an `fx_*` bone, let the copy sail home and drop on again (macarons, tiles).
 - Quaternions know no full turns: a spin of 720 degrees between two keys stands still → a key on every frame, less than 150 degrees apart.
@@ -161,6 +165,9 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - A thick ray is moved instead of stretched and hangs free before the ship → at most a fifth as thick as long; on a pale floor deep blue outside, white only in the core; whoever is as long as the gap backs away before he fires.
 - Swords that hang on a wing cannot be carried to the enemy, and on `fx_*` they would vanish with a broken shield → the real ones leave the wing for a blink and sleep, simple twins on bones `fx_*` fly in their place and hand over again at the wing.
 - Whoever passes the enemy at a distance is a shooter, not a runner: the game sets the foremost point of a runner on the enemy, and his guns would touch him → `range='ranged'`, the way forward in the clip, `FROM` beyond the muzzle.
+- A bite that a collar or a body hides cannot be animated clearer → strike with what the player does see (the candle, not the jaw). Look from the seat first, then choose the move.
+- A straight line of light behind a wing looks like a plank → no line; let the body itself turn through the enemy.
+- Shots sized for the monster vanish on the board → film them at real size; often twice the size, set in the keys, is right.
 - A star of light at a muzzle floats off it when the way is stretched → none; the ray begins a little inside the muzzle.
 - After a new clip the effects of the old one stay in the file, unseen but counted: up to 2,400 triangles → `tools/slim.mjs <slug>` takes out what no clip shows; the look stays the same.
 - Round effects eat triangles through caps and extra rings → whatever flies past or is small gets 5 to 8 sides and only the rings that carry its shape (`spindle()` in `blender/decks/garden.py`): a third of the triangles, no difference in the films.

@@ -14,8 +14,8 @@
   "accent": "#f47b20",
   "model": "quickstep.glb",
   "art": "quickstep_art.png",
-  "tris": 27265,
-  "bones": 46,
+  "tris": 27041,
+  "bones": 45,
   "size": [
     0.81,
     1.32,
