@@ -4,13 +4,14 @@ This is the order for reviews. It is independent of which technical checks can r
 
 ## One private review at a time
 
-1. **Style review is partial.** Keep 16 matches for `e4efce74e0`. The [three corrections](README.md) in `8f2d5ca3e0` address wording for 4, 6 and 12 alone. Use the private page, accept a correction in chat and keep any unanswered item open. Ask for full confirmation separately before transfer.
+1. **Full sign-off remains pending.** The [correction review](README.md) is closed. Preserve both records and do not repeat the vote. Keep the project internal until the owner explicitly confirms the complete guide. No transfer or release was authorized.
 2. **Later topics** get separate pages, when ready. A source picture, a changed crop, an animation and a size proposal are different things to judge. Show only the relevant comparison. No reply is sent automatically.
 
 ## Closed decisions to preserve
 
 | Decision | Effect and limit |
 |---|---|
+| [Style wording](README.md) · `8f2d5ca3e0` | Approved only the corrected wording for topics 4, 6 and 12. Preserve the 16 matches on `e4efce74e0` for topics 1–3, 5, 7–11 and 13–19. All other decisions and permissions stay unchanged. |
 | [All 16 originals](../../monsters/REVIEW.md) · `cf44b19bcd` | These 16 shapes are settled for this round. Preserve all 32 alternatives privately. No work on a replacement, rig, pose or scale follows from this round. |
 | [Art comparison](../ART.md) · `fac57b9c14` | Six specific files selected once. Four comparisons with no winner. Permission to redraw a monster and its world applies to pictures. Every changed version needs review. |
 | [Screen comparison](../SCREENS.md) · `2a9216f419` | None selected. Archive A, B and C. Keep the live menus. A successor may revisit the underlying problem. |

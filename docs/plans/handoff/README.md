@@ -2,7 +2,7 @@
 
 The game owner is available in the project chat. Everything needed to resume a public task is in this branch. The private experiments have separate named kits. Read the [main handoff](../../../HANDOFF.md), [working rules](../../../CLAUDE.md), [owner's taste](../../STYLE.md), [lessons](../../LESSONS.md) and [open issues](../../OPEN.md) before changing anything. A newer decision from the owner takes precedence. Keep originals and unresolved choices available.
 
-**Keep this project internal.** The [style folder](style/README.md) separates lasting direction, decisions on individual versions, references, test facts, [open choices](style/OPEN.md) and a [work brief](style/BRIEF.md). Review `e4efce74e0` has 16 matches across topics 1–3, 5, 7–11 and 13–19. The owner corrected 4, 6 and 12. Review their wording alone in `8f2d5ca3e0`. Full confirmation before transfer remains separate.
+**Keep this project internal.** The [style folder](style/README.md) separates lasting direction, decisions on individual versions, references, test facts, [open choices](style/OPEN.md) and a [work brief](style/BRIEF.md). Preserve the 16 matches on `e4efce74e0` for topics 1–3, 5, 7–11 and 13–19. The owner approved only the corrected wording for topics 4, 6 and 12 in `8f2d5ca3e0`. Full sign-off remains pending. No transfer or release was authorized.
 
 ## Identify the build
 
@@ -70,7 +70,7 @@ Use parallel workers for independent lanes. Give one integrator each shared file
 
 ## Private evidence and decisions
 
-**Share only the current topic.** The owner kept all originals in [3D row review 3](../monsters/REVIEW.md) and completed [art review `fac57b9c14`](ART.md), including redraw scope. The [screen comparison](SCREENS.md) closed with none selected. Only the three style corrections are current. Leave all matches and closed choices in place. Existing private archives may show earlier questions. Follow the current branch over cached taps. A skip, visit or test pass gives no approval.
+**Share only the current topic.** The owner kept all originals in [3D row review 3](../monsters/REVIEW.md) and completed [art review `fac57b9c14`](ART.md), including redraw scope. The [screen comparison](SCREENS.md) closed with none selected. The style corrections are closed. Leave all matches and closed choices in place. Existing private archives may show earlier questions. Follow the current branch over cached taps. A skip, visit or test pass gives no approval.
 
 | Review | Time estimate | Private fallback and reply |
 |---|---:|---|
@@ -80,8 +80,9 @@ Use parallel workers for independent lanes. Give one integrator each shared file
 | Redraw scope | Closed | The picture model may redraw monsters and places. Leave meshes intact. |
 | Three archipelago looks | Deferred | `Mythos-island.html` is historical. The paintings, mapping and test bonuses remain unapproved. |
 | Three screen directions | Closed | `Mythos-game-screens.html` is historical. None chosen. Keep current screens and revisit the design later. |
-| Style summary | Partial | `Mythos-style.html` · `e4efce74e0` is the archived 19-topic baseline. Preserve 16 matches. |
-| Corrections | About 1 min | `Mythos-style-corrections.html` · `8f2d5ca3e0` covers only 4, 6 and 12. Approve the wording, correct it or leave it for later. Copy the reply into chat. Final sign-off remains separate. |
+| Style baseline | Archived | `Mythos-style.html` · `e4efce74e0` preserves the original 19 topics. Keep the 16 matches and apply the three approved corrections below. |
+| Corrections | Closed | `Mythos-style-corrections.html` · `8f2d5ca3e0` records the approved wording for 4, 6 and 12 only. Do not repeat this review. |
+| Whole guide | Pending | Full sign-off is a separate decision. Neither archived form can supply it. |
 | Devices and stores | About 1 min | `Mythos-apps.html`. Name the devices to test and store preference separately. Never treat it as permission to pay or submit. |
 
 `Mythos-handoff.zip` contains documentation, an offline review and evidence of the public play paths. `Mythos-controls.html` shows before and after. Keep the larger working kits separate. They are `Mythos-3D-studies-3.zip`, `Mythos-fit-kit.zip`, `Mythos-card-studies.zip`, `Mythos-Island-lab.zip`, `Mythos-screen-sources.zip` and `Mythos-app-sources.zip`. [Apps](APPS.md) lists the matching binary archives. If a file is unavailable, report the exact missing kit and continue any independent public check. Do not reconstruct an owner choice or upload a private draft to make it accessible.

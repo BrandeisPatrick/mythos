@@ -4,7 +4,7 @@
 
 ## Before anyone takes over
 
-Start with [Style](docs/STYLE.md) and the [visual guide](docs/plans/handoff/style/README.md). **Partial confirmation only. Keep the work internal.** For `e4efce74e0` the owner confirmed topics 1–3, 5, 7–11 and 13–19. Preserve these 16 matches. Only the wording of 4, 6 and 12 is up for review in `8f2d5ca3e0`. The three corrections below already govern the work. Final confirmation of the whole guide remains separate. No transfer, change of release permissions or new design vote follows.
+Start with [Style](docs/STYLE.md) and the [visual guide](docs/plans/handoff/style/README.md). **Corrections approved. Full sign-off pending. Keep the work internal.** On 27 December 2026 the owner approved only the corrected wording for topics 4, 6 and 12 in `8f2d5ca3e0`. The 16 earlier matches on `e4efce74e0` stand unchanged for topics 1–3, 5, 7–11 and 13–19. The correction review is closed. No transfer or release was authorized. Existing permissions stay unchanged.
 
 - **4 · Model decision.** Retaining the 16 originals settles one comparison. Judge future figures on their own merits.
 - **6 · Picture decisions.** The six selected paintings belong to six specific cards and versions. There is no default preference for painted alternatives.
@@ -157,7 +157,7 @@ See `docs/plans/paused/README.md` for the pictures and screens. The earlier cont
 ## Waiting for the owner
 All 16 shape choices, all ten art comparisons, permission to redraw and this screen comparison are closed. Leave the 14 separate size groups unchanged. Only one review at a time.
 
-1. **Style alignment.** Review only the three corrections in `8f2d5ca3e0`. Record any answer against the precise revision. Recheck a changed statement without reopening the 16 matches. Confirm the full guide explicitly before any successor takes over. Keep the public decisions, diary and lessons together. A summary check covers no new implementation or release.
+1. **Style alignment.** The complete guide still needs separate, explicit sign-off before any transfer. Do not repeat the correction review or reopen the 16 matches. Approval of wording grants no implementation or release permission.
 2. **Later visual topics.** Keep each separate. New ritual scenes and revised paintings, size groups, renewed grounds and the sixteen future deck ideas each need their own decisions. See [the decision list](docs/plans/handoff/style/OPEN.md).
 3. **Apps.** Which devices and stores. No paid work, signing, submission or distribution is approved.
 4. **Costs and repository.** No rented graphics hardware. No paid services. Leave pull request 1 and the empty `main` alone.

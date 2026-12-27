@@ -2,6 +2,8 @@
 
 These faults remain open on the working branch. Checked items were confirmed in code, in a browser or from the artwork. Reported items still need a fresh check. Use the [task index](plans/handoff/README.md) for reproduction steps and [field form](plans/handoff/DEVICES.md) for device observations.
 
+The [style corrections](plans/handoff/style/README.md) are closed. Full sign-off remains pending. Approval of wording leaves the open design and testing issues below unchanged.
+
 ## The game
 - **Matchups vary with the deals.** In the historical 140-game samples Trooper beat Cake 110 times and Sports beat Dragon 101 times. New ordinary control deals found seven pairings above 70% and Dragon and Hero below 45% overall. [Reproduce both samples](plans/handoff/BACKLOG.md). In the separate [Island trial](plans/handoff/ISLAND.md), Yokai beat Bird 401 times in 560. Stakes wait for fairer pairings. No deck changes have shipped.
 - **Only one unfinished duel is kept** (read in the code): start another one and the first is overwritten without a word. Home offers "Continue" only while the same deck is chosen. `game/table.js`, `game/lobby.js`

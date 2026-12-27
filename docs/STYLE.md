@@ -8,7 +8,7 @@ Use the [style folder](plans/handoff/style/README.md) for examples, checks and b
 
 ## Decisions with a limited scope
 
-**Style review `e4efce74e0` is partially confirmed.** Topics 1–3, 5, 7–11 and 13–19 matched. The owner corrected 4, 6 and 12. Only their revised wording is in `8f2d5ca3e0`. Final confirmation and transfer remain pending. The underlying decisions stand.
+**Corrections approved. Full sign-off pending.** The owner kept all 16 matches from `e4efce74e0` for topics 1–3, 5, 7–11 and 13–19. Approval of `8f2d5ca3e0` covers only the corrected wording for topics 4, 6 and 12. That review is closed. The underlying decisions and all permissions stay unchanged. No transfer or release was authorized.
 
 - **4 · [3D row review 3](plans/monsters/REVIEW.md) · `cf44b19bcd`.** Keep the 16 originals for this review only. Domelet, Skyhook, Skirrow, Meteorn, Quartermane, Amanitor, Sylvagrand, Gobrilith, Skvaldur, Vigilette, Hangarde, Sarakappa, Torulon, Krullor, Gantodile and Springald stay. This supersedes all earlier picks in the round. Keep sizes unchanged. It sets no rule in favour of existing designs.
 - **6 · [Ten pictures](plans/handoff/ART.md) · `fac57b9c14`.** Keep the six exact paintings chosen for Megalorn, Dravenna, Cuculore, Nodurath, Cheeseburger and Maestrigon. Neither image won for Cindermaw, Star of Ruin, Lancerin or the wide Shark deck scene. Keep live files until changed versions pass their own checks and review. The Megalorn portrait and the Shark landscape are separate. None of these choices sets a preference for a medium or changes a 3D body, rig or size.
@@ -99,7 +99,8 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
-| 27 Dec 2026 | Partial confirmation of `e4efce74e0`. Sixteen matches and three corrections | The model and painting choices apply once. The four calling concepts are references only. Review the three corrections separately and keep transfer on hold. |
+| 27 Dec 2026 | Approved the corrected wording for 4, 6 and 12 in `8f2d5ca3e0` only | Close the correction review. Keep the 16 earlier matches. Full sign-off and transfer remain pending. |
+| 27 Dec 2026 | Partial confirmation of `e4efce74e0`. Sixteen matches and three corrections | The model and painting choices apply once. The four calling concepts are references only. |
 | 27 Dec 2026 | Use original Mythos terms and presentation for future ace calls to avoid IP overlap | Preserve the current rules and controls until a redesign is approved. |
 | 27 Dec 2026 | None of the three screen designs. Keep redesign open for handoff | Archive all three directions. Keep current screens. No build or release from these studies. |
 | 27 Dec 2026 | Show the three game screen directions on a dedicated page | Group Home, deck selection and match-up by design. Compare today’s screens. Allow none. |

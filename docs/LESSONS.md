@@ -263,7 +263,7 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 
 ## Reviews
 - A model kept in one row or an image chosen for one card establishes a decision about that version. Separate it from enduring taste, permission, conceptual references, proposals and measurements. Only an owner statement can extend its scope.
-- A partial review preserves the matched topics. Ask only about the corrected wording against a new revision. Confirmation of those edits alone cannot authorize a transfer, a redesign or a release.
+- Record the baseline matches and the approved corrections under their own revision IDs. Close the correction prompts once answered. Even when those records cover every topic, full sign-off remains a separate decision. Approval of wording alone cannot authorize a transfer, redesign or release.
 - The existing ace controls are useful regression examples. Keep the concepts separate from future names, art and wording. Require an original design and explicit approval before replacing working mechanics.
 - A choice of none ends the vote on those designs. Keep the underlying job open when the owner asks for it. Record both facts, keep the current screens and avoid assuming a favourite part or a reason for rejection. An adviser’s recommendation has no authority to select a look.
 - A handoff index cannot substitute for a visual question. Link directly to one comparison, keep other tasks off the page and include a one-line reply. A deferred project keeps its evidence with the voting controls removed.

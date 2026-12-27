@@ -2,9 +2,17 @@
 
 **Start with [the owner's style page](../../../STYLE.md).** It holds the current decisions. This folder explains what the examples mean, how to apply the decisions and where to stop. If a test, draft or older diary entry differs from the latest owner decision, keep the decision and flag the difference.
 
-**Partial confirmation. Hold the transfer.** Preserve the 16 matches on `e4efce74e0` covering topics 1–3, 5, 7–11 and 13–19. Only the wording of the other three is under review. The corrections below already govern the work. The [screen comparison](../SCREENS.md) closed with none selected. The redesign remains open. Island stays deferred.
+**Corrections approved. Full sign-off pending. Hold the transfer.** The owner closed the correction review on 27 December 2026. The [screen comparison](../SCREENS.md) closed with none selected. The redesign remains open. Island stays deferred.
 
-## Three corrections to the record
+## Scope of the approval
+
+| Record | Topics | Owner decision |
+|---|---|---|
+| Baseline `e4efce74e0` | 1–3, 5, 7–11 and 13–19 | Keep all 16 earlier matches unchanged. |
+| Corrections `8f2d5ca3e0` | 4, 6 and 12 | Approved the corrected wording only. These three statements supersede the corresponding baseline wording. |
+| Whole guide | Separate decision | Full sign-off remains pending. No transfer or release was authorized. |
+
+## Approved corrections
 
 | Topic | Category | Scope |
 |---|---|---|
@@ -12,11 +20,7 @@
 | 6 · [Selected paintings](CARD-ART.md) | Six file decisions · `fac57b9c14` | Keep those exact paintings for independent checks. Future pictures are judged separately. Permission to depict a creature and its world remains distinct from selection and publication. |
 | 12 · [Calling an ace](DUEL.md) | Conceptual reference | The four concepts are starting ideas. Use original Mythos terminology and visual treatment in a future redesign. Preserve the existing game until approval. |
 
-Use the private correction page `Mythos-style-corrections.html` · `8f2d5ca3e0`. It takes about a minute.
-
-1. Show one corrected statement at a time. Check examples at full size or use **Details**. Tap **Approve** for that wording, **Correct** to write a change or **Later** to defer.
-2. **Reply** prepares text only. Accept a reply in chat against the stated revision. If the clipboard fails, use the original topic number and the correction. A local tap, a test run or a visit changes nothing.
-3. Every skip stays open. Preserve the 16 matches and recheck only changed summaries. Confirmation of all three corrections leaves full approval separate. Obtain explicit confirmation of the complete guide before transferring the project. Keep all design, spending and release permissions unchanged.
+Keep the exact private `Mythos-style-corrections.html` · `8f2d5ca3e0` as evidence. Do not send it for another vote. The two records account for all 19 topics. Their combined coverage does not grant final sign-off. Keep all design, spending and release permissions unchanged.
 
 The private file `Mythos-style.html` is the frozen 19-topic baseline `e4efce74e0`. It has 141 example groups including all 23 families, the individual choices, the live duel, screens and deferred plans. Preserve its bytes as evidence. Use the three corrections above over its old wording. Silent game-camera clips cannot establish phone smoothness.
 
