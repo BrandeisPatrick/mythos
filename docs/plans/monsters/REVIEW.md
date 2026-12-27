@@ -1,5 +1,7 @@
 # Monster size and shape review
 
+**New measurements.** Start with the [work instructions](../handoff/MONSTERS.md), [all adjacent slots and both seats](FIT.md) and [a Sylvagrand example](../handoff/SYLVAGRAND.md). A successful centre view cannot certify clearance. These remain proposals until the owner picks.
+
 Every deck has six monsters. Compare the six together at the size they occupy in play, then look closely from the front and from both seats. The first pass used the same instant of the idle pose for all 138 figures.
 
 Check each figure alongside its neighbours. The size trial used 184 staged views with eight occupied spaces, covering every deck, attack and defence at 844 × 390 and 1024 × 768. It used the current game models. The separate studies have no rig. A good individual silhouette can still overlap a neighbour. Check the wings in Dragon, the wolf and shield in Norse, the shark’s tail, the loops in Topology and the sword tip in Hero on a phone.

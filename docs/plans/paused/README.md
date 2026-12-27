@@ -1,8 +1,10 @@
 # Unfinished work, paused on 26 December 2026
 
-The new art and screen drafts stay outside the live game. The approved archipelago follows the duel controls. Then come the screens, fights, tutorial and more monsters.
+**Checkpoint on 27 December.** Use the [new work index](../handoff/README.md) for tasks, evidence, named kits and stop points. This folder preserves older source material. Art and screen drafts stay private. The [controls](../handoff/CONTROLS.md) are live. The approved [archipelago](../handoff/ISLAND.md) has a ground experiment and a three-look review. Only after the visual pick comes 3D construction.
 
-## 1. Card pictures: `paint/` (UNFINISHED)
+## 1. Card pictures awaiting two decisions
+
+See the [current art handoff](../handoff/ART.md) before using the historical commands below. The nine selected trials and the earlier shark are available privately. A preference for one picture and permission to redraw a creature are separate.
 The free model drew the shark in `shark.jpg` and the nine other proposals were tested privately. The comparison includes the original beside each trial. Keep the whole batch on hold until the owner answers. The instructions below reproduce the original tests.
 - In this folder: `bash get_model.sh` fetches the model (4.4 GB). `venv/bin/python batch.py jobs1.json out` paints the next nine into `out/`: dragon, dragon rider, cuckoo clock, meteor, masked hero, knot dragon, cheeseburger, puppet theatre, wide shark. **All nine ran in a private copy.** Repeats and the owner’s review are in progress. Keep the trials out of the game until approved. Their starting pictures are in `refs/`. A single picture goes like this; these are the words, the size, the seed and the steps of the shark:
   ```
@@ -12,12 +14,12 @@ The free model drew the shark in `shark.jpg` and the nine other proposals were t
 - Tried from a fresh copy: this very command made the same shark again (77 s to load, 268 s in all). The private trial ran `batch.py` successfully with all 26 model files verified.
 - `easel.patch`: the older way of painting (`blender/scene/`, our own mix of three styles), stopped because the owner picked none of its pictures. Kept for its useful parts (posing, light, framing). `git apply docs/plans/paused/paint/easel.patch`; the same as commits in `easel.bundle`.
 
-## 2. Screens that look like a game: `screens/` (UNFINISHED)
-Drafts of home, decks, deck page and match-up. `sheet.jpg` shows the two that exist: A the living world (above), C the big show (below). B, the things of a player (deck boxes on a table), has only its beginnings and no picture. Nobody has judged them, the owner has not seen them.
-- Seen so far: in C the great key covers the end of the name, and "You start" can hardly be read.
+## 2. Screen directions awaiting a visual pick
+The historical `screens/sheet.jpg` contains A and C. The [current screen review](../handoff/SCREENS.md) also includes the newly rendered B and repaired C, all four views for each. The private kit contains source, raw renders and replay checks. The real menu has not changed.
+- The old C loses labels, overlaps the name and makes the starter hard to read. The recovered private direction fixes those problems. Check them again in the chosen playable menu.
 - To open them: `mkdir -p build/screens && tar xzf docs/plans/paused/screens/sources.tgz -C build/screens`, start the little server at the top of the repository, then `/build/screens/A/index.html` and `/build/screens/C/home.html`, `decks.html`, `deck.html`, `versus.html` (the pages need this depth). Tried in a fresh copy: A is complete; in C five words drawn as metal were never made (`w_duel`, `w_choose`, `w_kitchen`, `w_shark`, `w_vs` in `C/art/`), so its great keys are empty; B has no pictures.
 - The scripts beside them (`src/`, `make/`) are run from the top of the repository, want Blender and the film kit `docs/plans/art/tools/M` copied to `build/art/work_M`, and were not run again since their paths were changed: take them as a pattern. Letters of C: Kanit, Racing Sans One, Reggae One, Saira Extra Condensed.
-- Next: finish B, repair, then the owner chooses. `ask_page.html` is the page of the last questions and `ask_test.mjs` the robot that tapped through it. Both are only a pattern: the pictures of the page and the place that kept the answers are not here.
+- Let the owner choose a look. Keep `ask_page.html` and `ask_test.mjs` as historical examples. The new review produces a short copy-back reply and never sends a choice automatically.
 
 
 ## 3. Duel controls

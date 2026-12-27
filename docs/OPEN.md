@@ -1,9 +1,9 @@
-# Open faults, 26 December 2026
+# Open faults · 27 December 2026 UTC
 
-These faults remain open on the working branch. Checked items were confirmed in code, in a browser or from the artwork. Reported items still need a fresh check.
+These faults remain open on the working branch. Checked items were confirmed in code, in a browser or from the artwork. Reported items still need a fresh check. Use the [task index](plans/handoff/README.md) for reproduction steps and [field form](plans/handoff/DEVICES.md) for device observations.
 
 ## The game
-- **Two unfair pairings** (checked): Trooper beats Cake in 79 % and Sports beats Dragon in 72 % of the computer's duels; all other pairings stay within 70 : 30, every deck wins 46 to 54 %. `docs/PLAY.md`
+- **Matchups vary with the deals.** In the historical 140-game samples Trooper beat Cake 110 times and Sports beat Dragon 101 times. New ordinary control deals found seven pairings above 70% and Dragon and Hero below 45% overall. [Reproduce both samples](plans/handoff/BACKLOG.md). In the separate [Island trial](plans/handoff/ISLAND.md), Yokai beat Bird 401 times in 560. Stakes wait for fairer pairings. No deck changes have shipped.
 - **Only one unfinished duel is kept** (read in the code): start another one and the first is overwritten without a word. Home offers "Continue" only while the same deck is chosen. `game/table.js`, `game/lobby.js`
 - **Dragging onto the rival’s portrait.** Umbrelace and Matronyx were each checked in both orientations with a clear table and with a defender. Eight simulated phone gestures passed. Repeat on a phone where the original problem was reported.
 - **Cooking, tying and their opposites** (reported) were filmed only from the player's own side. Not looked at: the rival doing it, monsters in defence, skipping halfway, online, the timing of the sounds. `tools/story.mjs`
@@ -21,8 +21,9 @@ These faults remain open on the working branch. Checked items were confirmed in 
 - Counting the words that appear on each form, five effects still exceed 16 words. Marchipane (`torteron`) has 20, Aurorin 19, and Kondorath, Dawnkeel and Cinderin 17 each.
 
 ## The table
-- **Crowded rows.** A separate studio found contact between today's Gobrilith and Megalorn and between Torulon and Nodurath. Maestrigon’s strings left the phone frame in two Puppet rows. Recheck those poses on the live table, including defence and motion. See [the model review](plans/monsters/REVIEW.md).
+- **Crowded rows.** A separate studio found contact between today's Gobrilith and Megalorn and between Torulon and Nodurath. Maestrigon’s strings left the phone frame in two Puppet rows. Recheck those poses on the live table, including defence and motion. See [the model review](plans/monsters/REVIEW.md). The [whole-slot check](plans/monsters/FIT.md) found contacts even after the particular middle-slot shots looked clear. Both Sylvagrand proposals add seven teammate contacts and clip upright. A static mesh has no animated guard.
 - **Upright phones** (reported): the clock beside the Clockwork deck and the four rune stones of Norse are tiny, though one has to read them.
+- **Clockwork reset timing.** In a busy simulated browser cancel once showed ten lights after 900 ms while the count stayed seven. The next screenshot showed seven. The unchanged [focused check](plans/handoff/CLOCKWORK.md) passed on an idle rerun in both orientations. Repeat on a real phone with the close button.
 - **Monuments that show an older rule** (checked): Dino (breaks a shield, now eats), Cake (a cobra, now tiers), Greek (shields, now a sunrise), Sports (two gloves, now a line-up), Starship (a battery, now ships jumping in). `assets/props/relic_*.glb`, scripts in `blender/props/`, the rules in `docs/STORIES.md`.
 - The strings of the Puppet monument run through themselves for a tenth of a second (reported).
 - The rings of light of the Bell of Silence may cast a dark shadow (the code allows it; look at the table). `make()` in `game/props.js`
@@ -30,7 +31,7 @@ These faults remain open on the working branch. Checked items were confirmed in 
 - Five battlegrounds are a little over 60,000 triangles: garden, fish, candy, myth, bird (61,490 to 62,890).
 
 ## Pages outside the duel
-All of them get a new design (see `HANDOFF.md`), so mend these only if they survive it:
+All three [private screen drafts](plans/handoff/SCREENS.md) exist as stills. The owner has yet to choose. Recheck these reports in the selected design before changing the working menus.
 - The fourth card of Clockwork (Cuculore) is almost black in the small row.
 - Upright, the sign of the calling touches the word "Clockwork" in the choice of decks.
 - "How to play" has to be scrolled.

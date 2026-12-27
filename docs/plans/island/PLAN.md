@@ -1,5 +1,7 @@
 # Mythos Island
 
+**Progress on 27 December 2026 UTC.** The controls are live. See the [measured work plan](../handoff/ISLAND.md) for the rules kit, exact settings, results and next checks. All 23 decks reached the overall range in two private seven-land trials. Yokai still beat Bird in 401 of 560 fresh games. Resolve the uneven pairings before stakes. Three paintings are ready for the owner's choice. That choice covers the look only. No scene has been built. The original trial below remains a proposal.
+
 Approved on 26 December 2026. Start after the new life points and buttons. The owner has since specified a navigable 3D archipelago of **three playable islands**, each with different geology and benefits for particular deck families. Version one has eight duelists and all seven lands. The owner chooses among three visual drafts before the 3D scene is built.
 
 The owner's plan of 26 December 2026, updated with the later travel and terrain decisions. The table lists the seven lands in order around the ring. The last one touches the first.
@@ -67,8 +69,8 @@ First version, small: eight duelists, all seven lands, computer rivals; the firs
 ## Reused, and what could go wrong
 Reused: the battlegrounds of the 23 decks and the neutral arena, the home-ground card, the computer opponent, saving after every move, the direct link between two phones, the three graphics levels.
 - **Memory of a phone.** The whole archipelago shares one budget of 60,000 triangles. Load only the map or the active battleground at any one time.
-- **Balance:** each deck wins 46 to 54 % today, without lands. If 600 decides too much, the -300 goes first and the +300 stays.
-- **Uneven pairs:** Trooper beats Cake in 79 % and Sports beats Dragon in 72 %. Mend those before there are stakes.
+- **Balance.** The old ordinary sample rounded to 46–54%. Another ordinary sample put two decks below 45%. The proposed 4,000-life experiment missed the target in twelve decks. Removing the penalty missed in eleven. See the newer results above before adopting any settings.
+- **Uneven pairs.** Historical ordinary duels gave Trooper 79% over Cake and Sports 72% over Dragon. Retest both on new deals as well as the Island outliers before stakes.
 - **Length:** nobody has measured a duel in minutes; 4000 life is a guess.
 - **Too much on the screen:** the owner found the pages too complicated, so the island shows one land and one choice at a time.
 

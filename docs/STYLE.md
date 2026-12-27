@@ -72,9 +72,9 @@ A 3D duel of cards like the early ones, in a clean anime look: few smooth round 
 - Every deck plays differently; all are balanced; nobody loses without having seen why.
 
 ## How we work
-- Research first, then several drafts side by side, then review agents who look at pictures from the real game, then the owner's choice.
+- Research first, then several drafts side by side, then independent reviewers and the owner’s pick. Split work by deck or file. Keep a short visual review for the owner and a detailed, repeatable handoff for the people and agents continuing the work.
 - Show, do not tell: real screenshots and moving pictures, before and after, few words.
-- Questions to the owner come as a page to tap: one question at a time, large pictures, never as text in the chat.
+- Ask on a private page with large pictures and one choice at a time. Keep shape, size, picture, redraw permission and Island appearance separate. Allow a short reply the owner can copy into chat. A skipped question stays open.
 - Every tested better version goes to the play link at once.
 - Everything original: names, texts, pictures, models.
 - What we learn goes into `docs/LESSONS.md` in the same commit.
@@ -82,6 +82,7 @@ A 3D duel of cards like the early ones, in a clean anime look: few smooth round 
 ## Diary
 | Date | The word | What it changed |
 |---|---|---|
+| 26 Dec 2026 | Review all 23 decks, show actual 3D studies and work in parallel. Give the next people and agents detailed tasks tonight | Separate visual choices from the tests and the next build. Keep the page short and the work notes complete. |
 | 26 Dec 2026 | Three islands in navigable 3D. Distinct geology helps different deck families | Show the whole archipelago and its benefits in each of three drafts. Keep all seven lands |
 | 26 Dec 2026 | A babies small and round, B important monsters small and detailed, C aces big and detailed. Hero can be different | Review each deck together and redesign only where needed |
 | 26 Dec 2026 | Build Island after life points and buttons. Tap and glide, computer first, then a friend | Start with eight duelists on seven lands. Show three looks before the 3D scene |

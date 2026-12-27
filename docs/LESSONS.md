@@ -5,6 +5,7 @@ How to make this game well. Add what you learn in the same commit and replace wh
 Each line: what goes wrong → what to do.
 
 ## Models
+- A full row with one set of neighbours missed contacts in other positions. Reproduce both seats, all adjacent slots, duplicates and both stances. The [18,432 checks](plans/monsters/FIT.md) found seven of 32 drafts clear everywhere in that pose. Lower totals can conceal new contacts. Keep clipping, visibility, mesh contact and a person's choice separate.
 - Five shapes looked fine alone but crossed a neighbour in a full row. Check the mesh surfaces as well as each outline from both seats. Fold the fins, petals and curls into the available space. A single pose still needs a movement check.
 - An idle pose can leave unused points and effects with no surface. Four stills changed height when opened in Blender. Keep only faces with area in the private still export and measure the imported geometry again.
 - A large wing can beat its rider in the rear view while the front seems right. Compare the ace against every smaller figure from both seats on one scale. Check the height, width and depth limits before proposing a bigger figure.
@@ -209,6 +210,8 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - A style for the new sheets made the closing keys of the old pale ones white on white → a new page styles only what lies inside itself; `tools/pages.mjs` compares the key with its sheet.
 
 ## Rules and balance
+- The tank was blamed for taking down a cake with every tier. In the 140 historical deals the tank shot Marchipane in nine, Fire from Orbit took it in 86 and Star of Ruin in 41. Count named events and repeated calls before changing a card. Replay the same deals and a fresh seed.
+- Compare starting life alone before blaming a land. The 4,000-life ordinary control missed the target for eleven decks. A private 7,000-life trial cleared the overall range twice but still had a pairing over 70% in each run. A good average cannot clear stakes. Mirror the table’s deck order and instance IDs, including the extra deck. See [the experiment](plans/handoff/ISLAND.md).
 - On a full Clockwork table the cheapest gear may be in hand. When another legal gear would free a place for the ace, propose the gear on the table. Check both seats, a tomb, a spent gear and the case where no place can be made.
 - On a full table, the cheapest recipe in hand may leave nowhere for the result. Keep the cheapest option that frees a space, including when adding loops. Reject payments with absent or repeated cards. Test both seats from a real deal and replay every move.
 - A friend on an older page cannot replay the new full-table moves. Use the same online version on both sides. Finish a duel before updating both pages.
@@ -227,6 +230,8 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - Broken lines leave monsters missing → a duel starts only when every file is there; `tools/slow.mjs`.
 
 ## Tools and tests
+- A site commit has its own history. Save the exact game and published revisions, compare the staged files and then enter from the actual public link. A passing local table does not prove Home, the loaded cache or a finished save works there.
+- A desktop shell running on Linux and a verified Mac bundle answer different questions. Test quit and restart inside the executable, interrupt the mobile WebView and try a real installation before promising a native result. Check that offline solo works with the server stopped.
 - A field added by hand to a monster's `.json` is gone after the next build: two knots lost their mark "only by fusion" and lay six times in the deck → such facts belong into the build script (`role=`, `needs=`); after every build `npm test`, and read its line `# fail`.
 - A new effect makes Blender lay out the texture anew: the file differs, the look does not → compare triangles, the other clips and two pictures, not bytes. If only the move changes, the body stays the same to the last byte.
 - A picture of the page takes longer than a blow → `build/hud/states.mjs` holds back every timer and every drawn frame in the moment the number appears; a waiting tool that uses the page's own timers then waits for ever, so ask from outside.
@@ -264,6 +269,7 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - Rejected again and again: faces on things, dolls, toys, a person holding a weapon, parts that look stuck on.
 
 ## Working with several helpers
+- Give a new worker just the [index](plans/handoff/README.md). One test should run from a shallow checkout and one should make the worker stop at a design decision. In the rehearsal the worker matched both Sylvagrand hashes, both seats and the Clockwork payment. A busy run read ten lights after cancel although the count stayed seven. Keep that evidence, repeat unchanged with the renderer free and check on a phone.
 - A mistake in a brief multiplies: 23 of 34 redesigns were "both meh" → calibrate, three pilots, then scale.
 - Helpers read messages late and follow the old order → send the whole newest order; note the commit of every liked version.
 - One owner per file. Commit only finished files, never `git add -A` or a big `.glb`.
