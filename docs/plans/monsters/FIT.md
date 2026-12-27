@@ -1,6 +1,6 @@
 # Fit of the 32 monster studies
 
-**Private geometry test, 27 December 2026.** The game revision was `56faf8b046de75238973c65363395824de8a8a2a` on `bp/confident-ride-y6ram9`. The [roster review](REVIEW.md) covers all 23 decks. This closer test covers the 16 proposed redesigns in 12 decks. All 32 alternatives are static meshes. Keep the originals. The owner picks a shape before any final build or rig.
+**Private geometry test, 27 December 2026.** The game revision was `56faf8b046de75238973c65363395824de8a8a2a` on `bp/confident-ride-y6ram9`. The [roster review](REVIEW.md) covers all 23 decks. This closer test covers the 16 proposed redesigns in 12 decks. All 32 alternatives are static meshes. Keep the originals. The owner closed row review 3 (`cf44b19bcd`) by keeping every original, including Krullor, Skyhook and Meteorn. These measurements are an archive. No fitting, size, geometry, rig or animation changes are authorized.
 
 ## What changed when we filled the other slots
 
@@ -44,7 +44,7 @@ A neighbour can hide a figure even when the two meshes are clear. On the landsca
 
 The second pass checked 315 combinations of figure, scale and angle in memory. It reproduced all 18,432 original comparisons, then checked 267 extra placements across the same 384 cases each. It kept the game's size as the upper limit. Trials also used 95% and, except for the ace, 90%. They tried facing 0.10 or 0.20 radians more forward or 0.10 more sideways. The far attack angle stayed fixed. The near turn kept the width limit and the forward fallback for long bodies.
 
-**Five further drafts** avoided contact in all 384 cases and stayed in frame in all 60 projections per figure at the settings below. Where several settings cleared, the table keeps the largest and then the smallest turn change. The last column gives the median of the projected area ratios against today's figure in the same places. Size and facing are proposals only. No files in the game or the draft set changed.
+**Five further drafts** avoided contact in all 384 cases and stayed in frame in all 60 projections per figure at the settings below. Where several settings cleared, the table keeps the largest and then the smallest turn change. The last column gives the median of the projected area ratios against today's figure in the same places. Size and facing were experiments only. No files in the game or the draft set changed.
 
 | Figure | Draft | Scale | Turn | Median area |
 |---|---|---:|---|---:|
@@ -56,16 +56,13 @@ The second pass checked 315 combinations of figure, scale and angle in memory. I
 
 We checked all 1,920 adjusted pairings again for what each neighbour hides. Dawnkeel still hides 45% of Hangarde 2 when both attack faces are showing in the last two near slots on a landscape phone. Check the fighters on the deck in that view. The other four proposals lost at most 11.9% of their silhouette to a neighbour. Check that Sarakappa's eyes and dish remain legible at the smaller size.
 
-The other 20 drafts still have open cases. Redesign the parts that cross the boundary before shrinking the whole family. For example, Torulon 2 at 95% and 0.10 radians more sideways still touched neighbours four times. Keep Sylvagrand large. All tried sizes and turns of both flower shapes still clipped upright. Try changing the petals or pulling the upright camera back at the edge.
+Twenty drafts failed at least one check. For example, Torulon 2 at 95% and 0.10 radians more sideways still touched neighbours four times. All tried sizes and turns of both flower shapes still clipped upright.
 
-## Parallel work after a pick
+## Stop after verification
 
-1. **Plant and Puppet.** Give the flower wings room beside Snaptrix and Amanitor while keeping the ace large. Inspect the two ends of the row. Check Gantodile and Springald beside Maestrigon and check its strings. Include an upright phone.
-2. **Racer, Starship and Shark.** Check the brake blades beside Kartouche and Monopard, drives beside Dawnkeel and the carrier beside Velocyne. Test the shark from both seats with Megalorn on either side. Look for occlusion as well as contact.
-3. **Dino, Trooper, Topology, Yokai and Cake.** Keep the babies small and round. Check Domelet against Pipraptor and Stegorin, Skirrow against Bastigon, Torulon against Nodurath and Pentavyrn, Sarakappa against Kohakura and Krullor against Marchipane. Keep Skyhook, Meteorn and Skvaldur available for a visual decision.
-4. **Assembly by one integrator.** Bring together the picked figures and any separately approved size choices. The tests above put one new subject beside today's figures. Recheck changed pairs together, particularly the two Plant, Trooper, Starship and Puppet figures. A new rig or size can change the measured dimensions and the game's automatic turn.
+All 16 originals remain in play. The two versions of Skyhook and Meteorn and the first Krullor study were among the seven clear drafts. They stay private along with every other draft. Do not fix, build or rig them. The separate size proposals also remain on hold. Preserve the observations about today's models, including the nine clipped upright projections, without treating them as a request to redesign a figure.
 
-**Solo acceptance.** One person can take those groups in order. Keep every favourite available. Rebuild the measurements after any change, repeat the full spacing scan and inspect every new contact. Check the footprint, joins, textures, role and legibility from both seats. After rigging a selected figure, inspect idle, defence, entrance and attacks against small, large and absent opponents through the real camera. Start from Home, call it in a duel, save, resume and finish on a sideways phone. Check upright too. Keep trial files private. Run the full chain on the clean release commit and preserve the separate owner approval for artwork.
+If new work is explicitly requested later, see the [model acceptance checks](../handoff/MONSTERS.md). The commands below can verify this historical scan without touching the game.
 
 ## Repeat from the private handoff kit
 

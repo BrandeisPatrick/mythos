@@ -1,12 +1,12 @@
 # A gated model task from start to stop
 
-Branch `bp/confident-ride-y6ram9`. Game `56faf8b046de75238973c65363395824de8a8a2a`. Read [the work index](README.md), [the roster](../monsters/REVIEW.md) and [the wider spacing results](../monsters/FIT.md). Plant is `Garden` in code. Sylvagrand is its **C ace**. Keep it large and detailed. Separate the petals around the face without losing the rose or making the back look thin. Keep today available throughout.
+Branch `bp/confident-ride-y6ram9`. Game `56faf8b046de75238973c65363395824de8a8a2a`. Read [the work index](README.md), [the roster](../monsters/REVIEW.md) and [the wider spacing results](../monsters/FIT.md). Plant is `Garden` in code. Sylvagrand is its **C ace**. Keep the current large, detailed rose and its existing rig.
 
-**Status.** The current rig is in play. The two still alternatives are evidence for a choice. Neither has clearance in every slot. There is no owner pick yet. Reviewing or replaying the measurements is safe now. Do not rig a study, alter the live geometry, resize the family or draw a production card.
+**Closed.** The owner kept today’s Sylvagrand in [row review 3](../monsters/REVIEW.md), along with the other 15 originals. Neither alternative has clearance in every slot. Replay the saved measurements if needed, then stop. Do not reopen the question, fit a draft, rig it, alter the live geometry, resize the family or draw a production card.
 
 ## Identify exactly what was shown
 
-1. In the private review open Shapes, Plant, Sylvagrand. The saved equivalent is `Mythos-studies-3.html`. Enlarge each picture and inspect front, rear, table and In row for both seats. Use Rotate 3D in the hosted review or `Mythos-3D-viewer.html` offline. Ask **Which shape should Sylvagrand keep?** Keep today, Draft 1, Draft 2 or skip. Keep a written answer for this revision in the private work record.
+1. The private reference is `Mythos-studies-3.html`, Plant, Sylvagrand. It shows the front, rear, table and both rows. `Mythos-3D-viewer.html` holds the original and both alternatives. The choice is the original.
 2. Use `Mythos-fit-kit.zip` for the broad scan and `Mythos-3D-studies-3.zip` for the authoring sources and earlier images. Unpack them in different directories. Models live under `lab/work/models/stills/` in the fit kit and `work/models/stills/` in the study archive. Compare the first 16 digits of each SHA-256 before inspecting a model.
 3. Today's reference is `assets/monsters/sylvagrand/sylvagrand_web.glb` in the checkout. The source is `blender/monsters/sylvagrand.py`. Do not mistake the similarly named card WebP for a mesh.
 
@@ -46,7 +46,9 @@ PY
 
 The six numbers are near and far contacts with teammates, near and far contacts with a duplicate, **new** teammate contacts and upright clipping. They count specific stress cases. The views above are the earlier middle slot and can look clear even where these other cases fail. To recompute every subject run `node ops/slot-coverage/replay.mjs --full`. The quick `--sample` checks Skyhook only. Keep the original reports as controls.
 
-## After an explicit shape pick
+## Stop here for review 3
+
+The owner chose the original. The following steps describe a possible future review only if the owner explicitly requests a new design.
 
 - **Today or skip.** Preserve the existing character. Keep its known contacts documented. Skip carries no permission for a replacement.
 - **Draft 1 or 2.** Record the exact draft, file, hash and any owner comments. In a private scratch copy reproduce idling at 0.65 seconds. Start with Amanitor on the left of the near attacker in slots 0 and 1. Use `contacts.csv` to find the far cases, swapping attack and defence. Check all five neighbours, duplicate and the other proposed Plant draft together. Compare the same pose with today's character. Separate actual triangle intersections from the camera hiding the face.

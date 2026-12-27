@@ -22,7 +22,7 @@ Keep the second group in [Open](../../OPEN.md#attacks) separate. Reproduce each 
 
 ## Who changes what
 
-- **Owner** chooses appearance and spending. Follow [the model review](../monsters/REVIEW.md). Keep Heliantheon and Dravenna intact. Khepsol awaits a size check. Sylvagrand and Domelet await shape choices. Use current bodies for motion trials. Repeat measurements after any approved body or scale change. No new final rig or card art without a pick.
+- **Owner** chooses appearance and spending. Follow [the model review](../monsters/REVIEW.md). Keep Heliantheon and Dravenna intact. Khepsol awaits a size check. The owner kept the existing Sylvagrand and Domelet in the third row review. Use current bodies for motion trials. Repeat measurements after any approved body or scale change. No new final rig or card art without a pick.
 - **Animators** each take a different `blender/monsters/<slug>.py` and private output folder. Record H, release frame, intended contact and anything the shared effects should suppress.
 - **One integrator** owns `game/acts.js`, `game/motion.js`, `game/world.js`, `game/vfx.js`, measurement data and the packed index. Agree shared changes with the table, model and tutorial implementers first. Start with a local clip change. A change to everyone’s camera or timing requires evidence across the roster.
 - **Independent reviewer** compares the full pictures without knowing which is newer, then watches repetitions at normal speed. Record the seat, target, size and frame of each failure.

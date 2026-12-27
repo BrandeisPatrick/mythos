@@ -4,6 +4,8 @@
 
 ## What to review
 
+Send only the direct private card comparison. Show ten pictures one at a time, then ask the redraw question separately. The owner can copy one reply containing both decisions. Do not add other topics to the reply or ask for the next review until the owner answers. Keeping the 16 original 3D figures says nothing about picture preferences or permission to repaint them.
+
 The owner's Library holds `Mythos-art.html` and `Mythos-card-studies.zip`. The first compares ten examples at full size. The archive has nine selected PNGs, the nine reference frames and `recipes.json` with the actual prompts, dimensions, step counts, seeds and pass numbers. Nine new proposals took 32 runs. The tenth comparison uses the older shark already in `docs/plans/paused/paint/shark.jpg` against `assets/monsters/megalorn/megalorn_pic.webp`.
 
 Ask **Which do you prefer?** for each picture. Choices are Today, Painting or Neither. Separately ask **May the model redraw the monsters too?** Choices are Monsters and places, Places only or Decide later. A liked picture alone does not settle scope. A permission alone does not select a picture. A skipped question is still open. The review collects local text for the owner to paste into chat.

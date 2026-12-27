@@ -16,7 +16,7 @@ A 3D duel of cards like the early ones, in a clean anime look: few smooth round 
   - **C · Ace.** Big and richly detailed. Its size and outline make it stand out on the table.
   - **Exceptions.** Keep the deck's own idea when the tiers do not fit. Hero is one fighter in different forms.
 
-  [Compare the whole roster](plans/monsters/REVIEW.md) at one scale from both seats. Keep today's version beside any draft until the owner chooses.
+  **[3D row review 3](plans/monsters/REVIEW.md) · keep all 16 originals.** Keep Domelet, Skyhook, Skirrow, Meteorn, Quartermane, Amanitor, Sylvagrand, Gobrilith, Skvaldur, Vigilette, Hangarde, Sarakappa, Torulon, Krullor, Gantodile and Springald. The final decision supersedes all earlier picks in this round. Keep sizes unchanged.
 
 - **One main colour per deck**, different from all others.
 - **Six monsters per deck**, no more. What is left over is put away, never deleted.
@@ -74,7 +74,7 @@ A 3D duel of cards like the early ones, in a clean anime look: few smooth round 
 ## How we work
 - Research first, then several drafts side by side, then independent reviewers and the owner’s pick. Split work by deck or file. Keep a short visual review for the owner and a detailed, repeatable handoff for the people and agents continuing the work.
 - Show, do not tell: real screenshots and moving pictures, before and after, few words.
-- Ask on a private page with large pictures and one choice at a time. Keep shape, size, picture, redraw permission and Island appearance separate. Allow a short reply the owner can copy into chat. A skipped question stays open.
+- Show one topic at a time on its own private page. Use large pictures and one question per step, with a short reply to copy into chat. Wait for the owner before the next topic. Keep shape, size, picture, redraw permission and Island appearance separate. A skipped question stays open.
 - Every tested better version goes to the play link at once.
 - Everything original: names, texts, pictures, models.
 - What we learn goes into `docs/LESSONS.md` in the same commit.
@@ -82,6 +82,7 @@ A 3D duel of cards like the early ones, in a clean anime look: few smooth round 
 ## Diary
 | Date | The word | What it changed |
 |---|---|---|
+| 26 Dec 2026 | Keep today for all 16 in 3D row review 3. One topic at a time | Retain every original, including Krullor, Skyhook and Meteorn. Archive the 32 studies privately. Send the card comparison on its own. |
 | 26 Dec 2026 | Review all 23 decks, show actual 3D studies and work in parallel. Give the next people and agents detailed tasks tonight | Separate visual choices from the tests and the next build. Keep the page short and the work notes complete. |
 | 26 Dec 2026 | Three islands in navigable 3D. Distinct geology helps different deck families | Show the whole archipelago and its benefits in each of three drafts. Keep all seven lands |
 | 26 Dec 2026 | A babies small and round, B important monsters small and detailed, C aces big and detailed. Hero can be different | Review each deck together and redesign only where needed |

@@ -2,6 +2,12 @@
 
 **Start on `bp/confident-ride-y6ram9`. The default `main` is empty.** The owner is here and decides taste and spending. You need no old chat to continue. Open the [work index](docs/plans/handoff/README.md) for setup, task boundaries, test commands, expected results and private kit names. Ideas and trials stay outside the live game until their own decisions and checks are complete.
 
+## Final model decision · 27 December 2026 UTC
+
+**Keep all 16 originals.** The owner closed [3D row review 3](docs/plans/monsters/REVIEW.md) (`cf44b19bcd`). Keep Domelet, Skyhook, Skirrow, Meteorn, Quartermane, Amanitor, Sylvagrand, Gobrilith, Skvaldur, Vigilette, Hangarde, Sarakappa, Torulon, Krullor, Gantodile and Springald. This supersedes every earlier choice on that sheet, including the ones for Krullor, Skyhook and Meteorn. Keep all 32 still alternatives as private references. No replacement, fitting work, rig, animation or size change follows from this review.
+
+**One topic at a time.** Give the owner the direct private [card art](docs/plans/handoff/ART.md) comparison only. The ten picture preferences and permission to redraw monsters are separate questions. Wait for the reply before introducing another topic. Earlier private kits, saved taps and forms predate the correction. Follow this decision if they disagree.
+
 ## The checkpoint
 
 | Reference | What it establishes |
@@ -17,7 +23,7 @@ Give each worker the [index](docs/plans/handoff/README.md) and one task below. C
 
 | Start here | Current state and next step |
 |---|---|
-| [Monster roster, tiers, sizing and rigs](docs/plans/handoff/MONSTERS.md) · [Fit](docs/plans/monsters/FIT.md) | 23 decks and 138 originals reviewed. Keep 91, check 31 sizes, compare 16 shapes. 32 real unrigged 3D studies. Wait for shape and size choices. |
+| [Monster roster, tiers, sizing and rigs](docs/plans/handoff/MONSTERS.md) · [Fit](docs/plans/monsters/FIT.md) | All 138 shapes stay. The first pass kept 91, the owner retained all 16 reviewed originals, and the independent 31 size checks remain undecided. No size has changed. |
 | [Card art](docs/plans/handoff/ART.md) | Compare ten examples and settle permission to redraw creatures separately. All 249 production pictures wait. |
 | [Controls and ace flow](docs/plans/handoff/CONTROLS.md) · [Clockwork check](docs/plans/handoff/CLOCKWORK.md) | Live. Check the first hesitation and the preview on real phones. Never reapply the old patch. |
 | [Archipelago](docs/plans/handoff/ISLAND.md) · [Approved plan](docs/plans/island/PLAN.md) | Private rules tests and three visual directions exist. The owner chooses a look before the 3D scene. A difficult pairing still blocks stakes. |
@@ -27,9 +33,9 @@ Give each worker the [index](docs/plans/handoff/README.md) and one task below. C
 | [Tutorial](docs/plans/handoff/TUTORIAL.md) | Two lesson endings reproduced in the current rules. Build and observe the actual lesson later. |
 | [Real devices](docs/plans/handoff/DEVICES.md) · [Other unfinished work](docs/plans/handoff/BACKLOG.md) | Use the field form, protect saves, retest balance and texture costs, keep the remaining choices separate. |
 
-**First independent rehearsal.** A fresh reviewer started from the index alone. [Clockwork](docs/plans/handoff/CLOCKWORK.md) passed both orientations on an unchanged rerun. A busy run saw the clock reset late after cancel. No gear was spent. [Sylvagrand](docs/plans/handoff/SYLVAGRAND.md) reproduced the recorded contacts in both seats and stopped at the owner's choice. Neither draft is ready for a rig.
+**First independent rehearsal.** A fresh reviewer started from the index alone. [Clockwork](docs/plans/handoff/CLOCKWORK.md) passed both orientations on an unchanged rerun. A busy run saw the clock reset late after cancel. No gear was spent. [Sylvagrand](docs/plans/handoff/SYLVAGRAND.md) reproduced the recorded contacts in both seats and stopped before construction. The owner kept the current rig. Both drafts are archived.
 
-The owner has a private page to tap and named Library archives. The [index](docs/plans/handoff/README.md) lists each task’s files and a short reply format. Keep answers local until pasted into chat. Never commit private URLs, answers, source kits, study renders or unapproved assets.
+Share only the active review. The owner has private pages to tap and named Library archives. The [index](docs/plans/handoff/README.md) lists each task’s files and a short reply format. Keep answers local until pasted into chat. Never commit private URLs, answers, source kits, study renders or unapproved assets.
 
 ## In one minute
 Mythos is a card duel like the very first ones, in 3D: monsters rise from their cards on a table and fight. It runs in the browser (three.js, no build step, no server), was made for phones held sideways, and works on computers too. 23 decks of 6 monsters, each with its own story, colour, battleground and way of play; all of them built around bringing out one great monster, the ace. Against the computer or a friend by link.
@@ -93,7 +99,7 @@ Some older notes (`docs/plans/`, `docs/research/`) name folders below `/home/use
 1. All 385 original rule tests passed. The new 409-test set and the full chain passed on the game revision above. Dragon lost to Kitchen on turn 12. Kitchen defeated Sports on turn 13. These were particular browser deals. See [the entry evidence](docs/plans/handoff/CONTROLS.md).
 2. Nine private card proposals came from 32 runs. We checked the small card frames, corrected a cropped meteor scene and put the nine beside today’s art. The earlier Megalorn trial brings the review to ten comparisons.
 3. The owner has the private comparison. Wait for the reply on the individual pictures and whether the model may redraw monsters. Hold all 249 pictures until then.
-4. [The roster](docs/plans/monsters/REVIEW.md) covers all 138 figures from three angles. Two later reviewers checked 144 study views. Sixteen drafts changed across two reviews. After refitting, all 32 cleared the specific middle-slot rows and reopened in Blender. The [wider scan](docs/plans/monsters/FIT.md) ran 18,432 placements, including originals. Seven drafts cleared every case. Five more cleared with trial adjustments. Twenty still need work. All 32 are still models. Keep the original selectable. No final build or rig before a choice.
+4. [The roster](docs/plans/monsters/REVIEW.md) covers all 138 figures from three angles. Two later reviewers checked 144 study views. Sixteen drafts changed across two reviews. After refitting, all 32 cleared the specific middle-slot rows and reopened in Blender. The [wider scan](docs/plans/monsters/FIT.md) ran 18,432 placements, including originals. Seven drafts cleared every case. Five more cleared with trial adjustments. Twenty did not clear those trials. The owner kept all 16 originals. Archive the 32 still models without further work.
 5. The saved duel design is integrated. Touch a calling spell to preview the ready results and their prices. Touch the named move to pay. A missing ingredient can be opened to see where to find it. Check that both friends have the current page. New full-table calls need online version 37. The waiting pile shows every result. Reading a card leaves the duel alone. Four first-time AI reviewers tried Dragon or Kitchen. A real newcomer and real phones are still needed.
 6. The [Island trial](docs/plans/handoff/ISLAND.md) tested every pair in both seats on seven lands. Starting at 4,000 life missed the goal in 12 decks. Removing the penalty still left 11 outside. A private 7,000-life trial with a +300 home advantage, no penalty and six spell swaps cleared 45–55% overall for every deck twice. On 141,680 fresh duels the range was 46.57–53.38%. Yokai beat Bird 401 times in 560. Keep stakes on hold. The look and rules are separate decisions. No 3D scene exists yet.
 7. Twelve private screen stills cover the same four views in three directions. Deck boxes was rendered and Big show was repaired. The new tutorial replay reached the third player turn with two winning routes. The screens, tutorial and attacks still require actual game work.
@@ -117,7 +123,7 @@ See `docs/plans/paused/README.md` for the pictures and screens. The earlier cont
 | **Tutorial** | Planned. The current [rules replay](docs/plans/handoff/TUTORIAL.md) finishes with 2,900 or 2,800 life against zero. The old exercise numbers need correction before implementation. |
 | **Remake of all 249 pictures** | Not begun. `docs/plans/art/scenes.json` has a written scene for every card, but the scenes are older than the owner's last answer and some cut the monster ("cut at the hip", "cut at the knees"). `docs/STYLE.md` wins: the whole monster, nothing cut. Go through them before painting |
 
-## What the owner answered last (26 December)
+## Owner decisions
 - Card art: liked the dragon as a **film still** and the dragon rider as a **painted world**; "none of these" for the older tries of the shark, the cuckoo clock, the meteor spell and the wide shark picture. Liked and refused pictures: `docs/plans/art/tries/` (`M_cindermaw`, `K_dravenna` are the two liked; K = painted world, M = film still, T = drawn).
 - A picture model may paint the **places** behind the monsters: yes.
 - Home and choice of decks: "Not like a game". Deck page and match-up: "Too complicated".
@@ -129,7 +135,7 @@ See `docs/plans/paused/README.md` for the pictures and screens. The earlier cont
 - Questions come as a page to tap, one at a time with large pictures, not as text in the chat. `docs/plans/paused/ask_page.html` is the last one, as a pattern: it ran as a private page inside the former helper's program, which also kept the answers. If yours has nothing like it, a plain web page that ends with a short text to copy back into the chat is enough. The owner is reached only in the chat where you were started.
 
 ## Waiting for the owner
-The monster shape and size studies also need picks. Keep a previous favourite until the owner chooses a replacement.
+The 16 shape decisions are closed. The separate 14 size groups remain on hold. Present only the card art now, one question at a time.
 
 1. **May the picture model redraw the monsters too,** not only the places? The shark is the example. No such picture goes into the game before a yes.
 2. **Which style for the new screens?** Living world, Deck boxes or Big show. All four comparison views exist for each.
@@ -151,7 +157,7 @@ The whole list, with what is proven and what is only reported: **`docs/OPEN.md`*
 
 ## Where it goes from here
 In the order the owner chose:
-1. **Art.** Wait for the picks. If approved, start with six rituals that still wear old pictures. Keep the monster shape choices separate.
+1. **Art.** Wait for the individual choices and redraw scope. If approved, start with six rituals that still wear old pictures. The 3D figures stay unchanged.
 2. **Duel controls.** Keep the simpler preview and named action. Confirm with a real newcomer and compare both seats on two actual phones.
 3. **Mythos Island.** Follow the order in `docs/plans/island/PLAN.md` below.
 4. **Screens** that look like a game and show one thing at a time. Implement the chosen direction after Island.

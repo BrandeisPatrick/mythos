@@ -262,6 +262,7 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - A robot that fails after a rule change gets a new expectation, as strict as before; never loosen the gate.
 
 ## Reviews
+- A saved tap or an earlier reply can disagree with a later correction. Record the final decision against the exact review revision and close the superseded tasks. Keep the originals and private evidence. Give the next topic its own link and copyable reply. Never carry unrelated picks into it.
 - Blind judges are not the owner: they gave our mixed way of painting 6 of 10, the owner picked it 0 times of 6 → show the owner two or three drafts before a tool, a page or 249 pictures are built on them.
 - Trained judges find weak decks, but between two drafts they only guess → show two with different outlines, the owner decides.
 - Reviewers miss what they are not shown → whole scenes, real size, real camera, before and after, blind.

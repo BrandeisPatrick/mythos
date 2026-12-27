@@ -47,7 +47,7 @@ Use one renderer on a shared four-core machine with 16 GB. On a Linux setup with
 ## First tasks a successor can actually run
 
 - **Browser tester.** Run [Clockwork](CLOCKWORK.md) from this documentation checkout. Require a seven-hour clock, ten in preview, seven on cancel and ten after one Wind. Repeat both ways up. The test extracts directly from the page. No private kit is needed. Keep every trace produced. A failure stops the run at that orientation.
-- **Model reviewer.** Open [Sylvagrand](SYLVAGRAND.md) and obtain `Mythos-fit-kit.zip`. Use its verification command, the saved two-seat results and the exact study hashes. Both shapes still have contacts. Stop before final construction. The owner must pick before fitting the selected version and rigging it.
+- **Model reviewer.** Open [Sylvagrand](SYLVAGRAND.md) and obtain `Mythos-fit-kit.zip`. Use its verification command, the saved two-seat results and the exact study hashes. Both shapes still have contacts. The owner chose the original. Stop after verification. No draft fitting or rigging.
 - **Real-device tester.** [Devices](DEVICES.md) gives the no-coaching introduction, a single-player run, the two-phone link exercise and an offline field form. Use disposable profiles for overwrite tests. Report observed devices and missing checks separately.
 
 ## Assign independent work
@@ -56,7 +56,7 @@ Use parallel workers for independent lanes. Give one integrator each shared file
 
 | Task and evidence | Who can start independently | Stop before |
 |---|---|---|
-| [Models](MONSTERS.md) · [23-deck roster](../monsters/REVIEW.md) · [Fit](../monsters/FIT.md) | A geometry worker per disjoint group and a table tester. 138 reviewed. 91 keep, 31 size checks and 16 with two still alternatives each. | Shape decisions, group size decisions and clearance before final rig work. A favourite stays until explicitly replaced. |
+| [Models](MONSTERS.md) · [23-deck roster](../monsters/REVIEW.md) · [Fit](../monsters/FIT.md) | All 138 reviewed. The owner kept all 16 originals from row review 3. Keep the 32 alternatives private. | No replacement work. Leave the 31 size checks separate and all sizes unchanged. |
 | [Card pictures](ART.md) | A scene editor can audit framing while a reviewer compares ten pictures. Nine private trials and the existing shark. | The separate picture and redraw decisions. No production batch of 249 or unapproved assets. |
 | [Duel controls](CONTROLS.md) · [Clockwork](CLOCKWORK.md) | A payment tester, a new player observer and a two-device tester. A single worker integrates table changes. | No release on a partial test. No claims about a phone without a phone. |
 | [Three islands](ISLAND.md) · [Original order](../island/PLAN.md) | Rules simulation and a private visual review. The mode, 8 duelists, 7 lands, 3 geological islands, tap and glide, computer before friend are decided. | The look pick before scene construction. Trial bonuses and card changes are separate. Unfair matchups block stakes. |
@@ -68,11 +68,11 @@ Use parallel workers for independent lanes. Give one integrator each shared file
 
 ## Private evidence and decisions
 
-Open the owner's review page on one device. Each card opens one question at a time. Return to the overview, check the collected answers and paste the reply into the project chat. Nothing is submitted automatically. An empty answer, a visit, a screenshot and a scenario passing tests confer no approval. The owner can send a short text with the **subject, revision and choice** if a tap or copy fails. The labels below describe replies, never preselected answers.
+**Share only the current topic.** The owner closed [3D row review 3](../monsters/REVIEW.md) with all originals retained. This final decision supersedes cached taps, earlier picks and any prior handoff archive. Send the direct private card comparison next. It presents ten picture choices and a separate redraw question. The owner can copy the reply into chat. No answer is sent automatically. Wait for the owner before sharing another topic. The table below is a reference for the team. A skip, a visit or a test pass gives no approval.
 
 | Review | Time estimate | Private fallback and reply |
 |---|---:|---|
-| 16 shapes | 3–5 min | `Mythos-studies-3.html`. Name the monster, review 3, today, draft 1 or draft 2. `Mythos-3D-viewer.html` rotates all 48 meshes. `Mythos-cast.html` shows all 138 originals. |
+| 16 shapes | Closed | All 16 originals retained. `Mythos-studies-3.html` is archival. `Mythos-3D-viewer.html` rotates the 48 meshes. `Mythos-cast.html` shows all 138 originals. |
 | 14 size groups | 2–4 min | `Mythos-models.html`. Name the deck and today, draft or rethink. There are 28 proposed reductions and 3 unchanged at their limits. |
 | 10 pictures | 1–2 min | `Mythos-art.html`. Name a picture and today, painting or neither. |
 | Redraw scope | 15 sec | Same file. Places only, monsters and places, or decide later. |

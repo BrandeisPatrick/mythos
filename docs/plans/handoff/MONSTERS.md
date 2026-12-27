@@ -1,21 +1,21 @@
 # Monster shapes, sizes and final rigs
 
-**Decision pending.** Branch `bp/confident-ride-y6ram9`. All measurements use game `56faf8b046de75238973c65363395824de8a8a2a` or its identical production meshes. Start with the [full roster by deck](../monsters/REVIEW.md), the [side-by-side contact results](../monsters/FIT.md), [Style](../../STYLE.md) and `blender/decks/_JUDGE.md`. The owner decides which shape to take forward. No replacement, rig or game size adjustment has been approved.
+**Row review 3 closed.** Branch `bp/confident-ride-y6ram9`. The [roster by deck](../monsters/REVIEW.md) records the final decision against game `56faf8b046de75238973c65363395824de8a8a2a`. **Keep all 16 originals**, including Krullor, Skyhook and Meteorn. This overrides previous selections on the sheet. Preserve all 32 private studies as reference. No replacement, rig, animation, scale adjustment or public asset change is authorized. The 31 independent size checks remain on hold. See [Fit](../monsters/FIT.md), [Style](../../STYLE.md) and `blender/decks/_JUDGE.md`.
 
 ## What exists
 
 | Evidence | Coverage | Decision it supports |
 |---|---|---|
 | `Mythos-cast.html` | 23 decks, six figures each, front and both seats. 91 keep, 31 size checks, 16 shape studies | Inspect any of the 138 originals at a shared scale |
-| `Mythos-models.html` | All decks and the 28 proposed reductions. 184 staged views with the current models in attack and defence at 844 × 390 and 1024 × 768 | Pick sizes by deck. The short review has 14 questions. Three other figures already meet a size limit |
-| `Mythos-studies-3.html` | Third review, original and two shapes for each of 16 monsters. Enlargements include the middle of two full rows | Keep today, Draft 1, Draft 2 or skip. Name the review when sending answers |
+| `Mythos-models.html` | All decks and the 28 proposed reductions. 184 staged views with the current models in attack and defence at 844 × 390 and 1024 × 768 | Deferred. The short review has 14 questions. Three other figures already meet a size limit |
+| `Mythos-studies-3.html` | Third review, original and two shapes for each of 16 monsters. Enlargements include the middle of two full rows | Closed at revision `cf44b19bcd`. Keep today for every entry. |
 | `Mythos-3D-studies-3.zip` | 32 self-contained still GLBs, generator sources, front and seat pictures, measurements, SHA-256 list and Blender check | Reopen a real mesh and inspect its joins. These are unrigged variations of the original mesh, with no clips |
 | `Mythos-fit-kit.zip` | Private GLBs, per-slot contacts and upright clipping reports. Node 22 replays by file hash | [Rehearse a gated review for Sylvagrand](SYLVAGRAND.md). Check all neighbours and both seats before rigging |
 | `Mythos-3D-viewer.html` | The same 16 originals and 32 study meshes, rotatable at a common angle | Inspect the silhouette on a personal device. The viewer has no approval button |
 
-Three independent roster reviews examined the six members of each deck together. Two further reviewers inspected 144 comparison views. Sixteen alternatives changed over two passes. Blender reopened all 32 final study files. Five of the earlier studies touched a neighbour in a particular middle-slot test. After the changes all 32 cleared those particular neighbours. Testing every adjacent slot with other deckmates found more problems. Only seven variants were free of contacts in every distinct-deckmate case. See [Fit](../monsters/FIT.md) before choosing a repair.
+Three independent roster reviews examined the six members of each deck together. Two further reviewers inspected 144 comparison views. Sixteen alternatives changed over two passes. Blender reopened all 32 final study files. Five of the earlier studies touched a neighbour in a particular middle-slot test. After the changes all 32 cleared those particular neighbours. Testing every adjacent slot with other deckmates found more problems. Only seven variants were free of contacts in every distinct-deckmate case. The [fit report](../monsters/FIT.md) records these results for reference.
 
-Do not mix up earlier rounds with this one. The names `a` and `b` in the archive are Draft 1 and Draft 2 of the same review. Use `manifest.json` and `SHA256SUMS` to match a file to the picture the owner saw. If an earlier round was chosen, recover that exact version or ask for a comparison again.
+Do not mix up earlier rounds with this one. The names `a` and `b` in the archive are Draft 1 and Draft 2 of the same review. Use `manifest.json` and `SHA256SUMS` to match a file to the picture the owner saw. A saved draft pick or an older kit cannot supersede the final decision in the roster.
 
 ## Keep these distinctions
 
@@ -23,7 +23,7 @@ A babies are small, simple and round. B important monsters stay small and carry 
 
 Use `STYLES` and the live call rules in `game/rules.js`, including the fusion results. Forty-seven old role labels are missing and seven old ace labels no longer identify the current ace. Do not change level, role, attack, defence, summoning cost, physics or recipe to get a different visual tier. A small closed silhouette and clean texture should carry the detail. Preserve earlier favourites, including those in `blender/decks/_JUDGE.md`. Retire unused monsters without deleting their sources.
 
-## Exact size trials
+## Exact size trials on hold
 
 These are proposed changes to **linear** table scale relative to the current figure. For example, a 20% reduction means multiplying the current scale by 0.80 once. Never multiply the area by the same factor or compound the multiplier on a second load.
 
@@ -46,15 +46,17 @@ These are proposed changes to **linear** table scale relative to the current fig
 
 The live scale uses `scaleOf` in `game/world.js` and measurements in `assets/monsters/index.json`. Check the measured area, tall, wide and deep limits, the extra-card multiplier and the facing in `rest`. Compare the face, back and table footprint. A wing can look fine from the front and hide the ace from the player's seat. The 28 reductions do not include the 16 shape candidates. A fitting experiment on a study is a separate proposal.
 
-## Independent work for people and agents
+## Reference for a future request only
+
+Stop at verification for this review. These instructions apply only if the owner explicitly requests new work.
 
 1. **Keeper of the picks.** Keep a private record of the review revision, slug, chosen image, chosen GLB hash, size answer and any uncertainty. Update the public style rule only for a new taste decision. No identifying information in code or commits. An unanswered silhouette stays in its present form. A size pick never authorizes a replacement model.
-2. **Geometry workers.** The study archive contains `models/concepts/workbench.mjs` and three independent source groups. West covers Domelet, Skyhook, Skirrow, Meteorn, Quartermane, Amanitor and Sylvagrand. East covers Gobrilith, Vigilette, Skvaldur, Hangarde and Sarakappa. South covers Torulon, Springald, Gantodile and Krullor. Use separate scratch folders. Investigate Quartermane and Springald first because both alternatives introduced contacts. Inspect the young shark beside Megalorn and the loop beside Nodurath. Do not hide a contact by shrinking the entire family. Re-present a change that alters a picked silhouette.
+2. **Geometry workers.** The study archive contains `models/concepts/workbench.mjs` and three independent source groups. West covers Domelet, Skyhook, Skirrow, Meteorn, Quartermane, Amanitor and Sylvagrand. East covers Gobrilith, Vigilette, Skvaldur, Hangarde and Sarakappa. South covers Torulon, Springald, Gantodile and Krullor. Use separate scratch folders. The archive retains contact examples for Quartermane, Springald, Gobrilith and Torulon. Do not hide a contact by shrinking the entire family. Re-present a change that alters a picked silhouette.
 3. **Table worker.** Compare one approved size group at a time. Keep the width and height caps. In a private copy test each seat and all five slots with both neighbours facing each way. Measure projection at landscape phone and tablet sizes and clipping upright. Include opponents, duplicates where possible, defence and an adjacent new draft. Keep physical mesh intersection separate from a blocked view. Record any obscured eyes, teeth, weapons, counters or stats. Compare the same lineup and camera at each change.
 4. **Builder after a shape pick.** Work in `blender/monsters/<slug>.py` and the appropriate deck kit. Rebuild the chosen shape from its reference, preserving the original authoring script in version control. Keep the pivot, smooth seams, stance, texture language, bone names and effect attachment points. A frozen GLB has no rig usable by the game. Use the local Blender instructions in `blender/README.md` and `blender/forge.py`. Keep feet or hover height stable and retain the same handedness and axes. Check idle, entrance, attack, impact, defence, fall and return. A rig change needs the [attack tests](ATTACKS.md) too.
 5. **Integrator.** One person owns shared forge scripts, `game/world.js` and the final roster index. Separate generator output from approved game files. Check `tools/web.mjs`, `tools/measure.mjs` and `tools/pack.py` before packaging. They can update shared data or pictures. Compare the diff with the approved slug list and keep unapproved cards and backgrounds out. Never graft an animation onto an incompatible skeleton.
 
-## Repeatable checks
+## Read-only verification of the archive
 
 From the extracted third study archive, use a Python environment with Blender `bpy==5.3.1`. Check the provided hashes before regenerating the report.
 
@@ -63,7 +65,9 @@ sha256sum -c SHA256SUMS
 python models/still_archive.py --check
 ```
 
-From an isolated game checkout after a particular pick, substitute that slug for the example. Use a separate output folder. A reference sheet defaults to the shipped version unless you explicitly provide the matching trial build. Verify the loaded file and the result image before calling it a new test.
+### Future build example, inactive
+
+Only after a new explicit request and replacement choice, use an isolated game checkout and substitute that slug for the example. Use a separate output folder. A reference sheet defaults to the shipped version unless you explicitly provide the matching trial build. Verify the loaded file and the result image before calling it a new test.
 
 ```sh
 python blender/monsters/domelet.py --draft --out=build/shape-draft
