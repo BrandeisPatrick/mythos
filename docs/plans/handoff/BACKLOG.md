@@ -24,7 +24,7 @@ node tools/pair.mjs
 
 An independent ordinary-duel control used the private runner, 8,000 life, seed 121 and different seed enumeration. Among 35,420 games Dragon won 43.86% overall and Hero 44.48%. Sports won 110 of 140 against Dragon and Trooper 101 of 140 against Cake. Dino against Dragon, Puppet against Dragon, Yokai against Hero, Sports against Hero and Trooper against Hero also exceeded 70% in that sample. Report the seed, seat and deck order. One run is a signal to investigate. Never promise every deck is always within an old range.
 
-A rules worker can reproduce the historic pairs, while a second person reads the [Island plan](ISLAND.md) and compares the private trial files. Schedule CPU-heavy simulations separately from browser tests.
+A rules worker can reproduce the historic ordinary pairs. Leave [Island](ISLAND.md) and its private trial files for the future. Schedule CPU-heavy simulations separately from browser tests.
 
 ```sh
 node tools/balance.mjs n=70 seed=77 pairs=Trooper-Candy,Sports-Dragon

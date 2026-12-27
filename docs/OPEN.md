@@ -15,7 +15,8 @@ These faults remain open on the working branch. Checked items were confirmed in 
 - No person who does not know the game has played it yet. The owner knows a beginner.
 
 ## Cards and pictures
-- **Six cards that call an ace by a rite still wear an old picture** (checked): Sunrise, Bloom, Wake, Write, Unseal, Feeding Time. `UNPAINTED` in `viewer/look.js` lists their decks; take a deck out of the list when its `assets/spells/make_<deck>.webp` exists.
+- [Art review `fac57b9c14`](plans/handoff/ART.md) is closed. Check Megalorn’s jaw and tail, Dravenna’s boots, Cuculore’s toes, Nodurath’s continuous knot and Maestrigon’s strings and legs. Cheeseburger cleared a component check only. Four other subjects still need genuinely different options. No artwork has shipped from this review.
+- **Six cards that call an ace by a rite still wear an old picture** (checked): Sunrise, Bloom, Wake, Write, Unseal, Feeding Time. `UNPAINTED` in `viewer/look.js` lists their decks; after the owner picks an exact picture, verify the correct `assets/spells/make_<deck>.webp` before taking only that deck out of the list.
 - "Order Up!" shows tomato and lettuce, which the kitchen no longer has.
 - Pictures of places on the cards show the battlegrounds before they were renewed.
 - Counting the words that appear on each form, five effects still exceed 16 words. Marchipane (`torteron`) has 20, Aurorin 19, and Kondorath, Dawnkeel and Cinderin 17 each.

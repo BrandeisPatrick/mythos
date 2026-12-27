@@ -2,7 +2,7 @@
 
 **Start with Heliantheon.** On the current table, can a player see the wheel roll, meet the target and come to rest? Fix one attack end to end before adapting the process to the next four.
 
-Branch `bp/confident-ride-y6ram9` at `56faf8b046de75238973c65363395824de8a8a2a`. [The handover](../../../HANDOFF.md) puts fights after Island and the screens, before the [tutorial](TUTORIAL.md). Keep the [live duel controls](CONTROLS.md). Read [Style](../../STYLE.md), [Lessons](../../LESSONS.md), [attack notes](../../ATTACKS.md) and [the remaining reports](../../OPEN.md#attacks).
+Branch `bp/confident-ride-y6ram9` at `56faf8b046de75238973c65363395824de8a8a2a`. [The handover](../../../HANDOFF.md) puts fights after the screens and before the [tutorial](TUTORIAL.md). Island is deferred. Keep the [live duel controls](CONTROLS.md). Read [Style](../../STYLE.md), [Lessons](../../LESSONS.md), [attack notes](../../ATTACKS.md) and [the remaining reports](../../OPEN.md#attacks).
 
 ## Evidence and proposed work
 

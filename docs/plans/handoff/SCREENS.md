@@ -2,11 +2,11 @@
 
 **Decision needed before rebuilding the menus.** The owner wants Home and Decks to feel like a game, with less happening at once on the deck and match screens. The working game is unchanged. These are private visual studies.
 
-Branch `bp/confident-ride-y6ram9` at `56faf8b046de75238973c65363395824de8a8a2a`. Follow [the current order](../../../HANDOFF.md). Review the looks now. Implement the selected direction after Island and before [the fights](ATTACKS.md). Keep the [duel controls](CONTROLS.md), existing friend entry and [lesson hooks](TUTORIAL.md). Read [Style](../../STYLE.md), [Lessons](../../LESSONS.md), [Open](../../OPEN.md#pages-outside-the-duel) and the [historical screen notes](../paused/README.md).
+Branch `bp/confident-ride-y6ram9` at `56faf8b046de75238973c65363395824de8a8a2a`. Follow [the current order](../../../HANDOFF.md). This is the current individual review. Incorporate the reply into the separate [style check](style/README.md) before transfer. A chosen menu comes before [the fights](ATTACKS.md). Island is deferred. Keep the [duel controls](CONTROLS.md), existing friend entry and [lesson hooks](TUTORIAL.md). Read [Style](../../STYLE.md), [Lessons](../../LESSONS.md), [Open](../../OPEN.md#pages-outside-the-duel) and the [historical screen notes](../paused/README.md).
 
 ## One owner decision
 
-**Which look fits Mythos?** Allow one or two minutes. Use the private Game screens review or `Mythos-screens.html`. Compare the same view across all three directions. Tap a picture to enlarge it. Try **Home**, **Decks**, **Kitchen** and **Match**, then choose or defer. Paste the reply into chat. A short answer such as `Screens B` or `Screens later` works. The pictures are stills. Tapping Duel inside one does not start the game.
+**Which look fits Mythos?** Allow one or two minutes. Use the dedicated private page or `Mythos-game-screens.html`. Each look groups **Home**, **deck selection** and **match-up**. Tap a screen to enlarge it, switch between A, B, C and **Today**, then **Done**. Choose A, B, C or **None of these** and paste the short reply into chat. `Screens B` and `Screens none` also work. None rejects this set. An unanswered review stays open. The pictures are stills. Tapping Duel inside one does not start the game.
 
 | Choice | What to look at | What the next playable draft must resolve |
 |---|---|---|
@@ -18,11 +18,15 @@ The private choice concerns screen design only. Card art, monster shapes, size t
 
 ## Evidence and reproduction
 
+**Active comparison `2a9216f419`.** The SHA-256 of the nine design JPEGs, joined in A, B, C order with Home, Decks and Versus within each, is `2a9216f419d9427f74b16bb1fd4bdcb607728a2dbeefa44b14ce37ecc3823dce`. The page also shows three current 844 × 390 public captures. In a fresh phone-sized browser, visit Home and tap Decks, Back and Duel. Wait for Dragon and Kitchen, their card rows and the starter. The verified capture used a warmed second entry through Rivals. Both title rows, all cards and the first player were visible at 100% loading. The home page, lobby, table and stage matched the live build. The hosted review passed ten sizes down to 320 × 568 and 568 × 320. The offline copy passed 390 × 844 and 844 × 390. All four choices generated independent text with automatic and manual copy routes tested. Actual device checks and an owner decision remain open.
+
+**Historical study set.** `Mythos-screens.html` and `Mythos-screen-sources.zip` include a fourth view, Kitchen deck details. Keep it for later implementation checks. Use the nine-picture comparison for the current decision.
+
 The four A screenshots come directly from `docs/plans/paused/screens/A_*.jpg`. B previously had source and no pictures. The private kit recovers the source, uses existing game images in place of missing local art paths, converts the included game fonts for Blender, builds the existing Clubossus model in scratch and renders the four scenes. This is a menu study. No new monster or rig was made.
 
 The old C files referenced missing images for Duel, Choose, Kitchen, Shark and VS. The private recovery builds labels with the existing SVG lettering, moves names clear of the main action and makes “You start” legible below VS. The capture checks read the labels, their bounds and their separation from the main keys. The old `sheet.jpg` and `sources.tgz` alone cannot reproduce the repaired comparison.
 
-**Checked at this revision.** All four B scenes were rendered first at 422 × 195 and then at 1688 × 780. All 12 final stills were visually reviewed. Local HTTP and the portable file each passed Chromium checks at 844 × 390, 390 × 844, 667 × 375, 568 × 320, 320 × 568 and 1280 × 720. Each run opened all 12 views, checked image loading and layout, selected each option, deferred, reloaded, edited and exercised the manual copy fallback. The two formats produced identical Home captures at 844 × 390 and 390 × 844. These checks cover the gallery. A human preference, a physical phone and play through a rebuilt lobby remain unverified.
+**Checked on the earlier twelve-view gallery.** All four B scenes were rendered first at 422 × 195 and then at 1688 × 780. All 12 final stills were visually reviewed. Local HTTP and the portable file each passed Chromium checks at 844 × 390, 390 × 844, 667 × 375, 568 × 320, 320 × 568 and 1280 × 720. Each run opened all 12 views, checked image loading and layout, selected each option, deferred, reloaded, edited and exercised the manual copy fallback. The two formats produced identical Home captures at 844 × 390 and 390 × 844. These checks cover the gallery. A human preference, a physical phone and play through a rebuilt lobby remain unverified.
 
 Use the private `Mythos-screen-sources.zip` in its own directory. Its README covers the fonts, Blender setup and exact inputs. The gallery can be checked directly from the included stills. On Linux run the following from the extracted kit with Node 22 and Playwright Chromium.
 
@@ -34,7 +38,7 @@ npm run overview
 npm test
 ```
 
-The kit’s `npm test` checks the decision page only. Its local HTTP server binds to loopback and closes after the run. `results/screens/checks/checks.json` records the format, viewport and result. `results/screens/checks/overview-ABC.jpg` shows all 12 pictures. Keep these private.
+The kit’s `npm test` checks the earlier gallery only. Its local HTTP server binds to loopback and closes after the run. `results/screens/checks/checks.json` records the format, viewport and result. `results/screens/checks/overview-ABC.jpg` shows all 12 pictures. Keep these private.
 
 For changes to the underlying layouts, prepare `MYTHOS_ROOT` as in [shared setup](README.md). Use Python 3.12 with FontTools and set `BLENDER_PYTHON` to the separate Python 3.13 interpreter with bpy 5.3.1, NumPy and Pillow. Use the small run first. One renderer at a time on a shared CPU. No rental or additional model service is needed.
 
@@ -61,7 +65,7 @@ The browser photographs the 844 × 390 stage at double resolution. The prepared 
 2. **Navigation implementer** owns `game/lobby.js`, `game/lobby.css` and the matching parts of `index.html`. Start with Dragon Home, its shelf or selector, Kitchen detail and Dragon against Shark. Reuse the live page transitions, `take`, `label`, `enter.deck`, `vs` and `result`. Keep Decks, favourites, sorting, the 22 rivals, card detail, Friend and Settings reachable. The four pictures illustrate different cases. Selecting Dragon must never open Kitchen by mistake.
 3. **Scene implementer** owns `game/stage.js` and coordinates with the loading code in `game/opening.js` and `game/read.js`. Use offline renders or approved paintings behind real controls. Keep actual hit areas and accessible text separate from the picture. Never use the tiny shelf swatches as the only way to select a deck. Extend the picture at its edges. Honour reduced motion, late images, offline recovery and Back. Do not mount a live Blender scene on Home.
 4. **Rules reviewer** checks `game/decks.js`, `game/decks.test.js`, `game/rules.js`, the stories and `assets/scenes/index.json` together. Show one calling idea, then offer Cards for detail. Clubossus takes a bun, two patties and two cheeses through Cook. Check quantities from current recipes, including smaller dishes that can count towards the total. Never infer the price from a draft image.
-5. **One table integrator** owns `game/table.js` and coordinates with Island and tutorial work. Preserve Continue, invitations, reconnect, scores and the dormant `lobby.lessons` interface. Do not replace ordinary duel saves or let a late opening picture cover the board. Keep the current limitation of one saved solo duel visible in the test notes.
+5. **One table integrator** owns `game/table.js` and coordinates the tutorial entry. Keep Island deferred. Preserve Continue, invitations, reconnect, scores and the dormant `lobby.lessons` interface. Do not replace ordinary duel saves or let a late opening picture cover the board. Keep the current limitation of one saved solo duel visible in the test notes.
 6. **Independent reviewer** walks the four real pages on a disposable profile and compares them with the live version before extending the treatment to every deck. Check all 23, including the dim Cuculore thumbnail, the Clockwork title near its sign upright, long names, the fullest recipe and scrolling in How to play. Narrow changes to their own pages. Repeat the hand taps that once moved a card under a finger.
 
 ## Real entry and release checks

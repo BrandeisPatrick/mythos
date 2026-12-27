@@ -2,6 +2,8 @@
 
 The game owner is available in the project chat. Everything needed to resume a public task is in this branch. The private experiments have separate named kits. Read the [main handoff](../../../HANDOFF.md), [working rules](../../../CLAUDE.md), [owner's taste](../../STYLE.md), [lessons](../../LESSONS.md) and [open issues](../../OPEN.md) before changing anything. A newer decision from the owner takes precedence. Keep originals and unresolved choices available.
 
+**Before transferring the project**, have the owner confirm or correct the comprehensive visual summary. This check remains open. The [style folder](style/README.md) gathers the source of truth, examples, area checks, [open choices](style/OPEN.md) and a [work brief](style/BRIEF.md). Keep work internal. The present individual review covers game screens.
+
 ## Identify the build
 
 | What you need | Exact reference |
@@ -57,9 +59,9 @@ Use parallel workers for independent lanes. Give one integrator each shared file
 | Task and evidence | Who can start independently | Stop before |
 |---|---|---|
 | [Models](MONSTERS.md) · [23-deck roster](../monsters/REVIEW.md) · [Fit](../monsters/FIT.md) | All 138 reviewed. The owner kept all 16 originals from row review 3. Keep the 32 alternatives private. | No replacement work. Leave the 31 size checks separate and all sizes unchanged. |
-| [Card pictures](ART.md) | A scene editor can audit framing while a reviewer compares ten pictures. Nine private trials and the existing shark. | The separate picture and redraw decisions. No production batch of 249 or unapproved assets. |
+| [Card pictures](ART.md) | The model may redraw monsters and places. Check six selected paintings, keep the other four current images and draft six ritual pictures privately. Verify the 233 active subjects against the live decks. | No unreviewed replacements, model changes, public drafts or bulk conversion of the old 249 entries. |
 | [Duel controls](CONTROLS.md) · [Clockwork](CLOCKWORK.md) | A payment tester, a new player observer and a two-device tester. A single worker integrates table changes. | No release on a partial test. No claims about a phone without a phone. |
-| [Three islands](ISLAND.md) · [Original order](../island/PLAN.md) | Rules simulation and a private visual review. The mode, 8 duelists, 7 lands, 3 geological islands, tap and glide, computer before friend are decided. | The look pick before scene construction. Trial bonuses and card changes are separate. Unfair matchups block stakes. |
+| [Three islands](ISLAND.md) · [Original order](../island/PLAN.md) | Deferred. Private simulation and three unapproved concepts. Preserve the 8 duelists, 7 lands, distinct geology, regional benefits, tap and glide, computer before friend. | No current vote or construction. Keep balance and appearance separate. Unfair matchups block stakes. |
 | [Mac, Steam, iOS and Android](APPS.md) | Local build maintainer, Mac tester, iOS tester and Android tester with separate extracted copies. Linux and offline browser verified. | Device and store decisions, fees, signing, distribution or submission. |
 | [Screens](SCREENS.md) | One design reviewer and a navigation tester. Keep the duel available. | A direction pick before rebuilding the lobby. |
 | [Five attacks](ATTACKS.md) | A capture worker can prepare comparable baseline strips. Assign a single animation owner per monster. | Replacing an unchosen silhouette or treating an old score as a current test. |
@@ -68,16 +70,17 @@ Use parallel workers for independent lanes. Give one integrator each shared file
 
 ## Private evidence and decisions
 
-**Share only the current topic.** The owner closed [3D row review 3](../monsters/REVIEW.md) with all originals retained. This final decision supersedes cached taps, earlier picks and any prior handoff archive. Send the direct private card comparison next. It presents ten picture choices and a separate redraw question. The owner can copy the reply into chat. No answer is sent automatically. Wait for the owner before sharing another topic. The table below is a reference for the team. A skip, a visit or a test pass gives no approval.
+**Share only the current topic.** The owner kept all originals in [3D row review 3](../monsters/REVIEW.md) and completed [art review `fac57b9c14`](ART.md), including redraw scope. The screen page asks one visual question. Record the reply in chat before moving to the separate style review. Existing private archives may show earlier questions. Follow the current branch over cached taps. A skip, visit or test pass gives no approval.
 
 | Review | Time estimate | Private fallback and reply |
 |---|---:|---|
 | 16 shapes | Closed | All 16 originals retained. `Mythos-studies-3.html` is archival. `Mythos-3D-viewer.html` rotates the 48 meshes. `Mythos-cast.html` shows all 138 originals. |
 | 14 size groups | 2–4 min | `Mythos-models.html`. Name the deck and today, draft or rethink. There are 28 proposed reductions and 3 unchanged at their limits. |
-| 10 pictures | 1–2 min | `Mythos-art.html`. Name a picture and today, painting or neither. |
-| Redraw scope | 15 sec | Same file. Places only, monsters and places, or decide later. |
-| Three archipelago looks | 1–2 min | `Mythos-island.html`. Island A, B, C, none or later. A look does not approve the balance settings. |
-| Three screen directions | 1–2 min | `Mythos-screens.html`. Screens A, B, C or later. |
+| 10 pictures | Closed | `Mythos-art.html` is archival. Six preferred, four without a winner. |
+| Redraw scope | Closed | The picture model may redraw monsters and places. Leave meshes intact. |
+| Three archipelago looks | Deferred | `Mythos-island.html` is historical. The paintings, mapping and test bonuses remain unapproved. |
+| Three screen directions | 1–2 min | `Mythos-game-screens.html`. Screens A, B, C or none. |
+| Style summary | 4–6 min | `Mythos-style.html`. Confirm or correct each summary. Return the final text in chat before transfer. |
 | Devices and stores | About 1 min | `Mythos-apps.html`. Name the devices to test and store preference separately. Never treat it as permission to pay or submit. |
 
 `Mythos-handoff.zip` contains documentation, an offline review and evidence of the public play paths. `Mythos-controls.html` shows before and after. Keep the larger working kits separate. They are `Mythos-3D-studies-3.zip`, `Mythos-fit-kit.zip`, `Mythos-card-studies.zip`, `Mythos-Island-lab.zip`, `Mythos-screen-sources.zip` and `Mythos-app-sources.zip`. [Apps](APPS.md) lists the matching binary archives. If a file is unavailable, report the exact missing kit and continue any independent public check. Do not reconstruct an owner choice or upload a private draft to make it accessible.
@@ -90,4 +93,4 @@ Use parallel workers for independent lanes. Give one integrator each shared file
 4. The only source push is a normal fast-forward to `bp/confident-ride-y6ram9`. A documentation update alone needs no website release. Only for a permitted, improved and fully tested game use `bash tools/release.sh` or its documented `--github-api` mode. That tool is the only way to change `gh-pages`. Leave all other refs alone.
 5. Check the served version with `bash tools/online.sh "$(git rev-parse HEAD)"` from the **released source commit**, and `node tools/online.mjs`. Record both SHAs. Enter the public link with empty storage and no test switches. Repeat the Dragon and Kitchen paths. Compare the intended deploy file list, report any divergence and leave the previous commit available. Fix forward with new reviewed commits. Never push a rollback by force.
 
-Hand the next person the exact source and site SHAs, the observed result, what was only simulated, which files they own, what blocks them, and **one next action**. They should be able to start without access to the previous chat.
+After the style check, give the next person the exact source and site SHAs, the observed result, what was only simulated, which files they own, what blocks them, and **one next action**. They should be able to start without access to the previous chat.

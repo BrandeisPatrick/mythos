@@ -1,29 +1,29 @@
-# Card art and scene inventory
+# Paint the right card
 
-**Private trials complete. Awaiting two separate decisions.** Branch `bp/confident-ride-y6ram9`. Browser baseline `56faf8b046de75238973c65363395824de8a8a2a`. The released assets are unchanged. The project allows a picture model to paint places. Whether it may redraw creatures remains undecided. The production set has not started.
+**Review `fac57b9c14` closed on 27 December 2026 UTC.** The owner permits the picture model to redraw **monsters and places**. The six preferences and four “neither” decisions below apply to the specific comparisons. Preserve the paintings, live originals and all 3D meshes. Do not publish private studies or substitute a revised image on the strength of an earlier preference.
 
-## What to review
+Use `bp/confident-ride-y6ram9`. Game source `56faf8b046de75238973c65363395824de8a8a2a`. Website `b5f4d907638e1ce69ca36b61b5aaffe24182561f`. [Style](../../STYLE.md) governs the direction. The [example guide](style/CARD-ART.md) distinguishes the earlier film, painting and drawing sets from this comparison. The owner kept [all 16 original figures](../monsters/REVIEW.md). None of these picture decisions changes shape, rig or size.
 
-Send only the direct private card comparison. Show ten pictures one at a time, then ask the redraw question separately. The owner can copy one reply containing both decisions. Do not add other topics to the reply or ask for the next review until the owner answers. Keeping the 16 original 3D figures says nothing about picture preferences or permission to repaint them.
+## What the owner chose and what a reviewer found
 
-The owner's Library holds `Mythos-art.html` and `Mythos-card-studies.zip`. The first compares ten examples at full size. The archive has nine selected PNGs, the nine reference frames and `recipes.json` with the actual prompts, dimensions, step counts, seeds and pass numbers. Nine new proposals took 32 runs. The tenth comparison uses the older shark already in `docs/plans/paused/paint/shark.jpg` against `assets/monsters/megalorn/megalorn_pic.webp`.
+| Subject in presentation order | Exact outcome | Production check or next concept |
+|---|---|---|
+| Megalorn · `megalorn` | Painting | Keep the leap. Leave air around the tail and restore the spiral of teeth, scars and blue throat whirlpool. Compare the longer, paler lower jaw to the original. |
+| Cindermaw · `cindermaw` | Neither | Hold the live file. Try a different action in the volcanic world, with all four feet and the wing tips apart from the rocks. |
+| Dravenna · `dravenna` | Painting | Preserve the pale lance, red shield and snow. In the small frame the stats hide the boots. Leave ground below them. |
+| Cuculore · `cuculore` | Painting | The clock and cuckoo read. Keep the bird below the level dots and clear both toes from the stats. |
+| Star of Ruin · `smite` | Neither | Keep `assets/spells/smite.webp` for now. Change where the viewer stands and the moment of impact. Make the threat and recipient clear together. |
+| Lancerin · `lancerin` | Neither | Keep the live file. Try another action where the arm itself forms the lance. Show both feet, covered face and the full weapon. |
+| Nodurath · `nodurath` | Painting | Keep the luminous centre and trace the uninterrupted seven loops and fourteen crossings against the mesh. The preferred painting appears to leave free ends. |
+| Cheeseburger · `cheeseburger` | Painting | Bun, patty and cheese clear the small frame. Check the actual moving card and enlarged view next. |
+| Maestrigon · `maestrigon` | Painting | A high string crosses the corner symbol. Lower strings meet the stats. Verify the folded leg and the three players in the theatre. |
+| Shark · `wide_fish` | Neither | Keep `assets/scenes/fish.webp`. Develop another landscape with a different point of view. Inspect the title, mirrored rival view and tile. This is separate from the Megalorn portrait. |
 
-Ask **Which do you prefer?** for each picture. Choices are Today, Painting or Neither. Separately ask **May the model redraw the monsters too?** Choices are Monsters and places, Places only or Decide later. A liked picture alone does not settle scope. A permission alone does not select a picture. A skipped question is still open. The review collects local text for the owner to paste into chat.
+The right column contains observations and proposals. It records no additional owner requests. Of the six preferred pictures, one cleared the initial small-frame and identity inspection. Five need follow-up. All four “neither” cases need genuinely different choices. In particular the liked older `M_cindermaw` sets a mood, while neither Cindermaw in the new comparison was selected. The owner preferred the new Megalorn and Cuculore. Earlier rejections still apply to the different pictures from that round.
 
-| Subject | Check in the picture and at thumb size |
-|---|---|
-| Megalorn | The wave conveys scale. Compare the lower jaw, teeth, fins and gills against the model. The new anatomy is the reason to ask about scope. |
-| Cindermaw | Compare all four legs, marked shoulders and wing tips. Keep the silhouette clear of dark lava. Use the previously liked `docs/plans/art/tries/M_cindermaw.webp` as direction. |
-| Dravenna | Keep the shield and lance readable against the snow. The liked world is `docs/plans/art/tries/K_dravenna.webp`. |
-| Cuculore | Inspect the cuckoo, clock face and feet. The old small deck view is extremely dark. |
-| Star of Ruin | The first framing needed repair. Check that the falling meteor, dinosaur and point of impact share the small frame. |
-| Lancerin | Check that the covered head, lance and complete feet survive the fusion corner and stat strip. |
-| Nodurath | Read the knot before the lighting. Compare the loop order and neck with the 3D silhouette. |
-| Cheeseburger | Count the ingredients. Keep the current bun, cheese and patty legible as separate layers. |
-| Maestrigon | Make the whole theatre, puppeteer and strings readable at 52 pixels. Inspect the dark edges. |
-| Wide Shark | Check the jaw and tail with the actual landscape title in place. Keep the ship small enough to show scale. |
+**Provenance.** Concatenating the ten proposal files in table order gives SHA-256 `fac57b9c147ccffcd0dcd2c4eb7d16d49b4524ff562ce887125f13beabff9788`. The private `Mythos-art.html` and the served comparison contained the same twenty image payloads. All ten current images matched the game and website trees and the live URLs. Keep `docs/plans/paused/paint/shark.jpg` for the first proposal and the nine PNGs in `Mythos-card-studies.zip` in the owner's Library. Nine proposals took 32 attempts. The archive includes nine references and the exact selected entries in `recipes.json`. Treat earlier review forms as archives.
 
-The previous rejected shark, clock, meteor and wide shark proposals remain rejected. Never silently promote a retry. No production artwork or mass rendering until the owner replies. Before replacing any picture, match their answer to its exact comparison and check rights, source identity and the selected scope.
+**Limits.** The private proof compared the actual card components at 52 and 110 CSS pixels, outside a duel. The full source can show feet that the stats hide. In those frames the outline begins near row 657 of 768. At widths above 112, check the title again. Inspect the actual wide layout as well. A device, a complete game path and consent to a changed picture are separate checks.
 
 ## Reproduce a test without touching the game
 
@@ -49,25 +49,39 @@ PY
 
 Keep a fresh output name, the source image and a hash of each retry. Verify the runtime and weights if an older trial changes. Do not commit the environment, weights, generated review images, owner answers or model names.
 
-## The 249 entries need a reconciliation pass
+## What is actually in play
 
-`docs/plans/art/scenes.json` has 249 distinct names. It starts with 138 creatures. It also contains 13 common spells, two named `make` entries, 23 each for `field`, `way`, `sign` and `wide`, and four other subjects. The two named calls cover Hero and Kitchen. Current files also include Dragon and Topology. Six ritual calls still reuse older `way` art. Treat this list as historical scene ideas. Reconcile targets with live paths before setting a production count. Never resolve a mismatch by deleting an existing asset.
+`docs/plans/art/scenes.json` is a historical idea list. Of 249 entries, 225 match current subjects. Twenty spell keys have no standard copies and four records describe groups of other assets. Eight current calls lack a scene key. Bond and Tie already have pictures. The other six borrow a `way_` image. Keep the borrowed files.
 
-| First ritual queue after approval | Expected file under `assets/spells/` | Rule the picture must communicate |
+Current subjects total **233**. They include 138 monsters with the generated Blottle token, 72 spell pictures and 23 wide scenes. The 72 are 13 shared spells, 22 fields, 23 signatures, four powers and ten calls. The 23 derived tiles bring the image file count to 256. This inventory describes usage. It does not prescribe a production batch.
+
+The private inventory reconciles `pack()`, `artOf()`, the live index and the published tree. The 257 recorded keys retain historical rows. Twenty ritual rule examples passed, including Wake at 4,000 and 4,001, the two Write tokens, both graves, the immediate bloom exception and the columns. Seven old descriptions explicitly demand a crop. Sixteen need priority reframing. Reports of retired characters affect 26 active paths. Inspect the actual pixels before declaring any of those resolved.
+
+## Rituals first, one deck at a time
+
+| Deck and spell | Borrowed file → proposed file under `assets/spells/` | Story the painting should communicate |
 |---|---|---|
-| Greek · Sunrise | `make_myth.webp` | Two statues become columns |
-| Plant · Bloom | `make_garden.webp` | A plant has stood since the previous turn |
-| Norse · Wake | `make_norse.webp` | Two beasts, or one at 4,000 life or less in ordinary play |
-| Magician · Write | `make_magician.webp` | Two ink creatures |
-| Egypt · Unseal | `make_egypt.webp` | Two fallen insects |
-| Dino · Feeding Time | `make_dino.webp` | A dinosaur feeds on a rival's fallen monster |
+| Greek · Sunrise | `way_myth.webp` → `make_myth.webp` | Two statues stay as columns as Heliantheon rises. Keep all four horses and the wheel. |
+| Plant · Bloom | `way_garden.webp` → `make_garden.webp` | An established plant becomes Sylvagrand. Crimson Harvest can bring it into bloom immediately. |
+| Norse · Wake | `way_norse.webp` → `make_norse.webp` | Two beasts wake Drakhavn. One suffices at 4,000 life or less in ordinary play. |
+| Magician · Write | `way_magician.webp` → `make_magician.webp` | Two Blottle ink creatures become Folianix above an atlas. |
+| Egypt · Unseal | `way_egypt.webp` → `make_egypt.webp` | Two fallen insects return under their owner's deck and the sealed sun opens. |
+| Dino · Feeding Time | `way_dino.webp` → `make_dino.webp` | One dinosaur eats an eligible fallen rival to become Regnath. |
 
-## Work packages
+The playable game still lists all six decks in `UNPAINTED` in `viewer/look.js`. Each normal ritual deck has three copies. A trial in a private folder has no effect on these paths.
 
-1. **Inventory.** Cross-reference `assets/monsters/index.json`, `game/decks.js`, `game/rules.js`, `viewer/look.js` and `docs/STORIES.md`. Record the live path, fallback, current card, proposed scene and owner decision per entry. Flag depictions of retired subjects, crops at the hip or knee and repeated poses. Check Order Up! for removed ingredients and every place card against the renewed ground. This read-only work can run alongside the model review.
-2. **Scene direction.** One art worker writes a single story moment per card. Keep the entire subject, its markings and an original setting. Vary action, camera side and background within a deck. Adult humans stay masked. Avoid a coloured disc, cut extremities or a recognisable character from another work. A favourite stays available for comparison.
-3. **Scope-dependent production.** For places only, protect the full current character and silhouette. Paint the environment separately and match perspective, shadows and light. If redrawing is approved, compare the anatomy and markings against the current model at three angles. Preserve the source and render a small review batch first. Coordinate with [monster choices](MONSTERS.md) to avoid depicting an obsolete silhouette.
-4. **Independent review.** Show the current and proposed versions in the same frame. Inspect at 52 and 110 CSS pixels with the real corners and stat strip, enlarged, in landscape and upright, and in the hand, deck page and choice row. For wide paintings inspect the complete title area. A subject can fit the source PNG and still be cropped in a card. Reject failures and repeat only those entries. Keep test sheets private.
-5. **Integration after a pick.** A single integrator owns `viewer/look.js`, `viewer/print.js` and the output paths. For each approved ritual, confirm the correctly named WebP exists before removing its deck key from `UNPAINTED`. Verify all other fallbacks. Run `node tools/site.mjs`, inspect the staged paths, then `npm test` and both `node tools/pages.mjs` and `node tools/pages.mjs w=390 h=844`. Exercise the public-style entry from Home to deck, card, hand and call on a local server. Finish the [release checks](README.md) on a clean commit.
+### Private production checks
 
-**Next visual review.** Start with the separate redraw question and the existing ten comparisons. Once the owner answers, show the six corrected ritual scenes together with their old cards. Carry no approval between decks, changed images or spending decisions. Real phone legibility and human taste remain unverified.
+The six first ritual drafts are private trials. At actual card size, the first Sunrise introduces faces on the pillars, Bloom loses a clear leg, Wake loses a sail and adds a mast, Write invents extra figures, Unseal hides the insects behind the title and Feeding Time substitutes a skull for the fallen creature. Preserve the original candidates and preferred paintings. Retry each fault separately using the game models as references. A worker's best example can still fail the identity test.
+
+Use the private `Mythos-art-production-1.zip` for the first production round when available. Extract outside the checkout. Start with `python3 verify.py` in that folder. Check its report for the precise passes, remaining faults and commands. The private browser check substitutes a single picture in one browser context. Open Home, Decks, the deck and the specific card, then return and enter a duel. For a ritual only, prepare a legal turn in the test session. Preview the named call, check the small spell in the payment row, cancel and compare state before calling. Count the spent card once. Check the ace in play and in the save. These are visual and controller checks in simulated viewports. They give no evidence of an unstaged opening hand, physical phone, owner preference or public change.
+
+## Assign one pass
+
+1. **Inventory reviewer.** Compare `assets/monsters/index.json`, `game/decks.js`, `game/rules.js`, `viewer/look.js`, [the stories](../../STORIES.md) and [the roster](MONSTERS.md). Group six monsters, their deck spells and one landscape. One person owns the 13 shared spells. Check Order Up! for retired ingredients and the places against the renewed grounds. Pixel has `pixel` spell and scene names, but uses `arcade` for the ground and emblem.
+2. **Artist.** Use the playable model in three views. Keep the body, markings, silhouettes, covered faces and story. Render a clearly different moment for each card. Compare with other cameras in that deck. Use one free job at a time, away from other heavy work. Keep prompt, seed, pass, annotated reference, dimensions, output and hash. Preserve the last preferred file.
+3. **Independent reviewer.** Compare source and candidate in the real 52, 110 and enlarged frames. A 700 × 800 spell loses roughly 11.5% on each side before the corner marks. Aim near 2:3 and check the top left and name band. Inspect the small frame first, then identity against the three views. Retry failures individually. Distinguish missing story cues from a genuine change to the creature.
+4. **Game tester.** In an isolated local copy enter through Home and use the actual deck, card, hand, choice row, action and table. Confirm cancel spends nothing and the named call spends the right objects once. Repeat upright and sideways. Check calls in the log, interrupted saves and large views. Inspect wide scenes as the title, mirrored rival and tile. Preserve the resulting proof privately. Keep real-device gaps visible.
+5. **Integrator after an exact pick.** Check rights and the selected version. Write only the approved WebP. Verify it exists before removing that one deck from `UNPAINTED`. Leave every other fallback in place. Inspect `viewer/print.js`, `game/cards.js` and `tools/site.mjs`. Run `npm test`, `node tools/pages.mjs` and `node tools/pages.mjs w=390 h=844`. Repeat the normal path. Commit the approved file, routing change, tests and notes together. Then run `node tools/site.mjs` and inspect `build/site`. That script reads `HEAD` and replaces its output directory. Use the [full release checks](README.md) at the clean commit.
+
+**Next artwork review.** After the current topic and style check, show only eligible ritual candidates against their current spells. Label each revision and leave “neither” available. Keep corrected favourites and new directions for the other four comparisons separate. Wait for the relevant answer before integration. No fees, bulk replacement or publication of private work.

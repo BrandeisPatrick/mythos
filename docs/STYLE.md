@@ -4,6 +4,8 @@ The one page about taste. It holds what the owner of the game has said and chose
 **Read it before you make anything that is seen, moves or is played. Whenever the owner says something about taste, it goes in here in the same commit as the change it led to** (a rule in its section, a line in the diary at the end).
 Numbers and methods stand elsewhere: painting `blender/decks/_LOOK.md`, measured taste in monsters `blender/decks/_JUDGE.md`, card pictures `blender/ART.md`, spells with a body `blender/decks/_SPELLS.md`, stories `docs/STORIES.md`, play `docs/PLAY.md`, speed `docs/PERFORMANCE.md`. Where they differ from this page, this page wins.
 
+Use the [style folder](plans/handoff/style/README.md) for examples, checks and blank work briefs. This page is the authority. A proposal, a test result and a recorded preference mean different things. Confirm this summary privately with the owner before passing the project on.
+
 ## In one breath
 A 3D duel of cards like the early ones, in a clean anime look: few smooth round shapes, rich painted texture, one main colour per deck, one light. The picture tells it, not a text. Serious, cool, calm to look at, simple to understand.
 
@@ -56,15 +58,17 @@ A 3D duel of cards like the early ones, in a clean anime look: few smooth round 
 - **The turn changes without a banner.** Half a second, three quiet things together: the light goes over to the other half of the table, the button changes its form, the white ring goes to the other face. Nothing flies in.
 - **A question comes to the thing it is about.** A set card that could answer turns up where it lies, the table round it sinks a little, *Pass* and *Use* stand right beside it, both of glass, at the foot of each what it brings; one sentence of at most five words. It never covers a life, a card that could answer, whoever strikes or is struck, or a number.
 - **The end is said by the plates first:** the beaten one red, broken and grey, the white ring round the winner; then the page of the end, which takes no hurried tap.
-- **Life points, buttons and rules must be clear at one glance, as a player who knows the great duel games expects them:** what the number is and whose, whose turn it is, what a button will do, and why something cannot be done. Tested on people who have never seen the game, not judged by those who built it.
+- **Life points, buttons and rules must be clear at one glance, as a player who knows the great duel games expects them:** what the number is and whose, whose turn it is, what a button will do, and why something cannot be done. Check this with a player who has never seen the game. A first-time human test is still needed.
 - Numbers in full hundreds (1500, 2300).
 - Two kinds of cards, monster and spell. A card is a real, physical card, and its picture is what counts; little text, few elements.
-- **Every picture in the game may get better, and we find out where ourselves:** a picture shows one moment of a story in a real place, never a figure on a stage with a coloured disc behind it. No two cards of a deck share pose, side and background. No monster on a picture that is no longer in the game. **The whole monster is in it, clean and complete, doing something in its own world** (picked: the dragon that rises over the lava with both wings open, the knight with the shield before snowy peaks). Refused, four times out of six in every version: heads that fill the frame, limbs cut or bent by the camera, a 3D figure set in front of a background, a flat comic drawing. A free picture model may paint the places.
+- **Review every picture for possible improvements.** Find the weak ones ourselves. Each picture tells one moment in a real place. Show the whole monster in action, clean and complete. Keep the identity, markings and proportions of the current creature. No two cards in a deck share pose, side and background. Avoid head crops, bent limbs, coloured discs, flat cartoons and figures pasted onto scenery. Exclude retired characters.
+- **[Art review `fac57b9c14`](plans/handoff/ART.md).** The picture model may redraw monsters and places. Keep the paintings of Megalorn, Dravenna, Cuculore, Nodurath, Cheeseburger and Maestrigon as the preferred versions. Neither image won for Cindermaw, Star of Ruin, Lancerin or the wide Shark deck scene. Keep those files in play until the owner sees different options. Megalorn is the Shark monster card. The wide scene is a separate choice. These preferences concern pictures only. Preserve the original 3D bodies, rigs and sizes.
+- Earlier favourites still guide composition. The fire dragon over lava reads like a film still. The armoured rider above snowy peaks belongs in a painted world. The [earlier studies](plans/art/tries/) are references. Use the later verdict for each exact image.
 - Each menu outside the duel stands on one painted wide picture, never on live models: a thin layer of glass, one key in the deck's colour, the next rival's face on it. Going on moves the picture. Nobody starts before everything is loaded. **It must look like a game, not like a website** (a big word at the left with a button under it and tiles in a grid read as a website), **and show one thing at a time:** the page of a deck and the match-up as first built were too complicated. New screens are shown as drafts to choose from before they are built.
 - **There is a tutorial, and it is played, not read:** the first duel teaches, and every deck can be tried out for one turn.
 
 ## Play
-- **Mythos Island.** Travel through a real 3D archipelago. The rocks and landforms of each of the three islands show which deck families thrive there. Tap a land and glide over the terrain or sea. Keep one choice in focus and the view clear on a sideways phone. Start with eight duelists on seven lands against the computer. A friend can join later.
+- **Mythos Island · future TODO.** Aim for the discovery of an original first-season island duel adventure. Invent the cast, setting and story. Three real, navigable 3D islands have distinct geology that shows which deck families gain a regional advantage. Tap a land and glide across terrain or sea. Make the view clear on a sideways phone. Eight duelists on seven lands with computer rivals first, then a friend. All three concepts are unapproved references. Leave the project deferred.
 - Rules like the very first duels. The logic is very simple and intuitive: the story of a deck is its rule, in one sentence.
 - **Every deck revolves around bringing out its ace, by one of four ideas** we know from the great duel games: two become one through a card (fusion), a rite with a card and offerings (ritual), equals that lie under the great one as its fuel (like xyz), a leader and others that add up exactly (like synchro). One sign and colour for each idea, so that one sees at once what kind of deck it is; but every deck has its own design, word and card for it, from its story: the kitchen says *Cook*, not fusion.
 - **There is a tutorial, and it is played, not read:** a short real duel that cannot be lost, one new thing at a time, shown by light and shape; it can be left at any moment. Every deck lets you try out how its ace is called.
@@ -74,22 +78,30 @@ A 3D duel of cards like the early ones, in a clean anime look: few smooth round 
 ## How we work
 - Research first, then several drafts side by side, then independent reviewers and the owner’s pick. Split work by deck or file. Keep a short visual review for the owner and a detailed, repeatable handoff for the people and agents continuing the work.
 - Show, do not tell: real screenshots and moving pictures, before and after, few words.
+- Use the direct screen comparison for a menu decision. Group Home, deck selection and match-up by direction. Let the owner enlarge each one, compare it with today and choose a direction or none. A project overview is for finding evidence.
 - Show one topic at a time on its own private page. Use large pictures and one question per step, with a short reply to copy into chat. Wait for the owner before the next topic. Keep shape, size, picture, redraw permission and Island appearance separate. A skipped question stays open.
-- Every tested better version goes to the play link at once.
+- **Before handing over the project**, let the owner check or correct the complete visual summary, one topic per step. Keep open choices separate. Confirming the summary does not approve a new picture, size, screen, balance change, expense or release.
+- Release a permitted improvement to the play link only after its own review and all tests pass. Keep private drafts and unreleased platform builds private.
 - Everything original: names, texts, pictures, models.
 - What we learn goes into `docs/LESSONS.md` in the same commit.
 
 ## Diary
+Historical entries describe their own versions. Use the sections above for current decisions.
+
 | Date | The word | What it changed |
 |---|---|---|
-| 26 Dec 2026 | Keep today for all 16 in 3D row review 3. One topic at a time | Retain every original, including Krullor, Skyhook and Meteorn. Archive the 32 studies privately. Send the card comparison on its own. |
+| 27 Dec 2026 | Show the three game screen directions on a dedicated page | Group Home, deck selection and match-up by design. Compare today’s screens. Allow none. |
+| 27 Dec 2026 | Save Island for later as an original first-season duel adventure | Supersedes the earlier timing and request for an immediate look. Keep regional deck advantages. No modeling, appearance vote or trial rule adoption now. |
+| 27 Dec 2026 | Check the whole style summary with pictures before anyone takes over | Confirm or correct the summary separately after the individual review. |
+| 27 Dec 2026 | The model may redraw both creatures and places. Six paintings preferred, four comparisons had no winner | Record the ten exact choices under Interface and in [Art](plans/handoff/ART.md). Earlier trials concern other images. The 3D decisions stand. |
+| 26 Dec 2026 | Keep today for all 16 in 3D row review 3. One topic at a time | Retain every original, including Krullor, Skyhook and Meteorn. Archive the 32 studies privately. The separate card comparison is now closed. |
 | 26 Dec 2026 | Review all 23 decks, show actual 3D studies and work in parallel. Give the next people and agents detailed tasks tonight | Separate visual choices from the tests and the next build. Keep the page short and the work notes complete. |
 | 26 Dec 2026 | Three islands in navigable 3D. Distinct geology helps different deck families | Show the whole archipelago and its benefits in each of three drafts. Keep all seven lands |
 | 26 Dec 2026 | A babies small and round, B important monsters small and detailed, C aces big and detailed. Hero can be different | Review each deck together and redesign only where needed |
 | 26 Dec 2026 | Build Island after life points and buttons. Tap and glide, computer first, then a friend | Start with eight duelists on seven lands. Show three looks before the 3D scene |
 | 26 Dec 2026 | Of six cards painted in five ways: two picked, four times none; our mixed way was never picked | Interface: the whole monster, clean, in its own world; the picture review starts again |
 | 26 Dec 2026 | Home and deck list: not like a game. Deck page and match-up: too complicated | Interface: look like a game, one thing at a time, drafts before building |
-| 26 Dec 2026 | How the ace comes is confusing | Open: the next round of the duel controls has to solve it |
+| 26 Dec 2026 | How the ace comes is confusing | The revised preview and named action are live. Still check them with a newcomer |
 | 26 Dec 2026 | First the art, then life points and buttons, fights, tutorial, more monsters; a picture model may paint the places; a beginner is there to test | The order of our work |
 | 26 Dec 2026 | Ask me on a page, not in the chat | How we work: a page to tap |
 | 26 Dec 2026 | We also need a tutorial | Interface: played, not read; its places are ready on home, deck page, defeat and in the settings |

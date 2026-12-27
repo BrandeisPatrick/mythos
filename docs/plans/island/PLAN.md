@@ -1,17 +1,19 @@
 # Mythos Island
 
-**Progress on 27 December 2026 UTC.** The controls are live. See the [measured work plan](../handoff/ISLAND.md) for the rules kit, exact settings, results and next checks. All 23 decks reached the overall range in two private seven-land trials. Yokai still beat Bird in 401 of 560 fresh games. Resolve the uneven pairings before stakes. Three paintings are ready for the owner's choice. That choice covers the look only. No scene has been built. The original trial below remains a proposal.
+**Future TODO · deferred by the owner on 27 December 2026 UTC.** Keep the mode in the plan. Pause both the choice of look and the build until the owner returns to Island. Keep the three paintings and rules tests as private references. No look was selected or rejected. Do not request a vote, make a model or start a 3D scene now.
 
-Approved on 26 December 2026. Start after the new life points and buttons. The owner has since specified a navigable 3D archipelago of **three playable islands**, each with different geology and benefits for particular deck families. Version one has eight duelists and all seven lands. The owner chooses among three visual drafts before the 3D scene is built.
+**Direction approved on 26 December 2026.** The new life display and buttons had to come first. They are live. The later deferral governs when work resumes. Start with eight duelists on seven lands across **three playable islands** in a navigable 3D world. Each island has distinct geology. Each region strengthens the deck archetypes that suit it. A player should see why by looking at the terrain on a phone held sideways.
 
-The owner's plan of 26 December 2026, updated with the later travel and terrain decisions. The table lists the seven lands in order around the ring. The last one touches the first.
+**Adventure.** Aim for the feel of an early first-season island duel adventure. Explore unfamiliar shores, find rivals and use the ground to decide where to fight. Create original names, locations, characters, cards, artwork and story for Mythos. Avoid recognisable scenes, designs and proper names from other works.
 
-You land on one of three islands, stake sparks in card duels, and the land under the table makes your deck stronger or weaker. The last one standing at the Crown wins.
+**Evidence so far.** See the [measured work plan](../handoff/ISLAND.md) for the rules kit, exact settings, results and future checks. All 23 decks reached the overall range in two private seven-land trials. Yokai still beat Bird in 401 of 560 fresh games. Resolve uneven pairings before stakes. No scene has been built. A future choice among the three paintings covers appearance alone. The layout, bonuses, penalties, life totals, card changes and stakes remain proposals.
+
+In the proposed match you land on one of three islands, stake sparks in card duels and fight for a place at the Crown. The first trial included both advantages and penalties. The later trials also tested advantages alone.
 
 ## The three islands
 Seven lands lie in a ring around the Crown, a neutral arena for the final. Each land holds the home battlegrounds of three or four decks, so all 23 places that exist already are used. A tap moves the camera smoothly through the 3D world. Across water the departing coast recedes and the destination rises into view. A flat board, background or menu cannot serve as the map.
 
-**One proposed layout to show the owner.** Keep the ring in the order below. The land that hosts the duel grants the benefit. Crossing the sea adds no second bonus.
+**One proposed layout for later review.** The table lists the seven lands in ring order. The last one touches the first. The land that hosts the duel grants the benefit. Crossing the sea adds no second bonus.
 
 | Island geology | Playable lands and visible advantages |
 |---|---|
@@ -21,7 +23,7 @@ Seven lands lie in a ring around the Crown, a neutral arena for the final. Each 
 
 All three looks must show the whole archipelago, the seven reachable lands and the decks that benefit. Check that the landforms and the selected deck's advantage read on a landscape phone. The grouping and the numbers below are trials. Show any proposed change to the owner before adopting it.
 
-In the first test, on your own land your monsters gain 300 attack and defence. On the land just before yours in the ring they lose 300. Everywhere else nothing changes. Every deck has exactly one strong and one weak land.
+In the first test, monsters gained 300 attack and defence on their own land. On the land just before theirs in the ring they lost 300. Everywhere else nothing changed. In that test every deck had exactly one strong and one weak land.
 
 | Land | Strong here (+300) | Weak here (-300) |
 |---|---|---|
@@ -44,7 +46,7 @@ Example: Dragon meets Shark on Storm Coast. Shark +300, Dragon -300, a gap of 60
 How it is shown: the favoured half of the floor glows and the numbers on the monsters change. No new badges or arrows.
 
 ## One match in the later sixteen-player version
-Sixteen duelists, each with another deck, 4000 life instead of 8000. It can be won in four duels.
+The original proposal used sixteen duelists with different decks and 4,000 life instead of 8,000. It allowed a win in four duels. The life total missed the balance target in the initial tests and remains unsettled.
 1. **Land:** pick the deck, then the land to start on.
 2. **Roam:** tap a land and the camera glides there. Up to three rivals stand on it, their deck and sparks in view.
 3. **Stake:** everyone starts with two sparks. Stake one or two on a duel, the winner takes them. At zero you are out.
@@ -54,17 +56,17 @@ Sixteen duelists, each with another deck, 4000 life instead of 8000. It can be w
 ## The owner's decisions
 1. **Travel.** Tap a land and glide there.
 2. **Rivals.** The computer first, then a friend.
-3. **When.** After the new life points and buttons.
+3. **When.** The controls came first. Island now stays on the future TODO list until the owner resumes it.
 
 ## Order of building
-First version, small: eight duelists, all seven lands, computer rivals; the first two with five sparks meet in one final. The ground already changes in this version, through the home-ground card.
+**For when the owner resumes Island.** The first version has eight duelists, all seven lands and computer rivals. The proposed rules send the first two with five sparks to one final. The home-ground card can change the ground during a duel.
 1. **Ground rule.** Test every deck pairing on every land. Go on only if each deck wins 45 to 55 percent across the archipelago.
-2. **Look.** Show three drafts of the whole archipelago and the local advantages. Wait for the owner to pick one.
+2. **Look.** Show three drafts of the whole archipelago with the proposed local advantages. Wait for the owner to choose a look before modelling. Review the mapping and bonuses separately.
 3. **Island.** Build the chosen 3D scene. Check the glide both along the coast and across water, on a sideways phone.
-4. **Match:** rivals, sparks, the final, going on where one stopped.
-5. **Test:** real phones and the owner's beginner. Then onto the play link beside today's duels, which stay as they are.
-6. **Second version:** 16 duelists, the wild land, the knock-out rounds.
-7. **Third version:** a friend joins your island.
+4. **Match.** Resolve unequal pairings and confirm the rules before building stakes. Add rivals, sparks, the final and a way to resume.
+5. **Test.** Try real phones and the owner's beginner. Keep today's duels available. Release only permitted work after the full checks pass.
+6. **Second version.** Expand to 16 duelists, the wild land and the knock-out rounds.
+7. **Third version.** A friend joins your island.
 
 ## Reused, and what could go wrong
 Reused: the battlegrounds of the 23 decks and the neutral arena, the home-ground card, the computer opponent, saving after every move, the direct link between two phones, the three graphics levels.
@@ -74,4 +76,4 @@ Reused: the battlegrounds of the 23 decks and the neutral arena, the home-ground
 - **Length:** nobody has measured a duel in minutes; 4000 life is a guess.
 - **Too much on the screen:** the owner found the pages too complicated, so the island shows one land and one choice at a time.
 
-The idea comes from the island tournament in the early story of the great duel game (home terrain, wagered stars). All names, pictures and cards stay our own.
+Keep the adventure centred on choosing ground and challenging rivals. The proposed sparks are earned and staked within the game.
