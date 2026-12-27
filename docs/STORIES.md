@@ -167,7 +167,7 @@ One nameless hero. Every mask is somebody they could not save.
 
 You are the chef of the last kitchen on the road. Gather, cook, serve.
 
-- **Play:** The card *Cook* makes a dish of ingredients from your hand or table: bun and meat, then cheese, then all of it twice. Take it apart, and they are all back.
+- **Play:** Use one *Cook* with ingredients from your hand or table. A House Burger takes a bun and a patty. Cheeseburger adds a slice of cheese. Clubossus takes one bun, two patties and two slices of cheese. A smaller dish on the table can supply ingredients. Taking a dish apart gives them back.
 - **Motion:** Bread lands, each filling drops on top with its own weight, the lid closes, steam. Taken apart, the layers slide off again.
 - **Units:** Golden Bun · Aged Cheddar · Flame Patty > House Burger · Cheeseburger · Clubossus
 

@@ -15,6 +15,9 @@ A 3D duel of cards like the early ones, in a clean anime look: few smooth round 
   - **B · Important monster.** Still small, with rich detail in its markings, materials and texture.
   - **C · Ace.** Big and richly detailed. Its size and outline make it stand out on the table.
   - **Exceptions.** Keep the deck's own idea when the tiers do not fit. Hero is one fighter in different forms.
+
+  [Compare the whole roster](plans/monsters/REVIEW.md) at one scale from both seats. Keep today's version beside any draft until the owner chooses.
+
 - **One main colour per deck**, different from all others.
 - **Six monsters per deck**, no more. What is left over is put away, never deleted.
 - **Cool, not creepy.** The puppets are the exception: they may be both.
@@ -38,14 +41,21 @@ A 3D duel of cards like the early ones, in a clean anime look: few smooth round 
 - **The picture is the table.** Controls cover as little as possible and come when they are needed.
 - **Counters never stand in the interface. They are part of the thing that counts:** the hours on the clock beside the deck, tiers as small cakes, cubes, lamps, pupils and swallowed sharks as circling fins at the feet of the ace, parts as what hangs on it, levels as dots of light at the left edge of the zone, and only in the decks that add them up. How many cards a deck or a graveyard holds stands on that pile, and only when asked. No thing on the table, no counter.
 - Every deck has its own battleground. Smooth, detailed surfaces, much texture and shadow, few different colours. Not empty and pale.
-- The grid is quiet: open places show a soft white circle only while a card is being placed. No badges or arrows on targets.
+- When placing a monster show its place with one soft white ring. While dragging it, show the free places. No arrows or badges on targets. Keep the cost visible before the move.
 - Graveyards are real objects. Spells that stay stand on the table as an object, spells that strike call one up.
 
 ## Interface
 - **It must feel like a game made by professionals:** a proper opening and loading screen, a home, a deck list, a page for every deck and every card, a match-up, a result, and smooth ways between them. We learn from the well-known card games and copy none.
 - **Liquid Glass and square:** clear panes that bend the picture behind them, small round corners, flat signs in one colour.
 - **Less text.** The interface guides, not words. No instructions where a shape or a light can show it.
-- What you touch explains itself right where you touch it, also in the rival's turn.
+- What you touch explains itself right where you touch it, also in the rival's turn. The body counts, not only the floor under it.
+- The normal move is white. Other available moves are clear glass. A move that has to wait is dim and says why. When several results are ready, show the cost under each. Each button stays still while the hand opens.
+- In Clockwork the clock itself shows the next hour while a gear is selected. Closing the preview restores the old hour. Only the named move spends the gear.
+- **What would happen stands behind an arrow, what has happened is one single number.** It appears where the blow lands, glides to the life of whoever lost it, and only then the life counts down; the same on every camera. No shaking, no red flash.
+- **One button at the right edge, always in the same place. Its form says whose turn it is:** a glass square is mine, white when nothing is left to do, a flat tab at the edge while the other one plays. It asks once before a blow is wasted that would cost nothing.
+- **The turn changes without a banner.** Half a second, three quiet things together: the light goes over to the other half of the table, the button changes its form, the white ring goes to the other face. Nothing flies in.
+- **A question comes to the thing it is about.** A set card that could answer turns up where it lies, the table round it sinks a little, *Pass* and *Use* stand right beside it, both of glass, at the foot of each what it brings; one sentence of at most five words. It never covers a life, a card that could answer, whoever strikes or is struck, or a number.
+- **The end is said by the plates first:** the beaten one red, broken and grey, the white ring round the winner; then the page of the end, which takes no hurried tap.
 - **Life points, buttons and rules must be clear at one glance, as a player who knows the great duel games expects them:** what the number is and whose, whose turn it is, what a button will do, and why something cannot be done. Tested on people who have never seen the game, not judged by those who built it.
 - Numbers in full hundreds (1500, 2300).
 - Two kinds of cards, monster and spell. A card is a real, physical card, and its picture is what counts; little text, few elements.
@@ -84,7 +94,7 @@ A 3D duel of cards like the early ones, in a clean anime look: few smooth round 
 | 26 Dec 2026 | All the art in the game can be improved; do it by reviewing ourselves | Interface: every picture is a moment in a real place |
 | 26 Dec 2026 | Mechanisms like fusion, xyz, ritual and synchro, each deck with its own design, but every deck revolves around them to bring its ace | Play: four ideas for the ace |
 | 26 Dec 2026 | Fusion is a card, as in the great duel game; it may have another name, like Cook in the burger deck, so that one grasps at once: a fusion deck | Play: the word comes from the story |
-| 26 Dec 2026 | Review the life points, the buttons, how clear the rules are and what players expect, with the best known duel game as reference | Interface: clear at one glance, tested blind |
+| 26 Dec 2026 | Review the life points, the buttons, how clear the rules are and what players expect, with the best known duel game as reference | Interface: life, button and rules clear at one glance, tested blind; one grammar for the moves, one button; turn, question and end are shown where they happen, without banners |
 | 26 Dec 2026 | Get inspired from common card games | Interface: learn from the well-known ones |
 | 26 Dec 2026 | A proper, better looking interface like a professional game; a proper loading screen; deck screens too | Interface: every screen a real game has |
 | 26 Dec 2026 | Review the attacks in the game with an enemy, without one, with different creatures; many reviewers; keep every lesson in the repo | Movement: right against everybody; `docs/LESSONS.md` |

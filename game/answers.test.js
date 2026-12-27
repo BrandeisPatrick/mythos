@@ -1,6 +1,6 @@
 // Cards set before may answer in the rival's turn: who is asked, what each card does then, and what a set spell is good for.
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { Duel, buildDeck, think, reply, RULES, SPELLS, STYLES } from './rules.js'; import { cleanAction, ACTIONS } from './net.js'; import { sent, whole } from './cast.js';
+import { Duel, buildDeck, think, reply, RULES, SPELLS, STYLES } from './rules.js'; import { cleanAction, ACTIONS } from './net.js'; import { sent, whole } from './cast.js'; import { brief } from './why.js';
 
 const cards = [{ slug: 'low', level: 4, atk: 1500, defense: 1200 }, { slug: 'mid', level: 6, atk: 2000, defense: 1600 }, { slug: 'big', level: 8, atk: 2800, defense: 2400 }];
 let ids = 900; const spell = (kind) => ({ type: 'spell', kind, id: ++ids }), mon = (slug, o = {}) => ({ id: ++ids, slug, pos: 'atk', hidden: false, attacked: false, turned: false, plus: 0, guard: 0, ...o });
@@ -31,6 +31,16 @@ test('what each card answers', () => {
   for (const o of [{ pos: 'def' }, { pos: 'def', hidden: true }]) { d = at('equip', mon('low', o)); assert.notEqual(d.do({ a: 'attack', z: 2, t: 2 })[0].e, 'ask', 'a blade only helps who stands in attack'); }
   d = at('pit'); d.me.field[2] = null; const c = { type: 'monster', slug: 'low', id: ++ids }; d.me.hand = [c]; const s = d.do({ a: 'summon', id: c.id }); assert.deepEqual(kinds(s), ['summon', 'ask']); assert.deepEqual(kinds(d.do({ a: 'answer', z: 0 })), ['snare', 'destroy']); assert.equal(d.me.grave.at(-1).slug, 'low');
   for (const k of ['mend', 'burn', 'gale', 'field']) { d = at(k); assert.notEqual(d.do({ a: 'attack', z: 2, t: 2 })[0].e, 'ask', `${k} is only a bluff`); }
+});
+test('the question says in a few words what the card would do now, and what both answers bring', () => {
+  const at = (k, foe) => { const d = duel(); d.me.field[2] = mon('mid'); if (foe) d.foe.field[2] = foe; d.foe.back[0] = spell(k); d.foe.hand = [spell('pit')]; return d; }, strike = (d, t) => { d.do({ a: 'attack', z: 2, t }); return brief(d, d.foe.back[0].kind); };
+  assert.deepEqual(strike(at('mirror'), null), { does: 'Destroy the attacker.', use: ['skull', 2000], pass: ['heart', '\u22122000'] }, 'the blow goes at the player');
+  assert.deepEqual(strike(at('mirror', mon('low')), 2), { does: 'Destroy the attacker.', use: ['skull', 2000], pass: ['skull', 1500] }, 'his own one would fall');
+  assert.deepEqual(strike(at('hush', mon('low', { pos: 'def', hidden: true })), 2).pass, ['skull', 1200], 'he knows his own face-down one');
+  assert.equal(strike(at('equip', mon('big')), 2).pass, undefined, 'the attacker would run into a greater one: nothing to fear');
+  const d = at('pit'), c = { type: 'monster', slug: 'low', id: ++ids }; d.me.field[2] = null; d.me.hand = [c]; d.do({ a: 'summon', id: c.id }); assert.deepEqual(brief(d, 'pit'), { does: 'Destroy it.', use: ['skull', 1500], pass: undefined });
+  const e = at('deny', mon('big')), x = spell('smite'); e.me.hand = [x]; e.do({ a: 'play', id: x.id, at: 2 }); assert.deepEqual(brief(e, 'deny'), { does: 'That card does nothing.', use: ['hand', '\u22121'], pass: ['skull', 2800] });
+  for (const k of Object.keys(SPELLS)) if (['mirror', 'pit', 'deny', 'hush', 'equip', 'dusk', 'bolt'].includes(k)) assert.ok(brief(d, k).does.split(' ').length <= 5, k);
 });
 test('without anyone to ask, the first trap goes off by itself; the computer decides at once', () => {
   let d = duel(); d.minds = [null, null]; d.me.field[2] = mon('mid'); d.foe.back = [spell('hush'), spell('mirror'), null, null, null]; assert.deepEqual(kinds(d.attack(2)), ['snare', 'destroy']); assert.equal(d.foe.back[0].kind, 'hush');

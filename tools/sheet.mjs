@@ -29,7 +29,11 @@ export async function browser() {
   const req = createRequire(import.meta.url);
   let pw;
   try { pw = req('playwright'); } catch { pw = req(path.join(execSync('npm root -g').toString().trim(), 'playwright')); }
-  return pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  // A Linux host can also run ANGLE on Mesa EGL. Either path draws the full game.
+  const gpu = process.env.MYTHOS_EGL === '1'
+    ? ['--use-gl=angle', '--use-angle=gl-egl', '--ozone-platform=headless']
+    : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
+  return pw.chromium.launch({ args: [...gpu, '--ignore-gpu-blocklist'] });
 }
 
 if (process.argv[1] === import.meta.filename) {

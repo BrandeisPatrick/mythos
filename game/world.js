@@ -112,7 +112,7 @@ function shade(u) {
   m.customProgramCacheKey = () => 'shade'; return m;
 }
 // Whoever stands before the fighters fades away, point by point, and comes back the same way: uFade runs from 0 (there) to 1 (away).
-const THIN = 'if (uFade > 0. && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) < uFade) discard;';
+const THINNED = 0.65, THIN = 'if (uFade > 0. && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) < uFade) discard;';
 // At the edge of a paper-thin triangle the smoothed picture reads its colour from far outside it: one such point, a hundred times too bright, tinted the whole picture.
 const TAME = '#include <color_fragment>\ndiffuseColor = clamp(diffuseColor, vec4(0.), vec4(vec3(1.8), 1.));';
 // A mummy: linen wound round the whole body in two crossing layers, darker where a band ends, and a faint amber glow in the gaps. uWrap: 0 or 1.
@@ -440,24 +440,24 @@ export function createWorld(canvas) {
     tween(all + stay, (x) => { const t = x * (all + stay) / all; o.clear(1 - smooth(t - stay / all, 0.15, 1)); o.shine(2 * Math.sin(Math.PI * Math.min(t * 1.3, 1))); });
   }
 
-  // A free place is a white circle, and it shows itself only while a card looks for one (table.js says when).
-  // The same circles lie under a monster that is chosen or may be aimed at.
+  // Rings on the ground, still ones: a whole white one lies under whoever was touched or may be, a broken one under whoever will be given up, gold for a great one, in the colour of its idea (CALLING) for an ace. Each has an edge of ink, so that it is seen on any floor.
+  // A free place shows its ring only while a card looks for one (table.js says when).
   const marks = (() => {
-    const c = document.createElement('canvas'), g = c.getContext('2d'), l = new Map(); c.width = c.height = 256;
-    const s = g.createRadialGradient(128, 128, 60, 128, 128, 118); s.addColorStop(0, '#ffffff00'); s.addColorStop(1, '#ffffff4d'); g.fillStyle = s; g.beginPath(); g.arc(128, 128, 118, 0, 7); g.fill();
-    g.strokeStyle = '#fff'; g.lineWidth = 5; g.shadowColor = '#fff'; g.shadowBlur = 9; g.beginPath(); g.arc(128, 128, 117, 0, 7); g.stroke();
-    const map = new THREE.CanvasTexture(c), flat = new THREE.PlaneGeometry(2.18, 2.18).rotateX(-Math.PI / 2); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
-    const PAYS = [0.95, 1.12], LOOKS = { place: [0.85, 1], over: [1, 1.12], aim: [0.9, 1], on: [1, 1.05], give: [1, 1.05, '#ffab4d'] }; // how strong, how large, and the colour
+    const l = new Map(), flat = new THREE.PlaneGeometry(2.18, 2.18).rotateX(-Math.PI / 2), ring = (wide, gaps) => {
+      const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 512; g.lineCap = gaps ? 'butt' : 'round';
+      for (const [w, col] of [[wide + 12, 'rgba(21,26,45,.5)'], [wide, '#fff']]) for (let i = 0; i < (gaps || 1); i++) { const at = i * Math.PI * 2 / (gaps || 1), more = col === '#fff' ? 0 : 0.02; g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.arc(256, 256, 236, at - more, at + (gaps ? Math.PI * 2 / gaps * 0.66 : 7) + more); g.stroke(); }
+      const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8; return map; };
+    const whole = ring(19), broken = ring(17, 9), PAYS = [1, 1.05], LOOKS = { place: [0.85, 1], over: [1, 1.1], aim: [1, 1], other: [0.4, 1], on: [1, 1.05], give: [1, 1.05, '#ffd071', broken] }; // how strong, how large, the colour, and another drawing
     return {
       set(key, how, at, r) {
         let o = l.get(key); if (!how && !o) return;
-        if (!o) { o = new THREE.Mesh(flat, new THREE.MeshBasicMaterial({ map, transparent: true, opacity: 0, depthWrite: false })); o.renderOrder = 2; o.r = r * 0.7; o.position.set(at.x, 0.03, at.z); l.set(key, o); scene.add(o); }
-        o.how = how || null; if (how) { const look = LOOKS[how] ?? PAYS; o.to = r * look[1]; o.goal = at; o.material.color.set(how[0] === '#' ? how : look[2] ?? '#fff'); } // a colour: this one pays for the ace
+        if (!o) { o = new THREE.Mesh(flat, new THREE.MeshBasicMaterial({ map: whole, transparent: true, opacity: 0, depthWrite: false })); o.renderOrder = 2; o.r = r * 0.7; o.position.set(at.x, 0.03, at.z); l.set(key, o); scene.add(o); }
+        o.how = how || null; if (how) { const look = LOOKS[how] ?? PAYS; o.to = r * look[1]; o.goal = at; o.material.color.set(how[0] === '#' ? how : look[2] ?? '#fff'); o.material.map = how[0] === '#' ? broken : look[3] ?? whole; } // a colour: this one pays for the ace
       },
       step(dt) {
         const k = calm ? 1 : 1 - Math.exp(-11 * dt);
         for (const [key, o] of l) {
-          const a = o.how ? (LOOKS[o.how] ?? PAYS)[0] * (o.how[0] === '#' ? 0.8 + 0.2 * Math.sin(clock * 3.2) : o.how === 'place' || o.how === 'aim' ? 0.82 + 0.18 * Math.sin(clock * 3.4 + o.goal.x) : 1) : 0; o.material.opacity += (a - o.material.opacity) * k; o.r += ((o.how ? o.to : o.r * 1.02) - o.r) * k; o.scale.setScalar(o.r); if (o.how) { o.position.x += (o.goal.x - o.position.x) * k; o.position.z += (o.goal.z - o.position.z) * k; }
+          const a = o.how ? (LOOKS[o.how] ?? PAYS)[0] : 0; o.material.opacity += (a - o.material.opacity) * k; o.r += ((o.how ? o.to : o.r * 1.02) - o.r) * k; o.scale.setScalar(o.r); if (o.how) { o.position.x += (o.goal.x - o.position.x) * k; o.position.z += (o.goal.z - o.position.z) * k; }
           if (!o.how && o.material.opacity < 0.01) { scene.remove(o); o.material.dispose(); l.delete(key); }
         }
       },
@@ -475,9 +475,24 @@ export function createWorld(canvas) {
     const key = `${color} ${lit}`; if (!color || stain[p] === key) return; stain[p] = key; tint_[p] = color; const u = sides[p].material.uniforms; u.c.value.set({ '#15171c': '#9fb6d2', '#2f2d66': '#7f7ce6' }[color] ?? color).lerp(new THREE.Color('#fff'), lit ? 0.25 : 0.08); base_[p] = lit ? 0.75 : 0.34; glow_(p); }
   // The table takes sides: the light leaves the half of whoever loses, and every thousand lost runs a star of fine cracks through the glaze, from where the
   // blow fell. Healing closes the youngest. They are drawn before the shadows (dark, 0.012, order 1), which would hide them otherwise.
-  const base_ = [0.34, 0.34], share = [1, 1];
-  function glow_(p) { const u = sides[p].material.uniforms, a = u.a.value, b = base_[p] * (0.4 + 0.6 * Math.min(1, share[p]) + 0.4 * (1 - Math.min(1, share[1 - p]))); tween(calm ? 0.01 : 0.8, (x) => { u.a.value = lerp(a, b, x); }); }
+  const base_ = [0.34, 0.34], share = [1, 1], glows = [{ n: 0 }, { n: 0 }]; let plays = null; // plays: whose turn it is; null: nobody has begun yet; both halves are equally bright where nobody asks
+  function glow_(p, wait = 0, time = 0.8) {
+    const u = sides[p].material.uniforms, l = glows[p], a = u.a.value, b = base_[p] * (0.4 + 0.6 * Math.min(1, share[p]) + 0.4 * (1 - Math.min(1, share[1 - p]))) * (plays === null || plays === p ? 1 : 1 / 3); if (Math.abs((l.to ?? -1) - b) < 1e-4) return; l.to = b; const n = ++l.n, all = wait + time;
+    tween(calm ? 0.01 : all, (x) => { if (n === l.n) u.a.value = lerp(a, b, mild(clamp((x * all - wait) / time, 0, 1))); }); } // the last one asked for wins
+  // The turn changes: the half of whoever has played sinks to a third, then the other one rises to what it always was. -1: a duel is about to begin, both are low.
+  function turn(p) { plays = p; if (p !== 0) glow_(0, 0, 0.4); if (p !== 1) glow_(1, 0, 0.4); if (p === 0 || p === 1) glow_(p, 0.25, 0.55); }
   function toll(p, life, full) { share[p] = Math.max(0, life) / full; glow_(p); glow_(1 - p); }
+
+  // While you are asked something the table itself sinks a little; whoever stands on it, the cards and the rings stay as bright as they are.
+  const dusk = new THREE.Mesh(new THREE.PlaneGeometry(44, 34).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { a: { value: 0 } }, vertexShader: 'varying vec2 at; void main(){ at = uv * 2. - 1.; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+    fragmentShader: 'uniform float a; varying vec2 at; void main(){ gl_FragColor = vec4(.01, .015, .05, a * smoothstep(1., .55, length(at))); }' })); dusk.position.y = 0.008; dusk.renderOrder = 0.5; dusk.visible = false; scene.add(dusk); let asks_ = false;
+  function sink(on) { if (asks_ === on) return; asks_ = on; const u = dusk.material.uniforms.a, a = u.value, b = on ? 0.42 : 0; dusk.visible = true; tween(calm ? 0.01 : 0.35, (x) => { if (asks_ !== on) return; u.value = lerp(a, b, mild(x)); dusk.visible = u.value > 0.005; }); }
+  // A card of yours that could answer: a white edge all round it, thin for the others, strong for the one that is meant.
+  const brim = (() => { const [w, h] = CARD.map((x) => x / 2), box = (k) => [[-w - k, -h - k], [w + k, -h - k], [w + k, h + k], [-w - k, h + k]].map(([x, y]) => new THREE.Vector2(x, y)), s = new THREE.Shape(box(0.1)); s.holes.push(new THREE.Path(box(0).reverse())); return new THREE.ShapeGeometry(s).rotateX(-Math.PI / 2); })();
+  function edge(o, a) {
+    if ((o.edged ?? 0) === a) return; o.edged = a; if (!o.brim) { const m = o.brim = new THREE.Mesh(brim, new THREE.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide })), was = o.dispose; m.renderOrder = 2; o.add(m); o.dispose = () => { was(); m.material.dispose(); }; }
+    const m = o.brim.material, from = m.opacity; tween(calm ? 0.01 : 0.2, (x) => { if (o.edged === a) m.opacity = lerp(from, a, x); });
+  }
 
   // The deck lies beside the zones, as high as it has cards, and below it stands the graveyard.
   // On the other side of the zones: the spell of the ground, and below it the fused monster that waits, open to both.
@@ -531,7 +546,7 @@ export function createWorld(canvas) {
     const fly = mode === 'board' && clock > 0.5 && !d.still; d.colors?.forEach((c, p) => stain(p, c, !!d.side[p].ground));
     for (const p of [0, 1]) if (d.side[p].deck) {
       pile(p, 'deck', d.side[p].deck.length);
-      const x = d.side[p].extra ?? [], land = d.side[p].ground; pile(p, 'extra', x.length, d.side[p].asleep ? null : open(d, p, x[0]), clock > 0.5 && !d.still); pile(p, 'ground', land ? 1 : 0, open(d, p, land), fly); if (piles[p].extra) { const { ready } = d.side[p], e = piles[p].extra; e.ready = !!ready; if (typeof ready === 'string') e.o.halo.color.set(ready).multiplyScalar(1.8); }
+      const x = d.side[p].extra ?? [], land = d.side[p].ground; pile(p, 'extra', x.length, open(d, p, d.side[p].waiting ?? x[0]), clock > 0.5 && !d.still); pile(p, 'ground', land ? 1 : 0, open(d, p, land), fly); if (piles[p].extra) { const { ready } = d.side[p], e = piles[p].extra; e.ready = !!ready; if (typeof ready === 'string') e.o.halo.color.set(ready).multiplyScalar(1.8); }
     }
     for (const p of [0, 1]) for (let z = 0; z < 5; z++) {
       const m = d.side[p].field[z]; let s = field[p][z];
@@ -554,6 +569,8 @@ export function createWorld(canvas) {
       tokens.set(p, z, s, m?.gain);
       const b = d.side[p].back[z];
       if (b?.up && behind[p][z] && !behind[p][z].open) { const o = behind[p][z]; if (p) { const x = lay(open(d, p, b), spot(p, z, true), p, { hidden: true }); x.no = o.no; scene.remove(o); o.dispose(); behind[p][z] = x; } behind[p][z].open = true; behind[p][z].sealed = b.kind === 'sign'; turnCard(behind[p][z], p, { hidden: false }); } // a set card that stays is turned up where it lies
+      else if (b && !b.up && !p && behind[p][z]?.open) { behind[p][z].open = false; turnCard(behind[p][z], p, { hidden: true }); } // yours has not answered: it lies as before
+      if (b && behind[p][z]) edge(behind[p][z], b.edge ?? 0);
       if (!!b !== !!behind[p][z]) { if (b) { behind[p][z] = lay(p && !b.up ? null : open(d, p, b), spot(p, z, true), p, { hidden: !b.up, from: fly ? sky(p) : null }); behind[p][z].sealed = b.up && b.kind === 'sign'; behind[p][z].no = b.id; behind[p][z].open = !!b.up; } else { const o = behind[p][z]; if (fly && (falls(d, o.no) || o.no === undefined)) gone(o.no, p, o.at.clone().setY(0.3)); if (fly && falls(d, o.no)) { scene.remove(o); o.dispose(); } else burn(o); behind[p][z] = null; } }
     }
     { const keep_ = new Set(); for (const p of [0, 1]) for (const a of d.side[p].aims ?? []) { const k = target(p, a); if (k) keep_.add(k); } for (const [k, o] of sights) o.over = !keep_.has(k); }
@@ -896,7 +913,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
   let playing = null;
   function keep(slugs, decks) { if (decks) { playing = decks; setTimeout(() => { cards.keep(playing); graves.keep(playing); }, 1500); } kept = new Set(slugs); // the last cards of the duel before are still burning
     const stay = new Set([...slugs, ...field.flat().map((s) => s?.info?.slug), ...[...going].map((m) => m.card.slug)]); for (const k of [...files.keys()]) if (!stay.has(k)) { made.get(k)?.then(undress, () => {}); made.delete(k); forget(k); } }
-  function reset() { table++; for (const x of up.values()) undress(x.m); up.clear(); props.clear(); tokens.clear(); rites.clear(); home(true); }
+  function reset() { table++; sink(false); for (const x of up.values()) undress(x.m); up.clear(); props.clear(); tokens.clear(); rites.clear(); home(true); }
   function home(now) { const back_ = dismiss(); mode = 'board'; waiting = false; lit = null; star = null; if (back_ && !now) { cut({ pos: seat.pos.clone().lerp(seat.look, 0.1), look: seat.look }); back(); } go(seat, 1.8); if (now) { cam.pos.copy(want.pos); cam.look.copy(want.look); cam.fov = want.fov; jump(); camera.position.copy(cam.pos); camera.lookAt(cam.look); camera.updateMatrixWorld(); /* the places on the table lie right before the first picture */ back(); } else after(0.3, () => mode === 'board' && back()); }
   const back = () => { for (const s of field.flat()) if (s) s.away = false; }; // whoever stood in the way turns up again when the camera is out of his reach
   const box = (m, at = m.root.position) => { const r = m.wide / 2 * 0.8; return [V(at.x - r, 0, at.z), V(at.x + r, 0, at.z), V(at.x, 0, at.z - r), V(at.x, 0, at.z + r), V(at.x, m.tall, at.z)]; };
@@ -1310,7 +1327,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
       }
     }
     for (const s of field.flat()) if (s?.m) { const q = s.m.u.uDim, to = stage_ && !pair_.includes(s) ? 1 : 0; q.value += (to - q.value) * (calm ? 1 : 1 - Math.exp(-6 * dt)); }
-    for (const s of field.flat()) if (s?.m) { const f = s.m.u.uFade; f.value = clamp(f.value + (s.away ? 1 : -1) * (calm ? 9 : dt / 0.38), 0, 1); s.m.root.visible = !!s.ready && f.value < 1; }
+    for (const s of field.flat()) if (s?.m) { const f = s.m.u.uFade, to = s.away ? 1 : mode === 'board' && s.thin ? THINNED : 0, most = calm ? 9 : dt / 0.38; f.value += clamp(to - f.value, -most, most); s.m.root.visible = !!s.ready && f.value < 1; }
     bits.visible = chips.some((c) => c.life > -0.2); if (bits.visible) { const dt_ = air < 0 ? dt : air; chips.forEach((c, i) => { c.life -= dt_; c.v.y -= 12 * dt_; c.p.addScaledVector(c.v, dt_); if (c.p.y < 0.05 && c.life > 0) { c.p.y = 0.05; c.v.y *= -0.35; } M.compose(c.p, Q.setFromEuler(E.set(clock * 7 + i, clock * 5, i)), S.setScalar(c.life > 0 ? c.s * Math.min(1, c.life * 3) : 0)); bits.setMatrixAt(i, M); });
     bits.instanceMatrix.needsUpdate = true; }
     glass.visible = splinters.some((c) => c.life > -0.2); if (glass.visible) { const dt_ = air < 0 ? dt : air; splinters.forEach((c, i) => { c.life -= dt_; c.v.y -= 9 * dt_; c.p.addScaledVector(c.v, dt_); c.r.addScaledVector(c.w, dt_); M.compose(c.p, Q.setFromEuler(E.set(c.r.x, c.r.y, c.r.z)), S.setScalar(c.life > 0 ? c.s * Math.min(1, c.life * 3) : 0)); glass.setMatrixAt(i, M); }); glass.instanceMatrix.needsUpdate = true; }
@@ -1372,21 +1389,25 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
   const project = (v) => { P.copy(v).project(camera); return [(P.x + 1) / 2 * W, (1 - P.y) / 2 * H]; };
   resize();
   return {
-    sync, keep, toll, setGround, fight: duel_, present, triumph, cast, dive, soar, shoot, fuse, feed, part, power, resize, home, reset, show, step,
+    sync, keep, toll, turn, sink, setGround, fight: duel_, present, triumph, cast, dive, soar, shoot, fuse, feed, part, power, resize, home, reset, show, step,
     preload, known: (cards) => tidy(cards, BASE), // the list of monsters is there: old versions kept from earlier visits go
     // Where a zone is on the screen: [left, top, width, height].
     rect(p, z, behindRow = false) {
       const f = typeof z === 'number' && !behindRow ? field[p][z] : null, stands = f?.m && !f.lies, [yard, { size: k }] = z === 'grave' ? plot(p) : [null, {}], [heap, small_] = PILES.includes(z) ? rests(p, z) : [null, 1], s = yard ?? heap ?? (behindRow ? spot(p, z, true) : spot(p, z)), w = yard ? 1.25 * k : stands ? clamp(f.m.wide * 0.42, 1.15, 2.1) : (CARD[0] / 2 + 0.25) * small_, h = yard ? 1.4 * k : stands ? 1.25 : (CARD[1] / 2 + 0.1) * small_, q = [[-w, -h], [w, -h], [-w, h], [w, h]].map(([x, y]) => project(V(s.x + x, 0, s.z + y))), x = q.map((a) => a[0]), y = q.map((a) => a[1]); if (yard) y.push(project(V(s.x, 1.1 * k, s.z - 0.9 * k))[1]); if (z === 'extra' && props.state[p]?.free) { const [t, g] = post(p); for (const h of [0, 1.3 * g]) { const q = project(V(t.x, h, t.z)); x.push(q[0] - 30 * g, q[0] + 30 * g); y.push(q[1]); } } if (stands) { const top = project(V(s.x, f.m.tall, s.z))[1]; y.push(lerp(Math.min(...y), top, p ? 0.8 : 0.55)); } return [Math.min(...x), Math.min(...y), Math.max(...x) - Math.min(...x), Math.max(...y) - Math.min(...y)]; }, // a standing monster can be touched on its body too
-    // The white circle under a zone: 'place', 'over', 'can', 'aim', 'on', 'give' or nothing.
+    // The ring under a zone: 'place', 'over', 'aim', 'other' (could be hit too, but another one is meant), 'on', 'give' or nothing.
     mark(p, z, how) { const s = field[p][z], at = spot(p, z); marks.set(`${p} ${z}`, mode === 'board' ? how : '', at, s ? (s.lies || !s.m ? 1.75 : clamp(s.m.wide * 0.5, 1.2, 2.3)) : 1.02); },
-    faint: (p, z) => { const s = field[p][z]; return !!s?.dived || !!s?.m && s.ready && s.m.u.uFade.value > 0.3; }, get veil() { return ground ? veil : 0; }, // he made room for a fight and is not back yet; how dark the table is
+    faint: (p, z) => { const s = field[p][z]; return !!s?.dived || !!s?.m && s.ready && s.m.u.uFade.value > (s.thin ? THINNED + 0.05 : 0.3); }, thin(l) { field[0].forEach((s, z) => { if (s) s.thin = l.includes(z); }); }, // thin: yours who stand before somebody you aim at let him be seen
+    get veil() { return ground ? veil : 0; }, // he made room for a fight and is not back yet; how dark the table is
     get relics() { return props.state; }, get tokens() { return tokens.state; }, get rites() { return rites.state; }, body: (spell) => props.has(spell), // does this spell have an object of its own?
     relic: (p) => props.work(p), // the deck's power does something: what stands on its card makes its gesture
     count: (p, n, of, soon) => props.count(p, n, of, soon), // what the deck has gathered, shown by that thing itself
     yard: (p, on) => graves.hint(p, on), // a graveyard that may be opened or is meant lights up
     open(yes) { if (opening === yes) return; opening = yes; nearer(); },
     floor: (x, z) => project(V(x, 0, z)), // a place on the table, on the screen
-    head(p, z) { const s = field[p][z]; return s?.m ? project(V(s.at.x, s.m.tall, s.at.z)) : null; },
+    head(p, z) { // the top of whoever stands there. Some float: how high they really are is measured once in every rest
+      const s = field[p][z], m = s?.m; if (!m || s.lies) return null; const now = m.now; if (now && now !== m.known && (now === m.clips.idle || now === m.clips.stance) && now.time > 0 && now.getEffectiveWeight() > 0.98) { let y = m.tall; m.root.traverse((o) => { const h = o.isBone && o.matrixWorld.elements[13] + 0.08 * m.tall; if (h > y && h < m.tall * 2.2) y = h; }); m.known = now; m.high = y; }
+      return project(V(s.at.x, m.high ?? m.tall, s.at.z));
+    },
     get mode() { return mode; }, get waiting() { return waiting; }, get camera() { return camera; }, get field() { return field; }, get aim() { return want; }, set onframe(f) { tick = f; }, set under(f) { under = f; }, stands: (slug) => !!files.get(slug)?.done,
     run() { if (on) return; on = true; panes.on(true); awake(); if (!memo.dry) alive(true); requestAnimationFrame((t) => { last = t; loop(t); }); }, stop() { on = false; work(true); /* no picture follows that would do what still waits */ panes.on(false); renderer.shadowMap.autoUpdate = true; alive(false); },
     draw() { panes.look(W, H, 1); if (!lost) beyond.paint(); },

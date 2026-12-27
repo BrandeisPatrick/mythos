@@ -318,7 +318,7 @@ test('every deck has its cards in plain words, its colours and its place, and th
   for (const n of Object.keys(STYLES)) { for (const k of ['way', 'sign']) { const x = spellOf(k, n); assert.match(x.text, /^[A-Z].*\.$/, `${n} ${k}`); assert.doesNotMatch(x.text, /undefined|NaN|ATK|DEF/); assert.ok(x.name); } const [f, ink, place] = DECK[n]; assert.match(f, /^#[0-9a-f]{6}$/); assert.match(ink, /^#/); assert.ok(place); }
   assert.deepEqual(Object.keys(DECK).sort(), Object.keys(STYLES).sort()); assert.equal(artOf('sign', 'Pixel'), 'assets/spells/sign_pixel.webp'); assert.equal(emblemOf('Pixel'), emblemOf('Arcade'));
   const say = (way, set, z) => { const { d, play } = sign(way, set); d.cards = Object.fromEntries(cards.map((c) => [c.slug, { ...c, name: c.slug }])); const log = createLog({ d, names: [way, 'Fish'], me: 0, spellName: (k, p) => spellOf(k, [way, 'Fish'][p]).name, foe: () => 'Rival' }); log.note(play(z)); return log.text().split('\n').at(-1).trim(); }, two = (x) => { x.me.field[0] = mon('small'); x.foe.field[1] = mon('boss'); };
-  assert.equal(say('Trooper', two, 0), 'You: play Fire from Orbit. small given up. boss destroyed'); assert.equal(say('Bird', two), 'You: play Feather Storm. boss turns to defence. Rival cannot attack'); assert.equal(say('Norse', two), 'You: play The Long Winter. boss destroyed. small destroyed'); assert.equal(say('Puppet', (x) => { two(x); x.foe.field[2] = mon('mid'); }), 'You: play The Show Goes On. boss strikes mid. mid destroyed. Rival −500 life');
+  assert.equal(say('Trooper', two, 0), 'You: play Fire from Orbit. cost: small. boss destroyed'); assert.equal(say('Bird', two), 'You: play Feather Storm. boss turns to defence. Rival cannot attack'); assert.equal(say('Norse', two), 'You: play The Long Winter. boss destroyed. small destroyed'); assert.equal(say('Puppet', (x) => { two(x); x.foe.field[2] = mon('mid'); }), 'You: play The Show Goes On. boss strikes mid. mid destroyed. Rival −500 life');
   const d = night(), log = createLog({ d, names: ['Dragon', 'Fish'], me: 0, spellName: (k) => k, foe: () => 'Rival' }); d.cards = { small: { ...cards[0], name: 'Miss Small' }, bonelet: { ...dust[0], name: 'Bonelet, the First' } }; log.note([{ e: 'turn', p: 0 }, { e: 'summon', p: 0, z: 2, hidden: false, slug: 'small' }, { e: 'style', p: 0 }, { e: 'summon', p: 0, z: 1, hidden: false, slug: 'bonelet', token: true }]); assert.deepEqual(log.text().split('\n').slice(-2).map((l) => l.trim()), ['You: summon Miss Small', 'You: way works. Bonelet, the First rises']);
 });
 
@@ -354,6 +354,26 @@ test('moves that are wrong, or come out of turn, are refused and change nothing'
   for (const m of [undefined, {}, { a: 'destroy' }, { a: 'finish', p: 1 }, { a: 'summon', id: c.id }, { a: 'summon', id: c.id, tributes: 'x' }, { a: 'summon', id: c.id, tributes: [3] }, { a: 'summon', id: 1 }, { a: 'attack', z: 'length' }, { a: 'attack', z: 0 }, { a: 'attack', z: 0, t: 4 }, { a: 'attack', z: 2, t: 1 }, { a: 'turn', z: -1 }, { a: 'play', id: c.id }]) { assert.throws(() => d.do(m), Error, JSON.stringify(m)); assert.equal(d.check(), was, JSON.stringify(m)); }
   d.do({ a: 'summon', p: 0, id: c.id, tributes: [0] }); assert.notEqual(d.check(), was);
   d.winner = 1; assert.throws(() => d.do({ a: 'finish' }));
+});
+
+test('a forecast says who falls and what it costs, and changes nothing', () => {
+  const d = duel(), is = (z, t, x) => { const was = d.check(); assert.deepEqual(d.forecast(z, t), x); assert.equal(d.check(), was); }; d.me.field[0] = mon('small'); d.me.field[2] = mon('small'); is(0, null, { mine: [], theirs: [], me: 0, foe: -1800 });
+  d.foe.field[1] = mon('mid'); is(0, null, null); is(0, 1, { mine: [0], theirs: [], me: -600, foe: 0 }); is(1, 1, null); is(0, 3, null); d.foe.field[3] = mon('small'); is(2, 3, { mine: [2], theirs: [3], me: 0, foe: 0 }); d.foe.field[3] = mon('wall'); is(0, 3, { mine: [], theirs: [3], me: 0, foe: -1000 }); d.foe.field[3].pos = 'def'; is(0, 3, { mine: [], theirs: [], me: -300, foe: 0 });
+  d.foe.field[3].hidden = true; is(0, 3, 'unknown'); d.side[0].style = 'Western'; d.me.back[4] = { ...spell('way'), up: true }; is(0, 1, 'unknown'); d.foe.field[1] = mon('small', { pos: 'def' }); is(0, 1, { mine: [], theirs: [1], me: 0, foe: 0 }); // the coin changes nothing here
+});
+test('in every duel each blow does what the forecast said, unless a trap answers', async () => {
+  const { soon } = await import('./cast.js'), names = Object.keys(STYLES).filter((n) => soon.filter((c) => c.deck === n).length === 6), decks = Object.fromEntries(names.map((n) => [n, buildDeck(soon.filter((c) => c.deck === n), n)])), seen = { known: 0, dark: 0, dear: 0, both: 0 }; assert.ok(names.length > 20);
+  for (let s = 1; s <= 276; s++) {
+    const two = [names[s % names.length], names[(s * 7 + 3) % names.length]], d = new Duel(soon, decks[two[0]], decks[two[1]], s, two); d.minds = [reply, reply]; const at = (f) => [d.player, 1 - d.player].map((p) => f(d.side[p]));
+    d.clash = function (z, t) {
+      const was = d.check(), f = d.forecast(z, t), blind = t !== null && d.foe.field[t].hidden && !d.foe.field[t].known, life = at((x) => x.life), ids = at((x) => x.field.map((m) => m?.id)); assert.equal(d.check(), was, 'trying it out changes nothing'); const ev = Duel.prototype.clash.call(d, z, t);
+      if (f === 'unknown') { assert.ok(blind || d.is(d.player, 'Western'), 'only what nobody can know'); seen.dark++; return ev; }
+      const gone = at((x) => x).map((x, i) => ids[i].flatMap((id, q) => (id && !x.field.some((m) => m?.id === id) && !x.sky?.some((o) => o.m.id === id) ? [q] : []))), by = at((x) => x.life).map((n, i) => n - life[i]);
+      assert.deepEqual([f.mine, f.theirs, f.me, f.foe], [...gone, ...by], `${two}, seed ${s}: ${z} against ${t}`); seen.known++; if (f.me < 0) seen.dear++; if (f.mine.length && f.theirs.length) seen.both++; return ev;
+    };
+    d.begin(); for (let i = 0; d.winner === null && i < 2000; i++) { const f = think(d); f ? f() : d.finish(); }
+  }
+  if (process.env.SHOW) console.log(seen); assert.ok(seen.known > 2000 && seen.dark > 400 && seen.dear > 60 && seen.both > 4, JSON.stringify(seen));
 });
 
 test('a rival that knows fewer tricks seldom plays the others: only before it would throw them away', () => {

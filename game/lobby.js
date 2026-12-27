@@ -101,6 +101,8 @@ export function createLobby(host) {
   // Thin lines from those who are given to the one who comes of them. They light up one after the other; where they reach the ace stands the sign of the deck's idea with its own word for it.
   function ties() {
     const box = $('ties').getBoundingClientRect(), u = rem(), x = Object.fromEntries([...$('six').children].map((b, i) => [all[i].slug, b.offsetLeft + b.offsetWidth / 2])), l = joins(deck, cards), show = l.length > 3 ? [l[0], l.at(-1)] : l, floor = [], out = [], half = u * 0.55; let end = null;
+    // A smaller dish can help, but no dish has to be cooked first.
+    if (deck === 'Kitchen') for (const j of show) j.from = [...new Set(who[j.to[0]].needs)];
     show.forEach((j, k) => {
       const X = [...j.from, ...j.to].map((s) => x[s]), a = Math.min(...X), b = Math.max(...X); let n = floor.findIndex((f) => f.every(([c, e]) => e < a - u || c > b + u)); if (n < 0) n = floor.push([]) - 1; floor[n].push([a, b]); const y = u * (1.6 + n * 1.05), out_ = (s) => (show.some((q) => q !== j && q.to.includes(s)) ? half : 0), in_ = (s) => (show.some((q) => q !== j && q.from.includes(s)) ? -half : 0), r = u * 0.5; let d = '';
       for (const s of j.from) { const p = x[s] + out_(s), to = p < x[j.to[0]] ? 1 : -1; d += `M${p} 1V${y - r}Q${p} ${y} ${p + r * to} ${y}`; } const ends = j.to.map((s) => x[s] + in_(s)), last = Math.max(...ends), lo = Math.min(...j.from.map((s) => x[s] + out_(s))) + r; d += `M${lo} ${y}H${last - r}`; for (const p of ends) d += `M${p - r} ${y}Q${p} ${y} ${p} ${y - r}V3M${p - u * 0.36} ${u * 0.5}L${p} 2L${p + u * 0.36} ${u * 0.5}`;
@@ -130,9 +132,20 @@ export function createLobby(host) {
     }
   }
   function words() { // what it does; under it whom it belongs to; its story only when the book is touched
-    const x = all[now], c = x.slug && who[x.slug], p = $('p-card'), does = c ? effectText(c.slug, c.role) : x.text, k = c ? kin(deck, x.slug, cards) : null; $('cardname').textContent = c ? c.name.split(', ')[1] ?? '' : ''; $('does_').textContent = does;
+    const x = all[now], c = x.slug && who[x.slug], p = $('p-card'), does = c ? effectText(c.slug, c.role) : x.text, route = c ? kin(deck, x.slug, cards) : null; $('cardname').textContent = c ? c.name.split(', ')[1] ?? '' : ''; $('does_').textContent = does;
+    const dish = deck === 'Kitchen' && route && who[route.at(-1)], upgrade = dish && route.slice(0, -1).some((s) => who[s]?.needs);
+    const parts = upgrade ? [...new Set(dish.needs)] : null, k = parts ? [...parts.flatMap((s) => [s, '+']), 'make'] : route;
     $('kin').replaceChildren(...(k ? [row(deck, k, who)] : !c && x.many > 1 ? [(() => { const e = el('div', 'tell copies'); e.setAttribute('role', 'img'); e.setAttribute('aria-label', `${x.many} of them in the deck`); for (let i = 0; i < x.many; i++) { const t = el('span', 'turner up'); t.append(spellCard(x, x.name, deck)); e.append(t); } return e; })()] : []));
     if (k) for (const [i, e] of [...$('kin').firstChild.querySelectorAll('.turner')].entries()) if (plain(k.filter((t) => t.length > 1)[i]) === x.slug) e.classList.add('me'); // which of them it is itself
+    if (parts) { // Keep the whole recipe in view. Put repeated counts on the pictures too.
+      for (const tile of $('kin').querySelectorAll('.turner')) {
+        const slug = tile.querySelector('.card').dataset.slug;
+        const n = dish.needs.filter((s) => s === slug).length;
+        if (n > 1) tile.append(el('b', 'amount', `${n}×`));
+      }
+      const cost = parts.map((s) => { const n = dish.needs.filter((x) => x === s).length; return ((n > 1 ? `${n}× ` : '') + short(who[s])).replaceAll(' ', '\u00a0'); });
+      $('kin').append(el('p', 'saga', `${short(dish)} takes ${cost.join(', ')} and 1\u00a0Cook.`));
+    }
     $('lore_').textContent = c?.lore ?? ''; $('book_').hidden = !c?.lore; $('book_').setAttribute('aria-pressed', false); p.classList.remove('tale'); $('ground').style.backgroundImage = c ? '' : `url(${new URL(artOf(x.kind, deck), document.baseURI)})`; p.classList.toggle('spell', !c);
   }
   function flip(by) { const to = now + by; if (!all[to]) return lay(0, 260); now = to; lay(0, 300); words(); if (!calm()) $('told').animate([{ opacity: 0, translate: `${by > 0 ? 1.6 : -1.6}rem 0` }, { opacity: 1, translate: '0 0' }], { duration: 280, easing: OUT }); }

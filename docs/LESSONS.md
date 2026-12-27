@@ -5,6 +5,10 @@ How to make this game well. Add what you learn in the same commit and replace wh
 Each line: what goes wrong → what to do.
 
 ## Models
+- Five shapes looked fine alone but crossed a neighbour in a full row. Check the mesh surfaces as well as each outline from both seats. Fold the fins, petals and curls into the available space. A single pose still needs a movement check.
+- An idle pose can leave unused points and effects with no surface. Four stills changed height when opened in Blender. Keep only faces with area in the private still export and measure the imported geometry again.
+- A large wing can beat its rider in the rear view while the front seems right. Compare the ace against every smaller figure from both seats on one scale. Check the height, width and depth limits before proposing a bigger figure.
+- The front view hid shallow gaps between the bill, eyes and crest from the table camera. Recheck both seat views before asking for a choice. Keep an updated set of drafts separate from the first answers.
 - Fitting every monster to the same frame hides the difference in size. Compare a deck at one table scale, then check the details again at card size. In Hero the same fighter changes form.
 - Detail built from small parts looks like plastic: our typical old monster had 367 pieces, half its triangles in crumbs → at most 80 (boss 120), paint the rest with `part.brush(fn)`.
 - "The plain thing, well made" bores → one real thing plus one danger you can say in five words. More spikes and armour do not make it cool.
@@ -147,6 +151,7 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - One overbright point at a thin triangle tinted the whole screen → colours are clamped (`TAME` in `game/world.js`).
 
 ## Cards and pictures
+- A spell picture 576 pixels wide by 656 high lost 67 pixels on either side in the actual card window. Check the small card and its corner marks first. Pose the subject and the meteor together in the right frame before painting.
 - The first paintings kept a cut wing and a cut shark fin from the reference. Use a complete pose of the playable figure. Check what makes it recognisable, such as the shield on Dravenna and the lance that is Lancerin's arm.
 - A figure on a stand with an effect beside it says nothing → one gesture, one victim, one light, named in a second at 58 x 66 px (`blender/ART.md`).
 - Figure and background melt together → in grey, two stops of difference round head and weapon.
@@ -155,10 +160,41 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - Old large models misled painters → `tools/stale.py`, or read `<slug>_web.glb`.
 
 ## Interface
+- An empty deck had an invisible warning with full opacity. When its count changed to twelve the number appeared before the fade. Warn only for one to four remaining cards. Check a tap on the digits and on their surrounding plate.
+- On touch screens the hand must finish closing before its cards take a second tap. A moving fan let a different card slide under a finger even when the tester aimed at a real card. Fade the cards while their positions stay fixed.
+- Four first-time AI reviewers tried Dragon and Kitchen. Name the missing pieces and show where to get them. Count repeated ingredients on the pictures. When every choice spends a face-down card, light it before the first press. A dimmed defence move says when it is available, even when attacking is legal.
+- A second reviewer missed Set because its centre moved 36 pixels as the hand opened. Place the buttons from the card’s final layout. Check the first frame against the following half second, including on an upright phone.
+- The card viewer looked right until a button outside the frame received focus. The browser scrolled the whole page, moving Back out of reach. Check focus as well as taps.
+- In a packed row, a second stat could hide the next card’s numbers. Check both stances from both seats. Count all eight visible values in every deck.
+- A card that opens the list and a button that opens the same list ask twice. Show the result and exact price from the first touch. Let a separate named move pay. Reading, closing and changing an offering must spend nothing.
 - Badges, target arrows and pulsing buttons were "too much guidance" → a thin still outline, a white circle, only when needed. Measure what is covered: now 7 % at rest.
 - While the fan of cards moved, up to half of the touches got the wrong card → the card is fixed when the finger comes down; `tools/hand.mjs`.
 - Players did not know why they lost → every loss names its card; a special way to win lies visibly on the table.
 - Numbers ran ahead of the show → draw only what has been shown.
+- Players asked why a button was missing → it stays, dim, and says why beside it (`game/why.js`: a reason for every move the rules refuse, tested over whole duels).
+- White is advice, pressed in a hurry → never on a bad trade: `Duel.forecast` tells what a blow would bring.
+- Words of the old card game help only those who know it: "Set" said nothing, "Set face-down" did; tribute, needs, give up → *costs*. A way out must be visible: a small cross, not "tap the empty table".
+- The colour of a button does not say whose turn it is, blue even read as "mine" → its form changes. Whatever changes under a finger takes no tap for 400 ms.
+- People aim at the body, not at the floor under it → `bodyAt` in `game/table.js`.
+- A row that fits sideways broke into two lines upright and lay over the life and the button → look at every state in both ways of holding the phone.
+- The reason beside a dimmed button lay over End turn only with the deck that has five cards in its fan → look at a state with the longest words and the most cards, not with one deck.
+- The fan of the knots did not open when one loop was missing: the rules named a dragon who is no longer in the list → a rule that names cards is tested on the list the game loads.
+- Life lost was shown in three places at once, differently on every camera, and the plate itself was hidden in the fight → one number that travels (`sum_` in `game/table.js`), and the plate of whoever loses stays in the picture.
+- A row of moves lay over the life just when it said what would be left, and half a number peeped out from under a pane ("500" instead of 1500) → rows keep clear of the plate, and a number that is partly covered is not drawn (`put_`, `shy`).
+- Upright the price pane lay over the very monsters that pay, and a pane squeezed into a narrow row broke its sentence into single words → price and reason stand in the line of the buttons, the sentence above the monsters or below your life, never between a thumb and what it chooses.
+- A button with a fixed width cut its longest word ("Slipstream") → buttons have a smallest width and grow with the word.
+- Upright a tap on a dragon's head opened the pile behind it, because piles are buttons and bodies are only pictures → whatever covers a button is asked first (`$('mat')`, `bodyAt`). Try taps on bodies in both ways of holding the phone.
+- Joining two versions kept an old line of a test (the rematch had moved to `#again`), and only the match of two pages noticed → after a merge run every test of tools/chain.sh, not only the ones of your own part.
+- Each of the four ways to the ace could have grown its own look → one place for the reason (beside the dim button), one ring for whoever pays; only its colour says which way it is.
+- The button said "Rival's turn" as soon as the rules were done, seconds before the table showed it → whose turn it is changes with the event that is shown (`turn_` in `game/table.js`), and light, ring and button change together. That was enough: the face that flew in could go.
+- Wherever the question of a trap stood, on some table it lay over the trap, the life or a number → no fixed place: every place is weighed by what it would hide, the best one is taken once and kept (`answer_`). Try the outer zones, several cards that could answer, and a full table.
+- A card shown a second time beside itself was one picture too many → the card on the table turns up, and lies down again if it is not used.
+- What a move would bring, told in words, was not read → the same small signs everywhere: skull and number of whoever falls, heart and minus for life.
+- The last blow is mostly harder than the life that is left, and the plate jumped from 1200 up to 2800 before it counted to 0 → count from what stands there. No single picture showed it, a film of the end did: `slow` in the photographing script stops the whole game between two pictures.
+- A duel begun anew in the middle of a blow showed the life of the old one, because its number still counted → whoever leaves or begins a duel stops what counts (`uncount`), and a blow of the old one no longer lands (`g !== game`).
+- After the question before a bad trade the words lay across the buttons for a few pictures, because at rest the row is placed only every fourth picture → whoever builds the row again outside of `draw` places it at once (`tell(); place();`).
+- The line of a blow found no way between two cards, because the boxes round slanted cards overlap although the cards do not → reckon with the slant (`course`), and keep a result only as long as every place it was reckoned from is the same.
+- A robot took a flying card for a resting one: on a busy machine 80 ms can pass without a single new picture → wait for drawn pictures, not for time alone.
 - `opacity` below 1 on a parent kills blurred glass; percent corners make panes round (`game/lens.js` reads pixels); short names clash, classes (`.step`, `.pick`, `.sg`) as well as variables (`--k`).
 - Tiles, forms and lines of text looked like a website → on every page outside the duel one sharp painting from edge to edge, one column of words at the same place, one coloured key; going on moves the painting (`game/stage.js`), nothing fades through black.
 - A picture with a blurred copy behind it looks pasted on → let its own edge run on (`#hero_ .far`), so that sky stays sky and floor stays floor.
@@ -173,6 +209,9 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - A style for the new sheets made the closing keys of the old pale ones white on white → a new page styles only what lies inside itself; `tools/pages.mjs` compares the key with its sheet.
 
 ## Rules and balance
+- On a full Clockwork table the cheapest gear may be in hand. When another legal gear would free a place for the ace, propose the gear on the table. Check both seats, a tomb, a spent gear and the case where no place can be made.
+- On a full table, the cheapest recipe in hand may leave nowhere for the result. Keep the cheapest option that frees a space, including when adding loops. Reject payments with absent or repeated cards. Test both seats from a real deal and replay every move.
+- A friend on an older page cannot replay the new full-table moves. Use the same online version on both sides. Finish a duel before updating both pages.
 - An island and a land are different units of play. Group the seven lands across three islands without giving a deck the same bonus twice. Keep the neighbouring lands in order across the water and test all seven matchups for each pair.
 - Effects seen in one duel of a hundred are dead text → count with `tools/idea.mjs`, remove them or tie them to something that lasts: an aim kept on the target instead of the ship rose from 36 of 196 shots to 97 of 203.
 - Small samples lie → `tools/balance.mjs` with some 30,000 duels: every deck 45 to 55 %, no pairing beyond 70 : 30.
@@ -190,6 +229,9 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 ## Tools and tests
 - A field added by hand to a monster's `.json` is gone after the next build: two knots lost their mark "only by fusion" and lay six times in the deck → such facts belong into the build script (`role=`, `needs=`); after every build `npm test`, and read its line `# fail`.
 - A new effect makes Blender lay out the texture anew: the file differs, the look does not → compare triangles, the other clips and two pictures, not bytes. If only the move changes, the body stays the same to the last byte.
+- A picture of the page takes longer than a blow → `build/hud/states.mjs` holds back every timer and every drawn frame in the moment the number appears; a waiting tool that uses the page's own timers then waits for ever, so ask from outside.
+- A test that counts how often something is seen in random duels breaks with every change of the rules, not only with a fault → count over many duels and set the limit well below.
+- A line that was joined to the one above it became part of a comment: the cards of the hand lost their mark, and no test saw it → no code behind a comment on the same line, and `eslint` for names that are unused.
 - Side films hid faults → `tools/fights.mjs` films every attack through the real camera: small enemy, huge one, nobody; `from=1` from the other seat, `mates=3` on a crowded table. `tools/motion.mjs` shows the move itself; `rev=` gives the picture before.
 - Whoever flies past his enemy came back sliding → `course()` in `blender/decks/warship.py`: a closed loop with a key on every frame, the nose follows the way; the walk home may cut in at any moment and still looks right.
 - What stands on the body and leaves it in the attack (a fighter, a bomb) stayed behind when the way was stretched → hang it on a bone `fx_*` with scale 1 at both ends of every clip, or let the real thing sink away and a light of the kit (`bolt`, `send`) fly on.
@@ -242,5 +284,6 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - A rule that repairs old saved duels must leave a duel of today as it is. Test it for every deck: when stacks came without a card of their own, a reload gave them one that does not exist.
 
 ## Robots that hang
+- On a shared software renderer two scenes sometimes reached the 25 second limit before the first row appeared. Run them one at a time on that host. Keep the same limit, check every model against its card and include model and context errors in the report.
 - The full test stood still for an hour: a monster's pictures wait for the next frame, the robot stopped the loop just then, and no frame came → whoever stops the loop does first what still waits for it (`stop()` in `game/world.js`).
 - A robot without a time limit hides its fault → every robot in `tools/chain.sh` has fifteen minutes, then it counts as failed. A limit belongs inside the lock of the work slot, or waiting counts as hanging.

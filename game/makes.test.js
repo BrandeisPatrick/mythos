@@ -1,6 +1,7 @@
 // What waits beside the deck and is called by the deck's own card: the forms of the hero, the dishes of the kitchen, the knots, the dragon riders.
 import test from 'node:test'; import assert from 'node:assert/strict'; import { soon, old, lying, sent } from './cast.js';
 import { Duel, NEEDS, LOOPS, buildDeck, think, reply, spellOf, RULES, STYLES, SPELLS } from './rules.js'; import { EFFECTS, effectText } from './effects.js'; import { cleanAction, ACTIONS } from './net.js';
+import { why } from './why.js';
 
 const low = { slug: 'low', level: 4, atk: 1500, defense: 1200 }, mid = { slug: 'mid', level: 6, atk: 2400, defense: 2000 }, big = { slug: 'big', level: 8, atk: 3500, defense: 3000 }, foes = [low, mid, big], cards = [...foes, ...soon, ...old]; // the stashed ones still have to work, they are only in no deck
 let ids = 900; const spell = (kind) => ({ type: 'spell', kind, id: ++ids }), hand = (slug) => ({ type: 'monster', slug, id: ++ids }), mon = (slug, o = {}) => ({ id: ++ids, slug, pos: 'atk', hidden: false, attacked: false, turned: false, plus: 0, guard: 0, ...o }), up = (kind) => ({ ...spell(kind), up: true });
@@ -8,6 +9,33 @@ const of = (deck) => cards.filter((c) => c.deck === deck && !c.old), waits = (d,
 function duel(way, minds = ['ask', 'ask']) { const d = new Duel(cards, whole(way), buildDeck(foes, 'Fish'), 7, [way, 'Fish']); d.begin(); d.turn = 3; d.me.hand = []; d.foe.hand = []; d.minds = minds; return d; }
 const kinds = (ev) => ev.map((e) => e.e), refused = (d, m) => { const was = d.check(); assert.throws(() => d.do(m)); assert.equal(d.check(), was, 'a refused move changes nothing'); }, id = (d, slug) => d.me.extra.find((c) => c.slug === slug).id;
 const count = (d) => { const l = lying(d).map((c) => c.id); assert.equal(new Set(l).size, l.length, 'no card twice'); return l.length; };
+
+test('Cook keeps its shown face-down bun even when there is another in hand', () => {
+  const d = duel('Kitchen'), cook = spell('make'), bun = hand('bun'), patty = hand('patty'), set = mon('bun', { hidden: true, pos: 'def' });
+  d.me.field[2] = set;
+  d.me.hand = [cook, bun, patty];
+  const x = d.calls().find((q) => q.card.slug === 'burger');
+  assert.ok(x.ok);
+  assert.deepEqual(x.of, [{ z: 2 }, { id: patty.id }]);
+  assert.equal(d.trade(x.card, x.of, { id: bun.id }), null);
+  d.do({ a: 'play', id: cook.id, as: x.card.id });
+  assert.deepEqual(d.me.hand, [bun]);
+  assert.deepEqual(d.me.field[2].of.map((c) => c.id), [set.id, patty.id]);
+});
+
+test('a burger cooked after the first attack says when it can attack', () => {
+  const d = duel('Kitchen'), cook = spell('make');
+  d.me.hand = [cook, hand('patty'), hand('bun')];
+  d.me.field[1] = mon('cheddar');
+  d.do({ a: 'attack', z: 1 });
+  d.do({ a: 'play', id: cook.id, as: id(d, 'burger') });
+  const z = d.me.field.findIndex((m) => m?.slug === 'burger');
+  assert.equal(d.canAttack(z), false);
+  assert.equal(why(d, z).Attack, 'Wait until your next turn');
+  d.finish(); d.finish();
+  assert.equal(d.canAttack(z), true);
+  assert.equal(why(d, z).Attack, undefined);
+});
 
 test('Hero: thirty cards and two of its power, one hero, five forms beside the deck', () => {
   const l = whole('Hero'), main = l.filter((c) => !c.extra); assert.equal(main.length, 32); assert.equal(new Set(main.filter((c) => c.type === 'monster').map((c) => c.slug)).size, 1); assert.equal(l.length - main.length, 5); assert.equal(duel('Hero').me.extra.length, 5);
@@ -92,6 +120,20 @@ test('the greatest burger takes two patties and two slices, in burgers or one by
   const d = cook(['patty', 'cheddar'], ['cheddar', null, 'bun', 'patty']), n = count(d); assert.deepEqual(can(d), ['burger', 'cheeseburger', 'clubossus']); make(d, 'cheeseburger'); assert.deepEqual(can(d), ['clubossus']); make(d, 'clubossus'); assert.deepEqual(d.me.field.find((m) => m?.of).of.map((c) => c.slug).sort(), ['bun', 'cheddar', 'cheddar', 'patty', 'patty']); assert.equal(d.me.hand.length, 0); assert.equal(count(d), n);
   assert.deepEqual(can(cook(['patty', 'cheddar', 'bun', 'bun', 'cheddar'])), ['burger', 'cheeseburger'], 'one patty is not enough');
 });
+test('one Cook can make Clubossus from five raw cards without first cooking either burger', () => {
+  const d = cook(['bun', 'patty', 'cheddar', 'patty', 'cheddar']), pan = spell('make');
+  const ingredients = d.me.hand.map((x) => x.id), dish = id(d, 'clubossus');
+  const smaller = [id(d, 'burger'), id(d, 'cheeseburger')];
+  d.me.hand.push(pan);
+  const n = count(d), ev = d.do({ a: 'play', id: pan.id, as: dish });
+  assert.equal(ev.filter((x) => x.e === 'spell').length, 1);
+  assert.equal(d.me.hand.length, 0);
+  assert.deepEqual(d.me.grave.map((c) => c.id), [pan.id]);
+  const ready = d.me.field.find((x) => x?.id === dish);
+  assert.deepEqual(ready.of.map((x) => x.id).sort(), ingredients.sort());
+  assert.deepEqual([id(d, 'burger'), id(d, 'cheeseburger')], smaller);
+  assert.equal(count(d), n);
+});
 test('the cook serves by itself', () => {
   const d = cook(['bun', 'patty']); d.minds = [reply, reply]; d.me.hand.push(spell('make')); for (let i = 0; i < 6 && d.player === 0; i++) { const f = think(d); f ? f() : d.finish(); } assert.ok(d.side[0].field.some((m) => m?.of));
 });
@@ -123,7 +165,7 @@ test('Loose Ends: two dragons with one loop stand side by side', () => {
 test('two devices agree on every change', () => { assert.ok(twins('Hero', 40) > 60); assert.ok(twins('Kitchen', 40) > 60); assert.ok(twins('Topology', 40) > 40); assert.ok(twins('Dragon', 40) > 25); for (const m of [{ a: 'play', id: 3, as: 'x' }, { a: 'play', id: 3, as: -1 }, { a: 'split', z: 7 }, { a: 'fuse', id: 3 }]) assert.equal(cleanAction(m), null); });
 test('the log tells what was made of what', async () => {
   const { createLog } = await import('./log.js'), say = (way, x) => { const log = createLog({ d: { ...x.d, cards: Object.fromEntries(cards.map((c) => [c.slug, { ...c, name: c.slug }])) }, names: [way, 'Fish'], me: 0, spellName: (k, p) => spellOf(k, [way, 'Fish'][p]).name, foe: () => 'Rival' }); log.note(x.ev); return log.text().split('\n').map((l) => l.trim()).filter((l) => /^You/.test(l)); };
-  let x = { d: cook(['patty'], ['bun']) }; x.ev = make(x.d, 'burger', true); assert.deepEqual(say('Kitchen', x), ['You: Cook: burger. bun given up. patty given up']); x.ev = x.d.do({ a: 'split', z: 0 });
+  let x = { d: cook(['patty'], ['bun']) }; x.ev = make(x.d, 'burger', true); assert.deepEqual(say('Kitchen', x), ['You: Cook: burger. cost: bun. cost: patty']); x.ev = x.d.do({ a: 'split', z: 0 });
   x = hero(); x.ev = x.d.do({ a: 'play', id: x.c.id, as: id(x.d, 'lancerin') }); assert.deepEqual(say('Hero', x), ['You: Quick Change: lancerin']);
 });
 test('Last Stand, once set: when the hero is destroyed he may get up at once, in anybody’s turn', () => {

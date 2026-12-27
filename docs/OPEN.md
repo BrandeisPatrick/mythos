@@ -1,11 +1,11 @@
 # Open faults, 26 December 2026
 
-What is known to be wrong or unproven in the version on the play link. "Checked" means: looked up in the code or the pictures on that day. "Reported" means: a tester or a helper saw it and nobody has looked again. Take an entry out when it is done. Bigger plans stand in `HANDOFF.md`.
+These faults remain open on the working branch. Checked items were confirmed in code, in a browser or from the artwork. Reported items still need a fresh check.
 
 ## The game
 - **Two unfair pairings** (checked): Trooper beats Cake in 79 % and Sports beats Dragon in 72 % of the computer's duels; all other pairings stay within 70 : 30, every deck wins 46 to 54 %. `docs/PLAY.md`
 - **Only one unfinished duel is kept** (read in the code): start another one and the first is overwritten without a word. Home offers "Continue" only while the same deck is chosen. `game/table.js`, `game/lobby.js`
-- **A drag that did nothing** (reported, upright phone): Umbrelace dragged onto the rival's portrait did not attack, Matronyx did. The dragging was rewritten since; try it again.
+- **Dragging onto the rival’s portrait.** Umbrelace and Matronyx were each checked in both orientations with a clear table and with a defender. Eight simulated phone gestures passed. Repeat on a phone where the original problem was reported.
 - **Cooking, tying and their opposites** (reported) were filmed only from the player's own side. Not looked at: the rival doing it, monsters in defence, skipping halfway, online, the timing of the sounds. `tools/story.mjs`
 
 ## Never tried on real things
@@ -18,9 +18,10 @@ What is known to be wrong or unproven in the version on the play link. "Checked"
 - **Six cards that call an ace by a rite still wear an old picture** (checked): Sunrise, Bloom, Wake, Write, Unseal, Feeding Time. `UNPAINTED` in `viewer/look.js` lists their decks; take a deck out of the list when its `assets/spells/make_<deck>.webp` exists.
 - "Order Up!" shows tomato and lettuce, which the kitchen no longer has.
 - Pictures of places on the cards show the battlegrounds before they were renewed.
-- Five texts are longer than the 16 words we allow: Marchipane (`torteron`, 20), Kondorath (18), Obsequia, Dawnkeel and Aurorin (17 each).
+- Counting the words that appear on each form, five effects still exceed 16 words. Marchipane (`torteron`) has 20, Aurorin 19, and Kondorath, Dawnkeel and Cinderin 17 each.
 
 ## The table
+- **Crowded rows.** A separate studio found contact between today's Gobrilith and Megalorn and between Torulon and Nodurath. Maestrigon’s strings left the phone frame in two Puppet rows. Recheck those poses on the live table, including defence and motion. See [the model review](plans/monsters/REVIEW.md).
 - **Upright phones** (reported): the clock beside the Clockwork deck and the four rune stones of Norse are tiny, though one has to read them.
 - **Monuments that show an older rule** (checked): Dino (breaks a shield, now eats), Cake (a cobra, now tiers), Greek (shields, now a sunrise), Sports (two gloves, now a line-up), Starship (a battery, now ships jumping in). `assets/props/relic_*.glb`, scripts in `blender/props/`, the rules in `docs/STORIES.md`.
 - The strings of the Puppet monument run through themselves for a tenth of a second (reported).
@@ -33,7 +34,7 @@ All of them get a new design (see `HANDOFF.md`), so mend these only if they surv
 - The fourth card of Clockwork (Cuculore) is almost black in the small row.
 - Upright, the sign of the calling touches the word "Clockwork" in the choice of decks.
 - "How to play" has to be scrolled.
-- `tools/hand.mjs size=852x393` failed once without a known reason and passed four times after.
+- The hand used to move under a second tap while closing. After the change all 72 replayed card taps at 667 × 375 and 852 × 393 reached their intended card. Repeat on a phone with a notch.
 
 ## Attacks
 Weakest first, scores of our reviewers out of 10 in `docs/ATTACKS.md`: heliantheon (the wheel does not roll, needs a new attack), dravenna, sylvagrand, khepsol, domelet. Also worth another round: quickstep, pendulux, cheeseburger, corvantis, masquerin, cinderin, tetranyx, alcyrix, springald, umbrelace, and with a named fault (all reported):

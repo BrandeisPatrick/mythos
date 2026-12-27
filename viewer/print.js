@@ -19,7 +19,7 @@ export const CALLING = {
 export const callOf = (c) => CALLING[c.slug ? (c.extra || isAce(c) || LOOPS[c.slug] > 3) && STYLES[c.deck]?.call : c.kind === 'make' && STYLES[c.deck]?.call]; // of a monster as in index.json or of a spell { kind, name, deck }
 export const EDGE = 2.7, ROUND = 3.6; // how wide the frame is and how round the picture, in hundredths of the card's width
 export const BADGE = { atk: '#d9443c', def: '#3a6fd0' }, LINE = '#ffffff'; // the two labels on the lower edge: red the attack, blue the defence
-export const cost = (c) => (c.extra || STYLES[c.deck]?.ace ? 0 : c.level >= 7 ? 2 : c.level >= 5 ? 1 : 0); // so many of your monsters are given up for it
+export const cost = (c) => (c.extra || STYLES[c.deck]?.ace ? 0 : c.level >= 7 ? 2 : c.level >= 5 ? 1 : 0); // so many of your monsters it costs
 export const DOT = '#8fd6ff'; // level: only in the decks that add levels up, as a row of dots in the upper right corner
 // c: a monster as in index.json, or a spell { kind, name, deck }
 export const facts = (c) => (c.slug ? { kind: 'monster', name: c.name.split(',')[0], cost: callOf(c) ? 0 : cost(c), atk: pt(c.atk), def: pt(c.defense), level: STYLES[c.deck]?.call === 'sum' ? c.level : 0, call: callOf(c) } : { kind: 'spell', name: c.name, cost: 0, call: callOf(c) });

@@ -202,9 +202,63 @@ test('Clockwork: once a turn a gear from the hand or the table moves the clock b
   const e = set('Clockwork'), four = hand('cuculore'); e.me.count = 10; e.me.hand = [four]; assert.equal(e.calls()[0].missing.length, 3); e.do({ a: 'wind', id: four.id }); assert.equal(e.me.count, 2, 'ten and four is two'); const f = set('Clockwork'), five = hand('tintamar'); f.me.field = f.me.field.map(() => mon('tickit')); f.me.hand = [five]; assert.equal(f.winds({ id: five.id }), null, 'no place for him'); f.me.barred = true; assert.equal(f.winds({ z: 0 }), null);
 });
 
+// A hand gear costs less than a fresh field gear, but cannot make a place for the ace.
+function atSeven(p = 0, attacked = false) {
+  const d = p ? open('Fish', 'Clockwork') : open('Clockwork', 'Fish');
+  d.player = p; d.turn = 5 + p; d.ask = null; d.phase = attacked ? 'battle' : 'main';
+  d.me.count = 7; d.me.pulled = false; d.me.hand = [hand('tintamar'), hand('tickit')];
+  d.me.field = [mon('tintamar', { attacked }), mon('tickit'), mon('cuculore'), mon('clepsamir'), mon('tickit')];
+  return d;
+}
+
+test('Clockwork chooses a gear that frees a zone at twelve, on either seat, before and after an attack', () => {
+  for (const p of [0, 1]) for (const attacked of [false, true]) {
+    const d = atSeven(p, attacked), paid = d.me.field[0].id, spare = d.me.hand[0], [x] = d.calls();
+    assert.equal(d.free(p), undefined); assert.equal(x.ok, true); assert.deepEqual(x.of, [{ z: 0 }]); assert.deepEqual(d.hails(), [x]);
+    assert.equal(d.winds({ z: 0 }), 12); assert.equal(d.winds({ id: spare.id }), null);
+    const blocked = d.recipe(x.card, undefined, p, [{ id: spare.id }]);
+    assert.equal(blocked.why, 'room'); assert.equal(blocked.ok, false); assert.deepEqual(blocked.of, [{ id: spare.id }]);
+    assert.equal(d.trade(x.card, x.of, { id: spare.id }), null);
+    refused(d, () => d.do({ a: 'call', p, as: x.card.id, ids: [spare.id] }));
+    const action = { a: 'call', as: x.card.id, tributes: [0], ids: [] };
+    assert.deepEqual(cleanAction(action), action);
+    const ev = d.do({ ...action, p }); assert.deepEqual(ev.filter((e) => e.e === 'count').map((e) => e.now), [12, 0]);
+    assert.equal(stands(d, p), 0); assert.equal(d.me.field[0].id, x.card.id); assert.equal(d.me.grave.at(-1).id, paid);
+    assert.equal(d.me.hand[0].id, spare.id); assert.equal(d.me.pulled, true);
+  }
+});
+
+test('Clockwork counts a tomb as occupied, allows another matching gear and keeps the real room lock', () => {
+  const d = atSeven(), id = d.me.hand[0].id; d.me.field[4] = null; d.me.tomb[4] = 'tickit';
+  assert.equal(d.free(0), undefined); const [x] = d.hails(); assert.deepEqual(x.of, [{ z: 0 }]);
+  d.me.field[3] = mon('tintamar'); assert.deepEqual(d.trade(x.card, x.of, { z: 3 }), [{ z: 3 }]);
+  d.me.field[0] = mon('tickit'); d.me.field[3] = mon('clepsamir');
+  assert.deepEqual(d.hails(), []); assert.equal(d.calls()[0].why, 'room'); assert.deepEqual(d.calls()[0].of, [{ id }]);
+  refused(d, () => d.do({ a: 'call', as: x.card.id }));
+});
+
+test('Clockwork still prefers a spent gear, then a hand gear when there is room', () => {
+  for (const attacked of [false, true]) {
+    const d = atSeven(0, attacked), id = d.me.hand[0].id; d.me.field[4] = null;
+    const [x] = d.hails(), field = { z: 0 }, fromHand = { id };
+    assert.deepEqual(x.of, [attacked ? field : fromHand]);
+    assert.deepEqual(d.trade(x.card, x.of, attacked ? fromHand : field), [attacked ? fromHand : field]);
+    assert.equal(d.trade(x.card, x.of, { id: d.me.hand[1].id }), null);
+    d.do({ a: 'call', as: x.card.id }); assert.equal(stands(d), attacked ? 0 : 4);
+    assert.equal(d.me.hand.some((c) => c.id === id), attacked);
+  }
+});
+
 test('a duel of today that was put away comes back as it was, for every deck', () => {
   for (const style of new Set(Object.values(all).map((c) => c.deck))) {
     const foe = style === 'Fish' ? 'Dragon' : 'Fish', of = (n) => buildDeck(Object.values(all).filter((c) => c.deck === n), n), d = new Duel(Object.values(all), of(style), of(foe), 3, [style, foe]), was = JSON.stringify(d.side);
     renew(d); assert.equal(JSON.stringify(d.side), was, style);
   }
+});
+test('a blow is told beforehand also where an ace has its own way of falling', () => { // see Duel.forecast
+  const at = (way, foe) => { const d = set(way); go(d); d.minds = [() => null, () => null]; const z = stands(d); d.foe.field = [null, null, null, null, null]; d.foe.field[1] = mon(foe[0], foe[1]); return [d, z, d.strike(0, d.me.field[z])]; }, big = (n) => ['clubossus', { plus: n }];
+  { const [d, z, A] = at('Myth', big(4000)), f = d.forecast(z, 1); assert.deepEqual([f.mine, f.theirs, f.foe], [[], [], 0], 'columns carry him: he stays'); assert.equal(f.me, A - d.atk(1, d.foe.field[1])); d.destroy(0, d.columns(0)[0], 'effect'); d.destroy(0, d.columns(0)[0], 'effect'); assert.deepEqual(d.forecast(z, 1).mine, [z], 'without them he falls'); }
+  { const [d, z] = at('Candy', big(6000)); assert.deepEqual(d.forecast(z, 1).mine, [], 'the top tier takes the blow'); d.me.field[z].parts = []; assert.deepEqual(d.forecast(z, 1).mine, [z]); }
+  { const [d, z] = at('Fish', big(4000)); assert.deepEqual(d.forecast(z, 1).mine, [z], 'its sharks swim free, it is gone all the same'); }
+  { const [d, z] = at('Arcade', ['pipraptor']), one = d.forecast(z, 1); d.do({ a: 'power', z }); assert.deepEqual(d.forecast(z, 1), one, 'who may strike twice is told one blow'); d.do({ a: 'attack', z, t: 1 }); assert.ok(d.canAttack(z)); assert.deepEqual(d.forecast(z, null), { mine: [], theirs: [], me: 0, foe: -d.strike(0, d.me.field[z]) }, 'and then the next'); }
 });

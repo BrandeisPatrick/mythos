@@ -7,10 +7,10 @@ Mythos is a card duel like the very first ones, in 3D: monsters rise from their 
 
 | | |
 |---|---|
-| Play link | https://brandeispatrick.github.io/mythos/ (branch `gh-pages`, version `c3a02386a9db32d8e75f463a7aeb4f802e66cdf9`, all tests green) |
+| Play link | https://brandeispatrick.github.io/mythos/ on `gh-pages`. The latest website commit names the source revision. Verify the served files with `bash tools/online.sh <source revision>`. |
 | Current branch | **`bp/confident-ride-y6ram9`**. All work is here |
 | `main` | holds only an empty first commit; the branch is about 3,000 commits ahead and none behind. **Pull request 1** (this branch into `main`) has been open since 25 December under an old title. Leave it alone: do not merge or close it without a word from the owner |
-| Since the live version | Only the documents, helpers and drafts have changed here. The controls are being tested on a side copy. The art trials, Island and app prototypes are outside the game. |
+| Current work | The new life display, duel buttons and ace calls are on the working branch. The private art and model studies, Island and platform prototypes stay out of the game. |
 
 ## Words used here
 | Word | Meaning |
@@ -37,7 +37,7 @@ python3 -m http.server 8000               # in a second terminal, it keeps runni
 - The page loads three.js (and PeerJS for a duel with a friend) from a public address, so it needs the internet.
 - Handy in the address: `?tier=weak`, `middle` or `strong` shows the game as weaker and stronger phones do.
 - **Robots in a browser** need Playwright with Chromium: `npm i -g playwright && npx playwright install --with-deps chromium` (may want administrator rights). Then for example `node tools/pages.mjs`, `node tools/touch.mjs w=844 h=390`.
-- **Everything before a release:** `bash tools/chain.sh` (5 to 10 minutes on a free machine; the last line says GREEN or RED). Then `bash tools/release.sh` puts the last commit on the play link. **It does not check the tests itself:** run it only when the chain was GREEN on that same commit. After it `bash tools/online.sh <commit>` and `node tools/online.mjs` check that it arrived and that a duel opens. `release.sh` signs the website commit with the former helper's lines: put your own there.
+- **Release checks.** Run `bash tools/chain.sh` from the clean working branch. On a software renderer it can take much longer than ten minutes. If the machine shares one renderer, use `MYTHOS_JOBS=1 bash tools/chain.sh` to run all tests in order with the same deadlines. `MYTHOS_JOBS=1` also runs the row pictures one at a time. Linux hosts with Mesa and headless EGL can set `MYTHOS_EGL=1` for the browser tests. Wait for GREEN on that commit, push only the working branch, then run `bash tools/release.sh`. Where git push is unavailable but the GitHub CLI has write access, `bash tools/release.sh --github-api` uses the same test guard and previous website parent. Confirm with `bash tools/online.sh <commit>` and `node tools/online.mjs`.
 - Commit and push straight to `bp/confident-ride-y6ram9`. Pushing and releasing need write access to the repository.
 - The owner has allowed releases to the play link whenever a better version has passed its tests. Everything else (another branch, `main`, a pull request, money) needs a word first.
 - **Monsters:** Python 3.13 with `bpy==5.3.1` in `/opt/blender-venv` (see `blender/README.md`; other scripts expect that path).
@@ -61,11 +61,11 @@ Some older notes (`docs/plans/`, `docs/research/`) name folders below `/home/use
 **Read in this order:** `docs/STYLE.md` (taste, one page, wins over all), `docs/LESSONS.md` (what went wrong before), `docs/STORIES.md` and `docs/PLAY.md` (decks and rules), `docs/PERFORMANCE.md` (phones). For looks also `docs/research/`.
 
 ## Work in progress
-1. The original 385 rule tests passed. Dragon and Kitchen both reached a result in the browser.
-2. All nine card trials ran privately with the free model. Check the new pictures against the original monster at thumb size and repeat failures. Keep the pictured monster whole. The earlier shark is in `docs/plans/paused/paint/shark.jpg`.
-3. Show the owner today's art beside each new picture, one pair at a time. Ask separately whether the model may redraw the monsters. Wait before applying any art or starting the full set of 249.
-4. Review the six monsters of each deck against the three visual tiers in `docs/STYLE.md`. Draft changes where needed and keep them private for comparison. Hero is an exception.
-5. The controls patch is on a side copy for testing. Run `bash tools/chain.sh`, ask fresh reviewers to play, mend what confuses them, simplify calling the ace and show before and after. Release only the improved controls after the chain passes on that commit.
+1. All 385 original rule tests passed. The new set has 409 passing tests. Dragon and Kitchen were each played from Home on a simulated landscape phone. Both resumed after reload and reached a result with the remaining play accelerated. The final gate is the whole chain on the commit to release.
+2. Nine private card proposals came from 32 runs. We checked the small card frames, corrected a cropped meteor scene and put the nine beside today’s art. The earlier Megalorn trial brings the review to ten comparisons.
+3. The owner has the private comparison. Wait for the reply on the individual pictures and whether the model may redraw monsters. Hold all 249 pictures until then.
+4. All 138 monsters were reviewed from three angles. [The roster](docs/plans/monsters/REVIEW.md) records 91 to keep, 31 size checks and 16 pairs of private shape drafts. Two later reviewers checked all 144 study views. Sixteen drafts changed across two reviews. Five touched a neighbour in the first full rows. After refitting, all 32 cleared both rows in one static pose. All 32 reopened in Blender. Keep the original choices selectable. No rig before a pick.
+5. The saved duel design is integrated. Touch a calling spell to preview the ready results and their prices. Touch the named move to pay. A missing ingredient can be opened to see where to find it. Check that both friends have the current page. New full-table calls need online version 37. The waiting pile shows every result. Reading a card leaves the duel alone. Four first-time AI reviewers tried Dragon or Kitchen. A real newcomer and real phones are still needed.
 
 ## Do not
 - Do not merge into `main` (pull request 1 is one click away from it), open another pull request, spend money or push to other branches without a word from the owner (`gh-pages` through `tools/release.sh` is allowed).
@@ -75,14 +75,14 @@ Some older notes (`docs/plans/`, `docs/research/`) name folders below `/home/use
 - Do not copy names, pictures or texts of other games, and do not write names of people into code or commits. The repository is public.
 
 ## Half done
-All of it lies in `docs/plans/`; `docs/plans/paused/README.md` says for each piece how to go on.
+See `docs/plans/paused/README.md` for the pictures and screens. The earlier controls patch is archived with its drawings.
 
 | What | State |
 |---|---|
 | **New card pictures** | Megalorn is in `docs/plans/paused/paint/shark.jpg`. The nine trials and any repeats stay private while the owner decides how far the model may redraw. |
-| **Life points, buttons, turns** | The design in `docs/plans/paused/duel/PLAN.md` is on a side copy for fresh checks and review. Calling the ace still needs work. |
+| **Life points, buttons, turns** | The design is in `docs/plans/duel/PLAN.md`. Try it with a real first-time player. Fresh AI reviewers only tried it in a browser. |
 | **Screens like a game** | UNFINISHED: two of three drafts exist (`docs/plans/paused/screens/sheet.jpg`), not judged, not shown to the owner |
-| **Tutorial** | Planned and proven by a script, not built: `docs/plans/tutorial/PLAN.md` |
+| **Tutorial** | Planned only. Four exercises were checked against an older rule set. Recheck all damage in `docs/plans/tutorial/PLAN.md`. |
 | **Remake of all 249 pictures** | Not begun. `docs/plans/art/scenes.json` has a written scene for every card, but the scenes are older than the owner's last answer and some cut the monster ("cut at the hip", "cut at the knees"). `docs/STYLE.md` wins: the whole monster, nothing cut. Go through them before painting |
 
 ## What the owner answered last (26 December)
@@ -97,6 +97,8 @@ All of it lies in `docs/plans/`; `docs/plans/paused/README.md` says for each pie
 - Questions come as a page to tap, one at a time with large pictures, not as text in the chat. `docs/plans/paused/ask_page.html` is the last one, as a pattern: it ran as a private page inside the former helper's program, which also kept the answers. If yours has nothing like it, a plain web page that ends with a short text to copy back into the chat is enough. The owner is reached only in the chat where you were started.
 
 ## Waiting for the owner
+The monster shape and size studies also need picks. Keep a previous favourite until the owner chooses a replacement.
+
 1. **May the picture model redraw the monsters too,** not only the places? The shark is the example. No such picture goes into the game before a yes.
 2. **Which style for the new screens?** First finish and repair the three drafts, then ask.
 3. **Island look.** After checking the ground rule, show three drafts. Each must show all three islands, all seven lands and which decks benefit. Wait for the owner's choice before building the 3D scene. The mode, travel, rivals and timing are decided.
@@ -117,8 +119,8 @@ The whole list, with what is proven and what is only reported: **`docs/OPEN.md`*
 
 ## Where it goes from here
 In the order the owner chose:
-1. **Art.** Show the private trials. If approved, start with the six ritual cards that still wear old pictures, then work deck by deck.
-2. **Duel controls.** Finish, test on people who do not know the game, release. In the same go make calling the ace much simpler: one card, one touch, fewer rings and signs.
+1. **Art.** Wait for the picks. If approved, start with six rituals that still wear old pictures. Keep the monster shape choices separate.
+2. **Duel controls.** Keep the simpler preview and named action. Confirm with a real newcomer and compare both seats on two actual phones.
 3. **Mythos Island.** Follow the order in `docs/plans/island/PLAN.md` below.
 4. **Screens** that look like a game and show one thing at a time. The third draft needs finishing.
 5. **Fights.** Another round for the weakest attacks (list above).
@@ -128,8 +130,8 @@ In the order the owner chose:
 Two larger pieces of work stay separate from today's duel.
 - **Mythos Island.** First check every pairing on all seven lands. Each deck must win 45 to 55 percent across the archipelago. The grouping in the plan is a proposal. Test the existing home advantage and show any proposed changes before adopting them. A flat map, background or menu cannot stand in for the 3D journey. Mend unfair pairs before stakes. Version one ends with one final at the neutral Crown. Sixteen duelists, the wild land and two knock-out rounds come later. Keep the existing duel available.
 - **Steam on Mac and mobile.** Private prototypes only. Before distribution, settle the following.
-  - The game is a folder of files (about 150 MB), so it can be wrapped as an app for the Mac and for phones without being written anew. On phones it already runs in the browser: ask the owner whether an app in the stores is meant.
-  - Both need what the browser does not: three.js, PeerJS and the letters inside the package instead of from public addresses; saved games in a file (today `localStorage`); a window, full screen, keys and a controller; a check on real devices.
+  - The private test kit bundles the local game files, fonts, three.js and PeerJS. It includes unsigned builds for Apple silicon and Intel, a Linux test executable, a Steam launch layout and projects for iOS and Android. In a Linux test the desktop executable resumed and finished a duel. An offline phone simulation also restored a save and finished its duel after the web server shut down.
+  - A staged project or an inspected Mac executable still needs a device test. Check saves, offline solo play, sound, memory, controller, interruptions and the friend link. The owner chooses devices and stores.
   - A duel with a friend uses a free public meeting server of PeerJS. A sold game should not depend on it.
   - To find out before promising anything: fees and rules of the stores, signing for the Mac, and what must be said about pictures made with a picture model.
 

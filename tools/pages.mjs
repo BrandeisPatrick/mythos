@@ -25,6 +25,32 @@ try {
   { // no line at all: it says so and can be tried again
     const p = await open(); await p.goto(`${s.url}/index.html`, { waitUntil: 'commit' }); await p.waitForSelector('#boot b'); await p.line(true); await p.waitForSelector('#load.stuck #retry', { timeout: 30000 }); need((await p.textContent('#sorrysay')) === 'No connection', 'without a connection it says so'); await p.line(false); await p.tap('#retry'); await home(p); need(await at(p) === 'home', 'and a second try leads in'); await p.context().close();
   }
+  { // A finished meal can be cooked in one move, from the raw ingredients.
+    const q = await open();
+    try {
+      await q.goto(s.url + '/index.html'); await home(q); await q.tap('#all'); await q.tap('#decks [data-deck=Kitchen]');
+      await q.waitForSelector('#p-deck.on:not(.empty)'); await q.tap('#six button[aria-label="Clubossus"]'); await q.waitForSelector('#p-card.on'); await q.waitForTimeout(500);
+      await q.waitForFunction(() => [...document.querySelectorAll('#kin .turner.up > .card img')].every((i) => i.complete && i.naturalWidth));
+      const x = await q.evaluate(() => {
+        const cards = [...document.querySelectorAll('#kin .turner.up > .card')], caption = document.querySelector('#kin > p');
+        const boxes = (s) => [...document.querySelectorAll(s)].map((e) => e.getBoundingClientRect()), cover = boxes('#flow .big, #book_, #p-card [data-back]');
+        const line = document.createRange(); if (caption) line.selectNodeContents(caption);
+        const fits = [...boxes('#kin .turner, #kin .amount'), ...(caption ? line.getClientRects() : [])].every((r) => r.width && r.height && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && cover.every((b) => b.right <= r.left || b.left >= r.right || b.bottom <= r.top || b.top >= r.bottom));
+        return { counts: cards.map((e) => e.parentNode.querySelector('.amount')?.innerText).join(), photos: cards.map((e) => e.dataset.slug ?? e.querySelector('.name').textContent).join(), caption: caption?.innerText.replaceAll('\u00a0', ' '), fits: fits && !!caption?.offsetHeight && cards.every((e) => e.querySelector('img')?.naturalWidth) };
+      });
+      need(x.photos === 'bun,patty,cheddar,Cook' && x.caption === 'Clubossus takes Golden Bun, 2× Flame Patty, 2× Aged Cheddar and 1 Cook.', 'Clubossus shows all five ingredients and one Cook');
+      need(x.counts === ',2×,2×,', 'the patty and cheese pictures each say 2×');
+      need(x.fits, 'the pictures and counts fit between the cards and controls'); await fine(q, 'Clubossus');
+      const safe = await q.evaluate(async () => {
+        const card = document.querySelector('#flow button[aria-label="Cook"]');
+        if (!card) return false;
+        card.focus();
+        await new Promise((f) => requestAnimationFrame(() => requestAnimationFrame(f)));
+        return document.getElementById('p-card').scrollLeft === 0 && document.querySelector('#p-card [data-back]').getBoundingClientRect().left >= 0;
+      });
+      need(safe, 'focus on a hidden neighbour leaves Back in reach');
+    } finally { await q.context().close(); }
+  }
   const p = await open(); await p.goto(`${s.url}/index.html`); await home(p);
   const over = await p.evaluate(() => [...document.querySelectorAll('#p-home button:not([hidden])')].map((e) => [e.id || e.className, e.getBoundingClientRect()]).filter(([, r]) => r.width < 44 || r.height < 44 || r.left < 0 || r.right > innerWidth || r.bottom > innerHeight).map(([n, r]) => `${n} ${r.width.toFixed()}x${r.height.toFixed()}`)); need(!over.length, `every key of home is large enough and on the screen${over.length ? `: not ${over}` : ''}`);
   await fine(p, 'home'); const first = await p.textContent('#ask'); await p.tap('#next'); await p.waitForTimeout(600); const second = await p.textContent('#ask'); await p.tap('#prev'); await p.waitForTimeout(600); need(first !== second && first === await p.textContent('#ask'), 'the arrows lead on and back');
