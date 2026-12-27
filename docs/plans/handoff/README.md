@@ -2,7 +2,7 @@
 
 The game owner is available in the project chat. Everything needed to resume a public task is in this branch. The private experiments have separate named kits. Read the [main handoff](../../../HANDOFF.md), [working rules](../../../CLAUDE.md), [owner's taste](../../STYLE.md), [lessons](../../LESSONS.md) and [open issues](../../OPEN.md) before changing anything. A newer decision from the owner takes precedence. Keep originals and unresolved choices available.
 
-**Before transferring the project**, have the owner confirm or correct the comprehensive visual summary. This check remains open. The [style folder](style/README.md) gathers the source of truth, examples, area checks, [open choices](style/OPEN.md) and a [work brief](style/BRIEF.md). Keep work internal. The current guide `e4efce74e0` includes the final screen decision. Use the dedicated private style page for this check.
+**Keep this project internal.** The [style folder](style/README.md) separates lasting direction, decisions on individual versions, references, test facts, [open choices](style/OPEN.md) and a [work brief](style/BRIEF.md). Review `e4efce74e0` has 16 matches across topics 1–3, 5, 7–11 and 13–19. The owner corrected 4, 6 and 12. Review their wording alone in `8f2d5ca3e0`. Full confirmation before transfer remains separate.
 
 ## Identify the build
 
@@ -70,17 +70,18 @@ Use parallel workers for independent lanes. Give one integrator each shared file
 
 ## Private evidence and decisions
 
-**Share only the current topic.** The owner kept all originals in [3D row review 3](../monsters/REVIEW.md) and completed [art review `fac57b9c14`](ART.md), including redraw scope. The [screen comparison](SCREENS.md) closed with none selected. Only the separate style review is current. Existing private archives may show earlier questions. Follow the current branch over cached taps. A skip, visit or test pass gives no approval.
+**Share only the current topic.** The owner kept all originals in [3D row review 3](../monsters/REVIEW.md) and completed [art review `fac57b9c14`](ART.md), including redraw scope. The [screen comparison](SCREENS.md) closed with none selected. Only the three style corrections are current. Leave all matches and closed choices in place. Existing private archives may show earlier questions. Follow the current branch over cached taps. A skip, visit or test pass gives no approval.
 
 | Review | Time estimate | Private fallback and reply |
 |---|---:|---|
 | 16 shapes | Closed | All 16 originals retained. `Mythos-studies-3.html` is archival. `Mythos-3D-viewer.html` rotates the 48 meshes. `Mythos-cast.html` shows all 138 originals. |
 | 14 size groups | 2–4 min | `Mythos-models.html`. Name the deck and today, draft or rethink. There are 28 proposed reductions and 3 unchanged at their limits. |
-| 10 pictures | Closed | `Mythos-art.html` is archival. Six preferred, four without a winner. |
+| 10 pictures | Closed | `Mythos-art.html` is archival. Six files selected, four without a winner. |
 | Redraw scope | Closed | The picture model may redraw monsters and places. Leave meshes intact. |
 | Three archipelago looks | Deferred | `Mythos-island.html` is historical. The paintings, mapping and test bonuses remain unapproved. |
 | Three screen directions | Closed | `Mythos-game-screens.html` is historical. None chosen. Keep current screens and revisit the design later. |
-| Style summary | 4–6 min | `Mythos-style.html` · `e4efce74e0`. Matches, Change or Later for each summary. Return the final text in chat before transfer. |
+| Style summary | Partial | `Mythos-style.html` · `e4efce74e0` is the archived 19-topic baseline. Preserve 16 matches. |
+| Corrections | About 1 min | `Mythos-style-corrections.html` · `8f2d5ca3e0` covers only 4, 6 and 12. Approve the wording, correct it or leave it for later. Copy the reply into chat. Final sign-off remains separate. |
 | Devices and stores | About 1 min | `Mythos-apps.html`. Name the devices to test and store preference separately. Never treat it as permission to pay or submit. |
 
 `Mythos-handoff.zip` contains documentation, an offline review and evidence of the public play paths. `Mythos-controls.html` shows before and after. Keep the larger working kits separate. They are `Mythos-3D-studies-3.zip`, `Mythos-fit-kit.zip`, `Mythos-card-studies.zip`, `Mythos-Island-lab.zip`, `Mythos-screen-sources.zip` and `Mythos-app-sources.zip`. [Apps](APPS.md) lists the matching binary archives. If a file is unavailable, report the exact missing kit and continue any independent public check. Do not reconstruct an owner choice or upload a private draft to make it accessible.

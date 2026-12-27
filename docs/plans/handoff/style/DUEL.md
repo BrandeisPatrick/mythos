@@ -15,7 +15,11 @@ Read [Style](../../../STYLE.md), [how the game works](../../../PLAY.md) and [the
 | Take damage | A forecast may use an arrow between numbers. The actual loss travels once from impact to the correct heart. The total changes on arrival. | Record at normal speed, then inspect frames. A forecast arrow between values is distinct from a forbidden target arrow. |
 | Finish | The losing plate breaks, reddens and greys. The winner keeps the ring. A delayed result protects against a stray tap. | Run a win and a loss. Rapidly tap where the last move was. Confirm no accidental rematch or exit. |
 
-## How to recognise an ace call
+## Calling an ace in the live game
+
+**Reference only.** Fusion, Xyz, ritual and synchro are the four starting ideas. They describe combining, layering equal pieces, offering and adding levels. Keep these references in design notes. To avoid IP overlap, build new terms and presentation from original Mythos stories. Use original symbols, imagery and wording. Copy no names, artwork, branding or distinctive rule text.
+
+**Current implementation.** Keep the existing rules, deck actions and controls until the owner approves a redesign. The following colours, signs, names and inputs document the released version for testing. Future names, graphics and interactions remain open. A confirmation of this explanation approves no replacement.
 
 | Family | What unites it | Example to test |
 |---|---|---|

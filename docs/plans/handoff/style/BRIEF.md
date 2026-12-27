@@ -10,7 +10,10 @@ Copy this template to a private working folder for each person or agent after [t
 - **Pinned checkout** — `bp/confident-ride-y6ram9` at [full SHA from `git rev-parse HEAD`]. Use [shallow setup](../README.md). The default `main` is empty.
 - **Evidence baseline** — Browser source `56faf8b046de75238973c65363395824de8a8a2a`. Website artifact `b5f4d907638e1ce69ca36b61b5aaffe24182561f`. [Verify whether these are still current.]
 - **Read first** — [Style](../../../STYLE.md), [lessons](../../../LESSONS.md), [task link], [example and revision], [relevant code paths].
-- **Owner decisions** — [confirmed preference and exactly what it covers]. **Open** — [specific approval still missing].
+- **Durable preference** — [guidance, context and exceptions].
+- **Individual decision** — [specific subject, revision, scope and superseded choice].
+- **Permission** — [authorized action and boundary]. **Reference** — [concept to learn from and material to keep original].
+- **Test fact** — [observed result and untested device or behavior]. **Proposal** — [worker suggestion]. **Open** — [decision or evidence still missing].
 - **Files this role owns** — [exact paths under a scratch root]. **Protected** — [live files, prior favourites, assets and existing work]. **Integrator** — [role that owns shared files].
 - **Parallel work** — [separate role and files]. **Dependency** — [earlier result, kit and required version]. **Budget** — [device, RAM, renderer time]. On the shared machine run one heavy job at a time. Never rent hardware or spend money.
 

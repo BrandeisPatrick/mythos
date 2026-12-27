@@ -8,7 +8,11 @@ Copy alongside the [brief](BRIEF.md). Preserve the raw material privately. Put o
 |---|---|
 | Task, role, date, branch and full source SHA | [ ] |
 | Website SHA if used, local or public entry, query flags | [ ] |
-| Existing decision, exact evidence and revision ID | [ ] |
+| Durable preference, scope and exceptions | [ ] |
+| Individual decision, exact evidence and revision ID | [ ] |
+| Permission and stop point | [ ] |
+| Reference concept and originality constraints | [ ] |
+| Open decision, deferred work or missing evidence | [ ] |
 | Proposed difference and files changed | [ ] |
 | Inputs, reproducible commands, version and seed | [ ] |
 | Test hardware or simulation, size, orientation, quality and network | [ ] |
@@ -19,7 +23,7 @@ Copy alongside the [brief](BRIEF.md). Preserve the raw material privately. Put o
 | What remains unverified | [ ] |
 | Next step, who owns it and where to stop | [ ] |
 
-Use separate lines for **confirmed preference**, **worker proposal**, **test result** and **open decision**. Distinguish a draft from a playable version and a real device from a browser simulation. Put an authentic source and a short caption under every example. A screenshot never proves motion, sound or intent.
+Use separate lines for **durable preference**, **individual decision**, **permission**, **reference**, **worker proposal**, **test result** and **open decision**. Distinguish a draft from a playable version and a real device from a browser simulation. Put an authentic source and a short caption under every example. A screenshot never proves motion, sound or intent.
 
 ## When a visual decision is needed
 

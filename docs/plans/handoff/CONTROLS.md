@@ -2,6 +2,12 @@
 
 **Live and verified in browsers.** Branch `bp/confident-ride-y6ram9`. Game `56faf8b046de75238973c65363395824de8a8a2a`. Website `b5f4d907638e1ce69ca36b61b5aaffe24182561f`. Start from [Play](../../PLAY.md), [Style](../../STYLE.md) and the current code. [The design and drawings](../duel/PLAN.md) predate the implementation. The archived duel patch was applied once on a side copy. The integrated version supersedes it. Do not apply it again.
 
+## Boundary of the current controls
+
+Keep the four live ways to call the ace and their current controls for testing. [Topic 12](style/DUEL.md) separates the four conceptual references from this implementation. The owner wants original Mythos names and presentation in a future redesign. No new labels, art, symbols, wording or mechanics are approved.
+
+Before a future implementation, map each existing cost and cancellation to a plain-language intent. Prepare original alternatives privately using the deck stories. Check independence from outside branding, art and distinctive rule text. Show the owner before changing the flow. Reuse the payment, preview, cancellation, save and two-seat checks below after approval. Keep the live version until the replacement passes them.
+
 ## What the player should see
 
 - Life belongs to a player. The heart and number stay beside their face. The lit face and the shape of the right-hand button show the turn. A possible loss shows the forecast. After a blow only one number travels to the life display.

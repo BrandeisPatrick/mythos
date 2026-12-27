@@ -4,7 +4,11 @@
 
 ## Before anyone takes over
 
-Read [the style guide](docs/STYLE.md) and [its companion folder](docs/plans/handoff/style/README.md). **Owner confirmation of the complete style summary is pending.** The private guide `e4efce74e0` shows 19 topics one at a time. Collect changes in chat. Recheck any correction before transfer. No other design vote is due. Island remains a future task.
+Start with [Style](docs/STYLE.md) and the [visual guide](docs/plans/handoff/style/README.md). **Partial confirmation only. Keep the work internal.** For `e4efce74e0` the owner confirmed topics 1–3, 5, 7–11 and 13–19. Preserve these 16 matches. Only the wording of 4, 6 and 12 is up for review in `8f2d5ca3e0`. The three corrections below already govern the work. Final confirmation of the whole guide remains separate. No transfer, change of release permissions or new design vote follows.
+
+- **4 · Model decision.** Retaining the 16 originals settles one comparison. Judge future figures on their own merits.
+- **6 · Picture decisions.** The six selected paintings belong to six specific cards and versions. There is no default preference for painted alternatives.
+- **12 · Design reference.** Fusion, Xyz, ritual and synchro describe the starting concepts only. To avoid IP overlap, develop original Mythos names, signs, visual language and wording in a future redesign. Copy no branding, artwork or distinctive rule text. Keep the live mechanics and presentation until a redesign is approved. See [calling the ace](docs/plans/handoff/style/DUEL.md).
 
 ## Screen decision · `2a9216f419`
 
@@ -12,11 +16,11 @@ The owner chose **none**. Keep today's Home, Decks, deck details and match-up. A
 
 ## Card pictures · final comparison `fac57b9c14`
 
-The owner permits the picture model to redraw **monsters and places**. Preferred paintings are **Megalorn, Dravenna, Cuculore, Nodurath, Cheeseburger and Maestrigon**. **Neither** for **Cindermaw, Star of Ruin, Lancerin and the wide Shark deck scene**. Keep the current images for those four while developing genuinely different choices. The Megalorn monster and the Shark landscape are separate pictures. Older style examples remain references. These decisions replace the pending art and scope questions. They cover no changes to 3D monsters.
+The owner permits the picture model to redraw **monsters and places**. The six selected paintings are **Megalorn, Dravenna, Cuculore, Nodurath, Cheeseburger and Maestrigon**. **Neither** for **Cindermaw, Star of Ruin, Lancerin and the wide Shark deck scene**. Keep the current images for those four while developing genuinely different choices. The Megalorn monster and the Shark landscape are separate pictures. Older style examples remain references. These decisions replace the pending art and scope questions. They cover no changes to 3D monsters.
 
-[Art](docs/plans/handoff/ART.md) records the comparison digest, private originals, the checks at card size and the six old ritual pictures to tackle first. One of the six preferences cleared the limited frame and identity review. Five need another check or correction. All live image files stay in place. Repainting permission and publication are separate.
+[Art](docs/plans/handoff/ART.md) records the comparison digest, private originals, the checks at card size and the six old ritual pictures to tackle first. One of the six selected files cleared the limited frame and identity review. Five need another check or correction. All live image files stay in place. Repainting permission and publication are separate.
 
-## Final model decision · 27 December 2026 UTC
+## One-time model decision · 27 December 2026 UTC
 
 **Keep all 16 originals.** The owner closed [3D row review 3](docs/plans/monsters/REVIEW.md) (`cf44b19bcd`). Keep Domelet, Skyhook, Skirrow, Meteorn, Quartermane, Amanitor, Sylvagrand, Gobrilith, Skvaldur, Vigilette, Hangarde, Sarakappa, Torulon, Krullor, Gantodile and Springald. This supersedes every earlier choice on that sheet, including the ones for Krullor, Skyhook and Meteorn. Keep all 32 still alternatives as private references. No replacement, fitting work, rig, animation or size change follows from this review.
 
@@ -38,7 +42,7 @@ After confirmation, give each worker the [index](docs/plans/handoff/README.md), 
 | Start here | Current state and next step |
 |---|---|
 | [Monster roster, tiers, sizing and rigs](docs/plans/handoff/MONSTERS.md) · [Fit](docs/plans/monsters/FIT.md) | All 138 shapes stay. The first pass kept 91, the owner retained all 16 reviewed originals, and the independent 31 size checks remain undecided. No size has changed. |
-| [Card art](docs/plans/handoff/ART.md) | Both decisions closed. Verify the six favourites, draft six ritual scenes privately and retain the four existing images. Use the active inventory of 210 card subjects and 23 wide scenes. |
+| [Card art](docs/plans/handoff/ART.md) | Both decisions closed. Verify the six selected files, draft six ritual scenes privately and retain the four existing images. Use the active inventory of 210 card subjects and 23 wide scenes. |
 | [Controls and ace flow](docs/plans/handoff/CONTROLS.md) · [Clockwork check](docs/plans/handoff/CLOCKWORK.md) | Live. Check the first hesitation and the preview on real phones. Never reapply the old patch. |
 | [Archipelago](docs/plans/handoff/ISLAND.md) · [Future plan](docs/plans/island/PLAN.md) | **Deferred.** Save three unapproved concepts and the rules experiment. No scene, vote or balance work now. |
 | [Steam, Mac, iOS, Android and offline play](docs/plans/handoff/APPS.md) | Private development kits exist. Verify the chosen physical devices. No signed or store build. |
@@ -62,6 +66,8 @@ Mythos is a card duel like the very first ones, in 3D: monsters rise from their 
 | Current work | The life display, controls and ace calls are live. Island, art, models, screen drafts and platform experiments are private. |
 
 ## Words used here
+
+The glossary describes the current browser game. Its calling names, signs and colours help locate the existing code and tests. Future naming and presentation remain open.
 | Word | Meaning |
 |---|---|
 | **Owner** | The person whose game this is. Decides all taste and money, tests on a phone, likes pictures more than text |
@@ -151,7 +157,7 @@ See `docs/plans/paused/README.md` for the pictures and screens. The earlier cont
 ## Waiting for the owner
 All 16 shape choices, all ten art comparisons, permission to redraw and this screen comparison are closed. Leave the 14 separate size groups unchanged. Only one review at a time.
 
-1. **Style alignment** before a successor takes over. Use one current private visual guide. Accept corrections in chat. Update the private guide separately. Commit the public decision notes, diary and lessons together. A confirmation covers the summary alone.
+1. **Style alignment.** Review only the three corrections in `8f2d5ca3e0`. Record any answer against the precise revision. Recheck a changed statement without reopening the 16 matches. Confirm the full guide explicitly before any successor takes over. Keep the public decisions, diary and lessons together. A summary check covers no new implementation or release.
 2. **Later visual topics.** Keep each separate. New ritual scenes and revised paintings, size groups, renewed grounds and the sixteen future deck ideas each need their own decisions. See [the decision list](docs/plans/handoff/style/OPEN.md).
 3. **Apps.** Which devices and stores. No paid work, signing, submission or distribution is approved.
 4. **Costs and repository.** No rented graphics hardware. No paid services. Leave pull request 1 and the empty `main` alone.

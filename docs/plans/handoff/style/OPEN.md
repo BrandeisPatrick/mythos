@@ -4,15 +4,15 @@ This is the order for reviews. It is independent of which technical checks can r
 
 ## One private review at a time
 
-1. **Style alignment comes before a transfer.** Incorporate new decisions first. Show real examples with one summary at a time. Ask whether each summary is accurate. Allow a correction in the owner's own words or a deferral. End with explicit approval of the summary or a list of corrections and unresolved topics to copy back. The owner replies in chat. Do not give the project to someone else while this remains open.
+1. **Style review is partial.** Keep 16 matches for `e4efce74e0`. The [three corrections](README.md) in `8f2d5ca3e0` address wording for 4, 6 and 12 alone. Use the private page, accept a correction in chat and keep any unanswered item open. Ask for full confirmation separately before transfer.
 2. **Later topics** get separate pages, when ready. A source picture, a changed crop, an animation and a size proposal are different things to judge. Show only the relevant comparison. No reply is sent automatically.
 
 ## Closed decisions to preserve
 
 | Decision | Effect and limit |
 |---|---|
-| [All 16 originals](../../monsters/REVIEW.md) · `cf44b19bcd` | Shapes are settled. Preserve all 32 alternatives privately. No work on a replacement, rig, pose or scale follows from this round. |
-| [Art comparison](../ART.md) · `fac57b9c14` | Six specific preferred images. Four comparisons with no winner. Permission to redraw a monster and its world applies to pictures. Every changed version needs review. |
+| [All 16 originals](../../monsters/REVIEW.md) · `cf44b19bcd` | These 16 shapes are settled for this round. Preserve all 32 alternatives privately. No work on a replacement, rig, pose or scale follows from this round. |
+| [Art comparison](../ART.md) · `fac57b9c14` | Six specific files selected once. Four comparisons with no winner. Permission to redraw a monster and its world applies to pictures. Every changed version needs review. |
 | [Screen comparison](../SCREENS.md) · `2a9216f419` | None selected. Archive A, B and C. Keep the live menus. A successor may revisit the underlying problem. |
 | [Island mode](../ISLAND.md) | Defer build and appearance review. Preserve eight duelists, seven lands, three navigable 3D islands, distinct geology, regional deck advantages, tap and glide, computer first. |
 | [Ordinary controls](../CONTROLS.md) | The simpler two-step call is live. Test the existing controls before proposing more controls. |
@@ -21,6 +21,7 @@ This is the order for reviews. It is independent of which technical checks can r
 
 | Subject | Question or required evidence | Safe work while waiting |
 |---|---|---|
+| [Calling the ace](DUEL.md) | Which original Mythos names and presentation should succeed the existing four approaches? | Preserve today’s rules. Document costs and cancellation. The four references grant no design approval. |
 | [Pictures](../ART.md) | Do new ritual scenes and eventual corrections preserve the creature and tell the right story? | Make private alternatives and test the actual card frame. Keep the live files. |
 | [Size](../MONSTERS.md) | Which, if any, of 14 groups need size changes? | Inspect both seats and compare the current figures. All 31 sizes stay. |
 | [Menus](../SCREENS.md) | What fresh direction can make Home and deck selection feel like a game while simplifying the match-up? | Retain all current screens. Preserve the earlier studies as references. No immediate vote or implementation. |

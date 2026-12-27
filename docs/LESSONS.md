@@ -262,11 +262,14 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - A robot that fails after a rule change gets a new expectation, as strict as before; never loosen the gate.
 
 ## Reviews
+- A model kept in one row or an image chosen for one card establishes a decision about that version. Separate it from enduring taste, permission, conceptual references, proposals and measurements. Only an owner statement can extend its scope.
+- A partial review preserves the matched topics. Ask only about the corrected wording against a new revision. Confirmation of those edits alone cannot authorize a transfer, a redesign or a release.
+- The existing ace controls are useful regression examples. Keep the concepts separate from future names, art and wording. Require an original design and explicit approval before replacing working mechanics.
 - A choice of none ends the vote on those designs. Keep the underlying job open when the owner asks for it. Record both facts, keep the current screens and avoid assuming a favourite part or a reason for rejection. An adviser’s recommendation has no authority to select a look.
 - A handoff index cannot substitute for a visual question. Link directly to one comparison, keep other tasks off the page and include a one-line reply. A deferred project keeps its evidence with the voting controls removed.
 - Inspect what a screenshot actually shows. One saved match image already showed the table. Capture the two decks before the doors open, check both names and the starter, and verify all pictures decoded in that frame.
 - The ritual spell also appears in the payment row. Check its actual image element. A successful preview leaves the duel unchanged. Cancel before repeating the call. Verify payment once and compare the saved field with the visible result.
-- A full source picture can lose boots, toes and strings under the stats. Compare the real frame at 52 and 110 CSS pixels before accepting the result. Preserve the preferred file when trying a correction. A framing fault does not change the owner's preference.
+- A full source picture can lose boots, toes and strings under the stats. Compare the real frame at 52 and 110 CSS pixels before accepting the result. Preserve the selected file when trying a correction. A framing fault leaves that selection intact.
 - One shark was a monster and another was a deck background. Pin every vote to its revision, subject and path. A newer painting can win after an older one lost. A decision on a picture cannot replace a rig or approve its publication.
 - The old 249 scene ideas include inactive effects and omit eight current calls. Build the work list from playable deck copies, current calls and the actual art lookup. Verify which six spells share fallback art before replacing anything.
 - Keep the authoritative style page short. Put image provenance, test steps and outstanding decisions in the [style folder](plans/handoff/style/README.md). Show the private summary to the owner for corrections before a new team uses it.
