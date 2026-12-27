@@ -32,7 +32,7 @@ These faults remain open on the working branch. Checked items were confirmed in 
 - Five battlegrounds are a little over 60,000 triangles: garden, fish, candy, myth, bird (61,490 to 62,890).
 
 ## Pages outside the duel
-All three [private screen drafts](plans/handoff/SCREENS.md) exist as stills. The owner has yet to choose. Recheck these reports in the selected design before changing the working menus.
+The owner chose none of [the three directions](plans/handoff/SCREENS.md) in review `2a9216f419`. Keep today’s screens. A new redesign remains an open handoff task. Preserve the reports below for that future work.
 - The fourth card of Clockwork (Cuculore) is almost black in the small row.
 - Upright, the sign of the calling touches the word "Clockwork" in the choice of decks.
 - "How to play" has to be scrolled.

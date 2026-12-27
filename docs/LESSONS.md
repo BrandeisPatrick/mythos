@@ -262,6 +262,7 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - A robot that fails after a rule change gets a new expectation, as strict as before; never loosen the gate.
 
 ## Reviews
+- A choice of none ends the vote on those designs. Keep the underlying job open when the owner asks for it. Record both facts, keep the current screens and avoid assuming a favourite part or a reason for rejection. An adviser’s recommendation has no authority to select a look.
 - A handoff index cannot substitute for a visual question. Link directly to one comparison, keep other tasks off the page and include a one-line reply. A deferred project keeps its evidence with the voting controls removed.
 - Inspect what a screenshot actually shows. One saved match image already showed the table. Capture the two decks before the doors open, check both names and the starter, and verify all pictures decoded in that frame.
 - The ritual spell also appears in the payment row. Check its actual image element. A successful preview leaves the duel unchanged. Cancel before repeating the call. Verify payment once and compare the saved field with the visible result.

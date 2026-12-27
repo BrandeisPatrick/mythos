@@ -2,7 +2,7 @@
 
 The game owner is available in the project chat. Everything needed to resume a public task is in this branch. The private experiments have separate named kits. Read the [main handoff](../../../HANDOFF.md), [working rules](../../../CLAUDE.md), [owner's taste](../../STYLE.md), [lessons](../../LESSONS.md) and [open issues](../../OPEN.md) before changing anything. A newer decision from the owner takes precedence. Keep originals and unresolved choices available.
 
-**Before transferring the project**, have the owner confirm or correct the comprehensive visual summary. This check remains open. The [style folder](style/README.md) gathers the source of truth, examples, area checks, [open choices](style/OPEN.md) and a [work brief](style/BRIEF.md). Keep work internal. The present individual review covers game screens.
+**Before transferring the project**, have the owner confirm or correct the comprehensive visual summary. This check remains open. The [style folder](style/README.md) gathers the source of truth, examples, area checks, [open choices](style/OPEN.md) and a [work brief](style/BRIEF.md). Keep work internal. The current guide `e4efce74e0` includes the final screen decision. Use the dedicated private style page for this check.
 
 ## Identify the build
 
@@ -63,14 +63,14 @@ Use parallel workers for independent lanes. Give one integrator each shared file
 | [Duel controls](CONTROLS.md) · [Clockwork](CLOCKWORK.md) | A payment tester, a new player observer and a two-device tester. A single worker integrates table changes. | No release on a partial test. No claims about a phone without a phone. |
 | [Three islands](ISLAND.md) · [Original order](../island/PLAN.md) | Deferred. Private simulation and three unapproved concepts. Preserve the 8 duelists, 7 lands, distinct geology, regional benefits, tap and glide, computer before friend. | No current vote or construction. Keep balance and appearance separate. Unfair matchups block stakes. |
 | [Mac, Steam, iOS and Android](APPS.md) | Local build maintainer, Mac tester, iOS tester and Android tester with separate extracted copies. Linux and offline browser verified. | Device and store decisions, fees, signing, distribution or submission. |
-| [Screens](SCREENS.md) | One design reviewer and a navigation tester. Keep the duel available. | A direction pick before rebuilding the lobby. |
+| [Screens](SCREENS.md) | Keep the live menus. A successor can revisit the design after style confirmation. | The owner chose none. No build or release from any of these studies. |
 | [Five attacks](ATTACKS.md) | A capture worker can prepare comparable baseline strips. Assign a single animation owner per monster. | Replacing an unchosen silhouette or treating an old score as a current test. |
 | [Tutorial](TUTORIAL.md) | A rules worker can replay the routes. A separate observer prepares an uncoached trial. | A stable entry path and a real beginner before calling the tutorial effective. |
 | [Remaining risks](BACKLOG.md) | Save isolation, browser budget, historical matchup reproduction, battleground inventory and retired files can be investigated separately. | New decks, store targets, paid work, art, the pull request and unapproved publication. |
 
 ## Private evidence and decisions
 
-**Share only the current topic.** The owner kept all originals in [3D row review 3](../monsters/REVIEW.md) and completed [art review `fac57b9c14`](ART.md), including redraw scope. The screen page asks one visual question. Record the reply in chat before moving to the separate style review. Existing private archives may show earlier questions. Follow the current branch over cached taps. A skip, visit or test pass gives no approval.
+**Share only the current topic.** The owner kept all originals in [3D row review 3](../monsters/REVIEW.md) and completed [art review `fac57b9c14`](ART.md), including redraw scope. The [screen comparison](SCREENS.md) closed with none selected. Only the separate style review is current. Existing private archives may show earlier questions. Follow the current branch over cached taps. A skip, visit or test pass gives no approval.
 
 | Review | Time estimate | Private fallback and reply |
 |---|---:|---|
@@ -79,8 +79,8 @@ Use parallel workers for independent lanes. Give one integrator each shared file
 | 10 pictures | Closed | `Mythos-art.html` is archival. Six preferred, four without a winner. |
 | Redraw scope | Closed | The picture model may redraw monsters and places. Leave meshes intact. |
 | Three archipelago looks | Deferred | `Mythos-island.html` is historical. The paintings, mapping and test bonuses remain unapproved. |
-| Three screen directions | 1–2 min | `Mythos-game-screens.html`. Screens A, B, C or none. |
-| Style summary | 4–6 min | `Mythos-style.html`. Confirm or correct each summary. Return the final text in chat before transfer. |
+| Three screen directions | Closed | `Mythos-game-screens.html` is historical. None chosen. Keep current screens and revisit the design later. |
+| Style summary | 4–6 min | `Mythos-style.html` · `e4efce74e0`. Matches, Change or Later for each summary. Return the final text in chat before transfer. |
 | Devices and stores | About 1 min | `Mythos-apps.html`. Name the devices to test and store preference separately. Never treat it as permission to pay or submit. |
 
 `Mythos-handoff.zip` contains documentation, an offline review and evidence of the public play paths. `Mythos-controls.html` shows before and after. Keep the larger working kits separate. They are `Mythos-3D-studies-3.zip`, `Mythos-fit-kit.zip`, `Mythos-card-studies.zip`, `Mythos-Island-lab.zip`, `Mythos-screen-sources.zip` and `Mythos-app-sources.zip`. [Apps](APPS.md) lists the matching binary archives. If a file is unavailable, report the exact missing kit and continue any independent public check. Do not reconstruct an owner choice or upload a private draft to make it accessible.

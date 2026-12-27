@@ -2,11 +2,13 @@
 
 Follow [Style](../../../STYLE.md). These checks connect the visual direction to the normal entry from Home. Treat the examples as evidence of what exists. Keep the current screens available while alternatives are private.
 
+**Review `2a9216f419` closed.** None of Living world, Deck boxes or Big show was selected. Keep the live screens. Retain the redesign for a future successor. Preserve all three as private historical examples. Do not infer why the owner declined them, mix them into a new design or use an adviser’s favourite as an approved direction.
+
 ## From opening to second duel
 
 - **Opening and load.** Make the game identifiable immediately. The right deck and rival should appear only when ready. Check a cold start, a slow first load and a second visit. A lesson must yield to Continue, an invitation or a reconnect.
 - **Home and decks.** The owner found these too much like a website. Start with one painted landscape, slight glass, a single important action in the deck colour and a visible rival. Avoid an oversized heading, a button underneath and a catalogue of equal tiles. Use a calm transition that moves the picture. Reserve the live models for play.
-- **Deck and match.** Both previously felt too complicated. Show one thing at a time. Can the player recognise a deck, see how its ace comes, tell who starts, then back out with the choice intact? Compare Home, deck selection and match-up for each of [the three private directions](../SCREENS.md) against Today. The extra Kitchen detail stills remain references. No menu direction has been selected.
+- **Deck and match.** Both previously felt too complicated. Show one thing at a time. Can the player recognise a deck, see how its ace comes, tell who starts, then back out with the choice intact? The [archived directions](../SCREENS.md) compared Home, deck selection and match-up against Today. The extra Kitchen detail stills remain references. A future review needs genuinely new ideas.
 - **First lesson.** Teach by playing one short duel with a safe retry and an exit. Use light and shape before words. Let each deck demonstrate its call in one turn. [Two successful replays](../TUTORIAL.md) exercise the rules only. Check the actual lesson with an uncoached beginner before claiming it works.
 - **Return.** Losing, changing a deck or trying a lesson should not silently replace a save. Test in a separate profile. [The current single-slot risk](../BACKLOG.md) is still open.
 

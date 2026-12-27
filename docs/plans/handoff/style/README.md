@@ -2,7 +2,16 @@
 
 **Start with [the owner's style page](../../../STYLE.md).** It holds the current decisions. This folder explains what the examples mean, how to apply the decisions and where to stop. If a test, draft or older diary entry differs from the latest owner decision, keep the decision and flag the difference.
 
-**Hold the transfer.** The owner wants to verify the whole style summary visually before anyone takes over. That check is pending. Show the dedicated screen review first. Incorporate the response into the private guide, `Mythos-style.html`, before showing it one topic per step. A tap stored on a device is provisional until the owner replies in chat. Island is deferred.
+**Hold the transfer.** The private owner review is current. The owner must confirm the complete style summary before anyone takes over. The [screen comparison](../SCREENS.md) closed with none selected. Preserve the live screens and leave the redesign open. Island stays deferred.
+
+## Check the current summary
+
+The private visual guide `Mythos-style.html`, revision `e4efce74e0`, covers 19 topics with 141 optional examples. The direct page loads images as needed. It includes all 23 deck families, retained shapes, earlier favourites, preferred and rejected paintings, table and camera examples, turn and payment states, menu references, learning, travel, device limits and working agreements. The three silent sequences are staged game-camera captures. A clip cannot prove device smoothness.
+
+1. Allow roughly four to six minutes for the summaries. Use the picture arrows to compare examples, tap a picture to enlarge it or use **Details**. Each step checks one summary.
+2. **Matches** agrees with the statement. **Change** records a written correction. **Later** keeps an item open. Skipping a topic leaves it unchecked. **Reply** works at any stage. Complete approval requires every section to match and a final explicit confirmation.
+3. The page only prepares text to copy. Accept the reply in chat against its review revision. If copying fails, use the section number or name and the correction. An incomplete reply leaves the rest open. A visit or a local tap is never approval.
+4. For each change, update [Style](../../../STYLE.md), the relevant guide and plan, [handoff](../../../../HANDOFF.md) and [lessons](../../../LESSONS.md) together. Keep the source version private. Give a changed summary a new version, preserve the confirmed sections in the record and ask only about unresolved changes. Do not infer permission to implement or release anything from a summary confirmation.
 
 ## Find a subject
 
