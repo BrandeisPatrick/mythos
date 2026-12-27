@@ -1,5 +1,7 @@
 # What needs a decision
 
+**Overruled in part on 27 December 2026, evening.** Card pictures, screens and the island are open again, see the six goals in [the handoff](../../../../HANDOFF.md). The rest stands.
+
 This is the order for reviews. It is independent of which technical checks can run in parallel. [Style](../../../STYLE.md) holds the current preferences. Check [the handoff](../../../../HANDOFF.md) for any newer instruction before presenting a page.
 
 ## One private review at a time

@@ -1,30 +1,23 @@
 # Mythos handover · 27 December 2026 UTC
 
-**Start on `bp/confident-ride-y6ram9`. The default `main` is empty.** The owner is here and decides taste and spending. You need no old chat to continue. Open the [work index](docs/plans/handoff/README.md) for setup, task boundaries, test commands, expected results and private kit names. Ideas and trials stay outside the live game until their own decisions and checks are complete.
+**Start on `bp/confident-ride-y6ram9`. The default `main` is empty.** The owner decides taste and spending. The [work index](docs/plans/handoff/README.md) has setup, commands and expected results.
 
-## Before anyone takes over
+## The next stage · the owner's newest word, 27 December 2026, evening
 
-Start with [Style](docs/STYLE.md) and the [visual guide](docs/plans/handoff/style/README.md). **Corrections approved. Full sign-off pending. Keep the work internal.** On 27 December 2026 the owner approved only the corrected wording for topics 4, 6 and 12 in `8f2d5ca3e0`. The 16 earlier matches on `e4efce74e0` stand unchanged for topics 1–3, 5, 7–11 and 13–19. The correction review is closed. No transfer or release was authorized. Existing permissions stay unchanged.
+It wins over every older note, [Style](docs/STYLE.md) included. It reopens the interface and the island, drops the six paintings chosen earlier and sets a new direction for all card art. Other decisions stand. Attacks and the tutorial wait. Six goals in this order, one decision at a time, the next ones prepared in the background.
 
-- **4 · Model decision.** Retaining the 16 originals settles one comparison. Judge future figures on their own merits.
-- **6 · Picture decisions.** The six selected paintings belong to six specific cards and versions. There is no default preference for painted alternatives.
-- **12 · Design reference.** Fusion, Xyz, ritual and synchro describe the starting concepts only. To avoid IP overlap, develop original Mythos names, signs, visual language and wording in a future redesign. Copy no branding, artwork or distinctive rule text. Keep the live mechanics and presentation until a redesign is approved. See [calling the ace](docs/plans/handoff/style/DUEL.md).
+| Goal | What is asked | State |
+|---|---|---|
+| **1 · Unity or not** | Compare staying in the browser, wrapping the web game as apps, and rebuilding in Unity. One recommendation. No Unity work before a yes. A short test on the owner's phone gives the missing numbers | In work |
+| **2 · Interface** · [Screens](docs/plans/handoff/SCREENS.md) · [Controls](docs/plans/handoff/CONTROLS.md) | Polish and flow of the best digital duel games from home to result. Three different directions, each with home, match-up and one big duel moment at phone size. After the pick one deck's full path as a private playable version | In work |
+| **3 · Card art** · [Art](docs/plans/handoff/ART.md) | Every picture must read as a real trading card at card size. Three new directions on the same three cards in the real frame. Then the six ritual cards, the four subjects without a winner, the six dropped ones, then deck by deck | In work |
+| **4 · Monsters against the rule** · [Monsters](docs/plans/handoff/MONSTERS.md) | All 138 with fresh eyes at table size from both seats. One list: follows, breaks it with the smallest fix, fair exception. No model, size or rig changes before the owner picks | In work |
+| **5 · Story mode on the island** · [Island](docs/plans/handoff/ISLAND.md) | A one-page story and three looks. After the pick one land and one chapter with its own save. No stakes | In work |
+| **6 · Mac, mobile, Steam** · [Apps](docs/plans/handoff/APPS.md) | Builds from this repository on the route chosen in goal 1. The owner does the installs. Submit nothing | Waits for goal 1 |
 
-## Screen decision · `2a9216f419`
+**How a decision is shown.** One private page with large pictures or a playable link, few words, one question, our pick and always "none". Two fresh reviewers look at the drafts first and do not choose for the owner. The answer comes in the chat. Silence is not a yes. A draft may break a look rule if it says which. Drafts, private links and raw answers stay out of this repository.
 
-The owner chose **none**. Keep today's Home, Decks, deck details and match-up. Archive Living world, Deck boxes and Big show. Do not build or release any of them. The [redesign](docs/plans/handoff/SCREENS.md) remains an open task for a successor after style confirmation. Keep the original goals and leave the reason for the rejection unspecified. No outside recommendation overrides this choice.
-
-## Card pictures · final comparison `fac57b9c14`
-
-The owner permits the picture model to redraw **monsters and places**. The six selected paintings are **Megalorn, Dravenna, Cuculore, Nodurath, Cheeseburger and Maestrigon**. **Neither** for **Cindermaw, Star of Ruin, Lancerin and the wide Shark deck scene**. Keep the current images for those four while developing genuinely different choices. The Megalorn monster and the Shark landscape are separate pictures. Older style examples remain references. These decisions replace the pending art and scope questions. They cover no changes to 3D monsters.
-
-[Art](docs/plans/handoff/ART.md) records the comparison digest, private originals, the checks at card size and the six old ritual pictures to tackle first. One of the six selected files cleared the limited frame and identity review. Five need another check or correction. All live image files stay in place. Repainting permission and publication are separate.
-
-## One-time model decision · 27 December 2026 UTC
-
-**Keep all 16 originals.** The owner closed [3D row review 3](docs/plans/monsters/REVIEW.md) (`cf44b19bcd`). Keep Domelet, Skyhook, Skirrow, Meteorn, Quartermane, Amanitor, Sylvagrand, Gobrilith, Skvaldur, Vigilette, Hangarde, Sarakappa, Torulon, Krullor, Gantodile and Springald. This supersedes every earlier choice on that sheet, including the ones for Krullor, Skyhook and Meteorn. Keep all 32 still alternatives as private references. No replacement, fitting work, rig, animation or size change follows from this review.
-
-**One topic at a time.** Give a direct private page with large pictures and a short reply to copy. A visit or local tap alone changes nothing. Wait for the reply before sending another topic. Follow the final decisions here over cached taps and older kits.
+**Older decisions that stand.** All 16 originals of [3D row review 3](docs/plans/monsters/REVIEW.md) (`cf44b19bcd`) are kept. Living world, Deck boxes and Big show (`2a9216f419`) stay away. The ways to call an ace are starting ideas only, names and signs will be our own. The older sign-off steps for the style folder are replaced by one short picture guide.
 
 ## The checkpoint
 
@@ -35,25 +28,25 @@ The owner permits the picture model to redraw **monsters and places**. The six s
 | [Public browser duel](https://brandeispatrick.github.io/mythos/) | Dragon summoned Dravenna against Kitchen. Kitchen summoned Golden Bun against Sports. Both resumed after reload, finished and returned Home in a simulated 844 × 390 touch browser. The remaining turns ran at higher speed. |
 | Physical evidence still needed | A real phone held sideways, two real phones playing together, a listener and an uncoached beginner. Browser tests do not establish heat, memory or human understanding. |
 
-## Task map for use after the style check
+## Task map
 
-After confirmation, give each worker the [index](docs/plans/handoff/README.md), a [filled brief](docs/plans/handoff/style/BRIEF.md) and one task below. Cloud workers can investigate independent files in parallel. Reserve the shared renderer for one browser suite, separate the heavy paint job and assign a single owner for each shared file. A handoff includes the exact revision, commands, expected result, evidence, gaps, decisions and one next step. The owner prefers a usable plan over extra presentation polish.
+Give each worker the [index](docs/plans/handoff/README.md) and one task below. One integrator owns each shared file. A handoff names the exact revision, commands, expected result, evidence, gaps and one next step.
 
 | Start here | Current state and next step |
 |---|---|
 | [Monster roster, tiers, sizing and rigs](docs/plans/handoff/MONSTERS.md) · [Fit](docs/plans/monsters/FIT.md) | All 138 shapes stay. The first pass kept 91, the owner retained all 16 reviewed originals, and the independent 31 size checks remain undecided. No size has changed. |
-| [Card art](docs/plans/handoff/ART.md) | Both decisions closed. Verify the six selected files, draft six ritual scenes privately and retain the four existing images. Use the active inventory of 210 card subjects and 23 wide scenes. |
+| [Card art](docs/plans/handoff/ART.md) | Reopened as goal 3. None of the six earlier paintings is used. The inventory has 210 card subjects and 23 wide scenes. |
 | [Controls and ace flow](docs/plans/handoff/CONTROLS.md) · [Clockwork check](docs/plans/handoff/CLOCKWORK.md) | Live. Check the first hesitation and the preview on real phones. Never reapply the old patch. |
-| [Archipelago](docs/plans/handoff/ISLAND.md) · [Future plan](docs/plans/island/PLAN.md) | **Deferred.** Save three unapproved concepts and the rules experiment. No scene, vote or balance work now. |
+| [Island](docs/plans/handoff/ISLAND.md) · [Saved plan](docs/plans/island/PLAN.md) | Reopened as goal 5, a story mode. The match of eight duelists fits in or waits, as the story page says. |
 | [Steam, Mac, iOS, Android and offline play](docs/plans/handoff/APPS.md) | Private development kits exist. Verify the chosen physical devices. No signed or store build. |
-| [Screens](docs/plans/handoff/SCREENS.md) | Closed comparison. None selected. Keep today's screens. A future redesign remains open. |
+| [Screens](docs/plans/handoff/SCREENS.md) | Reopened as goal 2. The live screens stay until a new direction is picked and built. |
 | [Attacks](docs/plans/handoff/ATTACKS.md) | Five historical weaknesses. Capture Heliantheon against three kinds of target first. No new attack is complete. |
 | [Tutorial](docs/plans/handoff/TUTORIAL.md) | Two lesson endings reproduced in the current rules. Build and observe the actual lesson later. |
 | [Real devices](docs/plans/handoff/DEVICES.md) · [Other unfinished work](docs/plans/handoff/BACKLOG.md) | Use the field form, protect saves, retest balance and texture costs, keep the remaining choices separate. |
 
 **First independent rehearsal.** A fresh reviewer started from the index alone. [Clockwork](docs/plans/handoff/CLOCKWORK.md) passed both orientations on an unchanged rerun. A busy run saw the clock reset late after cancel. No gear was spent. [Sylvagrand](docs/plans/handoff/SYLVAGRAND.md) reproduced the recorded contacts in both seats and stopped before construction. The owner kept the current rig. Both drafts are archived.
 
-Share only the active review. The owner has private pages to tap and named Library archives. The [index](docs/plans/handoff/README.md) lists each task’s files and a short reply format. Keep answers local until pasted into chat. Never commit private URLs, answers, source kits, study renders or unapproved assets.
+Older notes name private zips and pages. They are not needed: make again what you need. Never commit private URLs, answers, source kits, study renders or unapproved assets.
 
 ## In one minute
 Mythos is a card duel like the very first ones, in 3D: monsters rise from their cards on a table and fight. It runs in the browser (three.js, no build step, no server), was made for phones held sideways, and works on computers too. 23 decks of 6 monsters, each with its own story, colour, battleground and way of play; all of them built around bringing out one great monster, the ace. Against the computer or a friend by link.
@@ -63,7 +56,7 @@ Mythos is a card duel like the very first ones, in 3D: monsters rise from their 
 | Play link | https://brandeispatrick.github.io/mythos/ on `gh-pages`. The latest website commit names the source revision. Verify the served files with `bash tools/online.sh <source revision>`. |
 | Current branch | **`bp/confident-ride-y6ram9`**. All work is here |
 | `main` | holds only an empty first commit; the branch is about 3,000 commits ahead and none behind. **Pull request 1** (this branch into `main`) has been open since 25 December under an old title. Leave it alone: do not merge or close it without a word from the owner |
-| Current work | The life display, controls and ace calls are live. Island, art, models, screen drafts and platform experiments are private. |
+| Current work | The six goals above. The life display, controls and ace calls are live. |
 
 ## Words used here
 
@@ -94,7 +87,7 @@ python3 -m http.server 8000               # in a second terminal, it keeps runni
 - **Robots in a browser** need Playwright with Chromium: `npm i -g playwright && npx playwright install --with-deps chromium` (may want administrator rights). Then for example `node tools/pages.mjs`, `node tools/touch.mjs w=844 h=390`.
 - **Release checks.** Run `bash tools/chain.sh` from the clean working branch. On a software renderer it can take much longer than ten minutes. If the machine shares one renderer, use `MYTHOS_JOBS=1 bash tools/chain.sh` to run all tests in order with the same deadlines. `MYTHOS_JOBS=1` also runs the row pictures one at a time. Linux hosts with Mesa and headless EGL can set `MYTHOS_EGL=1` for the browser tests. Wait for GREEN on that commit, push only the working branch, then run `bash tools/release.sh`. Where git push is unavailable but the GitHub CLI has write access, `bash tools/release.sh --github-api` uses the same test guard and previous website parent. Confirm with `bash tools/online.sh <commit>` and `node tools/online.mjs`.
 - Commit and push straight to `bp/confident-ride-y6ram9`. Pushing and releasing need write access to the repository.
-- The owner has allowed releases to the play link whenever a better version has passed its tests. Everything else (another branch, `main`, a pull request, money) needs a word first.
+- Release to the play link only what the owner picked, a test for the owner's phone behind an address switch, or a plain fix. Always after `tools/chain.sh` ends GREEN on that commit, with `tools/release.sh`. Everything else (another branch, `main`, a pull request, money) needs a word first.
 - **Monsters:** Python 3.13 with `bpy==5.3.1` in `/opt/blender-venv` (see `blender/README.md`; other scripts expect that path).
 - On a small machine send heavy things through `bash tools/slot.sh <command>`: three at a time, the others wait.
 
@@ -118,7 +111,7 @@ Some older notes (`docs/plans/`, `docs/research/`) name folders below `/home/use
 ## Work in progress
 1. All 385 original rule tests passed. The new 409-test set and the full chain passed on the game revision above. Dragon lost to Kitchen on turn 12. Kitchen defeated Sports on turn 13. These were particular browser deals. See [the entry evidence](docs/plans/handoff/CONTROLS.md).
 2. Nine private card proposals came from 32 runs. We checked the small card frames, corrected a cropped meteor scene and put the nine beside today’s art. The earlier Megalorn trial brings the review to ten comparisons.
-3. The ten comparison choices and the permission to redraw are settled. Match candidates to the exact review. Preserve six selected originals in private storage and test the frame, anatomy and story before showing any corrections. The first private work concerns the six ritual cards.
+3. The ten comparison choices were overruled on 27 December: none of the six paintings is used, "Not TCG enough". The permission to redraw monsters and places in pictures stands.
 4. [The roster](docs/plans/monsters/REVIEW.md) covers all 138 figures from three angles. Two later reviewers checked 144 study views. Sixteen drafts changed across two reviews. After refitting, all 32 cleared the specific middle-slot rows and reopened in Blender. The [wider scan](docs/plans/monsters/FIT.md) ran 18,432 placements, including originals. Seven drafts cleared every case. Five more cleared with trial adjustments. Twenty did not clear those trials. The owner kept all 16 originals. Archive the 32 still models without further work.
 5. The saved duel design is integrated. Touch a calling spell to preview the ready results and their prices. Touch the named move to pay. A missing ingredient can be opened to see where to find it. Check that both friends have the current page. New full-table calls need online version 37. The waiting pile shows every result. Reading a card leaves the duel alone. Four first-time AI reviewers tried Dragon or Kitchen. A real newcomer and real phones are still needed.
 6. The [Island trial](docs/plans/handoff/ISLAND.md) tested every pair in both seats on seven lands. Starting at 4,000 life missed the goal in 12 decks. Removing the penalty still left 11 outside. A private 7,000-life trial with a +300 home advantage, no penalty and six spell swaps cleared 45–55% overall for every deck twice. On 141,680 fresh duels the range was 46.57–53.38%. Yokai beat Bird 401 times in 560. Keep stakes on hold. The look and rules are separate decisions. No 3D scene exists yet.
@@ -137,30 +130,25 @@ See `docs/plans/paused/README.md` for the pictures and screens. The earlier cont
 
 | What | State |
 |---|---|
-| **New card pictures** | The comparison closed at `fac57b9c14`. Preserve six paintings. Four need fresh directions. The six ritual cards still use borrowed live files. |
+| **New card pictures** | New direction for all of them, goal 3. The six ritual cards still use borrowed live files. |
 | **Life points, buttons, turns** | The design is in `docs/plans/duel/PLAN.md`. Try it with a real first-time player. Fresh AI reviewers only tried it in a browser. |
-| **Screens like a game** | All three directions are archived. The owner chose none. Keep [redesign](docs/plans/handoff/SCREENS.md) open. |
+| **Screens like a game** | Goal 2, [three new directions](docs/plans/handoff/SCREENS.md). |
 | **Tutorial** | Planned. The current [rules replay](docs/plans/handoff/TUTORIAL.md) finishes with 2,900 or 2,800 life against zero. The old exercise numbers need correction before implementation. |
 | **Full picture review** | The historical 249 entries in `docs/plans/art/scenes.json` include unused keys and miss eight active calls. The current inventory covers 138 monster pictures, 72 spell pictures and 23 wide scenes. Rewrite any direction that cuts off part of a monster. No bulk replacement. |
 
 ## Owner decisions
-- **Art direction.** Keep `M_cindermaw` and `K_dravenna` under `docs/plans/art/tries/` as earlier examples of the film still and painted world. The newer comparison above controls the ten specific images. The earlier shark, clock and meteor rejections apply to those earlier versions.
+- **Art direction.** The first test of a card picture: at card size, beside real trading cards, does it read as one? One dramatic moment, whole monster, strong light, our own style. `docs/plans/paused/paint/shark.jpg` shows what is not wanted.
 
 - Home and choice of decks: "Not like a game". Deck page and match-up: "Too complicated".
 - Is it clear how your ace comes? "Confusing".
 - **Monster design.** A babies are small and round. B important monsters stay small with lots of detail. C aces are large and detailed. Let decks such as Hero keep their own shape and story when this does not fit. These tiers guide the look of a deck. They do not change levels or rules.
-- **Mythos Island is a future TODO.** The owner deferred the earlier start after the controls. Save the feeling of a first-season island duel adventure. Create an original world, story and cast. Eight duelists start on seven lands across three navigable 3D islands. Distinct geology signals regional advantages for specific deck families. Tap a land and glide there over rock or water. Keep it legible on a sideways phone. Computer rivals first, then a friend. No scene or new model now.
+- **The island is a story mode.** Three islands, seven lands, tap and glide in 3D, computer rivals first, lands that favour certain decks. Create an original world, story and cast. One land and one chapter first, with its own save. Balance is not solved, so no stakes yet.
 - Try private app prototypes for Steam on Mac and for mobile. Keep them separate from the web release.
 - Knows a beginner who can test the tutorial.
 - Questions come as a page to tap, one at a time with large pictures, not as text in the chat. `docs/plans/paused/ask_page.html` is the last one, as a pattern: it ran as a private page inside the former helper's program, which also kept the answers. If yours has nothing like it, a plain web page that ends with a short text to copy back into the chat is enough. The owner is reached only in the chat where you were started.
 
 ## Waiting for the owner
-All 16 shape choices, all ten art comparisons, permission to redraw and this screen comparison are closed. Leave the 14 separate size groups unchanged. Only one review at a time.
-
-1. **Style alignment.** The complete guide still needs separate, explicit sign-off before any transfer. Do not repeat the correction review or reopen the 16 matches. Approval of wording grants no implementation or release permission.
-2. **Later visual topics.** Keep each separate. New ritual scenes and revised paintings, size groups, renewed grounds and the sixteen future deck ideas each need their own decisions. See [the decision list](docs/plans/handoff/style/OPEN.md).
-3. **Apps.** Which devices and stores. No paid work, signing, submission or distribution is approved.
-4. **Costs and repository.** No rented graphics hardware. No paid services. Leave pull request 1 and the empty `main` alone.
+One question at a time, in the order of the six goals. Before each of these ask again: spending or renting, opening an account, accepting terms, signing, sending to a store or tester, installing on the owner's devices.
 
 ## Known problems
 The whole list, with what is proven and what is only reported: **`docs/OPEN.md`**. The most important:
@@ -172,16 +160,8 @@ The whole list, with what is proven and what is only reported: **`docs/OPEN.md`*
 - A full table, five great monsters against five, needs about a tenth more memory for textures than we allow.
 
 ## Where it goes from here
-In the order the owner chose:
-1. **Art.** Work privately on one deck at a time, starting with the six old ritual pictures. Respect the approved scope and check similar names against their actual assets. Leave the 3D figures unchanged.
-2. **Duel controls.** Keep the simpler preview and named action. Confirm with a real newcomer and compare both seats on two actual phones.
-3. **Screens.** Leave a fresh direction open for the successor. Get a new design approved before changing live menus.
-4. **Fights.** Another round for the weakest attacks (list above).
-5. **Tutorial,** then the beginner.
-6. **More monsters and decks.**
+The six goals at the top, in that order. Attacks, tutorial, more monsters and decks wait.
 
-Two larger pieces of work stay separate from today's duel.
-- **Mythos Island · deferred.** Keep After the rain, The old harbours and The sleeping reef as private references only. No immediate choice. If resumed, follow [the measured sequence](docs/plans/handoff/ISLAND.md). Choose a look before construction and settle card swaps, mapping and bonuses separately. Recheck all seven lands and resolve unfair pairs before stakes. The future first version ends with one final at the neutral Crown. Sixteen duelists, the wild land, two knockout rounds and then a friend come later. Preserve today’s duel.
 - **Steam on Mac and mobile.** Private prototypes only. Before distribution, settle the following.
   - The private kit bundles the local game files, fonts, three.js and PeerJS. It has separate unsigned Apple silicon and Intel bundles, Linux smoke evidence, a Steam launch layout and projects for iOS and Android. The Linux executable resumed and finished a duel. An offline phone simulation restored a save and finished after the web server stopped.
   - A staged project or an inspected Mac executable still needs a device test. Check saves, offline solo play, sound, memory, controller, interruptions and the friend link. The owner chooses devices and stores.

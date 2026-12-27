@@ -1,6 +1,6 @@
 # Mythos Island implementation and test sequence
 
-**Future TODO · owner deferred the look and the build on 27 December 2026 UTC.** Keep the private studies and experiments. No look has been chosen. Leave the vote, modelling, scene construction and gameplay work on hold until the owner returns to Island. Record the deferral in the [style summary](style/README.md). That summary can proceed without an Island pick.
+**Reopened on 27 December 2026, evening · goal 5, now as a story mode.** First a one-page story (who I am, why I am there, the rivals, the first chapter) and three looks for the islands. It also says how the match of eight duelists fits in or waits. After the pick: one land and one chapter, with its own save. Balance is not solved, so no stakes yet.
 
 Branch `bp/confident-ride-y6ram9`. All measurements use game `56faf8b046de75238973c65363395824de8a8a2a`. The owner approved the [mode and build order](../island/PLAN.md) on 26 December. The life display and buttons came first and are live. The later deferral sets the timing for the remaining work.
 
@@ -10,9 +10,9 @@ Branch `bp/confident-ride-y6ram9`. All measurements use game `56faf8b046de752389
 
 **Built privately.** A reproducible rules experiment, complete seven-land simulations and three whole-archipelago paintings with selectable areas and example occupants. **Still planned.** The 3D scene, navigation, playable encounters, stakes, final, Island save, real devices and a human beginner trial. No production cards, terrain numbers or Island assets have changed.
 
-## When the owner resumes Island
+## Older steps for the match of eight duelists
 
-All steps and commands below are for future use. The stored paintings and any earlier review prompts are archival material while the task is deferred.
+Everything below was planned for the match. It helps wherever the story uses the same islands, rules or save. The stored paintings are archives.
 
 1. **Rules tester.** Reproduce the two trials that passed the overall deck range below. Investigate Yokai against Bird, the second-seat advantage and the previously difficult matchups. The seven-land average passed twice. The matchup check is still open. Keep stakes disabled. Present any proposed change to bonuses, the original card mix, life, penalties, Crown or geological grouping separately before adopting it.
 2. **Future appearance review.** The current link is a read-only archive. Once work resumes and the overall range is verified, prepare a fresh private comparison from the original `Mythos-island.html` and recheck each view and reply before showing it. Tap a picture, then a land to see its geology, example occupants and the decks that benefit. Compare A, B and C with that same land selected. Offer one appearance choice with the options A, B, C, none or later. Record the reply from the project chat against the exact image revision. None rejects the set. Later defers the choice. Both keep modelling on hold. A selected illustration settles appearance alone. It grants no approval for a layout, deck benefit or any other rule.

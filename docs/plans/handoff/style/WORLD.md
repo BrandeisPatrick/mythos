@@ -1,5 +1,7 @@
 # The places around the duel
 
+**Changed on 27 December 2026, evening.** Screens and island are open again: [Screens](../SCREENS.md), [Island](../ISLAND.md). Where this page says keep or deferred about them, those win.
+
 Follow [Style](../../../STYLE.md). These checks connect the visual direction to the normal entry from Home. Treat the examples as evidence of what exists. Keep the current screens available while alternatives are private.
 
 **Review `2a9216f419` closed.** None of Living world, Deck boxes or Big show was selected. Keep the live screens. Retain the redesign for a future successor. Preserve all three as private historical examples. Do not infer why the owner declined them, mix them into a new design or use an adviser’s favourite as an approved direction.

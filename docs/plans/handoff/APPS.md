@@ -1,5 +1,7 @@
 # Private app builds and native testing
 
+**Goal 6 on 27 December 2026, evening.** Make the Mac, iOS and Android builds again from this repository, on the route chosen in goal 1, with this page as a guide. The earlier kits are not handed over. The owner does the installs. An iPhone app needs signing, so start with the Home Screen web version. Then a Steam build for Mac. List what stores need. Submit nothing.
+
 **Built privately from the browser game on `bp/confident-ride-y6ram9` at `56faf8b046de75238973c65363395824de8a8a2a`.** Friend protocol 37. Kit ID `20ccab4974c5cc09462c3eb5e90c010f744e6f6bb5da51410fceafee7b4d9ece`. This is a development kit. The public checkout contains the browser source and this plan. Ask the owner for the private files listed below. The source archive contains the wrapper code, tests, lockfile, screenshots and reports.
 
 | File in the owner's Library | What is ready | What needs a real test |

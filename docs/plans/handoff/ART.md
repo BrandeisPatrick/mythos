@@ -1,6 +1,13 @@
 # Paint the right card
 
-**Review `fac57b9c14` closed on 27 December 2026 UTC.** The owner permits the picture model to redraw **monsters and places**. The six selected files and four “neither” decisions below apply only to those exact comparisons. Each card gets an independent decision. No general preference for a painting follows. Preserve the paintings, live originals and all 3D meshes. Do not publish private studies or substitute a revised image on the strength of an earlier selection.
+**New direction on 27 December 2026, evening · goal 3.** The main test for every new picture: at card size, beside real trading card art, does it read as a trading card? One dramatic moment, the whole monster, strong light, clear at small size, in our own style. Pictures may redraw monsters and places. The 3D models stay.
+
+- **None of the six paintings chosen in review `fac57b9c14` is used.** The reason: "Not TCG enough". `docs/plans/paused/paint/shark.jpg` shows what is not wanted.
+- First three new art directions on the same three cards, in the real card frame, beside today's.
+- After the pick: the six ritual cards with borrowed pictures, the four subjects where neither won (Cindermaw, Star of Ruin, Lancerin, the wide Shark scene) and the six dropped ones. Then one deck at a time.
+- The licence of the picture model must allow a sold game.
+
+The older review below is history. Its observations on the card frame still help.
 
 Use `bp/confident-ride-y6ram9`. Game source `56faf8b046de75238973c65363395824de8a8a2a`. Website `b5f4d907638e1ce69ca36b61b5aaffe24182561f`. [Style](../../STYLE.md) governs the direction. The [example guide](style/CARD-ART.md) distinguishes the earlier film, painting and drawing sets from this comparison. The owner kept [all 16 original figures](../monsters/REVIEW.md). None of these picture decisions changes shape, rig or size.
 

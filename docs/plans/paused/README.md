@@ -1,5 +1,7 @@
 # Unfinished work, paused on 26 December 2026
 
+**Since 27 December 2026, evening,** card pictures and screens have a new direction, see [the handoff](../../../HANDOFF.md). The six paintings are not used. The recipes below still show how the free picture model runs.
+
 **Checkpoint on 27 December.** Use the [new work index](../handoff/README.md) for tasks, evidence, named kits and stop points. This folder preserves older source material. Art and screen drafts stay private. The [controls](../handoff/CONTROLS.md) are live. The [archipelago](../handoff/ISLAND.md) is a future project. Archive its three unapproved looks and ground experiment. No scene or vote now.
 
 ## 1. Card pictures · historical recipes

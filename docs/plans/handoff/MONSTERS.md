@@ -1,6 +1,6 @@
 # Monster shapes, sizes and final rigs
 
-**Row review 3 closed.** Branch `bp/confident-ride-y6ram9`. The [roster by deck](../monsters/REVIEW.md) records the final decision against game `56faf8b046de75238973c65363395824de8a8a2a`. **Keep all 16 originals**, including Krullor, Skyhook and Meteorn. This overrides previous selections on the sheet. Preserve all 32 private studies as reference. No replacement, rig, animation, scale adjustment or public asset change is authorized. The 31 independent size checks remain on hold. See [Fit](../monsters/FIT.md), [Style](../../STYLE.md) and `blender/decks/_JUDGE.md`.
+**New check on 27 December 2026, evening · goal 4.** Do the 138 monsters follow the rule? A, babies: small, simple, round. B, important monsters: still small, rich detail. C, aces: big and detailed. Each deck reads as one family. Decks like Hero may differ. Judge first with fresh eyes, deck by deck, at table size and from both seats, then compare with the [older review](../monsters/REVIEW.md). One list: follows, breaks it with the smallest fix, fair exception, with the 31 open size questions in it. **No model, size or rig changes before the owner picks.** The 16 originals of row review 3 (`cf44b19bcd`) are kept. See [Fit](../monsters/FIT.md), [Style](../../STYLE.md) and `blender/decks/_JUDGE.md`.
 
 ## What exists
 

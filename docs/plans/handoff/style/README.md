@@ -1,5 +1,7 @@
 # Visual guidance for Mythos
 
+**Overruled in part on 27 December 2026, evening.** Card pictures, screens and the island have a new direction, see [Style](../../../STYLE.md) and the six goals in [the handoff](../../../../HANDOFF.md). One short picture guide replaces the older sign-off steps below.
+
 **Start with [the owner's style page](../../../STYLE.md).** It holds the current decisions. This folder explains what the examples mean, how to apply the decisions and where to stop. If a test, draft or older diary entry differs from the latest owner decision, keep the decision and flag the difference.
 
 **Corrections approved. Full sign-off pending. Hold the transfer.** The owner closed the correction review on 27 December 2026. The [screen comparison](../SCREENS.md) closed with none selected. The redesign remains open. Island stays deferred.

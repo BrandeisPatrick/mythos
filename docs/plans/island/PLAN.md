@@ -1,6 +1,6 @@
 # Mythos Island
 
-**Future TODO · deferred by the owner on 27 December 2026 UTC.** Keep the mode in the plan. Pause both the choice of look and the build until the owner returns to Island. Keep the three paintings and rules tests as private references. No look was selected or rejected. Do not request a vote, make a model or start a 3D scene now.
+**Reopened on 27 December 2026, evening, as a [story mode](../handoff/ISLAND.md).** This page is the saved plan of the match for eight duelists. The story uses its three islands, seven lands and the glide. The match fits in or waits, as the story page says once the owner has picked it.
 
 **Direction approved on 26 December 2026.** The new life display and buttons had to come first. They are live. The later deferral governs when work resumes. Start with eight duelists on seven lands across **three playable islands** in a navigable 3D world. Each island has distinct geology. Each region strengthens the deck archetypes that suit it. A player should see why by looking at the terrain on a phone held sideways.
 

@@ -1,8 +1,11 @@
 # Home, decks and the match-up
 
-**Closed on 27 December 2026 · image revision `2a9216f419`.** The owner chose **None of these**. Keep today’s live Home, Decks and match-up. All three directions were rejected for implementation. Do not build or release A, B or C. The owner gave no reason for the rejection.
+**Reopened on 27 December 2026, evening · goal 2.** The owner wants the polish and flow of the best digital duel games, from home to deck, match-up, duel and result: cards that travel as real objects, a table that reacts, strong moments, clear state. Today's home is "not like a game", today's deck page and match-up "too complicated".
 
-**Open for successors.** The owner left the redesign open for a successor. The earlier goals still stand. Home and Decks should feel like a game, with less happening at once on the deck and match screens. The separate [style check](style/README.md) remains open. Include this decision in the visual summary and get owner confirmation or corrections before transfer.
+- Three different directions, each with home, match-up and one big duel moment at phone size. After the pick one deck's full path as a private playable version before the rest.
+- The limits stay: no film cuts, shaking or flashes, little text, no arrows or badges on targets.
+- Living world, Deck boxes and Big show do not come back. The live screens stay until a new direction is picked, built and tested.
+- `docs/research/DUEL_REVIEW.md` and `UI.md` are older than today's game. Check each point.
 
 Branch `bp/confident-ride-y6ram9` at game source `56faf8b046de75238973c65363395824de8a8a2a`. Follow [the current order](../../../HANDOFF.md) for screens and [fights](ATTACKS.md). Island is deferred. Keep the [duel controls](CONTROLS.md), existing friend entry and [lesson hooks](TUTORIAL.md). Read [Style](../../STYLE.md), [Lessons](../../LESSONS.md), [Open](../../OPEN.md#pages-outside-the-duel) and the [historical screen notes](../paused/README.md).
 

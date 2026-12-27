@@ -1,5 +1,7 @@
 # Which painting belongs to which review?
 
+**History since 27 December 2026, evening.** None of the six selected paintings is used. The new test and the next steps stand in [Art](../ART.md).
+
 Use [Style](../../../STYLE.md) for taste, [Art](../ART.md) for current decisions and [Monsters](../MONSTERS.md) for the figure to match. The [work index](../README.md) pins the game at `56faf8b` on `bp/confident-ride-y6ram9`. The owner allows the picture model to redraw creatures and places. The playable meshes stay unchanged.
 
 **Scope of the six selections.** Preserve the six exact files chosen in this comparison. Judge each later version separately. The owner expressed no general preference for choosing paintings over the current image. Earlier examples of composition have their own provenance.

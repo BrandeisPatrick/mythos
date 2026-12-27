@@ -8,11 +8,9 @@ Use the [style folder](plans/handoff/style/README.md) for examples, checks and b
 
 ## Decisions with a limited scope
 
-**Corrections approved. Full sign-off pending.** The owner kept all 16 matches from `e4efce74e0` for topics 1–3, 5, 7–11 and 13–19. Approval of `8f2d5ca3e0` covers only the corrected wording for topics 4, 6 and 12. That review is closed. The underlying decisions and all permissions stay unchanged. No transfer or release was authorized.
-
-- **4 · [3D row review 3](plans/monsters/REVIEW.md) · `cf44b19bcd`.** Keep the 16 originals for this review only. Domelet, Skyhook, Skirrow, Meteorn, Quartermane, Amanitor, Sylvagrand, Gobrilith, Skvaldur, Vigilette, Hangarde, Sarakappa, Torulon, Krullor, Gantodile and Springald stay. This supersedes all earlier picks in the round. Keep sizes unchanged. It sets no rule in favour of existing designs.
-- **6 · [Ten pictures](plans/handoff/ART.md) · `fac57b9c14`.** Keep the six exact paintings chosen for Megalorn, Dravenna, Cuculore, Nodurath, Cheeseburger and Maestrigon. Neither image won for Cindermaw, Star of Ruin, Lancerin or the wide Shark deck scene. Keep live files until changed versions pass their own checks and review. The Megalorn portrait and the Shark landscape are separate. None of these choices sets a preference for a medium or changes a 3D body, rig or size.
-- **[Screen review `2a9216f419`](plans/handoff/SCREENS.md) · none.** Keep the live screens. Archive Living world, Deck boxes and Big show. Revisit the problem after handoff. The decision gives no reason for rejection and selects no feature from a draft.
+- **[3D row review 3](plans/monsters/REVIEW.md) · `cf44b19bcd`.** The 16 originals stay: Domelet, Skyhook, Skirrow, Meteorn, Quartermane, Amanitor, Sylvagrand, Gobrilith, Skvaldur, Vigilette, Hangarde, Sarakappa, Torulon, Krullor, Gantodile and Springald. Sizes unchanged. It sets no rule in favour of existing designs.
+- **[Card pictures](plans/handoff/ART.md).** None of the six paintings chosen earlier is used: Megalorn, Dravenna, Cuculore, Nodurath, Cheeseburger, Maestrigon. The reason: "Not TCG enough".
+- **[Screens](plans/handoff/SCREENS.md).** Living world, Deck boxes and Big show stay away. No reason was given.
 
 ## Permission for card pictures
 
@@ -57,7 +55,7 @@ A 3D duel of cards like the early ones, in a clean anime look: few smooth round 
 - Graveyards are real objects. Spells that stay stand on the table as an object, spells that strike call one up.
 
 ## Interface
-- **It must feel like a game made by professionals:** a proper opening and loading screen, a home, a deck list, a page for every deck and every card, a match-up, a result, and smooth ways between them. We learn from the well-known card games and copy none.
+- **It must feel like a game made by professionals, from home to deck, match-up, duel and result:** cards that travel as real objects, a table that reacts, strong moments, clear state. The best digital duel games are the yardstick for polish and flow. We copy none.
 - **Liquid Glass and square:** clear panes that bend the picture behind them, small round corners, flat signs in one colour.
 - **Less text.** The interface guides, not words. No instructions where a shape or a light can show it.
 - What you touch explains itself right where you touch it, also in the rival's turn. The body counts, not only the floor under it.
@@ -72,12 +70,12 @@ A 3D duel of cards like the early ones, in a clean anime look: few smooth round 
 - Numbers in full hundreds (1500, 2300).
 - Two kinds of cards, monster and spell. A card is a real, physical card, and its picture is what counts; little text, few elements.
 - **Review every picture for possible improvements.** Find the weak ones ourselves. Each picture tells one moment in a real place. Show the whole monster in action, clean and complete. Keep the identity, markings and proportions of the current creature. No two cards in a deck share pose, side and background. Avoid head crops, bent limbs, coloured discs, flat cartoons and figures pasted onto scenery. Exclude retired characters.
-- Earlier favourites still guide composition. The fire dragon over lava reads like a film still. The armoured rider above snowy peaks belongs in a painted world. The [earlier studies](plans/art/tries/) are references. Use the later verdict for each exact image.
+- **The first test of every new card picture: at card size, beside real trading card art, does it read as a trading card?** One dramatic moment, the whole monster, strong light, clear at small size, in our own style. An animal in a landscape, however well painted, is not enough (`plans/paused/paint/shark.jpg`).
 - Each menu outside the duel stands on one painted wide picture, never on live models: a thin layer of glass, one key in the deck's colour, the next rival's face on it. Going on moves the picture. Nobody starts before everything is loaded. **It must look like a game, not like a website** (a big word at the left with a button under it and tiles in a grid read as a website), **and show one thing at a time:** the page of a deck and the match-up as first built were too complicated. New screens are shown as drafts to choose from before they are built.
 - **There is a tutorial, and it is played, not read:** the first duel teaches, and every deck can be tried out for one turn.
 
 ## Play
-- **Mythos Island · future TODO.** Aim for the discovery of an original first-season island duel adventure. Invent the cast, setting and story. Three real, navigable 3D islands have distinct geology that shows which deck families gain a regional advantage. Tap a land and glide across terrain or sea. Make the view clear on a sideways phone. Eight duelists on seven lands with computer rivals first, then a friend. All three concepts are unapproved references. Leave the project deferred.
+- **The island is a story mode.** Three real, navigable 3D islands, seven lands, tap a land and glide there, computer rivals first, lands that favour certain decks. An original cast, setting and story: who I am, why I am there, the rivals. One land and one chapter first, with its own save. No stakes while the balance is not solved.
 - Rules like the very first duels. The logic is very simple and intuitive: the story of a deck is its rule, in one sentence.
 - **12 · References for calling the ace.** Fusion, Xyz, ritual and synchro are conceptual starting points only. The player should see how to call their ace and what it costs. To avoid IP overlap, create original Mythos terms and presentation, including names, symbols, art and rules text. Keep branding original. Show a future redesign for approval before changing the game.
 - **There is a tutorial, and it is played, not read:** a short real duel that cannot be lost, one new thing at a time, shown by light and shape; it can be left at any moment. Every deck lets you try out how its ace is called.
@@ -88,8 +86,8 @@ A 3D duel of cards like the early ones, in a clean anime look: few smooth round 
 - Research first, then several drafts side by side, then independent reviewers and the owner’s pick. Split work by deck or file. Keep a short visual review for the owner and a detailed, repeatable handoff for the people and agents continuing the work.
 - Show, do not tell: real screenshots and moving pictures, before and after, few words.
 - Use the direct screen comparison for a menu decision. Group Home, deck selection and match-up by direction. Let the owner enlarge each one, compare it with today and choose a direction or none. A project overview is for finding evidence.
-- Show one topic at a time on its own private page. Use large pictures and one question per step, with a short reply to copy into chat. Wait for the owner before the next topic. Keep shape, size, picture, redraw permission and Island appearance separate. A skipped question stays open.
-- **Before handing over the project**, let the owner check or correct the complete visual summary, one topic per step. Keep open choices separate. Confirming the summary does not approve a new picture, size, screen, balance change, expense or release.
+- Show one topic at a time on its own private page. Use large pictures and one question per step, with a short reply to copy into chat. Wait for the owner before the next topic. Our own pick is marked and "none" is always there. Two fresh reviewers look first, they do not choose. Silence is not a yes.
+- A draft may break a look rule on this page if it says which one.
 - Release a permitted improvement to the play link only after its own review and all tests pass. Keep private drafts and unreleased platform builds private.
 - Everything original: names, texts, pictures, models.
 - What we learn goes into `docs/LESSONS.md` in the same commit.
@@ -99,6 +97,10 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 27 Dec 2026, evening | The polish and flow of the best duel games, cards that travel as real objects, a table that reacts, strong moments, clear state | Interface reopened. Three new directions |
+| 27 Dec 2026, evening | Card art like real trading cards. None of the six paintings, "Not TCG enough" | New test for every picture. Three new art directions |
+| 27 Dec 2026, evening | A story mode on the island | Island reopened. Story page and three looks, then one land and one chapter |
+| 27 Dec 2026, evening | Do the monsters follow my rule? Judge all 138 with fresh eyes | One list. Nothing changes before the pick |
 | 27 Dec 2026 | Approved the corrected wording for 4, 6 and 12 in `8f2d5ca3e0` only | Close the correction review. Keep the 16 earlier matches. Full sign-off and transfer remain pending. |
 | 27 Dec 2026 | Partial confirmation of `e4efce74e0`. Sixteen matches and three corrections | The model and painting choices apply once. The four calling concepts are references only. |
 | 27 Dec 2026 | Use original Mythos terms and presentation for future ace calls to avoid IP overlap | Preserve the current rules and controls until a redesign is approved. |

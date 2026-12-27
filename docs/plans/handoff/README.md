@@ -2,7 +2,7 @@
 
 The game owner is available in the project chat. Everything needed to resume a public task is in this branch. The private experiments have separate named kits. Read the [main handoff](../../../HANDOFF.md), [working rules](../../../CLAUDE.md), [owner's taste](../../STYLE.md), [lessons](../../LESSONS.md) and [open issues](../../OPEN.md) before changing anything. A newer decision from the owner takes precedence. Keep originals and unresolved choices available.
 
-**Keep this project internal.** The [style folder](style/README.md) separates lasting direction, decisions on individual versions, references, test facts, [open choices](style/OPEN.md) and a [work brief](style/BRIEF.md). Preserve the 16 matches on `e4efce74e0` for topics 1–3, 5, 7–11 and 13–19. The owner approved only the corrected wording for topics 4, 6 and 12 in `8f2d5ca3e0`. Full sign-off remains pending. No transfer or release was authorized.
+**The newest word is the table of six goals in the [main handoff](../../../HANDOFF.md).** Where a line below says closed, deferred or pending about screens, card pictures, the island or the style sign-off, the six goals win. The private kits named below are not handed over: make again what you need.
 
 ## Identify the build
 
@@ -58,12 +58,12 @@ Use parallel workers for independent lanes. Give one integrator each shared file
 
 | Task and evidence | Who can start independently | Stop before |
 |---|---|---|
-| [Models](MONSTERS.md) · [23-deck roster](../monsters/REVIEW.md) · [Fit](../monsters/FIT.md) | All 138 reviewed. The owner kept all 16 originals from row review 3. Keep the 32 alternatives private. | No replacement work. Leave the 31 size checks separate and all sizes unchanged. |
-| [Card pictures](ART.md) | The model may redraw monsters and places. Check six selected paintings, keep the other four current images and draft six ritual pictures privately. Verify the 233 active subjects against the live decks. | No unreviewed replacements, model changes, public drafts or bulk conversion of the old 249 entries. |
+| [Models](MONSTERS.md) · [23-deck roster](../monsters/REVIEW.md) · [Fit](../monsters/FIT.md) | Goal 4. All 138 against the rule with fresh eyes, one list. | No model, size or rig changes before the pick. The 16 originals stay. |
+| [Card pictures](ART.md) | Goal 3. Three new directions on the same three cards. None of the six earlier paintings is used. Verify the 233 active subjects against the live decks. | No live picture changes before the owner picks it. |
 | [Duel controls](CONTROLS.md) · [Clockwork](CLOCKWORK.md) | A payment tester, a new player observer and a two-device tester. A single worker integrates table changes. | No release on a partial test. No claims about a phone without a phone. |
-| [Three islands](ISLAND.md) · [Original order](../island/PLAN.md) | Deferred. Private simulation and three unapproved concepts. Preserve the 8 duelists, 7 lands, distinct geology, regional benefits, tap and glide, computer before friend. | No current vote or construction. Keep balance and appearance separate. Unfair matchups block stakes. |
+| [Island story](ISLAND.md) · [Match plan](../island/PLAN.md) | Goal 5. One-page story and three looks, then one land and one chapter. | No building before the pick. No stakes. |
 | [Mac, Steam, iOS and Android](APPS.md) | Local build maintainer, Mac tester, iOS tester and Android tester with separate extracted copies. Linux and offline browser verified. | Device and store decisions, fees, signing, distribution or submission. |
-| [Screens](SCREENS.md) | Keep the live menus. A successor can revisit the design after style confirmation. | The owner chose none. No build or release from any of these studies. |
+| [Screens](SCREENS.md) | Goal 2. Three new directions, then one deck's full path as a private playable version. | Keep the live menus until then. |
 | [Five attacks](ATTACKS.md) | A capture worker can prepare comparable baseline strips. Assign a single animation owner per monster. | Replacing an unchosen silhouette or treating an old score as a current test. |
 | [Tutorial](TUTORIAL.md) | A rules worker can replay the routes. A separate observer prepares an uncoached trial. | A stable entry path and a real beginner before calling the tutorial effective. |
 | [Remaining risks](BACKLOG.md) | Save isolation, browser budget, historical matchup reproduction, battleground inventory and retired files can be investigated separately. | New decks, store targets, paid work, art, the pull request and unapproved publication. |
