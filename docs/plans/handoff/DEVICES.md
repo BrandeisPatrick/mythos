@@ -21,6 +21,7 @@ Show Home sideways before any demonstration. Ask the player to play Kitchen. Obs
 
 ## One phone
 
+0. Before the duels below run `?phonetest` once on each phone and paste its line into the note. It measures speed, heat and crashes by itself in 12 minutes. [How to read it](../../PERFORMANCE.md).
 1. On iPhone finish three solo duels in succession without restarting the browser. Try Kitchen, Dragon and Puppet. Note duration, heat, stalls and sound at the first and last fight of each. During play switch to another app, return and listen for lost or repeated sound. Watch whether a blow, sound and life change agree. If a local profiler is available, compare frame rate and peak memory during a busy turn in duels one and three. Record the number of figures on the table and what the profiler measures.
 2. At a settled turn note life, turn, visible board, hand count and last **Menu → Log** event. Reload the same tab and compare. Then choose **Menu → Leave duel**, switch decks on Home without starting another duel, return to the saved deck and tap **Continue**. Verify the same state and one subsequent action. Finish and check that the completed duel no longer resumes.
 3. Rotate upright and back. Choose **Stay upright** if asked. Try two quick taps on different cards as the fan closes, near both cutout edges. Check the second card selected, life, controls and safe edges. In extra games check that the Clockwork hour and all four Norse stones can be read upright.

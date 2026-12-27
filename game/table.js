@@ -1426,6 +1426,6 @@ for (const n of Object.keys(DECK)) { const l = cards.filter((c) => c.deck === n)
 const home = () => document.body.classList.contains('choosing'); window.load?.watch(() => (home() ? lobby.part : world.progress));
 if (!(await resume())) { asked = invitation(); if (asked) choose(); else if (gone_home() || !restore()) choose(); }
 // For automated checks only: whoever plays a friend should not find the other's hand in one line of the console.
-if (navigator.webdriver || /[?&]test\b/.test(location.search)) window.game = { get later() { return later; }, log, settle, get d() { return d; }, get busy() { return busy; }, get world() { return world; }, get me() { return ME; }, begin, show, styleSign, over, lobby, set pace(x) { pace = x; }, set fast(x) { fast = x; if (x) world.stop(); }, take: (n) => lobby.take(n), draw, act, role };
+if (navigator.webdriver || /[?&](phone)?test\b/.test(location.search)) window.game = { get later() { return later; }, log, settle, get d() { return d; }, get busy() { return busy; }, get world() { return world; }, get me() { return ME; }, begin, show, styleSign, over, lobby, set pace(x) { pace = x; }, set fast(x) { fast = x; if (x) world.stop(); }, take: (n) => lobby.take(n), draw, act, role };
 begun = true; online().catch(() => {}); // here already when somebody taps: a phone opens its sharing sheet only within the touch
 export const ready = Promise.race([world.ready, lobby.seen]), missing = () => !home() && world.missing; // when the first whole picture is there: the painting of a deck, or the table of a duel that goes on

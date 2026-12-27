@@ -227,11 +227,15 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - Counted at rest a table kept its limits, in a fight it did not: 562k triangles where 500k are allowed → `tools/cost.mjs heavy=1 fight=1` counts the dearest moment of every attack; count that one.
 - A swapped clip lost the light list of its effects, and weak phones drew all of them → `tools/slim.mjs` after every new clip.
 - A capped time step shows slow motion on slow devices → drop pictures, keep the pace.
+- Speed alone hides heat, because the pilot lowers the picture to hold it → measure the same full table at the start and at the end, and write down the step beside the speed (`?phonetest`).
+- The most common time of a picture says 60 on a phone that jumps between 60 and 30 → count whole seconds, and the slowest twentieth.
 - Broken lines leave monsters missing → a duel starts only when every file is there; `tools/slow.mjs`.
 
 ## Tools and tests
 - A site commit has its own history. Save the exact game and published revisions, compare the staged files and then enter from the actual public link. A passing local table does not prove Home, the loaded cache or a finished save works there.
 - A desktop shell running on Linux and a verified Mac bundle answer different questions. Test quit and restart inside the executable, interrupt the mobile WebView and try a real installation before promising a native result. Check that offline solo works with the server stopped.
+- A trial inside the real game would write over the saved duel and the tier → put another shelf in the place of `localStorage` before the first script of the game runs, check that it is really there, and refuse to run without it. Tried in Chromium and WebKit.
+- `visibilitychange` to hidden also comes with every reload: count a visit elsewhere only when somebody returns.
 - A field added by hand to a monster's `.json` is gone after the next build: two knots lost their mark "only by fusion" and lay six times in the deck → such facts belong into the build script (`role=`, `needs=`); after every build `npm test`, and read its line `# fail`.
 - A new effect makes Blender lay out the texture anew: the file differs, the look does not → compare triangles, the other clips and two pictures, not bytes. If only the move changes, the body stays the same to the last byte.
 - A picture of the page takes longer than a blow → `build/hud/states.mjs` holds back every timer and every drawn frame in the moment the number appears; a waiting tool that uses the page's own timers then waits for ever, so ask from outside.

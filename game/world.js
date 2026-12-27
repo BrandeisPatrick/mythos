@@ -1416,7 +1416,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     // 'auto', or a tier that stays: 'low', 'mid', 'high'.
     quality(x) { auto = x === 'auto'; const t = { low: 'weak', mid: 'middle', high: 'strong' }[x] ?? memo.tier; if (t !== T.tier) shift(t); const n = auto ? memo.step : 0; pilot.set(n, T.fps); thrift(n); },
     get tier() { return T.tier; }, get draws() { return draws; }, get progress() { return progress(); }, get bare() { return !ground; }, get missing() { return bare || awaited().some((s) => s.failed); }, ready, // progress: 0 to 1, by what has really arrived; ready: a promise, kept when the first whole picture has been drawn; missing: its ground or a monster did not come
-    get spare() { return spare; },
+    get spare() { return spare; }, get resting() { return still() && performance.now() - stirred > 2500 && T.idle < Math.min(T.fps, STEPS[spare].fps); }, // resting: fewer pictures are drawn on purpose, see loop()
     // Runs to the end of the scene that is being watched. A scene is a chain of steps, each begun by the one before: hence a breath in between.
     async skip() {
       if (hurry) return; hurry = true; const left = watch();

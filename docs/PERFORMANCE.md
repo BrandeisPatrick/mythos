@@ -81,12 +81,35 @@ After the new attacks of 26 December 2026. Ten monsters, always the five with th
 
 - The weak tier went over its limit in every fight on a full table, because the ink came back for all ten. Now only the two who fight, and whoever arrives, have ink.
 - All 138 models together: 4.26 to 4.16 million triangles, their effects 581k to about 490k, nothing larger than before by more than 5 % in triangles.
+- Heavier still, found on 27 December 2026: Dragon against Hero, the five with the most triangles of each, middle tier: 164 drawings and 840k triangles at rest, 912k in a fight, 212 MB of textures. Dragon against Topology takes 230 MB. `?phonetest` uses Dragon against Hero.
 - Still over the limit: the textures of five bosses against five bosses on the middle and the strong tier, by about a tenth. That was so before the attacks.
 
 ## What was left out
 
 - **A small file per monster** for weak phones: about 0.55 MB instead of 1.1 MB on the way, but some 130 MB more on the site (four monsters tried). Models are made small in memory instead.
 - **A service worker**: not needed. The website's list of monsters names the content of each file (`mark`, written by `tools/site.mjs`). `game/read.js` keeps a monster under that number and only if its content fits it, so an old version cannot come back. The latest 60 are kept.
+
+## On a real phone: `?phonetest`
+
+`https://brandeispatrick.github.io/mythos/?phonetest` · Start, lay the phone down without a charger, 12 minutes. Five great dragons stand against five heroes and fight (45 s), then the computer plays both sides of whole duels (9.5 min), then the same full table again (45 s). A card shows the result, asks whether the phone is cool, warm or hot, and has a line to copy. Nothing is sent. The code is `game/phonetest.js`, loaded only with the switch; the game writes into a box of its own meanwhile, so the saved duel, the tier, the wins and the favourites stay. A reload or a crash is counted and the test goes on.
+
+The line, field by field:
+
+| Field | Meaning |
+|---|---|
+| `A=58/41/120ms/cap60@middle.0` | the first full table: pictures a second (the middle one of all seconds) / the speed of the slowest 5 % of the pictures / the longest wait / the most the game wanted @ tier and step of the pilot, 0 to 6 |
+| `D=`, `M=` | the same for all duels; speed and step for every minute of them |
+| `B=` | the second full table. The difference to `A` is what the heat costs |
+| `power=`, `gpu=` | the test drawing of the first visit and the name of the card: checks the limits in `firstTier()` |
+| `crashes`, `reloads`, `lost` | the page was taken away; all times it was loaded again, crashes included; the graphics card forgot everything |
+| `stuck`, `errors`, `away`, `awake` | duels given up after a minute without a move; faults of the page; times in another app; whether the browser ever kept the screen on |
+
+- **Read speed and step together.** 58 at `middle.0` and 58 at `middle.4` are not the same: the pilot has paid with sharpness. From step 5 on, and on the weak tier, the game itself wants only 30 (`cap30`), so 30 is then the best possible.
+- At rest the game draws half as many on purpose. Those moments do not count in the duels. On the full table the test keeps the game from resting, so `A` and `B` are harder than a real table.
+- The tier is chosen anew, as on a first visit. The kept tier of the player is neither read nor changed. `&tier=middle` fixes it (`fixed` in the line) and switches the pilot off.
+- 30 from the first second on an iPhone is mostly Low Power Mode: the first screen warns of it, and the line shows `30Hz`. A charger, a case and sunlight change the heat, so note them.
+- Good: `B` close to `A` with the same step, `crashes=0`, `lost=0`. Look closer: `B` a fifth below `A`, two steps more, or any crash.
+- `&quick=1` runs all of it in seconds, for `node tools/phonetest.mjs`.
 
 ## Measuring
 
@@ -98,4 +121,4 @@ After the new attacks of 26 December 2026. Ten monsters, always the five with th
     node tools/tiers.mjs                        choice, pilot, rest, settings, lost context, keeping of files
     node --test game/tier.test.js               the choice and the pilot alone
 
-All of this counts work. There is no graphics card behind these tests, so frame rates, heat and battery have to be looked at on real phones: open the game there with `?tier=...&test` and read `game.world.spare` (the step) and `game.world.draws`.
+All of this counts work. There is no graphics card behind these tests, so frame rates, heat and battery have to be looked at on real phones: `?phonetest`, above.
