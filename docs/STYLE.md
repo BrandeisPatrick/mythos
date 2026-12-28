@@ -28,6 +28,7 @@ A 3D duel of cards like the early ones, in a clean anime look: few smooth round 
   - **C · Ace.** Big and richly detailed. Its size and outline make it stand out on the table.
   - **Exceptions.** Keep the deck's own idea when the tiers do not fit. Hero is one fighter in different forms.
 
+- **Size tells the truth.** Side by side on the table, monsters and things keep the order of size they have in reality, or that people expect of them: a kingfisher is smaller than an owl, an owl smaller than a peacock or a stork, a lantern smaller than a grown figure. The three tiers come on top of this: the ace is the giant of its kind. Check it in every picture of the table, first in Bird and Yokai, where it was seen to be wrong.
 - **One main colour per deck**, different from all others.
 - **Six monsters per deck**, no more. What is left over is put away, never deleted.
 - **Cool, not creepy.** The puppets are the exception: they may be both.
@@ -59,7 +60,7 @@ A 3D duel of cards like the early ones, in a clean anime look: few smooth round 
 - **It must feel like a game made by professionals, from home to deck, match-up, duel and result:** cards that travel as real objects, a table that reacts, strong moments, clear state. The show belongs to cards, monsters and table, the interface stays quiet. The best digital duel games are the yardstick for polish and flow. We copy none.
 - **Less text.** The interface guides, not words. No instructions where a shape or a light can show it.
 - What you touch explains itself right where you touch it, also in the rival's turn. The body counts, not only the floor under it.
-- The normal move is white. Other available moves are one plain dark colour. A move that has to wait is dim and says why. When several results are ready, show the cost under each. Each button stays still while the hand opens.
+- The normal move is white. Other available moves are one plain dark colour. A move that has to wait is dim and says why. When several results are ready, show the cost under each. **Choosing what to call and what to pay for it is not good enough yet:** the possible cards stand side by side, large and calm on a plain ground, what each one brings and costs is seen at once, what is paid is marked on the cards themselves, one key confirms. The best digital duel game is the yardstick. Each button stays still while the hand opens.
 - In Clockwork the clock itself shows the next hour while a gear is selected. Closing the preview restores the old hour. Only the named move spends the gear.
 - **What would happen stands behind an arrow, what has happened is one single number.** It appears where the blow lands, glides to the life of whoever lost it, and only then the life counts down; the same on every camera. No shaking, no red flash.
 - **One button at the right edge, always in the same place. Its form says whose turn it is:** a dark square is mine, white when nothing is left to do, a flat tab at the edge while the other one plays. It asks once before a blow is wasted that would cost nothing.
@@ -71,7 +72,7 @@ A 3D duel of cards like the early ones, in a clean anime look: few smooth round 
 - Two kinds of cards, monster and spell. A card is a real, physical card, and its picture is what counts; little text, few elements.
 - **Review every picture for possible improvements.** Find the weak ones ourselves. Each picture tells one moment in a real place. Show the whole monster in action, clean and complete. Keep the identity, markings and proportions of the current creature. No two cards in a deck share pose, side and background. Avoid head crops, bent limbs, coloured discs, flat cartoons and figures pasted onto scenery. Exclude retired characters.
 - **The first test of every new card picture: at card size, beside real trading card art, does it read as a trading card?** One dramatic moment, the whole monster, strong light, clear at small size, in our own style. An animal in a landscape, however well painted, is not enough (`plans/paused/paint/shark.jpg`).
-- Each menu outside the duel stands on one painted wide picture, never on live models: one plain key in the deck's colour, the next rival's face on it. Going on moves the picture. Nobody starts before everything is loaded. **It must look like a game, not like a website** (a big word at the left with a button under it and tiles in a grid read as a website), **and show one thing at a time:** the page of a deck and the match-up as first built were too complicated. New screens are shown as drafts to choose from before they are built.
+- **The ground of every screen outside the duel is card art:** one large, dramatic trading card picture of a monster fills the screen, never live models or an empty colour. The flat interface lies quietly on it: one plain key in the deck's colour, the next rival's face on it. The best digital duel game is the yardstick, nothing of it is copied. Going on moves the picture. Nobody starts before everything is loaded. **It must look like a game, not like a website** (a big word at the left with a button under it and tiles in a grid read as a website), **and show one thing at a time:** the page of a deck and the match-up as first built were too complicated. New screens are shown as drafts to choose from before they are built.
 - **There is a tutorial, and it is played, not read:** the first duel teaches, and every deck can be tried out for one turn.
 
 ## Play
@@ -103,6 +104,9 @@ Historical entries describe their own versions. Use the sections above for curre
 | 27 Dec 2026, evening | Card art like real trading cards. None of the six paintings, "Not TCG enough" | New test for every picture. Three new art directions |
 | 27 Dec 2026, evening | A story mode on the island | Island reopened. Story page and three looks, then one land and one chapter |
 | 27 Dec 2026, evening | Do the monsters follow my rule? Judge all 138 with fresh eyes | One list. Nothing changes before the pick |
+| 27 Dec 2026 | The flat interface needs visual card art as its background, look at the best duel game | Interface: card art fills every screen outside the duel, the flat interface lies on it |
+| 27 Dec 2026 | The choice of what a spell calls and costs can be better, look at the best duel game | Interface: the possible cards side by side, large, with their cost, one key |
+| 27 Dec 2026 | Check the size too: things must be as big, compared with each other, as they are in reality or as people expect (seen on Yokai against Bird) | Monsters: size tells the truth |
 | 27 Dec 2026 | Approved the corrected wording for 4, 6 and 12 in `8f2d5ca3e0` only | Close the correction review. Keep the 16 earlier matches. Full sign-off and transfer remain pending. |
 | 27 Dec 2026 | Partial confirmation of `e4efce74e0`. Sixteen matches and three corrections | The model and painting choices apply once. The four calling concepts are references only. |
 | 27 Dec 2026 | Use original Mythos terms and presentation for future ace calls to avoid IP overlap | Preserve the current rules and controls until a redesign is approved. |

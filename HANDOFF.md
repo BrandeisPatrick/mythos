@@ -133,7 +133,7 @@ See `docs/plans/paused/README.md` for the pictures and screens. The earlier cont
 |---|---|
 | **New card pictures** | New direction for all of them, goal 3. The six ritual cards still use borrowed live files. |
 | **Life points, buttons, turns** | The design is in `docs/plans/duel/PLAN.md`. Try it with a real first-time player. Fresh AI reviewers only tried it in a browser. |
-| **Screens like a game** | Goal 2, [three new directions](docs/plans/handoff/SCREENS.md). |
+| **Screens like a game** | Goal 2, [three new directions](docs/plans/handoff/SCREENS.md), flat, on card art. |
 | **Tutorial** | Planned. The current [rules replay](docs/plans/handoff/TUTORIAL.md) finishes with 2,900 or 2,800 life against zero. The old exercise numbers need correction before implementation. |
 | **Full picture review** | The historical 249 entries in `docs/plans/art/scenes.json` include unused keys and miss eight active calls. The current inventory covers 138 monster pictures, 72 spell pictures and 23 wide scenes. Rewrite any direction that cuts off part of a monster. No bulk replacement. |
 
