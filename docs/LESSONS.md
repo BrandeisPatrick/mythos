@@ -289,6 +289,7 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - Reviewers miss what they are not shown → whole scenes, real size, real camera, before and after, blind.
 - Pictures do not tell how it plays → let somebody play. Newcomers found a freeze that every test had passed.
 - Rejected again and again: faces on things, dolls, toys, a person holding a weapon, parts that look stuck on.
+- Decoration makes signs nobody meant: a round window with a crossbar becomes a cross in a circle, three rivets in a row a car maker's rings, a pointed hat over a dark face a caricature. Nobody saw them for months, because everybody looked at shapes and light. One fresh reader now asks five questions of every new model and picture before it is shown: signs of hatred or religion, people, brands, figures of other games, writing. Small textures inside the models count too.
 
 ## Working with several helpers
 - Give a new worker just the [index](plans/handoff/README.md). One test should run from a shallow checkout and one should make the worker stop at a design decision. In the rehearsal the worker matched both Sylvagrand hashes, both seats and the Clockwork payment. A busy run read ten lights after cancel although the count stayed seven. Keep that evidence, repeat unchanged with the renderer free and check on a phone.
