@@ -165,6 +165,7 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - **Dark on dark sinks at hand size.** Large, the picture was the best of all, at 66 points it was a brown mass. → Judge at 66 points first, then large.
 
 ## Interface
+- The small number at the foot of a move was styled by one bare word, `.foot`, and caught the last row of the settings as well: its two buttons stuck out and a white square lay beside them. Name the parent in every rule. The page robot now checks that the buttons stand inside the sheet.
 - An empty deck had an invisible warning with full opacity. When its count changed to twelve the number appeared before the fade. Warn only for one to four remaining cards. Check a tap on the digits and on their surrounding plate.
 - On touch screens the hand must finish closing before its cards take a second tap. A moving fan let a different card slide under a finger even when the tester aimed at a real card. Fade the cards while their positions stay fixed.
 - Four first-time AI reviewers tried Dragon and Kitchen. Name the missing pieces and show where to get them. Count repeated ingredients on the pictures. When every choice spends a face-down card, light it before the first press. A dimmed defence move says when it is available, even when attacking is legal.

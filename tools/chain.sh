@@ -26,7 +26,7 @@ else
   a & b & wait
 fi
 bad=0
-for f in touch_tall:50 touch_wide:50 pair:12 net:17 play_wide:1 play_tall:1 resume:1 row:4 hand:5 hand_small:5 pages_wide:54 pages_tall:54 phonetest:24; do n=${f%%:*}; k=$(grep -c '^ok' $L/$n.log); if [ "$k" -ge "${f##*:}" ] && grep -qx ROBOT_EXIT_0 "$L/$n.log" && ! grep -qi 'fail\|error:' $L/$n.log; then echo "ok   $n $k"; else echo "BAD  $n $k of ${f##*:}: $(grep -i 'fail\|error' $L/$n.log | head -2)"; bad=1; fi; done
+for f in touch_tall:50 touch_wide:50 pair:12 net:17 play_wide:1 play_tall:1 resume:1 row:4 hand:5 hand_small:5 pages_wide:55 pages_tall:55 phonetest:24; do n=${f%%:*}; k=$(grep -c '^ok' $L/$n.log); if [ "$k" -ge "${f##*:}" ] && grep -qx ROBOT_EXIT_0 "$L/$n.log" && ! grep -qi 'fail\|error:' $L/$n.log; then echo "ok   $n $k"; else echo "BAD  $n $k of ${f##*:}: $(grep -i 'fail\|error' $L/$n.log | head -2)"; bad=1; fi; done
 if grep -qx ROBOT_EXIT_0 "$L/leave.log" && [ "$(grep -c '^ok' "$L/leave.log")" -ge 36 ] && grep -q 'errors \[\]' $L/leave.log && ! grep -q false $L/leave.log; then echo "ok   leave"; else echo "BAD  leave: $(cat $L/leave.log)"; bad=1; fi
 tests=$(awk '/^# tests / {print $3}' "$L/rules.log")
 if [ "$rules_rc" -eq 0 ] && [ "$tests" -ge 416 ] && grep -qx "# pass $tests" "$L/rules.log" &&
