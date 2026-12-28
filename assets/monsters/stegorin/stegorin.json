@@ -10,26 +10,26 @@
   "defense": 2000,
   "accent": "#e0801e",
   "range": "melee",
-  "reach": 3,
+  "reach": 3.0,
   "lore": "His plates are older than the ridge: in each of them a fern still stands as on the morning when the resin closed over it. Armies have read them from below, and gone home by the longer road.",
   "model": "stegorin.glb",
   "art": "stegorin_art.png",
-  "tris": 37758,
-  "bones": 34,
+  "tris": 37938,
+  "bones": 35,
   "size": [
-    1.14,
-    4.07,
-    1.76
+    1.11,
+    4.04,
+    1.72
   ],
   "min": [
-    -0.72,
+    -0.69,
     -1.5,
     -0.01
   ],
   "max": [
     0.42,
-    2.57,
-    1.75
+    2.54,
+    1.71
   ],
   "clips": {
     "idle": {

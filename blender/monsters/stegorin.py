@@ -86,15 +86,15 @@ hind.add()
 fore.add()
 
 # ---------------------------------------------------------------- seventeen plates, each an evening sun
-KITE = np.array([(0, 1), (.13, .84), (.27, .58), (.345, .34), (.31, .12), (.19, -.05), (-.15, -.05), (-.27, .12), (-.335, .34), (-.29, .58), (-.17, .84)], float)
+KITE = np.array([(0, .93), (.095, .90), (.205, .78), (.305, .58), (.355, .34), (.31, .12), (.19, -.05), (-.15, -.05), (-.27, .12), (-.345, .34), (-.315, .58), (-.225, .78), (-.105, .90)], float)      # round at the top, no thorn
 
 
 def pane(H, seed):
     """A plate of amber: bright in its heart, dark at rim and root, and in the great ones a frond of fern."""
     def fn(t):
         x, z = t.x / H, t.y / H
-        o = np.interp(z, [-.05, .12, .34, .58, .84, 1.0], [.19, .30, .34, .28, .15, .0])
-        rim = np.clip((o - np.abs(x)) / .15, 0, 1) * np.clip((1 - z) / .22, 0, 1)
+        o = np.interp(z, [-.05, .12, .34, .58, .78, .90, .94], [.19, .30, .35, .31, .215, .10, .0])
+        rim = np.clip((o - np.abs(x)) / .15, 0, 1) * np.clip((.94 - z) / .20, 0, 1)
         heart = smoothstep(rim, 0, 1) * (.50 + .50 * smoothstep(z, .02, .55))
         big = H > .30
         amber(t, heart, t.x, t.y, H * .8, seed, cut_in(fern(t.x + .05 * H * (z ** 2), t.y - .06 * H, H * .84, H * .20), H * .035) if big else None, .8 if big else 0)
@@ -123,7 +123,7 @@ for i in range(N):
 BONEY = ('#4a3426', '#b08a5c', '#fff3d6')
 for p, q, b in (((.04, 1.93, .82), (.30, 2.10, .98), 'tail5'), ((.03, 2.17, .84), (.25, 2.45, 1.00), 'tail5')):
     p, q = V(*p), V(*q)
-    m.add(claw([p, p + (q - p) * .5 + V(0, .0, -.015), q + V(.05, .06, .03)], [.044, .034, .004], BONEY, 14, 6), b, mirror=True)
+    m.add(claw([p, p + (q - p) * .5 + V(0, .0, -.015), p + (q - p) * .92 + V(.04, .045, .02)], [.050, .042, .016], BONEY, 14, 6), b, mirror=True)
 
 # ================================================================ motion
 LEGS = [('foot' + s, tuple(b + '.' + s for b in ('leg1', 'leg2', 'foot', 'toe'))) for s in 'LR'] + [('footF' + s, tuple(b + '.' + s for b in ('arm1', 'arm2', 'hand', 'fing'))) for s in 'LR']

@@ -9,9 +9,9 @@ m = War('corvantis', 'Corvantis, Corvette of the Dawn Yard', centre=(0, .1, 1.30
 Z = 1.22
 
 # the blade: flat, keen at the sides, one ridge above and one below
-W = lambda y: np.interp(y, (-2.75, -1.6, -.3, .9, 1.55), (.008, .24, .50, .74, .60))
+W = lambda y: np.interp(y, (-2.55, -1.6, -.3, .9, 1.55), (.075, .26, .50, .74, .60))
 h = keel([(y, [(w * tp, Z + up), (w, Z), (w * bt, Z - dn)]) for y, w, tp, up, bt, dn in (
-    (-2.75, .008, .5, .006, .5, .010), (-1.60, .24, .34, .105, .36, .10), (-.30, .50, .36, .20, .40, .20), (.90, .74, .40, .25, .42, .25), (1.55, .60, .46, .18, .46, .17))], a=.010, b=.022)
+    (-2.60, .012, .5, .008, .5, .008), (-2.57, .055, .5, .026, .5, .026), (-2.47, .088, .5, .042, .5, .042), (-1.60, .26, .34, .105, .36, .10), (-.30, .50, .36, .20, .40, .20), (.90, .74, .40, .25, .42, .25), (1.55, .60, .46, .18, .46, .17))], a=.010, b=.022)
 
 
 def blade(t):
@@ -41,17 +41,17 @@ def bridge(t):
 m.put(d2, art=bridge)
 
 # the sails
-SAIL = [(0, -.52), (.50, -.10), (1.42, .86), (1.62, 1.30), (1.18, 1.10), (.60, .82), (0, .62)]
+SAIL = [(0, -.52), (.50, -.10), (1.14, .56), (1.33, .82), (1.40, 1.00), (1.37, 1.11), (1.25, 1.12), (1.02, 1.03), (.60, .84), (0, .62)]      # the same sails, a little shorter, their tips round
 for q in (1, -1):
-    s_ = slab(SAIL, thick=lambda x, y: np.interp(x, (0, .6, 1.6), (.13, .085, .025)), edge=.09)
+    s_ = slab(SAIL, thick=lambda x, y: np.interp(x, (0, .6, 1.4), (.13, .090, .040)), edge=.09)
 
     def sail(t):
         x, y = t.x, t.y
         s = y - .74 * x                                                     # along the sweep
-        iv = np.clip(t.soft(x - .46) - t.soft(.030 - np.abs(x - .60)) - t.soft(.050 - np.abs(x - 1.24)), 0, 1)
+        iv = np.clip(t.soft(x - .46) - t.soft(.030 - np.abs(x - .60)) - t.soft(.050 - np.abs(x - 1.06)), 0, 1)
         steel(t, x, s + .6, NAVY, iv, t.soft(.10 - x), .26, .48, 23, np.clip(1 - np.abs(t.z) * 1.3, 0, 1) * .7, line=.006)
-        t.paint('#7a1f22', t.soft(.012 - np.abs(x - 1.34)))
-        t.paint(AMBER, t.soft(.022 - np.hypot(x - 1.52, y - 1.18)))
+        t.paint('#7a1f22', t.soft(.012 - np.abs(x - 1.16)))
+        t.paint(AMBER, t.soft(.022 - np.hypot(x - 1.27, y - .98)))
         t.paint(ICE, np.clip(1 - np.hypot(x - .30, y - .12) / .42, 0, 1) ** 2 * .45)
     m.put(upright(s_, (q * .28, .66, Z + .20), 33, q), art=sail)
     f = slab([(0, -.34), (.52, .28), (.56, .62), (0, .40)], thick=lambda x, y: np.interp(x, (0, .5), (.08, .025)), edge=.05)
@@ -66,7 +66,6 @@ for q in (1, -1):
     m.put(rail([C + A(q * .25, 0, 0), C + A(q * .37, 0, 0), C + A(q * .50, .02, .02)], box(.09, .09), a=.005, b=.010), art=lambda t: t.paint(t.ramp(t.n[:, 2], GUN)))
 
 MUZ = m.turret('gun', (0, -.98, Z + .20), 1.18, L=1.35)
-m.turret('low', (0, -.35, Z - .19), .72, under=True)
 m.barrel((.33, -.62, Z + .02), .036, .84, mirror=True, rings=2, glow=False)
 m.drive((.30, 1.48, Z), .20, .38, mirror=True)
 m.drive((0, 1.50, Z + .04), .12, .28)
@@ -79,7 +78,7 @@ m.halo('star', C + A(0, -.30, 0), .36, parent='ship', c='#a8d4ff', w=.09, disc=.
 m.bubble((1.60, 2.55, 1.35), (0, -.35, 1.55))
 
 m.stance({'ship': dict(rot=(-3, 0, 0))})
-m.idle(116, 3.5, .05, {29: {'gun': (0, 0, 14)}, 58: {'gun': (0, 0, 14), 'low': (0, 0, 20)}, 87: {'gun': (0, 0, -10)}})
+m.idle(116, 3.5, .05, {29: {'gun': (0, 0, 14)}, 58: {'gun': (0, 0, 14)}, 87: {'gun': (0, 0, -10)}})
 H, L = 33, 76                                                               # one bank round to its broadside; the gun stays on the enemy; two shots, two kicks
 YAW = through_({0: 0, 8: -8, 22: 52, 27: 56, 44: 54, 60: 10, L: 0}, range(L + 1))[:, 0]
 BANK = through_({0: 0, 6: -10, 15: 34, 22: 6, 27: 0, 28: -7, 30: -3, 31: -12, 34: -8, 44: 3, 54: 12, 66: 2, L: 0}, range(L + 1))[:, 0]

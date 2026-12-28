@@ -172,7 +172,7 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - **A monster card fails on proportion before it fails on beauty.** Most refused ones showed a head as large as the body or a creature that is not the one on the table. → Lay the painting beside the released model first: head to body, the part that makes it recognisable, its colour. Then ask how it looks.
 - **Dark on dark sinks at hand size.** Large, the picture was the best of all, at 66 points it was a brown mass. → Judge at 66 points first, then large.
 
-- **The picture on a card can go bad without anybody touching it.** It is taken at a set moment of a clip; when the clip is built anew the monster may already have leapt out of the picture (Cuculore, and Coilopter and Fluxara seen from the wrong side). → After every new clip render the card picture again and look at it (`blender/paint.json` holds clip, moment and angle).
+- **The picture on a card can go bad without anybody touching it.** It is taken at a set moment of a clip; when the clip is built anew the monster may already have leapt out of the picture (Cuculore, and Coilopter and Fluxara seen from the wrong side). → After every new clip render the card picture again and look at it (`blender/paint.json` holds clip, moment and angle). The same after every change of a body: Stegorin and Corvantis came with new models and still wore their old bodies on the card.
 
 ## Interface
 - Every size a robot looks at was tall enough, and on the owner's flat screen the life panel lay over the extra deck → `tools/piles.mjs` measures the player's three piles at fifteen sizes with and without a notch; the table gives way by what would be covered (`clear_` in `game/table.js`).
