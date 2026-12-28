@@ -4,10 +4,10 @@
 
 ## Before the session
 
-- Use [Play](https://brandeispatrick.github.io/mythos/) in the phone's ordinary browser, without query switches. Reference release on `bp/confident-ride-y6ram9` is game `56faf8b046de75238973c65363395824de8a8a2a`, Pages `b5f4d907638e1ce69ca36b61b5aaffe24182561f`. The address can advance. From a [checkout](README.md) containing that game commit, the coordinator can run the following before testing.
+- Use [Play](https://brandeispatrick.github.io/mythos/) in the phone's ordinary browser, without query switches. Reference release on `bp/confident-ride-y6ram9` is game `649af9e257d9d3f761b618c4405508ce8ef77d35`, Pages `2633c6b45f536451382d1b0cd5b0c188d7e22ed1`. The address can advance. From a [checkout](README.md) containing that game commit, the coordinator can run the following before testing.
 
 ```sh
-bash tools/online.sh 56faf8b046de75238973c65363395824de8a8a2a
+bash tools/online.sh 649af9e257d9d3f761b618c4405508ce8ef77d35
 git rev-parse refs/remotes/origin/gh-pages
 ```
 
@@ -26,6 +26,15 @@ Show Home sideways before any demonstration. Ask the player to play Kitchen. Obs
 2. At a settled turn note life, turn, visible board, hand count and last **Menu → Log** event. Reload the same tab and compare. Then choose **Menu → Leave duel**, switch decks on Home without starting another duel, return to the saved deck and tap **Continue**. Verify the same state and one subsequent action. Finish and check that the completed duel no longer resumes.
 3. Rotate upright and back. Choose **Stay upright** if asked. Try two quick taps on different cards as the fan closes, near both cutout edges. Check the second card selected, life, controls and safe edges. In extra games check that the Clockwork hour and all four Norse stones can be read upright.
 4. With Puppet after turn one, drag each attack-ready Umbrelace and Matronyx to the rival's portrait. Try both orientations with an empty opposing row and again with an ordinary defender. With no interference expect one direct strike on the empty row and no direct strike through the defender. Note responses or unusual effects separately. Leave any of the eight cases you could not reach open.
+
+### A phone that folds
+
+The page in the browser, in points, bars showing. Test all four, and sideways first: open sideways 951 × 585, closed sideways 594 × 368, open upright 669 × 867, closed upright 382 × 580. Two windows side by side are 385 wide each. One point is three dots wide.
+
+- Opening or closing sends two or three sizes in a row, one of them odd. Wait until the size rests, then draw. A reload is not expected.
+- The free edges differ from side to side: read each inset by itself.
+- The open screen may turn although an app asks for one direction. Do not count on a locked direction there.
+- Open and close it once at Home, once in the hand and once during a fight. Life, hand, table and turn must stay, and nothing may be cut off.
 
 ## Two phones
 

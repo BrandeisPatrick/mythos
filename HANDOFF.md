@@ -23,8 +23,8 @@ It wins over every older note, [Style](docs/STYLE.md) included. It reopens the i
 
 | Reference | What it establishes |
 |---|---|
-| Game source `56faf8b046de75238973c65363395824de8a8a2a` | 409 rule tests and the complete release chain GREEN. Protocol 37. The work notes may be newer than the released game. |
-| Published `gh-pages` artifact `b5f4d907638e1ce69ca36b61b5aaffe24182561f` | 942 staged files matched the published tree, including 901 unchanged game assets. The website and source have different commit histories. |
+| Game source `649af9e257d9d3f761b618c4405508ce8ef77d35` | 416 rule tests and the complete release chain GREEN. Protocol 37. Since `56faf8b` only the hidden phone test is new. The work notes may be newer than the released game. |
+| Published `gh-pages` artifact `2633c6b45f536451382d1b0cd5b0c188d7e22ed1` | 941 files, 138 monsters. Compared with the link right after the release: the same. The website and source have different commit histories. |
 | [Public browser duel](https://brandeispatrick.github.io/mythos/) | Dragon summoned Dravenna against Kitchen. Kitchen summoned Golden Bun against Sports. Both resumed after reload, finished and returned Home in a simulated 844 × 390 touch browser. The remaining turns ran at higher speed. |
 | Physical evidence still needed | A real phone held sideways, two real phones playing together, a listener and an uncoached beginner. Browser tests do not establish heat, memory or human understanding. |
 
@@ -83,7 +83,7 @@ python3 -m http.server 8000               # in a second terminal, it keeps runni
 ```
 - **Take the shallow copy:** about 4 GB. The whole history is several GB more, and most of it is old models. What a shallow copy lacks: older commits. `git fetch --depth 1 origin <full number>` brings a single one, `git fetch --unshallow` all.
 - The page loads three.js (and PeerJS for a duel with a friend) from a public address, so it needs the internet.
-- **Test of a real phone:** `?phonetest` in the address, 12 minutes by itself, a line to copy at the end. Checked only in browsers on a computer so far. `docs/PERFORMANCE.md` says how to read it.
+- **Test of a real phone:** `?phonetest` in the address, 12 minutes by itself, a line to copy at the end. On the play link since 28 December 2026, no real phone has run it yet. `docs/PERFORMANCE.md` says how to read it.
 - Handy in the address: `?tier=weak`, `middle` or `strong` shows the game as weaker and stronger phones do.
 - **Robots in a browser** need Playwright with Chromium: `npm i -g playwright && npx playwright install --with-deps chromium` (may want administrator rights). Then for example `node tools/pages.mjs`, `node tools/touch.mjs w=844 h=390`.
 - **Release checks.** Run `bash tools/chain.sh` from the clean working branch. On a software renderer it can take much longer than ten minutes. If the machine shares one renderer, use `MYTHOS_JOBS=1 bash tools/chain.sh` to run all tests in order with the same deadlines. `MYTHOS_JOBS=1` also runs the row pictures one at a time. Linux hosts with Mesa and headless EGL can set `MYTHOS_EGL=1` for the browser tests. Wait for GREEN on that commit, push only the working branch, then run `bash tools/release.sh`. Where git push is unavailable but the GitHub CLI has write access, `bash tools/release.sh --github-api` uses the same test guard and previous website parent. Confirm with `bash tools/online.sh <commit>` and `node tools/online.mjs`.
