@@ -344,6 +344,7 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - It must turn and grow with the picture under the finger, about the middle of the card, or a line opens at the frame.
 
 ## Robots that hang
+- A new robot ran in the chain and nobody asked for its result: the chain would have been GREEN with a fault in it. → Every robot stands twice in `tools/chain.sh`, where it runs and in the list that judges, with the number of ok lines it must have.
 - On a shared software renderer two scenes sometimes reached the 25 second limit before the first row appeared. Run them one at a time on that host. Keep the same limit, check every model against its card and include model and context errors in the report.
 - The finger robot failed one time in three on a tall screen: it waited for the card to rest, not for the zone, and the camera was still gliding in, so the zone lay beside the screen. Wait until both ends of a drag stand still, with drawn pictures in between.
 - The full test stood still for an hour: a monster's pictures wait for the next frame, the robot stopped the loop just then, and no frame came → whoever stops the loop does first what still waits for it (`stop()` in `game/world.js`).
