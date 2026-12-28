@@ -1,5 +1,5 @@
 """New numbers for monsters: writes them into tools/values.txt and into the list the game reads (what tools/pack.py would do), without packing anything anew.
-  python3 tools/numbers.py megalorn 8 2500 2200, rhincora 4 1700 1900"""
+  python3 tools/new_numbers.py megalorn 8 2500 2200, rhincora 4 1700 1900"""
 import json, re, sys
 from pathlib import Path
 ROOT = Path(__file__).parent.parent

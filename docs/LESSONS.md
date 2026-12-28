@@ -269,6 +269,7 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - Waiting only until something was possible made the computer call at once and small → it compares with what one more card would bring, and calls early only when it wins something now.
 - An empty or old log read as green → release only after `tools/chain.sh` says GREEN, then compare the live files with the tested commit.
 - A robot that fails after a rule change gets a new expectation, as strict as before; never loosen the gate.
+- A script in tools/ must not carry the name of one of Python's own modules: `numbers.py` stopped `pack.py` on Python 3.13, because the folder of a script is searched first. It is `new_numbers.py` now.
 
 ## Reviews
 - A model kept in one row or an image chosen for one card establishes a decision about that version. Separate it from enduring taste, permission, conceptual references, proposals and measurements. Only an owner statement can extend its scope.
