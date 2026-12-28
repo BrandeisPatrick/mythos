@@ -44,6 +44,7 @@ A 3D duel of cards like the early ones, in a clean anime look: few smooth round 
 
 ## Movement
 - **Every entrance and every attack must make sense for this one monster:** would this thing really arrive like that, really fight like that? No common box, no flames on a bell, no lightning on a sandwich.
+- **The body moves by its own laws, at rest too.** A fish drives itself with its tail: one wave runs from head to fin, sideways, small in front and largest at the end, the fin last. A dinosaur carries its tail off the ground as a counterweight, against the step, late in every turn, up when the head goes down; a blow with it begins in the feet and the hip. Nobody hangs in the air bent, wags a tail on a stiff body or slides home with still feet. This comes before being different from the neighbour.
 - **Inside a deck they share the idea but not the move.** Six monsters that all fly over and bump with the head are one animation, not six. The owner names **Shark and Dino** as monotonous today. The test: cover the bodies and look at the strips of a whole deck side by side, entrance beside entrance, attack beside attack; whoever cannot be told from his neighbour gets a move of his own.
 - **Nothing appears out of nowhere, least of all a head.** Whatever is there at the end is seen coming: out of the card, out of the ground, out of the body.
 - **Enough frames.** Fast or winding movement gets a key on every frame; it flows, it never jumps or stiffens. Wind up, strike, follow through, settle.
@@ -108,6 +109,8 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 28 Dec 2026, midday | "Some summon animation doesn't make sense some attack or basic animation does not make sense like tails of dynasties and fish", after the films of nine decks | Movement: a body moves by its own laws, at rest too. Every monster of the nine decks is checked again, the tails of the dinosaurs and sharks first |
+| 28 Dec 2026, midday | "Cards again: all but Murarin, Lancerin, Aurorin, Nodurath, Feeding Time." | Card pictures: 50 of the 55 painted again are accepted |
 | 28 Dec 2026, morning | "Racer: yes to the three small ones.", after seeing them with more life | Monsters: the engine, the wheel and the capsule go in beside today's ace, once the whole deck of eight has passed its test |
 | 28 Dec 2026, morning | "New look: yes, for everybody.", after playing the Dragon way | Interface: one sign, one colour is the look of the game for every deck. The one before it stays reachable |
 | 28 Dec 2026, morning | "Attacks: yes, all straight.", after seeing the curve beside the straight line | Movement: the straight line is the rule and goes into the game |
