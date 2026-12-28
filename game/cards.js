@@ -91,7 +91,7 @@ export function createCards(loader, { small = false } = {}) {
   }
 
   // The soft dark under a card. It stays on the ground when the card flies, and grows paler.
-  const shade = (() => { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 64; c.height = 88; g.filter = 'blur(5px)'; g.fillStyle = '#000'; g.beginPath(); g.roundRect(10, 10, 44, 68, 5); g.fill(); return { geometry: new THREE.PlaneGeometry(2.66, 3.5).rotateX(-Math.PI / 2), material: new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), color: '#0a0c18', transparent: true, opacity: 0.55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }) }; })();
+  const shade = (() => { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 64; c.height = 88; g.shadowColor = '#000'; g.shadowBlur = 10; g.shadowOffsetX = 200; g.beginPath(); g.roundRect(-190, 10, 44, 68, 5); g.fill(); /* only its shadow falls into the picture: Safari has no g.filter */ return { geometry: new THREE.PlaneGeometry(2.66, 3.5).rotateX(-Math.PI / 2), material: new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), color: '#0a0c18', transparent: true, opacity: 0.55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }) }; })();
   const at = new THREE.Vector3(), axis = new THREE.Vector3(), turn = new THREE.Quaternion(), size = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
   // One card. face: what is on its front, or nothing for a card whose front nobody may know. Own materials, so that it can fade by itself.
   function make(face) {

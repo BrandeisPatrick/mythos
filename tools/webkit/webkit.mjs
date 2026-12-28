@@ -1,0 +1,30 @@
+// A page in WebKit's engine on Linux, with the few words the robots need. See window.py. Every page gets a screen of its own, just as large as itself.
+import { spawn, execFileSync } from 'node:child_process'; import path from 'node:path'; import readline from 'node:readline'; import fs from 'node:fs';
+let next = 100 + (process.pid % 900) * 10; /* a screen nobody else has: several robots may run at once */ const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
+export async function webkit({ w = 844, h = 390, dots = 1, box = '-', proxy = '', init = '', max = [Math.max(w, h), Math.max(w, h)] } = {}) {
+  while (fs.existsSync(`/tmp/.X11-unix/X${next}`)) next++; const no = next++, D = `:${no}`, X = spawn('Xvfb', [D, '-screen', '0', `${max[0] * dots}x${max[1] * dots}x24`, '-nolisten', 'tcp'], { stdio: 'ignore' }); await wait(700);
+  const p = spawn(process.env.PYTHON ?? '/usr/bin/python3.12', [path.join(import.meta.dirname, 'window.py'), w, h, box], { stdio: ['pipe', 'pipe', 'pipe'], detached: true, env: { ...process.env, DISPLAY: D, GDK_BACKEND: 'x11', GDK_SCALE: String(dots), LIBGL_ALWAYS_SOFTWARE: '1', GALLIUM_DRIVER: 'llvmpipe', NO_AT_BRIDGE: '1', WK_PROXY: proxy, WK_INIT: init, http_proxy: '', https_proxy: '', HTTP_PROXY: '', HTTPS_PROXY: '', all_proxy: '', ALL_PROXY: '' } });
+  process.once('exit', () => { for (const f of [() => process.kill(-p.pid, 'SIGKILL'), () => X.kill('SIGKILL')]) try { f(); } catch {} }); const asked = new Map(), said = [], noise = []; let id = 0, size = [w, h], up; const ready = new Promise((ok) => { up = ok; });
+  readline.createInterface({ input: p.stdout }).on('line', (t) => { let m; try { m = JSON.parse(t); } catch { return noise.push(t); } if (m.say) { if (m.say.startsWith('ready')) up(m.say.slice(6)); else said.push(m.say); return; } const q = asked.get(m.id); asked.delete(m.id); if (m.bad !== undefined) q?.[1](new Error(m.bad)); else q?.[0](m.ok); });
+  p.stderr.on('data', (x) => noise.push(String(x))); p.on('exit', () => { for (const [, no_] of asked.values()) no_(new Error('the window is gone')); asked.clear(); });
+  const ask = (o) => new Promise((ok, no_) => { const n = ++id; asked.set(n, [ok, no_]); p.stdin.write(JSON.stringify({ id: n, ...o }) + '\n'); }), limit = (q, ms, why) => { let t; return Promise.race([q, new Promise((_, no_) => { t = setTimeout(() => no_(new Error(`${why}: no answer in ${ms} ms`)), ms); })]).finally(() => clearTimeout(t)); };
+  const me = {
+    said, noise, version: await limit(ready, 15000, 'start'), wait, goto: (url) => ask({ do: 'open', url }),
+    js: (f, ...a) => limit(ask({ do: 'js', code: typeof f === 'string' ? f : `const r = await (${f})(...${JSON.stringify(a)}); return r instanceof Node || typeof r === 'function' ? true : r` }), me.patience, String(f).slice(0, 80)), patience: 60000,
+    async until(f, ms = 30000, ...a) { for (const t = Date.now(); Date.now() - t < ms; await wait(150)) { try { const x = await me.js(f, ...a); if (x) return x; } catch (e) { if (!/navigat|gone|no answer/i.test(e.message) && Date.now() - t > ms / 2) throw e; } } throw new Error(`waited ${ms} ms for ${String(f).slice(0, 160)}`); },
+    tap: (...way) => ask({ do: 'tap', way: Array.isArray(way[0]) ? way : [way] }), async on(q) { const r = await me.js((q) => { const e = document.querySelector(q); if (!e) return null; const b = e.getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; }, q); if (!r) throw new Error(`nothing there: ${q}`); return me.tap(r[0], r[1]); },
+    async size(a, b) { size = [a, b]; await ask({ do: 'size', w: a, h: b }); await wait(500); }, shot: async (f) => { execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'x11grab', '-draw_mouse', '0', '-video_size', `${size[0] * dots}x${size[1] * dots}`, '-i', D, '-frames:v', '1', f]); return f; },
+    async close() { try { await limit(ask({ do: 'quit' }), 3000, 'quit'); } catch {} await wait(500); try { process.kill(-p.pid, 'SIGKILL'); } catch {} X.kill(); await wait(150); },
+  };
+  return me;
+}
+// The same page under the names that tools/home.mjs uses, so that its checks run here too. What the page keeps lies in the folder box; clear() throws it away as a phone does, all but the cookies.
+export async function like({ w, h, box, proxy, init }) {
+  const p = await webkit({ w, h, box, proxy, init }), heard = []; let on = 0; const timer = setInterval(() => { for (; on < p.said.length; on++) if (/^(uncaught|rejected|crashed)/.test(p.said[on]) && !/not loaded/.test(p.said[on])) for (const f of heard) f({ stack: p.said[on], message: p.said[on] }); }, 100); timer.unref(); let most = 30000;
+  const page = {
+    evaluate: (f, a) => p.js(f, ...(a === undefined ? [] : [a])), waitForFunction: (f, a, o = {}) => p.until(f, o.timeout ?? most, ...(a == null ? [] : [a])), waitForTimeout: p.wait, waitForSelector: (q) => p.until((q) => !!document.querySelector(q), most, q), goto: async (u) => { await p.goto(u); await p.wait(400); }, tap: (q) => p.on(q), screenshot: ({ path: f }) => p.shot(f), setDefaultTimeout: (x) => { most = x; }, on: (k, f) => { if (k === 'pageerror') heard.push(f); }, addInitScript: async () => {},
+  };
+  const jar = path.join(box, 'cookies.txt'), lines = () => (fs.existsSync(jar) ? fs.readFileSync(jar, 'utf8').split('\n').map((l) => l.replace(/^#HttpOnly_/, '').split('\t')).filter((l) => l.length > 6) : []); let change = null;
+  const close = async () => { clearInterval(timer); await p.wait(700); await p.close(); if (change) fs.writeFileSync(jar, `${lines().map((l) => { const x = change.find((y) => y.name === l[5]); if (x) l[6] = x.value; return l.join('\t'); }).join('\n')}\n`); };
+  return { page, context: { close, async clear() { await close(); for (const d of ['data', 'cache']) fs.rmSync(path.join(box, d), { recursive: true, force: true }); }, async cookies([u]) { return lines().map(([domain, , way, , , name, value]) => ({ domain, path: way, name, value })).filter((x) => new URL(u).pathname.startsWith(x.path)); }, async addCookies(l) { change = l; } } };
+}

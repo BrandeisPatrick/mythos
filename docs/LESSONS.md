@@ -318,6 +318,11 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - A browser looks for a new service worker only now and then, in Chromium not once in a minute after a start → the worker asks for its successor itself, with the first file of every page (any earlier, Chromium holds the question back, and the test passed by luck: run such a test several times). Without that a way back exists on paper only.
 - A message that comes while a round is running belongs to the next one: "this version is old" was used up by a check that still held the old list, and the game stayed there.
 - Do not wait with an async function in `waitForFunction`: the promise itself counts as yes.
+## Safari's engine
+- Every test ran in Chromium only. `tools/webkit/` runs the game in WebKit on Linux, and the first hour found two faults that nobody had seen.
+- `perspective()` in the transform of a parent with `transform-style: preserve-3d`: WebKit loses the place of its children, the tile of the match-up lay in the corner of the page → turn either side by itself, each with its own `perspective()`, like the cards.
+- A canvas has no `filter` in Safari: the soft shadow under a card was a hard block → draw the shape outside the picture and let only its `shadowBlur` fall in. The result is the same to the last number in Chromium.
+- Compare at the same tier (`?tier=middle`). The robot in Chromium always gets a good one, another engine without a graphics card is measured as weak and looks different for that reason alone.
 
 ## Robots that hang
 - On a shared software renderer two scenes sometimes reached the 25 second limit before the first row appeared. Run them one at a time on that host. Keep the same limit, check every model against its card and include model and context errors in the report.
