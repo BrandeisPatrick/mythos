@@ -23,8 +23,8 @@ It wins over every older note, [Style](docs/STYLE.md) included. It reopens the i
 
 | Reference | What it establishes |
 |---|---|
-| Game source `703ee890ac9d648739743f86cf0c62520205aa6e` | 451 rule tests and the complete release chain GREEN on 28 December, 16:27 UTC. Protocol 37. New since `c7ea2f6`: the new look for every deck, and prices chosen in the drawer. New since `5b7ff86`: whoever strikes close runs straight at the one he hits, and the camera leans aside. New since `a7b4ab6`: ten repaired monsters with their sizes in `game/sizes.js`, 61 card pictures the owner accepted, the part of a picture that goes over the frame, the three piles kept free on a flat phone screen, and the card pictures of Cuculore, Coilopter and Fluxara made again. The work notes may be newer than the released game. |
-| Published `gh-pages` artifact `fb2c342e26dded8a32ff58925fadda03a99a57ab` | 1190 files, 138 monsters. Compared with the link right after the release: the same. The website and source have different commit histories. |
+| Game source `751464a8e023a684783c2d658e2fa840dd8c05c3` | 451 rule tests and the complete release chain GREEN on 28 December, 18:19 UTC. Protocol 37. New since `703ee89`: eighteen repaired monsters, no sign of somebody else, 39 entrances of their own, 124 painted cards, three faults at the table mended. New since `c7ea2f6`: the new look for every deck, and prices chosen in the drawer. New since `5b7ff86`: whoever strikes close runs straight at the one he hits, and the camera leans aside. New since `a7b4ab6`: ten repaired monsters with their sizes in `game/sizes.js`, 61 card pictures the owner accepted, the part of a picture that goes over the frame, the three piles kept free on a flat phone screen, and the card pictures of Cuculore, Coilopter and Fluxara made again. The work notes may be newer than the released game. |
+| Published `gh-pages` artifact `fd6d722adc2e5828f6c4cc95e92e84b03d0405a5` | 1300 files, 138 monsters. Compared with the link right after the release: the same. The website and source have different commit histories. |
 | [Public browser duel](https://brandeispatrick.github.io/mythos/) | Dragon summoned Dravenna against Kitchen. Kitchen summoned Golden Bun against Sports. Both resumed after reload, finished and returned Home in a simulated 844 × 390 touch browser. The remaining turns ran at higher speed. |
 | Physical evidence still needed | A real phone held sideways, two real phones playing together, a listener and an uncoached beginner. Browser tests do not establish heat, memory or human understanding. |
 
@@ -155,15 +155,15 @@ See `docs/plans/paused/README.md` for the pictures and screens. The earlier cont
 In the game since the evening of 28 December, each with the owner's yes: eighteen repaired monsters, all signs that could be misread, the new entrances of 39 monsters (and the attacks of Ankylord, Domelet and Pipraptor), 60 more card pictures.
 
 Being made again, shown to the owner before anything goes live:
-- the moves of 15 monsters: the six sharks, Stegorin, Tricerion, Vigilette, Velocyne, Holdfast, Catenyx, Tetranyx, Nodurath; of Regnath the proportions of the body
-- Stegorin and Corvantis: today's model, repaired
+- the moves of 15 monsters: the six sharks, Stegorin, Tricerion, Vigilette, Velocyne, Holdfast, Catenyx, Tetranyx, Nodurath
+- Stegorin and Corvantis: today's model, repaired. **Picked: version 1 of both** (round tips and tops, a little smaller); they come with the next release
+- Regnath: **picked: body A**, the proportions of a real skeleton; he goes in with moves made for it, which are shown first
 - all small objects without eyes; then Racer and Egypt, the two decks without a yes. Racer's three small ones wait with them
 - the cards of Murarin, Lancerin, Aurorin, Galerin, Nodurath, Pentavyrn, Feeding Time, two versions each
 
 Arranged anew, twelve decks ("all but Racer, Egypt"): Greek, Plant, Magician, Shark, Clockwork, Puppet, Pixel, Norse, Tech, Starship, Dragon, Sports. They come as one private version to play, without eyes on small objects, and go into the public game after the owner has played it.
 
 Open on 28 December, each shown on a private page, none of them a yes yet:
-- which decks deserve a rule of their own
 - the polished match of eight; after that whether it may lie on the play link behind its switch so that friends can join
 - a shorter wait after the blow
 

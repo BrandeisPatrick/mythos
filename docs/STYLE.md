@@ -29,7 +29,7 @@ Read this first. In quotes the owner's own words; what is marked *(ours)* is our
 | Cards that read at hand size: right proportions, clear at a glance | Unclear or badly proportioned pictures: the reasons for most refused cards |
 | Small units of "simple geometry" with one clear idea | Six equally rich figures; an ace of "unnecessary complex design"; a small one that is "too simple" |
 | Things that are things | **Eyes on small objects**: "No need for eyes for those small objects" |
-| Sizes and body proportions as in reality or as people expect | A body whose "model proportion" is wrong, even on a good monster |
+| Sizes and body proportions as in reality or as people expect: a dinosaur after its real skeleton, not with a heroic big head | A body whose "model proportion" is wrong, even on a good monster |
 | Moves that come from the body: a tail that swims or balances, feet that step | "Too stiff, too much", "too drastic", "too fast", "tail unnatural", "steps wrong" |
 | Neighbours in a deck who move differently | "Monotonous animation for all units from same deck" |
 | The straight way to the enemy, a calm camera | "Why not straight line"; cuts, shaking, flashes |
@@ -51,10 +51,10 @@ Read this first. In quotes the owner's own words; what is marked *(ours)* is our
   - **Special decks have a rule of their own**, where the three steps do not fit the idea of the deck. The owner decides which.
     - **Hero** (decided): every form is an ace. All heroes have the same size and the same richness of detail, at a regular human size, not blown up (the size is a "maybe" of the owner, open until a picture of it has been seen).
     - **Sports** (decided): like Hero, the whole team at one similar size, the captain too; he stands out by cape and cup.
-    - **Kitchen** (proposed): the steps are layers. Bun, patty and cheese are plain parts, each burger holds what came before, the ace is the whole tower. Reason: the deck already reads best of all this way.
-    - **Topology** (proposed): one dragon, more loops. All six share head and skin; the number of loops and the size say who is greater, there is no plain small one. Reason: the loops are the rule of the deck.
-    - **Magician** (proposed): the books are about one size, as books are; the step shows in what comes out of them. The ink monster is the small one. Reason: a tiny or a giant book looks wrong beside the others.
-    - **Dragon** (proposed): two aces, fire and ice, and an egg and a hatchling who come to a rider's side instead of being cards. Reason: the deck is built on two dragons who become one.
+    - **Kitchen** (decided): the steps are layers. Bun, patty and cheese are plain parts, each burger holds what came before, the ace is the whole tower. Reason: the deck already reads best of all this way.
+    - **Topology** (decided): one dragon, more loops. All six share head and skin; the number of loops and the size say who is greater, there is no plain small one. Reason: the loops are the rule of the deck.
+    - **Magician** (decided): the books are about one size, as books are; the step shows in what comes out of them. The ink monster is the small one. Reason: a tiny or a giant book looks wrong beside the others.
+    - **Dragon** (decided): two aces, fire and ice, and an egg and a hatchling who come to a rider's side instead of being cards. Reason: the deck is built on two dragons who become one.
 
 - **Size tells the truth.** Side by side on the table, monsters and things keep the order of size they have in reality, or that people expect of them: a kingfisher is smaller than an owl, an owl smaller than a peacock or a stork, a lantern smaller than a grown figure. The three tiers come on top of this: the ace is the giant of its kind. **Where size and tier clash, the true size wins** ("true sizes for all"). Check it in every picture of the table, and every attack at the new size.
 - **One main colour per deck**, different from all others.
@@ -133,6 +133,8 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 28 Dec 2026, afternoon | "Repaired: Regnath A, Stegorin 1, Corvantis 1", each beside a second version and today's | Monsters: repair before replace, and the smaller repair wins. Regnath gets the proportions of a real skeleton, not the heroic ones with the bigger head. Animals that lived are built like they were |
+| 28 Dec 2026, midday | "Special decks: yes, all four" | Monsters: Kitchen, Topology, Magician and Dragon have a rule of their own, beside Hero and Sports. No monster changes by it |
 | 28 Dec 2026, midday | "New cards: yes, all of them.", about 60 cards never seen before | Card pictures: the way of painting is right. What was refused before had a fault of proportion or clarity, not of style |
 | 28 Dec 2026, midday | "Make sure you update my taste design profile on repo" | The table "The owner's taste in short" at the top of this page |
 | 28 Dec 2026, midday | "Decks: all but Racer, Egypt. No need for eyes for those small objects", then "Yes, all of them", asked whether the small objects of the other decks lose their eyes too | Monsters: no eyes on small objects. Twelve decks are arranged as shown and come as a private version to play; Racer and Egypt are shown again. The three small ones of Racer wait until then |
@@ -152,7 +154,7 @@ Historical entries describe their own versions. Use the sections above for curre
 | 28 Dec 2026, morning | "Cards: all but" 57 of 125 | 68 new cards are accepted. The 57 are painted again and shown beside the old ones |
 | 28 Dec 2026, morning | "Also i don't know why they attack in curve why not straight line" | Movement: the straight line is proposed and comes as a private version to look at |
 | 28 Dec 2026, morning | "Animation avoid monotonous animation for all units from same deck like shark and Dino" | Movement: the rule was there and was not kept. Shark and Dino first, then every deck, strip beside strip |
-| 28 Dec 2026, morning | "For hero and sports or anything u think deserve a special rule" | Monsters: a list of special decks. Hero and Sports decided, four more proposed with their reason |
+| 28 Dec 2026, morning | "For hero and sports or anything u think deserve a special rule" | Monsters: a list of special decks. Hero and Sports decided, four more proposed with their reason, and accepted the same day |
 | 28 Dec 2026, morning | "I agree all of the fix", about the 30 fixes, asked whether the ten finished ones go into the game | The ten go live after the full test. The other twenty are built and shown in private first |
 | 28 Dec 2026, morning | "Animation needs carefully reviewed but small monster yes, maybe I bit too simple", about the new Racer | Movement: a careful review before a monster is done. Monsters: the three small parts stay as an idea and get a little more design |
 | 28 Dec 2026, morning | "The ace maybe unnecessary complex design", about Racer's ace | Monsters: rich is not complicated. A simpler ace is drawn beside the present one, the owner picks |
