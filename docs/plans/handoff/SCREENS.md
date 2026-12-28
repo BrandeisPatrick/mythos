@@ -5,7 +5,8 @@
 - **The key: flat and not distracting** (the owner, the same evening). Buttons, panels and labels are plain and quiet, the cards, monsters and table carry the show. [Style](../../STYLE.md#interface)
 - **Card art is the ground** of every screen outside the duel: one large trading card picture of a monster, the flat interface on it. The choice of what a spell calls and costs is to be redrawn too, with the best digital duel game as the yardstick.
 - **Yardstick for every screen, home to result: the interface of Master Duel.** Look at real pictures of its screens first, learn order, clarity and flow, copy nothing. Each draft says in a few words what was learned.
-- Three different directions, each with home, match-up and one big duel moment at phone size. After the pick one deck's full path as a private playable version before the rest.
+- **Picked on 27 December, night: "3 but i like 2 card style".** Direction 3, one sign, one colour: every deck has one sign and one colour, card art lies dark behind the screen, only the ace stands in full light, one filled key. The cards come from direction 2, the card is a window: the picture fills the card, a thin frame shows its kind, name and numbers at the foot, the ace leans and climbs out of his card. That both parts of the card style are meant is our reading; show it so that it can be corrected.
+- Next: one deck's full path, Dragon, as a private playable version inside the real game behind an address switch. The rest of the decks and the play link only after it is approved.
 - The limits stay: no film cuts, shaking or flashes, little text, no arrows or badges on targets.
 - Living world, Deck boxes and Big show do not come back. The live screens stay until a new direction is picked, built and tested.
 - `docs/research/DUEL_REVIEW.md` and `UI.md` are older than today's game. Check each point.
