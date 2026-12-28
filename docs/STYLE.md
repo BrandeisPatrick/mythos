@@ -26,7 +26,13 @@ A 3D duel of cards like the early ones, in a clean anime look: few smooth round 
   - **A · Small unit.** Small, simple geometry, a few soft, round shapes. It may be only a part of what the deck is about: in Racer a simple vehicle or just a jet engine. **Simple is not bare:** one clear idea with life in it and one detail worth looking at, never a plain spare part. The measure is the Magician's ink monster, a wave of ink that writes with its own pen, and the Greek octopus in its jar. Racer's engine, ring and cabin are the right idea and still a little too simple.
   - **B · Critical unit.** Still small, with rich detail in its markings, materials and texture.
   - **C · Ace.** Big and richly detailed. Its size and outline make it stand out on the table. **Rich is not complicated:** one great form that is understood at a glance, the richness in its surface and materials, no part that says nothing. (A "maybe" of the owner, said of Racer's ace; open until a simpler one has been seen beside it.)
-  - **Special decks.** Keep the deck's own idea when the tiers do not fit. **Hero: every form is an ace.** All heroes have the same size and the same richness of detail, at a regular human size, not blown up (the size is a "maybe" of the owner, to be confirmed on a picture). **Sports is like Hero:** the whole team stands at one similar size, the captain too; he stands out by cape and cup. Which other decks are special is the owner's choice.
+  - **Special decks have a rule of their own**, where the three steps do not fit the idea of the deck. The owner decides which.
+    - **Hero** (decided): every form is an ace. All heroes have the same size and the same richness of detail, at a regular human size, not blown up (the size is a "maybe" of the owner, open until a picture of it has been seen).
+    - **Sports** (decided): like Hero, the whole team at one similar size, the captain too; he stands out by cape and cup.
+    - **Kitchen** (proposed): the steps are layers. Bun, patty and cheese are plain parts, each burger holds what came before, the ace is the whole tower. Reason: the deck already reads best of all this way.
+    - **Topology** (proposed): one dragon, more loops. All six share head and skin; the number of loops and the size say who is greater, there is no plain small one. Reason: the loops are the rule of the deck.
+    - **Magician** (proposed): the books are about one size, as books are; the step shows in what comes out of them. The ink monster is the small one. Reason: a tiny or a giant book looks wrong beside the others.
+    - **Dragon** (proposed): two aces, fire and ice, and an egg and a hatchling who come to a rider's side instead of being cards. Reason: the deck is built on two dragons who become one.
 
 - **Size tells the truth.** Side by side on the table, monsters and things keep the order of size they have in reality, or that people expect of them: a kingfisher is smaller than an owl, an owl smaller than a peacock or a stork, a lantern smaller than a grown figure. The three tiers come on top of this: the ace is the giant of its kind. **Where size and tier clash, the true size wins** ("true sizes for all"). Check it in every picture of the table, and every attack at the new size.
 - **One main colour per deck**, different from all others.
@@ -38,10 +44,11 @@ A 3D duel of cards like the early ones, in a clean anime look: few smooth round 
 
 ## Movement
 - **Every entrance and every attack must make sense for this one monster:** would this thing really arrive like that, really fight like that? No common box, no flames on a bell, no lightning on a sandwich.
-- **Inside a deck they share the idea but not the move.** Six monsters that all fly over and bump with the head are one animation, not six.
+- **Inside a deck they share the idea but not the move.** Six monsters that all fly over and bump with the head are one animation, not six. The owner names **Shark and Dino** as monotonous today. The test: cover the bodies and look at the strips of a whole deck side by side, entrance beside entrance, attack beside attack; whoever cannot be told from his neighbour gets a move of his own.
 - **Nothing appears out of nowhere, least of all a head.** Whatever is there at the end is seen coming: out of the card, out of the ground, out of the body.
 - **Enough frames.** Fast or winding movement gets a key on every frame; it flows, it never jumps or stiffens. Wind up, strike, follow through, settle.
 - **An attack must look right against everybody:** a small enemy, a huge one, a quite different creature, and with nobody in the way. It is judged through the real camera of the game, never only from the side.
+- **The way to the enemy is a straight line** (proposed, the owner asked why they run in a curve; settled when it has been seen in the private version). Today who strikes close runs round to the side, so that he does not hide the one he hits. A straight run needs another answer to that, from the camera or from the angle, without cuts. A curve is only for those whose nature it is.
 - A shot starts at the muzzle and ends on the target. Both fighters are in the picture from the first step to the last; the camera stays far enough away.
 - **No monster is done before its movement has been reviewed with care:** entrance, rest, every attack, guard and fall, picture by picture through the camera of the game, by somebody who did not make it. What was found and mended is told to the owner. A new model with borrowed or hurried moves is a draft.
 - **Calm.** No film cuts, no shaking, no flicker, no white flashes: they gave the owner a headache.
@@ -101,6 +108,10 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 28 Dec 2026, morning | "Also i don't know why they attack in curve why not straight line" | Movement: the straight line is proposed and comes as a private version to look at |
+| 28 Dec 2026, morning | "Animation avoid monotonous animation for all units from same deck like shark and Dino" | Movement: the rule was there and was not kept. Shark and Dino first, then every deck, strip beside strip |
+| 28 Dec 2026, morning | "For hero and sports or anything u think deserve a special rule" | Monsters: a list of special decks. Hero and Sports decided, four more proposed with their reason |
+| 28 Dec 2026, morning | "I agree all of the fix", about the 30 fixes, asked whether the ten finished ones go into the game | The ten go live after the full test. The other twenty are built and shown in private first |
 | 28 Dec 2026, morning | "Animation needs carefully reviewed but small monster yes, maybe I bit too simple", about the new Racer | Movement: a careful review before a monster is done. Monsters: the three small parts stay as an idea and get a little more design |
 | 28 Dec 2026, morning | "The ace maybe unnecessary complex design", about Racer's ace | Monsters: rich is not complicated. A simpler ace is drawn beside the present one, the owner picks |
 | 28 Dec 2026, morning | "Update our design guidelines in repo" | This page, the one design guide |
