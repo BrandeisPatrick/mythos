@@ -134,6 +134,7 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 28 Dec 2026, evening | "Last cards: Stegorin 2, Regnath 1, Corvantis new, Feeding Time 2. The others all but Finnarel, Lamnette, Gaussel, Behemotor" | Card pictures: 21 of 25 accepted. The four left out are painted again, two new versions each. No reason was given |
 | 28 Dec 2026, afternoon | All six sharks new, Vigilette 1, Catenyx 2, Tetranyx 2; "The Verlocine jet move its wing that is weird it suppose to be riged" | Movement: a tail that sweeps from side to side on a straight body is right for a shark. A machine is rigid; all jets and machines are checked for it |
 | 28 Dec 2026, afternoon | "Two versions: Murarin 1, Lancerin 2, Aurorin 2, Galerin 2, Nodurath 2, Pentavyrn 1, Feeding Time none, Tesserax 2 …", the sports team, Girasolde, Pinxel, Foliander, Gelbit and Cupalier new, Snaptrix today | Card pictures: 17 more accepted. The larger figure wins. Feeding Time needs another idea, not another pair of jaws |
 | 28 Dec 2026, afternoon | "The only issue is the racer deck all jets looks too similar replace one jet with the spinning disk one"; Racer and Egypt in the rows that keep today's monsters, a version for each of the ten small objects | Monsters: middle ones of a deck differ in outline. In Racer the saw blade takes the place of one jet; the new row is shown first. Egypt is settled |

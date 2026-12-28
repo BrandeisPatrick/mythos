@@ -155,21 +155,21 @@ See `docs/plans/paused/README.md` for the pictures and screens. The earlier cont
 - **No half versions to play.** 28 December, evening: "I don't wanna play it I just wanna review the final game when it is ready". Everything unfinished comes together in one private final version; we play and test it ourselves; the owner reviews it once. Before that only pictures or films that need the owner's eye, and into the public game only what already has a yes, and plain repairs.
 
 ## Waiting for the owner
-In the game since the evening of 28 December, each with the owner's yes: twenty repaired monsters (Stegorin and Corvantis last, their old models with round tips and tops), all signs that could be misread, the new entrances of 39 monsters (and the attacks of Ankylord, Domelet and Pipraptor), 60 more card pictures and 17 of the nineteen after them.
+In the game since the evening of 28 December, each with the owner's yes: twenty repaired monsters (Stegorin and Corvantis last, their old models with round tips and tops), all signs that could be misread, the new entrances of 39 monsters (and the attacks of Ankylord, Domelet and Pipraptor), 60 more card pictures, 17 of the nineteen after them and five of the last ones.
 
 Being made again, shown to the owner before anything goes live:
 - moves. **Picked and in the game:** the six sharks, and the entrances of Vigilette (1), Catenyx (2) and Tetranyx (2). A shark on his way home is waited for, 1.8 seconds at most. Still being made, for the final version: Velocyne with stiff wings ("it suppose to be riged"), Vigilette's wings off the turning ring, small bends of Skirrow, Vexillor and Coilopter, the rests of the sharks each with a rhythm of its own, Carcharion's entrance, Nodurath, Holdfast, Stegorin, Tricerion. Every other machine was measured: nothing bends
 - Regnath: **picked: body A**, the proportions of a real skeleton; he goes in with moves made for it, which are shown first
 - Racer: **picked: the row that keeps today's monsters** (Kartouche, Rimbolo, Driftara, Quartermane, Monopard, Endurion, Torquebull), but "replace one jet with the spinning disk one": Behemotor comes back as a middle monster, the new row is shown first
 - the versions of the ten small objects without eyes are **picked**: Trochelios 1, Engrenix 1, Quadrixel 2, Cabochip 2, Gaussel 1, Sondelle 1, Benbenor 2, Kartouche 2, Rimbolo 1, Kabinou 1 (Kabinou is in no deck for now)
-- the card of Feeding Time, with another idea; new cards for Stegorin, Corvantis and Regnath on their new bodies, for the small new monsters and for Racer
+- the last cards: **21 of 25 picked.** Stegorin 2, Corvantis, Driftara, Quartermane and Endurion are in this version. Regnath 1, Feeding Time 2 and the cards of monsters that are not in the public game yet come with the final version. Finnarel, Lamnette, Gaussel and Behemotor were not accepted, no reason given: two new versions each
 - the number on Dawnkeel's wing read as broken letters and is gone, the number on the tank guard is no longer mirrored
 - fifty pictures were cleaned of marks that looked like letters, signs or repairs, faults only, the look unchanged. The gate, the rope and the paper strips of the Yokai deck are signs of a living religion and get a plain shape in the final version
 
 Arranged anew: Greek, Plant, Magician, Shark, Clockwork, Puppet, Pixel, Norse, Tech, Starship, Dragon, Sports and, since the afternoon, Egypt (Benbenor, Khepsol, Akridos, Papyrath, Mantepher, Selkarth, Khepharon); Racer once its row has been seen. They are part of the one final private version, without eyes on small objects, and go into the public game after the owner has reviewed it.
 
 Open on 28 December, each shown on a private page, none of them a yes yet:
-- the one final private version: the match of eight alone and with friends, fourteen rearranged decks at true sizes, the small objects without eyes, the last moves (Velocyne with stiff wings, Regnath on body A), painted aces on the home page, every ace climbing out of his card, the last cards, a shorter wait after the blow. None of it goes to the play link before the review
+- the one final private version: the match of eight alone and with friends, fourteen rearranged decks at true sizes, the small objects without eyes, the last moves (Velocyne with stiff wings, Regnath on body A), painted aces on the home page, every ace climbing out of his card, a shorter wait after the blow. None of it goes to the play link before the review
 
 Later, asked for by the owner: another difficulty (ask which way first), the piles on an upright screen.
 
