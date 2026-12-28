@@ -12,8 +12,8 @@
   "range": "ranged",
   "model": "dawnkeel.glb",
   "art": "dawnkeel_art.png",
-  "tris": 20356,
-  "bones": 12,
+  "tris": 19396,
+  "bones": 9,
   "size": [
     5.04,
     5.97,

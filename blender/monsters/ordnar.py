@@ -26,7 +26,9 @@ def sick(q):
     def fn(t):
         y, z = t.x - CY, t.z - GP[2]; r, a = np.hypot(y, z), np.arctan2(z, y); metal(t, (GRN_D, GRN, GRN_L), .1); iv = t.band(a, -pi / 2, .74); t.paint(IVO, iv)
         for k in (-pi / 2 - .37, -pi / 2 + .37, -2.55, -.59): cut(t, t.band(a, k, .014))
-        cut(t, t.band(r, 1.50, .016)); t.paint(GRN_D, Stencil(t, (CY, 0, GP[2] - 1.22), (q, 0, 0), (0, 0, 1), .46, 'p', 9).text(m.num)); t.paint(IVO, Stencil(t, (CY - .92, 0, GP[2] - 1.0), (q, 0, 0), (0, 0, 1), .26, 'p', 9).sign())
+        cut(t, t.band(r, 1.50, .016))
+        for s_, on in ((q, t.n[:, 0] * q > 0), (-q, t.n[:, 0] * q <= 0)):              # the plate has two faces: the number is written on each of them, so that it is never seen from behind
+            t.paint(GRN_D, Stencil(t, (CY, 0, GP[2] - 1.22), (s_, 0, 0), (0, 0, 1), .46, 'p', 9).text(m.num) * on); t.paint(IVO, Stencil(t, (CY - .92, 0, GP[2] - 1.0), (s_, 0, 0), (0, 0, 1), .26, 'p', 9).sign() * on)
         t.paint('#c3cccc', t.soft(r - 1.585)); worn(t, 1.60 - r, 3, 1.6); t.paint('#e0a020', t.band(a, -2.72, .06) + t.band(a, -.42, .06))
     return fn
 

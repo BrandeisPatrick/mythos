@@ -79,9 +79,6 @@ def knife(t):
         t.shade(.8, t.soft(w - np.abs(y - (1.08 + .52 * x) + q * .5)) * t.soft(x - .85) * up, '#05070c')
     t.paint(AMBER, t.soft(.030 - np.hypot(x - 2.42, y - 1.86)) + t.soft(.022 - np.hypot(x - 2.36, y - 2.22)))
     t.paint('#7a1f22', t.soft(.016 - np.abs(s_ + .06)) * t.soft(x - 1.12) * up)
-    if up.any():
-        X, Y, see = t.wx, t.wy, (t.n[:, 2] > .5) * 1.
-        number(t, X - 1.02 * np.sign(X), Y - .82, .20, '08', '#e2dccd', on=see * t.soft(.2 - np.abs(np.abs(X) - 1.02)) * .9, bold=.24)
 
 
 m.put(wing_, mirror=True, art=knife)

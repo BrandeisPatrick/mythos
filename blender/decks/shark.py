@@ -557,53 +557,73 @@ class Shark(Monster):
         return [A(*p) for p in pts]
 
     # ---------------------------------------------------------------- motion
-    def swim(s, name, L, tracks=None, cycles=1, amp=1., gain=None, extra=(), scull=5., bob=.03, step=2, rear=None, **kw):
-        """A clip in which the whole body swims: a wave runs from the skull to the tail and grows on its way. tracks: {bone: dict(rot=[(frame, (x, y, z)), ...], loc=, scale=)}
-        on top of it. amp: strength of the wave in the idle; gain: [(frame, factor)] over the clip (1 at both ends, so that all clips join).
-        At rest every shark stands in the air with its breast towards the rival (style rear: degrees); rear: [(frame, share)] when it lies down for the strike."""
-        T, keys = tracks or {}, {}
+    def midline(s, beat, share=1.):
+        """How the body lies at one moment of the stroke, seen from above: one wave runs from the skull to the tail fin, small at the head, still in the breast, wide at the tail, and the root of the fin comes last.
+        beat: strokes since the start (1: once to the left and once to the right). Returns the yaw of every bone of the spine against the one before it, the sideways way of the body and how fast the end of the tail travels (-1 to 1)."""
+        st, n = s.style, len(s.tail)
+        y0, y1 = s.hull.y0, s.J[-1]
+        long = y1 - y0
+        wide, waves = st.get('sweep', .105) * long * share, st.get('waves', .85)
+        size = lambda u: wide * (st.get('nose', .16) * (1 - u) ** 2 + .04 * u * (1 - u) + u * u)          # of the head .16 (nose: a hammer swings wider), least at the gills, of the tail 1
+        x = lambda y, late=0.: float(size((y - y0) / long) * math.sin(2 * math.pi * (beat - waves * (y - y0) / long - late)))
+        place = [x(y0 + long * k / 24) for k in range(25)]
+        rest = sum(w * q for w, q in zip([1.2 - k / 24 for k in range(25)], place)) / sum(1.2 - k / 24 for k in range(25))        # the heavy middle stays on its line
+        yaw = lambda a, b, late=0.: -math.degrees(math.atan2(x(b, late) - x(a, late), b - a))
+        J = s.J
+        whole = {'body': yaw(J[1], J[3]), 'chest': yaw(J[1], J[2]), 'neck': yaw(J[0], J[1]), 'head': yaw(y0, J[0])}
+        out = {'body': whole['body'], 'chest': whole['chest'] - whole['body'], 'neck': whole['neck'] - whole['chest'], 'head': whole['head'] - whole['neck']}
+        up = whole['body']
+        for i, b in enumerate(s.tail):
+            w = yaw(J[i + 2], J[i + 3], .03 * (i + 1))
+            out[b], up = w - up, w
+        return out, x(J[2]) - rest, math.cos(2 * math.pi * (beat - waves))
+
+    def swim(s, name, L, tracks=None, cycles=1, amp=1., gain=None, extra=(), scull=5., bob=.03, step=2, rear=None, strokes=None, **kw):
+        """A clip in which the whole body swims, see midline(). tracks: {bone: dict(rot=[(frame, (x, y, z)), ...], loc=, scale=)} on top of it.
+        amp: strength of the stroke; gain: [(frame, factor)] over the clip (1 at both ends, so that all clips join; 0: it glides).
+        strokes: [(frame, strokes so far)]: how fast it beats, close together for a burst, flat for a glide; the last number is whole. Without it `cycles` even strokes.
+        It lies level in the water and is carried by its stroke. rear: [(frame, share)] of style rear (degrees), when it lifts its head."""
+        T, keys = [tracks] if isinstance(tracks, dict) else list(tracks or ()), {}          # several layers of tracks are added up
         s_, n = s.style, len(s.tail)
         fr = sorted(set(range(0, L + 1, step)) | {L} | set(extra))
 
         def tr(k, f):
             fs = [q[0] for q in k]
             return tuple(float(pchip(fs, [np.atleast_1d(q[1])[c] for q in k], f)) for c in range(len(np.atleast_1d(k[0][1]))))
-        R_ = s_.get('rear', 15)
+        R_ = s_.get('rear', 4)
         if rear is None:
             H = kw.get('hit')
-            rear = [(0, 1), (H * .45, .75), (H - 4, .35), (H, 0), (H + 9, .1), (L * .86, .95), (L, 1)] if H else [(0, 0), (L * .5, 0), (L * .9, 1), (L, 1)] if name == 'summon' else [(0, 1), (12, .55), (L - 14, .55), (L, 1)] if name == 'defend' else [(0, 1), (L, 1)]
+            rear = [(0, 1), (H * .45, .75), (H - 4, .35), (H, 0), (H + 9, .1), (L * .86, .95), (L, 1)] if H else [(0, 0), (L * .5, 0), (L * .9, 1), (L, 1)] if name == 'summon' else [(0, 1), (L, 1)]
         for f in fr:
             g = tr(gain, f)[0] if gain else 1.
             share = tr(rear, f)[0]
-            up, turn = share * R_, s_['curve'] * (.35 + .65 * share)       # it rests in a tight turn, like a swimmer at the wall, and straightens for the strike
-            ph = 2 * math.pi * cycles * f / L
+            up = share * R_
+            beat = tr(strokes, f)[0] if strokes else cycles * f / L
+            ph = 2 * math.pi * beat
             P = {}
-            wave = lambda lag, a, still=0.: a * g * amp * math.sin(ph - lag) + still
-            P['head'] = [A(0, 0, wave(-1.3, s_['yaw'], -turn * .5)), A(0, 0, 0), None]
-            P['neck'] = [A(0, 0, wave(-.9, s_['yaw'] * .7, -turn * .35)), A(0, 0, 0), None]
-            P['chest'] = [A(0, 0, wave(-.4, s_['yaw'] * .4, -turn * .15)), A(0, 0, 0), None]
-            P['body'] = [A(1.5 * math.sin(ph + .6), 2.5 * math.sin(ph + .3), 0) * g, A(.02 * math.sin(ph) * amp, 0, bob * math.sin(ph + 1)), None]
-            for i, b in enumerate(s.tail):
-                k = (i + 1) / n
-                P[b] = [A(s_.get('droop', 0) * k, 0, wave(.5 + i * s_.get('lag', .62), s_['tail'] * (.35 + .65 * k), turn * (1 - .25 * k) * (1 if i < n - 1 else .3))), A(0, 0, 0), None]
+            spine, aside, fast = s.midline(beat, g * amp)
+            for b in ('head', 'neck', 'chest'):
+                P[b] = [A(0, 0, spine[b]), A(0, 0, 0), None]
+            P['body'] = [A(1.2 * math.sin(ph / max(1, round(cycles)) + .6) * min(g, 1), 2.2 * math.sin(ph - 1.2) * min(g, 1), spine['body']), A(aside, 0, bob * math.sin(ph / max(1, round(cycles)) + 1) * min(g, 1)), None]
+            for b in s.tail:
+                P[b] = [A(0, 0, spine[b]), A(0, 0, 0), None]
             for side, q in (('.L', 1), ('.R', -1)):
                 for b, a in s_.get('fins', {}).items():
                     if b + side in s.bones:
-                        P[b + side] = [A(0, q * scull * a * math.sin(ph + .8 * q) - q * (12 * share if b == 'pec1' else 0), 0), A(0, 0, 0), None]
+                        P[b + side] = [A(0, q * scull * .6 * a * math.sin(ph / max(1, round(cycles)) + .8 * q), 0), A(0, 0, 0), None]
             for b, lag, a in s_.get('soft', ()):
-                P[b] = [A(0, 0, wave(lag, a)) + (P[b][0] if b in P else 0), A(0, 0, 0), None]
+                P[b] = [A(0, 0, a * 1.5 * fast * g * amp) + (P[b][0] if b in P else 0), A(0, 0, 0), None]          # the fin is soft: it hangs behind the way it is drawn
             for i, b in enumerate(s.fore):
-                P[b] = [A(0, 0, wave(-1.6 - .4 * i, s_['yaw'] * .6)), A(0, 0, 0), None]
+                P[b] = [A(0, 0, 0), A(0, 0, 0), None]
             for b, k in (('body', -.62), ('chest', -.20), ('neck', -.10), ('head', -.08)):
                 P[b][0] = P[b][0] + A(k * up, 0, 0)
             P['body'][1] = P['body'][1] + A(0, .05, s_.get('lift', .15)) * share
-            P['body'][0] = P['body'][0] + A(0, s_.get('bank', 0) * share, turn * s_.get('face', .85))        # bank: it leans into the turn
             for b, r in s_.get('lay', {}).items():
                 P[b] = [A(*r) * share + (P[b][0] if b in P else 0), A(0, 0, 0), None]
             for i, b in enumerate(s.tail):          # the tail comes back to the level and swings up at its end
                 P[b][0] = P[b][0] + A(up * .95 / n * (1.5 - i / n), 0, 0)
             P['jaw'] = [A(s_.get('gape', 12) + 2.5 * math.sin(ph) * g, 0, 0), A(0, 0, 0), None]
-            for b, k in T.items():
+            for b, k in ((b, k) for t in T for b, k in t.items()):
                 e = P.setdefault(b, [A(0, 0, 0), A(0, 0, 0), None])
                 if 'rot' in k:
                     e[0] = e[0] + A(*tr(k['rot'], f))
@@ -618,6 +638,50 @@ class Shark(Monster):
                     continue
                 keys[f][b] = dict(rot=tuple(r + A(*s_.get('hold', {}).get(b, (0, 0, 0)))), loc=tuple(l), **({} if c is None else dict(scale=c)))
         s.clip(name, L, keys, **kw)
+
+    def cruise(s, idle, walk, stroke=.85, amp=1.25, push=0., jaw=0, back=16):
+        """The two loops. idle: (frames, strokes): it holds its place against the water, slowly. walk: frames for two strokes at full speed, fins laid back, level.
+        push: how uneven the slow beat is (0 to .5): the strokes come close together, then it hangs a moment. stroke: how far one stroke carries it, in lengths of its body."""
+        L, n = idle
+        s.swim('idle', L, cycles=n, loop=True, bob=.045, strokes=[(f, n * f / L - push * math.sin(2 * math.pi * f / L) / (2 * math.pi) * n) for f in range(0, L + 1, 3)] + ([(L, n)] if L % 3 else []))
+        long = float(max(g.v[:, 1].max() for g in s.parts) - s.hull.y0)
+        flat = lambda v: dict(rot=[(0, v), (walk, v)])
+        s.swim('walk', walk, {'jaw': flat((jaw, 0, 0)), 'pec1.L': flat((0, 8, back)), 'pec1.R': flat((0, -8, -back))}, cycles=2, amp=amp, step=1, bob=0, scull=0, rear=[(0, 0), (walk, 0)], loop=True, stride=round(2 * stroke * long * 30, 1))
+
+    def bend(s, *keys, lag=1., tail=1., front=1., at=0.):
+        """A layer for swim(): the whole body bows sideways into a C, evenly from the skull to the tail fin. keys: (frame, degrees: how far head and tail turn towards each other); plus: both ends to the left.
+        lag: frames by which every joint of the tail follows the one before it. front, tail: share of the two halves; tail minus: an S, the tail swings against the head."""
+        end, n = keys[-1][0], len(s.tail)
+
+        def z(k, late=0.):
+            out = {}
+            for i, (f, a) in enumerate(keys):
+                out[f if i in (0, len(keys) - 1) else min(max(f + late, .01 * i), end - .01 * (len(keys) - i))] = a * k
+            return dict(rot=[(f, (0, 0, a)) for f, a in sorted(out.items())])
+        F = {'head': z(.16 * front), 'neck': z(.18 * front), 'chest': z(.16 * front)}
+        return {**F, **{b: z(-.5 * tail * (.8 + .4 * i / max(1, n - 1)) / n, lag * (i + 1) + at) for i, b in enumerate(s.tail)}}
+
+    def along(s, L, speed, pitch, yaw=((0, 0),), out=None, side=((0, 0),)):
+        """Track of the body for an entrance: it always travels where its nose points and comes to rest at home on frame L. speed: [(frame, metres a second)], pitch: [(frame, degrees)], minus: nose up; side: metres aside on top.
+        out: (from, to): the nose comes through the floor in the middle of the card; between these frames, while it tips over into the level, the body eases from there to its place."""
+        at = lambda k, f: float(pchip([q[0] for q in k], [q[1] for q in k], f)) if len(k) > 1 else float(k[0][1])
+        P, loc = A(0, 0, 0), {L: A(0, 0, 0)}
+        for f in range(L - 1, -1, -1):
+            a, w = math.radians(at(pitch, f + .5)), math.radians(at(yaw, f + .5))
+            P = P - A(math.sin(w) * math.cos(a), -math.cos(w) * math.cos(a), -math.sin(a)) * max(0., at(speed, f + .5)) / 30
+            loc[f] = P
+        J = s.J
+        s.hole, mid = [], A(0, (J[1] + J[2]) / 2, float(np.mean([r[1] for r in s.hull.q])))          # s.hole: where the body goes through the floor, for wet(at=)
+        nose = lambda f: mid + loc[f] + A(math.sin(math.radians(at(yaw, f))) * math.cos(math.radians(at(pitch, f))), -math.cos(math.radians(at(yaw, f))) * math.cos(math.radians(at(pitch, f))), -math.sin(math.radians(at(pitch, f)))) * (mid[1] - s.hull.y0)
+        if out:
+            first = next(f for f in range(L + 1) if nose(f)[2] >= 0); by = A(0, .25, 0) - nose(first) * A(1, 1, 0)
+            for f in range(L + 1):
+                loc[f] = loc[f] + by * (1 - float(smoothstep(f, *out)))
+        for f in range(L + 1):
+            a, w = math.radians(at(pitch, f)), math.radians(at(yaw, f)); d = A(math.sin(w) * math.cos(a), -math.cos(w) * math.cos(a), -math.sin(a)); c = mid + loc[f]
+            t = float(np.clip(-c[2] / max(d[2], .2), s.J[2] - s.J[-1], mid[1] - s.hull.y0)); s.hole.append((f, (float(c[0] + d[0] * t), float(c[1] + d[1] * t), 0)))
+        out = [f for f in range(L + 1) if at(pitch, f) > -14]; s.hole = [q for q in s.hole if q[0] <= (out[0] if out else L)] + [(L, s.hole[out[0] if out else L][1])]
+        return dict(rot=[(f, (at(pitch, f), 0, at(yaw, f))) for f in range(L + 1)], loc=[(f, tuple(loc[f] + A(at(side, f), 0, 0))) for f in range(L + 1)])
 
     def done(s, fill=.93, loose=('pilot',), water=True, **card):
         """Final step. The card is framed by itself: the shark in this pose fills `fill` of the picture. loose: bones whose parts may leave it. water=False: without effects."""
@@ -897,6 +961,20 @@ def rise(m, L=66, z=2.6, back=.6, cycles=2, splash=1.):
         'fx_pool2': dict(scale=[(0, 0), (12, 0), (24, 1), (36, 1.5), (42, 0), (L, 0)], rot=[(0, (0, 0, 0)), (L, (0, 0, -60))]),
         'fx_spray': dict(scale=[(0, 0), (13, 0), (24, splash), (33, splash * 1.3), (39, 0), (L, 0)], loc=[(0, (0, 0, 0)), (24, (0, 0, .25)), (39, (0, 0, -.1)), (L, (0, 0, 0))]),
     }, cycles=cycles, gain=[(0, 1), (16, 1.7), (44, 1.4), (L, 1)])
+
+
+def wet(L, a, b, up=None, size=1., at=(0, 0), drops_=1., spin=70):
+    """The water of an entrance, for the three parts of pool(). a, b: from when to when something comes through the floor; up: when the most of it breaks through (then it spouts); at: where."""
+    up = up or (a + b) / 2
+    if isinstance(at, list):          # m.hole: the ring goes along with the place where the body comes through
+        W = wet(L, a, b, up, size, (0, 0), drops_, spin)
+        W['fx_pool']['loc'] = W['fx_pool2']['loc'] = at
+        W['fx_spray']['loc'] = [(f, (x, y, float(np.interp(f, [0, up - 6, up + 3, up + 15, L], [-.3 * size, -.3 * size, .25, -.2, -.2])))) for f, (x, y, _) in at]
+        return W
+    x, y = at
+    return {'fx_pool': dict(scale=[(0, 0), (max(1, a - 5), 0), (a, size), (b, size * 1.05), (b + 6, size * 1.25), (b + 11, 0), (L, 0)], rot=[(0, (0, 0, 0)), (L, (0, 0, spin))], loc=[(0, (x, y, 0)), (L, (x, y, 0))]),
+            'fx_pool2': dict(scale=[(0, 0), (up - 4, 0), (up + 4, size), (up + 14, size * 1.5), (up + 19, 0), (L, 0)], rot=[(0, (0, 0, 0)), (L, (0, 0, -spin))], loc=[(0, (x, y, 0)), (L, (x, y, 0))]),
+            'fx_spray': dict(scale=[(0, 0), (up - 6, 0), (up + 3, drops_), (up + 10, drops_ * 1.25), (up + 15, 0), (L, 0)], loc=[(0, (x, y, -.3 * size)), (up - 6, (x, y, -.3 * size)), (up + 3, (x, y, .25)), (up + 15, (x, y, -.2)), (L, (x, y, -.2))])}
 
 
 def guard(m, L=58, turn=30, roll=12, back=.4, R=1.3, at=(0, -.55, 1.1), curl=9, jaw=-9, rot=(-8, 0), lift=.05, **extra):

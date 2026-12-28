@@ -13,7 +13,7 @@
   "range": "ranged",
   "model": "ordnar.glb",
   "art": "ordnar_art.png",
-  "tris": 30224,
+  "tris": 27664,
   "bones": 38,
   "size": [
     2.65,

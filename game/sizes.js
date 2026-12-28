@@ -14,6 +14,7 @@ const TRUE = {
   bombarque: 1.13, // Starship
   alcyrix: 0.52, pavorion: 1.05, kondorath: 1.21, // Bird
   balaenor: 0.86, voxalier: 1.18, akridos: 1.22, arcanthe: 0.95, medusync: 0.79, fluxara: 1.48, snaptrix: 0.82, skaldvegg: 1.12, khepsol: 0.69, selkarth: 1.07, tesserax: 0.95, pendulux: 1.08, matronyx: 0.92, // the twenty: drawn anew, or only their size
+  gobrilith: 1.12, malleor: 0.93, serrath: 0.96, carcharion: 1.12, megalorn: 1.05, // Fish: they lie straight now, their bodies stay as big as they were
   stegorin: 0.92, corvantis: 0.9, // repaired: rounder and a little smaller
 };
 export const factor = (slug) => TRUE[slug] ?? 1;

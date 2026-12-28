@@ -8,7 +8,7 @@
   unravel seven loops: the great knot runs out, winds itself twice round the rival, and crushes
 
 Entrances: the simplest and the greatest tie themselves out of the card, head first, the body follows it through its own knot, and when the tail reaches the neck the ring is closed (the greatest winds itself
-round its light on the way up). The four between have ways of their own: two rings that fall and link, a flat loop twisted up, a ball of rope that bounces open, a star that opens like a flower. Fusions: head first, always.
+round its light on the way up). So do the two rings and the four loops; a second way for these two is there for the choice (come_whole: tied already, in one piece). A flat loop twisted up, a ball of rope that bounces open and a star that opens like a flower come in ways of their own. Fusions: head first, always.
 """
 from trail import *
 import forge
@@ -83,11 +83,11 @@ class Knots:
         d = np.linalg.norm(c[0] - P)
         return curve(hermite(P, F[:, 1] * 1.3 * d, c[0], unit(c[1] - c[0]) * 1.3 * d), c), c[-1]
 
-    def arrive(s, LS, corners=0, turns=0., other=False, light=False, loose=.10, how=None, round_it=False, wait=0.):
+    def arrive(s, LS, corners=0, turns=0., other=False, light=False, loose=.10, how=None, round_it=False, wait=0., even=False, **way_):
         """Out of the card, through the knot, and closed. corners: it draws its figure in so many strokes; turns: quarters by which the figure turns while it is tied.
-        round_it: it comes up round the light in the middle, and the light comes first, wait = by which share of the clip. how: another way altogether, see come_linked and the others."""
+        round_it: it comes up round the light in the middle, and the light comes first, wait = by which share of the clip. even: at an even pace from beginning to end, and it closes without a jerk. how: another way altogether, see come_linked and the others."""
         if how:
-            return getattr(s, 'come_' + how)(LS)
+            return getattr(s, 'come_' + how)(LS, **way_)
         E = int(round(LS * .84))                                          # closed; the rest is the last breath
         base = s.loop(0, size=1 + loose)
         from_ = s.wound if round_it else s.from_card
@@ -100,14 +100,14 @@ class Knots:
         def off(f):
             a = float(smoothstep(f, wait * LS, (.20 + wait) * LS))
             t = (f - (.12 + wait) * LS) / (E - (.12 + wait) * LS)
-            b = bow(t, 1.75)
+            b = bow(t, 1.22 if even else 1.75)
             if corners:                                                   # a stroke, a turn, a stroke
                 b = b - .62 / (TAU * corners) * math.sin(TAU * corners * b)
             return full_ - first * a - (full_ - first) * b
 
         def key(f):
             d = off(f)
-            tight = float(kf(f, (0, 1), (.70 * LS, 1), (.90 * LS, -.35), (LS - 2, 0)))
+            tight = float(kf(f, (0, 1), (.70 * LS, 1), (.90 * LS, 0 if even else -.35), (LS - 2, 0)))
             loop = s.loop(0, size=1 + loose * tight)
             if turns:                                                     # the figure turns while it is tied; the way out of the card stays where it is
                 left = float(np.sum([1 - smoothstep(f, (.20 + .20 * i) * LS, (.36 + .20 * i) * LS) for i in range(int(turns))])) * 90
@@ -177,6 +177,21 @@ class Knots:
             k = s.fly(0., A, neck, close=1., thick=full, jaw=float(kf(f, (0, 0), (CLICK + 2, 0), (CLICK + 10, 22), (LS - 4, 0))), ear=float(kf(f, (0, -14), (CLICK, -14), (CLICK + 10, 14), (LS, 0))), x=f / LS,
                       others=s.lay(1, 0., B, 1.), body=dict(loc=(0, 0, float(kf(f, (0, 0), (CLICK, 0), (CLICK + 7, .16), (LS - 6, 0)))), rot=(0, 0, 0)))
             return s.done_(k, f, CLICK - 1, LS - 5, A, neck)
+        s.bake('summon', key, LS, 1)
+
+    def come_whole(s, LS, rounds=0., small=.6, deep=2.4, shut=1., lean=0.):
+        """The knot is tied already: it rises out of the card in one piece, head first, the line running through its loops, and grows to its size on the way. It keeps its shape.
+        rounds: how often it goes round, slowly, while it rises; small: its size at the beginning; deep: how far below it begins; shut: how narrow the loops are drawn before they open; lean: degrees by which it lies back at first."""
+        n = s.loops[0].L
+
+        def key(f):
+            up, g = float(1 - (1 - min(1, f / (.70 * LS))) ** 1.7), float(smoothstep(f, .04 * LS, .66 * LS))
+            z = -deep * (1 - up) + .16 * math.sin(math.pi * float(smoothstep(f, .58 * LS, .98 * LS)))
+            go = 1 - float(bow(f / (.94 * LS), 1.35))                         # the way that is left
+            wide = shut + (1 - shut) * float(smoothstep(f, .34 * LS, .84 * LS))
+            size = small + (1 - small) * g
+            return s.now(-.35 * n * go, f / LS, out=(0, .10 * (1 - g), -.12 * (1 - g)), dip=float(kf(f, (0, -6), (.5 * LS, -6), (.80 * LS, 5), (LS - 1, 0))), jaw=float(kf(f, (0, 0), (.62 * LS, 0), (.80 * LS, 15), (LS - 2, 0))),
+                         ear=float(kf(f, (0, -14), (.55 * LS, -14), (.82 * LS, 9), (LS, 0))), wide=wide, body=dict(loc=(0, 0, z), rot=(-lean * (1 - g), 0, -360 * rounds * go), scale=size)) | {'fx_spark0': dict(scale=forge.HIDDEN)}
         s.bake('summon', key, LS, 1)
 
     def come_twisted(s, LS):

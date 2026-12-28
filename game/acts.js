@@ -1,6 +1,6 @@
 // How a monster fights and arrives, where its own clip does not say it. Measured with tools/aim.mjs.
 // Every shooter's clip sends out its own shot and lands it about six metres of the model ahead, 1.4 high. The world stretches it to where the enemy really stands.
-const FROM = { frostvane: 3.7, nepelikar: 1.7, cindermaw: 2.4, blottle: 1.8, rhincora: 3, stylodrax: 2.7, girasolde: 2.1, campanorex: 1.3, tesserax: 1.9, draxelor: 2.8, skirrow: 5.4, salvard: 1.3, bastigon: 3.3, corvantis: 1.7, vigilette: 2.3, dawnkeel: 2.3, hangarde: 2.6, khepharon: 2.1, verdorm: 3.4, umbrelace: 2, clepsamir: 1.4, polarion: 1.3, medusync: 1.6, fluxara: 1.8, drakhavn: 3, mantepher: 1.7, endurion: 1.7, coilopter: 4.9 }; // the muzzle or the mouth: up to there nothing is stretched
+const FROM = { frostvane: 3.7, nepelikar: 1.7, cindermaw: 2.4, blottle: 1.8, rhincora: 3.1, stylodrax: 2.7, girasolde: 2.1, campanorex: 1.3, tesserax: 1.9, draxelor: 2.8, skirrow: 5.4, salvard: 1.3, bastigon: 3.3, corvantis: 1.7, vigilette: 2.3, dawnkeel: 2.3, hangarde: 2.6, khepharon: 2.1, verdorm: 3.4, umbrelace: 2, clepsamir: 1.4, polarion: 1.3, medusync: 1.6, fluxara: 1.8, drakhavn: 3, mantepher: 1.7, endurion: 1.7, coilopter: 4.9 }; // the muzzle or the mouth: up to there nothing is stretched
 const END = { skirrow: 9.5, salvard: 10, vexillor: 7.4, arcwright: 7, bastigon: 7, corvantis: 7, hangarde: 6.9, dawnkeel: 6.9, polarion: 7, stylodrax: 6.8, khepharon: 5.8, coilopter: 8.8 }; // where it lands, if not at 6.1
 const HIGH = { arcwright: 3.6, corvantis: 1.5, khepharon: 2.7 }; // rays that end higher than the rest
 export const shot = (slug) => ({ from: FROM[slug] ?? 0.9, end: END[slug] ?? 6.1, high: (name) => (HIGH[slug] && /^fx_b/.test(name) ? HIGH[slug] : 1.4) });
@@ -67,6 +67,8 @@ export const leaves = (card) => LEAVES[card.slug] ?? 0;
 // Whoever closes round his enemy, or goes right through him, comes this much nearer than his foremost point would (metres of the model). Only against one who falls and against the crest: a shield keeps everybody out.
 const INTO = {
   amphorax: 0.75,
+  serrath: 0.35,
+  gobrilith: 0.35,
 };
 export const into = (card) => INTO[card.slug] ?? 0;
 // Whoever does not stop at the one he strikes down but runs on through him, this far (metres of the model).
@@ -74,14 +76,19 @@ const THROUGH = {
   heliantheon: 4.4,
 };
 export const through = (card) => THROUGH[card.slug] ?? 0;
+// Of those who swim home on their own (clip walk): whoever's blow has a second half (he shakes, swallows, knocks again, saws) stays so much longer with the one he struck, in seconds. So does he who throws the other high: he looks on until he lands. The rest of them turn home as soon as the other has reacted.
+const DWELLS = { megalorn: 0.35, carcharion: 0.2, serrath: 0.2, malleor: 0.1 };
+export const dwells = (card) => DWELLS[card.slug] ?? (/hold|roll|pull|up/.test(force(card)) ? 0.15 : 0);
+// How quickly he turns when he swims home (the swing of a spring, a second): mass takes its time.
+export const swings = (card) => ({ megalorn: 4.5 })[card.slug] ?? 9;
 // How a blow falls, and so how the beaten one goes down: down (pressed to the floor), up (thrown up), side (swept aside), hold (held, then let go), roll (turned over once in the jaws), pull (jerked towards the attacker). Everybody else pushes.
 const FORCE = {
   down: 'malleor aurippos trileon amanitor catafalco crostaceus kurohane pinxel skyhook sarakappa meteorn clubossus burger strixaspis kondorath tesserax foliander salvard quartermane aurorin kernelith',
   up: 'hardknock torteron tricerion skaldvegg umbrisse cindermaw',
-  side: 'heliantheon glacendra serrath stegorin shizuren voxalier driftara akridos kartouche rondivane velocyne cheeseburger galerin',
+  side: 'heliantheon glacendra stegorin shizuren voxalier driftara akridos kartouche rondivane velocyne cheeseburger galerin',
   roll: 'gantodile',
   pull: 'maestrigon',
-  hold: 'nepelikar snaptrix bun gelbit gobrilith carcharion megalorn snaptome markadder regnath domelet slicerath obsequia vargrim amphorax matronyx selkarth',
+  hold: 'nepelikar snaptrix bun gelbit gobrilith serrath carcharion megalorn snaptome markadder regnath domelet slicerath obsequia vargrim amphorax matronyx selkarth',
 };
 const FORCES = Object.fromEntries(Object.entries(FORCE).flatMap(([k, l]) => l.split(' ').map((s) => [s, k])));
 export const force = (card) => FORCES[card.slug] ?? 'push';
@@ -92,6 +99,8 @@ export const leans = (card) => LEANS.has(card.slug);
 export const mutes = (card) => ({ Racer: /^fx_arc\d?$/, Norse: /^fx_ring/, Undead: /^fx_ring2$/, Starship: /^fx_ring2$/, Tech: /^fx_(ring|wave|pulse)2$/ })[card.deck];
 // How soon the blow falls after the tap, in seconds: the small ones strike quickly, the great ones take their time. A line that is drawn round somebody has to be followed with the eye.
 export const beat = (card) => ({ tetranyx: 0.95, trefyrn: 1, pentavyrn: 1.1, nodurath: 1.25, nepelikar: 1.05 })[card.slug] ?? (card.range === 'melee' ? [0.68, 0.76, 0.88, 1] : [0.82, 0.82, 0.9, 1])[Math.min(3, Math.max(0, Math.ceil(card.level / 2) - 1))];
+// Who comes flying: first along his own column, after so many seconds he turns into his place.
+export const rushes = (card) => ({ vigilette: 0.55 })[card.slug];
 // How much longer the card lies there, in seconds: until the end of a long body has left it.
 export const stays = (card) => ({ torulon: 0.45, catenyx: 0.5, trefyrn: 0.2, tetranyx: 0.85, pentavyrn: 0.1, nodurath: 1.35 })[card.slug] ?? 0;
 // How long it takes to become visible. Whoever comes from somewhere, or in pieces, has to be seen at once; the others take shape on their place.

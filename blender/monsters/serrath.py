@@ -11,7 +11,7 @@ hull = Hull([(-1.72, 1.06, .055, .022, .02, 2.6), (-1.25, 1.05, .088, .028, .024
 m = Shark('serrath', 'Serrath, Saw of the Shallows', hull, [-.42, -.16, .12, .42, .74, 1.05, 1.36], jaw=dict(y0=-.70, y1=-.47, w=.155, fade=.5), fore=(-.84, -1.28),
           type='Sawshark', level=4, atk=1800, defense=1200, accent='#ff6a3a', range='melee', reach=3.4,
           lore='The carpenters of the coast once asked to borrow its saw. They got it back through the keel.')
-m.style = dict(yaw=5, tail=12, curve=36, droop=-1, lag=.62, gape=9, fins=dict(pec1=1, pec2=1.4))
+m.style = dict(sweep=.11, waves=.95, nose=.14, gape=9, fins=dict(pec1=1, pec2=1.4))
 
 
 def spots(t, back):
@@ -70,7 +70,6 @@ fl = [m.bone('flukeU', (0, 1.30, 1.08), (0, 1.68, 1.24), m.tail[-1]), m.bone('fl
 m.fin('fluke', [(0, 1.42, .84), (0, 1.26, .94), (0, 1.14, 1.06), (0, 1.30, 1.21), (0, 1.60, 1.38), (0, 1.94, 1.52)], [(0, 1.48, .83), (0, 1.47, .94), (0, 1.50, 1.03), (0, 1.62, 1.11), (0, 1.84, 1.23), (0, 2.01, 1.45)],
       .07, finish_fin(both_ends=True, tip=CORAL, tip_at=.84, rays=1), fl, both_ends=True, spread=.42)
 m.style['soft'] = [('flukeU', 4.2, 12), ('flukeL', 4.0, 6)]
-m.style['hold'] = {'head': (-5, 0, 0), 'snout1': (-2, 0, 0)}
 
 pool(m, .8)
 for i, q in enumerate((1, -1)):
@@ -89,27 +88,36 @@ m.add(shell(1.1).move(0, -.55, 1.0), 'fx_guard')
 
 m.stance({})
 Z = (0, 0, 0)
-m.swim('idle', 72, cycles=1, loop=True)
-H, H2 = 21, 29          # twice through him: from the right to the left, and at once back again; at the blow the saw is in the middle of its way
-yaw = lambda a, b, k=1: [(0, Z), (12, (0, 0, a * k)), (16, (0, 0, a * k * 1.08)), (18, (0, 0, a * k * .8)), (H, (0, 0, 0)), (H + 2, (0, 0, -b * k * .8)), (H + 4, (0, 0, -b * k * 1.1)), (H2 - 3, (0, 0, -b * k)), (H2, (0, 0, 0)), (H2 + 2, (0, 0, a * k * .75)), (H2 + 5, (0, 0, a * k * .95)), (H2 + 9, (0, 0, a * k * .7)), (54, Z), (62, Z)]
-sweep = lambda a, h: [(0, (0, 0, a)), (h - 3, (0, 0, a)), (h - 1, (0, 0, a * .5)), (h, Z), (h + 2, (0, 0, -a * .7)), (h + 5, (0, 0, -a)), (62, (0, 0, -a))]
-m.swim('attack', 62, {
-    'body': dict(loc=[(0, Z), (12, (.15, .4, .12)), (17, (.12, .1, .10)), (H, (0, -1.30, .02)), (H + 4, (-.10, -1.55, .0)), (H2, (0, -1.75, 0)), (H2 + 5, (.10, -1.70, .02)), (H2 + 11, (.05, -1.35, .04)), (62, Z)],
-                 rot=[(0, Z), (12, (-6, -22, 24)), (17, (-2, -22, 22)), (H, (0, 0, 2)), (H + 4, (3, 22, -20)), (H2, (2, 0, -2)), (H2 + 4, (3, -22, 18)), (48, (0, -4, 4)), (62, Z)]),
-    'neck': dict(rot=yaw(22, 22)), 'head': dict(rot=yaw(30, 30)), 'snout1': dict(rot=yaw(-10, -10)), 'snout2': dict(rot=yaw(-10, -10)),        # the blade trails a little behind the head
-    **{b: dict(rot=yaw(13, 13, -1 if i > 1 else -.5)) for i, b in enumerate(m.tail)},
-    'pec1.L': dict(rot=[(0, Z), (12, (0, -24, 0)), (H + 3, (0, 14, 12)), (H2 + 3, (0, -16, 0)), (62, Z)]), 'pec1.R': dict(rot=[(0, Z), (12, (0, -14, 0)), (H + 3, (0, 24, -12)), (H2 + 3, (0, -12, 0)), (62, Z)]),
-    'fx_cut1': dict(scale=[(0, 0), (H - 3, 0), (H - 1, .92), (H + 3, 1.08), (H + 8, 1.12), (H + 10, 0), (62, 0)], rot=sweep(44, H), loc=[(0, (0, -.15, 0)), (62, (0, -.15, 0))]),
-    'fx_cut2': dict(scale=[(0, 0), (H2 - 3, 0), (H2 - 1, .92), (H2 + 3, 1.08), (H2 + 8, 1.12), (H2 + 10, 0), (62, 0)], rot=sweep(-44, H2), loc=[(0, (0, -.5, 0)), (62, (0, -.5, 0))]),
-    'fx_splash': dict(scale=[(0, 0), (H - 1, 0), (H + 4, 1), (H + 10, 1.4), (H + 14, 0), (62, 0)], loc=[(0, Z), (H, Z), (H + 14, (-.8, -.2, -.3)), (62, (-.8, -.2, -.3))]),
-}, cycles=2, gain=[(0, 1), (12, .4), (H2, .2), (48, 1), (62, 1)], extra=range(63), step=1, hit=H)
+m.cruise((93, 2), 28, jaw=-6)             # quick and thin; the saw only follows the stroke
+H = 21          # it winds itself up to one side and lashes the saw across him: to and fro and to, three quick sideways blows out of the whole body; tail and saw go to the same side, the middle to the other, and the path stays straight
+CUTS = [(0, 0), (5, 26), (12, 108), (18, 118), (H, 44), (H + 2, -26), (H + 4, -88), (H + 6, -92), (H + 9, 0), (H + 12, 84), (H + 15, 0), (H + 18, -78), (H + 25, 12), (H + 32, 0), (62, 0)]
+late = lambda d, k: dict(rot=[(0, Z), (6 + d, Z)] + [(f + d, (0, 0, a * k)) for f, a in CUTS[2:-2]] + [(H + 34, Z), (62, Z)])       # the thin blade follows a little later
+m.swim('attack', 62, [m.bend(*CUTS, lag=.8, front=1.35, tail=.9), {
+    'body': dict(loc=[(0, Z), (7, (0, .30, .02)), (14, (0, .62, .06)), (17, (0, .62, .06)), (H, (0, -.95, .04)), (H + 7, (0, -1.10, .02)), (H + 14, (0, -1.25, .02)), (H + 19, (0, -1.25, .05)), (H + 28, (0, -.65, .06)), (54, (0, -.08, .02)), (62, Z)],
+                 rot=[(f, (3 * min(1, f / 12) * min(1, max(0, (58 - f) / 12)), a * .13, 0)) for f, a in CUTS]),        # it leans into every blow
+    'snout1': late(1.2, .07), 'snout2': late(2, .09),
+    'jaw': dict(rot=[(0, Z), (10, (-7, 0, 0)), (H + 18, (-7, 0, 0)), (62, Z)]),
+    **{f'pec1.{s_}': dict(rot=[(0, Z), (9, (0, -8 * q, -6 * q)), (17, (0, -12 * q, -10 * q)), (H, (0, 10 * q, 10 * q)), (H + 17, (0, -10 * q, -6 * q)), (H + 26, (0, 6 * q, 0)), (56, Z), (62, Z)]) for s_, q in (('L', 1), ('R', -1))},      # spread, so that the blow does not turn it round
+    'fx_cut1': dict(scale=[(0, 0), (62, 0)]), 'fx_cut2': dict(scale=[(0, 0), (62, 0)]),      # the blade is enough
+    'fx_splash': dict(scale=[(0, 0), (H - 1, 0), (H + 3, .9), (H + 6, .3), (H + 10, .3), (H + 15, 1.1), (H + 21, .5), (H + 26, 0), (62, 0)], loc=[(0, Z), (H, Z), (H + 6, (0, 0, -.3)), (H + 10, (0, 0, -.1)), (H + 16, (0, .1, -.2)), (H + 26, (0, .2, -.6)), (62, (0, .2, -.6))]),
+}], strokes=[(0, 0), (14, .5), (H, 1), (H + 20, 1.3), (62, 3)], gain=[(0, 1), (12, .2), (H + 18, .15), (H + 30, 1.1), (62, 1)], extra=range(63), step=1, hit=H, rear=[(0, 1), (8, .5), (14, 0), (H + 22, 0), (54, .95), (62, 1)])
 m.swim('defend', 56, {      # it lays its saw across, like a blade held up in both hands
     'body': dict(loc=[(0, Z), (11, (.25, .25, .10)), (24, (.25, .3, .10)), (28, (.25, .55, .12)), (35, (.25, .3, .10)), (42, (.2, .25, .08)), (56, Z)], rot=[(0, Z), (11, (-6, -22, -40)), (42, (-6, -22, -40)), (56, Z)]),
     'head': dict(rot=[(0, Z), (11, (0, 0, -20)), (42, (0, 0, -20)), (56, Z)]), 'neck': dict(rot=[(0, Z), (11, (0, 0, -12)), (42, (0, 0, -12)), (56, Z)]),
     **{b: dict(rot=[(0, Z), (11, (0, 0, -12)), (42, (0, 0, -12)), (56, Z)]) for b in m.tail[:4]},
     'fx_guard': dict(scale=[(0, 0), (6, 0), (12, 1), (26, 1), (29, 1.1), (34, 1), (42, 1), (47, 0), (56, 0)]),
 }, cycles=1, gain=[(0, 1), (11, .4), (42, .4), (56, 1)], guard=(11, 42))
-rise(m, 60, z=2.0, back=.4)
+E = 60          # the entrance: the blade alone comes through, saws the water open from one side to the other and back, then the shark leaps out and brings the blade down like a sword
+m.swim('summon', E, {
+    'body': dict(rot=[(0, (-90, 0, 0)), (8, (-90, -10, 0)), (11, (-90, -12, 0)), (16, (-90, 14, 0)), (21, (-90, -14, 0)), (24, (-90, 0, 0)), (30, (-94, 0, 0)), (33, (-84, 0, 0)), (37, (-44, 0, 0)), (40, (10, 0, 0)), (42, (34, 0, 0)), (46, (22, 0, 0)), (52, (-6, 0, 0)), (E, Z)],
+                 loc=[(0, (-.5, .1, -2.9)), (5, (-.5, .1, -2.5)), (9, (-.48, .1, -1.80)), (11, (-.42, .1, -1.72)), (16, (.46, .1, -1.72)), (21, (-.40, .1, -1.70)), (24, (0, .1, -1.55)), (30, (0, .15, -.55)), (34, (0, .1, -.12)), (38, (0, -.05, .20)), (42, (0, -.25, .16)), (46, (0, -.18, .12)), (E, Z)]),
+    'head': dict(rot=[(0, Z), (28, Z), (34, (-16, 0, 0)), (38, (-12, 0, 0)), (42, (14, 0, 0)), (48, (-4, 0, 0)), (E, Z)]),
+    **{b: dict(rot=[(0, Z), (30, Z), (35, (-5, 0, 0)), (39, (-9, 0, 0)), (43, (7, 0, 0)), (47, (-3, 0, 0)), (E, Z)]) for b in ('snout1', 'snout2')},
+    'jaw': dict(rot=[(0, (-6, 0, 0)), (30, (-6, 0, 0)), (35, (16, 0, 0)), (42, (-8, 0, 0)), (E, Z)]),
+    **{b: dict(rot=[(0, Z), (12, (0, 0, 5)), (18, (0, 0, -7)), (24, (0, 0, 6)), (30, (-5, 0, 0)), (35, (-10, 0, 0)), (40, (-8, 0, 0)), (44, (12, 0, 0)), (50, (-3, 0, 0)), (E, Z)]) for b in m.tail},
+    **{f'pec1.{s}': dict(rot=[(0, (0, 40 * q, 0)), (25, (0, 40 * q, 0)), (33, (0, -30 * q, 0)), (42, (0, 26 * q, 0)), (50, (0, -5 * q, 0)), (E, Z)]) for s, q in (('L', 1), ('R', -1))},
+    **wet(E, 9, 32, up=26, size=1.),
+}, cycles=2, gain=[(0, .1), (28, .2), (46, 1), (E, 1)], extra=range(E + 1), step=1)
 
 if __name__ == '__main__':
     m.done(clip='idle', frame=0, yaw=40, pitch=30)

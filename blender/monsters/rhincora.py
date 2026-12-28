@@ -22,7 +22,7 @@ hull = Hull([(-2.62, 1.98, .82, .28, .23, 3.0), (-2.25, 1.97, .94, .38, .36, 2.7
 m = Shark('rhincora', 'Rhincora, Bearer of Small Stars', hull, [-1.16, -.55, .05, .65, 1.2, 1.7, 2.2, 2.7], jaw=dict(y0=-2.47, y1=-1.96, w=.82, p=2.9, fade=.7),
           type='Whale Shark', level=7, atk=2500, defense=2400, accent='#ff6a3a', range='ranged',
           lore='No two of them wear the same sky. Old pilots learned the stars of one by heart, and when the clouds came in they followed the fish.')
-m.style = dict(yaw=3, tail=8, curve=28, droop=-1.2, lag=.52, gape=14, fins=dict(pec1=1.1, pec2=1.6))
+m.style = dict(sweep=.105, waves=.80, nose=.15, gape=14, fins=dict(pec1=1.1, pec2=1.6))
 
 rs = np.random.RandomState(11)
 # the places of the great stars, by hand: (x, y, size); lines join some of them to pictures
@@ -95,7 +95,6 @@ fl = [m.bone('flukeU', (0, 2.70, 2.18), (0, 3.3, 3.10), m.tail[-1]), m.bone('flu
 m.fin('fluke', [(0, 3.10, 1.02), (0, 2.82, 1.46), (0, 2.46, 1.95), (0, 2.42, 2.20), (0, 2.80, 2.80), (0, 3.46, 3.56)], [(0, 3.22, 1.04), (0, 3.04, 1.62), (0, 2.96, 2.02), (0, 2.99, 2.22), (0, 3.22, 2.80), (0, 3.60, 3.55)],
       .25, finish_fin(top=top, both_ends=True, tip=CORAL, tip_at=.88, rays=1), fl, both_ends=True, spread=.48, chord=13)
 m.style['soft'] = [('flukeU', 4.0, 8), ('flukeL', 3.8, 6)]
-m.style['hold'] = {'head': (-3, 0, 0), 'neck': (-2, 0, 0)}
 
 pool(m, 2.0)
 # what it breathes out: rings of water that grow on their way, and a string of drops
@@ -133,43 +132,54 @@ m.add(drops(20, 1.3, (.03, .075), 8, shape=lambda r: (lambda a, q: A(math.cos(a)
 
 m.stance({})
 Z = (0, 0, 0)
-m.swim('idle', 114, cycles=1, loop=True, bob=.05)
-H = 42          # it draws the water in, its throat swells, it raises its head, and out of the open mouth comes its own sky: a swarm of stars
-ring = lambda a, b, d: dict(scale=[(0, 0), (a, 0), (b, 1), (b + 7, 1.25), (b + 12, 0), (84, 0)], loc=[(0, (0, d, .15)), (a, (0, d, .15)), (b, Z), (b + 12, (0, -.5, 0)), (84, (0, -.5, 0))], rot=[(0, Z), (84, (0, 60, 0))])
+m.cruise((96, 1), 52, stroke=.75, amp=1.15, jaw=-10)             # one long, slow stroke
+H = 42          # a filter feeder: it hangs in the water, opens the wide mouth and draws the sea in, ring after ring; the whole front lifts and the throat swells; then one hard stroke of the tail throws it forward, out comes the water with the stars in it, and pushes it back, and it rocks itself quiet
+LEFT = 32       # when the first star leaves (1.07 seconds, as in game/acts.js)
 
 
 def star_way(i):
-    """One after another out of the mouth, each on its own turn round the line of fire, and at the end they burst apart."""
-    go_, there = 32 + i * .85, H + i * .85
-    ph = i * 2.4
-    side = lambda k, w: A(math.cos(ph + 3.6 * k), 0, math.sin(ph + 3.6 * k)) * w
-    L_, S_, R_ = [(0, Z)], [(0, 0), (go_ - .5, 0)], [(0, Z), (84, (0, 700 if i % 2 else -700, 240))]
-    for f in range(math.ceil(go_), math.ceil(there)):
-        k = (f - go_) / (there - go_)
-        L_.append((f, tuple((AIM - MOUTH) * k + side(k, .14 + .62 * math.sin(math.pi * min(1, k * .9))) + A(0, 0, .16 * math.sin(math.pi * k))))); S_.append((f, .5 + 1.5 * min(1, 2.4 * k)))
-    e = AIM - MOUTH + side(1, .38)
+    """Out of the mouth in a widening swirl, one behind the other; at the end they burst apart."""
+    on, there, ph = LEFT - 1 + i * .62, H + i * .75, i * 2.4
+    L_, S_ = [], []
+    for f in range(math.floor(on), math.ceil(there) + 1):
+        k = float(np.clip((f - on) / (there - on), 0, 1)); a = ph + 3.4 * k
+        L_.append((f, tuple((AIM - MOUTH) * k + A(math.sin(a), 0, math.cos(a) * .8) * (.22 + .75 * math.sin(math.pi * min(1, k * .85)))))); S_.append((f, .15 + 1.45 * min(1, k * 1.8)))
+    e, t = A(*L_[-1][1]), L_[-1][0]
     out_ = A(math.cos(ph) * 1.4, -.55, .35 + 1.1 * math.sin(ph))
-    L_ += [(there, tuple(e)), (there + 4, tuple(e + out_ * .6)), (there + 10, tuple(e + out_ - A(0, 0, .25))), (84, tuple(e + out_ - A(0, 0, .25)))]
-    S_ += [(there, 2.1), (there + 4, 1.6), (there + 10, 0), (84, 0)]
-    return dict(loc=L_, scale=S_, rot=R_)
+    return dict(loc=[(0, L_[0][1])] + L_ + [(t + 4, tuple(e + out_ * .6)), (t + 10, tuple(e + out_ - A(0, 0, .25))), (84, tuple(e + out_ - A(0, 0, .25)))],
+                scale=[(0, 0), (L_[0][0] - 1, 0)] + S_ + [(t + 4, 1.4), (t + 10, 0), (84, 0)], rot=[(0, Z), (84, (0, 700, 240))])
 
 
+def drawn(i, y, R):
+    """A ring of water that the mouth pulls in: it comes from far, faster and faster, and gets as small as the mouth."""
+    a, b = 7 + 4 * i, 19 + 4 * i
+    K = [(f, ((f - a) / (b - a)) ** 1.8) for f in range(a, b + 1)]
+    return dict(loc=[(0, (0, -.6, 0))] + [(f, (0, -.6 + (MOUTH[1] + .1 - y + .6) * k, .38 * k)) for f, k in K] + [(84, (0, MOUTH[1] + .1 - y, .38))],
+                scale=[(0, 0), (a - 1, 0)] + [(f, min(1, (f - a + 1) / 4) * ((1.15 / R) * (1 - k) + (.62 / R) * k)) for f, k in K] + [(b + 2, 0), (84, 0)], rot=[(0, Z), (84, (0, 200, 0))])
+
+
+HID0 = dict(scale=[(0, 0), (84, 0)])
 m.swim('attack', 84, {
-    'body': dict(loc=[(0, Z), (18, (0, .75, .12)), (28, (0, .90, .18)), (33, (0, .10, .16)), (38, (0, -.75, .10)), (H, (0, -.85, .08)), (50, (0, -.34, .06)), (58, (0, .06, .04)), (68, (0, .12, .03)), (84, Z)],
-                 rot=[(0, Z), (18, (-8, 0, 0)), (28, (-15, 0, 0)), (34, (-9, 0, 0)), (39, (-3, 0, 0)), (50, (0, 0, 0)), (60, (-4, 0, 0)), (84, Z)]),
-    'neck': dict(rot=[(0, Z), (28, (-7, 0, 0)), (36, (-5, 0, 0)), (48, (-4, 0, 0)), (62, (2, 0, 0)), (84, Z)]),
-    'head': dict(rot=[(0, Z), (18, (-9, 0, 0)), (28, (-14, 0, 0)), (36, (-9, 0, 0)), (48, (-7, 0, 0)), (62, (3, 0, 0)), (84, Z)]),
-    'jaw': dict(rot=[(0, Z), (14, (22, 0, 0)), (24, (26, 0, 0)), (28, (2, 0, 0)), (32, (30, 0, 0)), (36, (42, 0, 0)), (50, (36, 0, 0)), (60, (-6, 0, 0)), (84, Z)]),
-    'chest': dict(scale=[(0, 1), (14, 1), (28, (1.12, 1.0, 1.12)), (32, (1.13, 1.0, 1.13)), (40, (.97, 1.0, .97)), (56, 1), (84, 1)]),
-    **{b: dict(rot=[(0, Z), (18, (4, 0, 0)), (28, (6, 0, 0)), (38, (-7, 0, 0)), (46, (-3, 0, 5)), (54, (0, 0, -5)), (64, (0, 0, 3)), (84, Z)]) for b in m.tail},
-    'pec1.L': dict(rot=[(0, Z), (18, (0, -10, 0)), (28, (0, -20, 0)), (38, (0, 20, 18)), (50, (0, 10, 6)), (60, (0, -6, 0)), (84, Z)]), 'pec1.R': dict(rot=[(0, Z), (18, (0, 10, 0)), (28, (0, 20, 0)), (38, (0, -20, -18)), (50, (0, -10, -6)), (60, (0, 6, 0)), (84, Z)]),
-    'fx_pull': dict(scale=[(0, 0), (9, 0), (13, 1.1), (24, .5), (27, 0), (84, 0)], loc=[(0, (0, -1.2, 0)), (9, (0, -1.2, 0)), (26, (0, .75, .15)), (84, (0, .75, .15))], rot=[(0, Z), (84, (0, -120, 0))]),
-    'fx_ring1': dict(scale=[(0, 0), (84, 0)]), 'fx_ring2': dict(scale=[(0, 0), (84, 0)]), 'fx_ring3': dict(scale=[(0, 0), (84, 0)]),
+    'body': dict(loc=[(0, Z), (12, (0, .20, .14)), (25, (0, .40, .24)), (29, (0, .15, .20)), (34, (0, -.80, .12)), (H - 3, (0, -.55, .12)), (H + 5, (0, .55, .16)), (H + 11, (0, .95, .10)), (H + 20, (0, .80, .02)), (H + 28, (0, .50, .03)), (84, Z)],
+                 rot=[(0, Z), (12, (-12, 14, -15)), (25, (-17, 24, -22)), (30, (-7, 16, -14)), (34, (4, 4, -4)), (H, (0, 0, 0)), (H + 8, (-10, 0, 0)), (H + 16, (4, 0, 0)), (H + 24, (-2, 0, 0)), (84, Z)]),        # it shows the mouth to the side where one sits
+    'neck': dict(rot=[(0, Z), (12, (-6, 0, -7)), (26, (-9, 0, -10)), (33, (4, 0, 0)), (H + 4, (2, 0, 0)), (H + 20, Z), (84, Z)], scale=[(0, 1), (12, (1.05, 1, 1.08)), (27, (1.13, 1, 1.22)), (35, (.97, 1, .95)), (H + 12, 1), (84, 1)]),
+    'head': dict(rot=[(0, Z), (12, (-12, 0, -8)), (26, (-15, 0, -11)), (33, (4, 0, 0)), (H + 4, (1, 0, 0)), (H + 20, Z), (84, Z)]),
+    'jaw': dict(rot=[(0, Z), (5, (-8, 0, 0)), (11, (36, 0, 0)), (26, (46, 0, 0)), (30, (18, 0, 0)), (32, (24, 0, 0)), (H + 8, (20, 0, 0)), (H + 15, (-9, 0, 0)), (H + 26, Z), (84, Z)]),
+    'chest': dict(scale=[(0, 1), (9, 1), (18, (1.08, 1, 1.12)), (28, (1.20, 1, 1.28)), (35, (.95, 1.0, .92)), (H, (.95, 1.0, .92)), (H + 12, (.97, 1, .97)), (H + 26, 1), (84, 1)]),       # what it took in has to go somewhere
+    **{f'pec1.{s_}': dict(rot=[(0, Z), (14, (0, -10 * q, -8 * q)), (28, (0, -14 * q, -14 * q)), (H + 8, (0, -16 * q, -14 * q)), (H + 24, (0, 4 * q, 0)), (84, Z)]) for s_, q in (('L', 1), ('R', -1))},      # it brakes with both fins
+    'fx_pull': HID0, **{f'fx_ring{i + 1}': drawn(i, y, R) for i, (y, R) in enumerate(((-4.4, .62), (-5.4, .92), (-6.4, 1.22)))},
     **{f'fx_star{i}': star_way(i) for i in range(SWARM)},
     'fx_splash': dict(scale=[(0, 0), (H - 1, 0), (H + 6, .7), (H + 14, .9), (H + 19, 0), (84, 0)], loc=[(0, Z), (H, Z), (H + 19, (0, 0, -.5)), (84, (0, 0, -.5))]),
-}, cycles=2, gain=[(0, 1), (18, .5), (H, .3), (60, 1), (84, 1)], extra=range(85), step=1, hit=H, rear=[(0, 1), (18, .9), (28, .8), (38, .25), (50, .15), (62, .6), (76, 1), (84, 1)])
-guard(m, 68, turn=26, roll=12, back=.6, R=2.25, at=(0, -1.0, 1.9), curl=9, jaw=-5)
-rise(m, 78, z=4.4, back=1.0, splash=1.1)
+}, strokes=[(0, 0), (22, .5), (27, .7), (36, 1.75), (H + 6, 2.0), (84, 3)], gain=[(0, 1), (22, .8), (31, 1.9), (H, 1.2), (H + 14, 1.15), (84, 1)], extra=range(85), step=1, hit=H, rear=[(0, 1), (15, .3), (H + 10, .3), (76, 1), (84, 1)])
+guard(m, 68, turn=58, roll=-30, back=.6, R=2.25, at=(0, -1.0, 1.9), curl=7, jaw=-9, rot=(-4, 0))      # it rolls its back towards the rival, where the skin is as thick as a hand, as they do
+E = 76          # the entrance: the great broad head comes up out of the water at a slant, two long strokes carry the rest after it, it opens its mouth a little and lies level
+UP = m.along(E, [(0, 4.0), (16, 4.1), (34, 3.2), (48, 1.8), (62, .5), (E, 0)], [(0, -64), (28, -62), (42, -36), (54, -9), (63, 2), (E, 0)], out=(24, 62))
+m.swim('summon', E, {
+    'body': UP,
+    'jaw': dict(rot=[(0, (-9, 0, 0)), (28, (-9, 0, 0)), (44, (9, 0, 0)), (58, (2, 0, 0)), (E, Z)]),
+    **{f'pec1.{s_}': dict(rot=[(0, (0, 14 * q, 26 * q)), (32, (0, 10 * q, 24 * q)), (52, (0, -18 * q, -6 * q)), (64, (0, 6 * q, 0)), (E, Z)]) for s_, q in (('L', 1), ('R', -1))},      # laid back for speed, then spread to brake
+    **wet(E, 7, 46, up=26, size=1.05, drops_=1.2, at=m.hole),
+}, strokes=[(0, 0), (20, .9), (40, 1.75), (58, 2.35), (E, 3)], gain=[(0, 1.3), (40, 1.3), (58, .9), (E, 1)], extra=range(E + 1), step=1)
 
 if __name__ == '__main__':
     m.done(clip='idle', frame=0, yaw=38, pitch=34)

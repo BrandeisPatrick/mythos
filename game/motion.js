@@ -27,6 +27,7 @@ const LOOSE = [
 const TRUNK = /^(spine|belly|chest|torso|waist|neck\w?\d?|nape\w?|head[CLR]?|hd\d?|side\d|rise\d|n[ab]\d|o_chest|o_head)$/, HEAD = /^(head[CLR]?|hd\d?|o_head)$/;
 const PILE = { cupalier: /^(t\d|spire)$/, macarella: /^s\d$/, clubossus: /^(lay\d|cleaver)$/, crostaceus: /^disc$/, submoray: /^s\d$/, vellumyr: /^b[2-7]$/, markadder: /^b\d$/, folianix: /^b[2-5]$/, blottle: /^w\d$/, krullor: /^lean$/, sarakappa: /^w\d$/, girasolde: /^sp\d$/, solenake: /^n\d$/, snaptrix: /^stem\d$/, saguardian: /^(c[1-7]|ball)$/ };
 const OWN = { pavorion: [/^rib\d$/, 3, 0.34, 0.16, 0.02], drakhavn: [/^w[12]$/, 2.8, 0.36, 0.14, 0.012], hrafnor: [/^w[bc]$/, 3.2, 0.36, 0.14, 0.01], alarin: [/^sL\d$/, 3.4, 0.34, 0.12, 0.012], rotorix: [/^t\d\d$/, 2.1, 0.34, 0.24, 0.05], alcyrix: [/^wing[3]$/, 3.1, 0.36, 0.15, 0.012] };
+const SWIMS = [/^tail\d$/, 6, 0.7, 0.04, 0]; // the tail of a shark drives it: a slack spring there would wag against the stroke
 const CARRIES = /^(hips|root|rig|body|base|rump|loin|croup|withers|hop|pack|core|hull)$/; // what legs hang on besides the trunk
 // How much a deck gives way: flesh and cloth wholly, machines hardly (they only take a recoil), and which loose parts a machine has at all.
 const SOFT = { Fish: 0.62, Tech: 0.3, Starship: 0.3, Racer: 0.3, Trooper: 0.35, Clockwork: 0.35, Topology: 0.5, Pixel: 0.45, Puppet: 0.75 }, HARD = new Set(['Tech', 'Starship', 'Racer', 'Trooper', 'Clockwork']), STILL = /^(cape|thread|arm\d+_\d|tail\d|lobe|jaw)/;
@@ -50,7 +51,7 @@ export function rig(gltf, card, body) {
     for (let i = 0; i < at.count; i += each) { let j = 0; for (let q = 1; q < 4; q++) if (G.getComponent(i, q) > G.getComponent(i, j)) j = q; const b = I.getComponent(i, j), n = s.bones[b].name; v.fromBufferAttribute(at, i).applyMatrix4(mats[b]); const l = v.length() * s.bones[b].getWorldScale(P_).x / k; if (!(far.get(n) >= l)) far.set(n, l); v.applyMatrix4(all[b]); if (!(low.get(n) <= v.y)) low.set(n, v.y); }
   }
   const tall = card.size[2], floor = Math.max(0.1, tall * 0.035), deck = card.deck, hard = HARD.has(deck), pile = PILE[card.slug], own = OWN[card.slug], by = new Map(bones.map((b) => [b.name, b]));
-  const loose = (b) => { const n = bare(b.name); if (own?.[0].test(n)) return own; if (pile?.test(n) || (deck === 'Pixel' && PART.test(n)) || (hard && !STILL.test(n))) return null; return LOOSE.find(([r]) => r.test(n)) ?? null; };
+  const loose = (b) => { const n = bare(b.name); if (own?.[0].test(n)) return own; if (deck === 'Fish' && /^tail\d$/.test(n)) return SWIMS; if (pile?.test(n) || (deck === 'Pixel' && PART.test(n)) || (hard && !STILL.test(n))) return null; return LOOSE.find(([r]) => r.test(n)) ?? null; };
   const kids = (b) => b.children.filter((x) => x.isBone && !/^fx/.test(x.name)), trunk = (b) => { const n = bare(b.name); if (deck === 'Racer' || (deck === 'Pixel' && PART.test(n))) return false; return !!(pile ? pile.test(n) || TRUNK.test(n) : TRUNK.test(n)); };
   const root = by.get('root') ?? bones[0], tops = kids(root), many = (b) => { let n = 0; b.traverse(() => n++); return n; }, heart = [...tops].sort((a, b) => many(b) - many(a))[0] ?? root;
   const inside = (b, a) => { for (let x = b; x; x = x.parent) if (x === a) return true; return false; };

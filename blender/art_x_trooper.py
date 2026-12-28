@@ -40,7 +40,7 @@ def way_trooper():
     GRADE.update(vignette=.4, bloom=.32)
     coin('trooper', (-.38, .1, 2.30), .76, face=-6, tilt=6, spin=0)
     b = hold(cast('ordnar', 'idle', 0, face=58, size=.47, glow=.0, dark=.45, tilt=(6, 16))); bend(b, 'gun', y=34); plant(b, -1.35, -.3, -.36, 'hull')
-    s = cast('salvard', 'attack', .6, face=-24, size=.80, glow=3.0, tilt=(20, 8)); plant(s, .95, .7, 2.62, 'hull')
+    s = cast('salvard', 'idle', 0, face=-24, size=.80, glow=3.0, tilt=(20, 8)); plant(s, .95, .7, 2.62, 'hull')
     camera((-.1, -5.4, .95), (.05, 0, 2.05), lens=36, focus=(.1, 0, 2.2), f=6, roll=-5)
     frame(.03)
     sweep([(3.9, 6, 9.5), (3.2, 4.6, 7.4), (2.4, 3.2, 5.6), (1.6, 2.2, 4.2)], [.5, 1.5, 2.2, 1.5], '#ffa030', 4.0, '#fff0c8', seed=2)

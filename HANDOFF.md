@@ -23,8 +23,8 @@ It wins over every older note, [Style](docs/STYLE.md) included. It reopens the i
 
 | Reference | What it establishes |
 |---|---|
-| Game source `751464a8e023a684783c2d658e2fa840dd8c05c3` | 451 rule tests and the complete release chain GREEN on 28 December, 18:19 UTC. Protocol 37. New since `703ee89`: eighteen repaired monsters, no sign of somebody else, 39 entrances of their own, 124 painted cards, three faults at the table mended. New since `c7ea2f6`: the new look for every deck, and prices chosen in the drawer. New since `5b7ff86`: whoever strikes close runs straight at the one he hits, and the camera leans aside. New since `a7b4ab6`: ten repaired monsters with their sizes in `game/sizes.js`, 61 card pictures the owner accepted, the part of a picture that goes over the frame, the three piles kept free on a flat phone screen, and the card pictures of Cuculore, Coilopter and Fluxara made again. The work notes may be newer than the released game. |
-| Published `gh-pages` artifact `fd6d722adc2e5828f6c4cc95e92e84b03d0405a5` | 1300 files, 138 monsters. Compared with the link right after the release: the same. The website and source have different commit histories. |
+| Game source `956e5689744d0213bef9950109b73de0308bf3f0` | 451 rule tests and the complete release chain GREEN on 28 December, 19:12 UTC. Protocol 37. New since `751464a`: Stegorin and Corvantis repaired, 17 more painted cards. New since `703ee89`: eighteen repaired monsters, no sign of somebody else, 39 entrances of their own, 124 painted cards, three faults at the table mended. New since `c7ea2f6`: the new look for every deck, and prices chosen in the drawer. New since `5b7ff86`: whoever strikes close runs straight at the one he hits, and the camera leans aside. New since `a7b4ab6`: ten repaired monsters with their sizes in `game/sizes.js`, 61 card pictures the owner accepted, the part of a picture that goes over the frame, the three piles kept free on a flat phone screen, and the card pictures of Cuculore, Coilopter and Fluxara made again. The work notes may be newer than the released game. |
+| Published `gh-pages` artifact `a4341730bcc2fc7ba50bd50f98ee428849748a8f` | 1313 files, 138 monsters. Compared with the link right after the release: the same. The website and source have different commit histories. |
 | [Public browser duel](https://brandeispatrick.github.io/mythos/) | Dragon summoned Dravenna against Kitchen. Kitchen summoned Golden Bun against Sports. Both resumed after reload, finished and returned Home in a simulated 844 × 390 touch browser. The remaining turns ran at higher speed. |
 | Physical evidence still needed | A real phone held sideways, two real phones playing together, a listener and an uncoached beginner. Browser tests do not establish heat, memory or human understanding. |
 
@@ -151,21 +151,25 @@ See `docs/plans/paused/README.md` for the pictures and screens. The earlier cont
 - Knows a beginner who can test the tutorial.
 - Questions come as a page to tap, one at a time with large pictures, not as text in the chat. `docs/plans/paused/ask_page.html` is the last one, as a pattern: it ran as a private page inside the former helper's program, which also kept the answers. If yours has nothing like it, a plain web page that ends with a short text to copy back into the chat is enough. The owner is reached only in the chat where you were started.
 
+- **Private versions open silent.** The owner: "for test game can u mute the sound by default". Every version made for the owner to try starts with sound and music off and the settings turn them on (`set.fx` and `set.music` at 0, in the private build only). The public game keeps its sound.
+- **No half versions to play.** 28 December, evening: "I don't wanna play it I just wanna review the final game when it is ready". Everything unfinished comes together in one private final version; we play and test it ourselves; the owner reviews it once. Before that only pictures or films that need the owner's eye, and into the public game only what already has a yes, and plain repairs.
+
 ## Waiting for the owner
 In the game since the evening of 28 December, each with the owner's yes: twenty repaired monsters (Stegorin and Corvantis last, their old models with round tips and tops), all signs that could be misread, the new entrances of 39 monsters (and the attacks of Ankylord, Domelet and Pipraptor), 60 more card pictures and 17 of the nineteen after them.
 
 Being made again, shown to the owner before anything goes live:
-- the moves of 15 monsters: the six sharks, Stegorin, Tricerion, Vigilette, Velocyne, Holdfast, Catenyx, Tetranyx, Nodurath
+- moves. **Picked and built in, in the next release:** the six sharks, and the entrances of Vigilette (1), Catenyx (2) and Tetranyx (2). A shark on his way home is waited for, 1.8 seconds at most. Still being made, for the final version: Velocyne with stiff wings ("it suppose to be riged"), Vigilette's wings off the turning ring, small bends of Skirrow, Vexillor and Coilopter, the rests of the sharks each with a rhythm of its own, Carcharion's entrance, Nodurath, Holdfast, Stegorin, Tricerion. Every other machine was measured: nothing bends
 - Regnath: **picked: body A**, the proportions of a real skeleton; he goes in with moves made for it, which are shown first
 - Racer: **picked: the row that keeps today's monsters** (Kartouche, Rimbolo, Driftara, Quartermane, Monopard, Endurion, Torquebull), but "replace one jet with the spinning disk one": Behemotor comes back as a middle monster, the new row is shown first
 - the versions of the ten small objects without eyes are **picked**: Trochelios 1, Engrenix 1, Quadrixel 2, Cabochip 2, Gaussel 1, Sondelle 1, Benbenor 2, Kartouche 2, Rimbolo 1, Kabinou 1 (Kabinou is in no deck for now)
-- the card of Feeding Time, with another idea
+- the card of Feeding Time, with another idea; new cards for Stegorin, Corvantis and Regnath on their new bodies, for the small new monsters and for Racer
+- the number on Dawnkeel's wing read as broken letters and is gone, the number on the tank guard is no longer mirrored
+- fifty pictures were cleaned of marks that looked like letters, signs or repairs, faults only, the look unchanged. The gate, the rope and the paper strips of the Yokai deck are signs of a living religion and get a plain shape in the final version
 
-Arranged anew: Greek, Plant, Magician, Shark, Clockwork, Puppet, Pixel, Norse, Tech, Starship, Dragon, Sports and, since the afternoon, Egypt (Benbenor, Khepsol, Akridos, Papyrath, Mantepher, Selkarth, Khepharon); Racer once its row has been seen. They come as one private version to play, without eyes on small objects, and go into the public game after the owner has played it.
+Arranged anew: Greek, Plant, Magician, Shark, Clockwork, Puppet, Pixel, Norse, Tech, Starship, Dragon, Sports and, since the afternoon, Egypt (Benbenor, Khepsol, Akridos, Papyrath, Mantepher, Selkarth, Khepharon); Racer once its row has been seen. They are part of the one final private version, without eyes on small objects, and go into the public game after the owner has reviewed it.
 
 Open on 28 December, each shown on a private page, none of them a yes yet:
-- the polished match of eight; after that whether it may lie on the play link behind its switch so that friends can join
-- a shorter wait after the blow
+- the one final private version: the match of eight alone and with friends, fourteen rearranged decks at true sizes, the small objects without eyes, the last moves (Velocyne with stiff wings, Regnath on body A), painted aces on the home page, every ace climbing out of his card, the last cards, a shorter wait after the blow. None of it goes to the play link before the review
 
 Later, asked for by the owner: another difficulty (ask which way first), the piles on an upright screen.
 

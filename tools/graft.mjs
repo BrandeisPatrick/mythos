@@ -8,6 +8,7 @@ import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { dedup, prune, resample, weld, meshopt } from '@gltf-transform/functions';
 import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
+import { Matrix4 } from 'three';
 
 const root = path.resolve(import.meta.dirname, '..'), args = process.argv.slice(2), o = { from: 'build/new', clips: 'attack', ...Object.fromEntries(args.filter((a) => a.includes('=')).map((a) => a.split('='))) }, take = new Set(o.clips.split(','));
 await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready]);
@@ -17,6 +18,9 @@ const fx = (n) => /^fx/.test(n), effects = (J) => J.nodes.find((n) => n.mesh !==
 
 function value(s, t) { const T = s.getInput().getArray(), a = [], b = []; let i = 0; while (i < T.length - 2 && T[i + 1] < t) i++; const j = Math.min(i + 1, T.length - 1), f = j === i ? 0 : Math.min(1, Math.max(0, (t - T[i]) / (T[j] - T[i]))); s.getOutput().getElement(i, a); s.getOutput().getElement(j, b); const q = a.length === 4 && a.reduce((n, x, k) => n + x * b[k], 0) < 0 ? -1 : 1, v = a.map((x, k) => x + (b[k] * q - x) * f), l = a.length === 4 ? Math.hypot(...v) : 1; return v.map((x) => x / l); }
 
+// every bone as it lies in its parent when the skin was put on
+function bones(doc) { const s = doc.getRoot().listSkins()[0], L = s.listJoints(), I = s.getInverseBindMatrices(), m = (i) => new Matrix4().fromArray(I.getElement(i, [])), out = new Map(); L.forEach((n, i) => { const k = L.findIndex((p) => p.listChildren().includes(n)); if (k >= 0) out.set(n.getName(), m(k).multiply(m(i).invert()).toArray()); }); return out; }
+
 for (const slug of args.filter((a) => !a.includes('='))) {
   const file = path.join(root, 'assets/monsters', slug, `${slug}_web.glb`), was = fs.readFileSync(file), { J, bin } = read(was), nodes = new Map(J.nodes.map((n, i) => [n.name, i])), joints = J.skins[0].joints.map((i) => J.nodes[i].name);
   // the draft: only its effects and its clips, pressed like every web model, with the bones in the order of the finished file
@@ -24,6 +28,9 @@ for (const slug of args.filter((a) => !a.includes('='))) {
   for (const n of joints) if (!fx(n) && !own.has(n)) throw new Error(`${slug}: the bone ${n} is gone, build it anew`);
   for (const n of fresh) if (!fx(n)) throw new Error(`${slug}: ${n} is a new bone of the body, build it anew`);
   let off = 0; for (const [name, [n]] of own) { if (fx(name)) continue; const a = J.nodes[nodes.get(name)], t = n.getTranslation(), r = n.getRotation(), q = a.rotation ?? [0, 0, 0, 1]; off = Math.max(off, ...t.map((x, i) => Math.abs(x - (a.translation ?? [0, 0, 0])[i])), 1 - Math.abs(r.reduce((s, x, i) => s + x * q[i], 0))); }
+  // The bones stand in the file as in the first picture of the rest. Has that become another one while the skeleton itself is the same (seen from the bind matrices), and are all clips new, then the bones take over the new pose.
+  if (off > 2e-3) { const M = await bones(await io.readBinary(was)), N_ = await bones(doc), far = Math.max(...[...N_].filter(([n]) => !fx(n) && M.has(n)).map(([n, a]) => Math.max(...a.map((x, i) => Math.abs(x - M.get(n)[i])))));
+    if (far < 3e-3 && J.animations.every((a) => take.has(a.name))) { for (const [name, [n]] of own) if (!fx(name)) { const k = J.nodes[nodes.get(name)]; k.translation = n.getTranslation(); k.rotation = n.getRotation(); } off = 0; } else console.log(`${slug}: bones in the bind pose differ by ${far.toFixed(4)}`); }
   if (off > 2e-3) throw new Error(`${slug}: the skeleton of the script and of the finished model differ by ${off.toFixed(4)}, build it anew`);
   const order = [...joints, ...fresh], at = new Map(order.map((n, i) => [n, i]));
   for (const n of R.listNodes()) { const m = n.getMesh(); if (m && !/_fx$/.test(n.getName()) && !m.listPrimitives().every((p) => p.getMaterial()?.getName().startsWith('fx'))) { n.setMesh(null); n.setSkin(null); m.dispose(); } }
@@ -34,6 +41,7 @@ for (const slug of args.filter((a) => !a.includes('='))) {
     for (const x of list) s.removeJoint(x); for (const n of order) s.addJoint(own.get(n)?.[0] ?? doc.createNode(n)); s.setInverseBindMatrices(doc.createAccessor().setType('MAT4').setBuffer(inv.getBuffer()).setArray(M));
   }
   // a clip that the script still makes exactly as it stands in the file is taken from the draft as well: then the old lists are not carried along for its sake
+  for (const n of take) if (!J.animations.some((a) => a.name === n)) J.animations.push({ name: n, channels: [], samplers: [] }); // a clip that is new to him
   const past = (await io.readBinary(was)).getRoot(), same = new Set();
   for (const a of past.listAnimations()) { const b = R.listAnimations().find((c) => c.getName() === a.getName()); if (!b || take.has(a.getName())) continue; const key = (h) => `${h.getTargetNode().getName()} ${h.getTargetPath()}`, B = new Map(b.listChannels().map((h) => [key(h), h])); let far = 0;
     for (const h of a.listChannels()) { if (fx(h.getTargetNode().getName())) continue; const g = B.get(key(h)); if (!g) { far = 9; break; } const T = h.getSampler().getInput().getArray(), end = T[T.length - 1]; for (let t = 0; t <= end; t += 0.05) { const x = value(h.getSampler(), t), y = value(g.getSampler(), t), s = x.length === 4 && x.reduce((n, q, i) => n + q * y[i], 0) < 0 ? -1 : 1; for (let i = 0; i < x.length; i++) far = Math.max(far, Math.abs(x[i] - s * y[i])); } }

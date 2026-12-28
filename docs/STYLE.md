@@ -30,7 +30,7 @@ Read this first. In quotes the owner's own words; what is marked *(ours)* is our
 | Small units of "simple geometry" with one clear idea | Six equally rich figures; an ace of "unnecessary complex design"; a small one that is "too simple" |
 | Things that are things | **Eyes on small objects**: "No need for eyes for those small objects" |
 | Sizes and body proportions as in reality or as people expect: a dinosaur after its real skeleton, not with a heroic big head | A body whose "model proportion" is wrong, even on a good monster |
-| Moves that come from the body: a tail that swims or balances, feet that step | "Too stiff, too much", "too drastic", "too fast", "tail unnatural", "steps wrong" |
+| Moves that come from the body: a tail that swims or balances, feet that step, a machine that stays rigid | "Too stiff, too much", "too drastic", "too fast", "tail unnatural", "steps wrong" |
 | Neighbours in a deck who move differently and whose outlines differ | "Monotonous animation for all units from same deck"; "all jets looks too similar" |
 | The straight way to the enemy, a calm camera | "Why not straight line"; cuts, shaking, flashes |
 | A design already liked, repaired: "Fix old one", "Today's" | A good monster dropped or replaced: "shame to drop" |
@@ -67,6 +67,7 @@ Read this first. In quotes the owner's own words; what is marked *(ours)* is our
 ## Movement
 - **Every entrance and every attack must make sense for this one monster:** would this thing really arrive like that, really fight like that? No common box, no flames on a bell, no lightning on a sandwich.
 - **The body moves by its own laws, at rest too.** A fish drives itself with its tail: one wave runs from head to fin, sideways, small in front and largest at the end, the fin last. A dinosaur carries its tail off the ground as a counterweight, against the step, late in every turn, up when the head goes down; a blow with it begins in the feet and the hip. Whoever walks sets each foot down and leaves it there until the body has passed over it. Nobody hangs in the air bent, wags a tail on a stiff body or slides home with still feet. This comes before being different from the neighbour.
+- **A machine is rigid.** The wings of a jet never bend or flap ("it suppose to be riged"). Whatever is built moves as a whole: it rolls, dives, brakes, trembles. Only true joints turn, each on its hinge and in one stiff piece: rotor, wheel, flap, barrel. Animals bend, machines do not.
 - **Not too stiff, not too much, not too fast.** One clear act in the size of the body, slow enough to be understood the first time. The whole body comes out of its card in one piece and stays in view until it stands.
 - **Inside a deck they share the idea but not the move.** Six monsters that all fly over and bump with the head are one animation, not six. The owner names **Shark and Dino** as monotonous today. The test: cover the bodies and look at the strips of a whole deck side by side, entrance beside entrance, attack beside attack; whoever cannot be told from his neighbour gets a move of his own.
 - **Nothing appears out of nowhere, least of all a head.** Whatever is there at the end is seen coming: out of the card, out of the ground, out of the body.
@@ -133,6 +134,7 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 28 Dec 2026, afternoon | All six sharks new, Vigilette 1, Catenyx 2, Tetranyx 2; "The Verlocine jet move its wing that is weird it suppose to be riged" | Movement: a tail that sweeps from side to side on a straight body is right for a shark. A machine is rigid; all jets and machines are checked for it |
 | 28 Dec 2026, afternoon | "Two versions: Murarin 1, Lancerin 2, Aurorin 2, Galerin 2, Nodurath 2, Pentavyrn 1, Feeding Time none, Tesserax 2 …", the sports team, Girasolde, Pinxel, Foliander, Gelbit and Cupalier new, Snaptrix today | Card pictures: 17 more accepted. The larger figure wins. Feeding Time needs another idea, not another pair of jaws |
 | 28 Dec 2026, afternoon | "The only issue is the racer deck all jets looks too similar replace one jet with the spinning disk one"; Racer and Egypt in the rows that keep today's monsters, a version for each of the ten small objects | Monsters: middle ones of a deck differ in outline. In Racer the saw blade takes the place of one jet; the new row is shown first. Egypt is settled |
 | 28 Dec 2026, afternoon | "Repaired: Regnath A, Stegorin 1, Corvantis 1", each beside a second version and today's | Monsters: repair before replace, and the smaller repair wins. Regnath gets the proportions of a real skeleton, not the heroic ones with the bigger head. Animals that lived are built like they were |

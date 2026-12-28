@@ -371,6 +371,7 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - Two people who had never seen the game paid for a Cook in four touches, none wrong. Both missed one thing: the card that calls was spent as well, and nothing said so → it is the first square of the price.
 
 ## Moves that make sense for a body
+- A built thing whose clip turns its wings like limbs looks like rubber or a bird, even when every part is stiff in itself → measure the joints of every machine; only a rotor, a wheel, a flap or a barrel may turn against the hull.
 - Asked to make six neighbours different, the maker invented stunts: a dinosaur rolled up into a ball, a shark on its side. The owner: "does not make sense" → first how this body really moves, seen from the side and from above on a squared floor, then the difference in weight, pace and direction.
 - All six sharks hung bent in the air and twitched, all six dinosaurs wagged the tail on a stiff body: it came from one shared function for the whole deck, and every review had looked at entrances and attacks only → look at rest and the way home too, they fill most of the time.
 
@@ -397,4 +398,5 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 
 ## Signs that mean something else
 - A cross in a ring, three linked rings, a crescent with a star, six wedges in a circle, an upright with two bars: drawn as windows, holes, moons and runes, read as signs of hate, faith, brands or danger → plain stones, two holes, a lantern, eight wedges, eight points of one length. Letters that belong to nobody are read as somebody's writing (`script()` of the Magicians): waves, dots and stars instead. Look at every small repeated shape once without its story, also in the pictures painted from the model.
+- Painted pictures and rendered plates grow marks that look like letters, a maker's sign or a mirrored number, at a size nobody sees on a phone → search every picture at full size before it goes in; a stencil that goes through both faces of a plate is mirrored on the inner one, so each face gets its own.
 - A sign was whole on the model and torn into two hooks in its picture → `battle.soften` rounds every body for the picture; for flat armour switch it off before `finish()`.

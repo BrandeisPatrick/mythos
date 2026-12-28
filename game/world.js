@@ -231,7 +231,7 @@ function play(m, name, fade = 0.15) { // quickly into a blow, slowly back to res
   if (!calm) fade = name === 'attack' && fade ? 0.09 : name === 'idle' && fade >= 0.45 ? 0.6 : fade;
   if (name === 'idle' && m.wary && m.clips.stance) name = 'stance';
   const a = m.clips[name]; if (!a) return 0;
-  a.reset(); a.setLoop(name === 'idle' || name === 'stance' ? THREE.LoopRepeat : THREE.LoopOnce); a.clampWhenFinished = true; a.setEffectiveWeight(1).play(); m.motion?.begin(a);
+  a.reset(); a.setLoop(/^(idle|stance|walk)$/.test(name) ? THREE.LoopRepeat : THREE.LoopOnce); a.clampWhenFinished = true; a.setEffectiveWeight(1).play(); m.motion?.begin(a);
   if (m.now && m.now !== a) m.now.crossFadeTo(a, fade, false);
   m.now = a; return a.getClip().duration;
 }
@@ -580,7 +580,7 @@ export function createWorld(canvas) {
   }
   const SHOWN = { maestrigon: 1.15, matronyx: 1.15 }; // their front is all they are (a stage in the chest, a shrine that opens), and their strings would count as width
   // How a monster stands while nothing happens: the rival's look at you, your own show their side and face too, turned towards the middle.
-  const rest = (s) => { const x = s.at.x; const on = s.pos === 'def', L_ = s.info.look; if (s.p) return mode === 'show' ? 0 : on && (!L_ || L_.deep * scaleOf(s.info) < 4.2) ? (x > 0.1 ? -1.05 : 1.05) : -clamp(x * 0.045, -0.3, 0.3); const L = s.info.look, k = L ? scaleOf(s.info) : 0; let a = on ? 1.4 : SHOWN[s.info.slug] ?? 0.9; while (L && a > 0.36 && !SHOWN[s.info.slug] && (L.wide * Math.cos(a) + L.deep * Math.sin(a)) * k > 3.9) a -= 0.05; return Math.PI + (x > 0.1 ? a : -a); }; // long bodies look more straight ahead, or they lie across their neighbours. On guard they stand sideways, as the card of a defender lies sideways
+  const rest = (s) => { const x = s.at.x; const on = s.pos === 'def', L_ = s.info.look; if (s.p) return mode === 'show' ? 0 : on && (!L_ || L_.deep * scaleOf(s.info) < 4.2) ? (x > 0.1 ? -1.05 : 1.05) : -clamp(x * 0.045, -0.3, 0.3); const L = s.info.look, k = L ? scaleOf(s.info) : 0; let a = on ? 1.4 : SHOWN[s.info.slug] ?? 0.9; while (L && a > (s.info.deck === 'Fish' ? 0.22 : 0.36) && !SHOWN[s.info.slug] && (L.wide * Math.cos(a) + L.deep * Math.sin(a)) * k > (s.info.deck === 'Fish' ? 3.1 : 3.9)) a -= 0.05; return Math.PI + (x > 0.1 ? a : -a); }; // long bodies look more straight ahead, or they lie across their neighbours. A shark is all length and its tail sweeps: it needs more room. On guard they stand sideways, as the card of a defender lies sideways
   const wary = (s, fade = 0.4) => { const m = s.m; if (!m) return; m.wary = s.pos === 'def'; m.face = rest(s); if (mode === 'board') m.turn = m.face; if (m.now === m.clips.idle || m.now === m.clips.stance) play(m, 'idle', fade); };
   // Everything the graphics card needs for a monster is made while it is still on its way: programs beside the running picture, its shapes and
   // pictures one by one between two pictures. now: it is being played, nothing is spread out any more. A finished one waits in `made` for its entrance.
@@ -629,6 +629,7 @@ export function createWorld(canvas) {
       s.risen = tween(1.15, (t) => { m.root.position.y = -high * (1 - mild(Math.min(1, t * 1.02))) ; }).then(() => { m.root.position.y = m.home.y; }); if (m.clips.summon) after(long - 0.3, () => { if (!s.gone && m.now === m.clips.summon) play(m, 'idle', 0.45); }); return long;
     }
     fade(s, false, ACTS.stays(m.card)); ring(s.at, m.glow, m.wide * 0.75); if (calm) pillar(s.at, m.glow, m.wide * 0.42, m.tall * 1.5); shine(V(s.at.x, 1.5, s.at.z), m.glow, calm ? 12 : Math.max(18, vfx.arrive(m)), 0.9);
+    if (!calm && ACTS.rushes(m.card)) { m.root.rotation.y = m.turn = s.p ? 0 : Math.PI; m.spin = 0; after(ACTS.rushes(m.card), () => { if (!s.gone && m.now === m.clips.summon) { m.swing = 7; m.turn = m.face; after(0.8, () => { m.swing = undefined; }); } }); } // he comes along his own column, not through his neighbour, and turns into his place while he brakes
     s.risen = tween(calm ? 0.01 : ACTS.unveil(m.card), (t) => { m.u.uGone.value = 1 - t; });
     if (m.clips.summon) after(long - 0.3, () => { if (!s.gone && m.now === m.clips.summon) play(m, 'idle', 0.45); }); else m.now.time = Math.random();
     return long;
@@ -1161,9 +1162,11 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
   // The way home shows the weight: the small ones spring, the middle ones step back, the great ones walk and the table feels it.
   // Whoever flies or drives turns its nose home first and swings round on its place; nobody slides backwards.
   function walk(m, from, to, over = () => false) { // over: the battle has ended, he stands on his zone again
-    const near = from.distanceTo(to) < 0.6, flies = ACTS.hovers(m.card) && !near && !calm, [time, hop, steps] = { small: [0.46, 0.4, 1], medium: [0.58, 0.22, 1], ace: [0.95, 0.13, 2] }[m.rank], home_ = Math.atan2(to.x - from.x, to.z - from.z), b = m.bend, h = m.hug, k = h?.k ?? 0;
-    if (flies) { m.turn = home_; m.swing = 9; } if (!calm) tween(0.45, (x) => { if (b) b.off = x; if (h) h.k = k * (1 - x); }).then(() => { if (m.bend === b) m.bend = null; if (m.hug === h) m.hug = null; }); else m.bend = m.hug = null; // what was drawn out to the enemy comes back with the body
-    return tween(near ? 0.45 : flies ? time * 1.35 : time, (x) => { if (over()) return; const e = x * x * (3 - 2 * x); if (flies && x > 0.62) m.turn = m.face; m.root.position.lerpVectors(from, to, e).setY(near || flies ? 0 : Math.abs(Math.sin(x * Math.PI * steps)) * hop); }).then(() => { m.swing = undefined; });
+    const near = from.distanceTo(to) < 0.6, flies = ACTS.hovers(m.card) && !near && !calm, [time, hop, steps] = { small: [0.46, 0.4, 1], medium: [0.58, 0.22, 1], ace: [0.95, 0.13, 2] }[m.rank], home_ = Math.atan2(to.x - from.x, to.z - from.z), stride = !calm && !near && m.clips.walk && m.card.clips.walk?.stride * m.k, b = m.bend, h = m.hug, k = h?.k ?? 0;
+    if (flies || stride) { m.turn = home_; m.swing = ACTS.swings(m.card); } if (stride) play(m, 'walk', 0.15); if (!calm) tween(0.45, (x) => { if (b) b.off = x; if (h) h.k = k * (1 - x); }).then(() => { if (m.bend === b) m.bend = null; if (m.hug === h) m.hug = null; }); else m.bend = m.hug = null; // what was drawn out to the enemy comes back with the body
+    const way = from.distanceTo(to), clip_ = stride && m.clips.walk.getClip().duration, long = near ? 0.45 : stride ? clamp(way * clip_ / (2 * stride), time * 1.35, 1.7) : flies ? time * 1.35 : time; // stride: metres of the model for one round of the clip; it runs just as fast as he moves, so no fin beats for nothing
+    const trip = tween(long, (x) => { if (over()) return; const e = x * x * (3 - 2 * x); if ((flies || stride) && x > 0.62) m.turn = m.face; if (stride && m.now === m.clips.walk) m.mixer.timeScale = clamp(6 * x * (1 - x) * way / long / stride * clip_, 0.5, 3); m.root.position.lerpVectors(from, to, e).setY(near || flies || stride ? 0 : Math.abs(Math.sin(x * Math.PI * steps)) * hop); }).then(() => { m.going = null; m.swing = undefined; if (stride && m.now === m.clips.walk) { m.mixer.timeScale = 1; play(m, 'idle', 0.3); } });
+    if (stride) m.going = trip; return trip;
   }
 
   // One attack. a, b: [player, zone] or b = null for a blow at the rival. fall: who is destroyed. close: bring the camera down.
@@ -1178,6 +1181,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     await Promise.race([Promise.all([A?.body, B?.body]), new Promise((ok) => setTimeout(ok, 8000))]);
     if (left()) return; if (!A?.m) { onHit?.(); return; }
     if (B?.up) { await Promise.race([B.up.then(() => B.risen), pause(1.3)]); if (left()) return; } // just turned over: first it stands there whole
+    if (A.m.going || B?.m?.going) { await Promise.race([Promise.all([A.m.going, B?.m?.going]), pause(1.8)]); if (left() || !A.m) return; } // whoever is still on his way home gets there first
     const m = A.m, t = B?.m, might = clamp((m.card.atk - 500) / 2700, 0, 1), info = m.card.clips.attack, melee = m.card.range === 'melee', k = m.k, speed = clamp(info.hit / ACTS.beat(m.card), m.rank === 'ace' ? 1 : 1.15, 2.2), girth = melee && t && ACTS.grabs(m.card) * k; // whoever strikes, the blow falls soon after the tap
     const staged = FILM && close && !calm, tall = W < H, first = staged && !stage_; pair_ = [A, B]; if (first) muster(); const battle = stage_, over = () => stage_ !== battle || left();
     let end = B ? B.at.clone() : V(A.at.x * 0.4, 0, (a[0] ? 1 : -1) * (field[1 - a[0]].some(Boolean) ? BACK + 1.6 : ROW + 1.8)), dir = V().subVectors(end, A.at).normalize(); if (staged) dir = (tall ? V(0.7, 0, -1) : V(1, 0, -0.1)).normalize().multiplyScalar(a[0] ? -1 : 1);
@@ -1272,8 +1276,8 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     }
     if (!melee && !calm && !staged && !ACTS.leans(m.card)) for (const [at_, how] of [[hit * 0.3, -0.7], [hit - 0.24, 1.4], [hit, -0.8]]) after(Math.max(0, at_), () => { if (!left() && !A.gone) m.motion?.heave(dir.x, dir.z, how); }); // back, into the shot, and the recoil
     await pause(hit); await lunge; if (left()) return;
-    const at = goal, rest_ = { small: 0.35, medium: 0.4, ace: 0.55 }[m.rank] * (ACTS.through(m.card) ? 0.6 : 1) + (lost ? 0.15 : 0); // (who drives on is on his way already) how long the eye and the one who struck stay before both go home
-    if (!girth) m.mixer.timeScale = clamp((info.seconds - info.hit) / (rest_ + 0.7), 0.9, 1.9);
+    const at = goal, own_way = m.clips.walk && !staged, rest_ = { small: 0.35, medium: 0.4, ace: 0.55 }[m.rank] * (ACTS.through(m.card) ? 0.6 : 1) + (lost ? 0.15 : 0), stay_ = own_way ? { small: 0.12, medium: 0.15, ace: 0.24 }[m.rank] + ACTS.dwells(m.card) : Math.max(0.05, rest_ - 0.04); // (who drives on is on his way already) how long the one who struck stays before he goes home, and the eye with him. Who has a way home of his own to show goes sooner: only until the other has reacted
+    if (!girth) m.mixer.timeScale = clamp((info.seconds - info.hit) / (own_way ? stay_ + 0.89 : rest_ + 0.7), 0.9, 1.9);
     if (/spark|bolt|glow|light|fire/.test(element(m.card))) sparks(at, 0.6, m.glow, Math.round(8 + 14 * might), 1); if (!calm) vfx.strike(m, at, dir, might, !holds); shine(at, m.glow, 6 + might * 9, 0.4);
     if (t && ACTS.force(m.card) === 'down' && !m.parts.some((o) => o.skeleton?.bones.some((b) => /^fx_?(ring|wave)/.test(b.name)))) ring(end, m.glow, 1.1 + 1.3 * might, 0.5); // only a blow from above goes through the floor, and only if its clip does not show that itself
     if (holds && !girth && !calm) clang(at, dir, t.glow, clamp(shield * 0.7, 0.7, 1.7));
@@ -1305,10 +1309,10 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     if (lost && B) { field[b[0]][b[1]] = null; leave(B); onFall?.('b'); }
     if (beaten) { field[a[0]][a[1]] = null; leave(A); onFall?.('a'); }
     else {
-      after(girth ? Math.max(info.seconds / speed - hit - 0.5, 0.1) : Math.max(0.05, rest_ - 0.04), () => { if (A.gone || (staged && over())) return; const s = m.root.position.clone(); play(m, 'idle', 0.45); m.turn = staged ? m.eyes : m.face; walk(m, s, staged ? A.post ?? A.at : A.at, staged ? over : undefined).then(() => { m.mixer.timeScale = 1; }); });
+      after(girth ? Math.max(info.seconds / speed - hit - 0.5, 0.1) : stay_, () => { if (A.gone || (staged && over())) return; const s = m.root.position.clone(); play(m, 'idle', 0.45); m.turn = staged ? m.eyes : m.face; walk(m, s, staged ? A.post ?? A.at : A.at, staged ? over : undefined).then(() => { m.mixer.timeScale = 1; }); });
     }
     if (t && !lost) after(Math.max(((G?.seconds ?? 1) - (G ? info.hit + wait - late : 0)) / speed - 0.3, 0.2), () => { if (B.gone || (staged && over())) return; t.mixer.timeScale = 1; play(t, 'idle', 0.45); if (staged) return; t.turn = t.face; });
-    await pause(staged ? (lost ? 0.85 : 0.6) : close ? (girth ? 0.6 : 0.12) + rest_ - 0.24 : 0.25); if (left()) return;
+    await pause(staged ? (lost ? 0.85 : 0.6) : close ? (girth ? 0.6 : 0.12) + (own_way ? stay_ + 0.12 : rest_ - 0.24) : 0.25); if (left()) return;
     if (final && close && !calm) { await pause(0.55); return; } // the winner takes over from here
     if (close && linger && mode === 'close') { const mine = hold; waiting = true; after(1.3, () => { if (mine === hold && mode === 'close' && !left()) home(); }); } else if (close) home();
     await pause(linger ? 0.1 : close ? 0.25 : 0.2);

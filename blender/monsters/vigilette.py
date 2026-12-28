@@ -79,7 +79,12 @@ for f, v in {10: dict(rot=(-5, 0, 0), loc=(0, .10, .02)), 19: dict(rot=(1, 0, 0)
 send(K, 'dart', {22: (0, -2.3, Z - .04), H: (0, -6.0, 1.38)})
 m.fly('attack', L, K, jet={8: .4, 19: .3, 22: 2.4, 28: 1.8, 38: .5, 52: .9}, fxk={'gap': {7: 0, 15: (.94, .5, .94), 21: 1, 28: 1, 38: 0}}, hit=H)
 m.guard(56, extra={'mid': {'ship': dict(rot=(8, 26, 0), loc=(0, .15, .04))}, 'full': {'ship': dict(rot=(10, 34, 0), loc=(0, .17, .05))}})
-m.arrive(56)
+# summon: the whole ship rises out of the card, nose up, the ring already turning; it climbs a little too far, sinks level, and the ring runs down.
+L, W_ = 66, {0: (.42, -1.75, -20), 7: (.36, -1.20, -21), 15: (.24, -.42, -18), 24: (.12, .18, -12), 33: (.02, .34, -6), 45: (0, .10, 2), 55: (0, -.03, 1)}
+RUN = {0: -1000, 14: -790, 28: -480, 42: -180, 54: -35, 62: 0, 66: 0}
+P_ = through_({L: (0, 0, 0), **W_}, range(L + 1))
+K = {f: {'ship': dict(loc=(0, y, z), rot=(p, 0, 0)), 'hoop': (0, 0, (float(a) + 180) % 360 - 180)} for f, ((y, z, p), (a,)) in enumerate(zip(P_, through_(RUN, range(L + 1)))) if f < L}          # it runs down exactly to where it rests
+m.fly('summon', L, K, jet={0: 1.7, 18: 1.7, 30: 1.0, 42: .7, 54: 1.1}, fxk={'gap': {0: 0, 4: 1, 22: 1, 38: 0}})
 
 if __name__ == '__main__':
     m.finish(ao=.5, ao_tint='#0c1226', card=dict(clip='attack', frame=9, yaw=22, pitch=2, zoom=1.27, fov=44, shift=(-.05, 0)))
