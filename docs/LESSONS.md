@@ -317,6 +317,7 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - Right in Chromium, wrong in Safari's engine: after `location.reload()` it runs scripts from its own memory and asks no service worker, whatever `cache-control` said. Only another address helps.
 - A browser looks for a new service worker only now and then, in Chromium not once in a minute after a start → the worker asks for its successor itself, with the first file of every page (any earlier, Chromium holds the question back, and the test passed by luck: run such a test several times). Without that a way back exists on paper only.
 - A message that comes while a round is running belongs to the next one: "this version is old" was used up by a check that still held the old list, and the game stayed there.
+- Without a network the settings said "Offline 0 %" although all was there: the share was counted only after the website had answered. The robot looked at the files, not at the line the player reads.
 - Do not wait with an async function in `waitForFunction`: the promise itself counts as yes.
 ## Safari's engine
 - Every test ran in Chromium only. `tools/webkit/` runs the game in WebKit on Linux, and the first hour found two faults that nobody had seen.
