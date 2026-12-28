@@ -2,6 +2,8 @@
 
 **Reopened on 27 December 2026, evening · goal 5, now as a story mode.** First a one-page story (who I am, why I am there, the rivals, the first chapter) and three looks for the islands. It also says how the match of eight duelists fits in or waits. After the pick: one land and one chapter, with its own save. Balance is not solved, so no stakes yet.
 
+**Picked in the night of 27 December.** The first story, the blank card, is out. The owner wants the kind of story of the first season of the great duel show, "a kingdom for duelist": invited duelists, an island, something staked, a castle, a host. Take the kind of story only. Every name, person, place, object, scene and line is our own, and nothing may be recognised as another's. The look is **anime sun**. The saved [match of eight](../island/PLAN.md) fits it: seven lands, sparks, the Crown in the middle. Next: a new one-page story to pick from, then one land and one chapter.
+
 Branch `bp/confident-ride-y6ram9`. All measurements use game `56faf8b046de75238973c65363395824de8a8a2a`. The owner approved the [mode and build order](../island/PLAN.md) on 26 December. The life display and buttons came first and are live. The later deferral sets the timing for the remaining work.
 
 **Decided for the future.** Start with eight duelists including the player and all seven lands on three distinct playable islands. Tap a land and glide there in a genuine 3D world. Start with computer rivals, expand to sixteen duelists later, then add a friend. Keep the existing solo and friend duels. Each island’s geology should show which deck archetypes gain strength in each region. Keep this readable on a landscape phone.
