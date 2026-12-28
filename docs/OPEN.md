@@ -13,7 +13,7 @@ The [style corrections](plans/handoff/style/README.md) are closed. Full sign-off
 ## Never tried on real things
 - A duel with a friend on two real phones; so far only between two browser tabs. `game/net.js`
 - `?phonetest` is on the play link and waits for its first real phone. It measures speed, crashes and what the heat costs, not memory. [Use](PERFORMANCE.md)
-- Phones that fold: the phone test passes in a browser at 951 × 585 (open) and 594 × 368 (closed), sideways. The game itself has not been looked at there, nor opened or closed in the middle of a duel. [Sizes](plans/handoff/DEVICES.md)
+- Phones that fold, tried in a browser only (28 December 2026): hand, drag and phone test pass at 951 × 585 (open) and 594 × 368 (closed). Opened and closed at Home and in a duel, both ways up: the duel stays, the picture fills the new size, nothing is cut off. Two small faults: upright my life covers the attack of the monster in my first or second place, and on the closed phone sideways the small cards of a deck page are 42 points wide instead of 44. [Sizes](plans/handoff/DEVICES.md)
 - Speed, heat and memory on a real phone: three duels in a row on an iPhone, change to another app and come back.
 - Sound: never judged by a listener, not in step with the picture.
 - No person who does not know the game has played it yet. The owner knows a beginner.
