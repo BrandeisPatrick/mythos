@@ -1,0 +1,1 @@
+const clean = (p) => { const l = []; for (const x of p.split('/')) if (x === '..') l.pop(); else if (x && x !== '.') l.push(x); return '/' + l.join('/'); }; const join = (...x) => clean(x.join('/')); export default { join, resolve: join, basename: (p) => p.split('/').pop(), dirname: (p) => p.split('/').slice(0, -1).join('/') };

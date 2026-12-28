@@ -9,3 +9,14 @@ assets/monsters/*/battle/moves_*.webp
 docs/plans/paused/paint/model/
 docs/plans/paused/paint/venv/
 docs/plans/paused/paint/out/
+tools/unity/jint/bin/
+tools/unity/jint/obj/
+unity/Library/
+unity/Temp/
+unity/Logs/
+unity/UserSettings/
+unity/Builds/
+unity/obj/
+unity/Assets/Mythos/Export/**
+!unity/Assets/Mythos/Export/**/
+!unity/Assets/Mythos/Export/**/*.meta
