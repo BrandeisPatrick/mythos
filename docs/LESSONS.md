@@ -160,6 +160,10 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - Glossy gold, medals and cut-outs looked like a phone game → a printed card, mostly picture.
 - Old large models misled painters → `tools/stale.py`, or read `<slug>_web.glb`.
 
+- **A picture model leans towards figures that already exist.** Of nine new card pictures five reminded a fresh eye of a figure from somebody else's game, film or series, though nobody had asked for one. Causes: one curved horn on a helmet, glowing lines on a dark suit, mask with a red scarf, a horned king with a mane. → Compare every painted figure with our own model part by part (horn, shoulder, weapon, eyes, shoes), then ask somebody who has never seen the game what it reminds them of, before the owner sees it.
+- **A pale pointed mask above a long robe reads as something terrible at phone size.** The painter meant a whalebone helmet. → Look at every person at 60 points wide too. The same goes for signs on sails and shields: a knot became a star that means something.
+- **Dark on dark sinks at hand size.** Large, the picture was the best of all, at 66 points it was a brown mass. → Judge at 66 points first, then large.
+
 ## Interface
 - An empty deck had an invisible warning with full opacity. When its count changed to twelve the number appeared before the fade. Warn only for one to four remaining cards. Check a tap on the digits and on their surrounding plate.
 - On touch screens the hand must finish closing before its cards take a second tap. A moving fan let a different card slide under a finger even when the tester aimed at a real card. Fade the cards while their positions stay fixed.
