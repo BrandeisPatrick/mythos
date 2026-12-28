@@ -1,7 +1,7 @@
 # The style we want
 
 The one page about taste. It holds what the owner of the game has said and chosen, newest word first where two of them differ.
-**Read it before you make anything that is seen, moves or is played. Whenever the owner says something about taste, it goes in here in the same commit as the change it led to** (a rule in its section, a line in the diary at the end).
+**Read it before you make anything that is seen, moves or is played. Whenever the owner says something about taste, it goes in here and to GitHub at once, always, before the work it leads to** (a rule in its section, a line in the diary at the end).
 Numbers and methods stand elsewhere: painting `blender/decks/_LOOK.md`, measured taste in monsters `blender/decks/_JUDGE.md`, card pictures `blender/ART.md`, spells with a body `blender/decks/_SPELLS.md`, stories `docs/STORIES.md`, play `docs/PLAY.md`, speed `docs/PERFORMANCE.md`. Where they differ from this page, this page wins.
 
 Use the [style folder](plans/handoff/style/README.md) for examples, checks and blank work briefs. This page is the authority. Use durable guidance across designs. Keep individual decisions tied to their subjects and revisions. References explain an idea. Test results report observations. Proposals and questions stay open until decided.
@@ -55,23 +55,23 @@ A 3D duel of cards like the early ones, in a clean anime look: few smooth round 
 - Graveyards are real objects. Spells that stay stand on the table as an object, spells that strike call one up.
 
 ## Interface
-- **It must feel like a game made by professionals, from home to deck, match-up, duel and result:** cards that travel as real objects, a table that reacts, strong moments, clear state. The best digital duel games are the yardstick for polish and flow. We copy none.
-- **Liquid Glass and square:** clear panes that bend the picture behind them, small round corners, flat signs in one colour.
+- **Flat and not distracting. This is the key.** Every button, panel and label is one plain colour with small round corners and one-coloured signs: no glass, metal, shine, relief, glow, pattern or shadow play. Nothing in the interface moves by itself. The eye goes to the monsters, the cards and the table, never to a frame or a button. Where another rule on this page asks for more show in the interface, this one wins.
+- **It must feel like a game made by professionals, from home to deck, match-up, duel and result:** cards that travel as real objects, a table that reacts, strong moments, clear state. The show belongs to cards, monsters and table, the interface stays quiet. The best digital duel games are the yardstick for polish and flow. We copy none.
 - **Less text.** The interface guides, not words. No instructions where a shape or a light can show it.
 - What you touch explains itself right where you touch it, also in the rival's turn. The body counts, not only the floor under it.
-- The normal move is white. Other available moves are clear glass. A move that has to wait is dim and says why. When several results are ready, show the cost under each. Each button stays still while the hand opens.
+- The normal move is white. Other available moves are one plain dark colour. A move that has to wait is dim and says why. When several results are ready, show the cost under each. Each button stays still while the hand opens.
 - In Clockwork the clock itself shows the next hour while a gear is selected. Closing the preview restores the old hour. Only the named move spends the gear.
 - **What would happen stands behind an arrow, what has happened is one single number.** It appears where the blow lands, glides to the life of whoever lost it, and only then the life counts down; the same on every camera. No shaking, no red flash.
-- **One button at the right edge, always in the same place. Its form says whose turn it is:** a glass square is mine, white when nothing is left to do, a flat tab at the edge while the other one plays. It asks once before a blow is wasted that would cost nothing.
+- **One button at the right edge, always in the same place. Its form says whose turn it is:** a dark square is mine, white when nothing is left to do, a flat tab at the edge while the other one plays. It asks once before a blow is wasted that would cost nothing.
 - **The turn changes without a banner.** Half a second, three quiet things together: the light goes over to the other half of the table, the button changes its form, the white ring goes to the other face. Nothing flies in.
-- **A question comes to the thing it is about.** A set card that could answer turns up where it lies, the table round it sinks a little, *Pass* and *Use* stand right beside it, both of glass, at the foot of each what it brings; one sentence of at most five words. It never covers a life, a card that could answer, whoever strikes or is struck, or a number.
+- **A question comes to the thing it is about.** A set card that could answer turns up where it lies, the table round it sinks a little, *Pass* and *Use* stand right beside it, both plain and alike, at the foot of each what it brings; one sentence of at most five words. It never covers a life, a card that could answer, whoever strikes or is struck, or a number.
 - **The end is said by the plates first:** the beaten one red, broken and grey, the white ring round the winner; then the page of the end, which takes no hurried tap.
 - **Life points, buttons and rules must be clear at one glance, as a player who knows the great duel games expects them:** what the number is and whose, whose turn it is, what a button will do, and why something cannot be done. Check this with a player who has never seen the game. A first-time human test is still needed.
 - Numbers in full hundreds (1500, 2300).
 - Two kinds of cards, monster and spell. A card is a real, physical card, and its picture is what counts; little text, few elements.
 - **Review every picture for possible improvements.** Find the weak ones ourselves. Each picture tells one moment in a real place. Show the whole monster in action, clean and complete. Keep the identity, markings and proportions of the current creature. No two cards in a deck share pose, side and background. Avoid head crops, bent limbs, coloured discs, flat cartoons and figures pasted onto scenery. Exclude retired characters.
 - **The first test of every new card picture: at card size, beside real trading card art, does it read as a trading card?** One dramatic moment, the whole monster, strong light, clear at small size, in our own style. An animal in a landscape, however well painted, is not enough (`plans/paused/paint/shark.jpg`).
-- Each menu outside the duel stands on one painted wide picture, never on live models: a thin layer of glass, one key in the deck's colour, the next rival's face on it. Going on moves the picture. Nobody starts before everything is loaded. **It must look like a game, not like a website** (a big word at the left with a button under it and tiles in a grid read as a website), **and show one thing at a time:** the page of a deck and the match-up as first built were too complicated. New screens are shown as drafts to choose from before they are built.
+- Each menu outside the duel stands on one painted wide picture, never on live models: one plain key in the deck's colour, the next rival's face on it. Going on moves the picture. Nobody starts before everything is loaded. **It must look like a game, not like a website** (a big word at the left with a button under it and tiles in a grid read as a website), **and show one thing at a time:** the page of a deck and the match-up as first built were too complicated. New screens are shown as drafts to choose from before they are built.
 - **There is a tutorial, and it is played, not read:** the first duel teaches, and every deck can be tried out for one turn.
 
 ## Play
@@ -97,6 +97,8 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 27 Dec 2026, evening | "the key is the UI design needs to be flat non distracting" | Interface: flat and quiet comes first. It replaces Liquid Glass of 25 December. The live screens keep their glass until the new ones are picked and built. The three new directions are redrawn |
+| 27 Dec 2026, evening | "always update the design principle on GitHub when I give instruction" | A word about design is written here and pushed at once |
 | 27 Dec 2026, evening | The polish and flow of the best duel games, cards that travel as real objects, a table that reacts, strong moments, clear state | Interface reopened. Three new directions |
 | 27 Dec 2026, evening | Card art like real trading cards. None of the six paintings, "Not TCG enough" | New test for every picture. Three new art directions |
 | 27 Dec 2026, evening | A story mode on the island | Island reopened. Story page and three looks, then one land and one chapter |
