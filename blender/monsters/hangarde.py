@@ -154,7 +154,11 @@ for f, (p, y, z) in {8: (-1, 0, .02), 10: (3.5, .10, -.07), 13: (0, .06, .01), 1
     K.setdefault(f, {})['ship'] = dict(rot=(p, 0, 0), loc=(0, y, z))
 m.fly('attack', L, K, jet={8: 1.4, 18: 1.5, 34: 1.2, 60: 1.}, fxk={'hit': {33: 0, 37: 1, 44: 1.15, 52: 0}}, hit=H)
 m.guard(64, extra={'mid': {'ship': dict(rot=(3, -8, -34), loc=(0, .12, 0)), 'mast': (0, 0, 60), 'ta': (0, 0, 34), 'tb': (0, 0, 34)}, 'full': {'ship': dict(rot=(3, -10, -42), loc=(0, .15, 0)), 'mast': (0, 0, 80), 'ta': (0, 0, 42), 'tb': (0, 0, 42)}})
-m.arrive(66)
+# summon: out of the card like out of a dock, bow first, on and on, until the whole long hull hangs over it and slowly comes down level; then one fighter makes a hop over its deck
+AN = 52; UP = lambda t: (.85 - t * np.cos(np.radians(AN)) - m.bones['ship'][0][1], t * np.sin(np.radians(AN)) - m.bones['ship'][0][2], -AN)
+enter(m, 70, {0: UP(-3.6), 5: UP(-2.9), 14: UP(-1.35), 24: UP(.75), 31: UP(2.0), 35: (*UP(2.5)[:2], -AN + 4), 41: (-.28, .52, -24), 47: (-.10, .16, -5), 53: (.0, -.03, 2), 60: (0, 0, 0)},
+      {'fx_fa': {0: (0, 0, 0), 43: (0, 0, 0, 0, 0, 0, 1), 47: (0, -.10, .30, -14, 0, 0, 1.7), 52: (0, -.85, .72, -4, 0, 0, 2.2), 56: (0, -1.0, .80, -10, 0, 0, 2.2), 61: (0, -.25, .55, -10, 0, 0, 1.9), 66: (0, .0, .10, -4, 0, 0, 1.15), 69: (0, 0, 0)}},
+      jet={0: 1.6, 24: 1.8, 34: 1.0, 44: .5, 54: .9})
 
 if __name__ == '__main__':
     m.finish(ao=.5, ao_tint='#0c1226', card=dict(clip='attack', frame=7, yaw=20, pitch=3, zoom=1.14, fov=44, shift=(-.04, 0)))

@@ -12,17 +12,17 @@
   "lore": "It drifts through the server halls at night and sets every clock right as it passes. Nobody has ever heard it, only noticed the quiet.",
   "model": "medusync.glb",
   "art": "medusync_art.png",
-  "tris": 31336,
-  "bones": 76,
+  "tris": 25312,
+  "bones": 44,
   "size": [
-    1.96,
-    2.21,
-    2.4
+    2.01,
+    2.12,
+    2.29
   ],
   "min": [
-    -1.02,
-    -1.28,
-    0.19
+    -1.07,
+    -1.19,
+    0.3
   ],
   "max": [
     0.94,
@@ -40,7 +40,7 @@
       "hit": 1.033
     },
     "defend": {
-      "seconds": 2,
+      "seconds": 2.0,
       "loop": false,
       "guard": [
         0.3,

@@ -124,7 +124,7 @@ knot.sharp = 180
 c_ = kb.copy()
 
 
-def knotp(t):
+def knotp(t, c_=c_):                                                      # c_ is used again further down
     wash(t, t.wz, [(c_[2] - .1, V0), (c_[2] + .1, V1)], V0)
     brocade(t, t.wx, t.wz, .13, 1., V0, .55)
     k = t.soft(.105 - np.hypot(t.wx, t.wz - c_[2])) * (t.n[:, 1] > .3)

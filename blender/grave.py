@@ -140,8 +140,8 @@ class Grave:
         s.add(put(g(a, .10, .0, .02).paint(foot or plate_)), kinds[0])
         v = np.concatenate([np.c_[a[:, 0], np.full(m, -.03), a[:, 1]], np.c_[a[:, 0] * .97, np.full(m, -.065), a[:, 1] * .98], np.c_[b[:, 0] * 1.05, np.full(m, -.065), b[:, 1] * 1.03], np.c_[b[:, 0], np.full(m, -.035), b[:, 1]]])
         s.add(put(Geo(v, [(i * m + j, i * m + (j + 1) % m, (i + 1) * m + (j + 1) % m, (i + 1) * m + j) for i in range(3) for j in range(m)], sharp=50).paint(rim)), kinds[1])
-        c = [(0, .155), (.028, .05), (.095, .025), (.028, 0), (0, -.15), (-.028, 0), (-.095, .025), (-.028, .05)]; me = np.array(c)
-        s.add(put(Geo(np.r_[np.c_[me[:, 0], np.full(8, -.034), me[:, 1]], [[0, -.062, .025]]], [((i + 1) % 8, i, 8) for i in range(8)], sharp=10).paint(star)), kinds[2])
+        c = [(r * math.sin(q * math.pi / 8), .012 + r * math.cos(q * math.pi / 8)) for q in range(16) for r in (.052 if q % 2 else .118,)]; me = np.array(c)  # eight points of one length: from no distance a cross
+        s.add(put(Geo(np.r_[np.c_[me[:, 0], np.full(16, -.034), me[:, 1]], [[0, -.062, .012]]], [((i + 1) % 16, i, 16) for i in range(16)], sharp=10).paint(star)), kinds[2])
 
     # -------------------------------------------------------------- into Blender
     def build(s):

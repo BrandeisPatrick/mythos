@@ -45,7 +45,6 @@ HP = A(0, -2.35, 1.85)
 m.flash('fx_flash', HP, 1.3); m.flash('fx_jab', (.12, -1.72, 1.72), .6)
 m.ring('fx_ward', (0, -.95, 1.35), 1.0, .2, al=.6)
 m.swoosh('fx_arc', 125, .55, cols=('#ffc060', '#ff7a18', '#c83a08'))                                                    # the way of the uppercut, it sits on the glove
-m.tunnel()
 
 # ================================================================ moves. A fist: a = how far it points up (degrees), i = turned inwards
 def fist(q, x, y, z, a=50, i=0., pole=None):
@@ -81,8 +80,15 @@ COVER = lambda low=.36, y=0., side=0, lean=26: m.fig(low, (side * .012, y), 0, l
 L = 66
 m.play('defend', L, {5: box(.18, 0, .02, 14, 0, .03), 11: COVER(), 24: COVER(), 27: COVER(.42, .12, 0, 20), 34: COVER(.50, .02, 9, 30), 41: COVER(.44, 0, -6, 28), 47: COVER(.34), 57: box(.20, 0, 0, 18), L: READY}, S('fx_ward', (9, .2), (15, 1.05), (18, 1.), (46, 1.), (52, .1)), guard=(11, 47))
 m.kneel(hands=None)
-BUMP = lambda d, z=1.50: m.fig(.12, (0, 0), 0, 8, 0, 0, 0, (4, 0, 0), (.30, -.10, 14), (-.30, .10, -18), fist(1, d, -.52, z, 30), fist(-1, d, -.52, z, 30))
-WALK = lambda q, c: dict(hl=fist(1, .29, -.40 - .06 * q, 1.34, 46), hr=fist(-1, .29, -.40 + .06 * q, 1.34, 46))
-m.walk_on(READY, 90, hands=WALK, own={9: BUMP(.40), 14: BUMP(.185), 19: BUMP(.38), 24: BUMP(.185), 32: BUMP(.34, 1.44)})
+# summon: he drops from high above on both feet, takes the whole weight in his knees, looks up and knocks his gloves together twice
+def fall_(u, tuck=.12, lean=10, open_=0.):
+    return m.fig(-.02, (0, 0), u, lean, 0, 0, 0, (10, 0, 0), (.24, -.10, 10, u + tuck, 24), (-.24, .14, -14, u + tuck * 1.3, 34), fist(1, .36 + open_, -.24, 1.58 + u + open_ * .4, 60), fist(-1, .36 + open_, -.20, 1.54 + u + open_ * .4, 60))
+
+
+SQUAT = lambda low, lean, z: m.fig(low, (0, .02), 0, lean, 0, 0, 0, (6, 0, 0), (.36, -.12, 18), (-.36, .14, -20, 0, 6), fist(1, .40, -.46, z, -20, 0, (.9, .3, .3)), fist(-1, .40, -.42, z, -20, 0, (-.9, .3, .3)))
+BUMP = lambda d, z=1.50, low=.12, lean=8: m.fig(low, (0, 0), 0, lean, 0, 0, 0, (2, 0, 0), (.32, -.12, 14), (-.32, .12, -18), fist(1, d, -.54, z, 34), fist(-1, d, -.54, z, 34))
+E, D_ = 66, 18
+m.play('summon', E, {**{f: fall_(3.7 * (1 - (f / D_) ** 2), .06 + .22 * f / D_, 6 + f * .5, .26 * (1 - f / D_)) for f in range(0, D_ - 1, 3)}, D_ - 1: fall_(.10, .0, 14), D_: SQUAT(.20, 16, 1.02), D_ + 3: SQUAT(.62, 38, .52), D_ + 7: SQUAT(.60, 36, .54), D_ + 14: BUMP(.46, 1.36, .24, 16),
+                     37: BUMP(.42, 1.50), 41: BUMP(.185, 1.52), 45: BUMP(.40, 1.52, .08, 4), 49: BUMP(.185, 1.54, .10, 6), 53: BUMP(.27, 1.50), 58: box(.17, .02, 0, 17, 2, .03), E: READY}, step=1)
 if __name__ == '__main__':
     m.finish(card=dict(clip='idle', frame=0, yaw=24, pitch=4, zoom=1.08, shift=(0.006, -0.016)), ao_tint='#4a2030', ao=0 if '--draft' in sys.argv else .5, soft=1)

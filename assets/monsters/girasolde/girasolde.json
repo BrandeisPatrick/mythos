@@ -10,24 +10,24 @@
   "defense": 1700,
   "accent": "#ffb030",
   "range": "ranged",
-  "reach": 6,
+  "reach": 6.0,
   "lore": "It follows the sun all day, and in the evening it gives the light back.",
   "model": "girasolde.glb",
   "art": "girasolde_art.png",
-  "tris": 30212,
-  "bones": 67,
+  "tris": 25988,
+  "bones": 55,
   "size": [
-    2.85,
+    2.83,
     2.91,
     3.75
   ],
   "min": [
-    -1.6,
+    -1.55,
     -1.11,
     -0.01
   ],
   "max": [
-    1.25,
+    1.29,
     1.8,
     3.74
   ],

@@ -149,38 +149,68 @@ for f, a in ((26, 0), (30, 1), (31, 1), (36, 0), (72, 0), (76, 1), (77, 1), (82,
     K.put(f, eye.shut(a))
 IDLE = mo.clip('idle', 96, K, live=idle, loop=True)
 
-# attack: he turns his back on the enemy, the hind legs stretch, the club goes up as high as a house and falls straight down on him. No sweep: that is the stegosaur's
-K, HIT = K0(), 38
-A0, A1, A2 = (0, 0, 0), (-88, -.02, -.28), (-177, 0, -.62)
-for f, (yw, x, y), z, p_ in ((4, (6, 0, .03), -.03, 0), (10, A1, -.05, 0), (17, A2, -.10, -3), (24, (-178, 0, -.60), .06, 13), (28, (-178, 0, -.58), .12, 19), (32, (-178, 0, -.60), .13, 20), (35, (-178, 0, -.80), .02, 6), (HIT, (-178, 0, -1.05), -.10, -9),
-                             (41, (-178, 0, -1.04), -.12, -10), (44, (-178, 0, -1.0), -.10, -5), (48, (-178, 0, -.98), -.11, -3), (54, A2, -.04, 0), (64, A1, -.02, 0), (77, A0, 0, 0)):
-    K.body(f, x, y, z, p_, 0, yw)
-for a, b, l, p, q in ((3, 9, 'FR', A0, A1), (4, 10, 'L', A0, A1), (6, 12, 'FL', A0, A1), (7, 13, 'R', A0, A1), (10, 16, 'FR', A1, A2), (11, 17, 'L', A1, A2), (13, 19, 'FL', A1, A2), (14, 20, 'R', A1, A2),
-                      (51, 58, 'FL', A2, A1), (53, 60, 'R', A2, A1), (56, 63, 'FR', A2, A1), (58, 65, 'L', A2, A1), (64, 71, 'FL', A1, A0), (66, 73, 'R', A1, A0), (69, 76, 'FR', A1, A0), (71, 78, 'L', A1, A0)):
-    K.wheel(a, b, l, p, q, .13)
-FL_ = lambda f, l, z, p=0: K.turned(f, l, *A2, lift=z, pitch=p)                      # as the club comes down the fore legs leave the ground
-for l, d in (('FL', 0), ('FR', 1)):
-    FL_(33, l, 0); FL_(HIT + d, l, .20, 14); FL_(HIT + 3 + d, l, .30, 20); FL_(HIT + 7 + d, l, 0); FL_(49, l, 0)
-up = lambda q: tuple(q * x for x in (30, 32, 27, 13, 3, 0)); level = tuple(-z for z in (4, 8, 9, 6, 2, 0))
-for f, xs in ((7, (-3, -2, 0, 0, 0, 0)), (15, (-4, -3, 0, 2, 0, 0)), (20, up(.35)), (25, up(.92)), (28, up(1.05)), (31, up(1.10)), (33, up(1.0)), (35, up(.62)), (36, up(.40)), (37, up(.17)), (HIT, (-3, -4, -3, 0, 0, 0)), (HIT + 1, (-3, -4, -2, 0, 0, 0)), (HIT + 2, (0, 0, 1, 1, 0, 0)), (HIT + 5, (9, 12, 9, 4, 0, 0)), (HIT + 8, (-1, -1, 0, 0, 0, 0)), (HIT + 11, (2, 2, 1, 0, 0, 0)), (54, (0, 0, 0, 0, 0, 0))):
-    K.chain(f, tail, xs, level if 12 < f < 54 else 0)
-K.at(6, neck=(0, 0, -16), head=(2, 0, -16)); K.at(17, neck=(2, 0, -14), head=(4, 0, -18)); K.at(29, neck=(-10, 0, -10), head=(-8, 0, -16), jaw=(4, 0, 0)); K.at(HIT, neck=(4, 0, -4), head=(8, 0, -6), jaw=(14, 0, 0)); K.at(HIT + 3, neck=(16, 0, -4), head=(16, 0, -8), jaw=(6, 0, 0)); K.at(HIT + 8, neck=(-4, 0, -10), head=(-2, 0, -14), jaw=(0, 0, 0)); K.at(74, neck=(0, 0, 0), head=(0, 0, 0))
-for f, a in ((24, 0), (34, .5), (HIT, 1), (HIT + 3, .8), (52, 0)):
+# the ball: chin on the belly, the legs drawn in, the tail wound under him until the club closes the ring
+LIMBS = {n + s: r for s in ('.L', '.R') for n, r in (('leg1', (-62, 0, 0)), ('leg2', (118, 0, 0)), ('foot', (-60, 0, 0)), ('toe', (10, 0, 0)), ('arm1', (52, 0, 0)), ('arm2', (-112, 0, 0)), ('hand', (60, 0, 0)), ('fing', (0, 0, 0)))}
+CURL = {'chest': (54, 0, 0), 'neck': (58, 0, 0), 'head': (46, 0, 0), 'jaw': (2, 0, 0), **{b: (-a, 0, -z) for b, a, z in zip(tail, (26, 34, 35, 34, 34, 36), (4, 8, 9, 6, 2, 0))}}
+
+
+def ball(K, f, q=1., legs=None):
+    """How far he is rolled up; legs: how far the legs have left the ground."""
+    l = q if legs is None else legs
+    K.put(f, {b: tuple(q * x for x in r) for b, r in CURL.items()})
+    K.put(f, {b: tuple(l * x for x in r) for b, r in LIMBS.items()})
+    return K.put(f, {'foot' + n + '.free': dict(loc=(l, 0, 0)) for n in ('L', 'R', 'FL', 'FR')})
+
+
+CORE = V(0, .22, .62)                                                       # the middle of the ball, in the place of the standing body
+
+
+def roll(K, f, y, z, angle):
+    """The ball with its middle at y, z, turned forwards."""
+    h = m.bones['hips'][0]
+    return K.at(f, hips=dict(loc=tuple(rotm(angle, 0, 0) @ (h - CORE) + V(0, y, z) - h), rot=(angle, 0, 0)))
+
+
+def afloat(K, name, length, frames, hop=lambda f: 0, **k):
+    """The ball lies on the ground wherever it has turned to: its height comes from its own shell. hop: how far above it."""
+    for _ in range(2):
+        W = mo.clip(name, length, K, **k)
+        for f in frames:
+            low = min(g.v[:, 2].min() for g in mo.bake(W[f])); x = K[f]['hips']; K[f]['hips'] = dict(loc=(x['loc'][0], x['loc'][1], x['loc'][2] - low + hop(f)), rot=x['rot'])
+    return mo.clip(name, length, K, **k)
+
+
+# attack: he tips forward over his own nose, bowls into the enemy as a ball of armour, bounces off and falls open on his feet
+K, HIT, G0 = K0(), 38, 13
+K.body(4, 0, .10, .04, -6); K.at(4, neck=(-8, 0, 0), head=(-8, 0, 0), jaw=(6, 0, 0)); K.chain(4, tail, (5, 5, 3, 0, 0, 0), 0); ball(K, 6, 0); K.body(6, 0, .10, .02, -2)
+share, X = [dino.seen(i / 400, HIT, .88) for i in range(401)], np.linspace(0, 1, 401)                         # he turns as fast as the game carries him over the table
+u0 = np.interp(G0, share, X)
+for f in range(7, G0):                                                        # over the nose
+    q = (f - 6) / (G0 - 6)
+    ball(K, f, .62 * q ** 1.2, .5 * smoothstep(q, .45, 1)); roll(K, f, .32 - .02 * q, .7, 40 * q ** 1.5)
+for f in range(G0, HIT + 1):
+    u = (np.interp(f, share, X) - u0) / (1 - u0)
+    ball(K, f, min(1, .62 + (f - G0) * .1), min(1, .5 + (f - G0) * .2)); roll(K, f, .30 - 1.30 * u ** 1.7, .8, 40 + 680 * u ** 1.5 if f < HIT else 0)
+OPEN = HIT + 15
+for f in range(HIT + 1, OPEN):                                                # thrown back he opens in the air
+    q = (f - HIT) / (OPEN - HIT)
+    a = 1 - smoothstep(q, .35, 1); ball(K, f, a, 1 - smoothstep(q, .3, .8)); roll(K, f, -1.0 + .52 * q ** .7, .7, -22 * math.sin(math.pi * q))
+Y = -.70                                                                       # there he stands
+for l in ('FL', 'FR', 'L', 'R'):
+    K.plant(6, l); K.plant(7, l, Y); K.plant(50, l, Y)
+ball(K, OPEN, 0); K.body(OPEN, 0, Y, .0, 0); K.body(OPEN + 3, 0, Y, -.24, 2); K.body(OPEN + 8, 0, Y, .02, -2); K.body(OPEN + 12, 0, Y, -.02, 0); K.body(73, 0, -.35, -.02, 0); K.body(80, 0, 0, 0, 0)
+K.chain(OPEN - 2, tail, (6, 14, 14, 8, 2, 0), 0); K.chain(OPEN + 1, tail, (4, 6, 6, 2, 0, 0), 0); K.chain(OPEN + 4, tail, (-5, -8, -8, -2, 0, 0), 0); K.chain(OPEN + 7, tail, (6, 8, 4, 0, 0, 0), 0); K.chain(OPEN + 11, tail, (-1, -1, 0, 0, 0, 0), 0); K.chain(OPEN + 15, tail, 0, 0)
+K.at(OPEN + 3, neck=(10, 0, 0), head=(12, 0, 0), jaw=(8, 0, 0)); K.at(OPEN + 7, neck=(-8, 6, 8), head=(-8, 12, 10), jaw=(6, 0, 0)); K.at(OPEN + 11, neck=(-4, -6, -8), head=(-4, -12, -10)); K.at(OPEN + 15, neck=(0, 2, 2), head=(0, 4, 3), jaw=(0, 0, 0)); K.at(OPEN + 19, neck=(0, 0, 0), head=(0, 0, 0))
+for k, (l, y) in enumerate((('FL', Y), ('R', Y), ('FR', Y), ('L', Y))):
+    K.step(OPEN + 11 + 3 * k, OPEN + 18 + 3 * k, l, y, 0, .13, 10)
+for f, a in ((5, 0), (9, 1), (OPEN - 1, 1), (OPEN + 2, .6), (OPEN + 8, 0)):
     K.put(f, eye.shut(a))
-W = mo.clip('attack', 82, K, hit=HIT)
+W = afloat(K, 'attack', 82, range(7, OPEN), lambda f: .42 * math.sin(math.pi * np.clip((f - HIT) / (OPEN - HIT), 0, 1)), hit=HIT, loose=lambda f: 0 if 6 < f < OPEN + 14 else 1)
 at_ = lambda f: W[f]['tail5'][0] @ (V(0, 3.0, .70) - m.bones['tail5'][0]) + W[f]['tail5'][1]
-print('club at the blow', np.round(at_(HIT), 2), 'highest', np.round(max(at_(f)[2] for f in range(20, 36)), 2), 'lowest', np.round(min(at_(f)[2] for f in range(HIT, 50)), 2), 'bounces', np.round(at_(HIT + 5)[2], 2))
-P = np.array([at_(f) for f in range(33, HIT + 1)])
-m.bone('fx_hit', tuple(P.mean(0)), tuple(P.mean(0) + V(0, 0, .3)), 'root')
-m.add(ribbon(P, .30, (1, 0, 0), SAND, CREAM, .55, (.05, 1), 4), 'fx_hit')
-G = V(at_(HIT + 1)[0], at_(HIT + 1)[1], .035); m.bone('fx_crack', tuple(G), tuple(G + V(0, 0, .3)), 'root')
-for i in range(7):                                                                   # the floor cracks under it
-    a = 2 * math.pi * (i + .3 * (i % 2)) / 7; L = 1.05 if i % 2 else .72; d = V(math.cos(a), math.sin(a), 0); s = V(-d[1], d[0], 0); u = np.linspace(0, 1, 6)
-    Q = [G + d * L * q + s * .10 * (-1) ** k * (0 < k < 5) for k, q in enumerate(u)]; w = .060 * (1 - u) + .006
-    m.add(fxgeo(np.array([q + s * x * v for q, v in zip(Q, w) for x in (-1, 1)]), grid(np.array([q + s * x * v for q, v in zip(Q, w) for x in (-1, 1)]).reshape(6, 2, 3)), '#2a1a10', .85), 'fx_crack')
-torn(m, 'fx_torn', .95, 7, at=(0, 0, 0))
-mo.fxb += ['fx_hit', 'fx_crack', 'fx_torn']
-mo.clip('attack', 82, K, hit=HIT, fx=[dict(bone='fx_hit', start=HIT - 3, peak=HIT, hold=HIT + 1, end=HIT + 6), dict(bone='fx_crack', start=HIT, peak=HIT + 3, hold=62, end=74), dict(bone='fx_torn', start=HIT, peak=HIT + 5, hold=HIT + 6, end=HIT + 16, loc=(G[0], G[1], 0))])
+torn(m, 'fx_torn', .95, 7, at=(0, 0, 0)); torn(m, 'fx_trail', .7, 6, at=(0, 0, 0), ahead=-.9, seed=2)
+mo.fxb += ['fx_torn', 'fx_trail']
+mo.clip('attack', 82, K, hit=HIT, loose=lambda f: 0 if 6 < f < OPEN + 14 else 1, fx=[dict(bone='fx_dust0', start=11, peak=15, hold=16, end=23, loc=(0, -.4, 0)), dict(bone='fx_trail', start=20, peak=25, hold=30, end=37, loc=lambda f: (0, W[f]['hips'][1][1] + .3, 0)),
+        dict(bone='fx_torn', start=HIT, peak=HIT + 5, hold=HIT + 6, end=HIT + 15, loc=(0, -1.6, 0)), dict(bone='fx_dust1', start=OPEN + 1, peak=OPEN + 6, hold=OPEN + 7, end=OPEN + 17, loc=(0, Y, 0), scale=1.3), dict(bone='fx_dust2', start=OPEN + 3, peak=OPEN + 7, hold=OPEN + 8, end=OPEN + 16, loc=(at_(OPEN + 4)[0], at_(OPEN + 4)[1], 0))])
 
 # defend: he lies down like a stone, and nothing soft is left to hit
 K = K0()
@@ -196,22 +226,23 @@ for f, a in ((9, 0), (15, .5), (29, .5), (31, 1), (38, .5), (52, .4), (62, 0)):
 W = mo.clip('defend', 74, K, guard=(15, 51))
 mo.clip('defend', 74, K, guard=(15, 51), fx=[dict(bone='fx_dust0', start=12, peak=18, hold=19, end=29, loc=(.6, 0, 0)), dict(bone='fx_dust1', start=12, peak=18, hold=19, end=29, loc=(-.6, 0, 0)), dict(bone='fx_dust2', start=30, peak=36, hold=37, end=46, loc=(.6, .3, 0)), dict(bone='fx_dust3', start=30, peak=36, hold=37, end=46, loc=(-.6, .3, 0))])
 
-# summon: the hill opens its eyes, stands up, and lets the club fall once
-K, SL, DOWN = K0(), 66, 46
-K.body(0, 0, 0, -.42, 0); K.body(12, 0, 0, -.42, 0); K.body(26, 0, 0, .05, -2); K.body(34, 0, 0, -.02, 1); K.body(DOWN, 0, 0, -.03, 1); K.body(58)
+# summon: a boulder comes rolling, rocks once on its back, falls open, and the club lands last
+K, SL, STOP, OPEN = K0(), 66, 24, 41
+way = lambda f: 3.3 * (1 - f / STOP) ** 1.5 if f < STOP else -.42 * math.sin(math.pi * (f - STOP) / 12) * math.exp(-(f - STOP) / 14)
+for f in range(OPEN):
+    q = float(np.clip((f - STOP - 5) / (OPEN - STOP - 5), 0, 1)); y = way(f)
+    ball(K, f, 1 - smoothstep(q, .1, 1), 1 - smoothstep(q, 0, .75)); roll(K, f, y + .22, .8, -math.degrees(y / .86))
 for l in ('FL', 'FR', 'L', 'R'):
-    K.plant(0, l, 0, 0, .12); K.plant(24, l, 0, 0, .12)
-for l, d in (('FL', 0), ('R', 2), ('FR', 4), ('L', 6)):
-    K.plant(26 + d, l, 0, 0, .12); K.step(27 + d, 34 + d, l, 0, 0, .10, 8, .12)
-K.at(0, neck=(10, 0, 0), head=(14, 0, 0)); K.at(12, neck=(10, 0, 0), head=(14, 0, 0)); K.at(27, neck=(-8, 0, 0), head=(-4, 0, 0), jaw=(4, 0, 0)); K.at(38, neck=(-6, 0, 10), head=(-4, 0, 14), jaw=(10, 0, 0)); K.at(DOWN + 2, neck=(-2, 0, 8), head=(0, 0, 10), jaw=(2, 0, 0)); K.at(60, neck=(0, 0, 0), head=(0, 0, 0), jaw=(0, 0, 0))
-K.chain(0, tail, (-6, -4, 7, 6, 2, 0), (6, 10, 12, 8, 2, 0)); K.chain(14, tail, (-6, -4, 7, 6, 2, 0), (6, 10, 12, 8, 2, 0)); K.chain(38, tail, (12, 14, 12, 6, 0, 0), 0); K.chain(DOWN, tail, (-9, -9, -6, -1, 0, 0), 0); K.chain(DOWN + 5, tail, (-8, -8, -5, -1, 0, 0), 0); K.chain(60, tail, 0, 0)
-for f, a in ((0, 1), (8, 1), (13, 0), (DOWN - 1, 0), (DOWN + 1, .8), (54, 0)):
+    K.plant(0, l); K.plant(OPEN, l)
+ball(K, OPEN, 0); K.body(OPEN, 0, 0, .0, 0); K.body(OPEN + 3, 0, 0, -.22, 2); K.body(OPEN + 9, 0, 0, .02, -2); K.body(OPEN + 14, 0, 0, 0, 0)
+K.chain(OPEN - 2, tail, (6, 16, 16, 9, 2, 0), 0); K.chain(OPEN + 1, tail, (6, 10, 10, 4, 0, 0), 0); K.chain(OPEN + 4, tail, (-1, -2, -2, 0, 0, 0), 0); K.chain(OPEN + 8, tail, (4, 6, 3, 0, 0, 0), 0); K.chain(OPEN + 14, tail, 0, 0)
+K.at(OPEN + 3, neck=(10, 0, 0), head=(12, 0, 0), jaw=(2, 0, 0)); K.at(OPEN + 9, neck=(-8, 0, 0), head=(-8, 0, 0), jaw=(12, 0, 0)); K.at(OPEN + 14, neck=(-4, 0, 4), head=(-4, 0, 6), jaw=(6, 0, 0)); K.at(OPEN + 21, neck=(0, 0, 0), head=(0, 0, 0), jaw=(0, 0, 0))
+for f, a in ((0, 1), (OPEN - 6, 1), (OPEN - 1, 0), (OPEN + 3, .8), (OPEN + 7, 0)):
     K.put(f, eye.shut(a))
-W = mo.clip('summon', SL, K)
-c = min(((at_(f)[2], f) for f in range(40, 56)))
-print('summon: the club falls to', round(float(c[0]), 2), 'at frame', c[1])
-p = at_(DOWN)
-mo.clip('summon', SL, K, after=settle(m, tail, IDLE[0], SL, 12), fx=[dict(bone='fx_dust0', start=DOWN - 1, peak=DOWN + 5, hold=DOWN + 6, end=DOWN + 16, loc=(p[0], p[1], 0), scale=1.2)])
+go = dict(loose=lambda f: smoothstep(f, OPEN + 4, OPEN + 10), after=settle(m, tail, IDLE[0], SL, 12))
+W = afloat(K, 'summon', SL, range(OPEN), lambda f: .16 * math.sin(math.pi * np.clip((f - OPEN + 7) / 7, 0, 1)), **go)
+p = at_(OPEN + 4)
+mo.clip('summon', SL, K, **go, fx=[dict(bone='fx_trail', start=2, peak=7, hold=16, end=25, loc=lambda f: (0, way(f) + .5, 0)), dict(bone='fx_dust1', start=OPEN + 1, peak=OPEN + 6, hold=OPEN + 7, end=OPEN + 16, scale=1.2), dict(bone='fx_dust0', start=OPEN + 3, peak=OPEN + 8, hold=OPEN + 9, end=OPEN + 18, loc=(p[0], p[1], 0))])
 
 if __name__ == '__main__':
     dino.finish(m, clip='summon', frame=39, yaw=52, pitch=10, zoom=1.2)

@@ -212,9 +212,8 @@ def emblem(form, x, y):
         return np.maximum(_poly(ax, y, [(0, .98), (.20, .30), (.10, -.95), (0, -.95), (-.1, -.95), (-.1, .98)]), _poly(ax, y, [(.24, -.02), (.66, -.34), (.56, .22), (.24, .46)]))
     if form == 'wing':
         return np.maximum(_poly(ax, y, [(0, -.62), (.40, -.02), (.92, .66), (.86, .10), (.44, -.52), (.0, -.95), (-.1, -.95), (-.1, -.62)]), _poly(ax, y, [(0, .02), (.30, .36), (.52, .84), (.52, .34), (.30, -.04), (0, -.36), (-.1, -.36), (-.1, .02)]))
-    if form == 'ember':                                              # a flame that leans, with a drop cut out
-        f = _poly(x, y, _curve_([(0, -.86), (.58, -.48), (.56, .10), (.24, .42), (.20, .98), (-.30, .56), (-.34, .22), (-.50, .30), (-.62, -.30)]))
-        return np.minimum(f, -_poly(x, y, _curve_([(.02, -.62), (.26, -.34), (.10, .12), (-.20, -.26)])) - .02)
+    if form == 'ember':                                              # a fire of three tongues, whole, the middle one highest
+        return _poly(x, y, _curve_([(0, -.86), (.50, -.66), (.74, -.16), (.66, .44), (.40, .02), (.24, .28), (.08, .98), (-.20, .34), (-.38, -.02), (-.60, .30), (-.72, -.20), (-.50, -.66)]))
     a = np.arctan2(x, y); k = 2 * pi / 7                             # final: seven rays, one for each armour
     b = (a + k / 2) % k - k / 2; r = np.hypot(x, y)
     return np.maximum(np.maximum(.30 - r, 0) * 1. - (r > .30) * (r - .30), _poly(np.abs(r * np.sin(b)), r * np.cos(b), [(0, .96), (.15, .46), (.10, .40), (-.1, .40), (-.1, .96)]))
@@ -559,14 +558,15 @@ class Hero(Human):
     def clasp_disc(s, p, n, R, form, bone, up=UP, glow=None):
         """The lit glass of a clasp with an emblem."""
         g = lathe([(1.0 * R, .035 * s.U), (.80 * R, .075 * s.U), (.45 * R, .10 * s.U), (0, .11 * s.U)], 32, 2, 180)
-        c = (MAG_D, MAG, LIT) if glow is None else glow
+        fire = form == 'ember'                                       # his glass is the fire itself: orange and gold, not magenta
+        c = (('#8a240a', '#d9500f', '#f98a24') if fire else (MAG_D, MAG, LIT)) if glow is None else glow
 
         def art(t):
             x, y = t.x / R, -t.y / R
             r = np.hypot(x, y)
             t.paint(t.ramp(r, [(0, c[2]), (.6, c[1]), (1, c[0])]))
-            t.paint('#fff2f8', t.soft(emblem(form, -x / .80, y / .80) * .80 * R))
-        return s.add(g.aim(p, n, up).use('glow:' + LIT).brush(art), bone)
+            t.paint('#ffe08a' if fire else '#fff2f8', t.soft(emblem(form, -x / .80, y / .80) * .80 * R))
+        return s.add(g.aim(p, n, up).use('glow:' + ('#ffb04a' if fire else LIT)).brush(art), bone)
 
     def yoke_(s):
         """A small white breast shell under the clasp: a shallow V over both collar bones."""

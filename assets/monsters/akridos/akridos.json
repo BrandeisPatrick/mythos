@@ -14,22 +14,22 @@
   "lore": "It has weighed kings, thieves and one very surprised cat. Only the cat asked to see the feather.",
   "model": "akridos.glb",
   "art": "akridos_art.png",
-  "tris": 12012,
-  "bones": 10,
+  "tris": 15524,
+  "bones": 12,
   "size": [
-    3.7,
-    1.85,
-    3.17
+    4.01,
+    2.15,
+    3.2
   ],
   "min": [
-    -2.0,
-    -0.88,
+    -2.13,
+    -1.07,
     0.18
   ],
   "max": [
-    1.7,
-    0.98,
-    3.35
+    1.88,
+    1.09,
+    3.38
   ],
   "clips": {
     "idle": {

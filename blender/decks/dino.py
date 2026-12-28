@@ -458,9 +458,10 @@ class Motion:
             W = s.fk(L)
         return L, W
 
-    def clip(s, name, length, keys, live=None, fx=(), loop=False, after=None, settle=10, **ev):
+    def clip(s, name, length, keys, live=None, fx=(), loop=False, after=None, settle=10, loose=None, **ev):
         """keys: {frame: {bone or control: rot or dict(rot, loc, scale)}}. live(f) -> extra offsets for that frame.
-        fx: list of dicts, see fxkeys. after(f, W) may return more bone poses once the body is solved."""
+        fx: list of dicts, see fxkeys. after(f, W) may return more bone poses once the body is solved.
+        loose(f): how much the springs of the chains count on that frame, 1 to 0 (0: the tail does exactly what the keys say, for a tail that strikes or is tucked in)."""
         tr = {}
         for f, pose in keys.items():
             for n, k in pose.items():
@@ -488,7 +489,7 @@ class Motion:
             ctl.append(c)
         poses = [s.solve(c)[0] for c in ctl]
         for bones, k0, k1, drag in s.chains:
-            s.trail(poses, bones, k0, k1, drag, loop, settle)
+            s.trail(poses, bones, k0, k1, drag, loop, settle, loose)
         W = [s.fk(L) for L in poses]
         if after:
             for f in range(length + 1):
@@ -539,7 +540,7 @@ class Motion:
                 out[f][n] = dict(loc=tuple(float(x) for x in loc), rot=tuple(float(x) for x in rot),
                                  scale=float(k) if np.ndim(k) == 0 else tuple(float(x) for x in k))
 
-    def trail(s, poses, bones, k0, k1, drag, loop, settle):
+    def trail(s, poses, bones, k0, k1, drag, loop, settle, loose=None):
         """Loose ends: each bone of the chain follows where the pose wants it on a spring, softer towards the tip."""
         n, B = len(poses), s.m.bones
         base = [s.fk(L) for L in poses]
@@ -560,7 +561,11 @@ class Motion:
                         v += (goal - x) * w * w - v * 2 * .55 * w
                         x = x + v
                     e = 1 if loop else 1 - smoothstep(f, n - 1 - settle, n - 1)
+                    if loose:
+                        e *= loose(f)
                     got[f, i] = unit(unit(x) * e + want[f, i] * (1 - e))
+                    if loose and loose(f) <= 0:
+                        x, v = want[f, i].copy(), np.zeros(3)
         for f, L in enumerate(poses):
             p = B[bones[0]][2]
             up = base[f][p][0]
@@ -583,6 +588,13 @@ class Motion:
 
 
 # ================================================================ kit 4: shapes
+def seen(x, H, beat, P=None):
+    """The frame of an attack that the game shows at the share x (0 to 1) of the time before the blow; the same sum as shown() in game/motion.js. H: frame of the blow, beat: seconds from the tap to the blow."""
+    h, p = H / 30, (H - 13) / 30 if P is None else P / 30
+    d = min(h - p, max(.12 * h / beat, (h - p) * .55)); s, t = h - d, x * h
+    return 30 * (p * (1 - (1 - t / s) ** 1.35) if t < s else p + (h - p) * ((t - s) / d) ** 1.45)
+
+
 def fxgeo(v, f, col, al, mat='fx'):
     c = np.ones((len(v), 4))
     c[:, :3] = rgb(col) if isinstance(col, str) else np.array([rgb(q) for q in col]) if isinstance(col[0], str) else col

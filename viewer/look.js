@@ -39,7 +39,7 @@ const picture = (src, cls = '') => { const im = new Image(); im.alt = ''; im.cla
 
 // The painting of a monster (blender/paint.py). Until it has one its figure stands before the place its deck comes from.
 export const paintingOf = (c) => c.pic && `${BASE}${c.slug}/${c.pic}`;
-const HIGH = { torulon: 0, catenyx: 0, trefyrn: 0, kohakura: 45, umbrisse: 60, amanitor: 40, clepsamir: 0, cuculore: 0, campanorex: 0, quartowl: 0, markadder: 0, snaptome: 0, solenake: 0, heliantheon: 0, papyrath: 30, bun: 15, cheddar: 15, patty: 15, burger: 15, cheeseburger: 25 }; // whose head is not in the upper part of the painting: how far down to look, in %
+const HIGH = { torulon: 0, catenyx: 0, trefyrn: 0, kohakura: 45, umbrisse: 60, amanitor: 40, clepsamir: 0, cuculore: 0, campanorex: 0, quartowl: 0, markadder: 0, snaptome: 0, solenake: 0, heliantheon: 0, papyrath: 30, bun: 15, cheddar: 15, patty: 15, burger: 15, cheeseburger: 25, ankylord: 70, springald: 0, tickit: 40 }; // whose head is not in the upper part of the painting: how far down to look, in %
 // Whoever it is, small and round or square: the upper part of the painting; without one the head of the cut-out figure (big: how many times as wide as the frame). Food is known by its whole shape.
 export function portrait(c, big = 1.7) {
   const i = new Image(), own = paintingOf(c), [x, y, k] = HEAD[c.slug] ?? [50, big > 2 ? 22 : 24, big]; i.alt = ''; i.src = own ?? `${BASE}${c.slug}/${c.card}`;

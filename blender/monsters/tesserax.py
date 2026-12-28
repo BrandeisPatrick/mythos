@@ -29,9 +29,8 @@ for z in range(0, 12):
         for y in range(-d, d + 1):
             if (abs(x) / (w + .6)) ** 3.2 + (abs(y) / (d + .6)) ** 3.2 <= 1:
                 front = y < 0 and abs(x) <= 1 + (z < 8) + (z < 3)
-                rb.c[x, y, z] = 'w' if front else 'k' if z == 0 else ('a' if (x + y) % 2 else 'w') if z == 1 else 'k' if z == 2 else 'c'
-rb.box((-4, 4), -4, 9, 'k').box((-4, 4), 4, 9, 'k').cut(lambda x, y, z: False)
-rb.box(4 + 1, (-2, 2), 9, 'k').box(-5, (-2, 2), 9, 'k').box((-1, 1), -5, (8, 10), 'a')
+                rb.c[x, y, z] = 'a' if z <= 1 else 'd' if front else 'c'          # two colours only: a blue robe, one violet hem
+rb.box((-4, 4), -4, 9, 'a').box((-4, 4), 4, 9, 'a').box(4 + 1, (-2, 2), 9, 'a').box(-5, (-2, 2), 9, 'a')
 left = {q: l for q, l in rb.c.items() if q[0] >= 4 and q[2] <= 6}
 right = {q: l for q, l in rb.c.items() if q[0] <= -4 and q[2] <= 6}
 back = {q: l for q, l in rb.c.items() if q[1] >= 3 and abs(q[0]) < 4 and q[2] <= 8}
@@ -41,9 +40,9 @@ m.part('hemL', Vox(left), 'hem.L', chunks=2)
 m.part('hemR', Vox(right), 'hem.R', chunks=2)
 m.part('train', Vox(back), 'train', chunks=2)
 
-ch = Vox().ball((0, 0, 13.4), (4.6, 3.6, 3), 'c', 3, lambda x, y, z: z >= 12).box((-1, 1), -4, (12, 14), 'w').box((-3, 3), (-3, 3), 16, 'a').box((-4, 4), (-4, 4), 15, 'a')
+ch = Vox().ball((0, 0, 13.4), (4.6, 3.6, 3), 'c', 3, lambda x, y, z: z >= 12).box((-3, 3), (-3, 3), 16, 'a').box((-4, 4), (-4, 4), 15, 'a')
 ch.cut(lambda x, y, z: z == 15 and abs(x) == 4 and abs(y) == 4)
-cp = Vox().box((-4, 4), 4, (10, 14), 'd').box((-4, 4), 5, (3, 9), 'd').box((-5, 5), 6, (1, 2), 'd').box((-5, 5), 6, 1, 'a')
+cp = Vox().box((-4, 4), 4, (10, 14), 'd').box((-4, 4), 5, (3, 9), 'd').box((-5, 5), 6, (0, 2), 'd').box((-5, 5), 6, (0, 1), 'a')
 m.part('chest', ch, 'chest', chunks=3)
 m.part('cape', cp.cut(lambda x, y, z: (x, y, z) in ch.c or (x, y, z) in rb.c), 'chest', chunks=3)
 m.ink('cape', 'back', [''.join(l * 2 for l in r).replace('a', 'w') for r in SIGN for _ in (0, 1)], at=(1.5, 9.5), lift=.006)
@@ -56,18 +55,17 @@ m.part('head', hd, 'head', chunks=3)
 m.ink('head', 'front', ['xx..', 'xx..'], at=(-2, 18), x='#f6ecff')
 m.ink('head', 'front', ['xx..', 'xx..'], at=(1, 18), x='#f6ecff')
 br = Vox().ball((0, 0, 21), (7.4, 6.6, .4), 'c', 2.6, lambda x, y, z: z == 21).swap('a', lambda x, y, z: (abs(x) / 6.6) ** 2.6 + (abs(y) / 5.8) ** 2.6 > 1)
-br.box((-4, 4), (-4, 4), (22, 23), 'c').cut(lambda x, y, z: z > 21 and abs(x) == 4 and abs(y) == 4).swap('w', lambda x, y, z: z == 22).box((-1, 1), -5, (22, 23), 'a')
-br.c[0, -5, 22] = 'o'
+br.box((-4, 4), (-4, 4), (22, 23), 'c').cut(lambda x, y, z: z > 21 and abs(x) == 4 and abs(y) == 4).swap('a', lambda x, y, z: z == 22)
 m.part('brim', br, hat[0], chunks=4)
 m.part('cone', Vox().box((-3, 3), (-2, 4), (24, 25), 'c').box((-2, 2), (-1, 4), (26, 27), 'c'), hat[1], 2)
-m.part('tip', Vox().box((-2, 2), (1, 5), (28, 29), 'c').box((-1, 1), (3, 7), (29, 30), 'c').box((-1, 1), (7, 9), (28, 30), 'd').box(0, (9, 10), 28, 'a'), hat[2], 2)
+m.part('tip', Vox().box((-2, 2), (1, 5), (28, 29), 'c').box((-1, 1), (3, 7), (29, 30), 'c').box((-1, 1), (7, 9), (28, 30), 'a'), hat[2], 2)
 
 # ---- wide sleeves, white hands, the staff with a lamp of cubes
 for q, a in ((1, 'L'), (-1, 'R')):
     sl = Vox().bar([(5.5, -1, 13), (7, -5, 12)], [(3, 3, 3), (5, 2, 5)], 'c').box((5, 9), -6, (9, 14), 'a').cut(lambda x, y, z: x in (5, 9) and z in (9, 14))
     m.part('sleeve' + a, sl if q > 0 else sl.mirror(), 'arm.' + a, 1)
-m.part('handL', Vox().box((6, 8), (-9, -7), 12, 'w').box((6, 8), (-10, -9), 13, 'w').box(6, -8, 13, 'w'), 'hand.L', 1)
-st = Vox().box((-8, -6), (-8, -7), (10, 12), 'w').box(-7, -7, (0, 9), 'k').box(-7, -7, (13, 22), 'k').box(-7, -7, (12, 13), 'k')
+m.part('handL', Vox().box((6, 8), (-9, -7), 12, 'c').box((6, 8), (-10, -9), 13, 'c').box(6, -8, 13, 'c'), 'hand.L', 1)
+st = Vox().box((-8, -6), (-8, -7), (10, 12), 'c').box(-7, -7, (0, 9), 'k').box(-7, -7, (13, 22), 'k').box(-7, -7, (12, 13), 'k')
 st.box((-9, -5), -7, 23, 'a').box((-9, -5), -7, 28, 'a').box(-9, -7, (23, 28), 'a').box(-5, -7, (23, 28), 'a').cut(lambda x, y, z: (x, z) == (-5, 28)).box((-8, -6), (-8, -6), (25, 26), 'o')
 m.part('staff', st, 'staff', chunks=3)
 
@@ -117,16 +115,12 @@ m.fx_crumbs('fx_hit', (0, -6.3, 1.1), 1.0, 30, (.07, .17), colours=COL)
 m.bone('fx_guard', (0, 0, .06), (0, 0, .4), 'root')
 m.fx_ring('fx_guard', (0, 0, .08), 1.6, 34, .13, colours=COL)
 
-m.stance(m.hovering())
+SMALL = .004                                                                    # the nine tiles are away at rest; they come out for the blow and go again
+m.stance({b: {**q, 'scale': SMALL} for b, q in m.hovering().items()})
 sway = lambda a, n=1: [dict(bones=hat[1:], axis='x', amp=a, cycles=n, lag=.14), dict(bones=['train'], axis='x', amp=a * .6, cycles=n)]
-drift = {}
-for i in range(9):
-    if i != 4:
-        drift.setdefault(20 + 5 * (i % 4), {})[f'tile{i}'] = dict(loc=(0, 0, .07 if i % 2 else -.07))
-        drift.setdefault(60 + 5 * (i % 4), {})[f'tile{i}'] = dict(loc=(0, 0, -.05 if i % 2 else .05))
 A = lambda y=0, z=0, rx=0, chest=(0, 0, 0), head=(0, 0, 0), l=(0, 0, 0), hl=(0, 0, 0), r=(0, 0, 0), st=(0, 0, 0): {
     'hips': dict(loc=(0, y, z), rot=(rx, 0, 0)), 'chest': chest, 'head': head, 'arm.L': l, 'hand.L': hl, 'arm.R': r, 'staff': st}
-m.clip('idle', 90, keys({45: A(0, .05, 0, (1, 0, 0), (-1, 0, 0), (-3, 0, 0), (0, 0, 0), (0, 0, 0))}, drift), wave=sway(3), loop=True)
+m.clip('idle', 90, keys({45: A(0, .05, 0, (1, 0, 0), (-1, 0, 0), (-3, 0, 0), (0, 0, 0), (0, 0, 0))}), wave=sway(3), loop=True)
 
 RIM = [0, 1, 2, 5, 8, 7, 6, 3]                                                   # the eight places round the middle, clockwise
 BIG, STEP, WALL = 1.5, -.5, np.array((0, -6.1, 1.35))
@@ -146,7 +140,7 @@ def tiles():
                     n = 2 - sm(f, 16, 18) - sm(f, 20, 22); q = RIM.index(i) + n; a, b = HOME[RIM[int(math.floor(q)) % 8]], HOME[RIM[int(math.ceil(q)) % 8]]; at = a + (b - a) * (q - math.floor(q))
                 g = 1 + (BIG - 1) * sm(f, 20, 25) if f < go else 1.
                 at = MID + (at - MID) * g + (0, STEP * .0, 0); d = (at - HOME[i]) * k - o * k
-                out[f][f'tile{i}'] = dict(loc=tuple(d), scale=1 + (g - 1) * k)
+                out[f][f'tile{i}'] = dict(loc=tuple(d), scale=max(SMALL, (1 + (g - 1) * k) * min(1, 1.6 * k)))
             else:
                 out[f][f'tile{i}'] = dict(loc=tuple(-o), scale=.004)
             w0 = MID + (HOME[i] - MID) * BIG + (0, STEP * .8, 0); shut = WALL + (HOME[i] - MID) * BIG; open_ = shut + (side * .85, (.35 if row == 1 else -.15), (1 - row) * .25)

@@ -64,7 +64,7 @@ def jaw(O, D_, Nn, W, D, B, nt, tl, off=0., nu=33, nv=13, th=.075):
         d = unit(XD * math.sin(ph) * .75 + D_ * (math.cos(ph) * .9 + .12))
         p = O + XD * r[0] + D_ * r[1]
         L = tl * (.55 + .45 * math.cos(ph * .9)) * (1. if k % 2 else .84)
-        h = tube([p - d * .05 - Nn * .01, p + d * L * .36 + Nn * L * .06, p + d * L * .72 + Nn * L * .24, p + d * L * .98 + Nn * L * .58], [tl * .072, tl * .056, tl * .032, .001], 8, 4, sharp=180)
+        h = tube([p - d * .05 - Nn * .01, p + d * L * .36 + Nn * L * .06, p + d * L * .72 + Nn * L * .24, p + d * L * .98 + Nn * L * .58], [tl * .125, tl * .105, tl * .064, .004], 10, 4, sharp=180)
         z = np.clip(np.linalg.norm(h.v - p, axis=1) / L, 0, 1)
         h.col[:, :3] = mix('#5a1a08', '#f09a20', smoothstep(z, .04, .34)) * (1 - smoothstep(z, .5, 1.)[:, None]) + rgb('#ffe9a8') * smoothstep(z, .5, 1.)[:, None]
         T = h if T is None else T + h
@@ -94,7 +94,7 @@ UPD, UPN = A_(0, -.30, 1.), A_(0, -1., -.30)
 LOD, LON = A_(0, -1., -.06), A_(0, -.06, 1.)
 m.bone('up', O, O + UPD * .5, 'trap'); m.bone('lo', O, O + LOD * .5, 'trap')
 for b, d, n, w, l_, off in (('up', UPD, UPN, 1.42, 1.62, 0.), ('lo', LOD, LON, 1.34, 1.50, .5)):
-    g, T = jaw(O, d, n, w, l_, .46, 15 if not off else 14, .86, 0.)
+    g, T = jaw(O, d, n, w, l_, .46, 8 if not off else 7, .86, 0.)
     m.add(g, b); m.add(T, b)
 
 
@@ -151,7 +151,7 @@ m.add(g.use('glow:' + AMB), 'fx_drop')
 FO = HITP + UP * .10
 for b, s in (('fx_a', 1), ('fx_b', -1)):
     fxbone(m, b, FO)
-    g, T = jaw(FO, (0, s * .10, 1), (0, -s, .10), 1.05, 1.30, .36, 11, .60, 0., 23, 9)
+    g, T = jaw(FO, (0, s * .10, 1), (0, -s, .10), 1.05, 1.30, .36, 6, .60, 0., 23, 9)
     m.add(g, b); m.add(T, b)
 fxbone(m, 'fx_ring', HITP + UP * .04); m.add(fxring(1.5, .26, '#ffe9c4', '#e8502a', .8).move(*(HITP + UP * .04)), 'fx_ring')
 fxbone(m, 'fx_guard', (0, 0, .04)); m.add(fxring(1.75, .20, '#ffe9c4', '#e8502a', .7).move(0, .2, .04), 'fx_guard')

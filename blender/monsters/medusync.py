@@ -1,4 +1,4 @@
-"""Medusync, Jellyfish of the Still Field: one whole deep-sea jellyfish of dark steel. A ribbed bell with a hem of light, four ruffled arms, twelve long threads. No face."""
+"""Medusync, Jellyfish of the Still Field: one whole deep-sea jellyfish of dark steel. A ribbed bell with a hem of light, two ruffled arms, six thick threads. No face."""
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
@@ -60,17 +60,18 @@ m.add(egg((.21, .21, .16), (0, 0, 1.82), 26, 14).use(LIGHT).paint('#dffbff'), 'f
 h = egg((.34, .34, .26), (0, 0, 1.80), 22, 12); h.paint(CYAN); h.col[:, 3] = .20
 m.add(h.use('fx'), 'fx_core')
 
-# ---- four broad arms with ruffled edges, one piece each
+# ---- two broad arms with ruffled edges, one piece each
+N_A, N_T = 2, 6
 arms = []
-for i in range(4):
-    a = TAU * (i + .5) / 4
+for i in range(N_A):
+    a = TAU * (i + .25) / N_A
     d, side = A(np.sin(a), -np.cos(a), 0), A(np.cos(a), np.sin(a), 0)
     P = lambda s: d * (.17 + .05 * np.sin(s * 5 + i)) + A(0, 0, 1.80 - s * 1.30) + side * .05 * np.sin(s * 6 + i * 2)
     n = [m.bone(f'arm{i}_{k}', P(k / 4), P((k + 1) / 4), 'heart' if k == 0 else f'arm{i}_{k - 1}') for k in range(4)]
     arms.append(n)
     S, C_, v, uv = 40, 13, [], []
     for s_ in np.linspace(0, 1, S):
-        wide = .155 * np.sin(np.pi * min(s_ * .85 + .14, 1)) ** .7 * (1 - .55 * s_)
+        wide = .24 * np.sin(np.pi * min(s_ * .85 + .14, 1)) ** .7 * (1 - .55 * s_)
         for q in np.linspace(-1, 1, C_):
             ruff = .050 * abs(q) ** 1.6 * np.sin(s_ * 30 + (1.6 if q > 0 else 0) + i) * (1 - .4 * s_)
             v.append(P(s_) + side * q * wide + d * ruff + A(0, 0, .02 * abs(q) ** 2 * np.cos(s_ * 30)))
@@ -86,16 +87,16 @@ for i in range(4):
         t.paint(CYAN, t.soft(.007 - np.abs(t.x)) * t.soft(.85 - t.y))
     m.add(g.use('skin').surface('smooth').brush(frill), bones=n, power=5)
 
-# ---- twelve long threads that hang from the hem, thick at the root, ending in a bead of light
+# ---- six threads that hang from the hem, thick and round to the end
 threads = []
-for i in range(12):
-    a = TAU * (i + .5) / 12
-    d, L = A(np.sin(a), -np.cos(a), 0), (1.50, 1.18, 1.36)[i % 3]
+for i in range(N_T):
+    a = TAU * (i + .5) / N_T
+    d, L = A(np.sin(a), -np.cos(a), 0), (1.34, 1.16)[i % 2]
     side = A(np.cos(a), np.sin(a), 0)
     P = lambda s: d * (.86 + .13 * np.sin(s * 2.6) - .10 * s) + A(0, 0, 1.79 - s * L) + side * .07 * np.sin(s * 4.5 + i * 1.3)
     n = [m.bone(f'thread{i}_{k}', P(k / 4), P((k + 1) / 4), 'skirt' if k == 0 else f'thread{i}_{k - 1}') for k in range(4)]
     threads.append(n)
-    g = tube([P(q) for q in np.linspace(0, 1, 9)], list(np.interp(np.linspace(0, 1, 9), [0, .1, .5, 1], [.034, .040, .024, .010])), sides=9, res=4, sharp=180)
+    g = tube([P(q) for q in np.linspace(0, 1, 9)], list(np.interp(np.linspace(0, 1, 9), [0, .1, .5, 1], [.074, .088, .066, .040])), sides=14, res=4, sharp=180)
 
     def cord(t, L=L):
         t.paint(t.ramp(t.z / L, [(0, '#0e1f3e'), (.5, '#235180'), (.85, '#4fa9cf'), (1, '#d8f6fc')]))
@@ -111,7 +112,7 @@ m.bubble((1.35, 1.35, 1.30), (0, 0, 1.62))
 
 # ---- moves: it swims, the bell opens and closes, everything below follows
 m.stance({'rig': dict(rot=(-7, 5, 0))})
-sway = [dict(bones=c, axis='xy'[i % 2], amp=8, cycles=1, lag=.13, phase=i / 12) for i, c in enumerate(threads)] + [dict(bones=c, axis='yx'[i % 2], amp=7, cycles=1, lag=.15, phase=i / 4) for i, c in enumerate(arms)]
+sway = [dict(bones=c, axis='xy'[i % 2], amp=8, cycles=1, lag=.13, phase=i / N_T) for i, c in enumerate(threads)] + [dict(bones=c, axis='yx'[i % 2], amp=7, cycles=1, lag=.15, phase=i / N_A) for i, c in enumerate(arms)]
 
 
 def pump(k):
@@ -123,11 +124,11 @@ def flare(a, arm=.5):
     """All threads swing outwards by a degrees (arms by a share of it)."""
     out = {}
     for i, c in enumerate(threads):
-        q = TAU * (i + .5) / 12
+        q = TAU * (i + .5) / N_T
         for k, s_ in ((0, 1.), (1, .5), (2, .35)):
             out[c[k]] = (-a * s_ * np.cos(q) * 1., -a * s_ * np.sin(q) * 1., 0)
     for i, c in enumerate(arms):
-        q = TAU * (i + .5) / 4
+        q = TAU * (i + .25) / N_A
         out[c[0]] = (-a * arm * np.cos(q), -a * arm * np.sin(q), 0)
     return out
 

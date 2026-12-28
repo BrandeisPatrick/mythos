@@ -7,6 +7,7 @@ DK = ('#0b0b14', '#1b1b2a', '#4a4a64')                               # black ste
 kit.WHITE_D, kit.WHITE, kit.WHITE_L = DK                             # his own face, gloves and boots are dark: the white faces are the ones he throws
 kit.FORM['base'] = DK
 from decks.hero_armour import *
+import decks.hero_enter as he
 
 m = Hero('masquerin', 'Masquerin, the One Who Changes', 'base', H=2.3, role='small', level=4, atk=1600, defense=1400, reach=4.2,
          build=dict(mix=.80, wide=1.0, legs=1.15, jaw=.28, heads=8.0, arm=1.04),
@@ -107,11 +108,11 @@ m.lines_(); m.ward_(1.9); m.hit_ring(R=1.0)
 swirl = lambda i, f, k=1.: (Vector((.10 * sin(2 * pi * (f / 120 + i * .37)), .07 * sin(2 * pi * (f / 120 + i * .21)), .15 * sin(2 * pi * (f / 120 + i * .61)))) * U * k, quat((5 * k * sin(2 * pi * (f / 120 + i * .3)), 0, 8 * k * sin(2 * pi * (f / 120 + i * .53)))))
 
 
-def storm(way):
-    """live(): way(i, f) -> place (metres), turn and size of mask i, on top of its own quiet drift."""
+def storm(way, end=0):
+    """live(): way(i, f) -> place (metres), turn and size of mask i, on top of its own quiet drift, which stands on frame end as it does when the idle begins."""
     def live(a, f):
         for i, (n, c, s, _) in enumerate(MK):
-            d, q = swirl(i, f); p, w, k = way(i, f); a._set(n, w @ q, Vector(p) + d * k - Vector(c), max(k, .001))
+            d, q = swirl(i, f - end); p, w, k = way(i, f); a._set(n, w @ q, Vector(p) + d * k - Vector(c), max(k, .001))
     return live
 
 
@@ -164,11 +165,29 @@ at = tuple(A(-.2, -3.9, 5.3) * U)
 show(K, 'fx_ward', (GA + 1, .3, at, (0, 0, -40)), (GA + 6, .95, at), (31, 1.0, at, (0, 0, 0)), (GB, .95, at), (GB + 5, .3, at))
 m.play('defend', 66, {GA: guard(), 28: guard(), 31: guard(2.5), 37: guard(), GB: guard()}, K, storm(wall), step=2, guard=(GA, GB))
 
-# ---- he comes: the armour locks on, the cloak unfolds, and the masks come out of its lining
-K = m.unfold({}, 40, 58)
-m.entrance(L=92, first=18, stag=2, fly=17, keys=K, live=storm(lambda i, f: track(f, (0, heart, I_, .001), (54 + 2.4 * i, heart, I_, .001), (72 + 2.4 * i, MK[i][1], I_, 1.), (120, MK[i][1], I_, 1.))))
+# ---- he comes: down out of the dark in a crouch, rolled up in his cloak; he waits a breath, throws it open, and the masks fly out from under it, once round him, and each finds its place
+E, D_ = 69, 13
+K = {}; he.cloth(K, m._grow, (0, .34), (D_, .30), (24, .34), (32, 1.14), (39, .97), (45, 1.))
+for c_, r_ in zip('abcde', (26, 14, 0, 14, 26)):                               # in the fall it stands up behind him, on the floor it lies round him
+    for f, w in ((0, -1.6), (8, -1.8), (D_, -.4), (17, .9), (24, .7), (31, -1.1), (38, .35), (46, 0)):
+        K.setdefault(f, {}).setdefault(f'cloak{c_}1', {})['rot'] = (r_ * w * .5 + 14 * w, 0, 0)
+m.light_up(K, 2, 20); m.ring_floor(K, D_, 1.5)
+for i, n in enumerate(m.ar):                                                   # his armour falls after him and locks on as he lands
+    he.part(K, n, (3 + i, A(.25 * (-1) ** i, .3, 1.5) * m.H, (0, 0, 80 * (-1) ** i), .9), (9 + i, A(.05 * (-1) ** i, .05, .5) * m.H, (0, 0, 30 * (-1) ** i)), (D_ + 1 + i, (0, 0, 0)))
+LOW = m.kneel(34, 16, 1., 6); LOW = he.arms(m, LOW, (.55, -.95, -.35), (-.50, -1.0, -.30)); DEEP = m.kneel(44, 16, 1., 0); DEEP = he.arms(m, DEEP, (.60, -.95, -.55), (-.55, -1.0, -.50))
+OPENS = he.arms(m, m.fight(-1, .60, 1.45, 34, -10), (2.25, .25, 1.05), (-2.05, -.55, .95)); OPENS['head'] = (-10, 0, -8)
+AFTER = he.arms(m, m.fight(-1, .50, 1.38, 22, 0), (2.05, -.10, 1.30), (-1.65, -1.45, .35)); AFTER['head'] = (-6, 0, -4)
+fall_ = lambda f: 10.5 * (1 - (f / D_) ** 2)
 
 
+def round_(i, f):
+    """Out from under the cloak, three quarters of a circle about him, and home."""
+    n, c, s, _ = MK[i]; c = np.asarray(c, float); o = np.array([0., .15 * U]); f0 = 26 + 1.3 * i; e = float(1 - (1 - min(1, max(0, (f - f0) / 27))) ** 2.2)
+    r, a = np.hypot(*(c[:2] - o)), math.atan2(*(c[:2] - o)[::-1]); a = a - math.radians(285) * (1 - e); k = min(1, max(.001, (f - f0) / 8))
+    return A(o[0] + r * (.35 + .65 * k) * (1 + .22 * sin(pi * e)) * cos(a), o[1] + r * (.35 + .65 * k) * (1 + .22 * sin(pi * e)) * sin(a), heart[2] * .62 * (1 - e) + c[2] * e + .5 * U * sin(pi * e)), quat((0, 0, -285 * (1 - e))), k
+
+
+m.play('summon', E, {**{f: he.moved(m, LOW, z=fall_(f)) for f in range(0, D_, 3)}, D_: LOW, D_ + 3: DEEP, 24: LOW, 31: OPENS, 38: AFTER, 52: stand(1), E: READY}, K, live=storm(round_, E), step=1)
 # ---- he is beaten: the light goes out of the masks' flight, they drop round him, face up
 def drop(i, f):
     n, c, s, V = MK[i]; c = np.asarray(c); f0 = 8 + 2.2 * i; T = 9 + 1.5 * c[2] / U; k = min(max((f - f0) / T, 0), 1); W = Matrix.Rotation(math.radians(-88), 3, 'X').to_quaternion() @ quat((0, 0, 0))

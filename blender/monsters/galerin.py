@@ -3,6 +3,7 @@ import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from decks.hero_armour import *
+import decks.hero_enter as he
 
 m = Hero('galerin', 'Galerin, Swift Form', 'swift', H=2.3, level=5, atk=2300, defense=1500, reach=3.4,
          build=dict(mix=.68, wide=.94, legs=1.17, jaw=.25, heads=8.2, arm=1.02),
@@ -162,7 +163,26 @@ at = tuple(A(0, -3.4, 4.5) * U)
 show(K, 'fx_ward', (GA - 1, .3, at, (0, 0, -40)), (GA + 4, 1.0, at), (28, 1.05, at, (0, 0, 0)), (GB, 1.0, at), (GB + 5, .3, at))
 m.play('defend', 58, {GA: close(), 26: close(), 29: close(2.5), 34: close(), GB: close()}, K, step=2, guard=(GA, GB))
 
-K = m.unfold({}, 18, 38, extra=m._grow2)
-m.entrance(L=78, order=['ar_crest', 'ar_fanR', 'ar_fanL'], first=28, stag=7, fly=18, keys=K)
+# ---- he comes in a whirl: arms crossed, up on his toes, twice round; the wind winds the gown about him from the waist down, and out of the last turn both fans snap open
+E = 69
+K = {}; he.cloth(K, [*m._grow, *m._grow2], (6, .01), (16, .30), (26, .72), (35, 1.06), (42, 1.)); m.light_up(K, 1, 22); m.ring_floor(K, 6, 1.5); m.ring_floor(K, 26, 1.7)
+TURN = lambda f: -790 * (1 - min(f, 42) / 42) ** 1.75
+tight = lambda k: he.arms(m, m.fight(-1, .06 - .06 * k, .42, 0, 2 - 6 * k), (-.35, -.95, .10), (.35, -1.05, -.15))
+
+
+def whirl(f):
+    """Crossed arms open with the turn, the heels come down at its end."""
+    k = float(sstep(f, 14, 32)); p = m.fight(-1, .04 + .16 * k, .42 + .5 * k, 0, 2)
+    p = hold2(hold2(p, -1, (.35 - 2.1 * k, -1.35 + 1.15 * k, 5.1 - .2 * k), (-.35 - .55 * k, -.45, .8 - .55 * k), (.15, -.6, .8)), 1, (-.35 + 2.15 * k, -1.2 + 1.0 * k, 4.8 - .2 * k), (.35 + .55 * k, -.45, .8 - .65 * k), (-.15, -.6, .8))
+    p['head'] = (-3, 0, 0); return he.turned(m, he.moved(m, p, z=.38 * sin(pi * min(1, f / 40))), TURN(f))
+
+
+for q, n, f0 in ((-1, 'ar_fanR', 37), (1, 'ar_fanL', 41)):                     # shut they lie along the arm, then they are flung open
+    ax_ = m.frame(q)[1][0]; names = [n]
+    for n_ in names:
+        he.part(K, n_, (f0, (0, 0, 0), he.about(ax_, q * 105), .30), (f0 + 3, (0, 0, 0), he.about(ax_, q * 62), .72), (f0 + 6, (0, 0, 0)))
+he.part(K, 'ar_crest', (16, A(0, .1, 1.0) * m.H, (0, 0, 200), .8), (26, A(0, .02, .35) * m.H, (0, 0, 80)), (33, (0, 0, 0)))
+SPREAD = hold2(hold2(m.fight(-1, .20, .95, 18, -4), -1, (-1.85, -.35, 5.0), (-.80, -.25, .55), (.45, -.80, .3)), 1, (1.90, -.45, 4.5), (.92, -.25, .10), (.1, -.85, .5)); SPREAD['head'] = (-5, 0, -10)
+m.play('summon', E, {**{f: whirl(f) for f in range(0, 42, 2)}, 43: SPREAD, 50: SPREAD, 60: ready(1), E: READY}, K, step=1)
 m.defeat(L=62, stag=3)
 m.make(dict(clip='idle', frame=0, yaw=30, pitch=-4, zoom=1.05, fov=32))

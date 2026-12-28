@@ -1,4 +1,4 @@
-"""Skaldvegg, the Wall that Sleeps on the Beach: a walrus whose back is a shield wall. Nine round shields overlap on him like scales; two great tusks with iron rings, a beard of
+"""Skaldvegg, the Wall that Sleeps on the Beach: a walrus whose back is a shield wall. Three great round shields lie on his shoulders and five small ones overlap behind them like scales; two great tusks with iron rings, a beard of
 stiff bristles, flippers like oars. He does not move much. He does not need to.
 """
 import os
@@ -7,7 +7,7 @@ sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), p) for 
 from norse import *
 
 m = Beast('skaldvegg', 'Skaldvegg, the Wall that Sleeps', deck='Norse', attribute='WATER', type='Beast', level=3, role='small', atk=1000, defense=2100, accent='#8fdcff', range='melee', reach=3.0,
-          lore='Nine crews tried to take the beach. Each of them left one shield behind, and in the morning he had it on. He is waiting for a tenth. There is a gap on the left side that lets in the wind.')
+          lore='Eight crews tried to take the beach. Each of them left one shield behind, and in the morning he had it on. He is waiting for a ninth. There is a gap at the back that lets in the wind.')
 m.aim = 27000
 SIDES = ((1, '.L'), (-1, '.R'))
 bb = m.bone
@@ -23,8 +23,8 @@ for q, n in SIDES:
     m.leg('f' + n, ('fa' + n, 'fb' + n, 'fc' + n), SOLE * s, FP[2] * s, (q * 1, .9, .2))
     bb('fin' + n, (q * .10, 1.30, .14), (q * .34, 1.62, .08), REAR[-1])
 # ================================================================ body: one great slope
-trunk = fuse([tr([(0, -.62, 1.22), (0, -.50, 1.02), (0, -.24, .74), (0, .16, .56), (0, .62, .40), (0, 1.04, .25), (0, 1.38, .14)], [(.24, .25), (.38, .37), (.52, .52), (.55, .50), (.43, .37), (.26, .22), (.13, .10)]),
-              ball((.44, .34, .36), 20, 14).move(0, -.40, .66)] + [ball((.16, .20, .24), 14, 10).move(q * .36, -.40, .62) for q in (1, -1)], .034, 7, 4200)
+trunk = fuse([tr([(0, -.62, 1.22), (0, -.50, 1.02), (0, -.24, .74), (0, .16, .56), (0, .62, .455), (0, 1.02, .325), (0, 1.34, .17)], [(.24, .25), (.38, .37), (.52, .52), (.56, .52), (.53, .44), (.40, .30), (.17, .13)]),
+              ball((.44, .34, .36), 20, 14).move(0, -.40, .66)] + [ball((.16, .20, .24), 14, 10).move(q * .36, -.40, .62) for q in (1, -1)], .030, 12, 7000)
 
 
 def hide(t):
@@ -38,13 +38,17 @@ def hide(t):
         f = t.band(w, c + .12, .026) * smoothstep(z, .45, .70) * smoothstep(t.wy, .0, -.15)
         t.shade(.60, f, NIGHT).raise_(-.016, f)
         t.light(.30, t.band(w, c + .152, .035, .015) * smoothstep(z, .45, .7) * smoothstep(t.wy, 0, -.15), ICE4)
+    for c, w in ((.80, .030), (1.06, .024)):                              # two soft folds of blubber over the rump
+        q = t.wy + .22 * t.wx ** 2 + .10 * (z - .5)
+        f = t.band(q, c, w, w) * smoothstep(up, -.15, .35)
+        t.shade(.22, f, NIGHT).raise_(-.010, f).light(.16, t.band(q, c + 1.9 * w, w, w) * smoothstep(up, -.15, .35), ICE4)
     s, _ = t.spots(.30, .040, 4, vary=.6, jitter=.9)
     t.paint(ICE0, s * smoothstep(up, -.1, .4) * .30)
     t.shade(.6, t.hollow, NIGHT)
 
 
 BN = ['body', 'chest', 'neck'] + REAR
-m.add(trunk.paint('#ffffff').use('skin').tile('hide').brush(hide), bones=BN, power=5)
+m.add(trunk.paint('#ffffff').use('skin').tile('fur', plain=True).brush(hide), bones=BN, power=5)
 S = Skin(trunk, far=1.4)
 
 
@@ -115,19 +119,32 @@ L = [dict(p=A(q * (.045 + .042 * i), -1.015 + .030 * i, 1.135 - .008 * i), n=(q 
 m.add(locks(L, .5, 6, .35, 1.8).brush(fur(BR1, BR3, '#fff1d6', strands=2)), 'head')      # the beard
 
 # ================================================================ the shield wall
-SH = []
-RS = .330
-for i, (y, xs) in enumerate(((-.22, (-.36, 0, .36)), (.17, (-.40, 0, .40)), (.56, (-.33, 0, .33)))):      # from the neck to the tail, each row under the one before
-    for j, x in enumerate(xs):
-        a = x * 2.05
-        p, nn = S.ray((0, y, .42 + .22 * (i == 0)), (sin(a), -.18 * (i == 0) + .12 * i, cos(a)))
-        SH.append((p, nn, i, j))
-for p, nn, i, j in SH:
-    R_ = RS * (1.0, 1.0, .86)[i] * (1.06 if j == 1 else .96)
-    ax = unit(nn + A(0, .16, .10))
-    c = (OAK2, ICE1, ICE4)[(i + j) % 3] if j != 1 else (ICE1, None, ICE4)[i]
-    b = ('chest', 'body', REAR[0])[i]
-    m.add(dens(round_shield(R_, .15, 26).brush(lambda t, c=c, R_=R_: shield(t, t.x, t.y, R_, c)).aim(p + nn * (.055 - .012 * i + .018 * (j == 1)), ax, A(0, -1, .3)), 1.3), b)
+def calm(t, x, z, R, tint):
+    """A quiet shield: stained boards, a plain iron rim, the sign on the boss."""
+    r = np.hypot(x, z)
+    oak(t, x, z, R * .42, joint=R * .022)
+    if tint:                                                               # painted in quarters, as the crews carried them
+        q = np.minimum(np.abs(x), np.abs(z))
+        t.paint(tint, smoothstep(r, R * .30, R * .33) * smoothstep(x * z / R, -.010, .010) * .86)
+        t.shade(.45, t.soft(q - R * .012) * (r > R * .3), NIGHT)
+    t.shade(.35, t.band(r, R * .84, R * .05, R * .03), NIGHT)
+    e = t.soft(r - R * .86)
+    t.paint(IR2, e).paint(PALE, t.band(r, R * .875, R * .03)).raise_(.008, e)
+    knot(t, x, z, R * .34, deep=.012)
+
+
+def lay(x, y, a, R_, c, up, bow, b, face):
+    p, nn = S.ray((x, y, .42), (sin(a), .10 if b != 'body' else 0, cos(a)))
+    g = round_shield(R_, .15 if R_ > .3 else .19, 34 if R_ > .3 else 24)
+    g.v[:, 2] -= (g.v[:, 0] ** 2 + g.v[:, 1] ** 2) / (2 * bow)            # bent round his back, so that no edge stands off
+    m.add(dens(g.brush(lambda t: face(t, t.x, t.y, R_, c)).aim(p + nn * up, unit(nn + A(0, .06, 0)), A(0, -1, .3)), 1.3), b)
+
+
+for x, y, R_, c, up, bow in ((1, .00, .37, ICE4, .036, .90), (-1, .00, .37, ICE4, .036, .90), (0, -.06, .43, ICE1, .105, .78)):      # one on either flank, and the great one over both
+    lay(0, y, x * 1.22, R_, c, up, bow, 'body', calm)
+for i, (y, R_, xs) in enumerate(((.44, .235, (-.62, 0, .62)), (.76, .200, (-.48, .48)))):      # behind them his own side of the table sees the small ones, row under row like scales
+    for j, a in enumerate(xs):
+        lay(0, y, a, R_, (ICE4, None, ICE1)[(i + j) % 3], .052 - .012 * i + .016 * (a == 0), .55, REAR[i], shield)
 p, nn = S.ray((0, -.40, .84), (0, -1, .25))
 R = .135
 m.add(dens(brooch(R).brush(sign(R)).aim(p + nn * .035, unit(nn), UP), 1.6), 'chest')

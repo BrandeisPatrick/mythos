@@ -10,9 +10,10 @@ c.bone('body', (0, 0, .42), (0, 0, 1.1), 'root')
 c.bone('head', (0, .02, 1.20), (0, .02, 1.7), 'body')
 
 # ---------------------------------------------------------------- the case: foot, trunk, hood
-a = np.linspace(0, 2 * np.pi, 40, endpoint=False)
-sq = np.stack([np.sign(np.cos(a)) * np.abs(np.cos(a)) ** .22, np.sign(np.sin(a)) * np.abs(np.sin(a)) ** .22], 1)
-CASE = [((.36, .27), .30), ((.40, .30), .33), ((.40, .30), .60), ((.42, .315), .63), ((.42, .315), .67), ((.31, .235), .74), ((.30, .225), .78), ((.30, .225), 1.14), ((.37, .28), 1.20), ((.39, .295), 1.23), ((.39, .295), 1.25)]
+SOFT = .52                                                                  # how round the case is: .2 a box, 1 an oval
+a = np.linspace(0, 2 * np.pi, 56, endpoint=False)
+sq = np.stack([np.sign(np.cos(a)) * np.abs(np.cos(a)) ** SOFT, np.sign(np.sin(a)) *  np.abs(np.sin(a)) ** SOFT], 1)
+CASE = [((.30, .22), .29), ((.38, .285), .31), ((.415, .310), .38), ((.435, .325), .48), ((.425, .318), .60), ((.38, .285), .69), ((.325, .245), .77), ((.305, .230), .86), ((.302, .226), .96), ((.310, .232), 1.08), ((.35, .265), 1.18), ((.385, .29), 1.24), ((.37, .28), 1.27)]      # one swelling form without steps
 
 
 def case(t):
@@ -22,9 +23,9 @@ def case(t):
         b = t.band(t.wz, z, w)
         t.paint(BRASS, b).raise_(.006, b).light(.3, t.band(t.wz, z + .008, .012))
     s = smoothstep(np.abs(t.n[:, 1]), .8, .95)
-    u, w = np.where(front, t.wx, t.wy), np.where(front, .56, .36)
+    u, w = np.where(front, t.wx, t.wy), np.where(front, .52, .34)
     d = rbox(u, t.wz - .485, w, .20, .04)                                  # the panel of the foot with the sign on it
-    k = smoothstep(np.maximum(np.abs(t.n[:, 1]), np.abs(t.n[:, 0])), .8, .95)
+    k = smoothstep(np.maximum(np.abs(t.n[:, 1]), np.abs(t.n[:, 0])), .55, .75)
     t.shade(.6, t.soft(.010 - np.abs(d)) * k, '#5a1f24').raise_(-.008, t.soft(d) * k).light(.10, t.soft(d) * k)
     sign(t, u, t.wz - .475, .22, BRASS, k)
     d = rbox(t.wx, t.wz - .96, .38, .33, .10)                              # the door of the trunk: behind it, night
@@ -32,7 +33,7 @@ def case(t):
     t.paint(t.ramp(t.wz, [(.78, '#0f1640'), (1.12, NIGHT)]), t.soft(d) * f).raise_(-.02, t.soft(d) * f)
 
 
-c.add(tube([(0, 0, z) for _, z in CASE], [r for r, _ in CASE], res=1, section=sq, cap='flat', sharp=50).use('bone').surface('smooth').brush(case), 'body')
+c.add(tube([(0, 0, z) for _, z in CASE], [r for r, _ in CASE], res=3, section=sq, cap='flat', sharp=60).use('bone').surface('smooth').brush(case), 'body')
 fr = np.array([(x, z) for x, z in [(-.20, -.18), (.20, -.18), (.20, .10), (.13, .18), (0, .205), (-.13, .18), (-.20, .10)]])
 o = spline(np.vstack([fr, fr[:1]]), 5)[:-1]
 g = []
@@ -69,8 +70,8 @@ def hood(t):
         star(t, t.wx - x, t.wy - y, q, 0, '#ffe2a0', top)
 
 
-HOOD = [((.33, .25), 1.24), ((.37, .28), 1.28), ((.37, .28), 1.68), ((.42, .33), 1.71), ((.42, .33), 1.74), ((.32, .26), 1.78)]
-c.add(tube([(0, .05, z) for _, z in HOOD], [r for r, _ in HOOD], res=1, section=sq, cap='flat', sharp=50).use('bone').surface('smooth').brush(hood), 'head')
+HOOD = [((.33, .25), 1.24), ((.375, .285), 1.29), ((.39, .295), 1.40), ((.39, .295), 1.56), ((.395, .305), 1.66), ((.41, .32), 1.71), ((.40, .31), 1.765), ((.33, .26), 1.80), ((.16, .12), 1.815)]
+c.add(tube([(0, .05, z) for _, z in HOOD], [r for r, _ in HOOD], res=3, section=sq, cap='flat', sharp=60).use('bone').surface('smooth').brush(hood), 'head')
 c.add(board(disc([(0, -.02), (.315, -.02), (.32, -.06), (.31, -.36), (0, -.36)], 44), HC, HN).use('bone').surface('smooth').brush(lambda t: walnut(t, 'y')), 'head')
 c.dial('d', HC, HN, .285, 'head', time=(10, 2), num=.185, wide=1.45, beads=26, rim=.15)
 ar = [(-.23, 0), (.23, 0)] + [(.23 * math.cos(q), .02 + .21 * math.sin(q)) for q in np.linspace(.05, math.pi - .05, 13)]
@@ -95,10 +96,12 @@ sw = [(.38, -.10, 1.75), (.35, -.12, 1.86), (.26, -.13, 1.99), (.15, -.14, 2.08)
 c.add(tube(sw, [.055, .055, .048, .042, .036, .030, .034], 14, 6).use('bone').surface('smooth').brush(lambda t: walnut(t, 'z').paint(BRASS, t.soft(t.z - t.z.max() + .06))), 'head', mirror=True)
 c.add(hand(.27, 'hour', .04, 1.5).move(0, -.14, 2.02), 'head')
 
-# ---------------------------------------------------------------- shoulders: the great wheels over which the chains run, and the weights
+# ---------------------------------------------------------------- shoulders: two round bosses, and the weights on their chains
 for q, s in ((1, 'l'), (-1, 'r')):
     n = unit((q * .70, -.10, .70))
-    c.gear(s, (q * .44, .02, 1.30), n, .215, 12, up=(0, -1, 0), thick=.075, spokes=4, inlay=STEEL)
+    at = A(q * .37, .02, 1.255)                                            # a plain round boss of brass in place of the great wheel; it still turns with the works
+    c.bone(s, at, at + n * .15, 'body'); c.axes[s] = -n; c.wheels[s] = dict(at=at, n=n, R=.215, N=12, up=A(0, -1, 0), phase=0., sym=3, dir=1, parent='body')
+    c.add(board(disc([(0, .105), (.05, .100), (.10, .078), (.135, .040), (.150, .0), (.150, -.05)], 32, 1, 180), at, n, up=(0, -1, 0)).use('metal').surface('smooth').brush(brass), s)
 c.bone('arm.L', (.36, .02, 1.22), (.70, .02, 1.30), 'body')
 c.bone('fore.L', (.72, .0, 1.24), (.72, .0, .95), 'arm.L')
 c.bone('fist.L', (.72, .0, .95), (.72, .0, .6), 'fore.L')
@@ -117,12 +120,10 @@ c.add(tube([(.72, 0, 1.25), (.72, 0, 1.08), (.72, 0, .86)], [(.022, .034)] * 3, 
 def weight(t):
     brass(t)
     y = t.z
-    basket(t, t.around(), y - .02, .075, t.band(y, .095, .15, .004), .16)
-    for q in (-.0, .19):
-        t.paint(COPPER, t.band(y, q, .028)).raise_(.006, t.band(y, q, .028))
+    t.paint(COPPER, t.band(y, .085, .060)).raise_(.006, t.band(y, .085, .060))      # one plain copper belt
 
 
-g = fresh(lathe([(0, -.115), (.05, -.11), (.10, -.085), (.135, -.04), (.14, .0), (.14, .20), (.125, .235), (.05, .255), (.035, .30), (0, .31)], 28, 1, 50))
+g = fresh(lathe(spline([(0, -.115), (.06, -.108), (.12, -.070), (.158, .0), (.168, .085), (.150, .165), (.10, .225), (.048, .258), (.035, .30), (0, .31)], 3), 30, 1, 180))
 c.add(g.move(.72, 0, .60).use('metal').surface('smooth').brush(weight), 'fist.L', mirror=True)
 
 # ---------------------------------------------------------------- behind: the works, open, and the key

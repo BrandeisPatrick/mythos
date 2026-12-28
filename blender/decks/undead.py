@@ -169,9 +169,8 @@ def rosewindow(t, x, y, R, lead=INK0, n=8, stone=BONE2):
     t.paint(lead, pet * np.maximum(s(w * .5 - np.abs(side)) * (ax < .60), s(w * .6 - np.abs(np.hypot(ax - .62, side) - .075))))
     t.paint(TEAL3, pet * s(.046 - np.hypot(ax - .62, side)))
     t.paint(TEAL1, dot).paint(TEAL2, s(.055 - np.hypot(r * np.cos(g) - .79, r * np.sin(g))))
-    t.paint(TEAL3, eye)
-    six = np.minimum.reduce([np.abs(np.sin(a * 2)) * r * .5])
-    t.paint(lead, eye * np.maximum(s(w * .55 - six) * (r > .07), s(w * .6 - np.abs(r - .07))))
+    t.paint(TEAL2, eye).paint(TEAL3, eye * np.exp(-(np.hypot(x / R, y / R - .03) / .10) ** 2))  # the eye: one round stone, never divided
+    t.paint(TEAL1, eye * s(.018 - np.abs(r - .172)))
     m = np.maximum.reduce([pet, dot, eye])
     return 1 - m
 
@@ -586,6 +585,17 @@ def lift(m, name, root):
             d = p.setdefault('root', dict(rot=(0, 0, 0), loc=(0, 0, 0)))
             d['loc'] = tuple(np.add(d.get('loc', (0, 0, 0)), y))
 
+
+
+def carry(m, name, way, pivot=(0, 0, 0)):
+    """Like lift(), but it also turns the figure, about a point of it: way {frame: (x, y, z[, turn about x, y, z])}. An entrance from above starts one frame at home, where nobody sees it:
+    a clip that begins high up would be played like a fall, ever faster (arrival() in game/motion.js)."""
+    x = sorted(way)
+    v = {f: tuple(q) + (0,) * (6 - len(q)) for f, q in way.items()}
+    for f, p in m.clips[name]['keys'].items():
+        q = [float(pchip(x, [v[k][i] for k in x], float(f))) for i in range(6)] if f else [0.] * 6
+        R = quat(q[3:])
+        p['root'] = dict(loc=tuple(Vector(q[:3]) + Vector(pivot) - R @ Vector(pivot)), rot=tuple(q[3:]))
 
 
 # ---------------------------------------------------------------- bones, candles

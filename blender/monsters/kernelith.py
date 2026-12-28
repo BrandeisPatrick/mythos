@@ -229,8 +229,18 @@ act('attack', 80, {0: 1, 9: .7, 17: 1.85, 26: 1.95, 28: 1.5, 30: 0, 33: .16, 36:
     **{a: b for k, sx, sy, l_ in (('a', 1, -1, 1), ('b', -1, -1, 2), ('c', 0, 1, 2)) for a, b in step(k, dangle(sx, sy, l_)).items()}},
     bones=lambda f: {'fx_pour': dict(loc=dr(f), scale=(1, max(.02, float(S(f, 12, 18)) * (1.0 + max(0, dr(f)[2])) * (1 - float(S(f, 27, 30)))), 1) if 12 < f < 30 else HIDDEN)}, fx=[dict(bone='fx_ring', start=29, peak=36, hold=37, end=47)], step=dense(20, 40, 80), hit=28)
 act('defend', 70, {0: 1, 14: 0, 46: 0, 60: 1}, {'body': dict(loc={0: Z, 13: (0, .12, -.22), 46: (0, .12, -.22), 60: Z}, rot={0: Z, 13: (-4, 0, 0), 46: (-4, 0, 0), 60: Z})}, bones=lambda f: draw_drapes(f, (7, 17), (46, 58)), guard=(16, 46))
-act('summon', 88, jerks({0: 0, 46: 0, 54: .3, 62: .6, 70: 1.3, 76: 1}, 5), {'body': dict(loc={0: (0, 0, 2.9), 18: (0, 0, -.42), 23: (0, 0, -.34), 27: (0, 0, -.40), 38: (0, 0, -.40), 48: (0, 0, .06), 54: Z}, rot={0: (0, -8, 0), 18: Z, 38: Z, 44: (0, 7, 0), 52: Z}),
-    **{a: b for k in 'abc' for a, b in step(k, {0: (0, 0, 2.75), 14: Z}).items()}}, limp=16)
+# summon: it is a screw press, so it screws itself up out of the ground, the wheel first, one and a half turns; then it drops on its feet, stamps them one after the other, and the press lets go of the nut
+TURN_ = {f: -520 * (1 - min(f, 35) / 35) ** 1.35 for f in range(0, 36)}
+RISE_ = track({0: (0, 0, -4.3), 8: (0, 0, -3.05), 20: (0, 0, -1.25), 30: (0, 0, .12), 34: (0, 0, .40), 37: (0, 0, .10), 39: (0, 0, -.16), 43: (0, 0, 0), 47: (0, 0, .03), 49: (0, 0, -.12), 53: (0, 0, .05), 55: (0, 0, -.12), 60: Z, 69: Z})
+def foot_way(k, at_, late=0):
+    """Hangs under it and goes round with it; on the ground each is lifted once and stamped."""
+    T = np.array(m.bones['foot' + k][0], float) - V3(0, .10, 0); lo_, ro_ = {}, {}
+    for f in range(0, 70):
+        a = TURN_.get(f, 0.); c_, s_ = math.cos(math.radians(a)), math.sin(math.radians(a)); p_ = V3(T[0] * c_ - T[1] * s_, T[0] * s_ + T[1] * c_, T[2]); air = 1 - float(S(f, 36, 39))
+        lo_[f] = tuple(p_ - T + V3(0, 0, float(RISE_(max(0, f - late))[2]) * air + .62 * max(0, math.sin(math.pi * float(np.clip((f - at_ + 6) / 6, 0, 1)))))); ro_[f] = (0, 0, a)
+    return {'foot' + k: dict(loc=lo_, rot=ro_)}
+act('summon', 69, {0: 0, 50: 0, 58: 1.35, 64: 1}, {'body': dict(loc={f: tuple(RISE_(f)) for f in range(0, 70)}, rot={**{f: (0, 0, a) for f, a in TURN_.items()}, 39: (3, 0, 0), 43: Z, 47: (0, 9, 0), 50: (0, -2, 0), 53: (0, -9, 0), 56: (0, 2, 0), 60: Z}),
+    **foot_way('a', 49), **foot_way('b', 55), **foot_way('c', 39)}, reel={n_: {0: 0, 34: 0, 40: 1} for n_ in m.threads}, floor=lambda t: -8 * (1 - float(S(t, 22, 32))), limp=16, step=1)
 act('hit', 42, {0: 1, 5: 1.4, 14: .5, 26: 1}, {'body': dict(loc={0: Z, 5: (0, .24, -.04), 15: (0, .12, .0), 30: Z}, rot={0: Z, 5: (-13, 5, 5), 15: (5, 0, 0), 30: Z})}, grip={'*': {0: 1, 2: .1, 13: .1, 24: 1}})
 act('defeat', 96, {0: 1, 24: 1, 40: 1.3, 58: 1.3, 66: 0, 69: .12, 72: 0}, {'body': dict(loc={0: Z, 10: (0, 0, .05), 26: (0, 0, -.05), 40: (0, 0, -.92), 44: (0, 0, -.88), 48: (0, 0, -.92)}, rot={0: Z, 10: (0, 4, 0), 24: (0, -8, 0), 40: (6, -4, 0), 46: (4, -3, 0)}),
     **step('a', {0: Z, 28: Z, 40: (.45, -.35, 0)}), **step('b', {0: Z, 28: Z, 40: (-.45, -.30, 0)}), **step('c', {0: Z, 28: Z, 40: (.1, .45, 0)})}, cut={'elbow': 8, 'cL': 13, 'bL': 18, 'cR': 23}, grip={'*': {0: 1, 26: .05}}, end=False)

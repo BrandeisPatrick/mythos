@@ -3,6 +3,8 @@ import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from decks.hero_armour import *
+import decks.hero_enter as he
+import forge
 
 m = Hero('cinderin', 'Cinderin, Ember Form', 'ember', H=2.4, level=5, atk=2200, defense=1700, range='ranged',
          build=dict(mix=.72, wide=.95, legs=1.16, jaw=.25, heads=8.2, arm=1.0),
@@ -201,7 +203,35 @@ at = tuple(A(-.1, -2.8, 4.8) * U)
 show(K, 'fx_ward', (GA - 3, .3, at, (0, 0, -40)), (GA + 2, 1.0, at), (30, 1.05, at, (0, 0, 0)), (GB, 1.0, at), (GB + 5, .3, at))
 m.play('defend', 60, {GA: shield(), 28: shield(), 31: shield(2.5), 36: shield(), GB: shield()}, K, string(), step=2, guard=(GA, GB))
 
-K = m.unfold({}, 18, 38, extra=m._grow2)
-m.entrance(L=80, order=['ar_mantle', 'ar_hood', 'ar_bow'], first=26, stag=6, fly=20, keys=K, live=lambda a, f: string()(a, f) if f >= 60 else None)
+# ---- he walks out of a fire: it stands about his feet and climbs up him, and where it has passed the coat hangs on him; the last of it runs into his hand and is the bow, and he draws it once
+E = 69
+for i in range(12):                                                            # tongues of fire: a ring of them, each a leaf that leans in at its tip
+    a_ = 2 * pi * i / 12; r_ = (1.18, 1.0)[i % 2] * U * 1.25; h_ = (3.9, 2.7, 3.3)[i % 3] * U; o_ = A(cos(a_) * r_, sin(a_) * r_, 0); m.bone(f'fx_tong{i}', o_, o_ + A(0, 0, .3))
+    for s_, c0_, c1_, al in ((1., '#ff5a1e', '#ff2a5a', .75), (.58, '#ffd27a', '#ff8a2a', .95)):
+        g = forge.leaf(h_ * s_, .86 * U * s_, .006, .004, .42, .18, 10).use('fx'); g.grad(c0_, c1_, 'z', a0=al, a1=0.); m.add(g.rot(-10, 0, math.degrees(a_) - 90).move(*o_), f'fx_tong{i}', fx=True)
+YW = lambda f: float(np.interp(f, [0, 10, 20, 30, 36], [3.3, 2.35, 1.2, .25, 0]))
+K = {}; he.cloth(K, [n for n in m._grow if n.startswith('rb')], (12, .01), (24, 1.04), (28, 1.)); he.cloth(K, [n for n in m._grow if not n.startswith('rb')], (14, .01), (29, 1.05), (33, 1.)); he.cloth(K, m._grow2, (20, .01), (34, 1.05), (39, 1.))
+for i in range(12):
+    for f in range(1, 41, 3):
+        up_ = float(sstep(f, 11, 36)); live_ = (.55 + .45 * abs(sin(f * .9 + i * 2.1))) * float(sstep(f, 0, 5) * (1 - sstep(f, 33, 41))); a_ = 2 * pi * i / 12
+        K.setdefault(f, {})[f'fx_tong{i}'] = dict(loc=(cos(a_) * .30 * U * sin(pi * up_), YW(f) * U + sin(a_) * .30 * U * sin(pi * up_), 3.6 * U * up_), rot=(0, 0, f * 5), scale=(max(live_, .001), max(live_, .001), max(live_ * (.8 + .5 * sin(f * 1.3 + i)), .001)))
+    K.setdefault(42, {})[f'fx_tong{i}'] = dict(scale=.001)
+he.part(K, 'ar_mantle', (24, (0, 0, .10 * U), (0, 0, 0), .05), (30, (0, 0, .05 * U), (0, 0, 0), .8), (33, (0, 0, 0))); he.part(K, 'ar_hood', (29, (0, 0, 0), (-25, 0, 0), .05), (34, (0, 0, .03 * U), (-10, 0, 0), .85), (37, (0, 0, 0)))
+he.part(K, 'ar_bow', (37, (0, 0, 0), (0, 0, 0), (.4, .4, .02)), (41, (0, 0, 0), (0, 0, 0), (.9, .9, .7)), (44, (0, 0, 0)))
+
+
+def stroll(y, lead, k=0.):
+    """Walking: lead has just been set down; k = 1: the other one passes it."""
+    q = lead; p = m.fight(-1, .02, .5, 10 * q, 3, (0, y))
+    if k:
+        p = he.feet(m, p, **{('L' if q > 0 else 'R'): (q * .22, y - .05, 0, 0, q * 8), ('R' if q > 0 else 'L'): (-q * .24, y + .15, .30, 28, -q * 8)})
+    else:
+        p = he.feet(m, p, **{('L' if q > 0 else 'R'): (q * .24, y - .85, 0, -12, q * 8), ('R' if q > 0 else 'L'): (-q * .24, y + .95, 0, 30, -q * 8)})
+    sw = 0 if k else q * .55; p = he.arms(m, p, (.95, sw - .15, -1.75), (-.95, -sw - .15, -1.75)); p['head'] = (4, 0, 0); return p
+
+
+W_ = {0: stroll(3.3, 1), 6: stroll(2.75, 1, 1), 12: stroll(2.1, -1), 18: stroll(1.45, -1, 1), 24: stroll(.8, 1), 30: stroll(.25, 1, 1)}
+dr_ = lambda f: float(sstep(f, 45, 49) * (1 - sstep(f, 55, 57)))
+m.play('summon', E, {**W_, 38: pose(m.fight(-1, .06, .9, 44, 0), (-.55, -1.95, CH - .75), (-.10, 0, 1), (.35, -1.6, CH - .7)), 44: SET, 51: FULL, 54: AIMD, 57: LOOSE, 63: ready(1), E: READY}, K, live=lambda a, f: string(dr_)(a, f) if f >= 44 else None, step=1)
 m.defeat(L=62, stag=3)
 m.make(dict(clip='idle', frame=0, yaw=26, pitch=-4, zoom=1.06, fov=32))

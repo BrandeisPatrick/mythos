@@ -24,15 +24,15 @@ sec = lambda d: (math.cos(math.radians(d)), math.sin(math.radians(d)))
 
 
 def stone(R, h, n=8, cut=False):
-    """Dark chocolate, cast: courses of blocks like masonry, a band of gold at foot and top, warm where the windows shine on it."""
+    """Dark chocolate, cast: a few large courses of blocks, a band of gold at foot and top, warm where the windows shine on it."""
     def fn(t):
         a = np.arctan2(t.y, t.x)
         u = a / (2 * np.pi) * n * 3
         side = t.soft(.6 - np.abs(t.n[:, 2]), .1)
         k = t.z / h
         t.paint(t.ramp(k, [(0, '#2a0f12'), (.5, '#4a2020'), (1, '#6a3028')]))
-        row = np.floor(t.z / .13)
-        j = np.minimum(np.abs(t.z / .13 - np.round(t.z / .13)) * .13, np.abs((u + .5 * (row % 2)) % 1 - .5) * -R * 2 * np.pi / n / 3 + R * np.pi / n / 3)
+        row = np.floor(t.z / .22)
+        j = np.minimum(np.abs(t.z / .22 - np.round(t.z / .22)) * .22, np.abs((u + .5 * (row % 2)) % 1 - .5) * -R * 2 * np.pi / n / 3 + R * np.pi / n / 3)
         t.shade(.42, t.soft(.012 - j, .006) * side, '#14040a').raise_(-.006, t.soft(.014 - j, .008) * side)
         t.light(.14, t.band(t.z, h * .92, h * .2, h * .1) * side, '#ffb48c')
         for z, w in ((.045, .034), (h - .15, .026)):
@@ -77,52 +77,52 @@ for i, (R, z, h) in enumerate(T):
 core = tube([(0, 0, .22), (0, 0, .50), (0, 0, .84)], [.30, .34, .30], 16, 3)
 m.add(core.grad('#ff8a1e', '#ffe6a0', 'z', .2, .8).use('glow:#ffb040'), 'hips')
 
-# ---- windows on every side, pinnacles on every corner
-for i, (R, z, h) in enumerate(T):
+# ---- one large window on each free side of the two lower tiers; four thick round towers at the corners of the first, nothing on the upper ones
+for i, (R, z, h) in enumerate(T[:3]):
     ap = R * math.cos(math.pi / 8)
-    ww, wh = R * .36, h * .62
-    for j in range(8):
-        d = 45 * j
+    ww, wh = R * (.50, .50, .48)[i], h * .66
+    for j in range(4):
+        d = 90 * j
         if i == 0 and CUT[0] < d < CUT[1]:
             continue
-        m.add(window(ww, wh, GLASS, seed=i + j).rot(0, 0, d + 90).move(ap * sec(d)[0] * 1.004, ap * sec(d)[1] * 1.004, z + h * .13), B[i])
+        m.add(window(ww, wh, GLASS, seed=i + j).rot(0, 0, d + 90).move(ap * sec(d)[0] * 1.004, ap * sec(d)[1] * 1.004, z + h * .12), B[i])
 
 
-def pinnacle(r, h, rh):
-    """A corner tower in one piece: shaft, collar of gold, steep roof of glaze, a drop of gold on top."""
-    g = lathe([(0, 0), (r, 0), (r, h * .5), (r * .92, h), (r * 1.42, h + r * .35), (r * 1.42, h + r * .7), (r * .95, h + r * 1.2), (r * .5, h + rh * .5), (r * .14, h + rh * .9), (r * .30, h + rh * .95), (r * .16, h + rh * 1.01), (0, h + rh * 1.12)], 10, 1, sharp=60)
+def tower(r, h):
+    """A corner tower in one piece: a thick round shaft, a soft collar of gold, a low round cap of glaze like a small cake, a pearl of gold on top."""
+    g = lathe(spline([(0, 0), (r * 1.06, 0), (r, h * .10), (r, h * .55), (r * .98, h * .92), (r * 1.20, h), (r * 1.26, h + r * .16), (r * 1.22, h + r * .34), (r * 1.24, h + r * .55), (r * 1.14, h + r * .92), (r * .88, h + r * 1.20), (r * .52, h + r * 1.36), (r * .26, h + r * 1.40), (r * .30, h + r * 1.50), (r * .24, h + r * 1.66), (0, h + r * 1.74)], 4), 28, 1, sharp=180)
+    g.p0 = g.v.copy()
 
     def fn(t):
         k = t.z - h
         t.paint(t.ramp(t.z, [(0, '#2a0f12'), (h, '#6a3028')]))
-        t.paint(t.ramp(t.n[:, 2] + k / rh, [(0, '#36081a'), (.5, '#6a1024'), (1.3, '#b83048')]), t.soft(k - r * .85, .004))
-        t.paint(t.ramp(t.n[:, 2], [(-1, '#a8602a'), (.2, TRIM), (1, '#ffe2a0')]), np.maximum(t.soft(k + r * .05, .004) * t.soft(r * .85 - k, .004), t.soft(k - rh * .90, .004)))
-        t.shade(.45, t.hollow, '#14040a')
+        t.paint(t.ramp(k / r + .35 * t.n[:, 2], [(.2, '#520a1c'), (.9, '#7a1228'), (1.7, '#b83048'), (2.1, '#d85a68')]), t.soft(k - r * .34, .006))
+        t.light(.5, t.band(k, r * .62, r * .14, r * .10), '#ffc0c0')
+        gold = np.maximum(t.soft(k + r * .05, .006) * t.soft(r * .34 - k, .006), t.soft(k - r * 1.40, .006))
+        t.paint(t.ramp(t.n[:, 2], [(-1, '#a8602a'), (.2, TRIM), (1, '#ffe2a0')]), gold)
+        t.shade(.45, t.hollow * (1 - gold), '#14040a')
     return icing(g, fn)
 
 
-for i, (r, h, rh, n) in enumerate(((.095, .74, .78, 8), (.070, .72, .60, 8), (.052, .60, .46, 4))):
-    R, z, _ = T[i]
-    for j in range(n):
-        d = 22.5 + (45 if n == 8 else 90) * j
-        c, s = sec(d)
-        m.add(pinnacle(r, h, rh).move(R * c * 1.02, R * s * 1.02, z), B[i])
-        if i == 0:                                                              # flying buttress from the corner tower to the next tier
-            m.add(icing(tube([(R * c, R * s, z + .70), (R * .93 * c, R * .93 * s, z + .92), (.80 * c, .80 * s, z + 1.12)], [(.035, .05), (.035, .05), (.035, .05)], 6, 4), lambda t: temper(t)), 'hips')
+for j in range(4):
+    c, s = sec(45 + 90 * j)
+    m.add(tower(.225, .70).move(T[0][0] * .99 * c, T[0][0] * .99 * s, T[0][1]), B[0])
 
 # ---- the great spire
-SPIRE = [(0, 0), (.30, 0), (.315, .04), (.235, .12), (.15, .38), (.085, .70), (.04, 1.0), (.03, 1.04), (.075, 1.09), (.075, 1.13), (.03, 1.18), (.018, 1.22), (0, 1.42)]
+SPIRE = [(0, 0), (.36, 0), (.415, .05), (.425, .15), (.39, .26), (.31, .35), (.20, .40), (.11, .415), (.09, .43), (.14, .46), (.185, .54), (.19, .62), (.155, .71), (.09, .765), (.03, .755), (0, .745)]                 # one low round cap of glaze, and on it a cherry
 
 
 def roof(t):
     u = np.arctan2(t.y, t.x) / (2 * np.pi) * 12
-    h, sh, k = t.scales(u * .075, t.z, .075, 1.3, 4)
-    f = t.soft(1.0 - t.z, .02)
-    t.paint(t.ramp(t.z, [(0, '#36081a'), (.5, '#6a1024'), (1, '#a8283e')])).shade(.5, sh * f, '#1c0410').light(.15, smoothstep(h, .6, .95) * f, '#ff9ab0').raise_(.008, h * f)
-    t.paint(t.ramp(t.n[:, 2], [(-1, '#a8602a'), (.2, TRIM), (1, '#ffe2a0')]), np.maximum(1 - f, t.soft(.055 - t.z, .004)))
+    h, sh, k = t.scales(u * .15, t.z, .15, 1.3, 4)
+    f = t.soft(.425 - t.z, .006)
+    t.paint(t.ramp(t.z, [(0, '#4a0a1e'), (.22, '#7a1228'), (.42, '#c03a50')])).shade(.5, sh * f, '#1c0410').light(.15, smoothstep(h, .6, .95) * f, '#ff9ab0').raise_(.008, h * f)
+    c = 1 - f                                                                  # the cherry: the one thing on the cake that shines
+    t.paint(t.ramp(t.z, [(.43, '#5a0010'), (.56, '#d4102c'), (.74, '#ff4a50')]), c).light(.9, c * t.soft(.055 - np.sqrt((t.x - .085) ** 2 + (t.y + .085) ** 2 + (t.z - .665) ** 2), .02), '#fff0f0')
+    t.paint(t.ramp(t.n[:, 2], [(-1, '#a8602a'), (.2, TRIM), (1, '#ffe2a0')]), t.soft(.055 - t.z, .004))
 
 
-m.add(icing(octagon(lathe(SPIRE, 24, 2)), roof).move(0, 0, 2.79), 'spire')
+m.add(icing(lathe(SPIRE, 36, 3, 180), roof).move(0, 0, 2.79), 'spire')
 
 # ---- the stand: a plate of old gold on a foot
 m.add(lathe(spline([(0, 0), (.62, 0), (.66, .03), (.50, .07), (.44, .11), (1.10, .13), (1.30, .16), (1.34, .185), (1.30, .20), (0, .20)], 2), 48).paint('#ffffff').use('metal').surface('smooth').tile('hammered', plain=True).brush(

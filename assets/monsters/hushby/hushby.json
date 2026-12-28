@@ -50,7 +50,7 @@
       ]
     },
     "summon": {
-      "seconds": 2.1,
+      "seconds": 2,
       "loop": false
     }
   },

@@ -107,15 +107,17 @@ K = merge(glim(56, 1, 3), {G0: {'body': dict(loc=(0, .02, -.135)), 'skull': (12,
           feet({0: (0, 0), 6: (0, 0), G0: (0, 0), 56: (0, 0)}))
 window_(m, K, G0, G1, 26)
 m.move('defend', 56, K, guard=(G0, G1))
-S = 60
-sh = {f: {'skull': (4, 0, (-1) ** i * a), 'jaw': (10 * (i % 2), 0, 0)} for i, (f, a) in enumerate(((33, 24), (36, 22), (39, 17), (42, 11), (45, 5)))}
-K = merge({0: {'flame': dict(scale=.02), 'root': dict(loc=(0, 0, -1.25))}, 9: {'root': dict(loc=(0, 0, -1.20))}, 15: {'root': dict(loc=(0, 0, -.50)), 'skull': (-10, 0, 0)}, 21: {'root': dict(loc=(0, -.03, .30)), 'skull': (6, 0, 0)}, 27: {'root': dict(loc=(0, 0, 0))},
-           29: {'body': dict(loc=(0, 0, -.085)), 'root': dict(loc=(0, 0, 0)), 'skull': (14, 0, 0)}, 32: {'body': dict(loc=(0, 0, 0))}, 46: {'flame': dict(scale=.02), 'skull': (0, 0, 0)}, 50: {'flame': dict(scale=(1.25, 1.5, 1.25))}, 55: {'flame': dict(scale=(.95, .9, .95)), 'skull': (-3, 0, 0)}, S: {'flame': dict(scale=1)}},
-          sh, feet({0: (-.05, -.05, 45), 21: (-.06, -.06, 45), 27: (0, 0, 0), S: (0, 0)}))
-open_grave(m, K, 1, 32, size=.95)
-crumbs(m, K, 13, (0, 0, .05), .62, .55)
-for i, n in enumerate(m.fxs.wisps):
-    whisper(m, K, 40, (0, 0, .1), .6, 20)
-m.move('summon', S, K)
+# summon: a small flame alone on the card; it grows, and the candle turns itself up out of the ground under it, hops onto its feet and yawns
+S = 62
+FL = lambda w, h: {'flame': dict(scale=(w, h, w), rot=(0, 0, 0))}
+UP_ = {0: 0, 1: -1.08, 15: -1.06, 19: -1.0, 34: -.10, 38: .26, 41: .30, 46: 0, S: 0}
+TW = {0: 0, 17: -540, 37: 0, S: 0}
+tab = lambda t, f: float(pchip(sorted(t), [float(t[k]) for k in sorted(t)], float(f)))
+K = merge({f: {'root': dict(loc=(0, 0, tab(UP_, f)), rot=(0, 0, tab(TW, f) if f else 0))} for f in range(S + 1)},
+          {0: FL(.3, .2), 4: FL(.5, .5), 9: FL(1.4, 1.5), 13: FL(1.7, 2.3), 17: FL(1.5, 1.9), 21: FL(1.5, 2.0), 25: FL(1.2, 1.5), 30: FL(1.3, 1.7), 37: FL(.9, .7), 42: FL(1., 1.7), 47: FL(1.4, .6), 51: FL(.9, 1.3), 56: FL(1.05, .95), S: FL(1, 1)},
+          {0: {'skull': (20, 0, 0)}, 30: {'skull': (20, 0, 0)}, 34: {'body': dict(loc=(0, 0, 0)), 'skull': (14, 0, 0), 'jaw': (0, 0, 0)}, 38: {'body': dict(loc=(0, 0, .02)), 'skull': (-8, 0, 0)}, 46: {'body': dict(loc=(0, 0, -.02)), 'skull': (6, 0, 0)}, 48: {'body': dict(loc=(0, 0, -.095)), 'skull': (14, 0, 0)}, 52: {'body': dict(loc=(0, 0, .01)), 'skull': (-12, 0, 0), 'jaw': (20, 0, 0)}, 57: {'body': dict(loc=(0, 0, 0)), 'skull': (-8, 0, 0), 'jaw': (14, 0, 0)}, S: {}},
+          feet({0: (-.04, -.04, 40), 34: (-.05, -.05, 45), 41: (-.05, -.05, 40), 46: (0, 0, 0), S: (0, 0)}))
+crumbs(m, K, 17, (0, 0, .05), .5, .4)
+m.move('summon', S, K, step=1)
 if __name__ == '__main__':
     m.finish(card=dict(clip='idle', frame=0, yaw=22, pitch=6, zoom=1.08), ao_tint='#3a2f63', ao=0 if '--draft' in sys.argv else .5, soft=1)

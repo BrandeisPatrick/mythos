@@ -3,6 +3,7 @@ import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from decks.hero_armour import *
+import decks.hero_enter as he
 
 m = Hero('aurorin', 'Aurorin, Final Form', 'final', H=3.35, level=8, atk=3000, defense=2500, reach=4.6,
          build=dict(mix=.80, wide=.98, legs=1.16, jaw=.3, heads=8.4, arm=1.02),
@@ -195,7 +196,20 @@ at = tuple(A(0, -2.9, 4.6) * U)
 show(K, 'fx_ward', (GA - 2, .3, at, (0, 0, 0)), (GA + 4, .9, at), (32, .94, at), (GB - 1, .9, at), (GB + 5, .3, at))
 m.play('defend', 70, {GA: wall(), 30: wall(), 33: wall(2.5), 39: wall(), GB: wall()}, K, step=2, guard=(GA, GB))
 
-K = m.unfold({}, 18, 40, extra=m._grow2)
-m.entrance(L=84, order=['ar_mantle', 'ar_crest', 'ar_sword'], first=26, stag=5, fly=20, keys=K)
+# ---- he hangs in the air with his arms out, a light in his breast; everything comes to him at once, from all sides; then he sinks, slowly, and is only there when his foot touches the ground
+E = 69
+K = {}; he.cloth(K, [*m._grow, *m._grow2], (8, .01), (15, .25), (25, 1.07), (31, 1.)); m.light_up(K, 1, 44); m.ring_floor(K, 25, 1.4); m.ring_floor(K, 51, 1.9)
+show(K, 'fx_clasp', (2, .4), (12, 2.4), (22, 3.4), (30, 1.5), (46, 1.))
+for n, o, r_ in (('ar_mantle', A(-1.05, -.35, .15), 150), ('ar_crest', A(.9, .5, 1.5), -200), ('ar_sword', A(1.7, -.7, -.3), 240)):
+    k_ = .45 if n == 'ar_mantle' else 1                                        # the mantle is wide and would stand before the player's eyes: it comes small, from the front
+    he.part(K, n, (3, o * m.H, (0, 0, r_), .35 * k_), (9, o * m.H * .92, (0, 0, r_ * .85), k_), (16, o * m.H * .55, (0, 0, r_ * .5), k_), (24, (0, 0, 0)))
+UPz = 1.95
+soar = lambda k, z: he.moved(m, he.feet(m, he.arms(m, m.fight(-1, .02, .5, 10, -8 - 6 * k), (2.25, .15, .35 + .75 * k), (-2.25, -.05, .35 + .75 * k), (1, .5, -.8), (-1, .5, -.8)), L=(.24, .10, 0, 52, 6), R=(-.22, -.25, .28, 48, -6)), z=z)
+grip_ = lambda z, k: he.moved(m, he.feet(m, sword(m.fight(-1, .02, .55, 20, -6), (-1.75, -.55, 4.6 + .7 * k), (-.35 - .3 * k, -.30, .85 - .3 * k), (1.75, -.05, -.35 + .5 * k)), L=(.24, .15, 0, 50, 8), R=(-.22, -.35, .10, 42, -8)), z=z)
+A0, A1, A2 = soar(0, UPz - .35), soar(.5, UPz), soar(1., UPz + .1)
+for p_, h_ in ((A0, 14), (A1, -6), (A2, -22)): p_['head'] = (h_, 0, 0)
+B1, B2 = grip_(UPz - .25, 1.), grip_(.75, .4); B1['head'], B2['head'] = (-10, 0, -8), (4, 0, -12)
+SOFT = sword(m.fight(-1, .22, .85, 30, 6), (-1.60, -.75, 3.95), (-.55, -.62, -.40), (1.50, -.30, -1.30), face=(-.5, -.3, .8), lp=(1, .6, 0)); SOFT['head'] = (8, 0, -14)
+m.play('summon', E, {0: A0, 8: A1, 18: A2, 25: B1, 44: B2, 52: SOFT, 61: ready(1), E: READY}, K, step=1)    # the game runs faster through a way from above (comes() in motion.js): so the way down is long
 m.defeat(L=66, stag=3)
 m.make(dict(clip='idle', frame=0, yaw=24, pitch=-4, zoom=1.10, fov=32))

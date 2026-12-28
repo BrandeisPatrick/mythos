@@ -1,4 +1,4 @@
-"""Fluxara, Manta of the Deep Field: a ray cut into slices. Its wings are eight ribs, black and white in turn, that rise and fall one after another; the body is two halves with
+"""Fluxara, Manta of the Deep Field: a ray cut into slices. Its wings are eight broad slices, black and white in turn, that lie edge to edge and rise and fall one after another; the body is two halves with
 the core between them. In the attack the wings are thrown wide open and the wave that runs through them goes on through the air."""
 import os
 import sys
@@ -34,9 +34,11 @@ NEAR = lambda x: .40 + (np.asarray(x) - .40) * .82                         # the
 EDGE_X = NEAR([.40, .75, 1.10, 1.45, 1.80, 2.05])
 FRONT_ = lambda x: np.interp(x, EDGE_X, (-.66, -.52, -.22, .18, .62, .92))
 BACK_ = lambda x: np.interp(x, EDGE_X, (.66, .56, .52, .62, .86, 1.02))
-CUT = [tuple(NEAR(q)) for q in ((.42, .75), (.865, 1.16), (1.275, 1.54), (1.655, 2.02))]
+CUT = [tuple(NEAR(q)) for q in ((.40, .862), (.872, 1.272), (1.282, 1.652), (1.662, 2.05))]
 par = 'rig'
 for i, (x0, x1) in enumerate(CUT):
+    if i == 0:
+        x0 = .315                                                            # the root lies against the body
     xs = np.linspace(x0, x1, 4)
     lift = lambda x: Z + .05 * (x - .4) + .05 * (x - .4) ** 2
     mid = (FRONT_((x0 + x1) / 2) + BACK_((x0 + x1) / 2)) / 2
@@ -45,7 +47,7 @@ for i, (x0, x1) in enumerate(CUT):
     pts = [(x, 0, lift(x)) for x in xs]
     ch = [(-FRONT_(x), BACK_(x)) for x in xs]
     last = i == len(CUT) - 1
-    g = wing(pts, ch, [.17 - .028 * i - .008 * k for k in range(4)], tip=.55 if last else .10, root=.10, N=18 if last else 14, K=17)
+    g = wing(pts, ch, [.215 - .034 * i - .008 * k for k in range(4)], tip=.55 if last else .10, root=.10, N=18 if last else 14, K=17)
 
     def black(t, x0=x0, x1=x1):
         f = FRONT_(np.abs(t.wx))
@@ -63,7 +65,7 @@ for i, (x0, x1) in enumerate(CUT):
     m.put(g, n + '.L', True, glass(extra=black) if i % 2 == 0 else ceramic(extra=white))
     for k, q in enumerate((-.28, .28)):                                     # two rings in every cut, one before, one behind
         c = (FRONT_(x0) + BACK_(x0)) / 2 + q * (BACK_(x0) - FRONT_(x0)) * .9
-        m.link(f'cut{i}{k}', (x0 - .045, c, lift(x0)), (1, 0, .1), .066 - .006 * i, 'rig' if i == 0 else f'slice{i - 1}.L', n + '.L', gap=.035, r=.011, mirror=True, veil=.45)
+        m.link(f'cut{i}{k}', (x0 - .045, c, lift(x0)), (1, 0, .1), .060 - .013 * i, 'rig' if i == 0 else f'slice{i - 1}.L', n + '.L', gap=.035, r=.011, mirror=True, veil=.45)
     par = n + '.L'
 
 # tail: four beads and a long thorn

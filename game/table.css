@@ -45,6 +45,7 @@ h2{font:700 var(--title)/1 var(--big);margin:0;text-wrap:balance}
 .choosing #table{background:color-mix(in oklab,var(--f) 40%,var(--ink))}/* what the picture fades through when the ground changes: dark, so that nothing flashes */
 .choosing :is(#mat,.plate,#menu,#info,#side,#hand,#acts,#arrows,#calls){visibility:hidden}
 #mat{position:absolute;inset:0;overflow:hidden;transition:opacity var(--quick)}
+#mat{touch-action:none} /* a drag may begin on the body of a monster, above its button */
 #mat button,#mat div div{position:absolute;left:0;top:0;touch-action:none}#mat>div{position:static}
 #mat button::before{content:"";position:absolute;inset:0;border-radius:var(--r);transition:background var(--quick),box-shadow var(--quick)}
 #mat [aria-pressed=true]::before{box-shadow:inset 0 0 0 3px #ffffffd9;background:#ffffff33}@media(hover:hover){#mat button:hover::before{background:#ffffff40}}#mat .set::before{box-shadow:none}

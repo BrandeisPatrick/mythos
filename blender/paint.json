@@ -1,4 +1,9 @@
 {
+"arcanthe": {"clip": "idle", "t": 0.0, "face": 20, "roll": 0.0},
+"umbrelace": {"face": 75, "roll": 0, "over": 1.25},
+"girasolde": {"face": -25, "roll": 0},
+"khepsol": {"face": -25, "roll": 0},
+"skaldvegg": {"face": 58, "roll": 0, "over": 1.05},
 "lodegar": {"face": -15, "roll": 0, "over": 1.0},
 "pavorion": {"clip": "idle", "t": 0, "face": 24, "roll": 0},
 "torquebull": {
@@ -21,11 +26,7 @@
 "over": 0.95,
 "roll": 0
 },
-"akridos": {
-"face": 40,
-"roll": 0,
-"over": 0.95
-},
+"akridos": {"face": -18, "roll": 0, "over": 0.95},
 "cubolossus": {
 "face": 30,
 "roll": 0,
@@ -113,12 +114,5 @@
 "over": 0.94,
 "rise": 0.8
 },
-"fluxara": {
-"clip": "idle",
-"t": 0,
-"face": 40,
-"roll": -20,
-"over": 0.92,
-"rise": 1.3
-}
+"fluxara": {"face": -32, "roll": 10, "rise": 1.1, "over": 1.35}
 }

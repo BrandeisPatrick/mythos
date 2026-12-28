@@ -82,8 +82,23 @@ gl.append(tube([m.on_face(-.07, .03) + A(0, -.05, 0) * U, m.on_face(0, .05) + A(
 m.add(many([g.paint('#ffffff').use('metal') for g in gl]).brush(lambda t: t.paint(INK2)), 'head')
 coif(m, lambda a, e: .035 + .30 * np.exp(-((np.abs(a) - 1.75) / .55) ** 2) * np.exp(-((e - .25) / .42) ** 2), cols=('#6d7788', '#c9cdd2', '#f6f5f0'),
      line=lambda a: np.interp(a, [0, .8, 1.15, 1.4, 1.9, 3.2], [1.15, 1.05, .55, -.05, -.45, -.50]))
-m.add(lathe([(0, .10), (.05, .10), (.20, .07), (.30, .0), (.315, -.10), (.30, -.10), (0, -.02)], 24, 2, 180).scale(U).rot(-8, 0, 0).move(*(m.HC + A(0, .10, .47) * U)).use('cloth').brush(
-    lambda t: (t.paint(INK1), t.light(.3, smoothstep(t.n[:, 2], .6, 1), INK4), t.paint(TEAL, t.band(t.wz, m.HC[2] + .405 * U, .03 * U)))), 'head')
+# a knot of hair with a pencil through it
+KN = m.HC + A(0, .12, .445) * U
+
+
+def knot(t):
+    a = np.arctan2(t.wx - KN[0], -(t.wy - KN[1]))
+    t.paint(t.ramp(t.wz, [(KN[2] - .1 * U, '#6d7788'), (KN[2] + .04 * U, '#c9cdd2'), (KN[2] + .12 * U, '#f6f5f0')])).shade(.35, smoothstep(np.cos(a * 9 + (t.wz - KN[2]) * 34 / U), .3, 1), '#6d7788')
+
+
+def pencil(t):
+    x = (t.wx - KN[0]) / U
+    t.paint(TEAL).light(.3, smoothstep(t.n[:, 2], .3, 1), TEAL2)
+    t.paint(BONE3, smoothstep(x, .455, .46)).paint(INK1, smoothstep(x, .53, .535)).paint(BONE2, smoothstep(-x, .40, .405))
+
+
+m.add(lathe([(0, .115), (.10, .105), (.19, .06), (.225, -.01), (.20, -.08), (.12, -.13), (0, -.14)], 28, 2, 180).scale(U).rot(-8, 0, 0).move(*KN).use('cloth').brush(knot), 'head')
+m.add(tube([KN + A(x, -.02, .02 + .22 * x) * U for x in (-.46, -.45, 0, .45, .56)], [.030 * U, .036 * U, .036 * U, .036 * U, .004 * U], 8, 1, sharp=40).paint('#ffffff').use('bone').brush(pencil), 'head')
 
 # ---------------------------------------------------------------- the book: a wide spine behind him, two boards on hinges, a thick block of pages on each, one loose page
 BH, BW, SW, TH, YB = 2.02, 1.00, .62, .15, .46                              # height, width of a board, width of the spine, thickness of the pages, where the spine stands
@@ -304,11 +319,24 @@ IN = lambda y=0.: pose((-.13, -.27, 1.28), (.55, -.1, .85), (.2, .95, 0), (.13, 
 SHK = {10: OPEN, 15: SHUT, 28: SHUT, 31: SHUT - 7, 36: SHUT, 47: SHUT, 58: OPEN}
 ring_(m, K, 29, (0, -.3, 0), 1.4, 16)
 m.play('defend', 63, {10: IN(), 28: IN(), 31: IN(.05), 37: IN(), 48: IN(), 63: READY}, K, book(dict(l={8: OPEN, **SHK}, r={6: OPEN, **{f - (2 if f < 20 else 0): v for f, v in SHK.items()}}), 63), guard=(15, 47))
-S = 66
-K = eyes_({}, (0, .05), (45, .05), (52, 1.3), (S, 1))
-open_grave(m, K, 1, 44)
-crumbs(m, K, 14, (0, .1, .05), 1.2, .6)
-whisper(m, K, 41, (0, -.3, .5), .9, 24)
-m.play('summon', S, {0: IN(), 42: IN(), 54: pose(head=(-4, 0, 0)), S: READY}, K, book(dict(l={0: SHUT, 37: SHUT, 53: OPEN - 5, 60: OPEN}, r={0: SHUT, 35: SHUT, 51: OPEN - 5, 58: OPEN}), S), root={0: (0, 0, -2.5), 5: (0, 0, -2.45), 30: (0, 0, .02), 34: (0, 0, 0), S: (0, 0, 0)})
+# summon: a great book falls shut out of the sky, bounces, rocks on its edge, stands; then its covers open and he steps out from between them
+S = 70
+K = eyes_({}, (0, .05), (42, .05), (50, 1.3), (S, 1))
+ring_(m, K, 13, (0, .1, 0), 1.5, 16)
+crumbs(m, K, 14, (0, .1, .05), 1.2, .5)
+
+
+def tucked(d=.24, y=.10):
+    """He stands between the shut covers, his knees bent, his head bowed under their edge."""
+    p = pose((-.13, -.27 + y, 1.28 - d), (.55, -.1, .85), (.2, .95, 0), (.13, -.27 + y, 1.36 - d), lean=3, head=(26, 0, 0), go=(0, .06 + y))
+    p['hips'] = dict(p['hips'], loc=(p['hips']['loc'][0], p['hips']['loc'][1], p['hips']['loc'][2] - d))
+    m.hold(p, -1, A(-.13, -.21 + y, 1.28 - d), unit(A(.55, -.1, .85)), unit(A(.2, .95, 0)), (-.95, .3, -.6))
+    m.hold(p, 1, A(.13, -.21 + y, 1.36 - d), unit(A(-.25, -.2, .95)), unit(A(-.35, .9, 0)), (.95, .2, -.7))
+    return p
+
+
+m.play('summon', S, {0: tucked(), 38: tucked(), 47: pose(lean=-3, head=(-6, 0, 0), go=(0, .10)), 56: pose(lean=4, head=(4, 0, 0), go=(0, -.05)), S: READY}, K,
+       book(dict(l={0: SHUT, 34: SHUT, 38: SHUT - 12, 50: OPEN - 8, 58: OPEN}, r={0: SHUT, 31: SHUT, 35: SHUT - 12, 47: OPEN - 8, 55: OPEN}), S), step=1)
+carry(m, 'summon', {0: (0, 0, 0), 1: (0, 0, 5.4, 6, -10), 4: (0, 0, 4.9, 5, -9), 8: (0, 0, 3.2, 4, -6), 11: (0, 0, 1.45, 3, -4), 13: (0, 0, .06, 2, -2), 14: (0, 0, .02, 0, 3), 18: (0, 0, .42, -2, 8), 22: (0, 0, .03, -1, 5), 25: (0, 0, .04, 0, -5), 29: (0, 0, .02, 0, 2.5), 33: (0, 0, 0, 0, 0), S: (0, 0, 0)}, (0, .25, 0))
 if __name__ == '__main__':
-    m.finish(card=dict(clip='attack', frame=20, yaw=16, pitch=5, zoom=1.08), ao_tint='#3a2f63', ao=0 if '--draft' in sys.argv else .5, soft=1)
+    m.finish(card=dict(clip='idle', frame=20, yaw=24, pitch=5, zoom=1.08), ao_tint='#3a2f63', ao=0 if '--draft' in sys.argv else .5, soft=1)

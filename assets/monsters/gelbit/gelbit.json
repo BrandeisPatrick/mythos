@@ -13,22 +13,22 @@
   "lore": "Everything you saved is in here, exactly as you left it. It only asks you to reach in a little further.",
   "model": "gelbit.glb",
   "art": "gelbit_art.png",
-  "tris": 5012,
-  "bones": 10,
+  "tris": 2380,
+  "bones": 9,
   "size": [
-    2.15,
-    2.63,
-    2.09
+    1.97,
+    2.69,
+    2.08
   ],
   "min": [
-    -1.01,
-    -1.65,
+    -0.99,
+    -1.68,
     -0.0
   ],
   "max": [
-    1.13,
-    0.97,
-    2.09
+    0.99,
+    1.01,
+    2.08
   ],
   "clips": {
     "idle": {

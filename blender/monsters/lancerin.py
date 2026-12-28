@@ -3,6 +3,7 @@ import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from decks.hero import *
+import decks.hero_enter as he
 
 m = Hero('lancerin', 'Lancerin, Lance Form', 'lance', H=2.25, level=6, atk=2500, defense=1800, reach=3.4,
          lore='Lightning, the old people say, never strikes twice in one place. It has not had to, since he learned to aim it.')
@@ -157,6 +158,29 @@ at = tuple(A(.1, -2.9, 4.4) * U)
 show(K, 'fx_ward', (GA - 3, .3, at, (0, 0, 0)), (GA + 2, 1.0, at), (30, 1.05, at), (GB, 1.0, at), (GB + 5, .3, at))
 m.play('defend', 60, {GA: bar(), 28: bar(), 31: bar(2.5), 36: bar(), GB: bar()}, K, step=2, guard=(GA, GB))
 
-m.entrance(order=['ar_shin.L', 'ar_shin.R', 'ar_breast', 'ar_sleeve', 'ar_dome', 'ar_back', 'ar_crest', 'ar_lance'], stag=4)
+# ---- he comes running: his armour hangs in the air on his way and he runs into it, piece after piece; three strides, and he stops with the lance thrust out
+E, Y0, STOP = 69, 4.0, 31
+yb = lambda f: float(np.interp(f, [0, 8, 16, 24, STOP, 200], [Y0, 3.1, 1.95, .8, 0, 0]))
+K = {}; m.light_up(K, 1, 24)
+for n, f1 in (('ar_shin.R', 9), ('ar_shin.L', 13), ('ar_breast', 16), ('ar_back', 19), ('ar_sleeve', 21), ('ar_dome', 24), ('ar_crest', 27)):
+    fr_ = sorted({2, 5, *range(6, f1, 2)})
+    he.part(K, n, (1, A(0, -(yb(1) - yb(f1)) * U - .5 * U, 0), (0, 0, 40), .3), *[(f, A(0, -(yb(f) - yb(f1)) * U - .5 * U * (1 - f / f1), 0), (0, 0, 40 * (1 - f / f1)), min(1, .3 + f * .12)) for f in fr_ if f < f1 and f > 1], (f1, (0, 0, 0)))
+he.part(K, 'ar_lance', (22, A(.1, -2.2, .5) * U, (40, 0, 0), .5), (26, A(0, -.9, .2) * U, (16, 0, 0), 1), (29, (0, 0, 0)))
+
+
+def dash(y, q, air=0):
+    """q (1 left) lands in front; air: between two strides, the other knee comes through."""
+    p = m.fight(-1, .20, .8, -14 * q, 20, (0, y)); a_, b_ = ('L', 'R') if q > 0 else ('R', 'L')
+    if air:
+        p = he.feet(m, p, **{a_: (q * .22, y + .95, .10, 48, q * 5), b_: (-q * .24, y - .75, 1.15, 14, -q * 5)}); p = he.moved(m, p, z=.12)
+    else:
+        p = he.feet(m, p, **{a_: (q * .24, y - 1.15, 0, -10, q * 5), b_: (-q * .24, y + 1.35, .45, 62, -q * 5)})
+    s_ = q * (.2 if air else 1); p = he.arms(m, p, (.75, -.35 + .95 * s_, -.95), (-.75, -.35 - .95 * s_, -.95), (1, .9, -.3), (-1, .9, -.3)); p['head'] = (-8, 0, 0); return p
+
+
+STAB = pose(m.fight(-1, .66, 1.5, 44, 20), (-.55, -2.55, 4.55), (.05, -1, .16), (1.35, .75, .05)); STAB['head'] = (-6, 0, -8)
+PULL_ = pose(m.fight(-1, .60, 1.45, 38, 13), (-.70, -2.05, 4.55), (.04, -1, .20), (1.35, .45, -.10)); PULL_['head'] = (-6, 0, -8)
+REACH = pose(he.moved(m, m.fight(-1, .30, 1.2, -10, 14), y=.45), (-.85, -.85, 4.5), (.08, -1, .12), (.9, -.9, .0))
+m.play('summon', E, {0: dash(4.0, 1), 4: dash(3.55, 1, 1), 8: dash(3.0, -1), 12: dash(2.45, -1, 1), 16: dash(1.9, 1), 20: dash(1.35, 1, 1), 25: REACH, STOP: STAB, 34: pose(m.fight(-1, .70, 1.52, 46, 22), (-.52, -2.70, 4.50), (.05, -1, .15), (1.4, .85, .05)), 42: PULL_, 54: ready(1), E: READY}, K, step=1)
 m.defeat(L=60)
 m.make(dict(clip='idle', frame=0, yaw=30, pitch=4, zoom=.98))

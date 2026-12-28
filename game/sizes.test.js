@@ -9,6 +9,7 @@ const C = Object.fromEntries(all.map((c) => [c.slug, c])), area = (slug) => C[sl
 const ORDER = [ // from small to great; so far the decks of those who have their true size
   'rimelda frostvane ashkarion', 'dravenna cindermaw ashkarion', 'glacendra ashkarion', 'malleor carcharion rhincora megalorn', 'lodegar polarion', 'aurippos heliantheon', 'crostaceus torteron',
   'torulon catenyx trefyrn tetranyx pentavyrn nodurath', 'bombarque dawnkeel', 'alcyrix tytonelle pavorion kondorath', 'alcyrix rondivane kondorath',
+  'balaenor kondorath', 'khepsol selkarth khepharon', 'gelbit draxelor', 'voxalier draxelor', 'snaptrix sylvagrand', 'medusync polarion', 'skaldvegg drakhavn',
 ];
 test('inside a deck everybody is as big, beside the others, as people expect', () => {
   for (const l of ORDER) l.split(' ').forEach((x, i, o) => { assert.ok(C[x], x); if (i) assert.ok(area(o[i - 1]) < area(x), `${o[i - 1]} is smaller than ${x}`); });

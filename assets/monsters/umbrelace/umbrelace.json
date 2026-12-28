@@ -12,22 +12,22 @@
   "lore": "It is as thin as a page and has no far side. Whoever puts out the lamp behind it learns that the shadow was never on the wall.",
   "model": "umbrelace.glb",
   "art": "umbrelace_art.png",
-  "tris": 10290,
-  "bones": 30,
+  "tris": 9784,
+  "bones": 32,
   "size": [
-    2.91,
-    3.69,
-    2.92
+    2.8,
+    3.63,
+    3.16
   ],
   "min": [
-    -1.54,
-    -2.4,
+    -1.52,
+    -2.33,
     0.01
   ],
   "max": [
-    1.38,
-    1.29,
-    2.93
+    1.28,
+    1.3,
+    3.17
   ],
   "clips": {
     "idle": {
@@ -48,7 +48,7 @@
       ]
     },
     "summon": {
-      "seconds": 2.333,
+      "seconds": 2.267,
       "loop": false
     },
     "hit": {

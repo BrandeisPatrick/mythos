@@ -202,13 +202,15 @@ K = eyes_({}, (0, 1), (13, .4), (45, .4), (60, 1))
 ring_(m, K, 28, (0, -1.3, 0), 1.2, 15)
 SH = lambda y=0.: pose(unit(A(.04, -1, .05)), (-.10, -.40 + y, 1.02), 3, (10, 0, 0), 4, .6)
 m.play('defend', 60, {11: SH(), 27: SH(), 30: SH(.10), 37: SH(), 45: SH(), 60: READY}, K, twirl({}, 60), guard=(13, 45))
-S = 66
-K = eyes_({}, (0, .05), (40, .05), (47, 1.35), (S, 1))
-for f, s in ((0, (.17, 1.35, .17)), (43, (.17, 1.35, .17)), (48, (1.08, .86, 1.08)), (52, (.97, 1.04, .97)), (57, (1, 1, 1)), (S, (1, 1, 1))):
+# summon: she comes down out of the sky under her open umbrella, swinging like a pendulum, touches the ground with her toes, and gives the umbrella one turn
+S = 68
+K = eyes_({}, (0, .4), (38, .4), (47, 1.35), (S, 1))
+for f, s in ((0, (1.06, .92, 1.06)), (34, (1.06, .92, 1.06)), (42, (.94, 1.10, .94)), (48, (1.04, .96, 1.04)), (54, (1, 1, 1)), (S, (1, 1, 1))):
     K.setdefault(f, {})['canopy'] = dict(scale=s)
-open_grave(m, K, 1, 44)
-whisper(m, K, 40, (0, -.5, .3), .7, 24)
-UPR = pose(unit(A(0, .05, 1)), (-.20, -.36, 1.05), 2, (13, 0, 0))
-m.play('summon', S, {0: UPR, 40: UPR, 52: pose(unit(A(0, .3, 1)), head=(-3, 0, 0)), S: READY}, K, twirl({}, S), root={0: (0, 0, -3.1), 5: (0, 0, -3.05), 30: (0, 0, .02), 34: (0, 0, 0), S: (0, 0, 0)})
+ring_(m, K, 41, (0, 0, 0), 1.0, 16)
+HNG = pose(unit(A(.02, .12, 1)), (-.20, -.26, 1.34), 0, (6, 0, 0))
+TCH = pose(unit(A(.02, .12, 1)), (-.21, -.28, 1.20), 3, (10, 0, 0))
+m.play('summon', S, {0: HNG, 38: HNG, 45: TCH, 54: pose(unit(A(.05, .5, 1)), head=(-4, 0, 0)), S: READY}, K, twirl({0: 0, 44: 0, 60: 360, S: 360}, S), step=1)
+carry(m, 'summon', {0: (0, 0, 0), 1: (.30, 0, 3.9, 0, 15), 8: (.18, 0, 3.25, 0, 17), 18: (-.12, 0, 2.0, 0, -15), 28: (.08, 0, .85, 0, 11), 36: (-.03, 0, .16, 0, -5), 41: (0, 0, .02, 0, 1.5), 46: (0, 0, 0, 0, 0), S: (0, 0, 0)}, (-.20, -.15, 2.45))
 if __name__ == '__main__':
     m.finish(card=dict(clip='idle', frame=0, yaw=20, pitch=2, zoom=1.08), ao_tint='#3a2f63', ao=0 if '--draft' in sys.argv else .5, soft=1)

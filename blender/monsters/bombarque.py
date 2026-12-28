@@ -108,7 +108,14 @@ for i, f0 in enumerate((29, 32, 35)):                                        # i
 m.fly('attack', L, K, jet={6: 2.4, 16: 1.8, 36: 1.6, 44: 2.2, 60: 1.1},
       fxk={f'burst{i}': {34 + 3 * i: 0, 36 + 3 * i: (.75, .60, .75), 39 + 3 * i: (1, 1, 1), 44 + 3 * i: (1.1, 1.12, 1.1), 50 + 3 * i: (.75, 1.2, .75), 53 + 3 * i: 0} for i in range(3)}, hit=H)
 m.guard(58, extra={'mid': {'ship': dict(rot=(-16, 6, 0), loc=(0, .15, .05))}, 'full': {'ship': dict(rot=(-22, 6, 0), loc=(0, .17, .06))}})
-m.arrive(56)
+# summon: heavy it sinks straight down, belly first, its bays empty; its three suns come up out of the card to meet it and go home without a pause, one, two, three, and at each the ship is knocked up on that side, and it rocks itself quiet
+SINK = {0: (.10, 3.3, -7, 3), 5: (.10, 2.65, -7, 3), 11: (.09, 1.75, -6, -2.5), 17: (.07, .98, -5, 1.5), 22: (.04, .52, -4, 0), 26: (.02, .32, -3, 0), 28: (.01, .36, -4, 0), 30: (0, .56, -11, 2), 33: (0, .30, 0, 1), 34: (0, .30, 0, -1), 36: (0, .46, -3, -15), 39: (0, .26, -1, 2), 40: (0, .27, -1, 5), 42: (0, .42, -3, 16), 46: (0, .10, 1, -7), 51: (0, -.05, 0, 3.5), 56: (0, .01, 0, -1)}
+S_ = through_({60: (0, 0), **{f: v[:2] for f, v in SINK.items()}}, range(61))
+SUN_ = {}
+for i, f0 in enumerate((28, 34, 40)):                                        # each rises in one go, from under the card into its bay
+    a0 = 6 + 5 * i; up_ = through_({0: (-1.85, .8), a0: (-1.85, .8), a0 + 7: (-1.02, 1.05), f0 - 4: (-.12, 1.1), f0: (S_[f0][1], 1.), 60: (0, 1.)}, range(61))
+    SUN_[f'sun{i}'] = {f: (0, -S_[f][0] if f < f0 else 0, (up_[f][0] - S_[f][1]) if f < f0 else 0, 0, 0, 0, up_[f][1]) for f in range(61)}
+enter(m, 60, SINK, SUN_, jet={0: .6, 14: .9, 22: 1.9, 32: 1.2, 48: .9})
 
 if __name__ == '__main__':
     m.finish(ao=.5, ao_tint='#0c1226', card=dict(clip='attack', frame=6, yaw=30, pitch=30, zoom=1.12, fov=44, shift=(.06, 0)))

@@ -54,7 +54,7 @@
       ]
     },
     "summon": {
-      "seconds": 2.667,
+      "seconds": 2.333,
       "loop": false
     },
     "tie": {

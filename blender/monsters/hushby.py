@@ -155,14 +155,18 @@ FACE = {'head': (24, 0, 0), 'body': dict(rot=(4, 0, 0), loc=(0, .02, -.02), scal
 K = {0: {}, G0: FACE, 26: FACE, 29: merge({0: FACE}, {0: {'root': dict(loc=(0, .10, 0))}})[0], 36: FACE, G1: {**FACE, 'root': dict(loc=(0, 0, 0))}, 49: {'head': (-6, 0, 0)}, 58: {}}
 window_(m, K, G0, G1, 26)
 m.move('defend', 58, K, guard=(G0, G1))
-S = 63
-K = {0: {'root': dict(loc=(0, 0, -1.45)), 'body': dict(scale=(.55, 1.05, .55))}, 9: {'root': dict(loc=(0, 0, -1.4)), 'body': dict(scale=(.55, 1.05, .55))}, 24: {'root': dict(loc=(0, 0, .42)), 'body': dict(scale=(.62, 1.16, .62)), **UPA(40)},
-     32: {'root': dict(loc=(0, 0, .22)), 'body': dict(scale=(1.12, .92, 1.12)), **UPA(-45)}, 42: {'root': dict(loc=(0, 0, .02)), 'body': dict(scale=(1, 1, 1)), **UPA(0)}, S: {}}
-for i, (f, r) in enumerate(((36, 26), (39, 24), (42, 18), (45, 12), (48, 5))):
-    K.setdefault(f, {})['head'] = (0, 0, r * (-1) ** i)
-open_grave(m, K, 1, 34, size=.95)
-crumbs(m, K, 15, (0, 0, .05), .62, .55)
-crumbs2 = None
-m.move('summon', S, K)
+# summon: it has mistaken the floor for the ceiling: hem first it comes up, as far as the eyes, peeps left and right over the edge of the ground, turns over in one hop, and hides its face
+S = 60
+WAY = {0: (0, 0), 1: (-1.25, 180), 4: (-1.15, 180), 11: (-.12, 180), 14: (-.16, 180), 19: (-.16, 180), 22: (-.02, 180), 26: (.30, 262), 30: (.30, 342), 32: (.20, 360), 36: (-.02, 360), S: (0, 360)}
+tab = lambda i, f: float(pchip(sorted(WAY), [float(WAY[k][i]) for k in sorted(WAY)], float(f)))
+MID = A(0, 0, .58)                                                          # it turns about its own middle
+K = {}
+for f in range(S + 1):
+    z, r = (tab(0, f), tab(1, f)) if f else (0, 0)
+    K[f] = {'root': dict(loc=tuple(A(0, 0, z) + MID - np.array(quat((r, 0, 0)) @ Vector(MID))), rot=(r, 0, 0))}
+K = merge(K, {0: {'body': dict(scale=(.86, 1.0, .86)), **UPA(-10)}, 11: {'body': dict(scale=(1.04, .96, 1.04)), 'head': (0, 0, 0), **UPA(-24)}, 14: {'head': (0, 0, 30)}, 16: {'head': (0, 0, 30)}, 19: {'head': (0, 0, -30)}, 21: {'head': (0, 0, -20), 'body': dict(scale=(1.06, .90, 1.06)), **UPA(-20)},
+              26: {'head': (0, 0, 0), 'body': dict(scale=(.92, 1.08, .92)), **UPA(10)}, 32: {'body': dict(scale=(1, 1, 1)), **UPA(-20)}, 36: {'body': dict(scale=(1.12, .86, 1.12)), 'head': (4, 0, 0), **UPA(-36)}, 41: {'body': dict(scale=(.98, 1.03, .98)), 'head': (22, 0, 0), **both('arm', 0, -30, -75)}, 44: {'head': (22, 0, 10)}, 47: {'head': (22, 0, -10)}, 50: {'body': dict(scale=(1, 1, 1)), 'head': (20, 0, 0), **both('arm', 0, -30, -75)}, S: {}})
+crumbs(m, K, 5, (0, 0, .05), .5, .45)
+m.move('summon', S, K, step=1, soft=[{**q, 'gain': .3} for q in m.soft])      # scarf and hem keep still, or the turn is a tangle
 if __name__ == '__main__':
     m.finish(card=dict(clip='idle', frame=50, yaw=22, pitch=2, zoom=1.05), ao_tint='#3a2f63', ao=0 if '--draft' in sys.argv else .5, soft=1)

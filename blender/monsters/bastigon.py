@@ -352,4 +352,6 @@ for i, f in enumerate((0, 9, 18)):
 drive('summon', 66, {0: -5.6, 24: -.5, 31: .18, 40: 0, 66: 0}, {0: (0, -1.2, 0), 20: (0, -1., 0), 30: (-.03, 3.0, 0), 38: (0, -1., 0), 46: Z, 66: Z}, {0: 0, 34: 0, 54: 18, 66: 14}, {0: -2, 34: -2, 50: 10, 66: 7}, None, {0: 0, 66: 0}, K, step=2)
 
 if __name__ == '__main__':
+    import battle
+    battle.soften = lambda *a, **k: None                                 # armour is flat: rounded for the picture, its sign was torn into two hooks
     m.finish(card=dict(clip='idle', frame=0, yaw=38, pitch=-3, zoom=1.1), ao_tint='#23242a', ao=0 if '--draft' in sys.argv else .5)

@@ -1,4 +1,4 @@
-"""Umbrelace, the Lace that Was a Dragon - Puppet deck. A dragon of the shadow play: flat sheets of black lace, as thin as a page, with a cold light behind them. Two great wings, no legs and no eye; it is held up from below, by five rods of light, and nobody is holding them.
+"""Umbrelace, the Lace that Was a Dragon - Puppet deck. A dragon of the shadow play: flat sheets of black lace, as thin as a page, with a cold light behind them. Two great wings, no legs and no eye; it is held up from below, by three rods of light, and nobody is holding them.
 The sheets stand like a folding screen, so that no camera of the game sees all of them from the edge."""
 import os
 import sys
@@ -38,9 +38,9 @@ def put(i, u, z, off=0.):
     """A point of sheet i (N = the head, 'L' and 'R' the wings) -> the room."""
     if isinstance(i, str):
         sg = 1 if i == 'L' else -1
-        h = math.radians(-14 if sg > 0 else 34)              # swept back, the one more than the other
-        f = np.array([sg * math.cos(h) * .96, math.sin(h) * .96, .28])
-        v = np.array([0, .70, .714])                        # and they lie back, so that a camera from above sees them too
+        h = math.radians(30 if sg > 0 else -20)              # the near one swept back, the far one raised: both stand broadside to the players, from the front and from behind
+        f = unit(np.array([sg * math.cos(h), math.sin(h), .36 if sg > 0 else .80]))
+        v = np.array([0, 0, 1.])
         v = unit(v - f * (v @ f))
         return SHW + f * u + v * z + np.cross(v, f) * off
     if i >= N:
@@ -298,17 +298,17 @@ m.thread('head.R', 'head', put(N, *hp([(-.02, .40)])[0], -.02), 'cross', yk + sd
 m.thread('wL', 's4', SHW + sd * .30 + (0, 0, .02), 'cross', SHW * (1, 1, 0) + sd * .5 + (0, 0, 2.95), show=False)
 m.thread('wR', 's4', SHW - sd * .30 + (0, 0, .02), 'cross', SHW * (1, 1, 0) - sd * .5 + (0, 0, 2.95), show=False)
 
-# ---- the rods: five lines of light from the floor
+# ---- the rods: three lines of light from the floor
 m.bone('pool', (0, 0, .02), (0, 0, .3), 'root')
 m.solid('pool', 1, (1, 1, .1), (0, 0, .05), [], 0, fixed=True)
 RODS = {}
 c_ = put(3, *way(CUT[3])) * (1, 1, 0)
-for i, (b, p, k) in enumerate((('head', put(N, *hp([(.16, .02)])[0]), .42), ('s4', put(4, *way(CUT[4] + .10)), .55), ('s1', put(1, *way(CUT[1] + .20)), .62), ('wing2L', put('L', 1.16, .34, .036), .40), ('wing2R', put('R', 1.16, .34, .036), .40))):
+for i, (b, p, k) in enumerate((('head', put(N, *hp([(.16, .02)])[0]), .42), ('s4', put(4, *way(CUT[4] + .10)), .55), ('s1', put(1, *way(CUT[1] + .20)), .62))):
     p = np.asarray(p, float)
     E = c_ + (p * (1, 1, 0) - c_) * k + (0, .10, .02)
     m.bone(f'rod{i}', p, E, 'root')
     d_ = unit(E - p)
-    m.add(tube([p - d_ * .10, p, p * .5 + E * .5, E], [.004, .015, .013, .013], 7, 2, cap='flat', sharp=180).paint('#d890ff').use(VIO), f'rod{i}')
+    m.add(tube([p - d_ * .10, p, p * .5 + E * .5, E], [.006, .022, .020, .020], 7, 2, cap='flat', sharp=180).paint('#d890ff').use(VIO), f'rod{i}')
     m.add(ring(.045, .010, 16, 6).aim(E, (0, 0, 1)).paint(PALE).use(VIO), 'pool')
     RODS[f'rod{i}'] = (b, p, E)
 def rods(W):
@@ -397,8 +397,11 @@ m.act('defend', 66, move={'cross': dict(loc={0: (0, 0, 0), 10: (0, .30, .16), 18
       aim={'wing1L': {0: (0, 0, 0), 14: (0, 10, -26), 44: (0, 10, -26), 57: (0, 0, 0)}, 'wing1R': {0: (0, 0, 0), 14: (0, -10, 26), 44: (0, -10, 26), 57: (0, 0, 0)}, 'head': {0: (0, 0, 0), 14: (22, 0, 0), 44: (22, 0, 0), 57: (0, 0, 0)}, **{f's{i}': {0: (0, 0, 0), 14: (0, 0, 20 * (-1) ** i), 44: (0, 0, 20 * (-1) ** i), 57: (0, 0, 0)} for i in range(N - 1)}},
       carry=('cross', {0: .5}), bones=lambda f: draw_drapes(f, (6, 15), (44, 55)), guard=(15, 44))
 SL = {'head.L': .55, 'head.R': .55, 'wL': .3, 'wR': .3, 'tail': .5, 'neck': .35, 'mid': .1, 'rear': .3}
-m.act('summon', 70, move={'cross': dict(loc={0: (0, .3, 2.1), 22: (0, 0, .0), 28: (0, 0, -.12), 44: (0, 0, .10), 56: (0, 0, 0)}, rot={0: (0, 10, 24), 24: (0, -5, -6), 40: (0, 0, 0)})}, pull={k: {0: v, 30: v, 40 + 3 * i: -.05, 60: 0} for i, (k, v) in enumerate(SL.items())},
-      grip={'*': {0: .08, 30: .08, 46: 1.6, 62: 1}}, limp=60)
+# summon: it is drawn up out of the card by its threads like a cloth out of a fist, limp, folded and turning; when the last bit is out it is shaken once and springs open into a dragon
+WIND_ = {f: -230 * (1 - (min(f, 36) / 36)) ** 1.5 for f in range(0, 37)}
+m.act('summon', 68, move={'cross': dict(loc={0: (0, 0, -3.3), 6: (0, 0, -2.6), 14: (0, 0, -1.45), 18: (0, 0, -1.35), 28: (0, 0, .10), 33: (0, 0, .42), 37: (0, 0, .34), 41: (0, 0, -.16), 48: (0, 0, .08), 56: (0, 0, 0)}, rot={**{f: (0, 0, a) for f, a in WIND_.items()}, 41: (4, 0, 0), 50: (0, 0, 0)})},
+      pull={k: {0: v, 36: v, 40 + i: -.06, 58: 0} for i, (k, v) in enumerate(SL.items())}, aim={'wing1L': {0: (0, 0, 62), 36: (0, 0, 62), 42: (0, -30, -14), 52: Z3}, 'wing1R': {0: (0, 0, -62), 36: (0, 0, -62), 42: (0, 30, 14), 52: Z3}, 'wing2L': {0: (0, 0, 34), 37: (0, 0, 34), 43: (0, -10, -10), 53: Z3}, 'wing2R': {0: (0, 0, -34), 37: (0, 0, -34), 43: (0, 10, 10), 53: Z3}, 'jaw': {0: Z3, 40: Z3, 46: (26, 0, 0), 56: Z3}},
+      grip={'*': {0: .08, 35: .08, 41: 2.2, 58: 1}, **{w: {0: .7, 35: .7, 41: 3, 58: 1} for w in ('wing1L', 'wing1R', 'wing2L', 'wing2R')}}, floor=lambda t: -8 * (1 - float(S(t, 24, 34))), limp=60, carry=('cross', {0: .5}), step=1)
 m.act('hit', 40, move={'cross': dict(loc={0: (0, 0, 0), 5: (0, .34, .06), 14: (0, .16, -.10), 28: (0, 0, 0)}, rot={0: (0, 0, 0), 5: (-14, 6, 8), 14: (6, -4, 0), 28: (0, 0, 0)})}, grip={'*': {0: 1, 2: .05, 13: .05, 24: 2, 34: 1}},
       pull={k: {0: 0, 3: v * .5, 12: v * .5, 23: 0} for k, v in SL.items()}, push={'head': {0: (0, 0, 0), 1: (0, 50, 10), 4: (0, 0, 0)}}, carry=('cross', {0: .3}))
 m.act('defeat', 84, move={'cross': dict(loc={0: (0, 0, 0), 10: (0, 0, .10), 30: (0, 0, .06)}, rot={0: (0, 0, 0), 10: (4, 6, 0), 30: (-3, -4, 0)})}, cut={'wL': 6, 'wR': 8, 'tail': 9, 'rear': 14, 'mid': 18, 'neck': 24, 'head.L': 24, 'head.R': 30}, free={'cross': 38},

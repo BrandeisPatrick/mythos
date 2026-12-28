@@ -47,6 +47,12 @@ def notch(w, h, c, x=0, y=0): # a plate with stepped corners
     a, b = w / 2, h / 2; q = [(a - c, b), (a - c, b - c * .45), (a - c * .45, b - c * .45), (a - c * .45, b - c), (a, b - c)]
     return [(x + p, y + r) for p, r in [*[(-p, r) for p, r in q][::-1][0:0], *q, *[(p, -r) for p, r in q[::-1]], *[(-p, -r) for p, r in q], *[(-p, r) for p, r in q[::-1]]]]
 def turn(pts, a, x=0, y=0): c, s = math.cos(a), math.sin(a); return [(x + (p - x) * c - (q - y) * s, y + (p - x) * s + (q - y) * c) for p, q in pts]
+def lantern():
+    """A paper lantern: five hoops of paper that swell in the middle, a lid, a foot and a tassel."""
+    w = lambda y: .60 * math.sqrt(max(0, 1 - (y / .74) ** 2)); out = []
+    for i in range(5):
+        a, b = -.50 + i * .205, -.50 + i * .205 + .165; ys = np.linspace(a, b, 7); out.append([[(-w(y), y) for y in ys] + [(w(y), y) for y in ys[::-1]]][0:1])
+    return out + [[rect(.52, .11, .03, 0, .605)], [rect(.44, .11, .03, 0, -.605)], [rect(.07, .20, .02, 0, .74)], [rect(.10, .20, .03, 0, -.76)]]
 def move(pts, x, y, k=1): return [(p * k + x, q * k + y) for p, q in pts]
 def flip(pts): return [(-p, q) for p, q in pts][::-1]
 
@@ -130,7 +136,7 @@ def symbol(n):
         undead=lambda: [P('M50 8 C74 8 88 24 88 43 C88 56 81 62 74 66 L71 86 L29 86 L26 66 C19 62 12 56 12 43 C12 24 26 8 50 8 Z') + [circle(.165, -.27, .06), circle(.165, .27, .06), *P('M50 55 L56 66 L44 66 Z'), rect(.04, .2, 0, -.13, -.5), rect(.04, .2, 0, .13, -.5)]],
         garden=lambda: one(*[turn(path('M50 45 C30 36 30 12 50 5 C70 12 70 36 50 45 Z', s)[0], i * TAU / 5) for i in range(5)]) + one(circle(.17)),
         dino=lambda: [P('M50 54 C64 54 72 64 70 76 C68 88 58 93 50 93 C42 93 32 88 30 76 C28 64 36 54 50 54 Z')] + one(*[turn(P('M50 3 C60 18 62 34 57 48 L43 48 C38 34 40 18 50 3 Z')[0], a, 0, -.4) for a in (0, .72, -.72)]),
-        shadow=lambda: [P('M64 5 C32 8 12 30 12 54 C12 80 34 96 60 93 C40 86 30 72 30 54 C30 34 42 16 64 5 Z'), [star(4, .42, .1, .25, .02), circle(.055, .25, .02)]],
+        shadow=lambda: lantern(),
         candy=lambda: one(*M('M33 42 L5 24 L13 50 L5 76 L33 58 Z')) + [[circle(.4)] + path('M50 30 C62 32 66 44 58 52 C54 56 46 54 46 48 C48 52 54 50 54 44 C54 38 46 36 40 42 C42 34 46 30 50 30 Z', s)],
         clockwork=lambda: [[gear(10, .78, .62), circle(.44)]] + one(rect(.09, .4, .03, 0, .16), turn(rect(.09, .32, .03, 0, .12), -2.1), circle(.1)),
         arcade=lambda: one(*[move(c, -50 * s, -50 * s, s) for c in heart()]),

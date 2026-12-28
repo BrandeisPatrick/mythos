@@ -168,7 +168,7 @@ m.ring('fx_ward', (0, -1.30, 1.55), 1.45, .24, al=.6); m.flash('fx_shield', (0, 
 for i in range(7):                                                             # the seven others: he calls, and seven stars stand behind him
     a = math.radians(18 + 24 * i)
     m.flash(f'fx_s{i}', (-2.0 * cos(a), .75, .75 + 2.35 * sin(a)), .42)
-m.tunnel()
+m.tunnel(1.25)
 S1_ = {'star': dict(scale=1)}
 
 # ================================================================ moves
@@ -241,7 +241,37 @@ sh_ = {8: Z_, 12: Z_, 48: Z_, 58: Z_}
 m.play('defend', L, {6: fig(.12, (0, .06), 0, 2, 0, 4, 0, (0, 0, 0), (.26, .10, 26), (-.23, -.06, -10), hipL, mv(CUP, .08, .06, .04)), 13: HOLD(), 28: HOLD(), 31: HOLD(.10), 38: HOLD(), 50: HOLD(), 60: ready(.08), L: READY},
        merge({0: S1_, 12: {'star': dict(scale=1.6)}, 48: {'star': dict(scale=1.6)}, 58: S1_, L: S1_}, S('fx_ward', (11, .2), (17, 1.05), (20, 1.), (49, 1.), (55, .1)), S('fx_shield', (11, .2), (17, 1.), (24, .7), (31, 1.05), (38, .75), (49, .7), (54, .05))), trophy(sh_), guard=(13, 50))
 m.kneel(live=trophy())
-WALK = ((-.44, -.36, 1.46), *CUP[1:])
-m.walk_on(READY, 104, 3.0, hands=lambda q, c: dict(hr=kk(WALK)), live=trophy(), own={10: ready(.06, hr=mv(CUP, 0, 0, -.06)), 20: CALL, 40: CALL}, keys=merge(*[S(f'fx_s{i}', (60 + 2 * i, .2), (65 + 2 * i, 1.1), (69 + 2 * i, .9), (90, .9), (98, .05)) for i in range(7)]))
+# the captain comes through the gate, the only one of the team: three long strides, the cape swings from side to side, he plants his feet, lifts the cup to the height of his helmet, turns it once and has it back at his shoulder
+Y0, ST, T0, L = 1.26, .42, 11, 76
+AR = lambda k, z=0.: ((.40, k, 1.22 + z), (0, -.8, .5 if k < 0 else -.3), (-1, 0, 0), (.6, 1, -.1))        # the free arm swings wide
+CP = lambda k: mv(CUP, .0, k, -.10 + abs(k) * .3)                                                         # the cup goes along with the step
+W_ = {}
+for i in range(4):
+    q, y = -1 if i % 2 == 0 else 1, Y0 - ST * i                                # q: the foot in front (1 left)
+    ft = {q: (q * .13, y - ST * .5, q * 8, 0, -16 if i < 3 else 0), -q: (-q * .13, y + ST * .5, -q * 8, 0, 34)}
+    W_[i * T0] = fig(.12, (q * .02, y), 0, 9, q * 4, -q * 14, q * 26, (0, 0, 0), ft[1], ft[-1], AR(-.40 if q < 0 else .30), CP(.14 if q < 0 else -.12))
+    if i < 3:
+        y2 = y - ST * .5
+        ft = {q: (q * .11, y2, q * 8, 0, 0), -q: (-q * .13, y2 - .10, -q * 8, .30, 20)}      # the other knee comes high
+        W_[i * T0 + 6] = fig(.0, (q * .06, y2), 0, 4, -q * 6, 0, 0, (0, 0, 0), ft[1], ft[-1], AR(-.04, -.05), CP(0))
+HEAD = ((-.46, -.36, 1.93), (0, 0, 1), (.75, -.5, 0), (-.9, .4, -.5))
+STOP = fig(.13, (-.02, -.05), 0, 14, 2, -4, 14, (4, 0, 0), (.25, -.22, 18), (-.23, .14, -18), ((.44, -.26, 1.20), (0, -.7, .5), (-1, 0, 0), (.7, 1, -.1)), mv(CUP, 0, -.08, -.16))
+PROUD = lambda k=0.: fig(.01 + k, (-.03, .02), 0, -5, -5, -8, 6, (-6, 0, 0), (.25, -.20, 18), (-.21, .12, -18), hipL, mv(HEAD, 0, 0, -k))
+turn_ = pchip([0, 50, 65, L], [0, 0, 360, 360], np.arange(L + 1))
+
+
+def shown_(live):
+    """live(): the cup turns once about its own stem, so that everybody sees its handles go round."""
+    def f_(a, f):
+        live(a, f)
+        if turn_[f] % 360:
+            a.put('cup', a.at('cup', O), a.d('cup').to_quaternion() @ quat((0, 0, turn_[f])))
+    return f_
+
+
+KY = merge(*[S(f'fx_s{i}', (49 + i, .15), (53 + i, .8), (57 + i, .65), (66, .65), (71, .05)) for i in range(7)])
+for f_, sc in ((0, (1, 1, 1)), (12, (1.05, 1, 1.04)), (30, (1, 1, 1)), (40, (.7, 1, 1.02)), (46, HIDDEN), (L, HIDDEN)):
+    KY.setdefault(f_, {})['fx_tunnel'] = dict(scale=sc)
+m.play('summon', L, {**W_, 38: STOP, 44: ready(.03, side=-3, tw=8, hr=mv(CUP, 0, 0, .02)), 51: PROUD(), 58: PROUD(.02), 65: PROUD(), 71: ready(.06), L: READY}, KY, shown_(trophy(spin=360 / L)), step=1)
 if __name__ == '__main__':
     m.finish(card=dict(clip='idle', frame=0, yaw=24, pitch=4, zoom=1.05, shift=(0.003, -0.017)), ao_tint='#4a2030', ao=0 if '--draft' in sys.argv else .5, soft=1)

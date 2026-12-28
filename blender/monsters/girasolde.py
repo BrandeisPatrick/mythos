@@ -38,10 +38,15 @@ g.w = ('map', w, 0)
 def skin(t):
     a = np.arctan2(t.y, t.x); r, rim, n, rib = leafscales(t, a * 12 / (2 * pi), t.z / .115)
     t.paint(t.ramp(t.n[:, 2], [(-1, DK[0]), (.2, DK[1]), (1, DK[2])])).shade(.7, rim, '#010202').light(.22, smoothstep(r, .55, .95), '#7aa860').raise_(.010, r)
-    b = np.abs((t.z / .46) % 1 - .5) * 2; t.paint('#e8a024', smoothstep(b, .80, .86) * (r > .15) * .95)
     f = smoothstep(-t.n[:, 1], .30, .55) * smoothstep(t.wz, .75, 1.0); y = (t.z / .13) % 1
     t.paint(t.ramp(y, [(0, '#8a5a14'), (.2, '#e8c878'), (1, '#fff0c0')]), f).shade(.5, smoothstep(y, .9, 1) * f, '#3a2408').raise_(.012, y * f)
+    y_ = np.abs((t.z / .58) % 1 - .5); e_ = np.arccos(np.clip(t.n[:, 2], -1, 1))      # along the back a row of golden petals, each with a seed: the flower goes on in the snake
+    q_ = 1 - (y_ / .34) ** 1.6 - (e_ / .95) ** 1.6; on = (r_body(t) > .15) * (1 - f)
+    t.paint('#7a3a08', smoothstep(q_, -.16, -.04) * on * .8).paint(t.ramp(q_, [(0, '#d88a14'), (.6, '#ffc638')]), smoothstep(q_, -.02, .08) * on).paint('#2a1406', smoothstep(q_, .80, .86) * on)
     t.shade(.6, smoothstep(t.hollow, .3, .95), '#010202')
+
+
+r_body = lambda t: np.hypot(t.x, t.y)
 
 
 g = matt(g).brush(skin)
@@ -52,21 +57,22 @@ X = A_(1, 0, 0); Y = np.cross(X, NX); Y = Y if Y[2] > 0 else -Y
 dsc = lathe([(0, -.10), (.40, -.09), (.52, 0), (.46, .07), (.2, .08), (0, .08)], 44, 3, 180); dsc.v[:, 1] *= 1.45
 m.add(matt(dsc.aim(S_, NX, tuple(Y))).brush(lambda t: (florets(.60)(t), t.paint(t.ramp(np.hypot(t.x, t.y), [(0, '#0a2016'), (.6, '#1c4a2c')]), smoothstep(t.n[:, 1], -.1, .3)).paint('#d88a14', smoothstep(np.abs(np.sin(np.arctan2(t.y, t.x) * 8.5)), .35, .6) * smoothstep(np.hypot(t.x, t.y), .16, .30) * smoothstep(t.n[:, 1], .1, .4)))), 'hood')
 def SUNB(b):
-    base = bladeart(b, ('#4a1204', '#d86a0c', '#ffb01e', '#ffe48a'), '#fff0b0', wide=.014)
+    base = bladeart(b, ('#4a1204', '#c8580a', '#f0900f', '#ffb41e'), '#ffd46a', wide=.014, ribs=0)
 
     def fn(t):
-        base(t); t.light(.38, smoothstep(t.n[:, 1], .0, .5), '#ffc83a')          # the back catches less light in the duel, so it is painted a little brighter
+        base(t); k = np.abs((t.x / np.interp(t.z, b[1], b[2]) * 2.5) % 1 - .5) * 2; t.shade(.38, smoothstep(k, .72, 1) * smoothstep(t.z / b[0], .05, .3) * smoothstep(-t.z / b[0], -.95, -.7), '#7a2404')      # long fine veins
+        t.light(.38, smoothstep(t.n[:, 1], .0, .5), '#ffc83a')          # the back catches less light in the duel, so it is painted a little brighter
     return fn
 
 
 
-for k, (n_, w_, tl, sh) in enumerate(((17, .165, .06, 84), (17, .13, .32, 70))):
+for k, (n_, w_, tl, sh) in enumerate(((9, .345, .06, 84), (8, .27, .32, 70))):
     for i in range(n_):
         a = 2 * pi * (i + .5 * k) / n_; c = cos(a)
         L = (1.02 + .42 * math.exp(-((abs(math.sin(a)) - .92) / .32) ** 2) * (1 if c > -.35 else .5) - .42 * max(0, -c)) * (1 if not k else .70)
         d = around(a, X, Y); o = S_ + X * sin(a) * .40 + Y * c * .62 + NX * (.02 + .05 * k); u = unit(d + NX * tl)
         b = m.bone(f'ray{k}_{i}', o, o + u * .3, 'hood'); A.hinge[b] = (tuple(np.cross(d, NX)), sh, 'ray', 7)
-        m.add(blade([o, o + u * L * .36 + NX * .06, o + u * L * .74 + NX * .12, o + u * L + NX * .02], w_, .032, up=tuple(NX), art=SUNB, prof=(.6, 1., .8, 0), res=5, sides=10).use('cloth'), b)
+        pt = blade([o + u * L * f_ + NX * .09 * f_ for f_ in (0, .30, .60, .82, .94, .985, 1)], w_, .032, up=tuple(NX), art=SUNB, prof=(.46, .82, 1., .92, .66, .36, .06), res=4, sides=10).use('cloth'); pt.sharp = 180; m.add(pt, b)      # one soft cushion, no hard ridge
 
 # ---- the head of a cobra: broad, flat, two long fangs
 SK = [(-.46, .06, (.14, .05), (.20, .00), (.17, -.08), (.10, -.12), -.13), (-.20, .150, (.20, .13), (.30, .02), (.26, -.10), (.15, -.13), -.12), (.06, .175, (.19, .155), (.285, .05), (.24, -.09), (.15, -.11), -.09),

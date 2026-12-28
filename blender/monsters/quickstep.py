@@ -57,7 +57,6 @@ for i, (x, z, L_, r) in enumerate(((.20, 1.45, 2.6, .05), (-.16, 1.05, 3.1, .07)
     c_ = np.clip(g.v[:, 1] / L_, 0, 1)
     g.col = np.ones((len(g.v), 4)); g.col[:, :3] = mix('#fff0cc', '#ff8a30', c_); g.col[:, 3] = .75 * (1 - c_)
     m.add(g.use('fx'), f'fx_trail{i}', fx=True)
-m.tunnel()
 trail = lambda *k: merge(*[S(f'fx_trail{i}', *[(f + i, (1, s, 1) if s > .01 else HIDDEN, p) for f, s, p in k]) for i in range(3)])
 
 # ================================================================ moves: always on the toe of the blade
@@ -87,14 +86,23 @@ SIDE = lambda x, side, low=.30: m.fig(low, (x, .10), 0, 26, side, 12, -20, (0, 0
 m.play('defend', L, {5: start(.34, 34, .05, -.06), 9: m.fig(.10, (.17, .05), .10, 18, -10, 0, 0, (0, 0, 0), (.40, -.22, 8, .14, 20), (-.10, .46, -8, .06, 52), *arms()), 13: SIDE(.31, 9), 20: SIDE(.30, 7, .33), 40: SIDE(.30, 7, .33), 47: m.fig(.10, (.14, .03), .08, 18, 8, 0, 0, (0, 0, 0), (.30, -.36, 8, .06, 40), (-.08, .54, -8, .12, 30), *arms()), 54: start(.25, 35), L: READY},
        S('fx_ward', (8, .2), (14, 1.05), (17, 1.), (41, 1.), (47, .1)), guard=(9, 41))
 m.kneel()
-Y0 = 5.4                                                                      # she does not walk on, she runs on
-P_, n = {}, 6
-for i in range(n):
-    y, q = Y0 * (1 - i / n), 1 if i % 2 == 0 else -1
-    P_[i * 7] = m.stride(y, q, .11, 24, 1.05)
-    P_[i * 7 + 4] = m.drive(y - Y0 / n * .55, q, .05, 24, 1.05, .06)
-P_[42] = m.fig(.24, (0, .08), 0, -6, 0, 20, -30, (4, 0, 0), (.15, -.50, 8, 0, -8), (-.15, .56, -8, 0, 20), *arms(.05))
-P_[52] = start(.28, 36, -.04)
-m.play('summon', 70, {**P_, 70: READY}, merge({0: {'fx_tunnel': dict(scale=1)}, 24: {'fx_tunnel': dict(scale=1)}, 36: {'fx_tunnel': dict(scale=(.7, 1, 1.02))}, 42: {'fx_tunnel': dict(scale=HIDDEN)}, 70: {'fx_tunnel': dict(scale=HIDDEN)}}, trail((2, .8, (0, 4.6, 0)), (20, 1., (0, 2.4, 0)), (38, .7, (0, .2, 0)), (44, .05, (0, .1, 0)))))
+# summon: out of the blocks like a shot, three strides, a hard brake on both blades, four quick steps on the spot, and she is in the blocks
+B_, E = 24, 68
+set_ = lambda low, lean, y: m.fig(low, (0, y), 0, lean, 0, 10, -26, (0, 0, 0), (.13, y - .44, 4, 0, 6), (-.15, y + .66, -6, 0, 34), *arms(.05))
+P_ = {0: set_(.30, 42, 1.90), 6: set_(.42, 50, 1.98), 9: m.drive(1.72, 1, .14, 40, 1.15, .02), 13: m.stride(1.36, -1, .14, 34, 1.2, .02), 17: m.drive(1.06, -1, .07, 28, 1.2, .08), 21: m.stride(.80, 1, .12, 14, 1.1)}
+brake = lambda y, low, lean: m.fig(low, (0, y), 0, lean, 0, 34, -26, (4, 0, 0), (.18, y - .92, 26, 0, -20), (-.17, y - .30, 20, 0, -6), ((.58, .16, 1.34), (0, -.35, 1), (-1, 0, 0), (.6, 1, -.1)), ((-.54, -.40, 1.50), (0, -.35, 1), (1, 0, 0), (-.6, .9, -.4)))
+P_.update({B_: brake(.66, .22, -20), B_ + 4: brake(.30, .44, -30), B_ + 8: brake(.10, .40, -22)})
+
+
+def trot(q, k=1.):                                                              # on the spot: one knee high, the other blade straight under her
+    A1 = lambda e: ((e * .30, (.30 if e != q else -.44) * k, 1.10 if e != q else 1.50), (0, -.35, 1), (-e, 0, 0), (e * .5, 1, -.2))
+    f = {q: (q * .11, .10, q * 4, .03, 20), -q: (-q * .11, -.30, -q * 4, .68 * k, 10)}
+    return m.fig(.01, (q * .04, .02), .02, 10, q * 4, q * 5, -q * 12, (0, 0, 0), f[1], f[-1], A1(1), A1(-1))
+
+
+for i, f in enumerate((38, 43, 48, 53, 58)):
+    P_[f] = trot(1 if i % 2 else -1, 1. - .10 * i)
+P_[63] = start(.27, 37, -.03, bend=.03)
+m.play('summon', E, {**P_, E: READY}, trail((8, .2, (0, 1.7, 0)), (14, .5, (0, 1.25, 0)), (24, .6, (0, .5, 0)), (32, .05, (0, .1, 0))), step=1)
 if __name__ == '__main__':
     m.finish(card=dict(clip='idle', frame=0, yaw=24, pitch=4, zoom=0.98, shift=(-0.018, -0.021)), ao_tint='#4a2030', ao=0 if '--draft' in sys.argv else .5, soft=1)

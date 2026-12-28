@@ -224,6 +224,7 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - The painting of the opening came after a duel had begun and lay over the table → whatever is shown after a wait asks first whether it is still wanted (`table()` in `game/opening.js`).
 - A name that went with the old page was still used in the rival's turn, and the rival stood still → after taking something out, let `tools/play.mjs` play a whole duel, upright and wide.
 - A style for the new sheets made the closing keys of the old pale ones white on white → a new page styles only what lies inside itself; `tools/pages.mjs` compares the key with its sheet.
+- A drag that began on the body of a monster, above its button, did nothing: the browser took it for scrolling and cancelled it → the whole table has `touch-action:none`, and a robot drags from beside the body. A refusal that only shakes for half a second is not seen → it opens the buttons, which say why.
 
 ## Rules and balance
 - The tank was blamed for taking down a cake with every tier. In the 140 historical deals the tank shot Marchipane in nine, Fire from Orbit took it in 86 and Star of Ruin in 41. Count named events and repeated calls before changing a card. Replay the same deals and a fresh seed.
@@ -393,3 +394,7 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - Somebody who was told nothing took the big name on the page of the rivals for his own deck, because home shows his own in the same place → the small word Rival above it. Let one person who knows nothing walk the whole path and note where they hesitate; it finds more than comparing two pictures.
 - The rival on the key: a small picture beside the word leaves the other half of the key empty; a wide strip round his eyes that fades into the key cannot be recognised by anybody (two of two viewers) → one square picture with his whole head, flush at the right end.
 - The first seconds showed an empty place: home had been painted before the loading page and took its card away → film the opening from the very first moment, not only the finished page; the card stands from the start where home will show it.
+
+## Signs that mean something else
+- A cross in a ring, three linked rings, a crescent with a star, six wedges in a circle, an upright with two bars: drawn as windows, holes, moons and runes, read as signs of hate, faith, brands or danger → plain stones, two holes, a lantern, eight wedges, eight points of one length. Letters that belong to nobody are read as somebody's writing (`script()` of the Magicians): waves, dots and stars instead. Look at every small repeated shape once without its story, also in the pictures painted from the model.
+- A sign was whole on the model and torn into two hooks in its picture → `battle.soften` rounds every body for the picture; for flat armour switch it off before `finish()`.

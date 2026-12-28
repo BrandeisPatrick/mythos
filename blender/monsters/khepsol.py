@@ -1,4 +1,4 @@
-"""Khepsol, a real scarab in flight: shell of dark enamel, wing cases thrown open, honey-coloured wings, and the disc of the sun in its fore-legs."""
+"""Khepsol, a real scarab in flight: shell of dark enamel, wing cases almost shut to one round dome, honey-coloured wings laid back along it, and the disc of the sun in its fore-legs."""
 import os
 import sys
 sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks')]
@@ -40,7 +40,7 @@ prof = lambda v: np.sqrt(np.clip(1 - (np.clip(v - .24, -1, 1) / .765) ** 2 * np.
 pts, uv = [], []
 for a in th:
     A_ = math.radians(1 + 103 * a); r = prof(sv)
-    pts.append(np.stack([.475 * r * sin(A_) + .004, -.13 + .98 * sv, .40 + .375 * r * cos(A_)], 1)); uv.append(np.stack([np.full(23, a * .78), sv * .98], 1))
+    pts.append(np.stack([.535 * r * sin(A_) + .004, -.13 + .98 * sv, .40 + .455 * r * cos(A_)], 1)); uv.append(np.stack([np.full(23, a * .78), sv * .98], 1))
 
 
 def cased(t):
@@ -60,7 +60,7 @@ def cased(t):
 m.add(sheet(np.array(pts), np.array(uv), .026).brush(cased).tile('lacquer', plain=True), 'case.L', mirror=True)
 
 # ---- the shield of the breast
-pr = ball((.460, .300, .315), 40, 26)
+pr = ball((.500, .310, .350), 40, 26)
 pr.v[:, 2] = np.where(pr.v[:, 2] < 0, pr.v[:, 2] * .55, pr.v[:, 2])
 pr.v[:, 0] *= 1 - .22 * smoothstep(-pr.v[:, 1], .0, .30)                    # narrower towards the head
 pr.p0 = pr.v.copy()
@@ -101,8 +101,8 @@ for sx in (1, -1):
         m.add(ball((.014, .050, .026), 10, 8).rot(0, 0, sx * (10 + 26 * k)).move(sx * (.375 + .018 * k), -.835 + .012 * k, .465 + .012 * k).paint('#a8713a').use('bone').surface('smooth'), 'head')
 
 # ---- the sun: a disc of gold, lit from inside, carried above the head
-R = .47
-DC = A(0, -.20, .47) + world(A(0, -.62, .80)); DN = unit(world(A(0, -1, .10)))
+R = .43
+DC = A(0, -.20, .47) + world(A(0, -.50, 1.04)); DN = unit(world(A(0, -1, .10)))
 m.bone('sun', DC, DC + DN * .3, 'body')
 UPD = unit(world(A(0, .1, 1)))
 
@@ -123,32 +123,41 @@ m.add(ds.use('glow:#ffb347').aim(DC, DN, UPD), 'sun')
 # ---- six legs, each with thigh, toothed shin, a thin foot of beads and two claws
 ex = unit(np.cross(UPD, DN))
 grip = DC + ex * R * .80 - UPD * R * .62
-LEG = {'a': ([(.20, -.38, .38), tuple(A(.46, -.60, .50)), tuple(grip + ex * .10 - UPD * .20), tuple(grip)], .070),
-       'b': ([(.28, -.08, .34), (.66, -.24, .22), (.92, -.02, -.10), (1.02, .10, -.34)], .062),
-       'c': ([(.24, .16, .34), (.56, .46, .16), (.72, .84, -.12), (.78, 1.06, -.32)], .066)}
-for k, (q, w) in LEG.items():
+REST = A(0, .20, .86)                                                        # where the middle of the body stands in the world: it rests on four legs, nose up
+stand = lambda x, y, z: A(0, .10, .46) + world(A(x, y, z) - REST)           # a point of the world, seen from the tilted body
+LEG = {'a': ([(.22, -.38, .40), tuple(A(.56, -.58, .66)), tuple(grip + ex * .10 - UPD * .24), tuple(grip)], .098),
+       'b': ([stand(.24, .02, .80), stand(.72, -.10, .84), stand(.90, -.22, .27), stand(1.03, -.42, .045)], .112),
+       'c': ([stand(.22, .22, .70), stand(.68, .48, .76), stand(.84, .74, .25), stand(.96, .98, .045)], .116)}
+
+
+def limbp(L):
+    def fn(t):
+        enamel(t, .42 + .38 * t.n[:, 2], .3); t.light(.25, smoothstep(np.abs(t.n[:, 2] - .75), .2, 0), '#6fc4c8')
+        gold(t, t.soft(t.z - L * .915), v=.55 + 0 * t.z)
+    return fn
+
+
+for k, (q, w) in LEG.items():                                               # one soft form each: a full thigh, a bent knee, a calf that narrows, a foot with a golden toe
     q = [A(*x) for x in q]
     m.bone(f'u{k}.L', q[0], q[1], 'body'); m.bone(f'l{k}.L', q[1], q[2], f'u{k}.L'); m.bone(f'f{k}.L', q[2], q[3], f'l{k}.L')
-    chitin = lambda t: (enamel(t, .42 + .38 * t.n[:, 2], .3), t.light(.25, smoothstep(np.abs(t.n[:, 2] - .75), .2, 0), '#6fc4c8'))
-    m.add(tube([q[0], q[0] * .5 + q[1] * .5, q[1]], [w * .8, w * 1.30, w * .62], 14, 5, sharp=180).paint('#ffffff').use('bone').surface('smooth').brush(chitin), f'u{k}.L', mirror=True)
-    d = unit(q[2] - q[1]); o = unit(np.cross(d, (0, 1, 0) if k != 'a' else DN)); o = o * np.sign(o[0] + 1e-6)
-    m.add(tube([q[1], q[1] * .6 + q[2] * .4, q[2]], [w * .52, w * .78, w * (.98 if k == 'a' else .74)], 12, 5, sharp=180).paint('#ffffff').use('bone').surface('smooth').brush(chitin), f'l{k}.L', mirror=True)
-    for j, u in enumerate((.42, .68, .94)):                                 # the teeth of the shin
-        b = q[1] * (1 - u) + q[2] * u; L_ = w * (1.5 + .5 * j) * (1.15 if k == 'a' else .85)
-        m.add(tube([b, b + o * L_ * .6 + d * L_ * .25, b + o * L_ * 1.1 + d * L_ * .8], [w * .46, w * .30, .002], 8, 3, sharp=180).paint(NIGHT).use('bone').surface('smooth'), f'l{k}.L', mirror=True)
-    n = 5; u = np.linspace(0, 1, n * 4 + 1); fp = q[2][None] * (1 - u[:, None]) + q[3][None] * u[:, None]
-    m.add(tube(fp, w * (.20 + .13 * np.abs(sin(u * n * pi)) ** .8), 8, 1, sharp=180).paint('#2b2230').use('bone').surface('smooth'), f'f{k}.L', mirror=True)
-    e = unit(q[3] - q[2])
-    for sg in (1, -1):
-        m.add(tube([q[3] - e * .01, q[3] + e * .05 + o * .035 * sg, q[3] + e * .10 + o * .015 * sg], [.016, .013, .002], 7, 3, sharp=180).paint(GOLD0).use('bone').surface('smooth'), f'f{k}.L', mirror=True)
+    mid = lambda a, b, f: a * (1 - f) + b * f
+    kn = unit(q[1] - (q[0] + q[2]) / 2) * w * .10
+    P = [q[0], mid(q[0], q[1], .45), mid(q[0], q[1], .86) + kn, mid(q[1], q[2], .14) + kn, mid(q[1], q[2], .42), mid(q[1], q[2], .84), mid(q[2], q[3], .25), mid(q[2], q[3], .65), q[3]]
+    g = tube(P, [w * f for f in (.95, 1.42, 1.02, .86, .92, .58, .60, .52, .20)], 18, 5, sharp=180); L = g.p0[:, 2].max()
+    m.add(g.paint('#ffffff').use('bone').surface('smooth').brush(limbp(L)), bones=[f'{n}{k}.L' for n in 'ulf'], power=7, mirror=True)
 m.mirror_bones()
+for k in 'bc':
+    for d in ('.L', '.R'):
+        m.ik(k + d, (f'u{k}{d}', f'l{k}{d}', f'f{k}{d}'))
 
 # ---- the wings: honey membrane, dark veins that fan out from the shoulder, folded at the joint like the real ones
-S1, V1 = np.linspace(0, 1, 31), np.linspace(0, 1, 9)
+S1, V1 = sin(np.linspace(0, 1, 37) * pi / 2), np.linspace(0, 1, 9)         # closer rows towards the round tip
+WL = .82                                                                     # shorter than the wings of the first one
 X = .15 + 1.62 * S1
 Yl = -.03 - .20 * sin(np.clip(S1 / .62, 0, 1) * pi / 2) + .52 * np.clip(S1 - .50, 0, 1) ** 1.6 * 1.9
 Z = .645 + .30 * sin(S1 * 1.5) - .05 * S1 ** 2
-CH = np.interp(S1, [0, .08, .30, .55, .75, .90, .97, 1], [.10, .34, .62, .70, .62, .42, .22, .02])
+CH = np.interp(S1, [0, .08, .28, .45], [.10, .36, .66, .76]) * np.sqrt(np.clip(1 - (np.clip(S1 - .45, 0, 1) / .552) ** 2, 0, 1))      # a round end
+Yl = np.where(S1 > .45, -.21 + .46 * (.76 - CH), np.minimum(Yl, -.03 - .18 * S1 / .45))
 WP = np.array([[(x - .10 * v * c, y + c * v, z - .10 * c * v ** 1.5 + .012 * sin(v * 5 * pi) * min(1, c * 2)) for v in V1] for x, y, z, c in zip(X, Yl, Z, CH)])
 WU = np.array([[(x, y + c * v) for v in V1] for x, y, c in zip(X, Yl, CH)])
 END = [(.62, .52), (.88, .56), (1.12, .52), (1.34, .50), (1.55, .44), (1.70, .34)]
@@ -157,8 +166,8 @@ END = [(.62, .52), (.88, .56), (1.12, .52), (1.34, .50), (1.55, .44), (1.70, .34
 def skin(t):
     x, y = t.x, t.z
     s1 = (x - .15) / 1.62; yl = np.interp(s1, S1, Yl); c = np.interp(s1, S1, CH); v = np.clip((y - yl) / np.maximum(c, .02), 0, 1)
-    t.paint(t.ramp(np.clip(.15 + .75 * v + .12 * t.noise(.35, 4, 2), 0, 1), [(0, '#7a4116'), (.35, '#c98232'), (.75, '#efbd6a'), (1, '#f9dda0')]))
-    t.paint('#2a6f80', .60 * smoothstep(s1, .62, 1.0))                      # the tip shimmers sea blue
+    t.paint(t.ramp(np.clip(.15 + .75 * v + .12 * t.noise(.35, 4, 2), 0, 1), [(0, '#8a4a14'), (.35, '#c87a26'), (.75, '#e6a446'), (1, '#f0c070')]))
+    t.paint('#2a6f80', .35 * smoothstep(s1, .62, 1.0))                      # the tip shimmers sea blue
     ve = 0 * x
     for i, (ex_, ey_) in enumerate(END):
         ax, ay = .16 + .12 * i, -.02 - .025 * i
@@ -172,7 +181,8 @@ def skin(t):
     k = np.exp(-(((x - .92) / .10) ** 2 + ((y - yl - .03) / .05) ** 2)); t.paint('#241420', np.clip(k * 1.3, 0, 1))      # the joint
 
 
-m.add(sheet(WP, WU, .014).brush(skin), bones=['wing.L', 'tip.L'], power=6, mirror=True)
+WP = A(.17, -.02, .64) + (WP - A(.17, -.02, .64)) * A(WL, 1.12, 1)
+m.add(sheet(WP, WU, .014).use('glow:#ffb347').surface('smooth').brush(skin), bones=['wing.L', 'tip.L'], power=6, mirror=True)
 
 # ---------------------------------------------------------------- effects
 for i in range(2):
@@ -181,21 +191,22 @@ fxbone(m, 'fx_sun'); m.add(sunring(.62, .14).move(0, 0, .5), 'fx_sun'); m.add(su
 for i in range(2):
     fxbone(m, f'fx_grain{i}'); m.add(grains(14, .40, .030, i + 3).move(0, 0, .5), f'fx_grain{i}')
 
-# ---------------------------------------------------------------- movement: always in the air
+# ---------------------------------------------------------------- movement: it stands, and takes off for its blow
 case = lambda a, o: both('case', a, 0, o)
 beat = lambda n, amp=15: [dict(bones=['wing' + d, 'tip' + d], axis='y', amp=amp * (1 if d == '.R' else -1), cycles=n, lag=.10) for d in ('.L', '.R')]
 legs = lambda a: {**both('ub', a, 0, 0), **both('uc', a, 0, 0)}
-m.stance({'body': dict(rot=(-TILT, 0, 0), loc=(0, .10, .84)), 'head': (10, 0, 0), **case(58, 42), **both('wing', 0, -8, -4)})
-m.clip('idle', 90, {0: {}, 45: {'body': dict(loc=(0, 0, .08), rot=(-3, 0, 3)), 'sun': (0, 0, 0), **legs(5), **case(3, 2)}, 90: {}}, wave=beat(6), loop=True)
+AJAR, BACK = (6, 2), (-30, -33, -8)                                          # how far the shell stands open, how the short wings stand up behind the sun
+m.stance({'body': dict(rot=(-TILT, 0, 0), loc=(0, .10, .40)), 'head': (10, 0, 0), **case(*AJAR), **both('wing', *BACK)})
+m.clip('idle', 90, {0: {}, 45: {'body': dict(loc=(0, 0, .035), rot=(-2, 0, 2)), 'sun': (0, 0, 0), **legs(5), **case(3, 2)}, 90: {}}, wave=beat(4, 5), loop=True)
 ATT, HIT = 62, 30
 BY = lambda y, z, r, **k: {'body': dict(loc=(0, y, z), rot=(r, 0, 0)), **k}
 S_ = lambda a, s=1.0, y=0: dict(rot=(a, 0, 0), scale=s, loc=(0, y, 0))          # a is the rolling, see SPIN
 WG = lambda z: both('wing', 0, 0, z)
 # it turns the disc on its edge, winds it up, rolls it into him like a wheel, lets it grind there, and with one more push of the wings it goes on over him
-K = {0: {'sun': S_(0)}, 9: {**BY(.34, .18, -10), 'head': (-4, 0, 0), **legs(-8), **case(4, 2), 'sun': S_(-50, 1.03, .02)}, 16: {**BY(.62, .30, -17), 'head': (-6, 0, 0), **legs(-14), **case(8, 5), 'sun': S_(-90, 1.06, .05), **WG(8)}, 20: {**BY(.50, .26, -14), 'head': (-6, 0, 0), **legs(-12), **case(8, 5), 'sun': S_(-60, 1.08, .04), **WG(6)},
-     25: {**BY(-.80, .02, 10), 'head': (0, 0, 0), **legs(12), **case(8, 5), 'sun': S_(150, 1.12), **WG(-16)}, HIT: {**BY(-1.95, -.12, 23), 'head': (6, 0, 0), **legs(26), **case(9, 6), 'sun': S_(400, 1.18, .06), **WG(-28)}, 32: {**BY(-1.90, -.10, 19), 'head': (4, 0, 0), **legs(22), **case(9, 6), 'sun': S_(520, 1.20, .02), **WG(-22)},
-     35: {**BY(-2.02, -.12, 22), 'head': (6, 0, 0), **legs(26), **case(6, 4), 'sun': S_(690, 1.18, .05), **WG(-6)}, 40: {**BY(-2.42, -.14, 27), 'head': (8, 0, 0), **legs(32), **case(11, 7), 'sun': S_(940, 1.16, -.05), **WG(-32)}, 44: {**BY(-2.30, .02, 16), 'head': (4, 0, 0), **legs(18), **case(8, 5), 'sun': S_(1030, 1.10), **WG(-10)},
-     52: {**BY(-.95, .24, -10), 'head': (-2, 0, 0), **legs(-6), **case(4, 2), 'sun': S_(1075, 1.04), **WG(4)}, 58: {**BY(-.18, .08, -4), 'sun': S_(1080)}, ATT: {'sun': S_(1080)}}
+K = {0: {'sun': S_(0)}, 9: {**BY(.34, .36, -10), 'head': (-4, 0, 0), **legs(-8), **case(4, 2), 'sun': S_(-50, 1.03, .02)}, 16: {**BY(.62, .62, -17), 'head': (-6, 0, 0), **legs(-14), **case(8, 5), 'sun': S_(-90, 1.06, .05), **WG(8)}, 20: {**BY(.50, .58, -14), 'head': (-6, 0, 0), **legs(-12), **case(8, 5), 'sun': S_(-60, 1.08, .04), **WG(6)},
+     25: {**BY(-.80, .32, 10), 'head': (0, 0, 0), **legs(12), **case(8, 5), 'sun': S_(150, 1.12), **WG(-16)}, HIT: {**BY(-1.95, .18, 23), 'head': (6, 0, 0), **legs(26), **case(9, 6), 'sun': S_(400, 1.18, .06), **WG(-28)}, 32: {**BY(-1.90, .20, 19), 'head': (4, 0, 0), **legs(22), **case(9, 6), 'sun': S_(520, 1.20, .02), **WG(-22)},
+     35: {**BY(-2.02, .18, 22), 'head': (6, 0, 0), **legs(26), **case(6, 4), 'sun': S_(690, 1.18, .05), **WG(-6)}, 40: {**BY(-2.42, .16, 27), 'head': (8, 0, 0), **legs(32), **case(11, 7), 'sun': S_(940, 1.16, -.05), **WG(-32)}, 44: {**BY(-2.30, .32, 16), 'head': (4, 0, 0), **legs(18), **case(8, 5), 'sun': S_(1030, 1.10), **WG(-10)},
+     52: {**BY(-.95, .46, -10), 'head': (-2, 0, 0), **legs(-6), **case(4, 2), 'sun': S_(1075, 1.04), **WG(4)}, 58: {**BY(-.18, .12, -4), 'sun': S_(1080)}, ATT: {'sun': S_(1080)}}
 K = dense(K, ATT)
 EDGE = Vector(DN).rotation_difference(Vector((1, 0, 0)))                     # the disc on its edge
 up_ = pchip([0, 4, 15, 47, 58, ATT], [0, 0, 1, 1, 0, 0], np.arange(ATT + 1))
@@ -205,18 +216,18 @@ fx = {}; HP = A(0, -3.15, .75)
 for i in range(2):                                                          # what it grinds off flies up behind the ball, twice
     f0 = HIT + 6 * i; q = 1 - 2 * i
     show(fx, f'fx_grain{i}', (f0, .3, to(HP)), (f0 + 4, 1.1, to(HP + A(.12 * q, .15, .55)), (40, 0, 0)), (f0 + 9, 1.6, to(HP + A(.2 * q, .45, .80)), (90, 0, 0)), (f0 + 16, .05, to(HP + A(.25 * q, .8, .05)), (140, 0, 0)))
-m.clip('attack', ATT, merged(K, fx), wave=beat(6, 18), hit=HIT)
+m.clip('attack', ATT, merged(K, fx), wave=beat(6, 18), ik={k + d: {0: 1, 4: 1, 9: 0, 54: 0, 60: 1, ATT: 1} for k in 'bc' for d in ('.L', '.R')}, hit=HIT)
 DEF, GA, GB = 62, 13, 46                                                    # it shuts its shell and holds the sun before it like a shield
-fold = lambda k=.04: both('wing', 0, 10, 60, scale=k)
-SHELL = {'body': dict(loc=(0, .06, -.62), rot=(10, 0, 0)), 'head': (8, 0, 0), **case(-58, -42), **fold(), **legs(-14), 'sun': dict(loc=(0, -.22, -.42), rot=(14, 0, 0), scale=1.25), **both('ua', 24, 0, 0)}
-HITB = {**SHELL, 'body': dict(loc=(0, .26, -.62), rot=(5, 0, 0))}
+fold = lambda k=.04: both('wing', 30, 33, 62, scale=k)
+SHELL = {'body': dict(loc=(0, .06, -.18), rot=(10, 0, 0)), 'head': (8, 0, 0), **case(-AJAR[0], -AJAR[1]), **fold(), **legs(-14), 'sun': dict(loc=(0, -.30, -.62), rot=(14, 0, 0), scale=1.25), **both('ua', 24, 0, 0)}
+HITB = {**SHELL, 'body': dict(loc=(0, .20, -.18), rot=(5, 0, 0))}
 fx = {}; SP = A(0, -1.45, .85)
 show(fx, 'fx_sun', (GA, .3, to(SP)), (GA + 6, 1.15, to(SP)), (GB - 2, 1.2, to(SP)), (GB + 6, 1.5, to(SP)), (GB + 7, .03, to(SP)))
 show(fx, 'fx_wave0', (8, .4, to((0, -.2, .02))), (13, 1.6, to((0, -.2, .02))), (21, (2.2, 2.2, .5), to((0, -.2, .02))), (25, (2.4, 2.4, .03), to((0, -.2, .02))))
 m.clip('defend', DEF, merged({GA: SHELL, 27: SHELL, 30: HITB, 37: SHELL, GB: SHELL}, fx), guard=(GA, GB))
 SUM = 64
-SLEEP = {'body': dict(loc=(0, .10, -.72), rot=(26, 0, 0)), 'head': (10, 0, 0), **case(-58, -42), **fold(.02), 'sun': dict(scale=.10), **legs(-20)}
-HIGH = {'body': dict(loc=(0, 0, .40), rot=(-8, 0, 0)), **case(8, 6), 'sun': dict(scale=1.25)}
+SLEEP = {'body': dict(loc=(0, .06, -.30), rot=(20, 0, 0)), 'head': (10, 0, 0), **case(-AJAR[0], -AJAR[1]), **fold(.02), 'sun': dict(scale=.10), **legs(-20)}
+HIGH = {'body': dict(loc=(0, 0, .10), rot=(-8, 0, 0)), **case(8, 6), 'sun': dict(scale=1.25)}
 fx = {}
 show(fx, 'fx_wave1', (2, .5, to((0, -.1, .02))), (9, 1.5, to((0, -.1, .02))), (18, (2.0, 2.0, .5), to((0, -.1, .02))), (22, (2.2, 2.2, .03), to((0, -.1, .02))))
 show(fx, 'fx_sun', (22, .3, to((0, -.75, 2.30))), (32, 1.3, to((0, -.75, 2.30))), (43, 1.9, to((0, -.75, 2.30))), (47, .03, to((0, -.75, 2.30))))

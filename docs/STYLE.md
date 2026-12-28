@@ -43,6 +43,7 @@ Read this first. In quotes the owner's own words; what is marked *(ours)* is our
 ## Monsters
 - **Smooth and round.** Few big forms, soft edges. Detail comes from the texture, never from more shapes. Many loose parts without texture look like plastic.
 - **Anime look:** clear light and shadow in two steps, a fine dark outline, strong clean colours. Our references for skill are the best anime games, for creatures the great duel monsters; nothing is ever copied.
+- **No sign of somebody else.** No shape on a monster, a place or a card reads as a sign of faith, hate, a brand or danger, even when it is meant as a window or a rune. Letters belong to nobody.
 - **One deck, one idea.** Its monsters are one family: same building rule, same materials, same colours. Whoever sees two of them sees that they belong together and which one is the greater. Most decks use three visual tiers, **and the six side by side must show the three steps at a glance.** A deck of six equally rich figures breaks the rule, however good each one is; it is redesigned.
   - **A · Small unit.** Small, simple geometry, a few soft, round shapes. It may be only a part of what the deck is about: in Racer a simple vehicle or just a jet engine. **Simple is not bare:** one clear idea with life in it and one detail worth looking at, never a plain spare part. The measure is the Magician's ink monster, a wave of ink that writes with its own pen, and the Greek octopus in its jar. **Life comes from how a thing moves, opens and lights up, never from eyes:** a small unit that is an object (engine, wheel, capsule, cog, cube, gem, magnet, probe, stone, sun wheel) has no eyes, no face and no lamp that looks about. Living ones (the octopus, a hatchling, a plant) keep theirs.
   - **B · Critical unit.** Still small, with rich detail in its markings, materials and texture.
@@ -132,6 +133,7 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 28 Dec 2026, midday | "New cards: yes, all of them.", about 60 cards never seen before | Card pictures: the way of painting is right. What was refused before had a fault of proportion or clarity, not of style |
 | 28 Dec 2026, midday | "Make sure you update my taste design profile on repo" | The table "The owner's taste in short" at the top of this page |
 | 28 Dec 2026, midday | "Decks: all but Racer, Egypt. No need for eyes for those small objects", then "Yes, all of them", asked whether the small objects of the other decks lose their eyes too | Monsters: no eyes on small objects. Twelve decks are arranged as shown and come as a private version to play; Racer and Egypt are shown again. The three small ones of Racer wait until then |
 | 28 Dec 2026, midday | "Signs: yes, all into the public game." | The 17 signs that could be misread are changed |

@@ -223,7 +223,7 @@ SIGNS = [
     lambda x, y: _any(_all(S_ - np.abs(np.maximum(np.abs(x), np.abs(y)) - .32), _any(y + .2, -x)), _seg(x, y, 0, -.05, 0, .1, S_)),      # house
     lambda x, y: _any(*[_seg(x, y, 0, 0, .36 * np.sin(q * 1.2566), .36 * np.cos(q * 1.2566), S_) for q in range(5)]),                    # star
     lambda x, y: _any(_seg(x, y, -.02, -.42, -.02, .2, S_), _all(S_ - np.abs(np.hypot(x - .12, y - .2) - .14), y - .2)),                 # crook
-    lambda x, y: _any(_e(x, y, 0, .12, .09, .27), *[_seg(x, y, 0, -.12, q * .3, .28, .055) for q in (1, -1)], _seg(x, y, 0, -.1, 0, -.42, S_)),  # lotus
+    lambda x, y: _any(_all(_c(x, y, 0, .06, .36), .08 - y), _e(x, y, 0, .10, .13, .28), *[_e(x, y, q * .235, .10, .125, .20) for q in (1, -1)]),  # lotus: a wide cup, three petals that touch, no stalk
 ]
 
 

@@ -14,20 +14,20 @@
   "lore": "The architects drew it over the door as a warning. It took up the post the same evening and has not asked for wages.",
   "model": "selkarth.glb",
   "art": "selkarth_art.png",
-  "tris": 28928,
+  "tris": 26688,
   "bones": 47,
   "size": [
-    2.34,
-    3.59,
+    2.3,
+    3.34,
     2.31
   ],
   "min": [
-    -1.17,
-    -2.18,
+    -1.1,
+    -1.93,
     0.03
   ],
   "max": [
-    1.17,
+    1.2,
     1.41,
     2.34
   ],

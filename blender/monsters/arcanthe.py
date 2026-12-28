@@ -154,9 +154,50 @@ def shell(r, k=1):
 
 g = sheet(shell(.345), shell(.245, 0), False, None, 180, 'bone'); g.p0 = g.v.copy()
 m.add(g.brush(spine_), 'fly')
-for f, L in ((-1, 1.05), (1, 1.0)):                                          # the ram in front, the rudder behind
+for f, L in ((1, 1.0),):                                                     # the rudder behind
     P = np.array([(0, f * (H - .12), Z0 - .13), (0, f * (H + .10), Z0 - .13), (0, f * (H + .10 + L * .45), Z0 - .12 + .02 * f), (0, f * (H + .10 + L), Z0 - .06 + .12 * (f > 0))])
     m.add(tube(P, [(.33, .20), (.27, .175), (.12, .10), (.004, .004)], 24, 8, sharp=180).use('metal').brush(goldp), 'fly')
+# in front the back of the book runs on as a neck and lifts a dragon's head: the creature that reads itself
+NP = np.array([(0, -(H - .14), Z0 - .13), (0, -(H + .22), Z0 - .15), (0, -(H + .56), Z0 + .02), (0, -(H + .66), Z0 + .48), (0, -(H + .62), Z0 + .96), (0, -(H + .80), Z0 + 1.32)])
+nk = m.chain('neck', [NP[1], NP[3], NP[5]], 'fly')
+HD = NP[5] + A(0, -.06, .06); m.bone('head', HD, HD + A(0, -.5, -.08), nk[-1])
+
+
+def neckp(t):
+    L = t.z.max(); a = np.arctan2(t.wx, 1e-3 + np.where(t.n[:, 1] < 0, 1, -1) * .12)
+    t.paint(t.ramp(t.z / L, [(0, V1_), (.4, V2_), (1, V3_)])).shade(.5, t.hollow, V0_)
+    front = smoothstep(-t.n[:, 1] * .8 - t.n[:, 2] * .6, .30, .55)           # the throat: gilt edges of leaves, one above the other
+    t.paint(t.ramp((t.z / .115) % 1, [(0, C1), (.75, C2), (1, C0)]), front)
+    for b in (.30, .66, 1.02, 1.38, 1.74):                                         # the raised bands of the binding
+        gilt(t, t.band(t.z, b, .070) * (1 - front), .012)
+    gilt(t, t.band(front, .5, .30))
+
+
+m.add(tube(NP, [(.33, .20), (.27, .21), (.215, .21), (.175, .185), (.150, .165), (.150, .150)], 26, 8, up=(1, 0, 0), sharp=180).use('bone').surface('smooth').brush(neckp), bones=['fly'] + nk, power=5)
+BIG = 1.38
+q = lambda x, y, z: HD + A(x, y, z) * BIG
+kb = lambda a: tuple(np.array(a) * BIG)
+sk_ = fuse([ball(kb((.20, .27, .175)), 26, 16).move(*q(0, -.02, .02)), tube([q(0, -.10, .01), q(0, -.36, -.03), q(0, -.62, -.10), q(0, -.80, -.19)], [kb(a) for a in ((.185, .150), (.140, .115), (.105, .085), (.045, .050))], 20, 6, up=(1, 0, 0)),
+            ball(kb((.075, .17, .060)), 14, 9).move(*q(.120, -.17, .095)), ball(kb((.075, .17, .060)), 14, 9).move(*q(-.120, -.17, .095))], .020, 6, 4200)
+
+
+def skullp(t):
+    x, y, z = np.abs(t.wx) / BIG, (t.wy - HD[1]) / BIG, (t.wz - HD[2]) / BIG
+    t.paint(t.ramp(z, [(-.25, V1_), (.0, V2_), (.18, V3_)])).shade(.5, t.hollow, V0_)
+    e = np.maximum(t.soft(.030 - x) * (t.n[:, 2] > .1), t.soft(-y - .66, .02))      # a gilt ridge down the nose, a gilt beak
+    gilt(t, e, .010)
+    ml = z + .085 + .19 * np.clip((-y - .10) / .60, 0, 1) ** 1.2
+    t.paint(V0_, t.soft(.013 - np.abs(ml)) * (y < -.10) * (np.abs(t.n[:, 0]) > .2))      # the line of the mouth, gilt under it
+    gilt(t, t.band(ml + .035, 0, .018) * (y < -.08) * (np.abs(t.n[:, 0]) > .2))
+
+
+m.add(sk_.paint('#ffffff').use('bone').surface('smooth').brush(skullp), 'head')
+for sx in (1, -1):
+    ho = tube([q(sx * .10, .06, .10), q(sx * .19, .26, .22), q(sx * .27, .52, .30), q(sx * .30, .80, .50)], [kb(a) for a in ((.075, .075), (.070, .066), (.048, .046), (.003, .003))], 16, 7, sharp=180)
+    m.add(ho.use('metal').brush(goldp), 'head')
+    m.add(tube([q(sx * .150, -.02, -.04), q(sx * .25, .13, -.05), q(sx * .32, .32, .0)], [kb(a) for a in ((.055, .070), (.045, .055), (.003, .003))], 14, 6, sharp=180).use('metal').brush(goldp), 'head')
+    ey = ball(kb((.028, .085, .030)), 16, 10).rot(-14, 0, sx * 14).move(*q(sx * .150, -.235, .030))      # a slit of the same light that stands in the chasm
+    m.add(ey.paint('#ffe79a').use('glow:#ffd27a'), 'head')
 g = block((.40, 2 * H - .10, .05), bevel=.02, seg=2).move(0, 0, Z0 - .02).use('glow:#ffd27a')      # the light in the chasm
 m.add(g.brush(lambda t: t.paint(t.ramp(np.abs(t.wx) + .10 * np.abs(t.wy), [(0, '#fff6d0'), (.10, '#ffdf90'), (.26, '#f0a040')]))), 'fly')
 RAY = np.array([(0, -.10, Z0 - .02), (0, -.04, Z0 + .28), (0, .10, Z0 + .78), (0, .46, Z0 + 1.42)])                  # one flame of light, as long as the chasm
@@ -205,7 +246,7 @@ fx_star(m, 'fx_ward', A(0, -1.55, 1.85), A(0, -1, .15), 1.6, .75)
 fx_ring(m, 'fx_pool', (0, 0, .05), UP, 1.95, .24, (A2, D2), .7)
 
 # ---------------------------------------------------------------- moves
-OPEN, TILT = 27, 33
+OPEN, TILT = 27, 11                                                         # it lies back almost level: from behind one looks onto its pages, not along their edge
 
 
 def P_(open_=OPEN, tilt=TILT, bank=0, yaw=0, y=0, z=0, fan=0, wild=0, scale=None):
@@ -213,6 +254,8 @@ def P_(open_=OPEN, tilt=TILT, bank=0, yaw=0, y=0, z=0, fan=0, wild=0, scale=None
     p = {'fly': dict(rot=(tilt, bank, yaw), loc=(0, y, z)), 'cov.L': (0, -open_, 0), 'cov.R': (0, open_, 0)}
     if scale:
         p['fly']['scale'] = (scale,) * 3
+    up_ = max(0, tilt - TILT)                                                # when the book stands up, the neck bends back and the head goes on looking at the enemy
+    p[nk[0]] = (-up_ * .45, 0, -yaw * .34); p[nk[1]] = (-up_ * .40, 0, -yaw * .34); p['head'] = (0, 0, -yaw * .22)      # and it looks round the shut book at him
     for i in range(N):
         for k, q in enumerate((1, -1)):
             c = LB[2 * i + k]; a = fan * (.35 + .16 * i)
@@ -238,7 +281,7 @@ def rel(**k):
     return out
 
 
-SOFT = [dict(bones=c, w=.30, gain=.45, amp=2.4, phase=i * .55, most=9) for i, c in enumerate(LB)] + [dict(bones=rb, w=.34, gain=.8, amp=5, phase=.4, most=40)]
+SOFT = [dict(bones=nk, w=.22, gain=.25, amp=1.6, phase=.8, most=7)] + [dict(bones=c, w=.30, gain=.45, amp=2.4, phase=i * .55, most=9) for i, c in enumerate(LB)] + [dict(bones=rb, w=.34, gain=.8, amp=5, phase=.4, most=40)]
 m.move('idle', 96, {0: rel(), 24: rel(bank=4, z=.07, open_=OPEN + 7, fan=-3, wild=5), 48: rel(z=.14, open_=OPEN - 8, tilt=TILT - 3, fan=11, wild=-3), 72: rel(bank=-4, z=.07, open_=OPEN + 1, fan=3, wild=-6), 96: rel()}, None, SOFT, loop=True, step=3)
 # it stands up open, its two moons rise from the chasm and go round it, one flies left, one right; where they meet, the book is shut
 K = {0: rel(), 7: rel(open_=20, tilt=26, z=-.12, y=.06, fan=6), 14: rel(open_=50, tilt=60, z=.22, y=.10, fan=-2, wild=5), 21: rel(open_=44, tilt=66, z=.38, y=.12, fan=2, wild=-4), 27: rel(open_=36, tilt=62, z=.44, y=.20, fan=6, wild=4), 32: rel(open_=24, tilt=54, z=.46, y=.34, fan=12, wild=8), 36: rel(open_=22, tilt=70, z=.40, y=.05, fan=10, wild=-12),
@@ -272,4 +315,4 @@ for i, n in enumerate(LV):
 m.move('summon', 74, K, None, SOFT)
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='attack', frame=30, yaw=32, pitch=-3, zoom=1.10), ao_tint='#2c1a55', soft=1)
+    m.finish(card=dict(clip='idle', frame=0, yaw=32, pitch=4, zoom=1.0), ao_tint='#2c1a55', soft=1)

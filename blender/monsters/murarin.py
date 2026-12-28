@@ -3,6 +3,7 @@ import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from decks.hero import *
+import decks.hero_enter as he
 
 m = Hero('murarin', 'Murarin, Bastion Form', 'bastion', H=2.35, level=6, atk=1900, defense=2900, reach=2.8,
          lore='The gate of the old city fell long ago. He carries both halves of it on his shoulders, and wherever he shuts them there is a city behind him.')
@@ -183,6 +184,34 @@ show(K, 'fx_hit', (GA - 1, .4, (0, -2.75 * U, 3.0 * U)), (GA + 5, .65, (0, -2.75
 bump = lambda f: .14 * float(np.exp(-((f - 32) / 2.2) ** 2))
 m.play('defend', 64, {GA: hide(), 28: hide(), 32: hide(2), 37: hide(), GB: hide()}, K, shut(lambda f: ramp_(f, 2, GA, GB, 61), lambda f: (0, -2.0 + bump(f), 2.42)), step=2, guard=(GA, GB))
 
-m.entrance(order=['ar_shin.L', 'ar_shin.R', 'ar_belly', 'ar_tower', 'ar_cap.L', 'ar_cap.R', 'ar_crest', 'ar_gate.L', 'ar_gate.R'])
+# ---- he comes like something that is built: he stands wide and holds out his arms, the plates drop on him from above, one after the other, and each presses him a little deeper; last the two halves of the gate, he takes them and sets them down before him
+E = 69
+K = {}; m.light_up(K, 1, 30)
+wide_ = lambda deep, l=(1.45, -.55, -.35), r=(-1.45, -.75, -.35), lean=2: he.arms(m, m.fight(-1, deep, 1.45, 26, lean), l, r)
+drops_ = [('ar_shin.L', 9), ('ar_shin.R', 11), ('ar_belly', 15), ('ar_tower', 20), ('ar_cap.L', 25), ('ar_cap.R', 27), ('ar_crest', 32)]
+for n, f1 in drops_:
+    side = .10 * (1 if n.endswith('L') else -1 if n.endswith('R') else 0)
+    he.part(K, n, *[(f, A(side * (1 - ((f - f1 + 9) / 9) ** 2), -.10 if n == 'ar_belly' else 0, 1.55 * (1 - ((f - f1 + 9) / 9) ** 2)) * m.H, (0, 0, 60 * side * (f1 - f)), 1) for f in range(max(f1 - 9, 1), f1, 2)], (f1, (0, 0, 0)))
+P_ = {0: he.arms(m, m.fight(-1, .16, 1.40, 26, -4), (1.60, -.50, .55), (-1.60, -.70, .55)), 5: he.arms(m, m.fight(-1, .18, 1.40, 26, -7), (1.75, -.45, .75), (-1.75, -.65, .75))}
+for f, d in ((9, .22), (12, .34), (14, .28), (16, .44), (18, .34), (21, .56), (23, .42), (26, .58), (28, .64), (30, .50), (33, .66), (36, .44)):      # down with every blow, and half way up again
+    P_[f] = wide_(d, lean=2 + 10 * (d > .5))
+for p_ in P_.values(): p_['head'] = (-12, 0, -8)
+P_[0]['head'] = P_[5]['head'] = (-26, 0, -8)
+TAKE = push(m.fight(-1, .30, 1.35, 18, -6), -1.60, 5.5, .95); TAKE['head'] = (-18, 0, -6)
+THUD = push(m.fight(-1, .86, 1.45, 18, 16), -1.70, 3.0, .85); THUD['head'] = (6, 0, -6)
+P_.update({41: TAKE, 46: THUD, 50: push(m.fight(-1, .80, 1.45, 18, 13), -1.68, 3.05, .85), 57: push(m.fight(-1, .56, 1.42, 26, 6), -1.55, 3.4, .95), E: READY})
+zg = lambda f: float(pchip([0, 32, 37, 41, 44, 46, 48, 50, 54, E], [15, 15, 9.2, 5.6, 4.2, 2.42, 2.58, 2.42, 2.6, 3.0], f))
+gate_ = shut(lambda f: 1. - float(sstep(f, 53, 66)), lambda f: (0, -1.95, zg(f)), wide=0.)
+
+
+def build(a, f):
+    if f < 33:
+        for n in OUT: a._set('ar_gate' + n, None, None, .001)
+    else:
+        gate_(a, f)
+
+
+he.cloth(K, [], (0, 1)); m.ring_floor(K, 46, 1.6)
+m.play('summon', E, P_, K, live=build, step=1)
 m.defeat()
 m.make(dict(clip='defend', frame=42, yaw=32, pitch=8, zoom=1.0))

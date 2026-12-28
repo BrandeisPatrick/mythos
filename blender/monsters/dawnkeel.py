@@ -131,7 +131,9 @@ for f, (w, l) in zip(range(32, 50), S_):                                    # th
 K[31]['fx_ray'], K[50]['fx_ray'] = {**K[32]['fx_ray'], 'scale': HID}, {**K[49]['fx_ray'], 'scale': HID}
 m.fly('attack', L, K, jet={8: 1.7, 16: 2.2, 28: 1.0, 36: .8, 42: 2.0, 52: 2.6, 62: 1.4}, fxk={'hit': {33: 0, 37: 1, 46: 1.15, 53: 0}}, hit=H)
 m.guard(64, extra={'mid': {'ship': dict(rot=(4, 34, 0), loc=(0, .15, .05))}, 'full': {'ship': dict(rot=(3, 38, 0), loc=(0, .18, .05))}})
-m.arrive(60)
+# summon: first the fire of its engines, then the ship above it: it comes down standing on its tail, brakes hard, hangs, and lays itself down on the air
+enter(m, 68, {0: (.3, 7.2, -86), 7: (.3, 6.2, -86), 15: (.28, 4.1, -86), 22: (.25, 2.55, -85), 27: (.22, 1.95, -84), 31: (.18, 1.85, -80), 36: (.05, 1.70, -62), 42: (-.10, 1.05, -27), 47: (-.08, .36, -3), 51: (-.02, .02, 6), 55: (0, -.08, 5), 61: (0, .02, -1)},
+      jet={0: 2.6, 12: 2.4, 22: 3.0, 28: 2.6, 34: 1.6, 42: .7, 50: 1.8, 58: 1.1})
 
 if __name__ == '__main__':
     m.finish(ao=.5, ao_tint='#0c1226', card=dict(clip='attack', frame=12, yaw=22, pitch=-6, zoom=1.28, fov=44, shift=(-.07, 0)))

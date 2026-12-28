@@ -17,14 +17,14 @@
   "tris": 19429,
   "bones": 41,
   "size": [
-    1.0,
+    1,
     0.88,
     2.38
   ],
   "min": [
     -0.47,
     -0.36,
-    0.0
+    0
   ],
   "max": [
     0.53,
@@ -39,7 +39,7 @@
     "attack": {
       "seconds": 2.9,
       "loop": false,
-      "hit": 1.0
+      "hit": 1
     },
     "defend": {
       "seconds": 2.4,
@@ -50,7 +50,7 @@
       ]
     },
     "summon": {
-      "seconds": 2.2,
+      "seconds": 2.333,
       "loop": false
     }
   },

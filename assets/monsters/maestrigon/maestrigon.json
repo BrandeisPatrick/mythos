@@ -48,7 +48,7 @@
       ]
     },
     "summon": {
-      "seconds": 2.8,
+      "seconds": 2.4,
       "loop": false
     },
     "hit": {

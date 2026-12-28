@@ -155,27 +155,31 @@ for f, a in ((30, 0), (33, 1), (34, 1), (38, 0), (72, 0), (75, 1), (76, 1), (80,
     K.put(f, eye.shut(a))
 IDLE = mo.clip('idle', 90, K, live=idle, loop=True)
 
-# attack: he scrapes, lowers the dome, runs three steps and breaks the gate
+# attack: three quick steps, the feet braced, and he knocks at the gate like a hammer: tock, tock, TOCK
 K, HIT = K0(), 33
-K.body(9, 0, .16, -.05, -6); K.body(16, 0, .24, -.16, 8); K.body(19, 0, .22, -.17, 9); K.body(24, 0, -.45, -.08, 16); K.body(29, 0, -1.25, -.06, 18); K.body(HIT, 0, -1.85, -.10, 14); K.body(35, 0, -1.72, -.02, 2); K.body(39, 0, -1.44, -.03, -9); K.body(43, 0, -1.40, -.12, 2); K.body(48, 0, -1.36, -.07, 0); K.body(52, 0, -.95, -.02, 1); K.body(60, 0, -.25, -.02, 0); K.body(66, 0, 0, 0, 0)
-K.at(9, neck=(-10, 0, 0), head=(-6, 0, 0), jaw=(10, 0, 0), chest=(-4, 0, 0)); K.at(17, neck=(26, 0, 0), head=(38, 0, 0), jaw=(0, 0, 0), chest=(6, 0, 0))
-K.at(29, neck=(30, 0, 0), head=(44, 0, 0), chest=(6, 0, 0)); K.at(HIT, neck=(20, 0, 0), head=(36, 0, 0), chest=(8, 0, 0)); K.at(35, neck=(6, 0, 0), head=(16, 0, 0), chest=(0, 0, 0)); K.at(39, neck=(-8, 0, 0), head=(-8, 0, 0), jaw=(8, 0, 0))
-for f, r in ((42, 20), (45, -22), (48, 19), (51, -14), (54, 8), (58, 0)):                 # his own skull rings: he shakes it off
-    K.at(f, neck=(2, r * .35, r * .4), head=(2, r, r * .8), jaw=(6 if f < 54 else 0, 0, 0))
-K.at(62, neck=(0, 0, 0), head=(0, 0, 0))
-K.plant(5, 'R'); K.plant(9, 'R', -.10, .14, 0, 10, 14); K.plant(12, 'R', -.12, .01); K.plant(16, 'R', .16, .0, 0, 10, -10)
-K.step(19, 25, 'R', .16, -.95, .24, 34); K.step(23, 29, 'L', 0, -1.70, .26, 36); K.plant(28, 'R', -.95, 0, 0, 14, -14); K.step(28, HIT, 'R', -.95, -2.15, .24, 34); K.plant(HIT + 1, 'L', -1.70); K.plant(HIT + 1, 'R', -2.15); K.step(HIT + 1, HIT + 7, 'R', -2.15, -1.70, .14, 14); K.step(HIT + 4, HIT + 10, 'L', -1.70, -1.20, .12, 14)
-K.step(47, 53, 'L', -1.20, -.70, .14, 12); K.step(50, 56, 'R', -1.70, -.60, .16, 12); K.step(55, 61, 'L', -.70, 0, .14, 12); K.step(58, 65, 'R', -.60, 0, .12, 10)
-for f, x in ((9, 14), (17, 34), (29, 40), (HIT, 10), (40, 4), (56, 0)):
+K.body(8, 0, .16, -.05, -4); K.body(14, 0, .20, -.14, 5); K.body(19, 0, -.10, -.06, 8); K.body(24, 0, -.70, -.05, 4); K.body(28, 0, -1.22, -.03, -10); K.body(30, 0, -1.36, -.02, -11)
+K.at(8, neck=(-6, 0, 0), head=(-6, 0, 0), jaw=(8, 0, 0)); K.at(15, neck=(12, 0, 0), head=(14, 0, 0), jaw=(0, 0, 0)); K.at(23, neck=(-4, 0, 0), head=(0, 0, 0)); K.at(28, neck=(-30, 0, 0), head=(-20, 0, 0), chest=(-8, 0, 0)); K.at(30, neck=(-33, 0, 0), head=(-20, 0, 0), chest=(-9, 0, 0))
+BLOWS = ((HIT, -1.85, 9, 1.0), (HIT + 6, -2.05, 9, 1.0), (HIT + 13, -2.60, 13, 1.15))                # frame, where the hips are, how far he bows, how hard
+for f, y, p, q in BLOWS:
+    K.body(f, 0, y, -.12 * q, p); K.at(f, neck=(23 * q, 0, 0), head=(33 * q, 0, 0), chest=(10 * q, 0, 0), jaw=(0, 0, 0))
+    K.body(f + 1, 0, y - .02, -.13 * q, p); K.at(f + 1, neck=(21 * q, 0, 0), head=(30 * q, 0, 0), chest=(10 * q, 0, 0))
+    K.chain(f + 1, tail, tuple(q * x for x in (-12, -8, -5, -2, 0, 0)))
+for f, y, q in ((HIT + 3, -1.78, .55), (HIT + 9, -1.98, 1.15), (HIT + 10, -2.02, 1.2)):              # drawn back again, the last time as far as he can
+    K.body(f, 0, y, -.02, -10 * q); K.at(f, neck=(-28 * q, 0, 0), head=(-18 * q, 0, 0), chest=(-9 * q, 0, 0), jaw=(8 * q, 0, 0)); K.chain(f, tail, tuple(q * x for x in (9, 7, 4, 2, 0, 0)))
+K.body(HIT + 18, 0, -2.46, -.03, -5); K.body(HIT + 23, 0, -2.30, -.06, 1); K.body(HIT + 30, 0, -1.25, -.03, 2); K.body(66, 0, -.30, -.02, 0); K.body(73, 0, 0, 0, 0)
+K.at(HIT + 18, neck=(-10, 0, 0), head=(-8, 0, 0), chest=(-3, 0, 0), jaw=(10, 0, 0)); K.at(HIT + 21, neck=(-4, 5, 6), head=(-2, 15, 11), chest=(0, 0, 0)); K.at(HIT + 24, neck=(0, -4, -6), head=(0, -13, -10), jaw=(8, 0, 0)); K.at(HIT + 27, neck=(0, 2, 3), head=(0, 8, 6), jaw=(0, 0, 0)); K.at(HIT + 34, neck=(0, 0, 0), head=(0, 0, 0))
+K.step(12, 18, 'R', 0, -.75, .22, 34); K.step(17, 24, 'L', 0, -1.55, .24, 34); K.step(23, 29, 'R', -.75, -1.05, .16, 24, 0, .06)       # one foot before, one behind
+K.step(HIT + 7, HIT + 12, 'L', -1.55, -2.55, .18, 20, 0, .05); K.step(HIT + 9, HIT + 15, 'R', -1.05, -1.85, .16, 20, .06, .06); K.step(HIT + 22, HIT + 28, 'L', -2.55, -1.05, .16, 14, .05, 0); K.step(HIT + 25, HIT + 32, 'R', -1.85, -.45, .14, 14, .06, 0); K.step(HIT + 28, HIT + 35, 'L', -1.05, 0, .14, 12); K.step(HIT + 32, HIT + 39, 'R', -.45, 0, .10, 10)
+for f, x in ((9, 14), (17, 30), (29, -12), (HIT, 34), (HIT + 3, 0), (HIT + 6, 32), (HIT + 10, -14), (HIT + 13, 40), (HIT + 21, 6), (HIT + 32, 0)):
     K.put(f, both('arm1', x)); K.put(f, both('arm2', -x * .8))
-K.chain(17, tail, (5, 4, 3, 1, 0, 0)); K.chain(29, tail, (-4, -3, -2, 0, 0, 0)); K.chain(HIT + 3, tail, (-10, -8, -5, -3, 0, 0)); K.chain(50, tail, 0)
-for f, a in ((10, 0), (16, .45), (30, .5), (32, 1), (36, 1), (42, 0)):
+K.chain(16, tail, (5, 4, 3, 1, 0, 0)); K.chain(29, tail, (8, 6, 4, 2, 0, 0)); K.chain(HIT + 23, tail, (2, 2, 0, 0, 0, 0)); K.chain(HIT + 32, tail, 0)
+for f, a in ((10, 0), (16, .35), (30, .3), (32, 1), (35, 1), (37, .4), (39, 1), (40, 1), (43, .3), (45, 1), (50, 1), (56, 0)):
     K.put(f, eye.shut(a))
-W = mo.clip('attack', 72, K, hit=HIT)
-tip = W[HIT]['head'][0] @ (V(0, -.80, 1.70) - m.bones['head'][0]) + W[HIT]['head'][1]
-print('dome at the blow', np.round(tip, 2))
-mo.clip('attack', 72, K, hit=HIT, fx=[dict(bone='fx_torn', start=11, peak=15, hold=16, end=24, loc=(-.25, .15, 0)), dict(bone='fx_torn2', start=HIT, peak=HIT + 4, hold=HIT + 5, end=HIT + 14, loc=(0, -2.15, 0)),
-        dict(bone='fx_hit', start=HIT - 1, peak=HIT + 3, hold=HIT + 5, end=HIT + 12, loc=tuple(tip - V(0, -1.35, 1.0)), scale=1.25)])
+W = mo.clip('attack', 74, K, hit=HIT)
+crown = lambda f: W[f]['head'][0] @ (V(0, -.80, 1.70) - m.bones['head'][0]) + W[f]['head'][1]
+print('dome at the blows', [np.round(crown(f), 2) for f, *_ in BLOWS])
+knock = lambda f, k: dict(bone='fx_hit', start=f - 1, peak=f + 1, hold=f + 2, end=f + 6, loc=tuple(crown(f) - V(0, -1.35, 1.0)), scale=k)
+mo.clip('attack', 74, K, hit=HIT, fx=[dict(bone='fx_torn', start=17, peak=21, hold=22, end=29, loc=(-.25, -.65, 0)), dict(bone='fx_torn2', start=HIT + 12, peak=HIT + 16, hold=HIT + 17, end=HIT + 26, loc=(0, -2.5, 0)), *[knock(f, k) for (f, *_), k in zip(BLOWS, (1.0, 1.0, 1.45))]])
 
 # defend: he plants both feet, turns the dome to the blow and takes it
 K = K0()
@@ -188,19 +192,27 @@ for f, a in ((7, 0), (13, .5), (28, .5), (30, 1), (36, .5), (48, .5), (56, 0)):
     K.put(f, eye.shut(a))
 mo.clip('defend', 66, K, guard=(13, 48), fx=[dict(bone='fx_dust', start=11, peak=16, hold=17, end=25), dict(bone='fx_dust2', start=28, peak=33, hold=34, end=42, loc=(0, .1, 0))])
 
-# summon: he comes in with his head low, stamps, shakes the dome and looks up
-K, SL = K0(), 60
-K.body(0, 0, .50, -.16, 16); K.body(12, 0, .10, -.12, 12); K.body(20, 0, -.02, -.20, 10); K.body(28, 0, 0, -.06, 0); K.body(38, 0, .02, .04, -8); K.body(50, 0, 0, 0, 0)
-for f, n, h in ((0, 26, 40), (20, 28, 40), (27, 14, 16), (38, -12, -16), (44, -10, -12), (54, 0, 0)):
+# summon: somebody knocks from below: once, twice, then the dome breaks out of the ground, the whole of him after it, and he shakes his head clear
+K, SL, LAND = K0(), 68, 36
+for f, z, p in ((0, -1.86, -8), (8, -1.52, -8), (11, -1.66, -8), (13, -1.68, -8), (16, -1.34, -8), (19, -1.52, -8), (21, -1.56, -8), (25, -.70, -14), (29, .34, -14), (32, .36, -8), (LAND, -.04, 2), (LAND + 3, -.28, 10), (LAND + 8, -.02, 0), (LAND + 14, .03, -5), (LAND + 24, 0, 0)):
+    K.body(f, 0, 0, z, p)
+for l, d in (('L', 0), ('R', 1)):
+    for f, z in ((0, -1.86), (8, -1.52), (11, -1.66), (13, -1.68), (16, -1.34), (19, -1.52), (21, -1.56)):
+        K.plant(f, l, 0, z)
+    K.plant(25, l, .06, -.86, 0, 24, 20); K.plant(29, l, .10 - .22 * d, .20, .02, 26, 26); K.plant(32, l, .04 - .14 * d, .26, .05, 8, 16); K.plant(LAND, l, .06 - .12 * d, 0, .06); K.plant(LAND + 14 + 4 * d, l, .06 - .12 * d, 0, .06); K.step(LAND + 14 + 4 * d, LAND + 20 + 4 * d, l, .06 - .12 * d, 0, .07, 10, .06)
+for f, n, h in ((0, 10, 14), (8, 4, 6), (12, 12, 16), (16, 4, 6), (20, 12, 16), (25, -2, 8), (30, 4, 8), (LAND + 3, 20, 26), (LAND + 7, 8, 8)):
     K.at(f, neck=(n, 0, 0), head=(h, 0, 0))
-for f, r in ((22, 0), (25, 14), (28, -14), (31, 9), (34, -5), (37, 0)):
-    K.put(f, {'neck': (14 - (f - 25) * 1.6, r * .5, r * .5), 'head': (18 - (f - 25) * 2.4, r, r * .6)})
-K.at(36, jaw=(4, 0, 0)); K.at(41, jaw=(24, 0, 0)); K.at(46, jaw=(20, 0, 0)); K.at(53, jaw=(0, 0, 0)); K.at(0, jaw=(0, 0, 0))
-K.step(0, 9, 'L', .50, 0, .18, 24); K.step(8, 20, 'R', .20, 0, .30, 22); K.plant(0, 'R', .20)
-K.chain(0, tail, (4, 3, 2, 0, 0, 0)); K.chain(20, tail, (-8, -6, -4, -2, 0, 0)); K.chain(38, tail, (8, 5, 2, 0, -3, -4)); K.chain(52, tail, 0)
-for f, a in ((0, .5), (20, .5), (24, 1), (36, 1), (40, .3), (52, 0)):
+for f, r in ((LAND + 9, 15), (LAND + 12, -16), (LAND + 15, 11), (LAND + 18, -5)):
+    K.put(f, {'neck': (0, r * .5, r * .5), 'head': (-2, r, r * .6)})
+K.at(LAND + 21, neck=(-7, 0, 0), head=(-8, 0, 0), jaw=(16, 0, 0)); K.at(LAND + 29, neck=(0, 0, 0), head=(0, 0, 0), jaw=(0, 0, 0)); K.at(LAND + 10, jaw=(0, 0, 0))
+for f, x in ((0, 0), (21, 0), (29, -34), (LAND + 3, 24), (LAND + 14, 0)):
+    K.put(f, both('arm1', x)); K.put(f, both('arm2', -x * .7))
+K.chain(0, tail, (-10, -10, -8, -6, -4, -2)); K.chain(22, tail, (-12, -12, -10, -8, -5, -3)); K.chain(31, tail, (-6, -4, -2, 0, 0, 0)); K.chain(LAND + 3, tail, (14, 10, 6, 3, 0, 0)); K.chain(LAND + 12, tail, (-3, -2, 0, 0, 0, 0)); K.chain(LAND + 20, tail, 0)
+for f, a in ((0, 1), (26, 1), (31, 0), (LAND + 2, .8), (LAND + 16, 1), (LAND + 20, 0)):
     K.put(f, eye.shut(a))
-mo.clip('summon', SL, K, after=settle(m, tail, IDLE[0], SL), fx=[dict(bone='fx_dust', start=19, peak=25, hold=26, end=35, loc=(-.25, 0, 0), scale=1.2)])
+W = mo.clip('summon', SL, K)
+top = lambda f: (0, float(crown(f)[1]), 0)
+mo.clip('summon', SL, K, after=settle(m, tail, IDLE[0], SL), fx=[dict(bone='fx_dust2', start=6, peak=9, hold=10, end=15, loc=top(8), scale=.8), dict(bone='fx_dust2', start=15, peak=18, hold=19, end=24, loc=top(16), scale=1.1), dict(bone='fx_torn2', start=22, peak=27, hold=29, end=38, loc=(0, -.3, 0), scale=1.6), dict(bone='fx_dust', start=LAND, peak=LAND + 5, hold=LAND + 6, end=LAND + 16, scale=1.2)])
 
 if __name__ == '__main__':
     dino.finish(m, clip='summon', frame=42, yaw=42, pitch=10, zoom=1.2)

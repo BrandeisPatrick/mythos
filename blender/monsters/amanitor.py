@@ -1,5 +1,5 @@
-"""Amanitor, Duellist of the Fairy Ring: a death cap (Amanita phalloides) as a mage. The silky cap with its dark fibres is his hood, drawn low, nothing under it but two slits
-of light; the torn ring is his collar, the sac he broke out of a long robe with a gold hem. Claws of root, and a staff of grown wood with a lamp of spores."""
+"""Amanitor, Duellist of the Fairy Ring: a death cap (Amanita phalloides) as a mage. The silky cap with its dark fibres is his hood, drawn low; under it the pale stalk itself, with two knot holes
+full of light; the torn ring is his collar, the sac he broke out of a long robe with a gold hem. Claws of root, and a staff of grown wood with a lamp of spores."""
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
@@ -32,13 +32,17 @@ def bodyart(t):
     t.paint(t.ramp(t.wz, [(.6, K0), (1.3, K1)])).shade(.6, smoothstep(t.hollow, .3, .95), VOID)
     zz = np.abs(((t.wz + .030 * np.abs(((t.wx + t.wy) * 12 % 2) - 1)) / .085) % 1 - .5)
     t.paint(K2, smoothstep(zz, .30, .40) * smoothstep(ax, .24, .34) * .8)
-    f = smoothstep(t.wz, 1.40, 1.50)                                        # the face lies in the dark
-    t.paint(VOID, f)
+    f = smoothstep(t.wz, 1.40, 1.47)                                        # the face is the stalk: pale, fibrous, two knot holes in it
+    a = np.arctan2(t.wx, -t.wy - .05)
+    t.paint(t.ramp(t.wz, [(1.42, IV1), (1.52, '#fffbe4'), (1.70, '#fffbe4'), (1.80, IV1)]), f)
+    n_ = t.noise(1., 3, 2, on=(np.cos(a) * 3, np.sin(a) * 3, t.wz * .8)); s_ = np.abs((a * 30 / (2 * pi) + n_ * .6) % 1 - .5) * 2
+    t.shade(.30, f * smoothstep(s_, .62, .98), '#8a7a48').raise_(-.004, f * smoothstep(s_, .62, .98))
+    e_ = np.hypot((np.abs(t.wx) - .078) / .040, (t.wz - 1.600) / .056) * (t.wy < 0) + 9 * (t.wy >= 0)
+    t.shade(.45, f * (1 - smoothstep(e_, 1.0, 1.5)), '#8a6a3a').paint('#3a2410', f * t.soft((1.0 - e_) * .04))
 
 
 m.add(body.brush(bodyart), bones=['hips', 'chest', 'neck', 'head', 'arm1.L', 'arm2.L', 'arm1.R', 'arm2.R'], power=5)
-eyes(m, Skin(body), .078, 1.605, .125, .046, slant=22, lift=.010, col=SP_)
-m.add(armour([(0, -.235, 1.40), (0, -.315, 1.49), (0, -.325, 1.565)], (0, -1, .1), .19, cup=-5, thick=.02, shape='blade', cols=(K0, IVO0, IVO1, IVO2), ribs=2), 'head')      # a mask over the mouth
+eyes(m, Skin(body), .078, 1.600, .048, .068, slant=8, lift=.010, col='#ffc23a')
 
 # ---- the cap as a hood: deep, its rim low in front, a soft point that falls back
 RC = .62
@@ -52,9 +56,8 @@ def capart(t):
     fine = np.abs((a * 52 / (2 * pi) + f * .5) % 1 - .5)
     t.shade(.65, smoothstep(f, .10, .75) * smoothstep(-r, -.58, -.2), '#0a2415').shade(.35, smoothstep(fine, .30, .5) * smoothstep(r, .10, .25), '#0a2415').light(.22, smoothstep(-f, .3, .9), '#d8f08a')
     t.raise_(.004, smoothstep(-f, -.2, .6) * top)
-    sign(t, np.arctan2(t.x, -t.y), r - .13, .32, top, wide=.52)
-    s, k = t.spots(.26, .046, 8, vary=.9)                                   # torn scraps of the veil
-    t.paint(IV2, s * top * smoothstep(r, .44, .50) * .9).raise_(.010, s * top * smoothstep(r, .44, .50))
+    s, k = t.spots(.24, .060, 8, vary=.7)                                   # torn scraps of the veil
+    t.paint(IV2, s * top * smoothstep(r, .10, .16) * (1 - smoothstep(r, .44, .48)) * .95).raise_(.010, s * top * smoothstep(r, .10, .16) * (1 - smoothstep(r, .44, .48)))
     g = np.abs((a * 46 / (2 * pi)) % 1 - .5) * 2
     low = 1 - top
     t.paint(t.ramp(r, [(.12, '#1a1c0c'), (.34, '#6a6a3a'), (.56, IV1), (.62, IV2)]), low)
@@ -62,7 +65,7 @@ def capart(t):
     t.shade(.8, t.band(r, .612, .030, .004) * top, K0).paint(TRIM, t.band(r, .618, .016, .003)).raise_(.006, t.band(r, .618, .02, .006))
 
 
-prof = [(0, 1.70), (.13, 1.70), (.18, 1.72), (.34, 1.745), (.50, 1.70), (.585, 1.62), (RC, 1.590), (RC + .012, 1.612), (.585, 1.70), (.48, 1.83), (.34, 1.955), (.20, 2.07), (.10, 2.20), (.045, 2.32), (0, 2.40)]
+prof = [(0, 1.70), (.13, 1.70), (.18, 1.72), (.34, 1.745), (.50, 1.70), (.585, 1.62), (RC, 1.590), (RC + .012, 1.612), (.60, 1.71), (.53, 1.86), (.41, 2.00), (.27, 2.095), (.13, 2.145), (.05, 2.155), (0, 2.157)]
 cap = lathe(prof, 56, 3, 180)
 
 
@@ -110,7 +113,7 @@ for i in range(8):
     RB += c
 m.add(ring(.185, .035, 30, 8).move(0, 0, 1.02).paint(TRIM).use('metal').surface('smooth'), 'hips')
 gem(m, (0, -.225, 1.02), (0, -1, 0), .058, 'hips')
-gem(m, (0, -.50, 2.05), (0, -.75, .65), .052, 'cap')
+gem(m, (0, -.51, 2.09), (0, -.75, .65), .052, 'cap')
 
 # ---- claws of root, and the staff
 HS = .078

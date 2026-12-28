@@ -7,7 +7,7 @@ from decks.pixel import *
 U = .046
 m = Fine('rotorix', 'Rotorix, the Bird That Loads Again', U, body='bone', attribute='WIND', type='Arcade Phoenix', level=4, atk=1700, defense=1300, accent='#ff8a24', range='melee', reach=4.2,
          lore='Every time it ends, it ends a little brighter, and begins again one feather larger.')
-m.letter('r', ['#2a0508', '#5a0c10', '#961814', '#cc3014', '#f86a30']); m.letter('o', ['#7a2004', '#b83a08', '#f0640e', '#ff8a24', '#ffc070']); m.letter('b', ['#06060c', '#0e0f18', '#181b28', '#262b3c', '#4c5674'])
+m.letter('r', ['#0b5a98', '#1490c8', '#28bfe8', '#3ad6f8', '#a6f4ff']); m.letter('o', ['#7a2004', '#b83a08', '#f0640e', '#ff8a24', '#ffc070']); m.letter('b', ['#051c4c', '#08306e', '#0c4a98', '#1468c0', '#3c9ce4']); m.letter('w', ['#8ab4d2', '#bcd8ea', '#e0eff7', '#f7fcff', '#ffffff']); m.letter('y', ['#c86a08', '#f09a14', '#ffc030', '#ffd850', '#fff0b0']); m.letter('v', ['#1c1050', '#331a78', '#4c259c', '#6a34b8', '#9a6cdc']); m.letter('m', ['#5a0c2c', '#8a1430', '#c02a28', '#e04420', '#ff8a50']); m.letter('k', ['#0a0e1c', '#111829', '#1a2338', '#27334f', '#43557c'])
 m.glow('e', '#ff8210', '#ff9420'); m.glow('i', '#ffd850', '#fff0b0', of='e')
 Z = 20                                                                       # the draft stands this many cells above the floor
 B = [A_(3, 45), A_(13, 56), A_(23, 61)]
@@ -29,7 +29,7 @@ def feather(v, a, d, ln, w, y, ramp_, tip=3., slope=.16, x0=8):
 def body(x, y, z):
     o = empty(x); z = z - Z
     d = np.minimum(limb_(x, y, z, [A_(0, 1, 46), A_(0, 0, 40), A_(0, 2, 32), A_(0, 3, 25)], [4.6, 6.6, 5.4, 2.6]), limb_(x, y, z, [A_(0, 0, 45), A_(0, -1, 50)], [4.2, 3.6])); on_ = d < 0; o[on_] = 'b'
-    ch = on_ & (y < 0) & (z < 48); o[ch & (bumps(x, y, z, 6, 4) + (44 - np.abs(z - 38)) * .02 > 1.0)] = 'r'; k = np.abs((x + z) % 6 - 3); o[ch & (np.abs(x) < 4.5) & (np.abs(x) + (z % 5) < 3.2)] = 'e'; o[on_ & (y > 2) & ((x + z) % 4 < 1)] = 'r'; return o
+    ch = on_ & (y < 0) & (z < 48); o[ch & (bumps(x, y, z, 6, 4) + (44 - np.abs(z - 38)) * .02 > 1.0)] = 'r'; k = np.abs((x + z) % 6 - 3); o[ch & (np.abs(x) < 4.5) & (np.abs(x) + (z % 5) < 3.2)] = 'o'; o[on_ & (y > 2) & ((x + z) % 4 < 1)] = 'r'; return o
 
 
 V = grid_fill({}, (-9, -9, 20 + Z), (9, 10, 54 + Z), body); BODY = dict(V)
@@ -48,9 +48,9 @@ for x, L, sp in ((0, 17, 0), (2, 13, .22), (-2, 13, -.22), (3, 9, .40), (-3, 9, 
     for k in range(L):
         t = k / L; c = (int(round(x + sp * k)), int(round(-1 + k * .72)), int(round(60 + 6.5 * math.sin(t * 1.9))) + Z)
         for dx in ((0, 1) if x >= 0 and k < L * .6 else (0,)):
-            for dz in (0, 1) if k < L * .7 else (0,): HD.setdefault((c[0] + dx * (1 if x > 0 else 0), c[1], c[2] + dz), ('broeei' if L > 10 else 'brrooo')[min(int(t * 6), 5)])
+            for dz in (0, 1) if k < L * .7 else (0,): HD.setdefault((c[0] + dx * (1 if x > 0 else 0), c[1], c[2] + dz), ('bvmoye' if L > 10 else 'bvmoye')[min(int(t * 6), 5)])
 m.skin(HD, 'head'); V = {q: l for q, l in V.items() if q not in HD}
-for q in [q for q, l in V.items() if l == 'e' and sum(V.get((q[0] + i, q[1], q[2] + k)) == 'e' for i in (-1, 0, 1) for k in (-1, 0, 1)) < 4]: V[q] = 'r'   # no single sparks on the breast
+for q in [q for q, l in V.items() if l == 'o' and sum(V.get((q[0] + i, q[1], q[2] + k)) == 'o' for i in (-1, 0, 1) for k in (-1, 0, 1)) < 4]: V[q] = 'r'   # no single sparks on the breast
 m.skin(V, 'hips')
 W1, W2 = {}, {}
 along = lambda t: B[0] * (1 - t * 2) + B[1] * t * 2 if t < .5 else B[1] * (2 - t * 2) + B[2] * (t * 2 - 1)
@@ -60,11 +60,11 @@ for a, b, W in ((B[0], B[1], W1), (B[1], B[2], W2)):                         # t
         for dy in (-1, 0, 1, 2):
             for dz in (-1, 0, 1): W[int(round(p[0])), y + dy, int(p[1]) + dz + Z] = 'b'
 for i in range(9):
-    t = i / 8; feather(W1 if t < .5 else W2, along(t), (.25 + .6 * t, -1 + .4 * t), 9, 1.8, 2 + i % 2, 'bbbr')
+    t = i / 8; feather(W1 if t < .5 else W2, along(t), (.25 + .6 * t, -1 + .4 * t), 9, 1.8, 2 + i % 2, 'bbrv')
 for i in range(7):
-    t = i / 6; feather(W1, along(t * .52), (.22 + .50 * t, -1), 19 + 5 * t, 1.9, 4 + i % 2, 'bbbrroei')
+    t = i / 6; feather(W1, along(t * .52), (.22 + .50 * t, -1), 19 + 5 * t, 1.9, 4 + i % 2, 'bbbbrvvmmooyyei')
 for i, g in enumerate(np.radians([-46, -31, -16, -2, 12, 26, 40, 54])):
-    t = i / 7; feather(W2, along(.5 + .5 * t), (np.cos(g), np.sin(g)), (24, 26, 28, 29, 29, 27, 24, 19)[i], 1.9, 4 + i % 2, 'bbbrroei', 5)
+    t = i / 7; feather(W2, along(.5 + .5 * t), (np.cos(g), np.sin(g)), (24, 26, 28, 29, 29, 27, 24, 19)[i], 1.9, 4 + i % 2, 'bbbbrvvmmooyyei', 5)
 for q, s_ in ((1, '.L'), (-1, '.R')):
     a = {c: l for c, l in W1.items() if c not in BODY and c[0] > 0}; h = {c: l for c, l in W2.items() if c not in a and c not in BODY}
     for W, bone in ((a, 'wing1'), (h, 'wing2')): m.skin({(c[0] * q, c[1], c[2]): l for c, l in W.items()}, bone + s_)
@@ -84,7 +84,7 @@ for i, a in enumerate((-40, -24, -8, 8, 24, 40)):
         u = k / ln; x, y, z = pt(k); w = 2.2 * (1 - .30 * u)
         for dx in range(-2, 3):
             if abs(dx) <= w:
-                for dy in (0, 1): L[min(int(u / .30), 2)].setdefault((int(round(x)) + dx, int(y) + dy, int(round(z)) + Z), 'brroeei'[min(int(u * 7.4), 6)])
+                for dy in (0, 1): L[min(int(u / .30), 2)].setdefault((int(round(x)) + dx, int(y) + dy, int(round(z)) + Z), 'bvmooye'[min(int(u * 7.4), 6)])
     for j, k in enumerate((ln * .83, ln * 1.03, ln * 1.25)):       # three blocks, smaller and smaller
         x, y, z = pt(k); s = 3 if j < 2 else 2; x, z = x + rs.uniform(-1.6, 1.6), z + rs.uniform(-1, 1)
         for dx in range(s):

@@ -2,6 +2,7 @@
 import colorsys, json, os, sys
 from PIL import Image, ImageFilter, ImageDraw, ImageChops, ImageEnhance, ImageOps
 FLY = {'fish', 'racer', 'bird', 'starship', 'egypt', 'topology'}
+HEAD = {'bird': (.43, .42, .44), 'clockwork': (.52, .4, .56), 'egypt': (.53, .36, .92), 'myth': (.56, .27, .8), 'racer': (.68, .36, .66), 'tech': (.29, .47, .46)}  # painted aces, the small picture of the deck: middle and width of the head, in parts of the painting
 NEAR = {'dragon': {'ace': .72, 'win': .74, 'vs': .72}}
 def light(w, h):  # one light behind the ace, in the middle of the picture; the edges stay dark, there stand the words
     m = Image.radial_gradient('L').resize((round(w * 1.15), round(h * 1.5)), Image.BICUBIC); m = m.crop(((m.width - w) // 2, round(m.height * .5 - h * .42), (m.width - w) // 2 + w, round(m.height * .5 - h * .42) + h)); return m.point(lambda v: round(255 * (.2 + .8 * max(0, 1 - v / 205) ** 1.15)))
@@ -22,7 +23,9 @@ for ground, deck, ace, hue in json.loads(sys.argv[1]):
     im = im.point(lambda v: round(255 * (.16 + .84 * min(1, max(0, (v - lo) / (hi - lo)))))); l_ = light(*im.size); im = ImageChops.add(ImageChops.multiply(im, l_), l_.point(lambda v: round(max(0, v - 90) * .42)))  # and the air there is bright as well
     Image.merge('RGB', [im.point(l) for l in lut]).save(f'assets/look3/print_{deck}.webp', quality=74, method=6); one = Image.merge('RGB', [im.point(l) for l in lut])
     full = ImageEnhance.Contrast(ImageEnhance.Color(ImageChops.multiply(raw, Image.merge('RGB', [l_] * 3))).enhance(1.12)).enhance(1.12); Image.blend(full, one, .42).save(f'assets/look3/place_{deck}.webp', quality=78, method=6)  # its own colours, drawn towards the one of the deck
-    pic = Image.open(f'assets/monsters/{ace}/{ace}_pic.webp').convert('RGB'); w, h = pic.size; y = round((h - w) * (.55 if deck == 'kitchen' else .14)); pic.crop((0, y, w, y + w)).resize((132, 132), Image.LANCZOS).save(f'assets/look3/face_{deck}.webp', quality=78, method=6)
+    pic = Image.open(f'assets/monsters/{ace}/{ace}_pic.webp').convert('RGB'); w, h = pic.size; y = round((h - w) * (.55 if deck == 'kitchen' else .14)); x, k = 0, w
+    if deck in HEAD: cx, cy, cw = HEAD[deck]; k = round(cw * w); x = max(0, min(w - k, round(cx * w - k / 2))); y = max(0, min(h - k, round(cy * h - k / 2)))
+    pic.crop((x, y, x + k, y + k)).resize((132, 132), Image.LANCZOS).save(f'assets/look3/face_{deck}.webp', quality=78, method=6)
     for kind in ('win', 'vs', 'ace'):  # other poses: win for the page of the end, vs for the match-up
      own = f'build/places/{kind}_{ace}.png'
      if kind != 'ace' and not os.path.exists(own): continue

@@ -459,3 +459,17 @@ def torn(m, name, at, h, r, n=7, c=('#fff0c8', '#ffb347', '#e0531c'), seed=0):
         g.col[:, 3] = .95 - .35 * z
         m.add(g, 'fx_' + name)
 
+
+def enter(m, L, way, more=None, **kw):
+    """summon, a way of its own for each ship: way {frame: (y, z, pitch[, bank, yaw])}, how far from home and how it is turned, a key on every frame; more {bone: {frame: (x, y, z, pitch, bank, yaw, size)}}
+    the same for parts, from their own place. Pitch: plus = nose down. On frame 0, which nobody sees, it is a speck at home: a clip that begins high up would be played like a fall, ever faster (arrival() in game/motion.js)."""
+    pad = lambda v, n, d: tuple(v) + d[len(v):n]
+    P = through_({L: (0,) * 5, **{f: pad(v, 5, (0,) * 5) for f, v in way.items()}}, range(L + 1))
+    K = {f: {'ship': dict(loc=(0, y, z), rot=(p, b, w))} for f, (y, z, p, b, w) in enumerate(P) if f < L}
+    for b, t in (more or {}).items():
+        end = (0, 0, 0, 0, 0, 0, 1)
+        for f, (x, y, z, p, r, w, k) in enumerate(through_({L: end, **{f: pad(v, 7, end) for f, v in t.items()}}, range(L + 1))):
+            K.setdefault(f, {})[b] = dict(loc=(x, y, z), rot=(p, r, w), scale=float(k))
+    K[0] = {'ship': dict(scale=.02)}
+    m.fly('summon', L, K, **kw)
+    return K

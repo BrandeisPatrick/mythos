@@ -266,12 +266,37 @@ window_(m, K, 15, 47, 29)
 crumbs(m, K, 13, (0, -.55, .05), .7, .35)
 m.play('defend', 72, {6: pose(8, 10, 0, .06), 14: BH_(), 29: BH_(), 32: BH_(.09), 39: BH_(), 47: BH_(), 60: pose(6, 6, 0, .05), 72: READY}, K,
        trunk_(dict(k={4: 0, 13: 1, 48: 1, 62: 0}, y={0: -.45, 13: -.45, 29: -.45, 32: -.36, 39: -.45, 72: -.45}, z={9: .22, 13: 0, 48: 0, 55: .22, 62: 0}, tip={29: 0, 32: 5, 38: 0}), 72), guard=(15, 47))
-S = 66
-K = eyes_({}, (0, .05), (40, .05), (47, 1.35), (S, 1))
-open_grave(m, K, 1, 42)
-crumbs(m, K, 13, (0, 0, .05), 1.0, .6)
-whisper(m, K, 40, (0, .3, 1.2), .8, 24)
-SL = pose(10, head=(22, 0, 0))
-m.play('summon', S, {0: SL, 28: SL, 32: pose(14, drop=.06, head=(20, 0, 0)), 40: SL, 46: pose(2, 9), 50: pose(2, -9), 54: pose(1, 5), 59: pose(-2, 0, head=(-3, 0, 0)), S: READY}, K, trunk_({}, S), root={0: (0, 0, -2.7), 5: (0, 0, -2.65), 27: (0, 0, .05), 31: (0, 0, 0), S: (0, 0, 0)})
+# summon: the trunk alone falls out of the sky and stands; it knocks inside, the lid swings open, he steps out of the light in it, and the trunk hops round onto his back
+S, YT = 70, .52
+K = eyes_({}, (0, .3), (30, .3), (38, 1.35), (S, 1))
+crumbs(m, K, 13, (0, YT, .05), 1.0, .5)
+ring_(m, K, 12, (0, YT, 0), 1.2, 15)
+
+
+def coming(L):
+    """The trunk stands behind him with its lid to the front, then it rises, turns round and hangs itself on his back."""
+    T = np.arange(L + 1); t_ = lambda q: pchip(sorted(q), [float(q[i]) for i in sorted(q)], T)
+    ld, up, k_, tip = t_({0: 0, 19: 0, 20: 9, 21: 0, 23: 0, 24: 12, 25: 0, 27: 0, 34: 118, 41: 112, 46: 0, L: 0}), t_({0: 0, 45: 0, 51: .42, 57: 0, L: 0}), t_({0: 0, 46: 0, 57: 1, L: 1}), t_({0: 0, 18: 0, 20: 1.5, 22: 0, 24: -2, 26: 0, L: 0})
+    M_ = m._D(READY, 'chest').inverted()
+
+    def live(a, f):
+        M0 = a.d('chest') @ M_
+        k = k_[f]
+        a.put('trunk', Vector((0, YT, 0)).lerp(M0 @ Vector(BACKP), k) + Vector((0, .10 * math.sin(pi * k), up[f] * (1 - .3 * k))), (quat((0, 0, 180 * (1 - k))) @ quat((tip[f], 0, 0))).slerp(M0.to_quaternion() @ quat(BACKR), smoothstep(k, .6, 1)))
+        a._set('lid', quat((0, 0, ld[f])))
+    return live
+
+
+STP = lambda go, st: pose(5, 0, go, .04, (4, 0, 0), st, .16)
+m.play('summon', S, {0: pose(0, go=YT), 29: pose(0, go=YT), 34: STP(.30, .16), 39: STP(.04, -.14), 44: pose(2, go=-.02), 51: pose(9, go=0, head=(6, 0, 0)), 56: pose(5, go=0), 58: pose(13, drop=.09, go=0, head=(12, 0, 0)), 62: pose(3, 5, head=(-2, 0, 0)), 65: pose(1, -3), S: READY}, K, coming(S), step=1)
+for f, p in m.clips['summon']['keys'].items():                              # he is only as large as the trunk while he is in it: he grows as he steps through the light
+    k = float(np.interp(f, (0, 29, 37, S), (.46, .46, 1, 1))); k = k if f in range(1, 38) else 1.
+    if k < 1 and 'hips' in p:
+        h = p['hips'] = dict(p['hips']) if isinstance(p['hips'], dict) else dict(rot=p['hips'])
+        c, z = A(0, YT, .10 * smoothstep(1 - k, 0, .5)), A(*m.bones['hips'][0])
+        l = z + A(*h.get('loc', (0, 0, 0))) + A(*m._stance.get('hips', {}).get('loc', (0, 0, 0)))
+        w = np.interp(f, (29, 37), (YT, .12)); c[1] = l[1]                   # smaller about the place where he stands
+        h['loc'] = tuple(A(*h.get('loc', (0, 0, 0))) + (c - l) * (1 - k) * A(0, 0, 1) + A(0, 0, 0)); h['scale'] = k
+carry(m, 'summon', {0: (0, 0, 0), 1: (0, 0, 5.6, 0, 4), 4: (0, 0, 5.0, 0, 4), 8: (0, 0, 3.0, 0, 3), 11: (0, 0, .85, 0, 1), 12: (0, 0, .02, 0, 0), 15: (0, 0, .16, 0, -4), 18: (0, 0, 0, 0, 0), S: (0, 0, 0)}, (0, YT, 0))
 if __name__ == '__main__':
     m.finish(card=dict(clip='idle', frame=0, yaw=28, pitch=6, zoom=1.08), ao_tint='#3a2f63', ao=0 if '--draft' in sys.argv else .5, soft=1)

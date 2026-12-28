@@ -277,18 +277,16 @@ def rope(t, c0=P0, c1=P2, every=.09, seed=0, relief=.012, line=V0):
 
 
 def crest(t, x, z, r, view='front', on='w', col=P2, col2=None, turn_=0.):
-    """The crest of the house: three drops that chase each other inside a ring, cut from one brush stroke each."""
+    """The crest of the house: a plum blossom inside a ring, five round petals and an open heart."""
     u, v, seen = where(t, view, on)
     u, v = u - x, v - z
     d = np.hypot(u, v)
     k = t.band(d, .92 * r, .13 * r)
-    for i in range(3):
-        a = radians_(turn_) + i * 2 * pi / 3
-        cu, cv = .40 * r * cos(a), .40 * r * sin(a)
-        head = t.soft(.25 * r - np.hypot(u - cu, v - cv))
-        th = (np.arctan2(v, u) - a) % (2 * pi)
-        tail = t.soft(.22 * r * (1 - th / 1.75) - np.abs(d - (.40 + .10 * th) * r)) * (th < 1.75)
-        k = np.maximum(k, np.maximum(head, tail))
+    for i in range(5):
+        a = radians_(turn_) + pi / 2 + i * 2 * pi / 5
+        k = np.maximum(k, t.soft(.235 * r - np.hypot(u - .43 * r * cos(a), v - .43 * r * sin(a))))
+    k = np.minimum(k, 1 - t.soft(.15 * r - d))
+    k = np.maximum(k, t.soft(.075 * r - d))
     k = k * seen
     t.paint(col, k).raise_(.005, k)
     return k

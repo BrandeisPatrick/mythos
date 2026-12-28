@@ -16,7 +16,7 @@ RH, NW = .82, 14
 
 
 def tracery(t, x, v, w, h, area=1., stone=BONE2, glass=INK0, lit=1.):
-    """One tall chapel window: x from its middle, v from its sill. Two small lancets and a round light in it, a flame behind each."""
+    """One tall chapel window: x from its middle, v from its sill. Two small lancets with a flame behind each, and a plain round stone above them."""
     P_ = Pad(t, x, v, area)
     A0 = arch_(w, h, 0, 9)
     o = P_.fill(A0, 1)
@@ -31,9 +31,9 @@ def tracery(t, x, v, w, h, area=1., stone=BONE2, glass=INK0, lit=1.):
         t.paint(TEAL, i * np.exp(-r ** 2) * .85 * lit).paint(TEAL2, P_.fill([(q * w * .235 + c * w * .42, h * .20 + d * w * .52) for c, d in FLAME], 4) * lit)
         fr = np.maximum(fr, P_.line(a_, w * .055, close=True, res=1))
     d = np.hypot(x, v - h * .765)
-    fr = np.maximum(fr, area * t.soft(w * .030 - np.abs(d - w * .17)))
-    k = np.arctan2(x, v - h * .765)
-    fr = np.maximum(fr, area * t.soft(w * .022 - d * np.abs(np.sin(k * 2)) * .5) * (d < w * .17))
+    t.paint(TEAL1, area * t.soft(w * .125 - d)).paint(TEAL2, area * t.soft(w * .125 - d) * np.exp(-((d + .3 * (h * .765 - v)) / (w * .10)) ** 2))  # a plain round stone, undivided
+    t.paint(INK1, area * t.soft(w * .022 - np.abs(d - w * .135)))         # its dark rim
+    fr = np.maximum(fr, area * t.soft(w * .018 - np.abs(d - w * .175)))
     t.paint(t.ramp(v / h, [(0, BONE1), (.5, stone), (1, BONE3)]), fr).raise_(.006, fr)
     return np.maximum(o, fr)
 
@@ -260,12 +260,15 @@ K = eyes_({}, (0, 1), (14, .5), (48, .5), (64, 1))
 window_(m, K, 14, 48, 30)
 GD = lambda y=0., b=0.: pose((-.16, -.60, 1.70), (.03, -.10, 1), (.02, -.52, 1.36), (.0, -.10, 1), (-.8, -.2, .1), 4 + b, 4, y, (8, 0, 0))
 m.play('defend', 66, {12: GD(), 29: GD(), 32: GD(.09, 4), 39: GD(), 48: GD(), 66: READY}, K, staff({}, 66), guard=(14, 48))
-S = 66
-K = eyes_({}, (0, .1), (43, .1), (49, 1.35), (S, 1))
-open_grave(m, K, 1, 46)
-crumbs(m, K, 15, (0, 0, .05), 1.6, .7)
-whisper(m, K, 41, (-.6, -.4, .4), .9, 25)
+# summon: she alone still rises in the green fire, slowly, higher than the ground, hangs there, and comes down onto the foot of her staff
+S = 72
+K = eyes_({}, (0, .1), (38, .1), (46, 1.35), (S, 1))
+open_grave(m, K, 1, 50)
+crumbs(m, K, 13, (0, 0, .05), 1.6, .7)
+whisper(m, K, 40, (-.6, -.4, .4), .9, 25)
+ring_(m, K, 54, (-.6, -.3, 0), 1.6, 16)
 SL = pose((-.40, -.44, 1.92), (.0, .0, 1), lean=3, head=(20, 0, -6))
-m.play('summon', S, {0: SL, 41: SL, 53: pose((-.69, -.24, 1.98), head=(-4, 0, 0)), S: READY}, K, staff({}, S), root={0: (0, 0, -4.6), 4: (0, 0, -4.5), 32: (0, 0, .02), 36: (0, 0, 0), S: (0, 0, 0)})
+m.play('summon', S, {0: SL, 34: SL, 44: pose((-.66, -.30, 2.04), lean=-3, head=(-12, 0, 0)), 52: pose((-.66, -.28, 2.00), lean=-2, head=(-8, 0, 0)), 57: pose((-.68, -.24, 1.84), lean=3, head=(5, 0, 0)), S: READY}, K, staff({0: 0, 30: 0, 56: 360, S: 360}, S),
+       root={0: (0, 0, -4.6), 3: (0, 0, -4.5), 36: (0, 0, .30), 45: (0, 0, .62), 50: (0, 0, .50), 56: (0, 0, 0), S: (0, 0, 0)})
 if __name__ == '__main__':
     m.finish(card=dict(clip='idle', frame=0, yaw=-14, pitch=-2, zoom=1.05), ao_tint='#3a2f63', ao=0 if '--draft' in sys.argv else .5, soft=1)

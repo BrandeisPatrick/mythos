@@ -48,9 +48,9 @@ for i in range(N):
     def brake(t, L=L, o=o, u=u, v=v):
         d3 = np.stack([t.x, t.y, t.z], 1) - o; r, s_ = (d3 @ u) / L, d3 @ v; half = np.interp(r, *zip(*WIDE)); d = np.minimum(half - np.abs(s_), (1.0 + .025 - r) * L)
         coat(t, NAVY); coat(t, GUN, t.soft(d - .09) * t.soft(r - .30)); seam(t, t.band(d, .09, .012) * t.soft(r - .30)); seam(t, t.band(r, .62, .014) * t.soft(d - .09)); seam(t, t.band(r, .30, .012))
-        for y_ in (.38, .70):                                                  # two rows of holes, as an air brake has them
-            for q in (-.45, 0, .45):
-                seam(t, t.soft(.030 - np.hypot(s_ - q * (half - .09), (r - y_ - .06) * L)), -.012)
+        for y_ in (.38, .70):                                                  # two pairs of holes, as an air brake has them
+            for q in (-.42, .42):                                              # two small ones far apart: they never touch
+                o_ = t.soft(.017 - np.hypot(s_ - q * (half - .09), (r - y_ - .06) * L)); seam(t, o_, -.012); t.paint('#02050a', o_)
         t.paint('#02050a', t.soft(.064 - d) * t.soft(r - .20)); t.paint(ICE, t.band(d, .038, .030) * t.soft(r - .20)); t.paint(ICE1, t.band(d, .038, .011) * t.soft(r - .20))
     c.put(sheet(le, te, [.07, .07, .065, .055, .04], 16), f'fan{i}', paint=brake)
 c.put(lathe([(0, -.10), (.34, -.10), (.40, .0), (.34, .14), (0, .14)], 28, 1, 40).rot(x=-90).move(0, 1.52, .92).use('metal'), 'hips', paint=lambda t: (coat(t, IRON), t.paint(ICE, t.band(np.hypot(t.x, t.z - .92), .30, .022))))

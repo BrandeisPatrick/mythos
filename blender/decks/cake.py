@@ -1283,11 +1283,11 @@ def window(w, h, colours, rose=True, seed=0, frame=.022, thick=.04):
         e = np.minimum(np.abs(t.x), np.abs((t.z / (w * .55)) % 1 - .5) * -w * .55 + w * .275)
         k = (i * 2 + (t.x > 0) + seed) % len(colours)
         q = np.hypot(t.x, t.z - s)
-        if rose:                                                                 # a small rose in the head of the arch
+        if rose:                                                                 # a small rose in the head of the arch: eight wedges (six would warn of rays, four would be a cross)
             a = np.arctan2(t.z - s, t.x)
             inr = q < w * .34
-            e = np.where(inr, np.minimum(np.minimum(np.abs(q - w * .34), np.abs(q - w * .11)), np.abs(np.sin(a * 3)) * q / 3 * 1.0 + (q < w * .11) * 9), np.minimum(e, np.abs(q - w * .34)))
-            k = np.where(inr, (np.floor(a / np.pi * 3).astype(int) + 1) % 2 + (q < w * .11), k) % len(colours)
+            e = np.where(inr, np.minimum(np.minimum(np.abs(q - w * .34), np.abs(q - w * .11)), np.abs(np.sin(a * 4)) * q / 4 * 1.0 + (q < w * .11) * 9), np.minimum(e, np.abs(q - w * .34)))
+            k = np.where(inr, np.where(q < w * .11, 2, (np.floor(a / np.pi * 4).astype(int) + 1) % 2), k) % len(colours)
         e = np.minimum(e, d - frame)
         v = smoothstep(e, 0, w * .16)[:, None]
         t.paint((c[0][k] * (1 - v) + c[1][k] * v).astype(np.float32), t.soft(e - .006, .003))

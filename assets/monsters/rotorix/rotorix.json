@@ -13,7 +13,7 @@
   "lore": "Every time it ends, it ends a little brighter, and begins again one feather larger.",
   "model": "rotorix.glb",
   "art": "rotorix_art.png",
-  "tris": 13738,
+  "tris": 13662,
   "bones": 32,
   "size": [
     4.37,
@@ -53,5 +53,7 @@
       "loop": false
     }
   },
-  "_warn": []
+  "_warn": [
+    "82 loose pieces: join them, melt them together, or paint them (DECKS.md)"
+  ]
 }

@@ -32,7 +32,11 @@ def puppet():  # the control cross, three strings, and the mask that hangs on th
     relief([face, eye(-1), eye(1), mouth], .20, .06, 'ivory', .03)
 
 
-CRESTS = dict(topology=('#8f76ea', topology), starship=('#dfe6ee', starship), puppet=('#9a2856', puppet))
+def shadow():  # a paper lantern (ui.lantern)
+    for o in ui.symbol('shadow'): relief([move(c, 0, 0, .88) for c in o], .16, .03, 'ivory', .028)
+
+
+CRESTS = dict(shadow=(ui.DECKS['shadow'], shadow), topology=('#8f76ea', topology), starship=('#dfe6ee', starship), puppet=('#9a2856', puppet))
 
 
 def crest(n):

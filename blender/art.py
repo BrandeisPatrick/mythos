@@ -40,6 +40,7 @@ def link(o):
 
 def stage(deck=None, sky=1.0, turn=0, at=(0, 0, 0), dark=1.0, keep=('floor', 'land', 'prop')):
     """An empty scene, or the battleground of a deck. sky: how bright; dark: multiplies the ground's own colours."""
+    if deck == 'trooper': keep += ('sway',)                       # the cloths of its banners: bare, the poles stand there like crosses
     bpy.ops.wm.read_factory_settings(use_empty=True)
     GRADE.clear()
     GRADE.update(bloom=.38, glow=1.1, vignette=.45, contrast=1.06, sat=1.0, tint=None, lift=0.0, finish=1.0, shadow='#16204a', light='#ffe2b0')

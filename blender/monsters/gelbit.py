@@ -5,64 +5,51 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 from decks.pixel import *
 
 U = .058
-m = Fine('gelbit', 'Gelbit, Keeper of the Save Point', U, attribute='WATER', type='Arcade Relic', level=3, atk=1100, defense=1900, accent='#ffc84a', range='melee', reach=3.2,
+m = Fine('gelbit', 'Gelbit, Keeper of the Save Point', U, attribute='WATER', type='Arcade Relic', level=3, atk=1100, defense=1900, body='bone', accent='#ffc84a', range='melee', reach=3.2,
          lore='Everything you saved is in here, exactly as you left it. It only asks you to reach in a little further.')
-m.letter('q', ['#150a10', '#24111a', '#3a1a28', '#542838', '#8a4c5c']); m.letter('y', ['#6a3e06', '#a86c10', '#e0a026', '#ffc84a', '#fff0b8'], 'metal'); m.letter('r', ['#6a0a1c', '#9a1230', '#c81c3c', '#e83a52', '#ff8a98']); m.letter('w', ['#8a94b0', '#bcc6dc', '#e4eaf6', '#ffffff', '#ffffff'])
+m.letter('q', ['#0b5a98', '#1490c8', '#28bfe8', '#3ad6f8', '#a6f4ff']); m.letter('n', ['#071f45', '#0b356a', '#10508c', '#1a70b0', '#3f9ed4']); m.letter('y', ['#8a5208', '#c88418', '#f0b434', '#ffd060', '#fff0b8']); m.letter('w', ['#8ab4d2', '#bcd8ea', '#e0eff7', '#f7fcff', '#ffffff'])
 m.glow('i', '#ffd23c', '#fff6cc'); m.glow('e', '#ffa010')
 W, D, H = 17, 11, 14
-m.bone('root', (0, 0, 0), (0, 0, .2)); m.joint_('box', (0, 0, 0), (0, 0, 8)); m.joint_('lid', (0, D, H + .5), (0, -D, H + .5), 'box'); m.joint_('low', (0, -D, H), (0, -D, H + 8), 'box')
+m.bone('root', (0, 0, 0), (0, 0, .2)); m.joint_('box', (0, 0, 0), (0, 0, 8)); m.joint_('lid', (0, D, H - .5), (0, -D, H - .5), 'box'); m.joint_('low', (0, -D, H), (0, -D, H + 8), 'box')
 m.joint_('tongue', (-1, -3, 15), (-1, -8, 16), 'box'); m.joint_('tip', (-5, -16, 7), (-4, -24, 2), 'tongue')
 
 
-def planks(x, y, k, z, o, on_):
-    o[on_] = 'q'; o[on_ & (np.floor(k) % 5 == 0)] = 'b'
-    for x0 in (-8, 8): o[on_ & (np.abs(x - x0) <= 1)] = 'y'
+m.u = 2 * U; TAKEN = {}                                                      # big cubes, 11.6 cm, like the rest of the family: a blue chest, white teeth, and gold only on the lock and the tongue
+
+
+def big(bone, lo, hi, fn):
+    c = {q: l for q, l in grid_fill({}, lo, hi, fn).items() if q not in TAKEN}; TAKEN.update(c); m.skin(c, bone)
 
 
 def box(x, y, z):
-    o = empty(x); ax, ay = np.abs(x), np.abs(y); on_ = (ax <= W) & (ay <= D) & (z >= 0) & (z <= H); hollow = (ax <= W - 2) & (ay <= D - 2) & (z >= 3); wall = on_ & ~hollow
-    planks(x, y, z, z, o, wall); o[wall & (ax >= W) & (ay % 9 < 1.5)] = 'y'; o[wall & ((z <= 1) | (z >= H - 1))] = 'y'; o[wall & (ax >= W - 1) & (ay >= D - 1)] = 'y'
-    heap = H - 1.5 + 3.5 * np.exp(-((x + 3) / 8) ** 2) + bumps(x, y, 0 * z, 4, 2) * 1.5; h_ = hollow & (z <= heap) & (z >= 8); o[h_] = 'y'; o[h_ & (bumps(x, y, z, 3, 4) > .45)] = 'r'; o[h_ & (bumps(x, y, z, 3, 9) > .5)] = 'w'; o[h_ & (bumps(x, y, z, 4, 12) > .42) & (z > heap - 1.5)] = 'e'
-    on_ = (np.abs(x) <= 4) & (np.abs(z - 8) <= 4) & (y == -D - 1); o[on_] = 'y'; o[on_ & (np.abs(x) < 1) & (np.abs(z - 7.5) < 2.5)] = 'b'; o[on_ & (np.abs(x) < 2) & (np.abs(z - 9.5) < 1.5)] = 'b'
-    for q in (1, -1): f = (np.abs(x - (W - 2) * q) <= 2.5) & (ay >= D - 3) & (ay <= D + 1) & (z >= -0) & (z <= 2); o[f] = 'y'
-    return o
-
-
-m.skin(grid_fill({}, (-W - 1, -D - 1, 0), (W + 1, D + 1, H + 5), box), 'box')
-R_ = D + .4
+    o = empty(x); ax, ay = np.abs(x), np.abs(y); on_ = (ax <= 8) & (ay <= 5) & (z >= 0) & (z <= 6); wall = on_ & ~((ax <= 7) & (ay <= 4) & (z >= 2))
+    o[wall] = 'q'; o[wall & ((ax == 4) | (z == 0) | (ax + ay == 13))] = 'n'; o[wall & (z == 6)] = 'n'
+    heap = on_ & ~wall & (z <= 5 + 1 * (np.hypot(x + 2, y) < 3.5)); o[heap] = 'y'; o[heap & ((x * 3 + y * 5) % 7 < 1.5)] = 'e'
+    f = (ax <= 1) & (z >= 2) & (z <= 5) & (y == -6); o[f] = 'y'; o[f & (x == 0) & ((z == 3) | (z == 4))] = 'b'; return o
 
 
 def lid(x, y, z):                                                            # drawn shut; the bone holds it open
-    q = z - H - 1; o = empty(x); ax = np.abs(x); r = np.hypot(y, q * 1.12); on_ = (ax <= W) & (q >= 0) & (r <= R_); hollow = (ax <= W - 2) & (r <= R_ - 2.2); a = np.degrees(np.arctan2(q, y)); w = on_ & ~hollow
-    planks(x, y, a / 6, z, o, w); o[w & (q <= 1)] = 'y'; o[w & (ax >= W - 1) & (r > R_ - 1.7)] = 'y'; o[w & (r <= R_ - 1.2) & (ax < W - 1)] = 'r'; return o
+    q = z - 7; o = empty(x); ax = np.abs(x); r = np.hypot(y, q * 1.08); on_ = (ax <= 8) & (q >= 0) & (r <= 5.6); w = on_ & ~((ax <= 7) & (r <= 3.6))
+    o[w] = 'q'; o[w & ((ax == 4) | (q == 0) | ((ax == 8) & (r > 4.6)))] = 'n'; o[w & (ax <= 7) & (r <= 4.55)] = 'n'; return o
 
 
-m.skin(grid_fill({}, (-W, -D - 1, H + 1), (W, D + 1, H + 13), lid), 'lid')
-
-
-def teeth(up):
+def teeth(at, rows, y0, up):
     def fn(x, y, z):
-        h = (H + 1 - z) if up else (z - H); y0 = -D + (6.0 if up else 3.2); o = empty(x); k = np.abs((x + (0 if up else 4)) % 8 - 4); L = np.where(np.abs(x) > 8, 13, 10) if up else np.where(np.abs(x) > 5, 11, 8)
-        on_ = (h >= 0) & (h < L) & (k <= 3.6 * (1 - np.clip(h, 0, 99) / L) + .1) & (np.abs(y - y0) <= 1.1) & (np.abs(x) <= (15.6 if up else 11.6)); o[on_] = 'i'; return o
+        h = (6 - z if up else z - 7).astype(int); o = empty(x); w = np.array([*rows, -9])[np.clip(np.where(h < 0, 99, h), 0, len(rows))]
+        o[(y == y0) & (np.min([np.abs(x - a) for a in at], 0) <= w)] = 'w'; return o
     return fn
 
 
-m.skin(grid_fill({}, (-W, -D, H - 13), (W, -D + 8, H + 1), teeth(True)), 'lid'); m.skin(grid_fill({}, (-W, -D - 1, H), (W, -D + 5, H + 13), teeth(False)), 'low')
-P_, RR = [A_(-1, 1, 14), A_(-1, -8, 16), A_(-4, -14, 12), A_(-6, -18, 4), A_(-4, -24, 1), A_(2, -27, 1.5)], [4, 4, 3.6, 3.6, 4.2, 1.2]
+big('box', (-9, -7, 0), (9, 6, 8), box); big('lid', (-8, -6, 7), (8, 6, 13), lid)
+m.skin(grid_fill({}, (-7, -5, 1), (7, 0, 7), teeth((-5, 0, 5), (2, 1, 1, 0), -2, True)), 'lid'); m.skin(grid_fill({}, (-7, -6, 7), (7, 0, 11), teeth((-6, 4), (1, 1, 0), -4, False)), 'low')      # they stand inside one another when it is shut, so they are drawn past the others
+P_, RR = [A_(-2, 1, 14), A_(-2, -8, 16.5), A_(-4, -14, 13), A_(-6, -18, 4.5), A_(-4, -24, 1.5), A_(1, -27, 1.5)], [4, 4.2, 4, 4, 4.6, 1.8]
 
 
 def tongue(x, y, z):
-    o = empty(x); d = limb_(x, y, z, P_, RR, sz=.55, sx=1.3); o[(d < 0) & (z >= 0)] = 'y'; o[(o == 'y') & (bumps(x, y, z, 3, 3) > .45)] = 'r'; o[(o == 'y') & (bumps(x, y, z, 3, 7) > .52)] = 'w'; return o
+    x, y, z = 2 * x, 2 * y, 2 * z + .5; o = empty(x); d = limb_(x, y, z, P_, RR, sz=.62, sx=1.3); o[(d < 0) & (z >= 0)] = 'y'; return o
 
 
-T_ = grid_fill({}, (-16, -30, 0), (10, 4, 20), tongue); m.skin({q: l for q, l in T_.items() if q[1] > -16.5}, 'tongue'); m.skin({q: l for q, l in T_.items() if q[1] <= -16.5}, 'tip')
-g = np.random.RandomState(5); C_ = {}                                       # a few coins it has spilled
-for x, y in ((-15, -20), (-12, -26), (9, -21), (13, -17), (7, -28), (17, -22)):
-    for i in range(3):
-        for j in range(3):
-            if not (i in (0, 2) and j in (0, 2)): C_[x + i, y + j, 0] = 'y'
-    C_[x + 1, y + 1, 0] = 'e'
-m.joint_('coins', (0, -20, 0), (0, -20, 4)); m.skin(C_, 'coins')
+T_ = {q: l for q, l in grid_fill({}, (-9, -16, 0), (6, 2, 11), tongue).items() if q not in TAKEN}; m.skin({q: l for q, l in T_.items() if q[1] > -9}, 'tongue'); m.skin({q: l for q, l in T_.items() if q[1] <= -9}, 'tip')
 
 # ---- effects
 COL = ('#fff6cc', '#ffd23c', '#ffa010', '#ff5a4a'); Y0 = -3.2
@@ -77,7 +64,7 @@ def P(lid=0, y=0, z=0, rx=0, ry=0, rz=0, low=0., t=1., sway=0, sq=1.):
 
 
 m.clip('idle', 96, {16: P(5, rz=1, sway=3), 32: P(-4, 0, .0, -1.5, sway=5), 48: P(6, sway=0), 64: P(-3, 0, 0, -1.5, rz=-1, sway=-5), 80: P(4, sway=-3)}, loop=True)
-co = lambda k: {'coins': dict(scale=k)}
+co = lambda k: {}                                                              # it spills no coins any more
 m.clip('attack', 70, {
     6: {**P(20, .10, 0, 4, t=.45), **co(1)}, 11: P(40, .22, .10, 9, t=.03, low=.3), 15: P(-14, .10, .35, -16, t=.02), 21: P(-34, Y0 * .62, 1.25, -28, t=.02), 25: P(-38, Y0 + .75, 1.02, -14, t=.02),
     # it hangs on him with its teeth, eight tenths of a metre up, and chews three times before it drops

@@ -71,7 +71,7 @@ function ofMonster(d, z, changed) {
   return out;
 }
 const HELD = 'Cannot attack this turn', BEARS = 'Carries the sun';
-const tired = (d, z, m, acted) => (!d.canBattle() ? 'No attack in the first turn' : m.attacked ? 'Has attacked this turn' : m.calm ? acted : m.late === d.turn && !m.stuck && !d.me.hushed ? 'Wait until your next turn' : HELD);
+const tired = (d, z, m, acted) => (!d.canBattle() ? 'No attack in the first turn' : m.attacked ? 'Has attacked this turn' : m.calm ? acted : m.late === d.turn && !m.stuck && !d.me.hushed ? 'You already attacked this turn' : HELD);
 const SPENT = { draxelor: 'No cube left', maestrigon: 'No string left', bastigon: 'No soldier left on board', obsequia: 'No pupil left with it', kondorath: 'No bird left with it', polarion: 'No part left on it', repulsar: 'No part left on it' }; // the fuel of an ace is used up
 function idle(d, z, m, acted) {
   const f = EFFECTS[m.slug], p = d.me, marks = !m.hidden && d.marks(m); if (m.hidden) return 'Only while it stands open'; if (m.used) return acted;

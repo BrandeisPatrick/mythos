@@ -31,7 +31,7 @@ test('a burger cooked after the first attack says when it can attack', () => {
   d.do({ a: 'play', id: cook.id, as: id(d, 'burger') });
   const z = d.me.field.findIndex((m) => m?.slug === 'burger');
   assert.equal(d.canAttack(z), false);
-  assert.equal(why(d, z).Attack, 'Wait until your next turn');
+  assert.equal(why(d, z).Attack, 'You already attacked this turn');
   d.finish(); d.finish();
   assert.equal(d.canAttack(z), true);
   assert.equal(why(d, z).Attack, undefined);

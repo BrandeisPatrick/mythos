@@ -29,18 +29,13 @@ def leaf_(t, v=None):
 
 
 def script(t, u, v, mask=1., h=.085, amount=.72, seed=0, ink=INKV):
-    """Lines of print in letters that do not exist. u along the line, v up."""
-    k = np.floor(v / h); f = v / h - k
-    w = h * .62; c = np.floor(u / w + hsh(k * 0, k, 7) * 3); x = u / w + hsh(k * 0, k, 7) * 3 - c
-    a, b = hsh(c, k, seed), hsh(c, k, seed + 1)
-    sl = np.where(b > .5, 1, -1) * .55                                         # a slanting stroke, a hook on its head, sometimes a drop beside it
-    bar = t.soft((.13 - np.abs(x - .48 - sl * (f - .5))) * w) * (f > .24) * (f < .80)
-    r_ = np.hypot(x - .48 - sl * .06 - .20 * np.sign(sl), f - .62)
-    hook = t.soft((.095 - np.abs(r_ - .19)) * w) * (f > .60) * (a > .30)
-    tail = t.soft((.095 - np.abs(np.hypot(x - .48 + sl * .10 + .20 * np.sign(sl), f - .40) - .19)) * w) * (f < .42) * (a < .62)
-    drop = t.soft((.13 - np.hypot(x - .5 + .33 * np.sign(sl), f - .66)) * w) * (a > .72)
-    g = np.clip(bar + hook + tail + drop, 0, 1) * (hsh(c, k, seed + 2) > .20) * mask
-    return t.paint(ink, g * amount)
+    """Pages that carry nobody's writing: unbroken even waves, and every third line only dots and small stars. u along the line, v up."""
+    k = np.floor(v / h); y = (v / h - k - .5) * h; row = (k + seed) % 3
+    wave = t.soft((.060 * h - np.abs(y - .17 * h * np.sin(2 * pi * (u / (h * 1.25) + .37 * k))) * .80)) * (row < 2)
+    q = u / (h * 1.25) + .5 * k; c = np.floor(q); x = (q - c - .5) * h * 1.25; r = np.hypot(x, y); th = np.arctan2(y, x)
+    star = t.soft((.13 + .17 * np.abs(np.cos(th * 2.5 + .785)) ** 3) * h - r) * (c % 3 == 0)
+    dot = t.soft(.10 * h - r) * (c % 3 != 0)
+    return t.paint(ink, np.clip(wave + (star + dot) * (row == 2), 0, 1) * mask * amount)
 
 
 def gilt(t, m, relief=.005):

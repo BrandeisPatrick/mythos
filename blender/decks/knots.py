@@ -7,7 +7,8 @@
   star    five loops: the star lies down round the rival, and its five points close
   unravel seven loops: the great knot runs out, winds itself twice round the rival, and crushes
 
-Entrances and fusions: the head first, always. The card lets out a head, the body follows it through its own knot, and when the tail reaches the neck the ring is closed.
+Entrances: the simplest and the greatest tie themselves out of the card, head first, the body follows it through its own knot, and when the tail reaches the neck the ring is closed (the greatest winds itself
+round its light on the way up). The four between have ways of their own: two rings that fall and link, a flat loop twisted up, a ball of rope that bounces open, a star that opens like a flower. Fusions: head first, always.
 """
 from trail import *
 import forge
@@ -74,19 +75,31 @@ class Knots:
         q = hermite(P, F[:, 1] * 1.9 * d, foot, np.array((0, 0, -1.)) * 1.9 * d)
         return curve(q), foot
 
-    def arrive(s, LS, corners=0, turns=0., other=False, light=False, loose=.10):
-        """Out of the card, through the knot, and closed. corners: it draws its figure in so many strokes; turns: quarters by which the figure turns while it is tied."""
+    def wound(s, loop):
+        """The same way, but round and round: from the loop down a winding about the light in the middle, and through the floor."""
+        P, F = loop.at(0.)
+        a0 = math.degrees(math.atan2(P[1] - .15, P[0]))
+        c = coil((0, .15, P[2] - .45), (1.75, 1.15), 1.35, a0 + 75, 1, -(P[2] + 1.1))
+        d = np.linalg.norm(c[0] - P)
+        return curve(hermite(P, F[:, 1] * 1.3 * d, c[0], unit(c[1] - c[0]) * 1.3 * d), c), c[-1]
+
+    def arrive(s, LS, corners=0, turns=0., other=False, light=False, loose=.10, how=None, round_it=False, wait=0.):
+        """Out of the card, through the knot, and closed. corners: it draws its figure in so many strokes; turns: quarters by which the figure turns while it is tied.
+        round_it: it comes up round the light in the middle, and the light comes first, wait = by which share of the clip. how: another way altogether, see come_linked and the others."""
+        if how:
+            return getattr(s, 'come_' + how)(LS)
         E = int(round(LS * .84))                                          # closed; the rest is the last breath
         base = s.loop(0, size=1 + loose)
-        way, foot = s.from_card(base)
+        from_ = s.wound if round_it else s.from_card
+        way, foot = from_(base)
         gone = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(way, axis=0), axis=1))])[-1]
         neck0 = s.neck_way(base.at(0.))
         full_ = base.L + gone + neck0.L + 1.0 * s.K                       # the head is still below the floor
         first = neck0.L * .75 + 1.05 * s.K                                # it looks out
 
         def off(f):
-            a = float(smoothstep(f, 0, .20 * LS))
-            t = (f - .12 * LS) / (E - .12 * LS)
+            a = float(smoothstep(f, wait * LS, (.20 + wait) * LS))
+            t = (f - (.12 + wait) * LS) / (E - (.12 + wait) * LS)
             b = bow(t, 1.75)
             if corners:                                                   # a stroke, a turn, a stroke
                 b = b - .62 / (TAU * corners) * math.sin(TAU * corners * b)
@@ -100,7 +113,7 @@ class Knots:
                 left = float(np.sum([1 - smoothstep(f, (.20 + .20 * i) * LS, (.36 + .20 * i) * LS) for i in range(int(turns))])) * 90
                 Q = spin(s.E3, left)
                 loop = Loop_((loop.P[:-1] - s.C) @ Q.T + s.C, s.E3)
-            back = curve(s.from_card(loop)[0], foot + np.array((0, 0, -(s.loops[0].L + 9.))))
+            back = curve(from_(loop)[0], foot + np.array((0, 0, -(s.loops[0].L + 9.))))
             late = 1 - float(smoothstep(f, .74 * LS, .97 * LS))
             neck = s.neck_way(loop.at(0.), (0, .22 * late, -.20 * late * s.rise), dip=float(kf(f, (0, 0), (.78 * LS, -8), (.90 * LS, 7), (LS - 1, 0))))
             jaw = float(kf(f, (0, 0), (.10 * LS, 16), (.24 * LS, 0), (.80 * LS, 0), (.90 * LS, 20 if s.K > .9 else 10), (LS - 1, 0)))
@@ -111,10 +124,148 @@ class Knots:
                 more = s.lay(1, 0., s.loop(1, size=(1 + loose * tight) * (.55 + .45 * up), drop=1.9 * (1 - up), lean=-150 * (1 - up)), 1 + .045 * np.sin(TAU * (f / LS - 2 * s.spines['b'][1] / s.loops[1].L)))
             h = float(kf(f, (0, .0), (.10 * LS, .75), (.7 * LS, .8), (.9 * LS, 1.18), (LS - 1, 1))) if light else 1.
             k = s.fly(d, loop, neck, back=back, jaw=jaw, ear=float(kf(f, (0, -16), (.6 * LS, -16), (.9 * LS, 10), (LS, 0))), body=body, heart=h, x=f / LS, others=more)
+            if round_it and 'heart' in k:                                 # the light rises out of the card, and waits for him
+                k['heart']['loc'] = (0, 0, -(s.C[2] + .5) * (1 - float(smoothstep(f, 0, .15 * LS))))
             p = (f - .84 * LS) / (.14 * LS)                               # closed: a spark runs once round
             tr = Trail(loop, neck)
             k |= s.pulse(tr, bow(p, 1.4) * loop.L * .999, float(np.interp(p, (0, .12, .8, 1), (0, 1, 1, 0))), body)
             return k
+        s.bake('summon', key, LS, 1)
+
+    def moved(s, loop, R=None, by=(0, 0, 0), about=None, E=None):
+        """A loop turned about a point (its own middle) and carried off."""
+        P = loop.P[:-1]
+        c = P.mean(0) if about is None else np.asarray(about, float)
+        R = np.eye(3) if R is None else R
+        return Loop_((P - c) @ R.T + c + np.asarray(by, float), R @ (s.E3 if E is None else E))
+
+    def bowed(s, loop, tuck, E, out=(0, 0, 0), dip=0., inside=-1.0, over=.45):
+        """The neck, by `tuck` laid down along its own loop, whichever way that loop is turned just now."""
+        if tuck <= 0:
+            return s.neck_way(loop.at(0.), out, dip)
+        up = s.neck_way(loop.at(0.), out, dip)
+        q = np.linspace(0, 1, 40)
+        P, F = loop.at((-(1 - q) * up.L) % loop.L)
+        away = smoothstep(1 - q, 0, .45)[:, None] * s.r
+        return Neck(mix(up.at(q * up.L)[0], P + F[:, :, 0] * away * inside + F[:, :, 2] * away * over, tuck), mix((0, 0, 1), E, tuck))
+
+    def done_(s, k, f, a, b, loop, neck, body=None):
+        """The knot stands: the spark runs once round it."""
+        p = (f - a) / (b - a)
+        return k | s.pulse(Trail(loop, neck), bow(p, 1.4) * loop.L * .999, float(np.interp(p, (0, .12, .8, 1), (0, 1, 1, 0))), body)
+
+    def come_linked(s, LS):
+        """Two rings fall out of the sky, one after the other. The first lies and wobbles like a coin; the second is still open, slips over it, and shuts with a click."""
+        T1, T2, IN, CLICK = 14, 25, 33, 38
+        fall = lambda f, a, T, h, b: h * (1 - ((f - a) / (T - a)) ** 2) if f < T else b * math.sin(math.pi * (f - T) / 7) if f < T + 7 else 0.
+        n = s.loops[0].L
+
+        def key(f):
+            f_ = max(f, 1)
+            jolt = float(np.interp(f, (CLICK - 1, CLICK + 1, CLICK + 6, CLICK + 12, CLICK + 18), (0, -.10, .09, -.03, 0)))
+            tb = 26 * (1 if f < T1 else math.exp(-(f - T1) / 7)) * (1 - float(smoothstep(f, 32, 40)))
+            Rb = spin(np.array((math.cos(f * .75), math.sin(f * .75), 0)), tb)
+            B = s.moved(s.loop(1, wide=1 + jolt * 1.4), Rb, (0, 0, fall(max(f, 0), -2, T1, 4.6, .40)))
+            go = float(smoothstep(f, T2 - 1, IN))
+            Ra = spin((0, 1, 0), 30 * (1 - go)) @ spin((1, 0, 0), float(kf(f, (0, -70), (T2, -18), (IN, 0))))
+            A = s.moved(s.loop(0, wide=1 + jolt * 1.4), Ra, (-.95 * (1 - go), 0, fall(max(f, 7), 7, T2, 5.4, .30) + .34 * math.sin(math.pi * go)))
+            g = float(kf(f, (0, .56), (IN - 1, .56), (CLICK, 1)))
+            tuck = float(kf(f, (0, 1), (CLICK + 1, 1), (LS - 9, 0)))
+            neck = s.bowed(A, tuck, Ra @ s.E3)
+            far = .85 / n
+            full = lambda u: 1. + 1e-5 if g >= 1 else np.clip((g * (1 + far) - u) / far, 0, 1) ** .7 + 1e-4
+            k = s.fly(0., A, neck, close=1., thick=full, jaw=float(kf(f, (0, 0), (CLICK + 2, 0), (CLICK + 10, 22), (LS - 4, 0))), ear=float(kf(f, (0, -14), (CLICK, -14), (CLICK + 10, 14), (LS, 0))), x=f / LS,
+                      others=s.lay(1, 0., B, 1.), body=dict(loc=(0, 0, float(kf(f, (0, 0), (CLICK, 0), (CLICK + 7, .16), (LS - 6, 0)))), rot=(0, 0, 0)))
+            return s.done_(k, f, CLICK - 1, LS - 5, A, neck)
+        s.bake('summon', key, LS, 1)
+
+    def come_twisted(s, LS):
+        """A thin loop lies flat on the card. Then it is twisted like a wet cloth: it winds itself up off the ground, thicker and higher with every turn, and the three loops spring out of it."""
+        A0, A1, A2 = .17 * LS, .62 * LS, .80 * LS
+
+        def key(f):
+            g = float(smoothstep(f, A0, A1)) ** 1.15
+            spring = float(kf(f, (0, 0), (A1 - 5, 0), (A1 + 3, 1), (A2 + 3, -.35), (LS - 3, 0)))
+            t = min(1., max(0., (f - .10 * LS) / (A1 + 2 - .10 * LS)))
+            R = spin(s.E3, -1080 * (1 - bow(t, 1.8)))
+            lean = 14 * (1 - g)
+            E = turn(x=-lean) @ s.E3
+            raw = s.loop(0, size=.52 + .48 * g + .10 * spring, wide=.22 + .78 * g ** 1.6 + .10 * spring, high=.16 + .84 * g, lean=lean)
+            th = .34 + .66 * g
+            low = raw.P[:, 2].min() - s.r * th
+            lie = float(kf(f, (0, -.45), (.12 * LS, .02), (A0, .02)))
+            loop = s.moved(raw, R, (0, 0, (lie - low) * (1 - g) + 1.05 * math.sin(math.pi * float(smoothstep(f, A0, A2)))), about=s.C, E=E)
+            tuck = float(kf(f, (0, 1), (A1 - 2, 1), (A2 + 5, 0)))
+            neck = s.bowed(loop, tuck, R @ E, inside=-1.0 * th, over=.45 * th)
+            k = s.fly(0., loop, neck, close=1., thick=lambda u: th * (1 + .045 * np.sin(TAU * (f / LS - 2 * u))), jaw=float(kf(f, (0, 0), (A1, 0), (A2, 22), (LS - 3, 0))), ear=float(kf(f, (0, -16), (A1, -16), (A2, 12), (LS, 0))), x=f / LS)
+            hd = float(kf(f, (0, .42), (A0, .42), (A1, 1)))
+            return s.small(s.done_(k, f, A2, LS - 1, loop, neck), hd)
+        s.bake('summon', key, LS, 1)
+
+    def small(s, k, hd):
+        """Neck and head of a dragon that is still thinner than he will be."""
+        for q in range(len(s.spines['n'][1])):
+            k[f'n{q}']['scale'] = (hd, 1., hd)
+        k['head']['scale'] = hd
+        return k
+
+    def come_ball(s, LS):
+        """A ball of rope jumps out of the card, comes down and bounces twice; with every bounce it is looser, and at the third it springs open to its whole size."""
+        B = (0, .30 * LS, .47 * LS, .59 * LS)
+        H_ = (2.3, 1.15, .45)
+
+        def key(f):
+            i = 0 if f < B[1] else 1 if f < B[2] else 2 if f < B[3] else 3
+            hop = 0.
+            if i < 3:
+                q = (f - B[i]) / (B[i + 1] - B[i])
+                hop = 4 * H_[i] * q * (1 - q) if i else -1.9 * (1 - q) ** 3 + 4 * H_[0] * q * (1 - q)
+            size = float(kf(f, (0, .36), (B[1], .36), (B[1] + 6, .50), (B[2], .47), (B[2] + 6, .72), (B[3], .66), (B[3] + .15 * LS, 1.10), (B[3] + .27 * LS, .97), (LS - 2, 1)))
+            th = float(kf(f, (0, .55), (B[1], .55), (B[2], .72), (B[3] + .12 * LS, 1)))
+            flat = float(np.exp(-min(abs(f - b) for b in B[1:]) / 1.6)) * (1 if f < B[3] + 5 else 0)
+            ang = float(np.interp(f, (0, B[1], B[2], B[3], B[3] + .10 * LS), (-900, -500, -250, -70, 0)))
+            R = spin((1, 0, 0), ang) @ spin((0, 0, 1), ang * .4)
+            raw = s.loop(0, size=size, high=float(kf(f, (0, 1.5), (B[2], 1.4), (B[3] + .15 * LS, 1))))
+            loop = s.moved(raw, R, about=s.C)
+            free = float(smoothstep(f, B[3], B[3] + .22 * LS))
+            low = loop.P[:, 2].min() - s.r * th
+            loop = s.moved(loop, None, (0, 0, (hop + .03 - low) * (1 - free) + .55 * math.sin(math.pi * free)), E=R @ s.E3)
+            if flat > .02:                                                # it is soft: it gives way where it meets the ground
+                P = loop.P[:-1]; z0 = P[:, 2].min()
+                P = np.column_stack([P[:, :2] * (1 + .13 * flat) - np.array((0, .15)) * .13 * flat, z0 + (P[:, 2] - z0) * (1 - .24 * flat)])
+                loop = Loop_(P, R @ s.E3)
+            tuck = float(kf(f, (0, 1), (B[3] + 2, 1), (B[3] + .24 * LS, 0)))
+            neck = s.bowed(loop, tuck, R @ s.E3, inside=-.9 * th, over=.35 * th)
+            k = s.fly(0., loop, neck, close=1., thick=lambda u: th * (1 + .045 * np.sin(TAU * (f / LS - 2 * u))), jaw=float(kf(f, (0, 0), (B[3] + 4, 0), (B[3] + .22 * LS, 22), (LS - 3, 0))), ear=float(kf(f, (0, -20), (B[3], -20), (B[3] + .2 * LS, 14), (LS, 0))), x=f / LS)
+            return s.small(s.done_(k, f, B[3] + .18 * LS, LS - 1, loop, neck), float(kf(f, (0, .40), (B[2], .46), (B[3] + .16 * LS, 1))))
+        s.bake('summon', key, LS, 1)
+
+    def come_flower(s, LS):
+        """A bud pushes up out of the card, five points shut over one another; then they fall open, one after the other round the star, and out of the last one rises the head."""
+        n = s.curves[0].loops
+        order = sorted(range(n), key=lambda j: ((2 * j / n) % 1 - 1e-6) % 1)          # as they lie side by side, the one with the neck last
+        A0, ST = .27 * LS, .075 * LS
+        u = np.arange(1200) / 1200
+        W = [np.cos(np.pi * np.minimum(np.abs((u - j / n + .5) % 1 - .5) * n, 1) / 2) ** 2 for j in range(n)]
+
+        def key(f):
+            shut, fold = np.zeros(1200), np.zeros(1200)
+            for i, j in enumerate(order):
+                a = A0 + i * ST
+                shut += W[j] * float(kf(f, (0, 1), (a, 1), (a + .13 * LS, -.16), (a + .20 * LS, .04), (a + .26 * LS, 0)))
+                fold += W[j] * float(kf(f, (0, 1), (a, 1), (a + .12 * LS, 0)))
+            up = float(kf(f, (0, -3.1), (.05 * LS, -2.7), (.24 * LS, .10), (A0 + 2, 0)))
+            all_ = float(kf(f, (0, 0), (A0, 0), (A0 + n * ST + .1 * LS, 1)))
+            sw = float(kf(f, (0, 0), (A0 + n * ST, .10), (A0 + n * ST + .10 * LS, .10), (LS - 3, 0)))
+            c = s.curves[0]
+            P = s.world(c, u, size=(.52 + .48 * all_) * (1 + sw * .6), wide=1 - .84 * fold, high=1., claw=1.7 * shut * (.9 + .1 * all_))
+            R = spin(s.E3, -200 * (1 - float(smoothstep(f, 0, .62 * LS))))
+            loop = s.moved(Loop_(P, s.E3), R, (0, 0, up), about=s.C)
+            last = A0 + (n - 1) * ST
+            tuck = float(kf(f, (0, 1), (last, 1), (last + .20 * LS, 0)))
+            neck = s.bowed(loop, tuck, R @ s.E3)
+            k = s.fly(0., loop, neck, close=1., thick=lambda q: (.80 + .20 * all_) * (1 + .045 * np.sin(TAU * (f / LS - 2 * q))), jaw=float(kf(f, (0, 0), (last + 4, 0), (last + .22 * LS, 24), (LS - 3, 0))), ear=float(kf(f, (0, -20), (last, -20), (last + .2 * LS, 14), (LS, 0))), x=f / LS)
+            return s.done_(k, f, last + .12 * LS, LS - 1, loop, neck)
         s.bake('summon', key, LS, 1)
 
     # -- two become one, one comes apart ---------------------------------------------------------------------------------------------------------

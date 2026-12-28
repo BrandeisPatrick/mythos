@@ -43,7 +43,6 @@ HP = A(0, -3.15, 1.75)
 m.flash('fx_flash', HP, 1.4)
 m.ring('fx_ward', (0, -.85, 2.0), 1.25, .22, al=.6)
 m.swoosh('fx_arc', 105, .50, up=False, cols=('#ffc060', '#ff7a18', '#c83a08'))                                           # the way of the dunk, it follows the hand
-m.tunnel()
 
 # ================================================================ moves
 kk = lambda h: (tuple(A(*h[0]) * K), *h[1:])
@@ -104,8 +103,18 @@ WALL = lambda up, low=-.02, x=0.: fig(low, (x, .0), up, 2, 0, 0, 0, (0, 0, 0), (
 CR = fig(.24, (0, .02), 0, 20, 0, 0, 0, (0, 0, 0), (.24, -.06, 12), (-.24, .10, -14), arm(1, -.10, 1.16, .44), arm(-1, -.10, 1.16, .44))
 m.play('defend', L, {6: CR, 13: WALL(.40), 17: WALL(.42), 24: WALL(0, .10), 34: WALL(0, .06, .05), 46: WALL(0, .07), 57: ready(.08), L: READY}, S('fx_ward', (10, .2), (16, 1.05), (19, 1.), (46, 1.), (52, .1)), UP_, guard=(12, 46))
 m.kneel(live=hand_ball([(0, 1), (8, 0)], 9, {0: (-.62, -.30, 1.9), 12: (-.78, -.42, RB), 18: (-.86, -.50, RB + .34), 24: (-.92, -.56, RB), 40: (-1.0, -.62, RB), 90: (-1.0, -.62, RB)}, 8))        # it slips from his hand, bounces once and lies still
-# he has to bow under the tunnel; then he stands up, and up
-carry = ((-.36, -.20, 1.16), (.2, -.6, .8), (1, -.1, .2), (-.8, .8, -.3))
-m.walk_on(READY, 92, 3.0, hands=lambda q, c: dict(hr=kk(carry)), live=hand_ball([(0, 0), (60, 0), (72, 1)]), own={8: fig(.10, (0, .02), 0, 14, 0, 0, 0, (0, 0, 0), (.18, -.06, 12), (-.18, .12, -14), arm(1, -.10, 1.10), carry), 18: fig(.05, (0, .02), 0, 4, 0, -4, 0, (0, 0, 0), (.17, -.10, 12), (-.18, .14, -16), arm(1, -.10, 1.12), ((-.40, -.34, 1.70), (1, 0, .05), (0, -.6, .6), (-1, .4, -.3))), 30: ready(.02, z=.02)})
+# summon: a leap out of the depth, he pedals through the air with the ball over his head, brings it down with a straight arm, lands behind it, and it jumps back up to his finger and spins
+E = 63
+air_ = lambda y, up, q, lean=0, arm_=0.: fig(-.02, (0, y), up, lean, 0, q * 8, -q * 14, (-8, 0, 0), (.14, y + (-.42 if q > 0 else .46), 4, up + (.52 if q > 0 else .02), 10 if q > 0 else 70), (-.14, y + (.46 if q > 0 else -.42), -4, up + (.02 if q > 0 else .52), 70 if q > 0 else 10),
+                                          arm(1, -.40 if q < 0 else .10, 1.50 + up, .40), ((-.28, -.14 + arm_, 2.60 + up), (1, 0, .1), (0, -.8, .5), (-1, .3, -.1)))
+down_ = fig(.02, (0, .04), .34, 38, 0, 12, 16, (-10, 0, 0), (.18, .20, 6, .34, 50), (-.18, .02, -6, .46, 40), arm(1, .24, 1.30, .46), ((-.12, -.80, 1.54), (.95, 0, .2), (0, -.45, -.9), (-.9, .1, .3)))
+sat_ = fig(.42, (0, 0), 0, 34, 0, 8, 8, (-14, 0, 0), (.36, -.10, 16), (-.36, .14, -18, 0, 10), arm(1, .12, 1.02, .52), ((-.24, -.60, .92), (.9, -.1, .1), (0, -.3, -.95), (-.9, .1, .4)))
+DROP_, UP0 = 25, 47
+bounce = {DROP_ - 3: (-.12, -.80, 1.5), DROP_: (-.20, -.86, RB)}
+for f in range(DROP_ + 2, UP0 + 1, 2):
+    u = (f - DROP_) / (UP0 - DROP_); bounce[f] = (-.20 - .16 * u, -.86 + .78 * u, RB + (2.80 * K - RB) * u + 4 * 1.05 * u * (1 - u))
+bounce[UP0 + 4] = (-.36, -.08, 2.80 * K)
+m.play('summon', E, {0: air_(1.75, .05, 1, 16), 5: air_(1.38, .50, -1, 10), 10: air_(.95, .84, 1, 4), 15: air_(.52, .92, -1, -6, .10), 20: air_(.18, .70, 1, -14, .24), 24: down_, 27: sat_, 31: sat_, 39: fig(.10, (.02, 0), 0, 2, 2, -4, 2, (-22, 0, 4), (.20, -.12, 12), (-.22, .15, -18), arm(1, -.10, 1.10), ((-.38, -.34, 2.05), (1, 0, .05), (0, -.6, .6), (-1, .4, -.3))),
+                     UP0: ready(.03, z=.05), 53: ready(.075, z=-.05), E: READY}, None, hand_ball([(0, 0), (UP0 - 6, 0), (UP0 - 2, 1), (E, 1)], 360 * 4 / E, bounce, 3), step=1)
 if __name__ == '__main__':
     m.finish(card=dict(clip='idle', frame=0, yaw=24, pitch=4, zoom=0.94, shift=(0.012, -0.002)), ao_tint='#4a2030', ao=0 if '--draft' in sys.argv else .5, soft=1)

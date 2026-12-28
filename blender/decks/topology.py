@@ -295,12 +295,12 @@ def skin(radius, L, turns=1., phase=PI, half=1.2, every=.26, around=6, start=0.,
 
 
 def mark(t, x, y, at, size, colour=MINT, seen=1., base=None):
-    """The sign of the family: a circle, a point at rest in its middle, and two lines of the net that cross there and bend away."""
+    """The sign of the family: a circle, a point at rest in its middle, and one line of the net that runs through it and bends away."""
     u, v = (x - at[0]) / size, (y - at[1]) / size
     w = lambda d, wide: t.soft((wide - d) * size, .003)
     rr = np.hypot(u, v)
     ring = w(np.abs(rr - .72), .085)
-    arcs = np.maximum(w(np.abs(u - .42 * v * v * np.sign(v)), .06), w(np.abs(v + .42 * u * u * np.sign(u)), .06)) * (rr < .72) * (rr > .30)
+    arcs = w(np.abs(u - .42 * v * v * np.sign(v)), .06) * (rr < .72) * (rr > .30)
     long = np.maximum(w(np.abs(u - .42 * v * v * np.sign(v)), .06 * np.clip(1.6 - rr, 0, 1)), 0) * (rr > .72) * (rr < 1.5)
     dot = w(rr, .20)
     m = np.clip(np.maximum.reduce([ring, arcs, dot, long]), 0, 1) * seen
