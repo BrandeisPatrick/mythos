@@ -134,6 +134,7 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 28 Dec 2026, evening | "Four cards: Finnarel 2, Lamnette 1, Gaussel 2, Behemotor 2" | The last four open card pictures are chosen. They go into the public game with the final version |
 | 28 Dec 2026, evening | "Racer row: yes, with Torquebull 1" | Monsters: the row with the saw blade is settled: Kartouche, Rimbolo, Driftara, Quartermane, Endurion, Behemotor, Torquebull. The ace keeps his body of today, one wheel and one engine; the draft with three engines is dropped |
 | 28 Dec 2026, evening | "Last cards: Stegorin 2, Regnath 1, Corvantis new, Feeding Time 2. The others all but Finnarel, Lamnette, Gaussel, Behemotor" | Card pictures: 21 of 25 accepted. The four left out are painted again, two new versions each. No reason was given |
 | 28 Dec 2026, afternoon | All six sharks new, Vigilette 1, Catenyx 2, Tetranyx 2; "The Verlocine jet move its wing that is weird it suppose to be riged" | Movement: a tail that sweeps from side to side on a straight body is right for a shark. A machine is rigid; all jets and machines are checked for it |
