@@ -151,7 +151,7 @@ See `docs/plans/paused/README.md` for the pictures and screens. The earlier cont
 
 ## Waiting for the owner
 Open on 28 December, each shown on a private page, none of them a yes yet:
-- which ace the Racer deck gets (a bull of one engine and two horns, a ring, or today's) and whether its three richer small ones go with it
+- whether Racer's three new small ones (an engine, a wheel, a capsule) go in beside today's ace, which stays
 - the new look of the whole Dragon way, ready to play
 - the other twenty repaired monsters
 - running to the enemy in a straight line instead of a curve

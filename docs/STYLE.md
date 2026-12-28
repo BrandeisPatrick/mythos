@@ -25,7 +25,7 @@ A 3D duel of cards like the early ones, in a clean anime look: few smooth round 
 - **One deck, one idea.** Its monsters are one family: same building rule, same materials, same colours. Whoever sees two of them sees that they belong together and which one is the greater. Most decks use three visual tiers, **and the six side by side must show the three steps at a glance.** A deck of six equally rich figures breaks the rule, however good each one is; it is redesigned.
   - **A · Small unit.** Small, simple geometry, a few soft, round shapes. It may be only a part of what the deck is about: in Racer a simple vehicle or just a jet engine. **Simple is not bare:** one clear idea with life in it and one detail worth looking at, never a plain spare part. The measure is the Magician's ink monster, a wave of ink that writes with its own pen, and the Greek octopus in its jar. Racer's engine, ring and cabin are the right idea and still a little too simple.
   - **B · Critical unit.** Still small, with rich detail in its markings, materials and texture.
-  - **C · Ace.** Big and richly detailed. Its size and outline make it stand out on the table. **Rich is not complicated:** one great form that is understood at a glance, the richness in its surface and materials, no part that says nothing. (A "maybe" of the owner, said of Racer's ace; open until a simpler one has been seen beside it.)
+  - **C · Ace.** Big and richly detailed. Its size and outline make it stand out on the table. **Rich is not complicated:** one great form that is understood at a glance, the richness in its surface and materials, no part that says nothing. Racer's ace stays as it is: the owner saw a ring and a bull, both simpler, beside it and kept today's.
   - **Special decks have a rule of their own**, where the three steps do not fit the idea of the deck. The owner decides which.
     - **Hero** (decided): every form is an ace. All heroes have the same size and the same richness of detail, at a regular human size, not blown up (the size is a "maybe" of the owner, open until a picture of it has been seen).
     - **Sports** (decided): like Hero, the whole team at one similar size, the captain too; he stands out by cape and cup.
@@ -108,6 +108,7 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 28 Dec 2026, morning | "Today's", asked which ace Racer gets: a bull, a ring, today's or none | Monsters: the ace stays. The two simpler ones are not used |
 | 28 Dec 2026, morning | "Yes, this is it", about the match of eight | Play: this is the match. It is polished, then made ready for friends; it stays private until it has been seen again |
 | 28 Dec 2026, morning | "Wait for unity", about a real Mac app | The Mac app of the browser game rests. On the Mac the game goes into the Dock |
 | 28 Dec 2026, morning | "All different reasons proportion clarity etc", about the 57 cards left out | Interface: proportion and clarity belong to the test of every card picture |
