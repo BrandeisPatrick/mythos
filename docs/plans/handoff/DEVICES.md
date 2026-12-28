@@ -2,6 +2,8 @@
 
 **Still unverified.** A real newcomer, three consecutive iPhone duels, a listener and two independent phones using the public Friend service are missing. The simulated checks in [Controls](CONTROLS.md) are the baseline. Keep the browser results separate from [native app testing](APPS.md) and the [future lesson](TUTORIAL.md).
 
+**First word from a real phone, 28 December 2026.** The owner opened the private match of eight on an iPhone, inside an app: the picture is good, no word yet on speed, heat or a whole match. Sideways the deck and the extra deck were not to be seen. Simulated sizes had not shown it, because they left out the bars that an app or browser puts around the page. Test every screen with 60 to 90 px less height as well.
+
 ## Before the session
 
 - Use [Play](https://brandeispatrick.github.io/mythos/) in the phone's ordinary browser, without query switches. Reference release on `bp/confident-ride-y6ram9` is game `a7b4ab633a08d5908c214ae478c24b9eebae18e7`, Pages `84bc54a4909886ef9ebb33c441428f43b337d311`. The address can advance. From a [checkout](README.md) containing that game commit, the coordinator can run the following before testing.

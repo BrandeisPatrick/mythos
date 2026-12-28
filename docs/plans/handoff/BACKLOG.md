@@ -2,6 +2,11 @@
 
 Use `bp/confident-ride-y6ram9`, game `56faf8b046de75238973c65363395824de8a8a2a`. The [work index](README.md) separates the live Pages artifact from this game commit. [Open](../../OPEN.md) holds the item-by-item inventory. Keep a report open until someone has reproduced it, fixed it if needed and checked the original path. These lanes are independent unless they touch the same files. One integrator owns the table, one the menu and one the asset index.
 
+## Asked for by the owner, for later (28 December 2026)
+
+- **Difficulty** of the computer rivals in the match of eight changes later. Easier, harder or a setting to choose was not said: ask first.
+- **Upright phone:** the deck and the extra deck can lie better there. The sideways view comes first.
+
 ## Protect the saved duel before adding another mode
 
 **Current risk.** `game/table.js` calls `peek`, `save`, `stored`, `fits`, `forget` and `restore` around `mythos-duel-7`. `mythos-left` records a deliberate return to Home. Starting another deck can replace the only unfinished game. A wrapped app can mirror the same mistake in its backup. A friend game is handled separately.

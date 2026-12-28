@@ -100,6 +100,7 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 28 Dec 2026, morning | On a real iPhone, in the private match of eight: "Screen good", "We need to change difficulty later", "The deck and extra deck position can be optimized in a vertical screen but we deal with that later now I can't see it on. A flat screen" | The table: deck, extra deck and graveyard must be in the picture on a sideways phone, with the bars of browser or app and the notch taking their part. Later: upright view, difficulty |
 | 28 Dec 2026, morning | "Some assets are too big shame to drop like Greek octopus and plants things", "Magician ink monster can be also the intro monster it is much better design", then "You think how to arrange them I feel like some A the intro monster is too simple now" | Monsters: good ones stay, the deck grows to seven or eight; small ones simple, but never bare. All line-ups are arranged anew |
 | 28 Dec 2026, morning | "Sports team should be like hero all similar size" | Monsters: Sports is a special deck like Hero |
 | 28 Dec 2026, night | "Yes, paint them all", about the first 17 new cards | Card pictures: the whole set like these. Cards that stay in every plan come first, new units after their redesign |
