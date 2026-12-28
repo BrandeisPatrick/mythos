@@ -318,6 +318,7 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - A browser looks for a new service worker only now and then, in Chromium not once in a minute after a start → the worker asks for its successor itself, with the first file of every page (any earlier, Chromium holds the question back, and the test passed by luck: run such a test several times). Without that a way back exists on paper only.
 - A message that comes while a round is running belongs to the next one: "this version is old" was used up by a check that still held the old list, and the game stayed there.
 - Without a network the settings said "Offline 0 %" although all was there: the share was counted only after the website had answered. The robot looked at the files, not at the line the player reads.
+- A new service worker takes over only when the old one has no work left. A timer of five seconds in the old one held it back, and one file asked for in the wrong moment made Chromium forget the change: it now insists every second. A test that passes in 23 of 40 seconds is not green, it is slow: look where the seconds go.
 - Do not wait with an async function in `waitForFunction`: the promise itself counts as yes.
 ## Safari's engine
 - Every test ran in Chromium only. `tools/webkit/` runs the game in WebKit on Linux, and the first hour found two faults that nobody had seen.

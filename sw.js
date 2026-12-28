@@ -25,7 +25,7 @@ async function page(e) {
   if (!await list(now)) return fetch(e.request);
   if (e.resultingClientId) await write(`page/${e.resultingClientId}`, `${now} ${Date.now()}`).catch(() => {});
   e.waitUntil(sweep().catch(() => {}));
-  fresh = true; e.waitUntil(new Promise((ok) => setTimeout(ok, 5000)).then(heir)); // for a page that asks for nothing more
+  e.waitUntil(new Promise((ok) => { ask = ok; setTimeout(ok, 5000); /* for a page that asks for nothing more */ }).then(() => registration.update()).catch(() => {}));
   const r = await give(now, 'index.html'); return r?.ok ? new Response(dated(await r.text(), now, (await list(now)).files), { headers: { 'content-type': 'text/html; charset=utf-8' } }) : r ?? fetch(e.request);
 }
 // Scripts and styles get the version into their address. After a reload Safari's engine takes a script that it still has in its own memory without asking here,
@@ -33,10 +33,10 @@ async function page(e) {
 const dated = (t, v, files) => t.replace('"imports":{', (m) => m + Object.keys(files).filter((f) => /^(game|viewer)\/.*\.js$/.test(f)).map((f) => `"./${f}":"./${f}?v=${v}",`).join('')).replace(/(<link\b[^>]*\bhref="(?:game|viewer)\/[^"?]+\.(?:js|css))"/g, `$1?v=${v}"`);
 // Is there a new keeper? The browser itself looks only now and then, but the way back (tools/home-stop.js) must reach everybody at the next start.
 // Asked with the first file of a page: before that no page belongs to this keeper yet, and Chromium holds the question back.
-let fresh = false;
-const heir = async () => { if (fresh) { fresh = false; await registration.update().catch(() => {}); } };
+// And nothing here may wait longer than it must: a new keeper takes over only when this one has no work left.
+let ask = () => {};
 async function file(e, name) {
-  if (fresh && e.clientId) e.waitUntil(heir());
+  if (e.clientId) ask();
   const v = (e.clientId && pages.get(e.clientId)) || (e.clientId && (await text(`page/${e.clientId}`))?.split(' ')[0]) || await text('now'); if (v && e.clientId) pages.set(e.clientId, v);
   return (await give(v, name, e)) ?? fetch(e.request);
 }
