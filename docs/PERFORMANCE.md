@@ -87,7 +87,7 @@ After the new attacks of 26 December 2026. Ten monsters, always the five with th
 ## What was left out
 
 - **A small file per monster** for weak phones: about 0.55 MB instead of 1.1 MB on the way, but some 130 MB more on the site (four monsters tried). Models are made small in memory instead.
-- **A service worker**: not needed. The website's list of monsters names the content of each file (`mark`, written by `tools/site.mjs`). `game/read.js` keeps a monster under that number and only if its content fits it, so an old version cannot come back. The latest 60 are kept.
+- **A service worker for whoever opens the link**: not needed (the version on the Home Screen has one, `docs/HOME.md`). The website's list of monsters names the content of each file (`mark`, written by `tools/site.mjs`). `game/read.js` keeps a monster under that number and only if its content fits it, so an old version cannot come back. The latest 60 are kept.
 
 ## On a real phone: `?phonetest`
 

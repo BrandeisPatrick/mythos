@@ -7,7 +7,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 // ---- fetching. mark: what the content must be (git's own number of the file, written into the list of monsters by tools/site.mjs). Whatever is kept lies under
 // that number and is checked against it first, so an old version can never come back; without a number nothing is kept.
 const STORE = 'mythos-monsters', MOST = 60; // files, about a megabyte each
-const store = () => (globalThis.caches && globalThis.crypto?.subtle ? caches.open(STORE).catch(() => null) : Promise.resolve(null));
+const store = () => (globalThis.caches && globalThis.crypto?.subtle && !globalThis.navigator?.serviceWorker?.controller /* on the Home Screen sw.js keeps everything */ ? caches.open(STORE).catch(() => null) : Promise.resolve(null));
 async function markOf(b) { const head = new TextEncoder().encode(`blob ${b.byteLength}\0`), all = new Uint8Array(head.length + b.byteLength); all.set(head); all.set(new Uint8Array(b), head.length); return [...new Uint8Array(await crypto.subtle.digest('SHA-1', all))].map((x) => x.toString(16).padStart(2, '0')).join(''); }
 // Two that ask for the same file at the same time share one download.
 const shelf = new Map(), underway = new Map(); // shelf: what stock() brought and the device could not keep for itself

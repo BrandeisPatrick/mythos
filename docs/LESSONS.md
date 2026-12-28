@@ -310,6 +310,15 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 ## Saved duels
 - A rule that repairs old saved duels must leave a duel of today as it is. Test it for every deck: when stacks came without a card of their own, a reload gave them one that does not exist.
 
+## The version on the Home Screen
+- A page that looks for a new version is answered by its own service worker with the old one → it asks with a mark in the address (`?kept`) that the worker lets through.
+- A version is a list of contents, not a date: a page gets every file from one list, and a file that does not fit its number is refused. A website is changed file by file, so for some minutes it is a mixture.
+- "Offline" in the test tools still let the public address of three.js through → shut the servers, and lead every other address to a door that is shut as well.
+- Right in Chromium, wrong in Safari's engine: after `location.reload()` it runs scripts from its own memory and asks no service worker, whatever `cache-control` said. Only another address helps.
+- A browser looks for a new service worker only now and then, in Chromium not once in a minute after a start → the worker asks for its successor itself, with the first file of every page (any earlier, Chromium holds the question back, and the test passed by luck: run such a test several times). Without that a way back exists on paper only.
+- A message that comes while a round is running belongs to the next one: "this version is old" was used up by a check that still held the old list, and the game stayed there.
+- Do not wait with an async function in `waitForFunction`: the promise itself counts as yes.
+
 ## Robots that hang
 - On a shared software renderer two scenes sometimes reached the 25 second limit before the first row appeared. Run them one at a time on that host. Keep the same limit, check every model against its card and include model and context errors in the report.
 - The finger robot failed one time in three on a tall screen: it waited for the card to rest, not for the zone, and the camera was still gliding in, so the zone lay beside the screen. Wait until both ends of a drag stand still, with drawn pictures in between.

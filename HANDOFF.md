@@ -103,6 +103,7 @@ python3 -m http.server 8000               # in a second terminal, it keeps runni
 | `viewer/look.js`, `print.js`, `toon.js` | names, colours and pictures of decks and cards; what is printed on a card; how a monster is dressed for the duel |
 | `assets/monsters/index.json` | the 138 monsters of the game. The other 222 folders are put away, not deleted (the owner wants it so) |
 | `blender/monsters/`, `blender/decks/` | one script for each monster; the kits and rules of the decks |
+| `sw.js`, `game/home.js`, `manifest.webmanifest` | the version on the Home Screen: `docs/HOME.md` |
 | `tools/` | robots, films, measuring, packing, release; each file says at its top what it does |
 
 Some older notes (`docs/plans/`, `docs/research/`) name folders below `/home/user/mythos/build/lab`. That was the working copy on the old machine: read it as the top of the repository; what lay in its `build/` is not kept unless the note says so.
