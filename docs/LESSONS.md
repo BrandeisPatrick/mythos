@@ -312,5 +312,6 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 
 ## Robots that hang
 - On a shared software renderer two scenes sometimes reached the 25 second limit before the first row appeared. Run them one at a time on that host. Keep the same limit, check every model against its card and include model and context errors in the report.
+- The finger robot failed one time in three on a tall screen: it waited for the card to rest, not for the zone, and the camera was still gliding in, so the zone lay beside the screen. Wait until both ends of a drag stand still, with drawn pictures in between.
 - The full test stood still for an hour: a monster's pictures wait for the next frame, the robot stopped the loop just then, and no frame came → whoever stops the loop does first what still waits for it (`stop()` in `game/world.js`).
 - A robot without a time limit hides its fault → every robot in `tools/chain.sh` has fifteen minutes, then it counts as failed. A limit belongs inside the lock of the work slot, or waiting counts as hanging.
