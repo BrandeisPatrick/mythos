@@ -22,15 +22,15 @@ A 3D duel of cards like the early ones, in a clean anime look: few smooth round 
 ## Monsters
 - **Smooth and round.** Few big forms, soft edges. Detail comes from the texture, never from more shapes. Many loose parts without texture look like plastic.
 - **Anime look:** clear light and shadow in two steps, a fine dark outline, strong clean colours. Our references for skill are the best anime games, for creatures the great duel monsters; nothing is ever copied.
-- **One deck, one idea.** Its monsters are one family: same building rule, same materials, same colours. Whoever sees two of them sees that they belong together and which one is the greater. Most decks use three visual tiers.
-  - **A · Baby.** Small and simple, with a few soft, round shapes.
-  - **B · Important monster.** Still small, with rich detail in its markings, materials and texture.
+- **One deck, one idea.** Its monsters are one family: same building rule, same materials, same colours. Whoever sees two of them sees that they belong together and which one is the greater. Most decks use three visual tiers, **and the six side by side must show the three steps at a glance.** A deck of six equally rich figures breaks the rule, however good each one is; it is redesigned.
+  - **A · Small unit.** Small, simple geometry, a few soft, round shapes. It may be only a part of what the deck is about: in Racer a simple vehicle or just a jet engine.
+  - **B · Critical unit.** Still small, with rich detail in its markings, materials and texture.
   - **C · Ace.** Big and richly detailed. Its size and outline make it stand out on the table.
-  - **Exceptions.** Keep the deck's own idea when the tiers do not fit. Hero is one fighter in different forms.
+  - **Special decks.** Keep the deck's own idea when the tiers do not fit. **Hero: every form is an ace.** All heroes have the same size and the same richness of detail, at a regular human size, not blown up (the size is a "maybe" of the owner, to be confirmed on a picture). Which other decks are special is the owner's choice.
 
 - **Size tells the truth.** Side by side on the table, monsters and things keep the order of size they have in reality, or that people expect of them: a kingfisher is smaller than an owl, an owl smaller than a peacock or a stork, a lantern smaller than a grown figure. The three tiers come on top of this: the ace is the giant of its kind. **Where size and tier clash, the true size wins** ("true sizes for all"). Check it in every picture of the table, and every attack at the new size.
 - **One main colour per deck**, different from all others.
-- **Six monsters per deck**, no more. What is left over is put away, never deleted.
+- **At most six to eight monsters per deck.** Today every deck has six. One grows only where that makes the steps from small to ace clearer. What is left over is put away, never deleted.
 - **Cool, not creepy.** The puppets are the exception: they may be both.
 - Not everything needs a face. A spaceship is a spaceship, a burger is a burger.
 - People: real human posture, covered faces, clothed or armoured, adult. No simple human faces, they look bad.
@@ -100,6 +100,11 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 28 Dec 2026, night | "Hero deck all hero should have same size details all hero variants are ace", then "But maybe regular size since it is a human it is one of the special decks" | Monsters: Hero has a rule of its own |
+| 28 Dec 2026, night | "Keep max like 6-8 units per deck" | Monsters: six to eight in place of six and no more |
+| 28 Dec 2026, night | "Do a review for all I will check tmr morning" | Every deck is judged again against the three steps, one page, the owner picks what is redesigned |
+| 28 Dec 2026, night | "I feel like we need to redesign some decks like racer", "It does not follow. A. Small units simple geometry B critical units C ace units", "Small unit should be simple vehicle or just jet engine etc" | Monsters: the three steps must show in the six side by side. Our own check had passed Racer |
+| 28 Dec 2026, night | "Goal 4: draw all 28 fixes." | Before and after pictures of all 28. No model changes before the owner has seen them |
 | 28 Dec 2026, night | "No story let's build game play first like battle royal + tcg", shown the new one-page story | Play: the island becomes a match first, the story waits with both its hosts |
 | 28 Dec 2026, night | "2", asked whether a won duel gives a card of the rival's deck (1) or points to stake (2) | Play: points to stake, no card changes hands |
 | 27 Dec 2026, night | "3 but i like 2 card style", asked which of the three interface directions feels right | Interface: one sign, one colour. One deck's whole way comes as a private playable version first |
