@@ -82,7 +82,7 @@ Use parallel workers for independent lanes. Give one integrator each shared file
 | Three screen directions | Closed | `Mythos-game-screens.html` is historical. None chosen. Keep current screens and revisit the design later. |
 | Style baseline | Archived | `Mythos-style.html` · `e4efce74e0` preserves the original 19 topics. Keep the 16 matches and apply the three approved corrections below. |
 | Corrections | Closed | `Mythos-style-corrections.html` · `8f2d5ca3e0` records the approved wording for 4, 6 and 12 only. Do not repeat this review. |
-| Whole guide | Pending | Full sign-off is a separate decision. Neither archived form can supply it. |
+| Whole guide | Agreed on 27 December, evening, as one short guide of 11 points | See the diary in [Style](../../STYLE.md). It approves no picture, model, size, screen or release. |
 | Devices and stores | About 1 min | `Mythos-apps.html`. Name the devices to test and store preference separately. Never treat it as permission to pay or submit. |
 
 `Mythos-handoff.zip` contains documentation, an offline review and evidence of the public play paths. `Mythos-controls.html` shows before and after. Keep the larger working kits separate. They are `Mythos-3D-studies-3.zip`, `Mythos-fit-kit.zip`, `Mythos-card-studies.zip`, `Mythos-Island-lab.zip`, `Mythos-screen-sources.zip` and `Mythos-app-sources.zip`. [Apps](APPS.md) lists the matching binary archives. If a file is unavailable, report the exact missing kit and continue any independent public check. Do not reconstruct an owner choice or upload a private draft to make it accessible.

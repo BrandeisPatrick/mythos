@@ -17,7 +17,7 @@ It wins over every older note, [Style](docs/STYLE.md) included. It reopens the i
 
 **How a decision is shown.** One private page with large pictures or a playable link, few words, one question, our pick and always "none". Two fresh reviewers look at the drafts first and do not choose for the owner. The answer comes in the chat. Silence is not a yes. A draft may break a look rule if it says which. Drafts, private links and raw answers stay out of this repository.
 
-**Older decisions that stand.** All 16 originals of [3D row review 3](docs/plans/monsters/REVIEW.md) (`cf44b19bcd`) are kept. Living world, Deck boxes and Big show (`2a9216f419`) stay away. The ways to call an ace are starting ideas only, names and signs will be our own. The older sign-off steps for the style folder are replaced by one short picture guide.
+**Older decisions that stand.** All 16 originals of [3D row review 3](docs/plans/monsters/REVIEW.md) (`cf44b19bcd`) are kept. Living world, Deck boxes and Big show (`2a9216f419`) stay away. The ways to call an ace are starting ideas only, names and signs will be our own. The older sign-off steps for the style folder are replaced by one short picture guide. **The style is agreed** (27 December, evening): seven points approved, three changed and written into [Style](docs/STYLE.md): card art behind the flat interface, sizes that tell the truth, a better choice of what to call.
 
 ## The checkpoint
 

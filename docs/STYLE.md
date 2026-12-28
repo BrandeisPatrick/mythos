@@ -28,7 +28,7 @@ A 3D duel of cards like the early ones, in a clean anime look: few smooth round 
   - **C · Ace.** Big and richly detailed. Its size and outline make it stand out on the table.
   - **Exceptions.** Keep the deck's own idea when the tiers do not fit. Hero is one fighter in different forms.
 
-- **Size tells the truth.** Side by side on the table, monsters and things keep the order of size they have in reality, or that people expect of them: a kingfisher is smaller than an owl, an owl smaller than a peacock or a stork, a lantern smaller than a grown figure. The three tiers come on top of this: the ace is the giant of its kind. Check it in every picture of the table, first in Bird and Yokai, where it was seen to be wrong.
+- **Size tells the truth.** Side by side on the table, monsters and things keep the order of size they have in reality, or that people expect of them: a kingfisher is smaller than an owl, an owl smaller than a peacock or a stork, a lantern smaller than a grown figure. The three tiers come on top of this: the ace is the giant of its kind. Where size and tier clash for a monster, the owner decides. Check it in every picture of the table, first in Bird and Yokai, where it was seen to be wrong.
 - **One main colour per deck**, different from all others.
 - **Six monsters per deck**, no more. What is left over is put away, never deleted.
 - **Cool, not creepy.** The puppets are the exception: they may be both.
@@ -104,9 +104,10 @@ Historical entries describe their own versions. Use the sections above for curre
 | 27 Dec 2026, evening | Card art like real trading cards. None of the six paintings, "Not TCG enough" | New test for every picture. Three new art directions |
 | 27 Dec 2026, evening | A story mode on the island | Island reopened. Story page and three looks, then one land and one chapter |
 | 27 Dec 2026, evening | Do the monsters follow my rule? Judge all 138 with fresh eyes | One list. Nothing changes before the pick |
-| 27 Dec 2026 | The flat interface needs visual card art as its background, look at the best duel game | Interface: card art fills every screen outside the duel, the flat interface lies on it |
-| 27 Dec 2026 | The choice of what a spell calls and costs can be better, look at the best duel game | Interface: the possible cards side by side, large, with their cost, one key |
-| 27 Dec 2026 | Check the size too: things must be as big, compared with each other, as they are in reality or as people expect (seen on Yokai against Bird) | Monsters: size tells the truth |
+| 27 Dec 2026, evening | Went through the style point by point. **Approved as rules:** the overall look; small ones, important ones, one ace; one deck, one family, one colour; calm movement that makes sense; the picture is the table; card art reads as a trading card; a story on three islands. Three changes, in the next lines | The style is agreed. It approves no picture, model, size, screen or release. Still to be explained with drafts: what a finished game from home to result means |
+| 27 Dec 2026, evening | The flat interface needs visual card art as its background, look at the best duel game | Interface: card art fills every screen outside the duel, the flat interface lies on it |
+| 27 Dec 2026, evening | The choice of what a spell calls and costs can be better, look at the best duel game | Interface: the possible cards side by side, large, with their cost, one key |
+| 27 Dec 2026, evening | Check the size too: things must be as big, compared with each other, as they are in reality or as people expect (seen on Yokai against Bird) | Monsters: size tells the truth |
 | 27 Dec 2026 | Approved the corrected wording for 4, 6 and 12 in `8f2d5ca3e0` only | Close the correction review. Keep the 16 earlier matches. Full sign-off and transfer remain pending. |
 | 27 Dec 2026 | Partial confirmation of `e4efce74e0`. Sixteen matches and three corrections | The model and painting choices apply once. The four calling concepts are references only. |
 | 27 Dec 2026 | Use original Mythos terms and presentation for future ace calls to avoid IP overlap | Preserve the current rules and controls until a redesign is approved. |
