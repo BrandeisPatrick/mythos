@@ -154,7 +154,6 @@ Open on 28 December, each shown on a private page, none of them a yes yet:
 - whether Racer's three new small ones (an engine, a wheel, a capsule) go in beside today's ace, which stays
 - the new look of the whole Dragon way, ready to play
 - the other twenty repaired monsters
-- running to the enemy in a straight line instead of a curve
 - an entrance of its own for every monster of nine decks (Shark, Dino, Starship, Sports, Hero, Undead, Bird, Puppet, Topology), new attacks for Shark and Dino, and a shorter wait after the blow
 - 17 signs on monsters and cards that can be misread
 - 14 decks arranged anew (small, middle, ace; six to eight each), ready to play in private; which decks deserve a rule of their own

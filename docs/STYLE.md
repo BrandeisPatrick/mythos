@@ -48,7 +48,7 @@ A 3D duel of cards like the early ones, in a clean anime look: few smooth round 
 - **Nothing appears out of nowhere, least of all a head.** Whatever is there at the end is seen coming: out of the card, out of the ground, out of the body.
 - **Enough frames.** Fast or winding movement gets a key on every frame; it flows, it never jumps or stiffens. Wind up, strike, follow through, settle.
 - **An attack must look right against everybody:** a small enemy, a huge one, a quite different creature, and with nobody in the way. It is judged through the real camera of the game, never only from the side.
-- **The way to the enemy is a straight line** (proposed, the owner asked why they run in a curve; settled when it has been seen in the private version). Today who strikes close runs round to the side, so that he does not hide the one he hits. A straight run needs another answer to that, from the camera or from the angle, without cuts. A curve is only for those whose nature it is.
+- **The way to the enemy is a straight line.** Whoever strikes close runs straight at the one he hits. So that he does not hide him the camera leans a little further to the side, without cuts. A curve is only for those whose nature it is: Topology's dragons wind themselves around their enemy.
 - A shot starts at the muzzle and ends on the target. Both fighters are in the picture from the first step to the last; the camera stays far enough away.
 - **No monster is done before its movement has been reviewed with care:** entrance, rest, every attack, guard and fall, picture by picture through the camera of the game, by somebody who did not make it. What was found and mended is told to the owner. A new model with borrowed or hurried moves is a draft.
 - **Calm.** No film cuts, no shaking, no flicker, no white flashes: they gave the owner a headache.
@@ -108,6 +108,7 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 28 Dec 2026, morning | "Attacks: yes, all straight.", after seeing the curve beside the straight line | Movement: the straight line is the rule and goes into the game |
 | 28 Dec 2026, morning | "Today's", asked which ace Racer gets: a bull, a ring, today's or none | Monsters: the ace stays. The two simpler ones are not used |
 | 28 Dec 2026, morning | "Yes, this is it", about the match of eight | Play: this is the match. It is polished, then made ready for friends; it stays private until it has been seen again |
 | 28 Dec 2026, morning | "Wait for unity", about a real Mac app | The Mac app of the browser game rests. On the Mac the game goes into the Dock |

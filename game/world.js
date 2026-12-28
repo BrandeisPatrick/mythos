@@ -941,7 +941,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
   }
   const chance_ = (s) => { let h = 7; for (const c of `${s.id}`) h = (h * 31 + c.charCodeAt(0)) % 997; return h / 997 - 0.5; }; // the same for everybody who looks on
   function dismiss() {
-    beyond.leave(); if (!stage_) return false; stage_ = 0; flank = 0;
+    beyond.leave(); if (!stage_) return false; stage_ = 0;
     for (const s of field.flat()) if (s?.m) { const m = s.m; m.root.position.copy(s.at); m.root.rotation.x = 0; m.face = rest(s); m.root.rotation.y = m.turn = m.face; m.spin = 0; m.bend = m.hug = null; m.shed = 0; m.mixer.timeScale = 1; s.post = null; if (m.now !== m.clips.idle && m.now !== m.clips.stance) play(m, 'idle', 0.25); }
     for (const m of going) m.root.visible = false; return true;
   }
@@ -1154,7 +1154,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
   // harm: how much life it costs; it decides how heavy the blow looks. linger: more blows of this side may follow, the camera waits for them.
   let brawl = 0; // how many fights are being shown just now
   async function duel_(...a) { for (let i = 0; on && veil > 0.03 && !bare && i < 30; i++) await pause(0.1); brawl++; try { return await fight(...a); } finally { brawl--; } } // nobody strikes in the dark
-  let hold = 0, flank = 0, waiting = false, cheer = 0; // cheer: how excited the stands are
+  let hold = 0, waiting = false, cheer = 0; // cheer: how excited the stands are
   const FILM = false; // the film-like scenes with cuts, streaks and flashes: off, they gave a player a headache
   async function fight(a, b, { fall = [], close = true, harm = 0, linger = false, final = false, crest: mark_, onAct, onHit, onFall } = {}) {
     hold++; waiting = false; const weight = Math.min(1, harm / 2800);
@@ -1165,8 +1165,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     const m = A.m, t = B?.m, might = clamp((m.card.atk - 500) / 2700, 0, 1), info = m.card.clips.attack, melee = m.card.range === 'melee', k = m.k, speed = clamp(info.hit / ACTS.beat(m.card), m.rank === 'ace' ? 1 : 1.15, 2.2), girth = melee && t && ACTS.grabs(m.card) * k; // whoever strikes, the blow falls soon after the tap
     const staged = FILM && close && !calm, tall = W < H, first = staged && !stage_; pair_ = [A, B]; if (first) muster(); const battle = stage_, over = () => stage_ !== battle || left();
     let end = B ? B.at.clone() : V(A.at.x * 0.4, 0, (a[0] ? 1 : -1) * (field[1 - a[0]].some(Boolean) ? BACK + 1.6 : ROW + 1.8)), dir = V().subVectors(end, A.at).normalize(); if (staged) dir = (tall ? V(0.7, 0, -1) : V(1, 0, -0.1)).normalize().multiplyScalar(a[0] ? -1 : 1);
-    // He does not run straight away from the eye but round to the side: at the blow both are seen in profile, face to face, and the eye can stay where it is.
-    if (!staged && melee) { const dx = end.x - A.at.x, way = Math.abs(dx) > 0.5 ? Math.sign(dx) : Math.abs(end.x) > 0.5 ? Math.sign(end.x) : flank || (flank = a[0] ? -1 : 1), phi = Math.max(Math.atan2(Math.abs(dir.x), Math.abs(dir.z)), (t ? 1 : 0.75) * (tall ? 0.7 : 1)); dir.set(Math.sin(phi) * way, 0, Math.cos(phi) * (a[0] ? 1 : -1)); }
+    // He runs in a straight line; so that he does not hide the one he hits the eye leans further to the side (below).
     // The blow lands on the shield, not behind it, and the body stays outside: that is how far away it stops. Nobody steps back to strike.
     const L = m.card.look, shield = t ? (t.card.look?.guard ?? t.wide / t.k * 0.25) * t.k : 0, far = staged ? (tall ? 5.2 : 7) : end.distanceTo(A.at);
     // If he falls it goes into his body, if he holds its foremost point (look.tip) meets the shield.
@@ -1229,7 +1228,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
       let c, best = 9, from_ = null; // whoever stands in front must not hide the other when the blow lands: the eye leans further to the side then, or looks more from above
       const front = [block(m, stand), room_[1]], hide = (c) => { const [p, q] = front.map((x) => span(c, x)), [f, h] = p[4] < q[4] ? [p, q] : [q, p]; return Math.max(0, Math.min(f[2], h[2]) - Math.max(f[0], h[0])) * Math.max(0, Math.min(f[3], h[3]) - Math.max(f[1], h[1])) / Math.max(1e-4, (h[2] - h[0]) * (h[3] - h[1])); };
       const mid = end.clone().lerp(stand, 0.5), across = (c) => { const x = c.pos.x - mid.x, z = c.pos.z - mid.z; return Math.abs(x * dir.x + z * dir.z) / Math.hypot(x, z); }; // 0: both in profile, 1: one of them only from behind
-      for (const y of [0.4, -0.4, 0.22, -0.22, 0.56, -0.56, ]) for (const up of [0, 0.1]) { const o = lean_(y, (tall ? 0.74 : 0.6) + up), bad = (t ? hide(o) : 0) + 0.7 * across(o) + 0.25 * Math.abs(y) + 0.4 * up; if (bad < best - 0.02) { best = bad; c = o; from_ = [y, (tall ? 0.74 : 0.6) + up]; } }
+      for (const y of melee ? [0.4, -0.4, 0.58, -0.58, 0.76, -0.76, 0.95, -0.95] : [0.4, -0.4, 0.22, -0.22, 0.56, -0.56]) for (const up of [0, 0.1]) { const o = lean_(y, (tall ? 0.74 : 0.6) + up), bad = (t ? hide(o) : 0) + 0.7 * across(o) + 0.25 * Math.abs(y) + 0.4 * up; if (bad < best - 0.02) { best = bad; c = o; from_ = [y, (tall ? 0.74 : 0.6) + up]; } }
       if (melee) c = lean_(...from_, block(m, A.at.clone().lerp(stand, 0.2))); // one lean for the whole fight: wide enough for his run, at rest when the blow falls
       go(c, clamp(2.3 * speed / (wait + info.hit), 2, 3.4));
       // Whoever hides the fight fades: he who stands before one of the two, before the place where they meet or before the way of the shot, and he who stands so close behind that both look like one.

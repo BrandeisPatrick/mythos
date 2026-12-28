@@ -145,7 +145,7 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - What is splendid once annoys the tenth time → full show once a duel, then short.
 - A close camera lost the runner, and one that leaned twice arrived after the blow → one lean that takes in his way from its first fifth on (from half way on he was cut off at the lower edge), at rest when the blow falls, then home together with him.
 - Flyers and cars slid home backwards → they turn their nose home and swing round on their place.
-- Running straight away from us hides both → he curves round, so that both stand in profile at the hit.
+- Running straight away from us hides both → he still runs straight, that is the rule; the eye leans further to the side instead, until both are seen (`fight()` in `game/world.js` tries the leans).
 - Neighbours cover the fight → whoever stands before the two, before the place where they meet or before the way of the shot fades, also he who melts together with one from behind; hiding everybody was rejected.
 - Monsters set freely looked untidy → they stay on the grid.
 
