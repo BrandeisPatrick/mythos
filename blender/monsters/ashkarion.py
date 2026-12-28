@@ -413,6 +413,12 @@ FORM = dict(
     cape2=form(((.55, .46, .70), (.60, -.16, .78)),                       # and a breath wider
                ((.94, .02, .24), (.84, .08, -.32), (.56, .10, -.78), (.20, .10, -.97)),
                ((.52, .00, -.86), (.27, -.06, -.96), (.07, -.10, -.99), (-.08, -.10, -.99))),
+    spread=form(((0.50, 0.50, 0.71), (0.50, 0.18, 0.85)),                     # how he stands: the wings high and swept back, a broad fan over and behind his neighbours
+                ((0.62, 0.38, 0.68), (0.80, 0.50, 0.25), (0.64, 0.54, -0.50), (0.28, 0.40, -0.87)),
+                ((0.58, 0.52, 0.52), (0.66, 0.66, -0.12), (0.36, 0.56, -0.72), (0.06, 0.36, -0.93))),
+    spread2=form(((0.53, 0.48, 0.69), (0.53, 0.16, 0.83)),                    # and a breath wider
+                 ((0.66, 0.35, 0.65), (0.84, 0.47, 0.22), (0.68, 0.51, -0.53), (0.32, 0.37, -0.90)),
+                 ((0.63, 0.49, 0.49), (0.71, 0.63, -0.15), (0.41, 0.53, -0.75), (0.11, 0.33, -0.96))),
     up=form(((.42, .45, .80), (.62, .10, .78)),                           # lifted before the beat
             ((.62, .30, .72), (.88, .25, .40), (.95, .25, -.12), (.68, .30, -.66)),
             ((.72, .45, .52), (.86, .45, .16), (.80, .40, -.42), (.50, .35, -.78))),
@@ -1108,7 +1114,7 @@ def blow(p, at, along, flat, left, pole=(-.9, .5, -.7), lpole=(.9, .5, -.7)):
 
 BREATH = sword(proud(-.030, -2.5), (-1.68, -.96, 3.74), (-.44, -.70, -.29), (.3, -.2, 1), left=(1.65, -.60, 3.92), lpole=(.9, .8, -.2))
 BREATH['hand.L'] = (-16, 28, 12)
-m.play('idle', 90, {0: READY, 45: BREATH}, m.blink({}, 28, 72), live({0: 'cape', 45: 'cape2', 90: 'cape'}, {0: 'rest', 48: 'rest2', 90: 'rest'}, {0: ('back', 0)}, 1.2, 1.5), loop=True, step=3)
+m.play('idle', 90, {0: READY, 45: BREATH}, m.blink({}, 28, 72), live({0: 'spread', 45: 'spread2', 90: 'spread'}, {0: 'rest', 48: 'rest2', 90: 'rest'}, {0: ('back', 0)}, 1.2, 1.5), loop=True, step=3)
 
 L_ = 76
 COIL = blow(m.fight(-1, .62, 1.10, 30, 18, (0, .30)), (-1.30, .45, -1.05), (-.42, .80, .28), (.5, .3, 1), (.80, -1.40, -.35))
@@ -1140,7 +1146,7 @@ for i, (n, d) in enumerate(BIT):
     q = d * (1.4 + .5 * (i % 3)); f0 = HIT + i % 2
     show(K, n, (f0, .4, (0, 0, 0)), (f0 + 6, 1.3, tuple(q * .8)), (f0 + 13, 1.0, tuple(q * 1.1)), (f0 + 20, 0, tuple(q * 1.15 - A(0, 0, .5))))
 m.play('attack', L_, {10: COIL, 15: COIL, 21: LEAP, 27: APEX, 31: DIVE, HIT: STRIKE, HIT + 9: SUNK, 53: RISE, 61: HOP, 68: TOUCH}, K,
-       live({0: 'cape', 10: 'up', 15: 'up', 21: 'down', 27: 'up', 32: 'swept', HIT - 1: 'swept', HIT + 5: 'wide', 47: 'wide', 54: 'up', 60: 'down', 72: 'cape'},
+       live({0: 'spread', 10: 'up', 15: 'up', 21: 'down', 27: 'up', 32: 'swept', HIT - 1: 'swept', HIT + 5: 'wide', 47: 'wide', 54: 'up', 60: 'down', 72: 'spread'},
             {0: 'rest', 12: 'guard', 24: 'trail', HIT - 2: 'trail', HIT + 6: 'lash', 50: 'lash', 68: 'rest'},
             {0: ('back', 0), 15: ('back', .03), 24: ('back', .16), HIT + 10: ('back', .14), 66: ('back', 0)}, .6), step=1, hit=HIT)
 
@@ -1157,7 +1163,7 @@ show(K, 'fx_seal', (GA - 2, .3), (GA + 3, 1.05), (GA + 6, 1.0), (30, 1.0, (0, 0,
 show(K, 'fx_wave', (GA + 1, .4), (GA + 7, 1.2), (GA + 11, 0), (30, 0), (31, .4), (37, 1.4), (42, 1.75), (44, 0))
 show(K, 'fx_gust0', (GA - 5, .4), (GA + 2, 1.5), (GA + 9, 2.1), (GA + 11, 0))
 m.play('defend', L_, {GA - 3: GUARD, 30: GUARD, 33: SHOCK, 40: GUARD, GB: GUARD}, K,
-       live({0: 'cape', 2: 'cape', GA: 'close', GB: 'close', GB + 9: 'wide', L_ - 2: 'cape'}, {0: 'rest', GA + 2: 'guard', GB: 'guard', L_ - 4: 'rest'},
+       live({0: 'spread', 2: 'spread', GA: 'close', GB: 'close', GB + 9: 'wide', L_ - 2: 'spread'}, {0: 'rest', GA + 2: 'guard', GB: 'guard', L_ - 4: 'rest'},
             {0: ('back', 0), GA + 1: ('front', .0), 30: ('front', .0), 33: ('front', .10), 38: ('front', .0), GB: ('front', .0), GB + 13: ('back', 0)}, .5), step=1, guard=(GA, GB))
 
 # he comes curled up in his own wings round the ring of light; it breaks, and he opens into the whole of himself
@@ -1197,7 +1203,7 @@ for i, (n, d) in enumerate(BIT):
     o_ = A(0, -.9, 1.0) - LAND - UP * .2; q = d * (1.6 + .5 * (i % 3))
     show(K, n, (OPN - 1, .3, tuple(o_)), (OPN + 7, 1.4, tuple(o_ + q * .8)), (OPN + 16, 1.0, tuple(o_ + q * 1.1)), (OPN + 24, 0, tuple(o_ + q * 1.15 - A(0, 0, .6))))
 m.play('summon', L_, {0: CURL, 14: CURL, OPN - 4: STIR, OPN - 1: STIR, OPN + 7: OPEN, OPN + 17: OPEN, L_: READY}, K,
-       live({0: 'egg', OPN - 3: 'egg', OPN + 6: 'wide', OPN + 18: 'wide', L_ - 2: 'cape'}, {0: 'curl', OPN - 2: 'curl', OPN + 12: 'trail', L_ - 2: 'rest'},
+       live({0: 'egg', OPN - 3: 'egg', OPN + 6: 'wide', OPN + 18: 'wide', L_ - 2: 'spread'}, {0: 'curl', OPN - 2: 'curl', OPN + 12: 'trail', L_ - 2: 'rest'},
             {0: ('egg', 0), OPN - 4: ('egg', 0), OPN: ('egg', .10), OPN + 9: ('back', .30), OPN + 19: ('back', .22), L_ - 4: ('back', 0)}, .5), step=1)
 
 

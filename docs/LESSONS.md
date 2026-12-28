@@ -104,6 +104,12 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - One sees nothing of the part that does the work → open the body for it: the tower lifts its roof, and the bell is seen ringing.
 - An arc of light painted over a cut runs beside the blade → turn it with the blade, its lower end on the edge, and take it away when the blade has landed.
 - A thrust at the height of one's own hip goes over the head of a small enemy, as great ones are drawn larger → aim the point down to 1 m.
+- When some figures become much smaller, look at the others too: those who strike high now hit the air above them. The game lowers the front of the body for the blow (`stoop` in `game/acts.js`), the feet stay. Making the small one a little bigger again cured only a fifth of it.
+- A robot that measures a hit must use the bones as the game bends them (`boneMatrices`), and the whole body: from the clip alone every stretched shot seems to fall short, and from the foremost tip alone everybody who strikes with the middle of the blade seems to miss.
+- Most blows sweep to the left across the body, so they pass beside a thin small enemy although the distance is right. Measure the gap ahead, sideways and up, each on its own: a step to the side (`SLIM` in `game/acts.js`) cured nineteen attackers at once, coming nearer alone did not.
+- A changed shape changes its own size: `scaleOf` counts from the measured body, so wider wings made Ashkarion a quarter smaller. After `tools/measure.mjs` set the factor in `game/sizes.js` anew: old scale times the wanted size, divided by the new scale without a factor.
+- The measured width also decides how far a figure turns on its place. Test wide wings in a full row only after measuring. Wings that go up and back fit where wide ones cut into the neighbour at every size.
+- `tools/pack.py` stops when `tools/numbers.py` hides Python's own module of that name → `python -P tools/pack.py <slug>`. It also writes `assets/ui`: in a copy made of links it reaches the original.
 
 - An effect that ends squashed or at a small size creeps home to its bone, seen, until the clip ends → a key with scale 0 on the frame after its last one (`gone()` in `blender/decks/garden.py`).
 - The way to the enemy differs with every fight, and the game only moves wide effects apart, it stretches none but thin rays → build a stream, a jet or a crack from pieces that lie half over one another, and let `FROM` in `game/acts.js` begin in the middle of the first.
@@ -164,7 +170,10 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - **A pale pointed mask above a long robe reads as something terrible at phone size.** The painter meant a whalebone helmet. → Look at every person at 60 points wide too. The same goes for signs on sails and shields: a knot became a star that means something.
 - **Dark on dark sinks at hand size.** Large, the picture was the best of all, at 66 points it was a brown mass. → Judge at 66 points first, then large.
 
+- **The picture on a card can go bad without anybody touching it.** It is taken at a set moment of a clip; when the clip is built anew the monster may already have leapt out of the picture (Cuculore, and Coilopter and Fluxara seen from the wrong side). → After every new clip render the card picture again and look at it (`blender/paint.json` holds clip, moment and angle).
+
 ## Interface
+- Every size a robot looks at was tall enough, and on the owner's flat screen the life panel lay over the extra deck → `tools/piles.mjs` measures the player's three piles at fifteen sizes with and without a notch; the table gives way by what would be covered (`clear_` in `game/table.js`).
 - The small number at the foot of a move was styled by one bare word, `.foot`, and caught the last row of the settings as well: its two buttons stuck out and a white square lay beside them. Name the parent in every rule. The page robot now checks that the buttons stand inside the sheet.
 - An empty deck had an invisible warning with full opacity. When its count changed to twelve the number appeared before the fade. Warn only for one to four remaining cards. Check a tap on the digits and on their surrounding plate.
 - On touch screens the hand must finish closing before its cards take a second tap. A moving fan let a different card slide under a finger even when the tester aimed at a real card. Fade the cards while their positions stay fixed.
@@ -327,6 +336,12 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - `perspective()` in the transform of a parent with `transform-style: preserve-3d`: WebKit loses the place of its children, the tile of the match-up lay in the corner of the page → turn either side by itself, each with its own `perspective()`, like the cards.
 - A canvas has no `filter` in Safari: the soft shadow under a card was a hard block → draw the shape outside the picture and let only its `shadowBlur` fall in. The result is the same to the last number in Chromium.
 - Compare at the same tier (`?tier=middle`). The robot in Chromium always gets a good one, another engine without a graphics card is measured as weak and looks different for that reason alone.
+
+## Cards whose monster leaves the frame
+- The layer is cut to what is there and carries its own small shadow, clipped to the card: one file does for the page and for the table, and no filter has to run (`tools/over.py`, `viewer/over.js`).
+- It is a background inside a container query: the browser asks for the file only where the card is wide enough to show it. An `img` that is hidden would be loaded all the same.
+- A yes belongs to the picture on the page, not to the file of the same name: every card was laid over the owner's page before it went in, and four of 62 were another file (three only cut differently, one repainted).
+- It must turn and grow with the picture under the finger, about the middle of the card, or a line opens at the frame.
 
 ## Robots that hang
 - On a shared software renderer two scenes sometimes reached the 25 second limit before the first row appeared. Run them one at a time on that host. Keep the same limit, check every model against its card and include model and context errors in the report.

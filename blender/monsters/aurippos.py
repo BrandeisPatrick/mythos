@@ -7,8 +7,8 @@ from myth import *
 
 m = Beast('aurippos', 'Aurippos, Foal of the Spring', role='small', attribute='WIND', type='Winged Beast', level=4, atk=1800, defense=1200, accent='#ffd76a', range='melee', reach=3.4,
           lore='The sculptor had only knocked to hear what was inside. He heard hooves. By the time he had fetched his finer chisels there was a hole in the roof, and half of the block was gone after it.')
-K_ = 1.0
-WK = 1.42                                                                       # the wings, against those of the first foal
+K_ = 1.35                                                                       # the horse, against the first foal
+WK = 1.50                                                                       # the wings, against those of the first foal
 TH = math.radians(30)
 PIV = A(0, .30, 1.10)
 
@@ -64,15 +64,20 @@ for i in range(9):
     b2 = P[min(int(round((.02 + .95 * k) * (len(P) - 1))) + 3, len(P) - 1)]
     dn = unit(b2 - b + A(0, 0, -1e-6)); bk = unit(A(0, 1, .55 - .4 * k))
     q = (-1) ** i
-    S.limb([b - bk * .03, b + bk * .08 + dn * .02 + A(q * .016, 0, 0), b + bk * .155 + dn * .10 + A(q * .034, 0, 0), b + bk * .205 + dn * .22 + A(q * .026, 0, 0), b + bk * .27 + dn * .27],
-           np.array([.070, .082, .066, .042, .004]) * (1 - .12 * k), k=.018, tag=f'lock{i}', squash=((1, 0, 0), .72))
+    S.limb([b + K_ * o for o in (bk * -.03, bk * .08 + dn * .02 + A(q * .016, 0, 0), bk * .155 + dn * .10 + A(q * .034, 0, 0), bk * .205 + dn * .22 + A(q * .026, 0, 0), bk * .27 + dn * .27)],
+           K_ * np.array([.070, .082, .066, .042, .004]) * (1 - .12 * k), k=.018, tag=f'lock{i}', squash=((1, 0, 0), .72))
 S.limb([HP(-.08, .06), HP(-.02, .115, .012), HP(.08, .105, -.008), HP(.17, .088, .01)], r_(.030, .034, .024, .004), k=.014, tag='lockf', squash=((1, 0, 0), .8))
-LOCKS = [f'lock{i}' for i in range(9)] + ['lockf']
+# croup, haunches and a tail of gold: what one sees of him from behind
+S.egg((0, .44, 1.36), (.30, .30, .30), k=.10)
+S.limb([(.15, .44, 1.36), (.20, .58, 1.12), (.20, .64, .86)], (.21, .20, .16), k=.08, mirror=True)
+for i, (x, l) in enumerate(((0, 1.0), (.075, .80), (-.075, .88))):
+    S.limb([(x * .3, .62, 1.52), (x * .8, .84, 1.60), (x * 1.3, 1.04, 1.44), (x * 1.8, 1.14, 1.44 - .34 * l), (x * 2.2, 1.24, 1.44 - .66 * l)], (.065, .105, .125, .095, .006), k=.035, tag=f'lockt{i}', squash=((1, 0, 0), .8))
+LOCKS = [f'lock{i}' for i in range(9)] + ['lockf', 'lockt0', 'lockt1', 'lockt2']
 # ---- the block: planes knocked off at random, never a smooth one
-RC = R(0, .16, 1.0)                                                                       # here the horse comes out
+RC = A(0, .42, 1.14)                                                                       # here the horse comes out
 RAW = Stone()
 rs = np.random.default_rng(23)
-BC, BH = A(0, .80, .88), A(.54, .60, .96)
+BC, BH = A(0, .58, .53), A(.42, .46, .62)
 PLN = [(A(*v), A(*v) @ BC + np.abs(A(*v)) @ BH * f) for v, f in (((1, 0, 0), .97), ((-1, 0, 0), 1.), ((0, 1, 0), 1.), ((0, -1, 0), .92), ((0, 0, 1), 1.))]
 for v, f in (((.75, -.55, .35), .80), ((-.70, -.60, .40), .84), ((.55, .30, .78), .78), ((-.50, -.25, .83), .82), ((.0, -.62, .78), .74), ((-.62, .70, .35), .84), ((.80, .55, -.20), .88), ((-.85, -.50, -.15), .86), ((.35, -.90, -.25), .90), ((.15, .55, .82), .84)):
     v = unit(v); PLN.append((v, v @ BC + np.abs(v) @ BH * f))
@@ -86,8 +91,8 @@ def raw_(P):
 
 
 RAW._add(raw_, BC - BH - .05, BC + BH + .05, .01, False, 'raw', False)
-for j, (x, y, z) in enumerate(((.0, .02, .0), (.20, .05, .16), (-.22, .04, .10), (.14, .06, -.20), (-.16, .05, -.18))):                # the hole it burst
-    RAW.egg(RC + A(x, y - .02, z), (.24, .20, .22), k=.02, cut=True)
+for j, (x, y, z) in enumerate(((.0, .02, .0), (.16, .10, .0), (-.17, .08, .02), (.12, -.10, .0), (-.13, -.12, .0))):                # the hole it burst
+    RAW.egg(RC + A(x, y, z), (.24, .24, .16), k=.02, cut=True)
 for j, (x, y, r) in enumerate(((.42, -.10, .13), (-.52, -.02, .16), (-.22, -.24, .085), (.66, .20, .10))):                          # what fell out of it lies in front
     v_ = [unit(rs.normal(size=3)) for _ in range(11)]
     RAW._add(lambda P, c=A(x, y, r * .20), r=r, v_=v_: np.max([(P - c) @ v - r * (.42 + .055 * i) for i, v in enumerate(v_)] + [np.linalg.norm(P - c, axis=1) - r * 1.25], 0), A(x - 1.2 * r, y - 1.2 * r, -.02), A(x + 1.2 * r, y + 1.2 * r, r * 1.8), .01, False, 'raw', False)
@@ -161,11 +166,11 @@ def rough(t):
     t.shade(.65, t.soft(.17 - d, .10), '#6f5f94')
     e = d + .035 * t.noise(.10, 3, 2, 'w')
     gold(t, t.soft(.050 - e), .010)
-    ang = np.arctan2(t.wx, t.wz - RC[2]); r_ = np.hypot(t.wx, t.wz - RC[2])                # cracks that run out from the break
+    ang = np.arctan2(t.wx, t.wy - RC[1]); r_ = np.hypot(t.wx, t.wy - RC[1]) + np.maximum(1.0 - t.wz, 0)                # cracks that run out from the break
     for i, a0 in enumerate((.35, 1.25, 2.05, 2.75, -.55, -1.35, -2.2, -2.95)):
         w = .030 * np.clip(1 - (r_ - .25) / (.42 + .12 * (i % 3)), 0, 1)
         dd = np.abs(((ang - a0 - .35 * t.noise(.20, 40 + i, 2, 'w')) + pi) % (2 * pi) - pi) * r_
-        gold(t, t.soft(w / 2 - dd) * (w > .002) * (t.n[:, 1] < -.2) * (r_ > .2), .008)
+        gold(t, t.soft(w / 2 - dd) * (w > .002) * (r_ > .2), .008)
 
 
 m.add(RAW.mesh(.0210, 9500, rough, ground=0.), 'block')
@@ -276,7 +281,7 @@ show(K, 'fx_shield', (11, .2), (17, 1.15), (36, 1.18), (43, .05))
 show(K, 'fx_w1', (11, .3), (18, 1.35), (36, 1.4), (43, .05))
 m.move('defend', 60, K, guard=(15, 38))
 # summon: a raw block falls, something knocks from inside, and the horse is out
-IN = dict(rear=20, at=(0, .55, -.25), neck=40, neck2=20, head=20, arm=20, fore=60, shank=60, wing=-30, wing2=-30, wing3=-34, sweep=60, open_=0, size=.42, wings=.05)
+IN = dict(rear=20, at=(0, .34, -.80), neck=40, neck2=20, head=20, arm=20, fore=60, shank=60, wing=-30, wing2=-30, wing3=-34, sweep=60, open_=0, size=.18, wings=.05)
 K = {0: pose(blk=(0, 0, 1.7), **IN), 7: pose(**IN), 9: pose(blk=(0, 0, -.03), **IN), 11: pose(**IN), 15: pose(tip=3, **IN), 17: pose(**IN), 20: pose(tip=-3.5, **IN), 22: pose(tip=2, **IN),
      28: pose(rear=-4, at=(0, -.05, 0), neck=-10, head=-14, wing=10, wing2=4, sweep=20, open_=.4, size=1.03, wings=.8, tip=2, **g_(-12, -20)), 35: pose(rear=-8, neck=-10, head=-14, **wb(36), **g_(-14, -14)), 46: pose(rear=0, neck=-4, head=-6, **wb(-10), **g_(4, 4)), 58: STILL}
 show(K, 'fx_w0', (7, .3), (14, 1.3), (20, .9), (30, 1.7), (42, 1.9), (48, .05))

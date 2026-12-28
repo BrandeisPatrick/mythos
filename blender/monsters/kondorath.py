@@ -79,7 +79,7 @@ m.add(slit((.134, -.930, 2.816), (.90, -.42, .02), .066, .026, 24), 'head', mirr
 
 # ---- wings: white mirrors on the arm, seven fingers
 N, A = 18, 10
-b_, a_, l_ = plan(N, A, 1.36, .55, .86, 1.62, last=80, wrist=14, mid=46, end=.86)
+b_, a_, l_ = plan(N, A, 1.36, .55, 1.12, 1.80, last=80, wrist=14, mid=46, end=.86)
 w = Quills(N, b_, a_, l_, thick=[(0, .10), (A, .075), (N, .03)], notch=[(0, .05), (A, .07), (N, .06)], camber=.10, arch=.05, cols=4, rows=9,
            keep=[(0, 1), (10.4, 1), (11.6, .72), (13, .60), (N, .55)])
 
@@ -113,14 +113,14 @@ def over_(t, q, v, m_, T):
 
 def mirror(t, q, v, m_, T):                                                    # the white field of the arm quills, each with a dark tip
     k = (1 - S(q, 8.8, 9.6)) * T * (1 - S(v, .74, .80))
-    t.paint(t.ramp(v, [(.3, '#cfe6f5'), (.6, WHITE)]), k * S(np.abs(q % 1 - .5), .5, .40))
+    t.paint(t.ramp(v, [(.3, '#a9cde8'), (.6, '#d9ebf7')]), k * S(np.abs(q % 1 - .5), .5, .40))
 
 
 paint = quill_paint(w, [(0, '#0c2038'), (.45, NAVY), (.8, '#123a66'), (1, '#0a1a30')], [(0, '#a9cbe4'), (.3, '#5a8fbc'), (.65, '#1f4f80'), (1, '#0c2038')], tip=('#0e2648', .8), bars=mirror,
                     rows=[dict(end=[(0, .56), (A, .47), (N, .30)], c=[(0, NAVY), (1, '#2a78ba')], u=[(0, '#dcecf7')]),
                           dict(end=[(0, .36), (A, .30), (N, .20)], per=1.5, c=[(0, '#0c2038'), (.6, NAVY), (1, '#1f6fb2')], u=[(0, '#8fb8d8')])],
                     sign=(5.0, 6.0, 0), size=.11, barbs=1.1, over=over_)
-m.wings(w, 5, A, paint, fingers=[(i, dict(wide=.235, start=.34, lift=.012 * (i - 11), slim=.52)) for i in range(11, N)])
+m.wings(w, 5, A, paint, fingers=[(i, dict(wide=.275, start=.34, lift=.012 * (i - 11), slim=.52)) for i in range(11, N)])
 
 # ---- the armour of the storm
 helm = shell([(0, -1.13, 2.775), (0, -1.00, 2.80), (0, -.84, 2.81), (0, -.68, 2.77), (0, -.52, 2.66)], [(.100, .100), (.150, .150), (.186, .186), (.182, .178), (.165, .150)],

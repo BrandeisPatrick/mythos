@@ -13,7 +13,7 @@
   "lore": "Every rope in the world ends somewhere, so every knot can be undone. Nodurath ate the end.",
   "model": "nodurath.glb",
   "art": "nodurath_art.png",
-  "tris": 37444,
+  "tris": 37676,
   "bones": 122,
   "size": [
     5.45,
@@ -32,11 +32,11 @@
   ],
   "clips": {
     "idle": {
-      "seconds": 6,
+      "seconds": 6.0,
       "loop": true
     },
     "stance": {
-      "seconds": 6,
+      "seconds": 6.0,
       "loop": true
     },
     "attack": {
@@ -45,7 +45,7 @@
       "hit": 1.867
     },
     "defend": {
-      "seconds": 2,
+      "seconds": 2.0,
       "loop": false,
       "guard": [
         0.4,

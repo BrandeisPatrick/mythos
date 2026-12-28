@@ -1,6 +1,7 @@
 import { pt } from '../game/points.js';
 import { facts, title } from './print.js';
 import { STYLES } from '../game/rules.js';
+import { OVER } from './over.js';
 // Shared by the game and the arena page: card frames and the card picture itself.
 export const ELEMENT = { // the two background colours behind the art
   FIRE: ['#ffb35c', '#7a1a1c'], DARK: ['#c9a4f5', '#2c1a4f'], LIGHT: ['#fff6d0', '#c98f2a'],
@@ -28,7 +29,7 @@ const TITLE = { Myth: 'Greek', Fish: 'Shark', Candy: 'Cake', Garden: 'Plant', Sh
 export const titleOf = (deck) => TITLE[deck] ?? deck;
 export const short = (c) => c.name.split(',')[0];
 
-const UNPAINTED = ['Myth', 'Garden', 'Norse', 'Magician', 'Egypt', 'Dino']; // the card that calls has no picture of its own yet: it wears that of the old power card
+const UNPAINTED = ['Myth', 'Magician', 'Dino']; // the card that calls has no picture of its own yet: it wears that of the old power card
 export const emblemOf = (deck) => `assets/ui/emblem_${fileOf(deck)}.webp`, artOf = (kind, deck) => `${SPELLART}${kind === 'make' && UNPAINTED.includes(deck) ? `way_${deck.toLowerCase()}` : ['field', 'sign', 'way', 'make'].includes(kind) ? `${kind}_${deck.toLowerCase()}` : kind}.webp`;
 const POWERS = ['Dragon', 'Magician', 'Tech', 'Sports', 'Myth', 'Undead', 'Garden', 'Dino', 'Shadow', 'Candy', 'Arcade', 'Fish', 'Clockwork', 'Pixel', 'Topology', 'Starship', 'Bird', 'Egypt', 'Norse', 'Puppy', 'Puppet', 'Trooper', 'Hero', 'Kitchen'];
 const BARE = []; // their field and signature cards are still being painted
@@ -38,15 +39,19 @@ const picture = (src, cls = '') => { const im = new Image(); im.alt = ''; im.cla
 
 // The painting of a monster (blender/paint.py). Until it has one its figure stands before the place its deck comes from.
 export const paintingOf = (c) => c.pic && `${BASE}${c.slug}/${c.pic}`;
+const HIGH = { torulon: 0, catenyx: 0, trefyrn: 0, kohakura: 45, umbrisse: 60, amanitor: 40 }; // whose head is not in the upper part of the painting: how far down to look, in %
 // Whoever it is, small and round or square: the upper part of the painting; without one the head of the cut-out figure (big: how many times as wide as the frame). Food is known by its whole shape.
 export function portrait(c, big = 1.7) {
   const i = new Image(), own = paintingOf(c), [x, y, k] = HEAD[c.slug] ?? [50, big > 2 ? 22 : 24, big]; i.alt = ''; i.src = own ?? `${BASE}${c.slug}/${c.card}`;
-  if (own) i.style.cssText = `position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:none;object-position:50% ${c.deck === 'Kitchen' ? 55 : 14}%`; else if (c.deck === 'Kitchen' && big < 2) i.className = 'whole'; else i.style.cssText = `width:${k * 100}%;transform:translate(-${x}%,-${y}%)`;
+  if (own) i.style.cssText = `position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:none;object-position:50% ${HIGH[c.slug] ?? (c.deck === 'Kitchen' ? 55 : 14)}%`; else if (c.deck === 'Kitchen' && big < 2) i.className = 'whole'; else i.style.cssText = `width:${k * 100}%;transform:translate(-${x}%,-${y}%)`;
   return i;
 }
+// What goes over the frame of a card (tools/over.py): its file, and where it lies. The page asks for it only where the card is large enough (cards.css).
+const nameOf = (x) => x.slug ?? artOf(x.kind, x.deck).match(/(\w+)\.webp$/)[1];
+export const overOf = (x) => { const n = nameOf(x), at = OVER[n]; return at && { src: x.slug ? `${BASE}${n}/${n}_over.webp` : `${SPELLART}${n}_over.webp`, at }; };
 function card(x, src, before, back) {
   const q = facts(x), e = el('div', `card ${q.kind}`), pic = el('i', 'pic'), name = el('b', 'name'), t = title(q.name); e.style.cssText = `--f:${(DECK[x.deck] ?? ['#8a8fa8'])[0]};--name:${t.size.toFixed(2)}`;
-  if (back) pic.style.backgroundImage = `url(${new URL(back, document.baseURI)})`; if (src) pic.append(picture(src, before ? 'figure' : '')); t.rows.forEach((r, i) => name.append(el('span', '', r + (i < t.rows.length - 1 ? ' ' : '')))); e.append(pic, name);
+  if (back) pic.style.backgroundImage = `url(${new URL(back, document.baseURI)})`; if (src) pic.append(picture(src, before ? 'figure' : '')); t.rows.forEach((r, i) => name.append(el('span', '', r + (i < t.rows.length - 1 ? ' ' : '')))); e.append(pic); const o = !before && overOf(x); if (o) { const l = el('i', 'over'), [a, b, c, d] = o.at; l.style.cssText = `--o:url(${new URL(o.src, document.baseURI)});--x:${a};--y:${b};--a:${c};--b:${d}`; e.append(l); if (b < 0) e.style.setProperty('--up', -b / 100); } e.append(name);
   if (q.call) { e.classList.add('calls'); e.style.setProperty('--rim', q.call.rim); const k = el('span', 'call'); k.style.setProperty('--m', `var(--i-${q.call.sign})`); e.append(k); if (!x.slug) e.append(el('small', '', q.call.word)); else k.setAttribute('aria-label', q.call.word); } // the family sign; the word once, on the card that calls
   if (q.level) { const k = el('span', 'dots'); k.style.setProperty('--n', q.level); k.setAttribute('role', 'img'); k.setAttribute('aria-label', `Level ${q.level}`); e.append(k); }
   if (q.cost) { const k = el('span', 'cost', q.cost); k.setAttribute('role', 'img'); k.setAttribute('aria-label', `Costs ${q.cost} of your monsters`); e.append(k); } return e;

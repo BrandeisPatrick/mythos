@@ -10,30 +10,30 @@
   "defense": 2400,
   "accent": "#ff9a2e",
   "range": "melee",
-  "reach": 4,
+  "reach": 4.0,
   "lore": "The wyrm still owed her a city, and she still owed it its scales; on the night both debts were paid, only one shadow left the ashes. It keeps the jaws shut when it walks, and those who have seen it say that something inside is smiling.",
   "model": "ashkarion.glb",
   "art": "ashkarion_art.png",
   "tris": 69469,
   "bones": 99,
   "size": [
-    4.75,
-    4.27,
-    3.86
+    5.55,
+    4.89,
+    4.77
   ],
   "min": [
-    -2.28,
+    -2.56,
     -2.47,
-    0
+    -0.0
   ],
   "max": [
-    2.47,
-    1.8,
-    3.86
+    2.99,
+    2.42,
+    4.77
   ],
   "clips": {
     "idle": {
-      "seconds": 3,
+      "seconds": 3.0,
       "loop": true
     },
     "attack": {

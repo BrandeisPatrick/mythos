@@ -1,4 +1,6 @@
 {
+"lodegar": {"face": -15, "roll": 0, "over": 1.0},
+"pavorion": {"clip": "idle", "t": 0, "face": 24, "roll": 0},
 "torquebull": {
 "face": 42,
 "roll": -14,
@@ -95,5 +97,28 @@
 "roll": -26,
 "over": 1.1,
 "clip": "idle"
+},
+"cuculore": {
+"clip": "summon",
+"t": 1.9,
+"face": 30,
+"roll": 0,
+"over": 0.9
+},
+"coilopter": {
+"clip": "idle",
+"t": 0,
+"face": 34,
+"roll": -14,
+"over": 0.94,
+"rise": 0.8
+},
+"fluxara": {
+"clip": "idle",
+"t": 0,
+"face": 40,
+"roll": -20,
+"over": 0.92,
+"rise": 1.3
 }
 }

@@ -15,6 +15,7 @@
 :root[data-tier=weak] .plate{background:rgb(17 21 42/.9);-webkit-backdrop-filter:none;backdrop-filter:none}
 #low{left:calc(10px + var(--sl));bottom:calc(6px + var(--sb)*.4)}#top{right:calc(10px + var(--sr));top:calc(8px + var(--st));flex-direction:row-reverse}
 .plate::after{content:"";position:absolute;inset:-6px}/* a finger is wider than the plate */
+@media(orientation:landscape) and (max-height:480px){#low{bottom:5px}}@media(orientation:landscape) and (max-height:340px){.plate:not(.counts){--high:36px;--big_:24px}}/* on a flat screen the table needs every line, and the bar of the phone lies in the middle */
 .plate::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:linear-gradient(#e2362a,#b81c17);box-shadow:inset 0 0 0 2px #fff;opacity:0;transition:opacity .3s}.plate.low::before{opacity:1}
 .plate .face{position:relative;flex:none;width:var(--high);height:var(--high);border-radius:inherit;pointer-events:none;transition:box-shadow .3s}.plate .face img{filter:brightness(.72);transition:filter .3s}
 .yours #low .face,body:not(.yours):not(.choosing) #top .face{box-shadow:0 0 0 2.5px #fff}.yours #low .face img,body:not(.yours) #top .face img{filter:none}
@@ -39,7 +40,7 @@ body:not(.near) #menu{opacity:.42;background:none;-webkit-backdrop-filter:none;b
 :is(.fight,.choosing,.drag,.calls) #jot,#table:has(~#over:not([hidden])) #jot{visibility:hidden}.fight #jot{opacity:0!important}
 
 /* ---- the one button, always in the same place at the right edge (button_ in table.js). Its form says whose turn it is: a square of clear glass with a bright rim can be touched; it is white when nothing is left to do and when it asks; a flat tab at the edge, without a rim, while the other one plays or waits */
-#side{position:absolute;z-index:3;right:calc(12px + var(--sr)*.35);top:50%;translate:0 -50%}@media(orientation:portrait){#side{top:auto;translate:none;bottom:calc(144px + var(--sb))}}
+#side{position:absolute;z-index:3;right:calc(12px + var(--sr)*.35);top:50%;translate:0 -50%}@media(orientation:landscape){#side.corner{top:auto;bottom:4px;translate:none}}@media(orientation:portrait){#side{top:auto;translate:none;bottom:calc(144px + var(--sb))}}
 #end{--key:68px;position:relative;display:grid;place-items:center;width:var(--key);height:var(--key);padding:0;border:0;border-radius:calc(var(--key)/4);color:#fff;background:#fff0;font:700 18px/1.05 var(--text);text-align:center;transition:background .14s,color .14s,box-shadow .3s,width .3s,margin .3s,border-radius .3s,scale var(--quick)}/* glass and white change quickly: in between the word cannot be read */
 #end span{width:min-content}#end::after{content:"";position:absolute;inset:-12px}#end:disabled{cursor:default;pointer-events:none}
 #end.pane{background:var(--glass);-webkit-backdrop-filter:var(--lens);backdrop-filter:var(--lens);box-shadow:inset 0 0 0 1.5px rgb(255 255 255/.62),var(--cast);text-shadow:0 1px 3px rgb(6 10 30/.55)}:root[data-lens] #end.pane{background:#fff0;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 0 0 1.5px rgb(255 255 255/.62),0 4px 16px rgb(6 10 30/.26)}

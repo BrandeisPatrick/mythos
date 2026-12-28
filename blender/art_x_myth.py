@@ -36,7 +36,7 @@ def field_myth():
     actor('tholodon', 'idle', .9, -4.1, 16.5, 2.15, face=30, size=1.0, glow=1.6)
     marble = stone('marble', '#c4b6ba', '#9c8c9c', .6, .5, .12, cracks=.3)
     s = Geo(); [s.box((0, .2 + 3.5, -.24 * (k + 1) + .02), (30, 7 + k * .9, .24), r=.03) for k in range(4)]; F.geo(s, marble, True, 40)
-    actor('aurippos', 'idle', .75, .42, .3, .0, face=-38, size=1.32, glow=.8)
+    actor('aurippos', 'idle', .75, .42, .3, .0, face=-38, size=1.16, glow=.8)
     lamp('SPOT', (-4.2, 5.0, 5.6), '#ffd08a', 20, to=(0, 0, 2.6), size=.5, angle=52)
     S.key((-3.4, -4.4, 3.4), '#fff0e0', 2.0, (-.4, -.4, 1.8), 1.8); S.key((3.6, -3, 2.5), '#8898ff', 1.5, (0, 0, 1.6), 2)
     sparks(18, (-2, -1.4, .3), (2.4, 1, 3.6), '#ffe0a0', .010, 5, 2, (-.6, -.3, 1), .4, 3); GRADE.update(vignette=.34, sat=1.06, bloom=.32)

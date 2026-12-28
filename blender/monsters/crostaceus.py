@@ -84,21 +84,61 @@ def rose(t):
 top = lathe([(0, .435), (.3, .43), (.6, .415), (.85, .385), (.99, .36)], 56, 2, sharp=180)
 top.p0 = top.v.copy()
 m.add(put(top.paint('#ffffff').use('glow:#ffb040').surface('smooth').brush(rose)), 'disc')
-back = lathe([(0, -.032), (.30, -.032), (.50, -.03), (.505, -.02), (0, -.018)], 40, 1, sharp=60)
+RB = .775                                                                   # the whole floor of the tart is a second window: it is what its own player looks at
+back = lathe([(0, -.075), (.30, -.072), (.55, -.062), (.72, -.040), (RB, -.012), (RB - .02, .010), (0, -.010)], 64, 2, sharp=180)
 back.p0 = back.v.copy()
 
 
 def small(t):
+    """The rose of the front, simpler and larger: eight strawberry petals, eight of plum between them, amber behind, an orange in the middle."""
     q, a = np.hypot(t.x, t.y), np.arctan2(t.y, t.x)
     t.paint('#2a0c0a')
-    d, i = petal_(q, a, 8, .10, .48)
+
+    def pane(d, dark, bright, wide, lead=.012):
+        t.paint(t.ramp(np.clip(d / wide, 0, 1), [(0, dark), (1, bright)]), t.soft(d - lead, .004))
     k = (a / (2 * np.pi) * 16) % 1
-    j = np.minimum(q * np.pi / 16 - np.abs(k - .5) * 2 * q * np.pi / 16, np.minimum(np.abs(q - .10), np.abs(q - .485)))
-    t.paint(t.ramp(np.clip(j / .05, 0, 1), [(0, '#8a3208'), (1, '#ffb03a')]), t.soft(j - .010, .004))
-    t.paint('#2a0c0a', t.soft(d + .012, .004)).paint(t.ramp(np.clip(d / .06, 0, 1), [(0, '#5a0420'), (1, '#f0384e')]), t.soft(d - .006, .004))
+    j = np.minimum(q * np.pi / 16 - np.abs(k - .5) * 2 * q * np.pi / 16, np.minimum(np.abs(q - .20), RB - .035 - q))
+    pane(j, '#8a3208', '#ffb03a', .06)
+    for turn, r0, r1, dk, br in ((0., .34, .73, '#3a0a4a', '#9040c8'), (.5, .17, .70, '#5a0420', '#e0203e')):
+        d, i = petal_(q, a, 8, r0, r1, turn)
+        t.paint('#2a0c0a', t.soft(d + .014, .004)); pane(d, dk, br, .075)
+    d, i = petal_(q, a, 8, .27, .56, .5)
+    t.paint('#2a0c0a', t.soft(d + .010, .004)); pane(d, '#8a3008', '#ff9a30', .06, .004)
+    citrus(t, t.x, t.y, .185, 10, '#ffb82e', '#f07a10', '#fff0b8', '#c85a0c')
+    t.paint('#e6b264', t.soft(q - RB + .030, .004))                         # a lip of pastry holds it
 
 
-m.add(put(back.paint('#ffffff').use('glow:#ffb040').surface('smooth').brush(small)), 'disc')      # a small one shines through its floor
+m.add(put(back.paint('#ffffff').use('glow:#ffb040').surface('smooth').brush(small)), 'disc')      # and a second one shines through its floor
+
+# ---- and round the wall one tall pane of strawberry or plum glass in every flute: a row of lit windows, seen whole from behind
+qr, qz = spline(np.array(prof), 6).T; lo_, hi_ = 3 * 6 + 1, 5 * 6 + 3       # the part of the profile between floor and rim
+
+
+def wall_(a, s):
+    """A point of the fluted wall at the angle a, s 0..1 up the wall, a hair outside the pastry."""
+    u = lo_ + s * (hi_ - lo_); r = np.interp(u, np.arange(len(qr)), qr); z = np.interp(u, np.arange(len(qz)), qz)
+    k = np.abs(np.cos(N / 2 * a)) ** .7
+    r2 = r * (1 + (.075 * k - .040) * smoothstep(r, .74, 1.08)); z2 = z + (.05 * k - .02) * smoothstep(r, 1.02, 1.14)
+    return A(r2 * math.cos(a), r2 * math.sin(a), z2) + A(.80 * math.cos(a), .80 * math.sin(a), -.60) * .026
+
+
+A = lambda *x: np.array(x, float)
+for c_, (dk, br) in enumerate((('#5a0420', '#f0284e'), ('#3a0a4a', '#a050d0'))):
+    vs, fs, ps = [], [], []
+    for i in range(c_, N, 2):
+        o = len(vs)
+        for y in np.linspace(0, 1, 13):
+            half = .106 * (min(1, y / .10) ** .5) * (1 if y < .55 else max(1 - ((y - .55) / .45) ** 2.0, 0) ** .75) * (.80 + .25 * y)
+            for x in np.linspace(-1, 1, 7):
+                vs.append(wall_(2 * np.pi * i / N + x * half, y)); ps.append((x * half, 0, y * .42))
+        fs += [(o + j * 7 + k, o + j * 7 + k + 1, o + (j + 1) * 7 + k + 1, o + (j + 1) * 7 + k) for j in range(12) for k in range(6)]
+    g = Geo(np.array(vs), fs, sharp=180); g.p0 = np.array(ps)
+
+    def lancet_(t, dk=dk, br=br):
+        y = np.clip(t.z / .42, 0, 1); h = .106 * np.minimum(1, y / .10) ** .5 * np.where(y < .55, 1, np.maximum(1 - (np.clip(y - .55, 0, 1) / .45) ** 2, 0) ** .75) * (.80 + .25 * y)
+        e = np.minimum(h - np.abs(t.x), np.minimum(t.z, .42 - t.z))
+        t.paint('#2a0c0a').paint(t.ramp(np.clip(e / .06, 0, 1), [(0, dk), (1, br)]), t.soft(e - .014, .004))
+    m.add(put(g.paint('#ffffff').use('glow:#ffb040').surface('smooth').brush(lancet_)), 'disc')
 
 # ---- real fruit on the leads: halves of strawberry, blueberries, all under one glaze
 sb, bl = [], []

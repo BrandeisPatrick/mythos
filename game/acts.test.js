@@ -18,3 +18,10 @@ test('every name in them is a monster of the game', () => {
   for (const [name, keys] of [...tables.filter(([n]) => /^[A-Z]+$/.test(n) && n !== 'FORCE'), ...lists, ['FORCE', struck]]) assert.deepEqual(keys.filter((x) => !known.has(x)), [], `${name}: unknown`);
   for (const [, row, names] of force.matchAll(/(\w+): '([^']*)'/g)) for (const slug of names.split(' ')) assert.equal(ACTS.force({ slug }), row, `${slug} does not fall as its row in FORCE says`);
 });
+test('whoever strikes high comes down to a small enemy, and only to a small one', () => {
+  for (const slug of known) { assert.equal(ACTS.stoop({ slug }, 1, 2.4), 0, slug); const d = ACTS.stoop({ slug }, 1, 1.4); assert.ok(d >= 0 && d <= 1.2, slug); }
+  assert.ok(ACTS.stoop({ slug: 'skyhook' }, 1, 1.4) > 0.5);
+});
+test('against a thin small enemy some stand nearer and to the side, against all others nobody does', () => {
+  for (const slug of known) { assert.deepEqual(ACTS.slim({ slug }, 2.4), [0, 0], slug); const [near, side] = ACTS.slim({ slug }, 1.4); assert.ok(near >= 0 && near < 0.9 && side >= 0 && side < 0.7, slug); }
+});

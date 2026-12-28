@@ -1,4 +1,4 @@
-"""Bombarque, Bomber of the Dawn Yard: one wide wing with a sawn edge behind, and three small suns in long canisters, each in an open bay. In the attack it flies
+"""Bombarque, Bomber of the Dawn Yard: one thick wide wing with a sawn edge behind, and three small suns in long canisters, each in an open bay. In the attack it flies
 over the enemy, the three suns drop out of their bays one after the other, and it comes home round the side with the bays dark."""
 import os
 import sys
@@ -11,7 +11,7 @@ Z = 1.25
 KX = (0, .28, .62, .98, 1.36, 2.06, 2.16)
 FY = lambda x: np.interp(x, KX, (-1.12, -.96, -.62, -.30, .02, .62, .74))   # leading edge
 BY = lambda x: np.interp(x, KX, (.98, .74, .92, .62, .86, .98, .80))         # the sawn edge behind
-HH = lambda x: np.interp(x, KX, (.36, .34, .27, .20, .14, .055, .02))
+HH = lambda x: np.interp(x, KX, (.70, .66, .54, .42, .31, .16, .08))
 DZ = lambda x: Z + .10 * (x / 2.1) ** 2
 xs = np.unique(np.concatenate([np.linspace(-2.16, 2.16, 49), [s * k for k in KX for s in (1, -1)]]))
 
@@ -25,7 +25,7 @@ def sec(k):
 
 w = rail(np.stack([xs, 0 * xs, Z + 0 * xs], 1), sec, a=.010, b=.022)
 w.v[:, 2] += .10 * (w.v[:, 0] / 2.1) ** 2
-SUNS = [(0, -.10, .150, .84), (.60, .14, .120, .70), (-.60, .14, .120, .70)]    # x, y, radius, length
+SUNS = [(0, -.10, .175, .84), (.60, .14, .145, .70), (-.60, .14, .145, .70)]    # x, y, radius, length
 
 
 def wing(t):
@@ -59,15 +59,17 @@ for i, (x, yy, r, l) in enumerate(SUNS):                                    # ea
 
 # the spine: a low hull before and behind the middle well, small windows, no more than that
 f = keel([(-1.42, [(.012, Z + .02), (.03, Z), (.012, Z - .02)]), (-.92, [(.07, Z + .17), (.15, Z + .05), (.08, Z - .15)]), (-.64, [(.11, Z + .25), (.21, Z + .10), (.11, Z - .20)]), (-.56, [(.09, Z + .22), (.18, Z + .10), (.09, Z - .18)])], a=.008, b=.018)
-m.put(f, art=lambda t: (steel(t, t.y, t.x, NAVY, t.soft(-t.y - .88 + np.abs(t.wx)) * t.soft(t.y + 1.22), t.soft(-t.y - 1.24), .22, .5, 7, bevels(t), line=.005), t.paint(AMBER, dots(t, t.y, t.wz - Z - .15, .070, .011, .1) * (np.abs(t.n[:, 0]) > .3) * t.soft(t.y + .84))))
+f.v[:, 2] = Z + (f.v[:, 2] - Z) * 1.75                                        # as thick as the wing
+m.put(f, art=lambda t: (steel(t, t.y, t.x, NAVY, t.soft(-t.y - .88 + np.abs(t.wx)) * t.soft(t.y + 1.22), t.soft(-t.y - 1.24), .22, .5, 7, bevels(t), line=.005), t.paint(AMBER, dots(t, t.y, t.wz - Z - .27, .070, .011, .1) * (np.abs(t.n[:, 0]) > .3) * t.soft(t.y + .84))))
 b = keel([(.36, [(.09, Z + .22), (.18, Z + .10), (.10, Z - .17)]), (.44, [(.12, Z + .26), (.22, Z + .10), (.12, Z - .20)]), (.85, [(.10, Z + .22), (.20, Z + .09), (.10, Z - .17)]), (1.18, [(.06, Z + .13), (.12, Z + .05), (.06, Z - .09)])], a=.008, b=.018)
+b.v[:, 2] = Z + (b.v[:, 2] - Z) * 1.75
 m.put(b, art=lambda t: (steel(t, t.y, t.x, NAVY, t.soft(.05 - np.abs(t.y - .60)), t.soft(t.y - .72), .22, .5, 8, bevels(t), line=.005, soot=np.clip((t.y - .8) * 2, 0, .7))))
 for q in (1, -1):                                                           # small blades that hold the tips
-    g = slab([(-.20, -.12), (.30, .24), (.32, .44), (-.16, .32)], thick=lambda x, y: .035, edge=.03)
+    g = slab([(-.20, -.12), (.30, .24), (.32, .44), (-.16, .32)], thick=lambda x, y: .075, edge=.04)
     m.put(upright(g, (q * 2.06, .50, Z + .09), 12, q), art=lambda t: steel(t, t.y, t.x, NAVY, t.soft(t.x - .19), None, .3, .4, 19, np.clip(1 - np.abs(t.z) * 1.3, 0, 1) * .8, line=.005))
-MB = m.barrel((.115, -.80, Z - .13), .030, .62, mirror=True, rings=1, glow=False)
-m.drive((.34, .70, Z + .02), .115, .26, mirror=True)
-m.drive((.94, .56, Z + .04), .090, .22, mirror=True)
+MB = m.barrel((.135, -.80, Z - .20), .042, .62, mirror=True, rings=1, glow=False)
+m.drive((.34, .70, Z + .02), .170, .30, mirror=True)
+m.drive((.94, .56, Z + .04), .130, .26, mirror=True)
 
 def blaze(name, at, h, r, c=('#fff2cc', '#ffa630', '#d8421a'), seed=0):
     """A fire that sits on the ground: two closed skirts, one in the other, swollen low down, their upper edge torn into tongues. Key it with (wide, high, wide)."""

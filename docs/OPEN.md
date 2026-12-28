@@ -20,7 +20,7 @@ The [style corrections](plans/handoff/style/README.md) are closed. The style its
 
 ## Cards and pictures
 - [Art review `fac57b9c14`](plans/handoff/ART.md) is closed. Check Megalorn’s jaw and tail, Dravenna’s boots, Cuculore’s toes, Nodurath’s continuous knot and Maestrigon’s strings and legs. Cheeseburger cleared a component check only. Four other subjects still need genuinely different options. No artwork has shipped from this review.
-- **Six cards that call an ace by a rite still wear an old picture** (checked): Sunrise, Bloom, Wake, Write, Unseal, Feeding Time. `UNPAINTED` in `viewer/look.js` lists their decks; after the owner picks an exact picture, verify the correct `assets/spells/make_<deck>.webp` before taking only that deck out of the list.
+- **Three cards that call an ace by a rite still wear an old picture:** those of Greek, Magician and Dino. Garden, Norse and Egypt have theirs since 28 December. `UNPAINTED` in `viewer/look.js` lists their decks; after the owner picks an exact picture, verify the correct `assets/spells/make_<deck>.webp` before taking only that deck out of the list.
 - "Order Up!" shows tomato and lettuce, which the kitchen no longer has.
 - Pictures of places on the cards show the battlegrounds before they were renewed.
 - Counting the words that appear on each form, five effects still exceed 16 words. Marchipane (`torteron`) has 20, Aurorin 19, and Kondorath, Dawnkeel and Cinderin 17 each.

@@ -3,7 +3,7 @@
 import { pt } from './points.js';
 import { stock } from './read.js';
 import { Duel, CALL, knit, isAce, outdated, buildDeck, think, reply, gifts, renew, spellOf, STYLES, SPELLS, RULES, NEEDS, LOOPS } from './rules.js';
-import { DECK, BASE, GROUNDS, el, short, emblem, emblemOf, artOf, drawn, fileOf, titleOf, monsterCard, paintingOf, portrait, spellCard, cardBack, tilting } from '../viewer/look.js';
+import { DECK, BASE, GROUNDS, el, short, emblem, emblemOf, artOf, drawn, overOf, fileOf, titleOf, monsterCard, paintingOf, portrait, spellCard, cardBack, tilting } from '../viewer/look.js';
 import { CALLING } from '../viewer/print.js';
 import { EFFECTS, effectText } from './effects.js';
 import { createWorld, role } from './world.js';
@@ -988,6 +988,7 @@ function goods() {
   for (const n of G) l.push(...soil(n));
   for (const c of beasts) l.push({ url: paintingOf(c) || `${BASE}${c.slug}/${c.card}`, pic: true, size: 3e4 }); // one picture for the card, the portrait and the log
   for (const [kind, deck] of spells) l.push({ url: drawn(kind, deck) ? artOf(kind, deck) : emblemOf(deck), pic: true });
+  for (const x of [...beasts, ...spells.map(([kind, deck]) => ({ kind, deck }))]) { const o = overOf(x); if (o) l.push({ url: o.src, pic: true, size: 3e4 }); } // what goes over the frame
   for (const n of new Set(names)) l.push({ url: `assets/props/relic_${fileOf(n)}.glb`, plain: true, size: 15e4 }, { url: `assets/graves/${fileOf(n)}.glb`, plain: true, size: 2e5 });
   return l;
 }
@@ -1392,11 +1393,22 @@ $('mat').addEventListener('click', (e) => { // upright the piles lie in the midd
 $('mat').onclick = (e) => { if (e.target.closest('button')) return; const b = bodyAt(e.clientX, e.clientY, 14); if (b) return b.onclick({ target: b }); if (pick && mine()) { pick = null; draw(); } else if (look) see(null); }; // the empty table lets go
 
 addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (document.body.classList.contains('fight')) skip(); else if (unlog()); else if (!$('pile').hidden) shut(); else if (look) see(null); else if (pick && !busy) { pick = null; draw(); } } });
+// Sideways your three piles stand where your life and the button are: the table gives way by just as much as they would be covered, and not at all where nothing is.
+function clear_(side) {
+  let foot = 34; const at = (k) => { const [x, y, w, h] = world.rect(ME, k); return [x, y, x + w, y + h]; }, over = (a, b) => Math.min(a[2], b[2]) > Math.max(a[0], b[0]) - 3 && Math.min(a[3], b[3]) > Math.max(a[1], b[1]) - 3;
+  const low = $('low').getBoundingClientRect(), life_ = [low.left, low.top, Math.max(low.right, low.left + 164), low.bottom], notch = parseFloat(getComputedStyle($('low')).left) > 40 ? 48 : 0, wide_ = parseFloat(getComputedStyle($('end')).getPropertyValue('--key')) || 68; // the life may still get a digit more, and the button is narrower while the other one plays
+  const key = () => { const r = $('side').getBoundingClientRect(), y = (r.top + r.bottom) / 2; return [r.right - wide_, y - wide_ / 2, r.right, y + wide_ / 2]; }, corner = (on) => $('side').classList.toggle('corner', on), under = () => ['deck', 'grave'].reduce((n, k) => { const a = at(k), b = key(); return over(a, b) ? Math.max(n, a[2] - b[0] + 3) : n; }, 0);
+  corner(false); world.resize([4, side, foot, side]); if (under() > innerWidth * 0.05) { corner(true); if (under()) corner(false); } // on a narrow one the button goes down into the corner, if there is room under the deck
+  for (let i = 0; i < 12; i++) {
+    const e = at('extra'), up = over(e, life_) ? e[3] - life_[1] + 3 : 0, by = Math.max(0, notch - e[0], at('deck')[2] - innerWidth + notch, under()); if (up < 0.5 && by < 0.5) return;
+    foot += up; side += by; world.give([4, side, foot, side]);
+  }
+}
 // Keep the table clear of the hand and the plates.
 function fit() {
   safe_ = null;
   const wide = innerWidth > innerHeight, flat = wide && innerHeight < 560;
-  if (innerWidth > 1000 && !flat) world.resize([20, 190, 74, 190]); else if (wide) { const side = Math.round(Math.min(160, innerWidth * 0.165)); world.resize([4, side, 34, side]); } else world.resize([54, 6, 96, 6], innerHeight - Math.min($('side').getBoundingClientRect().top, $('low').getBoundingClientRect().top));
+  if (innerWidth > 1000 && !flat) world.resize([20, 190, 74, 190]); else if (wide) clear_(Math.round(Math.min(160, innerWidth * 0.165))); else world.resize([54, 6, 96, 6], innerHeight - Math.min($('side').getBoundingClientRect().top, $('low').getBoundingClientRect().top));
   settle(); room4();
 }
 addEventListener('resize', () => { if (d && !document.body.classList.contains('choosing')) fit(); });

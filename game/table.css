@@ -151,7 +151,7 @@ h2{font:700 var(--title)/1 var(--big);margin:0;text-wrap:balance}
 #large{position:fixed;inset:0;z-index:55;display:grid;place-content:center;justify-items:center;align-items:center;gap:var(--s6) 40px;padding:var(--s4);color:var(--paper);background:var(--ink);cursor:pointer;touch-action:none;animation:fade .15s ease-out}
 #large .card{--w:min(78vw,calc((100dvh - 150px)*.686),520px)}#large:has(h3) .card{--w:min(78vw,calc((100dvh - 330px)*.686),520px)}
 #large>.tale{display:grid;gap:var(--s2);max-width:min(84vw,460px);text-align:center}#large p{margin:0;text-wrap:balance}#large h3{margin:0;font:700 var(--body)/1.05 var(--big)}#large p+h3{border-top:1px solid #ffffff40;padding-top:var(--s3);margin-top:var(--s1)}
-@media(orientation:landscape){#large{grid-auto-flow:column}#large .card,#large:has(h3) .card{--w:min(calc((100dvh - 32px)*.686),48vw,520px)}#large>.tale{max-width:360px;text-align:left}#large p{text-wrap:pretty}}
+@media(orientation:landscape){#large{grid-auto-flow:column}#large .card,#large:has(h3) .card{--w:min(calc((100dvh - 32px)/(1.4577 + var(--up,0))),48vw,520px);margin-top:calc(var(--w)*var(--up,0))}/* --up: how far the picture goes over the card at the top */#large>.tale{max-width:360px;text-align:left}#large p{text-wrap:pretty}}
 
 /* The artwork is a read button. Its sibling shows one payment and is the only way to spend it. */
 body.calls{--explain:clamp(116px,22vw,208px)}

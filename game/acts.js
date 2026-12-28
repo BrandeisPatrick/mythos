@@ -8,6 +8,12 @@ export const hovers = (card) => /Racer|Starship|Fish|Topology/.test(card.deck); 
 // How high the game lifts a runner on his way (metres). Whoever strides, rolls, slides, coils or leaps in his own clip stays level.
 const LEVEL = new Set(['quickstep', 'skaldvegg', 'vargrim', 'heliantheon', 'amphorax', 'krullor', 'selkarth', 'catafalco', 'gobrilith', 'matronyx', 'patty', 'cheeseburger']);
 export const leap = (card) => (hovers(card) || /Dino|Tech/.test(card.deck) || LEVEL.has(card.slug) || (card.look?.high ?? 0) > 1.4 * (card.look?.tall ?? 9) ? 0 : 0.35);
+// How high a runner strikes, for those whose blow would go over the head of a small enemy (metres of the model): so much lower do they bring the front of the body to one who stands under 1.9 metres.
+const BLOW = { glacendra: 2.1, solenake: 1.9, skyhook: 1.45, heliantheon: 2.1, serrath: 1.2, holdfast: 1.2, shizuren: 1.3, kondorath: 1.7, springald: 1.6, galerin: 1.2, pipraptor: 1.3 };
+export const stoop = (card, k, tall) => (tall > 1.9 ? 0 : Math.min(1.2, Math.max(0, (BLOW[card.slug] ?? 0) * k - tall * 0.4)));
+// Whose blow would pass before or beside a thin small enemy: so much nearer and so much to his right (metres of the model) does he stand to one who falls and is under 1.9 metres tall. Measured from the whole body at the hit.
+const SLIM = { glacendra: [0.15, 0.32], ashkarion: [0.1, 0.22], markadder: [0.12, 0.08], catafalco: [0.12, 0.15], ankylord: [0.25, 0.14], tricerion: [0.15, 0.55], shizuren: [0.08, 0.48], kurohane: [0.2, 0.18], slicerath: [0.3, 0.28], pendulux: [0.74, 0.26], cuculore: [0.15, 0.16], pinxel: [0.2, 0.28], alcyrix: [0.15, 0.16], akridos: [0.09, 0.32], vargrim: [0.28, 0.08], hardknock: [0.12, 0], lancerin: [0.05, 0.2], aurorin: [0.05, 0.19], lodegar: [0.03, 0.1] };
+export const slim = (card, tall) => (tall < 1.9 && SLIM[card.slug]) || [0, 0];
 // Who winds himself round the enemy instead of running into him, and how wide his ring is at the blow (metres of the model, blender/decks/knots.py). He goes right round, no shield keeps him off.
 export const grabs = (card) => ({ catenyx: 0.96, trefyrn: 1.12, pentavyrn: 1.35, nodurath: 1.55 })[card.slug] ?? 0;
 // When the first shot leaves, in seconds of the clip. The game shows it flying for about a quarter of a second, however little the clip gives it (motion.js). Whoever gets a new clip with a shot enters its moment here.

@@ -96,7 +96,8 @@ m.add(shell([(.212, .262, .70), (.220, .180, .46), (.227, .095, .23)], [(.092, .
 m.add(spike([(.222, .155, .37), (.224, .27, .35), (.226, .36, .38), (.226, .42, .47)], [.038, .032, .020, .002], [(0, '#22354c'), (.5, '#8aa3b8'), (1, '#fff2d2')], res=5, sides=10), 'leg2.L', mirror=True)
 
 # ---- the wheel
-F, R_, HALF, TILT = 25, 2.30, 104, 46
+RISE = 30                                                                       # degrees the wheel stands steeper than it once did: from behind one sees a wheel, not its edge
+F, R_, HALF, TILT = 25, 1.95, 104, 46 + RISE
 root = np.array([0, .60, 1.34])
 fan = Quills(F, [(0, -.16, .0), (F / 2, 0, .06), (F, .16, .0)], [(0, -HALF), (F, HALF)], [(0, R_ * .86), (3, R_ * .95), (F / 2, R_), (F - 3, R_ * .95), (F, R_ * .86)],
              thick=.05, notch=.075, camber=.035, cols=5, rows=16, power=2.2)
@@ -167,7 +168,8 @@ def wheel_pose(open_, lean, shiver=None):
     o, l = pchip(list(open_), list(open_.values())), pchip(list(lean), list(lean.values()))
 
     def go(f):
-        out = {'train': dict(rot=(float(l(f)), 0, 0))}
+        a_ = float(l(f)); a_ -= RISE * min(1, abs(a_) / 40)                       # the great moves end where they always ended
+        out = {'train': dict(rot=(a_, 0, 0))}
         k = .10 + .90 * float(o(f))
         for i, a in enumerate(ANG):
             d = a * k - a
@@ -217,6 +219,7 @@ for i, (x, z) in enumerate(EYES):                                             # 
 m.bone('fx_ring', (0, 0, .03), (0, 0, .5), 'root')
 m.add(ripple(1.3, .22, WHITE, .6) + ripple(1.8, .18, GOLD, .4), 'fx_ring')
 
+m.headsize = 1.18
 m.tuckway = (0, .35, .45)
 m.settle = True
 m.ready = {'pitch': 3, 'neck': 20, 'head': -16, 'chesty': 6, 'necky': 8, 'fy.L': -.42, 'fz.L': .40, 'frot.L': 18, 'toes.L': 34, 'fy.R': .02, 'z': -.03, 'x': -.03, 'open': .30, 'flap': 8, 'twist': 20}      # a step towards the rival, wings let down like a rooster before the fight

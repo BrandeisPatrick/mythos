@@ -20,15 +20,7 @@ import { TIERS, STEPS, LAST, plan, firstTier, trial, learn, createPilot } from '
 import { reader, grab, join, raw, tidy } from './read.js';
 import { rig, move, dash } from './motion.js'; import { createStory } from './story.js'; import * as ACTS from './acts.js';
 
-export const role = (c) => (c.level >= 7 ? 'ace' : c.level >= 5 ? 'medium' : 'small');
-const SPAN = { small: 2.5, medium: 3.1, ace: 4.1 }; // metres across on the board
-// The rank shows at a glance: how much of the picture a monster fills (square metres, seen from the table's camera) and how tall, wide and deep it may stand, by level.
-// tools/measure.mjs has measured every body without its spears and wing tips; card.look holds the result.
-const FILL = [2, 2, 2, 2, 2.6, 4.2, 5.4, 7.6, 9], TALL = [2.3, 2.3, 2.3, 2.35, 2.6, 3.1, 3.4, 4, 4.3], ROOM = { small: [2.6, 3.2], medium: [3.7, 4.6], ace: [4.2, 5.5] };
-function scaleOf(c) {
-  const l = c.look, r = role(c), more = c.extra ? 1.06 : 1; if (!l) return SPAN[r] / Math.max(c.size[0], c.size[1] * 0.8, c.size[2] * 0.85);
-  return Math.min(Math.sqrt(FILL[Math.min(c.level, 8)] / l.area) * more, TALL[Math.min(c.level, 8)] * more / l.tall, ROOM[r][0] / l.wide, ROOM[r][1] / l.deep);
-}
+import { role, scaleOf } from './sizes.js'; export { role };
 export const PITCH = 3, ROW = 3.1, BACK = 6.7, CARD = [1.9, 2.72]; // zone distance, monster row, spell row, card size
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const { lerp, clamp, smoothstep: smooth } = THREE.MathUtils;
@@ -206,6 +198,10 @@ function bendable(m, parts, limb) {
     if (H?.k) for (let i = 0, e = this.boneMatrices; i < this.bones.length; i++) {
       const l = limb.bones[i], j = i * 16; if (l.kind === 1) { const box = limb.boxes[i]; if (box.isEmpty()) continue; box.getCenter(c); h.set(e[j] * c.x + e[j + 4] * c.y + e[j + 8] * c.z + e[j + 12], 0, e[j + 2] * c.x + e[j + 6] * c.y + e[j + 10] * c.z + e[j + 14]); } else h.setFromMatrixPosition(this.bones[i].matrixWorld);
       const x = h.x - H.at.x, z = h.z - H.at.z, d = Math.hypot(x, z); if (d < H.r * 0.4) continue; const w = H.more * H.k * (1 - THREE.MathUtils.smoothstep(d, H.r * 1.9, H.r * 2.8)) / d; e[j + 12] += x * w; e[j + 14] += z * w;
+    }
+    if (b?.dip && m.now === m.clips.attack) { // a low enemy: what is high and far ahead comes down to him for the blow, the feet stay where they are
+      const T = m.now.time - m.card.clips.attack.hit, { smoothstep: s_ } = THREE.MathUtils, w = b.dip * s_(T, -0.4, -0.06) * (1 - s_(T, 0.2, 0.55)) * (1 - (b.off ?? 0)), o = m.root.position.dot(b.dir);
+      if (w > 0.001) for (let i = 0; i < this.bones.length; i++) { h.setFromMatrixPosition(this.bones[limb.bones[i].kind === 2 ? limb.bones[i].by : i].matrixWorld); this.boneMatrices[i * 16 + 13] -= w * s_(h.dot(b.dir) - o, 0, Math.max(0.5, b.tip * 0.7)) * s_(h.y, 0.25, 0.9); }
     }
     if (!b) return; const { dir, keep, tip } = b, on_ = 1 - (b.off ?? 0), less = (b.ratio - 1) * on_, ratio = 1 + less, o = m.root.position.dot(dir), M = this.boneMatrices, ahead = (q) => q.dot(dir) - o - keep;
     for (let i = 0; i < this.bones.length; i++) {
@@ -867,6 +863,7 @@ export function createWorld(canvas) {
     piles.forEach((s, p) => { for (const k of PILES) if (s[k]) settles(s[k].o, p, k); });
     for (const [p, y] of graves.yards.entries()) if (y) graves.place(p, y.deck, ...plot(p));
   }
+  function give(margins) { safe = margins; sit(); if (mode === 'board') home(true); } // the same picture with other margins
   // Your seat. Upright the picture is narrow: there the camera comes as near as those who stand on the table allow.
   let span_ = [0, 0, 0], opening = false; // opening: a card looks for its place, all of them must be in the picture
   function reach_() {
@@ -1173,8 +1170,8 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     // The blow lands on the shield, not behind it, and the body stays outside: that is how far away it stops. Nobody steps back to strike.
     const L = m.card.look, shield = t ? (t.card.look?.guard ?? t.wide / t.k * 0.25) * t.k : 0, far = staged ? (tall ? 5.2 : 7) : end.distanceTo(A.at);
     // If he falls it goes into his body, if he holds its foremost point (look.tip) meets the shield.
-    const lost = fall.includes('b'), holds = t && !lost, blowAt = (melee ? (!girth && L?.tip) || (m.card.reach ?? 3.2) : 6) * k, inside = L && melee ? (L.body + L.deep * 0.3) * k : 0, reach = girth ? Math.min(blowAt, far) : melee || staged ? Math.min(holds ? Math.max(blowAt + shield * 0.9, inside + shield * 0.8) : Math.max(blowAt - 0.1, inside) - ACTS.into(m.card) * k, far) : far; // whoever shoots stays where he is if (staged) end = V(0, 0, 0.6).addScaledVector(dir, reach / 2);
-    const stand = end.clone().addScaledVector(dir, -reach), begin = staged ? stand.clone().addScaledVector(dir, melee ? (tall ? -1.3 : -2.4) : 0) : A.at.clone(), post = B && (staged ? end.clone() : B.at), face = Math.atan2(dir.x, dir.z);
+    const lost = fall.includes('b'), holds = t && !lost, slim_ = t && lost && melee && !staged ? ACTS.slim(m.card, t.tall) : [0, 0], into = (ACTS.into(m.card) + slim_[0]) * k, blowAt = (melee ? (!girth && L?.tip) || (m.card.reach ?? 3.2) : 6) * k, inside = L && melee ? (L.body + L.deep * 0.3) * k : 0, reach = girth ? Math.min(blowAt, far) : melee || staged ? Math.min(holds ? Math.max(blowAt + shield * 0.9, inside + shield * 0.8) : Math.max(blowAt - 0.1, inside) - into, far) : far; // whoever shoots stays where he is if (staged) end = V(0, 0, 0.6).addScaledVector(dir, reach / 2);
+    const stand = end.clone().addScaledVector(dir, -reach).add(V(-dir.z, 0, dir.x).multiplyScalar(slim_[1] * k)), begin = staged ? stand.clone().addScaledVector(dir, melee ? (tall ? -1.3 : -2.4) : 0) : A.at.clone(), post = B && (staged ? end.clone() : B.at), face = Math.atan2(dir.x, dir.z);
     const sg = dir.x > 0 ? 1 : -1; // to which side of the picture he strikes
     const def = t?.m?.clips?.defend ?? t?.clips.defend, G = t?.card.clips.defend, wait = def ? Math.max(0, G.guard[0] + 0.1 - info.hit) : 0, late = def ? Math.max(0, info.hit - (G.guard[0] + G.guard[1]) / 2) : 0, wait_ = wait;
     const ends = !t ? 'direct' : fall.includes('b') && fall.length < 2 ? 'kill' : fall.includes('a') && fall.length < 2 ? 'back' : 'hold', great = staged && m.rank === 'ace' && !A.grand; let shots = null, turn = 0; if (great) A.grand = true;
@@ -1242,7 +1239,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
         for (const s of field.flat()) if (s?.m) { const o = span(c, block(s.m)), w = span(c, broad(s)), beside = B && s.p === B.p; s.away = s !== A && s !== B && two.some((q, i) => { const before = o[4] < q[4] - 0.3; if (before) return cut_(q, o) > 0.18 * Math.min(size(q), size(o)) || cut_(q, w) > 0.3 * size(q); return cut_(q, o) > (beside && i === 1 ? 0.6 : 0.26) * Math.min(size(q), size(o)); }); } }
     }
     if (girth) { const l = t.card.look, own = l ? (l.wide + l.deep) / 4 * t.k : t.wide / 2, H = m.hug = { at: end, r: girth, more: clamp(own * 0.95, 0.55, 2.4) + 0.12 * k - girth, k: 0 }, h = info.hit / speed; after(wait / speed, () => tween(h * 0.6, (x) => { H.k = x * x * (3 - 2 * x); })); }
-    else { const keep = 0.9 * k, room = reach - (holds ? shield * 0.9 : -0.1), free = reach - (holds ? shield * 0.8 : 0), deep_ = holds ? 0 : ACTS.into(m.card) * k, ratio = Math.min(blowAt > room + deep_ + 0.05 ? (room - keep) / (blowAt - keep) : 1, inside > free + deep_ + 0.05 ? (free - keep) / (inside - keep) : 1); if (melee || staged) m.bend = { dir, keep, ratio: clamp(ratio, 0.2, 1), tip: Math.min(blowAt, room) }; // what it throws up ahead of its foremost point (rings, bursts) comes back to there
+    else { const keep = 0.9 * k, room = reach - (holds ? shield * 0.9 : -0.1), free = reach - (holds ? shield * 0.8 : 0), deep_ = holds ? 0 : into, ratio = Math.min(blowAt > room + deep_ + 0.05 ? (room - keep) / (blowAt - keep) : 1, inside > free + deep_ + 0.05 ? (free - keep) / (inside - keep) : 1); if (melee || staged) m.bend = { dir, keep, ratio: clamp(ratio, 0.2, 1), tip: Math.min(blowAt, room), dip: t && !calm ? ACTS.stoop(m.card, k, t.tall) : 0 }; // what it throws up ahead of its foremost point (rings, bursts) comes back to there
       else { const S = ACTS.shot(m.card.slug), keep = S.from * k, long = Math.max(0.8, reach - (holds ? shield * 0.95 : -0.1) - keep), high = t ? Math.min(t.tall * 0.45, 1.7) : 1.4; m.bend = { dir, keep, ratio: Math.max(0.2, long / ((S.end - S.from) * k)), slope: (name) => (high - S.high(name) * k) / long }; } }
     const goal = end.clone().addScaledVector(dir, holds && !girth ? -shield * 0.9 : 0).setY(t ? Math.min(t.tall * 0.45, 1.7) : 1.4);
     // The defend move plays on every attack, whatever the position.
@@ -1392,11 +1389,11 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
   const project = (v) => { P.copy(v).project(camera); return [(P.x + 1) / 2 * W, (1 - P.y) / 2 * H]; };
   resize();
   return {
-    sync, keep, toll, turn, sink, setGround, fight: duel_, present, triumph, cast, dive, soar, shoot, fuse, feed, part, power, resize, home, reset, show, step,
+    sync, keep, toll, turn, sink, setGround, fight: duel_, present, triumph, cast, dive, soar, shoot, fuse, feed, part, power, resize, give, home, reset, show, step,
     preload, known: (cards) => tidy(cards, BASE), // the list of monsters is there: old versions kept from earlier visits go
     // Where a zone is on the screen: [left, top, width, height].
     rect(p, z, behindRow = false) {
-      const f = typeof z === 'number' && !behindRow ? field[p][z] : null, stands = f?.m && !f.lies, [yard, { size: k }] = z === 'grave' ? plot(p) : [null, {}], [heap, small_] = PILES.includes(z) ? rests(p, z) : [null, 1], s = yard ?? heap ?? (behindRow ? spot(p, z, true) : spot(p, z)), w = yard ? 1.25 * k : stands ? clamp(f.m.wide * 0.42, 1.15, 2.1) : (CARD[0] / 2 + 0.25) * small_, h = yard ? 1.4 * k : stands ? 1.25 : (CARD[1] / 2 + 0.1) * small_, q = [[-w, -h], [w, -h], [-w, h], [w, h]].map(([x, y]) => project(V(s.x + x, 0, s.z + y))), x = q.map((a) => a[0]), y = q.map((a) => a[1]); if (yard) y.push(project(V(s.x, 1.1 * k, s.z - 0.9 * k))[1]); if (z === 'extra' && props.state[p]?.free) { const [t, g] = post(p); for (const h of [0, 1.3 * g]) { const q = project(V(t.x, h, t.z)); x.push(q[0] - 30 * g, q[0] + 30 * g); y.push(q[1]); } } if (stands) { const top = project(V(s.x, f.m.tall, s.z))[1]; y.push(lerp(Math.min(...y), top, p ? 0.8 : 0.55)); } return [Math.min(...x), Math.min(...y), Math.max(...x) - Math.min(...x), Math.max(...y) - Math.min(...y)]; }, // a standing monster can be touched on its body too
+      const f = typeof z === 'number' && !behindRow ? field[p][z] : null, stands = f?.m && !f.lies, [yard, { size: k }] = z === 'grave' ? plot(p) : [null, {}], [heap, small_] = PILES.includes(z) ? rests(p, z) : [null, 1], s = yard ?? heap ?? (behindRow ? spot(p, z, true) : spot(p, z)), w = yard ? 1.25 * k : stands ? clamp(f.m.wide * 0.42, 1.15, 2.1) : (CARD[0] / 2 + 0.25) * small_, h = yard ? 1.4 * k : stands ? 1.25 : (CARD[1] / 2 + 0.1) * small_, q = [[-w, -h], [w, -h], [-w, h], [w, h]].map(([x, y]) => project(V(s.x + x, 0, s.z + y))), x = q.map((a) => a[0]), y = q.map((a) => a[1]); if (yard) y.push(project(V(s.x, 1.1 * k, s.z - 0.9 * k))[1]); if (z === 'extra' && props.state[p]?.free) { const [t, g] = post(p); for (const h of [0, 1.3 * g]) { const q = project(V(t.x, h, t.z)); x.push(q[0] - 30 * g, q[0] + 30 * g); y.push(q[1]); } } if (stands) { const top = project(V(s.x, f.m.tall, s.z))[1]; y.push(lerp(Math.min(...y), top, p ? 0.8 : 0.55)); const lack = 44 - (Math.max(...y) - Math.min(...y)); if (lack > 0) y.push(p ? Math.max(...y) + lack : Math.min(...y) - lack); } return [Math.min(...x), Math.min(...y), Math.max(...x) - Math.min(...x), Math.max(...y) - Math.min(...y)]; }, // a standing monster can be touched on its body too
     // The ring under a zone: 'place', 'over', 'aim', 'other' (could be hit too, but another one is meant), 'on', 'give' or nothing.
     mark(p, z, how) { const s = field[p][z], at = spot(p, z); marks.set(`${p} ${z}`, mode === 'board' ? how : '', at, s ? (s.lies || !s.m ? 1.75 : clamp(s.m.wide * 0.5, 1.2, 2.3)) : 1.02); },
     faint: (p, z) => { const s = field[p][z]; return !!s?.dived || !!s?.m && s.ready && s.m.u.uFade.value > (s.thin ? THINNED + 0.05 : 0.3); }, thin(l) { field[0].forEach((s, z) => { if (s) s.thin = l.includes(z); }); }, // thin: yours who stand before somebody you aim at let him be seen

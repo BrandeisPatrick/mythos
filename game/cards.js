@@ -2,7 +2,7 @@
 // of blender/press.py. A small picture holds the relief, so that the metal of the frame answers to the light and to the turn of the card.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { BASE, scene, artOf, emblemOf, drawn, paintingOf } from '../viewer/look.js';
+import { BASE, scene, artOf, emblemOf, drawn, overOf, paintingOf } from '../viewer/look.js';
 import { BADGE, DOT, EDGE, LINE, RIM, ROUND, facts, title } from '../viewer/print.js';
 
 const CAPS = '"Alegreya SC", Georgia, serif', PLAIN = 'Asap, "Segoe UI", system-ui, sans-serif', DIR = 'assets/cards/', W = 440, H = 641, U = W / 100;
@@ -62,19 +62,20 @@ export function createCards(loader, { small = false } = {}) {
   // The front of a monster or a spell. x: a monster as in index.json, or { kind, name, deck }
   function front(x) {
     const key = x.slug ? `${x.slug}${x.extra ? ' waits' : ''}` : `${x.kind} ${x.deck}`; if (faces.has(key)) return faces.get(key);
-    const q = facts(x), [g, t] = sheet(), m = plain(t, relief('front')), own = x.slug ? paintingOf(x) : drawn(x.kind, x.deck) && artOf(x.kind, x.deck); faces.set(key, m); m.userData.deck = x.deck;
+    const q = facts(x), [g, t] = sheet(), m = plain(t, relief('front')), own = x.slug ? paintingOf(x) : drawn(x.kind, x.deck) && artOf(x.kind, x.deck), over = own && overOf(x); faces.set(key, m); m.userData.deck = x.deck;
     const e = EDGE * U, w = W - 2 * e, h = H - 2 * e, cover = (i) => { const s = Math.max(w / i.width, h / i.height); g.drawImage(i, e + (w - i.width * s) / 2, e + (h - i.height * s) / 2, i.width * s, i.height * s); };
     const fade = (x0, y0, x1, y1, stops) => { const o = g.createLinearGradient(x0, y0, x1, y1); for (const [at, c] of stops) o.addColorStop(at, c); return o; };
     const badge = (color, x, value) => { // a flat label with a white line round it
       const w = 48 * U, h = 22 * U, u = H - 1.5 * U - h; g.beginPath(); g.roundRect(x, u, w, h, h / 2); g.fillStyle = color; g.fill(); g.strokeStyle = LINE; g.lineWidth = 1.7 * U; g.stroke();
       g.textAlign = 'center'; g.font = `700 ${19 * U}px ${PLAIN}`; g.fillStyle = '#fff'; g.fillText(value, x + w / 2, u + h / 2 + 2);
     };
-    const draw = (picture, figure) => {
+    const draw = (picture, figure, layer) => {
       g.textBaseline = 'middle'; g.fillStyle = q.call?.rim ?? RIM[q.kind]; g.fillRect(0, 0, W, H);
       g.save(); g.beginPath(); g.roundRect(e, e, w, h, ROUND * U); g.clip(); g.fillStyle = '#171a2c'; g.fillRect(e, e, w, h); if (picture) cover(picture);
       if (figure) { const s = Math.min((w * 0.94) / figure.width, (h * 0.72) / figure.height); g.drawImage(figure, (W - figure.width * s) / 2, H * 0.44 - (figure.height * s) / 2, figure.width * s, figure.height * s); }
       g.fillStyle = fade(0, H * 0.58, 0, H, [[0, '#080a1800'], [0.6, '#080a18b8'], [1, '#080a18e6']]); g.fillRect(e, H * 0.58, w, H * 0.42); g.restore();
       g.strokeStyle = '#080914d9'; g.lineWidth = 0.9 * U; g.beginPath(); g.roundRect(e, e, w, h, ROUND * U); g.stroke();
+      if (layer) { const [a, b, c, d] = over.at; g.drawImage(layer, a * U, b * U, c * U, d * U); } // over the frame, but not over the edge of the slab
       const { rows, size } = title(q.name), s = size * U, low = H - (x.slug ? 37 : q.call ? 15 : 8) * U; g.textAlign = 'center'; g.font = `800 ${s}px ${CAPS}`; for (const [d, c] of [[3, '#000c'], [0, '#fff']]) { g.fillStyle = c; rows.forEach((r, i) => g.fillText(r, W / 2, low - s * 0.45 - (rows.length - 1 - i) * s * 0.96 + d)); }
       if (x.slug) { badge(BADGE.atk, 1.5 * U, q.atk); badge(BADGE.def, W - 49.5 * U, q.def); }
       if (q.call) { // the family sign, and on the card that calls its word
@@ -86,7 +87,7 @@ export function createCards(loader, { small = false } = {}) {
       if (q.cost) { const r = 11 * U, c = 13.5 * U; for (const [d, k] of [[1.7 * U, '#fff'], [0, '#f3c348']]) { g.fillStyle = k; g.beginPath(); g.arc(c, c, r + d, 0, 7); g.fill(); } g.fillStyle = '#2b1a05'; g.font = `700 ${15.5 * U}px ${PLAIN}`; g.fillText(q.cost, c, c + 2); }
       t.needsUpdate = true;
     };
-    draw(); Promise.all([image(own || scene(x.deck, x.slug ? x.level >= 7 : true)), own ? null : x.slug ? x.card && image(`${BASE}${x.slug}/${x.card}`) : image(emblemOf(x.deck)), letters]).then((l) => draw(l[0], l[1])); // without a painting: the figure before the place it comes from
+    draw(); Promise.all([image(own || scene(x.deck, x.slug ? x.level >= 7 : true)), own ? null : x.slug ? x.card && image(`${BASE}${x.slug}/${x.card}`) : image(emblemOf(x.deck)), over ? image(over.src) : null, letters]).then((l) => draw(l[0], l[1], l[2])); // without a painting: the figure before the place it comes from
     return m;
   }
 

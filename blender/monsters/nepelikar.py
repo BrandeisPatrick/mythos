@@ -32,7 +32,7 @@ def wall(hot):
         s, _ = t.spots(.16, .03, 4, on=(a * .8, a * 0, z), vary=.8); t.paint('#a83a3a', s * .5 * (1 - inn))
         for q in (.32, 1.45, 2.55):
             t.paint('#c8883a', t.band(z, q, .075, .008) * (1 - inn)).raise_(.02, t.band(z, q, .1, .02))
-        t.paint(t.ramp(z, [(0, '#d8ff5a'), (1.0, '#86cc1e'), (2.6, '#2a5210')]) if hot else t.ramp(z, [(0, '#5a7a1a'), (.7, '#2c2010'), (2.8, '#1c0810')]), inn).shade(.5, inn * smoothstep(k, .6, 1), '#0a1404').shade(.6, smoothstep(t.hollow, .3, .95) * (1 - inn), WINE[0])
+        t.paint(t.ramp(z, [(0, '#9cce30'), (1.0, '#4f8a1a'), (2.6, '#1f3e10')]) if hot else t.ramp(z, [(0, '#5a7a1a'), (.7, '#2c2010'), (2.8, '#1c0810')]), inn).shade(.5, inn * smoothstep(k, .6, 1), '#0a1404').shade(.6, smoothstep(t.hollow, .3, .95) * (1 - inn), WINE[0])
     return fn
 
 
@@ -77,7 +77,7 @@ for s_, q in ((135, 1), (225, -1)):
     f = [(j * 7 + i, j * 7 + i + 1, j * 7 + i + 8, j * 7 + i + 7) for j in range(18) for i in range(6)]
     g = Geo(G_.reshape(-1, 3), f, sharp=180)
     if g.normals()[9 * 7 + 3] @ A_(math.sin(b0), -math.cos(b0), 0) < 0: g.f = [k[::-1] for k in g.f]
-    g.col[:, :3] = mix('#f8ffd0', '#8fdc1e', smoothstep(np.tile(np.abs(np.linspace(-1, 1, 7)), 19), .1, 1.)); m.add(g.use('glow:' + ACID), 'body')
+    g.col[:, :3] = mix('#b6dc48', '#356b12', smoothstep(np.tile(np.abs(np.linspace(-1, 1, 7)), 19), .0, .8)); m.add(g.use('glow:#4c7a16'), 'body')  # a dim light: brighter it burns the whole back white
     E = [on(bow(z) + (wd(z) + .035), z, .02) for z in Zs] + [on(bow(z) - (wd(z) + .035), z, .02) for z in Zs[::-1]]; E.append(E[0])
     m.add(matt(tube(E, .052, 9, 1, sharp=180)).brush(lambda t: (t.paint('#7a1428').light(.4, smoothstep(t.n[:, 2], -.2, .9), '#f08a4a').shade(.6, smoothstep(np.abs((t.z / .06) % 1 - .5), .3, .5), '#1c0208'))), 'body')
     for z in (.78, 1.38, 1.98):
@@ -86,8 +86,19 @@ for s_, q in ((135, 1), (225, -1)):
 
 # ---- the acid
 m.bone('acid', (0, .05, .22), (0, .05, .5), 'body'); m.bone('glow', (0, .50, 1.2), (0, .50, 1.5), 'body')
-m.add(alight(ball((.54, .50, .22), 26, 14).move(0, .05, .27), '#fbffd8', ACID, (0, -.2, .45), .75), 'acid')
-m.add(alight(ball((.39, .14, .86), 26, 20).move(0, .50, 1.10), '#fbffe0', '#9ade2a', (0, .45, 1.1), .90), 'glow')
+m.add(alight(ball((.54, .50, .14), 26, 14).move(0, .05, .24), '#a6e030', '#3f7a10', (0, -.1, .38), .50), 'acid')
+
+
+def glands(t):
+    """The inner wall of the well, not a lamp any more: dark green flesh with ribs that run up, veins, and rows of glands of which only the drops shine."""
+    x, z = t.x, t.z + .90; k = np.abs((x / .13) % 1 - .5) * 2; n = t.noise(.22, 5, 2, stretch=(1, 1, 1.6)); v = 1 - smoothstep(np.abs(n), .02, .10)
+    t.paint(t.ramp(z, [(0, '#a8dc2c'), (.45, '#5f9a1c'), (1.1, '#35661a'), (1.8, '#1c3a12')])).shade(.55, smoothstep(k, .45, 1), '#0c1e08').light(.22, smoothstep(-k, -.35, 0), '#c8f060').shade(.45, v, '#0f2408').raise_(.014, 1 - k)
+    q = np.round(z / .21); u = x / .13 + .5 * (q % 2); d = np.hypot((u - np.floor(u) - .5) * .13, z - q * .21)
+    t.shade(.7, smoothstep(-d, -.050, -.034), '#123008').paint('#e6ff8a', smoothstep(-d, -.034, -.026) * smoothstep(-z, -1.62, -1.45)).raise_(.02, smoothstep(-d, -.045, -.02))
+
+
+gl = ball((.39, .14, .86), 34, 28); gl.p0 = gl.v.copy()
+m.add(matt(gl.move(0, .50, 1.10)).brush(glands), 'glow')
 
 
 # ---- lip and lid

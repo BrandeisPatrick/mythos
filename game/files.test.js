@@ -21,3 +21,8 @@ test('every spell model that the game names lies in assets/props, small enough, 
     if (clips.length === 1) assert.ok(Math.max(...j.animations[0].samplers.map((s) => j.accessors[s.input].max[0])) <= 1.35, `${name} is gone in time`);
   }
 });
+test('what goes over the frame of a card: every layer that viewer/over.js names is there, belongs to a painted card and is small, and none is forgotten', async () => {
+  const { OVER } = await import('../viewer/over.js'), a = `${root}/assets`, all = [...fs.readdirSync(`${a}/spells`).map((f) => `spells/${f}`), ...fs.readdirSync(`${a}/monsters`).filter((d) => !d.includes('.')).flatMap((d) => fs.readdirSync(`${a}/monsters/${d}`).map((f) => `monsters/${d}/${f}`))].filter((f) => f.endsWith('_over.webp'));
+  assert.deepEqual(all.map((f) => path.basename(f, '_over.webp')).sort(), Object.keys(OVER).sort());
+  for (const f of all) { const n = path.basename(f, '_over.webp'), [x, y, w, h] = OVER[n]; assert.ok(fs.existsSync(f.startsWith('spells') ? `${a}/spells/${n}.webp` : `${a}/monsters/${n}/${n}_pic.webp`), n); assert.ok(fs.statSync(`${a}/${f}`).size < 120 * 1024, `${n} is small`); assert.ok(x >= -15 && y >= -15 && x + w <= 115.1 && y + h <= 160.9, `${n} lies on its card`); }
+});
