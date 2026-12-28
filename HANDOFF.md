@@ -8,12 +8,12 @@ It wins over every older note, [Style](docs/STYLE.md) included. It reopens the i
 
 | Goal | What is asked | State |
 |---|---|---|
-| **1 · Unity or not** | Compare staying in the browser, wrapping the web game as apps, and rebuilding in Unity. One recommendation. No Unity work before a yes. A short test on the owner's phone gives the missing numbers | In work |
+| **1 · Unity or not** | Asked: stay in the browser, wrap it as apps, or rebuild in Unity. **Decided: both, in full and side by side.** The browser game goes on as planned. A full Unity version is built beside it, on the owner's Mac, starting with one ground, ten monsters and one whole fight. Rules, cards, models and pictures keep one common source. Installing Unity, the account and its terms are the owner's own steps. The phone test still tells how the browser game does on a real phone | Decided. The Unity handoff is being written |
 | **2 · Interface** · [Screens](docs/plans/handoff/SCREENS.md) · [Controls](docs/plans/handoff/CONTROLS.md) | **The key: flat and not distracting.** Polish and flow of the best digital duel games from home to result. Three different directions, each with home, match-up and one big duel moment at phone size. After the pick one deck's full path as a private playable version | In work |
 | **3 · Card art** · [Art](docs/plans/handoff/ART.md) | Every picture must read as a real trading card at card size. Three new directions on the same three cards in the real frame. Then the six ritual cards, the four subjects without a winner, the six dropped ones, then deck by deck | In work |
 | **4 · Monsters against the rule** · [Monsters](docs/plans/handoff/MONSTERS.md) | All 138 with fresh eyes at table size from both seats. One list: follows, breaks it with the smallest fix, fair exception. No model, size or rig changes before the owner picks | In work |
 | **5 · Story mode on the island** · [Island](docs/plans/handoff/ISLAND.md) | A one-page story and three looks. After the pick one land and one chapter with its own save. No stakes | In work |
-| **6 · Mac, mobile, Steam** · [Apps](docs/plans/handoff/APPS.md) | Builds from this repository on the route chosen in goal 1. The owner does the installs. Submit nothing | Waits for goal 1 |
+| **6 · Mac, mobile, Steam** · [Apps](docs/plans/handoff/APPS.md) | Builds of the browser game from this repository, first the Home Screen version and the Mac app. The Unity version makes its own later. The owner does the installs. Submit nothing | Next |
 
 **How a decision is shown.** One private page with large pictures or a playable link, few words, one question, our pick and always "none". Two fresh reviewers look at the drafts first and do not choose for the owner. The answer comes in the chat. Silence is not a yes. A draft may break a look rule if it says which. Drafts, private links and raw answers stay out of this repository.
 
