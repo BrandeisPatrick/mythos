@@ -354,3 +354,34 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 
 ## Short upright phones
 - At 382x580 your own life lay over the numbers of two monsters and the button over a third, although the upper third of the picture was empty → the table moves up until they stand clear (`sit()` in `game/world.js`). The first cure pushed the set cards under the same two; look at the next row as well when a row moves.
+
+## Choosing a price
+- Asked what could pay, the first search listed every pair of equal cards twice and the hand flickered between them → equal cards of the hand are one choice, and the copy that was touched goes first.
+- Where nobody else could pay, nothing is asked: he is marked by himself. Asking anyway made two touches into five.
+- A ring under everybody who could take part in some price led the finger in circles: the third runner threw out the first → a ring only under whoever fits to those who already pay. The others can still be touched, then they change places.
+- A see-through body looks like a net, not like "not you" → whoever cannot pay stays as he is and simply has no ring, his number steps back.
+- The camera that shows the whole table showed the payers small and half under the hand → while a price is chosen it frames your own row, by how tall those are who stand there.
+- Recipes ignored which cards were chosen; two pages of different age would have paid differently → a page with the drawer only meets pages with the drawer.
+- A robot that waits for the camera needs a quarter of a minute for each call. With the picture standing still and the camera set at once it needs three seconds, and 400 calls fit into a coffee break.
+- Two people who had never seen the game paid for a Cook in four touches, none wrong. Both missed one thing: the card that calls was spent as well, and nothing said so → it is the first square of the price.
+
+## The look of the game (one sign, one colour)
+- A key that waits for a touch (Begin on the match-up) also stops whatever plays by itself, the long phone test for one → when a page begins to wait, look for every script that walks through it.
+- A switch that is to become the default: turn it round on a branch of its own and let the whole chain run there; behind the switch two faults had stayed unseen.
+- A card home with three cards read as crowded even with the neighbours dimmed → take away, do not dim: one card, one name, one key.
+- A cut-out figure whose feet end behind the name bar looks like a sticker → he stands on the upper edge of the bar, with a shadow under the feet only and a second one of his whole outline on the frame.
+- One wing over the frame and the other cut off by it looks like a mistake → both go over, or he is turned so that only one reaches the edge.
+- The end showed the same pose as home and felt recycled → another moment of the same monster, seen from the front.
+- An ace who appears on the table is small and lost there → he climbs out of his own card with the camera already near, then takes his size.
+- A pose from the calling or the attack has life, the resting one looks like a doll: `tools/aces.json` holds clip, second and camera of each.
+- A robot that runs while its files are being edited can fail for no reason of the game → leave the files alone or run it again.
+- A figure parallel to the card stays a sticker even when his wing crosses the edge → a wide lens from near (60 degrees), so that what comes out of the card grows; the picture in the card lighter than the page round it; his shadow falls on the frame and beyond it.
+- A red ace in a red frame before a red place merges into one lump → golden light behind him in the card, the place round the card with less colour; at the end more light.
+- Controls in three corners read as a website, however quiet each of them is → name, next step and the small keys stand in one block, the picture has the other half.
+- Eight viewers in four rounds: a whole small figure in the card loses against one huge creature, whatever light it stands in → only head, chest and weapon, from very near, cut at the thighs behind the name; hardly any outline. The shark, all head, was the one everybody believed.
+- Even a splendid painting before a dead brown place loses against one plain creature in one lit scene → the colours of the painting fall into the place behind the card (`tools/glow.py`), darker only where the words stand.
+- The end built like the match-up, the winner alone in the middle over a dark band, was read as a card viewer and lost clearly → word, road and next step at the left, the winner as large as the screen allows.
+- A red card before a red place sinks into it → cool dark stone, and the light of the painting burns only behind the card (`tools/glow.py`): the share against today rose by five to seven points on every page.
+- Somebody who was told nothing took the big name on the page of the rivals for his own deck, because home shows his own in the same place → the small word Rival above it. Let one person who knows nothing walk the whole path and note where they hesitate; it finds more than comparing two pictures.
+- The rival on the key: a small picture beside the word leaves the other half of the key empty; a wide strip round his eyes that fades into the key cannot be recognised by anybody (two of two viewers) → one square picture with his whole head, flush at the right end.
+- The first seconds showed an empty place: home had been painted before the loading page and took its card away → film the opening from the very first moment, not only the finished page; the card stands from the start where home will show it.

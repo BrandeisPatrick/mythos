@@ -10,7 +10,7 @@
 import { DECK, el, short, titleOf, artOf, monsterCard, paintingOf, spellCard } from '../viewer/look.js';
 import { effectText } from './effects.js';
 import { SAY, VIEW, WALK, joins, kin, pack, plain, rule, six } from './decks.js';
-import { OUT, again, calm, colour, deep, grow, idea, ideaSign, load, long, mug, paint, painted, rectOf, rem, row, scene, sign, tall, tile } from './stage.js';
+import { NEW, OUT, again, calm, colour, deep, grow, idea, ideaSign, load, long, mug, paint, painted, rectOf, rem, row, scene, sign, tall, tile } from './stage.js';
 import { createRoad } from './road.js';
 import { glass } from './glass.js';
 
@@ -33,11 +33,11 @@ export function createLobby(host) {
   for (const b of document.querySelectorAll('[data-back]')) b.onclick = back;
 
   // A key with the face of whom it leads to: the word, a small VS and the face
-  function lead(b, word, d) { b.replaceChildren(el('span', '', word)); b.classList.toggle('faced', !!d); b.classList.toggle('long', word.length > 6); if (d) b.append(mug(d)); b.setAttribute('aria-label', d ? `${word}: ${titleOf(d)}` : word); }
+  function lead(b, word, d) { b.replaceChildren(el('span', '', word)); b.classList.toggle('faced', !!d); b.classList.toggle('long', word.length > 6); if (d) b.append(mug(d, NEW ? 'wide' : '')); b.setAttribute('aria-label', d ? `${word}: ${titleOf(d)}` : word); }
   const lesson = () => (host.guest() || saved ? null : lessons?.first?.() ?? null), tryout = (b, d) => { const f = lessons?.of?.(d); b.hidden = !f; b.onclick = f ? () => f() : null; };
 
   // ---------------------------------------------------------------- home
-  const name = (e, d) => { e.textContent = titleOf(d); e.style.setProperty('--long', long(titleOf(d))); }, line = (e, d) => e.replaceChildren(...[ideaSign(d), el('span', '', SAY[d])].filter(Boolean));
+  const name = (e, d) => { if (NEW) NEW.wear(e, d); e.textContent = titleOf(d); e.style.setProperty('--long', long(titleOf(d))); }, line = (e, d) => e.replaceChildren(...[ideaSign(d), el('span', '', SAY[d])].filter(Boolean));
   document.fonts?.load('800 100px "Alegreya SC"').then(() => { for (const e of document.querySelectorAll('.nm')) if (e.textContent) e.style.setProperty('--long', long(e.textContent)); }, () => {});
   let first, got = 0, want = 0; const seen = new Promise((ok) => { first = ok; }); // the first painting is there
   function need(d) { const l = [scene(d), tile(d), tile(rival), ...rule(d, cards).map(plain).filter((t) => who[t]).map((t) => paintingOf(who[t]))]; want = l.length; for (const x of l) load(x).then(() => { got++; }); } // what home opens with; the loading screen counts it
@@ -46,8 +46,9 @@ export function createLobby(host) {
     const dir = o.dir ?? 0; deck = d; try { localStorage['mythos-deck'] = d; localStorage['mythos-hue'] = `${deep(d)} ${VIEW[d].tone}`; } catch {} /* the next visit begins in this colour, before any script */
     const s = host.stored(); saved = s?.names[0] === d ? s : null; if (saved) rival = saved.names[1]; else if (!own || rival === d || !WALK.includes(rival)) { rival = road.next(d); own = false; }
     colour(d); name($('ask'), d); line($('way'), d); label(); if (o.quiet) return; if (!at('home')) return go('home', { dir });
-    paint(d, 'home', { ms: 460, dir }); if (dir && !calm()) for (const [i, e] of [$('ask'), $('way')].entries()) e.animate([{ opacity: 0, translate: `${dir * 2.4}rem 0` }, { opacity: 1, translate: '0 0' }], { duration: 360, delay: 60 + i * 40, easing: OUT, fill: 'backwards' }); near();
+    paint(d, 'home', { ms: 460, dir }); fan3(dir); if (dir && !calm()) for (const [i, e] of [$('ask'), $('way')].entries()) e.animate([{ opacity: 0, translate: `${dir * 2.4}rem 0` }, { opacity: 1, translate: '0 0' }], { duration: 360, delay: 60 + i * 40, easing: OUT, fill: 'backwards' }); near();
   }
+  const fan3 = (dir = 0) => { if (NEW?.CARD) NEW.home([-1, 0, 1].map((n) => { const d = step(n); return { deck: d, title: titleOf(d) }; }), dir, (n) => take(step(n), { dir: n })); };
   const near = () => { if (!navigator.connection?.saveData) for (const by of [1, -1]) load(scene(step(by))); }; // the two next to it are fetched ahead, so that the arrows never wait
   // The keys that begin a duel. With an invitation: who invites, whether he is there, and one tap to be in the duel.
   function label() {
@@ -56,7 +57,7 @@ export function createLobby(host) {
     const e = $('guest'), say = g ? g.stale || (g.caller ? 'Your friend is waiting for you' : g.caller === null ? 'Your friend is not here yet' : 'A friend invites you') : ''; e.hidden = !g; e.classList.toggle('here', !!g?.caller && !g.stale); if (e.textContent !== say) e.textContent = say; host.fetch();
   }
   enter.home = (was, o) => {
-    colour(deck); name($('ask'), deck); line($('way'), deck); label(); paint(deck, 'home', { ms: was === 'card' ? 0 : 480, dir: o.dir ?? (was === 'rivals' && painted() !== deck ? -1 : 0) });
+    colour(deck); name($('ask'), deck); line($('way'), deck); label(); fan3(); paint(deck, 'home', { ms: was === 'card' ? 0 : 480, dir: o.dir ?? (was === 'rivals' && painted() !== deck ? -1 : 0) });
     load(scene(deck)).then(() => { first(); near(); });
   };
   $('prev').onclick = () => take(step(-1), { dir: -1 }); $('next').onclick = () => take(step(1), { dir: 1 }); $('all').onclick = () => go('decks'); $('look').onclick = () => { from = 'home'; go('deck'); }; $('rival').onclick = () => go('rivals');
@@ -73,7 +74,7 @@ export function createLobby(host) {
   enter.decks = () => {
     colour(deck); for (const b of document.querySelectorAll('[data-sort]')) b.setAttribute('aria-pressed', b.dataset.sort === sort); const left = host.stored()?.names[0];
     const l = order().map((d) => {
-      const b = el('button', 'deck'), im = new Image(), k = deep(d); b.dataset.deck = d; b.style.setProperty('--c', k); im.alt = ''; im.draggable = false; im.src = tile(d); im.style.objectPosition = shows(d).map((x) => `${x * 100}%`).join(' '); const t = el('b', '', titleOf(d)), s = ideaSign(d); if (s) t.append(s); b.append(im, t);
+      const b = el('button', 'deck'), im = new Image(), k = deep(d); b.dataset.deck = d; b.style.setProperty('--c', k); im.alt = ''; im.draggable = false; im.src = NEW ? NEW.small(d) : tile(d); if (NEW) NEW.wear(b, d); im.style.objectPosition = shows(d).map((x) => `${x * 100}%`).join(' '); const t = el('b', '', titleOf(d)), s = ideaSign(d); if (s) t.append(s); b.append(im, t);
       b.classList.toggle('loved', hearts.has(d)); b.classList.toggle('waits', d === left); b.setAttribute('aria-pressed', d === deck); b.setAttribute('aria-label', titleOf(d) + (d === left ? ', a duel is waiting' : '')); if (d === deck) b.dataset.first = ''; b.onclick = () => { take(d, { quiet: true }); from = 'decks'; go('deck', { tile: b }); }; return b;
     }), any = el('button', 'deck any'); any.append(sign('dice', 'glyph big'), el('b', '', 'Any deck')); any.onclick = () => $('decks').querySelector(`[data-deck="${pick(order().filter((d) => d !== deck))}"]`).click();
     $('decks').replaceChildren(...l, any); $('decks').querySelector('[data-first]')?.scrollIntoView({ block: 'nearest' });
@@ -90,7 +91,7 @@ export function createLobby(host) {
     const l = six(deck, cards), spells = pack(deck, cards).map((x) => ({ ...x, name: x.kind === 'field' ? DECK[deck][2] : x.name })), mine = spells.filter((x) => x.own), rest = spells.filter((x) => !x.own); all = [...l.map((c) => ({ slug: c.slug })), ...mine, ...rest]; const n = l.length;
     spot = all.map((x, i) => { const c = x.slug ? monsterCard(who[x.slug]) : spellCard(x, x.name, deck); if (i < n) c.style.setProperty('--w', `calc(var(--z)*${SIZE[i]})`); return c; });
     $('six').replaceChildren(...l.map((c, i) => { const b = el('button'); b.append(spot[i]); return open(b, i); })); $('six').style.setProperty('--n', l.length);
-    $('spells').replaceChildren(...mine.map((x, i) => { const b = el('button', copies(x.many)); b.append(spot[n + i]); return open(b, n + i); })); $('spells').append(fan(rest, n + mine.length)); $('spells').style.setProperty('--own', mine.length);
+    $('spells').replaceChildren(...mine.map((x, i) => { const b = el('button', copies(x.many)); b.append(spot[n + i]); return open(b, n + i); })); $('spells').append(fan(rest, n + mine.length)); $('spells').style.setProperty('--own', mine.length); if (NEW) $('spells').style.setProperty('--all', spells.length);
   }
   // The spells that other decks have as well: one fan. The card under the finger comes up; letting go opens it.
   function fan(l, at0) {
@@ -119,16 +120,20 @@ export function createLobby(host) {
     const L = [...$('six').children], x0 = rectOf(L[0]).x; L.forEach((b, i) => b.animate([{ opacity: 0, transform: `translate(${x0 - rectOf(b).x}px,1.4rem) rotate(-4deg)` }, { opacity: 1, transform: 'none' }], { duration: 300, delay: i * 34, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
     [...$('spells').children].forEach((b, i) => b.animate([{ opacity: 0, transform: 'translateY(1.6rem)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: 120 + i * 40, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
   };
+  if (NEW) { { const b = $('look'); b.className = 'glass'; b.textContent = 'Cards'; document.querySelector('#p-home .ways').prepend(b); document.querySelector('#p-home .named').append(document.querySelector('.walk')); } // one thing at a time: first the six, its spells behind the second word
+    const e = el('div'), l = ['Monsters', 'Spells'].map((t, i) => { const b = el('button', '', t); b.onclick = () => kinds(i); return b; }); e.id = 'kinds'; e.setAttribute('role', 'group'); e.setAttribute('aria-label', 'Which cards'); e.append(...l); $('p-deck').append(e);
+    const kinds = (n) => { $('p-deck').classList.toggle('magic', !!n); l.forEach((b, i) => b.setAttribute('aria-pressed', i === n)); }, was_ = enter.deck; kinds(0); enter.deck = (was, o) => { if (was !== 'card') kinds(0); return was_(was, o); };
+  }
   $('heart').onclick = () => { const on = !hearts.has(deck); hearts[on ? 'add' : 'delete'](deck); keep.set('hearts', [...hearts]); $('heart').setAttribute('aria-pressed', on); if (!calm()) $('heart').animate([{ scale: 0.86 }, { scale: 1.08 }, { scale: 1 }], { duration: 300, easing: 'ease-out' }); };
 
   // ---------------------------------------------------------------- one card: large, its neighbours look in at both edges
   const had = new Map(); let swiped = 0;
-  const near_ = () => rem() * 23.2, mids = () => { const w = innerWidth, u = rem(); return tall() ? { x: w / 2, l: -u * 3.4, r: w + u * 3.4 } : { x: Math.max(u * 22.6, parseFloat(getComputedStyle($('p-card')).paddingLeft) + u * 19.6), l: 0, r: w }; };
+  const near_ = () => rem() * 23.2, mids = () => { const w = innerWidth, u = rem(); return tall() ? { x: w / 2, l: -u * 3.4, r: w + u * 3.4 } : { x: Math.max(u * 22.6, parseFloat(getComputedStyle($('p-card')).paddingLeft) + u * 19.6) + (NEW?.CARD ? u * 2.4 : 0), l: NEW ? -u * 4.6 : 0, r: NEW ? w + u * 4.6 : w }; };
   function lay(dx = 0, ms = 0) {
     const m = mids(), k = Math.max(-1, Math.min(1, dx / (near_() * 0.9))); for (const [i, e] of had) if (Math.abs(i - now) > 2) { e.remove(); had.delete(i); }
     for (let i = now - 2; i <= now + 2; i++) {
-      if (!all[i]) continue; let e = had.get(i); if (!e) { e = el('button', 'big'); e.append(all[i].slug ? monsterCard(who[all[i].slug]) : spellCard(all[i], all[i].name, deck)); e.setAttribute('aria-label', all[i].slug ? short(who[all[i].slug]) : all[i].name); e.onclick = () => { if (Math.abs(swiped) < 10 && i !== now) flip(i - now); }; had.set(i, e); $('flow').append(e); }
-      const o = i - now + k, a = Math.min(1, Math.abs(o)), far = Math.max(0, Math.abs(o) - 1), side = o < 0 ? m.l : m.r, x = m.x + (side - m.x) * a + Math.sign(o) * far * near_(), s = 1 - 0.28 * a; e.style.transition = ms && !calm() ? `transform ${ms}ms ${OUT},filter ${ms}ms` : 'none'; e.style.transform = `translate(-50%,0) translateX(${x}px) scale(${s})`; e.style.filter = a > 0.02 ? `brightness(${1 - 0.52 * a})` : 'none'; e.style.zIndex = 5 - Math.round(Math.abs(o)); e.tabIndex = i === now ? 0 : -1;
+      if (!all[i]) continue; let e = had.get(i); if (!e) { e = el('button', 'big'); e.append(!all[i].slug ? spellCard(all[i], all[i].name, deck) : NEW?.CARD ? NEW.windowCard(deck, { c: who[all[i].slug] }) : monsterCard(who[all[i].slug])); e.setAttribute('aria-label', all[i].slug ? short(who[all[i].slug]) : all[i].name); e.onclick = () => { if (Math.abs(swiped) < 10 && i !== now) flip(i - now); }; had.set(i, e); $('flow').append(e); }
+      const o = i - now + k, a = Math.min(1, Math.abs(o)), far = Math.max(0, Math.abs(o) - 1), side = o < 0 ? m.l : m.r, x = m.x + (side - m.x) * a + Math.sign(o) * far * near_(), s = 1 - 0.28 * a; e.style.transition = ms && !calm() ? `transform ${ms}ms ${OUT},filter ${ms}ms` : 'none'; e.style.transform = `translate(-50%,0) translateX(${x}px) scale(${s})`; e.style.filter = a > 0.02 ? `brightness(${1 - 0.52 * a})` : 'none'; e.style.zIndex = 5 - Math.round(Math.abs(o)); e.tabIndex = i === now ? 0 : -1; e.classList.toggle('aside', i !== now);
     }
   }
   function words() { // what it does; under it whom it belongs to; its story only when the book is touched
@@ -165,25 +170,26 @@ export function createLobby(host) {
   // ---------------------------------------------------------------- the match-up: two paintings along one slanted cut, both monsters look at each other
   function vs({ mine, foe, pal, first: starts, begins }) {
     trip++; page = B.dataset.s = 'vs'; colour(mine); const m = $('meet'), v = $('half').querySelector('img'), t = VIEW[foe]; m.className = ''; m.classList.toggle('same', mine === foe); B.classList.remove('doors'); paint(mine, 'vs', { ms: 460 });
-    const w = innerWidth, h = innerHeight, ph = tall() ? Math.max(h * 0.56, (w * 9) / 16) : Math.max(h, (w * 9) / 16) * Math.max(0.92, h / Math.max(h, (w * 9) / 16)), pw = (ph * 16) / 9, mid = t.still ? t.mid : 1 - t.mid; v.src = scene(foe); v.style.background = `url(${new URL(tile(foe), document.baseURI)}) center/100% 100%`; v.style.cssText += `;width:${pw}px;height:${ph}px;left:${Math.min(w * (tall() ? 0 : 0.46), Math.max(w - pw, w * (tall() ? 0.5 : 0.76) - mid * pw))}px;top:${tall() ? 0 : (h - ph) * Math.min(0.3, t.up + 0.1)}px;transform:${t.still ? 'none' : 'scaleX(-1)'}`; $('half').style.setProperty('--tone', t.tone);
-    const rows = [['.you', mine, 'You'], ['.foe', foe, pal ? 'Friend' : 'Rival']].map(([c, d, word]) => { const e = m.querySelector(c), r = row(d, rule(d, cards), who); e.replaceChildren(el('small', '', word), el('h2', 'nm', titleOf(d)), r); e.children[1].style.setProperty('--long', long(titleOf(d))); return [...r.querySelectorAll('.turner')]; }); for (const l of rows) for (const e of l) e.classList.add('dim');
+    const w = innerWidth, h = innerHeight, ph = tall() ? Math.max(h * 0.56, (w * 9) / 16) : Math.max(h, (w * 9) / 16) * Math.max(0.92, h / Math.max(h, (w * 9) / 16)), pw = (ph * 16) / 9, mid = t.still ? t.mid : 1 - t.mid; if (NEW) NEW.foe(foe); else v.src = scene(foe); v.style.background = `url(${new URL(tile(foe), document.baseURI)}) center/100% 100%`; v.style.cssText += `;width:${pw}px;height:${ph}px;left:${Math.min(w * (tall() ? 0 : 0.46), Math.max(w - pw, w * (tall() ? 0.5 : 0.76) - mid * pw))}px;top:${tall() ? 0 : (h - ph) * Math.min(0.3, t.up + 0.1)}px;transform:${t.still ? 'none' : 'scaleX(-1)'}`; $('half').style.setProperty('--tone', t.tone);
+    const rows = [['.you', mine, 'You'], ['.foe', foe, pal ? 'Friend' : 'Rival']].map(([c, d, word]) => { const e = m.querySelector(c), r = row(d, rule(d, cards), who); e.replaceChildren(el('small', '', word), el('h2', 'nm', titleOf(d)), r); if (NEW) NEW.wear(e.children[1], d); e.children[1].style.setProperty('--long', long(titleOf(d))); return [...r.querySelectorAll('.turner')]; }); for (const l of rows) for (const e of l) e.classList.add('dim');
     $('versus').classList.remove('told'); $('versus').querySelector('i').replaceWith(mug(starts ? mine : foe)); $('starts').textContent = ''; m.hidden = false;
     if (!calm()) { $('half').animate([{ transform: 'translateX(60%)' }, { transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.3,.7,.1,1)' }); $('versus').animate([{ scale: 0.3, opacity: 0 }, { scale: 1, opacity: 1 }], { duration: 320, delay: 380, easing: 'cubic-bezier(.2,1.1,.4,1)', fill: 'backwards' }); }
-    let lit = 0, told = false; const n = Math.max(...rows.map((l) => l.length)), tell_ = () => { if (told) return; told = true; $('versus').classList.add('told'); $('starts').textContent = begins ? (starts ? 'You start' : `${pal ? 'Friend' : 'Rival'} starts`) : starts ? 'Your turn' : `${pal ? 'Friend' : 'Rival'}\u2019s turn`; m.classList.add(starts ? 'mine' : 'his'); B.classList.add(starts ? 'starts' : 'waits'); };
-    return { part(p) { const k = Math.min(n, Math.floor(p * n + 0.02)); for (; lit < k; lit++) for (const l of rows) l[lit]?.classList.remove('dim'); if (p >= 1) for (const l of rows) for (const e of l) e.classList.remove('dim'); }, tell: tell_,
-      async open() { tell_(); m.hidden = true; B.classList.add('doors'); await wait(calm() ? 10 : 470); off(); } }; // like doors, onto the table that stands ready behind them
+    if (NEW) { const b = $('ready'); b.textContent = 'Loading'; b.classList.remove('on', 'wish'); b.style.setProperty('--p', 0); b.hidden = !!pal; }
+    let lit = 0, told = false; const n = Math.max(...rows.map((l) => l.length)), tell_ = () => { if (told) return; told = true; if (NEW) { const e = m.querySelector(starts ? '.you small' : '.foe small'); e.textContent += starts ? (begins ? ' start' : ', your turn') : begins ? ' starts' : ', their turn'; } $('versus').classList.add('told'); $('starts').textContent = begins ? (starts ? 'You start' : `${pal ? 'Friend' : 'Rival'} starts`) : starts ? 'Your turn' : `${pal ? 'Friend' : 'Rival'}\u2019s turn`; m.classList.add(starts ? 'mine' : 'his'); B.classList.add(starts ? 'starts' : 'waits'); };
+    return { waits: !!NEW && !pal, ready() { $('ready').textContent = 'Begin'; $('ready').classList.add('on'); }, early() { $('ready').classList.add('wish'); } /* touched before all was here: it begins by itself then */, part(p) { if (NEW) $('ready').style.setProperty('--p', p); const k = Math.min(n, Math.floor(p * n + 0.02)); for (; lit < k; lit++) for (const l of rows) l[lit]?.classList.remove('dim'); if (p >= 1) for (const l of rows) for (const e of l) e.classList.remove('dim'); }, tell: tell_,
+      async open() { tell_(); m.hidden = true; if (NEW) { const over = await NEW.lie(); off(); over?.(); return; } B.classList.add('doors'); await wait(calm() ? 10 : 470); off(); } }; // like doors, onto the table that stands ready behind them
   }
   const off = () => { page = ''; delete B.dataset.s; B.classList.remove('doors', 'starts', 'waits'); for (const x of document.querySelectorAll('.page')) x.classList.remove('on'); };
 
   // ---------------------------------------------------------------- the end: the monster that decided it, one word, one line, and what comes next
-  function result({ won, mine, foe, pal, why, hero, next: to, fresh, lost }) {
-    trip++; page = B.dataset.s = won ? 'won' : 'lost'; const winner = won ? mine : foe, top = six(winner, cards).at(-1), c = who[hero] ?? top, wide = lost || c === top, o = $('over'), src = paintingOf(c); B.classList.toggle('wide', wide); if (wide) paint(winner, page, { ms: 0 }); colour(mine); document.documentElement.style.setProperty('--tone', VIEW[winner].tone); o.className = won ? 'won' : 'lost'; o.querySelector('h2').textContent = lost ?? (won ? (!pal && road.whole(mine) && fresh ? 'Champion' : 'Victory') : 'Defeat'); $('why').textContent = why; $('why').hidden = !why;
+  function result({ won, mine, foe, pal, why, hero, next: to, fresh, lost, at: from_ }) {
+    trip++; page = B.dataset.s = won ? 'won' : 'lost'; const winner = won ? mine : foe, top = six(winner, cards).at(-1), c = who[hero] ?? top, wide = NEW || lost || c === top, o = $('over'), src = paintingOf(c); B.classList.toggle('wide', wide); if (NEW) NEW.blow(c); if (wide) paint(winner, page, { ms: 0 }); if (NEW) NEW.rise(from_); colour(mine); document.documentElement.style.setProperty('--tone', VIEW[winner].tone); o.className = won ? 'won' : 'lost'; o.querySelector('h2').textContent = lost ?? (won ? (!pal && road.whole(mine) && fresh ? 'Champion' : 'Victory') : 'Defeat'); $('why').textContent = why; $('why').hidden = !why;
     const p = $('hero_'); p.replaceChildren(); if (src && !wide) { const f = el('div', 'far'), i = new Image(); f.style.backgroundImage = `url(${new URL(src, document.baseURI)})`; i.alt = ''; i.src = src; p.append(f, i); } $('row').replaceChildren(...(won && !pal && to ? [road.piece(mine, foe, fresh, to)] : [])); tryout($('retry_'), mine); if (won) $('retry_').hidden = true; o.hidden = false;
   }
 
   glass(); let sized = 0; addEventListener('resize', () => { clearTimeout(sized); sized = setTimeout(() => { if (!page || !WALK.includes(deck)) return; again(); if (at('deck')) ties(); if (at('card')) lay(); if (at('rivals')) road.draw(deck, rival); }, 60); });
   return {
-    know(l) { cards = l; who = Object.fromEntries(l.map((c) => [c.slug, c])); }, seen, road, go: (to, o) => go(to, o), back, take, label, lead, vs, off, result, at,
+    know(l) { cards = l; if (NEW) NEW.know(l); who = Object.fromEntries(l.map((c) => [c.slug, c])); }, seen, road, go: (to, o) => go(to, o), back, take, label, lead, vs, off, result, at,
     home(d) { own = false; rival = null; const s = host.stored(); take(s && host.decks[s.names[0]] ? s.names[0] : d, { quiet: true }); if (!want) need(deck); if (page !== 'home') go('home', { quiet: true }); else enter.home('', {}); }, // from anywhere, also from the duel
     get part() { return want ? got / want : 0; }, get decks() { return WALK.filter((d) => host.decks[d]); }, get deck() { return deck; }, get rival() { return rival; }, set rival(d) { rival = d; own = true; label(); }, get saved() { return saved; }, get page() { return page; }, get lessons() { return lessons; }, set lessons(x) { lessons = x; label(); },
   };

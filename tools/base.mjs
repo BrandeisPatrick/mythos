@@ -1,0 +1,15 @@
+// Base pictures for the painter from our own models.
+//   node base.mjs jobs.json out/          each job: { "name", "slug", "clip", "t", "cam", "light", "others", "w", "h" ... } (see pic() in basepic.js)
+//   node base.mjs scan slug,slug out/     measures frames as black shapes -> out/<slug>.json, best first
+//   the aces of the new look:  node tools/base.mjs tools/aces.json build/places/   then tools/places.mjs
+import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path'; import { createRequire } from 'node:module';
+const here = path.resolve(import.meta.dirname, '..'), repo = here, { chromium } = createRequire(import.meta.url)('playwright');
+const types = { '.js': 'text/javascript', '.json': 'application/json', '.glb': 'model/gltf-binary', '.webp': 'image/webp' };
+const s = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]); if (u === '/') { r.setHeader('content-type', 'text/html'); return r.end('<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script><script type="module" src="/tools/basepic.js"></script>'); } const f = path.join(u.startsWith('/assets/') ? repo : here, path.normalize(u)); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] ?? 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(0, '127.0.0.1');
+await new Promise((ok) => s.once('listening', ok)); const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage(), save = (f, u) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, Buffer.from(u.split(',')[1], 'base64')); };
+p.on('console', (m) => !/GL Driver|GPU stall/.test(m.text()) && console.log(m.text().slice(0, 500))); p.on('pageerror', (e) => console.log('ERR', e.message)); const open = async () => { await p.goto(`http://127.0.0.1:${s.address().port}/`); await p.waitForFunction(() => window.ready, null, { timeout: 30000 }); }; await open();
+const [a, ...rest] = process.argv.slice(2);
+try {
+  if (a === 'scan') for (const slug of rest[0].split(',')) { const t = Date.now(), r = await p.evaluate(async (x) => { const l = await scan(x); forget(x); return l; }, slug); fs.mkdirSync(rest[1], { recursive: true }); fs.writeFileSync(path.join(rest[1], `${slug}.json`), JSON.stringify(r)); console.log(slug, r.length, r[0].clip, r[0].t, r[0].cam, r[0].mark, `${((Date.now() - t) / 1000).toFixed(1)} s`); }
+  else { let n = 0; for (const j of JSON.parse(fs.readFileSync(a))) { try { const r = await p.evaluate((x) => pic(x), j); for (const k of ['color', 'depth', 'edge', 'mask']) if (r[k]) save(path.join(rest[0], `${j.name}${k === 'color' ? '' : `_${k}`}.png`), r[k]); fs.writeFileSync(path.join(rest[0], `${j.name}.json`), JSON.stringify({ ...j, seconds: r.times, camera: r.cam })); } catch (e) { console.log('FAILED', j.name, e.message.slice(0, 300)); } if (++n % 60 === 0) await open(); } console.log(n, 'done'); }
+} finally { await b.close(); s.close(); }

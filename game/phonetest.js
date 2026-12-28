@@ -134,7 +134,7 @@ function conduct(s, goal, save, ui, held) {
       await wait(200); live = playing(); const d = g.d, now = performance.now(); if (!seen() || gone) { moved = now; continue; }
       if (document.body.classList.contains('choosing')) { next(); continue; }
       if (d.winner !== null) { ended ||= now; if (now - ended > 6000) { s.duels++; next(); } continue; }
-      d.minds = [reply, reply]; const is = `${d.turn} ${d.player} ${g.log.rows.length} ${g.busy} ${live}`; if (is !== state) { state = is; moved = now; } if (now - moved > 60000) { s.stuck++; next(); continue; }
+      document.querySelector('#meet:not([hidden]) #ready.on')?.click(); /* the match-up waits for a touch */ d.minds = [reply, reply]; const is = `${d.turn} ${d.player} ${g.log.rows.length} ${g.busy} ${live}`; if (is !== state) { state = is; moved = now; } if (now - moved > 60000) { s.stuck++; next(); continue; }
       if (g.busy || d.player !== g.me || !live) continue; await wait(900); if (over || full() || g.busy || g.d !== d || d.winner !== null || d.player !== g.me) continue;
       const move = think(d) ?? (() => d.finish()); d.do = () => { delete d.do; return move(); }; await Promise.race([g.act({}).catch(() => { s.errors++; }), wait(60000)]); // the table asks the duel for the move, and gets the one the computer has thought of
     }

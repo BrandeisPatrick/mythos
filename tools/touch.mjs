@@ -9,7 +9,7 @@ try {
   const c = await b.newContext({ viewport: { width: +o.w, height: +o.h }, hasTouch: true, isMobile: true }), p = await c.newPage(), cdp = await c.newCDPSession(p);
   await p.addInitScript(watch); p.on('pageerror', (e) => errs.push(e.stack));
   await p.route('https://**/*', (r) => { const m = r.request().url().match(/npm\/three@[^/]+\/(.*)$/); return m ? r.fulfill({ path: path.join(root, 'node_modules/three', m[1]), contentType: 'text/javascript' }) : r.abort(); });
-  await p.addInitScript(() => { localStorage['mythos-cam'] = 'board'; }); await p.goto(`${s.url}/index.html`); await p.waitForFunction(() => window.game, null, { timeout: 20000 });
+  await p.addInitScript(() => { localStorage['mythos-cam'] = 'board'; }); await p.goto(`${s.url}/index.html?drawer=0`); /* two taps for a big monster, the way before the drawer; the drawer has a robot of its own */ await p.waitForFunction(() => window.game, null, { timeout: 20000 });
   // My side: two attackers and small monsters in the hand; the rival: one weak monster.
   const set = async (foes) => { await p.evaluate((foes) => {
     game.pace = 0.01; game.begin('Dragon', 'Fish', 3); document.getElementById('upright').click(); const d = game.d; d.turn = 5; d.player = 0;

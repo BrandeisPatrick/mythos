@@ -68,7 +68,7 @@ async function one(deck, size) {
   await c.route('**/assets/monsters/index.json', (r) => r.fulfill({ body: JSON.stringify(index), contentType: 'application/json' })); await p.addInitScript(() => { localStorage['mythos-cam'] ??= 'board'; localStorage['mythos-gfx'] ??= 'low'; });
   const shot = async (n, ms = 500) => { await p.waitForTimeout(ms); const f = path.join(root, o.out, `${deck}_${size}_${n}.jpg`); await p.screenshot({ path: f, type: 'jpeg', quality: 86, timeout: 120000 }); console.log(path.relative(root, f)); };
   try {
-    await p.goto(`${s.url}/index.html`); await p.waitForFunction(() => window.game, null, { timeout: 20000 });
+    await p.goto(`${s.url}/index.html?drawer=0`); await p.waitForFunction(() => window.game, null, { timeout: 20000 });
     if (o.duel) {
       await p.evaluate((n) => { game.pace = 0.01; game.fast = true; game.begin(n, 'Fish', 11); }, deck); if (await p.isVisible('#upright')) await p.click('#upright'); const did = {}; let i = 0;
       for (; i < 700; i++) { const r = await p.evaluate(step); did[r] = (did[r] ?? 0) + 1; if (r === 'done') break; if (r === 'wait') await p.waitForTimeout(20); } need(i < 700, `the duel did not end: ${JSON.stringify(did)}`); need(did.make > 0, `nothing was made: ${JSON.stringify(did)}`); console.log(deck, size, 'a whole duel', JSON.stringify(did)); return;

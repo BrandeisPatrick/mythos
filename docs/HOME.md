@@ -12,8 +12,8 @@
 | `tools/home.mjs` | the robot that tries all of this |
 
 ## What is kept
-- 956 files, 155 MB: everything the game loads, with the 16 files of three.js from the public address. Not kept: icons, start pictures, the picture for shared links, PeerJS (a duel with a friend needs a network anyway).
-- First 309 files with 10 MB, which every start needs. Then pictures, spells, tables, monsters, music. At home three at a time, during a duel one at a time.
+- 1176 files, 166 MB: everything the game loads, with the 16 files of three.js from the public address. Not kept: icons, start pictures, the picture for shared links, PeerJS (a duel with a friend needs a network anyway).
+- First 401 files with 14 MB, which every start needs. Then pictures, spells, tables, monsters, music. At home three at a time, during a duel one at a time.
 - The settings show how far it is: `Offline 43 %`, then `Offline ready`. Only there, and only on the Home Screen.
 - `game/read.js` keeps no monsters of its own there, so nothing lies on the device twice.
 

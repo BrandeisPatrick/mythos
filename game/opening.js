@@ -3,7 +3,7 @@
 import { titleOf } from '../viewer/look.js';
 import { SAY, WALK, rule } from './decks.js';
 import { knit } from './rules.js';
-import { calm, colour, ideaSign, load as fetched, long, paint, rem, row, scene, tile } from './stage.js';
+import { NEW, calm, colour, ideaSign, load as fetched, long, paint, rem, row, scene, tile } from './stage.js';
 
 const $ = (id) => document.getElementById(id), box = $('load'), wait = (ms) => new Promise((ok) => setTimeout(ok, ms)), now = () => performance.now();
 let deck = ''; for (const at of [() => sessionStorage, () => localStorage]) try { deck ||= JSON.parse(at()['mythos-duel-7'] ?? 'null')?.names[0]; } catch {} try { deck ||= localStorage['mythos-deck']; } catch {} if (!WALK.includes(deck)) deck = 'Dragon'; // as home chooses it: a duel that waits comes first (SAVE in table.js)
@@ -13,7 +13,7 @@ addEventListener('pointerdown', () => { if (goal) goal.hurry = true; }, { captur
 
 const who = fetch('assets/monsters/index.json').then((r) => r.json()).then((raw) => { const l = raw.map(knit); return [l, Object.fromEntries(l.map((c) => [c.slug, c]))]; });
 (async () => {
-  const [l, by] = await who; colour(deck); await Promise.race([Promise.all([fetched(tile(deck)), fetched(scene(deck)), document.fonts.load('800 40px "Alegreya SC"').catch(() => {})]), wait(Math.max(0, 1500 - now()))]); await wait(Math.max(0, LOGO - now())); if (box.hidden || table()) return; // no painting over a table that is already there
+  const [l, by] = await who; NEW?.know(l); colour(deck); await Promise.race([Promise.all([fetched(tile(deck)), fetched(scene(deck)), document.fonts.load('800 40px "Alegreya SC"').catch(() => {})]), wait(Math.max(0, 1500 - now()))]); await wait(Math.max(0, LOGO - now())); if (box.hidden || table()) return; // no painting over a table that is already there
   document.body.dataset.s ??= 'load'; paint(deck, 'load', { ms: 0 }); const b = $('bring'), tell = row(deck, rule(deck, l), by, { turn: true }); b.querySelector('.nm').textContent = titleOf(deck); b.querySelector('.nm').style.setProperty('--long', long(titleOf(deck))); b.querySelector('.ln').replaceChildren(...[ideaSign(deck)].filter(Boolean), SAY[deck]); $('shows').replaceChildren(tell); cards = [...tell.querySelectorAll('.turner')];
   b.hidden = false; $('boot').classList.add('out'); start = now(); requestAnimationFrame(step);
 })().catch(() => {});
@@ -26,7 +26,7 @@ const table = () => !document.body.classList.contains('choosing'); // a duel tha
 window.load.full = async () => { goal = { hurry: false }; while (!start && !box.hidden && !table()) await wait(30); if (!table()) return all; }; // everything is here: resolves when the last card lies open
 window.load.leave = async () => {
   if (table() && document.body.dataset.s === 'load') delete document.body.dataset.s;
-  const home = document.body.dataset.s === 'home', col = $('ask'), mine = $('bring').querySelector('.nm'), end = () => { box.hidden = true; $('bring').hidden = true; }; $('boot').remove(); box.classList.add('leaving'); if (!home || calm() || !col.textContent || col.textContent !== mine.textContent) { box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'both' }).finished.then(end, end); return; }
+  const home = document.body.dataset.s === 'home', col = $('ask'), mine = $('bring').querySelector('.nm'), end = () => { box.hidden = true; $('bring').hidden = true; NEW?.again(); }; $('boot').remove(); box.classList.add('leaving'); if (!home || calm() || !col.textContent || col.textContent !== mine.textContent) { box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'both' }).finished.then(end, end); return; }
   const by = col.getBoundingClientRect().bottom - mine.getBoundingClientRect().bottom, key = $('play'), k = key.offsetHeight, o = { duration: 420, easing: 'cubic-bezier(.35,.1,.15,1)', fill: 'both' }; $('start').classList.add('opens');
   $('shows').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, fill: 'both' }); mine.style.visibility = $('bring').querySelector('.ln').style.visibility = $('bar').style.visibility = 'hidden'; for (const e of [col, $('way')]) e.animate([{ transform: `translateY(${-by}px)` }, { transform: 'none' }], o); // home's own name goes on from where this one stood
   key.animate([{ clipPath: `inset(${k / 2 - rem() * 0.2}px 0 round 2px)` }, { clipPath: `inset(-24px -24px round ${rem() * 1.4}px)` }], { duration: 400, easing: 'cubic-bezier(.3,.7,.15,1)' }); await wait(430); end(); $('start').classList.remove('opens');

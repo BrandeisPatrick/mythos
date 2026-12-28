@@ -17,7 +17,7 @@ const SHINE = `if (there > 0.) { float t = clamp(1. - deep / thick, 0., 1.), k =
     c = max(mix(vec3(grey), c, 1.3), 0.) * mix(.58, .92, t * t) + .012; c += line * (k > 0. ? .1 + .75 * k * k : .1 + .4 * k * k) + t * t * t * .07; gl_FragColor.rgb = mix(gl_FragColor.rgb, c, there); }`;
 
 export function lens(pass) {
-  const u = pass.uniforms, m = pass.material, all = document.getElementsByClassName('pane'), known = new WeakMap(); let shown = [];
+  const u = pass.uniforms, m = pass.material, all = L.dataset.look ? [] : document.getElementsByClassName('pane'), known = new WeakMap(); let shown = [];
   Object.assign(u, { uPane: { value: Array.from({ length: MOST }, () => new THREE.Vector4()) }, uRim: { value: Array.from({ length: MOST }, () => new THREE.Vector2()) }, uField: { value: new THREE.Vector2(1, 1) }, uSoft: { value: 1.6 } });
   m.uniforms = u; m.fragmentShader = m.fragmentShader.replace('void main() {', `${HEAD}\nvoid main() {`).replace('gl_FragColor = texture2D( tDiffuse, vUv );', `$&\n${BEND}`).replace('// color space', SHINE);
   return {
@@ -32,6 +32,6 @@ export function lens(pass) {
       }
       for (let i = n; i < MOST; i++) u.uRim.value[i].y = 0; shown = n;
     },
-    get shown() { return shown; }, on(yes) { L.toggleAttribute('data-lens', yes); },
+    get shown() { return shown; }, on(yes) { if (!L.dataset.look) L.toggleAttribute('data-lens', yes); },
   };
 }
