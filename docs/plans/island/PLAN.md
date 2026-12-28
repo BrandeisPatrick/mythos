@@ -1,6 +1,6 @@
 # Mythos Island
 
-**Reopened on 27 December 2026, evening, as a [story mode](../handoff/ISLAND.md).** This page is the saved plan of the match for eight duelists. The story uses its three islands, seven lands and the glide. The match fits in or waits, as the story page says once the owner has picked it.
+**First in line since 28 December 2026.** The owner wants the gameplay before any story: battle royale and card duel in one, with points to stake. This page is the plan it starts from. What the first private trial does differently is in [Island](../handoff/ISLAND.md): the sea takes one land each night instead of the wild land, no number of sparks opens a gate, no penalty land, the last two meet on the Crown.
 
 **Direction approved on 26 December 2026.** The new life display and buttons had to come first. They are live. The later deferral governs when work resumes. Start with eight duelists on seven lands across **three playable islands** in a navigable 3D world. Each island has distinct geology. Each region strengthens the deck archetypes that suit it. A player should see why by looking at the terrain on a phone held sideways.
 
