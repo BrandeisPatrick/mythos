@@ -23,8 +23,8 @@ It wins over every older note, [Style](docs/STYLE.md) included. It reopens the i
 
 | Reference | What it establishes |
 |---|---|
-| Game source `ac10e524c42a2acb1ec3a1a4856e98fc2585b6d9` | 416 rule tests and the complete release chain GREEN, now with nine robots for the Home Screen version. Protocol 37. Since `7bbd4bc` the Home Screen version ([how it works](docs/HOME.md)) and one plain fix: on a short phone held upright, life and button no longer cover the numbers of the monsters. The work notes may be newer than the released game. |
-| Published `gh-pages` artifact `b493ed46d2eff5ac8664d0a3b8d3891ce97301f1` | 970 files, 138 monsters. Compared with the link right after the release: the same. The website and source have different commit histories. |
+| Game source `2f0f054e84f1a51665f33c136c506261d75bf37c` | 416 rule tests and the complete release chain GREEN, now with nine robots for the Home Screen version. Protocol 37. Since `7bbd4bc` the Home Screen version ([how it works](docs/HOME.md)) and one plain fix: on a short phone held upright, life and button no longer cover the numbers of the monsters. New in this release, two plain fixes: the light on the face of the ace now also shines in the engine of Safari, and the Home Screen version says "Offline ready" also without a network. The work notes may be newer than the released game. |
+| Published `gh-pages` artifact `c824e780b10893c58444704a5ade3d4fe7d496d3` | 970 files, 138 monsters. Compared with the link right after the release: the same. The website and source have different commit histories. |
 | [Public browser duel](https://brandeispatrick.github.io/mythos/) | Dragon summoned Dravenna against Kitchen. Kitchen summoned Golden Bun against Sports. Both resumed after reload, finished and returned Home in a simulated 844 × 390 touch browser. The remaining turns ran at higher speed. |
 | Physical evidence still needed | A real phone held sideways, two real phones playing together, a listener and an uncoached beginner. Browser tests do not establish heat, memory or human understanding. |
 

@@ -4,10 +4,10 @@
 
 ## Before the session
 
-- Use [Play](https://brandeispatrick.github.io/mythos/) in the phone's ordinary browser, without query switches. Reference release on `bp/confident-ride-y6ram9` is game `ac10e524c42a2acb1ec3a1a4856e98fc2585b6d9`, Pages `b493ed46d2eff5ac8664d0a3b8d3891ce97301f1`. The address can advance. From a [checkout](README.md) containing that game commit, the coordinator can run the following before testing.
+- Use [Play](https://brandeispatrick.github.io/mythos/) in the phone's ordinary browser, without query switches. Reference release on `bp/confident-ride-y6ram9` is game `2f0f054e84f1a51665f33c136c506261d75bf37c`, Pages `c824e780b10893c58444704a5ade3d4fe7d496d3`. The address can advance. From a [checkout](README.md) containing that game commit, the coordinator can run the following before testing.
 
 ```sh
-bash tools/online.sh ac10e524c42a2acb1ec3a1a4856e98fc2585b6d9
+bash tools/online.sh 2f0f054e84f1a51665f33c136c506261d75bf37c
 git rev-parse refs/remotes/origin/gh-pages
 ```
 
