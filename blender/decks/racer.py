@@ -1042,12 +1042,12 @@ class Car(Monster):
                 K[f][f'lo{n}'] = dict(rot=deg(r1.T @ r2))
                 K[f][f'hub{n}'] = dict(rot=deg(r2.T @ r3))
         if s.fly:                                                              # a flyer never dips into the ground: it is lifted over it in good time
-            need = np.array([max(0., .06 - low[f]) for f in frames])
+            need = np.array([max(0., .06 - (getattr(s, 'sink', 0) if name == 'defeat' else 0) - low[f]) for f in frames])
             fr = np.array(frames, float)
             up = np.array([max(n * math.exp(-((f - g) / 5) ** 2) for n, g in zip(need, fr)) for f in fr])
             for f, u in zip(frames, up):
                 x, y, z = K[f]['root']['loc']
-                K[f]['root']['loc'] = (x, y, z + float(u) * min(1, f / 3 if name != 'summon' else 1, (L - f) / 3))
+                K[f]['root']['loc'] = (x, y, z + float(u) * min(1, f / 3 if name != 'summon' else 1, (L - f) / 3 if name != 'defeat' else 1))
         for f, pose in (extra or {}).items():
             for b, e in pose.items():
                 i = min(max(f, 0), L); j = min(frames, key=lambda q: abs(q - i)); m, up = val[j], K[j]['root']['loc'][2]
@@ -1062,6 +1062,21 @@ class Car(Monster):
             x = sorted(bore); a = float(pchip(x, [bore[i] for i in x])(f))
             K[f]['hubRL'] = dict(rot=tuple(math.degrees(v) for v in Matrix(euler(*K[f]['hubRL']['rot']) @ euler(y=a)).to_euler('XYZ')))
         s.clip(name, L, K, **kw)
+
+    def crash(s, keys, L=50, land=29, extra=None):
+        """How he goes down: struck in the air, on the floor at land, and there he stays. keys start on frame 7, where the game comes in, near the pose of the guard.
+        The jets die on the way down, the turbines run out. z may be far too low: he is laid on the floor, whatever his shape; s.sink: how deep a fin or a rim may dig in, or he lies propped up on it. Keep y small: the game throws him, and his shadow stays with the throw."""
+        K = extra or {}
+        for b in s.jets_all():
+            for f, x in ((0, 1), (7, 1.5), (13, .7), (18, 1.1), (23, .3), (land, HIDDEN), (L, HIDDEN)):
+                K.setdefault(f, {})[b] = dict(scale=(max(x, HIDDEN),) * 3)
+        n0 = max(1, round(L / getattr(s, 'pace', 15)))
+        for f in (0, 7, 14, 21, land, 38, L):
+            x = f / L; keys.setdefault(f, {}).update({q: n0 * ((1 - (1 - x) ** 2.4) - x) for q in ('spinF', 'spinR')})
+        s.drive('defeat', L, keys, K, step=1)
+
+    def jets_all(s):
+        return s.jets
 
     def jaw(s, y, z, deg=26):
         """The hinge of the lower jaw, in the flat frame."""

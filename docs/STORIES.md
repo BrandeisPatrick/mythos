@@ -113,7 +113,7 @@ One night race above the city. Two in one slipstream become one.
 
 - **Play:** *Slipstream*: a racer of level three drives ahead, one of level four follows: together seven, they become Torquebull, who attacks at once, also in the middle of the battle.
 - **Motion:** Both race once along the row, one behind the other, and melt into one line of light. At rest the engine still trembles.
-- **Units:** Kartouche · Driftara · Quartermane · Monopard · Endurion > Torquebull
+- **Units:** Kartouche · Rimbolo · Kabinou · Driftara · Quartermane · Monopard · Endurion > Torquebull
 
 ## Pixel
 

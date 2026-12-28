@@ -20,7 +20,7 @@ export const DECK = { // the archetype's one main colour (as in blender/BRIEFS.m
 const SHARED = { Pixel: 'arcade' }; // a deck whose place and crest are those of another one; its cards have pictures of their own
 export const fileOf = (deck) => SHARED[deck] ?? deck.toLowerCase(); // the deck's name in the names of files
 export const FACE = { kohakura: [4, 60], megalorn: [4, 8], dawnkeel: [4, 80], bastigon: [50, 40], draxelor: [50, 10], cindermaw: [78, 12], gridrhino: [14, 12], solhart: [50, 48], uppercroc: [80, 0], ignis07: [50, 30] }; // which part of the picture to show, in % across and down, when it is cropped
-export const HEAD = { regnath: [27, 26, 1.8], spinarok: [22, 20, 2.4], maestrigon: [50, 36, 1.9], obsequia: [46, 25, 2.8], aurorin: [69, 14, 3], clubossus: [50, 52, 1.25], drakhavn: [14, 31, 2.8], aldermast: [35, 46, 2.4], campanorex: [47, 63, 2.3], torquebull: [50, 40, 1.15], bastigon: [48, 34, 1.35], khepharon: [50, 46, 1.15], megalorn: [46, 36, 1.7], dawnkeel: [52, 40, 1.2], torteron: [18, 24, 2.6], nodurath: [15, 54, 2.2], kondorath: [34, 38, 2.4], kohakura: [20, 60, 2.4], draxelor: [20, 20, 2.6], tricoryx: [53, 17, 2.4], sylvagrand: [24, 24, 2.2], onibara: [73, 29, 2.6], polarion: [0, 54, 2.6], stylodrax: [34, 14, 2.4], stadiodon: [35, 35, 2.2], grandslam: [16, 14, 2.5], threnumbra: [48, 24, 1.7], confectra: [50, 22, 2.0] }; // where a boss's head is in its picture (% across, % down) and how much to enlarge it, for the name plate
+export const HEAD = { regnath: [27, 26, 1.8], spinarok: [22, 20, 2.4], maestrigon: [50, 36, 1.9], obsequia: [46, 25, 2.8], aurorin: [69, 14, 3], clubossus: [50, 52, 1.25], drakhavn: [14, 31, 2.8], aldermast: [35, 46, 2.4], campanorex: [47, 63, 2.3], torquebull: [50, 40, 1.15], bastigon: [48, 34, 1.35], khepharon: [50, 46, 1.15], megalorn: [46, 36, 1.7], dawnkeel: [52, 40, 1.2], torteron: [18, 24, 2.6], nodurath: [15, 54, 2.2], kondorath: [34, 38, 2.4], kohakura: [20, 60, 2.4], draxelor: [20, 20, 2.6], tricoryx: [53, 17, 2.4], sylvagrand: [24, 24, 2.2], onibara: [73, 29, 2.6], polarion: [0, 54, 2.6], stylodrax: [34, 14, 2.4], stadiodon: [35, 35, 2.2], grandslam: [16, 14, 2.5], threnumbra: [48, 24, 1.7], confectra: [50, 22, 2.0], kartouche: [50, 50, 1.15], rimbolo: [50, 50, 1.15], kabinou: [50, 50, 1.15] }; // where a boss's head is in its picture (% across, % down) and how much to enlarge it, for the name plate
 export const GROUNDS = ['arena', 'dragon', 'magician', 'fish', 'myth', 'undead', 'garden', 'dino', 'shadow', 'tech', 'sports', 'clockwork', 'candy', 'arcade', 'topology', 'starship', 'bird', 'trooper', 'racer', 'puppy', 'egypt', 'norse', 'puppet', 'kitchen', 'hero']; // battlegrounds that are finished (blender/ground.py); a deck without one fights in the arena
 export const BASE = 'assets/monsters/', SPELLART = 'assets/spells/';
 export const scene = (deck, ace) => { const n = fileOf(deck); return `assets/cards/bg_${GROUNDS.includes(n) ? n : 'arena'}${ace ? '_ace' : ''}.webp`; }; // the place behind a monster on its card (tools/scenes.mjs)
@@ -29,7 +29,7 @@ const TITLE = { Myth: 'Greek', Fish: 'Shark', Candy: 'Cake', Garden: 'Plant', Sh
 export const titleOf = (deck) => TITLE[deck] ?? deck;
 export const short = (c) => c.name.split(',')[0];
 
-const UNPAINTED = ['Myth', 'Magician', 'Dino']; // the card that calls has no picture of its own yet: it wears that of the old power card
+const UNPAINTED = ['Dino']; // the card that calls has no picture of its own yet: it wears that of the old power card
 export const emblemOf = (deck) => `assets/ui/emblem_${fileOf(deck)}.webp`, artOf = (kind, deck) => `${SPELLART}${kind === 'make' && UNPAINTED.includes(deck) ? `way_${deck.toLowerCase()}` : ['field', 'sign', 'way', 'make'].includes(kind) ? `${kind}_${deck.toLowerCase()}` : kind}.webp`;
 const POWERS = ['Dragon', 'Magician', 'Tech', 'Sports', 'Myth', 'Undead', 'Garden', 'Dino', 'Shadow', 'Candy', 'Arcade', 'Fish', 'Clockwork', 'Pixel', 'Topology', 'Starship', 'Bird', 'Egypt', 'Norse', 'Puppy', 'Puppet', 'Trooper', 'Hero', 'Kitchen'];
 const BARE = []; // their field and signature cards are still being painted
@@ -39,7 +39,7 @@ const picture = (src, cls = '') => { const im = new Image(); im.alt = ''; im.cla
 
 // The painting of a monster (blender/paint.py). Until it has one its figure stands before the place its deck comes from.
 export const paintingOf = (c) => c.pic && `${BASE}${c.slug}/${c.pic}`;
-const HIGH = { torulon: 0, catenyx: 0, trefyrn: 0, kohakura: 45, umbrisse: 60, amanitor: 40 }; // whose head is not in the upper part of the painting: how far down to look, in %
+const HIGH = { torulon: 0, catenyx: 0, trefyrn: 0, kohakura: 45, umbrisse: 60, amanitor: 40, clepsamir: 0, cuculore: 0, campanorex: 0, quartowl: 0, markadder: 0, snaptome: 0, solenake: 0, heliantheon: 0, papyrath: 30, bun: 15, cheddar: 15, patty: 15, burger: 15, cheeseburger: 25 }; // whose head is not in the upper part of the painting: how far down to look, in %
 // Whoever it is, small and round or square: the upper part of the painting; without one the head of the cut-out figure (big: how many times as wide as the frame). Food is known by its whole shape.
 export function portrait(c, big = 1.7) {
   const i = new Image(), own = paintingOf(c), [x, y, k] = HEAD[c.slug] ?? [50, big > 2 ? 22 : 24, big]; i.alt = ''; i.src = own ?? `${BASE}${c.slug}/${c.card}`;

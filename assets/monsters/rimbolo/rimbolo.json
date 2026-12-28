@@ -1,0 +1,65 @@
+{
+  "slug": "rimbolo",
+  "name": "Rimbolo, the Loose Ring",
+  "lore": "It came off a machine at full speed and never lay down. You hear a hum, you see one lamp going round and round, and then the ring stands on its edge.",
+  "level": 3,
+  "attribute": "THUNDER",
+  "atk": 1500,
+  "defense": 1300,
+  "reach": 2.6,
+  "accent": "#c6e61e",
+  "deck": "Racer",
+  "type": "Machine",
+  "range": "melee",
+  "model": "rimbolo.glb",
+  "art": "rimbolo_art.png",
+  "tris": 14832,
+  "bones": 50,
+  "size": [
+    1.89,
+    1.9,
+    0.88
+  ],
+  "min": [
+    -0.86,
+    -0.92,
+    0.68
+  ],
+  "max": [
+    1.03,
+    0.98,
+    1.55
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 3.0,
+      "loop": false,
+      "hit": 1.267
+    },
+    "defend": {
+      "seconds": 2.0,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.533
+      ]
+    },
+    "summon": {
+      "seconds": 2.067,
+      "loop": false
+    },
+    "defeat": {
+      "seconds": 1.667,
+      "loop": false
+    }
+  },
+  "_warn": [
+    "fx part on bone ['jet_m']: it will be visible all the time",
+    "fx part on bone ['jet_m']: it will be visible all the time",
+    "fx part on bone ['jet_m']: it will be visible all the time"
+  ]
+}

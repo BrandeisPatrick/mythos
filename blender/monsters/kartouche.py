@@ -1,56 +1,36 @@
-"""Kartouche, Imp of the Apex: two engines and hardly anything between them. The pod is as narrow as the pilot's shoulders, the turbines on both sides are each bigger than the
-whole pod; small, mean and always on the inside of the bend.
+"""Kartouche, Imp of the Apex: one jet engine that got loose. A short fat tube, one turbine, one flame, and a ring of gills round its waist: it breathes. The gills lift, light shows
+under them, it coughs and jumps like a motor that wants to go. At the last bend it turns round, spreads every gill and gives him the whole flame.
 """
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
-from racer import *
+from racer_parts import *
 
-X, ZE, RE = .92, .92, .56
-c = Flyer('kartouche', 'Kartouche, Imp of the Apex', yf=-1.02, yr=.62, track=(X, X), R=(RE, .3), info_h=(ZE, ZE), pitch=4, rise=.22, number='3', lean=((90, 0, 0), (90, 0, 0)),
-          head=-.9, hip=((.2, -.5, .85), (.2, .5, .85)), attribute='WIND', level=3, atk=1400, defense=1500, reach=3.0,
-          lore='Too small for the big grid, so it learned to take the inside of every bend. Whoever closes the door on it looks into two hot turbines.')
-w = cv((-2.5, .014), (-2.0, .08), (-1.3, .17), (-.5, .24), (.4, .25), (1.1, .15))
-top = cv((-2.5, .70), (-2.0, .76), (-1.3, .86), (-.5, .98), (.4, 1.02), (1.1, .96))
-bot = cv((-2.5, .68), (-2.0, .63), (-1.3, .57), (-.5, .52), (.4, .56), (1.1, .74))
-mid = cv((-2.5, .69), (-1.3, .70), (.4, .78), (1.1, .84))
-c.fuselage(w, top, bot, mid, -2.5, 1.1, seams=(-1.95, -1.25, .55), steel=-1.95, dorsal=-1.0, tail=(.05, 4., .84), marks=[[(-1.25, .63), (.55, .64)]], ny=56)
-c.canopy(cv((-1.15, .02), (-.85, .115), (-.40, .165), (.05, .16), (.45, .10)), cv((-1.15, .87), (-.85, 1.03), (-.45, 1.18), (-.05, 1.23), (.45, 1.12)), -1.15, .45, bows=(-.75, .0))
-for n in ('FL', 'FR'):
-    c.hoop(n, H=.30, blades=11, plates=5, core=.36, inner=.78)
-for q, n in ((1, 'FL'), (-1, 'FR')):                                            # the engine behind each ring: a long drum that narrows
-    g = lathe([(RE * .80, -.92), (RE * .93, -.86), (RE * .95, -.30), (RE * .88, .35), (RE * .70, .95), (RE * .64, 1.02), (0, 1.02)], 36, 1, 40).rot(x=-90).move(q * X, 0, ZE)
-
-    def drum(t, q=q):
-        x, z, y = t.x - q * X, t.z - ZE, t.y; a = np.arctan2(z, x * q)
-        coat(t, NAVY); coat(t, GUN, t.soft(np.abs(((a / (2 * math.pi) * 5) % 1) - .5) - .30, .004) * t.soft(y + .62) * t.soft(.35 - y)); coat(t, GUN, t.soft(y - .35))
-        for y0 in (-.62, .35, .80):
-            seam(t, t.band(y, y0, .012))
-        t.paint('#02050a', t.band(y, .42, .050)); t.paint(ICE, t.band(y, .42, .020))
-        t.paint(ICE1, view(t, 'side').text(c.number, (-.12, ZE + .02), .36, .25, .19)); dots(t, a * RE, y + .70, .14, .009, 1., '#9fb4c8')
-    c.put(g.use('bone'), f'hub{n}', paint=drum)
-    c.put(lathe([(0, -1.95), (.018, -1.80), (.085, -1.35), (.135, -1.10), (.15, -.98), (0, -.98)], 24, 1, 60).rot(x=-90).move(q * X, 0, ZE).use('metal'), f'hub{n}', paint=lambda t: (coat(t, IRON), t.paint('#dfeaf2', t.soft(-1.55 - t.y, .06)), t.paint(ICE, t.band(t.y, -1.12, .016))))
-c.bell('e', (X, .96, ZE), .38, L=.42, flame=1.25, both=True)
-# one arched wing over the pod holds both engines
-c.blade([(.0, -.05, 1.52), (.42, .0, 1.46), (.80, .10, 1.28)], [(.0, .95, 1.62), (.42, .85, 1.52), (.80, .72, 1.30)], [.09, .09, .10], 'hips', seams=([(.45, -.05), (.48, .9)],), n=10)
-c.blade([(0, .0, 1.04), (0, .14, 1.28), (0, .28, 1.54)], [(0, .80, 1.0), (0, .80, 1.28), (0, .85, 1.54)], [.10, .08, .07], 'hips', 'side', both=False, n=8)
-c.blade([(.18, -.70, .72), (.32, -.60, .78), (.48, -.52, .84)], [(.20, .10, .74), (.32, .05, .80), (.48, .0, .86)], [.09, .08, .08], 'chest', n=6)
-c.fx_set(-3.3, R=.22, high=.8, arc=1.4)
+c = unit('kartouche', 'Kartouche, Imp of the Apex', '3', attribute='WIND', atk=1300, defense=1500, reach=2.4, **solo(-.415, .80),
+         lore='No wing, no wheel, no driver: one engine that nobody could hold back any longer. It takes the inside of every bend, and whoever closes the door on it looks into the flame.')
+engine(c, (0, 0, .80), 1., num='3', gills=7, rake=.17)
+c.cardfx = True
+c.fx_set(-2.6, R=.20, high=.8, arc=1.2)
 c.stance({})
 c.keep = dict(r=8)
-c.drive('idle', 72, {0: {}, 12: dict(z=.05, r=-8, x=.03), 26: dict(z=-.02, r=4), 38: dict(z=.04, r=9, x=-.03), 54: dict(z=0, r=-3)}, loop=True)
-H = 36                                                                          # it weaves up to him, throws itself broadside and slaps him with the whole flank
-K = {}
-c.gust(K, 14, c.jets, 2.2, 20)
-c.graze(K, H, (.2, -3.3, 1.0), (.75, -1, .35), 1.7, lag=.5)
-c.drive('attack', 68, {8: dict(y=.35, p=-2), 15: dict(y=.1, x=.65, r=-38, yaw=10, z=.12), 23: dict(y=-.6, x=-.75, r=40, yaw=-24, z=.15), 29: dict(y=-1.1, x=-.60, r=20, yaw=14, z=.12), H: dict(y=-1.75, x=-.15, r=-20, yaw=76, z=.10), H + 3: dict(y=-2.15, x=.1, r=-26, yaw=88), H + 8: dict(y=-2.65, x=.75, r=-16, yaw=92, z=.14),
-                       H + 14: dict(y=-2.3, x=1.25, r=-34, yaw=150, z=.16), H + 21: dict(y=-.9, x=.9, r=-30, yaw=262, z=.12), 64: dict(y=-.03, x=.03, r=4, yaw=352, z=.02), 68: dict(yaw=360)}, K, hit=H, step=1)
-K = {}
-c.screen(K, 10, 22, .9)
-c.drive('defend', 58, {6: dict(z=.04), 15: dict(p=-14, y=.35, z=.10, spinF=2), 27: dict(p=-15, y=.38, z=.12, r=-14, spinF=5), 41: dict(p=-14, y=.35, z=.10, r=0, spinF=8), 51: dict(p=2, y=0, z=.02), 58: dict(spinF=9)}, K, guard=(14, 43))
-K = {}
-c.gust(K, 1, c.jets, 2.2, 16)
-c.drive('summon', 58, {0: dict(y=3.6, x=1.2, z=.7, r=-60, yaw=20), 12: dict(y=1.0, x=-.5, z=.5, r=50, yaw=-14), 22: dict(y=-.3, x=.1, z=.1, r=-20, yaw=4, p=6), 32: dict(y=0, x=0, z=.12, r=8, p=6, yaw=0), 46: dict(r=0, p=0, z=0)}, K)
+JET = [j for j in c.bones if j.startswith('jet_')]
+lung = lambda K, L, *steps: breath(c, K, L, over(*steps))
+K = puffs({}, JET, (0, .8), (14, .7), (17, .25), (20, 1.7), (25, .9), (38, .8), (41, .2), (43, 1.2), (45, .2), (48, 2.0), (55, 1.0), (72, .8))
+lung(K, 72, (0, .12), (15, .72), (18, .62), (21, .0), (26, .10), (39, .80), (43, .55), (46, .75), (49, .0), (55, .06), (72, .12))      # in through the gills, and out behind
+c.drive('idle', 72, {0: {}, 10: dict(z=.05, p=1), 17: dict(z=-.02, p=-4, y=.04), 20: dict(z=.13, p=9, y=-.10, r=6), 27: dict(z=.0, p=-2, y=-.02), 34: dict(z=.04, p=1, y=0, r=-3), 41: dict(z=-.02, p=-4, y=.03), 43: dict(z=.05, p=4, y=-.03), 45: dict(z=.02, p=-2, y=-.01), 48: dict(z=.19, p=12, y=-.14, r=-9), 56: dict(z=-.01, p=-3, y=-.03), 64: dict(z=.04, p=1, y=0, r=0)}, K, loop=True)
+H = 36                                                                          # two coughs, off it goes, swings its tail round and burns him; the thrust pushes it off him slowly, then throws it home
+K = puffs({}, JET, (0, .8), (5, .2), (7, 1.4), (10, .2), (13, 1.8), (17, .3), (21, 2.0), (29, 1.5), (33, 1.3), (H, 4.2), (H + 8, 4.8), (H + 15, 3.4), (H + 21, 3.8), (H + 26, 1.2), (H + 31, .4), (H + 37, 1.2), (84, .8))
+lung(K, 84, (0, .12), (6, .7), (8, .0), (11, .7), (14, 0), (18, .9), (22, .1), (H - 4, .15), (H + 1, 1.), (H + 14, .82), (H + 21, 1.), (H + 29, .2), (H + 38, .5), (84, .12))
+c.graze(K, H, (0, -2.3, .85), (0, -1, .25), 1.5, spread=.55, size=1.5, lag=.8)
+c.drive('attack', 84, {7: dict(z=.08, p=7, y=-.05), 10: dict(z=0, p=-3, y=.06), 13: dict(z=.12, p=10, y=.02), 18: dict(z=0, p=-5, y=.22, r=0), 24: dict(y=-.35, z=.06, yaw=-22, r=-26, p=2), 30: dict(y=-.95, z=.10, yaw=-88, r=-34), H - 1: dict(y=-1.15, z=.05, yaw=-172, r=-8), H: dict(y=-1.18, z=.05, yaw=-180, r=0, p=2), H + 4: dict(y=-1.02, z=.10, p=9, yaw=-181, r=5), H + 9: dict(y=-.94, z=.05, p=5, yaw=-176, r=-7), H + 15: dict(y=-.76, z=.13, p=11, yaw=-185, r=6), H + 21: dict(y=-.55, z=.10, p=7, yaw=-182, r=-4), H + 27: dict(y=.0, z=.18, p=4, yaw=-190), H + 35: dict(y=.22, z=.10, p=-3, yaw=-272, r=-16), 78: dict(y=.02, z=.02, yaw=-356, r=2, p=2), 84: dict(yaw=-360)}, K, hit=H, step=1)
+K = puffs({}, JET, (0, .8), (8, .3), (14, 1.6), (30, 1.3), (35, 2.3), (44, 1.5), (52, .4), (58, .8))
+lung(K, 58, (0, .12), (10, .5), (15, 0), (33, 0), (36, .7), (42, .15), (50, .6), (58, .12))
+c.drive('defend', 58, {6: dict(z=.03, p=3), 15: dict(yaw=84, r=-20, z=.16, y=.18), 24: dict(yaw=90, r=-24, z=.21, y=.18), 33: dict(yaw=88, r=-20, z=.17, y=.16), 37: dict(yaw=101, r=-41, z=.30, y=.54), 43: dict(yaw=84, r=-17, z=.16, y=.22), 52: dict(yaw=4, r=4, z=.02, y=0), 58: {}}, K, guard=(14, 43))
+K = puffs({}, JET, (0, .5), (5, 1.2), (12, 3.0), (20, 2.6), (24, 1.2), (28, 2.0), (32, .3), (36, 1.6), (41, .3), (45, 1.2), (60, .8))
+lung(K, 60, (0, 0), (8, .1), (14, 1.), (23, .9), (28, .3), (33, .9), (38, .0), (46, .7), (60, .12))
+c.drive('summon', 60, {0: dict(z=5.2, p=86, r=14), 8: dict(z=2.9, p=90, r=5), 15: dict(z=1.25, p=92, r=-4), 21: dict(z=.62, p=88, r=3), 26: dict(z=.80, p=84, r=0), 33: dict(z=.55, p=30, y=.10), 37: dict(z=.18, p=-14, y=-.12), 42: dict(z=.10, p=7, y=-.05, r=-4), 48: dict(z=0, p=-3, y=0), 60: dict(p=0, r=0)}, K, step=1)     # it lands like a rocket: down on its flame, every gill spread to brake, and tips forward into flight
+c.sink = .05                                                                    # struck, it spins once about itself, drops on its flank, rolls on a little, and the last breath leaves it
+c.crash({0: {}, 7: dict(z=.30, p=14, y=.10, yaw=8), 14: dict(z=.55, p=34, r=70, y=.18, yaw=26), 21: dict(z=.28, p=10, r=170, y=.22, yaw=44), 29: dict(z=-1, p=-4, r=262, yaw=56, y=.24), 34: dict(z=-1, p=2, r=292, yaw=60), 40: dict(z=-1, p=0, r=276, yaw=59), 50: dict(z=-1, r=280, yaw=59, y=.24)}, extra=lung({}, 50, (0, .3), (7, .9), (13, .3), (20, .8), (27, .1), (31, 1.), (50, .55)))
 
 if __name__ == '__main__':
-    c.finish(card=dict(clip='attack', frame=16, yaw=24, pitch=-3, zoom=1.53, shift=(-0.027, 0.020), fov=46), ao_tint=hull('#0a1422'))
+    c.finish(card=dict(clip='idle', frame=10, yaw=38, pitch=12, zoom=1.0, shift=(0, 0), fov=40), ao_tint=hull('#0a1422'))

@@ -11,7 +11,7 @@ const name = (slug) => short(who[slug]), same = (a, b, say) => assert.deepEqual(
 test('every deck has its place on the wall and on the road, its line and its frame', () => {
   same(WALK, decks); same(ROAD, decks); same(Object.keys(VIEW), decks); for (const d of WALK) { assert.ok(SAY[d].length > 8 && SAY[d].length <= 40, d); assert.ok(story[titleOf(d)], `${d} has a story`); assert.ok(DECK[d]); }
 });
-test('six monsters, the greatest last', () => { for (const d of WALK) { const l = six(d, cards); assert.equal(l.length, 6, d); assert.ok(RULES.tributes(ace(d, cards).level) === 2, d); assert.ok(l.every((c, i) => !i || LOOPS[c.slug] || RULES.tributes(l[i - 1].level) <= RULES.tributes(c.level)), d); } });
+test('six to eight monsters, the greatest last', () => { for (const d of WALK) { const l = six(d, cards), drawn = l.filter((c) => c.role !== 'token'); const n = drawn.length < 6 ? l.length : drawn.length; assert.ok(n >= 6 && n <= 8, `${d}: ${n}`); /* servants beside a full six are helpers */ assert.ok(RULES.tributes(ace(d, cards).level) === 2, d); assert.ok(l.every((c, i) => !i || LOOPS[c.slug] || RULES.tributes(l[i - 1].level) <= RULES.tributes(c.level)), d); } });
 test('who becomes whom is what the story says', () => {
   for (const d of WALK) {
     const { steps, play } = story[titleOf(d)], all = joins(d, cards), told = steps.flat(), first = steps[0], later = steps.slice(1).flat(); assert.ok(all.length, d);

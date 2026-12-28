@@ -12,6 +12,7 @@ const TRUE = {
   crostaceus: 0.88, // Cake
   nodurath: 1.11, // Topology
   bombarque: 1.13, // Starship
+  kartouche: 0.732, rimbolo: 0.702, kabinou: 0.702, // Racer: the parts of a machine
   alcyrix: 0.52, pavorion: 1.05, kondorath: 1.21, // Bird
 };
 export const factor = (slug) => TRUE[slug] ?? 1;
