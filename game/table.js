@@ -1396,7 +1396,7 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (document.body
 function fit() {
   safe_ = null;
   const wide = innerWidth > innerHeight, flat = wide && innerHeight < 560;
-  if (innerWidth > 1000 && !flat) world.resize([20, 190, 74, 190]); else if (wide) { const side = Math.round(Math.min(160, innerWidth * 0.165)); world.resize([4, side, 34, side]); } else world.resize([54, 6, 96, 6]);
+  if (innerWidth > 1000 && !flat) world.resize([20, 190, 74, 190]); else if (wide) { const side = Math.round(Math.min(160, innerWidth * 0.165)); world.resize([4, side, 34, side]); } else world.resize([54, 6, 96, 6], innerHeight - Math.min($('side').getBoundingClientRect().top, $('low').getBoundingClientRect().top));
   settle(); room4();
 }
 addEventListener('resize', () => { if (d && !document.body.classList.contains('choosing')) fit(); });

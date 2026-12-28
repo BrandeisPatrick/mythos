@@ -857,8 +857,8 @@ export function createWorld(canvas) {
   }
   const corners = (x, z0, z1, y = 0) => [V(-x, 0, z0), V(x, 0, z0), V(-x, 0, z1), V(x, 0, z1), V(-x, y, z0), V(x, y, z0)];
   function scale() { renderer.setPixelRatio(Math.min(devicePixelRatio, T.dots) * sharp); composer.setPixelRatio(renderer.getPixelRatio()); renderer.setSize(W, H, false); composer.setSize(W, H); }
-  function resize(margins = safe) {
-    safe = margins; W = canvas.clientWidth || innerWidth; H = canvas.clientHeight || innerHeight;
+  function resize(margins = safe, foot = foot_) {
+    safe = margins; foot_ = foot; W = canvas.clientWidth || innerWidth; H = canvas.clientHeight || innerHeight;
     scale(); awake();
     pixel.value.set(2 / W, 2 / H).multiplyScalar(small ? 1.3 : 1.6);
     camera.aspect = W / H; camera.fov = cam.fov = want.fov = lens = W < H ? 38 : 32; camera.updateProjectionMatrix();
@@ -875,7 +875,10 @@ export function createWorld(canvas) {
     if (opening) x = 2 * PITCH + 1.3; behind.forEach((l, p) => l.forEach((o) => { if (o) { x = Math.max(x, Math.abs(o.at.x) + 1.3); deep[p] = BACK + 1.6; } }));
     return [Math.min(x, 2.5 * PITCH + 0.1), -deep[1], deep[0]];
   }
-  function sit() { const r = span_ = reach_(), tall = W < H, s = frame(corners(...r, 3), 0, tall ? 0.8 : 0.62, tall ? [safe[0] + H * 0.17, ...safe.slice(1)] : safe); // low enough to look the monsters in the face; upright the table lies further down, near the hand
+  let foot_ = 0; // upright: so many pixels at the foot belong to your life and the button
+  function sit() { const r = span_ = reach_(), tall = W < H, at = (up) => frame(corners(...r, 3), 0, tall ? 0.8 : 0.62, tall ? [safe[0] + H * 0.17 - up, safe[1], safe[2] + up, safe[3]] : safe); let s = at(0); // low enough to look the monsters in the face; upright the table lies further down, near the hand
+    // On a short screen the table moves up until your monsters' numbers, and the cards you have set, stand clear of your life and the button; never so far that the rival's numbers come under his.
+    if (tall && foot_) { const y = (p, n) => (1 - span(s, [p])[n]) / 2 * H, set = behind[0].some(Boolean); let up = 0; for (let i = 0; i < 3; i++) { const low = Math.min((set ? y(V(0, 0, BACK + 1.4), 1) : y(V(0, 0, ROW + 1.25), 1) + 14) + 4 - (H - foot_), y(V(0, 2.8, -ROW), 3) - 30 - safe[0]); if (low < 1) break; s = at(up += low); } }
     seat.pos.copy(s.pos); seat.look.copy(s.look); }
   function nearer() { if (W > H) return; const r = reach_(); if (r.every((x, i) => Math.abs(x - span_[i]) < 0.25)) return; sit(); if (mode === 'board') go(seat, 3.4); }
   let mode = 'board', sharp = 1, auto = true, speed = 1, table = 0; // table: counts up when a duel is left or begun; a scene that belongs to the one before stops where it is
