@@ -19,15 +19,12 @@ Each line: what goes wrong → what to do.
 - Numbers, wreaths and whirls can be signs of hatred → check against "Signs" in `DECKS.md`.
 
 ## Texture and look
-- White in a lamp grows with the thing: the white rim that is a fine line on a small ring blinds as a ring four metres wide → on great turbines and glass the brightest tone is the colour of the deck, white only as a thin streak.
 - Grain over painting makes glaze leathery → brushed parts stay plain; run `tools/paint.mjs` on every web model.
 - Black gaps between texture pieces make small figures dirty → `tools/fill.mjs`.
 - White monsters burn out → energy mixes over the surface light, never adds to it.
 - Ink lines cost a third more triangles, and merging points for them glued teeth together → a lighter body for ink, joining only points of the same bone (`broad()` in `game/surface.js`).
 
 ## Rigs and skin
-- Before you take a name, search the put-away monsters too (`git grep -i <name>`): a build under an old name overwrites the old one.
-- A part that spins on a wheel bone of `racer.py` turns about the hub given by `yf`, `track`, `info_h`; if the part sits elsewhere it flies in circles in the game, though a still looks right.
 - A long body kinks when it bends → a bone every 25 degrees of turn, every point on three bones with soft weights (`soft()` in `blender/decks/line.py`).
 - A closed ring tears when it opens → its ends get bones of their own, and in flight the neck sinks 0.42 m into the body.
 - Thinning judged at rest breaks tentacles into shards → `tools/web.mjs` judges every pose; cloth and effects stay whole.
@@ -55,7 +52,6 @@ Each line: what goes wrong → what to do.
 - Eight tips joined by straight edges are a cube, not a star → draw it in between two tips.
 - A draft without pictures looks white in the films → graft it into the finished model first and film that.
 - `tools/graft.mjs` does not carry over `range` and `reach` → a shooter that becomes a runner needs them in its `.json` by hand too, and its rows in `LATE`, `LEAVES` and `wave` go.
-
 
 ## Attacks: what the big review found
 All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 needed a change, 40 a new clip. The work list is `docs/ATTACKS.md`.
@@ -121,12 +117,6 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - The attacker rolls, slams or pulls, and the beaten one falls as always → he must share the movement: a way to fall of his own in `FORCE` (`roll`, `pull`, `game/acts.js`), made in `hurl()`; check it with a giant as prey too.
 - Snapshots cut out round the fighters clip what stands high → judge what leaves the picture only on the whole one, not on `_near`.
 
-- Who strikes close stays at the enemy for about 0.75 s, and in that time the game shows roughly 27 frames after the hit (`shown` in `game/motion.js`). A follow-through that is over after ten hangs there like a picture → spread it over H to H + 27, the greatest swing at H + 9 to H + 15.
-- A long body without a fall of its own is rolled about the line of the floor, and wings and rings go through it → a clip `defeat` that begins near the pose of the guard on frame 7 and lies on the floor on frame 29 (`crash()` in `blender/decks/racer.py`); `tools/graft.mjs` can add a clip that is new.
-- A guard that holds one pose does not seem to be struck → the blow falls in the middle of the guard time: give way there, swing back in six frames.
-- A plain spare part does not live, however well it moves → one thing on it that opens, shuts or looks at you (gills, a lid, a visor), on a bone of its own; it carries the rest, the blow and the fall, and the outline stays one simple form.
-- A ring that stands up on its edge shows its underside to the camera → lean it so that the side with the face looks at the player, in the entrance and in the blow.
-
 ## Fusion
 - The zone stood empty for a moment → the old figures dissolve 0.14 s later than the new one appears (`fades` in `game/story.js`).
 - Many monsters arrive only by fusion → joining and parting need the same care as entrances. Film them with `tools/story.mjs`.
@@ -164,7 +154,6 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - Flames in front or always on hide the monster → beside or behind it, nearly nothing at rest.
 - Round puffs look like cotton → thin torn ribbons (`torn()` in `blender/forge.py`) and rings on the ground.
 - A new shape for an effect needs no new monster → draft, `tools/graft.mjs <slug> clips=none`, `tools/slim.mjs <slug>`, measure. Read the line `effects a -> b triangles`: 0 means nothing was swapped.
-- Effects of the material `glow` take their colour from the picture of the body and turn out white (the sparks of the racers) → material `fx` with its own colours (`glints` in `blender/decks/racer_parts.py`).
 - Glowing parts on `fx_*` bones got ink dots and swelled the measured size → use the material `fx`.
 - One overbright point at a thin triangle tinted the whole screen → colours are clamped (`TAME` in `game/world.js`).
 
@@ -362,12 +351,12 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - The finger robot failed one time in three on a tall screen: it waited for the card to rest, not for the zone, and the camera was still gliding in, so the zone lay beside the screen. Wait until both ends of a drag stand still, with drawn pictures in between.
 - The full test stood still for an hour: a monster's pictures wait for the next frame, the robot stopped the loop just then, and no frame came → whoever stops the loop does first what still waits for it (`stop()` in `game/world.js`).
 - A robot without a time limit hides its fault → every robot in `tools/chain.sh` has fifteen minutes, then it counts as failed. A limit belongs inside the lock of the work slot, or waiting counts as hanging.
-- After its blow a capsule turned head over heels, and two judges saw debris, not a pilot; a jet went on into him and both became one heap → hold the contact for a moment, then one controlled way out (a roll, a pull-up); the way in may be wild, the way out may not.
 
 ## Short upright phones
 - At 382x580 your own life lay over the numbers of two monsters and the button over a third, although the upper third of the picture was empty → the table moves up until they stand clear (`sit()` in `game/world.js`). The first cure pushed the set cards under the same two; look at the next row as well when a row moves.
 
 ## New pictures
+- A monster was accepted in the morning and its eye refused at midday, while the test for the release was running → a newer word stops a running release; what belongs together (three small ones, one deck) goes out of it again, the rest goes on.
 - An ace got his painted card, and on home only a sliver of him stood in the air: that page took the piece that goes over the frame for the whole figure → after new pictures walk through all 23 home pages, a few match-ups and the small round crops, not only the cards.
 
 ## Choosing a price
@@ -404,4 +393,3 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - Somebody who was told nothing took the big name on the page of the rivals for his own deck, because home shows his own in the same place → the small word Rival above it. Let one person who knows nothing walk the whole path and note where they hesitate; it finds more than comparing two pictures.
 - The rival on the key: a small picture beside the word leaves the other half of the key empty; a wide strip round his eyes that fades into the key cannot be recognised by anybody (two of two viewers) → one square picture with his whole head, flush at the right end.
 - The first seconds showed an empty place: home had been painted before the loading page and took its card away → film the opening from the very first moment, not only the finished page; the card stands from the start where home will show it.
-- A page made for six cards took eight, and in one window size all was well; on a low upright window the third row lay under the keys → after a change in number look at the page in five sizes, the low upright one (382x580) among them.

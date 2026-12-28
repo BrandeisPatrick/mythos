@@ -19,11 +19,32 @@ The picture model may redraw monsters and places. Artwork still needs identity a
 ## In one breath
 A 3D duel of cards like the early ones, in a clean anime look: few smooth round shapes, rich painted texture, one main colour per deck, one light. The picture tells it, not a text. Serious, cool, calm to look at, simple to understand.
 
+## The owner's taste in short
+Read this first. In quotes the owner's own words; what is marked *(ours)* is our conclusion from the picks, not a word of the owner.
+
+| Likes | Does not like |
+|---|---|
+| Flat, "non distracting" screens; one sign, one colour | Too complicated pages; whatever looks like a website; movement or shine in the interface |
+| The monster that goes "out of frame that is cool" | "Not TCG enough": an animal in a landscape |
+| Cards that read at hand size: right proportions, clear at a glance | Unclear or badly proportioned pictures: the reasons for most refused cards |
+| Small units of "simple geometry" with one clear idea | Six equally rich figures; an ace of "unnecessary complex design"; a small one that is "too simple" |
+| Things that are things | **Eyes on small objects**: "No need for eyes for those small objects" |
+| Sizes and body proportions as in reality or as people expect | A body whose "model proportion" is wrong, even on a good monster |
+| Moves that come from the body: a tail that swims or balances, feet that step | "Too stiff, too much", "too drastic", "too fast", "tail unnatural", "steps wrong" |
+| Neighbours in a deck who move differently | "Monotonous animation for all units from same deck" |
+| The straight way to the enemy, a calm camera | "Why not straight line"; cuts, shaking, flashes |
+| A design already liked, repaired: "Fix old one", "Today's" | A good monster dropped or replaced: "shame to drop" |
+| Anime sun, play before story | Long texts, story first |
+
+- *(ours)* **Repair before replace.** Asked between a repaired and a new design the owner mostly keeps the one that is there. Show the smallest repair first, the new design second.
+- *(ours)* **An entrance stays one whole body in view.** Four entrances were refused without a reason; in all four the body came in pieces, left the picture or changed its shape on the way.
+- **Bring choices.** "Some needs to change but I don't have options": every thing to judge gets its own keys, one by one, and what may be changed comes in two versions. When the owner says "U figure it out", find the cause yourself and show the result before it goes live.
+
 ## Monsters
 - **Smooth and round.** Few big forms, soft edges. Detail comes from the texture, never from more shapes. Many loose parts without texture look like plastic.
 - **Anime look:** clear light and shadow in two steps, a fine dark outline, strong clean colours. Our references for skill are the best anime games, for creatures the great duel monsters; nothing is ever copied.
 - **One deck, one idea.** Its monsters are one family: same building rule, same materials, same colours. Whoever sees two of them sees that they belong together and which one is the greater. Most decks use three visual tiers, **and the six side by side must show the three steps at a glance.** A deck of six equally rich figures breaks the rule, however good each one is; it is redesigned.
-  - **A · Small unit.** Small, simple geometry, a few soft, round shapes. It may be only a part of what the deck is about: in Racer a simple vehicle or just a jet engine. **Simple is not bare:** one clear idea with life in it and one detail worth looking at, never a plain spare part. The measure is the Magician's ink monster, a wave of ink that writes with its own pen, and the Greek octopus in its jar. Racer's engine, wheel and capsule are the example: the first ones were a little too simple, with five opening plates, an eye under a lid and a visor the owner said yes.
+  - **A · Small unit.** Small, simple geometry, a few soft, round shapes. It may be only a part of what the deck is about: in Racer a simple vehicle or just a jet engine. **Simple is not bare:** one clear idea with life in it and one detail worth looking at, never a plain spare part. The measure is the Magician's ink monster, a wave of ink that writes with its own pen, and the Greek octopus in its jar. **Life comes from how a thing moves, opens and lights up, never from eyes:** a small unit that is an object (engine, wheel, capsule, cog, cube, gem, magnet, probe, stone, sun wheel) has no eyes, no face and no lamp that looks about. Living ones (the octopus, a hatchling, a plant) keep theirs.
   - **B · Critical unit.** Still small, with rich detail in its markings, materials and texture.
   - **C · Ace.** Big and richly detailed. Its size and outline make it stand out on the table. **Rich is not complicated:** one great form that is understood at a glance, the richness in its surface and materials, no part that says nothing. Racer's ace stays as it is: the owner saw a ring and a bull, both simpler, beside it and kept today's.
   - **Special decks have a rule of their own**, where the three steps do not fit the idea of the deck. The owner decides which.
@@ -38,13 +59,14 @@ A 3D duel of cards like the early ones, in a clean anime look: few smooth round 
 - **One main colour per deck**, different from all others.
 - **At most six to eight monsters per deck.** Today every deck has six. One grows where that makes the steps from small to ace clearer. **A good monster is not dropped for a simpler one:** first look for its place in the deck, smaller if need be, with new small ones beside it.
 - **Cool, not creepy.** The puppets are the exception: they may be both.
-- Not everything needs a face. A spaceship is a spaceship, a burger is a burger.
+- Not everything needs a face. A spaceship is a spaceship, a burger is a burger, a cog is a cog.
 - People: real human posture, covered faces, clothed or armoured, adult. No simple human faces, they look bad.
 - What won in the owner's choices: a shell that opens round one light; one bold closed outline; the thing that *is* the weapon. What lost: a person holding a weapon, toys, crowds of small parts.
 
 ## Movement
 - **Every entrance and every attack must make sense for this one monster:** would this thing really arrive like that, really fight like that? No common box, no flames on a bell, no lightning on a sandwich.
-- **The body moves by its own laws, at rest too.** A fish drives itself with its tail: one wave runs from head to fin, sideways, small in front and largest at the end, the fin last. A dinosaur carries its tail off the ground as a counterweight, against the step, late in every turn, up when the head goes down; a blow with it begins in the feet and the hip. Nobody hangs in the air bent, wags a tail on a stiff body or slides home with still feet. This comes before being different from the neighbour.
+- **The body moves by its own laws, at rest too.** A fish drives itself with its tail: one wave runs from head to fin, sideways, small in front and largest at the end, the fin last. A dinosaur carries its tail off the ground as a counterweight, against the step, late in every turn, up when the head goes down; a blow with it begins in the feet and the hip. Whoever walks sets each foot down and leaves it there until the body has passed over it. Nobody hangs in the air bent, wags a tail on a stiff body or slides home with still feet. This comes before being different from the neighbour.
+- **Not too stiff, not too much, not too fast.** One clear act in the size of the body, slow enough to be understood the first time. The whole body comes out of its card in one piece and stays in view until it stands.
 - **Inside a deck they share the idea but not the move.** Six monsters that all fly over and bump with the head are one animation, not six. The owner names **Shark and Dino** as monotonous today. The test: cover the bodies and look at the strips of a whole deck side by side, entrance beside entrance, attack beside attack; whoever cannot be told from his neighbour gets a move of his own.
 - **Nothing appears out of nowhere, least of all a head.** Whatever is there at the end is seen coming: out of the card, out of the ground, out of the body.
 - **Enough frames.** Fast or winding movement gets a key on every frame; it flows, it never jumps or stiffens. Wind up, strike, follow through, settle.
@@ -98,6 +120,7 @@ A 3D duel of cards like the early ones, in a clean anime look: few smooth round 
 - Research first, then several drafts side by side, then independent reviewers and the owner’s pick. Split work by deck or file. Keep a short visual review for the owner and a detailed, repeatable handoff for the people and agents continuing the work.
 - Show, do not tell: real screenshots and moving pictures, before and after, few words.
 - Use the direct screen comparison for a menu decision. Group Home, deck selection and match-up by direction. Let the owner enlarge each one, compare it with today and choose a direction or none. A project overview is for finding evidence.
+- **A page with many things has keys for each of them** (good, change, and what bothers), and for whatever is made again two versions to choose from.
 - Show one topic at a time on its own private page. Use large pictures and one question per step, with a short reply to copy into chat. Wait for the owner before the next topic. Our own pick is marked and "none" is always there. Two fresh reviewers look first, they do not choose. Silence is not a yes.
 - A draft may break a look rule on this page if it says which one.
 - Release a permitted improvement to the play link only after its own review and all tests pass. Keep private drafts and unreleased platform builds private.
@@ -109,6 +132,12 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 28 Dec 2026, midday | "Make sure you update my taste design profile on repo" | The table "The owner's taste in short" at the top of this page |
+| 28 Dec 2026, midday | "Decks: all but Racer, Egypt. No need for eyes for those small objects", then "Yes, all of them", asked whether the small objects of the other decks lose their eyes too | Monsters: no eyes on small objects. Twelve decks are arranged as shown and come as a private version to play; Racer and Egypt are shown again. The three small ones of Racer wait until then |
+| 28 Dec 2026, midday | "Signs: yes, all into the public game." | The 17 signs that could be misread are changed |
+| 28 Dec 2026, midday | "Twenty fixes: all but Stegorin, Corvantis. Fix old one" | Eighteen repaired monsters go into the game. For the two others today's model is repaired, not replaced |
+| 28 Dec 2026, midday | Moves of 54 monsters, one by one: 39 good, 15 to change. "Tail", "Tail unnatural", "Steps wrong", "Too drastic", "Too fast", "doesn't fit its body, too stiff, too much"; of Regnath: "Unit Model proportion wrong"; of four entrances without a reason: "U figure it out" | Movement: not too stiff, too much, too fast; feet that stand. The 39 go into the game, the 15 are made again and shown first |
+| 28 Dec 2026, midday | "some needs to change but I don't have options", about the films of nine decks | How we work: a choice for every single thing |
 | 28 Dec 2026, midday | "Some summon animation doesn't make sense some attack or basic animation does not make sense like tails of dynasties and fish", after the films of nine decks | Movement: a body moves by its own laws, at rest too. Every monster of the nine decks is checked again, the tails of the dinosaurs and sharks first |
 | 28 Dec 2026, midday | "Cards again: all but Murarin, Lancerin, Aurorin, Nodurath, Feeding Time." | Card pictures: 50 of the 55 painted again are accepted |
 | 28 Dec 2026, morning | "Racer: yes to the three small ones.", after seeing them with more life | Monsters: the engine, the wheel and the capsule go in beside today's ace, once the whole deck of eight has passed its test |

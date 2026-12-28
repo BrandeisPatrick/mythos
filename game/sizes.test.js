@@ -8,7 +8,7 @@ import { STYLES } from './rules.js';
 const C = Object.fromEntries(all.map((c) => [c.slug, c])), area = (slug) => C[slug].look.area * scaleOf(C[slug]) ** 2, tall = (slug) => C[slug].look.tall * scaleOf(C[slug]);
 const ORDER = [ // from small to great; so far the decks of those who have their true size
   'rimelda frostvane ashkarion', 'dravenna cindermaw ashkarion', 'glacendra ashkarion', 'malleor carcharion rhincora megalorn', 'lodegar polarion', 'aurippos heliantheon', 'crostaceus torteron',
-  'rimbolo driftara monopard torquebull', 'kabinou quartermane', 'kabinou endurion torquebull', 'kartouche endurion', 'torulon catenyx trefyrn tetranyx pentavyrn nodurath', 'bombarque dawnkeel', 'alcyrix tytonelle pavorion kondorath', 'alcyrix rondivane kondorath',
+  'torulon catenyx trefyrn tetranyx pentavyrn nodurath', 'bombarque dawnkeel', 'alcyrix tytonelle pavorion kondorath', 'alcyrix rondivane kondorath',
 ];
 test('inside a deck everybody is as big, beside the others, as people expect', () => {
   for (const l of ORDER) l.split(' ').forEach((x, i, o) => { assert.ok(C[x], x); if (i) assert.ok(area(o[i - 1]) < area(x), `${o[i - 1]} is smaller than ${x}`); });

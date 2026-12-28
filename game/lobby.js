@@ -40,7 +40,7 @@ export function createLobby(host) {
   const name = (e, d) => { if (NEW) NEW.wear(e, d); e.textContent = titleOf(d); e.style.setProperty('--long', long(titleOf(d))); }, line = (e, d) => e.replaceChildren(...[ideaSign(d), el('span', '', SAY[d])].filter(Boolean));
   document.fonts?.load('800 100px "Alegreya SC"').then(() => { for (const e of document.querySelectorAll('.nm')) if (e.textContent) e.style.setProperty('--long', long(e.textContent)); }, () => {});
   let first, got = 0, want = 0; const seen = new Promise((ok) => { first = ok; }); // the first painting is there
-  function need(d) { const l = [scene(d), tile(d), tile(rival), ...rule(d, cards).map(plain).filter((t) => who[t]).map((t) => paintingOf(who[t])).filter(Boolean) /* a new monster has none yet */]; want = l.length; for (const x of l) load(x).then(() => { got++; }); } // what home opens with; the loading screen counts it
+  function need(d) { const l = [scene(d), tile(d), tile(rival), ...rule(d, cards).map(plain).filter((t) => who[t]).map((t) => paintingOf(who[t]))]; want = l.length; for (const x of l) load(x).then(() => { got++; }); } // what home opens with; the loading screen counts it
   const step = (n, d = deck) => { const l = order(); return l[(l.indexOf(d) + n + l.length) % l.length]; };
   function take(d, o = {}) { // this deck is the one from now on
     const dir = o.dir ?? 0; deck = d; try { localStorage['mythos-deck'] = d; localStorage['mythos-hue'] = `${deep(d)} ${VIEW[d].tone}`; } catch {} /* the next visit begins in this colour, before any script */
@@ -84,13 +84,13 @@ export function createLobby(host) {
     const w = $('decks'), of = (d) => w.querySelector(`[data-deck="${d}"]`), l = order(), old = l.map((d) => rectOf(of(d))); w.prepend(...l.map(of)); if (!calm()) l.forEach((d, i) => { const n = rectOf(of(d)); of(d).animate([{ translate: `${old[i].x - n.x}px ${old[i].y - n.y}px` }, { translate: '0 0' }], { duration: 420, easing: 'cubic-bezier(.3,.7,.15,1)' }); });
   };
 
-  // ---------------------------------------------------------------- one deck: its six to eight (the more there are, the smaller), who becomes whom, and its spells
-  const SIZE = [6.7, 7, 7.4, 7.8, 8.3, 9], size = (i, n) => (n <= 6 ? SIZE[i] : 45 / n - 0.75 + 1.5 * i / (n - 1)); let all = [], spot = [], now = 0, big = null; // all: its cards in one row, the six and then the spells; spot: where each lies on the page; big: where the large one was
+  // ---------------------------------------------------------------- one deck: its six, who becomes whom, and its spells
+  const SIZE = [6.7, 7, 7.4, 7.8, 8.3, 9]; let all = [], spot = [], now = 0, big = null; // all: its cards in one row, the six and then the spells; spot: where each lies on the page; big: where the large one was
   const open = (b, i) => { b.setAttribute('aria-label', all[i].slug ? short(who[all[i].slug]) : all[i].name); b.onclick = () => go('card', { at: i, of: spot[i] }); return b; }, copies = (n) => (n > 2 ? 'three' : n > 1 ? 'two' : '');
   function deal() { // the cards of this deck come onto its page
     const l = six(deck, cards), spells = pack(deck, cards).map((x) => ({ ...x, name: x.kind === 'field' ? DECK[deck][2] : x.name })), mine = spells.filter((x) => x.own), rest = spells.filter((x) => !x.own); all = [...l.map((c) => ({ slug: c.slug })), ...mine, ...rest]; const n = l.length;
-    spot = all.map((x, i) => { const c = x.slug ? monsterCard(who[x.slug]) : spellCard(x, x.name, deck); if (i < n) c.style.setProperty('--w', `calc(var(--z)*${size(i, n)})`); return c; });
-    $('six').replaceChildren(...l.map((c, i) => { const b = el('button'); b.append(spot[i]); return open(b, i); })); $('six').style.setProperty('--n', l.length); $('six').classList.toggle('many', l.length > 6);
+    spot = all.map((x, i) => { const c = x.slug ? monsterCard(who[x.slug]) : spellCard(x, x.name, deck); if (i < n) c.style.setProperty('--w', `calc(var(--z)*${SIZE[i]})`); return c; });
+    $('six').replaceChildren(...l.map((c, i) => { const b = el('button'); b.append(spot[i]); return open(b, i); })); $('six').style.setProperty('--n', l.length);
     $('spells').replaceChildren(...mine.map((x, i) => { const b = el('button', copies(x.many)); b.append(spot[n + i]); return open(b, n + i); })); $('spells').append(fan(rest, n + mine.length)); $('spells').style.setProperty('--own', mine.length); if (NEW) $('spells').style.setProperty('--all', spells.length);
   }
   // The spells that other decks have as well: one fan. The card under the finger comes up; letting go opens it.
@@ -107,7 +107,7 @@ export function createLobby(host) {
     show.forEach((j, k) => {
       const X = [...j.from, ...j.to].map((s) => x[s]), a = Math.min(...X), b = Math.max(...X); let n = floor.findIndex((f) => f.every(([c, e]) => e < a - u || c > b + u)); if (n < 0) n = floor.push([]) - 1; floor[n].push([a, b]); const y = u * (1.6 + n * 1.05), out_ = (s) => (show.some((q) => q !== j && q.to.includes(s)) ? half : 0), in_ = (s) => (show.some((q) => q !== j && q.from.includes(s)) ? -half : 0), r = u * 0.5; let d = '';
       for (const s of j.from) { const p = x[s] + out_(s), to = p < x[j.to[0]] ? 1 : -1; d += `M${p} 1V${y - r}Q${p} ${y} ${p + r * to} ${y}`; } const ends = j.to.map((s) => x[s] + in_(s)), last = Math.max(...ends), lo = Math.min(...j.from.map((s) => x[s] + out_(s))) + r; d += `M${lo} ${y}H${last - r}`; for (const p of ends) d += `M${p - r} ${y}Q${p} ${y} ${p} ${y - r}V3M${p - u * 0.36} ${u * 0.5}L${p} 2L${p + u * 0.36} ${u * 0.5}`;
-      out.push(`<path d="${d}" style="--d:${0.5 + k * 0.28}s"/>`); if (j.to.includes(all.findLast((c) => c.slug).slug)) end = [last, y];
+      out.push(`<path d="${d}" style="--d:${0.5 + k * 0.28}s"/>`); if (j.to.includes(all[5].slug)) end = [last, y];
     });
     const s = $('ties').firstElementChild; s.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`); s.innerHTML = out.join(''); const w = idea(deck), c = $('call'); c.hidden = !w; if (w && end) { c.replaceChildren(sign(w.sign), el('b', '', w.word)); c.style.setProperty('--rim', w.rim); c.style.top = `${end[1]}px`; }
   }
@@ -115,7 +115,7 @@ export function createLobby(host) {
     const mine = trip, d = deck; if (was === 'home' || was === 'decks') from = was; colour(d); name($('deckname'), d); $('story').textContent = SAY[d]; $('heart').setAttribute('aria-pressed', hearts.has(d)); label(); tryout($('try'), d); window.scenes?.then((x) => { if (mine === trip && x?.decks?.[d]) $('story').textContent = x.decks[d][1]; });
     const lies = $('six').dataset.deck === d; if (!lies) { deal(); $('six').dataset.deck = d; } ties();
     if (was === 'card') { paint(d, 'deck', { ms: 0 }); const c = spot[now], r = rectOf(c); if (big && !calm() && r.w) c.animate([{ transform: `translate(${big.x - r.x}px,${big.y - r.y}px) scale(${big.w / r.w})`, transformOrigin: '0 0' }, { transform: 'none', transformOrigin: '0 0' }], { duration: 230, easing: 'cubic-bezier(.3,.7,.2,1)' }); return; }
-    const p = $('p-deck'); if (!calm()) p.classList.add('empty'); const cardsIn = Promise.race([Promise.all(all.map((x) => (x.slug ? paintingOf(who[x.slug]) : artOf(x.kind, d))).filter(Boolean).map(load)), wait(900)]); // no card comes to the page without its picture
+    const p = $('p-deck'); if (!calm()) p.classList.add('empty'); const cardsIn = Promise.race([Promise.all(all.map((x) => load(x.slug ? paintingOf(who[x.slug]) : artOf(x.kind, d)))), wait(900)]); // no card comes to the page without its picture
     await Promise.all([o.tile ? grow(d, rectOf(o.tile), shows(d), 'deck') : (paint(d, 'deck', { ms: 480 }), wait(calm() ? 0 : 300)), cardsIn]); if (mine !== trip) return; p.classList.remove('empty'); if (calm()) return;
     const L = [...$('six').children], x0 = rectOf(L[0]).x; L.forEach((b, i) => b.animate([{ opacity: 0, transform: `translate(${x0 - rectOf(b).x}px,1.4rem) rotate(-4deg)` }, { opacity: 1, transform: 'none' }], { duration: 300, delay: i * 34, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
     [...$('spells').children].forEach((b, i) => b.animate([{ opacity: 0, transform: 'translateY(1.6rem)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: 120 + i * 40, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));

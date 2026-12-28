@@ -693,7 +693,6 @@ export function createWorld(canvas) {
     s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying float vThick;\nvoid main() {').replace('#include <opaque_fragment>', 'diffuseColor.a *= vThick * vThick;\n#include <opaque_fragment>');
   }; m.customProgramCacheKey = () => 'soft'; return m; };
   // A racer has flames at its back: small and blue the small ones, long and white-hot the great one. They hang on the body and go with it.
-  const SPARE = new Set(['kartouche', 'rimbolo', 'kabinou']); // single parts of a machine, round and high in the air: their flame leaves the middle of the body
   const plume = new THREE.ConeGeometry(1, 1, 14, 6, true).translate(0, -0.5, 0).rotateX(Math.PI / 2), FIRE = [null, [0.16, 0.45, '#2f7dff', '#a9d4ff'], [0.24, 1.15, '#ff6a12', '#ffd36b'], [0.33, 2.1, '#ff3d8a', '#fff2d8']];
   function drive(s) {
     const m = s.m, g = s.gear ?? 0; if (!m || (m.gear ?? 0) === g) return; const up = g > (m.gear ?? 0) && m.gear; m.gear = g;
@@ -702,7 +701,7 @@ export function createWorld(canvas) {
         const o = new THREE.Mesh(plume, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uTime: time, uFade: m.u.uFade, uGone: m.u.uGone, a: { value: new THREE.Color() }, b: { value: new THREE.Color() }, k: { value: 0 } },
           vertexShader: 'varying vec3 at; varying float thick; uniform float uTime; void main() { at = position; float t = -position.z; vec3 q = position; q.xy *= 1. + .25 * sin(t * 9. + uTime * 31.) * t; q.z *= 1. + .13 * sin(uTime * 43.) + .08 * sin(uTime * 71.); vec4 v = modelViewMatrix * vec4(q, 1.); thick = abs(dot(normalize(normalMatrix * normal), normalize(v.xyz))); gl_Position = projectionMatrix * v; }',
           fragmentShader: 'varying vec3 at; varying float thick; uniform vec3 a, b; uniform float k, uFade, uGone; void main() { float t = clamp(1. + at.z, 0., 1.); /* 1 at the far end */ t = 1. - t; float w = (1. - t); gl_FragColor = vec4(mix(a, b, w * w) * (1.2 + 1.6 * w * w), k * w * thick * (1. - uFade) * (1. - smoothstep(0., .5, uGone))); }' }));
-        const [wide, deep, tall] = m.card.size, mid = SPARE.has(m.card.slug) ? m.card.look.tall - tall / 2 : tall * 0.3; o.position.set(x * wide * m.k * 0.13, mid * m.k, -deep * m.k * 0.43); o.renderOrder = 6; o.frustumCulled = false; m.root.add(o); return o;
+        const [wide, deep, tall] = m.card.size; o.position.set(x * wide * m.k * 0.13, tall * m.k * 0.3, -deep * m.k * 0.43); o.renderOrder = 6; o.frustumCulled = false; m.root.add(o); return o;
       });
     }
     const f = FIRE[g], from = m.jets[0].scale.z, k0 = m.jets[0].material.uniforms.k.value;
