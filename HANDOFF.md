@@ -23,8 +23,8 @@ It wins over every older note, [Style](docs/STYLE.md) included. It reopens the i
 
 | Reference | What it establishes |
 |---|---|
-| Game source `5b7ff865470161505f9b6a1b50895eea0dcffd77` | 422 rule tests and the complete release chain GREEN on 28 December, 13:17 UTC. Protocol 37. New since `a7b4ab6`: ten repaired monsters with their sizes in `game/sizes.js`, 61 card pictures the owner accepted, the part of a picture that goes over the frame, the three piles kept free on a flat phone screen, and the card pictures of Cuculore, Coilopter and Fluxara made again. The work notes may be newer than the released game. |
-| Published `gh-pages` artifact `d91e789c2fffac88f1d5c7d7ae9fba2e558847cc` | 1034 files, 138 monsters. Compared with the link right after the release: the same. The website and source have different commit histories. |
+| Game source `c7ea2f6ba8f12cbcd9e56c84e72d822c73ee0673` | 422 rule tests and the complete release chain GREEN on 28 December, 15:49 UTC. Protocol 37. New since `5b7ff86`: whoever strikes close runs straight at the one he hits, and the camera leans aside. New since `a7b4ab6`: ten repaired monsters with their sizes in `game/sizes.js`, 61 card pictures the owner accepted, the part of a picture that goes over the frame, the three piles kept free on a flat phone screen, and the card pictures of Cuculore, Coilopter and Fluxara made again. The work notes may be newer than the released game. |
+| Published `gh-pages` artifact `648495642ce9304319bb7b5a1c480c217d285559` | 1034 files, 138 monsters. Compared with the link right after the release: the same. The website and source have different commit histories. |
 | [Public browser duel](https://brandeispatrick.github.io/mythos/) | Dragon summoned Dravenna against Kitchen. Kitchen summoned Golden Bun against Sports. Both resumed after reload, finished and returned Home in a simulated 844 × 390 touch browser. The remaining turns ran at higher speed. |
 | Physical evidence still needed | A real phone held sideways, two real phones playing together, a listener and an uncoached beginner. Browser tests do not establish heat, memory or human understanding. |
 
