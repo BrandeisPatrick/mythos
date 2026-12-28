@@ -302,6 +302,8 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - Pictures do not tell how it plays → let somebody play. Newcomers found a freeze that every test had passed.
 - Rejected again and again: faces on things, dolls, toys, a person holding a weapon, parts that look stuck on.
 - Decoration makes signs nobody meant: a round window with a crossbar becomes a cross in a circle, three rivets in a row a car maker's rings, a pointed hat over a dark face a caricature. Nobody saw them for months, because everybody looked at shapes and light. One fresh reader now asks five questions of every new model and picture before it is shown: signs of hatred or religion, people, brands, figures of other games, writing. Small textures inside the models count too.
+- A page called a body "today's" and showed a draft; the owner answered on it twice before anybody saw it → render whatever is called today's from the released commit itself, never from the folder somebody is working in.
+- A cleanly painted figure before a nearly empty ground reads as a picture of a product, not as a card → the same figure in one real place with one hard light won five of five blind comparisons, with nothing on the figure itself changed in three of them.
 
 ## Working with several helpers
 - Give a new worker just the [index](plans/handoff/README.md). One test should run from a shallow checkout and one should make the worker stop at a design decision. In the rehearsal the worker matched both Sylvagrand hashes, both seats and the Clockwork payment. A busy run read ten lights after cancel although the count stayed seven. Keep that evidence, repeat unchanged with the renderer free and check on a phone.
@@ -376,6 +378,8 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - All six sharks hung bent in the air and twitched, all six dinosaurs wagged the tail on a stiff body: it came from one shared function for the whole deck, and every review had looked at entrances and attacks only → look at rest and the way home too, they fill most of the time.
 
 ## The look of the game (one sign, one colour)
+- The drawer on a low screen (844x320) pushed the camera so far back that a pillar of the place hid those who pay → smaller cards in drawer and hand first; the robot now walks that size too.
+- One bright place in 23 is enough to make a line of text unreadable (Tech on the page of the rivals) → look at every page with every deck, not with the one it was drawn for.
 - A key that waits for a touch (Begin on the match-up) also stops whatever plays by itself, the long phone test for one → when a page begins to wait, look for every script that walks through it.
 - A switch that is to become the default: turn it round on a branch of its own and let the whole chain run there; behind the switch two faults had stayed unseen.
 - A card home with three cards read as crowded even with the neighbours dimmed → take away, do not dim: one card, one name, one key.
