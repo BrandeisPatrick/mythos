@@ -31,4 +31,4 @@ The owner requested landscape gameplay throughout, detailed regional geography a
 
 ## Unity menus, first comparison
 
-The owner chose B for the matchup. Use two equal sides with the rival on the right, each deck's own art and emblem, and a clear first player. Neither Home option nor either Decks option was selected. Keep those four studies private. The deck page must support changing decks and editing card counts.
+The owner chose B for the matchup. Use two equal sides with the rival on the right, each deck's own art and emblem, and a clear first player. Neither Home option nor either Decks option was selected. The owner said both felt too much like a website and asked for a game lobby. Keep those four studies private. The deck page must support changing decks and editing card counts.
