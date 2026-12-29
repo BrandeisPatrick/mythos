@@ -25,7 +25,7 @@ What the owner chose and refused, thing by thing, stands in [PICKS](PICKS.md). T
 
 ## Permission for card pictures
 
-The picture model may redraw monsters and places. Artwork still needs identity and framing checks. Publication and any change of a playable figure require their own authorization.
+Compare new lobby paintings with the current ace in the same layout. Preserve the silhouette, markings, equipment and identity of the playable figure. The picture model may redraw monsters and places. Artwork still needs identity and framing checks. Publication and any change of a playable figure require their own authorization.
 
 ## In one breath
 A 3D duel of cards like the early ones, in a clean anime look: few smooth round shapes, rich painted texture, one main colour per deck, one light. The picture tells it, not a text. Serious, cool, calm to look at, simple to understand.
@@ -162,6 +162,7 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 29 Dec 2026 | "maybe we need better arts" | Compare a new lobby painting with the existing one before replacing art. |
 | 29 Dec 2026 | "master duel design but ptcg pocket that kind of white creamy texture" | Combine the duel-first layout with restrained warm white surfaces and fine grain. |
 | 29 Dec 2026 | "master duel lobby or shawdow verse lobby use that as initial reference but we need to use blender to build our UI screens too" | Study both lobbies. Build the original screen art and controls in Blender. |
 | 29 Dec 2026 | "Home Neither · Decks C" | Keep the 3D deck selector with a swipeable card fan. Home remains open. |
