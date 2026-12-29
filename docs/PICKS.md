@@ -1,6 +1,6 @@
 # What the owner chose
 
-Every choice of 26 to 29 December 2026 that was put before the owner: what was shown, what was taken, what was refused, and the reason where one was given. The rules that follow from them are in [STYLE](STYLE.md), with a diary that goes back to 25 December. One line for each single thing: **[picks.csv](picks.csv)**, 475 entries.
+Every choice of 26 to 29 December 2026 that was put before the owner: what was shown, what was taken, what was refused, and the reason where one was given. The rules that follow from them are in [STYLE](STYLE.md), with a diary that goes back to 25 December. One line for each single thing: **[picks.csv](picks.csv)**, 477 entries.
 
 | Round | What was shown | Taken | Refused | Words |
 |---|---|---|---|---|
@@ -52,3 +52,7 @@ The owner rejected the repeated illustration treatment across the set. Some indi
 ## Blender card backgrounds
 
 The owner chose A, slate scenery, to guide the set. They saw Glacendra on a frozen pass, Cuculore on a train platform and Kindrake in its nest. B had light grey scenery and C used a plain grey studio. The choice covers the background treatment.
+
+## Card finish and review
+
+The owner chose A, crisp ink, over B, a softer brush finish. Both used the same three Blender scenes on slate. They want to review all the card pictures together. The six-card study remains part of the collection review.
