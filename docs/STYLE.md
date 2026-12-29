@@ -12,6 +12,8 @@ What the owner chose and refused, thing by thing, stands in [PICKS](PICKS.md). T
 
 ## Asset detail
 
+- Keep the ivory lobby cover set for this release. For the next edition, research how to give the same figures more individual detail and a less synthetic finish using the existing Blender pipeline. Try different surface treatment, lighting and hand-directed poses before choosing a new direction.
+
 - A later Unity pass should increase the detail of game assets where it is visible. Finish the card illustrations, menus and duel controls first. Compare at play size and monitor CPU and GPU while working.
 
 ## The Last Shore
@@ -182,6 +184,7 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 29 Dec 2026 | "for this build but next build those picture still too heavy ai feeling" | Use this set now. Study a more individually illustrated finish for the next covers. |
 | 29 Dec 2026 | "Lobby and deck selection", "the deck icon needs rework", "the cover art needs rework" and "please update this new style" | The owner prefers the ivory Dragon reference to the older dark menu. Keep the layout and improve the deck art and selector. |
 | 29 Dec 2026 | "it needs to have choice for each card" | Make an art gallery for later individual decisions. |
 | 29 Dec 2026 | "Approve all 227 including Dino" and "one version based on unity" | Release the entire reviewed set in the same Unity game for web, mobile and PC. |
