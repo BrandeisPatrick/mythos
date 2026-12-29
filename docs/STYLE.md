@@ -16,6 +16,8 @@ What the owner chose and refused, thing by thing, stands in [PICKS](PICKS.md). T
 
 ## Decisions with a limited scope
 
+- **Unity lobby art.** Keep the warm ivory Blender backdrop with a blue circular opening and fine gold trim. Keep the matching nine navy, ivory and gold icons. The owner also liked the new airborne Ashkarion illustration. Use the active champion as the focus.
+
 - **Unity menu review 2.** Decks C is the choice. Fan the cards below the 3D ace on its home battleground. Keep the equipped check separate from the raised preview. Support swipes, arrows and direct taps. Neither Home version was chosen.
 - **Unity menu review 1.** Use the side-by-side matchup with a central VS and both deck emblems. Neither of the Home or Decks layouts was chosen. Explore new compositions for them.
 
@@ -163,6 +165,7 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 29 Dec 2026 | "I like those" and "those are great" | The supplied images show the ivory orbital background and the nine Blender menu icons. Keep both. |
 | 29 Dec 2026 | "nice lets update all art assets. make them all cooler TCG art like" | Extend the new action illustration direction across the game. |
 | 29 Dec 2026 | "maybe we need better arts" | Compare a new lobby painting with the existing one before replacing art. |
 | 29 Dec 2026 | "master duel design but ptcg pocket that kind of white creamy texture" | Combine the duel-first layout with restrained warm white surfaces and fine grain. |
