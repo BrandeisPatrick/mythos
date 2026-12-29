@@ -8,7 +8,7 @@
   unravel seven loops: the great knot runs out, winds itself twice round the rival, and crushes
 
 Entrances: the simplest and the greatest tie themselves out of the card, head first, the body follows it through its own knot, and when the tail reaches the neck the ring is closed (the greatest winds itself
-round its light on the way up). So do the two rings and the four loops; a second way for these two is there for the choice (come_whole: tied already, in one piece). A flat loop twisted up, a ball of rope that bounces open and a star that opens like a flower come in ways of their own. Fusions: head first, always.
+round its light on the way up). So do the two rings and the four loops; how='whole': tied already, in one piece, as Catenyx, Tetranyx and Nodurath come. A flat loop twisted up, a ball of rope that bounces open and a star that opens like a flower come in ways of their own. Fusions: head first, always.
 """
 from trail import *
 import forge
@@ -179,19 +179,22 @@ class Knots:
             return s.done_(k, f, CLICK - 1, LS - 5, A, neck)
         s.bake('summon', key, LS, 1)
 
-    def come_whole(s, LS, rounds=0., small=.6, deep=2.4, shut=1., lean=0.):
+    def come_whole(s, LS, rounds=0., small=.6, deep=2.4, shut=1., lean=0., low=0.):
         """The knot is tied already: it rises out of the card in one piece, head first, the line running through its loops, and grows to its size on the way. It keeps its shape.
-        rounds: how often it goes round, slowly, while it rises; small: its size at the beginning; deep: how far below it begins; shut: how narrow the loops are drawn before they open; lean: degrees by which it lies back at first."""
+        rounds: how often it goes round, slowly, while it rises; small: its size at the beginning; deep: how far below it begins; shut: how narrow the loops are drawn before they open; lean: degrees by which it lies back at first;
+        low: metres by which the head is carried lower at first; it looks at the enemy from the beginning, whichever way the knot is turned, and lifts itself last, slowly and heavily."""
         n = s.loops[0].L
 
         def key(f):
-            up, g = float(1 - (1 - min(1, f / (.70 * LS))) ** 1.7), float(smoothstep(f, .04 * LS, .66 * LS))
+            up, g = float(1 - (1 - min(1, f / (.70 * LS))) ** 1.7), float(smoothstep(f, .04 * LS, (.90 if low else .66) * LS))
             z = -deep * (1 - up) + .16 * math.sin(math.pi * float(smoothstep(f, .58 * LS, .98 * LS)))
             go = 1 - float(bow(f / (.94 * LS), 1.35))                         # the way that is left
             wide = shut + (1 - shut) * float(smoothstep(f, .34 * LS, .84 * LS))
             size = small + (1 - small) * g
-            return s.now(-.35 * n * go, f / LS, out=(0, .10 * (1 - g), -.12 * (1 - g)), dip=float(kf(f, (0, -6), (.5 * LS, -6), (.80 * LS, 5), (LS - 1, 0))), jaw=float(kf(f, (0, 0), (.62 * LS, 0), (.80 * LS, 15), (LS - 2, 0))),
+            duck = 1 - float(smoothstep(f, .40 * LS, .95 * LS))
+            k = s.now(-.35 * n * go * (0 if low else 1), f / LS, out=(0, .10 * (1 - g) - .10 * low * duck, -.12 * (1 - g) - low * duck), dip=float(kf(f, (0, -6), (.5 * LS, -6), (.80 * LS, 5), (LS - 1, 0))), jaw=float(kf(f, (0, 0), (.62 * LS, 0), (.80 * LS, 15), (LS - 2, 0))),
                          ear=float(kf(f, (0, -14), (.55 * LS, -14), (.82 * LS, 9), (LS, 0))), wide=wide, body=dict(loc=(0, 0, z), rot=(-lean * (1 - g), 0, -360 * rounds * go), scale=size)) | {'fx_spark0': dict(scale=forge.HIDDEN)}
+            return twist(k, 'head', (0, 0, 360 * rounds * go * .8)) if low else k
         s.bake('summon', key, LS, 1)
 
     def come_twisted(s, LS):

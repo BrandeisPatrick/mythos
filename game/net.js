@@ -309,6 +309,9 @@ function wrap(c) {
   c.on('data', (t) => l.onmessage?.(t)); c.on('close', () => l.onclose?.()); c.on('error', () => c.close());
   return l;
 }
+// A meeting point of our own, only for a page that itself comes from this device: ?meet=127.0.0.1:9000. For tests.
+const MEET = (() => { const m = /^(127\.0\.0\.1|localhost):(\d{2,5})$/.exec(query.get('meet') ?? ''); return m && ['127.0.0.1', 'localhost'].includes(globalThis.location?.hostname) ? { host: m[1], port: +m[2], path: '/', secure: false, config: { iceServers: [] } } : {}; })();
+export const wayFor = (token) => (local ? channel() : peers(token)); // the two ways to each other, for a room of more than two (room.js)
 function peers(token) {
   let peer = null, shut = false, asking = null;
   // Our own place at the broker. It is needed only to meet: a game goes on without it, but we return to it in case the line breaks.
@@ -317,7 +320,7 @@ function peers(token) {
     const Peer = await library();
     if (shut) throw fail('gone');
     peer?.destroy();
-    const p = peer = new Peer(id, { debug: 0, token });
+    const p = peer = new Peer(id, { debug: 0, token, ...MEET });
     await new Promise((ok, no) => {
       const late = setTimeout(() => { p.destroy(); no(fail('broker')); }, T.reach);
       p.on('open', () => { clearTimeout(late); ok(); });

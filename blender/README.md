@@ -14,6 +14,10 @@ node tools/sheet.mjs <slug> attack frames=14,16,18,20 yaw=20 out=build/sheets/x.
 
 Only a new attack (or another clip), the monster itself stays as it is: `--draft --out=build/new`, then `node tools/graft.mjs <slug>`, `node tools/slim.mjs <slug>`, `node tools/measure.mjs <slug>`, `tools/pack.py <slug>`.
 
+Machines are stiff: only a real joint turns, on its hinge and without bending; the whole moves instead (roll, pitch, thrust, a tremble). `node tools/stiff.mjs <slug,...|deck:Starship>` lists what turns, grows or bends, clip by clip.
+A new stance for the same body: `node tools/stance.mjs <slug>` takes over from the draft how the bones rest, then `graft.mjs` with all clips. The clips `walk` (light ones go home) and `back` (heavy ones give ground backwards) carry their stride in metres; the game runs them as fast as the body moves.
+How a body goes along the floor: `node tools/gait.mjs <slug> clips=walk,idle`, from the side and from above on squares; `node tools/fights.mjs <slug> cases=arrive since=3` shows how it rests.
+
 To set up a machine: `python3.13 -m venv /opt/blender-venv && /opt/blender-venv/bin/pip install bpy==5.3.1 numpy pillow`
 and `npm install`. `blender/monsters/_example.py` is a whole small monster; read it and `forge.py` first.
 

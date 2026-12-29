@@ -1,0 +1,66 @@
+{
+  "slug": "finnarel",
+  "name": "Finnarel, the Fin",
+  "deck": "Shark",
+  "attribute": "WATER",
+  "type": "Shark",
+  "level": 4,
+  "atk": 1200,
+  "defense": 1500,
+  "accent": "#ff6a3a",
+  "range": "melee",
+  "reach": 2.9,
+  "lore": "Everybody has seen the fin. Nobody has stayed to see the rest, and it would be a disappointment.",
+  "model": "finnarel.glb",
+  "art": "finnarel_art.png",
+  "tris": 17896,
+  "bones": 21,
+  "size": [
+    1.18,
+    1.93,
+    1.82
+  ],
+  "min": [
+    -0.61,
+    -0.79,
+    0.7
+  ],
+  "max": [
+    0.57,
+    1.14,
+    2.51
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 6.533,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.8,
+      "loop": false,
+      "hit": 1.2
+    },
+    "defend": {
+      "seconds": 1.933,
+      "loop": false,
+      "guard": [
+        0.4,
+        1.433
+      ]
+    },
+    "stance": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
+    },
+    "walk": {
+      "seconds": 0.933,
+      "loop": true,
+      "stride": 3.537
+    }
+  },
+  "_warn": []
+}

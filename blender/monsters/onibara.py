@@ -1,12 +1,12 @@
 """Onibara, Masked Shogun: his war armour, and nobody in it. One tall flame stands where the man stood; helm, breastplate, shoulders and skirt hang round it, held by nothing but a
-sacred rope, and beside it floats the blade that no hand has touched since (decks/yokai.py)."""
+red sash, and beside it floats the blade that no hand has touched since (decks/yokai.py)."""
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from yokai import *
 
 m = Yokai('onibara', 'Onibara, Masked Shogun', attribute='FIRE', type='Fiend', level=8, atk=3000, defense=2300, range='melee', reach=4.4, role='ace', accent='#ff8a3a',
-          lore='Nine provinces sent their best swordsmen, and nine boxes of folded armour came back. The tenth box was his own. They tied it shut with a temple rope, but by then the fire had learned how to stand.')
+          lore='Nine provinces sent their best swordsmen, and nine boxes of folded armour came back. The tenth box was his own. They tied it shut with a red sash, but by then the fire had learned how to stand.')
 m.budget = 60000
 FP = np.array([(.16, .34, .04), (-.10, .22, .34), (.06, .08, .78), (0, 0, 1.30), (0, 0, 1.85), (0, 0, 2.35), (0, .02, 2.80), (0, .26, 3.22), (-.10, .74, 3.58), (.06, 1.22, 3.86)])
 m.bone('core', (0, 0, 1.55), (0, 0, 1.95), 'root')
@@ -93,13 +93,10 @@ def fn(u, v):
 m.add(cloth(fn, 17, 13, .040, (.80, .85), 'bone').brush(shoulder), 'sho.L', mirror=True)
 
 
-# the rope that keeps the fire in, with its paper
+# the flat sash that keeps the fire in
 b = np.linspace(0, 2 * pi, 41); RP = np.stack([.475 * sin(b), -.475 * .78 * cos(b) - .02, 1.525 - .035 * cos(b)], 1)
-m.add(tube(RP, .072, 14, 1, cap='none', sharp=180).use('cloth').brush(lambda t: rope(t, P0, P2, .16, line=N2)), 'core')
-SD = []
-for i, k_ in enumerate((0, .62, -.62)):
-    p = A(.52 * sin(k_), -.50 * cos(k_) * .86 - .03, 1.48); n = m.bone(f'paper{i}', p, p - UP * .4, 'core'); SD.append(n)
-    m.add(shide(.10 * (1 if i < 2 else -1), .56 if i == 0 else .46).rot(-16, 0, math.degrees(k_)).move(*p), n)
+BD = np.concatenate([RP[20:-1], RP[:21]])                                  # it closes behind
+m.add(flat(tube(BD, .072, 14, 1, cap='none', sharp=180), BD, .5, 1.25).use('cloth').brush(lambda t: leather(t, .072)), 'core')
 
 
 # ---------------------------------------------------------------- the helm: a bowl, a flared neck guard, horns wider than the shoulders, and fire where a face would be
@@ -159,7 +156,7 @@ def P_(y=0, z=0, lean=0, tw=0, side=0, chest=(0, 0, 0), head=(0, 0, 0), sho=(0, 
 
 
 m.stance({})
-SOFT = [dict(bones=LO, w=.42, gain=1.0, amp=5, phase=0, most=50), dict(bones=UPF, w=.42, gain=1.0, amp=6, phase=1.2, most=50)] + [dict(bones=[n], w=.5, gain=.8, amp=9, phase=i * 1.3, most=40) for i, n in enumerate(LK)] + [dict(bones=[n], w=.5, gain=.9, amp=3, phase=i, most=45) for i, n in enumerate(SD)]
+SOFT = [dict(bones=LO, w=.42, gain=1.0, amp=5, phase=0, most=50), dict(bones=UPF, w=.42, gain=1.0, amp=6, phase=1.2, most=50)] + [dict(bones=[n], w=.5, gain=.8, amp=9, phase=i * 1.3, most=40) for i, n in enumerate(LK)]
 S0 = lambda b=0.0, t=0.0: P_(0, .045 * b, -2, 12 + t, 0, (0, 0, 3), (4 - 2 * b, 0, 4 + t), (2 * b, 2 * b), 0, (0, 0, .05 * (1 - b)), (-3, 5, 10 - t), .05 + .035 * b)
 m.move('idle', 108, {0: S0(), 36: S0(.9, 4), 72: S0(.3, -4), 108: S0()}, None, SOFT, loop=True, step=3)
 UPB = lambda b=0: P_(.16, .20 + .03 * b, -10, 8, 0, (-6, 0, 4), (-4, 0, 0), (22, 22), -6, (1.14, .10, .62 + .04 * b), (152 - 4 * b, 0, 4), .12)

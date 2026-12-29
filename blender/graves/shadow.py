@@ -28,10 +28,5 @@ def build():
         q.paint(c); q.tint(bone, 1.0 * (y < .404)); q.tint('#8f8be0', 1.0 * (y > .844) * (y < .929)); q.tint(edge, 1.0 * (y > .929)); q.rot(z=11 + i * .5).move(P[0], P[1], P[2] + i * .021)
         G.node(node, (P[0], P[1], P[2]), turn=(0, 0, 1, -(2 + i * 13.8)), late=(7 - i) * .02, clear=True); G.add(q, 'paper', node)
     G.add(turned([(.045, .49), (.045, .665), (.03, .69), (1e-6, .695)], 12, at=P[:2]).paint(silver), 'metal'); G.add(turned([(.10, .15), (.085, .30), (.055, .42), (.055, .50)], 14, at=P[:2]).paint(deep), 'gloss')
-    # strips of paper with a word in ink
-    for x, y, a, l in ((.68, -.98, -14, .62), (.95, -.84, 8, .46)):
-        w = .125; z = lambda t: .175 + .20 * (1 - t) ** 2 + .015 * math.sin(t * 7); put = lambda g: g.rot(z=a).move(x, y + l * .4, 0)
-        G.add(put(loft([[(-w, -l * t, z(t)), (0, -l * t, z(t) + .004), (w, -l * t, z(t))] for t in np.linspace(0, 1, 7)], 1, 1, .010)).paint('#ece7da'), 'paper'); ink = lambda g: G.add(put(g).paint('#a02848'), 'soft')
-        ink(tube([(0, -l * t, z(t) + .010) for t in (.18, .38, .6, .82)], [(.020, .006), (.016, .006), (.022, .006), (.006, .004)], 6, 2)); ink(tube([(.012, -l * .34, z(.34) + .010), (.050, -l * .41, z(.41) + .012), (.080, -l * .52, z(.52) + .010)], [(.016, .006), (.018, .006), (.006, .004)], 6, 2)); ink(tube([(-.080, -l * .60, z(.60) + .010), (-.040, -l * .70, z(.70) + .012)], [(.006, .004), (.018, .006)], 6, 1))
     G.sign('#211f48', silver, '#c9c0ff', kinds=('gloss', 'metal', 'glow:1.6'))
     return G

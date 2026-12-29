@@ -33,13 +33,13 @@
   ],
   "clips": {
     "idle": {
-      "seconds": 3.2,
+      "seconds": 4.8,
       "loop": true
     },
     "attack": {
-      "seconds": 2.6,
+      "seconds": 2.533,
       "loop": false,
-      "hit": 1.267
+      "hit": 1.233
     },
     "defend": {
       "seconds": 2.333,
@@ -52,6 +52,20 @@
     "summon": {
       "seconds": 2.2,
       "loop": false
+    },
+    "walk": {
+      "seconds": 0.733,
+      "loop": true,
+      "stride": 2.3
+    },
+    "defeat": {
+      "seconds": 1.533,
+      "loop": false
+    },
+    "back": {
+      "seconds": 0.9,
+      "loop": true,
+      "stride": 2.3
     }
   },
   "_warn": []

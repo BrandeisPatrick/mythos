@@ -47,8 +47,9 @@ for q in (1, -1):
     line = rail(np.stack([q * (R - .108) * np.cos(a[3:-3]), CY + (R - .108) * np.sin(a[3:-3]), (Z + .10 * np.cos(a) ** 2 - .04)[3:-3]], 1), knife_(.022, .046), a=.002, b=.004)
     m.add(line.use(HOT).paint('#b4dcff'), 'hoop')
 
-sp = slab([(.10, -.16), (.62, .02), (.95, .06), (.95, .36), (.62, .34), (.10, .44)], lambda x, y: Z - .0 + .055 * np.clip(x, 0, 1), lambda x, y: np.interp(x, (.1, 1), (.085, .06)), .05)
-m.put(sp, 'hoop', mirror=True, art=lambda t: (steel(t, t.y, t.x, NAVY, t.soft(.05 - np.abs(np.abs(t.wx) - .50)) * (t.z > 0), None, .25, .45, 15, np.clip(1 - np.abs(t.z) * 1.3, 0, 1) * .8, line=.005), t.paint('#7a1f22', t.soft(.008 - np.abs(np.abs(t.wx) - .60)) * (t.z > 0))))
+# the wings belong to the hull and end just inside the ring, which runs round them
+sp = slab([(.10, -.16), (.55, .02), (.82, .06), (.82, .36), (.55, .34), (.10, .44)], lambda x, y: Z - .0 + .055 * np.clip(x, 0, 1), lambda x, y: np.interp(x, (.1, 1), (.085, .06)), .05)
+m.put(sp, 'dart', mirror=True, art=lambda t: (steel(t, t.y, t.x, NAVY, t.soft(.05 - np.abs(np.abs(t.wx) - .50)) * (t.z > 0), None, .25, .45, 15, np.clip(1 - np.abs(t.z) * 1.3, 0, 1) * .8, line=.005), t.paint('#7a1f22', t.soft(.008 - np.abs(np.abs(t.wx) - .60)) * (t.z > 0))))
 f = slab([(0, -.24), (.40, .30), (.42, .48), (0, .36)], thick=lambda x, y: np.interp(x, (0, .4), (.045, .018)), edge=.04)
 for q in (1, -1):
     m.put(upright(f.copy(), (q * .08, .62, Z + .10), 32, q), 'dart', art=lambda t: (steel(t, t.y, t.x, NAVY, t.soft(t.x - .30), None, .3, .4, 19, np.clip(1 - np.abs(t.z) * 1.3, 0, 1) * .8, line=.005)))
@@ -71,9 +72,9 @@ m.bubble((1.40, 1.75, 1.0), (0, -.10, 1.12))
 
 m.stance({'ship': dict(rot=(-4, 0, 0))})
 m.idle(100, 6, .06)
-H, L = 31, 66                                                               # an arrow on a bow: it slides back, the ring spins up, it shoots through and spits its light
+H, L = 31, 66                                                               # an arrow on a bow: it slides back as far as its wings have room in the ring, the ring spins up, it kicks forward and spits its light
 K = {f: {'dart': dict(loc=(0, y, 0)), 'hoop': (0, 0, (a + 180) % 360 - 180)} for f, ((y,), (a,)) in enumerate(zip(
-    through_({0: 0, 4: .14, 9: .44, 19: .56, 22: -.58, 24: -.74, H: -.62, 38: .16, 44: -.07, 50: 0, L: 0}, range(L + 1)), through_({0: 0, 10: 50, 18: 250, 26: 610, H: 850, 40: 1130, 50: 1240, 60: 1260, L: 1260}, range(L + 1)))) if 0 < f < L}
+    through_({0: 0, 4: .03, 9: .09, 19: .11, 22: -.11, 24: -.13, H: -.11, 38: .04, 44: -.02, 50: 0, L: 0}, range(L + 1)), through_({0: 0, 10: 50, 18: 250, 26: 610, H: 850, 40: 1130, 50: 1240, 60: 1260, L: 1260}, range(L + 1)))) if 0 < f < L}
 for f, v in {10: dict(rot=(-5, 0, 0), loc=(0, .10, .02)), 19: dict(rot=(1, 0, 0), loc=(0, .16, .05)), 24: dict(rot=(4, 0, 0), loc=(0, -.10, .02)), H: dict(rot=(-2, 0, 0), loc=(0, .10, .05)), H + 5: dict(rot=(-11, 0, 0), loc=(0, .34, .10)), 45: dict(rot=(-6, 0, 0), loc=(0, .24, .08)), 56: dict(rot=(1, 0, 0), loc=(0, .02, 0))}.items():
     K[f]['ship'] = v
 send(K, 'dart', {22: (0, -2.3, Z - .04), H: (0, -6.0, 1.38)})

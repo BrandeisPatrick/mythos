@@ -1,4 +1,4 @@
-"""Kohakura, Ninefold Dusk: a fox of nine tails. A lean night-blue body, a pale painted face, a twisted rope round the neck; and nine great tails, on each of
+"""Kohakura, Ninefold Dusk: a fox of nine tails. A lean night-blue body, a pale painted face, a red collar with a bell round the neck; and nine great tails, on each of
 them the same evening sea in brush and ink. Few forms, all the rest is painted (decks/yokai.py)."""
 import os
 import sys
@@ -168,35 +168,14 @@ for i in (1, 4, 7):                                                         # he
     g.col[:, :3] = ramp([(0, '#dff4ff'), (.4, '#7fc4ff'), (1, '#3f62d8')], smoothstep(g.v[:, 2], p[2] - .1, p[2] + .34))
     m.add(g.use('glow:#7fc4ff'), TB[i][-1])
 
-# ---- the rope with its paper: it says that this one is not to be touched
+# ---- a flat red collar with gold studs and a bell, as on her card; nothing else hangs from it
 a = np.linspace(0, 2 * pi, 49)
 RP = np.stack([.560 * sin(a), -.84 - .565 * cos(a) + .02, 1.70 + .175 * cos(a) * -1.2 + .03 * cos(2 * a)], 1)
-g = tube(RP, .092, 16, 1, cap='none', sharp=180).use('cloth')
+BD = np.concatenate([RP[24:-1], RP[:25]])                                  # it closes at the nape
+g = tube(BD, .092, 16, 1, cap='none', sharp=180).use('cloth')
 chw = {'chest': np.full(len(g.v), .45), 'neck': np.full(len(g.v), .55)}
 g.w = ('map', chw, 0)
-m.add(g.brush(lambda t: rope(t, P0, P2, .15, line=V1)))
-
-
-def shide(w, h):
-    """A strip of paper folded into lightning, one piece with painted creases."""
-    o = [(-.5, 0), (.5, 0), (.5, -.30), (1.0, -.36), (1.0, -.66), (1.5, -.72), (1.5, -1.0), (.5, -.98), (.5, -.70), (0, -.64), (0, -.34), (-.5, -.30)]
-    g = extrude([(x * w, z * h) for x, z in o], .012, .003).use('cloth')
-    g.v[:, 1] += .035 * np.sin(g.v[:, 2] / h * 2 * pi * 1.5)
-
-    def fn(t):
-        wash(t, t.z, [(-h, P0), (-.2 * h, P2)], V0)
-        for z in (-.33, -.67):
-            fold(t, t.z - z * h + (t.x / w - .3) * .02, .045, .5)
-        paper(t, 1, .5)
-        t.paint(V1, t.band(t.z, -.955 * h, .05 * h))
-    return g.brush(fn)
-
-
-SH = []
-for i, b in enumerate((.42, -.42, 1.15, -1.15)):
-    p = np.array([np.interp(b % (2 * pi), a, RP[:, c]) for c in range(3)]) + A(sin(b), -cos(b), -.2) * .070
-    n = m.bone(f'paper{i}', p, p + A(0, 0, -.45), 'chest'); SH.append(n)
-    m.add(shide(.115 * (1 if i % 2 == 0 else -1), .50).rot(-6, 0, math.degrees(b)).move(*p), n)
+m.add(flat(g, BD).brush(lambda t: leather(t, .092, .32)))
 kn = RP[0]
 m.add(ball((.105, .095, .105), 24, 14).move(*(kn + A(0, -.105, -.115))).use('metal').brush(lambda t: (gold(t, 1 + 0 * t.x, relief=0), t.paint(INK, t.band(t.z, -.018, .018)).raise_(-.006, t.band(t.z, -.018, .02)), t.paint(INK, t.soft(.018 - np.abs(t.x)) * (t.z < -.018) * (t.y < 0)))), 'chest')
 
@@ -250,7 +229,7 @@ def fan(open_=1.0, fwd=0.0, curl=0.0, lift=0.0, twist=0.0):
     return P
 
 
-SOFT = [dict(bones=TB[i], w=.30, gain=.8, amp=3.2, phase=i * .75, most=34, axis=(1, .6 * np.sign(TH[i]), 0)) for i in range(NT)] + [dict(bones=[n], w=.5, gain=.9, amp=4, phase=i, most=40) for i, n in enumerate(SH)]
+SOFT = [dict(bones=TB[i], w=.30, gain=.8, amp=3.2, phase=i * .75, most=34, axis=(1, .6 * np.sign(TH[i]), 0)) for i in range(NT)]
 blink = lambda f: {}
 m.move('idle', 96, {0: {}, 48: {'hips': dict(loc=(0, 0, -.015)), 'chest': (-1.5, 0, 0), 'neck': (-2, 0, 3), 'head': (2, 0, 4), 'ear.L': (0, 4, 0), **fan(1.05, -3)}, 70: {'ear.R': (0, 0, 18)}, 74: {'ear.R': (0, 0, 0)}, 96: {}}, feet(96), SOFT, loop=True, step=3)
 K = merge({0: {}, 14: {'hips': dict(loc=(0, .22, -.20), rot=(-5, 0, 0)), 'chest': (10, 0, 0), 'neck': (14, 0, 0), 'head': (-10, 0, 0), 'ear.L': (25, 0, 0), 'ear.R': (25, 0, 0), **fan(.62, -14)},

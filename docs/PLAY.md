@@ -35,7 +35,7 @@ Tried and taken out: Topology's slide to a free place (used in 7 of 100 duels, e
 
 **Balance evidence.** In the 26 December computer sample using `node tools/balance.mjs n=70 seed=77`, every deck played 3,080 duels. Overall win rates rounded to 46–54% and the ace came in 66–95%. The two historical outliers reproduced at 110/140 for Trooper over Cake and 101/140 for Sports over Dragon. Fire from Orbit removed Marchipane in 86 duels, Star of Ruin in 41 and Bastigon’s shot in nine. These counts can overlap. Sports brought out Overtime in 108 games and won 92 of those. These results alone do not identify a single cause.
 
-On a different 35,420 ordinary deals, seven pairs exceeded 70% and Dragon and Hero fell below 45% overall. See [the test settings](plans/handoff/BACKLOG.md) before comparing results. The [Island trials](plans/handoff/ISLAND.md) use a separate copy of the rules and different life and field settings. The normal game stays at 8,000 life.
+On a different 35,420 ordinary deals, seven pairs exceeded 70% and Dragon and Hero fell below 45% overall. See [the test settings](plans/BACKLOG.md) before comparing results. The [Island trials](plans/ISLAND.md) use a separate copy of the rules and different life and field settings. The normal game stays at 8,000 life.
 
 Earlier, Greek won 92% against Kitchen and duels ran to 24 turns behind the statues. Lower defence and a willingness to attack brought that sample to 48% and 14 turns. Check with real players whether one trap against an ace decides too much. Shark, Cake and Puppet pay two monsters. The power cards of the four fusion decks are a second rule beside the call. Later they could move onto the monsters themselves.
 

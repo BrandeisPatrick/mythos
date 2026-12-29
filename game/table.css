@@ -109,7 +109,7 @@ h2{font:700 var(--title)/1 var(--big);margin:0;text-wrap:balance}
 
 /* ------------------------------------------------------------ what is announced in the middle */
 #banner{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:var(--s3);pointer-events:none;z-index:4}
-#banner>*{animation:in .2s ease-out}#banner .card{--w:min(210px,46dvh)}
+#banner.holds{pointer-events:auto}#banner>*{animation:in .2s ease-out}#banner .card{--w:min(210px,46dvh)}
 /* news of the duel in one slim line, above the monsters */
 .news{position:absolute;left:50%;top:max(12%,calc(64px + var(--st)));translate:-50% 0;display:flex;align-items:center;gap:10px;height:var(--touch);padding:0 20px 0 5px;border-radius:99px;color:var(--ink);background:#fff;box-shadow:var(--lift);font-size:var(--body);white-space:nowrap;max-width:88vw}.news i{flex:none;width:34px;height:34px;border-radius:50%;background:center/76% no-repeat var(--f)}.news b{overflow:hidden;text-overflow:ellipsis}.news.us{top:auto;bottom:max(34%,130px)}
 .asked #banner:has(>.card){place-content:start end;padding:calc(var(--gap) + var(--ph) + 46px + var(--st)) calc(var(--gap) + var(--sr))}@media(orientation:landscape){.asked #banner:has(>.card){padding-right:calc(94px + var(--sr))}}/* beside the button: it still says who waits */.asked #banner .card{pointer-events:auto;cursor:pointer;--w:min(150px,30dvh,27vw)}/* the card you may answer: on the rival's side of the screen, beside the table, so that nobody on it is hidden */

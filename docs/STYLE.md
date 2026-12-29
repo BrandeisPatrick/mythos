@@ -4,13 +4,13 @@ The one page about taste. It holds what the owner of the game has said and chose
 **Read it before you make anything that is seen, moves or is played. Whenever the owner says something about taste, it goes in here and to GitHub at once, always, before the work it leads to** (a rule in its section, a line in the diary at the end).
 Numbers and methods stand elsewhere: painting `blender/decks/_LOOK.md`, measured taste in monsters `blender/decks/_JUDGE.md`, card pictures `blender/ART.md`, spells with a body `blender/decks/_SPELLS.md`, stories `docs/STORIES.md`, play `docs/PLAY.md`, speed `docs/PERFORMANCE.md`. Where they differ from this page, this page wins.
 
-Use the [style folder](plans/handoff/style/README.md) for examples, checks and blank work briefs. This page is the authority. Use durable guidance across designs. Keep individual decisions tied to their subjects and revisions. References explain an idea. Test results report observations. Proposals and questions stay open until decided.
+What the owner chose and refused, thing by thing, stands in [PICKS](PICKS.md). This page is the authority. Use durable guidance across designs. Keep individual decisions tied to their subjects and revisions. References explain an idea. Test results report observations. Proposals and questions stay open until decided.
 
 ## Decisions with a limited scope
 
-- **[3D row review 3](plans/monsters/REVIEW.md) · `cf44b19bcd`.** The 16 originals stay: Domelet, Skyhook, Skirrow, Meteorn, Quartermane, Amanitor, Sylvagrand, Gobrilith, Skvaldur, Vigilette, Hangarde, Sarakappa, Torulon, Krullor, Gantodile and Springald. Sizes unchanged. It sets no rule in favour of existing designs.
-- **[Card pictures](plans/handoff/ART.md).** None of the six paintings chosen earlier is used: Megalorn, Dravenna, Cuculore, Nodurath, Cheeseburger, Maestrigon. The reason: "Not TCG enough".
-- **[Screens](plans/handoff/SCREENS.md).** Living world, Deck boxes and Big show stay away. No reason was given.
+- **[3D row review 3](history/monsters/REVIEW.md) · `cf44b19bcd`.** The 16 originals stay: Domelet, Skyhook, Skirrow, Meteorn, Quartermane, Amanitor, Sylvagrand, Gobrilith, Skvaldur, Vigilette, Hangarde, Sarakappa, Torulon, Krullor, Gantodile and Springald. Sizes unchanged. It sets no rule in favour of existing designs.
+- **[Card pictures](history/ART.md).** None of the six paintings chosen earlier is used: Megalorn, Dravenna, Cuculore, Nodurath, Cheeseburger, Maestrigon. The reason: "Not TCG enough".
+- **[Screens](history/SCREENS.md).** Living world, Deck boxes and Big show stay away. No reason was given.
 
 ## Permission for card pictures
 
@@ -115,7 +115,7 @@ Read this first. In quotes the owner's own words; what is marked *(ours)* is our
 - Rules like the very first duels. The logic is very simple and intuitive: the story of a deck is its rule, in one sentence.
 - **12 · References for calling the ace.** Fusion, Xyz, ritual and synchro are conceptual starting points only. The player should see how to call their ace and what it costs. To avoid IP overlap, create original Mythos terms and presentation, including names, symbols, art and rules text. Keep branding original. Show a future redesign for approval before changing the game.
 - **There is a tutorial, and it is played, not read:** a short real duel that cannot be lost, one new thing at a time, shown by light and shape; it can be left at any moment. Every deck lets you try out how its ace is called.
-- **Current game.** Keep the existing mechanics, names and cues until a redesign is approved. [The live call examples](plans/handoff/style/DUEL.md) explain how to test today's spell, offerings, stacked equals and exact levels. They describe the implementation. Future vocabulary and visual treatment remain open.
+- **Current game.** Keep the existing mechanics, names and cues until a redesign is approved. [The live call examples](history/style/DUEL.md) explain how to test today's spell, offerings, stacked equals and exact levels. They describe the implementation. Future vocabulary and visual treatment remain open.
 - Every deck plays differently; all are balanced; nobody loses without having seen why.
 
 ## How we work
@@ -134,6 +134,7 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 29 Dec 2026, night | "should be go public every single detail, and ideally like mono repo and everything organized in a repo with well documented things, and a good readme", "the final option is already good enough", "we're aiming for next agents to take over" | The final version is accepted as a whole and goes public. One repository with a README, a handover and an index; every pick stands in [PICKS](PICKS.md). The open pull request is closed |
 | 28 Dec 2026, evening | "Four cards: Finnarel 2, Lamnette 1, Gaussel 2, Behemotor 2" | The last four open card pictures are chosen. They go into the public game with the final version |
 | 28 Dec 2026, evening | "Racer row: yes, with Torquebull 1" | Monsters: the row with the saw blade is settled: Kartouche, Rimbolo, Driftara, Quartermane, Endurion, Behemotor, Torquebull. The ace keeps his body of today, one wheel and one engine; the draft with three engines is dropped |
 | 28 Dec 2026, evening | "Last cards: Stegorin 2, Regnath 1, Corvantis new, Feeding Time 2. The others all but Finnarel, Lamnette, Gaussel, Behemotor" | Card pictures: 21 of 25 accepted. The four left out are painted again, two new versions each. No reason was given |
@@ -203,7 +204,7 @@ Historical entries describe their own versions. Use the sections above for curre
 | 27 Dec 2026 | Show the three game screen directions on a dedicated page | Group Home, deck selection and match-up by design. Compare today’s screens. Allow none. |
 | 27 Dec 2026 | Save Island for later as an original first-season duel adventure | Supersedes the earlier timing and request for an immediate look. Keep regional deck advantages. No modeling, appearance vote or trial rule adoption now. |
 | 27 Dec 2026 | Check the whole style summary with pictures before anyone takes over | Confirm or correct the summary separately after the individual review. |
-| 27 Dec 2026 | The model may redraw both creatures and places. Six paintings preferred, four comparisons had no winner | Record the ten exact choices under Decisions with a limited scope and in [Art](plans/handoff/ART.md). Earlier trials concern other images. The 3D decisions stand. |
+| 27 Dec 2026 | The model may redraw both creatures and places. Six paintings preferred, four comparisons had no winner | Record the ten exact choices under Decisions with a limited scope and in [Art](history/ART.md). Earlier trials concern other images. The 3D decisions stand. |
 | 26 Dec 2026 | Keep today for all 16 in 3D row review 3. One topic at a time | Retain every original, including Krullor, Skyhook and Meteorn. Archive the 32 studies privately. The separate card comparison is now closed. |
 | 26 Dec 2026 | Review all 23 decks, show actual 3D studies and work in parallel. Give the next people and agents detailed tasks tonight | Separate visual choices from the tests and the next build. Keep the page short and the work notes complete. |
 | 26 Dec 2026 | Three islands in navigable 3D. Distinct geology helps different deck families | Show the whole archipelago and its benefits in each of three drafts. Keep all seven lands |

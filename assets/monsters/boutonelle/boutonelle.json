@@ -1,0 +1,58 @@
+{
+  "slug": "boutonelle",
+  "name": "Boutonelle, Up Past Bedtime",
+  "deck": "Garden",
+  "role": "small",
+  "attribute": "EARTH",
+  "type": "Plant",
+  "level": 4,
+  "atk": 1700,
+  "defense": 1300,
+  "accent": "#d8324a",
+  "range": "melee",
+  "reach": 3.0,
+  "lore": "Everybody says how lovely she will be once she opens. She has heard it, and she is not going to.",
+  "model": "boutonelle.glb",
+  "art": "boutonelle_art.png",
+  "tris": 16048,
+  "bones": 36,
+  "size": [
+    1.32,
+    1.21,
+    2.05
+  ],
+  "min": [
+    -0.66,
+    -0.76,
+    -0.0
+  ],
+  "max": [
+    0.66,
+    0.45,
+    2.05
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.267,
+      "loop": false,
+      "hit": 0.967
+    },
+    "defend": {
+      "seconds": 2.067,
+      "loop": false,
+      "guard": [
+        0.4,
+        1.533
+      ]
+    },
+    "summon": {
+      "seconds": 2.667,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

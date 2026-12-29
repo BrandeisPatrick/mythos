@@ -132,7 +132,13 @@ m.add(drops(20, 1.3, (.03, .075), 8, shape=lambda r: (lambda a, q: A(math.cos(a)
 
 m.stance({})
 Z = (0, 0, 0)
-m.cruise((96, 1), 52, stroke=.75, amp=1.15, jaw=-10)             # one long, slow stroke
+m.cruise(None, 52, stroke=.75, amp=1.15, jaw=-10)
+# rest: he glides and rolls. The great fins are spread like wings; he lies far over to one side, so that the white belly shows, and opens the wide mouth, then far over to the other; in one turn the wings beat once, slowly
+wave_ = lambda f, k=1, a=0.: math.sin(2 * math.pi * (k * f / 208 + a))
+m.rest(208, [(0, 0), (208, 2)], [(0, .20), (208, .20)],
+       body=[(f, .08 * wave_(f), 0, .10 + .26 * wave_(f, 1, -.12), -6 * wave_(f, 1, .13), 31 * wave_(f), 6 * wave_(f, 1, .1)) for f in range(0, 209, 8)],
+       fins=[(f, -14 - 20 * wave_(f, 1, .12), -14) for f in range(0, 209, 16)], jaw=[(0, (-8, 0, 0)), (22, (-8, 0, 0)), (44, (38, 0, 0)), (64, (38, 0, 0)), (86, (-8, 0, 0)), (208, (-8, 0, 0))],
+       head=[(0, Z), (22, Z), (46, (-10, 0, 0)), (64, (-9, 0, 0)), (88, Z), (208, Z)])
 H = 42          # a filter feeder: it hangs in the water, opens the wide mouth and draws the sea in, ring after ring; the whole front lifts and the throat swells; then one hard stroke of the tail throws it forward, out comes the water with the stars in it, and pushes it back, and it rocks itself quiet
 LEFT = 32       # when the first star leaves (1.07 seconds, as in game/acts.js)
 

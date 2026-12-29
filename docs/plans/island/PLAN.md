@@ -1,12 +1,12 @@
 # Mythos Island
 
-**First in line since 28 December 2026.** The owner wants the gameplay before any story: battle royale and card duel in one, with points to stake. This page is the plan it starts from. What the first private trial does differently is in [Island](../handoff/ISLAND.md): the sea takes one land each night instead of the wild land, no number of sparks opens a gate, no penalty land, the last two meet on the Crown.
+**First in line since 28 December 2026.** The owner wants the gameplay before any story: battle royale and card duel in one, with points to stake. This page is the plan it starts from. What the first private trial does differently is in [Island](../ISLAND.md): the sea takes one land each night instead of the wild land, no number of sparks opens a gate, no penalty land, the last two meet on the Crown.
 
 **Direction approved on 26 December 2026.** The new life display and buttons had to come first. They are live. The later deferral governs when work resumes. Start with eight duelists on seven lands across **three playable islands** in a navigable 3D world. Each island has distinct geology. Each region strengthens the deck archetypes that suit it. A player should see why by looking at the terrain on a phone held sideways.
 
 **Adventure.** Aim for the feel of an early first-season island duel adventure. Explore unfamiliar shores, find rivals and use the ground to decide where to fight. Create original names, locations, characters, cards, artwork and story for Mythos. Avoid recognisable scenes, designs and proper names from other works.
 
-**Evidence so far.** See the [measured work plan](../handoff/ISLAND.md) for the rules kit, exact settings, results and future checks. All 23 decks reached the overall range in two private seven-land trials. Yokai still beat Bird in 401 of 560 fresh games. Resolve uneven pairings before stakes. No scene has been built. A future choice among the three paintings covers appearance alone. The layout, bonuses, penalties, life totals, card changes and stakes remain proposals.
+**Evidence so far.** See the [measured work plan](../ISLAND.md) for the rules kit, exact settings, results and future checks. All 23 decks reached the overall range in two private seven-land trials. Yokai still beat Bird in 401 of 560 fresh games. Resolve uneven pairings before stakes. No scene has been built. A future choice among the three paintings covers appearance alone. The layout, bonuses, penalties, life totals, card changes and stakes remain proposals.
 
 In the proposed match you land on one of three islands, stake sparks in card duels and fight for a place at the Crown. The first trial included both advantages and penalties. The later trials also tested advantages alone.
 

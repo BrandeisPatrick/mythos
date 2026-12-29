@@ -6,16 +6,28 @@ const SPAN = { small: 2.5, medium: 3.1, ace: 4.1 }; // metres across on the boar
 const FILL = [2, 2, 2, 2, 2.6, 4.2, 5.4, 7.6, 9], TALL = [2.3, 2.3, 2.3, 2.35, 2.6, 3.1, 3.4, 4, 4.3], ROOM = { small: [2.6, 3.2], medium: [3.7, 4.6], ace: [4.2, 5.5] };
 // Size tells the truth (docs/STYLE.md): beside the others of its deck a monster is as big as people expect. A factor on what the rank allows, so it may go beyond those limits. Where rank and true size disagree, true size wins.
 const TRUE = {
-  ashkarion: 1.12, // Dragon
-  lodegar: 1.02, // Tech
-  aurippos: 1.16, // Greek
-  crostaceus: 0.88, // Cake
-  nodurath: 1.11, // Topology
-  bombarque: 1.13, // Starship
-  alcyrix: 0.52, pavorion: 1.05, kondorath: 1.21, // Bird
-  balaenor: 0.86, voxalier: 1.18, akridos: 1.22, arcanthe: 0.95, medusync: 0.79, fluxara: 1.48, snaptrix: 0.82, skaldvegg: 1.12, khepsol: 0.69, selkarth: 1.07, tesserax: 0.95, pendulux: 1.08, matronyx: 0.92, // the twenty: drawn anew, or only their size
-  gobrilith: 1.12, malleor: 0.93, serrath: 0.96, carcharion: 1.12, megalorn: 1.05, // Fish: they lie straight now, their bodies stay as big as they were
-  stegorin: 0.92, corvantis: 0.9, // repaired: rounder and a little smaller
+  ovember: 0.7, kindrake: 0.75, dravenna: 0.8, rimelda: 0.8, frostvane: 0.82, cindermaw: 0.82, glacendra: 0.92, ashkarion: 0.92, // Dragon
+  blottle: 0.888, arcanthe: 0.95, // Magician
+  finnarel: 0.738, gobrilith: 1.24, lamnette: 0.572, malleor: 0.89, serrath: 0.87, rhincora: 1.08, carcharion: 1.07, megalorn: 1.03, // Shark: they lie straight, their bodies stay as big as they were
+  gaussel: 0.612, medusync: 0.79, lodegar: 1.02, fluxara: 1.48, // Tech
+  kickstar: 1.03, skyhook: 1.26, overtime: 0.63, // Sports
+  amphorax: 0.754, strixaspis: 0.72, trochelios: 0.67, aurippos: 1.16, trileon: 1.06, // Greek
+  taperling: 0.74, hushby: 0.8, regnath: 1.22, // Undead
+  akenelle: 0.603, snaptrix: 0.82, amanitor: 0.85, boutonelle: 0.62, verdantis: 1.012, // Plant
+  stegorin: 0.98, ankylord: 1.176, domelet: 0.75, pipraptor: 0.68, tricerion: 1.316, // Dino
+  chochinra: 0.62, sarakappa: 0.82, origamune: 1.12, kurohane: 1.24, kohakura: 0.96, // Yokai
+  crostaceus: 0.88, krullor: 0.78, // Cake
+  engrenix: 0.796, pendulux: 1.08, tickit: 0.783, clepsamir: 0.85, cuculore: 0.8, // Clockwork
+  cabochip: 0.597, quadrixel: 0.697, tesserax: 0.95, // Pixel
+  kartouche: 0.732, driftara: 1.18, rimbolo: 0.702, quartermane: 1.1, behemotor: 1.31, // Racer
+  trefyrn: 0.86, tetranyx: 0.88, pentavyrn: 0.82, nodurath: 1.11, // Topology
+  meteorn: 0.68, // Trooper
+  corvantis: 0.9, bombarque: 1.13, dawnkeel: 0.92, vigilette: 0.73, sondelle: 1.07, velocyne: 0.82, hangarde: 1.12, // Starship
+  tytonelle: 0.68, balaenor: 0.86, alcyrix: 0.52, rondivane: 0.5, pavorion: 1.05, kondorath: 1.21, // Bird
+  khepsol: 0.69, papyrath: 0.92, benbenor: 0.631, selkarth: 1.07, akridos: 1.22, // Egypt
+  skaldvegg: 0.96, skvaldur: 0.65, ursvald: 0.7, hrafnor: 0.75, vargrim: 1.12, // Norse
+  matronyx: 0.92, filandrel: 0.569, springald: 0.77, // Puppet
+  patty: 0.85, burger: 0.9, cheeseburger: 0.74, // Kitchen
 };
 export const factor = (slug) => TRUE[slug] ?? 1;
 export function scaleOf(c) {

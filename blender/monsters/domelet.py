@@ -134,27 +134,18 @@ teeth(m, 'head', [(.052, -.97, 1.325), (.080, -.86, 1.345), (.085, -.72, 1.352)]
 
 # ================================================================ motion
 LEGS = [('foot' + s, tuple(b + '.' + s for b in ('leg1', 'leg2', 'foot', 'toe'))) for s in 'LR']
-base = {b: (0, 0, z) for b, z in zip(tail, (1, 2, 3, 3, 3, 2))}
+base = {}
 torn(m, 'fx_torn', .55, 5, ahead=-.9); torn(m, 'fx_torn2', .5, 5, ahead=.6, seed=3)
 dust(m, 'fx_dust', .55, 7)
 dust(m, 'fx_dust2', .45, 6)
 sweep(m, 'fx_hit', (0, -1.35, 1.0), .34, .62, 20, 160, CREAM, .7, (62, 0, 0))
-mo = Motion(m, base, LEGS, [(tail, 5.0, 3.0, .6)])
+mo = Motion(m, base, LEGS, [(tail, 5.0, 3.0, .6)], damp=.85)
 K0 = lambda: Keys(m, (0, .1, 1.0))
 
 
-def idle(f):
-    w = 2 * math.pi * f / 90
-    return {'hips': dict(loc=(.012 * math.sin(w), 0, .012 * math.sin(2 * w)), rot=(0, 1.2 * math.sin(w), 0)), 'chest': (1.6 * math.sin(2 * w - .5), 0, 0), 'neck': (2 * math.sin(2 * w - 1), 0, 5 * math.sin(w - .4)),
-            'head': (-2 * math.sin(2 * w - 1.3), 4 * math.sin(w - .8), 9 * math.sin(w - .6)), 'jaw': (1.5 + 1.5 * math.sin(2 * w), 0, 0), **both('arm1', 4 * math.sin(2 * w - .8)), **both('arm2', -5 * math.sin(2 * w - 1)),
-            **{b: (1.2 * math.sin(2 * w - .5 * i), 0, 4 * math.sin(w - .4 * i)) for i, b in enumerate(tail)}}
-
-
-K = K0()
-for f, a in ((30, 0), (33, 1), (34, 1), (38, 0), (72, 0), (75, 1), (76, 1), (80, 0)):
-    K.put(f, eye.shut(a))
-IDLE = mo.clip('idle', 90, K, live=idle, loop=True)
-
+IDLE = dino.stand(mo, m, tail, 132, eye, (.22, .68), sway=.05, tip=3.0, heave=.013, foot=.10, wave=4.5, ribs=.035, breath=1.5, look=24, swing=2.2, arms=True)
+dino.go(mo, m, (0, .1, 1.0), tail, 16, 2.0, dino.BIPED, duty=.40, lift=.24, heel=42, narrow=.08, base=-.05, bob=.035, run=True, sway=.018, tip=2.4, yaw=8, lean=6, tail_x=-1, answer=2.6, nod=2.4, arms=8)
+mo.damp = .55                                                                # these two are as the owner has picked them, springs included
 # attack: three quick steps, the feet braced, and he knocks at the gate like a hammer: tock, tock, TOCK
 K, HIT = K0(), 33
 K.body(8, 0, .16, -.05, -4); K.body(14, 0, .20, -.14, 5); K.body(19, 0, -.10, -.06, 8); K.body(24, 0, -.70, -.05, 4); K.body(28, 0, -1.22, -.03, -10); K.body(30, 0, -1.36, -.02, -11)
@@ -181,17 +172,19 @@ print('dome at the blows', [np.round(crown(f), 2) for f, *_ in BLOWS])
 knock = lambda f, k: dict(bone='fx_hit', start=f - 1, peak=f + 1, hold=f + 2, end=f + 6, loc=tuple(crown(f) - V(0, -1.35, 1.0)), scale=k)
 mo.clip('attack', 74, K, hit=HIT, fx=[dict(bone='fx_torn', start=17, peak=21, hold=22, end=29, loc=(-.25, -.65, 0)), dict(bone='fx_torn2', start=HIT + 12, peak=HIT + 16, hold=HIT + 17, end=HIT + 26, loc=(0, -2.5, 0)), *[knock(f, k) for (f, *_), k in zip(BLOWS, (1.0, 1.0, 1.45))]])
 
-# defend: he plants both feet, turns the dome to the blow and takes it
+mo.damp = .85
+# defend: he plants one foot before and one behind, lowers the dome to the blow and takes it with the whole line of his back; the tail stays level
 K = K0()
-for f, y, z, p in ((6, .06, .03, -4), (13, .02, -.22, 12), (26, .02, -.23, 12), (30, .16, -.27, 15), (38, .04, -.22, 12), (48, .02, -.22, 12), (56, 0, .02, -2), (63, 0, 0, 0)):
+for f, y, z, p in ((6, .05, .02, -3), (13, .02, -.20, 9), (26, .02, -.21, 9), (30, .16, -.25, 10), (38, .04, -.20, 9), (48, .02, -.20, 9), (57, 0, .01, -1), (64, 0, 0, 0)):
     K.body(f, 0, y, z, p)
-K.at(6, neck=(-10, 0, 0), head=(-8, 0, 0)); K.at(13, neck=(24, 0, 0), head=(34, 0, 0), chest=(5, 0, 0)); K.at(27, neck=(24, 0, 0), head=(34, 0, 0)); K.at(30, neck=(10, 0, 0), head=(26, 0, 0), jaw=(4, 0, 0)); K.at(38, neck=(25, 0, 0), head=(35, 0, 0), jaw=(0, 0, 0)); K.at(48, neck=(24, 0, 0), head=(34, 0, 0), chest=(5, 0, 0)); K.at(57, neck=(-4, 0, 0), head=(-6, 0, 0), jaw=(10, 0, 0), chest=(0, 0, 0))
-K.step(5, 12, 'L', 0, -.22, .12, 10, 0, .08); K.step(6, 13, 'R', 0, .20, .10, 10, 0, .08); K.plant(49, 'L', -.22, 0, .08); K.plant(49, 'R', .20, 0, .08); K.step(50, 58, 'L', -.22, 0, .10, 10, .08); K.step(53, 61, 'R', .20, 0, .10, 10, .08)
-K.chain(13, tail, (-5, -4, -2, 0, 2, 3), (4, 5, 6, 6, 6, 6)); K.chain(30, tail, (6, 5, 4, 2, 0, 0)); K.chain(48, tail, (-5, -4, -2, 0, 2, 3)); 
+K.at(6, neck=(-6, 0, 0), head=(-4, 0, 0)); K.at(13, neck=(22, 0, 0), head=(33, 0, 0), chest=(5, 0, 0)); K.at(27, neck=(22, 0, 0), head=(33, 0, 0)); K.at(30, neck=(14, 0, 0), head=(28, 0, 0), jaw=(4, 0, 0)); K.at(38, neck=(23, 0, 0), head=(34, 0, 0), jaw=(0, 0, 0)); K.at(48, neck=(22, 0, 0), head=(33, 0, 0), chest=(5, 0, 0)); K.at(58, neck=(-2, 0, 0), head=(-4, 0, 0), jaw=(8, 0, 0), chest=(0, 0, 0))
+K.step(5, 12, 'L', 0, -.24, .12, 10, 0, .08); K.step(6, 13, 'R', 0, .22, .10, 10, 0, .08); K.plant(49, 'L', -.24, 0, .08); K.plant(49, 'R', .22, 0, .08); K.step(50, 58, 'L', -.24, 0, .10, 10, .08); K.step(53, 61, 'R', .22, 0, .10, 10, .08)
+dino.lift_tail(K, tail, {0: 0, 7: (3, 2, 1, 0, 0, 0), 14: (-4, -3, -1, 0, 0, 0), 27: (-4, -3, -1, 0, 0, 0), 32: (2, 2, 1, 0, 0, 0), 40: (-4, -3, -1, 0, 0, 0), 48: (-4, -3, -1, 0, 0, 0), 60: 0})
 for f, a in ((7, 0), (13, .5), (28, .5), (30, 1), (36, .5), (48, .5), (56, 0)):
     K.put(f, eye.shut(a))
 mo.clip('defend', 66, K, guard=(13, 48), fx=[dict(bone='fx_dust', start=11, peak=16, hold=17, end=25), dict(bone='fx_dust2', start=28, peak=33, hold=34, end=42, loc=(0, .1, 0))])
 
+mo.damp = .55
 # summon: somebody knocks from below: once, twice, then the dome breaks out of the ground, the whole of him after it, and he shakes his head clear
 K, SL, LAND = K0(), 68, 36
 for f, z, p in ((0, -1.86, -8), (8, -1.52, -8), (11, -1.66, -8), (13, -1.68, -8), (16, -1.34, -8), (19, -1.52, -8), (21, -1.56, -8), (25, -.70, -14), (29, .34, -14), (32, .36, -8), (LAND, -.04, 2), (LAND + 3, -.28, 10), (LAND + 8, -.02, 0), (LAND + 14, .03, -5), (LAND + 24, 0, 0)):
@@ -213,6 +206,9 @@ for f, a in ((0, 1), (26, 1), (31, 0), (LAND + 2, .8), (LAND + 16, 1), (LAND + 2
 W = mo.clip('summon', SL, K)
 top = lambda f: (0, float(crown(f)[1]), 0)
 mo.clip('summon', SL, K, after=settle(m, tail, IDLE[0], SL), fx=[dict(bone='fx_dust2', start=6, peak=9, hold=10, end=15, loc=top(8), scale=.8), dict(bone='fx_dust2', start=15, peak=18, hold=19, end=24, loc=top(16), scale=1.1), dict(bone='fx_torn2', start=22, peak=27, hold=29, end=38, loc=(0, -.3, 0), scale=1.6), dict(bone='fx_dust', start=LAND, peak=LAND + 5, hold=LAND + 6, end=LAND + 16, scale=1.2)])
+
+mo.damp = .85
+dino.fall(mo, m, (0, .1, 1.0), tail, eye, 42, .66, ('L', 'R'), roll=9, spread=.12, tail_x=(-9, -8, -4, 1, 4, 5), head=(14, 6), side=-1, dust_=('fx_dust', 1.1), more=both('arm1', 0, -38, 0))
 
 if __name__ == '__main__':
     dino.finish(m, clip='summon', frame=42, yaw=42, pitch=10, zoom=1.2)

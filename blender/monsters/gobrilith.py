@@ -80,7 +80,13 @@ m.add(drops(12, .6, (.018, .042), 5, shape=lambda r: (lambda a: A(math.cos(a) * 
 
 m.stance({})
 Z = (0, 0, 0)
-m.cruise((117, 2), 32, amp=1.1, jaw=-12, push=.35)            # a slack, long body from the deep: two strokes, then it hangs
+m.cruise(None, 32, amp=1.1, jaw=-12)
+# rest: it drifts. It sinks, nose down, the fins hanging; down there the jaws shoot out a little way and snap back; then one single stroke lifts it, nose up, and it hangs still again
+nip = lambda d: [(f, (0, -k, d * k)) for f, k in ((0, 0), (40, 0), (43, -.03), (47, .30), (50, .32), (55, .06), (59, 0), (138, 0))]
+m.rest(138, [(0, 0), (58, .01), (64, .07), (80, .68), (98, 1), (138, 1)], [(0, .10), (56, .12), (66, .8), (84, .8), (102, .16), (138, .10)],
+       body=[(0, 0, .02, .12, 0, 0, 0), (22, 0, .0, .0, 12, 0, 0), (42, 0, -.04, -.30, 19, 3, 0), (58, 0, .0, -.34, 18, 2, 0), (74, 0, -.10, -.10, -4, 0, 0), (92, 0, -.12, .26, -14, 0, 0), (112, 0, -.03, .24, -6, 0, 0), (138, 0, .02, .12, 0, 0, 0)],
+       fins=[(0, 6, 0), (30, 24, -6), (58, 24, -6), (74, -4, 12), (94, 4, 0), (138, 6, 0)],
+       jaw=dict(rot=[(0, (-6, 0, 0)), (40, (-6, 0, 0)), (46, (30, 0, 0)), (49, (14, 0, 0)), (52, (-14, 0, 0)), (60, (-10, 0, 0)), (74, (-6, 0, 0)), (138, (-6, 0, 0))], loc=nip(-.10)), gum=dict(loc=nip(-.10)))
 H = 26          # it drifts up and bends itself like a bow; one lash of the tail throws the whole body at him, and out of the lunge the jaws are flung further still, bite, and slide home with a jerk that throws it back
 OUT = [(f, .66 * k) for f, k in ((0, 0), (11, -.03), (17, -.06), (19, -.04), (20, .10), (21, .36), (22, .64), (23, .88), (24, 1.08), (25, 1.22), (H, 1.30), (H + 2, 1.30), (H + 5, 1.20), (H + 8, .92), (H + 10, .58), (H + 12, .20), (H + 13, .02), (H + 14, -.05), (H + 17, 0), (64, 0))]
 FAT = [(f, (1 + .10 * k, 1 + .22 * k, 1 + .60 * k)) for f, k in ((0, 0), (19, 0), (21, .4), (24, 1), (H + 7, 1), (H + 10, .7), (H + 13, .1), (H + 15, 0), (64, 0))]        # deeper and longer, hardly wider: from above it must not look like a plank

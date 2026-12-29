@@ -11,7 +11,8 @@ export const place = (d) => `assets/look3/${only === 'place' && size[`lit_${d.to
 // ---- the one sign of a deck, white on a small square of its colour (crest) or alone (mark), for everything that carries --crest and --mark
 const svg = (d, back) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-130 -130 260 260">${back ? `<rect x="-130" y="-130" width="260" height="260" fill="${back}"/>` : ''}<path fill="#fff" fill-rule="evenodd" d="${sign[d.toLowerCase()]}"/></svg>`)}")`;
 const lum = (c) => { const [r, g, b] = c.map((x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
-export const plain = (d) => { let c = [1, 3, 5].map((i) => parseInt(DECK[d][0].slice(i, i + 2), 16)); while (1.05 / (lum(c) + 0.05) < 4.6) c = c.map((x) => x * 0.95); while (1.05 / (lum(c) + 0.05) > 9) c = c.map((x, i) => x + ([78, 98, 140][i] - x) * 0.12); /* a nearly black deck: steel, or its key would look like all the others */ return `#${c.map((x) => Math.round(x).toString(16).padStart(2, '0')).join('')}`; }; // white can be read on it
+const KEY = { Bird: '#2c79a7', Undead: '#2f7d5c', Dino: '#6b4528', Starship: '#7c7066', Tech: '#2d4a5c' }; // decks whose colour, once it is dark enough for white letters, looked like that of a neighbour: Norse, Pixel, Clockwork, Norse, Yokai
+export const plain = (d) => { if (KEY[d]) return KEY[d]; let c = [1, 3, 5].map((i) => parseInt(DECK[d][0].slice(i, i + 2), 16)); while (1.05 / (lum(c) + 0.05) < 4.6) c = c.map((x) => x * 0.95); while (1.05 / (lum(c) + 0.05) > 9) c = c.map((x, i) => x + ([78, 98, 140][i] - x) * 0.12); /* a nearly black deck: steel, or its key would look like all the others */ return `#${c.map((x) => Math.round(x).toString(16).padStart(2, '0')).join('')}`; }; // white can be read on it
 const worn = new Map(); export function wear(e, d) { if (!worn.has(d)) worn.set(d, [svg(d, plain(d)), svg(d), plain(d)]); const [crest, mark, hue] = worn.get(d); e.style.setProperty('--crest', crest); e.style.setProperty('--mark', mark); e.style.setProperty('--hue', hue); e.classList.add('worn'); return e; }
 
 // ---- where the ace stands: the middle of the room it has, how wide and how high that is, in parts of the screen. No word ever lies on it.
@@ -33,7 +34,7 @@ export function windowCard(d, { c = aceOf(d, known), left = false, win = false, 
 // how (look.json, written by tools/painted.py): right: he looks to the right; for the free one near and at: how much nearer, and round which point of the painting (0 the left, 0 the top)
 function painting(d, c, left, tagName, free = false) {
   const e = tag(tagName, 'c3 c3o'), g = tag('span', 'c3g'), foot = tag('span', 'c3p'), img = (k, src) => { const i = new Image(); i.className = k; i.src = src; i.alt = ''; i.draggable = false; return i; }, turned = left && !how[c.slug]?.right, over = overOf(c); wear(e, d); e.style.setProperty('--turn', turned ? -1 : 1); let top;
-  if (free) { const { near = 1, at: [x, y] = [0.5, 0.5] } = how[c.slug] ?? {}; e.style.setProperty('--z', near); e.style.setProperty('--x1', `${(133 + x * 1024) / 12.9}%`); e.style.setProperty('--y1', `${(128 + y * 1536) / 17.92}%`); top = img('c3m', `assets/look3/free_${c.slug}.webp`); }
+  if (free) { const { near = 1, home: large = 1, lift = 0, at: [x, y] = [0.5, 0.5] } = how[c.slug] ?? {}; e.style.setProperty('--z', near); e.style.setProperty('--s', large); if (lift) e.style.setProperty('--higher', `${lift}%`); e.style.setProperty('--x1', `${(133 + x * 1024) / 12.9}%`); e.style.setProperty('--y1', `${(128 + y * 1536) / 17.92}%`); top = img('c3m', `assets/look3/free_${c.slug}.webp`); }
   else { const [x, y, w, h] = over.at; top = img('c3m c3w', over.src); for (const [k, v] of [['--ox', (turned ? 100 - x - w : x) - 2.7], ['--oy', y - 2.7], ['--ow', w], ['--oh', h]]) top.style.setProperty(k, (v / 94.6).toFixed(4)); }
   g.append(img('', paintingOf(c))); foot.append(tag('i', 'foot atk', pt(c.atk)), tag('i', 'foot def', pt(c.defense))); e.append(g, top, tag('i', 'c3f'), tag('b', '', short(c)), foot); return e;
 }
@@ -75,7 +76,7 @@ export const painted = () => P[0].deck, again = () => { if (P[0].deck) P[0].put(
 export function foe(d) { F.set(d); F.put('foe'); F.e.style.visibility = ''; }
 export const grow = async (d, from, at, page, ms = 380) => paint(d, page, { ms });
 // the face of a deck, small: from its painting as soon as it has one (tools/painted.py writes the file)
-export function mug(d, cls = '') { const i = document.createElement('i'), im = new Image(); i.className = `mug ${cls}`; i.style.setProperty('--c', plain(d)); im.src = `assets/look3/face_${d.toLowerCase()}.webp`; im.alt = ''; im.draggable = false; i.append(im); return i; }
+export function mug(d, cls = '') { const i = document.createElement('i'), im = new Image(); i.className = `mug ${cls}`; i.style.setProperty('--c', plain(d)); im.src = small(d); /* the whole small figure on the flat colour of his deck */ im.alt = ''; im.draggable = false; i.append(im); return i; }
 
 // ---- cards that travel: the painting of a side becomes its card on the table, and the winner's comes back out of it
 const under = new Set(), track = (a) => { under.add(a); a.finished.catch(() => {}).then(() => under.delete(a)); return a; }; addEventListener('resize', () => { for (const a of [...under]) a.finish(); }); // the phone is turned or folded: whatever is on its way is there at once

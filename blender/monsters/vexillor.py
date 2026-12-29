@@ -85,7 +85,7 @@ z0 = (0, 0, 0); beam = lambda K, *k: show(K, 'fx_beam', *((f, s, z0) for f, s in
 OP, SH = 5, -21                                                             # open, shut
 
 K = {}; beam(K, (0, 1.), (24, w(1.10)), (48, w(.94)), (72, w(1.12)), (96, 1.)); T(K, 'pod', {0: (0, 0, 0), 48: (.4, .3, 0), 96: (0, 0, 0)})
-m.move('idle', 96, K, live=claws([{0: OP, 24 + 8 * i: OP + 3.5, 72: OP - 1, 96: OP} for i in range(4)]), loop=True, step=3)
+m.move('idle', 96, K, live=claws({0: OP, 96: OP}), loop=True, step=3)
 
 K, HIT = {}, 30                                                             # the beam goes thin, shoots up brighter than ever, and out of the sky it comes down on the enemy, straight as a post
 beam(K, (0, 1.), (9, w(.40)), (13, w(.32)), (16, w(1.9, 1.5)), (20, w(2.3, 1.9)), (24, w(1.6, 1.9)), (27, w(.35, 1.6)), (44, w(.3)), (58, 1.), (72, 1.)); e = lambda z: (0, -7.4, 4. + z)

@@ -6,9 +6,9 @@
   .nm,.ln,.saga,#story,small,#guest,#starts,#why,#waits,.glass,.lead,h2,h3{text-shadow:none!important}
   /* keys: the next step in the deck's colour, all others dark */
   .glass,.key,.ways>button,.walk{background:var(--dark);-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none;border-radius:.8rem}
-  .lead{background:var(--hue);box-shadow:none;border-radius:.8rem;font:700 max(18px,2.1rem)/1 var(--text);letter-spacing:0;height:max(48px,5.4rem)}.lead.faced::after{right:auto;left:7.6rem;top:50%;translate:0 -50%;font:700 max(13px,1.5rem)/1 var(--text);opacity:1}.lead.long.faced::after{content:none}.lead:not(.key){font:800 max(21px,2.7rem)/1 var(--big);letter-spacing:.01em}.lead .mug.wide{left:auto!important;right:.5rem!important;top:.5rem;width:auto;height:calc(100% - 1rem);aspect-ratio:1.1;translate:none;border-radius:.5rem;box-shadow:none}.mug.wide img{inset:0;width:100%;height:100%;object-fit:cover}.lead>span{position:relative;z-index:1}.lead.faced::after{right:calc((max(48px,5.4rem) - 1rem)*1.1 + 1.7rem);left:auto}
+  .lead{background:var(--hue);box-shadow:none;border-radius:.8rem;font:700 max(18px,2.1rem)/1 var(--text);letter-spacing:0;height:max(48px,5.4rem)}.lead.faced::after{right:auto;left:7.6rem;top:50%;translate:0 -50%;font:700 max(13px,1.5rem)/1 var(--text);opacity:1}.lead.long.faced::after{content:none}.lead:not(.key){font:800 max(21px,2.7rem)/1 var(--big);letter-spacing:.01em}.lead .mug.wide{left:auto!important;right:.5rem!important;top:.5rem;width:auto;height:calc(100% - 1rem);aspect-ratio:1.1;translate:none;border-radius:.5rem;box-shadow:none}.mug.wide img{inset:4%;width:92%;height:92%;object-fit:contain}.lead>span{position:relative;z-index:1}.lead.faced::after{right:calc((max(48px,5.4rem) - 1rem)*1.1 + 1.7rem);left:auto}
   .lead.faced{justify-content:flex-start;padding-left:2rem}.lead .mug{right:.6rem;width:auto;height:calc(100% - 1.2rem);aspect-ratio:1;border-radius:.5rem;box-shadow:none}
-  .mug{background:var(--c)}.mug img{inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+  .mug{background:var(--c)}.mug img{inset:4%;width:92%;height:92%;object-fit:contain;border-radius:inherit}
   /* the one shape of every key: the corner at the lower right is cut, on the great key also that of the picture in it */
   .lead,.ways>button,#p-home .walk>*,.named>.key,.gear{--cut_:1.1rem;clip-path:polygon(0 0,100% 0,100% calc(100% - var(--cut_)),calc(100% - var(--cut_)) 100%,0 100%)}.lead{--cut_:1.6rem}.lead .mug.wide{clip-path:polygon(0 0,100% 0,100% calc(100% - 1.4rem),calc(100% - 1.4rem) 100%,0 100%)}:is(.lead,.ways>button,.walk>*,.gear):focus-visible{outline-offset:-.3rem}
   .lead.lit{outline:.25rem solid #fff;outline-offset:-.25rem}
@@ -23,6 +23,7 @@
   #p-home .lead_{right:var(--pr);bottom:var(--pb);width:auto}#p-home .lead{width:17rem;flex:none!important}#p-home .lead.long{width:20rem}
   #p-home .ways{left:var(--pl);top:calc(var(--pt) + 5rem);width:auto;margin:0;grid-auto-flow:row;grid-auto-columns:auto;gap:6px}
   #p-home .ways>button{display:flex;align-items:center;justify-content:flex-start;gap:1rem;height:44px;min-width:12rem;padding:0 1.4rem 0 1.2rem;font-size:max(15px,1.7rem)}#p-home .ways>button::before{width:2rem;height:2rem}
+  #p-home{--dark:#292c3c} /* a shade lighter than elsewhere: the small keys lie on dark places */
   .walk{position:static;grid-template-columns:repeat(2,var(--k44));height:var(--k44)}#p-home .named{gap:1.4rem}#look{--i:var(--i-hand)}
   /* the wall of decks: every ace on its own colour, like a card */
   #p-decks{background:var(--night)}#decks{grid-template-columns:repeat(8,1fr);gap:.8rem}
@@ -34,7 +35,8 @@
   #p-deck .col{display:contents}#p-deck .nm{position:absolute;left:calc(var(--pl) + var(--k44) + 1.4rem);top:var(--pt);height:var(--k44);font-size:min(3.6rem,24rem/var(--long,4))}
   #p-deck .saga{position:absolute;left:var(--pl);bottom:var(--pb);width:min(40rem,48vw);margin:0;min-height:0}#p-deck .lead_{position:absolute;right:var(--pr);bottom:var(--pb);width:auto}#p-deck .lead{width:17rem;flex:none!important}#p-deck .lead.long{width:20rem}
   #ties{display:none}#lies{left:var(--pl);right:var(--pr);width:auto;top:calc(var(--pt) + var(--k44) + 1.2rem);bottom:calc(var(--pb) + 7rem);display:block}
-  #six{height:100%;justify-content:center;align-items:center;gap:1.4rem}#six .card{--w:min((100vw - var(--pl) - var(--pr) - 7rem)/6,(100vh - 19rem)*.66)!important}
+  #six{height:100%;justify-content:center;align-items:center;gap:1.4rem}#six .card{--w:min((100vw - var(--pl) - var(--pr) - (var(--n,6) - 1)*1.4rem)/var(--n,6),(100vh - 19rem)*.66)!important}
+  #six.many .card em{width:calc(var(--u)*49.5);height:calc(var(--u)*24)}#six.many .card .atk{right:auto;translate:none}#six.many .card .def{left:auto}
   #spells{display:none}#p-deck.magic #six{display:none}#p-deck.magic #spells{--w:min((100vw - var(--pl) - var(--pr))/var(--all,9) - 1.1rem,(100vh - 19rem)*.66);display:flex;height:100%;margin:0;justify-content:center;align-items:center;gap:1.1rem}#spells :is(button,.fan button) .card,#spells>button .card{--w:inherit!important}#spells .fan{flex:none;gap:1.1rem;margin:0}#spells .fan button,#spells .fan button:last-child{flex:none;max-width:none}
   #kinds{position:absolute;right:calc(var(--pr) + var(--k44) + 1rem);top:var(--pt);height:var(--k44);display:grid;grid-auto-flow:column;border-radius:.8rem;background:var(--dark)}#kinds button{padding:0 1.4rem;border-radius:.8rem;font-weight:700;font-size:max(14px,1.5rem)}#kinds [aria-pressed=true]{background:#fff;color:var(--dark)}
   /* the rivals */
@@ -55,6 +57,7 @@
   @media(max-width:700px) and (orientation:landscape){#side{top:122px}#end{--key:54px;font-size:15px}#end:is([data-as=rival],[data-as=waits]){font-size:14px}}
   :is(.gear,.round,.btn,.act,.news,#skip,#say,.word,#banner .style,#banner .mask,.plate,.slab){-webkit-backdrop-filter:none!important;backdrop-filter:none!important;text-shadow:none!important}
   #menu,#jot,#skip{background:var(--dark)!important;box-shadow:none;border-radius:.6rem;opacity:1}body:not(.near) #menu{opacity:1;background:var(--dark)}body:not(.near) #jot{opacity:0}#skip{opacity:0}.fight #skip{opacity:1}
+  .vs{transition-duration:.06s}.fight .vs{transition-duration:.2s}/* the name is gone before the plates are back */
   .plate{border-radius:.6rem;background:var(--dark);box-shadow:none;overflow:visible}.plate::before{background:#b3261f;box-shadow:none}.plate .face{border-radius:.6rem;background:var(--crest) center/100%!important}.plate .face img{display:none}.life{padding:0 14px}#top .life{padding:0 14px}
   .plate .face{transition:box-shadow .5s,opacity .5s}body.yours #top .face,body:not(.yours) #low .face{filter:brightness(.55)}.plate.out .face{filter:grayscale(1)}
   #fan1{filter:none}
@@ -104,7 +107,7 @@
     #p-home .named{justify-content:space-between;width:100%}#p-home #ask.nm{font-size:min(5rem,(100vw - var(--pl) - var(--pr) - 2*var(--k44) - 6px - 1.6rem)/(var(--long,4) + 1.2))} /* sign and name end before the two arrows */
     #decks{grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(11rem,1fr)}
     #p-deck.on{display:block;padding:0}#p-deck .saga{width:auto;right:var(--pr);bottom:calc(var(--pb) + 7.4rem)}#p-deck .lead_{left:var(--pl);margin:0}#p-deck .lead,#p-deck .lead.long{width:auto;flex:1!important}#kinds{left:var(--pl);right:auto;top:calc(var(--pt) + 6rem)}
-    #lies{position:absolute;left:var(--pl);right:var(--pr);top:calc(var(--pt) + 12rem);bottom:calc(var(--pb) + 13rem)}#p-deck.magic #spells{--w:min((100vw - var(--pl) - var(--pr) - 3.3rem)/4,(100vh - 34rem)*.2);flex-wrap:wrap;align-content:center}#spells .fan{flex-wrap:wrap;justify-content:center}#six{flex-wrap:wrap;gap:1.4rem;align-content:center}#six .card{--w:min((100vw - var(--pl) - var(--pr) - 2.8rem)/3,(100vh - 34rem)*.3)!important}
+    #lies{position:absolute;left:var(--pl);right:var(--pr);top:calc(var(--pt) + 12rem);bottom:calc(var(--pb) + 13rem)}#p-deck.magic #spells{--w:min((100vw - var(--pl) - var(--pr) - 3.3rem)/4,(100vh - 34rem)*.2);flex-wrap:wrap;align-content:center}#spells .fan{flex-wrap:wrap;justify-content:center}#six{flex-wrap:wrap;gap:1.4rem;align-content:center}#six .card{--w:min((100vw - var(--pl) - var(--pr) - 2.8rem)/3,(100vh - 34rem)*.3)!important}#six.many{gap:1.4rem 1rem}#six.many .card{--w:min((100vw - var(--pl) - var(--pr) - 3rem)/4,(100vh - 34rem)*.3)!important}
     #p-rivals .col{width:auto;right:var(--pr)}#p-rivals .lead{width:100%}
     #meet::before{height:calc(var(--pb) + 14rem)}body[data-s=vs] #mine,.doors #mine{clip-path:inset(50% 0 0 0)}#half{clip-path:inset(0 0 50% 0)}#meet .you{bottom:calc(var(--pb) + 8rem)}#meet .foe{bottom:auto;top:calc(var(--st) + 1.2rem)}#over .lead,#over .ways{width:100%}#over .col{width:auto;right:var(--pr)}#why{max-width:none}
   }
@@ -125,7 +128,7 @@
 @media (orientation:landscape){body[data-s=rivals] #mine .l3::before{content:"";position:absolute;inset:38% 56% 0 0;z-index:1;pointer-events:none;background:radial-gradient(76% 60% at 32% 56%,#000000b8,#000000a0 45%,#0000)}} /* the words stand on dark ground, also where the painted place is bright */
 /* home: the painted monster stands in his place without a card (home=card: in it), and already while the page loads; his feet go into the mist of the place, and its light lies on him */
 [data-free] :is(#fan3,body[data-s=home] #mine){--f:1.28}[data-free] :is(#fan3,body[data-s=home] #mine) .c3{background:none;box-shadow:none;border-color:#0000;filter:none}[data-free] :is(#fan3,body[data-s=home] #mine) :is(.c3g,.c3i,.c3f,.c3 b,.c3p){visibility:hidden}[data-free] :is(#fan3,body[data-s=home] #mine) .c3::before,[data-free] :is(#fan3,body[data-s=home] #mine) .c3::after{content:none}
-[data-free] :is(#fan3,body[data-s=home] #mine) .c3:not(.c3o){--f:1.08}[data-free] :is(#fan3,body[data-s=home] #mine) .c3 img.c3m{scale:var(--f);translate:11% 5%;transform-origin:50% 40%;filter:brightness(.96) drop-shadow(0 .5rem 1rem #0009)}
+[data-free] :is(#fan3,body[data-s=home] #mine) .c3:not(.c3o){--f:1.08}[data-free] :is(#fan3,body[data-s=home] #mine) .c3 img.c3m{scale:calc(var(--f)*var(--s,1));translate:11% calc(5% - var(--higher,0%));transform-origin:50% 40%;filter:brightness(.96) drop-shadow(0 .5rem 1rem #0009)}
 [data-free] #fan3 .c3l{left:calc(var(--x) + 3%);top:46%;width:64vw;height:120vh;opacity:.3;background:radial-gradient(closest-side,color-mix(in oklab,var(--hue) 45%,#ffe2b8),#0000)}
 [data-free] #fan3::after{content:"";position:absolute;inset:56% -10% 0 40%;background:radial-gradient(56% 90% at 52% 108%,color-mix(in oklab,var(--hue) 34%,#6d7688) 0,color-mix(in oklab,color-mix(in oklab,var(--hue) 34%,#6d7688) 46%,#0000) 46%,#0000)}
-@media(orientation:portrait){[data-free] :is(#fan3,body[data-s=home] #mine){--f:1.12}[data-free] :is(#fan3,body[data-s=home] #mine) .c3 img.c3m{translate:0 3%}[data-free] #fan3::after{content:none}[data-free] :is(#fan3,body[data-s=home] #mine) .c3:not(.c3o){--f:1}}
+@media(orientation:portrait){[data-free] :is(#fan3,body[data-s=home] #mine){--f:1.12}[data-free] :is(#fan3,body[data-s=home] #mine) .c3 img.c3m{translate:0 calc(3% - var(--higher,0%))}[data-free] #fan3::after{content:none}[data-free] :is(#fan3,body[data-s=home] #mine) .c3:not(.c3o){--f:1}}

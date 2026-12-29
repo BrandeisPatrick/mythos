@@ -929,10 +929,10 @@ def magician(G):
 
 
 def shadow(G):
-    """The roof of a moonlit temple, above a town of towers."""
+    """The roof of a moonlit house, above a town of towers."""
     k = Sky(); k.fade((-1, '#0b0d22'), (-0.15, '#1c2450'), (0.0, '#5a6cae', 1.0), (0.15, '#26305f'), (1, '#070916')); k.stars(2200, power=1.5); k.light((-18, 9, 8), '#e8ecff', 3.4, 0.55, 5.5, 9); k.clouds('#8f9cd0', '#1c2348', 0.42, 2.0, 0.0, 0.55, 14, 4); k.hills('#2a3566', 9, -3, 1.3, haze='#6a7ab8'); k.hills('#12173a', 8, -5, 2.0, 8, haze='#36417a'); G.panorama(k, 0.85)
     G.sun((-14, 5.5, 12), '#eef1ff', 3.2); G.haze = ('#33406f', 0.6); G.calm = 0.8; G.tone = 0.078; G.lift = dict(floor=(0.055, 0.5), land=(0.06, 0.6), prop=(0.06, 0.6))
-    slab, tile, wood, silver, red = stone('slab', '#8c8e9a', '#70727e', 0.45, 0.9, 0.12, cracks=0.22), stone('tile', '#3c4474', '#2a3058', 0.35, 1.2, 0.12, cracks=0), stone('wood', '#5a4650', '#3c2e3a', 0.55, 1.4, 0.2, cracks=0), plain('silver', '#c4cbe4', 1, 0.28), stone('red', '#8a2430', '#64182a', 0.4, 1.2, 0.08, cracks=0); lamp = plain('lamp', '#ffc27a', glow=0.95)
+    slab, tile, wood, silver = stone('slab', '#8c8e9a', '#70727e', 0.45, 0.9, 0.12, cracks=0.22), stone('tile', '#3c4474', '#2a3058', 0.35, 1.2, 0.12, cracks=0), stone('wood', '#5a4650', '#3c2e3a', 0.55, 1.4, 0.2, cracks=0), plain('silver', '#c4cbe4', 1, 0.28); lamp = plain('lamp', '#ffc27a', glow=0.95)
     G.floor(slab, MID('panel', '#4a4b56', '#3e3f4a'), silver, layout='brick', shape=rrect(0, 0, 26.6, 22, 1.2, 6), star=4, step=1.5, runes=False); G.edge(wood, silver, 1.6, 1, 0.5); t = Geo()  # tiled roofs falling away on all four sides
     for ax, (hx, hy) in enumerate(((13.6, 11.3), (11.3, 13.6))):
         for sg in (-1, 1):
@@ -946,20 +946,27 @@ def shadow(G):
     for sx in (-1, 1):
         for sy in (-1, 1): rd.tube([(sx * 13.5, sy * 11.2, -1.2), (sx * 17.5, sy * 15.2, -3.4), (sx * 21, sy * 18.8, -4.8), (sx * 23.6, sy * 21.4, -4.9), (sx * 25, sy * 22.8, -3.9)], [0.36, 0.36, 0.4, 0.42, 0.2], 10, smooth=4)
     G.add(rd, tile); G.ground(liquid('mist', '#141a3a', '#5a68a4', 0.13, 0.8, 0.2, 0.2, 0.15), lambda x, y, r, a: -8.2 + 0.8 * swell(x, y, 0.2), r0=10)
-    def gate(y, k, z):
-        b, c = Geo(), Geo()
-        for sg in (-1, 1): b.tube([(sg * 5.8 * k, y, z - 2), (sg * 5.3 * k, y, z + 8.4 * k)], 0.55 * k, 16); c.lathe([(0.66 * k, 0), (0.72 * k, 0.1), (0.72 * k, 0.7 * k), (0.6 * k, 0.8 * k)], (sg * 5.72 * k, y, z - 0.1), 16)
-        b.box((0, y, z + 6.1 * k), (12.6 * k, 0.55 * k, 0.8 * k), 0, 0.08); X = np.array([-8.6, -4.5, 0, 4.5, 8.6]) * k; H = z + np.array([9.5, 8.75, 8.55, 8.75, 9.5]) * k; b.tube(np.c_[X, X * 0 + y, H], 0.6 * k, 12, 0.8, 5); c.tube(np.c_[X * 1.05, X * 0 + y, H + 0.65 * k], 0.34 * k, 10, 1.5, 5); c.box((0, y - 0.35 * k * (1 if y > 0 else -1), z + 6.9 * k), (1.5 * k, 0.3, 1.75 * k), 0, 0.08); G.add(b, red); G.add(c, silver)
+    def gate(y, k, z):  # a garden gate: two square posts, one beam, a small tiled roof, two paper lanterns. No second beam, no red, no bowed top: that would be the gate of a shrine
+        b, r, c, l = Geo(), Geo(), Geo(), Geo(); hx, hy, eave, top = 7.4 * k, 2.3 * k, z + 8.05 * k, z + 9.75 * k; u = np.linspace(-hx, hx, 97); wv = 0.09 * k * np.abs(np.sin(u / (0.62 * k) * math.pi))
+        for sg in (-1, 1):
+            b.box((sg * 5.4 * k, y, z - 2 * k), (1.05 * k, 1.05 * k, 10.4 * k), 0, 0.08); c.box((sg * 5.4 * k, y, z - 0.1 * k), (1.3 * k, 1.3 * k, 0.8 * k), 0, 0.08)
+            for d in (-1, 1): b.tube([(sg * 5.4 * k, y, z + 6.3 * k), (sg * 5.4 * k, y + d * 1.75 * k, z + 8.1 * k)], 0.2 * k, 8)  # brackets under the eaves
+            rows = [np.stack([u, np.full(97, y + sg * hy * q), eave + (top - eave) * (1 - q) ** 1.25 + wv], -1) for q in np.linspace(0, 1, 6)]; low = [np.stack([u, p[:, 1], p[:, 2] - wv - 0.3 * k], -1) for p in rows]
+            r.grid(rows if sg > 0 else rows[::-1]); b.grid(low[::-1] if sg > 0 else low)
+            r.tube([(-hx, y + sg * hy, eave - 0.12 * k), (hx, y + sg * hy, eave - 0.12 * k)], 0.17 * k, 8)
+            for d in (-1, 1): r.tube([(d * hx, y + sg * hy * q, eave + (top - eave) * (1 - q) ** 1.25) for q in np.linspace(0, 1, 6)], 0.2 * k, 8)
+            x = sg * 2.7 * k; l.lathe([(0.2 * k, -1.75 * k), (0.52 * k, -1.5 * k), (0.62 * k, -1.0 * k), (0.52 * k, -0.5 * k), (0.2 * k, -0.25 * k)], (x, y, z + 7.0 * k), 12); c.lathe([(0.24 * k, -0.27 * k), (0.24 * k, -0.14 * k)], (x, y, z + 7.0 * k), 8); c.lathe([(0.24 * k, -1.86 * k), (0.24 * k, -1.73 * k)], (x, y, z + 7.0 * k), 8)
+        b.box((0, y, z + 6.9 * k), (13.0 * k, 0.75 * k, 0.8 * k), 0, 0.08); r.tube([(-hx * 1.02, y, top + 0.1 * k), (hx * 1.02, y, top + 0.1 * k)], 0.34 * k, 10); G.add(b, wood); G.add(r, tile, turn=False); G.add(c, silver); G.add(l, lamp)
     gate(14.8, 1.0, 0); gate(-35, 1.7, -8); g, l = Geo(), Geo()
     for x, y in ((-12.1, 9.8), (12.1, 9.8), (-12.1, 0), (12.1, 0), (-12.1, -9.8), (12.1, -9.8), (-8, 10.0), (8, 10.0)):  # stone lanterns
         g.lathe([(0.55, 0), (0.55, 0.16), (0.2, 0.3), (0.17, 0.95), (0.5, 1.1), (0.5, 1.2)], (x, y, 0), 6); g.lathe([(0.78, 1.85), (0.7, 1.95), (0.3, 2.25), (0.1, 2.4), (0.14, 2.55), (0.02, 2.75)], (x, y, 0), 6); l.lathe([(0.34, 1.2), (0.36, 1.5), (0.34, 1.86)], (x, y, 0), 12); G.lamp((x * 0.93, y * 0.93, 1.6), '#ffb878', 80)
     G.add(g, stone('lantern', '#767c94', '#565c78', 0.6, 1, 0.2, cracks=0), sharp=25); w, li = Geo(), Geo()
-    for x, y, r0, h, n in [(*far(a, r), w, h, n) for a, r, w, h, n in ((0.12, 30, 4.2, 11, 4), (0.5, 35, 5, 18, 5), (0.95, 32, 4, 12, 4), (2.15, 32, 4, 13, 4), (2.6, 35, 5.2, 19, 5), (3.02, 30, 4.2, 10, 4), (3.45, 31, 4.6, 14, 4), (3.95, 37, 5, 17, 5), (5.5, 37, 5, 18, 5), (5.95, 31, 4.6, 13, 4))]:  # the pagodas of the town
+    for x, y, r0, h, n in [(*far(a, r), w, h, n) for a, r, w, h, n in ((0.12, 30, 4.2, 11, 4), (0.5, 35, 5, 18, 5), (0.95, 32, 4, 12, 4), (2.15, 32, 4, 13, 4), (2.6, 35, 5.2, 19, 5), (3.02, 30, 4.2, 10, 4), (3.45, 31, 4.6, 14, 4), (3.95, 37, 5, 17, 5), (5.5, 37, 5, 18, 5), (5.95, 31, 4.6, 13, 4))]:  # the towers of the town
         f = (h + 8) / n; a = math.atan2(y, x) + T / 8
         for i in range(n):
             r = r0 * (1 - 0.13 * i); z = -8 + i * f; w.lathe([(r * 0.74, 0), (r * 0.74, f * 0.62), (r * 1.42, f * 0.6), (r * 1.46, f * 0.66), (r * 1.0, f * 0.82), (r * 0.62, f * 1.0)], (x, y, z), 4, turn=a)
             for s in (-0.34, 0.0, 0.34): li.box((x - (r * 0.53) * math.cos(a - T / 8) - s * r * math.sin(a - T / 8), y - (r * 0.53) * math.sin(a - T / 8) + s * r * math.cos(a - T / 8), z + f * 0.2), (0.2, r * 0.2, f * 0.28), a - T / 8, 0.02)
-        w.tube([(x, y, -8 + n * f - 0.3), (x, y, -8 + n * f + 3)], [0.3, 0.05], 6)
+        w.lathe([(r * 0.62, 0), (r * 0.6, f * 0.06), (0.02, f * 0.34)], (x, y, -8 + n * f), 4, turn=a)  # a low roof; a spike would make it the tower of a temple
     G.add(w, stone('town', '#4a5488', '#343c6c', 0.6, 1, 0.1, cracks=0), sharp=20); G.add(li, lamp); banners(G, plain('cloth', '#4a3a9c', 0, 0.8), silver, [(-10.6, 13.2, -1.6, -T / 4), (10.6, 13.2, -1.6, -T / 4), (-15.5, 5.5, -2.6, 0), (15.5, 5.5, -2.6, math.pi), (-15.5, -5.5, -2.6, 0), (15.5, -5.5, -2.6, math.pi)], 6.2, 1.6)
     st, pl, po = Geo(), Geo(), Geo(); loose = lambda p: 0.66 * np.clip(1 - ((np.abs(p[:, 0]) - 10.4) / 5) ** 2, 0, 1)  # paper lanterns on ropes from the gate, which sway
     for sg in (-1, 1):

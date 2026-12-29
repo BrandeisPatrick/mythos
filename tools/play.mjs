@@ -1,5 +1,6 @@
 // Plays the game in a headless browser by clicking what a player would click.
 //   node tools/play.mjs duel [w=1280 h=720]     whole duels on the table, without battle scenes, checking the page against the rules
+//   node tools/play.mjs duel duels=0 each=3 [part=0/4]   every deck against three others, to the end
 //   node tools/play.mjs battle [w= h= guard=1]  one battle scene, with pictures; guard: against a monster in defence
 //   node tools/play.mjs vfx [only=a,b]          the elements: six moments of an entrance and a blow
 //   node tools/play.mjs every [only=a,b]        every monster strikes from both sides; pictures at the moment of the hit
@@ -33,9 +34,9 @@ try {
   need(wide, 'something is off the screen');
   if (mode === 'duel') {
     await p.evaluate(() => { game.pace = 0.01; game.fast = true; });
-    const decks = await p.evaluate(() => [...new Set(Object.values(game.d.cards).map((c) => c.deck))]), pairs = [...Array(+o.duels).fill([names[0], names.at(-1)]), ...(o.decks ? decks.map((x, i) => [x, decks[(i + 7) % decks.length]]) : [])]; // decks=1: afterwards the opening turns of every deck
+    const decks = await p.evaluate(() => [...new Set(Object.values(game.d.cards).map((c) => c.deck))]), pairs = [...Array(+o.duels).fill([names[0], names.at(-1)]), ...(o.decks ? decks.map((x, i) => [x, decks[(i + 7) % decks.length]]) : []), ...(o.each ? decks.flatMap((x, i) => [5, 11, 17].slice(0, +o.each).map((k) => [x, decks[(i + k) % decks.length]])) : [])].filter((_, i) => !o.part || i % +o.part.split('/')[1] === +o.part.split('/')[0]); // each=3: every deck plays three others to the end; decks=1: afterwards the opening turns of every deck
     for (let n = 0; n < pairs.length; n++) {
-      const whole = n < +o.duels; await p.evaluate(([a, b, q]) => game.begin(a, b, q), [...pairs[n], +o.seed + n]);
+      const whole = n < +o.duels || !!o.each; await p.evaluate(([a, b, q]) => game.begin(a, b, q), [...pairs[n], +o.seed + n]);
       const did = {};
       for (let i = 0; i < (whole ? 400 : 45); i++) {
         await idle();
@@ -50,7 +51,7 @@ try {
           const free = own.find((x) => x.classList.contains('aim') && x.getAttribute('aria-pressed') !== 'true'); if (free) return go(free, 'choose'); // a fusion with only one possible pair has both chosen already
           if (btn('Summon')) return go(btn(game.d.turn % 5 === 4 ? 'Set' : 'Summon'), 'summon');
           { const on = btn('Snap') ?? btn('Stack'); if (on) return go(on, 'dock'); }
-          const box = q('#drawer:not([hidden])'); if (box) return go(box.querySelector('.dkey.full') ?? box.querySelector('.dkey[data-act=Summon]') ?? box.querySelector('.dkey[data-act=Back]'), box.querySelector('.dkey.full') ? 'pay' : 'shut'); // the drawer proposes who pays
+          const box = q('#drawer:not([hidden])'), gives = box && !box.querySelector('.dkey.full') && q('#hand .may:not([aria-pressed=true]),#f0 .may:not([aria-pressed=true])'); if (gives) return go(gives, 'choose'); if (box) return go(box.querySelector('.dkey.full') ?? box.querySelector('.dkey[data-act=Summon]') ?? box.querySelector('.dkey.can[data-act=Set]') ?? box.querySelector('.dkey[data-act=Back]'), box.querySelector('.dkey.full') ? 'pay' : 'shut'); // the drawer proposes who pays
           const ace = game.d.hails().length && !document.querySelector('#calls .called') && document.querySelector('.beside[data-k=extra][data-p="0"]'); if (ace) { ace.click(); return 'ace'; } // it glows beside the deck: a tap shows it large, the next one calls it
           const verb = ['Cook', 'Tie', 'Bond', 'Change', 'Sunrise', 'Bloom', 'Wake', 'Write', 'Unseal', 'Feed'].map(btn).find(Boolean), called = [...document.querySelectorAll('#calls .ok')]; if (called.length) return go(verb ?? called.at(-1), 'call'); if (verb) return go(verb, 'fan'); if (document.querySelector('#calls .called')) return go(btn('Back'), 'back');
           if (btn('Play')) return go(btn('Play'), 'play');
@@ -73,7 +74,7 @@ try {
       await p.waitForFunction(() => !document.getElementById('over').hidden, null, { timeout: 5000, polling: 50 });
       const r = await p.evaluate(() => ({ winner: game.d.winner, turn: game.d.turn, life: game.d.side.map((x) => x.life), shown: ['life0', 'life1'].map((x) => +document.getElementById(x).textContent), over: !document.getElementById('over').hidden }));
       need(r.life.join() === r.shown.join(), `the screen shows ${r.shown}, the rules say ${r.life}`);
-      console.log('duel', n + 1, JSON.stringify({ ...r, ...did }));
+      console.log('duel', n + 1, pairs[n].join(' against '), JSON.stringify({ ...r, ...did }));
     }
     await shot('over');
   } else if (mode === 'vfx') {

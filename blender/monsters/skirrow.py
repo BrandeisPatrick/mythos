@@ -86,7 +86,7 @@ BANK = -7.
 m.stance({'hull': dict(rot=(-3, BANK, 0), loc=(0, 0, .16))})
 spin = lambda n: (lambda a, f: a._set('fan', quat((0, (n * f * 40. / 3 + 180) % 360 - 180, 0))))
 
-K = {}; T(K, 'hull', {0: (0, 0, 0), 24: (.6, 1.5, 0, 0, 0, .05), 48: (0, 0, 0, 0, 0, .0), 72: (-.6, -1.5, 0, 0, 0, .05), 96: (0, 0, 0)}); T(K, 'arm.L', {0: (0, 0, 0), 48: (0, -2, 0), 96: (0, 0, 0)}); T(K, 'arm.R', {0: (0, 0, 0), 48: (0, 2, 0), 96: (0, 0, 0)})
+K = {}; T(K, 'hull', {0: (0, 0, 0), 24: (.6, 1.5, 0, 0, 0, .05), 48: (0, 0, 0, 0, 0, .0), 72: (-.6, -1.5, 0, 0, 0, .05), 96: (0, 0, 0)})
 m.move('idle', 96, K, live=spin(1.), loop=True, step=2)
 
 K, H, END = {}, 31, -9.5                                                    # the tail dips, it darts forward low on its side, levels, three rounds one behind the other, rolls away and comes round

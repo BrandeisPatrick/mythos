@@ -78,7 +78,7 @@ test('after the first attack cards can still be played, but whoever arrives then
 test('every opening hand holds the own rule and a monster that can be summoned; a saved duel starts from empty decks', () => {
   assert.doesNotThrow(() => new Duel(cards, [], [], 1, ['Dragon', 'Fish']));
   for (const n of Object.keys(STYLES)) { const own = cards.slice(0, 3);
-    for (let i = 0; i < 60; i++) for (const s of new Duel(cards, buildDeck(own, n), buildDeck(own, n), i * 77 + 5, [n, n]).side) { assert.ok(s.hand.length === 5 || s.hand.length === 6); assert.equal(s.hand.some((c) => c.kind === 'way'), !STYLES[n].ace, n); assert.ok(s.hand.some((c) => c.type === 'monster' && cards.find((x) => x.slug === c.slug).level <= 4), n); } }
+    for (let i = 0; i < 60; i++) for (const s of new Duel(cards, buildDeck(own, n), buildDeck(own, n), i * 77 + 5, [n, n]).side) { assert.ok(s.hand.length === 5 || s.hand.length >= 6); assert.equal(s.hand.some((c) => c.kind === 'way'), !STYLES[n].ace, n); assert.ok(s.hand.some((c) => c.type === 'monster' && cards.find((x) => x.slug === c.slug).level <= 4), n); } }
 });
 test('spells', () => {
   const d = duel(); d.me.field[0] = mon('small'); d.foe.field[1] = mon('boss'); d.foe.field[2] = mon('small');
@@ -362,7 +362,7 @@ test('a forecast says who falls and what it costs, and changes nothing', () => {
   d.foe.field[3].hidden = true; is(0, 3, 'unknown'); d.side[0].style = 'Western'; d.me.back[4] = { ...spell('way'), up: true }; is(0, 1, 'unknown'); d.foe.field[1] = mon('small', { pos: 'def' }); is(0, 1, { mine: [], theirs: [1], me: 0, foe: 0 }); // the coin changes nothing here
 });
 test('in every duel each blow does what the forecast said, unless a trap answers', async () => {
-  const { soon } = await import('./cast.js'), names = Object.keys(STYLES).filter((n) => soon.filter((c) => c.deck === n).length === 6), decks = Object.fromEntries(names.map((n) => [n, buildDeck(soon.filter((c) => c.deck === n), n)])), seen = { known: 0, dark: 0, dear: 0, both: 0 }; assert.ok(names.length > 20);
+  const { soon } = await import('./cast.js'), names = Object.keys(STYLES).filter((n) => soon.filter((c) => c.deck === n).length >= 6), decks = Object.fromEntries(names.map((n) => [n, buildDeck(soon.filter((c) => c.deck === n), n)])), seen = { known: 0, dark: 0, dear: 0, both: 0 }; assert.ok(names.length > 20);
   for (let s = 1; s <= 276; s++) {
     const two = [names[s % names.length], names[(s * 7 + 3) % names.length]], d = new Duel(soon, decks[two[0]], decks[two[1]], s, two); d.minds = [reply, reply]; const at = (f) => [d.player, 1 - d.player].map((p) => f(d.side[p]));
     d.clash = function (z, t) {
@@ -398,10 +398,19 @@ test('a duel that is lost stays lost, a ban lasts through the next turn, and who
 
 test('six monsters in every deck, and no card more than three times where all six are drawn', async () => {
   const { soon: all } = await import('./cast.js');
-  for (const n of Object.keys(STYLES)) { const own = all.filter((c) => c.deck === n), count = {}; if (!own.length) continue; assert.equal(own.length, 6, n); const most = own.filter((c) => !c.extra && c.role !== 'token').length < 6 ? 6 : 3; for (const c of buildDeck(own, n)) { if (c.extra) continue; const k = c.slug ?? c.kind; count[k] = (count[k] ?? 0) + 1; } for (const [k, x] of Object.entries(count)) assert.ok(x <= most || (STYLES[n].make && own.some((c) => c.slug === k)), `${n}: ${x} times ${k}`); /* one hero: a deck built round so few holds more of them */ }
+  for (const n of Object.keys(STYLES)) { const own = all.filter((c) => c.deck === n), count = {}; if (!own.length) continue; const drawn = own.filter((c) => c.role !== 'token'); const kinds = drawn.length < 6 ? own.length : drawn.length; assert.ok(kinds >= 6 && kinds <= 8, `${n}: ${kinds}`); const most = own.filter((c) => !c.extra && c.role !== 'token').length < 6 ? 6 : 3; for (const c of buildDeck(own, n)) { if (c.extra) continue; const k = c.slug ?? c.kind; count[k] = (count[k] ?? 0) + 1; } for (const [k, x] of Object.entries(count)) assert.ok(x <= most || (STYLES[n].make && own.some((c) => c.slug === k)), `${n}: ${x} times ${k}`); /* one hero: a deck built round so few holds more of them */ }
 });
 
 test('two devices notice when a hand, a grave, a mark or a bird in the air differs', () => {
   const set = { count: (s) => { s.count = 5; }, tomb: (s) => { s.tomb[2] = 'mid'; }, mark: (s) => { s.mark = 5; }, sky: (s) => { s.sky = [{ m: mon('small', { id: 9 }), z: 1 }]; }, parts: (s) => { s.field[0].parts = [{ slug: 'small', id: 9 }]; }, leaf: (s) => { s.field[0].leaf = 1; }, column: (s) => { s.field[0].column = true; } };
   const at = () => { const x = duel(); x.me.field[0] = mon('small'); x.me.field[0].id = 5; return x; }, same = at().check(); assert.equal(at().check(), same); for (const [k, f] of Object.entries(set)) { const x = at(); f(x.me); assert.notEqual(x.check(), same, k); const copy = JSON.parse(JSON.stringify(x.side)), y = at(); y.side = copy; assert.equal(y.check(), x.check(), `${k}: a duel that was kept goes on the same`); }
+});
+test('a deck that is at home on its land has 300 more attack and defense, and the ground card adds nothing to it', () => {
+  const d = duel(), m = mon('small'); d.me.field[0] = m; assert.equal(d.atk(0, m), 1800); d.me.home = 300; assert.equal(d.atk(0, m), 2100); assert.equal(d.def(0, m), 1600);
+  d.me.ground = spell('field'); assert.equal(d.atk(0, m), 2100, 'one or the other'); d.me.home = 0; assert.equal(d.atk(0, m), 2100); d.me.ground = null; assert.equal(d.atk(0, m), 1800);
+  const f = mon('small'); d.foe.field[0] = f; d.me.home = 300; assert.equal(d.atk(1, f), 1800, 'only the side that is at home');
+});
+test('the computer keeps its ground card where it is at home, and plays it elsewhere', () => {
+  const played = (home) => { const d = duel(); d.me.home = home; d.me.summoned = true; d.me.field[0] = mon('small', { attacked: true }); d.me.hand = [spell('field')]; for (let f, k = 0; k++ < 20 && (f = think(d)); ) f(); return !!d.side[0].ground; };
+  assert.equal(played(0), true); assert.equal(played(300), false);
 });

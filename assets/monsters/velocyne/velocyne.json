@@ -31,16 +31,16 @@
   ],
   "clips": {
     "idle": {
-      "seconds": 3.2,
+      "seconds": 5,
       "loop": true
     },
     "attack": {
-      "seconds": 2.2,
+      "seconds": 2.8,
       "loop": false,
       "hit": 1.033
     },
     "defend": {
-      "seconds": 1.867,
+      "seconds": 1.933,
       "loop": false,
       "guard": [
         0.3,
@@ -48,7 +48,7 @@
       ]
     },
     "summon": {
-      "seconds": 1.733,
+      "seconds": 2.2,
       "loop": false
     }
   },

@@ -640,13 +640,21 @@ class Shark(Monster):
         s.clip(name, L, keys, **kw)
 
     def cruise(s, idle, walk, stroke=.85, amp=1.25, push=0., jaw=0, back=16):
-        """The two loops. idle: (frames, strokes): it holds its place against the water, slowly. walk: frames for two strokes at full speed, fins laid back, level.
+        """The two loops. idle: (frames, strokes): it holds its place against the water, slowly; None: it has a rest of its own, see rest(). walk: frames for two strokes at full speed, fins laid back, level.
         push: how uneven the slow beat is (0 to .5): the strokes come close together, then it hangs a moment. stroke: how far one stroke carries it, in lengths of its body."""
-        L, n = idle
-        s.swim('idle', L, cycles=n, loop=True, bob=.045, strokes=[(f, n * f / L - push * math.sin(2 * math.pi * f / L) / (2 * math.pi) * n) for f in range(0, L + 1, 3)] + ([(L, n)] if L % 3 else []))
+        L, n = idle or (0, 0)
+        L and s.swim('idle', L, cycles=n, loop=True, bob=.045, strokes=[(f, n * f / L - push * math.sin(2 * math.pi * f / L) / (2 * math.pi) * n) for f in range(0, L + 1, 3)] + ([(L, n)] if L % 3 else []))
         long = float(max(g.v[:, 1].max() for g in s.parts) - s.hull.y0)
         flat = lambda v: dict(rot=[(0, v), (walk, v)])
         s.swim('walk', walk, {'jaw': flat((jaw, 0, 0)), 'pec1.L': flat((0, 8, back)), 'pec1.R': flat((0, -8, -back))}, cycles=2, amp=amp, step=1, bob=0, scull=0, rear=[(0, 0), (walk, 0)], loop=True, stride=round(2 * stroke * long * 30, 1))
+
+    def rest(s, L, strokes, gain, body=(), layers=(), fins=(), amp=1., **bones):
+        """A rest of its own: every shark has its beat and its pose, so that one tells them apart as black shapes. strokes, gain: see swim(); body: (frame, x, y, z, nose down, bank, turn);
+        fins: (frame, lowered, laid back) of both breast fins; bones: rot tracks of single bones (or whole tracks). The last key of each is the first again."""
+        T = {'body': dict(loc=[(q[0], tuple(q[1:4])) for q in body], rot=[(q[0], tuple(q[4:7])) for q in body]), **{b: k if isinstance(k, dict) else dict(rot=k) for b, k in bones.items()}}
+        for side, q in (('L', 1), ('R', -1)):
+            T[f'pec1.{side}'] = dict(rot=[(f, (0, q * a, q * b)) for f, a, b in fins])
+        s.swim('idle', L, [T, *layers], loop=True, strokes=strokes, gain=gain, amp=amp, bob=0, scull=0, rear=[(0, 0), (L, 0)])
 
     def bend(s, *keys, lag=1., tail=1., front=1., at=0.):
         """A layer for swim(): the whole body bows sideways into a C, evenly from the skull to the tail fin. keys: (frame, degrees: how far head and tail turn towards each other); plus: both ends to the left.

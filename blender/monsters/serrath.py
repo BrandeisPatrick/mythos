@@ -88,7 +88,12 @@ m.add(shell(1.1).move(0, -.55, 1.0), 'fx_guard')
 
 m.stance({})
 Z = (0, 0, 0)
-m.cruise((93, 2), 28, jaw=-6)             # quick and thin; the saw only follows the stroke
+m.cruise(None, 28, jaw=-6)
+# rest: nervous. Small quick beats, the nose down; the saw strikes twice shortly to the side, waits, and again
+SAW = ((0, 0), (9, 0), (15, 80), (22, -78), (29, 66), (37, 0), (84, 0))
+m.rest(84, [(0, 0), (84, 5)], [(0, .50), (84, .50)], layers=[m.bend(*SAW, front=1.05, tail=.35, lag=.6)],
+       body=[(0, 0, 0, -.02, 10, 0, 0), (16, 0, .08, .02, 11, 0, 0), (24, 0, -.04, .0, 11, 0, 0), (40, 0, .02, .05, 8, 0, 0), (62, 0, 0, -.03, 9, 0, 0), (84, 0, 0, -.02, 10, 0, 0)],
+       fins=[(0, -6, -8), (20, -12, -12), (40, -4, -6), (84, -6, -8)], snout2=[(f + 1 if 0 < f < 84 else f, (0, 0, a * .10)) for f, a in SAW])
 H = 21          # it winds itself up to one side and lashes the saw across him: to and fro and to, three quick sideways blows out of the whole body; tail and saw go to the same side, the middle to the other, and the path stays straight
 CUTS = [(0, 0), (5, 26), (12, 108), (18, 118), (H, 44), (H + 2, -26), (H + 4, -88), (H + 6, -92), (H + 9, 0), (H + 12, 84), (H + 15, 0), (H + 18, -78), (H + 25, 12), (H + 32, 0), (62, 0)]
 late = lambda d, k: dict(rot=[(0, Z), (6 + d, Z)] + [(f + d, (0, 0, a * k)) for f, a in CUTS[2:-2]] + [(H + 34, Z), (62, Z)])       # the thin blade follows a little later

@@ -1,0 +1,62 @@
+{
+  "slug": "lamnette",
+  "name": "Lamnette, the Pup",
+  "deck": "Shark",
+  "attribute": "WATER",
+  "type": "Shark",
+  "level": 4,
+  "atk": 1400,
+  "defense": 1300,
+  "accent": "#5cc8ff",
+  "range": "melee",
+  "reach": 2.4,
+  "lore": "It has bitten an anchor, two oars and its own tail. The great one lets it practise.",
+  "model": "lamnette.glb",
+  "art": "lamnette_art.png",
+  "tris": 21262,
+  "bones": 22,
+  "size": [
+    1.75,
+    1.88,
+    1.4
+  ],
+  "min": [
+    -0.88,
+    -0.72,
+    0.73
+  ],
+  "max": [
+    0.87,
+    1.17,
+    2.13
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 4.067,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.867,
+      "loop": false,
+      "hit": 1.133
+    },
+    "defend": {
+      "seconds": 1.933,
+      "loop": false,
+      "guard": [
+        0.4,
+        1.433
+      ]
+    },
+    "summon": {
+      "seconds": 2.133,
+      "loop": false
+    },
+    "walk": {
+      "seconds": 0.867,
+      "loop": true,
+      "stride": 3.417
+    }
+  },
+  "_warn": []
+}

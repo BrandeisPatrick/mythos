@@ -71,7 +71,7 @@ const TURN = 2 * Math.PI, SCENES = {
     const k = Math.min(1, Math.max(0, (t - i * 0.14) / 0.66)), e = mild(k), w = Math.sin(Math.PI * e); m.root.position.set(from.x + (at.x - from.x) * e, 0.1 * Math.abs(Math.sin(k * 11)), from.z + (at.z - from.z) * e + 1.1 * w); m.root.rotation.y = a0 + 0.9 * w * (from.x > at.x ? -1 : 1); m.grow = 1 - 0.35 * Math.max(0, (k - 0.7) / 0.3); m.u.uGone.value = Math.max(0, (k - 0.72) / 0.28) * 0.9;
   }, start: (h, at) => { for (const w of [0.55, 0.68, 0.81]) h.after(w, () => h.burst('dark', at.clone().setY(0.4), 0.7, 0.8)); }, done: (h, at) => { h.burst('dark', at.clone().setY(0.4), 1.3, 1.4); h.ring(at, '#7a5cff', 2.9); h.after(0.45, () => h.sparks(at.clone().setY(1.4), 1.3, '#ffb35c', 27, 0.7)); } },
   // The last gear flies into the clock, the bell strikes twelve, and the tower takes wing.
-  campanorex: { time: 0.55, come: 1.3, to: (h, p) => h.relic(p), pay(m, { from, t, e, a0, p, h }) { m.root.position.lerpVectors(from, h.relic(p), e); m.root.position.y += 1.3 * Math.sin(Math.PI * t); m.root.rotation.y = a0 + 5 * e; m.grow = 1 - 0.85 * e; }, start: (h, at) => h.after(0.3, () => h.ring(at, '#d9a24a', 1.8)), done: (h, at) => { h.sparks(at.clone().setY(1.2), 1.4, '#ffd36b', 30, 0.8); h.ring(at, '#c8744e', 3); } },
+  campanorex: { time: 0.5, come: 1.15, to: (h, p) => h.relic(p), pay(m, { from, t, e, a0, p, h }) { m.root.position.lerpVectors(from, h.relic(p), e); m.root.position.y += 1.3 * Math.sin(Math.PI * t); m.root.rotation.y = a0 + 5 * e; m.grow = 1 - 0.85 * e; }, start: (h, at) => h.after(0.3, () => h.ring(at, '#d9a24a', 1.8)), done: (h, at) => { h.sparks(at.clone().setY(1.2), 1.4, '#ffd36b', 30, 0.8); h.ring(at, '#c8744e', 3); } },
 };
 export function createStory(h) {
   const coming = new Map(), key = (p, z) => `${p} ${z}`; // who is awaited on which zone, and how he comes: show(m, s) -> a promise
@@ -96,22 +96,23 @@ export function createStory(h) {
       if (dish) h.after(i * step, () => h.tween(fly, (t) => { if (s.gone) return; const e = mild(t); m.root.position.lerpVectors(from, at, e).setY(plain ? 0.9 * Math.sin(Math.PI * t) : 3.1 * (1 - (1 - t) ** 2.2)); m.root.rotation.y = a0 + e * 0.7; m.grow = 1 - 0.18 * e; }));
       else { if (!plain && m.clips.untie) clip(m, 'untie', 0.95); h.tween(plain ? fly : 0.85, (t) => { if (s.gone) return; const e = mild(t); m.root.position.lerpVectors(from, at, e * 0.82); m.root.position.y = 0.25 * Math.sin(Math.PI * t); m.root.rotation.y = a0 + e * Math.atan2(Math.sin(-side * 1.2 - a0), Math.cos(-side * 1.2 - a0)); }); }
     }
+    h.after(fly * 0.6, () => { if (!left()) h.sees?.(p, z, into, next, S); });
     thrown?.(at.clone().setY(dish && !plain ? 2.9 : 0.8), dish ? fly + 0.06 : plain ? fly : 0.8);
     await h.pause(n ? (dish ? fly + step * Math.max(0, S.length - 1) - 0.08 : plain ? fly : 0.72) : 0); if (left()) { gone(); return true; }
     if (plain) show = swift;
     else if (dish) show = async (m, s) => { const E = m.clips.summon.getClip().duration, lies = Math.max(0.5, E - 34 / 30); clip(m, 'summon', 0.78 * E / lies, 0); appear(m, 0.22); await h.pause(0.78); if (s.gone) return; m.motion?.squeeze(-0.55); rest(m, s, 0.3); await h.pause(0.16); };
     else show = async (m, s) => { clip(m, 'tie', 1.3, 0); appear(m, 0.24); await h.pause(1.22); m.motion?.squeeze(-0.3); rest(m, s, 0.35); await h.pause(0.12); };
-    let done; const shown = new Promise((ok) => { done = ok; }); coming.set(key(p, z), (m, s) => show(m, s).then(done)); for (const s of S) lets(s); gone(true); for (const s of S) fades(s.m, plain ? 0.15 : 0.24, dish && !plain ? 0.04 : 0.14);
+    let done; const shown = new Promise((ok) => { done = ok; }); coming.set(key(p, z), (m, s) => { h.near?.(m, s); return show(m, s).then(done); }); for (const s of S) lets(s); gone(true); for (const s of S) fades(s.m, plain ? 0.15 : 0.24, dish && !plain ? 0.04 : 0.14);
     await Promise.race([shown, h.pause(2.6)]); coming.clear(); return true;
   }
 
   // An ace is called, see SCENES. A weak device only sees them go and it come.
   async function ace(p, S, z, into, gone, thrown) {
     const { time, come, fly, to, pay, start, done, stay } = SCENES[into.slug], left = h.watch(), next = await Promise.race([h.prepare(into).catch(() => null), late(1500)]); if (left()) { gone(); return true; } if (!next?.clips.summon) return false;
-    const at = h.spot(p, z), plain = h.plain(), long = plain ? 0.35 : time; thrown?.(to?.(h, p, S, at) ?? at.clone().setY(1), long * (fly ?? 1)); if (!plain) start?.(h, at, S);
+    const at = h.spot(p, z), plain = h.plain(), long = plain ? 0.35 : time; thrown?.(to?.(h, p, S, at) ?? at.clone().setY(1), long * (fly ?? 1)); if (!plain) start?.(h, at, S); h.after(long * 0.5, () => { if (!left()) h.sees?.(p, z, into, next, S); });
     if (pay) for (const [i, s] of S.entries()) { const m = s.m, from = m.root.position.clone(), a0 = m.root.rotation.y, side = Math.sign(from.x - at.x) || (i % 2 ? 1 : -1); m.turn = undefined; h.tween(long, (t) => { if (!s.gone) pay(m, { from, at, t, e: mild(t), i, n: S.length, a0, side, p, h }); }); }
     await h.pause(long); if (left()) { gone(); return true; }
-    let over; const shown = new Promise((ok) => { over = ok; }); coming.set(key(p, z), async (m, s) => { if (plain) { await swift(m, s); return over(); } clip(m, 'summon', come, 0); appear(m, 0.3); done?.(h, at); await h.pause(come - 0.12); m.motion?.squeeze(-0.4); rest(m, s, 0.4); await h.pause(0.12); over(); });
+    let over; const shown = new Promise((ok) => { over = ok; }); coming.set(key(p, z), async (m, s) => { h.near?.(m, s); if (plain) { await swift(m, s); return over(); } clip(m, 'summon', come, 0); appear(m, 0.3); done?.(h, at); await h.pause(come - 0.12); m.motion?.squeeze(-0.4); rest(m, s, 0.4); await h.pause(0.12); over(); });
     if (stay) S = []; for (const s of S) lets(s); gone(true); for (const s of S) fades(s.m, 0.16, 0.02); await Promise.race([shown, h.pause(3)]); coming.clear(); return true;
   }
 

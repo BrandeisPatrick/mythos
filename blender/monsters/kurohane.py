@@ -1,5 +1,5 @@
 """Kurohane, Abbot of the Last Bell: a monk of the crow people from the mountain. Pale cowl, a crow's mask of black lacquer, a night-blue robe with the sea on its
-hem, two great wings worn like a cloak, and a staff with rings. The robe and every feather are painted (decks/yokai.py)."""
+hem, two great wings worn like a cloak, and a plain staff. The robe and every feather are painted (decks/yokai.py)."""
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
@@ -113,15 +113,6 @@ m.add(low.use('bone').brush(lambda t: wash(t, t.wy, [(HC[1] - 1.1 * U, G0), (HC[
 for q in (1, -1):
     e = eye(.106 * U, .16, iris=.92).rot(0, 0, q * 40).move(*V(q * .262, -.425, .10))
     m.add(e, 'head')
-cap = turned([(0, .30), (.10, .28), (.17, .16), (.19, 0), (.18, -.03), (0, -.03)], 6, 1).scale(U * 1.0).rot(0, 0, 30).rot(24, 0, 0).move(*V(0, -.42, .55))
-m.add(cap.brush(lambda t: (wash(t, t.wz, [(HC[2] + .5 * U, INK), (HC[2] + .8 * U, N1)]), gold(t, t.band(t.z, .035 * U, .03 * U)))), 'head')
-for q in (1, -1):                                                           # tufts on the straps
-    for z in (121.5, 112.5):
-        h = m.spot(q * (9.0 + (134 - z) * .03), z)
-        g = ball(.115 * U, 16, 10).move(*(h[0] + h[1] * .15 * U))
-        c = g.v.mean(0)
-        m._put(g.use('cloth').brush(lambda t, c=c: (wash(t, t.n[:, 2], [(-1, V0), (0, V1), (1, V2)], V0), t.shade(.5, t.stripes(np.arctan2(t.wx - c[0], t.wz - c[2]) * .1, .05, .25) * 1.0, V0))), np.tile(h[2], (len(g.v), 1)))
-
 # ---------------------------------------------------------------- wings and staff
 W0 = m.P['neck'] + A(.40, .52, -.30) * U
 
@@ -139,7 +130,7 @@ w = CrowWing(m, W0, 'chest', ang=(4, 25, 48, 72, 97), L=(1.42, 1.72, 1.88, 1.78,
 B = lambda x, y, z: g_ + np.cross(ax, pn) * (x + .150) * U * 0 + m.grip[-1][0] * 0 + A(0, 0, 0)
 gr = m.grip[-1][0]; side = np.cross(ax, pn)
 ST = lambda x, z: gr + side * x + ax * z
-L0, L1 = -.96, 1.30
+L0, L1 = -.96, 1.74
 
 
 def wood(t):
@@ -150,17 +141,8 @@ def wood(t):
 
 
 m.add(tube([ST(0, L0), ST(0, 0), ST(0, L1)], .032, 14, 8, sharp=180).use('bone').brush(wood), 'hand.R')
-a = np.linspace(-.42 * pi, 1.42 * pi, 25)
-loop_ = np.array([ST(.17 * cos(x), L1 + .24 + .21 * sin(x)) for x in a])
 goldp = lambda t: (wash(t, t.n[:, 2], [(-1, G0), (.1, G1), (1, G2)], V0))
-m.add(tube(loop_, .024, 12, 1, sharp=180).use('metal').brush(goldp), 'hand.R')
-m.add(ball((.045, .045, .075), 14, 9).aim(ST(0, L1 + .49), ax).use('metal').brush(goldp), 'hand.R')
-RG = []
-for i, x in enumerate((-.17, .17)):
-    p = ST(x, L1 + .24)
-    n = m.bone(f'ring{i}', p, p - ax * .1, 'hand.R'); RG.append(n)
-    for o in (-.035, .035):
-        m.add(ring(.075, .013, 18, 6, sharp=180).aim(p - ax * .07 + np.sign(x) * side * .02, side + pn * o * 9, ax).use('metal').brush(goldp), n)
+m.add(tube([ST(0, L1 - .10), ST(0, L1 + .03), ST(0, L1 + .06)], np.array([.044, .044, .020]), 14, 2, sharp=60).use('metal').brush(goldp), 'hand.R')      # a plain staff with a gold end, as on his card
 
 # ---------------------------------------------------------------- effects
 END = A(0, -3.55, 1.05)
@@ -191,7 +173,7 @@ def ready(b=0.0):
 
 
 m.stance(ready())
-SOFT = w.soft() + [dict(bones=[n], w=.6, gain=1.2, amp=6, phase=i, most=60) for i, n in enumerate(RG)]
+SOFT = w.soft()
 m.play('idle', 90, {0: ready(), 45: ready(1.0)}, {}, m.hang, SOFT, loop=True, step=3)
 AIR = lambda z, y, k, up, st, al, sw=0, lean=-6: (lambda p: pose(p, st, al, A(.75, y - .15, 1.75 + z), k=k, up=up, sweep=sw))(jump(z, y, lean))
 

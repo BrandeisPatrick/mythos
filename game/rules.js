@@ -352,7 +352,7 @@ export class Duel {
   get me() { return this.side[this.player]; }
   get foe() { return this.side[1 - this.player]; }
   info(m) { return this.cards[m.slug]; }
-  bonus(side) { return side.ground ? SPELLS.field.n : 0; }
+  bonus(side) { return Math.max(side.ground ? SPELLS.field.n : 0, side.home ?? 0); } // home: what the land gives a deck that is at home there (royale.js); it never adds up with the spell of the ground
   n(p) { return STYLES[this.side[p].style].n; }
   on(p) { return this.side[p].back.some((b) => b?.up && b.kind === 'way'); } // the deck's own spell lies on the table: only then its power works
   is(p, style) { return this.side[p].style === style && this.on(p); }
@@ -1170,7 +1170,7 @@ function hope(d, know) {
   if (!d.canBattle() || me.hushed) return sum;
   const hits = own.filter((m, i) => !m.attacked && !m.stuck && !m.calm).map((m) => d.strike(p, m)); hits.push(...new_.map((c) => d.info(c).atk + d.bonus(me) + d.lift(p, null, 2)   ).sort((a, b) => b - a).slice(0, 1));
   const forms = [...new Set(kinds.filter((k) => d.brings(k)))].flatMap((k) => d.makes(k)).concat(d.hails().map((x) => x.card)), can = (deed) => forms.some((c) => EFFECTS[c.slug]?.deed === deed); if (forms.length) hits.push(Math.max(...forms.map((c) => d.info(c).atk)) + d.bonus(me) + Math.max(0, ...own.map((m) => m.plus ?? 0)));
-  hits.sort((a, b) => b - a); const more = (can('twice') ? hits[0] : 0) + many('equip') * SPELLS.equip.n + (me.ground ? 0 : many('field') * SPELLS.field.n * hits.length) + (sign && me.style === 'Dino' ? hits[0] ?? 0 : 0) + (own.some((m) => EFFECTS[m.slug]?.deed === 'twice') ? hits[0] : 0);
+  hits.sort((a, b) => b - a); const more = (can('twice') ? hits[0] : 0) + many('equip') * SPELLS.equip.n + (me.ground || me.home ? 0 : many('field') * SPELLS.field.n * hits.length) + (sign && me.style === 'Dino' ? hits[0] ?? 0 : 0) + (own.some((m) => EFFECTS[m.slug]?.deed === 'twice') ? hits[0] : 0);
   const clear = (can('past') ? 5 : forms.length ? 1 : 0) + many('smite') + many('dusk') + sign * ({ Fish: 1, Trooper: 2, Egypt: 1, Norse: 5, Puppet: 1 }[me.style] ?? 0) + own.filter((m) => EFFECTS[m.slug]?.when === 'main').length, low = Math.min(...d.foe.field.filter((m) => m && plain(m)).map((m) => (m.id !== me.mark && m.pos === 'atk' && pinch(d) ? d.power(1 - p, m) - pinch(d) : m.pos === 'atk' || own.some((x) => d.has(x, 'pierce')) ? d.power(1 - p, m) : 1e5)), 1e5);
   if (hits.length && d.docks().length) sum += Math.max(0, ...me.hand.filter((c) => d.canDock(c)).map((c) => d.adds(p)[0]));
   const through = Math.max(0, foes - clear); return sum + (hits.length ? more : 0) + hits.slice(0, Math.max(0, hits.length - through)).reduce((a, x) => a + x, 0) + (through && hits.length ? Math.max(0, hits[0] - low) : 0);
@@ -1310,7 +1310,7 @@ export function think(d, tricks = TRICKS.length) { // tricks: how many of them i
     // Turned face-down it can be beaten: the one that stands in the way.
     const blind = (l) => (d.canBattle() && !me.hushed ? top(l.filter((z) => z < 5 && d.power(q, foe.field[z]) >= strike && d.def(q, { ...foe.field[z], pos: 'def' }) < strike), (z) => dear(d, q, foe.field[z])) : null);
     const s = { p, q, own, best, wall, seen, spells, worthy };
-    if (!me.ground && has('field') && (own.length || way === 'Magician')) return () => d.play(has('field').id);
+    if (!me.ground && has('field') && (own.length && !me.home || way === 'Magician')) return () => d.play(has('field').id);
     for (const k of ['mirror', 'pit', 'deny', 'draw', 'gale']) if (has(k) && (k !== 'deny' || (me.hand.length > 2 && !lies.some((x) => x.kind === k)))) return () => d.play(has(k).id);
     if (has('revive') && me.grave.some((c) => c.type === 'monster' && d.info(c).atk >= 1700)) return () => d.play(has('revive').id);
     if (has('smite') && !foe.shield && (wall >= 2000 || seen.length > 2)) return () => d.play(has('smite').id, undefined, target(d.marks(has('smite'))));
@@ -1387,7 +1387,7 @@ function rest(d) {
   const new_ = top(me.hand.filter((c) => c.type === 'monster' && d.canSummon(c)).map((c) => ({ c, g: gifts(d, c) })).filter(({ c, g }) => g && (!g.length || d.info(c).atk > Math.max(...g.map((z) => d.info(me.field[z]).atk)))), (x) => d.info(x.c).atk);
   if (new_) { const { c, g } = new_; return () => d.summon(c.id, { hidden: !d.openly(c) || d.info(c).atk + d.bonus(me) < wall && d.info(c).defense >= d.info(c).atk - 600, tributes: g }); }
   for (const k of ['draw', 'way', 'field', 'revive', 'mend', 'burn', 'gale', 'hush', 'smite', 'bolt', 'equip']) {
-    const c = me.hand.find((x) => x.kind === k && d.canPlay(x)); if (!c || (k === 'field' && (me.ground || !own.length)) || (k === 'smite' && (me.life < 3000 || foe.shield)) || (k === 'hush' && (foe.hushed || !foe.field.some(open)))) continue;
+    const c = me.hand.find((x) => x.kind === k && d.canPlay(x)); if (!c || (k === 'field' && (me.ground || me.home || !own.length)) || (k === 'smite' && (me.life < 3000 || foe.shield)) || (k === 'hush' && (foe.hushed || !foe.field.some(open)))) continue;
     if (k === 'equip') { const z = top(own.filter((x) => d.aims(c).includes(x) && me.field[x].pos === 'atk'), (x) => d.atk(p, me.field[x])); if (z !== null) return () => d.play(c.id, z); continue; }
     const l = d.marks(c); return () => d.play(c.id, undefined, l ? top(l, (z) => (k === 'bolt' ? (z === 5 ? 1 : 2) : dear(d, q, foe.field[z]))) : undefined);
   }

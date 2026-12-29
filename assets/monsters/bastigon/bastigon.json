@@ -13,8 +13,8 @@
   "lore": "It was built to hold one hill for ever. When the war moved on, the crew voted, the engines started, and the hill has been unguarded since.",
   "model": "bastigon.glb",
   "art": "bastigon_art.png",
-  "tris": 29368,
-  "bones": 40,
+  "tris": 25412,
+  "bones": 44,
   "size": [
     3.45,
     7.49,

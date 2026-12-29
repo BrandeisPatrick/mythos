@@ -113,7 +113,7 @@ html{background:#060815}#load{position:fixed;inset:0;z-index:100;overflow:hidden
 try {
   if (/[?&]phonetest\b/.test(location.search)) await (await import('./game/phonetest.js')).run(); // the test of a phone, docs/PERFORMANCE.md
   if (navigator.standalone || matchMedia('(display-mode:standalone)').matches || /[?&]home\b/.test(location.search) || navigator.serviceWorker?.controller) import('./game/home.js').catch(() => {}); // only from the Home Screen: the game is kept on the device
-  await import('./game/opening.js'); const { ready, missing } = await import('./game/table.js'); let late = setInterval(() => { if (load.part > 0.9 && performance.now() > 8000) open(); }, 500);
+  if (!/[?&](match\b|royale\b(?!=home))/.test(location.search)) await import('./game/opening.js'); const { ready, missing } = await import('./game/table.js'); let late = setInterval(() => { if (load.part > 0.9 && performance.now() > 8000) open(); }, 500);
   const open = async () => { clearInterval(late); if (missing()) return load.stuck('No connection', true); document.getElementById('play').disabled = false; await load.full?.(); document.getElementById('start').inert = false; document.body.classList.remove('loading'); load.out(); }; ready.then(open);
 } catch (e) { console.error(e); load.stuck(/webgl/i.test(e) ? 'No 3D in this browser' : 'No connection'); }
 </script>

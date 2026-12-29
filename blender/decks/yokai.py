@@ -276,18 +276,34 @@ def rope(t, c0=P0, c1=P2, every=.09, seed=0, relief=.012, line=V0):
     return t
 
 
+def flat(g, path, thin=.42, high=1.3):
+    """Presses a tube round a neck or a waist into a flat band that stands upright. A round twisted cord with strips hanging from it is a sign of faith, whatever its colour: here is a collar."""
+    path = np.asarray(path, float); mid = path.mean(0)
+    k = np.argmin(((g.v[:, None, :] - path[None]) ** 2).sum(2), 1); c = path[k]; d = g.v - c; o = c - mid; o[:, 2] = 0; o /= np.linalg.norm(o, axis=1)[:, None] + 1e-9
+    d -= o * (d * o).sum(1)[:, None] * (1 - thin); d[:, 2] *= high
+    g.p0 = np.column_stack([g.v[:, :2], g.p0[:, 2]]); g.v = c + d                           # t.z stays the way along the band
+    return g
+
+
+def leather(t, r, every=0., c0=V0, c1=V1, hem=G1):
+    """Paint for flat(): lacquered red, a gold line along both edges, round studs every so many metres."""
+    n = np.abs(t.n[:, 2]); t.paint(t.ramp(n, [(0, c1), (.8, c0)]))
+    t.paint(hem, smoothstep(n, .62, .74) * (1 - smoothstep(n, .93, .98)))
+    if every:
+        q = np.hypot((t.z / every % 1 - .5) * every, n * r * 1.3); gold(t, t.soft(.034 - q)); t.paint(N0, t.band(q, .042, .012) * .7)
+    return t
+
+
 def crest(t, x, z, r, view='front', on='w', col=P2, col2=None, turn_=0.):
-    """The crest of the house: a plum blossom inside a ring, five round petals and an open heart."""
+    """The sign of the deck: a paper lantern, five hoops, a lid and a foot, the same as on its coin. No ring round it and no blossom: that is the crest of a real family and of real shrines."""
     u, v, seen = where(t, view, on)
-    u, v = u - x, v - z
-    d = np.hypot(u, v)
-    k = t.band(d, .92 * r, .13 * r)
+    a = radians_(turn_); u, v = (u - x) / r, (v - z) / r; u, v = u * cos(a) + v * sin(a), v * cos(a) - u * sin(a)
+    wide = .72 * np.sqrt(np.clip(1 - (v / .88) ** 2, 0, 1)); d = np.full(np.shape(u), -9.)
     for i in range(5):
-        a = radians_(turn_) + pi / 2 + i * 2 * pi / 5
-        k = np.maximum(k, t.soft(.235 * r - np.hypot(u - .43 * r * cos(a), v - .43 * r * sin(a))))
-    k = np.minimum(k, 1 - t.soft(.15 * r - d))
-    k = np.maximum(k, t.soft(.075 * r - d))
-    k = k * seen
+        d = np.maximum(d, np.minimum(wide - np.abs(u), .092 - np.abs(v - (i - 2) * .246)))
+    for y, w, h in ((.74, .32, .070), (-.74, .27, .070), (.92, .05, .12), (-.93, .06, .13)):
+        d = np.maximum(d, np.minimum(w - np.abs(u), h - np.abs(v - y)))
+    k = t.soft(d * r) * seen
     t.paint(col, k).raise_(.005, k)
     return k
 
@@ -732,21 +748,6 @@ def lames(t, u, v, h=.20, lace=.16, mask=1., c=(INK, N0, N1), cord=V1):
     t.paint(cord, w).shade(.45, w * smoothstep(f, .35, .10), V0).raise_(.010, w)
     gold(t, t.band(f * h, .95 * h, .014) * mask)
     return t
-
-
-def shide(w, h):
-    """A strip of paper folded into lightning, one piece with painted creases. Hangs from the origin, front towards -Y."""
-    o = [(-.5, 0), (.5, 0), (.5, -.30), (1.0, -.36), (1.0, -.66), (1.5, -.72), (1.5, -1.0), (.5, -.98), (.5, -.70), (0, -.64), (0, -.34), (-.5, -.30)]
-    g = extrude([(x * w, z * h) for x, z in o], .012, .003).use('cloth')
-    g.v[:, 1] += .035 * np.sin(g.v[:, 2] / h * 2 * pi * 1.5)
-    g.p0 = g.v.copy()
-
-    def fn(t):
-        wash(t, t.z, [(-h, P0), (-.2 * h, P2)], V0)
-        for z in (-.33, -.67):
-            fold(t, t.z - z * h + (t.x / w - .3) * .02, .045, .5)
-        t.paint(V1, t.band(t.z, -.955 * h, .05 * h))
-    return g.brush(fn)
 
 
 # ---------------------------------------------------------------- what the warriors of the deck share: lit slits instead of eyes, a black blade, claws

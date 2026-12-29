@@ -1,0 +1,58 @@
+{
+  "slug": "ovember",
+  "name": "Ovember, the Impatient Egg",
+  "deck": "Dragon",
+  "role": "token",
+  "attribute": "FIRE",
+  "type": "Dragon",
+  "level": 1,
+  "atk": 300,
+  "defense": 1200,
+  "accent": "#ff7a22",
+  "range": "melee",
+  "reach": 3.0,
+  "lore": "It was due in spring. It has already bitten two nurses, a bucket and the calendar.",
+  "model": "ovember.glb",
+  "art": "ovember_art.png",
+  "tris": 12828,
+  "bones": 22,
+  "size": [
+    1.52,
+    1.49,
+    1.62
+  ],
+  "min": [
+    -0.76,
+    -0.78,
+    0.0
+  ],
+  "max": [
+    0.76,
+    0.71,
+    1.62
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.067,
+      "loop": false,
+      "hit": 0.9
+    },
+    "defend": {
+      "seconds": 2.067,
+      "loop": false,
+      "guard": [
+        0.4,
+        1.533
+      ]
+    },
+    "summon": {
+      "seconds": 2.133,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

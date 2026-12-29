@@ -32,7 +32,7 @@
   ],
   "clips": {
     "idle": {
-      "seconds": 3.1,
+      "seconds": 2.8,
       "loop": true
     },
     "attack": {

@@ -382,9 +382,9 @@ def swing(a, b):
 
 
 class Motion:
-    def __init__(s, m, base, legs=(), chains=(), park=(0, 0, .6)):
-        """legs: (control, (hip bone, shin, foot[, toe])); chains: (bones, stiffness at root, at tip, drag)."""
-        s.m, s.base, s.legs, s.chains, s.park = m, base, legs, chains, V(*park)
+    def __init__(s, m, base, legs=(), chains=(), park=(0, 0, .6), damp=.55):
+        """legs: (control, (hip bone, shin, foot[, toe])); chains: (bones, stiffness at root, at tip, drag); damp: 1 = a loose end never swings past."""
+        s.m, s.base, s.legs, s.chains, s.park, s.damp = m, base, legs, chains, V(*park), damp
         s.order = [b for b in m.bones if not b.startswith('fx')]
         s.fxb = [b for b in m.bones if b.startswith('fx')]
         s.rest, _ = s.solve({})
@@ -558,7 +558,7 @@ class Motion:
                     vel = pos[f, i] - pos[g, i]
                     goal = want[f, i] - vel * drag * (i + 1) / len(bones)
                     for _ in range(4):
-                        v += (goal - x) * w * w - v * 2 * .55 * w
+                        v += (goal - x) * w * w - v * 2 * s.damp * w
                         x = x + v
                     e = 1 if loop else 1 - smoothstep(f, n - 1 - settle, n - 1)
                     if loose:
@@ -1507,6 +1507,233 @@ def settle(m, chain, W0, L, n=16):
                 out[b] = (np.array(q0.slerp(q1, a).to_matrix()), np.zeros(3), 1.0)
         return out
     return fn
+
+
+# ================================================================ kit 4c: standing and going
+# The tail of a dinosaur is the counterweight of its head. It is carried, long and nearly straight; it never wags for itself. It answers the hip and the head, late, from the root to the tip.
+
+def stand(mo, m, tail, L, eye=None, blinks=(.2, .7), sway=.02, tip=.9, heave=.010, breath=1.5, answer=1.0, look=20, swing=3.0, late=.018, when=(.20, .27, .46, .56), arms=False, jaw=1.5, ribs=.028, wave=4.0, foot=.08, fore=.0):
+    """The clip idle. He breathes: ribs and belly widen, the shoulders rise. The weight goes over to the left hip, the free right foot is lifted and set anew; it goes over to the right, and back. Twice he looks round, and the tail swings the other way; once a round a wave runs through it from the root to the tip.
+    sway: metres the hips go aside, tip: degrees the free side of them sinks, answer and swing: degrees for each joint of the tail (to the hip, to the look), wave: degrees of the wave, late: how much later each joint is (share of the clip), ribs: how much the chest widens, foot: metres the free foot is set forward, fore: how high a fore foot is lifted (four-legged)."""
+    s_ = lambda x, a, b: float(smoothstep(x, a, b))
+
+    def weight(x):
+        return s_(x, .03, .13) - 1.9 * s_(x, .41, .54) + 1.6 * s_(x, .71, .80) - .7 * s_(x, .90, .99)
+
+    def gaze(x):
+        return s_(x, when[0], when[1]) - s_(x, when[2], when[3]) - .6 * (s_(x, .60, .66) - s_(x, .78, .86))
+
+    def run(x):                                                               # the wave: one bend to one side, one to the other
+        q = (x - .60) / .22
+        return math.sin(2 * math.pi * q) * math.sin(math.pi * q) if 0 < q < 1 else 0.
+
+    def live(f):
+        x, w = f / L, 4 * math.pi * f / L                                     # two breaths
+        a, g, n = weight(x), gaze(x), len(tail)
+        b = math.sin(w - .4)
+        wide = 1 + ribs * (.5 + .5 * math.sin(w - math.pi / 2))               # from empty to full
+        d = {'hips': dict(loc=(sway * a, 0, heave * math.sin(w - .2) - .3 * sway * abs(a)), rot=(.25 * breath * math.sin(w), -tip * a, .8 * tip * a)), 'chest': dict(rot=(-breath * .6 * b, tip * .8 * a, .12 * look * g - .8 * tip * a), scale=wide), 'neck': dict(rot=(breath * math.sin(w - .9), 0, .33 * look * g), scale=1 / wide),
+             'head': (-breath * math.sin(w - 1.2) - 2 * abs(g), .12 * look * g, .55 * look * g), 'jaw': (jaw * math.sin(w - .3), 0, 0)}
+        for i, q in enumerate(tail):
+            d[q] = (.45 * breath * math.sin(w - .6 - .3 * i), 0, answer * weight(x - late * (i + 1)) + swing * gaze(x - late * (i + 1) - .01) + wave * (.6 + .15 * i) * run(x - .030 * i))
+        if arms:
+            d.update({**both('arm1', 4 * math.sin(w - .8)), **both('arm2', -4 * math.sin(w - 1.1))})
+        for q in ('arm1.L', 'arm1.R'):
+            if q in m.bones:
+                r = d.get(q, (0, 0, 0))
+                d[q] = dict(rot=r['rot'] if isinstance(r, dict) else r, scale=1 / wide)
+        return d
+    K = Keys(m, (0, 0, 0))
+    a = lambda q: round(q * L)
+    K.plant(a(.16), 'R'); K.step(a(.16), a(.16) + max(8, a(.07)), 'R', 0, -foot, .55 * foot + .03, 12, 0, .25 * foot); K.plant(a(.82), 'R', -foot, 0, .25 * foot); K.step(a(.82), a(.82) + max(8, a(.07)), 'R', -foot, 0, .55 * foot + .03, 10, .25 * foot, 0)
+    if fore:                                                                  # a fore foot is lifted while the weight lies on the other side, and put back
+        f = a(.57)
+        K.plant(f, 'FL'); K.plant(f + 5, 'FL', .02, fore, 0, 16, 18); K.plant(f + 10, 'FL', -.03, fore * .7, 0, 4, 6); K.plant(f + 15, 'FL'); K.plant(L, 'FL')
+    if eye:
+        for q in blinks:
+            f = round(q * L)
+            for a, c in ((-3, 0), (0, 1), (1, 1), (5, 0)):
+                K.put(f + a, eye.shut(c))
+    return mo.clip('idle', L, K, live=live, loop=True, loose=lambda f: 0)
+
+
+BIPED, FOUR = dict(L=0., R=.5), dict(L=0., FL=.25, R=.5, FR=.75)               # four beats: hind left, fore left, hind right, fore right
+
+
+def tread(p, stride, duty, lift, heel):
+    """One foot at the share p of its round -> (y, z, heel, toes), seen from the body: first it carries and goes back, then it swings forward."""
+    p %= 1
+    half = stride * duty / 2
+    if p < duty:
+        return stride * p - half, 0., heel * float(smoothstep(p / duty, .62, 1.05)), 0.
+    q, v = (p - duty) / (1 - duty), stride * (1 - duty)
+    turn = float(pchip(np.array([0, .3, .7, .9, 1.]), np.array([heel * .97, heel * 1.25, heel * .1, -heel * .28, 0.]), np.array(q)))
+    hang = float(pchip(np.array([0, .3, .6, .88, 1.]), np.array([0., heel * .9, heel * .5, -heel * .25, 0.]), np.array(q)))
+    y = half * (2 * q ** 3 - 3 * q ** 2 + 1) + v * (q ** 3 - 2 * q ** 2 + q) - half * (3 * q ** 2 - 2 * q ** 3) + v * (q ** 3 - q ** 2)
+    return y, lift * float(np.sin(np.pi * q ** .85) ** 1.4), turn, hang
+
+
+def rushed(H, D, beat, run, early=0., even=False):
+    """metres the game has carried him at a frame of his attack: he stands while he gathers himself, then runs, ever faster, and arrives with the blow (fight() in game/world.js). D: the whole way in metres of the model, beat: seconds from the tap to the blow, run: how many of them he runs, early: how many he stands there before it falls; even: the clip is shown at an even pace (paces in game/acts.js)."""
+    x = np.linspace(0, 1, 400)
+    f = x * H if even else np.array([seen(q, H, beat) for q in x])
+
+    def way(k):
+        q = float(np.clip((np.interp(k, f, x) * beat - (beat - run - early)) / (run * .92), 0, 1))
+        return D * max(0., 1.13 * q ** 2.1 - .13 * q)
+    return way
+
+
+def legs_go(K, f0, f1, way, poses, tail, stride, legs, duty=.45, lift=.2, heel=40, centre=(0., 0.), narrow=0., end=0., bob=.02, yaw=5., answer=2.5, late=.07, begin=3, carried=False):
+    """He runs or walks from frame f0 to f1. way(f): metres he has gone; the feet follow it, so they stand still on the ground. poses: (frame, y, z, pitch) of the body.
+    end: where in the round the hind left foot is at f1. begin: over so many frames the first step grows out of the stand. carried: his own clip carries him (y is his place), not the game."""
+    F, P = [q[0] for q in poses], np.array([q[1:] for q in poses], float)
+    last = {}
+    for f in range(f0, f1 + 1):
+        y, z, pitch = pchip(F, P, np.array(float(f)))
+        t = end + (way(f) - way(f1)) / stride
+        g = float(smoothstep(f, f0, f0 + begin)) if begin else 1.
+        c_ = lambda x: math.cos(2 * math.pi * x)
+        h = -yaw * g * c_(t)
+        K.body(f, 0, y, z + bob * g * -c_(2 * (t - duty / 2)), pitch, 0, h)
+        K.put(f, {'chest': (0, 0, -h)})
+        for i, b in enumerate(tail):
+            o = K.setdefault(f, {}).get(b, (0, 0, 0))
+            K.put(f, {b: (o[0], 0, (-h * .6 if i == 0 else 0) + g * answer * c_(t - late * (i + 1)))})
+        for l, p in legs.items():
+            a, up, r, toe = tread(t - p, stride, duty, lift, heel)
+            last[l] = (y if carried else 0) + g * (a + centre[1 if l[0] == 'F' else 0])
+            K.plant(f, l, last[l], up * g, -narrow * g, r * g, toe * g)
+    return last
+
+
+def curve_go(K, f0, f1, way, D, end, tail, stride, legs, duty=.45, lift=.2, heel=36, phase=0., height=-.05, bob=.02, answer=2., late=.08, lean=4., flows=False):
+    """He runs from frame f0 to f1, and the last steps curve, so that he comes to stand broadside. way(f): metres the game has carried him straight ahead, D of them in all. end: (x, y, yaw) where he stands then, seen from the place the game gives him.
+    Every foot stands on one spot of the ground while it carries, turned as the body is just then, and swings over to the next. phase: where in its round the hind left foot is at f1. flows: the turn does not end with the run, it goes over into the next one.
+    -> {leg: (yaw, x, y)}: where the feet are at f1, for K.wheel."""
+    q = np.linspace(0, 1, 300)
+    a = np.where(q < .3, q * q / .6, q - .15); a = a if flows else np.where(q > .8, a[np.searchsorted(q, .8)] + (q - .8) - (q - .8) ** 2 / .4, a); a = a / a[-1] * end[2]      # the way he turns: softly into the curve, evenly round, softly out
+    sx, sy = np.concatenate([[0], np.cumsum(np.sin(np.radians(a)))[:-1]]) / 300, np.concatenate([[0], np.cumsum(np.cos(np.radians(a)))[:-1]]) / 300
+    Lc = end[0] / sx[-1]; Ls = max(D - end[1] - Lc * sy[-1], .05)             # so long is the curve, so long the straight way before it
+    S = np.concatenate([[0], Ls + q * Lc]); Y = np.concatenate([[0], a]); C = np.column_stack([np.concatenate([[0], sx * Lc]), np.concatenate([[0], -Ls - sy * Lc]), 0 * S])
+    L = S[-1]
+    # as fast as the game carries him, only that he brakes in the curve
+    gone = np.array([way(f) for f in range(f0, f1 + 1)]) / D
+    q = np.linspace(0, 1, f1 - f0 + 1); go_ = np.maximum.accumulate(L * (.15 * gone + .85 * ((.8 if flows else .5) * q + (.2 if flows else .5) * smoothstep(q, 0, 1))))
+    print('curve: turns at most', round(float(np.abs(np.diff(np.interp(go_, S, Y))).max()), 1), 'degrees a frame, goes', np.round(np.diff(go_)[::3], 2))
+    at = lambda s: tuple(float(np.interp(np.clip(s, 0, L), S, x)) for x in (Y, C[:, 0], C[:, 1]))
+    c_ = lambda x: math.cos(2 * math.pi * x)
+    last = {}
+    for i, f in enumerate(range(f0, f1 + 1)):
+        s = go_[i]; yaw, x, y = at(s); t = phase + (s - L) / stride
+        g = float(smoothstep(f, f0, f0 + 3)) * (1 - .6 * float(smoothstep(f, f1 - 4, f1)))
+        turn = (at(s + .15)[0] - at(s - .15)[0]) / .3                          # degrees a metre: he leans into the curve, the tail stays outside
+        K.body(f, x, y + way(f), height - bob * g * c_(2 * (t - duty / 2)), 0, -lean * min(1, turn / 40), yaw)
+        for j, b in enumerate(tail):
+            o = K.setdefault(f, {}).get(b, (0, 0, 0))
+            K.put(f, {b: (o[0], 0, g * answer * c_(t - late * (j + 1)) - 3.2 * min(1., turn / 40))})
+        for l, p in legs.items():
+            ph = t - p; n = math.floor(ph); r = ph - n
+            stand_ = lambda k: at(L + (k + duty / 2 + p - phase) * stride)
+            z, h, toe = tread(ph, stride, duty, lift, heel)[1:]
+            A, B = stand_(n), stand_(n + 1); w = 0. if r < duty else float(smoothstep((r - duty) / (1 - duty), 0, 1))
+            pose = [a + (b - a) * w for a, b in zip(A, B)]
+            K.turned(f, l, pose[0], pose[1], pose[2] + way(f), z * g, h * g, toe * g)
+            last[l] = (pose[0], pose[1], pose[2] + D)
+    return last
+
+
+def fall(mo, m, middle, tail, eye, L, depth, legs, roll=6, spread=.12, tail_x=(-8, -7, -4, 0, 3, 4), head=(12, -4), side=1, dust_=None, fore=.0, more=None):
+    """The clip defeat: a last step, the hind legs give way, then the rest of him; the head goes down, he breathes out, and the tail lies down last. depth: how far the trunk sinks (metres), fore: how much earlier the shoulders are down."""
+    K = Keys(m, middle)
+    a = lambda q: round(q * L)
+    K.body(a(.12), 0, .06, .02, -4); K.body(a(.34), 0, .04, -.42 * depth, -5 + fore, side * .3 * roll); K.body(a(.58), 0, .02, -depth, 1, side * .9 * roll); K.body(a(.68), 0, .02, -.965 * depth, 1, side * .8 * roll); K.body(L, 0, .02, -depth, 1, side * roll)
+    if more:
+        K.put(a(.45), {b: (0, 0, 0) for b in more}); K.put(a(.72), more); K.put(L, more)
+    for i, l in enumerate(legs):
+        s = a(.10 + .05 * i); y = (-.6 if i % 2 else .8) * spread
+        K.plant(s, l); K.plant(s + a(.07), l, y * .6, .4 * spread, .5 * spread, 10, 10); K.plant(s + a(.14), l, y, 0, spread); K.plant(L, l, y, 0, spread)
+    n, h = head
+    K.at(a(.14), neck=(-8, 0, 0), head=(-6, 0, 0), jaw=(12, 0, 0)); K.at(a(.40), neck=(-2, 0, side * 3), head=(0, 0, side * 3), jaw=(7, 0, 0)); K.at(a(.70), neck=(n * 1.08, 0, side * 7), head=(h, side * 5, side * 6), jaw=(0, 0, 0)); K.at(L, neck=(n, 0, side * 7), head=(h, side * 6, side * 6), jaw=(0, 0, 0))
+    lift_tail(K, tail, {0: 0, a(.36): (6, 5, 3, 1, 0, 0), a(.62): (3, 3, 2, 1, 0, 0), a(.84): tail_x, a(.90): tuple(.9 * x for x in tail_x), L: tail_x})
+    bend_tail(K, tail, {0: 0, a(.5): 0, a(.88): side * 3, L: side * 3.4})
+    for f, c in ((a(.2), 0), (a(.5), .5), (a(.8), 1), (L, 1)):
+        K.put(f, eye.shut(c))
+    W = mo.clip('defeat', L, K)
+    deep = {}
+    for g, q in zip([p for p in m.parts if not p.fx], mo.bake(W[L])):
+        i = int(q.v[:, 2].argmin()); w = m._weights(g); n = max(w, key=lambda b: w[b][i]); deep[n] = min(deep.get(n, 9), round(float(q.v[i, 2]), 2))
+    print('defeat: lowest points', sorted(deep.items(), key=lambda x: x[1])[:4])
+    return mo.clip('defeat', L, K, fx=[dict(bone=dust_[0], start=a(.54), peak=a(.66), hold=a(.70), end=a(.94), scale=dust_[1])])
+
+
+def lift_tail(K, tail, keys):
+    """The tail up and down: {frame: degrees for each joint}, laid under what legs_go says about its way from side to side. Call it first."""
+    F = sorted(keys)
+    A = np.array([keys[f][:len(tail)] if np.ndim(keys[f]) else (keys[f],) * len(tail) for f in F], float)
+    for f in range(F[0], F[-1] + 1):
+        for b, a in zip(tail, pchip(F, A, np.array(float(f)))):
+            K.put(f, {b: (float(a), 0, 0)})
+
+
+def bend_tail(K, tail, keys):
+    """The tail from side to side: {frame: degrees for each joint}, on every frame between the first and the last; its height stays."""
+    F = sorted(keys)
+    A = np.array([keys[f][:len(tail)] if np.ndim(keys[f]) else (keys[f],) * len(tail) for f in F], float)
+    for f in range(F[0], F[-1] + 1):
+        for b, a in zip(tail, pchip(F, A, np.array(float(f)))):
+            o = K.setdefault(f, {}).get(b, (0, 0, 0))
+            K.put(f, {b: (o[0], 0, float(a))})
+
+
+def go(mo, m, middle, tail, L, stride, legs, duty=.6, lift=.2, heel=34, narrow=.0, base=0., bob=.03, run=False, sway=.02, tip=2., yaw=5., lean=5., tail_x=0., answer=5., late=.07, nod=2., arms=0., centre=(0., 0.), jaw=0., name='walk', back=False, look=(0., 0.), surge=0., puff=0.):
+    """The clip walk: one round of the steps on the spot. A foot on the ground goes back exactly as fast as the body would go on, so nothing slides when the game moves him by stride metres a round.
+    duty: share of the round a foot carries. narrow: how far the feet come in under the body. centre: where the middle of a step lies, (hind, fore), metres back. yaw: how far the hip turns with the step; answer: how far each joint of the tail turns against it, late: how much later than the joint before it (share of a round).
+    back: he goes backwards (clip back): the same round the other way, the toes come down first, the heel after them. look: degrees that neck and head are lower than at rest. surge: metres the trunk runs ahead of the even way and falls behind it, twice a round: he pushes off, and waits over the standing foot. puff: how large the dust under each foot is."""
+    K = Keys(m, middle)
+    if back:
+        name, late = 'back', -late
+    c_ = lambda x: math.cos(2 * math.pi * x)
+    fore = 'FL' in legs
+
+    for f in range(L + 1):
+        t = (-f if back else f) / L
+        mid = duty / 2                                                        # the left foot carries most at this phase
+        a = c_(t - mid)                                                        # +1: all weight on the left hind foot
+        z = bob * (-c_(2 * (t - mid)) if run else c_(2 * (t - mid))) + base
+        h = -yaw * c_(t)                                                       # the hip goes on with its leg
+        K.body(f, sway * a, surge * math.sin(4 * math.pi * f / L), z, lean + nod * .5 * c_(2 * (t - mid) - .15), -tip * a, h)
+        if fore:
+            b = c_(t - mid - .25)                                              # the shoulders go with the fore legs, a beat after the hips
+            K.at(f, chest=(0, tip * a - tip * .7 * b, -h - yaw * .5 * c_(t - .25)))
+            K.at(f, neck=(look[0] - lean * .5 + nod * c_(2 * (t - mid) - .3), 0, yaw * .3 * c_(t - .25)), head=(look[1] - lean * .5 - nod * .6 * c_(2 * (t - mid) - .4), 0, yaw * .2 * c_(t - .25)), jaw=(jaw, 0, 0))
+        else:
+            K.at(f, chest=(0, tip * a * .7, -h * .8), neck=(look[0] - lean * .5 + nod * c_(2 * (t - mid) - .25), 0, -h * .2), head=(look[1] - lean * .5 - nod * c_(2 * (t - mid) - .25), tip * a * .3, 0), jaw=(jaw, 0, 0))
+        for i, q in enumerate(tail):
+            K.put(f, {q: (tail_x * (1 if i < 2 else .4) + nod * .4 * c_(2 * (t - mid - late * (i + 1))), 0, (-h if i == 0 else 0) * .6 + answer * c_(t - late * (i + 1)))})
+        if arms:
+            K.put(f, {**both('arm1', arms * .4 * c_(2 * t) + arms), **both('arm2', -arms * .8)})
+        for l, p in legs.items():
+            y, z, r, toe = tread(t - p, stride, duty, lift, heel)
+            K.plant(f, l, y + centre[1 if l[0] == 'F' else 0], z, -narrow, r, toe)
+    fx = []
+    for i, (l, p) in enumerate(legs.items() if puff else ()):                    # where a foot comes down; the ground, and the dust on it, stays behind while he goes on
+        b, f = {'L': 'toe.L', 'R': 'toe.R', 'FL': 'fing.L', 'FR': 'fing.R'}[l], L * ((-p - duty) % 1)
+        for g in (f - L, f):
+            h = m.bones[b][0]
+            fx.append(dict(bone=f'fx_dust{i}', start=g - 1, peak=g + 4, hold=g + 5, end=g + 12, scale=puff, loc=lambda q, g=g, h=h, l=l: (h[0], h[1] + stride * duty / 2 - (q - g) * stride / L + centre[1 if l[0] == 'F' else 0], 0)))
+    W = mo.clip(name, L, K, loop=True, loose=lambda f: 0, fx=fx, stride=stride * 30)
+    worst, far = 0, 0
+    for l, p in legs.items():
+        b = {'L': 'toe.L', 'R': 'toe.R', 'FL': 'fing.L', 'FR': 'fing.R'}[l]
+        for f in range(L + 1):
+            y = W[f][b][1][1] - m.bones[b][0][1]
+            u = (((-f if back else f) / L - p) % 1)
+            if u < duty:
+                e = abs(y - (centre[1 if l[0] == 'F' else 0] + stride * u - stride * duty / 2))
+                worst, far = max(worst, e), max(far, abs(W[f][b][1][2] - m.bones[b][0][2]))
+    print(f'{name}: {stride} m in {L / 30:.2f} s = {stride * 30 / L:.1f} m/s; a carrying foot is at most {worst * 100:.1f} cm from its place along the way, {far * 100:.1f} cm off the ground')
+    return W
 
 
 def finish(m, **card):

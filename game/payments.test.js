@@ -102,13 +102,14 @@ for (const p of [0, 1]) {
 
   for (const [name, seeds, other, first, second, target] of [
     ['Kitchen', [2, 6], 'cheddar', 'bun', 'patty', 'burger'],
-    ['Dragon', [36, 16], 'dravenna', 'rimelda', 'frostvane', 'glacendra'],
+    ['Dragon', [122, 6], 'dravenna', 'rimelda', 'frostvane', 'glacendra'],
   ]) test(`${name} seat ${p}: in battle use the field copy when the hand alone cannot make room`, () => {
     const { d, move, pass, spell, monster, verify } = deal(p, name, 'Fish', seeds);
     if (p) pass();
     for (let z = 0; z < RULES.zones; z++) {
+      if (d.me.field[z]) continue; // a helper has come to that zone
       move({ a: 'summon', id: monster(other) ?? monster(first), to: z });
-      if (z < RULES.zones - 1) { pass(); pass(); }
+      if (d.free(p) !== undefined) { pass(); pass(); }
     }
     move({ a: 'attack', z: d.me.field.findIndex((m) => m.slug === other), t: null });
     assert.equal(d.free(p), undefined);

@@ -1,0 +1,58 @@
+{
+  "slug": "akenelle",
+  "name": "Akenelle, the Restless Seed",
+  "deck": "Garden",
+  "role": "small",
+  "attribute": "EARTH",
+  "type": "Plant",
+  "level": 4,
+  "atk": 1500,
+  "defense": 1700,
+  "accent": "#7ac04a",
+  "range": "melee",
+  "reach": 3.0,
+  "lore": "It has been offered eleven pots, a meadow and a view. It says it is only looking.",
+  "model": "akenelle.glb",
+  "art": "akenelle_art.png",
+  "tris": 18692,
+  "bones": 18,
+  "size": [
+    1.86,
+    1.92,
+    1.97
+  ],
+  "min": [
+    -0.88,
+    -0.97,
+    -0.01
+  ],
+  "max": [
+    0.98,
+    0.96,
+    1.97
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.333,
+      "loop": false,
+      "hit": 1.0
+    },
+    "defend": {
+      "seconds": 2.133,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.567
+      ]
+    },
+    "summon": {
+      "seconds": 2.333,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

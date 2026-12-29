@@ -29,7 +29,7 @@ window.shoot = async (urls, clip, o) => {
   }
   if (!many.length) return null;
   sheet.width = w * n; sheet.height = h * views.length * many.length; const x = sheet.getContext('2d'); R.setSize(w * 2, h * 2, false); const span = +o.span, frames = [];
-  for (let i = 0; i < n; i++) { let row = 0; for (const m of many) { const t = i * +o.every; m.M.setTime(m.a.duration > t || clip === 'idle' || clip === 'walk' ? t % m.a.duration : m.a.duration - 1e-4);
+  for (let i = 0; i < n; i++) { let row = 0; for (const m of many) { const t = i * +o.every; m.M.setTime(m.a.duration > t || clip === 'idle' || clip === 'walk' || clip === 'back' ? t % m.a.duration : m.a.duration - 1e-4);
     for (const v of views) { const c = new THREE.OrthographicCamera(-span / 2, span / 2, span * 0.31, -span * 0.31, 0.1, 60), up = v === 'top' ? 0 : span * 0.31 - 0.35;
       if (v === 'top') { c.position.set(0, 30, 0); c.up.set(1, 0, 0); c.lookAt(0, 0, 0); } else { c.position.set(-30, up, 0); c.lookAt(0, up, 0); }
       R.render(m.S, c); x.drawImage(R.domElement, i * w, row * h, w, h); x.fillStyle = '#111'; x.font = '12px sans-serif'; if (!i || o.frames === '1') x.fillText(m.label + ' ' + clip + ' ' + v, i * w + 6, row * h + 26); x.fillText(t.toFixed(2), i * w + 6, row * h + 13); x.strokeStyle = '#fff'; x.strokeRect(i * w, row * h, w, h); row++; } } }

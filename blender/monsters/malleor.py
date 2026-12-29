@@ -100,7 +100,11 @@ m.add(crescent(1.35, 1.75, 98, 178, '#a8e0ff', '#ffffff', 1., seg=30).rot(0, 0, 
 
 m.stance({})
 Z = (0, 0, 0)
-m.cruise((105, 2), 32, jaw=-7)              # the hammer swings out with every stroke and feels to both sides
+m.cruise(None, 32, jaw=-7)
+# rest: he searches the floor. Low and level the hammer sweeps far to one side, waits, and far to the other, and the body lies into it; the tail only keeps him in his place
+m.rest(154, [(0, 0), (154, 3)], [(0, .45), (154, .45)], layers=[m.bend((0, 0), (26, 58), (50, 60), (77, 0), (103, -58), (127, -60), (154, 0), tail=.16, front=1.)],
+       body=[(0, .0, 0, -.34, 4, 0, 0), (28, .10, 0, -.38, 6, 15, 11), (50, .10, 0, -.38, 6, 15, 11), (77, 0, 0, -.34, 4, 0, 0), (105, -.10, 0, -.38, 6, -15, -11), (127, -.10, 0, -.38, 6, -15, -11), (154, 0, 0, -.34, 4, 0, 0)],
+       fins=[(0, 2, 0), (154, 2, 0)], head=[(0, (5, 0, 0)), (154, (5, 0, 0))])
 H = 28          # it swims up over him in two strokes, tips over on its breast fins and drives the hammer down on him; there it holds him to the floor, the tail beating on high, and grinds the hammer to both sides, as it pins a ray in the sand
 m.swim('attack', 70, [m.bend((0, 0), (H + 2, 0), (H + 6, 34), (H + 11, -34), (H + 16, 26), (H + 21, 0), (70, 0), tail=.35, front=1.1), {
     'body': dict(loc=[(0, Z), (7, (0, .12, -.05)), (14, (0, -.10, .50)), (20, (0, -.45, 1.02)), (24, (0, -.95, 1.05)), (H, (0, -1.45, .42)), (H + 3, (0, -1.50, .26)), (H + 7, (0, -1.50, .32)), (H + 12, (0, -1.50, .27)), (H + 17, (0, -1.45, .34)), (H + 25, (0, -1.10, .42)), (58, (0, -.35, .12)), (70, Z)],

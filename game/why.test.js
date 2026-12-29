@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { CALL, Duel, buildDeck, isAce, think, reply, STYLES } from './rules.js';
 import { soon } from './cast.js'; import { why } from './why.js';
 
-const names = Object.keys(STYLES).filter((n) => soon.filter((c) => c.deck === n).length === 6), decks = Object.fromEntries(names.map((n) => [n, buildDeck(soon.filter((c) => c.deck === n), n)]));
+const names = Object.keys(STYLES).filter((n) => soon.filter((c) => c.deck === n).length >= 6), decks = Object.fromEntries(names.map((n) => [n, buildDeck(soon.filter((c) => c.deck === n), n)]));
 test('whatever cannot be done says why, and whatever can be done says nothing', () => {
   const seen = new Map(), fits = (no, can, what) => { assert.equal(no === undefined, can, `${what}: ${JSON.stringify(no)}`); if (no) { const say = typeof no === 'string' ? no : `cost ${no.cost}${no.rider ? ' or rider' : ''}`; seen.set(say, (seen.get(say) ?? 0) + 1); } };
   for (let s = 1; s <= 184; s++) {

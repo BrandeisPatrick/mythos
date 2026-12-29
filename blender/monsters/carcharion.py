@@ -87,7 +87,12 @@ m.add(shell(1.35).move(0, -.55, 1.1), 'fx_guard')
 
 m.stance({})
 Z = (0, 0, 0)
-m.cruise((108, 2), 30, jaw=-16)             # the front is a stiff keel, the tail does the work
+m.cruise(None, 30, jaw=-16)
+# rest: restless. Two quick strokes turn him out to one side, he stops and looks, nose up, and two quick strokes throw him over to the other
+m.rest(176, [(0, 0), (6, .05), (30, 2), (88, 2.5), (94, 2.55), (118, 4.5), (176, 5)], [(0, .22), (6, .5), (14, 1.25), (28, 1.0), (44, .22), (88, .22), (94, .5), (102, 1.25), (116, 1.0), (132, .22), (176, .22)],
+       layers=[m.bend((0, 0), (12, 46), (30, 14), (46, 0), (88, 0), (100, -46), (118, -14), (134, 0), (176, 0), lag=1.2)],
+       body=[(0, -.06, .10, .05, -9, 0, -17), (8, -.05, .08, .02, -7, 4, -14), (22, .02, -.08, .10, -11, 13, 10), (38, .06, .02, .08, -10, 3, 18), (62, .06, .08, .03, -8, 0, 17), (88, .06, .10, .05, -9, 0, 17), (96, .05, .08, .02, -7, -4, 14), (110, -.02, -.08, .10, -11, -13, -10), (126, -.06, .02, .08, -10, -3, -18), (150, -.06, .08, .03, -8, 0, -17), (176, -.06, .10, .05, -9, 0, -17)],
+       fins=[(0, 4, 0), (16, -8, 14), (40, 8, -6), (88, 4, 0), (104, -8, 14), (128, 8, -6), (176, 4, 0)])
 H = 30          # it sinks until only its back fin runs at the enemy, faster and faster strokes under the floor, then the tail drives it up under him with the jaws wide; it bites, shakes him with its whole body, twice to and fro, pulls its tail out of the water with two strokes and curves off
 DORS = d[0]
 m.swim('attack', 70, [m.bend((0, 0), (H + 2, 0), (H + 5, 74), (H + 8, -78), (H + 11, 70), (H + 15, 26), (H + 20, 44), (H + 28, 0), (70, 0), lag=.8, front=1.25), {
@@ -114,7 +119,17 @@ m.swim('defend', 60, {
     'pec1.L': dict(rot=[(0, Z), (12, (0, 26, -26)), (44, (0, 26, -26)), (60, Z)]),
     'fx_guard': dict(scale=[(0, 0), (6, 0), (13, 1), (26, 1), (29, 1.10), (34, 1), (44, 1), (50, 0), (60, 0)]),
 }, cycles=1, gain=[(0, 1), (12, .4), (44, .4), (60, 1)], guard=(12, 45))
-rise(m)
+E = 51          # the entrance, one single movement: fin and back break the water at the rim of the card, already slanting up; out of it four hard strokes drive the whole of it into the leap, the jaws wide, it tips over and settles into its restless rest
+RING = wet(E, 8, 24, up=17, size=.85, drops_=.6, at=(0, .15)); RING['fx_pool2'] = dict(scale=[(0, 0), (E, 0)])          # one calm ring, where it breaks through
+m.swim('summon', E, {
+    'body': dict(rot=[(0, (-18, 0, 0)), (6, (-24, 0, 0)), (11, (-37, 0, 0)), (16, (-55, 0, 0)), (22, (-61, 0, 0)), (27, (-46, 0, 4)), (31, (-8, 0, 0)), (35, (7, 0, -5)), (41, (-8, 0, -14)), (46, (-10, 0, -17)), (E, (-9, 0, -17))],
+                 loc=[(0, (0, 1.10, -1.55)), (6, (0, .92, -1.28)), (11, (0, .70, -1.00)), (16, (0, .47, -.50)), (22, (0, .22, .32)), (27, (0, .02, .74)), (31, (0, -.10, .60)), (36, (0, -.13, .02)), (42, (-.03, .02, -.03)), (47, (-.06, .09, .05)), (E, (-.06, .10, .05))]),
+    'head': dict(rot=[(0, Z), (8, Z), (16, (-18, 0, 0)), (23, (-28, 0, 0)), (27, (-24, 0, 0)), (30, (14, 0, 0)), (36, (4, 0, 0)), (E, Z)]),
+    'neck': dict(rot=[(0, Z), (18, Z), (24, (-10, 0, 0)), (30, (8, 0, 0)), (E, Z)]),
+    'jaw': dict(rot=[(0, (-14, 0, 0)), (9, (-14, 0, 0)), (16, (26, 0, 0)), (27, (38, 0, 0)), (30, (-14, 0, 0)), (36, (-10, 0, 0)), (44, (2, 0, 0)), (E, Z)]),
+    **{f'pec1.{s}': dict(rot=[(0, (0, 8 * q, 16 * q)), (14, (0, 20 * q, 10 * q)), (22, (0, 34 * q, 0)), (29, (0, -28 * q, 0)), (36, (0, 20 * q, 0)), (44, (0, 0, 0)), (E, (0, 4 * q, 0))]) for s, q in (('L', 1), ('R', -1))},
+    **RING,
+}, strokes=[(0, 0), (6, .8), (12, 1.8), (18, 2.9), (25, 3.9), (32, 4.5), (E, 5)], gain=[(0, 1), (12, 1.3), (24, 1.4), (32, .9), (42, .4), (E, .22)], extra=range(E + 1), step=1, rear=[(0, 0), (E, 0)])
 
 if __name__ == '__main__':
     m.done(clip='attack', frame=20, yaw=50, pitch=30)

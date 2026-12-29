@@ -188,7 +188,7 @@ for i, f in enumerate((22, 22, 25, 25, 28, 28)):
 m.play('attack', L, merged(K, spin(L, 5)), fxk={'hit0': {29: 0, 33: 1, 38: 1.1, 46: 0}}, hit=H)
 m.play('defend', 60, merged({10: add_pose(R_(.25, -.05, -16, 0), tilt(-34)), 43: add_pose(R_(.25, -.05, -16, 0), tilt(-34))}, spin(60, 4)), fxk={'shield': {4: 0, 11: 1.03, 15: 1., 28: 1.015, 41: 1., 48: 0}}, guard=(9, 43))
 m.play('summon', 62, merged({0: add_pose(R_(3.6, 2.4, 22, 26, 20), tilt(26)), 24: add_pose(R_(.8, .7, 6, -16, 6), tilt(10)), 38: add_pose(R_(-.05, -.12, -16, 4, 0), tilt(-22)), 50: add_pose(R_(0, .08, -3, 0, 0), tilt(-4))}, spin(62, 4)))
-down = add_pose(R_(.1, -1.02, -5, 10, 14), {'duct.L': (0, 16, 0), 'duct.R': (0, -10, 0)})
+down = add_pose(R_(.1, -1.02, -5, 10, 14), {'duct.L': (16, 0, 0), 'duct.R': (-10, 0, 0)})
 m.play('defeat', 46, merged({8: R_(0, .12, -4, -6), 17: R_(.05, -.15, 6, 14, 10), 28: down, 32: add_pose(down, R_(0, .05)), 36: down, 46: down}, {10: rev(140), 24: rev(260), 40: rev(300), 46: rev(300)}), light={10: .8, 22: 0, 46: 0})
 
 if __name__ == '__main__':

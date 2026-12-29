@@ -6,7 +6,7 @@ const HIGH = { arcwright: 3.6, corvantis: 1.5, khepharon: 2.7 }; // rays that en
 export const shot = (slug) => ({ from: FROM[slug] ?? 0.9, end: END[slug] ?? 6.1, high: (name) => (HIGH[slug] && /^fx_b/.test(name) ? HIGH[slug] : 1.4) });
 export const hovers = (card) => /Racer|Starship|Fish|Topology/.test(card.deck); // they rush in level, they do not hop
 // How high the game lifts a runner on his way (metres). Whoever strides, rolls, slides, coils or leaps in his own clip stays level.
-const LEVEL = new Set(['quickstep', 'skaldvegg', 'vargrim', 'heliantheon', 'amphorax', 'krullor', 'selkarth', 'catafalco', 'gobrilith', 'matronyx', 'patty', 'cheeseburger']);
+const LEVEL = new Set(['engrenix', 'quickstep', 'skaldvegg', 'vargrim', 'heliantheon', 'amphorax', 'krullor', 'selkarth', 'catafalco', 'gobrilith', 'matronyx', 'patty', 'cheeseburger']);
 export const leap = (card) => (hovers(card) || /Dino|Tech/.test(card.deck) || LEVEL.has(card.slug) || (card.look?.high ?? 0) > 1.4 * (card.look?.tall ?? 9) ? 0 : 0.35);
 // How high a runner strikes, for those whose blow would go over the head of a small enemy (metres of the model): so much lower do they bring the front of the body to one who stands under 1.9 metres.
 const BLOW = { glacendra: 2.1, solenake: 1.9, skyhook: 1.45, heliantheon: 2.1, serrath: 1.2, holdfast: 1.2, shizuren: 1.3, kondorath: 1.7, springald: 1.6, galerin: 1.2, pipraptor: 1.3 };
@@ -66,6 +66,7 @@ const LEAVES = {
 export const leaves = (card) => LEAVES[card.slug] ?? 0;
 // Whoever closes round his enemy, or goes right through him, comes this much nearer than his foremost point would (metres of the model). Only against one who falls and against the crest: a shield keeps everybody out.
 const INTO = {
+  regnath: 0.6,
   amphorax: 0.75,
   serrath: 0.35,
   gobrilith: 0.35,
@@ -76,19 +77,31 @@ const THROUGH = {
   heliantheon: 4.4,
 };
 export const through = (card) => THROUGH[card.slug] ?? 0;
-// Of those who swim home on their own (clip walk): whoever's blow has a second half (he shakes, swallows, knocks again, saws) stays so much longer with the one he struck, in seconds. So does he who throws the other high: he looks on until he lands. The rest of them turn home as soon as the other has reacted.
-const DWELLS = { megalorn: 0.35, carcharion: 0.2, serrath: 0.2, malleor: 0.1 };
+// Whoever's blow has a second half (he shakes, swallows, knocks again, saws) stays so much longer with the one he struck, in seconds. So does he who throws the other high: he looks on until he lands. Everybody else turns home as soon as the other has reacted.
+const DWELLS = { stegorin: 0.3, tricerion: 0.35, regnath: -0.1, megalorn: 0.35, carcharion: 0.2, serrath: 0.2, malleor: 0.1, domelet: 0.2, quartermane: 0.2, driftara: 0.1 };
 export const dwells = (card) => DWELLS[card.slug] ?? (/hold|roll|pull|up/.test(force(card)) ? 0.15 : 0);
-// How quickly he turns when he swims home (the swing of a spring, a second): mass takes its time.
-export const swings = (card) => ({ megalorn: 4.5 })[card.slug] ?? 9;
+// Whose jaws keep hold of the one he bites and tear him about: [the bone that bites, how long in seconds, how far out along it he hangs].
+const GRIPPED = { regnath: ['jaw', 0.4, 0.72] };
+export const gripped = (card) => GRIPPED[card.slug] ?? null;
+// Who strikes with his tail does not look straight at the enemy when he sets off for home: this far his own clip has turned him just then (radians, against the clock seen from above). See walk() in world.js.
+const BACK = { stegorin: 1.94 };
+export const turned = (card) => BACK[card.slug] ?? 0;
+// Whose steps are to be seen on the way to the enemy: [how long he runs, how long before the blow he has arrived], in seconds. The turn to a tail blow is made on the spot, on four feet. His clip is shown at an even pace up to the blow (motion.js), so that the feet keep time with the way.
+const PACES = { stegorin: [0.72, 0.33], tricerion: [0.68, 0.03], regnath: [0.72, 0.06] };
+export const paces = (card) => PACES[card.slug] ?? null;
+// How quickly he turns on his own feet when he goes home (the swing of a spring, a second): mass takes its time.
+const HEAVY = { megalorn: 4.5, bombarque: 4.5 };
+// Who is too heavy to turn round for the way home: he gives ground backwards, step by step (his clip 'back'), and keeps his eyes on the enemy.
+export const backs = (card) => ['stegorin', 'tricerion', 'ankylord', 'regnath'].includes(card.slug);
+export const swings = (card, rank) => HEAVY[card.slug] ?? (hovers(card) ? 9 : { small: 9, medium: 7, ace: 5 }[rank]);
 // How a blow falls, and so how the beaten one goes down: down (pressed to the floor), up (thrown up), side (swept aside), hold (held, then let go), roll (turned over once in the jaws), pull (jerked towards the attacker). Everybody else pushes.
 const FORCE = {
-  down: 'malleor aurippos trileon amanitor catafalco crostaceus kurohane pinxel skyhook sarakappa meteorn clubossus burger strixaspis kondorath tesserax foliander salvard quartermane aurorin kernelith',
-  up: 'hardknock torteron tricerion skaldvegg umbrisse cindermaw',
-  side: 'heliantheon glacendra stegorin shizuren voxalier driftara akridos kartouche rondivane velocyne cheeseburger galerin',
+  down: 'finnarel malleor aurippos trileon amanitor catafalco crostaceus kurohane pinxel skyhook sarakappa meteorn clubossus burger strixaspis kondorath tesserax foliander salvard quartermane aurorin kernelith',
+  up: 'hardknock torteron tricerion skaldvegg umbrisse cindermaw rimbolo',
+  side: 'heliantheon glacendra stegorin shizuren voxalier driftara akridos rondivane velocyne cheeseburger galerin',
   roll: 'gantodile',
   pull: 'maestrigon',
-  hold: 'nepelikar snaptrix bun gelbit gobrilith serrath carcharion megalorn snaptome markadder regnath domelet slicerath obsequia vargrim amphorax matronyx selkarth',
+  hold: 'nepelikar snaptrix bun gelbit quadrixel gobrilith serrath carcharion lamnette megalorn snaptome markadder regnath domelet slicerath obsequia vargrim amphorax matronyx selkarth',
 };
 const FORCES = Object.fromEntries(Object.entries(FORCE).flatMap(([k, l]) => l.split(' ').map((s) => [s, k])));
 export const force = (card) => FORCES[card.slug] ?? 'push';
@@ -98,12 +111,14 @@ export const leans = (card) => LEANS.has(card.slug);
 // Light of a clip that does the work of the body, or says the same thing twice: it stays away while its owner strikes.
 export const mutes = (card) => ({ Racer: /^fx_arc\d?$/, Norse: /^fx_ring/, Undead: /^fx_ring2$/, Starship: /^fx_ring2$/, Tech: /^fx_(ring|wave|pulse)2$/ })[card.deck];
 // How soon the blow falls after the tap, in seconds: the small ones strike quickly, the great ones take their time. A line that is drawn round somebody has to be followed with the eye.
-export const beat = (card) => ({ tetranyx: 0.95, trefyrn: 1, pentavyrn: 1.1, nodurath: 1.25, nepelikar: 1.05 })[card.slug] ?? (card.range === 'melee' ? [0.68, 0.76, 0.88, 1] : [0.82, 0.82, 0.9, 1])[Math.min(3, Math.max(0, Math.ceil(card.level / 2) - 1))];
+export const beat = (card) => ({ tetranyx: 0.95, trefyrn: 1, pentavyrn: 1.1, nodurath: 1.25, nepelikar: 1.05, stegorin: 1.1, regnath: 1.15, tricerion: 1.05 })[card.slug] ?? (card.range === 'melee' ? [0.68, 0.76, 0.88, 1] : [0.82, 0.82, 0.9, 1])[Math.min(3, Math.max(0, Math.ceil(card.level / 2) - 1))];
 // Who comes flying: first along his own column, after so many seconds he turns into his place.
 export const rushes = (card) => ({ vigilette: 0.55 })[card.slug];
 // How much longer the card lies there, in seconds: until the end of a long body has left it.
 export const stays = (card) => ({ torulon: 0.45, catenyx: 0.5, trefyrn: 0.2, tetranyx: 0.85, pentavyrn: 0.1, nodurath: 1.35 })[card.slug] ?? 0;
 // How long it takes to become visible. Whoever comes from somewhere, or in pieces, has to be seen at once; the others take shape on their place.
 export const unveil = (card) => (/Dragon|Undead|Norse|Myth|Shadow/.test(card.deck) ? 0.6 : 0.28);
+// Whose blow ends in a curve that brings his nose round again: he does not turn on the spot to go home. Between these two seconds of the clip his nose points home, and in that time the game carries him back.
+export const circles = (card) => ({ velocyne: [1.37, 2.13] })[card.slug];
 // The clockwork animals are wound up before they wake: one turn of the key is enough to see.
 export const begins = (card) => ({ pendulux: 0.55, tickit: 0.55, clepsamir: 0.55, cuculore: 0.55 })[card.slug] ?? 0;

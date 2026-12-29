@@ -25,7 +25,7 @@ One garden, one year. What you plant in spring is a giant by autumn.
 
 - **Play:** *Bloom*: a plant that has stood through the rival's turn is in bloom. Give it up, and Sylvagrand grows in its place, 300 stronger with every turn.
 - **Motion:** A flower opens at its feet. It sinks into the earth, and the great tree breaks through where it stood.
-- **Units:** Girasolde · Amanitor · Nepelikar · Snaptrix · Verdantis > Sylvagrand
+- **Units:** Akenelle · Boutonelle · Girasolde · Amanitor · Nepelikar · Snaptrix · Verdantis > Sylvagrand
 
 ## Tech
 
@@ -33,7 +33,7 @@ One magnet broke into pieces. The pieces want to be whole again.
 
 - **Play:** *Snap*: once a turn a machine from the hand snaps onto one on the table. Three together become the dragon Axivorn, and each turn he may throw one part off again.
 - **Motion:** A part turns to its pole and clicks on. At the third the machine turns, shivers once and unfolds. The parts hover round him.
-- **Units:** Medusync · Solenake · Coilopter · Lodegar · Fluxara > Axivorn
+- **Units:** Gaussel · Medusync · Solenake · Coilopter · Lodegar · Fluxara > Axivorn
 
 ## Clockwork
 
@@ -41,7 +41,7 @@ The tower clock has stood still for a hundred years. Every gear moves it closer 
 
 - **Play:** *Wind Up*: once a turn a gear from hand or table goes into the clock and moves it by its level. At exactly twelve the bell strikes, and Campanorex comes.
 - **Motion:** Everything moves in ticks. The gear spins into the clock beside the deck, and the hand turns with it.
-- **Units:** Pendulux · Tickit · Clepsamir · Cuculore · Tintamar > Campanorex
+- **Units:** Engrenix · Pendulux · Tickit · Clepsamir · Cuculore · Tintamar > Campanorex
 
 ## Cake
 
@@ -65,7 +65,7 @@ The master of the theatre is gone. The strings still move.
 
 - **Play:** *Curtain Up*: two small puppets lift the curtain for Maestrigon and hang on its strings. Each turn it cuts one, and a rival monster must strike its own side.
 - **Motion:** They never walk, they are carried. Strings pull the two up out of the light, and on the same strings the great one is let down. The two hang small beside it.
-- **Units:** Gantodile · Matronyx · Springald · Umbrelace · Kernelith > Maestrigon
+- **Units:** Filandrel · Gantodile · Matronyx · Springald · Umbrelace · Kernelith > Maestrigon
 
 ## Yokai
 
@@ -81,7 +81,7 @@ Every treasure in the tomb is an insect asleep. Break the seal, and it opens its
 
 - **Play:** *Unseal*: when two of your insects have fallen, the seal can be broken, and the pharaoh Khepharon rises. What he beats is wrapped, and the mummy blocks its place.
 - **Motion:** The two fly out of the graveyard under the deck, the sand stirs, and he comes up through it. The lid splits like a wing case; in defence it closes again.
-- **Units:** Khepsol · Selkarth · Akridos · Mantepher · Papyrath > Khepharon
+- **Units:** Benbenor · Khepsol · Selkarth · Akridos · Mantepher · Papyrath > Khepharon
 
 ## Greek
 
@@ -89,7 +89,7 @@ A temple broken in the war. Every stone that wakes brings it closer to standing.
 
 - **Play:** *Sunrise*: two statues become columns, and between them rises Heliantheon, who waits beside the deck. While one of them stands he cannot fall in battle.
 - **Motion:** The statues hold still in their guard, gold runs from their feet, the sun chariot rises. The band of gold lies there as long as they carry him.
-- **Units:** Amphorax · Strixaspis · Aurippos · Trileon · Stylodrax > Heliantheon
+- **Units:** Amphorax · Trochelios · Strixaspis · Aurippos · Trileon · Stylodrax > Heliantheon
 
 ## Trooper
 
@@ -105,7 +105,7 @@ The Dawn Yard sends one scout. The whole fleet follows.
 
 - **Play:** *Jump In*: a scout on the table and two ships, together eight, bring in the flagship Dawnkeel. She marks one rival monster: each monster on your side takes 300 off it.
 - **Motion:** The ships lift off, swing into one line, stretch into a streak of light, and the flagship slides out of it.
-- **Units:** Vigilette · Corvantis · Bombarque · Velocyne · Hangarde > Dawnkeel
+- **Units:** Sondelle · Vigilette · Corvantis · Bombarque · Velocyne · Hangarde > Dawnkeel
 
 ## Racer
 
@@ -113,7 +113,7 @@ One night race above the city. Two in one slipstream become one.
 
 - **Play:** *Slipstream*: a racer of level three drives ahead, one of level four follows: together seven, they become Torquebull, who attacks at once, also in the middle of the battle.
 - **Motion:** Both race once along the row, one behind the other, and melt into one line of light. At rest the engine still trembles.
-- **Units:** Kartouche · Driftara · Quartermane · Monopard · Endurion > Torquebull
+- **Units:** Kartouche · Rimbolo · Driftara · Quartermane · Endurion · Behemotor > Torquebull
 
 ## Pixel
 
@@ -121,7 +121,7 @@ An old arcade machine, left on overnight. Match three, and the boss wakes up.
 
 - **Play:** *Match Three*: three small monsters, one of them may come from the hand, become three cubes under the boss Draxelor. Once a turn a cube buys him a second attack.
 - **Motion:** Moves in few hard steps like an old game. The three line up, blink twice and are the boss; three gold cubes stand at his feet.
-- **Units:** Gelbit · Tesserax · Rotorix · Pinxel · Voxalier > Draxelor
+- **Units:** Quadrixel · Cabochip · Gelbit · Tesserax · Rotorix · Pinxel · Voxalier > Draxelor
 
 ## Shark
 
@@ -129,7 +129,7 @@ Blood in the water. The small one hunts, and the bigger one comes for it.
 
 - **Play:** *Swallow*: two small sharks go into the belly of Megalorn, who waits beside the deck. Each turn it spits one out to hunt beside it; when it falls, the rest swim free.
 - **Motion:** Two fins circle and go under, and the giant comes up from below. One fin circles its feet for each shark inside.
-- **Units:** Gobrilith · Malleor · Serrath · Carcharion > Rhincora > Megalorn
+- **Units:** Finnarel · Lamnette · Gobrilith · Malleor · Serrath · Carcharion > Rhincora > Megalorn
 
 ## Magician
 
@@ -153,7 +153,7 @@ The beasts of the world tree. When winter comes, they fight for it to the last.
 
 - **Play:** *Wake*: two beasts wake the dragon ship Drakhavn. With 4000 life or less, one is enough.
 - **Motion:** The beasts become breath in the cold, and the ship breaks out of the ground. For each 1000 life lost a rune stone lights up beside the horn; with the fourth the price falls.
-- **Units:** Skvaldur · Skaldvegg · Hrafnor · Vargrim · Verdorm > Drakhavn
+- **Units:** Skvaldur · Ursvald · Skaldvegg · Hrafnor · Vargrim · Verdorm > Drakhavn
 
 ## Hero
 
@@ -191,6 +191,6 @@ You manage the last team of the league. Draft, train, win the cup.
 
 A rider can win one dragon in a lifetime. When the bond holds, the two are one.
 
-- **Play:** The card *Bond* makes rider and dragon, from your hand or table, the dragon rider. If it falls, the rider lands on their feet.
+- **Play:** The card *Bond* makes rider and dragon, from your hand or table, the dragon rider. If it falls, the rider lands on their feet. When you summon Dravenna, a helper comes to her side: Ovember, the egg, or Kindrake, the hatchling.
 - **Motion:** The rider runs, leaps onto the neck, the dragon rears up in the element of both.
 - **Units:** Dravenna · Rimelda > Frostvane > Cindermaw > Glacendra · Ashkarion

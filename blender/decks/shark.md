@@ -22,10 +22,14 @@ Every member also has five gill slits lined with coral; those of the whale shark
 
 **Small, medium, boss.** Small: one trick, slender or flat. Medium: full muscle, big fins, one organ of the species as the weapon. Boss: twice the bulk, a pattern over the whole body, light, larger water.
 
+**Three steps** (28 December): the small ones are a part of the ace or its young, `finnarel` (its fin) and `lamnette` (its pup); then the kinds of shark; then `megalorn`. The small ones wear no sign on the back and hardly any pattern.
+
 **Water.** Soft crescents, rings on the table, a few round drops, a clear wall when it defends. Every shark enters by climbing out of a ring of water.
 
 | Slug | On its back, and its invention |
 | --- | --- |
+| `finnarel` | nothing: a smooth drop under a fin almost as long as itself. It sinks into the table until only the fin looks out. Its belly is blue, or at the blow one sees a white blot |
+| `lamnette` | nothing: a ball with great amber eyes, its first few teeth, and already a little blue light in its throat |
 | `serrath` | kelp in three broad saddles, turquoise; its saw is the brass blade of a cutter |
 | `shagrune` | no pattern, only scratches; the snout is a drill, one ivory tooth wound in two threads to a point, embers in the groove. It always turns; in the strike it races |
 | `gobrilith` | the deep sea with a few lights of its own; its snout is the lantern |
@@ -37,6 +41,8 @@ Every member also has five gill slits lined with coral; those of the whale shark
 
 | Slug | Species, telling features | Level, ATK / DEF | Job in play | Meant to replace |
 | --- | --- | --- | --- | --- |
+| `finnarel` | The fin alone | 4, 1200 / 1500 | dives, comes on as a fin, the fin falls on him like an axe | gobrilith |
+| `lamnette` | The pup: round, short, all eyes | 4, 1400 / 1300 | bites and does not let go | carcharion |
 | `serrath` | Sawshark: flat saw with long and short teeth by turns, two feelers, two equal fins, saddles | 4, 1800 / 1200 | quick cutter, two slashes | razorfin |
 | `shagrune` | Cookiecutter shark: slim dark cigar, burning gills, bites round holes | 3, 900 / 2100 | holds the turning drill before itself; bores through what it strikes | pagurix |
 | `gobrilith` | Goblin shark: shovel snout, jaws that shoot forward, rosy skin showing through | 4, 1600 / 1500 | reaches further than it looks | corallance |

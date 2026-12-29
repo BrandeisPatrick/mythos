@@ -1,0 +1,24 @@
+# What the owner chose
+
+Every choice of 26 to 29 December 2026 that was put before the owner: what was shown, what was taken, what was refused, and the reason where one was given. The rules that follow from them are in [STYLE](STYLE.md), with a diary that goes back to 25 December. One line for each single thing: **[picks.csv](picks.csv)**, 461 lines.
+
+| Round | What was shown | Taken | Refused | Words |
+|---|---|---|---|---|
+| directions | screens, look, card pictures, islands, sizes, stakes, attacks | 11, today's kept once | 1 (all three first screens) | "out of frame that is cool" |
+| cards 1 | 17 new card pictures | 17 | 0 | "Yes, paint them all" |
+| cards 2 | 125 new card pictures | 68 | 57 | "All different reasons proportion clarity etc" |
+| cards 3 | 55 painted again and 15 repaired, beside the ones before | 65 | 5 | |
+| cards 4 | 60 more, three of them in two versions | 60 | 0 | "yes, all of them" |
+| cards 5 | 19, of them 8 in two versions | 18 | 1 | |
+| cards 6 | 25, of them 3 in two versions | 21 | 4 | |
+| cards 7 | those 4 again, two versions each | 4 | 0 | |
+| fixes 1 to 3 | 30 repaired monsters, 2 of them again, and one body | 31 | 2 | "Fix old one" |
+| decks 1 to 3 | 14 decks arranged anew, 2 of them again | 15 | 2 | "all jets looks too similar" |
+| small objects | 10 objects without eyes, two versions each | 10 | 0 | "No need for eyes for those small objects" |
+| special decks | 4 decks with a rule of their own | 4 | 0 | |
+| moves 1 | entrance, rest and blow of 54 monsters | 39 | 15 | "Tail unnatural", "Steps wrong", "Too drastic", "Too fast" |
+| moves 2 | 10 of them again | 9 | 1 | "suppose to be riged" (a jet that moved its wings) |
+
+**What stands in the game** is the last picture or move taken for each. Checked on 29 December: 213 cards compared with what the owner had seen and taken, all of them the same but Arcwright, whose painting is held back because it is too close to a machine of another game.
+
+**How to read the csv.** `round` · `date` · `kind` · `subject` (name as on the card) · `shown` · `chosen` (which version, `new`, `none`, or the one of that day) · `result` · `words` (the owner's own, only where they were said of this thing or this round). Where a round was answered as a whole ("all but …"), every thing in it has its line. Not in here: the pictures of the refused versions, which are private drafts.

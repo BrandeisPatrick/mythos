@@ -5,7 +5,7 @@
 import { plain } from './points.js';
 export const EFFECTS = Object.fromEntries(Object.entries({
   // Dragon
-  scorvane: 'given feed 600', quarrix: 'given feed 400', rimelda: 'hurt drop', geodrun: 'win grow 300', frostvane: 'come tire', shenlao: 'main row 1 rest', cindermaw: 'main kill 2400 rest', ashkarion: 'gone land', glacendra: 'gone land', kaishenar: 'gone land',
+  scorvane: 'given feed 600', quarrix: 'given feed 400', dravenna: 'come token 1', rimelda: 'hurt drop', geodrun: 'win grow 300', frostvane: 'come tire', shenlao: 'main row 1 rest', cindermaw: 'main kill 2400 rest', ashkarion: 'gone land', glacendra: 'gone land', kaishenar: 'gone land',
   // Magician
   morelin: 'fall avenge', pyrelle: 'stand double', ozymar: 'come kill 1800', vesper: 'main veil 0 life 800', bibliarch: 'turn draw 1', sigrune: 'hurt draw 1', astrowl: 'flip tire', candelorn: 'fall draw 1',
   folianix: 'main draw 1 give 2',
@@ -45,7 +45,7 @@ export const EFFECTS = Object.fromEntries(Object.entries({
   // Starship
   dawnkeel: 'main mark 300 free',
   // Racer
-  behemotor: 'stand aura 200', torquebull: 'stand pierce',
+  torquebull: 'stand pierce',
   // Egypt
   vespharia: 'fall burn 600', khepharon: 'stand wrap',
   // Norse

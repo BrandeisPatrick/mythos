@@ -8,32 +8,32 @@
   "atk": 2200,
   "defense": 1800,
   "range": "melee",
-  "reach": 4,
+  "reach": 4.0,
   "role": "medium",
   "accent": "#ffd27a",
   "lore": "His temple burned down before there were maps, and he has gone on ringing its hours all the same. Whoever counts nine strokes on a quiet night should be home before he thinks of the tenth.",
   "model": "kurohane.glb",
   "art": "kurohane_art.png",
-  "tris": 43321,
-  "bones": 74,
+  "tris": 38979,
+  "bones": 70,
   "size": [
     3.66,
-    1.42,
-    3.17
+    1.36,
+    3.12
   ],
   "min": [
     -1.92,
-    -0.62,
-    0
+    -0.56,
+    0.0
   ],
   "max": [
     1.74,
     0.8,
-    3.17
+    3.12
   ],
   "clips": {
     "idle": {
-      "seconds": 3,
+      "seconds": 3.0,
       "loop": true
     },
     "attack": {

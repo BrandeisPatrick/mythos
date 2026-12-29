@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 from racer import *
 
 R, Z = 1.50, 1.0
-c = Flyer('behemotor', 'Behemotor, the Rolling Bastion', yf=-1.0, yr=.0, track=(.4, .0), R=(.3, R), info_h=(Z, Z), pitch=-9, rise=.85, number='96', lean=((0, 0, 0), (0, 0, 0)), head=-1.4, hip=((.2, -.7, Z), (.1, .3, Z)), attribute='EARTH', level=7, atk=2600, defense=2900, reach=4.0,
+c = Flyer('behemotor', 'Behemotor, the Rolling Bastion', yf=-1.0, yr=.0, track=(.4, .0), R=(.3, R), info_h=(Z, Z), pitch=-9, rise=.85, number='96', lean=((0, 0, 0), (0, 0, 0)), head=-1.4, hip=((.2, -.7, Z), (.1, .3, Z)), attribute='EARTH', level=4, atk=1800, defense=700, reach=4.0,
           lore='Five tons that brake with light and corner with contempt. The marshals wave the yellow flag not for him, but for whatever stood in the bend.')
 c.hoop('RL', H=.42, blades=19, plates=7, core=.30, hubcap=False, inner=.80, whole=True)
 pol = lambda r, a, z=Z: (r * math.sin(math.radians(a)), -r * math.cos(math.radians(a)), z)

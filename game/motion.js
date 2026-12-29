@@ -6,7 +6,7 @@
 //   loose   tails, wing tips, ears, hair, cloth and tentacles are springs in the world: they stay behind, swing past and settle
 // Springs are solved exactly for any step, so 30 and 60 pictures a second look alike. No memory is asked for while it runs.
 import * as THREE from 'three';
-import { hovers, grabs, leaves } from './acts.js';
+import { hovers, grabs, leaves, paces, turned } from './acts.js';
 
 // ---- which bone is what, by its name. Sides (L, R) and what belongs to an effect (fx) are cut off before.
 // Loose: [name, swings a second, damping (1 = no swinging), furthest turn, share of a breeze], the first that fits.
@@ -34,6 +34,7 @@ const SOFT = { Fish: 0.62, Tech: 0.3, Starship: 0.3, Racer: 0.3, Trooper: 0.35, 
 // Dishes: layers that lie on one another, each on a bone of its own; and how much a soft body quivers (1: a bun, less: cake).
 const LAYER = /^(low|meat|cheese|salad|tomato|fish|top|crown)\d$/, CAKE = { macarella: 0.6, cupalier: 0.45, crostaceus: 0.5, confectra: 0.5, rouladon: 0.7, krullor: 0.6, torteron: 0.4, clubossus: 0.8, submoray: 0.5, emmentail: 0.4, mantamelt: 0.4 };
 const ARM = /^(upper|arm1|uarm|up|warm)$/; // hangs down when its owner falls
+const CARRIED = new Set(['pipraptor', 'domelet', 'stegorin', 'ankylord', 'tricerion', 'regnath']); // dinosaurs that carry the tail as a counterweight, see blender/decks/dino.py
 const PART = /_\d+$/; // the Pixel deck: single blocks that sit on a bone, they must not come loose from it
 const TAU = Math.PI * 2, clamp = (x, a, b) => (x < a ? a : x > b ? b : x), wrap = (a) => { a %= TAU; return a > Math.PI ? a - TAU : a < -Math.PI ? a + TAU : a; };
 const bare = (n) => n.replace(/([a-z\d])[LR]$/, '$1').replace(/^([a-z]+\d*)[LR](_\d+)$/, '$1$2');
@@ -87,6 +88,7 @@ export function rig(gltf, card, body) {
     else if (q === 'trunk') { const d = depth(b); n.kind = 2; n.d = d; n.head = HEAD.test(bare(b.name)); n.chest = bare(b.name) === 'chest' || (!!pile && d === 0); n.share = (n.head ? 1.5 : 1) / (deep + 0.5) * (pile ? 0.65 : 1); n.rate = Math.max(8.5, 15 - 7 * d / deep); }
     else {
       let long = chain(b) + 1; for (let x = b; (x = kids(x).find((y) => kind.get(y) === q)); ) long++; const j = chain(b), next = kids(b), far_ = far.get(b.name) ?? 0; n.kind = 3; n.f = q[1] * (1 - 0.06 * Math.min(j, 5)); n.z = q[2]; n.max = q[3] * (deck === 'Topology' || deck === 'Pixel' ? 0.6 : 1) * (low.get(b.name) < 0 && q[3] > 0.2 ? 0.6 : 1) * Math.min(1, (deck === 'Fish' ? 2 : 3) / long) * (hard ? 0.6 : 1); n.wind = q[4]; n.j = j;
+      if (CARRIED.has(card.slug) && /^tail/.test(bare(b.name))) { n.wind = 0.006; n.z = 0.8; n.max *= 0.5; n.tail = true; } // a counterweight is carried: it answers the hip in its own clip, no breeze and no swinging on lifts it
       // Along which line it hangs: to the next bone of its chain, or (Blender's bones point along their own y) as far as its skin reaches.
       const t = next.length === 1 && next[0].position.length() > 1e-3 ? next[0].position.clone() : new THREE.Vector3(0, Math.max(0.05, far_ * 0.8), 0); n.tip = [t.x, t.y, t.z];
     }
@@ -107,7 +109,7 @@ function curves(gltf, card) {
   const step = 1 / 30, n = Math.ceil(H / step) + 1, fast = new Float32Array(n + 1); // how fast the body turns in itself, thirty times a second
   for (const t of clip.tracks) { if (/^fx/.test(t.name) || t.getValueSize() !== 4) continue; const f = t.createInterpolant(); let a = null; for (let i = 0; i <= n; i++) { const r = f.evaluate(Math.min(i * step, clip.duration)); if (a) fast[i] += Math.sqrt(Math.max(0, 1 - Math.abs(a[0] * r[0] + a[1] * r[1] + a[2] * r[2] + a[3] * r[3]))); a ??= new Float32Array(4); a.set(r); } }
   let top = n - 1; for (let i = Math.max(1, n - 11); i <= n; i++) if (fast[i] > fast[top]) top = i; let p = top; while (p > 1 && fast[p] > fast[top] * 0.22 && (n - p) * step < 0.42) p--;
-  const P = Math.min((p - 1) * step, H - 0.1); const R = leaves(card); return { attack: { H, P: P > 0.15 ? P : 0, E: clip.duration, R: R > 0.2 && R < H ? R : 0, holds: grabs(card) > 0 } };
+  const P = Math.min((p - 1) * step, H - 0.1); const R = leaves(card); return { attack: { H, P: P > 0.15 && !paces(card) ? P : 0, E: clip.duration, R: R > 0.2 && R < H ? R : 0, holds: grabs(card) > 0, even: !!turned(card) } };
 }
 // When a monster has come to stand in its entrance: { T, E, falls }. falls: it came down from above.
 function arrival(gltf, mixer, heart, body) {
@@ -128,7 +130,7 @@ function shown(c, t, speed) {
   const { H, P, E, R } = c, w = Math.min(0.24 * speed, H * 0.4);
   if (R && t < H && H - R < w) { const T = H - w; return t >= T ? R + (H - R) * ((t - T) / w) ** 1.1 : shown({ H: R, P: Math.max(0, Math.min(P, R - 0.1)), E }, t * R / T, speed * R / T); } // what flies is seen flying
   if (t < H) { if (!P) return t; const d = Math.min(H - P, Math.max(0.12 * speed, (H - P) * 0.55)), s = H - d; if (t < s) { const u = 1 - t / s; return P * (1 - u ** 1.35); } return P + (H - P) * ((t - s) / d) ** 1.45; }
-  const L = E - H, u = Math.min(1, (t - H) / L); return H + L * (c.holds ? u ** 1.22 : 1 - (1 - u) ** 1.35);
+  const L = E - H, u = Math.min(1, (t - H) / L); return H + L * (c.even ? u : c.holds ? u ** 1.22 : 1 - (1 - u) ** 1.35);
 }
 // The way to the enemy: a small step back first, then ever faster until it lands.
 export const dash = (x) => 1.13 * x ** 2.1 - 0.13 * x;
@@ -147,10 +149,10 @@ const spring = (w, z, dt) => { const e = Math.exp(-z * w * dt), q = w * Math.sqr
 // ---- one monster
 // m: { root, mixer, clips, now, k }. level: 0 only the time of its clips (weak devices, or so far away that nobody sees more), 1 the body, 2 also what is loose.
 export function move(m, plan, body) {
-  const { nodes, legs, mode, heart, soft, hard, size, clips, living, jelly } = plan, N = nodes.length, k = m.k, all = new Map(); body.traverse((x) => { if (!all.has(x.name)) all.set(x.name, x); }); const bones = nodes.map((n) => all.get(n.name));
-  const F = (n) => new Float64Array(N * n), base = F(4), L = F(4), Q = F(4), P = F(3), S = F(1), cQ = F(4), cP = F(3), o = F(3), ov = F(3), was = F(3), wv = F(3), lag = F(4), lagv = F(4), done = new Uint8Array(N), phase = Float64Array.from(nodes, (n) => (n.j ?? 0) * -0.7 + (n.name.charCodeAt(n.name.length - 1) % 7) * 0.35);
+  const { nodes, legs, mode, heart, soft, hard, size, clips, living, jelly } = plan, carried = CARRIED.has(m.card?.slug) ? (/pipraptor|domelet/.test(m.card.slug) ? 0.014 : 0.034) : 0, N = nodes.length, k = m.k, all = new Map(); body.traverse((x) => { if (!all.has(x.name)) all.set(x.name, x); }); const bones = nodes.map((n) => all.get(n.name));
+  const F = (n) => new Float64Array(N * n), base = F(4), L = F(4), Q = F(4), P = F(3), S = F(1), cQ = F(4), cP = F(3), o = F(3), ov = F(3), was = F(3), wv = F(3), lag = F(4), lagv = F(4), done = new Uint8Array(N), late = new Float64Array(8), phase = Float64Array.from(nodes, (n) => (n.j ?? 0) * -0.7 + (n.name.charCodeAt(n.name.length - 1) % 7) * 0.35);
   let held = false, fresh = true, landed = true, lift = 0, down = -1, blowX = 0, blowZ = 0, blowAt = -9, heaved = -9, quiver = 3 + Math.random() * 6, last = null, clock = Math.random() * 50, tight = 0, chest = nodes.findIndex((n) => n.chest), wide = 1; if (plan.quads) chest = -1;
-  const at = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, yaw: 0, w: 0, hy: 0, hv: 0 }, tilt = new Float64Array(6), short = [0, 0, 0], press = [0, 0], pace = 0.9 + Math.random() * 0.22, breath = (2.05 - Math.min(size, 4.5) * 0.17) * (0.93 + Math.random() * 0.14);
+  let nose = null; const at = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, yaw: 0, w: 0, hy: 0, hv: 0 }, tilt = new Float64Array(6), short = [0, 0, 0], press = [0, 0], pace = 0.9 + Math.random() * 0.22, breath = (2.05 - Math.min(size, 4.5) * 0.17) * (0.93 + Math.random() * 0.14);
   // What it does while it waits, each in its own time: [place, speed, goal]
   const weight = [0, 0, 0], look = [0, 0, 0], nod = [0, 0, 0]; let side = Math.random() < 0.5 ? 1 : -1, nextWeight = Math.random() * 4, nextLook = 3 + Math.random() * 9, glance = 0, until = 0, shake = -1, rest = 0;
   const ease = (s, w, z, dt) => { spring(w, z, dt); const d = s[0] - s[2], v = s[1]; s[0] = s[2] + A_ * d + B_ * v; s[1] = C_ * d + D_ * v; return s[0]; };
@@ -249,10 +251,14 @@ export function move(m, plan, body) {
             const wave = Math.sin(clock * 1.5 + phase[i]) * air, wave2 = Math.sin(clock * 0.93 + phase[i] * 1.3) * air * 0.6; let ex = tx + o[t] + fz * wave, ey = ty + o[t + 1] + wave2, ez = tz + o[t + 2] - fx * wave;
             const low = 0.05 * k; if (Y + ey < low && ey < ty) ey = Math.min(ty, low - Y); // never deeper into the ground than the clip has it
             const e = 1 / Math.sqrt(ex * ex + ey * ey + ez * ez); between(tx / l, ty / l, tz / l, ex * e, ey * e, ez * e); mul(ax, ay, az, aw, bx, by, bz, bw);
+            if (carried && n.tail) { const a = clamp(-late[Math.min(7, n.j + 1)] * carried, -0.1, 0.1) / 2, qx_ = ax, qy_ = ay, qz_ = az, qw_ = aw; mul(0, Math.sin(a), 0, Math.cos(a), qx_, qy_, qz_, qw_); } // it stays behind on the outside of the curve and comes round after the hip
           } else { ax = bx; ay = by; az = bz; aw = bw; }
         } else mul(qx, qy, qz, qw, L[j], L[j + 1], L[j + 2], L[j + 3]);
 
         Q[j] = ax; Q[j + 1] = ay; Q[j + 2] = az; Q[j + 3] = aw; P[t] = X; P[t + 1] = Y; P[t + 2] = Z;
+        if (i === heart && carried) { // how quickly he turns; every joint of the tail hears of it a little later
+          spin(ax, ay, az, aw, 0, 1, 0); const h = Math.atan2(cx, cz), turn = nose === null || dt <= 0 || jump || (m.now !== m.clips.walk && !idle) ? 0 : clamp(wrap(h - nose) / dt, -6, 6); nose = h; const e = 1 - Math.exp(-9 * dt); late[0] += (turn - late[0]) * e; for (let q = 1; q < 8; q++) late[q] += (late[q - 1] - late[q]) * e; ax = Q[j]; ay = Q[j + 1]; az = Q[j + 2]; aw = Q[j + 3];
+        }
         if (n.leg >= 0) stand(legs[n.leg], i);
         if (i === heart || n.kind === 4 || n.kind === 5) { // back into the measure of its parent
           spin(-qx, -qy, -qz, qw, X - px, Y - py, Z - pz); b.position.set(cx / s, cy / s, cz / s); }

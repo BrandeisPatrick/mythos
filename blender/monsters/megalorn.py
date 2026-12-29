@@ -253,7 +253,12 @@ def turning(name, L, tracks=None, quarters=2, spin=None, wide=None, **kw):
 m.swim = turning
 
 
-m.cruise((84, 1), 46, stroke=.8, amp=1.2, jaw=-30)             # slow and heavy, hardly anything moves before the tail
+m.cruise(None, 46, stroke=.8, amp=1.2, jaw=-30)
+# rest: one huge slow wave through the whole of him in more than five seconds; the fins sink late after it, and otherwise he is still
+big_ = lambda f, a=0.: math.sin(2 * math.pi * (f / 166 + a))
+m.rest(166, [(0, 0), (166, 1)], [(0, 1), (166, 1)], amp=1.55, layers=[m.bend(*((f, 15 * big_(f, -.08)) for f in range(0, 167, 8)), (166, 15 * big_(166, -.08)), lag=0, tail=.2)],
+       body=[(f, 0, .02, .30 + .09 * big_(f, .1), -5 + 1.5 * big_(f, .2), 5 * big_(f), 2 * big_(f)) for f in (*range(0, 166, 8), 166)],
+       fins=[(f, 7 + 11 * big_(f, -.30), 2) for f in (*range(0, 166, 8), 166)], head=[(0, (-6, 0, 0)), (166, (-6, 0, 0))])
 H = 36          # two heavy strokes of the tail drive it up to him; it rolls a little on its side, as they do, so that the wide open mouth gets round him; the gate falls shut, and it shakes what it has, heavy and slow, before it lets go
 HIDE = dict(scale=[(0, 0), (84, 0)])
 m.swim('attack', 84, [m.bend((0, 0), (23, 0), (27, 34), (32, -40), (H + 1, -8), (H + 5, 0), (H + 9, 58), (H + 15, -58), (H + 21, 40), (H + 27, -8), (H + 33, 0), (84, 0), lag=1.1, front=.85), {

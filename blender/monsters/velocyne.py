@@ -73,16 +73,43 @@ for q, n in ((1, 'wing.L'), (-1, 'wing.R')):                               # the
 m.bubble((1.65, 1.95, .95), (0, -.40, 1.15))
 
 m.stance({'ship': dict(rot=(-4, 0, 0))})
-flap = lambda a, z=0: both('wing', 0, a, z)
-m.idle(96, 6, .05, {24: flap(-2), 48: flap(2), 72: flap(-1.5)})
-H, L = 31, 66
-K = course({}, L, {8: (.10, .55, .02), 15: (.95, .30, -.16), 22: (1.05, -.15, -.26), 27: (.55, -.62, -.24), H: (0, -1.20, -.20), 34: (.02, -1.78, .02), 38: (.55, -2.25, .42), 43: (1.35, -2.05, .78), 49: (1.80, -1.05, .85), 55: (1.50, .20, .68), 60: (.75, .72, .36)},
-           bank={6: -8, 13: -38, 21: 22, 27: 30, H: 0, 35: 34, 40: 68, 49: 58, 57: 34, 62: 8}, turns=1, yaw={8: -4, 14: 14, 21: -10, 27: -26, H: -14, 34: 12, 38: 52, 43: 100, 49: 160, 55: 220, 60: 292, 63: 338})
-for f, v in enumerate(through_({0: 0, 8: 35, 20: 38, 27: 34, 29: 20, H: -15, 33: -17, 38: -9, 50: 0, L: 0}, np.arange(1, L))[:, 0], 1):
-    K[f].update(flap(0, v))
-m.fly('attack', L, K, jet={6: .5, 10: 2.2, 24: 2.6, 36: 2.4, 50: 1.5}, fxk={'edge' + n: {27: 0, 30: (.7, 1, 1), 32: 1.1, 35: .9, 39: 0} for n in ('.L', '.R')}, hit=H)
-m.guard(56, extra={'mid': {**flap(0, -10), 'ship': dict(rot=(6, -20, 0), loc=(0, .15, .03))}, 'full': {**flap(3, -14), 'ship': dict(rot=(6, -26, 0), loc=(0, .17, .04))}})
-m.arrive(52, extra={0: flap(-10, 14), 28: flap(-8, 8), 38: flap(4, -2)})
+# The sickles are bolted on: nothing on this ship turns in itself, no clip has a key on wing.L or wing.R. The hull moves as one piece, and the engines show why.
+
+
+def flown(name, L, way, jet, fxk=None, **ev):
+    """A clip of the whole ship, a key on every frame: way {frame: (x, y, z, pitch, bank, yaw)}, pitch + = nose down."""
+    P = through_({0: (0,) * 6, L: (0,) * 6, **way}, range(L + 1))
+    m.fly(name, L, {f: {'ship': dict(loc=tuple(p[:3]), rot=tuple(p[3:]))} for f, p in enumerate(P)}, jet=jet, fxk=fxk, **ev)
+
+
+# idle: it hangs on its engines, rolls and nods slowly, rises and sinks as a whole, a fine tremble runs through the hull; once in every round the engines kick, the nose goes up, it climbs a little and sinks back
+L, T_ = 150, lambda f, n, a=0.: float(np.sin(2 * np.pi * n * f / 150 + a))
+KICK_ = through_({0: (0, 0, 0), 84: (0, 0, 0), 89: (1.5, .02, -.02), 96: (-5, -.05, .10), 104: (-3, -.05, .12), 116: (1.2, .01, .02), 128: (0, 0, 0), L: (0, 0, 0)}, range(L + 1))      # pitch, forward, up
+K = {f: {'ship': dict(loc=(0, .03 * T_(f, 1) + KICK_[f, 1], .085 * T_(f, 2) + KICK_[f, 2] + .0035 * T_(f, 24)), rot=(1.5 * T_(f, 1, .8) - 1.5 * np.sin(.8) + KICK_[f, 0] + .14 * T_(f, 29), 5.2 * T_(f, 1) + .22 * T_(f, 21), 1.2 * T_(f, 1, 2.) - 1.2 * np.sin(2.)))} for f in range(0, L + 1)}
+FLAME = through_({0: 0, 83: 0, 86: -.35, 90: 1.1, 98: .8, 108: 0, L: 0}, range(L + 1))[:, 0]
+m.fly('idle', L, K, jet={f: float(1 + .16 * T_(f, 2) + .05 * T_(f, 11) + FLAME[f]) for f in range(0, L + 1, 3)}, loop=True)
+
+# attack: it drops back and gathers, shoots off, lays itself on its side, and the whole ship swings round: the edge of the lower sickle goes through the enemy; then it pulls up and comes round in one wide banked curve.
+# While its nose points home the game carries it back (`circles` in game/acts.js, from second 1.37 to 2.13), and the curve runs out slowly over its place.
+H, L = 31, 84
+K = course({}, L, {8: (.05, .60, .02), 14: (-.12, .62, .10), 20: (-.30, .10, .30), 26: (-.32, -.62, .46), H: (-.12, -1.35, .50), 35: (.22, -2.0, .62), 41: (.90, -2.20, .95), 47: (1.45, -1.60, 1.10), 53: (1.60, -.55, 1.05), 60: (1.25, .40, .85), 67: (.60, .62, .52), 74: (.14, .32, .20), 80: (.01, .06, .02)},
+           bank={6: 0, 11: -10, 18: 20, 24: 62, 28: 78, H: 80, 36: 74, 43: 60, 52: 52, 60: 46, 67: 33, 74: 14, 80: 2}, turns=1, yaw={8: 0, 14: -6, 20: -22, 26: -34, 29: -26, H: -4, 34: 30, 40: 78, 46: 128, 52: 176, 59: 232, 66: 290, 73: 334, 79: 354},
+           nose=.5, extra={8: -9, 13: -6, 18: 5, 28: 0, 34: -10, 40: -16, 48: -6, 56: 0, 68: -6, 76: -2})
+m.fly('attack', L, K, jet={6: .5, 12: .4, 16: 2.6, 26: 2.8, 33: 1.6, 37: 2.5, 50: 2.0, 62: 1.3, 74: .9}, fxk={'edge.L': {25: 0, 28: (.7, 1, 1), H: 1.15, 35: 1., 40: 0}}, hit=H)
+
+# defend: it lays itself on its side and turns its broad back to him
+G_ = (0, .18, .22, 4, 42, 40)
+flown('defend', 58, {9: (0, .14, .18, 4, 36, 34), 15: G_, 28: (0, .18, .22, 4, 43, 40), 31: (0, .30, .25, 2, 48, 44), 37: G_, 43: G_, 53: (0, 0, -.02, 0, -2, 0)}, jet={9: 1.5, 18: .7, 31: 1.6, 38: .8, 48: 1.3},
+      fxk={'shield': {4: 0, 11: 1.23, 15: 1.20, 28: 1.215, 41: 1.20, 48: 0}}, guard=(9, 43))
+
+if '--second' not in sys.argv:
+    # summon: whole and level it rises out of the card on its engines, a little too high; up there it lays itself into one turn, comes round into its place and sinks to rest
+    flown('summon', 66, {0: (0, 0, -1.80, -7, 0, 42), 7: (0, 0, -1.28, -8, 0, 42), 16: (0, 0, -.38, -8, 0, 42), 24: (0, .02, .24, -6, -5, 40), 32: (0, .04, .44, -4, -26, 27), 40: (0, .02, .34, -2, -24, 9), 47: (0, 0, .12, 1, -6, 0), 54: (0, 0, -.05, 1.5, 3, 0), 60: (0, 0, .01, 0, -1, 0)},
+          jet={0: 2.6, 16: 2.4, 26: 1.7, 36: 1.2, 46: .7, 54: 1.2})
+else:
+    # second version: from just behind along its own column; before its place it raises the nose, stands belly and sickles against the air, stops, and lies down level (`rushes` in game/acts.js: velocyne 0.5)
+    flown('summon', 62, {0: (0, 3.3, .95, 7, 0, 0), 7: (0, 2.65, .74, 6, 3, 0), 13: (0, 1.80, .54, 0, -2, 0), 19: (0, .98, .44, -17, 0, 0), 25: (0, .38, .48, -30, 0, 0), 31: (0, .02, .48, -28, 0, 0), 38: (0, -.08, .24, -11, 1, 0), 45: (0, -.03, -.03, 3, -2, 0), 53: (0, 0, -.02, 1, 1, 0)},
+          jet={0: 2.8, 10: 2.4, 16: .3, 24: .4, 31: 2.0, 42: 1.0})
 
 if __name__ == '__main__':
     m.finish(ao=.5, ao_tint='#0c1226', card=dict(clip='attack', frame=8, yaw=24, pitch=6, zoom=1.3, fov=44))

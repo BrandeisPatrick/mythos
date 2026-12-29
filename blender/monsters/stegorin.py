@@ -127,72 +127,92 @@ for p, q, b in (((.04, 1.93, .82), (.30, 2.10, .98), 'tail5'), ((.03, 2.17, .84)
 
 # ================================================================ motion
 LEGS = [('foot' + s, tuple(b + '.' + s for b in ('leg1', 'leg2', 'foot', 'toe'))) for s in 'LR'] + [('footF' + s, tuple(b + '.' + s for b in ('arm1', 'arm2', 'hand', 'fing'))) for s in 'LR']
-base = {'jaw': (-3, 0, 0), **{b: (0, 0, z) for b, z in zip(tail, (3, 5, 6, 7, 7, 6))}}
+base = {'jaw': (-3, 0, 0)}
 for n in range(4):
     dust(m, f'fx_dust{n}', .45, 7)
-mo = Motion(m, base, LEGS, [(tail, 5.0, 3.6, .5)])
+mo = Motion(m, base, LEGS, [(tail, 5.0, 3.6, .5)], damp=.85)
 K0 = lambda: Keys(m, (0, .1, .9))
 foot = lambda W, b, f: (W[f][b][1][0], W[f][b][1][1], 0)
 
 
-def idle(f):
-    w = 2 * math.pi * f / 96
-    return {'hips': dict(loc=(.012 * math.sin(w), 0, .008 * math.sin(2 * w)), rot=(0, .8 * math.sin(w), 0)), 'chest': (.8 * math.sin(2 * w - .5), 0, 0), 'neck': (2 * math.sin(2 * w - 1), 0, 8 * math.sin(w - .3)),
-            'head': (-2 * math.sin(2 * w - 1.4), 3 * math.sin(w - .8), 9 * math.sin(w - .5)), 'jaw': (3 + 3 * math.sin(4 * w), 0, 0), **{b: (1.6 * math.sin(2 * w - .5 * i), 0, 7 * math.sin(w - .45 * i)) for i, b in enumerate(tail)}}
-
-
-K = K0()
-for f, a in ((26, 0), (29, 1), (30, 1), (34, 0), (70, 0), (73, 1), (74, 1), (78, 0)):
+IDLE = dino.stand(mo, m, tail, 138, eye, (.21, .69), sway=.05, tip=2.2, heave=.014, foot=.08, fore=.10, wave=5.0, breath=1.3, look=26, swing=2.6)
+dino.go(mo, m, (0, .1, .9), tail, 17, 1.15, dino.FOUR, duty=.54, lift=.21, heel=36, narrow=.03, base=-.035, bob=.022, sway=.035, tip=2.6, yaw=6, lean=0, answer=2.6, nod=1.4)
+dino.go(mo, m, (0, .1, .9), tail, 26, 1.3, dino.FOUR, duty=.60, lift=.30, heel=30, narrow=.0, base=-.10, bob=.05, sway=.085, tip=5.5, yaw=10, lean=-1, answer=4.2, nod=2.4, back=True, look=(-4, 2), surge=.075, puff=.75)
+# attack: he runs up, and the last steps curve, so that he comes past him sideways and stands there broadside. From there only the rump travels on: the hind feet step after it twice, the fore feet hardly, and one long wave runs from the hip through the tail until the spikes come in. He looks back over his shoulder at the one he hits, follows through, and stands there a blink while his weight settles
+K, HIT = K0(), 38
+K.c = V(0, -.20, .85)                                                        # he turns about his shoulders
+FROM, GO, SIDE = 1, 25, (1.8, -.10, 69)
+way = dino.rushed(HIT, 2.8, 1.1, .72, .33, even=True)
+dino.lift_tail(K, tail, {0: 0, 7: (3, 3, 2, 1, 1), GO: (4, 4, 3, 2, 2), HIT - 5: (7, 6, 4, 3, 2), HIT + 3: (7, 6, 4, 3, 2), HIT + 12: (2, 2, 2, 1, 1), HIT + 20: (-3, -1, 0, 1, 1), HIT + 32: 0, 84: 0})
+at = dino.curve_go(K, FROM, GO, way, 2.8, SIDE, tail, 1.25, dino.FOUR, duty=.52, lift=.19, heel=34, phase=.12, bob=.02, flows=True)
+YAW = {GO - 1: K[GO - 1]['hips']['rot'][2], GO: SIDE[2], 29: 84, 34: 103, HIT: 116, HIT + 4: 125, HIT + 10: 122, HIT + 20: 111, HIT + 30: 107, HIT + 35: 105, HIT + 44: 0}
+ROLL = {GO: -4, 28: 3, 32: 2, HIT: 8, HIT + 5: 7, HIT + 13: -3, HIT + 21: 1, HIT + 30: 0, HIT + 44: 0}
+fy, fr_ = sorted(YAW), sorted(ROLL)
+yaw_ = lambda f: float(pchip(fy, np.array([YAW[q] for q in fy], float), np.array(float(f))))
+home = lambda f: 1 - float(smoothstep(f, HIT + 34, HIT + 44))
+for f in range(GO + 1, HIT + 45):
+    a = float(smoothstep(f, GO, HIT))
+    K.body(f, SIDE[0] * home(f), (SIDE[1] - .10 * a) * home(f), (-.05 - .03 * a + .03 * float(smoothstep(f, HIT + 22, HIT + 32)) - .06 * math.exp(-((f - HIT - 9) / 4) ** 2)) * home(f), 0, float(pchip(fr_, np.array([ROLL[q] for q in fr_], float), np.array(float(f)))), yaw_(f))
+K.body(84)
+for l, steps_ in (('L', ((25, 31, 98), (34, 41, 124))), ('R', ((28, 34, 108), (37, 44, 124))), ('FR', ((26, 31, 92), (35, 41, 122))), ('FL', ((29, 34, 102), (39, 45, 122)))):
+    here = at[l]; K.turned(GO, l, *here)
+    for a, b, to in steps_:
+        there = (to, SIDE[0], SIDE[1] - .10 * float(smoothstep(b, GO, HIT))); K.wheel(a, b, l, here, there, .24 if l in 'LR' else .16, 16); here = there
+    d = {'R': 0, 'L': 2, 'FR': 3, 'FL': 5}[l]
+    K.turned(HIT + 33, l, *here); K.wheel(HIT + 33 + d // 2, HIT + 41 + d // 2, l, here, (0, 0, 0), .14, 8)   # he stands broadside, and his weight settles; the turn back is walked, see backs in game/acts.js
+K.at(6, neck=(-4, 0, -3), head=(0, 0, -3)); K.at(GO, chest=(0, 0, -4), neck=(-4, 0, -20), head=(0, 0, -20)); K.at(29, chest=(0, 5, -10), neck=(-6, 0, -30), head=(0, 0, -30), jaw=(3, 0, 0)); K.at(HIT, chest=(0, 6, -14), neck=(-6, 0, -34), head=(0, 0, -34), jaw=(9, 0, 0)); K.at(HIT + 11, chest=(0, 0, -14), neck=(-6, 0, -34), head=(0, 0, -34), jaw=(4, 0, 0)); K.at(HIT + 20, chest=(0, 0, -10), neck=(-6, 0, -24), head=(0, 0, -24)); K.at(HIT + 30, chest=(0, 0, -4), neck=(-5, 0, -14), head=(1, 0, -14)); K.at(HIT + 42, chest=(0, 0, 0), neck=(0, 0, 0), head=(0, 0, 0), jaw=(0, 0, 0))
+G = {-99: 0, 19: 0, 26: -.7, 31: -.1, 35: .85, 40: 1.1, 48: .65, 57: .1, 65: -.12, 74: 0, 199: 0}                                  # one swing: held back, through, and it runs out
+fg = sorted(G)
+g_ = lambda f: float(pchip(fg, np.array([G[q] for q in fg], float), np.array(float(f))))
+WAVE = (12, 15, 18, 20, 19)
+dino.bend_tail(K, tail, {GO: tuple(K[GO][b][2] for b in tail), **{f: tuple(A * g_(f - 1.5 * i) for i, A in enumerate(WAVE)) for f in range(GO + 1, HIT + 42)}, 84: 0})
+for f, a in ((23, 0), (HIT, .5), (HIT + 6, .2), (HIT + 12, 0)):
     K.put(f, eye.shut(a))
-IDLE = mo.clip('idle', 96, K, live=idle, loop=True)
-
-# attack: he wheels round on the spot and the tail comes after him with all its weight
-K, HIT = K0(), 34
-A0, A1, A2 = (0, 0, 0), (62, .05, -.42), (128, .10, -.95)
-for f, (yw, x, y), z, r_ in ((8, (-14, 0, .06), .01, 2), (20, A1, -.02, -3), (30, A2, -.05, -6), (HIT, (134, .10, -1.0), -.06, -5), (38, (142, .12, -1.0), -.06, 1), (43, (150, .12, -.98), -.04, 4), (50, A2, -.02, 0), (59, A1, -.01, 0), (70, A0, 0, 0)):
-    K.body(f, x, y, z, 0, r_, yw)
-for a, b, l, p, q in ((9, 16, 'FL', A0, A1), (11, 18, 'R', A0, A1), (13, 20, 'FR', A0, A1), (15, 22, 'L', A0, A1), (20, 27, 'FL', A1, A2), (22, 29, 'R', A1, A2), (24, 31, 'FR', A1, A2), (25, 32, 'L', A1, A2),
-                      (45, 52, 'FR', A2, A1), (47, 54, 'L', A2, A1), (49, 56, 'FL', A2, A1), (51, 58, 'R', A2, A1), (57, 64, 'FR', A1, A0), (59, 66, 'L', A1, A0), (61, 68, 'FL', A1, A0), (63, 71, 'R', A1, A0)):
-    K.wheel(a, b, l, p, q, .11)
-K.chain(8, tail, (2, 2, 0, 0, 0, 0), (-12, -11, -9, -7, -4, -2)); K.chain(20, tail, (3, 2, 1, 0, 0, 0), (-28, -27, -24, -18, -12, -6)); K.chain(26, tail, (3, 2, 1, 0, 0, 0), (-31, -30, -27, -21, -15, -8)); K.chain(30, tail, (0, 0, 0, 0, 0, 0), (-18, -20, -20, -18, -14, -9)); K.chain(HIT, tail, (-5, -4, -2, 0, 0, 0), (16, 16, 14, 12, 10, 8)); K.chain(38, tail, (-4, -3, -1, 0, 0, 0), (27, 27, 24, 20, 16, 12)); K.chain(43, tail, (-2, -1, 0, 0, 0, 0), (30, 31, 29, 24, 19, 14)); K.chain(50, tail, (0, 0, 0, 0, 0, 0), (18, 18, 17, 15, 12, 9)); K.chain(62, tail, 0, 0)
-K.at(8, neck=(-4, 0, -14), head=(-4, 0, -12)); K.at(20, chest=(0, 0, -10), neck=(0, 0, -30), head=(4, 0, -26)); K.at(26, chest=(0, 0, -12), neck=(0, 0, -34), head=(6, 0, -30)); K.at(HIT, chest=(0, 0, 8), neck=(0, 0, 24), head=(4, 0, 28), jaw=(10, 0, 0)); K.at(43, chest=(0, 0, 12), neck=(0, 0, 32), head=(2, 0, 34), jaw=(12, 0, 0)); K.at(60, chest=(0, 0, 0)); K.at(46, neck=(0, 0, 20), head=(0, 0, 16), jaw=(0, 0, 0)); K.at(66, neck=(0, 0, 0), head=(0, 0, 0))
-for f, a in ((22, 0), (30, .5), (40, .5), (50, 0)):
-    K.put(f, eye.shut(a))
-W = mo.clip('attack', 76, K, hit=HIT)
-tip = W[HIT]['tail5'][0] @ (V(0, 2.40, .95) - m.bones['tail5'][0]) + W[HIT]['tail5'][1]
-P = np.array([W[f]['tail5'][0] @ (V(0, 2.35, .92) - m.bones['tail5'][0]) + W[f]['tail5'][1] for f in range(HIT - 5, HIT + 7)])
-print('spikes at the blow', np.round(tip, 2), 'from', np.round(P[0], 2), 'to', np.round(P[-1], 2))
-m.bone('fx_hit', tuple(P.mean(0)), tuple(P.mean(0) + V(0, 0, .3)), 'root')
-mo.fxb.append('fx_hit')
-m.add(ribbon(P[::2], .20, (0, 0, 1), SAND, CREAM, .55, (.1, 1), 5), 'fx_hit')
+calm = lambda f: 1 - smoothstep(f, 4, 8) + smoothstep(f, HIT + 28, HIT + 36)
+W = mo.clip('attack', 84, K, hit=HIT, loose=calm)
 torn(m, 'fx_torn', .55, 5); mo.fxb.append('fx_torn')
-mo.clip('attack', 76, K, hit=HIT, fx=[dict(bone='fx_torn', start=29, peak=33, hold=34, end=43, loc=foot(W, 'toe.R', 31)), dict(bone='fx_hit', start=HIT - 1, peak=HIT + 4, hold=HIT + 5, end=HIT + 10)])
+spike = lambda f: W[f]['tail5'][0] @ ((V(0, 2.40, .95) - m.bones['tail5'][0]) * W[f]['tail5'][2]) + W[f]['tail5'][1]
+print('spikes at the blow', [np.round(spike(f), 2) for f in (HIT - 6, HIT - 3, HIT, HIT + 3, HIT + 8, HIT + 12)])
+mo.clip('attack', 84, K, hit=HIT, loose=calm, fx=[dict(bone='fx_dust0', start=GO, peak=GO + 5, hold=GO + 6, end=GO + 14, loc=(0, -.3, 0)), dict(bone='fx_dust1', start=HIT - 3, peak=HIT + 2, hold=HIT + 3, end=HIT + 12, loc=(-.4, .1, 0))])
 
-# defend: he turns his side to the blow, so that it meets the wall of plates
+# defend: he turns his side to the blow, so that it meets the wall of plates; the hind foot steps out to prop him, and the spikes point at whoever comes near
 K = K0()
 S = (46, 0, .05, .04)
-for f, (yw, x, y, _), z, r_ in ((14, S, -.09, 5), (28, S, -.09, 5), (32, (48, 0, .16, 0), -.12, -5), (40, S, -.08, 6), (50, S, -.09, 5), (66, (0, 0, 0, 0), 0, 0)):
+for f, (yw, x, y, _), z, r_ in ((14, S, -.07, 4), (28, S, -.07, 4), (32, (48, 0, .16, 0), -.10, -4), (40, S, -.07, 5), (50, S, -.07, 4), (66, (0, 0, 0, 0), 0, 0)):
     K.body(f, x, y, z, 0, r_, yw)
 for a, b, l in ((3, 9, 'FL'), (5, 11, 'R'), (7, 13, 'FR'), (9, 15, 'L')):
     K.wheel(a, b, l, (0, 0, 0, 0), S, .10); K.turned(50 + a - 3, l, *S[:3], wide=S[3]); K.wheel(50 + a - 3, 50 + b, l, S, (0, 0, 0, 0), .10)
 for f in (14, 50):
-    K.at(f, neck=(14, 0, -26), head=(10, 0, -20)); K.chain(f, tail, (5, 4, 2, 0, 0, 0), (-10, -8, -6, -4, -4, -4))
-K.at(32, neck=(18, 0, -18), head=(16, 0, -14)); K.at(66, neck=(0, 0, 0), head=(0, 0, 0)); K.chain(66, tail, 0, 0)
+    K.at(f, neck=(8, 0, -24), head=(8, 0, -20))
+K.at(32, neck=(12, 0, -18), head=(12, 0, -14)); K.at(66, neck=(0, 0, 0), head=(0, 0, 0))
+dino.lift_tail(K, tail, {0: 0, 16: (4, 4, 3, 2, 1), 50: (4, 4, 3, 2, 1), 64: 0})
+dino.bend_tail(K, tail, {0: 0, 7: -2, 18: (5, 6, 7, 6, 5), 29: (5, 6, 7, 6, 5), 35: (8, 9, 9, 8, 6), 43: (5, 6, 7, 6, 5), 52: (4, 5, 6, 5, 4), 66: 0})
 for f, a in ((8, 0), (14, .4), (29, .4), (32, 1), (38, .4), (50, .3), (60, 0)):
     K.put(f, eye.shut(a))
 W = mo.clip('defend', 70, K, guard=(14, 49))
 mo.clip('defend', 70, K, guard=(14, 49), fx=[dict(bone='fx_dust0', start=11, peak=16, hold=17, end=26, loc=foot(W, 'fing.R', 14)), dict(bone='fx_dust1', start=30, peak=35, hold=36, end=45, loc=foot(W, 'toe.L', 32)), dict(bone='fx_dust2', start=30, peak=35, hold=36, end=45, loc=foot(W, 'toe.R', 32))])
 
-# summon: he grazes, hears you, lifts the head, and the tail strikes once left and once right
-K, SL = K0(), 64
-K.body(0, 0, .04, -.06, 8); K.body(16, 0, .04, -.06, 8); K.body(28, 0, 0, .02, -4); K.body(38, 0, 0, -.03, 0, 3, 5); K.body(46, 0, 0, -.03, 0, -3, -5); K.body(56)
-K.at(0, neck=(16, 0, 10), head=(20, 0, 8), jaw=(0, 0, 0)); K.at(7, jaw=(8, 0, 0)); K.at(12, neck=(16, 0, 6), head=(20, 0, 4), jaw=(0, 0, 0)); K.at(26, neck=(-16, 0, 0), head=(-6, 0, 0), jaw=(4, 0, 0)); K.at(40, neck=(-12, 0, -4), head=(-4, 0, -4), jaw=(14, 0, 0)); K.at(48, jaw=(12, 0, 0)); K.at(57, neck=(0, 0, 0), head=(0, 0, 0), jaw=(0, 0, 0))
-K.chain(0, tail, (-3, -2, 0, 0, 0, 0), 0); K.chain(26, tail, (4, 3, 0, -2, -3, -3), 0); K.chain(36, tail, (4, 3, 0, 0, 0, 0), (-16, -14, -12, -10, -6, -4)); K.chain(45, tail, (4, 3, 0, 0, 0, 0), (16, 14, 12, 10, 6, 4)); K.chain(56, tail, 0, 0)
-K.plant(26, 'FR'); K.plant(30, 'FR', -.05, .14, 0, 10, 16); K.plant(35, 'FR', -.02, .12, 0, 8, 10); K.plant(38, 'FR')
-for f, a in ((0, .6), (14, .6), (20, 0), (40, .3), (52, 0)):
+mo.damp = .55
+# summon: a row of plates ploughs through the ground like fins, stops, and the animal heaves itself up under them
+K, SL = K0(), 66
+for f, y, z, p, r_ in ((0, 1.15, -1.62, 4, 0), (6, .72, -1.18, 4, 0), (14, .18, -.98, 2, 0), (18, .02, -1.02, 0, 0), (21, 0, -.98, 0, 5), (24, 0, -.94, -2, -5), (30, 0, -.42, -13, 2), (36, 0, -.16, -4, 0), (41, 0, .05, 3, 0), (45, 0, -.09, 0, 0), (48, 0, -.04, 0, 6), (51, 0, -.03, 0, -6), (54, 0, -.02, 0, 3), (59, 0, 0, 0, 0)):
+    K.body(f, 0, y, z, p, r_)
+for l, a, y in (('FL', 27, -.10), ('FR', 30, -.10), ('L', 34, .0), ('R', 37, .0)):       # the legs step out of the ground one after the other
+    K.plant(0, l, 1.15, -1.62); K.plant(6, l, .72, -1.18); K.plant(14, l, .18, -.98); K.plant(a - 6, l, 0, -.96); K.plant(a, l, y - .12, .20, .05, 12, 16); K.plant(a + 4, l, y, 0, .04); K.plant(56, l, y, 0, .04)
+K.step(56, 61, 'FL', -.10, 0, .06, 8, .04); K.step(59, 64, 'FR', -.10, 0, .06, 8, .04); K.step(57, 62, 'L', 0, 0, .03, 4, .04); K.step(60, 65, 'R', 0, 0, .03, 4, .04)
+K.at(0, neck=(-4, 0, 0), head=(-4, 0, 0)); K.at(24, neck=(-6, 0, 0), head=(-6, 0, 0)); K.at(31, neck=(-26, 0, 0), head=(-14, 0, 0), jaw=(10, 0, 0)); K.at(41, neck=(4, 0, 0), head=(6, 0, 0), jaw=(2, 0, 0))
+for f, r in ((45, 0), (48, 11), (51, -12), (54, 7), (58, 0)):
+    K.put(f, {'neck': (0, r * .5, r * .5), 'head': (0, r, r * .6)})
+K.chain(0, tail, (-3, -3, -3, -3, -2, -2), 0); K.chain(30, tail, (-6, -7, -7, -5, -3, -2), 0); K.chain(38, tail, (6, 9, 10, 9, 6, 4), 0); K.chain(45, tail, (-2, -2, 0, 0, 0, 0), (-12, -10, -8, -6, -4, -2)); K.chain(50, tail, 0, (12, 10, 8, 6, 4, 2)); K.chain(58, tail, 0, 0)
+for f, a in ((0, 1), (33, 1), (38, 0), (46, .8), (54, .8), (58, 0)):
     K.put(f, eye.shut(a))
+torn(m, 'fx_plough', .75, 6, ahead=-.8, seed=4); mo.fxb.append('fx_plough')
+furrow = lambda f: (0, float(np.interp(f, (0, 6, 14, 18), (1.0, .57, .03, -.1))), 0)
 W = mo.clip('summon', SL, K)
-mo.clip('summon', SL, K, after=settle(m, tail, IDLE[0], SL), fx=[dict(bone='fx_dust0', start=37, peak=43, hold=44, end=53, loc=foot(W, 'fing.R', 38), scale=1.2)])
+mo.clip('summon', SL, K, after=settle(m, tail, IDLE[0], SL), fx=[dict(bone='fx_plough', start=0, peak=5, hold=14, end=21, loc=furrow), dict(bone='fx_dust0', start=23, peak=28, hold=30, end=40, loc=(0, -.3, 0), scale=1.7), dict(bone='fx_dust1', start=29, peak=34, hold=36, end=46, loc=(0, .5, 0), scale=1.9), dict(bone='fx_dust2', start=45, peak=50, hold=52, end=60, scale=1.5)])
+
+mo.damp = .85
+dino.fall(mo, m, (0, .1, .9), tail, eye, 44, .52, ('L', 'FR', 'R', 'FL'), roll=9, spread=.12, tail_x=(-7, -3, 2, 4, 4), head=(8, 0), dust_=('fx_dust0', 1.4), fore=3)
 
 if __name__ == '__main__':
     dino.finish(m, clip='summon', frame=41, yaw=62, pitch=8, zoom=1.0)

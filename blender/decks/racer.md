@@ -15,9 +15,13 @@ edges, and as one thin line of lacquer along the back. Never a lime body. Steel 
 
 **Two values for the whole fleet.** `LIGHT` and `HULL` in `racer.py` colour all eight (`RACER_LIGHT='#ff5a3c'` before the command tries one). Four lights side by side: `racer_lights.webp`.
 
+**The small ones are single parts** (28 December): an engine, a wheel, a capsule, each with one thing on it that opens, shuts or looks at you. Their parts are in `racer_parts.py` (`engine()`, `halo()`, `glassy()`). kartouche was two engines beside a pod before that; that body is in the history only.
+
 | No. | Slug | Level | ATK / DEF | The one boast | Its blow |
 | --- | --- | --- | --- | --- | --- |
-| 3 | kartouche | 3 | 1400 / 1500 | two engines, each bigger than the pod between them | zigzag, then both spikes |
+| 3 | kartouche | 3 | 1300 / 1500 | one jet engine that breathes through a ring of gills | swings its tail round, spreads the gills and burns him |
+| 8 | rimbolo | 3 | 1500 / 1300 | one ring of light, and an eye under a heavy lid in its middle | stands on its edge and saws |
+| 12 | kabinou | 3 | 1600 / 1300 | a lone cabin with a visor and nobody in it but a lamp | shuts it, turns like a drill and bores its round nose in |
 | 12 | gravelope | 4 | 1700 / 1400 | four rings on arms that rise like an X | leaps and comes down nose first |
 | 7 | monopard | 4 | 1900 / 800 | the longest needle, two rings, one blade of a fin | corkscrew |
 | 5 | driftara | 5 | 2200 / 1800 | a crescent moon round a slim hull | spins and cuts with the rim |
