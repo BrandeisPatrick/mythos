@@ -1,6 +1,6 @@
 # What the owner chose
 
-Every choice of 26 to 29 December 2026 that was put before the owner: what was shown, what was taken, what was refused, and the reason where one was given. The rules that follow from them are in [STYLE](STYLE.md), with a diary that goes back to 25 December. One line for each single thing: **[picks.csv](picks.csv)**, 705 entries.
+Every choice of 26 to 29 December 2026 that was put before the owner: what was shown, what was taken, what was refused, and the reason where one was given. The rules that follow from them are in [STYLE](STYLE.md), with a diary that goes back to 25 December. One line for each single thing: **[picks.csv](picks.csv)**, 707 entries.
 
 | Round | What was shown | Taken | Refused | Words |
 |---|---|---|---|---|
@@ -60,3 +60,7 @@ The owner chose A, crisp ink, over B, a softer brush finish. Both used the same 
 ## Illustrated collection and release
 
 The owner approved all 227 paintings, including all nine Dino pictures. Each row in the log identifies the exact pose and take from the review. The same Unity game should serve web, mobile and PC.
+
+## Lobby comparison
+
+The owner showed the older dark Yokai lobby and picked the ivory Dragon screen again. Improve the deck icon, covers and deck selector within that direction.

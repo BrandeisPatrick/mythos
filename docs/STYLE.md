@@ -24,6 +24,8 @@ What the owner chose and refused, thing by thing, stands in [PICKS](PICKS.md). T
 
 ## Decisions with a limited scope
 
+- **Lobby and deck selection.** Keep the chosen ivory Home E with its blue orbit, airborne Ashkarion and ivory Duel ribbon. The owner reconfirmed that screen after seeing the older dark Yokai lobby and requested its release. Improve the deck icon, cover art and deck selector. Keep each crest easy to distinguish at phone size.
+
 - **Unity menu review 3.** Home E is selected. Use the ivory Duel ribbon with a stripe in the equipped deck’s colour and navy on press. Keep the player’s deck at the upper left, a separate rival selector and room around the ace. Keep Decks C and Matchup B.
 
 - **Unity lobby art.** Keep the warm ivory Blender backdrop with a blue circular opening and fine gold trim. Keep the matching nine navy, ivory and gold icons. The owner also liked the new airborne Ashkarion illustration. Use the active champion as the focus.
@@ -180,6 +182,7 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 29 Dec 2026 | "Lobby and deck selection", "the deck icon needs rework", "the cover art needs rework" and "please update this new style" | The owner prefers the ivory Dragon reference to the older dark menu. Keep the layout and improve the deck art and selector. |
 | 29 Dec 2026 | "it needs to have choice for each card" | Make an art gallery for later individual decisions. |
 | 29 Dec 2026 | "Approve all 227 including Dino" and "one version based on unity" | Release the entire reviewed set in the same Unity game for web, mobile and PC. |
 | 29 Dec 2026 | "A · Crisp ink" | Use the ink finish from the Glacendra, Cuculore and Kindrake comparison across the set. |
