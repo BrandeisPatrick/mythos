@@ -16,6 +16,7 @@ What the owner chose and refused, thing by thing, stands in [PICKS](PICKS.md). T
 
 ## Decisions with a limited scope
 
+- **Unity menu review 2.** Decks C is the choice. Fan the cards below the 3D ace on its home battleground. Keep the equipped check separate from the raised preview. Support swipes, arrows and direct taps. Neither Home version was chosen.
 - **Unity menu review 1.** Use the side-by-side matchup with a central VS and both deck emblems. Neither of the Home or Decks layouts was chosen. Explore new compositions for them.
 
 - **[3D row review 3](history/monsters/REVIEW.md) · `cf44b19bcd`.** The 16 originals stay: Domelet, Skyhook, Skirrow, Meteorn, Quartermane, Amanitor, Sylvagrand, Gobrilith, Skvaldur, Vigilette, Hangarde, Sarakappa, Torulon, Krullor, Gantodile and Springald. Sizes unchanged. It sets no rule in favour of existing designs.
@@ -160,6 +161,7 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 29 Dec 2026 | "Home Neither · Decks C" | Keep the 3D deck selector with a swipeable card fan. Home remains open. |
 | 29 Dec 2026 | "Too much like a website. Make it feel like a game lobby" | Review the staging and interaction of the whole lobby, including how to change decks. |
 | 29 Dec 2026 | "Home Neither · Decks Neither · Matchup B" | Use the side-by-side introduction. Reopen Home and Decks. |
 | 29 Dec 2026 | "all card in same type like monster or spell should have frame style and color depends on rarity we do some small changes for example texture" | Keep type and rarity recognizable without changing the card silhouette between grades. |
