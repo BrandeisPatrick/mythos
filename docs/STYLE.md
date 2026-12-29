@@ -101,6 +101,7 @@ Read this first. In quotes the owner's own words; what is marked *(ours)* is our
 
 - Judge the whole screen at playing size. The current deck, objective and primary action should be clear before reading the small print. Give navigation, secondary actions and rules less weight. Use the same typography, spacing, icon weights and button states from the first screen to the result, including on landscape phones. Compare the screens side by side. Fitting the text inside a box is only the first check.
 - Keep the experience fluid. Group related actions, leave space between groups and use fewer boxes. Respond on the first deliberate tap. Keep hit targets stable, carry the selected card through each decision and avoid dead time after an action. Any motion should follow play or a deliberate input.
+- A player can switch decks and edit individual card counts. Distinguish the equipped deck from a preview, show Main and Extra separately and make the effect of each change clear. Keep starter decks available.
 - Action text must say what it does. Keep costs and targets on a separate line. Use short names on controls. Say which piece is missing and where to get it. Spell out what ended the match. Avoid long labels shrunk to fit.
 - Measure the actual words in the packaged fonts. Test text contrast at rest, under the pointer and when pressed. Give named skills a heading. Group repeated costs by quantity. Before resolving a response, identify the public threat and conceal unknown cards. Show the result and its owner in the log. Play a spell's effect only after the response chain resolves.
 - Preserve the physical size of a tall unit. Use its angle and position on the card to clear a neighbouring stat label. Show a face-down defender turning over before the attack lands.
@@ -156,6 +157,7 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 29 Dec 2026 | "Switch decks and edit individual card counts" | Provide both a deck selector and an editor. |
 | 29 Dec 2026 | "Also the current experience feels too bricky not smooth" | Reduce heavy boxes and check the whole sequence from input to response, including opening hands and transitions. |
 | 29 Dec 2026 | "The game UI needs to look way more professional" | Revisit the layout and visual hierarchy across the game, including how buttons and type work together at playing size. |
 | 29 Dec 2026 | "THE UI AND BUTTON NEED TO LOOK PROFRSSIONAL GAME" and "the text etc" | Review typography, wording, iconography and action hierarchy across the game. |
