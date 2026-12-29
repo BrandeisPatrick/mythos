@@ -16,6 +16,8 @@ What the owner chose and refused, thing by thing, stands in [PICKS](PICKS.md). T
 
 ## Decisions with a limited scope
 
+- **Unity menu review 3.** Home E is selected. Use the ivory Duel ribbon with a stripe in the equipped deck’s colour and navy on press. Keep the player’s deck at the upper left, a separate rival selector and room around the ace. Keep Decks C and Matchup B.
+
 - **Unity lobby art.** Keep the warm ivory Blender backdrop with a blue circular opening and fine gold trim. Keep the matching nine navy, ivory and gold icons. The owner also liked the new airborne Ashkarion illustration. Use the active champion as the focus.
 
 - **Unity menu review 2.** Decks C is the choice. Fan the cards below the 3D ace on its home battleground. Keep the equipped check separate from the raised preview. Support swipes, arrows and direct taps. Neither Home version was chosen.
@@ -165,6 +167,7 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 29 Dec 2026 | "Home E · Ivory with deck stripe" | Keep the white action and the active deck stripe. Pressing it turns the action navy. |
 | 29 Dec 2026 | "I like those" and "those are great" | The supplied images show the ivory orbital background and the nine Blender menu icons. Keep both. |
 | 29 Dec 2026 | "nice lets update all art assets. make them all cooler TCG art like" | Extend the new action illustration direction across the game. |
 | 29 Dec 2026 | "maybe we need better arts" | Compare a new lobby painting with the existing one before replacing art. |

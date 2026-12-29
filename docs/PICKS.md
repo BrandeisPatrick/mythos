@@ -1,6 +1,6 @@
 # What the owner chose
 
-Every choice of 26 to 29 December 2026 that was put before the owner: what was shown, what was taken, what was refused, and the reason where one was given. The rules that follow from them are in [STYLE](STYLE.md), with a diary that goes back to 25 December. One line for each single thing: **[picks.csv](picks.csv)**, 472 entries.
+Every choice of 26 to 29 December 2026 that was put before the owner: what was shown, what was taken, what was refused, and the reason where one was given. The rules that follow from them are in [STYLE](STYLE.md), with a diary that goes back to 25 December. One line for each single thing: **[picks.csv](picks.csv)**, 473 entries.
 
 | Round | What was shown | Taken | Refused | Words |
 |---|---|---|---|---|
@@ -39,4 +39,8 @@ The owner chose C for Decks. Put the 3D ace on the selected battleground, fan th
 
 ## Unity lobby artwork
 
-The owner liked the new painting of Ashkarion in flight and requested the same treatment across the game. They then selected the ivory and blue orbital scene and the nine navy and gold icons. These choices cover the artwork. The positions of the interactive controls still need review at play size.
+The owner liked the new painting of Ashkarion in flight and requested the same treatment across the game. They then selected the ivory and blue orbital scene and the nine navy and gold icons. These choices cover the artwork. The next comparison showed both buttons in the Unity player.
+
+## Unity menus, third comparison
+
+Home E is the choice. Keep the large ivory Duel ribbon, the active deck stripe, the dark pressed state and the compact secondary actions. F kept a navy button at rest. Decks C and Matchup B remain approved.
