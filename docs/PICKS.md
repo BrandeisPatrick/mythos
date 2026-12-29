@@ -1,6 +1,6 @@
 # What the owner chose
 
-Every choice of 26 to 29 December 2026 that was put before the owner: what was shown, what was taken, what was refused, and the reason where one was given. The rules that follow from them are in [STYLE](STYLE.md), with a diary that goes back to 25 December. One line for each single thing: **[picks.csv](picks.csv)**, 474 entries.
+Every choice of 26 to 29 December 2026 that was put before the owner: what was shown, what was taken, what was refused, and the reason where one was given. The rules that follow from them are in [STYLE](STYLE.md), with a diary that goes back to 25 December. One line for each single thing: **[picks.csv](picks.csv)**, 475 entries.
 
 | Round | What was shown | Taken | Refused | Words |
 |---|---|---|---|---|
@@ -48,3 +48,7 @@ Home E is the choice. Keep the large ivory Duel ribbon, the active deck stripe, 
 ## Card art direction
 
 The owner rejected the repeated illustration treatment across the set. Some individual pictures work. No particular card was singled out. Revisit older cards as well, plan one story per frame, pose the figures in Blender and study the composition of published TCG illustrations before showing the next comparison.
+
+## Blender card backgrounds
+
+The owner chose A, slate scenery, to guide the set. They saw Glacendra on a frozen pass, Cuculore on a train platform and Kindrake in its nest. B had light grey scenery and C used a plain grey studio. The choice covers the background treatment.
