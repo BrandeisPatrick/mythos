@@ -141,6 +141,7 @@ Read this first. In quotes the owner's own words; what is marked *(ours)* is our
 - **Life points, buttons and rules must be clear at one glance, as a player who knows the great duel games expects them:** what the number is and whose, whose turn it is, what a button will do, and why something cannot be done. Check this with a player who has never seen the game. A first-time human test is still needed.
 - Numbers in full hundreds (1500, 2300).
 - Two kinds of cards, monster and spell. A card is a real, physical card, and its picture is what counts; little text, few elements.
+- **Art choices.** Keep a separate gallery for detailed reviews. The owner can return later and choose a picture for each card individually. The approved version remains in play until a change is requested.
 - **Crisp ink over slate.** Keep the clear shapes, sharp shadows and tapered lines of finish A. The owner approved the complete 227-picture collection, including Dino, after comparing the earlier pictures, the Blender stages and the repaints. Use this same set in every build.
 - **Paint over the assembled Blender scene.** The owner wants the card illustrations repainted from the models already built. Use the rendered pose, setting, colours, light and camera as the drawing guide. Preserve the silhouette and physical detail when painting the surface. Study Marvel Snap and the owner's “origin TCG” reference for the finish, keeping the art and designs original.
 - **Use slate scenery for the card set.** The owner chose A. Pose the subject in colour against a real setting rendered in Blender in restrained blue-grey tones. Keep the action clear at hand size. Let light and a few small details in the scene show what has just happened. This applies to card illustrations. Keep the approved ivory lobby.
@@ -179,6 +180,7 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 29 Dec 2026 | "it needs to have choice for each card" | Make an art gallery for later individual decisions. |
 | 29 Dec 2026 | "Approve all 227 including Dino" and "one version based on unity" | Release the entire reviewed set in the same Unity game for web, mobile and PC. |
 | 29 Dec 2026 | "A · Crisp ink" | Use the ink finish from the Glacendra, Cuculore and Kindrake comparison across the set. |
 | 29 Dec 2026 | "i prefer review all together" | Show the collection together and let the owner flag individual cards before integration. |
