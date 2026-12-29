@@ -1,0 +1,56 @@
+{
+  "slug": "rattlejack",
+  "name": "Rattlejack, Card-Sharp",
+  "attribute": "DARK",
+  "type": "Gambler",
+  "deck": "Western",
+  "level": 5,
+  "atk": 2200,
+  "defense": 1900,
+  "range": "ranged",
+  "accent": "#c4ff4a",
+  "lore": "He never cheats. The snake counts the cards, and nobody has yet asked the snake.",
+  "model": "rattlejack.glb",
+  "art": "rattlejack_art.png",
+  "tris": 133413,
+  "bones": 103,
+  "size": [
+    1.1,
+    0.95,
+    2.32
+  ],
+  "min": [
+    -0.52,
+    -0.51,
+    0.0
+  ],
+  "max": [
+    0.58,
+    0.43,
+    2.32
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.2,
+      "loop": false,
+      "hit": 1.233
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.533
+      ]
+    },
+    "summon": {
+      "seconds": 2.1,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

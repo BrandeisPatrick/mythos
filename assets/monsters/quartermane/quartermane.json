@@ -1,0 +1,64 @@
+{
+  "slug": "quartermane",
+  "name": "Quartermane, Lion of the Boulevard",
+  "lore": "He lies along the boulevard and lets the lights change twice. On the third green he opens his fan, and the street remembers the length of a quarter mile by the width of his shadow.",
+  "attribute": "FIRE",
+  "level": 5,
+  "atk": 2300,
+  "defense": 1500,
+  "reach": 3.6,
+  "accent": "#c6e61e",
+  "deck": "Racer",
+  "type": "Machine",
+  "range": "melee",
+  "model": "quartermane.glb",
+  "art": "quartermane_art.png",
+  "tris": 24914,
+  "bones": 55,
+  "size": [
+    3.79,
+    5.67,
+    2.62
+  ],
+  "min": [
+    -1.89,
+    -3.29,
+    0.34
+  ],
+  "max": [
+    1.91,
+    2.38,
+    2.96
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.533,
+      "loop": false,
+      "hit": 1.333
+    },
+    "defend": {
+      "seconds": 2.133,
+      "loop": false,
+      "guard": [
+        0.567,
+        1.533
+      ]
+    },
+    "summon": {
+      "seconds": 2.067,
+      "loop": false
+    }
+  },
+  "_warn": [
+    "fx part on bone ['jet_mL']: it will be visible all the time",
+    "fx part on bone ['jet_mL']: it will be visible all the time",
+    "fx part on bone ['jet_mL']: it will be visible all the time",
+    "fx part on bone ['jet_mR']: it will be visible all the time",
+    "fx part on bone ['jet_mR']: it will be visible all the time",
+    "fx part on bone ['jet_mR']: it will be visible all the time"
+  ]
+}

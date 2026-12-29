@@ -1,0 +1,62 @@
+{
+  "slug": "alarin",
+  "name": "Alarin, Wing Form",
+  "lore": "When the dust settled, seventeen swords stood round him, and none of them had been drawn.",
+  "range": "melee",
+  "attribute": "LIGHT",
+  "type": "Hero",
+  "deck": "Hero",
+  "role": "form",
+  "accent": "#ff3d98",
+  "level": 6,
+  "atk": 2400,
+  "defense": 1900,
+  "reach": 4.6,
+  "model": "alarin.glb",
+  "art": "alarin_art.png",
+  "tris": 39423,
+  "bones": 66,
+  "size": [
+    1.59,
+    1.48,
+    2.97
+  ],
+  "min": [
+    -0.74,
+    -0.89,
+    -0.01
+  ],
+  "max": [
+    0.85,
+    0.59,
+    2.96
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 4.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.8,
+      "loop": false,
+      "hit": 1.133
+    },
+    "defend": {
+      "seconds": 2.067,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.6
+      ]
+    },
+    "summon": {
+      "seconds": 3.133,
+      "loop": false
+    },
+    "defeat": {
+      "seconds": 2.2,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

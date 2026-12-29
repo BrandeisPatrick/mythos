@@ -1,0 +1,57 @@
+{
+  "slug": "pterastorm",
+  "name": "Pterastorm, Cliff Reaver",
+  "deck": "Dino",
+  "role": "medium",
+  "attribute": "WIND",
+  "type": "Winged Beast",
+  "level": 6,
+  "atk": 2400,
+  "defense": 1600,
+  "accent": "#ffb04a",
+  "range": "ranged",
+  "lore": "Shepherds of the high cliffs learn to count by the eyes upon his wings, for a flock that sees both of them is one sheep short. The storm does not carry him; it has simply never dared to arrive first.",
+  "model": "pterastorm.glb",
+  "art": "pterastorm_art.png",
+  "tris": 119180,
+  "bones": 82,
+  "size": [
+    3.27,
+    2.51,
+    2.65
+  ],
+  "min": [
+    -1.64,
+    -1.24,
+    -0.0
+  ],
+  "max": [
+    1.64,
+    1.27,
+    2.65
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.667,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.4,
+      "loop": false,
+      "hit": 1.4
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.4,
+        1.6
+      ]
+    },
+    "summon": {
+      "seconds": 2.067,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

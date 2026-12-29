@@ -1,0 +1,57 @@
+{
+  "slug": "ultimax",
+  "name": "Duarchon, the Last Throne",
+  "deck": "Arcade",
+  "role": "fusion",
+  "attribute": "THUNDER",
+  "type": "Warrior",
+  "level": 8,
+  "atk": 3000,
+  "defense": 2300,
+  "accent": "#35d0f2",
+  "range": "ranged",
+  "lore": "The heroine reached the last room and found the throne empty, and the king of that room found her sword. What rose from the seat had two hearts and one name, and the game has not ended since.",
+  "model": "ultimax.glb",
+  "art": "ultimax_art.png",
+  "tris": 118532,
+  "bones": 97,
+  "size": [
+    4.76,
+    2.19,
+    3.93
+  ],
+  "min": [
+    -2.44,
+    -0.91,
+    0.0
+  ],
+  "max": [
+    2.33,
+    1.28,
+    3.94
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.867,
+      "loop": false,
+      "hit": 1.6
+    },
+    "defend": {
+      "seconds": 2.333,
+      "loop": false,
+      "guard": [
+        0.567,
+        1.667
+      ]
+    },
+    "summon": {
+      "seconds": 2.133,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

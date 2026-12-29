@@ -1,0 +1,61 @@
+{
+  "slug": "gravelope",
+  "name": "Gravelope, Leaper of the Loose Stones",
+  "lore": "Between two bends it touches the ground only to be polite. What follows it across the plain is a cloud of dust that has not settled for years.",
+  "attribute": "EARTH",
+  "level": 4,
+  "atk": 1700,
+  "defense": 1400,
+  "reach": 3.4,
+  "accent": "#c6e61e",
+  "deck": "Racer",
+  "type": "Machine",
+  "range": "melee",
+  "model": "gravelope.glb",
+  "art": "gravelope_art.png",
+  "tris": 22722,
+  "bones": 49,
+  "size": [
+    4.47,
+    5.16,
+    2.15
+  ],
+  "min": [
+    -2.11,
+    -2.98,
+    0.52
+  ],
+  "max": [
+    2.36,
+    2.19,
+    2.66
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.8,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.533,
+      "loop": false,
+      "hit": 1.467
+    },
+    "defend": {
+      "seconds": 2.067,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.533
+      ]
+    },
+    "summon": {
+      "seconds": 2.067,
+      "loop": false
+    }
+  },
+  "_warn": [
+    "fx part on bone ['jet_main']: it will be visible all the time",
+    "fx part on bone ['jet_main']: it will be visible all the time",
+    "fx part on bone ['jet_main']: it will be visible all the time"
+  ]
+}

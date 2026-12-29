@@ -1,0 +1,58 @@
+{
+  "slug": "tigravane",
+  "name": "Tigravane, Roar of the Final",
+  "deck": "Sports",
+  "role": "medium",
+  "attribute": "EARTH",
+  "type": "Beast",
+  "level": 6,
+  "atk": 2500,
+  "defense": 1700,
+  "accent": "#ff9a3a",
+  "reach": 3.9,
+  "lore": "When the whistle ends the noise, one roar goes on. It has never belonged to either side, and both sides have learned to leave the field to it.",
+  "range": "melee",
+  "model": "tigravane.glb",
+  "art": "tigravane_art.png",
+  "tris": 36330,
+  "bones": 37,
+  "size": [
+    1.5,
+    4.86,
+    2.0
+  ],
+  "min": [
+    -0.57,
+    -2.23,
+    0.0
+  ],
+  "max": [
+    0.92,
+    2.63,
+    2.0
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "defend": {
+      "seconds": 2.1,
+      "loop": false,
+      "guard": [
+        0.233,
+        1.267
+      ]
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
+    },
+    "attack": {
+      "seconds": 2.3,
+      "loop": false,
+      "hit": 0.9
+    }
+  },
+  "_warn": []
+}

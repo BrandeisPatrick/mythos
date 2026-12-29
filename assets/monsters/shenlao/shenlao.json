@@ -1,0 +1,56 @@
+{
+  "slug": "shenlao",
+  "name": "Shenlao, Storm Coil Dragon",
+  "deck": "Dragon",
+  "attribute": "WIND",
+  "type": "Dragon",
+  "level": 6,
+  "atk": 2400,
+  "defense": 2000,
+  "accent": "#ffe14d",
+  "range": "ranged",
+  "lore": "Farmers beat their drums for rain and Shenlao beats back. Whatever the pearl in its claw has counted, one spark for every dry field, falls in a single stroke.",
+  "model": "shenlao.glb",
+  "art": "shenlao_art.png",
+  "tris": 51976,
+  "bones": 46,
+  "size": [
+    4.45,
+    4.49,
+    4.26
+  ],
+  "min": [
+    -2.09,
+    -1.87,
+    0.04
+  ],
+  "max": [
+    2.36,
+    2.62,
+    4.31
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.267,
+      "loop": false,
+      "hit": 1.067
+    },
+    "defend": {
+      "seconds": 2.133,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.533
+      ]
+    },
+    "summon": {
+      "seconds": 2.4,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

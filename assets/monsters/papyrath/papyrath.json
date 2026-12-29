@@ -1,0 +1,57 @@
+{
+  "slug": "papyrath",
+  "name": "Papyrath, Book of the Going Down",
+  "deck": "Egypt",
+  "role": "boss",
+  "attribute": "DARK",
+  "type": "Insect",
+  "level": 7,
+  "atk": 2600,
+  "defense": 2600,
+  "accent": "#ffb347",
+  "range": "ranged",
+  "lore": "The priests wrote every way out of the underworld on it and hung it up to dry. In the morning it had read itself and left by the shortest one.",
+  "model": "papyrath.glb",
+  "art": "papyrath_art.png",
+  "tris": 25080,
+  "bones": 38,
+  "size": [
+    3.09,
+    4.42,
+    3.75
+  ],
+  "min": [
+    -1.58,
+    -1.46,
+    -0.05
+  ],
+  "max": [
+    1.51,
+    2.95,
+    3.7
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.6,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.8,
+      "loop": false,
+      "hit": 1.6
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.667
+      ]
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

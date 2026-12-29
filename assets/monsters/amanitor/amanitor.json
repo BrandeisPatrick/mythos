@@ -1,0 +1,58 @@
+{
+  "slug": "amanitor",
+  "name": "Amanitor, Duellist of the Fairy Ring",
+  "deck": "Garden",
+  "role": "small",
+  "attribute": "EARTH",
+  "type": "Plant",
+  "level": 4,
+  "atk": 1800,
+  "defense": 1300,
+  "accent": "#dff08a",
+  "range": "melee",
+  "reach": 3.6,
+  "lore": "The ring in the grass is the mark he paced out for his duels. He bows before each one. Nobody has yet been polite enough to bow twice.",
+  "model": "amanitor.glb",
+  "art": "amanitor_art.png",
+  "tris": 31802,
+  "bones": 57,
+  "size": [
+    1.69,
+    1.58,
+    2.55
+  ],
+  "min": [
+    -0.99,
+    -0.9,
+    -0.04
+  ],
+  "max": [
+    0.71,
+    0.68,
+    2.51
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.467,
+      "loop": false,
+      "hit": 0.933
+    },
+    "defend": {
+      "seconds": 2,
+      "loop": false,
+      "guard": [
+        0.367,
+        1.4
+      ]
+    },
+    "summon": {
+      "seconds": 2.067,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

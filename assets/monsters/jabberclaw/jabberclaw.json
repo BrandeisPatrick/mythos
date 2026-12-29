@@ -1,0 +1,58 @@
+{
+  "slug": "jabberclaw",
+  "name": "Jabberclaw, Bell of the First Round",
+  "deck": "Sports",
+  "role": "small",
+  "attribute": "EARTH",
+  "level": 3,
+  "atk": 1300,
+  "defense": 1900,
+  "accent": "#f47b20",
+  "range": "melee",
+  "reach": 3.5,
+  "lore": "It rings once for every round, and no opponent has yet been there for the second.",
+  "type": "Machine",
+  "model": "jabberclaw.glb",
+  "art": "jabberclaw_art.png",
+  "tris": 34428,
+  "bones": 19,
+  "size": [
+    2.85,
+    4.77,
+    4.17
+  ],
+  "min": [
+    -1.43,
+    -2.49,
+    -0.0
+  ],
+  "max": [
+    1.43,
+    2.28,
+    4.17
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 3.733,
+      "loop": false,
+      "hit": 1.133
+    },
+    "defend": {
+      "seconds": 2.333,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.6
+      ]
+    },
+    "summon": {
+      "seconds": 3.467,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

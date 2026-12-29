@@ -1,0 +1,57 @@
+{
+  "slug": "cyanelle",
+  "name": "Cyanelle, Veil of the Current",
+  "attribute": "WATER",
+  "type": "Tide Dancer",
+  "deck": "Fish",
+  "role": "small",
+  "accent": "#ff9bd6",
+  "lore": "Where she has danced the water stays warm for a year, and the wounded wake without a scar. No one has followed the music to its end, for it ends a little deeper than breath.",
+  "level": 4,
+  "atk": 1600,
+  "defense": 1500,
+  "range": "ranged",
+  "model": "cyanelle.glb",
+  "art": "cyanelle_art.png",
+  "tris": 86409,
+  "bones": 138,
+  "size": [
+    1.11,
+    0.76,
+    2.01
+  ],
+  "min": [
+    -0.63,
+    -0.33,
+    -0.02
+  ],
+  "max": [
+    0.48,
+    0.43,
+    2.0
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.4,
+      "loop": false,
+      "hit": 1.2
+    },
+    "defend": {
+      "seconds": 2.267,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.6
+      ]
+    },
+    "summon": {
+      "seconds": 2.167,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

@@ -1,0 +1,58 @@
+{
+  "slug": "benbenor",
+  "name": "Benbenor, First Stone of the Morning",
+  "deck": "Egypt",
+  "role": "small",
+  "attribute": "LIGHT",
+  "type": "Insect",
+  "level": 4,
+  "atk": 1400,
+  "defense": 1500,
+  "accent": "#ffc63a",
+  "range": "melee",
+  "reach": 3.0,
+  "lore": "The builders set it last, and it was there first. On clear mornings it is a mile further on, and nobody has ever seen it walk.",
+  "model": "benbenor.glb",
+  "art": "benbenor_art.png",
+  "tris": 7968,
+  "bones": 21,
+  "size": [
+    1.84,
+    1.3,
+    1.39
+  ],
+  "min": [
+    -0.92,
+    -0.65,
+    0.0
+  ],
+  "max": [
+    0.92,
+    0.65,
+    1.39
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.133,
+      "loop": false,
+      "hit": 0.933
+    },
+    "defend": {
+      "seconds": 2.0,
+      "loop": false,
+      "guard": [
+        0.367,
+        1.5
+      ]
+    },
+    "summon": {
+      "seconds": 2.0,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

@@ -1,0 +1,58 @@
+{
+  "slug": "trochelios",
+  "name": "Trochelios, the Wheel That Got Away",
+  "deck": "Myth",
+  "role": "small",
+  "attribute": "LIGHT",
+  "type": "Statue",
+  "level": 4,
+  "atk": 1500,
+  "defense": 1400,
+  "accent": "#f0b440",
+  "range": "melee",
+  "reach": 3.0,
+  "lore": "It came off in the third bend above the sea. The chariot has limped ever since, and the sun is a little late in winter.",
+  "model": "trochelios.glb",
+  "art": "trochelios_art.png",
+  "tris": 24592,
+  "bones": 13,
+  "size": [
+    1.96,
+    0.56,
+    1.87
+  ],
+  "min": [
+    -0.98,
+    -0.23,
+    0.03
+  ],
+  "max": [
+    0.98,
+    0.33,
+    1.9
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.133,
+      "loop": false,
+      "hit": 0.933
+    },
+    "defend": {
+      "seconds": 2.067,
+      "loop": false,
+      "guard": [
+        0.4,
+        1.533
+      ]
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

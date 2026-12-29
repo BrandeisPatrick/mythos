@@ -1,0 +1,56 @@
+{
+  "slug": "lanternmaw",
+  "name": "Lanternmaw, Trench Warden",
+  "deck": "Fish",
+  "attribute": "WATER",
+  "type": "Fish",
+  "level": 5,
+  "atk": 2200,
+  "defense": 1800,
+  "accent": "#ffcf5a",
+  "range": "ranged",
+  "lore": "Divers once hung a lamp on the edge of the last trench, to warn the world away. Something came up, admired the lamp, tried on the armour, and has kept the watch ever since.",
+  "model": "lanternmaw.glb",
+  "art": "lanternmaw_art.png",
+  "tris": 116992,
+  "bones": 106,
+  "size": [
+    4.29,
+    4.78,
+    2.95
+  ],
+  "min": [
+    -2.15,
+    -2.41,
+    0.45
+  ],
+  "max": [
+    2.15,
+    2.37,
+    3.4
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "summon": {
+      "seconds": 2.0,
+      "loop": false
+    },
+    "attack": {
+      "seconds": 2.6,
+      "loop": false,
+      "hit": 1.4
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.567
+      ]
+    }
+  },
+  "_warn": []
+}

@@ -1,0 +1,57 @@
+{
+  "slug": "abyssel",
+  "name": "Abyssel, Coil of the Trench",
+  "attribute": "WATER",
+  "type": "Deep Sea Eel",
+  "deck": "Fish",
+  "role": "small",
+  "accent": "#8fffe6",
+  "lore": "It lies where the last light ends, and the lights the divers follow are its own. The crown belonged to a king who went down to see who else was called majesty.",
+  "level": 3,
+  "atk": 1200,
+  "defense": 1900,
+  "range": "ranged",
+  "model": "abyssel.glb",
+  "art": "abyssel_art.png",
+  "tris": 112324,
+  "bones": 127,
+  "size": [
+    2.4,
+    2.22,
+    2.24
+  ],
+  "min": [
+    -1.18,
+    -1.21,
+    -0.06
+  ],
+  "max": [
+    1.22,
+    1.01,
+    2.18
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.6,
+      "loop": false,
+      "hit": 1.033
+    },
+    "defend": {
+      "seconds": 2.4,
+      "loop": false,
+      "guard": [
+        0.533,
+        1.667
+      ]
+    },
+    "summon": {
+      "seconds": 2.167,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

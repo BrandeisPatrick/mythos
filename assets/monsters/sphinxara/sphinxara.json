@@ -1,0 +1,58 @@
+{
+  "slug": "sphinxara",
+  "name": "Sphinxara, Riddle of the Causeway",
+  "deck": "Egypt",
+  "role": "boss",
+  "attribute": "EARTH",
+  "type": "Beast",
+  "level": 7,
+  "atk": 2700,
+  "defense": 2600,
+  "accent": "#ffc63a",
+  "range": "melee",
+  "reach": 3.6,
+  "lore": "She has only one riddle, and the answer has been worn off the wall for a thousand years. She still remembers it. Nobody has asked.",
+  "model": "sphinxara.glb",
+  "art": "sphinxara_art.png",
+  "tris": 44680,
+  "bones": 39,
+  "size": [
+    2.59,
+    3.79,
+    3.56
+  ],
+  "min": [
+    -1.42,
+    -1.39,
+    -0.05
+  ],
+  "max": [
+    1.17,
+    2.4,
+    3.5
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.6,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.467,
+      "loop": false,
+      "hit": 1.133
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.667
+      ]
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

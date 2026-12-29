@@ -1,0 +1,57 @@
+{
+  "slug": "heliandros",
+  "name": "Heliandros, Bearer of the Dawn Spear",
+  "deck": "Myth",
+  "attribute": "LIGHT",
+  "type": "Warrior",
+  "level": 5,
+  "atk": 2100,
+  "defense": 2200,
+  "accent": "#ffc861",
+  "range": "melee",
+  "reach": 3.7,
+  "lore": "He was given the first ray of the first morning and told to carry it no further than the next hill. That was nine thousand hills ago, and the night has yet to find him with his back turned.",
+  "model": "heliandros.glb",
+  "art": "heliandros_art.png",
+  "tris": 169956,
+  "bones": 84,
+  "size": [
+    1.74,
+    1.24,
+    3.53
+  ],
+  "min": [
+    -0.91,
+    -0.62,
+    0.0
+  ],
+  "max": [
+    0.83,
+    0.62,
+    3.53
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.2,
+      "loop": false,
+      "hit": 1.0
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.567
+      ]
+    },
+    "summon": {
+      "seconds": 2.133,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

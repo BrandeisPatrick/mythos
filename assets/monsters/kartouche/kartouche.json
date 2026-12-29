@@ -1,0 +1,65 @@
+{
+  "slug": "kartouche",
+  "name": "Kartouche, Imp of the Apex",
+  "lore": "No wing, no wheel, no driver: one engine that nobody could hold back any longer. It takes the inside of every bend, and whoever closes the door on it looks into the flame.",
+  "level": 3,
+  "attribute": "WIND",
+  "atk": 1300,
+  "defense": 1500,
+  "reach": 2.4,
+  "accent": "#c6e61e",
+  "deck": "Racer",
+  "type": "Machine",
+  "range": "melee",
+  "model": "kartouche.glb",
+  "art": "kartouche_art.png",
+  "tris": 19588,
+  "bones": 53,
+  "size": [
+    1.45,
+    1.75,
+    1.46
+  ],
+  "min": [
+    -0.6,
+    -0.91,
+    0.41
+  ],
+  "max": [
+    0.84,
+    0.83,
+    1.87
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.4,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.8,
+      "loop": false,
+      "hit": 1.2
+    },
+    "defend": {
+      "seconds": 1.933,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.433
+      ]
+    },
+    "summon": {
+      "seconds": 2.0,
+      "loop": false
+    },
+    "defeat": {
+      "seconds": 1.667,
+      "loop": false
+    }
+  },
+  "_warn": [
+    "fx part on bone ['jet_e']: it will be visible all the time",
+    "fx part on bone ['jet_e']: it will be visible all the time",
+    "fx part on bone ['jet_e']: it will be visible all the time"
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "slug": "driftara",
+  "name": "Driftara, Queen of the Hairpin",
+  "lore": "No road has ever led her straight to anyone, and no one she circled has seen the end of the bend. What you see coming is a new moon; what you feel is its edge.",
+  "attribute": "DARK",
+  "level": 5,
+  "atk": 2200,
+  "defense": 1800,
+  "reach": 3.4,
+  "accent": "#c6e61e",
+  "deck": "Racer",
+  "type": "Machine",
+  "range": "melee",
+  "model": "driftara.glb",
+  "art": "driftara_art.png",
+  "tris": 18898,
+  "bones": 53,
+  "size": [
+    3.85,
+    4.73,
+    1.55
+  ],
+  "min": [
+    -1.6,
+    -2.65,
+    0.76
+  ],
+  "max": [
+    2.25,
+    2.08,
+    2.31
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.6,
+      "loop": false,
+      "hit": 1.333
+    },
+    "defend": {
+      "seconds": 2.133,
+      "loop": false,
+      "guard": [
+        0.567,
+        1.567
+      ]
+    },
+    "summon": {
+      "seconds": 2.067,
+      "loop": false
+    }
+  },
+  "_warn": [
+    "fx part on bone ['jet_mL']: it will be visible all the time",
+    "fx part on bone ['jet_mL']: it will be visible all the time",
+    "fx part on bone ['jet_mL']: it will be visible all the time",
+    "fx part on bone ['jet_mR']: it will be visible all the time",
+    "fx part on bone ['jet_mR']: it will be visible all the time",
+    "fx part on bone ['jet_mR']: it will be visible all the time"
+  ]
+}

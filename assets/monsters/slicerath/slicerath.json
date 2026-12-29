@@ -1,0 +1,58 @@
+{
+  "slug": "slicerath",
+  "name": "Slicerath, the Missing Piece",
+  "deck": "Candy",
+  "role": "medium",
+  "attribute": "FIRE",
+  "type": "Beast",
+  "level": 6,
+  "atk": 2400,
+  "defense": 1700,
+  "accent": "#ff9fc8",
+  "range": "melee",
+  "reach": 3.6,
+  "lore": "Eleven guests swore that nobody had touched the cake. The twelfth chair was empty, and the slice was already on its way to the next house.",
+  "model": "slicerath.glb",
+  "art": "slicerath_art.png",
+  "tris": 31125,
+  "bones": 17,
+  "size": [
+    1.87,
+    3.18,
+    2.79
+  ],
+  "min": [
+    -0.94,
+    -1.2,
+    0.01
+  ],
+  "max": [
+    0.94,
+    1.98,
+    2.8
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.667,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.2,
+      "loop": false,
+      "hit": 0.8
+    },
+    "defend": {
+      "seconds": 1.867,
+      "loop": false,
+      "guard": [
+        0.267,
+        1.4
+      ]
+    },
+    "summon": {
+      "seconds": 2.133,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

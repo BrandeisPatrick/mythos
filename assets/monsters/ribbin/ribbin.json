@@ -1,0 +1,58 @@
+{
+  "slug": "ribbin",
+  "name": "Ribbin, Bird of the Empty Cage",
+  "deck": "Undead",
+  "role": "token",
+  "attribute": "WIND",
+  "type": "Zombie",
+  "level": 2,
+  "atk": 700,
+  "defense": 400,
+  "accent": "#3f9ea6",
+  "range": "melee",
+  "reach": 3.3,
+  "lore": "It was once kept in a cage. Now it is one, and it is rather strict about what it lets out.",
+  "model": "ribbin.glb",
+  "art": "ribbin_art.png",
+  "tris": 14696,
+  "bones": 27,
+  "size": [
+    2.01,
+    1.29,
+    1.72
+  ],
+  "min": [
+    -1.01,
+    -0.67,
+    0.01
+  ],
+  "max": [
+    1.01,
+    0.62,
+    1.73
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.8,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.133,
+      "loop": false,
+      "hit": 0.967
+    },
+    "defend": {
+      "seconds": 1.933,
+      "loop": false,
+      "guard": [
+        0.4,
+        1.4
+      ]
+    },
+    "summon": {
+      "seconds": 2.1,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

@@ -1,0 +1,73 @@
+{
+  "slug": "torulon",
+  "name": "Torulon, Ring without End",
+  "deck": "Topology",
+  "accent": "#3dffc0",
+  "type": "Dragon",
+  "attribute": "DARK",
+  "level": 3,
+  "atk": 1200,
+  "defense": 2000,
+  "range": "melee",
+  "reach": 2.6,
+  "lore": "It bit its own tail to see where it ended, and has been going round the answer ever since.",
+  "model": "torulon.glb",
+  "art": "torulon_art.png",
+  "tris": 16422,
+  "bones": 41,
+  "size": [
+    2.48,
+    2.41,
+    1.41
+  ],
+  "min": [
+    -1.24,
+    -1.06,
+    0.12
+  ],
+  "max": [
+    1.24,
+    1.36,
+    1.53
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 4.5,
+      "loop": true
+    },
+    "stance": {
+      "seconds": 4.5,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.333,
+      "loop": false,
+      "hit": 1.1
+    },
+    "defend": {
+      "seconds": 2,
+      "loop": false,
+      "guard": [
+        0.4,
+        1.4
+      ]
+    },
+    "summon": {
+      "seconds": 2.133,
+      "loop": false
+    },
+    "tie": {
+      "seconds": 1.8,
+      "loop": false
+    },
+    "untie": {
+      "seconds": 1.8,
+      "loop": false
+    },
+    "defeat": {
+      "seconds": 1.333,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

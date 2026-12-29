@@ -1,0 +1,65 @@
+{
+  "slug": "paladrel",
+  "name": "Paladrel, the Open Ribcage",
+  "deck": "Puppet",
+  "attribute": "LIGHT",
+  "type": "Machine",
+  "level": 4,
+  "atk": 1900,
+  "defense": 1300,
+  "range": "melee",
+  "reach": 3.3,
+  "accent": "#c86aff",
+  "lore": "Every duellist it has beaten left a sword between its ribs, and it has room for one more.",
+  "model": "paladrel.glb",
+  "art": "paladrel_art.png",
+  "tris": 36806,
+  "bones": 32,
+  "size": [
+    2.21,
+    2.0,
+    4.27
+  ],
+  "min": [
+    -1.13,
+    -0.92,
+    0.01
+  ],
+  "max": [
+    1.08,
+    1.08,
+    4.28
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 4.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.733,
+      "loop": false,
+      "hit": 0.867
+    },
+    "defend": {
+      "seconds": 2.333,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.533
+      ]
+    },
+    "summon": {
+      "seconds": 2.933,
+      "loop": false
+    },
+    "hit": {
+      "seconds": 1.4,
+      "loop": false
+    },
+    "defeat": {
+      "seconds": 3.067,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

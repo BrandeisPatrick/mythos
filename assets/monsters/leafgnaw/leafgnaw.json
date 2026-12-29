@@ -1,0 +1,58 @@
+{
+  "slug": "leafgnaw",
+  "name": "Leafgnaw, Glutton of the Lower Shelf",
+  "deck": "Magician",
+  "attribute": "EARTH",
+  "type": "Insect",
+  "level": 3,
+  "atk": 1400,
+  "defense": 1600,
+  "range": "melee",
+  "reach": 3.2,
+  "role": "small",
+  "accent": "#ffd98a",
+  "lore": "It began with the footnotes and was thought to be useful. By the time the librarians looked up from the catalogue, the catalogue was the only book left, and it was looking at them.",
+  "model": "leafgnaw.glb",
+  "art": "leafgnaw_art.png",
+  "tris": 8824,
+  "bones": 21,
+  "size": [
+    1.09,
+    2.16,
+    1.98
+  ],
+  "min": [
+    -0.55,
+    -0.69,
+    0.05
+  ],
+  "max": [
+    0.55,
+    1.47,
+    2.03
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.8,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.267,
+      "loop": false,
+      "hit": 0.933
+    },
+    "defend": {
+      "seconds": 2.133,
+      "loop": false,
+      "guard": [
+        0.4,
+        1.6
+      ]
+    },
+    "summon": {
+      "seconds": 2.067,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

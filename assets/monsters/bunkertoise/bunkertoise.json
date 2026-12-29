@@ -1,0 +1,66 @@
+{
+  "slug": "bunkertoise",
+  "name": "Bunkertoise, the Keep of Embers",
+  "deck": "Kitchen",
+  "role": "recipe",
+  "needs": [
+    "loafric",
+    "porkullis"
+  ],
+  "attribute": "EARTH",
+  "type": "Beast",
+  "level": 5,
+  "atk": 1900,
+  "defense": 2800,
+  "accent": "#ff8a1e",
+  "range": "melee",
+  "reach": 4.2,
+  "lore": "Three armies laid siege to it, and all three went home fed. It closes its doors, waits until it is quiet, and rolls on.",
+  "model": "bunkertoise.glb",
+  "art": "bunkertoise_art.png",
+  "tris": 32376,
+  "bones": 15,
+  "size": [
+    3.12,
+    3.33,
+    2.71
+  ],
+  "min": [
+    -1.56,
+    -1.78,
+    -0.01
+  ],
+  "max": [
+    1.57,
+    1.55,
+    2.7
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.6,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.2,
+      "loop": false,
+      "hit": 0.833
+    },
+    "defend": {
+      "seconds": 2.067,
+      "loop": false,
+      "guard": [
+        0.267,
+        1.567
+      ]
+    },
+    "summon": {
+      "seconds": 2.133,
+      "loop": false
+    },
+    "defeat": {
+      "seconds": 1.933,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

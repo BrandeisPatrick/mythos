@@ -1,0 +1,57 @@
+{
+  "slug": "candelorn",
+  "name": "Candelorn, Keeper of the Last Candle",
+  "attribute": "FIRE",
+  "type": "Spellcaster",
+  "level": 4,
+  "atk": 1700,
+  "defense": 1500,
+  "range": "ranged",
+  "deck": "Magician",
+  "role": "small",
+  "accent": "#ffb75a",
+  "lore": "When the great archive went dark he was asked to guard one candle until morning. Morning has not been declared, and he has long since run out of everything but patience.",
+  "model": "candelorn.glb",
+  "art": "candelorn_art.png",
+  "tris": 101123,
+  "bones": 102,
+  "size": [
+    1.28,
+    0.94,
+    2.13
+  ],
+  "min": [
+    -0.69,
+    -0.56,
+    0.0
+  ],
+  "max": [
+    0.59,
+    0.38,
+    2.13
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 4.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 3.067,
+      "loop": false,
+      "hit": 1.667
+    },
+    "defend": {
+      "seconds": 2.467,
+      "loop": false,
+      "guard": [
+        0.567,
+        1.633
+      ]
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

@@ -1,0 +1,57 @@
+{
+  "slug": "macarella",
+  "name": "Macarella, the Turning Tower",
+  "deck": "Candy",
+  "role": "medium",
+  "attribute": "LIGHT",
+  "type": "Spellcaster",
+  "level": 5,
+  "atk": 2000,
+  "defense": 2200,
+  "accent": "#ffcf8a",
+  "range": "ranged",
+  "lore": "Seven rooms, one above the other, and no two turn the same way. Whoever goes up to complain about the noise comes down as crumbs.",
+  "model": "macarella.glb",
+  "art": "macarella_art.png",
+  "tris": 33864,
+  "bones": 22,
+  "size": [
+    2.05,
+    2.03,
+    3.37
+  ],
+  "min": [
+    -1.01,
+    -1.02,
+    -0.0
+  ],
+  "max": [
+    1.04,
+    1.01,
+    3.36
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 6.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.533,
+      "loop": false,
+      "hit": 1.4
+    },
+    "defend": {
+      "seconds": 1.933,
+      "loop": false,
+      "guard": [
+        0.3,
+        1.433
+      ]
+    },
+    "summon": {
+      "seconds": 2.4,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

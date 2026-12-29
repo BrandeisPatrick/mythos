@@ -1,0 +1,57 @@
+{
+  "slug": "sphyrra",
+  "name": "Sphyrra, Keeper of the Riddle",
+  "deck": "Myth",
+  "role": "small",
+  "attribute": "EARTH",
+  "type": "Beast",
+  "level": 3,
+  "atk": 1000,
+  "defense": 2000,
+  "accent": "#8ff5dc",
+  "range": "ranged",
+  "lore": "She asks every traveller the same three signs and has never told anyone they were wrong. The road behind her is paved with those who answered quickly.",
+  "model": "sphyrra.glb",
+  "art": "sphyrra_art.png",
+  "tris": 117566,
+  "bones": 56,
+  "size": [
+    1.59,
+    2.17,
+    1.33
+  ],
+  "min": [
+    -0.5,
+    -1.0,
+    0.0
+  ],
+  "max": [
+    1.09,
+    1.17,
+    1.33
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.267,
+      "loop": false,
+      "hit": 1.267
+    },
+    "defend": {
+      "seconds": 2.267,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.6
+      ]
+    },
+    "summon": {
+      "seconds": 2.0,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

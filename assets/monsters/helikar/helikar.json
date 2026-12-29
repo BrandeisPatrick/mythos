@@ -1,0 +1,57 @@
+{
+  "slug": "helikar",
+  "name": "Helikar, Thrower of the Falling Star",
+  "deck": "Sports",
+  "role": "small",
+  "attribute": "WATER",
+  "type": "Warrior",
+  "level": 4,
+  "atk": 1600,
+  "defense": 1600,
+  "accent": "#8fd4ff",
+  "range": "ranged",
+  "lore": "He has thrown it once in every generation, and each time it took years to come back. Those who saw it go by called it a comet and made a wish.",
+  "model": "helikar.glb",
+  "art": "helikar_art.png",
+  "tris": 37050,
+  "bones": 42,
+  "size": [
+    1.66,
+    1.3,
+    3.56
+  ],
+  "min": [
+    -0.79,
+    -0.49,
+    -0.05
+  ],
+  "max": [
+    0.87,
+    0.8,
+    3.51
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.667,
+      "loop": false,
+      "hit": 1.133
+    },
+    "defend": {
+      "seconds": 2.1,
+      "loop": false,
+      "guard": [
+        0.4,
+        1.533
+      ]
+    },
+    "summon": {
+      "seconds": 2.4,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

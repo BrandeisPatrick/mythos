@@ -1,0 +1,58 @@
+{
+  "slug": "horleon",
+  "name": "Horleon, the Falling Hour",
+  "deck": "Clockwork",
+  "role": "medium",
+  "attribute": "EARTH",
+  "type": "Machine",
+  "level": 5,
+  "atk": 2200,
+  "defense": 2000,
+  "accent": "#ffcf70",
+  "range": "melee",
+  "reach": 3.7,
+  "lore": "The court hung it up so that every sentence would last exactly as long as it should. It has swung ever since, and nobody has dared to ask what time it is.",
+  "model": "horleon.glb",
+  "art": "horleon_art.png",
+  "tris": 10532,
+  "bones": 14,
+  "size": [
+    3.1,
+    0.37,
+    4.89
+  ],
+  "min": [
+    -1.55,
+    -0.19,
+    0.35
+  ],
+  "max": [
+    1.55,
+    0.19,
+    5.24
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 4.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 3.133,
+      "loop": false,
+      "hit": 1.5
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.567
+      ]
+    },
+    "summon": {
+      "seconds": 2.933,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

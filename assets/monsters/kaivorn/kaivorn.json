@@ -1,0 +1,58 @@
+{
+  "slug": "kaivorn",
+  "name": "Kaivorn, Spear of the Ninth Cloud",
+  "deck": "Dragon",
+  "role": "medium",
+  "attribute": "WIND",
+  "type": "Warrior",
+  "level": 5,
+  "atk": 2200,
+  "defense": 1700,
+  "accent": "#a9dcf5",
+  "range": "melee",
+  "reach": 3.8,
+  "lore": "He climbed eight clouds to ask the dragon for rain. On the ninth it wound itself round his spear and came down with him. It has rained ever since, though never on him.",
+  "model": "kaivorn.glb",
+  "art": "kaivorn_art.png",
+  "tris": 44492,
+  "bones": 75,
+  "size": [
+    1.71,
+    1.34,
+    4.1
+  ],
+  "min": [
+    -0.93,
+    -0.82,
+    0.0
+  ],
+  "max": [
+    0.78,
+    0.52,
+    4.1
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.333,
+      "loop": false,
+      "hit": 1.133
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.567
+      ]
+    },
+    "summon": {
+      "seconds": 2.467,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

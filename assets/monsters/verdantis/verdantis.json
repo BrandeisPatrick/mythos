@@ -1,0 +1,58 @@
+{
+  "slug": "verdantis",
+  "name": "Verdantis, Verdict of the Old Forest",
+  "deck": "Garden",
+  "role": "ace",
+  "attribute": "EARTH",
+  "type": "Plant",
+  "level": 7,
+  "atk": 2900,
+  "defense": 2800,
+  "accent": "#ffc83a",
+  "range": "ranged",
+  "reach": 6,
+  "lore": "The stag would not bow and the serpent would not let go. In the spring there was one stem where there had been two, and it has not yet decided whether the kingdoms may stay.",
+  "model": "verdantis.glb",
+  "art": "verdantis_art.png",
+  "tris": 58968,
+  "bones": 94,
+  "size": [
+    3.47,
+    3.9,
+    5.49
+  ],
+  "min": [
+    -1.61,
+    -1.8,
+    0
+  ],
+  "max": [
+    1.86,
+    2.09,
+    5.49
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.867,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.933,
+      "loop": false,
+      "hit": 1.4
+    },
+    "defend": {
+      "seconds": 2.4,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.767
+      ]
+    },
+    "summon": {
+      "seconds": 2.6,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

@@ -1,0 +1,58 @@
+{
+  "slug": "ursvald",
+  "name": "Ursvald, Shield and Sledge",
+  "deck": "Norse",
+  "role": "small",
+  "attribute": "WATER",
+  "type": "Beast",
+  "level": 4,
+  "atk": 1400,
+  "defense": 1600,
+  "accent": "#8fd0ff",
+  "range": "melee",
+  "reach": 3.0,
+  "lore": "His father carried that shield through nine wars. Ursvald has carried it up the same hill nine times today.",
+  "model": "ursvald.glb",
+  "art": "ursvald_art.png",
+  "tris": 21004,
+  "bones": 12,
+  "size": [
+    1.14,
+    1.76,
+    1.27
+  ],
+  "min": [
+    -0.6,
+    -0.8,
+    -0.01
+  ],
+  "max": [
+    0.54,
+    0.96,
+    1.26
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.467,
+      "loop": false,
+      "hit": 1.067
+    },
+    "defend": {
+      "seconds": 2.133,
+      "loop": false,
+      "guard": [
+        0.4,
+        1.533
+      ]
+    },
+    "summon": {
+      "seconds": 2.4,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

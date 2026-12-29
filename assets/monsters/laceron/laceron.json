@@ -1,0 +1,58 @@
+{
+  "slug": "laceron",
+  "name": "Laceron, Hound of the Last Lap",
+  "deck": "Sports",
+  "role": "small",
+  "attribute": "WIND",
+  "level": 4,
+  "atk": 1800,
+  "defense": 1100,
+  "accent": "#f47b20",
+  "range": "melee",
+  "reach": 3.4,
+  "lore": "They built it for the last lap and took the brake out to save weight. It has won every race since, and has not come back from one of them yet.",
+  "type": "Machine",
+  "model": "laceron.glb",
+  "art": "laceron_art.png",
+  "tris": 15116,
+  "bones": 8,
+  "size": [
+    1.29,
+    4.69,
+    1.29
+  ],
+  "min": [
+    -0.64,
+    -2.62,
+    0.01
+  ],
+  "max": [
+    0.64,
+    2.08,
+    1.3
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.4,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.8,
+      "loop": false,
+      "hit": 1.0
+    },
+    "defend": {
+      "seconds": 2.067,
+      "loop": false,
+      "guard": [
+        0.4,
+        1.467
+      ]
+    },
+    "summon": {
+      "seconds": 2.6,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

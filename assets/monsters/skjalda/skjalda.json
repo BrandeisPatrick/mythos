@@ -1,0 +1,58 @@
+{
+  "slug": "skjalda",
+  "name": "Skjalda, Keeper of the Chosen",
+  "deck": "Norse",
+  "attribute": "LIGHT",
+  "type": "Warrior",
+  "role": "medium",
+  "accent": "#8fdcff",
+  "level": 5,
+  "atk": 2100,
+  "defense": 2200,
+  "range": "melee",
+  "reach": 3.6,
+  "lore": "She has carried many brave people off the field and never once asked who had won. The shield has four heads. They look the four ways a person can run, and so far nobody behind it has.",
+  "model": "skjalda.glb",
+  "art": "skjalda_art.png",
+  "tris": 39972,
+  "bones": 83,
+  "size": [
+    1.44,
+    1.13,
+    3.07
+  ],
+  "min": [
+    -0.62,
+    -0.73,
+    0.0
+  ],
+  "max": [
+    0.82,
+    0.4,
+    3.07
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.333,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.4,
+      "loop": false,
+      "hit": 1.133
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.533
+      ]
+    },
+    "summon": {
+      "seconds": 2.4,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

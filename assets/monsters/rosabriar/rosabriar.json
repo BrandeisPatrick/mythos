@@ -1,0 +1,56 @@
+{
+  "slug": "rosabriar",
+  "name": "Rosabriar, Knight of Thorns",
+  "attribute": "EARTH",
+  "type": "Plant",
+  "deck": "Garden",
+  "lore": "She swore to guard a garden that no longer exists. Wherever her blade touches the ground, one rose remembers it.",
+  "level": 4,
+  "atk": 1900,
+  "defense": 1600,
+  "range": "melee",
+  "reach": 3.2,
+  "model": "rosabriar.glb",
+  "art": "rosabriar_art.png",
+  "tris": 119296,
+  "bones": 113,
+  "size": [
+    1.47,
+    1.6,
+    2.61
+  ],
+  "min": [
+    -0.73,
+    -1.1,
+    0.0
+  ],
+  "max": [
+    0.74,
+    0.5,
+    2.61
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.067,
+      "loop": false,
+      "hit": 0.9
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.533
+      ]
+    },
+    "summon": {
+      "seconds": 2.067,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

@@ -1,0 +1,1 @@
+W=build/art/work_T; T="/opt/blender-venv/bin/python $W/shoot.py"; for s in ${*:-cindermaw megalorn dravenna wyrm fluxara cuculore trileon smite mirror wide_fish}; do $T $s k=1.5 spp=6 2>&1 | grep "SHOT\|FIT\|Err"; done

@@ -1,0 +1,58 @@
+{
+  "slug": "tarrok",
+  "name": "Tarrok, Fossil Hunter",
+  "deck": "Dino",
+  "role": "medium",
+  "attribute": "EARTH",
+  "type": "Warrior",
+  "level": 5,
+  "atk": 2200,
+  "defense": 1700,
+  "accent": "#ffb03a",
+  "range": "melee",
+  "reach": 3.6,
+  "lore": "He digs for the kings of an older world, and wears the one that woke. His axe has left his hand a thousand times and has never yet asked the way back.",
+  "model": "tarrok.glb",
+  "art": "tarrok_art.png",
+  "tris": 168976,
+  "bones": 102,
+  "size": [
+    1.96,
+    1.2,
+    3.1
+  ],
+  "min": [
+    -1.27,
+    -0.65,
+    0.0
+  ],
+  "max": [
+    0.69,
+    0.54,
+    3.1
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.467,
+      "loop": false,
+      "hit": 1.067
+    },
+    "defend": {
+      "seconds": 2.333,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.6
+      ]
+    },
+    "summon": {
+      "seconds": 2.133,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

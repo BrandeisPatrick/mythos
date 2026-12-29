@@ -1,0 +1,487 @@
+# What we have learned
+
+How to make this game well. Add what you learn in the same commit and replace what is no longer true. Taste is not here: `docs/STYLE.md` wins over everything. Where older files in `blender/` differ: `_JUDGE.md` before `_COOL.md` and `_DUEL.md`, these before `DECKS.md`, that before `README.md` and `BRIEFS.md`.
+
+Each line: what goes wrong → what to do.
+
+## Unity and web playtests
+- A layer can cross the rim only because of transparent padding. Measure its opaque pixels after export and inspect the entire hand at playing size.
+- A cancelled spell should not animate as a success. Keep pending effects with the response chain until it resolves. Test a pass, a counter, a counter to the counter and a reload at the prompt.
+- Track models by zone when adjusting idle positions. Keep the previous face-down slot for the reveal, even when the battle destroys the defender in the same step.
+- Measure with the packaged fonts at the smallest landscape size. Group duplicate ingredients by quantity before trying to shrink a long recipe. Keep each condition with its effect.
+- Compare all forms under the same camera and write down the rig reference. A trophy or a tall spell emerging from a book is a poor measure of its bearer.
+- A deck-wide average hid a matchup above 70%. Report the paired table, change one family of effects at a time and count how often each condition actually resolves. A small repeated effect on a disposable companion can change the whole game.
+- A move log replays all earlier decisions. Keep the old rules for the lifetime of an existing duel and include saved positions in the regression suite.
+- A card name alone does not distinguish two copies on the field. Show the zone, keep the cost on a second line, and let the player see their other choices while reading.
+- Use the drawing transform for input as well as the painting. Test tilted cards near their edges on touch. Check clock hands, slot labels and the buttons together at real phone widths.
+- A request to respond should identify the public threat before the player spends a card. Preserve anonymity for a hidden card. Show what ended a game on its result page.
+- Sample skeletal clips on separate rendered frames. Sampling a whole strip in one frame can reuse the same skinned mesh. Check edge contacts again from the playing angle.
+- Add detail to a walkable map in a separate deterministic pass. Verify the old save locations and reachable routes again after baking.
+
+## Models
+- A full row with one set of neighbours missed contacts in other positions. Reproduce both seats, all adjacent slots, duplicates and both stances. The [18,432 checks](history/monsters/FIT.md) found seven of 32 drafts clear everywhere in that pose. Lower totals can conceal new contacts. Keep clipping, visibility, mesh contact and a person's choice separate.
+- Five shapes looked fine alone but crossed a neighbour in a full row. Check the mesh surfaces as well as each outline from both seats. Fold the fins, petals and curls into the available space. A single pose still needs a movement check.
+- An idle pose can leave unused points and effects with no surface. Four stills changed height when opened in Blender. Keep only faces with area in the private still export and measure the imported geometry again.
+- A large wing can beat its rider in the rear view while the front seems right. Compare the ace against every smaller figure from both seats on one scale. Check the height, width and depth limits before proposing a bigger figure.
+- The front view hid shallow gaps between the bill, eyes and crest from the table camera. Recheck both seat views before asking for a choice. Keep an updated set of drafts separate from the first answers.
+- Fitting every monster to the same frame hides the difference in size. Compare a deck at one table scale, then check the details again at card size. In Hero the same fighter changes form.
+- Detail built from small parts looks like plastic: our typical old monster had 367 pieces, half its triangles in crumbs → at most 80 (boss 120), paint the rest with `part.brush(fn)`.
+- "The plain thing, well made" bores → one real thing plus one danger you can say in five words. More spikes and armour do not make it cool.
+- Tall thin bodies and flat wings vanish on the table → judge at yaw -135 and 45, pitch 58, 200 px high. The back is what the player sees most; nothing there may read as a face.
+- Doubled faces turn black, near sheets shine through → 4 mm apart, no mirrored frames.
+- A shared kit changed for one monster changes its whole deck → a new look is an option, the liked one stays the default.
+- Numbers, wreaths and whirls can be signs of hatred → check against "Signs" in `DECKS.md`.
+
+## Texture and look
+- White in a lamp grows with the thing: the white rim that is a fine line on a small ring blinds as a ring four metres wide → on great turbines and glass the brightest tone is the colour of the deck, white only as a thin streak.
+- Grain over painting makes glaze leathery → brushed parts stay plain; run `tools/paint.mjs` on every web model.
+- Black gaps between texture pieces make small figures dirty → `tools/fill.mjs`.
+- White monsters burn out → energy mixes over the surface light, never adds to it.
+- Ink lines cost a third more triangles, and merging points for them glued teeth together → a lighter body for ink, joining only points of the same bone (`broad()` in `game/surface.js`).
+
+## Rigs and skin
+- Before you take a name, search the put-away monsters too (`git grep -i <name>`): a build under an old name overwrites the old one.
+- A part that spins on a wheel bone of `racer.py` turns about the hub given by `yf`, `track`, `info_h`; if the part sits elsewhere it flies in circles in the game, though a still looks right.
+- A thread was skinned to five bones and stayed stiff, its needle flew on alone; every pose had been tuned on a body that did not bend → `m.add(part, 'bone')` overrides the weights a part brings along: add such a part without a bone, and look at the joint close up before you tune.
+- A long body kinks when it bends → a bone every 25 degrees of turn, every point on three bones with soft weights (`soft()` in `blender/decks/line.py`).
+- A closed ring tears when it opens → its ends get bones of their own, and in flight the neck sinks 0.42 m into the body.
+- Thinning judged at rest breaks tentacles into shards → `tools/web.mjs` judges every pose; cloth and effects stay whole.
+- Tails, ears and cloth swing only if `LOOSE` in `game/motion.js` knows the names of their bones.
+- Feet slide or sink → plant them with `m.ik`; `tools/qa.mjs` reports `low`, `jump` and `out`.
+
+## Entrances
+- A body that draws itself and grows a head at the end looks conjured → one path (`trail.py`): head first, the body follows, a key on every frame.
+- The card vanished while the tail was still coming → it stays until the end is out (`stays` in `game/acts.js`).
+- Pillars of light and slow fades hide the best second → visible after 0.28 s, 0.6 s for those that take shape on the spot (`unveil`).
+- With the shorter fade great ones hung frozen for up to a second → tune `landing` in `game/motion.js` along with it.
+- Springs and feet hop between clips → an entrance ends, and every other clip but `defeat` begins and ends, exactly in the waiting pose.
+
+## Attacks
+- One move for a whole deck reads as one animation → give each monster its own verb first (roll, cuff, noose in `knots.py`), preview it as a line drawing, then build.
+- A late blow feels dead, and one beat for all makes a bun as heavy as a colossus → 0.68 s after the tap for the smallest runner, 1.0 s for an ace, up to 1.25 s where the eye has to follow a line (`beat`).
+- Shots painted over the clip double it → the clip brings its own, landing 6 m ahead and 1.4 m high; the world stretches it to the target. Measure with `tools/aim.mjs`, note exceptions in `acts.js`.
+- **With an enemy:** blows ended behind shields → `tools/measure.mjs` measures body and guard, the runner stops with his foremost point (`tip`) on the shield, or in the body of one who falls. Run it after every change of shape, `attack` or `defend`.
+- Measured in a picture, a lance is thinner than a dot, and sickles of light count as body (their parts are named `<slug>_fx`, not `fx…`) → take the tip from the points of the skin, and leave out the material `fx` and whatever hangs on bones `fx_*`.
+- **Small enemy:** thrown too far, it left the picture → 0.9 to 1.7 m by the strength of the blow (`hurl`), and on the floor before it turns to ash; whoever is held in a ring is squeezed, not thrown.
+- **Huge enemy:** a ring of fixed size cuts through him → whoever winds round fits his girth and ignores the shield (`grabs`, `m.hug`).
+- **Without an enemy:** a blow into air has no weight → the rival's crest rises where it lands, half turned to the eye, and breaks into pieces that carry its picture; when his row is empty it stands in front, not at the far edge. One wave runs on to him. Grabs must look right closing on nothing.
+- From behind and above nobody sees into a mouth or the teeth → rear up, so that it looks at the sky, or open both jaws wide enough to show from the side, and shut them one or two frames after the blow.
+- The game nearly stops the clip just before the strike or the shot (`shown`), and whoever is in the air then hangs there → gather on the ground, leap late.
+- Eight tips joined by straight edges are a cube, not a star → draw it in between two tips.
+- A draft without pictures looks white in the films → graft it into the finished model first and film that.
+- `tools/graft.mjs` does not carry over `range` and `reach` → a shooter that becomes a runner needs them in its `.json` by hand too, and its rows in `LATE`, `LEAVES` and `wave` go.
+
+
+
+- Whoever strikes and then stands in front of the beaten one for three quarters of a second makes every deck look alike → `stay_` in `fight()` is short, and only a blow with a second half stays longer (`DWELLS` in `game/acts.js`); who throws the other high looks on until he lands.
+## Attacks: what the big review found
+All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 needed a change, 40 a new clip. The work list is `docs/ATTACKS.md`.
+- Everybody froze after the hit → the time curve runs on fastest right after the blow (`shown` in `game/motion.js`); hold no pose longer than 5 frames.
+- A shot that nobody sees makes a hit without a cause → 0.24 s in the air (`LEAVES` in `game/acts.js` stretches the flight and takes the time from the wind-up), half a metre large, lighter or darker than the table, from the body to the target.
+- The effect does the work while the body stands → cover the effects: the body alone must tell the attack.
+- Twins hide in a deck → lay all six strips side by side in one colour; if two show the same poses, one of them gets another verb.
+- The same sparks, rings and lightning on every blow make all alike → only the monster's own material, as much as its strength (`might`), flying in the direction of the blow; the kits' own hit effects follow the same rule, what doubles is muted in `acts.js`.
+- The beaten one always fell the same and never landed → from above he goes down, from below up, from the side sideways (`FORCE` in `acts.js`), and he touches the ground before he goes.
+- A clip of falling that begins in the waiting pose makes the beaten one stand up first → start it past its first seventh and bring it to the floor when he lands. A long body tipped backwards stands on its tail → it rolls on its side.
+- A shield that holds looked dead → it swells and rings, its owner gives way by the strength of the blow, the attacker rebounds. A flash does not help: a thin rim in the attacker's colour does.
+- The one who holds gave way in the same moment as he was touched, so every blow at a shield seemed to miss → he gives way 0.06 s later, the attacker rebounds after 0.12 s.
+- Who stops at his foremost point only pokes: arms never close, a chariot stands on its victim and hides him → `INTO` and `THROUGH` in `acts.js`; the victim of one who drives through is flung to the side of the eye.
+- Flames, mist and gusts that the game adds stayed behind in the air as drops, balls and hoops → small, on hands, weapon and tail, gone in 0.3 s, and none of it while the clip has a wind of its own.
+- The short stop came before the touch → 0.05 s after it, and only the bodies: what flies flies on.
+- What the clip carries leaves its shadow, its stone or its light behind → everything follows the body. The place of a bone is only known after `updateWorldMatrix`: read too early, it put the shadow metres away.
+- Rings and lights are torn when the way to the target is stretched → stretch only long thin rays, move everything else.
+- What flies as a flat sheet vanishes seen from its edge → balls, stars with six points, a wave with a back; the tail lies along the way it flies.
+- What a monster throws of itself (nib, moon, ink) is hidden on the body in the same frame as its copy leaves, and it comes home: never two, never none.
+- `move()` keys every second frame, and an odd frame of the blow falls between → `step=1` for attacks.
+- Whether only the attack changed is checked, not believed: compare meshes, pictures and the other clips of the light model with the last commit.
+- A flat disc that is spun about the wrong axis flips like a coin → look at the part from all sides first, then choose the axis; to roll, it has to stand on its edge.
+- What hangs at a moving mouth or claw drifts off it when it has keys of its own → place it frame by frame from the body (`more=` with `a.at()`).
+- A small flyer that climbs two metres leaves the picture → lift it by half its own height at most.
+- What stands on the floor at the enemy is lifted by the game if the middle of its box is higher than 0.3 m: one sees its cut foot → bury the foot, and let one unseen point far below the floor pull the middle down (`torteron.py`).
+- Two beams wider than a third of their length count as a thing and not as a ray: they hang between ship and enemy → keep them thin, let the width grow with the length, and write in `FROM` where they begin (`endurion.py`).
+- Ribbons that spread upwards from one point look like a carrot, not like fire → a closed skirt, widest just above the ground, its upper edge torn (`blaze()` in `bombarque.py`).
+- Pale pink on a pink table is no danger → dark at the foot, bright at the point, one side in shade.
+- The strongest card strikes like the weakest → rank decides time, size and weight, and the ace never copies a small one.
+- What flies away is missing on the body, and what is missing comes back → hide the part, send its copy on an `fx_*` bone, let the copy sail home and drop on again (macarons, tiles).
+- Quaternions know no full turns: a spin of 720 degrees between two keys stands still → a key on every frame, less than 150 degrees apart.
+- Keys on an `fx_*` bone without a size hide it on that frame → always write `scale` along with them.
+- A stream made of four pieces falls apart when the way is stretched → one long bone that grows out of the mouth, lumps running along it on bones of their own.
+- A sickle of light drawn at a fixed place stands behind the fist → hang it on the hand (`swoosh`, `swings` in `blender/decks/team.py`), larger than the glove, and with two faces: light shows from its front only.
+- A man who turns has his feet, arms and cape worked out without the turn → turn the hips last, about their own axis (`hammer` in `blender/monsters/overtime.py`), all else follows, the cape too.
+- Dark effects show nothing: light does not paint dark → the copy of a dark part is painted two steps lighter.
+- What runs over the floor to the enemy breaks up or is squeezed, because every way has another length → a chain of pieces, each half as long again as its share; written words may have gaps, a crack may not (`crack()` in `blender/decks/undead.py`).
+- Fast long parts (tails, sleeves) arrive after the blow, because springs hold them back → start them six frames before the body; judge the tips, not the roots.
+- A flame that flies with its tip in front goes backwards → the round hot end leads.
+- `tools/graft.mjs` does not see effects that glow or are made of bone: their mesh is then left as it was, and a removed effect stays in the picture → a full build for those.
+- Whoever swallows, bites or closes round somebody touches him with open doors at H and closes in the three frames after it: the runner stops with his foremost point at the enemy, so what is already shut at H closes in front of him (iron maiden). Its row in `FORCE` is then `hold`.
+- Strings and rays that hang on the body end short of the enemy, only bones `fx_*` are drawn out to him → wind the body's own strings up and send copies on `fx_*`, held to the finger tips frame by frame (`cast()` in `blender/monsters/maestrigon.py`).
+- What hangs on strings swings like a pendulum: drawn back its head leans forward, swung out its head stays behind.
+- An effect that grows out of a point looks conjured → let it stand ready under the floor and rise (`cage()`), or lie flat and fold up.
+- Whoever holds something long can only slam it if his hands slide to its end → place the thing by the hands, never by its foot (`heave()` in `blender/monsters/catafalco.py`).
+- The enemy's place and the monster do the same thing in the same picture (book and pages clap shut, umbrella and rain fly up) → cause and blow are one, even six metres apart.
+- Effects hang on the root and ride along with the body, so a burst meant for the enemy lands beside him → place them on the ground, frame by frame, or on the bone they leave (`free=`, `on=` in `drive`, `blender/decks/racer.py`).
+- Six cars that all arrive nose first are one attack → each hits with another part of itself: flank, rim, bonnet, needle, ring, light.
+- A second frame of stillness after the blow is the hardest to forgive → what struck goes on: the weight swings through, the spring snatches the bird home, the beak pecks twice.
+- One sees nothing of the part that does the work → open the body for it: the tower lifts its roof, and the bell is seen ringing.
+- An arc of light painted over a cut runs beside the blade → turn it with the blade, its lower end on the edge, and take it away when the blade has landed.
+- A thrust at the height of one's own hip goes over the head of a small enemy, as great ones are drawn larger → aim the point down to 1 m.
+- When some figures become much smaller, look at the others too: those who strike high now hit the air above them. The game lowers the front of the body for the blow (`stoop` in `game/acts.js`), the feet stay. Making the small one a little bigger again cured only a fifth of it.
+- A robot that measures a hit must use the bones as the game bends them (`boneMatrices`), and the whole body: from the clip alone every stretched shot seems to fall short, and from the foremost tip alone everybody who strikes with the middle of the blade seems to miss.
+- Most blows sweep to the left across the body, so they pass beside a thin small enemy although the distance is right. Measure the gap ahead, sideways and up, each on its own: a step to the side (`SLIM` in `game/acts.js`) cured nineteen attackers at once, coming nearer alone did not.
+- A changed shape changes its own size: `scaleOf` counts from the measured body, so wider wings made Ashkarion a quarter smaller. After `tools/measure.mjs` set the factor in `game/sizes.js` anew: old scale times the wanted size, divided by the new scale without a factor.
+- The measured width also decides how far a figure turns on its place. Test wide wings in a full row only after measuring. Wings that go up and back fit where wide ones cut into the neighbour at every size.
+- `tools/pack.py` stops when `tools/numbers.py` hides Python's own module of that name → `python -P tools/pack.py <slug>`. It also writes `assets/ui`: in a copy made of links it reaches the original.
+> - Most blows sweep to the left across the body, so they pass beside a thin small enemy although the distance is right. Measure the gap ahead, sideways and up, each on its own: a step to the side (`SLIM` in `game/acts.js`) cured nineteen attackers at once, coming nearer alone did not.
+
+- An effect that ends squashed or at a small size creeps home to its bone, seen, until the clip ends → a key with scale 0 on the frame after its last one (`gone()` in `blender/decks/garden.py`).
+- The way to the enemy differs with every fight, and the game only moves wide effects apart, it stretches none but thin rays → build a stream, a jet or a crack from pieces that lie half over one another, and let `FROM` in `game/acts.js` begin in the middle of the first.
+- A tail or neck curled in the waiting pose stays curled in the blow and looks stuck → take the curl of the stance out in the attack.
+- The attacker rolls, slams or pulls, and the beaten one falls as always → he must share the movement: a way to fall of his own in `FORCE` (`roll`, `pull`, `game/acts.js`), made in `hurl()`; check it with a giant as prey too.
+- Snapshots cut out round the fighters clip what stands high → judge what leaves the picture only on the whole one, not on `_near`.
+
+- Who strikes close stays at the enemy for about 0.75 s, and in that time the game shows roughly 27 frames after the hit (`shown` in `game/motion.js`). A follow-through that is over after ten hangs there like a picture → spread it over H to H + 27, the greatest swing at H + 9 to H + 15.
+- A long body without a fall of its own is rolled about the line of the floor, and wings and rings go through it → a clip `defeat` that begins near the pose of the guard on frame 7 and lies on the floor on frame 29 (`crash()` in `blender/decks/racer.py`); `tools/graft.mjs` can add a clip that is new.
+- A guard that holds one pose does not seem to be struck → the blow falls in the middle of the guard time: give way there, swing back in six frames.
+
+- A plain spare part does not live, however well it moves → one thing on it that opens, shuts or looks at you (gills, a lid, a visor), on a bone of its own; it carries the rest, the blow and the fall, and the outline stays one simple form.
+- A ring that stands up on its edge shows its underside to the camera → lean it so that the side with the face looks at the player, in the entrance and in the blow.
+
+
+## Fusion
+- The zone stood empty for a moment → the old figures dissolve 0.14 s later than the new one appears (`fades` in `game/story.js`).
+- Many monsters arrive only by fusion → joining and parting need the same care as entrances. Film them with `tools/story.mjs`.
+- What could be done stood ready by itself (glowing pairs, a golden card) → players did not see why it was there. A card they hold and play is understood at once; what is missing is shown dark, not told.
+- A show that knew only figures on the table had nothing to show for cards from the hand → the parts are a list of zones and cards; the cards fly to where they are needed. Film both: `node tools/story.mjs join:bun+patty*:burger:1`.
+- A change of form froze the game in one camera setting, the test used another → test scenes in every camera setting.
+
+## Aces
+- An ace that is called without a card can be paid by mistake → the first tap shows it large with those who pay, the second calls it.
+- The computer threw its small ones away one by one → pieces that have come together count for more than each alone (`nears`), and the ace is called before or after the attacks, whichever leaves it better off (`hail`): the ace in 86 % of its duels.
+- What hangs on a monster was measured from its heart in the middle of its entrance and then hung metres away → measured only while it stands at rest (`carry` in `game/world.js`).
+- Rings of light added on a grey floor turn white → a deep colour, two at most.
+
+- What a player gives is best shown where it lies: who pays out of a graveyard makes that graveyard glow, and inside it the card has the edge of the idea. `OFFER` tells it, nothing in the interface does.
+- Lines from one monster to another cut through whoever stands between them at the height of the body → along the ground, before their feet (`game/rites.js`).
+- Whatever uses chance in a move (shuffling cards back) goes on differently after a reload → put them under the deck instead.
+- An ink creature had lost its mark as a servant with a new build, lay in the deck as a card, and those that were spilled rose at half their strength; nobody saw it, the deck was only weaker → `role=` in the build script, and a test that asks for it.
+- Two sessions that change the same very long lines collide on every push → merge inside the lines, word by word; what both only added at the same place, keep both.
+- A tool that waits for the table must also answer the duel: a draft or a choice of who comes (`#pile.elect`) stops everything, and it looks like a fault of the scene.
+- A deck whose price is saved over turns needs its own measure of how near it is (`hours()`): counting only pieces, the computer never pays in.
+- A computer that calls whatever it can calls the small ones too early. One line, wait while a single piece is missing for the greatest, brought Nodurath from 4 to 69 % of the duels, together with more cards to draw.
+- A pairing of 92 : 8 looked like a rule that is too strong (the sun that cannot fall); two changes of that rule moved it by two points. How the duels ended told the cause: the rival had no cards left. Count the ends before you change a rule.
+
+## Camera and fights
+- Cuts, streaks, tilts and flashes taken from anime scenes gave a headache → one camera that leans in from the player's seat and does not shake.
+- What is splendid once annoys the tenth time → full show once a duel, then short.
+- A close camera lost the runner, and one that leaned twice arrived after the blow → one lean that takes in his way from its first fifth on (from half way on he was cut off at the lower edge), at rest when the blow falls, then home together with him.
+- Flyers and cars slid home backwards → they turn their nose home and swing round on their place.
+- Running straight away from us hides both → he still runs straight, that is the rule; the eye leans further to the side instead, until both are seen (`fight()` in `game/world.js` tries the leans).
+- Neighbours cover the fight → whoever stands before the two, before the place where they meet or before the way of the shot fades, also he who melts together with one from behind; hiding everybody was rejected.
+- Monsters set freely looked untidy → they stay on the grid.
+
+## Effects
+- Effects chosen by the card's attribute set a bell on fire → choose by what the body is made of (`game/vfx.js`).
+- Flames in front or always on hide the monster → beside or behind it, nearly nothing at rest.
+- Round puffs look like cotton → thin torn ribbons (`torn()` in `blender/forge.py`) and rings on the ground.
+- A new shape for an effect needs no new monster → draft, `tools/graft.mjs <slug> clips=none`, `tools/slim.mjs <slug>`, measure. Read the line `effects a -> b triangles`: 0 means nothing was swapped.
+- Effects of the material `glow` take their colour from the picture of the body and turn out white (the sparks of the racers) → material `fx` with its own colours (`glints` in `blender/decks/racer_parts.py`).
+- Glowing parts on `fx_*` bones got ink dots and swelled the measured size → use the material `fx`.
+- One overbright point at a thin triangle tinted the whole screen → colours are clamped (`TAME` in `game/world.js`).
+
+## Cards and pictures
+- A spell picture 576 pixels wide by 656 high lost 67 pixels on either side in the actual card window. Check the small card and its corner marks first. Pose the subject and the meteor together in the right frame before painting.
+- The first paintings kept a cut wing and a cut shark fin from the reference. Use a complete pose of the playable figure. Check what makes it recognisable, such as the shield on Dravenna and the lance that is Lancerin's arm.
+- A figure on a stand with an effect beside it says nothing → one gesture, one victim, one light, named in a second at 58 x 66 px (`blender/ART.md`).
+- Figure and background melt together → in grey, two stops of difference round head and weapon.
+- Spell pictures cut into the figure; monster cards show it whole.
+- Glossy gold, medals and cut-outs looked like a phone game → a printed card, mostly picture.
+- Old large models misled painters → `tools/stale.py`, or read `<slug>_web.glb`.
+
+- **A picture model leans towards figures that already exist.** Of nine new card pictures five reminded a fresh eye of a figure from somebody else's game, film or series, though nobody had asked for one. Causes: one curved horn on a helmet, glowing lines on a dark suit, mask with a red scarf, a horned king with a mane. → Compare every painted figure with our own model part by part (horn, shoulder, weapon, eyes, shoes), then ask somebody who has never seen the game what it reminds them of, before the owner sees it.
+- **A pale pointed mask above a long robe reads as something terrible at phone size.** The painter meant a whalebone helmet. → Look at every person at 60 points wide too. The same goes for signs on sails and shields: a knot became a star that means something.
+- **Spell pictures say one thing, or they say nothing.** The refused ones held two small figures or a whole scene. Painted from words alone, with one object or one event filling the card (a drop of blood in a claw, one bell, one hand out of the whirl), 13 of 13 won against the old picture with viewers who did not know which was new.
+- **A monster card fails on proportion before it fails on beauty.** Most refused ones showed a head as large as the body or a creature that is not the one on the table. → Lay the painting beside the released model first: head to body, the part that makes it recognisable, its colour. Then ask how it looks.
+- **Dark on dark sinks at hand size.** Large, the picture was the best of all, at 66 points it was a brown mass. → Judge at 66 points first, then large.
+
+- **The picture on a card can go bad without anybody touching it.** It is taken at a set moment of a clip; when the clip is built anew the monster may already have leapt out of the picture (Cuculore, and Coilopter and Fluxara seen from the wrong side). → After every new clip render the card picture again and look at it (`blender/paint.json` holds clip, moment and angle). The same after every change of a body: Stegorin and Corvantis came with new models and still wore their old bodies on the card.
+
+## Interface
+- Every size a robot looks at was tall enough, and on the owner's flat screen the life panel lay over the extra deck → `tools/piles.mjs` measures the player's three piles at fifteen sizes with and without a notch; the table gives way by what would be covered (`clear_` in `game/table.js`).
+- A deck got two helpers beside its six cards: the page of the deck pushed its two great ones off the screen, and three tests left the deck out without a word (`length === 6`) → look at the deck page after every new card (`size()` in `game/lobby.js`), and let a test count what is drawn.
+- The small number at the foot of a move was styled by one bare word, `.foot`, and caught the last row of the settings as well: its two buttons stuck out and a white square lay beside them. Name the parent in every rule. The page robot now checks that the buttons stand inside the sheet.
+- An empty deck had an invisible warning with full opacity. When its count changed to twelve the number appeared before the fade. Warn only for one to four remaining cards. Check a tap on the digits and on their surrounding plate.
+- On touch screens the hand must finish closing before its cards take a second tap. A moving fan let a different card slide under a finger even when the tester aimed at a real card. Fade the cards while their positions stay fixed.
+- Four first-time AI reviewers tried Dragon and Kitchen. Name the missing pieces and show where to get them. Count repeated ingredients on the pictures. When every choice spends a face-down card, light it before the first press. A dimmed defence move says when it is available, even when attacking is legal.
+- A second reviewer missed Set because its centre moved 36 pixels as the hand opened. Place the buttons from the card’s final layout. Check the first frame against the following half second, including on an upright phone.
+- The card viewer looked right until a button outside the frame received focus. The browser scrolled the whole page, moving Back out of reach. Check focus as well as taps.
+- In a packed row, a second stat could hide the next card’s numbers. Check both stances from both seats. Count all eight visible values in every deck.
+- A card that opens the list and a button that opens the same list ask twice. Show the result and exact price from the first touch. Let a separate named move pay. Reading, closing and changing an offering must spend nothing.
+- Badges, target arrows and pulsing buttons were "too much guidance" → a thin still outline, a white circle, only when needed. Measure what is covered: now 7 % at rest.
+- While the fan of cards moved, up to half of the touches got the wrong card → the card is fixed when the finger comes down; `tools/hand.mjs`.
+- Players did not know why they lost → every loss names its card; a special way to win lies visibly on the table.
+- Numbers ran ahead of the show → draw only what has been shown.
+- Players asked why a button was missing → it stays, dim, and says why beside it (`game/why.js`: a reason for every move the rules refuse, tested over whole duels).
+- White is advice, pressed in a hurry → never on a bad trade: `Duel.forecast` tells what a blow would bring.
+- Words of the old card game help only those who know it: "Set" said nothing, "Set face-down" did; tribute, needs, give up → *costs*. A way out must be visible: a small cross, not "tap the empty table".
+- The colour of a button does not say whose turn it is, blue even read as "mine" → its form changes. Whatever changes under a finger takes no tap for 400 ms.
+- People aim at the body, not at the floor under it → `bodyAt` in `game/table.js`.
+- A row that fits sideways broke into two lines upright and lay over the life and the button → look at every state in both ways of holding the phone.
+- The reason beside a dimmed button lay over End turn only with the deck that has five cards in its fan → look at a state with the longest words and the most cards, not with one deck.
+- The fan of the knots did not open when one loop was missing: the rules named a dragon who is no longer in the list → a rule that names cards is tested on the list the game loads.
+- Life lost was shown in three places at once, differently on every camera, and the plate itself was hidden in the fight → one number that travels (`sum_` in `game/table.js`), and the plate of whoever loses stays in the picture.
+- A row of moves lay over the life just when it said what would be left, and half a number peeped out from under a pane ("500" instead of 1500) → rows keep clear of the plate, and a number that is partly covered is not drawn (`put_`, `shy`).
+- Upright the price pane lay over the very monsters that pay, and a pane squeezed into a narrow row broke its sentence into single words → price and reason stand in the line of the buttons, the sentence above the monsters or below your life, never between a thumb and what it chooses.
+- A button with a fixed width cut its longest word ("Slipstream") → buttons have a smallest width and grow with the word.
+- Upright a tap on a dragon's head opened the pile behind it, because piles are buttons and bodies are only pictures → whatever covers a button is asked first (`$('mat')`, `bodyAt`). Try taps on bodies in both ways of holding the phone.
+- Joining two versions kept an old line of a test (the rematch had moved to `#again`), and only the match of two pages noticed → after a merge run every test of tools/chain.sh, not only the ones of your own part.
+- Each of the four ways to the ace could have grown its own look → one place for the reason (beside the dim button), one ring for whoever pays; only its colour says which way it is.
+- The button said "Rival's turn" as soon as the rules were done, seconds before the table showed it → whose turn it is changes with the event that is shown (`turn_` in `game/table.js`), and light, ring and button change together. That was enough: the face that flew in could go.
+- Wherever the question of a trap stood, on some table it lay over the trap, the life or a number → no fixed place: every place is weighed by what it would hide, the best one is taken once and kept (`answer_`). Try the outer zones, several cards that could answer, and a full table.
+- A card shown a second time beside itself was one picture too many → the card on the table turns up, and lies down again if it is not used.
+- What a move would bring, told in words, was not read → the same small signs everywhere: skull and number of whoever falls, heart and minus for life.
+- The last blow is mostly harder than the life that is left, and the plate jumped from 1200 up to 2800 before it counted to 0 → count from what stands there. No single picture showed it, a film of the end did: `slow` in the photographing script stops the whole game between two pictures.
+- A duel begun anew in the middle of a blow showed the life of the old one, because its number still counted → whoever leaves or begins a duel stops what counts (`uncount`), and a blow of the old one no longer lands (`g !== game`).
+- After the question before a bad trade the words lay across the buttons for a few pictures, because at rest the row is placed only every fourth picture → whoever builds the row again outside of `draw` places it at once (`tell(); place();`).
+- The line of a blow found no way between two cards, because the boxes round slanted cards overlap although the cards do not → reckon with the slant (`course`), and keep a result only as long as every place it was reckoned from is the same.
+- A robot took a flying card for a resting one: on a busy machine 80 ms can pass without a single new picture → wait for drawn pictures, not for time alone.
+- `opacity` below 1 on a parent kills blurred glass; percent corners make panes round (`game/lens.js` reads pixels); short names clash, classes (`.step`, `.pick`, `.sg`) as well as variables (`--k`).
+- Tiles, forms and lines of text looked like a website → on every page outside the duel one sharp painting from edge to edge, one column of words at the same place, one coloured key; going on moves the painting (`game/stage.js`), nothing fades through black.
+- A picture with a blurred copy behind it looks pasted on → let its own edge run on (`#hero_ .far`), so that sky stays sky and floor stays floor.
+- Who becomes whom, typed by hand, was wrong for five decks → `game/decks.js` reads it from the rules, `game/decks.test.js` compares it with the stories.
+- New rules left eleven short sentences on the pages untrue (`SAY` in `game/decks.js`, the stories in `docs/STORIES.md` and `assets/scenes/index.json`) → whoever changes how an ace comes reads that deck's two sentences beside `STYLES[deck].text`.
+- On a line that is cut the browser hands out the cached beginning of a file at every new try, the loader took it for progress, and "Waiting for the connection" never came → only what goes beyond the best so far counts (`stock` in `game/read.js`).
+- A fourth card in a row pushed the name under the Back key, but only on the fullest deck and only upright → `tools/pages.mjs` measures the pages of all decks, not of one.
+- A sheet opened at home had no step of its own in the history, and the phone's Back left the game → whatever opens there calls `guard()`; `tools/pages.mjs` walks every way back and measures every letter and key.
+- A loading line that runs ahead or jumps back is not believed → it shows what has really come, only grows, and the key opens at the very place where it lay.
+- The painting of the opening came after a duel had begun and lay over the table → whatever is shown after a wait asks first whether it is still wanted (`table()` in `game/opening.js`).
+- A name that went with the old page was still used in the rival's turn, and the rival stood still → after taking something out, let `tools/play.mjs` play a whole duel, upright and wide.
+- A style for the new sheets made the closing keys of the old pale ones white on white → a new page styles only what lies inside itself; `tools/pages.mjs` compares the key with its sheet.
+- A drag that began on the body of a monster, above its button, did nothing: the browser took it for scrolling and cancelled it → the whole table has `touch-action:none`, and a robot drags from beside the body. A refusal that only shakes for half a second is not seen → it opens the buttons, which say why.
+
+## Rules and balance
+- The tank was blamed for taking down a cake with every tier. In the 140 historical deals the tank shot Marchipane in nine, Fire from Orbit took it in 86 and Star of Ruin in 41. Count named events and repeated calls before changing a card. Replay the same deals and a fresh seed.
+- Compare starting life alone before blaming a land. The 4,000-life ordinary control missed the target for eleven decks. A private 7,000-life trial cleared the overall range twice but still had a pairing over 70% in each run. A good average cannot clear stakes. Mirror the table’s deck order and instance IDs, including the extra deck. See [the experiment](plans/ISLAND.md).
+- On a full Clockwork table the cheapest gear may be in hand. When another legal gear would free a place for the ace, propose the gear on the table. Check both seats, a tomb, a spent gear and the case where no place can be made.
+- On a full table, the cheapest recipe in hand may leave nowhere for the result. Keep the cheapest option that frees a space, including when adding loops. Reject payments with absent or repeated cards. Test both seats from a real deal and replay every move.
+- A friend on an older page cannot replay the new full-table moves. Use the same online version on both sides. Finish a duel before updating both pages.
+- An island and a land are different units of play. Group the seven lands across three islands without giving a deck the same bonus twice. Keep the neighbouring lands in order across the water and test all seven matchups for each pair.
+- Effects seen in one duel of a hundred are dead text → count with `tools/idea.mjs`, remove them or tie them to something that lasts: an aim kept on the target instead of the ship rose from 36 of 196 shots to 97 of 203.
+- Small samples lie → `tools/balance.mjs` with some 30,000 duels: every deck 45 to 55 %, no pairing beyond 70 : 30.
+- The computer does not understand a new move by itself → give each its own line of value.
+- An event can remove a monster in the middle of a move → check that it still stands; test saved and online duels too.
+
+## Speed on phones
+- Monsters are almost 90 % of the triangles → save on everything around them first; budgets in `docs/PERFORMANCE.md`, counted by `tools/cost.mjs`.
+- Shaders and pictures made during a duel stutter → prepare the monster before its card lands.
+- Counted at rest a table kept its limits, in a fight it did not: 562k triangles where 500k are allowed → `tools/cost.mjs heavy=1 fight=1` counts the dearest moment of every attack; count that one.
+- A swapped clip lost the light list of its effects, and weak phones drew all of them → `tools/slim.mjs` after every new clip.
+- A capped time step shows slow motion on slow devices → drop pictures, keep the pace.
+- Speed alone hides heat, because the pilot lowers the picture to hold it → measure the same full table at the start and at the end, and write down the step beside the speed (`?phonetest`).
+- The most common time of a picture says 60 on a phone that jumps between 60 and 30 → count whole seconds, and the slowest twentieth.
+- Broken lines leave monsters missing → a duel starts only when every file is there; `tools/slow.mjs`.
+
+## Tools and tests
+- A site commit has its own history. Save the exact game and published revisions, compare the staged files and then enter from the actual public link. A passing local table does not prove Home, the loaded cache or a finished save works there.
+- A desktop shell running on Linux and a verified Mac bundle answer different questions. Test quit and restart inside the executable, interrupt the mobile WebView and try a real installation before promising a native result. Check that offline solo works with the server stopped.
+- A trial inside the real game would write over the saved duel and the tier → put another shelf in the place of `localStorage` before the first script of the game runs, check that it is really there, and refuse to run without it. Tried in Chromium and WebKit.
+- `visibilitychange` to hidden also comes with every reload: count a visit elsewhere only when somebody returns.
+- A field added by hand to a monster's `.json` is gone after the next build: two knots lost their mark "only by fusion" and lay six times in the deck → such facts belong into the build script (`role=`, `needs=`); after every build `npm test`, and read its line `# fail`.
+- A new effect makes Blender lay out the texture anew: the file differs, the look does not → compare triangles, the other clips and two pictures, not bytes. If only the move changes, the body stays the same to the last byte.
+- A picture of the page takes longer than a blow → `build/hud/states.mjs` holds back every timer and every drawn frame in the moment the number appears; a waiting tool that uses the page's own timers then waits for ever, so ask from outside.
+- A test that counts how often something is seen in random duels breaks with every change of the rules, not only with a fault → count over many duels and set the limit well below.
+- A line that was joined to the one above it became part of a comment: the cards of the hand lost their mark, and no test saw it → no code behind a comment on the same line, and `eslint` for names that are unused.
+- Side films hid faults → `tools/fights.mjs` films every attack through the real camera: small enemy, huge one, nobody; `from=1` from the other seat, `mates=3` on a crowded table. `tools/motion.mjs` shows the move itself; `rev=` gives the picture before.
+- Whoever flies past his enemy came back sliding → `course()` in `blender/decks/warship.py`: a closed loop with a key on every frame, the nose follows the way; the walk home may cut in at any moment and still looks right.
+- What stands on the body and leaves it in the attack (a fighter, a bomb) stayed behind when the way was stretched → hang it on a bone `fx_*` with scale 1 at both ends of every clip, or let the real thing sink away and a light of the kit (`bolt`, `send`) fly on.
+- A ray that comes down steeply (a tower, a tall muzzle) counts as high as it is long and is not stretched → lay it level in the clip, call its bone `fx_b…` and give its height in `HIGH` (`game/acts.js`); the world tilts it down to the enemy.
+- A pillar from the sky hung over the floor, because the world lifts what lands to the height of the enemy → it reaches four metres of the model through the floor and out of the picture above.
+- Thin flat rings cannot be seen from the player's seat → rings that load a gun or a coil are thick bands (`fx_coil`, `fx_climb`), and they light one after another towards the muzzle.
+- A thick ray is moved instead of stretched and hangs free before the ship → at most a fifth as thick as long; on a pale floor deep blue outside, white only in the core; whoever is as long as the gap backs away before he fires.
+- Swords that hang on a wing cannot be carried to the enemy, and on `fx_*` they would vanish with a broken shield → the real ones leave the wing for a blink and sleep, simple twins on bones `fx_*` fly in their place and hand over again at the wing.
+- Whoever passes the enemy at a distance is a shooter, not a runner: the game sets the foremost point of a runner on the enemy, and his guns would touch him → `range='ranged'`, the way forward in the clip, `FROM` beyond the muzzle.
+- A bite that a collar or a body hides cannot be animated clearer → strike with what the player does see (the candle, not the jaw). Look from the seat first, then choose the move.
+- A straight line of light behind a wing looks like a plank → no line; let the body itself turn through the enemy.
+- Shots sized for the monster vanish on the board → film them at real size; often twice the size, set in the keys, is right.
+- A star of light at a muzzle floats off it when the way is stretched → none; the ray begins a little inside the muzzle.
+- After a new clip the effects of the old one stay in the file, unseen but counted: up to 2,400 triangles → `tools/slim.mjs <slug>` takes out what no clip shows; the look stays the same.
+- Round effects eat triangles through caps and extra rings → whatever flies past or is small gets 5 to 8 sides and only the rings that carry its shape (`spindle()` in `blender/decks/garden.py`): a third of the triangles, no difference in the films.
+- A full build for a new attack risks changing body, pictures and paint → `tools/graft.mjs` puts the clip and its effects from a draft (5 to 20 s) into the finished model; everything else stays byte for byte.
+- Never film or test a folder that is being edited → use a separate worktree.
+- Snapshots miss a 1.3 s clip → `world.stop()`, then `go()` and `draw()`.
+- "Browser has been closed" is mostly your own time limit → long tests in the background, low graphics, at most two heavy jobs.
+- A new button that a robot does not know lets it turn in circles ("side null won") → `grep "hand.at(-1)" tools/*.mjs` finds the robots: play, pair, trial, live.
+- Waiting only until something was possible made the computer call at once and small → it compares with what one more card would bring, and calls early only when it wins something now.
+- An empty or old log read as green → release only after `tools/chain.sh` says GREEN, then compare the live files with the tested commit.
+- A robot that fails after a rule change gets a new expectation, as strict as before; never loosen the gate.
+- A script in tools/ must not carry the name of one of Python's own modules: `numbers.py` stopped `pack.py` on Python 3.13, because the folder of a script is searched first. It is `new_numbers.py` now.
+
+## Reviews
+- A model kept in one row or an image chosen for one card establishes a decision about that version. Separate it from enduring taste, permission, conceptual references, proposals and measurements. Only an owner statement can extend its scope.
+- Record the baseline matches and the approved corrections under their own revision IDs. Close the correction prompts once answered. Even when those records cover every topic, full sign-off remains a separate decision. Approval of wording alone cannot authorize a transfer, redesign or release.
+- The existing ace controls are useful regression examples. Keep the concepts separate from future names, art and wording. Require an original design and explicit approval before replacing working mechanics.
+- A choice of none ends the vote on those designs. Keep the underlying job open when the owner asks for it. Record both facts, keep the current screens and avoid assuming a favourite part or a reason for rejection. An adviser’s recommendation has no authority to select a look.
+- A handoff index cannot substitute for a visual question. Link directly to one comparison, keep other tasks off the page and include a one-line reply. A deferred project keeps its evidence with the voting controls removed.
+- Inspect what a screenshot actually shows. One saved match image already showed the table. Capture the two decks before the doors open, check both names and the starter, and verify all pictures decoded in that frame.
+- The ritual spell also appears in the payment row. Check its actual image element. A successful preview leaves the duel unchanged. Cancel before repeating the call. Verify payment once and compare the saved field with the visible result.
+- A full source picture can lose boots, toes and strings under the stats. Compare the real frame at 52 and 110 CSS pixels before accepting the result. Preserve the selected file when trying a correction. A framing fault leaves that selection intact.
+- One shark was a monster and another was a deck background. Pin every vote to its revision, subject and path. A newer painting can win after an older one lost. A decision on a picture cannot replace a rig or approve its publication.
+- The old 249 scene ideas include inactive effects and omit eight current calls. Build the work list from playable deck copies, current calls and the actual art lookup. Verify which six spells share fallback art before replacing anything.
+- Keep the authoritative style page short. Put image provenance, test steps and outstanding decisions in the [style folder](history/style/README.md). Show the private summary to the owner for corrections before a new team uses it.
+- A saved tap or an earlier reply can disagree with a later correction. Record the final decision against the exact review revision and close the superseded tasks. Keep the originals and private evidence. Give the next topic its own link and copyable reply. Never carry unrelated picks into it.
+- Blind judges are not the owner: they gave our mixed way of painting 6 of 10, the owner picked it 0 times of 6 → show the owner two or three drafts before a tool, a page or 249 pictures are built on them.
+- Trained judges find weak decks, but between two drafts they only guess → show two with different outlines, the owner decides.
+- Reviewers miss what they are not shown → whole scenes, real size, real camera, before and after, blind.
+- Pictures do not tell how it plays → let somebody play. Newcomers found a freeze that every test had passed.
+- Rejected again and again: faces on things, dolls, toys, a person holding a weapon, parts that look stuck on.
+- Decoration makes signs nobody meant: a round window with a crossbar becomes a cross in a circle, three rivets in a row a car maker's rings, a pointed hat over a dark face a caricature. Nobody saw them for months, because everybody looked at shapes and light. One fresh reader now asks five questions of every new model and picture before it is shown: signs of hatred or religion, people, brands, figures of other games, writing. Small textures inside the models count too.
+- A page called a body "today's" and showed a draft; the owner answered on it twice before anybody saw it → render whatever is called today's from the released commit itself, never from the folder somebody is working in.
+- A cleanly painted figure before a nearly empty ground reads as a picture of a product, not as a card → the same figure in one real place with one hard light won five of five blind comparisons, with nothing on the figure itself changed in three of them.
+
+## Working with several helpers
+- Give a new worker just the [index](history/WORK_INDEX.md). One test should run from a shallow checkout and one should make the worker stop at a design decision. In the rehearsal the worker matched both Sylvagrand hashes, both seats and the Clockwork payment. A busy run read ten lights after cancel although the count stayed seven. Keep that evidence, repeat unchanged with the renderer free and check on a phone.
+- A mistake in a brief multiplies: 23 of 34 redesigns were "both meh" → calibrate, three pilots, then scale.
+- Helpers read messages late and follow the old order → send the whole newest order; note the commit of every liked version.
+- One owner per file. Commit only finished files, never `git add -A` or a big `.glb`.
+
+## Open questions
+- Everything known to be open stands in `docs/OPEN.md`.
+- Speed, heat and glass on real phones: only counted, never measured.
+- Sound: not in step with the picture, never judged by a listener.
+
+## A first lesson
+- A lesson that is a real duel with laid cards needs no second set of rules: only the order of the cards, a simple rival and a kept beginning of the turn.
+- Work out its life points and its rivals from the cards. The balance changed while the lesson was being planned, and it only had to be played again.
+- Try every way through a small duel instead of thinking of wrong turns: it found a deck that runs empty and an ingredient that already lay in the graveyard. Somebody who presses anything is a test too: 1120 of 5000 lost in the first version.
+- Before writing a sentence, look whether a number, a dark card, a white button or a sign can say it. Of about eight sentences two were left.
+- Say of every proof what it ran on: four decks on the real rules, nineteen on a stand-in, and no person yet.
+
+## Saved duels
+- A rule that repairs old saved duels must leave a duel of today as it is. Test it for every deck: when stacks came without a card of their own, a reload gave them one that does not exist.
+
+## The version on the Home Screen
+- A page that looks for a new version is answered by its own service worker with the old one → it asks with a mark in the address (`?kept`) that the worker lets through.
+- A version is a list of contents, not a date: a page gets every file from one list, and a file that does not fit its number is refused. A website is changed file by file, so for some minutes it is a mixture.
+- "Offline" in the test tools still let the public address of three.js through → shut the servers, and lead every other address to a door that is shut as well.
+- Right in Chromium, wrong in Safari's engine: after `location.reload()` it runs scripts from its own memory and asks no service worker, whatever `cache-control` said. Only another address helps.
+- A browser looks for a new service worker only now and then, in Chromium not once in a minute after a start → the worker asks for its successor itself, with the first file of every page (any earlier, Chromium holds the question back, and the test passed by luck: run such a test several times). Without that a way back exists on paper only.
+- A message that comes while a round is running belongs to the next one: "this version is old" was used up by a check that still held the old list, and the game stayed there.
+- Without a network the settings said "Offline 0 %" although all was there: the share was counted only after the website had answered. The robot looked at the files, not at the line the player reads.
+- A new service worker takes over only when the old one has no work left. A timer of five seconds in the old one held it back, and one file asked for in the wrong moment made Chromium forget the change: it now insists every second. A test that passes in 23 of 40 seconds is not green, it is slow: look where the seconds go.
+- Do not wait with an async function in `waitForFunction`: the promise itself counts as yes.
+## Safari's engine
+- Every test ran in Chromium only. `tools/webkit/` runs the game in WebKit on Linux, and the first hour found two faults that nobody had seen.
+- `perspective()` in the transform of a parent with `transform-style: preserve-3d`: WebKit loses the place of its children, the tile of the match-up lay in the corner of the page → turn either side by itself, each with its own `perspective()`, like the cards.
+- A canvas has no `filter` in Safari: the soft shadow under a card was a hard block → draw the shape outside the picture and let only its `shadowBlur` fall in. The result is the same to the last number in Chromium.
+- Compare at the same tier (`?tier=middle`). The robot in Chromium always gets a good one, another engine without a graphics card is measured as weak and looks different for that reason alone.
+
+## Cards whose monster leaves the frame
+- The layer is cut to what is there and carries its own small shadow, clipped to the card: one file does for the page and for the table, and no filter has to run (`tools/over.py`, `viewer/over.js`).
+- It is a background inside a container query: the browser asks for the file only where the card is wide enough to show it. An `img` that is hidden would be loaded all the same.
+- A yes belongs to the picture on the page, not to the file of the same name: every card was laid over the owner's page before it went in, and four of 62 were another file (three only cut differently, one repainted).
+- It must turn and grow with the picture under the finger, about the middle of the card, or a line opens at the frame.
+
+## Robots that hang
+- A new robot ran in the chain and nobody asked for its result: the chain would have been GREEN with a fault in it. → Every robot stands twice in `tools/chain.sh`, where it runs and in the list that judges, with the number of ok lines it must have.
+- On a shared software renderer two scenes sometimes reached the 25 second limit before the first row appeared. Run them one at a time on that host. Keep the same limit, check every model against its card and include model and context errors in the report.
+- The finger robot failed one time in three on a tall screen: it waited for the card to rest, not for the zone, and the camera was still gliding in, so the zone lay beside the screen. Wait until both ends of a drag stand still, with drawn pictures in between.
+- The full test stood still for an hour: a monster's pictures wait for the next frame, the robot stopped the loop just then, and no frame came → whoever stops the loop does first what still waits for it (`stop()` in `game/world.js`).
+- A robot without a time limit hides its fault → every robot in `tools/chain.sh` has fifteen minutes, then it counts as failed. A limit belongs inside the lock of the work slot, or waiting counts as hanging.
+- After its blow a capsule turned head over heels, and two judges saw debris, not a pilot; a jet went on into him and both became one heap → hold the contact for a moment, then one controlled way out (a roll, a pull-up); the way in may be wild, the way out may not.
+- Whoever strikes with his back shows the seat behind him his belly: a white belly is a pale smear at the blow, and a roll at rest is a white flash → colour the belly, or do not turn it up.
+- The game shows only the last three quarters of a second before the hit: a wind-up that lies earlier in the clip is never seen.
+- A circle at rest turns a flat body edge-on twice, and it vanishes → up and down, always the side.
+- Effects of the idle clip also run on guard, where the body does not follow them → a clip of its own called `stance` (finnarel).
+
+## Short upright phones
+- At 382x580 your own life lay over the numbers of two monsters and the button over a third, although the upper third of the picture was empty → the table moves up until they stand clear (`sit()` in `game/world.js`). The first cure pushed the set cards under the same two; look at the next row as well when a row moves.
+
+## New pictures
+- A monster was accepted in the morning and its eye refused at midday, while the test for the release was running → a newer word stops a running release; what belongs together (three small ones, one deck) goes out of it again, the rest goes on.
+- An ace got his painted card, and on home only a sliver of him stood in the air: that page took the piece that goes over the frame for the whole figure → after new pictures walk through all 23 home pages, a few match-ups and the small round crops, not only the cards.
+
+## Choosing a price
+- Asked what could pay, the first search listed every pair of equal cards twice and the hand flickered between them → equal cards of the hand are one choice, and the copy that was touched goes first.
+- Where nobody else could pay, nothing is asked: he is marked by himself. Asking anyway made two touches into five.
+- A ring under everybody who could take part in some price led the finger in circles: the third runner threw out the first → a ring only under whoever fits to those who already pay. The others can still be touched, then they change places.
+- A see-through body looks like a net, not like "not you" → whoever cannot pay stays as he is and simply has no ring, his number steps back.
+- The camera that shows the whole table showed the payers small and half under the hand → while a price is chosen it frames your own row, by how tall those are who stand there.
+- Recipes ignored which cards were chosen; two pages of different age would have paid differently → a page with the drawer only meets pages with the drawer.
+- A robot that waits for the camera needs a quarter of a minute for each call. With the picture standing still and the camera set at once it needs three seconds, and 400 calls fit into a coffee break.
+- Two people who had never seen the game paid for a Cook in four touches, none wrong. Both missed one thing: the card that calls was spent as well, and nothing said so → it is the first square of the price.
+
+## Moves that make sense for a body
+- A built thing whose clip turns its wings like limbs looks like rubber or a bird, even when every part is stiff in itself → measure the joints of every machine; only a rotor, a wheel, a flap or a barrel may turn against the hull.
+- Asked to make six neighbours different, the maker invented stunts: a dinosaur rolled up into a ball, a shark on its side. The owner: "does not make sense" → first how this body really moves, seen from the side and from above on a squared floor, then the difference in weight, pace and direction.
+- All six sharks hung bent in the air and twitched, all six dinosaurs wagged the tail on a stiff body: it came from one shared function for the whole deck, and every review had looked at entrances and attacks only → look at rest and the way home too, they fill most of the time.
+- A jet flapped its sickles by two degrees at rest and by 38 in the blow; every review had called it lively, the owner: "it suppose to be rigid" → a machine has no muscles: move the whole of it, and check with `tools/stiff.mjs`.
+- The way home of a heavy animal: every turn on the spot looked like "a toy on a turntable", however slow → it backs off with its head to the enemy, step by step, and turns only by what is left.
+- An entrance in two parts (a round, a dive, then the leap) read as "arriving twice" → one movement out of the card, the whole body in view.
+
+## The look of the game (one sign, one colour)
+- An ace of your own looks at the rival, so the camera flew over his head to see his face and back again: two of two viewers got the headache there → he looks at you first and turns to the enemy while the camera draws back. It only leans in from the seat (`hails`, `turns` in `game/world.js`).
+- A camera that sets off when the ace appears cuts off his head on the way → it leaves halfway through the scene of those who pay, and is there when he comes.
+- Framing by the height of the standing body loses whoever swims or flies → from the card up to `look.high`, as wide as his longer side; and whoever else has a long nose is put out of the picture by the same measure.
+- A painting that ends in the middle of a wing or a tail: a soft fade is still seen as a cut → give it the end it would have, the hollow line between two fingers or a point (`EDGE`, `TIP` in `tools/painted.py`). A wheel or anything that sinks into the ground may fade.
+- Twelve homes, painted against 3D, shown blind to two fresh viewers: eleven won with 65 to 95 of 100. The one draw had his sword cut off by the top of the screen → the whole weapon in the picture comes before size.
+- The drawer on a low screen (844x320) pushed the camera so far back that a pillar of the place hid those who pay → smaller cards in drawer and hand first; the robot now walks that size too.
+- One bright place in 23 is enough to make a line of text unreadable (Tech on the page of the rivals) → look at every page with every deck, not with the one it was drawn for.
+- A key that waits for a touch (Begin on the match-up) also stops whatever plays by itself, the long phone test for one → when a page begins to wait, look for every script that walks through it.
+- A switch that is to become the default: turn it round on a branch of its own and let the whole chain run there; behind the switch two faults had stayed unseen.
+- A card home with three cards read as crowded even with the neighbours dimmed → take away, do not dim: one card, one name, one key.
+- A cut-out figure whose feet end behind the name bar looks like a sticker → he stands on the upper edge of the bar, with a shadow under the feet only and a second one of his whole outline on the frame.
+- One wing over the frame and the other cut off by it looks like a mistake → both go over, or he is turned so that only one reaches the edge.
+- The end showed the same pose as home and felt recycled → another moment of the same monster, seen from the front.
+- An ace who appears on the table is small and lost there → he climbs out of his own card with the camera already near, then takes his size.
+- A pose from the calling or the attack has life, the resting one looks like a doll: `tools/aces.json` holds clip, second and camera of each.
+- A robot that runs while its files are being edited can fail for no reason of the game → leave the files alone or run it again.
+- A figure parallel to the card stays a sticker even when his wing crosses the edge → a wide lens from near (60 degrees), so that what comes out of the card grows; the picture in the card lighter than the page round it; his shadow falls on the frame and beyond it.
+- A red ace in a red frame before a red place merges into one lump → golden light behind him in the card, the place round the card with less colour; at the end more light.
+- Controls in three corners read as a website, however quiet each of them is → name, next step and the small keys stand in one block, the picture has the other half.
+- Eight viewers in four rounds: a whole small figure in the card loses against one huge creature, whatever light it stands in → only head, chest and weapon, from very near, cut at the thighs behind the name; hardly any outline. The shark, all head, was the one everybody believed.
+- Even a splendid painting before a dead brown place loses against one plain creature in one lit scene → the colours of the painting fall into the place behind the card (`tools/glow.py`), darker only where the words stand.
+- The end built like the match-up, the winner alone in the middle over a dark band, was read as a card viewer and lost clearly → word, road and next step at the left, the winner as large as the screen allows.
+- A red card before a red place sinks into it → cool dark stone, and the light of the painting burns only behind the card (`tools/glow.py`): the share against today rose by five to seven points on every page.
+- Somebody who was told nothing took the big name on the page of the rivals for his own deck, because home shows his own in the same place → the small word Rival above it. Let one person who knows nothing walk the whole path and note where they hesitate; it finds more than comparing two pictures.
+- The rival on the key: a small picture beside the word leaves the other half of the key empty; a wide strip round his eyes that fades into the key cannot be recognised by anybody (two of two viewers) → one square picture with his whole head, flush at the right end.
+- The first seconds showed an empty place: home had been painted before the loading page and took its card away → film the opening from the very first moment, not only the finished page; the card stands from the start where home will show it.
+
+## Signs that mean something else
+- A cross in a ring, three linked rings, a crescent with a star, six wedges in a circle, an upright with two bars: drawn as windows, holes, moons and runes, read as signs of hate, faith, brands or danger → plain stones, two holes, a lantern, eight wedges, eight points of one length. Letters that belong to nobody are read as somebody's writing (`script()` of the Magicians): waves, dots and stars instead. Look at every small repeated shape once without its story, also in the pictures painted from the model.
+- Painted pictures and rendered plates grow marks that look like letters, a maker's sign or a mirrored number, at a size nobody sees on a phone → search every picture at full size before it goes in; a stencil that goes through both faces of a plate is mirrored on the inner one, so each face gets its own.
+- A sign was whole on the model and torn into two hooks in its picture → `battle.soften` rounds every body for the picture; for flat armour switch it off before `finish()`.
+- A page made for six cards took eight, and in one window size all was well; on a low upright window the third row lay under the keys → after a change in number look at the page in five sizes, the low upright one (382x580) among them.
+
+## The match of eight
+- After the first duel the realm was white: a canvas whose world was thrown away (`forceContextLoss`) never draws again → a new canvas for every world. The robot had only looked at the buttons; it now asks the canvas too, and a flat stand-in cannot show such a fault.
+- What a duel changes is kept with the deciding move, not with the last picture → a reload in between neither loses nor doubles the sparks.
+- A new page with short class names took on the looks of old ones (`key`, `col`, `news`) → own names, and look at the picture.
+- In the viewer of the private page the top 72 pixels of the realm were missing on the page of the result, although every measure was right: the browser left out the part of the canvas under the opaque bar at the foot and cut it off at the wrong end → the bar is a hair less than opaque (`#1a1c27fd`). Look at a private page in the viewer itself, a local server does not show this.
+- With friends: what a person does gets a number and is sent until it has been counted; how things stand is told whole after every new line. Nothing else has to survive a reload, and it did survive hundreds of cut lines.
+- A duel is its moves. Whoever keeps the order plays every duel along from them, so nobody has to be believed who won, and the computer can finish for whoever left.
+- The book knows the end of a duel before the picture has shown it → a table is only taken away for the clock or for somebody who left, never because the duel is decided; otherwise nobody sees the last blow.
+- A page kept its room under the version of the net, and that version was only complete a moment after loading → count the cards in first, then look for the kept room.
+- A test that switches the pictures off in the middle of an entrance waits for ever for a picture that no longer comes → only while nothing is being shown.
+- Two players who knew nothing: nobody guessed that a spark is also life in the duel, that the loser is out from the third day, or that a tap shortens the night → whatever decides stands on the page as a number or a short line, the first time it counts.
+- With friends a duel can end from outside, by the clock or because somebody left, at any moment: also while its entrance stands there → whoever stops a table closes everything that lies over it (`tools/room.mjs heavy=40 clock=5`).
+- Ten matches by robots were green, and one match played by hand on three phones showed ten faults: the score of the others stood still, a question vanished without a word, a last message pulled somebody back who had left. A robot does not read → before friends play, somebody plays one whole match and reads every line.
+- The end of a match needs a hand of its own: played by hand from the last day on, it showed three faults no robot had met. "Your duel goes on" stood before the last duel had begun, "Again" knocked at the closed old room because the invitation was still in the address, and a reload at the door gave a match alone. Whoever closes something also drops its mark in the address and its "has begun". And a line that broke just before a friend's last blow left the other table waiting for ever, because the moves were gone with the duel → the result carries the last moves along, and whoever asks "is there more to come?" plays them through instead of guessing.
+- A robot that switches the pictures off while a move is being shown waits for ever for its end, and it looks like a fault of the game → only when nothing is going on.
+
+## A yes that looks green
+- The website is packed by a list of folders; two new ones were missing in it, and every test was green while the play link would have shown empty pages → a test compares the folders the game names with the list (`game/files.test.js`).
+- **Look at a flat thing from the seat of its player, not only from the front.** A cog, a sun wheel and a magnet were thin lines in their own row, because everybody there turns 50 degrees aside. `SHOWN` in `game/world.js` says how far one turns.
+- In the drawer the key Set was grey like a dead one although it worked, wherever a power forbids open summoning: the new look had one colour for every key that is not the filled one → three states, three looks (cannot, can, invites). The robot that plays every deck against three others found it because it got stuck there.
+- A card the owner had picked lay in the right folder, and the game went on showing the old one: a short list in the code still said this deck had no picture of its own. Every test was green, because the old picture exists too → after every round of picks compare what the game **draws** with what the owner **saw**, card by card, as pictures. Of 214 cards two were wrong.
+- On a page for the owner one picture was called "Today" that was not in the game: it had been accepted and then held back by us. The owner chose "today" and got a third picture nobody had shown → "today" on a page is always taken from the running game, and whatever is held back is said to the owner at once.
+
+## Unity player checks
+
+- A skinned mesh can be reused for multiple renders in one player frame. Let a frame pass between sampled poses or a moving clip may appear still.
+- The Pixel deck uses Arcade internally for some rules and terrain. Use Pixel for its active art, title and emblem.
+- Confirm animations in the built player. Use a wider view for entrances, which may start outside the board. Keep transparent effects separate from opaque paint.
+- An unchanged deck name does not guarantee unchanged rules. Regenerate and replay seeded duels after changes to the roster, costs or choices.
+- Test an actual touch event in the WebAssembly player. A mouse can miss errors in the mobile input path.
+- Advance the live island across midnight and resume it from a browser reload. Both the list of rivals and the characters on screen must change together.
+- Keep tap destinations on reachable land. Test the spawn positions at every radius and exclude pockets cut off by terrain.
+- Compare captures before contact, during damage and after the animation. The game rules know the result immediately. Only show the new life value after the hit reaches the opponent.
+- A browser can keep refreshing even when Unity misses a frame. Count frames with WebGL draw calls and distinguish a touch viewport from a physical phone.

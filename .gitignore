@@ -1,0 +1,14 @@
+node_modules/
+build/
+__pycache__/
+*.blend1
+assets/monsters/_example/
+assets/board/*.png
+assets/monsters/*/*.blend
+assets/monsters/*/battle/moves_*.webp
+docs/history/paused/paint/model/
+docs/history/paused/paint/venv/
+docs/history/paused/paint/out/
+tools/unity/jint/bin/
+tools/unity/jint/obj/
+.DS_Store

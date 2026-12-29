@@ -1,0 +1,57 @@
+{
+  "slug": "brassara",
+  "name": "Brassara, Countess of the Hairpin",
+  "lore": "No road has ever led her straight to anyone, and no one she circled has seen the end of the bend. What you see coming is her side; what you feel is her tail.",
+  "attribute": "DARK",
+  "level": 5,
+  "atk": 2200,
+  "defense": 1800,
+  "reach": 3.4,
+  "deck": "Racer",
+  "type": "Machine",
+  "accent": "#c6e61e",
+  "range": "melee",
+  "model": "brassara.glb",
+  "art": "brassara_art.png",
+  "tris": 33594,
+  "bones": 62,
+  "size": [
+    4.27,
+    4.69,
+    2.13
+  ],
+  "min": [
+    -2.14,
+    -2.3,
+    0.32
+  ],
+  "max": [
+    2.14,
+    2.38,
+    2.45
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.533,
+      "loop": false,
+      "hit": 1.333
+    },
+    "defend": {
+      "seconds": 2.133,
+      "loop": false,
+      "guard": [
+        0.533,
+        1.533
+      ]
+    },
+    "summon": {
+      "seconds": 2.067,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

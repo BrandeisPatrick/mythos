@@ -1,0 +1,58 @@
+{
+  "slug": "bonbaron",
+  "name": "Bonbaron, Lord of the Gilded Box",
+  "deck": "Candy",
+  "role": "medium",
+  "attribute": "EARTH",
+  "type": "Warrior",
+  "level": 6,
+  "atk": 2300,
+  "defense": 1900,
+  "accent": "#ff8fc0",
+  "range": "melee",
+  "reach": 3.3,
+  "lore": "Every guest at his table receives a box with a ribbon, and nobody has ever dared to refuse it. The boxes come back empty, polished and very politely addressed to the next of kin.",
+  "model": "bonbaron.glb",
+  "art": "bonbaron_art.png",
+  "tris": 114757,
+  "bones": 86,
+  "size": [
+    1.44,
+    1.43,
+    2.8
+  ],
+  "min": [
+    -0.76,
+    -0.7,
+    0.0
+  ],
+  "max": [
+    0.68,
+    0.73,
+    2.8
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.533,
+      "loop": false,
+      "hit": 1.367
+    },
+    "defend": {
+      "seconds": 2.267,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.6
+      ]
+    },
+    "summon": {
+      "seconds": 2.133,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

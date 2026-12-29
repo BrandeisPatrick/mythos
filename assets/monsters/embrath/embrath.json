@@ -1,0 +1,58 @@
+{
+  "slug": "embrath",
+  "name": "Embrath, Ash-Wing Squire",
+  "deck": "Dragon",
+  "role": "small",
+  "attribute": "FIRE",
+  "type": "Dragon",
+  "level": 4,
+  "atk": 1800,
+  "defense": 1200,
+  "accent": "#ff7a2e",
+  "range": "melee",
+  "reach": 2.9,
+  "lore": "The wing on the glaive belonged to the dragon this squire was sworn to serve, and it still opens at the scent of an enemy. Those who drove the two of them back that day went home victorious, and burned in their beds.",
+  "model": "embrath.glb",
+  "art": "embrath_art.png",
+  "tris": 119652,
+  "bones": 84,
+  "size": [
+    1.49,
+    1.13,
+    2.76
+  ],
+  "min": [
+    -0.98,
+    -0.75,
+    -0.01
+  ],
+  "max": [
+    0.5,
+    0.38,
+    2.74
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.8,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.0,
+      "loop": false,
+      "hit": 0.867
+    },
+    "defend": {
+      "seconds": 2.067,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.467
+      ]
+    },
+    "summon": {
+      "seconds": 1.933,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

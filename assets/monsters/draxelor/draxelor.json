@@ -1,0 +1,56 @@
+{
+  "slug": "draxelor",
+  "name": "Draxelor, the First Boss",
+  "deck": "Pixel",
+  "accent": "#ff7a2e",
+  "attribute": "FIRE",
+  "type": "Arcade Dragon",
+  "level": 8,
+  "atk": 3000,
+  "defense": 2300,
+  "range": "ranged",
+  "lore": "Before there was a second screen there was only this one, and it was at the end of it. Every hero since has been drawn a little braver because of it.",
+  "model": "draxelor.glb",
+  "art": "draxelor_art.png",
+  "tris": 27663,
+  "bones": 83,
+  "size": [
+    5.5,
+    4.53,
+    3.8
+  ],
+  "min": [
+    -2.75,
+    -1.95,
+    -0.0
+  ],
+  "max": [
+    2.75,
+    2.58,
+    3.8
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.467,
+      "loop": false,
+      "hit": 1.1
+    },
+    "defend": {
+      "seconds": 2.4,
+      "loop": false,
+      "guard": [
+        0.333,
+        1.433
+      ]
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

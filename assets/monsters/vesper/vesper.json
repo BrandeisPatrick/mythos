@@ -1,0 +1,57 @@
+{
+  "slug": "vesper",
+  "name": "Vesper, Eclipse Magister",
+  "attribute": "DARK",
+  "type": "Spellcaster",
+  "level": 7,
+  "atk": 2400,
+  "defense": 2200,
+  "accent": "#b45cff",
+  "deck": "Magician",
+  "role": "ace",
+  "range": "ranged",
+  "lore": "He duelled the noon sun for a single hour of darkness and won. He has carried that hour in his staff ever since, and lends it only to the fallen.",
+  "model": "vesper.glb",
+  "art": "vesper_art.png",
+  "tris": 119806,
+  "bones": 125,
+  "size": [
+    1.78,
+    1.5,
+    3.11
+  ],
+  "min": [
+    -0.97,
+    -0.71,
+    -0.01
+  ],
+  "max": [
+    0.81,
+    0.79,
+    3.09
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.733,
+      "loop": false,
+      "hit": 1.4
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.333,
+        1.567
+      ]
+    },
+    "summon": {
+      "seconds": 2.0,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

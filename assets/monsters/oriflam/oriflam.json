@@ -1,0 +1,58 @@
+{
+  "slug": "oriflam",
+  "name": "Oriflam, Banner Wyvern",
+  "deck": "Dragon",
+  "role": "small",
+  "attribute": "FIRE",
+  "type": "Dragon",
+  "level": 4,
+  "atk": 1600,
+  "defense": 1400,
+  "accent": "#ffb03a",
+  "range": "melee",
+  "reach": 3.0,
+  "lore": "It was hatched in a chapel among the flags of armies nobody remembers. When it opens its wings, the living fall silent and the dead look round for their places in the line.",
+  "model": "oriflam.glb",
+  "art": "oriflam_art.png",
+  "tris": 119842,
+  "bones": 111,
+  "size": [
+    2.27,
+    2.37,
+    2.25
+  ],
+  "min": [
+    -1.06,
+    -0.42,
+    0.0
+  ],
+  "max": [
+    1.21,
+    1.95,
+    2.25
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.267,
+      "loop": false,
+      "hit": 1.067
+    },
+    "defend": {
+      "seconds": 2.133,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.533
+      ]
+    },
+    "summon": {
+      "seconds": 2.0,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

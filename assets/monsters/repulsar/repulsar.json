@@ -1,0 +1,61 @@
+{
+  "slug": "repulsar",
+  "name": "Repulsar, Forge of the First Star",
+  "deck": "Tech",
+  "attribute": "THUNDER",
+  "type": "Magnetic Engine",
+  "accent": "#5fe4ff",
+  "level": 6,
+  "atk": 2600,
+  "defense": 2000,
+  "range": "melee",
+  "reach": 4.4,
+  "lore": "Every blow makes the star a little smaller and a little brighter. It has not said what it is for.",
+  "model": "repulsar.glb",
+  "art": "repulsar_art.png",
+  "tris": 31512,
+  "bones": 30,
+  "size": [
+    2.1,
+    2.22,
+    3.58
+  ],
+  "min": [
+    -1.16,
+    -1.18,
+    0.06
+  ],
+  "max": [
+    0.94,
+    1.04,
+    3.64
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 4.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.667,
+      "loop": false,
+      "hit": 1.267
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.3,
+        1.467
+      ]
+    },
+    "summon": {
+      "seconds": 2.8,
+      "loop": false
+    },
+    "defeat": {
+      "seconds": 1.733,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

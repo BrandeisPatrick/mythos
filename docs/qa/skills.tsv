@@ -1,0 +1,115 @@
+deck	slug	skill	timesResolved	shownInGame
+Magician	blottle	Ink Salvage	4840	Ink Salvage · When defeated in battle, if your monster row is empty, recover 100 life points.
+Magician	quartowl	Margin Notes	1977	Margin Notes · After surviving an attack, if a spell is in your graveyard, all face-up rival monsters lose 300 attack.
+Magician	markadder	Venomous Ink	5906	Venomous Ink · After defeating a monster, if a spell is in your graveyard, all face-up rival monsters lose 200 attack.
+Magician	snaptome	Hard Cover	14144	Hard Cover · When flipped face up, if a spell is in your graveyard, your rival’s strongest face-up monster cannot attack next turn.
+Magician	arcanthe	Second Edition	1156	Second Edition · Once per turn, discard a card to gain 400 attack.
+Fish	gobrilith	Bait	3029	Bait · When flipped face up, if you have no other face-up monster, your rival’s strongest face-up monster cannot attack next turn.
+Fish	malleor	Hammer Blow	1155	Hammer Blow · After defeating a monster, all face-up rival monsters lose 400 attack.
+Fish	serrath	Serrated Wake	275	Serrated Wake · After dealing battle damage, if your rival has at least two monsters, deal 400 damage to your rival.
+Fish	carcharion	Feeding Frenzy	1766	Feeding Frenzy · After defeating a monster, if you have less life, recover 500 life points.
+Fish	rhincora	Deep Current	951	Deep Current · When flipped face up, if you have less life, your rival’s strongest face-up monster with 1600 attack or less goes back to the hand.
+Tech	medusync	Feedback	1047	Feedback · When flipped face up, if you have another face-up monster, all face-up rival monsters lose 300 attack.
+Tech	coilopter	Relay	1775	Relay · After defeating a monster, if you have another face-up monster, draw a card.
+Tech	lodegar	Magnetic Lock	1026	Magnetic Lock · When you summon it, if another face-up ally has the same Level, your rival’s strongest face-up monster cannot attack next turn.
+Tech	solenake	Short Circuit	1047	Short Circuit · After dealing battle damage, if you have a set spell or trap, destroy a card behind your rival’s monsters.
+Tech	fluxara	Overload	1117	Overload · Once per turn, discard a card to destroy a face-up rival monster with 1900 attack or less.
+Sports	holdfast	Safe Hands	161	Safe Hands · When flipped face up, if you have less life, recover 200 life points.
+Sports	quickstep	Counter Run	431	Counter Run · After dealing battle damage, if you have no other face-up monster, it gains 200 attack.
+Sports	hardknock	On the Ropes	1635	On the Ropes · After defeating a monster, if you have 4000 life or less, recover 300 life points.
+Sports	kickstar	One Two	824	One Two · When you summon it, if another ally is defending face up, it gains 100 attack.
+Sports	skyhook	Rebound	4884	Rebound · After defeating a monster, if you have less life, deal 200 damage to your rival.
+Myth	amphorax	Libation	5677	Libation · When defeated in battle, if you have another face-up monster, recover 300 life points.
+Myth	strixaspis	Owl at Dusk	4889	Owl at Dusk · When flipped face up, if you have two or fewer cards in hand, draw a card.
+Myth	aurippos	Flanking Ride	3179	Flanking Ride · When you summon it, if you have another face-up monster, your rival’s strongest face-up monster cannot attack next turn.
+Myth	trileon	Third Roar	2997	Third Roar · After defeating a monster, if you have at least three monsters, deal 400 damage to your rival.
+Myth	stylodrax	Lintel	6771	Lintel · At the start of your turn, if another ally is defending face up, it gains 300 attack.
+Undead	taperling	Last Candle	3343	Last Candle · When defeated in battle, if your monster row is empty, deal 200 damage to your rival.
+Undead	hushby	Recess	764	Recess · When flipped face up, if your rival has at least two monsters, recover 300 life points.
+Garden	girasolde	Daybreak	3375	Daybreak · At the start of your turn, if you have another face-up monster, recover 400 life points.
+Garden	snaptrix	Closing Trap	968	Closing Trap · After surviving an attack, if you have no other face-up monster, your rival’s strongest face-up monster cannot attack next turn.
+Garden	amanitor	Spore Cloud	3640	Spore Cloud · When defeated in battle, if your rival has at least two monsters, all face-up rival monsters lose 100 attack.
+Garden	nepelikar	Tangled Roots	5558	Tangled Roots · At the start of your turn, if two or more monsters are in your graveyard, your rival’s strongest face-up monster cannot attack next turn.
+Garden	verdantis	Old Growth	6181	Old Growth · At the start of your turn, if two or more monsters are in your graveyard, it gains 200 attack.
+Dino	stegorin	Spine Wall	657	Spine Wall · After surviving an attack, if you have no other face-up monster, deal 200 damage to your rival.
+Dino	ankylord	Club Tail	2682	Club Tail · When flipped face up, if you have less life, all face-up rival monsters lose 200 attack.
+Dino	domelet	Headlong	2253	Headlong · After defeating a monster, if you have less life, it gains 200 attack.
+Dino	pipraptor	Pack Hunt	3466	Pack Hunt · After dealing battle damage, if you have another face-up monster, deal 300 damage to your rival.
+Dino	tricerion	Stand Firm	2087	Stand Firm · At the start of your turn, if you have a set spell or trap, recover 200 life points.
+Shadow	origamune	Paper Cut	5956	Paper Cut · When flipped face up, destroy your rival’s strongest face-up monster with 1500 attack or less.
+Shadow	kurohane	Black Feather	12555	Black Feather · When flipped face up, all face-up rival monsters lose 200 attack.
+Candy	macarella	Sweet Shell	2206	Sweet Shell · When flipped face up, if you have no other face-up monster, recover 400 life points.
+Candy	cupalier	Party Favour	2814	Party Favour · After defeating a monster, if you have two or fewer cards in hand, draw a card.
+Candy	crostaceus	Flaky Crust	2360	Flaky Crust · At the start of your turn, if another face-up ally has the same Level, it gains 100 attack.
+Candy	krullor	Sugar Rush	4241	Sugar Rush · After dealing battle damage, if you have more life, deal 300 damage to your rival.
+Candy	slicerath	Last Slice	2491	Last Slice · After defeating a monster, if you have two or fewer cards in hand, destroy a card behind your rival’s monsters.
+Clockwork	pendulux	Return Swing	325	Return Swing · After surviving an attack, if you have less life, it gains 300 attack.
+Clockwork	tickit	Second Hand	7256	Second Hand · At the start of your turn, if you have two or fewer cards in hand, draw a card.
+Clockwork	clepsamir	Borrowed Hour	3143	Borrowed Hour · Instead of attacking, prevent a face-up enemy from attacking next turn.
+Clockwork	cuculore	Cuckoo Call	4225	Cuckoo Call · When flipped face up, if your rival has a back-row card, deal 400 damage to your rival.
+Clockwork	tintamar	Bellows	1422	Bellows · After defeating a monster, if you have a set spell or trap, destroy a card behind your rival’s monsters.
+Pixel	gelbit	Gel Shield	1212	Gel Shield · When flipped face up, if you have another face-up monster, recover 400 life points.
+Pixel	tesserax	Solid State	1087	Solid State · At the start of your turn, if another face-up ally has the same Level, it gains 300 attack.
+Pixel	rotorix	Spin Bonus	1592	Spin Bonus · After dealing battle damage, if another face-up ally has the same Level, deal 300 damage to your rival.
+Pixel	pinxel	Credit Return	1714	Credit Return · After defeating a monster, if you have less life, recover 400 life points.
+Pixel	voxalier	Last Credit	1062	Last Credit · Once per turn, discard a card to gain 500 attack.
+Racer	kartouche	Pit Stop	749	Pit Stop · When defeated in battle, if your rival has a back-row card, recover 100 life points.
+Racer	driftara	Late Apex	1059	Late Apex · After defeating a monster, if you have less life, it gains 100 attack.
+Racer	quartermane	Overtake	1029	Overtake · After defeating a monster, if you have another face-up monster, recover 200 life points.
+Racer	endurion	Last Lap	2274	Last Lap · When you summon it, if you have 4000 life or less, it gains 100 attack.
+Topology	torulon	Closed Curve	5223	Closed Curve · When you summon it, if you have no other face-up monster, recover 100 life points.
+Topology	catenyx	Interlock	9259	Interlock · After dealing battle damage, if you have another face-up monster, it gains 100 attack.
+Topology	tetranyx	Four Crossings	405	Four Crossings · After defeating a monster, if you have a set spell or trap, deal 200 damage to your rival.
+Topology	pentavyrn	Fivefold	855	Fivefold · After defeating a monster, if you have less life, recover 300 life points.
+Trooper	salvard	Cover Fire	197	Cover Fire · After surviving an attack, if you have another face-up monster, all face-up rival monsters lose 100 attack.
+Trooper	skirrow	Scout Report	2727	Scout Report · When flipped face up, if you have no other face-up monster, recover 100 life points.
+Trooper	vexillor	Hold the Banner	3151	Hold the Banner · At the start of your turn, if you have at least three monsters, it gains 100 attack.
+Trooper	arcwright	Smoke Screen	514	Smoke Screen · Once per turn, discard a card to prevent a face-up enemy from attacking next turn.
+Trooper	meteorn	Aftershock	3931	Aftershock · When defeated in battle, if you have less life, deal 100 damage to your rival.
+Starship	vigilette	Quiet Orbit	2321	Quiet Orbit · When flipped face up, if you have less life, recover 400 life points.
+Starship	corvantis	Intercept	485	Intercept · After surviving an attack, if you have a set spell or trap, your rival’s strongest face-up monster cannot attack next turn.
+Starship	bombarque	Orbital Charge	1392	Orbital Charge · After defeating a monster, if your rival has a back-row card, deal 400 damage to your rival.
+Starship	velocyne	Jump Wake	2506	Jump Wake · After dealing battle damage, if you have a set spell or trap, it gains 300 attack.
+Starship	hangarde	Repair Bay	6156	Repair Bay · At the start of your turn, if you have another face-up monster, recover 100 life points.
+Bird	tytonelle	Night Watch	4093	Night Watch · When flipped face up, if your rival has at least two monsters, your rival’s strongest face-up monster cannot attack next turn.
+Bird	balaenor	Still Waters	1526	Still Waters · After surviving an attack, if a spell is in your graveyard, recover 300 life points.
+Bird	alcyrix	Diving Catch	2973	Diving Catch · After dealing battle damage, if you have two or fewer cards in hand, draw a card.
+Bird	rondivane	Tailwind	6259	Tailwind · When you summon it, if you have another face-up monster, it gains 300 attack.
+Bird	pavorion	Fan Display	1935	Fan Display · Instead of attacking, all face-up rival monsters lose 200 attack.
+Egypt	khepsol	Sun Disc	988	Sun Disc · After surviving an attack, if you have less life, recover 100 life points.
+Egypt	selkarth	Shedding	3281	Shedding · When flipped face up, if two or more monsters are in your graveyard, it gains 100 attack.
+Egypt	akridos	Locust Bite	4162	Locust Bite · After dealing battle damage, if you have another face-up monster, deal 100 damage to your rival.
+Egypt	mantepher	Dusk Prayer	2877	Dusk Prayer · After defeating a monster, if a spell is in your graveyard, recover 200 life points.
+Egypt	papyrath	Inscription	2789	Inscription · At the start of your turn, if you have 4000 life or less, it gains 100 attack.
+Norse	skaldvegg	Shield Song	943	Shield Song · When flipped face up, if you have 4000 life or less, recover 200 life points.
+Norse	skvaldur	Breakwater	3459	Breakwater · When flipped face up, if your rival has at least two monsters, all face-up rival monsters lose 100 attack.
+Norse	hrafnor	Scavenge	1083	Scavenge · After defeating a monster, if you have 4000 life or less, draw a card.
+Norse	vargrim	Last Wolf	3640	Last Wolf · When you summon it, if you have 4000 life or less, it gains 300 attack.
+Norse	verdorm	Sea Coil	2505	Sea Coil · After defeating a monster, if two or more monsters are in your graveyard, deal 300 damage to your rival.
+Puppet	matronyx	Curtain Call	568	Curtain Call · After surviving an attack, if you have two or fewer cards in hand, draw a card.
+Puppet	gantodile	Stage Fright	2030	Stage Fright · When flipped face up, if your rival has a back-row card, your rival’s strongest face-up monster cannot attack next turn.
+Puppet	springald	Trap Door	2062	Trap Door · When flipped face up, if you have no other face-up monster, your rival’s strongest face-up monster with 1600 attack or less goes back to the hand.
+Puppet	umbrelace	Under Cover	1758	Under Cover · At the start of your turn, if you have a set spell or trap, recover 400 life points.
+Puppet	kernelith	Marionette Step	550	Marionette Step · Once per turn, discard a card to turn another face-up monster face down in defense.
+Hero	masquerin	Understudy	8314	Understudy · When you summon it, if you have less life, it gains 300 attack.
+Kitchen	bun	Proof and Rise	1173	Proof and Rise · After surviving an attack, if you have no other face-up monster, recover 300 life points.
+Kitchen	cheddar	Melt Away	9375	Melt Away · When flipped face up, if your rival has at least two monsters, all face-up rival monsters lose 200 attack.
+Kitchen	patty	Searing Edge	9056	Searing Edge · After defeating a monster, if you have another face-up monster, deal 300 damage to your rival.
+Kitchen	burger	Seconds	2000	Seconds · After dealing battle damage, if you have two or fewer cards in hand, recover 400 life points.
+Dragon	ovember	Shell Shock	1647	Shell Shock · When defeated in battle, if you have another face-up monster, all face-up rival monsters lose 400 attack.
+Dragon	kindrake	Warm Embers	1969	Warm Embers · When defeated in battle, if you have less life, recover 500 life points.
+Fish	finnarel	Slipstream	3791	Slipstream · When you summon it, if you have another face-up monster, it gains 400 attack.
+Fish	lamnette	Blood Trail	2422	Blood Trail · After dealing battle damage, if you have more life, it gains 400 attack.
+Tech	gaussel	Induction	387	Induction · After surviving an attack, if a spell is in your graveyard, it gains 300 attack.
+Myth	trochelios	Rolling Sun	444	Rolling Sun · After dealing battle damage, if your rival has at least two monsters, it gains 200 attack.
+Garden	akenelle	New Sprout	4181	New Sprout · When defeated in battle, if your monster row is empty, draw a card.
+Garden	boutonelle	Bloom	7361	Bloom · When flipped face up, if a spell is in your graveyard, it gains 400 attack.
+Clockwork	engrenix	Ratchet	4349	Ratchet · When you summon it, if your clock has reached six or more, it gains 500 attack.
+Pixel	cabochip	Continue	3422	Continue · When defeated in battle, if you have two or fewer cards in hand, draw a card.
+Pixel	quadrixel	Line Clear	889	Line Clear · When flipped face up, if you have another face-up monster, destroy a card behind your rival’s monsters.
+Racer	rimbolo	Cut In	677	Cut In · After dealing battle damage, if your rival has at least two monsters, deal 200 damage to your rival.
+Racer	behemotor	Redline	1146	Redline · After dealing battle damage, if you have less life, it gains 400 attack.
+Starship	sondelle	Deep Scan	7292	Deep Scan · When flipped face up, if two or more monsters are in your graveyard, draw a card.
+Egypt	benbenor	Sacred Dust	794	Sacred Dust · When defeated in battle, if you have a set spell or trap, recover 200 life points.
+Norse	ursvald	Winter Stores	1568	Winter Stores · When defeated in battle, if you have two or fewer cards in hand, recover 300 life points.
+Puppet	filandrel	Pull the Thread	3464	Pull the Thread · Instead of attacking, return an enemy monster to its owner’s hand.

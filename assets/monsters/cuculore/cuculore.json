@@ -1,0 +1,58 @@
+{
+  "slug": "cuculore",
+  "name": "Cuculore, Herald of the Little Door",
+  "deck": "Clockwork",
+  "role": "small",
+  "attribute": "WIND",
+  "type": "Machine Bird",
+  "level": 4,
+  "atk": 1700,
+  "defense": 1300,
+  "accent": "#ffcf70",
+  "range": "melee",
+  "reach": 3.3,
+  "lore": "For ninety years it told the village when to wake. One morning it opened the little door, looked at the hour, and went out to tell the rest of the world.",
+  "model": "cuculore.glb",
+  "art": "cuculore_art.png",
+  "tris": 29368,
+  "bones": 33,
+  "size": [
+    1.38,
+    1.75,
+    1.89
+  ],
+  "min": [
+    -0.69,
+    -1.2,
+    0.0
+  ],
+  "max": [
+    0.69,
+    0.55,
+    1.89
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 4.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.4,
+      "loop": false,
+      "hit": 1.2
+    },
+    "defend": {
+      "seconds": 2.133,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.5
+      ]
+    },
+    "summon": {
+      "seconds": 2.6,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

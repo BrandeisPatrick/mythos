@@ -1,0 +1,56 @@
+{
+  "slug": "gridrhino",
+  "name": "Gridrhino, Iron Linebacker",
+  "deck": "Sports",
+  "attribute": "EARTH",
+  "type": "Beast-Warrior",
+  "level": 7,
+  "atk": 2800,
+  "defense": 2200,
+  "accent": "#ffd23d",
+  "range": "melee",
+  "lore": "He has never read a playbook. He has tackled one, along with two sets of goalposts, a scoreboard and a passing thunderstorm. The whistle round his neck used to belong to the referee.",
+  "model": "gridrhino.glb",
+  "art": "gridrhino_art.png",
+  "tris": 118413,
+  "bones": 88,
+  "size": [
+    3.07,
+    2.59,
+    3.1
+  ],
+  "min": [
+    -1.54,
+    -1.57,
+    -0.0
+  ],
+  "max": [
+    1.54,
+    1.01,
+    3.1
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.5,
+      "loop": false,
+      "hit": 1.033
+    },
+    "defend": {
+      "seconds": 2.167,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.5
+      ]
+    },
+    "summon": {
+      "seconds": 2.1,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

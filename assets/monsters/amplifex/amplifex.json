@@ -1,0 +1,57 @@
+{
+  "slug": "amplifex",
+  "name": "Amplifex, Lord of the Encore",
+  "deck": "Band",
+  "role": "ace",
+  "attribute": "DARK",
+  "type": "Fiend",
+  "level": 8,
+  "atk": 2900,
+  "defense": 2200,
+  "accent": "#ff4fae",
+  "range": "ranged",
+  "lore": "He was asked to play one more song. That was in the reign of the old king, and the hall has not yet been allowed to go home.",
+  "model": "amplifex.glb",
+  "art": "amplifex_art.png",
+  "tris": 168549,
+  "bones": 107,
+  "size": [
+    3.34,
+    2.1,
+    4.07
+  ],
+  "min": [
+    -1.04,
+    -1.18,
+    0.0
+  ],
+  "max": [
+    2.3,
+    0.91,
+    4.07
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.933,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.467,
+      "loop": false,
+      "hit": 1.4
+    },
+    "defend": {
+      "seconds": 2.267,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.667
+      ]
+    },
+    "summon": {
+      "seconds": 2.067,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

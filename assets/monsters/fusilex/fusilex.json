@@ -1,0 +1,57 @@
+{
+  "slug": "fusilex",
+  "name": "Fusilex, Tin Musketeer",
+  "deck": "Clockwork",
+  "role": "small",
+  "attribute": "FIRE",
+  "type": "Machine",
+  "level": 4,
+  "atk": 1800,
+  "defense": 1200,
+  "accent": "#ff9a3c",
+  "range": "ranged",
+  "lore": "The toymaker gave him a single shot and told him to choose well. He has been taking aim for sixty years, and the whole street has learned to walk in step.",
+  "model": "fusilex.glb",
+  "art": "fusilex_art.png",
+  "tris": 111815,
+  "bones": 77,
+  "size": [
+    1.14,
+    1.13,
+    2.22
+  ],
+  "min": [
+    -0.67,
+    -0.73,
+    0.0
+  ],
+  "max": [
+    0.47,
+    0.4,
+    2.22
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.6,
+      "loop": false,
+      "hit": 1.433
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.567
+      ]
+    },
+    "summon": {
+      "seconds": 2.0,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

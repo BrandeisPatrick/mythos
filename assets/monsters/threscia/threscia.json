@@ -1,0 +1,56 @@
+{
+  "slug": "threscia",
+  "name": "Threscia, Sickle of the Tide",
+  "deck": "Shark",
+  "attribute": "WATER",
+  "type": "Thresher",
+  "level": 6,
+  "atk": 2300,
+  "defense": 2000,
+  "accent": "#7fdcff",
+  "range": "ranged",
+  "lore": "The sea has one blade, and at every turn of the tide it is drawn.",
+  "model": "threscia.glb",
+  "art": "threscia_art.png",
+  "tris": 33830,
+  "bones": 30,
+  "size": [
+    3.72,
+    4.05,
+    2.89
+  ],
+  "min": [
+    -1.5,
+    -1.64,
+    0.11
+  ],
+  "max": [
+    2.21,
+    2.41,
+    3.0
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.6,
+      "loop": false,
+      "hit": 1.067
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.667
+      ]
+    },
+    "summon": {
+      "seconds": 2.533,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

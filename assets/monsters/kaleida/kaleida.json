@@ -1,0 +1,56 @@
+{
+  "slug": "kaleida",
+  "name": "Kaleida, Mirror Harlequin",
+  "deck": "Magician",
+  "attribute": "LIGHT",
+  "type": "Spellcaster",
+  "level": 6,
+  "atk": 2300,
+  "defense": 2000,
+  "accent": "#ff6fd0",
+  "range": "ranged",
+  "lore": "Six mirrors attend it, and each remembers a different face. It bows only once, for by the second bow there is nobody left to applaud.",
+  "model": "kaleida.glb",
+  "art": "kaleida_art.png",
+  "tris": 116397,
+  "bones": 96,
+  "size": [
+    2.91,
+    0.81,
+    2.65
+  ],
+  "min": [
+    -1.44,
+    -0.43,
+    -0.0
+  ],
+  "max": [
+    1.47,
+    0.38,
+    2.65
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.667,
+      "loop": true
+    },
+    "summon": {
+      "seconds": 1.933,
+      "loop": false
+    },
+    "attack": {
+      "seconds": 2.867,
+      "loop": false,
+      "hit": 1.533
+    },
+    "defend": {
+      "seconds": 2.333,
+      "loop": false,
+      "guard": [
+        0.367,
+        1.767
+      ]
+    }
+  },
+  "_warn": []
+}

@@ -1,0 +1,1 @@
+const at = (f) => (typeof f === 'string' ? f : f.pathname); export const readFileSync = (f) => __read(at(f)), existsSync = (f) => __has(at(f)), readdirSync = (f) => __list(at(f)).split('\n'); export default { readFileSync, existsSync, readdirSync };

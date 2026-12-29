@@ -1,0 +1,58 @@
+{
+  "slug": "sylvagrand",
+  "name": "Sylvagrand, Heart of the Old Forest",
+  "deck": "Garden",
+  "role": "ace",
+  "attribute": "EARTH",
+  "type": "Plant",
+  "level": 8,
+  "atk": 2800,
+  "defense": 2900,
+  "accent": "#c8203c",
+  "range": "ranged",
+  "reach": 6,
+  "lore": "In the year of the axes the last wild rose of the old forest did not wither. It closed for one long winter, and what opened in the spring had wings. There are villages at the edge now, and none of them owns a saw.",
+  "model": "sylvagrand.glb",
+  "art": "sylvagrand_art.png",
+  "tris": 54480,
+  "bones": 110,
+  "size": [
+    5.78,
+    6.27,
+    5.58
+  ],
+  "min": [
+    -2.77,
+    -2.15,
+    0
+  ],
+  "max": [
+    3.01,
+    4.12,
+    5.58
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 4,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 3.067,
+      "loop": false,
+      "hit": 1.4
+    },
+    "defend": {
+      "seconds": 2.533,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.833
+      ]
+    },
+    "summon": {
+      "seconds": 2.733,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

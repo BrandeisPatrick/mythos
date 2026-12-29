@@ -1,0 +1,58 @@
+{
+  "slug": "pagurix",
+  "name": "Pagurix, Wreck Hermit",
+  "attribute": "WATER",
+  "type": "Wreck Crab",
+  "deck": "Fish",
+  "role": "small",
+  "accent": "#ffcf6b",
+  "lore": "The ship had carried a king, and lay on the reef for a hundred years before anyone moved in. The new tenant keeps the lamps burning, and has never once returned what it was asked to look after.",
+  "level": 3,
+  "atk": 900,
+  "defense": 2100,
+  "range": "melee",
+  "reach": 3.0,
+  "model": "pagurix.glb",
+  "art": "pagurix_art.png",
+  "tris": 86928,
+  "bones": 87,
+  "size": [
+    2.02,
+    2.69,
+    1.76
+  ],
+  "min": [
+    -1.01,
+    -1.54,
+    -0.01
+  ],
+  "max": [
+    1.01,
+    1.14,
+    1.75
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.133,
+      "loop": false,
+      "hit": 0.933
+    },
+    "defend": {
+      "seconds": 2.4,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.667
+      ]
+    },
+    "summon": {
+      "seconds": 2.133,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

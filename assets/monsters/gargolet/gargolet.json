@@ -1,0 +1,57 @@
+{
+  "slug": "gargolet",
+  "name": "Gargolet, Cathedral Imp",
+  "deck": "Myth",
+  "attribute": "EARTH",
+  "type": "Rock",
+  "level": 4,
+  "atk": 1500,
+  "defense": 1900,
+  "accent": "#ffb52e",
+  "range": "melee",
+  "reach": 3.1,
+  "lore": "The masons carved it to frighten the rain away from the great west window. When the cathedral fell it took the window with it, and it has not stopped guarding the glass.",
+  "model": "gargolet.glb",
+  "art": "gargolet_art.png",
+  "tris": 117829,
+  "bones": 65,
+  "size": [
+    2.39,
+    1.71,
+    1.68
+  ],
+  "min": [
+    -1.19,
+    -0.78,
+    0.02
+  ],
+  "max": [
+    1.19,
+    0.94,
+    1.7
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.667,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.4,
+      "loop": false,
+      "hit": 1.1
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.367,
+        1.6
+      ]
+    },
+    "summon": {
+      "seconds": 1.933,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

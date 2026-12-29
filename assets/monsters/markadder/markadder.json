@@ -1,0 +1,58 @@
+{
+  "slug": "markadder",
+  "name": "Markadder, Serpent between the Lines",
+  "deck": "Magician",
+  "attribute": "DARK",
+  "type": "Reptile",
+  "level": 4,
+  "atk": 1800,
+  "defense": 1200,
+  "range": "melee",
+  "reach": 2.8,
+  "role": "small",
+  "accent": "#ff8fa6",
+  "lore": "It always knows the page. Those who close the book on it in anger will find the place again without trouble, for it is the only passage in the house that hisses.",
+  "model": "markadder.glb",
+  "art": "markadder_art.png",
+  "tris": 11712,
+  "bones": 19,
+  "size": [
+    1.6,
+    1.85,
+    2.0
+  ],
+  "min": [
+    -0.8,
+    -0.98,
+    -0.0
+  ],
+  "max": [
+    0.8,
+    0.87,
+    2.0
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.8,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.267,
+      "loop": false,
+      "hit": 0.9
+    },
+    "defend": {
+      "seconds": 2.133,
+      "loop": false,
+      "guard": [
+        0.4,
+        1.567
+      ]
+    },
+    "summon": {
+      "seconds": 2.067,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

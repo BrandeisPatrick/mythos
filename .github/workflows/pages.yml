@@ -1,0 +1,87 @@
+name: Publish Mythos
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Tested main commit
+        type: string
+        required: true
+      player:
+        description: SHA-256 of Mythos-Web.zip in the release for this commit
+        type: string
+        required: true
+      windows:
+        description: SHA-256 of Mythos-Windows.zip in the same release
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    if: github.ref == 'refs/heads/main' && github.sha == inputs.revision
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - name: Download and verify the Windows release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WINDOWS_SHA: ${{ inputs.windows }}
+        run: |
+          $tag = 'game-' + $env:GITHUB_SHA.Substring(0,12)
+          gh release download $tag -R $env:GITHUB_REPOSITORY -p Mythos-Windows.zip
+          if ((Get-FileHash Mythos-Windows.zip -Algorithm SHA256).Hash -ne $env:WINDOWS_SHA) { throw 'Unexpected Windows archive' }
+          Expand-Archive Mythos-Windows.zip -DestinationPath player
+      - name: Run Mythos on Windows
+        shell: pwsh
+        run: |
+          $log = Join-Path $env:RUNNER_TEMP 'mythos-player.log'
+          $process = Start-Process '.\player\Mythos.exe' -ArgumentList "-batchmode -nographics -mythosVerify -logFile `"$log`"" -Wait -PassThru
+          Get-Content $log -Tail 24
+          if ($process.ExitCode -ne 0 -or !(Select-String -Path $log -Pattern 'Mythos verified 23 decks' -Quiet)) { throw 'Windows player failed' }
+  pack:
+    if: github.ref == 'refs/heads/main' && github.sha == inputs.revision
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: npm run build
+      - name: Include verified Unity build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PLAYER_SHA: ${{ inputs.player }}
+        run: |
+          [[ "$PLAYER_SHA" =~ ^[a-f0-9]{64}$ ]]
+          gh release download "game-${GITHUB_SHA:0:12}" -R "$GITHUB_REPOSITORY" -p Mythos-Web.zip
+          echo "$PLAYER_SHA  Mythos-Web.zip" | sha256sum --check
+          unzip -q Mythos-Web.zip -d build/site/unity
+          test -s build/site/unity/index.html
+          test "$(find build/site/unity/StreamingAssets/Mythos/monsters -name '*.bytes' | wc -l)" -eq 154
+          du -sh build/site
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/site
+  deploy:
+    needs: pack
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: publish

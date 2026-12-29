@@ -1,0 +1,57 @@
+{
+  "slug": "kaishenar",
+  "name": "Kaishenar, Coil of the Tenth Cloud",
+  "deck": "Dragon",
+  "role": "fusion",
+  "attribute": "WIND",
+  "type": "Dragon",
+  "level": 8,
+  "atk": 3100,
+  "defense": 2500,
+  "accent": "#ffe14d",
+  "range": "ranged",
+  "lore": "There is no tenth cloud, the old charts are clear about that. There is only something very long that turned round once, looked down, and decided to stay.",
+  "model": "kaishenar.glb",
+  "art": "kaishenar_art.png",
+  "tris": 51914,
+  "bones": 71,
+  "size": [
+    4.7,
+    4.08,
+    4.52
+  ],
+  "min": [
+    -2.73,
+    -1.28,
+    0.04
+  ],
+  "max": [
+    1.96,
+    2.8,
+    4.56
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.467,
+      "loop": false,
+      "hit": 1.267
+    },
+    "defend": {
+      "seconds": 2.267,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.6
+      ]
+    },
+    "summon": {
+      "seconds": 2.467,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

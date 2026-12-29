@@ -1,0 +1,58 @@
+{
+  "slug": "snaptome",
+  "name": "Snaptome, the Forbidden Edition",
+  "deck": "Magician",
+  "attribute": "DARK",
+  "type": "Fiend",
+  "level": 6,
+  "atk": 2500,
+  "defense": 1700,
+  "range": "melee",
+  "reach": 3.1,
+  "role": "medium",
+  "accent": "#ffcf6a",
+  "lore": "The chain was meant to protect the readers. Of the eleven scholars who studied it, nine agree in every point of their findings, and they can still be heard agreeing when the covers are open.",
+  "model": "snaptome.glb",
+  "art": "snaptome_art.png",
+  "tris": 10804,
+  "bones": 28,
+  "size": [
+    2.34,
+    2.88,
+    2.4
+  ],
+  "min": [
+    -1.17,
+    -1.77,
+    0.0
+  ],
+  "max": [
+    1.17,
+    1.11,
+    2.4
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.8,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.333,
+      "loop": false,
+      "hit": 1.0
+    },
+    "defend": {
+      "seconds": 2.133,
+      "loop": false,
+      "guard": [
+        0.4,
+        1.567
+      ]
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

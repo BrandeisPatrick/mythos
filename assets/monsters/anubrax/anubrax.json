@@ -1,0 +1,56 @@
+{
+  "slug": "anubrax",
+  "name": "Anubrax, Weigher of Hearts",
+  "deck": "Myth",
+  "attribute": "DARK",
+  "type": "Beast-Warrior",
+  "level": 8,
+  "atk": 2800,
+  "defense": 2600,
+  "accent": "#3fe6d8",
+  "range": "ranged",
+  "lore": "Every king who raised a pyramid did so in the hope of being overlooked by him. He has never once touched the scales with his thumb, and he remembers each of those who suggested it.",
+  "model": "anubrax.glb",
+  "art": "anubrax_art.png",
+  "tris": 119909,
+  "bones": 115,
+  "size": [
+    4.25,
+    2.35,
+    3.82
+  ],
+  "min": [
+    -2.07,
+    -1.16,
+    0.0
+  ],
+  "max": [
+    2.18,
+    1.2,
+    3.82
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.933,
+      "loop": false,
+      "hit": 1.6
+    },
+    "defend": {
+      "seconds": 2.333,
+      "loop": false,
+      "guard": [
+        0.667,
+        1.533
+      ]
+    },
+    "summon": {
+      "seconds": 2.133,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

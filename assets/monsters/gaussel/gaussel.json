@@ -1,0 +1,60 @@
+{
+  "slug": "gaussel",
+  "name": "Gaussel, the Attractive One",
+  "deck": "Tech",
+  "role": "small",
+  "attribute": "THUNDER",
+  "type": "Machine",
+  "level": 4,
+  "atk": 1400,
+  "defense": 1900,
+  "accent": "#5ad0ff",
+  "range": "melee",
+  "reach": 3.0,
+  "lore": "People are drawn to it. So are spoons, keys, two bicycles and, since Tuesday, the door.",
+  "model": "gaussel.glb",
+  "art": "gaussel_art.png",
+  "tris": 19276,
+  "bones": 21,
+  "size": [
+    1.43,
+    0.59,
+    1.55
+  ],
+  "min": [
+    -0.72,
+    -0.3,
+    0.12
+  ],
+  "max": [
+    0.71,
+    0.29,
+    1.67
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.2,
+      "loop": false,
+      "hit": 1.0
+    },
+    "defend": {
+      "seconds": 2.067,
+      "loop": false,
+      "guard": [
+        0.4,
+        1.533
+      ]
+    },
+    "summon": {
+      "seconds": 2.267,
+      "loop": false
+    }
+  },
+  "_warn": [
+    "82 loose pieces: join them, melt them together, or paint them (DECKS.md)"
+  ]
+}

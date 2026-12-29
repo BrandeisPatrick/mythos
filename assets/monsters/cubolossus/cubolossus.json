@@ -1,0 +1,57 @@
+{
+  "slug": "cubolossus",
+  "name": "Cubolossus, the Walking Fortress",
+  "deck": "Pixel",
+  "accent": "#ffc23a",
+  "attribute": "EARTH",
+  "type": "Arcade Giant",
+  "level": 7,
+  "atk": 2700,
+  "defense": 2700,
+  "range": "melee",
+  "reach": 5.0,
+  "lore": "They built the last wall so high that it could see over the edge of the map. It looked for a long time. Then the wall stood up and went to find out.",
+  "model": "cubolossus.glb",
+  "art": "cubolossus_art.png",
+  "tris": 58349,
+  "bones": 72,
+  "size": [
+    2.7,
+    7.3,
+    3.9
+  ],
+  "min": [
+    -1.35,
+    -5.05,
+    -0.0
+  ],
+  "max": [
+    1.35,
+    2.25,
+    3.9
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.667,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.533,
+      "loop": false,
+      "hit": 1.0
+    },
+    "defend": {
+      "seconds": 2.4,
+      "loop": false,
+      "guard": [
+        0.333,
+        1.433
+      ]
+    },
+    "summon": {
+      "seconds": 2.267,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

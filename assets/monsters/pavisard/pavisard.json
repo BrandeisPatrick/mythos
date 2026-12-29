@@ -1,0 +1,58 @@
+{
+  "slug": "pavisard",
+  "name": "Pavisard, Three Walls of One Fire",
+  "lore": "Three shields were sent to guard one fire, and now nobody can say which of them keeps the other alive.",
+  "attribute": "EARTH",
+  "type": "Trooper",
+  "deck": "Trooper",
+  "accent": "#ffb52e",
+  "role": "small",
+  "level": 4,
+  "atk": 1300,
+  "defense": 2100,
+  "range": "melee",
+  "reach": 2.6,
+  "model": "pavisard.glb",
+  "art": "pavisard_art.png",
+  "tris": 16592,
+  "bones": 25,
+  "size": [
+    3.66,
+    3.47,
+    5.08
+  ],
+  "min": [
+    -1.89,
+    -1.61,
+    0.28
+  ],
+  "max": [
+    1.77,
+    1.86,
+    5.36
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 4.8,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.4,
+      "loop": false,
+      "hit": 0.933
+    },
+    "defend": {
+      "seconds": 2.267,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.667
+      ]
+    },
+    "summon": {
+      "seconds": 2.4,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

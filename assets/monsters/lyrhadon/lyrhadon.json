@@ -1,0 +1,57 @@
+{
+  "slug": "lyrhadon",
+  "name": "Lyrhadon, Voice of the Valley",
+  "deck": "Dino",
+  "type": "Dinosaur",
+  "role": "medium",
+  "attribute": "WIND",
+  "level": 6,
+  "atk": 2400,
+  "defense": 1600,
+  "accent": "#e0a050",
+  "range": "ranged",
+  "lore": "His horn is hollow amber, and the dragonflies in it hum along when he calls. Everything behind him takes one step forward, and everything before him remembers another road.",
+  "model": "lyrhadon.glb",
+  "art": "lyrhadon_art.png",
+  "tris": 38022,
+  "bones": 37,
+  "size": [
+    1.27,
+    5.01,
+    2.86
+  ],
+  "min": [
+    -0.63,
+    -2.16,
+    -0.02
+  ],
+  "max": [
+    0.63,
+    2.85,
+    2.84
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.6,
+      "loop": false,
+      "hit": 1.4
+    },
+    "defend": {
+      "seconds": 2.4,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.7
+      ]
+    },
+    "summon": {
+      "seconds": 2.133,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

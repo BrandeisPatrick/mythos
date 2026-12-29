@@ -1,0 +1,56 @@
+{
+  "slug": "ozymar",
+  "name": "Ozymar, Sandglass Djinn",
+  "deck": "Magician",
+  "attribute": "EARTH",
+  "type": "Spellcaster",
+  "level": 5,
+  "atk": 2200,
+  "defense": 1900,
+  "accent": "#2fe6d6",
+  "range": "ranged",
+  "lore": "He was granted one hour to live and has not yet permitted it to end. Those who ask him the time are given exactly as much as remains to them.",
+  "model": "ozymar.glb",
+  "art": "ozymar_art.png",
+  "tris": 119816,
+  "bones": 67,
+  "size": [
+    2.53,
+    2.23,
+    2.67
+  ],
+  "min": [
+    -1.26,
+    -0.84,
+    0.06
+  ],
+  "max": [
+    1.26,
+    1.39,
+    2.74
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.667,
+      "loop": false,
+      "hit": 1.167
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.333,
+        1.667
+      ]
+    },
+    "summon": {
+      "seconds": 2.133,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

@@ -1,0 +1,60 @@
+{
+  "slug": "omnistar",
+  "name": "Monadron, the Swallowed Star",
+  "deck": "Tech",
+  "attribute": "LIGHT",
+  "type": "Magnetic Engine",
+  "accent": "#5fe4ff",
+  "level": 7,
+  "atk": 3000,
+  "defense": 2500,
+  "range": "ranged",
+  "lore": "The rings were built to measure how much light it can swallow. They are still turning, and no one has read a number yet.",
+  "model": "omnistar.glb",
+  "art": "omnistar_art.png",
+  "tris": 22636,
+  "bones": 23,
+  "size": [
+    3.8,
+    2.09,
+    3.88
+  ],
+  "min": [
+    -1.9,
+    -1.05,
+    0.13
+  ],
+  "max": [
+    1.9,
+    1.05,
+    4.0
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 5.333,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.8,
+      "loop": false,
+      "hit": 1.367
+    },
+    "defend": {
+      "seconds": 2.267,
+      "loop": false,
+      "guard": [
+        0.3,
+        1.5
+      ]
+    },
+    "summon": {
+      "seconds": 2.667,
+      "loop": false
+    },
+    "defeat": {
+      "seconds": 1.933,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

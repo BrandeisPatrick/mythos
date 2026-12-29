@@ -1,0 +1,23 @@
+{
+  "name": "mythos",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sheet": "node tools/sheet.mjs",
+    "test": "node --test --test-reporter=tap --test-concurrency=2 game/*.test.js",
+    "build": "node tools/site.mjs",
+    "check": "bash tools/chain.sh",
+    "unity:export": "bash unity/tools/export.sh",
+    "unity:build": "node unity/tools/build.mjs",
+    "unity:test": "bash unity/rules-check/run.sh"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "meshoptimizer": "^1.3.0",
+    "playwright": "1.66.1",
+    "sharp": "^0.35.6",
+    "three": "0.186.1"
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "slug": "shikigon",
+  "name": "Shikigon, Night of a Hundred Faces",
+  "deck": "Shadow",
+  "attribute": "DARK",
+  "type": "Fiend",
+  "level": 8,
+  "atk": 2900,
+  "defense": 2200,
+  "range": "melee",
+  "reach": 3.7,
+  "role": "fusion",
+  "accent": "#ffd27a",
+  "lore": "A hundred lords have lifted that veil to see who stands behind it. The robe has grown a little heavier each time, and nobody has yet come back to describe the face.",
+  "model": "shikigon.glb",
+  "art": "shikigon_art.png",
+  "tris": 32408,
+  "bones": 35,
+  "size": [
+    2.49,
+    1.71,
+    4.38
+  ],
+  "min": [
+    -1.66,
+    -0.72,
+    -0.01
+  ],
+  "max": [
+    0.83,
+    1.0,
+    4.37
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.6,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.8,
+      "loop": false,
+      "hit": 1.267
+    },
+    "defend": {
+      "seconds": 2.333,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.633
+      ]
+    },
+    "summon": {
+      "seconds": 2.6,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

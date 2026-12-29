@@ -1,0 +1,72 @@
+{
+  "slug": "regnath",
+  "name": "Regnath, Last of the Tyrants",
+  "deck": "Dino",
+  "type": "Dinosaur",
+  "role": "ace",
+  "attribute": "EARTH",
+  "level": 7,
+  "atk": 3200,
+  "defense": 1800,
+  "accent": "#e0801e",
+  "range": "melee",
+  "reach": 4.2,
+  "lore": "Every wound he ever took has closed in amber, and the teeth that made it stand in his crown. The herds do not listen for his roar. They listen for the birds, and for the moment when the birds have nothing more to say.",
+  "model": "regnath.glb",
+  "art": "regnath_art.png",
+  "tris": 63704,
+  "bones": 32,
+  "size": [
+    1.75,
+    9.24,
+    4.28
+  ],
+  "min": [
+    -0.88,
+    -4.11,
+    -0.05
+  ],
+  "max": [
+    0.88,
+    5.13,
+    4.23
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 5.4,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 3,
+      "loop": false,
+      "hit": 1.2
+    },
+    "defend": {
+      "seconds": 2.533,
+      "loop": false,
+      "guard": [
+        0.533,
+        1.7
+      ]
+    },
+    "summon": {
+      "seconds": 2.8,
+      "loop": false
+    },
+    "defeat": {
+      "seconds": 1.667,
+      "loop": false
+    },
+    "walk": {
+      "seconds": 1.033,
+      "loop": true,
+      "stride": 3.5
+    },
+    "back": {
+      "seconds": 1.267,
+      "loop": true,
+      "stride": 2.9
+    }
+  },
+  "_warn": []
+}

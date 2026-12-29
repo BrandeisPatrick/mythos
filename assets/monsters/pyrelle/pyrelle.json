@@ -1,0 +1,57 @@
+{
+  "slug": "pyrelle",
+  "name": "Pyrelle, Ember Apprentice",
+  "attribute": "FIRE",
+  "type": "Spellcaster",
+  "level": 4,
+  "atk": 1600,
+  "defense": 1500,
+  "range": "ranged",
+  "deck": "Magician",
+  "role": "small",
+  "accent": "#ff8a2a",
+  "lore": "The archive allowed her every book but one, and she has read that one by its own light. She still calls herself an apprentice, for the last chapter has not finished burning.",
+  "model": "pyrelle.glb",
+  "art": "pyrelle_art.png",
+  "tris": 119971,
+  "bones": 113,
+  "size": [
+    1.81,
+    1.77,
+    2.09
+  ],
+  "min": [
+    -0.89,
+    -0.9,
+    0.0
+  ],
+  "max": [
+    0.91,
+    0.86,
+    2.09
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 5.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 3.267,
+      "loop": false,
+      "hit": 1.933
+    },
+    "defend": {
+      "seconds": 2.467,
+      "loop": false,
+      "guard": [
+        0.533,
+        1.633
+      ]
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

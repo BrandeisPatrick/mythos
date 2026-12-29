@@ -1,0 +1,58 @@
+{
+  "slug": "necrolance",
+  "name": "Necrolance, King of the Pale Riders",
+  "deck": "Undead",
+  "attribute": "DARK",
+  "type": "Warrior",
+  "level": 8,
+  "role": "fusion",
+  "atk": 2700,
+  "defense": 2300,
+  "accent": "#6dffc6",
+  "range": "melee",
+  "reach": 4.2,
+  "lore": "The knight without a grave asked the last mammoth to carry him home. They have been one rider ever since, and every morning one more of the dead falls in behind them.",
+  "model": "necrolance.glb",
+  "art": "necrolance_art.png",
+  "tris": 118998,
+  "bones": 87,
+  "size": [
+    2.32,
+    4.44,
+    4.24
+  ],
+  "min": [
+    -1.18,
+    -2.53,
+    -0.01
+  ],
+  "max": [
+    1.14,
+    1.91,
+    4.23
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.6,
+      "loop": false,
+      "hit": 1.333
+    },
+    "defend": {
+      "seconds": 2.267,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.6
+      ]
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

@@ -1,0 +1,261 @@
+# The style we want
+
+The one page about taste. It holds what the owner of the game has said and chosen, newest word first where two of them differ.
+**Read it before you make anything that is seen, moves or is played. Whenever the owner says something about taste, it goes in here and to GitHub at once, always, before the work it leads to** (a rule in its section, a line in the diary at the end).
+Numbers and methods stand elsewhere: painting `blender/decks/_LOOK.md`, measured taste in monsters `blender/decks/_JUDGE.md`, card pictures `blender/ART.md`, spells with a body `blender/decks/_SPELLS.md`, stories `docs/STORIES.md`, play `docs/PLAY.md`, speed `docs/PERFORMANCE.md`. Where they differ from this page, this page wins.
+
+What the owner chose and refused, thing by thing, stands in [PICKS](PICKS.md). This page is the authority. Use durable guidance across designs. Keep individual decisions tied to their subjects and revisions. References explain an idea. Test results report observations. Proposals and questions stay open until decided.
+
+## The Last Shore
+
+- Landscape gameplay on every device. Use the same controls with touch and a mouse.
+- The player wants a detailed human figure and a more realistic 3D island. Use an expressive, inked cel-shaded adventurer with an articulated gait, a distinct silhouette and deck colours. Make regions recognizable by their landforms from the overhead view.
+- Each day the safe area shrinks. Keep the present and future shorelines legible. The player should be easy to follow even behind tall scenery.
+- Keep refining the art after the first playable build. Put detail into the character, terrain, light and card paintings. Compare the same scenes on screen and measure the cost on CPU and GPU.
+- Give the island more traversable land, a varied coastline, local landmarks and routes to explore. Keep earlier saves playable when changing the map.
+
+## Decisions with a limited scope
+
+- **[3D row review 3](history/monsters/REVIEW.md) · `cf44b19bcd`.** The 16 originals stay: Domelet, Skyhook, Skirrow, Meteorn, Quartermane, Amanitor, Sylvagrand, Gobrilith, Skvaldur, Vigilette, Hangarde, Sarakappa, Torulon, Krullor, Gantodile and Springald. Sizes unchanged. It sets no rule in favour of existing designs.
+- **[Card pictures](history/ART.md).** None of the six paintings chosen earlier is used: Megalorn, Dravenna, Cuculore, Nodurath, Cheeseburger, Maestrigon. The reason: "Not TCG enough".
+- **[Screens](history/SCREENS.md).** Living world, Deck boxes and Big show stay away. No reason was given.
+
+## Permission for card pictures
+
+The picture model may redraw monsters and places. Artwork still needs identity and framing checks. Publication and any change of a playable figure require their own authorization.
+
+## In one breath
+A 3D duel of cards like the early ones, in a clean anime look: few smooth round shapes, rich painted texture, one main colour per deck, one light. The picture tells it, not a text. Serious, cool, calm to look at, simple to understand.
+
+## The owner's taste in short
+Read this first. In quotes the owner's own words; what is marked *(ours)* is our conclusion from the picks, not a word of the owner.
+
+| Likes | Does not like |
+|---|---|
+| Flat, "non distracting" screens; one sign, one colour | Too complicated pages; whatever looks like a website; movement or shine in the interface |
+| The monster that goes "out of frame that is cool" | "Not TCG enough": an animal in a landscape |
+| Cards that read at hand size: right proportions, clear at a glance | Unclear or badly proportioned pictures: the reasons for most refused cards |
+| Small units of "simple geometry" with one clear idea | Six equally rich figures; an ace of "unnecessary complex design"; a small one that is "too simple" |
+| Things that are things | **Eyes on small objects**: "No need for eyes for those small objects" |
+| Sizes and body proportions as in reality or as people expect: a dinosaur after its real skeleton, not with a heroic big head | A body whose "model proportion" is wrong, even on a good monster |
+| Moves that come from the body: a tail that swims or balances, feet that step, a machine that stays rigid | "Too stiff, too much", "too drastic", "too fast", "tail unnatural", "steps wrong" |
+| Neighbours in a deck who move differently and whose outlines differ | "Monotonous animation for all units from same deck"; "all jets looks too similar" |
+| The straight way to the enemy, a calm camera | "Why not straight line"; cuts, shaking, flashes |
+| A design already liked, repaired: "Fix old one", "Today's" | A good monster dropped or replaced: "shame to drop" |
+| Anime sun, play before story | Long texts, story first |
+
+- *(ours)* **Repair before replace.** Asked between a repaired and a new design the owner mostly keeps the one that is there. Show the smallest repair first, the new design second.
+- *(ours)* **An entrance stays one whole body in view.** Four entrances were refused without a reason; in all four the body came in pieces, left the picture or changed its shape on the way.
+- **Bring choices.** "Some needs to change but I don't have options": every thing to judge gets its own keys, one by one, and what may be changed comes in two versions. When the owner says "U figure it out", find the cause yourself and show the result before it goes live.
+
+## Monsters
+- **Smooth and round.** Few big forms, soft edges. Detail comes from the texture, never from more shapes. Many loose parts without texture look like plastic.
+- **Anime look:** clear light and shadow in two steps, a fine dark outline, strong clean colours. Our references for skill are the best anime games, for creatures the great duel monsters; nothing is ever copied.
+- **No sign of somebody else.** No shape on a monster, a place or a card reads as a sign of faith, hate, a brand or danger, even when it is meant as a window or a rune. Letters belong to nobody.
+- **One deck, one idea.** Its monsters are one family: same building rule, same materials, same colours. Whoever sees two of them sees that they belong together and which one is the greater. Most decks use three visual tiers, **and the six side by side must show the three steps at a glance.** A deck of six equally rich figures breaks the rule, however good each one is; it is redesigned.
+  - **A · Small unit.** Small, simple geometry, a few soft, round shapes. It may be only a part of what the deck is about: in Racer a simple vehicle or just a jet engine. **Simple is not bare:** one clear idea with life in it and one detail worth looking at, never a plain spare part. The measure is the Magician's ink monster, a wave of ink that writes with its own pen, and the Greek octopus in its jar. **Life comes from how a thing moves, opens and lights up, never from eyes:** a small unit that is an object (engine, wheel, capsule, cog, cube, gem, magnet, probe, stone, sun wheel) has no eyes, no face and no lamp that looks about. Living ones (the octopus, a hatchling, a plant) keep theirs.
+  - **B · Critical unit.** Still small, with rich detail in its markings, materials and texture. **Each has an outline of its own:** as black shapes side by side no two of them may be taken for one another, even where the whole deck is of one kind (jets, sharks, ships).
+  - **C · Ace.** Big and richly detailed. Its size and outline make it stand out on the table. **Rich is not complicated:** one great form that is understood at a glance, the richness in its surface and materials, no part that says nothing. Racer's ace stays as it is: the owner saw a ring and a bull, both simpler, beside it and kept today's.
+  - **Special decks have a rule of their own**, where the three steps do not fit the idea of the deck. The owner decides which.
+    - **Hero** (decided): every form is an ace. All heroes have the same size and richness of detail. Use a regular human stature. The precise height remains open to review.
+    - **Sports** (decided): like Hero, the whole team at one similar size, the captain too; he stands out by cape and cup.
+    - **Kitchen** (decided): the steps are layers. Bun, patty and cheese are plain parts, each burger holds what came before, the ace is the whole tower. Reason: the deck already reads best of all this way.
+    - **Topology** (decided): one dragon, more loops. All six share head and skin; the number of loops and the size say who is greater, there is no plain small one. Reason: the loops are the rule of the deck.
+    - **Magician** (decided): the books are about one size, as books are; the step shows in what comes out of them. The ink monster is the small one. Reason: a tiny or a giant book looks wrong beside the others.
+    - **Dragon** (decided): two aces, fire and ice, and an egg and a hatchling who come to a rider's side instead of being cards. Reason: the deck is built on two dragons who become one.
+
+- **Size tells the truth.** Side by side on the table, monsters and things keep the order of size they have in reality, or that people expect of them: a kingfisher is smaller than an owl, an owl smaller than a peacock or a stork, a lantern smaller than a grown figure. The three tiers come on top of this: the ace is the giant of its kind. **Where size and tier clash, the true size wins** ("true sizes for all"). Check it in every picture of the table, and every attack at the new size.
+- Check all six special decks in one camera scale. A helmet, weapon, raised ball or wing does not count toward standing height. Record the measurements and the rendered comparison in this repository.
+- **One main colour per deck**, different from all others.
+- **Six to eight monsters per deck.** Count distinct designs including companions. One grows where that makes the steps from small to ace clearer. **A good monster is not dropped for a simpler one:** first look for its place in the deck, smaller if need be, with new small ones beside it.
+- **Cool, not creepy.** The puppets are the exception: they may be both.
+- Not everything needs a face. A spaceship is a spaceship, a burger is a burger, a cog is a cog.
+- People: real human posture, covered faces, clothed or armoured, adult. No simple human faces, they look bad.
+- What won in the owner's choices: a shell that opens round one light; one bold closed outline; the thing that *is* the weapon. What lost: a person holding a weapon, toys, crowds of small parts.
+
+## Movement
+- **Every entrance and every attack must make sense for this one monster:** would this thing really arrive like that, really fight like that? No common box, no flames on a bell, no lightning on a sandwich.
+- **The body moves by its own laws, at rest too.** A fish drives itself with its tail: one wave runs from head to fin, sideways, small in front and largest at the end, the fin last. A dinosaur carries its tail off the ground as a counterweight, against the step, late in every turn, up when the head goes down; a blow with it begins in the feet and the hip. Whoever walks sets each foot down and leaves it there until the body has passed over it. Nobody hangs in the air bent, wags a tail on a stiff body or slides home with still feet. This comes before being different from the neighbour.
+- **A machine is rigid.** The wings of a jet never bend or flap ("it suppose to be riged"). Whatever is built moves as a whole: it rolls, dives, brakes, trembles. Only true joints turn, each on its hinge and in one stiff piece: rotor, wheel, flap, barrel. Animals bend, machines do not.
+- **Not too stiff, not too much, not too fast.** One clear act in the size of the body, slow enough to be understood the first time. The whole body comes out of its card in one piece and stays in view until it stands.
+- **Inside a deck they share the idea but not the move.** Six monsters that all fly over and bump with the head are one animation, not six. The owner names **Shark and Dino** as monotonous today. The test: cover the bodies and look at the strips of a whole deck side by side, entrance beside entrance, attack beside attack; whoever cannot be told from his neighbour gets a move of his own.
+- **Nothing appears out of nowhere, least of all a head.** Whatever is there at the end is seen coming: out of the card, out of the ground, out of the body.
+- **Enough frames.** Fast or winding movement gets a key on every frame; it flows, it never jumps or stiffens. Wind up, strike, follow through, settle.
+- **An attack must look right against everybody:** a small enemy, a huge one, a quite different creature, and with nobody in the way. It is judged through the real camera of the game, never only from the side.
+- **The way to the enemy is a straight line.** Whoever strikes close runs straight at the one he hits. So that he does not hide him the camera leans a little further to the side, without cuts. A curve is only for those whose nature it is: Topology's dragons wind themselves around their enemy.
+- A shot starts at the muzzle and ends on the target. Both fighters are in the picture from the first step to the last; the camera stays far enough away.
+- **No monster is done before its movement has been reviewed with care:** entrance, rest, every attack, guard and fall, picture by picture through the camera of the game, by somebody who did not make it. What was found and mended is told to the owner. A new model with borrowed or hurried moves is a draft.
+- **Calm.** No film cuts, no shaking, no flicker, no white flashes: they gave the owner a headache.
+- Whoever is attacked always answers with his guard or his fall, whatever position he stands in.
+- Light and fire belong on the monster and to its nature, not over the whole picture.
+
+## The table
+- Seen from above at an angle, nicely lit, always in **landscape**. Show a rotation prompt on narrow screens.
+- **The picture is the table.** Controls cover as little as possible and come when they are needed.
+- **Counters never stand in the interface. They are part of the thing that counts:** the hours on the clock beside the deck, tiers as small cakes, cubes, lamps, pupils and swallowed sharks as circling fins at the feet of the ace, parts as what hangs on it, levels as dots of light at the left edge of the zone, and only in the decks that add them up. How many cards a deck or a graveyard holds stands on that pile, and only when asked. No thing on the table, no counter.
+- Every deck has its own battleground. Smooth, detailed surfaces, much texture and shadow, few different colours. Not empty and pale.
+- When placing a monster show its place with one soft white ring. While dragging it, show the free places. No arrows or badges on targets. Keep the cost visible before the move.
+- Graveyards are real objects. Spells that stay stand on the table as an object, spells that strike call one up.
+
+## Interface
+
+- Use professional game typography and controls throughout. Give every screen one clear hierarchy. Keep the current deck, objective and primary action recognizable at a glance. Pair a legible icon with each important action. Show hover, press and unavailable states. Keep the shapes, spacing and icon weights consistent, including landscape phones.
+- Action text must say what it does. Keep costs and targets on a separate line. Use short names on controls. Say which piece is missing and where to get it. Spell out what ended the match. Avoid long labels shrunk to fit.
+- Measure the actual words in the packaged fonts. Test text contrast at rest, under the pointer and when pressed. Give named skills a heading. Group repeated costs by quantity. Before resolving a response, identify the public threat and conceal unknown cards. Show the result and its owner in the log. Play a spell's effect only after the response chain resolves.
+- Preserve the physical size of a tall unit. Use its angle and position on the card to clear a neighbouring stat label. Show a face-down defender turning over before the attack lands.
+- Distinguish monster and spell frames by shape. Keep frames simple. Show rarity by increasing the texture of the same narrow rim from matte through brushed and woven to foil. Keep the face clear of badges and labels. Keep titles, effects and stats outside the artwork.
+
+- **29 December, Unity and web.** Use the familiar flow of a competitive digital duel. Give the arena the center, life displays opposite corners, turn controls the right side and a selected card its own reading panel. Retain Mythos artwork, original controls and the flat style. In the hand show just the frame and art. Art breaks over the rim. Attack, defense and the complete effect live outside it. Optional flavor is one short joke, rooted in the deck’s story.
+- Give each deck one recognizable main color and one emblem. The symbol belongs to the deck. The shape belongs to its summon method. F Summon uses a circle, S a diamond, X a hexagon and R a shield. These are temporary labels. For F Summon, choose a result, choose legal materials, preview and explicitly confirm. Changing a choice spends nothing.
+- Story mode follows a moving character from above on a 3D Blender island. The safe circle contracts each day. Review every animation during QA.
+- **Flat and not distracting. This is the key.** Every button, panel and label is one plain colour with small round corners and one-coloured signs: no glass, metal, shine, relief, glow, pattern or shadow play. Nothing in the interface moves by itself. The eye goes to the monsters, the cards and the table, never to a frame or a button. Where another rule on this page asks for more show in the interface, this one wins.
+- **It must feel like a game made by professionals, from home to deck, match-up, duel and result:** cards that travel as real objects, a table that reacts, strong moments, clear state. The show belongs to cards, monsters and table, the interface stays quiet. **The interface of Master Duel is the yardstick for every one of these screens.** Look at real pictures of its screen before you draw or change ours, and say in the draft what was learned. We take the order of things, the clarity and the flow, never its art, signs, names, wording or exact layout, and where it is loud or crowded our flat and quiet rule wins.
+- **The picked direction: one sign, one colour.** Every deck has one sign and one colour. Card art lies dark behind the screen, drawn towards that colour, and only the ace stands in full light. Few things on a screen, one filled key. **The monster goes out of the frame of its card.** That is what the owner likes in the draft "The card is a window" ("it goes out of frame that is cool"): wherever a card is shown large, a wing, a claw, a head or a weapon breaks over its edge, and when the ace is called he climbs out of his card. The rest of the monster stays inside, so that the card is still read as a card; name and numbers are never covered. This is the look of the game since the owner approved the playable version. On home the painted ace stands free, without a card, in his own painted place.
+- **Less text.** The interface guides, not words. No instructions where a shape or a light can show it.
+- What you touch explains itself right where you touch it, also in the rival's turn. The body counts, not only the floor under it.
+- The normal move is white. Other available moves are one plain dark colour. A move that has to wait is dim and says why. When several results are ready, show the cost under each. **Choosing what to call and what to pay for it happens in the drawer:** the possible cards stand side by side at the foot on one plain colour, above them the hand and the own row; whoever pays is marked right where he stands, the cheapest are proposed and a touch changes them, one key confirms. Each button stays still while the hand opens.
+- In Clockwork the clock itself shows the next hour while a gear is selected. Closing the preview restores the old hour. Only the named move spends the gear.
+- **What would happen stands behind an arrow, what has happened is one single number.** It appears where the blow lands, glides to the life of whoever lost it, and only then the life counts down; the same on every camera. No shaking, no red flash.
+- **One button at the right edge, always in the same place. Its form says whose turn it is:** a dark square is mine, white when nothing is left to do, a flat tab at the edge while the other one plays. It asks once before a blow is wasted that would cost nothing.
+- **The turn changes without a banner.** Half a second, three quiet things together: the light goes over to the other half of the table, the button changes its form, the white ring goes to the other face. Nothing flies in.
+- **A question comes to the thing it is about.** A set card that could answer turns up where it lies, the table round it sinks a little, *Pass* and *Use* stand right beside it, both plain and alike, at the foot of each what it brings; one sentence of at most five words. It never covers a life, a card that could answer, whoever strikes or is struck, or a number.
+- **The end is said by the plates first:** the beaten one red, broken and grey, the white ring round the winner; then the page of the end, which takes no hurried tap.
+- **Life points, buttons and rules must be clear at one glance, as a player who knows the great duel games expects them:** what the number is and whose, whose turn it is, what a button will do, and why something cannot be done. Check this with a player who has never seen the game. A first-time human test is still needed.
+- Numbers in full hundreds (1500, 2300).
+- Two kinds of cards, monster and spell. A card is a real, physical card, and its picture is what counts; little text, few elements.
+- **Review every picture for possible improvements.** Find the weak ones ourselves. Each picture tells one moment in a real place. Show the whole monster in action, clean and complete. Keep the identity, markings and proportions of the current creature. No two cards in a deck share pose, side and background. Avoid head crops, bent limbs, coloured discs, flat cartoons and figures pasted onto scenery. Exclude retired characters.
+- **The first test of every new card picture: at card size, beside real trading card art, does it read as a trading card?** One dramatic moment, the whole monster, strong light, clear at small size, in our own style. An animal in a landscape, however well painted, is not enough (`plans/paused/paint/shark.jpg`). Then two more, each answered with the picture as small as in the hand: **Proportion:** head, body, limbs and weapon stand to each other as on the model. **Clarity:** at one glance it is plain who it is and what happens; one subject, no second scene squeezed in beside it. The cards the owner accepted are the measure. *(ours)* **The figure fills the card.** Between two good versions the owner takes the one where the figure is larger and faces us (Lancerin, Galerin), and refuses a pair of jaws seen from close by (Feeding Time, three times).
+- **Monster cards and spell cards get different kinds of pictures.** **Monsters: called up.** The moment of the call, the whole monster large in the power of its own deck, a part of it over the frame. **Spells: the blow.** The middle of the strike, one sees what the spell does and to whom. To solve for the monsters: they must look like one set, fill the card at hand size, never look cut out, and not grow dull over 138 cards, so each deck needs its own kind of call, its own place and light. The whole set is painted this way. **What goes over the frame lies over frame and picture, never over name, numbers, cost or sign;** a small card in the hand does without it, and on the table it ends at the edge of the card. A card that was refused is painted again and shown beside the old one; an accepted card is not exchanged for a newer version without being shown.
+- **The ground of every screen outside the duel is card art:** one large, dramatic trading card picture fills the screen, never an empty colour. The ace may stand alive in front of it, in full light, with his feet on the ground and his weight in his pose, never like a figure pasted on. The flat interface lies quietly on it: one plain key in the deck's colour, the next rival's face on it. The best digital duel game is the yardstick, nothing of it is copied. Going on moves the picture. Nobody starts before everything is loaded. **It must look like a game, not like a website** (a big word at the left with a button under it and tiles in a grid read as a website), **and show one thing at a time:** the page of a deck and the match-up as first built were too complicated. New screens are shown as drafts to choose from before they are built.
+- **There is a tutorial, and it is played, not read:** the first duel teaches, and every deck can be tried out for one turn.
+
+## Play
+
+- Give decks distinct ways to win and monsters individual abilities that matter to the decisions. Use original costs, conditions and effects. Review real matches with an agent choosing from the information a player can see.
+- **Browser edition, match of eight.** Keep the seven-land tournament available alongside the new Unity story mode. Eight duelists land on seven lands, look for rivals and stake **points** in card duels; the winner of a duel takes them, no card changes hands. The space gets smaller, the last one standing wins. A deck is stronger on its own ground. Computer rivals first. The length of a match, the number of points and what pushes the duelists together are open: they are tried in a private playable version, and the owner plays before anything is decided. **The look is anime sun:** hard sunlight, big clouds, long shadows, close to how the duel looks. Three real, navigable 3D islands, tap a land and glide there. Everything our own: no name, person, place, object or scene of another work may be recognised. The story, a realm for duelists, waits.
+- Rules like the very first duels. The logic is very simple and intuitive: the story of a deck is its rule, in one sentence.
+- **12 · References for calling the ace.** Fusion, Xyz, ritual and synchro are conceptual starting points only. The player should see how to call their ace and what it costs. To avoid IP overlap, create original Mythos terms and presentation, including names, symbols, art and rules text. Keep branding original. Show a future redesign for approval before changing the game.
+- **There is a tutorial, and it is played, not read:** a short real duel that cannot be lost, one new thing at a time, shown by light and shape; it can be left at any moment. Every deck lets you try out how its ace is called.
+- **Current game.** Keep the existing mechanics, names and cues until a redesign is approved. [The live call examples](history/style/DUEL.md) explain how to test today's spell, offerings, stacked equals and exact levels. They describe the implementation. Future vocabulary and visual treatment remain open.
+- Every deck plays differently; all are balanced; nobody loses without having seen why.
+
+## How we work
+- Research first, then several drafts side by side, then independent reviewers and the owner’s pick. Split work by deck or file. Keep a short visual review for the owner and a detailed, repeatable handoff for the people and agents continuing the work.
+- Show, do not tell: real screenshots and moving pictures, before and after, few words.
+- Use the direct screen comparison for a menu decision. Group Home, deck selection and match-up by direction. Let the owner enlarge each one, compare it with today and choose a direction or none. A project overview is for finding evidence.
+- **A page with many things has keys for each of them** (good, change, and what bothers), and for whatever is made again two versions to choose from.
+- Show one topic at a time on its own private page. Use large pictures and one question per step, with a short reply to copy into chat. Wait for the owner before the next topic. Our own pick is marked and "none" is always there. Two fresh reviewers look first, they do not choose. Silence is not a yes.
+- A draft may break a look rule on this page if it says which one.
+- Release a permitted improvement to the play link only after its own review and all tests pass. Keep private drafts and unreleased platform builds private.
+- Everything original: names, texts, pictures, models.
+- What we learn goes into `docs/LESSONS.md` in the same commit.
+
+## Diary
+Historical entries describe their own versions. Use the sections above for current decisions.
+
+| Date | The word | What it changed |
+|---|---|---|
+| 29 Dec 2026 | "THE UI AND BUTTON NEED TO LOOK PROFRSSIONAL GAME" and "the text etc" | Review typography, wording, iconography and action hierarchy across the game. |
+| 29 Dec 2026 | "card frame keep simple but with different level of texture for rarity" | Keep one simple silhouette per card type and vary the texture on the rim. |
+| 29 Dec 2026 | "We have some special unit size guide for special decks" and "Make sure all design rules are followed" | Check the documented exceptions in both players and record design rules and test evidence here |
+| 29 Dec 2026 | A bigger, more detailed island and distinct deck playstyles. Rarity on the frame, different frames for monsters and spells, more unique monster skills. An agent should play as a real player would | Expand the playable map, revise the decks and validate the actual controls |
+| 29 Dec 2026 | "Keep improving graphic quality or asset details to maximum after all done" | Follow the playable build with an art pass and repeat the performance checks |
+| 29 Dec 2026 | Unity, web, mobile and PC. Recognizable duel controls, illustrated hands, outside effects, distinct deck identities and an explorable island | Clarified the interface, F/S/X/R labels, stories and moving safe area above |
+| 29 Dec 2026, night | "should be go public every single detail, and ideally like mono repo and everything organized in a repo with well documented things, and a good readme", "the final option is already good enough", "we're aiming for next agents to take over" | The final version is accepted as a whole and goes public. One repository with a README, a handover and an index; every pick stands in [PICKS](PICKS.md). The open pull request is closed |
+| 28 Dec 2026, evening | "Four cards: Finnarel 2, Lamnette 1, Gaussel 2, Behemotor 2" | The last four open card pictures are chosen. They go into the public game with the final version |
+| 28 Dec 2026, evening | "Racer row: yes, with Torquebull 1" | Monsters: the row with the saw blade is settled: Kartouche, Rimbolo, Driftara, Quartermane, Endurion, Behemotor, Torquebull. The ace keeps his body of today, one wheel and one engine; the draft with three engines is dropped |
+| 28 Dec 2026, evening | "Last cards: Stegorin 2, Regnath 1, Corvantis new, Feeding Time 2. The others all but Finnarel, Lamnette, Gaussel, Behemotor" | Card pictures: 21 of 25 accepted. The four left out are painted again, two new versions each. No reason was given |
+| 28 Dec 2026, afternoon | All six sharks new, Vigilette 1, Catenyx 2, Tetranyx 2; "The Verlocine jet move its wing that is weird it suppose to be riged" | Movement: a tail that sweeps from side to side on a straight body is right for a shark. A machine is rigid; all jets and machines are checked for it |
+| 28 Dec 2026, afternoon | "Two versions: Murarin 1, Lancerin 2, Aurorin 2, Galerin 2, Nodurath 2, Pentavyrn 1, Feeding Time none, Tesserax 2 …", the sports team, Girasolde, Pinxel, Foliander, Gelbit and Cupalier new, Snaptrix today | Card pictures: 17 more accepted. The larger figure wins. Feeding Time needs another idea, not another pair of jaws |
+| 28 Dec 2026, afternoon | "The only issue is the racer deck all jets looks too similar replace one jet with the spinning disk one"; Racer and Egypt in the rows that keep today's monsters, a version for each of the ten small objects | Monsters: middle ones of a deck differ in outline. In Racer the saw blade takes the place of one jet; the new row is shown first. Egypt is settled |
+| 28 Dec 2026, afternoon | "Repaired: Regnath A, Stegorin 1, Corvantis 1", each beside a second version and today's | Monsters: repair before replace, and the smaller repair wins. Regnath gets the proportions of a real skeleton, not the heroic ones with the bigger head. Animals that lived are built like they were |
+| 28 Dec 2026, midday | "Special decks: yes, all four" | Monsters: Kitchen, Topology, Magician and Dragon have a rule of their own, beside Hero and Sports. No monster changes by it |
+| 28 Dec 2026, midday | "New cards: yes, all of them.", about 60 cards never seen before | Card pictures: the way of painting is right. What was refused before had a fault of proportion or clarity, not of style |
+| 28 Dec 2026, midday | "Make sure you update my taste design profile on repo" | The table "The owner's taste in short" at the top of this page |
+| 28 Dec 2026, midday | "Decks: all but Racer, Egypt. No need for eyes for those small objects", then "Yes, all of them", asked whether the small objects of the other decks lose their eyes too | Monsters: no eyes on small objects. Twelve decks are arranged as shown and come as a private version to play; Racer and Egypt are shown again. The three small ones of Racer wait until then |
+| 28 Dec 2026, midday | "Signs: yes, all into the public game." | The 17 signs that could be misread are changed |
+| 28 Dec 2026, midday | "Twenty fixes: all but Stegorin, Corvantis. Fix old one" | Eighteen repaired monsters go into the game. For the two others today's model is repaired, not replaced |
+| 28 Dec 2026, midday | Moves of 54 monsters, one by one: 39 good, 15 to change. "Tail", "Tail unnatural", "Steps wrong", "Too drastic", "Too fast", "doesn't fit its body, too stiff, too much"; of Regnath: "Unit Model proportion wrong"; of four entrances without a reason: "U figure it out" | Movement: not too stiff, too much, too fast; feet that stand. The 39 go into the game, the 15 are made again and shown first |
+| 28 Dec 2026, midday | "some needs to change but I don't have options", about the films of nine decks | How we work: a choice for every single thing |
+| 28 Dec 2026, midday | "Some summon animation doesn't make sense some attack or basic animation does not make sense like tails of dynasties and fish", after the films of nine decks | Movement: a body moves by its own laws, at rest too. Every monster of the nine decks is checked again, the tails of the dinosaurs and sharks first |
+| 28 Dec 2026, midday | "Cards again: all but Murarin, Lancerin, Aurorin, Nodurath, Feeding Time." | Card pictures: 50 of the 55 painted again are accepted |
+| 28 Dec 2026, morning | "Racer: yes to the three small ones.", after seeing them with more life | Monsters: the engine, the wheel and the capsule go in beside today's ace, once the whole deck of eight has passed its test |
+| 28 Dec 2026, morning | "New look: yes, for everybody.", after playing the Dragon way | Interface: one sign, one colour is the look of the game for every deck. The one before it stays reachable |
+| 28 Dec 2026, morning | "Attacks: yes, all straight.", after seeing the curve beside the straight line | Movement: the straight line is the rule and goes into the game |
+| 28 Dec 2026, morning | "Today's", asked which ace Racer gets: a bull, a ring, today's or none | Monsters: the ace stays. The two simpler ones are not used |
+| 28 Dec 2026, morning | "Yes, this is it", about the match of eight | Play: this is the match. It is polished, then made ready for friends; it stays private until it has been seen again |
+| 28 Dec 2026, morning | "Wait for unity", about a real Mac app | The Mac app of the browser game rests. On the Mac the game goes into the Dock |
+| 28 Dec 2026, morning | "All different reasons proportion clarity etc", about the 57 cards left out | Interface: proportion and clarity belong to the test of every card picture |
+| 28 Dec 2026, morning | "Cards: all but" 57 of 125 | 68 new cards are accepted. The 57 are painted again and shown beside the old ones |
+| 28 Dec 2026, morning | "Also i don't know why they attack in curve why not straight line" | Movement: the straight line is proposed and comes as a private version to look at |
+| 28 Dec 2026, morning | "Animation avoid monotonous animation for all units from same deck like shark and Dino" | Movement: the rule was there and was not kept. Shark and Dino first, then every deck, strip beside strip |
+| 28 Dec 2026, morning | "For hero and sports or anything u think deserve a special rule" | Monsters: a list of special decks. Hero and Sports decided, four more proposed with their reason, and accepted the same day |
+| 28 Dec 2026, morning | "I agree all of the fix", about the 30 fixes, asked whether the ten finished ones go into the game | The ten go live after the full test. The other twenty are built and shown in private first |
+| 28 Dec 2026, morning | "Animation needs carefully reviewed but small monster yes, maybe I bit too simple", about the new Racer | Movement: a careful review before a monster is done. Monsters: the three small parts stay as an idea and get a little more design |
+| 28 Dec 2026, morning | "The ace maybe unnecessary complex design", about Racer's ace | Monsters: rich is not complicated. A simpler ace is drawn beside the present one, the owner picks |
+| 28 Dec 2026, morning | "Update our design guidelines in repo" | This page, the one design guide |
+| 28 Dec 2026, morning | On a real iPhone, in the private match of eight: "Screen good", "We need to change difficulty later", "The deck and extra deck position can be optimized in a vertical screen but we deal with that later now I can't see it on. A flat screen" | The table: deck, extra deck and graveyard must be in the picture on a sideways phone, with the bars of browser or app and the notch taking their part. Later: upright view, difficulty |
+| 28 Dec 2026, morning | "Some assets are too big shame to drop like Greek octopus and plants things", "Magician ink monster can be also the intro monster it is much better design", then "You think how to arrange them I feel like some A the intro monster is too simple now" | Monsters: good ones stay, the deck grows to seven or eight; small ones simple, but never bare. All line-ups are arranged anew |
+| 28 Dec 2026, morning | "Sports team should be like hero all similar size" | Monsters: Sports is a special deck like Hero |
+| 28 Dec 2026, night | "Yes, paint them all", about the first 17 new cards | Card pictures: the whole set like these. Cards that stay in every plan come first, new units after their redesign |
+| 28 Dec 2026, night | "Hero deck all hero should have same size details all hero variants are ace", then "But maybe regular size since it is a human it is one of the special decks" | Monsters: Hero has a rule of its own |
+| 28 Dec 2026, night | "Keep max like 6-8 units per deck" | Monsters: six to eight in place of six and no more |
+| 28 Dec 2026, night | "Do a review for all I will check tmr morning" | Every deck is judged again against the three steps, one page, the owner picks what is redesigned |
+| 28 Dec 2026, night | "I feel like we need to redesign some decks like racer", "It does not follow. A. Small units simple geometry B critical units C ace units", "Small unit should be simple vehicle or just jet engine etc" | Monsters: the three steps must show in the six side by side. Our own check had passed Racer |
+| 28 Dec 2026, night | "Goal 4: draw all 28 fixes." | Before and after pictures of all 28. No model changes before the owner has seen them |
+| 28 Dec 2026, night | "No story let's build game play first like battle royal + tcg", shown the new one-page story | Play: the island becomes a match first, the story waits with both its hosts |
+| 28 Dec 2026, night | "2", asked whether a won duel gives a card of the rival's deck (1) or points to stake (2) | Play: points to stake, no card changes hands |
+| 27 Dec 2026, night | "3 but i like 2 card style", asked which of the three interface directions feels right | Interface: one sign, one colour. One deck's whole way comes as a private playable version first |
+| 27 Dec 2026, night | "I like the one I said cuz it goes out of frame that is cool", about the cards of the second draft | Interface: the monster goes out of the frame of its card |
+| 27 Dec 2026, night | "Mix depends on spell or monster card", about the three directions for card pictures | Card pictures: two kinds, one for monsters, one for spells |
+| 27 Dec 2026, night | "2 and 3", asked which kind for monsters and which for spells | Card pictures: monsters called up, spells the blow, read in the order of the question. First new cards are shown before a set is painted |
+| 27 Dec 2026, night | "Sizes: yes, true sizes for all." | Monsters: the true size wins over the tier. A private playable version first |
+| 27 Dec 2026, night | "Nah just mimic yugioh season 1 story a kingdom for duelist", about the story of the blank card | Play: a new one-page story of that kind, with everything in it our own |
+| 27 Dec 2026, night | "Anime sun", asked for the look of the islands | Play: the look of the islands is picked |
+| 27 Dec 2026, night | "Yes, put it on the link", about the Home Screen version | It goes onto the play link once it is repaired for Safari and every test is green |
+| 27 Dec 2026, evening | "the key is the UI design needs to be flat non distracting" | Interface: flat and quiet comes first. It replaces Liquid Glass of 25 December. The new screens are in the game since 28 December. The three new directions are redrawn |
+| 27 Dec 2026, evening | "always update the design principle on GitHub when I give instruction" | A word about design is written here and pushed at once |
+| 27 Dec 2026, evening | The polish and flow of the best duel games, cards that travel as real objects, a table that reacts, strong moments, clear state | Interface reopened. Three new directions |
+| 27 Dec 2026, evening | Card art like real trading cards. None of the six paintings, "Not TCG enough" | New test for every picture. Three new art directions |
+| 27 Dec 2026, evening | A story mode on the island | Island reopened. Story page and three looks, then one land and one chapter |
+| 27 Dec 2026, evening | Do the monsters follow my rule? Judge all 138 with fresh eyes | One list. Nothing changes before the pick |
+| 27 Dec 2026, evening | Went through the style point by point. **Approved as rules:** the overall look; small ones, important ones, one ace; one deck, one family, one colour; calm movement that makes sense; the picture is the table; card art reads as a trading card; a story on three islands. Three changes, in the next lines | The style is agreed. It approves no picture, model, size, screen or release. |
+| 27 Dec 2026, evening | "Just check master duel UI", asked about a finished game from home to result | Interface: Master Duel is the yardstick for every screen, looked at before we draw |
+| 27 Dec 2026, evening | The flat interface needs visual card art as its background, look at the best duel game | Interface: card art fills every screen outside the duel, the flat interface lies on it |
+| 27 Dec 2026, evening | The choice of what a spell calls and costs can be better, look at the best duel game | Interface: the possible cards side by side, large, with their cost, one key |
+| 27 Dec 2026, evening | Check the size too: things must be as big, compared with each other, as they are in reality or as people expect (seen on Yokai against Bird) | Monsters: size tells the truth |
+| 27 Dec 2026 | Approved the corrected wording for 4, 6 and 12 in `8f2d5ca3e0` only | Close the correction review. Keep the 16 earlier matches. Full sign-off and transfer remain pending. |
+| 27 Dec 2026 | Partial confirmation of `e4efce74e0`. Sixteen matches and three corrections | The model and painting choices apply once. The four calling concepts are references only. |
+| 27 Dec 2026 | Use original Mythos terms and presentation for future ace calls to avoid IP overlap | Preserve the current rules and controls until a redesign is approved. |
+| 27 Dec 2026 | None of the three screen designs. Keep redesign open for handoff | Archive all three directions. Keep current screens. No build or release from these studies. |
+| 27 Dec 2026 | Show the three game screen directions on a dedicated page | Group Home, deck selection and match-up by design. Compare today’s screens. Allow none. |
+| 27 Dec 2026 | Save Island for later as an original first-season duel adventure | Supersedes the earlier timing and request for an immediate look. Keep regional deck advantages. No modeling, appearance vote or trial rule adoption now. |
+| 27 Dec 2026 | Check the whole style summary with pictures before anyone takes over | Confirm or correct the summary separately after the individual review. |
+| 27 Dec 2026 | The model may redraw both creatures and places. Six paintings preferred, four comparisons had no winner | Record the ten exact choices under Decisions with a limited scope and in [Art](history/ART.md). Earlier trials concern other images. The 3D decisions stand. |
+| 26 Dec 2026 | Keep today for all 16 in 3D row review 3. One topic at a time | Retain every original, including Krullor, Skyhook and Meteorn. Archive the 32 studies privately. The separate card comparison is now closed. |
+| 26 Dec 2026 | Review all 23 decks, show actual 3D studies and work in parallel. Give the next people and agents detailed tasks tonight | Separate visual choices from the tests and the next build. Keep the page short and the work notes complete. |
+| 26 Dec 2026 | Three islands in navigable 3D. Distinct geology helps different deck families | Show the whole archipelago and its benefits in each of three drafts. Keep all seven lands |
+| 26 Dec 2026 | A babies small and round, B important monsters small and detailed, C aces big and detailed. Hero can be different | Review each deck together and redesign only where needed |
+| 26 Dec 2026 | Build Island after life points and buttons. Tap and glide, computer first, then a friend | Start with eight duelists on seven lands. Show three looks before the 3D scene |
+| 26 Dec 2026 | Of six cards painted in five ways: two picked, four times none; our mixed way was never picked | Interface: the whole monster, clean, in its own world; the picture review starts again |
+| 26 Dec 2026 | Home and deck list: not like a game. Deck page and match-up: too complicated | Interface: look like a game, one thing at a time, drafts before building |
+| 26 Dec 2026 | How the ace comes is confusing | The revised preview and named action are live. Still check them with a newcomer |
+| 26 Dec 2026 | First the art, then life points and buttons, fights, tutorial, more monsters; a picture model may paint the places; a beginner is there to test | The order of our work |
+| 26 Dec 2026 | Ask me on a page, not in the chat | How we work: a page to tap |
+| 26 Dec 2026 | We also need a tutorial | Interface: played, not read; its places are ready on home, deck page, defeat and in the settings |
+| 26 Dec 2026 | All the art in the game can be improved; do it by reviewing ourselves | Interface: every picture is a moment in a real place |
+| 26 Dec 2026 | Mechanisms like fusion, xyz, ritual and synchro, each deck with its own design, but every deck revolves around them to bring its ace | Play: four ideas for the ace |
+| 26 Dec 2026 | Fusion is a card, as in the great duel game; it may have another name, like Cook in the burger deck, so that one grasps at once: a fusion deck | Play: the word comes from the story |
+| 26 Dec 2026 | Review the life points, the buttons, how clear the rules are and what players expect, with the best known duel game as reference | Interface: life, button and rules clear at one glance, tested blind; one grammar for the moves, one button; turn, question and end are shown where they happen, without banners |
+| 26 Dec 2026 | Get inspired from common card games | Interface: learn from the well-known ones |
+| 26 Dec 2026 | A proper, better looking interface like a professional game; a proper loading screen; deck screens too | Interface: every screen a real game has |
+| 26 Dec 2026 | Review the attacks in the game with an enemy, without one, with different creatures; many reviewers; keep every lesson in the repo | Movement: right against everybody; `docs/LESSONS.md` |
+| 26 Dec 2026 | The head looks as if it appears out of nowhere; more frames, or better ones | Movement: nothing out of nowhere, a key on every frame |
+| 26 Dec 2026 | Counters never in the interface but on the object the spell has summoned, for example the troopers | The table: counters are part of the thing |
+| 26 Dec 2026 | Entrances and attacks of the topology deck need a review and new ones | Movement: same idea, never the same move |
+| 25 Dec 2026 | Some attacks and entrances do not make sense | Movement: every one must make sense for this monster |
+| 25 Dec 2026 | Find the arrangement that distracts least | Interface: the quiet table (7 % covered instead of 20 %) |
+| 25 Dec 2026 | More Liquid Glass and square; a better anime look | Interface; Monsters: light in steps, outline |
+| 25 Dec 2026 | Painted pictures in the deck choice; six monsters at most; numbers in full hundreds | Interface, Monsters |
+| 25 Dec 2026 | Story first; the logic is very simple, very intuitive | Play |
+| 25 Dec 2026 | The big show of cuts gives a headache | Movement: calm |

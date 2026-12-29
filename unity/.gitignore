@@ -1,0 +1,35 @@
+# Unity's own folders: large, made again by Unity at any time
+Mythos/[Ll]ibrary/
+Mythos/[Tt]emp/
+Mythos/[Oo]bj/
+Mythos/[Ll]ogs/
+Mythos/[Uu]ser[Ss]ettings/
+Mythos/[Mm]emoryCaptures/
+Mythos/[Bb]uild/
+Mythos/[Bb]uilds/
+Mythos/*.csproj
+Mythos/*.sln
+Mythos/*.slnx
+Mythos/.vs/
+Mythos/.idea/
+Mythos/.vscode/
+builds/
+# tools that live only on this machine, and what they make
+.tools/
+rules-check/**/bin/
+rules-check/**/obj/
+# the browser game's export (its .meta files are kept)
+Mythos/Assets/Mythos/Export/**
+!Mythos/Assets/Mythos/Export/**/
+!Mythos/Assets/Mythos/Export/**/*.meta
+Mythos/Assets/Mythos/ExportRest/**
+!Mythos/Assets/Mythos/ExportRest/**/
+!Mythos/Assets/Mythos/ExportRest/**/*.meta
+Mythos/Assets/StreamingAssets/
+Mythos/Assets/StreamingAssets.meta
+Mythos/Assets/Mythos/Generated/
+Mythos/Assets/Mythos/Generated.meta
+Mythos/.vsconfig
+Mythos/*.user
+Mythos/Data/
+Mythos/ProjectSettings/PackageManager.policy

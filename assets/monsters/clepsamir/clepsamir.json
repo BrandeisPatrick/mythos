@@ -1,0 +1,59 @@
+{
+  "slug": "clepsamir",
+  "name": "Clepsamir, Serpent of the Last Grain",
+  "deck": "Clockwork",
+  "role": "medium",
+  "attribute": "DARK",
+  "type": "Machine Serpent",
+  "level": 5,
+  "atk": 2100,
+  "defense": 2100,
+  "accent": "#ffcf70",
+  "range": "ranged",
+  "lore": "Every king was given one glass of sand and told to rule until it ran out. The serpent has kept them all. It says that not one of them came back to ask for more.",
+  "model": "clepsamir.glb",
+  "art": "clepsamir_art.png",
+  "tris": 34648,
+  "bones": 25,
+  "size": [
+    2.17,
+    2.45,
+    2.77
+  ],
+  "min": [
+    -1.14,
+    -1.1,
+    -0.01
+  ],
+  "max": [
+    1.04,
+    1.36,
+    2.76
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 4.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.933,
+      "loop": false,
+      "hit": 1.467
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.567
+      ]
+    },
+    "summon": {
+      "seconds": 2.867,
+      "loop": false
+    }
+  },
+  "_warn": [
+    "fx part on bone ['body']: it will be visible all the time"
+  ]
+}

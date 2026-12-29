@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Graveyards</title>
+<!-- A test page: the graveyards (game/graves.js) in the light of the game. ?decks=Dragon,Fish the two that stand there, &ground=dragon, &n=6 fallen.
+     A click lets a card fall in, with shift one comes back, with alt it may be chosen. window.yard steps time for pictures (stop, go, draw, view). -->
+<base href="../"><style>html,body{margin:0;height:100%;background:#111}canvas{display:block;width:100vw;height:100vh}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}</script></head><body><canvas id="view"></canvas>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { createCards } from '../game/cards.js';
+import { createGraves } from '../game/graves.js';
+
+const o = Object.fromEntries(new URLSearchParams(location.search)), decks = (o.decks ?? 'Dragon,Dragon').split(','), { lerp } = THREE.MathUtils, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('view'), antialias: true }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping;
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(32, 1, 0.5, 400), pmrem = new THREE.PMREMGenerator(renderer), sun = new THREE.DirectionalLight('#fff', 3), fill = new THREE.HemisphereLight('#fff', '#444', 0.5), lamp = new THREE.DirectionalLight('#fff', 1.5);
+sun.castShadow = true; sun.shadow.mapSize.setScalar(2048); sun.shadow.normalBias = 0.04; sun.shadow.bias = -0.0005; sun.shadow.radius = 3; Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 12, bottom: -12, near: 1, far: 60 }); scene.add(sun, sun.target, fill, lamp, lamp.target);
+const dark = new THREE.Mesh(new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.55 })); dark.position.y = 0.012; dark.receiveShadow = true; scene.add(dark);
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 })); composer.addPass(new RenderPass(scene, camera)); composer.addPass(new UnrealBloomPass(new THREE.Vector2(4, 4), 0.32, 0.55, 1)); composer.addPass(new OutputPass());
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder); let root = null, W = 1, H = 1, look = V(), light = 0;
+async function ground(name) { // the same light as in game/world.js
+  const dir = `assets/grounds/${name}/`, i = await (await fetch(`${dir}ground.json`)).json(), [g, sky] = await Promise.all([loader.loadAsync(`${dir}ground.glb`), new THREE.TextureLoader().loadAsync(`${dir}sky.webp`)]); if (root) scene.remove(root); root = g.scene; sky.mapping = THREE.EquirectangularReflectionMapping; sky.colorSpace = THREE.SRGBColorSpace;
+  root.traverse((q) => { if (q.isMesh) { const s = q.material, map = s.emissiveMap ?? s.map; if (map) map.colorSpace = THREE.SRGBColorSpace; q.material = new THREE.MeshBasicMaterial({ map, color: map ? '#fff' : s.color, transparent: s.transparent || s.alphaTest > 0, alphaTest: s.alphaTest, side: s.side }); q.material.color.multiplyScalar(i.bright ?? 1); } }); scene.add(root);
+  const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 32; c.height = 16; x.drawImage(sky.image, 0, 0, 32, 16); const q = x.getImageData(0, 0, 32, 10).data; light = 0; for (let k = 0; k < q.length; k += 4) light += (q[k] * 0.3 + q[k + 1] * 0.59 + q[k + 2] * 0.11) / 255 / (q.length / 4);
+  scene.background = sky; scene.environment = pmrem.fromEquirectangular(sky).texture; scene.backgroundIntensity = i.sky ?? 1; scene.environmentIntensity = (i.env ?? 0.9) * lerp(1.1, 0.5, light); scene.fog = i.fog ? new THREE.Fog(...i.fog) : null;
+  sun.color.set(i.sun?.color ?? '#fff'); sun.intensity = (i.sun?.power ?? 3) * lerp(1, 0.7, light); sun.position.set(...(i.sun?.from ?? [-8, 16, 6])).setLength(28); fill.color.set(i.fill?.[0] ?? '#ccd'); fill.groundColor.set(i.fill?.[1] ?? '#443'); fill.intensity = i.fill?.[2] ?? 0.6;
+  dark.material.opacity = i.shadow ?? 0.55; dark.material.color.set(i.shade ?? '#000'); renderer.toneMappingExposure = (i.exposure ?? 1) * lerp(1.3, 1, light); lamp.intensity = i.lamp ?? lerp(1.7, 0.45, light);
+}
+let clock = 0, on = true; const jobs = [], tween = (time, f) => new Promise((ok) => jobs.push({ from: clock, time, f, ok })), after = (time, f) => tween(time, () => {}).then(f), add = (x) => { x.renderOrder = 7; scene.add(x); return x; }, drop = (x) => { scene.remove(x); x.geometry.dispose(); x.material.dispose(); };
+const glowing = (c, k = 2.2) => new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+const cards = createCards(loader), graves = createGraves(loader, { scene, tween, after, add, drop, glowing, cards }), list = await (await fetch('assets/monsters/index.json')).json(), at = [V(9, 0, 3.1), V(-9, 0, -3.1)], from = [V(0, 0.3, 3.1), V(3, 0.3, -3.1)];
+const card = (deck, i = 3) => { const l = list.filter((c) => c.deck === deck); return l[i % l.length]; };
+function step(dt) { clock += dt; for (let i = 0; i < jobs.length; i++) { const j = jobs[i], t = j.time <= 0 ? 1 : Math.min((clock - j.from) / j.time, 1); j.f(t); if (t >= 1) { jobs.splice(i--, 1); j.ok(); } } graves.step(clock, dt, renderer.getPixelRatio() * H / (2 * Math.tan(camera.fov * Math.PI / 360))); lamp.position.copy(camera.position).add(V(-6, 9, 0)); lamp.target.position.copy(look); lamp.target.updateMatrixWorld(); }
+function view(pos, to, fov = 32) { camera.fov = fov; camera.position.set(...pos); look = V(...to); camera.lookAt(look); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); }
+function size() { W = innerWidth; H = innerHeight; renderer.setSize(W, H, false); composer.setSize(W, H); camera.aspect = W / H; camera.updateProjectionMatrix(); } addEventListener('resize', size);
+async function set(a, b = a, n = +(o.n ?? 6), turn = 0) { await Promise.all([a, b].map((d, p) => graves.place(p, d, at[p], { turn: p ? turn : 0 }))); [a, b].forEach((d, p) => graves.sync(p, n, n ? card(d) : null)); }
+size(); await ground(o.ground ?? decks[0].toLowerCase()); view([0, 24.1, 19.8], [0, 0, -0.1]); await set(decks[0], decks[1] ?? decks[0]);
+addEventListener('click', (e) => { const p = e.clientX > W / 2 ? 0 : 1, y = graves.yards[p]; if (e.altKey) graves.hint(p, !y.hinted); else if (e.shiftKey) { graves.give(p, from[p], y.top); graves.sync(p, Math.max(0, y.n - 1), y.top, true); } else { const c = card(y.deck, y.n); graves.take(p, from[p], y.n % 2 ? c : null, c.accent); graves.sync(p, y.n + 1, c, true); } });
+window.yard = { graves, ground, set, view, card, from, at, scene, camera, renderer, stop() { on = false; }, step, draw() { composer.render(); }, async go(s, dt = 1 / 30) { for (let t = 0; t < s - 1e-6; t += dt) { step(dt); await new Promise((ok) => setTimeout(ok)); } } };
+let last = performance.now(); (function loop(t) { if (!on) return; requestAnimationFrame(loop); step(Math.min((t - last) / 1000 || 0, 0.05)); last = t; composer.render(); })(last);
+</script></body></html>

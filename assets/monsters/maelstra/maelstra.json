@@ -1,0 +1,56 @@
+{
+  "slug": "maelstra",
+  "name": "Maelstra, Abyssal Leviathan",
+  "attribute": "WATER",
+  "type": "Sea Serpent",
+  "level": 7,
+  "deck": "Fish",
+  "range": "ranged",
+  "atk": 2500,
+  "defense": 2400,
+  "accent": "#2fe6e0",
+  "lore": "The tide does not turn by the moon, sailors say, but by the slow breathing of Maelstra. She opens her crown of fins only twice for any ship: first as a sunrise, then as a grave.",
+  "model": "maelstra.glb",
+  "art": "maelstra_art.png",
+  "tris": 118404,
+  "bones": 128,
+  "size": [
+    3.09,
+    2.45,
+    3.32
+  ],
+  "min": [
+    -1.56,
+    -1.27,
+    -0.04
+  ],
+  "max": [
+    1.53,
+    1.18,
+    3.28
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.8,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.467,
+      "loop": false,
+      "hit": 1.133
+    },
+    "defend": {
+      "seconds": 2.0,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.5
+      ]
+    },
+    "summon": {
+      "seconds": 2.0,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

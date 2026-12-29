@@ -1,0 +1,72 @@
+{
+  "slug": "tricerion",
+  "name": "Tricerion, Sunfrill King",
+  "deck": "Dino",
+  "type": "Dinosaur",
+  "role": "ace",
+  "attribute": "FIRE",
+  "level": 7,
+  "atk": 2700,
+  "defense": 2500,
+  "accent": "#ffb238",
+  "range": "melee",
+  "reach": 4.3,
+  "lore": "The herds set their calendar by the light that falls through his frill. On the one morning he slept late, the sun waited.",
+  "model": "tricerion.glb",
+  "art": "tricerion_art.png",
+  "tris": 48304,
+  "bones": 34,
+  "size": [
+    2.41,
+    5.78,
+    2.68
+  ],
+  "min": [
+    -1.2,
+    -2.91,
+    -0.02
+  ],
+  "max": [
+    1.2,
+    2.88,
+    2.67
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 4.8,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.533,
+      "loop": false,
+      "hit": 1.233
+    },
+    "defend": {
+      "seconds": 2.333,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.633
+      ]
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
+    },
+    "walk": {
+      "seconds": 0.733,
+      "loop": true,
+      "stride": 2.3
+    },
+    "defeat": {
+      "seconds": 1.533,
+      "loop": false
+    },
+    "back": {
+      "seconds": 0.9,
+      "loop": true,
+      "stride": 2.3
+    }
+  },
+  "_warn": []
+}

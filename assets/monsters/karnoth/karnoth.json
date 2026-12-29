@@ -1,0 +1,58 @@
+{
+  "slug": "karnoth",
+  "name": "Karnoth, Bone-Mask Hunter",
+  "deck": "Dino",
+  "role": "small",
+  "attribute": "EARTH",
+  "type": "Warrior",
+  "level": 4,
+  "atk": 1900,
+  "defense": 1000,
+  "accent": "#ff7a2a",
+  "range": "melee",
+  "reach": 3.4,
+  "lore": "He followed the last raptor of the red hills for nine winters, and came home wearing its face. The embers in the skull were not his doing; they were still warm when he found it.",
+  "model": "karnoth.glb",
+  "art": "karnoth_art.png",
+  "tris": 118326,
+  "bones": 83,
+  "size": [
+    1.18,
+    2.98,
+    1.74
+  ],
+  "min": [
+    -0.59,
+    -1.01,
+    0.0
+  ],
+  "max": [
+    0.59,
+    1.97,
+    1.74
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.667,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 3.0,
+      "loop": false,
+      "hit": 1.5
+    },
+    "defend": {
+      "seconds": 2.267,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.633
+      ]
+    },
+    "summon": {
+      "seconds": 2.533,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

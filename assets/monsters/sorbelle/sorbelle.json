@@ -1,0 +1,58 @@
+{
+  "slug": "sorbelle",
+  "name": "Sorbelle, Frost Duellist",
+  "deck": "Candy",
+  "role": "small",
+  "attribute": "WATER",
+  "type": "Warrior",
+  "level": 4,
+  "atk": 1800,
+  "defense": 1100,
+  "accent": "#8fe4ff",
+  "range": "melee",
+  "reach": 2.7,
+  "lore": "She has fought one hundred duels, all of them in midsummer. The witnesses remember only the snow, and how quiet it was afterwards.",
+  "model": "sorbelle.glb",
+  "art": "sorbelle_art.png",
+  "tris": 118433,
+  "bones": 84,
+  "size": [
+    1.72,
+    1.86,
+    2.08
+  ],
+  "min": [
+    -0.78,
+    -1.2,
+    0.0
+  ],
+  "max": [
+    0.95,
+    0.66,
+    2.08
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.2,
+      "loop": false,
+      "hit": 0.9
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.533,
+        1.567
+      ]
+    },
+    "summon": {
+      "seconds": 2.067,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
