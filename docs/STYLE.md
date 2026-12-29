@@ -137,6 +137,7 @@ Read this first. In quotes the owner's own words; what is marked *(ours)* is our
 - **Life points, buttons and rules must be clear at one glance, as a player who knows the great duel games expects them:** what the number is and whose, whose turn it is, what a button will do, and why something cannot be done. Check this with a player who has never seen the game. A first-time human test is still needed.
 - Numbers in full hundreds (1500, 2300).
 - Two kinds of cards, monster and spell. A card is a real, physical card, and its picture is what counts; little text, few elements.
+- **Paint over the assembled Blender scene.** The owner wants the card illustrations repainted from the models already built. Use the rendered pose, setting, colours, light and camera as the drawing guide. Preserve the silhouette and physical detail when painting the surface. Study Marvel Snap and the owner's “origin TCG” reference for the finish, keeping the art and designs original.
 - **Use slate scenery for the card set.** The owner chose A. Pose the subject in colour against a real setting rendered in Blender in restrained blue-grey tones. Keep the action clear at hand size. Let light and a few small details in the scene show what has just happened. This applies to card illustrations. Keep the approved ivory lobby.
 - **Calibrate before producing a set.** The owner found many cards too simple and cheap. Have independent reviewers familiar with TCG art compare the current and proposed work with published cards. Judge the picture in the hand and up close, give reasons and use that feedback to improve a small group first. Recheck the results independently.
 - **Stage a story for each card.** The owner found much of the earlier and proposed art too AI-like. Revisit both sets. Start with a particular moment from this deck’s story. Pose the actual models in Blender. Build and render the background scene in Blender too. Light and frame them together, including the foreground, cast shadows and depth. Show what is happening through the gesture, surroundings, camera and light. Keep the character’s proportions and markings. Avoid repeating the same glossy finish, centered action pose and interchangeable scenery. Study how other TCGs tell a story at card size. Compare the scene with its predecessor in the hand and at full size. Keep strong pictures where they work.
@@ -173,6 +174,7 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 29 Dec 2026 | "Repaint the card art based on already assembled blender models" and "marvel snap and origin TCG" | Repaint the posed scenes as trading card illustrations. Use the game's own models and original art. |
 | 29 Dec 2026 | "A · Slate scenery" | Use the slate treatment shown with Glacendra, Cuculore and Kindrake across the card set. |
 | 29 Dec 2026 | "maybe keep background grey" | Try grey behind the subject and compare the effect on the story and silhouette. No final choice yet. |
 | 29 Dec 2026 | "the background scene needs to be blender rendered too" | Build and render the whole card scene in Blender, including the setting. |
