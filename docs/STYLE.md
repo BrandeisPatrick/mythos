@@ -16,6 +16,8 @@ What the owner chose and refused, thing by thing, stands in [PICKS](PICKS.md). T
 
 ## Decisions with a limited scope
 
+- **Unity menu review 1.** Use the side-by-side matchup with a central VS and both deck emblems. Neither of the Home or Decks layouts was chosen. Explore new compositions for them.
+
 - **[3D row review 3](history/monsters/REVIEW.md) · `cf44b19bcd`.** The 16 originals stay: Domelet, Skyhook, Skirrow, Meteorn, Quartermane, Amanitor, Sylvagrand, Gobrilith, Skvaldur, Vigilette, Hangarde, Sarakappa, Torulon, Krullor, Gantodile and Springald. Sizes unchanged. It sets no rule in favour of existing designs.
 - **[Card pictures](history/ART.md).** None of the six paintings chosen earlier is used: Megalorn, Dravenna, Cuculore, Nodurath, Cheeseburger, Maestrigon. The reason: "Not TCG enough".
 - **[Screens](history/SCREENS.md).** Living world, Deck boxes and Big show stay away. No reason was given.
@@ -157,6 +159,7 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 29 Dec 2026 | "Home Neither · Decks Neither · Matchup B" | Use the side-by-side introduction. Reopen Home and Decks. |
 | 29 Dec 2026 | "all card in same type like monster or spell should have frame style and color depends on rarity we do some small changes for example texture" | Keep type and rarity recognizable without changing the card silhouette between grades. |
 | 29 Dec 2026 | "Switch decks and edit individual card counts" | Provide both a deck selector and an editor. |
 | 29 Dec 2026 | "Also the current experience feels too bricky not smooth" | Reduce heavy boxes and check the whole sequence from input to response, including opening hands and transitions. |

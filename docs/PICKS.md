@@ -1,6 +1,6 @@
 # What the owner chose
 
-Every choice of 26 to 29 December 2026 that was put before the owner: what was shown, what was taken, what was refused, and the reason where one was given. The rules that follow from them are in [STYLE](STYLE.md), with a diary that goes back to 25 December. One line for each single thing: **[picks.csv](picks.csv)**, 461 lines.
+Every choice of 26 to 29 December 2026 that was put before the owner: what was shown, what was taken, what was refused, and the reason where one was given. The rules that follow from them are in [STYLE](STYLE.md), with a diary that goes back to 25 December. One line for each single thing: **[picks.csv](picks.csv)**, 467 entries.
 
 | Round | What was shown | Taken | Refused | Words |
 |---|---|---|---|---|
@@ -28,3 +28,7 @@ Every choice of 26 to 29 December 2026 that was put before the owner: what was s
 Use shared artwork and data across the web, phones and PCs. The owner requested the experience of a competitive digital duel, art-only hands, separate rules text and a playable map with a shrinking boundary. The four working summon names are F, S, X and R. The current emblem silhouettes and the new one-line deck stories are implementation choices pending visual review.
 
 The owner requested landscape gameplay throughout, detailed regional geography and a human player with an expressive cel-shaded look. The Blender files and screenshots are implementation examples. No approval of these particular designs is recorded.
+
+## Unity menus, first comparison
+
+The owner chose B for the matchup. Use two equal sides with the rival on the right, each deck's own art and emblem, and a clear first player. Neither Home option nor either Decks option was selected. Keep those four studies private. The deck page must support changing decks and editing card counts.

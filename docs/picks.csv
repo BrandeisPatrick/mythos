@@ -462,3 +462,7 @@ directions,2026-12-28,pictures and models,17 signs that could be misread,before 
 directions,2026-12-29,release,The final version,"films, pictures and a playable version",all of it,accepted,the final option is already good enough
 Unity,2026-12-29,direction,duel and story,requested direction,shared Unity player,requested,"Art-only hand, external effects, F S X R and a top-down Blender island with a shrinking safe area"
 Unity,2026-12-29,direction,display and exploration,requested direction,landscape only,requested,"Detailed geographic regions and a detailed human adventurer with a cel-shaded RPG look"
+Unity menus 1,2026-12-29,screen,Home,Play first or Deck first,none,refused,"Home Neither"
+Unity menus 1,2026-12-29,screen,Decks,Portraits or Emblems,none,refused,"Decks Neither"
+Unity menus 1,2026-12-29,screen,Matchup,Diagonal or Side by side,Side by side,accepted,"Matchup B"
+Unity decks,2026-12-29,control,Deck changes,Switch only or switch and edit,Switch and edit,accepted,"Switch decks and edit individual card counts"
