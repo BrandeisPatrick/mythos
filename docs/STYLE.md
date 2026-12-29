@@ -6,6 +6,10 @@ Numbers and methods stand elsewhere: painting `blender/decks/_LOOK.md`, measured
 
 What the owner chose and refused, thing by thing, stands in [PICKS](PICKS.md). This page is the authority. Use durable guidance across designs. Keep individual decisions tied to their subjects and revisions. References explain an idea. Test results report observations. Proposals and questions stay open until decided.
 
+## Asset detail
+
+- A later Unity pass should increase the detail of game assets where it is visible. Finish the card illustrations, menus and duel controls first. Compare at play size and monitor CPU and GPU while working.
+
 ## The Last Shore
 
 - Landscape gameplay on every device. Use the same controls with touch and a mouse.
@@ -167,6 +171,7 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 29 Dec 2026 | "can we increase the details of assets of our game?" and "later ofc" | Keep the general 3D detail pass for later. |
 | 29 Dec 2026 | "Home E · Ivory with deck stripe" | Keep the white action and the active deck stripe. Pressing it turns the action navy. |
 | 29 Dec 2026 | "I like those" and "those are great" | The supplied images show the ivory orbital background and the nine Blender menu icons. Keep both. |
 | 29 Dec 2026 | "nice lets update all art assets. make them all cooler TCG art like" | Extend the new action illustration direction across the game. |
