@@ -102,6 +102,7 @@ Read this first. In quotes the owner's own words; what is marked *(ours)* is our
 
 ## Interface
 
+- Start with the lobby hierarchy of Master Duel and the open character staging of Shadowverse. Use Blender to make original scenes and interface pieces. Keep the controls responsive and type sharp. Use warm, creamy whites with the fine texture of Pokémon TCG Pocket on menu surfaces. This subtle grain is the exception to the plain colour rule.
 - Judge the whole screen at playing size. The current deck, objective and primary action should be clear before reading the small print. Give navigation, secondary actions and rules less weight. Use the same typography, spacing, icon weights and button states from the first screen to the result, including on landscape phones. Compare the screens side by side. Fitting the text inside a box is only the first check.
 - Keep the experience fluid. Group related actions, leave space between groups and use fewer boxes. Respond on the first deliberate tap. Keep hit targets stable, carry the selected card through each decision and avoid dead time after an action. Any motion should follow play or a deliberate input.
 - A player can switch decks and edit individual card counts. Distinguish the equipped deck from a preview, show Main and Extra separately and make the effect of each change clear. Keep starter decks available.
@@ -161,6 +162,8 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 29 Dec 2026 | "master duel design but ptcg pocket that kind of white creamy texture" | Combine the duel-first layout with restrained warm white surfaces and fine grain. |
+| 29 Dec 2026 | "master duel lobby or shawdow verse lobby use that as initial reference but we need to use blender to build our UI screens too" | Study both lobbies. Build the original screen art and controls in Blender. |
 | 29 Dec 2026 | "Home Neither · Decks C" | Keep the 3D deck selector with a swipeable card fan. Home remains open. |
 | 29 Dec 2026 | "Too much like a website. Make it feel like a game lobby" | Review the staging and interaction of the whole lobby, including how to change decks. |
 | 29 Dec 2026 | "Home Neither · Decks Neither · Matchup B" | Use the side-by-side introduction. Reopen Home and Decks. |
