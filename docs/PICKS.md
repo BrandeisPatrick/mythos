@@ -1,6 +1,6 @@
 # What the owner chose
 
-Every choice of 26 to 29 December 2026 that was put before the owner: what was shown, what was taken, what was refused, and the reason where one was given. The rules that follow from them are in [STYLE](STYLE.md), with a diary that goes back to 25 December. One line for each single thing: **[picks.csv](picks.csv)**, 719 entries.
+Every choice of 26 to 29 December 2026 that was put before the owner: what was shown, what was taken, what was refused, and the reason where one was given. The rules that follow from them are in [STYLE](STYLE.md), with a diary that goes back to 25 December. One line for each single thing: **[picks.csv](picks.csv)**, 720 entries.
 
 | Round | What was shown | Taken | Refused | Words |
 |---|---|---|---|---|
@@ -88,3 +88,7 @@ For a short public demonstration the owner chose real Unity gameplay showing 3D 
 ## Overnight duel QA
 
 For the 29–30 December release, the owner chose successive playable review builds and publication of the strongest result after independent reviews and tests pass.
+
+## Reading card types
+
+The owner could not distinguish the existing frames in play. Test more distinct silhouettes for each type while keeping the finish variations within each family.

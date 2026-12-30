@@ -718,3 +718,4 @@ Board actions,2026-12-29,interface,Selected card and creature,Text-heavy action 
 Board actions,2026-12-29,direction,Next review,Controls and arrival separately or together,One short play with both,accepted,"Both together in one short play"
 Gameplay clip,2026-12-29,direction,Fight footage,Card art or a staged fight,Show a real play on the Unity board,accepted,"No, show, show like real play, real gameplay."
 Overnight QA,2026-12-29,direction,Duel release,Private review or release after testing,Send successive playable builds to independent QA and publish the tested winner,accepted,"After reviews and tests pass, ship the strongest version tonight"
+Overnight QA,2026-12-29,interface,Hand card types,Thin frame and corner variations,Make the shapes easy to distinguish by type,refused,"now I cant even tell the card frame difference"

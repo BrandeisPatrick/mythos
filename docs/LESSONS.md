@@ -6,6 +6,10 @@ Each line: what goes wrong → what to do.
 
 ## Watching a summon in play
 
+- In the [Master Duel example](https://www.youtube.com/watch?v=Qa7vOD5g6rI&t=532s), the center card stays fixed while the local arrival cue resolves. In the [Pocket tutorial](https://www.youtube.com/watch?v=erNdwmFvsRg&t=456s), the card and chosen slot stay visible during seating. In the [attack](https://www.youtube.com/watch?v=erNdwmFvsRg&t=352s), contact, health loss and knockout read in succession. Use these distinctions to judge continuity in Mythos.
+- Two independent first-round reviewers saw Attack and Cancel cover the defender. A plate moved up through the same defender and the damage number hid the hit. Keep the controls near the attacker and offset the damage. Look at the exact frames before and after contact.
+- Check frame identity at the size of a real hand. Rarity colour, a bright legal-play outline and a layer of art over the frame can swallow narrow type rails.
+
 - Test a complete move from a real opening. Record the starting seed and legal turns so the next reviewer can replay the same situation. Use a second matchup to test how the change transfers to other creatures.
 
 - For short fight footage keep the selection and the changed life total or final board in one take. Identify practice captures as practice. Watch the loop at phone width before judging whether both fighters read.

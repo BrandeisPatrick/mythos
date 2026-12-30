@@ -21,6 +21,8 @@ Read [CLAUDE.md](CLAUDE.md), [Style](docs/STYLE.md) and [Lessons](docs/LESSONS.m
 
 ## Duel motion
 
+The first overnight QA run favored the labeled pair of actions and the whole-body entrance. Correct controls and numbers covering the defender. Check card-type recognition on a phone-sized hand in the next run.
+
 For footage, record a continuous play in the released game with the hand, decision, fight and result visible. Label practice footage separately. Keep preview footage distinct from release footage.
 
 The [Unity release](https://github.com/BrandeisPatrick/mythos/releases/tag/game-bb06817f68f2) passed its release checks. Read the [in-play comparison](docs/LESSONS.md#watching-a-summon-in-play) before changing the movement. Compare the contextual action icons, a slower card and creature reveal and an attack in one play. The owner approved successive playable QA builds and publication of the strongest result after independent reviews and release checks. Keep the previous release available throughout.

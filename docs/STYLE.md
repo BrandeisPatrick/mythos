@@ -133,7 +133,7 @@ Read this first. In quotes the owner's own words; what is marked *(ours)* is our
 - Action text must say what it does. Keep costs and targets on a separate line. Use short names on controls. Say which piece is missing and where to get it. Spell out what ended the match. Avoid long labels shrunk to fit.
 - Measure the actual words in the packaged fonts. Test text contrast at rest, under the pointer and when pressed. Give named skills a heading. Group repeated costs by quantity. Before resolving a response, identify the public threat and conceal unknown cards. Show the result and its owner in the log. Play a spell's effect only after the response chain resolves.
 - Preserve the physical size of a tall unit. Use its angle and position in the zone to clear a neighbouring stat label. Show a face-down defender turning over before the attack lands.
-- Give every monster the same cut-corner profile and every spell or trap the same rounded profile. Keep the type colour and shape consistent within each family. Give the narrow rim a subtle rarity accent and texture, from matte through brushed and woven to foil. Keep badges, titles, effects and stats outside the painting.
+- **Read the type by silhouette.** Each card type needs an unmistakable frame at phone hand size, even with the art breaking over its edge. Keep a consistent shape and base colour within each type. Test monsters, spells and traps together with their names hidden. Rarity changes the finish and small accents, from matte through brushed and woven to foil. Keep badges, titles, effects and stats outside the painting.
 
 - **29 December, Unity and web.** Use the familiar flow of a competitive digital duel. Give the arena the center, life displays opposite corners, turn controls the right side and a selected card its own reading panel. Retain Mythos artwork, original controls and the flat style. In the hand show just the frame and art. Art breaks over the rim. Attack, defense and the complete effect live outside it. Optional flavor is one short joke, rooted in the deck’s story.
 - Give each deck one recognizable main color and one emblem. The symbol belongs to the deck. The shape belongs to its summon method. F Summon uses a circle, S a diamond, X a hexagon and R a shield. These are temporary labels. For F Summon, choose a result, choose legal materials, preview and explicitly confirm. Changing a choice spends nothing.
@@ -193,6 +193,7 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 29 Dec 2026 | “Now I can’t even tell the card frame difference” | Make the shape of each card type distinct in a real hand. Check same-rarity pairs at phone size. |
 | 29 Dec 2026 | “Multiple rounds of reviews by independent review agents” and “ship the strongest version tonight” | Send playable candidates to QA, repeat the review after changes, then publish the tested winner. |
 | 29 Dec 2026 | “Show like real play, real gameplay” | Show the fight as a player sees it in Unity, with the decision and its result. |
 | 29 Dec 2026 | “It’s really more subtle” | Compare the small details of card placement in actual TCG play before adding spectacle. |
