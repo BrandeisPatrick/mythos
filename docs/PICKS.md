@@ -72,3 +72,7 @@ The owner showed two birds and a Kitchen monster standing on their own printed c
 ## Unity-only checkpoint
 
 The owner reconfirmed one Unity game across hardware. Keep one release path and one gameplay project. Phones use landscape touch, and desktop players can use a mouse. Keep the former browser sources for reference and migration tests.
+
+## Summons in the gameplay clip
+
+The owner found the summons in the Unity clip less convincing than in the original web game. The follow-up clarified that this concerns the animation during play. No change to the selection controls or new animation direction has been chosen.

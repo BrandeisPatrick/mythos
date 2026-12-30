@@ -4,6 +4,12 @@ How to make this game well. Add what you learn in the same commit and replace wh
 
 Each line: what goes wrong → what to do.
 
+## Watching a summon in play
+
+- A steady frame rate can still leave an empty zone between a card and its monster. In the Unity X Summon review the card was present at 3.19 s, the zone showed a ring at 3.54 s and the first readable shark appeared around 4.24 s. Compare the last visible material, the first recognizable pose and the appearance of the stats in the same shot.
+- In the earlier renderer, the two sharks circle and dive where Megalorn comes up. Glacendra faces the player before turning towards the opponent. Use the actual table camera when reviewing the dive, rider and wings. Check the original choreography in `game/story.js` and the entrance camera in `game/world.js`.
+- Keep the owner’s rule about retiring the print. Test an overlap during the arrival that leaves no printed art beneath the settled model. Preserve each rig’s first recognizable movement. Check Rimelda’s knee landing and draw, and whether Glacendra’s wing hides the rider.
+
 ## Reviewing a painted card
 
 - Check a small proof beside the earlier art. Then inspect the actual Blender pose and full painting. Count toes, fingers, tail tips and weapon ends. Compare eye colour between cards depicting the same creature.
