@@ -159,6 +159,7 @@ Read this first. In quotes the owner's own words; what is marked *(ours)* is our
 - **Forgiving touch.** Size and space the hit areas for thumbs. Make visible controls work at their edges. A tap on open table space lowers the inspector or backs out one step without spending a card. A required response must remain reachable.
 - **Summon decisions.** Compare Master Duel one decision at a time. Test the hand, activation, eligible results, costs, source of each material, correction, confirmation and landing in the running player. Let more of the actual board show through the buttons and panels. Keep text, icons and selection states clear over light and dark tables. Keep the artwork and screen design original.
 - **Keep the board open.** Bring the cards closer together without losing the individual touch targets. Rest the hand near the bottom with about half of each card visible. Raise the chosen card. Keep pile numbers off the board until requested. Try bold angles, strong contrast and expressive type for the duel in an original Mythos design.
+- **Hand availability.** Remove floating bars over the hand. At decision time, show cards with no legal action at 50% greyscale and 50% opacity. A card you can still set stays in colour. Keep the card easy to inspect.
 - **Rarity, later.** The current four finishes work for this release. In a later design round make the grades easier to tell apart at playing size while preserving the type silhouettes.
 - **Spell frame C.** Give spells a complete round art window on a square base with a small diamond. The teal circle is the top silhouette. Keep it recognizable above the tucked hand. Keep the copper monster shoulders and magenta trap notch distinct. Rarity changes the finish within each shape.
 - **Read the type by silhouette.** Each card type needs an unmistakable frame at phone hand size, even with the art breaking over its edge. Keep a consistent shape and base colour within each type. Test monsters, spells and traps together with their names hidden. Rarity changes the finish and small accents, from matte through brushed and woven to foil. Keep badges, titles, effects and stats outside the painting.
@@ -222,6 +223,7 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 30 Dec 2026 | “what is the bar on top so weird” and “half grey and half transparent” | Remove both bars. Half desaturate cards with no legal play and halve their opacity. |
 | 30 Dec 2026 | “right now it’s too simple” and “It’s not priority” | Keep rarity finishes in place for this build. Revisit the frames after the controls, effects and emblems. |
 | 30 Dec 2026 | “all icon here deserves a better and a more complex svg” | Redraw the deck emblems as detailed SVGs. Check the actual life plate on a phone. |
 | 30 Dec 2026 | “C · Round art window on a square base” | Use C from the spell comparison across all spell finishes. |

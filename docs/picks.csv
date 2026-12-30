@@ -764,3 +764,4 @@ Spell frame C,2026-12-30,pick,Spell frames,Three circle and square studies with 
 Art reference clarification,2026-12-30,reference,Persona,Personal game or an art reference,Use Persona for visual direction,accepted,Persona as the art reference
 Life plate emblems,2026-12-30,direction,Deck icons,Dragon at 8000 LP,Detailed SVGs for the deck emblems,accepted,all icon here deserves a better and a more complex svg
 Rarity priority,2026-12-30,direction,Card rarity,Four texture finishes,Keep for this release and revisit more distinctive grades later,deferred,it works right now. It's not priority.
+Hand availability,2026-12-30,direction,Playable cards,Floating solid and split bars,Remove both bars and show cards without a legal move at half saturation and half opacity,accepted,half grey and half transparent
