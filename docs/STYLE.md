@@ -138,7 +138,8 @@ Read this first. In quotes the owner's own words; what is marked *(ours)* is our
 - Preserve the physical size of a tall unit. Use its angle and position in the zone to clear a neighbouring stat label. Show a face-down defender turning over before the attack lands.
 - **Forgiving touch.** Size and space the hit areas for thumbs. Make visible controls work at their edges. A tap on open table space lowers the inspector or backs out one step without spending a card. A required response must remain reachable.
 - **Summon decisions.** Compare Master Duel one decision at a time. Test the hand, activation, eligible results, costs, source of each material, correction, confirmation and landing in the running player. Prefer translucent buttons and panels with clear ink over light and dark tables. Keep the artwork and screen design original.
-- **Keep the board open.** Rest the hand near the bottom with about half of each card visible. Raise the chosen card. Keep pile numbers off the board until requested. Try bold angles, strong contrast and expressive type for the duel in an original Mythos design.
+- **Keep the board open.** Bring the cards closer together without losing the individual touch targets. Rest the hand near the bottom with about half of each card visible. Raise the chosen card. Keep pile numbers off the board until requested. Try bold angles, strong contrast and expressive type for the duel in an original Mythos design.
+- **Spell shape study.** The rounded rectangle was rejected. Discuss how a circle holding the art meets the square card. Compare a tight hand and full-size cards before choosing.
 - **Read the type by silhouette.** Each card type needs an unmistakable frame at phone hand size, even with the art breaking over its edge. Keep a consistent shape and base colour within each type. Test monsters, spells and traps together with their names hidden. Rarity changes the finish and small accents, from matte through brushed and woven to foil. Keep badges, titles, effects and stats outside the painting.
 
 - **29 December, Unity and web.** Use the familiar flow of a competitive digital duel. Give the arena the center, life displays opposite corners, turn controls the right side and a selected card its own reading panel. Retain Mythos artwork, original controls and the flat style. In the hand show just the frame and art. Art breaks over the rim. Attack, defense and the complete effect live outside it. Optional flavor is one short joke, rooted in the deck’s story.
@@ -199,6 +200,7 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 30 Dec 2026 | “A combination of circle” and “the square card” | Tighten the hand and review circular spell art in a rectangular body. The shape remains open. |
 | 30 Dec 2026 | “Some buttons are really hard to press” and “when I click empty space, the UI should hide down” | Check taps at the edges and dismissal on the open table. |
 | 30 Dec 2026 | “One-to-one check with Master Du” and “Transparent buttons or transparent UIs I prefer” | Check the entire summon path. Keep the board visible through controls. |
 | 30 Dec 2026 | “Use it as independent viewer too” | Add an independent visual perspective to the player visits. |

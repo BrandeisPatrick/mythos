@@ -737,3 +737,5 @@ Duel refinement,2026-12-30,interface,Button and panel treatment,Opaque surfaces,
 Duel refinement,2026-12-30,direction,Independent play review,Second visual opinion,Add an independent external critique of the game pictures,accepted,use it as independent viewer too
 Duel refinement,2026-12-30,interface,Mobile input,Small and hard to press controls,Test forgiving hit areas and intuitive controls,refused,"Some buttons are really hard to press."
 Duel refinement,2026-12-30,interface,Clicking open table space,UI stays up,Dismiss the current panel on an empty tap without playing a move,accepted,"when I click empty space, the UI should hide down."
+Hand and spell frames,2026-12-30,interface,Fan spacing,Wide gaps between hand cards,Bring them closer and retain accessible individual targets,refused,"I think the cards can be more close to each other."
+Hand and spell frames,2026-12-30,interface,Spell silhouette,Rounded rectangle,Discuss combinations of a circular art window and a square card before choosing,refused,"So it's like a combination of circle, which where the arc is, and a card, the square card."
