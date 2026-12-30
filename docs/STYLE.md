@@ -93,7 +93,7 @@ Read this first. In quotes the owner's own words; what is marked *(ours)* is our
 - What won in the owner's choices: a shell that opens round one light; one bold closed outline; the thing that *is* the weapon. What lost: a person holding a weapon, toys, crowds of small parts.
 
 ## Movement
-- Give the player time to follow the card from its origin to the chosen zone. Slow down the entrance, attack and response. Let the eye see the preparation, contact and recovery of each move. Inspect every animation in detail. Have two independent reviewers check the timing and smoothness in real play on both sides.
+- Give the player time to follow the card from its origin to the chosen zone. Slow down the entrance, attack and response. Let the eye see the preparation, contact and recovery of each move. Keep the motion smooth through the whole play, including the handoff from card to figure. Inspect every animation in detail. Have two independent reviewers check the timing and smoothness in real play on both sides.
 - **Every entrance and every attack must make sense for this one monster:** would this thing really arrive like that, really fight like that? No common box, no flames on a bell, no lightning on a sandwich.
 - **The body moves by its own laws, at rest too.** A fish drives itself with its tail: one wave runs from head to fin, sideways, small in front and largest at the end, the fin last. A dinosaur carries its tail off the ground as a counterweight, against the step, late in every turn, up when the head goes down; a blow with it begins in the feet and the hip. Whoever walks sets each foot down and leaves it there until the body has passed over it. Nobody hangs in the air bent, wags a tail on a stiff body or slides home with still feet. This comes before being different from the neighbour.
 - **A machine is rigid.** The wings of a jet never bend or flap ("it suppose to be riged"). Whatever is built moves as a whole: it rolls, dives, brakes, trembles. Only true joints turn, each on its hinge and in one stiff piece: rotor, wheel, flap, barrel. Animals bend, machines do not.
@@ -186,7 +186,7 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
-| 29 Dec 2026 | "inspect all animation in details and use two review agents" and "the playing experience feels not smooth at all" | Review the full set and the transitions in play, with two independent judgements. |
+| 29 Dec 2026 | "inspect all animation in details and use two review agents" and "the playing experience feels not smooth at all", reinforced by "it needs to be smooth" | Review the full set and the transitions in play, with two independent judgements. |
 | 29 Dec 2026 | "The card animations looks bad on board" and "all animation attack summon, feels too fast to me" | Show the journey onto the board. Slow down summons and attacks so each step reads on first viewing. |
 | 29 Dec 2026 | "when summoned, no need to show the card anymore it is distracting" | Clear the print underneath the figure after the summon. |
 | 29 Dec 2026 | "for this build but next build those picture still too heavy ai feeling" | Use this set now. Study a more individually illustrated finish for the next covers. |
