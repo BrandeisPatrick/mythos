@@ -6,6 +6,8 @@ Each line: what goes wrong → what to do.
 
 ## Reviewing like a player
 
+- A smooth browser on a desktop machine with a phone viewport measures layout and browser rendering on that machine. Check actual phones separately for heat, GPU load and sustained frame rate.
+
 - Use the saved encounter position for both a new and a resumed fight. Check a cliff, water crossing, settlement, forest and the storm edge for obstructions.
 
 - Check the platform edges, both duelists and silhouettes of landmarks on a narrow phone and a wide screen. Test every row for scenery crossing the cards.

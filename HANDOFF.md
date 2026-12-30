@@ -6,6 +6,8 @@ Read [CLAUDE.md](CLAUDE.md), [Style](docs/STYLE.md) and [Lessons](docs/LESSONS.m
 
 ## Current scope
 
+- Use headroom on capable hardware without splitting the Unity game. Monitor CPU, GPU and disk when building and testing.
+
 - Test the Story platform anywhere a challenge can start, including a resumed duel. Preserve the walkable terrain outside a fight.
 
 - For Story, the owner chose a marked duel platform on the island with the actual landscape and both characters around it. Add more detail to the island. Check the regular arena independently.
