@@ -19,6 +19,8 @@ What the owner chose and refused, thing by thing, stands in [PICKS](PICKS.md). T
 - Increase detail on the playable Unity models. Preserve each silhouette, size and rig. Read the forms up close, then compare the same moves at actual board size on desktop and phone. Monitor CPU, GPU, frame times and loading cost.
 
 ## The Last Shore
+- **Blender world and avatar.** Model more detailed open-world assets and the avatar in Blender. Look at both at street level, at walking distance, and during a Story duel. Keep the character and the way forward easy to spot.
+
 - **Street duels.** Aim for a fight on the street among full-size buildings. A dedicated duel station is a good first step. Check that you can reach it on foot, recognize the same street in the duel and see the people and moves clearly.
 
 
@@ -214,6 +216,7 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 30 Dec 2026 | “Use blender for more detailed assets for open world” and “Also for avatar” | Use Blender to build finer details in the environment and the playable character. |
 | 30 Dec 2026 | “E · Fine ink and reflective armour” | Use finish E for the 3D figures across the game. Check details both up close and in a crowded fight. |
 | 30 Dec 2026 | “battle on the street with all building real size” and “start having dedicated duel station” | Work toward battles on actual streets beside full-size buildings. A marked station can be the first playable step. |
 | 30 Dec 2026 | “Different rendering style” | Compare visibly different styles on identical unit poses. |
