@@ -89,10 +89,10 @@ function crest(frame,deck,x,y,size,label){
     Math.abs(frame[i]-r)+Math.abs(frame[i+1]-g)+Math.abs(frame[i+2]-b)<39);
   check(share>.08,label+' missing '+deck+' crest ('+share.toFixed(3)+')');
 }
-// The equipped mark moves with the tilted card. Previewing the next deck must leave it on the old one.
+// The equipped mark moves with the tilted box. Previewing the next deck must leave it on the old one.
 function marker(frame,offset,label){
   const size=offset?Math.min(107,step*.785):Math.min(124,step*.94);
-  const angle=offset*1.68*Math.PI/180,dx=size/2-7,dy=size*.729-13;
+  const angle=offset*.94*Math.PI/180,dx=size/2-7,dy=size*.729-13;
   const x=w/2+offset*step+dx*Math.cos(angle)-dy*Math.sin(angle);
   const y=h-76-(offset ? .58 : 13)-size*.729+dx*Math.sin(angle)+dy*Math.cos(angle);
   const box=[x-12,y-12,24,24];

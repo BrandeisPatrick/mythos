@@ -5,6 +5,19 @@ sharp.concurrency(1);
 const base='assets/lobby/';
 fs.mkdirSync(base,{recursive:true});
 const options=process.argv.slice(2);
+if(options.includes('--boxes')){
+  const {walk}=JSON.parse(fs.readFileSync('unity/Mythos/Assets/Mythos/Resources/mythos-data.json'));
+  fs.mkdirSync(base+'boxes',{recursive:true});
+  for(const key of walk){
+    const id=key.toLowerCase();
+    const pack=sharp('build/DeckBoxes/'+id+'/box.png');
+    const meta=await pack.metadata();
+    if(!meta.hasAlpha||meta.width!==448||meta.height!==576)throw Error('Invalid box render for '+key);
+    await pack.trim({background:'#00000000',threshold:3}).extend({top:2,right:2,left:2,bottom:2,background:'#00000000'})
+      .webp({quality:96,alphaQuality:100,effort:5}).toFile(base+'boxes/'+id+'.webp');
+  }
+  console.log(walk.length+' printed cases prepared');
+}
 if(options.includes('--stage') || options.includes('--icons')){
   for(const id of options.includes('--stage')?['Pearl','Insignia','Horizon']:['Insignia']){
     await sharp('build/Lobby/'+id+'.png').webp({quality:id==='Insignia'?98:95,effort:5,alphaQuality:100})

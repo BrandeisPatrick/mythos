@@ -149,7 +149,7 @@ def crown(t):
     for at_, s, lean in ((.30, .25, .15), (.46, .30, -.1), (.63, .26, .2), (.78, .16, 0)):
         u = (y - .035) / s
         x_ = t.x - at_ * float(t.x.max()) - lean * y - .10 * s * u ** 2
-        fang = np.maximum(fang, np.where((u > 0) & (u < 1), .17 * s * (1 - u) ** .7 * (.75 + .25 * smoothstep(u, 0, .15)) - np.abs(x_), -.05))
+        fang = np.maximum(fang, np.where((u > 0) & (u < 1), .17 * s * np.maximum(0, 1 - u) ** .7 * (.75 + .25 * smoothstep(u, 0, .15)) - np.abs(x_), -.05))
     amber(t, smoothstep(t.y, .02, .40) * (1 - .55 * smoothstep(t.y, .80, 1)) * smoothstep(L, 0, .15) * (1 - smoothstep(L, .85, 1)), t.x, y, .5, 9, cut_in(fang, .022), .8, EMBER)
     rib = np.cos(t.x / .19 * 2 * np.pi)
     t.shade(.30, smoothstep(-rib, .5, 1), '#6a1e06').raise_(.008, smoothstep(rib, -.4, .7))
@@ -222,10 +222,15 @@ mo.clip('defend', 76, K, guard=(16, 51), fx=[dict(bone='fx_dust0', start=14, pea
 
 # summon: the foot comes down first, and the weight of the whole beast after it; the second foot; he stands, bends down to whoever is there, and then the head comes up and he roars
 K, SL = K0(), 84
-for f, y, z, p in ((0, 1.80, .02, -5), (7, 1.62, .05, -6), (14, 1.18, -.06, -2), (18, .96, -.17, 3), (26, .42, -.06, 3), (34, .08, -.10, 3), (40, 0, -.32, 6), (47, 0, -.14, 3), (57, .06, .05, -8), (68, .05, .03, -7), (79, 0, 0, 0)):
+# Load the right leg under the lowered pelvis. Lead up with the neck,
+# followed by the skull, before the other foot takes the first step.
+for f, y, z, p in ((0, 1.76, -.58, 10), (4, 1.69, -.48, 8), (8, 1.53, -.17, 2), (11, 1.37, .04, -5), (14, 1.18, -.06, -2), (18, .96, -.17, 3), (26, .42, -.06, 3), (34, .08, -.10, 3), (40, 0, -.32, 6), (47, 0, -.14, 3), (57, .06, .05, -8), (68, .05, .03, -7), (79, 0, 0, 0)):
     K.body(f, 0, y, z, p)
-K.plant(0, 'L', .95, .85, 0, 14, 22); K.plant(6, 'L', .42, 1.02, 0, 2, 24); K.plant(11, 'L', .10, .52, 0, -8, 10); K.plant(14, 'L', 0, 0); K.plant(0, 'R', 1.75); K.plant(17, 'R', 1.75, 0, 0, 10, -10); K.step(18, 37, 'R', 1.75, 0, .58, 32)
-K.at(0, neck=(-2, 0, 0), head=(2, 0, 0), jaw=(-11, 0, 0)); K.at(9, neck=(0, 0, 0), head=(3, 0, 0), jaw=(-11, 0, 0)); K.at(18, neck=(10, 0, 6), head=(4, 0, 6), jaw=(-10, 0, 0)); K.at(29, neck=(8, 0, -7), head=(2, 0, -8), jaw=(-9, 0, 0)); K.at(41, neck=(17, 0, 0), head=(5, 0, 0), jaw=(-11, 0, 0))
+K.plant(0, 'L', 1.1, .28, 0, 14, 22); K.plant(6, 'L', .54, .68, 0, 2, 24); K.plant(11, 'L', .10, .52, 0, -8, 10); K.plant(14, 'L', 0, 0); K.plant(0, 'R', 1.75); K.plant(17, 'R', 1.75, 0, 0, 10, -10); K.step(18, 37, 'R', 1.75, 0, .58, 32)
+K.at(0, neck=(15, 0, -14), head=(5, 4, -7), jaw=(-11, 0, 0))
+K.at(5, neck=(10, 0, -11), head=(7, 3, -6), jaw=(-11, 0, 0))
+K.at(11, neck=(-4, 0, -3), head=(1, 0, 0), jaw=(-8, 0, 0))
+K.at(18, neck=(10, 0, 6), head=(4, 0, 6), jaw=(-10, 0, 0)); K.at(29, neck=(8, 0, -7), head=(2, 0, -8), jaw=(-9, 0, 0)); K.at(41, neck=(17, 0, 0), head=(5, 0, 0), jaw=(-11, 0, 0))
 K.at(55, neck=(-13, 0, 0), head=(-12, 0, 0), jaw=(13, 0, 0)); K.at(61, neck=(-12, 0, 4), head=(-11, 4, 4), jaw=(18, 0, 0)); K.at(68, neck=(-11, 0, -4), head=(-9, -3, -3), jaw=(15, 0, 0)); K.at(80, neck=(0, 0, 0), head=(0, 0, 0), jaw=(0, 0, 0))
 dino.lift_tail(K, tail, {0: (1, 0, 0, 0, 0), 9: (1, 0, 0, 0, 0), 20: (-4, -3, -1, 0, 0), 30: 0, 42: (-5, -4, -1, 0, 0), 57: (4, 3, 1, 0, 0), 68: (4, 3, 1, 0, 0), 80: 0, SL: 0})
 dino.bend_tail(K, tail, {0: 0, 12: 0, 23: (-1, -2, -2, -2, -1), 34: (1, 2, 2, 2, 1), 46: 0, SL: 0})

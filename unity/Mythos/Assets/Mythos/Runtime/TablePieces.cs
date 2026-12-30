@@ -84,7 +84,7 @@ namespace Mythos
 
         public void Remove(int p,int z) => active.RemoveAll(item=>item.seat==p && item.zone==z);
 
-        public void Draw(Camera eye)
+        public void Draw(Camera eye, Transform[,] standing)
         {
             foreach(var item in active)
             {
@@ -93,7 +93,12 @@ namespace Mythos
                 float high=item.piece.Ring;
                 if(high>0)
                 {
-                    float a=Time.time*.55f+item.index*2*Mathf.PI/item.n+where.x;
+                    // Keep orbit phase relative to the slot, and its centre on the moving host.
+                    var host=standing[item.seat,item.zone];
+                    if(!host || !host.gameObject.activeInHierarchy)continue;
+                    float a=Time.time*.55f+item.index*2*Mathf.PI/item.n+item.at.x;
+                    where.x=host.position.x;
+                    where.z=host.position.z;
                     where+=new Vector3(Mathf.Cos(a)*(high>1?1.65f:1.29f),high,Mathf.Sin(a)*.63f);
                     turn=Quaternion.Euler(0,-a*Mathf.Rad2Deg,0);
                 }

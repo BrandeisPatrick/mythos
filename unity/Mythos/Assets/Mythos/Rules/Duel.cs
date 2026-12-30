@@ -199,8 +199,11 @@ namespace Mythos.Rules
         // ---- attack and defence
         /// What the field spell of a side adds.
         public int Bonus(Side side) => Math.Max(side.Home, side.Ground != null ? Book.Spells["field"].N : 0);
+        int AttackTotal(int p, Card m) => Info(m).Atk + m.Plus + m.Dash + Bonus(Side[p]) + Lift(p, m) + Air(p, m) - Marked(p, m);
         /// The attack of a monster of p as it counts now.
-        public int Atk(int p, Card m) => Math.Max(0, Info(m).Atk + m.Plus + m.Dash + Bonus(Side[p]) + Lift(p, m) + Air(p, m) - Marked(p, m));
+        public int Atk(int p, Card m) => Math.Max(0,AttackTotal(p,m));
+        // A mark can take the underlying total below zero. Apply equipment before the floor.
+        internal int WithEquipment(int p, Card m) => Math.Max(0,AttackTotal(p,m)+Book.Spells["equip"].N);
         /// Its defence.
         public int Def(int p, Card m) => Math.Max(0, Info(m).Defense + m.Guard + Bonus(Side[p]) - Marked(p, m));
         /// The one of both that counts in its position.

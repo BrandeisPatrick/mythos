@@ -1,97 +1,97 @@
 mode	viewport	buffer	sample	kind	seconds	fps	p50_ms	p95_ms	p99_ms	worst_ms	gaps_over_50_ms	gaps_over_100_ms
-phone	844x390	1266x585	lobby warmup	warmup	2.60	59.9	16.7	16.8	16.8	16.8	0	0
-phone	844x390	1266x585	lobby	steady	4.20	60	16.7	16.7	16.8	16.8	0	0
-phone	844x390	1266x585	open decks	transition	1.85	57.4	16.7	16.8	33.4	50.1	1	0
-phone	844x390	1266x585	deck carousel	interaction	3.55	56.3	16.7	33.3	50	50	0	0
-phone	844x390	1266x585	open F practice	transition	3.58	58	16.7	16.8	33.3	50	0	0
-phone	844x390	1266x585	choose F materials	interaction	2.50	58.1	16.7	16.8	33.4	33.4	0	0
-phone	844x390	1266x585	review F summon	interaction	0.96	57.4	16.7	16.8	33.3	33.3	0	0
-phone	844x390	1266x585	F summon	animation	7.37	59.9	16.7	16.8	16.8	33.3	0	0
-phone	844x390	1266x585	prepare attack	interaction	0.54	58	16.7	16.8	33.4	33.4	0	0
-phone	844x390	1266x585	attack and fall	animation	3.96	59.8	16.7	16.8	16.8	33.3	0	0
-phone	844x390	1266x585	leave practice	transition	1.63	58.2	16.7	16.8	33.4	33.4	0	0
-phone	844x390	1266x585	choose hand card	interaction	3.79	58.5	16.7	16.8	33.4	33.4	0	0
-phone	844x390	1266x585	hand to field	animation	3.68	59.7	16.7	16.8	16.8	33.3	0	0
-phone	844x390	1266x585	close hand lesson	transition	1.68	57.9	16.7	16.8	33.4	33.4	0	0
-phone	844x390	1266x585	open S practice	transition	3.16	58.9	16.7	16.8	33.3	50.1	1	0
-phone	844x390	1266x585	S summon	animation	7.66	59.9	16.7	16.8	16.8	33.3	0	0
-phone	844x390	1266x585	leave S lesson	transition	1.90	58.5	16.7	16.7	33.3	33.4	0	0
-phone	844x390	1266x585	open X practice	transition	3.17	58.5	16.7	16.7	33.4	50	0	0
-phone	844x390	1266x585	X summon	animation	7.66	59.9	16.7	16.8	16.8	33.3	0	0
-phone	844x390	1266x585	leave X lesson	transition	1.93	58.1	16.7	16.8	33.3	33.4	0	0
-phone	844x390	1266x585	open R practice	transition	3.16	58.5	16.7	16.8	33.4	50	0	0
-phone	844x390	1266x585	R summon	animation	8.62	59.8	16.7	16.8	16.8	33.3	0	0
-phone	844x390	1266x585	select guarded target	interaction	0.57	58	16.7	16.7	33.3	33.3	0	0
-phone	844x390	1266x585	reveal and defend	animation	5.69	59.8	16.7	16.7	16.8	33.3	0	0
-phone	844x390	1266x585	leave R lesson	transition	1.92	58.5	16.7	16.8	33.3	33.4	0	0
-phone	844x390	1266x585	load island	transition	3.66	58.5	16.7	16.8	33.3	49.9	0	0
-phone	844x390	1266x585	island at rest	steady	4.20	60	16.7	16.7	16.8	16.8	0	0
-phone	844x390	1266x585	plot route	transition	3.35	58.6	16.7	16.8	33.4	33.4	0	0
-phone	844x390	1266x585	island walk	steady	5.00	59.9	16.7	16.7	16.8	16.8	0	0
-phone	844x390	1266x585	save island	transition	1.08	57.4	16.7	16.7	50	50	0	0
-phone	844x390	1266x585	open duel	transition	3.93	58.8	16.7	16.8	33.3	50.1	1	0
-phone	844x390	1266x585	duel	steady	4.21	60.2	16.7	16.7	16.8	16.8	0	0
-desktop	1920x1080	1920x1080	lobby warmup	warmup	2.60	59.9	16.7	16.7	16.8	16.8	0	0
-desktop	1920x1080	1920x1080	lobby	steady	4.21	59.9	16.7	16.8	16.8	16.8	0	0
-desktop	1920x1080	1920x1080	open decks	transition	1.93	57.6	16.7	16.8	33.5	66.6	1	0
-desktop	1920x1080	1920x1080	deck carousel	interaction	4.04	58.5	16.7	16.8	33.3	50	0	0
-desktop	1920x1080	1920x1080	open F practice	transition	3.90	59.3	16.7	16.8	16.8	50	0	0
-desktop	1920x1080	1920x1080	choose F materials	interaction	2.88	60	16.7	16.7	16.8	16.8	0	0
-desktop	1920x1080	1920x1080	review F summon	interaction	1.18	59.3	16.7	16.8	16.8	16.8	0	0
-desktop	1920x1080	1920x1080	F summon	animation	7.47	60	16.7	16.7	16.8	16.8	0	0
-desktop	1920x1080	1920x1080	prepare attack	interaction	0.63	60.6	16.7	16.7	16.8	16.8	0	0
-desktop	1920x1080	1920x1080	attack and fall	animation	4.07	59.9	16.7	16.7	16.8	16.8	0	0
-desktop	1920x1080	1920x1080	leave practice	transition	1.84	59.2	16.7	16.7	16.8	33.3	0	0
-desktop	1920x1080	1920x1080	choose hand card	interaction	4.16	59.2	16.7	16.8	16.8	50	0	0
-desktop	1920x1080	1920x1080	hand to field	animation	3.77	59.9	16.7	16.8	16.8	16.8	0	0
-desktop	1920x1080	1920x1080	close hand lesson	transition	1.84	59.3	16.7	16.7	16.8	33.4	0	0
-desktop	1920x1080	1920x1080	open S practice	transition	3.36	58.3	16.7	16.7	33.3	66.7	1	0
-desktop	1920x1080	1920x1080	S summon	animation	7.76	59.9	16.7	16.7	16.8	16.8	0	0
-desktop	1920x1080	1920x1080	leave S lesson	transition	2.09	59.3	16.7	16.8	16.8	33.3	0	0
-desktop	1920x1080	1920x1080	open X practice	transition	3.35	59.4	16.7	16.8	33.3	33.4	0	0
-desktop	1920x1080	1920x1080	X summon	animation	7.75	60	16.7	16.8	16.8	16.8	0	0
-desktop	1920x1080	1920x1080	leave X lesson	transition	2.10	59.1	16.7	16.8	16.8	33.3	0	0
-desktop	1920x1080	1920x1080	open R practice	transition	3.36	58.9	16.7	16.8	33.3	33.4	0	0
-desktop	1920x1080	1920x1080	R summon	animation	8.71	59.8	16.7	16.7	16.8	33.4	0	0
-desktop	1920x1080	1920x1080	select guarded target	interaction	0.66	60.7	16.7	16.7	16.8	16.8	0	0
-desktop	1920x1080	1920x1080	reveal and defend	animation	5.78	59.9	16.7	16.8	16.8	16.8	0	0
-desktop	1920x1080	1920x1080	leave R lesson	transition	2.09	59.4	16.7	16.8	16.8	50	0	0
-desktop	1920x1080	1920x1080	load island	transition	3.85	59.3	16.7	16.8	16.8	50	0	0
-desktop	1920x1080	1920x1080	island at rest	steady	4.20	59.9	16.7	16.8	16.8	16.8	0	0
-desktop	1920x1080	1920x1080	plot route	transition	3.67	60	16.7	16.7	16.8	16.8	0	0
-desktop	1920x1080	1920x1080	island walk	steady	5.00	59.9	16.7	16.8	16.8	16.8	0	0
-desktop	1920x1080	1920x1080	save island	transition	1.18	58.6	16.7	16.8	33.3	33.3	0	0
-desktop	1920x1080	1920x1080	open duel	transition	4.03	59	16.7	16.8	16.8	50	0	0
-desktop	1920x1080	1920x1080	duel	steady	4.21	59.9	16.7	16.8	16.8	16.8	0	0
-webkit	844x390	844x390	lobby warmup	warmup	2.60	59.9	17	19	19	21	0	0
-webkit	844x390	844x390	lobby	steady	4.21	59.9	17	19	19	20	0	0
-webkit	844x390	844x390	open decks	transition	1.81	57.5	17	25	35	62	1	0
-webkit	844x390	844x390	deck carousel	interaction	3.44	56.4	17	32	41	43	0	0
-webkit	844x390	844x390	open F practice	transition	3.54	57.9	17	19	35	68	1	0
-webkit	844x390	844x390	choose F materials	interaction	2.40	58	17	19	34	39	0	0
-webkit	844x390	844x390	review F summon	interaction	0.94	57.6	17	19	34	34	0	0
-webkit	844x390	844x390	F summon	animation	7.36	59.8	17	19	19	34	0	0
-webkit	844x390	844x390	prepare attack	interaction	0.52	58	17	19	32	32	0	0
-webkit	844x390	844x390	attack and fall	animation	3.96	59.7	17	19	19	33	0	0
-webkit	844x390	844x390	leave practice	transition	1.61	57.6	17	19	51	51	1	0
-webkit	844x390	844x390	choose hand card	interaction	3.68	58.1	17	19	35	55	1	0
-webkit	844x390	844x390	hand to field	animation	3.66	59.6	17	19	19	34	0	0
-webkit	844x390	844x390	close hand lesson	transition	1.61	57.6	17	19	53	53	1	0
-webkit	844x390	844x390	open S practice	transition	3.12	58.3	17	19	35	58	1	0
-webkit	844x390	844x390	S summon	animation	7.64	59.8	17	19	19	32	0	0
-webkit	844x390	844x390	leave S lesson	transition	1.85	57.7	17	19	33	49	0	0
-webkit	844x390	844x390	open X practice	transition	3.12	58.7	17	19	35	44	0	0
-webkit	844x390	844x390	X summon	animation	7.64	59.8	17	19	19	35	0	0
-webkit	844x390	844x390	leave X lesson	transition	1.85	57.7	17	19	33	44	0	0
-webkit	844x390	844x390	open R practice	transition	3.12	58.3	17	19	35	55	1	0
-webkit	844x390	844x390	R summon	animation	8.59	59.7	17	19	19	35	0	0
-webkit	844x390	844x390	select guarded target	interaction	0.55	58.2	17	19	33	33	0	0
-webkit	844x390	844x390	reveal and defend	animation	5.66	59.7	17	19	19	33	0	0
-webkit	844x390	844x390	leave R lesson	transition	1.85	57.8	17	19	33	49	0	0
-webkit	844x390	844x390	load island	transition	3.62	58.6	17	19	33	57	1	0
-webkit	844x390	844x390	island at rest	steady	4.20	60	17	19	19	21	0	0
-webkit	844x390	844x390	plot route	transition	3.23	58.5	17	18	33	34	0	0
-webkit	844x390	844x390	island walk	steady	5.00	60	17	18	19	20	0	0
-webkit	844x390	844x390	save island	transition	1.06	56.8	17	29	48	48	0	0
-webkit	844x390	844x390	open duel	transition	3.91	58.4	17	18	35	56	1	0
-webkit	844x390	844x390	duel	steady	4.20	59.9	17	18	19	19	0	0
+phone	844x390	1688x780	lobby warmup	warmup	2.60	59.9	16.7	16.7	16.8	16.8	0	0
+phone	844x390	1688x780	lobby	steady	4.20	60.2	16.7	16.7	16.8	16.8	0	0
+phone	844x390	1688x780	open decks	transition	1.86	58.6	16.7	16.8	33.3	33.4	0	0
+phone	844x390	1688x780	deck carousel	interaction	3.57	56.3	16.7	33.3	33.4	50	0	0
+phone	844x390	1688x780	open F practice	transition	3.58	58.4	16.7	16.8	33.4	33.4	0	0
+phone	844x390	1688x780	choose F materials	interaction	2.49	57.9	16.7	16.8	33.4	33.4	0	0
+phone	844x390	1688x780	review F summon	interaction	0.95	57.7	16.7	16.8	33.4	33.4	0	0
+phone	844x390	1688x780	F summon	animation	8.06	59.9	16.7	16.8	16.8	33.3	0	0
+phone	844x390	1688x780	prepare attack	interaction	0.53	58.5	16.7	16.8	33.3	33.3	0	0
+phone	844x390	1688x780	attack and fall	animation	4.46	59.6	16.7	16.8	16.8	33.4	0	0
+phone	844x390	1688x780	leave practice	transition	1.63	57.7	16.7	16.8	33.4	33.4	0	0
+phone	844x390	1688x780	choose hand card	interaction	3.79	58.1	16.7	16.8	33.4	50	0	0
+phone	844x390	1688x780	hand to field	animation	4.56	59.7	16.7	16.8	16.8	33.4	0	0
+phone	844x390	1688x780	close hand lesson	transition	1.66	58.3	16.7	16.8	33.4	33.4	0	0
+phone	844x390	1688x780	open S practice	transition	3.18	58.2	16.7	16.8	33.4	66.7	1	0
+phone	844x390	1688x780	S summon	animation	8.38	59.9	16.7	16.8	16.8	33.3	0	0
+phone	844x390	1688x780	leave S lesson	transition	1.89	58.6	16.7	16.8	33.3	33.3	0	0
+phone	844x390	1688x780	open X practice	transition	3.18	58.5	16.7	16.8	33.4	50	0	0
+phone	844x390	1688x780	X summon	animation	8.38	59.9	16.7	16.7	16.8	33.2	0	0
+phone	844x390	1688x780	leave X lesson	transition	1.90	58.5	16.7	16.8	33.3	33.4	0	0
+phone	844x390	1688x780	open R practice	transition	3.16	58.5	16.7	16.8	33.4	49.9	0	0
+phone	844x390	1688x780	R summon	animation	9.41	59.9	16.7	16.8	16.8	33.3	0	0
+phone	844x390	1688x780	select guarded target	interaction	0.58	57.3	16.7	16.8	33.3	33.3	0	0
+phone	844x390	1688x780	reveal and defend	animation	6.49	59.8	16.7	16.8	16.8	33.3	0	0
+phone	844x390	1688x780	leave R lesson	transition	1.90	58.3	16.7	16.8	33.3	33.4	0	0
+phone	844x390	1688x780	load island	transition	3.66	58.4	16.7	16.8	33.3	50	0	0
+phone	844x390	1688x780	island at rest	steady	4.20	60	16.7	16.8	16.8	16.8	0	0
+phone	844x390	1688x780	plot route	transition	3.33	58.6	16.7	16.8	33.4	33.4	0	0
+phone	844x390	1688x780	island walk	steady	5.00	60	16.7	16.7	16.8	16.8	0	0
+phone	844x390	1688x780	save island	transition	1.08	58.6	16.7	16.8	33.4	33.4	0	0
+phone	844x390	1688x780	open duel	transition	3.93	58.8	16.7	16.8	33.3	50	0	0
+phone	844x390	1688x780	duel	steady	4.20	59.9	16.7	16.7	16.8	16.8	0	0
+desktop	1920x1080	1920x1080	lobby warmup	warmup	2.60	60	16.7	16.8	16.8	16.8	0	0
+desktop	1920x1080	1920x1080	lobby	steady	4.20	60	16.7	16.7	16.8	16.8	0	0
+desktop	1920x1080	1920x1080	open decks	transition	1.93	59.2	16.7	16.7	33.3	33.3	0	0
+desktop	1920x1080	1920x1080	deck carousel	interaction	4.00	58.5	16.7	16.8	33.3	33.3	0	0
+desktop	1920x1080	1920x1080	open F practice	transition	3.89	59.1	16.7	16.7	16.8	50	0	0
+desktop	1920x1080	1920x1080	choose F materials	interaction	2.87	59.9	16.7	16.7	16.8	33.3	0	0
+desktop	1920x1080	1920x1080	review F summon	interaction	1.18	59.3	16.7	16.7	16.8	16.8	0	0
+desktop	1920x1080	1920x1080	F summon	animation	8.17	60	16.7	16.7	16.8	16.8	0	0
+desktop	1920x1080	1920x1080	prepare attack	interaction	0.64	59.6	16.7	16.8	16.8	16.8	0	0
+desktop	1920x1080	1920x1080	attack and fall	animation	4.58	59.9	16.7	16.7	16.8	16.8	0	0
+desktop	1920x1080	1920x1080	leave practice	transition	1.84	59.1	16.7	16.8	16.8	33.4	0	0
+desktop	1920x1080	1920x1080	choose hand card	interaction	4.14	59	16.7	16.8	33.3	50	0	0
+desktop	1920x1080	1920x1080	hand to field	animation	4.64	60.1	16.7	16.8	16.8	16.8	0	0
+desktop	1920x1080	1920x1080	close hand lesson	transition	1.84	59.3	16.7	16.8	16.8	33.3	0	0
+desktop	1920x1080	1920x1080	open S practice	transition	3.36	58.6	16.7	16.8	33.3	66.7	1	0
+desktop	1920x1080	1920x1080	S summon	animation	8.48	59.9	16.7	16.8	16.8	16.8	0	0
+desktop	1920x1080	1920x1080	leave S lesson	transition	2.10	59.2	16.7	16.7	16.8	33.3	0	0
+desktop	1920x1080	1920x1080	open X practice	transition	3.36	58.9	16.7	16.8	33.3	50	0	0
+desktop	1920x1080	1920x1080	X summon	animation	8.46	60	16.7	16.8	16.8	16.8	0	0
+desktop	1920x1080	1920x1080	leave X lesson	transition	2.09	59.3	16.7	16.8	16.8	33.3	0	0
+desktop	1920x1080	1920x1080	open R practice	transition	3.36	59.2	16.7	16.8	33.3	33.4	0	0
+desktop	1920x1080	1920x1080	R summon	animation	9.51	60	16.7	16.7	16.8	16.8	0	0
+desktop	1920x1080	1920x1080	select guarded target	interaction	0.67	60	16.7	16.7	16.8	16.8	0	0
+desktop	1920x1080	1920x1080	reveal and defend	animation	6.58	59.9	16.7	16.8	16.8	16.8	0	0
+desktop	1920x1080	1920x1080	leave R lesson	transition	2.09	59.9	16.7	16.7	16.8	16.8	0	0
+desktop	1920x1080	1920x1080	load island	transition	3.85	58.8	16.7	16.7	33.3	50	0	0
+desktop	1920x1080	1920x1080	island at rest	steady	4.20	60	16.7	16.7	16.8	16.8	0	0
+desktop	1920x1080	1920x1080	plot route	transition	3.68	59.8	16.7	16.8	16.8	16.8	0	0
+desktop	1920x1080	1920x1080	island walk	steady	5.00	60	16.7	16.8	16.8	16.8	0	0
+desktop	1920x1080	1920x1080	save island	transition	1.18	58.5	16.7	16.8	33.4	33.4	0	0
+desktop	1920x1080	1920x1080	open duel	transition	4.03	58.8	16.7	16.8	33.4	50	0	0
+desktop	1920x1080	1920x1080	duel	steady	4.20	60	16.7	16.7	16.8	16.8	0	0
+webkit	844x390	844x390	lobby warmup	warmup	2.60	60.3	17	18	19	19	0	0
+webkit	844x390	844x390	lobby	steady	4.20	59.9	17	18	19	19	0	0
+webkit	844x390	844x390	open decks	transition	1.81	49.2	17	31	268	268	2	1
+webkit	844x390	844x390	deck carousel	interaction	3.43	55.9	17	33	43	44	0	0
+webkit	844x390	844x390	open F practice	transition	3.54	57.4	17	19	37	67	2	0
+webkit	844x390	844x390	choose F materials	interaction	2.40	57.9	17	19	34	39	0	0
+webkit	844x390	844x390	review F summon	interaction	0.94	57.7	17	18	34	34	0	0
+webkit	844x390	844x390	F summon	animation	8.06	59	17	18	19	100	2	0
+webkit	844x390	844x390	prepare attack	interaction	0.52	59.6	17	19	33	33	0	0
+webkit	844x390	844x390	attack and fall	animation	4.46	59.5	17	18	19	45	0	0
+webkit	844x390	844x390	leave practice	transition	1.61	57.1	17	18	42	42	0	0
+webkit	844x390	844x390	choose hand card	interaction	3.68	58.2	17	18	34	59	1	0
+webkit	844x390	844x390	hand to field	animation	4.53	59.8	17	18	19	33	0	0
+webkit	844x390	844x390	close hand lesson	transition	1.61	57.7	17	20	35	35	0	0
+webkit	844x390	844x390	open S practice	transition	3.12	59.3	17	18	34	51	1	0
+webkit	844x390	844x390	S summon	animation	8.36	59.8	17	18	19	33	0	0
+webkit	844x390	844x390	leave S lesson	transition	1.85	57.7	17	19	34	40	0	0
+webkit	844x390	844x390	open X practice	transition	3.12	58.3	17	19	37	64	1	0
+webkit	844x390	844x390	X summon	animation	8.36	59.8	17	18	19	34	0	0
+webkit	844x390	844x390	leave X lesson	transition	1.85	57.8	17	19	34	46	0	0
+webkit	844x390	844x390	open R practice	transition	3.12	58.7	17	18	36	52	1	0
+webkit	844x390	844x390	R summon	animation	9.39	59.7	17	18	19	38	0	0
+webkit	844x390	844x390	select guarded target	interaction	0.55	58.6	17	19	34	34	0	0
+webkit	844x390	844x390	reveal and defend	animation	6.46	59.8	17	18	19	33	0	0
+webkit	844x390	844x390	leave R lesson	transition	1.85	57.8	17	19	33	45	0	0
+webkit	844x390	844x390	load island	transition	3.61	53.2	17	19	128	243	3	2
+webkit	844x390	844x390	island at rest	steady	4.20	60	17	19	19	19	0	0
+webkit	844x390	844x390	plot route	transition	3.23	58.8	17	19	33	35	0	0
+webkit	844x390	844x390	island walk	steady	5.00	60	17	19	19	19	0	0
+webkit	844x390	844x390	save island	transition	1.06	57.7	17	19	46	46	0	0
+webkit	844x390	844x390	open duel	transition	3.91	58.4	17	19	37	59	2	0
+webkit	844x390	844x390	duel	steady	4.21	60.2	17	19	19	19	0	0

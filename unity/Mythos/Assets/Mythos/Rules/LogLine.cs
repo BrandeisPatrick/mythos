@@ -1,0 +1,77 @@
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Mythos.Rules
+{
+    // Store only what the player may read. A log line never keeps a card or event.
+    public sealed class LogLine
+    {
+        public readonly int Turn, Player;
+        public string Text { get; private set; }
+        public bool Payment => materials != null;
+        readonly int step, seat;
+        readonly bool turnStart;
+        readonly List<string> materials;
+
+        LogLine(int turn,int player,int move,int actor,string text,bool start,bool payment)
+        {
+            Turn=turn;
+            Player=player;
+            step=move;
+            seat=actor;
+            Text=text;
+            turnStart=start;
+            if(payment)materials=new List<string>();
+        }
+
+        public static string Arrival(Duel game,Ev e)
+        {
+            if(e.E!="rise" || e.Hidden || e.Slug==null)return null;
+            string origin=e.From switch
+            {
+                "deck"=>"From deck", "grave"=>"From graveyard", "hand"=>"From hand",
+                "split"=>"Split", _=>null
+            };
+            if(game.EffectOf(e.Slug)?.When!="come")return origin;
+            return (origin==null?"":origin+"  ·  ")+"No summon effect";
+        }
+
+        public static string Material(Session source,int seat,Ev e,bool covered=false)
+        {
+            if(e.Wind)return null;
+            if(e.E=="drop" && e.Part)
+                return seat==0 && e.Card!=null?source.Name(e.Card).Split(',')[0]+" (hand)":"Hand card";
+            if(e.E!="destroy" || e.Why!="fuse")return null;
+            if(seat==1 && (covered || e.Hidden))return "Face-down monster";
+            return e.Slug==null?"Monster":source.Game.Facts(e.Slug)?.Name?.Split(',')[0]??"Monster";
+        }
+
+        // Live play prepends each event. A restored duel appends and reverses once.
+        public static void Add(List<LogLine> lines,bool live,Session source,int before,Ev e,
+            string text,string material=null)
+        {
+            int last=live?0:lines.Count-1;
+            var previous=lines.Count==0?null:lines[last];
+            var game=source.Game;
+            bool start=e.E=="turn";
+            // Finish advances the game before its discards are shown.
+            bool ending=before!=game.Player && !start && previous?.Turn!=game.Turn;
+            int turn=game.Turn-(ending?1:0), seat=e.P??before;
+            bool join=material!=null && previous!=null && previous.Payment &&
+                previous.step==source.Steps && previous.Turn==turn && previous.seat==seat;
+            var row=previous;
+            if(!join)
+            {
+                row=new LogLine(turn,ending?before:game.Player,source.Steps,seat,text,start,material!=null);
+                // Keep a turn announcement until it has a play of its own.
+                if(previous!=null && previous.turnStart && previous.Turn==turn)lines[last]=row;
+                else if(live)lines.Insert(0,row);
+                else lines.Add(row);
+            }
+            if(material==null)return;
+            row.materials.Add(material);
+            var costs=row.materials.GroupBy(name=>name).Select(g=>g.Count()==1?g.Key:g.Count()+"× "+g.Key);
+            row.Text=text+"   /   "+string.Join(" + ",costs);
+        }
+    }
+}

@@ -40,6 +40,76 @@ namespace Mythos.Rules.Tests
             }
         }
 
+        static (Session, Card) SummonAce(string deck)
+        {
+            var s=Practice.Open(deck);
+            var call=s.Options(Practice.Starter(s)).First(o=>o.Move.As.HasValue).Move;
+            s.DisplayStep(call);
+            return (s,s.Find(call.As.Value));
+        }
+
+        [Test]
+        public void Puppet_can_spend_a_string_to_make_two_rivals_fight()
+        {
+            var (s,ace)=SummonAce("Puppet");
+            var powers=s.Options(ace).Where(o=>o.Move.A=="power").ToList();
+            Assert.That(powers.Select(o=>o.Move.At).Distinct().Count(),Is.EqualTo(2));
+            var battle=s.DisplayStep(powers[0].Move).Single(e=>e.E=="feud");
+            Assert.That(battle.Target,Is.EqualTo(powers[1].Move.At));
+            Assert.That(ace.Parts.Count,Is.EqualTo(1));
+            Assert.That(Session.Load(s.Save()).Save(),Is.EqualTo(s.Save()));
+        }
+
+        [TestCase("Trooper")]
+        [TestCase("Undead")]
+        public void A_stacked_ace_can_destroy_a_rival_then_attack(string deck)
+        {
+            var (s,ace)=SummonAce(deck);
+            var power=s.Options(ace).First(o=>o.Move.A=="power").Move;
+            int target=power.At.Value;
+            Assert.That(s.Game.Foe.Field[target].Hidden,Is.False);
+            s.DisplayStep(power);
+            Assert.That(s.Game.Foe.Field[target],Is.Null);
+            Assert.That(ace.Parts.Count,Is.EqualTo(2));
+            Assert.That(s.Options(ace).Any(o=>o.Move.A=="attack"),Is.True);
+        }
+
+        [Test]
+        public void Starship_can_mark_an_enemy_then_strengthen_the_mark_with_a_second_ship()
+        {
+            var (s,ace)=SummonAce("Starship");
+            var d=s.Game;
+            var mark=s.Options(ace).First(o=>o.Move.A=="power").Move;
+            var enemy=d.Foe.Field[mark.At.Value];
+            s.DisplayStep(mark);
+            Assert.That(d.Marked(1,enemy),Is.EqualTo(300));
+            var ship=d.Me.Hand.SelectMany(s.Options).First(o=>o.Move.A=="summon" && !o.Move.Hidden);
+            s.DisplayStep(ship.Move);
+            Assert.That(d.Marked(1,enemy),Is.EqualTo(600));
+        }
+
+        [Test]
+        public void Pixel_can_spend_a_cube_and_land_both_attacks()
+        {
+            var (s,ace)=SummonAce("Pixel");
+            s.DisplayStep(s.Options(ace).First(o=>o.Move.A=="power").Move);
+            Assert.That(ace.Parts.Count,Is.EqualTo(2));
+            for(int i=0;i<2;i++)
+            {
+                var attack=s.Options(ace).First(o=>o.Move.A=="attack").Move;
+                Assert.That(s.DisplayStep(attack).Any(e=>e.E=="battle"),Is.True);
+            }
+        }
+
+        [Test]
+        public void Egypt_can_seal_a_zone_on_its_first_attack()
+        {
+            var (s,ace)=SummonAce("Egypt");
+            var attack=s.Options(ace).First(o=>o.Move.A=="attack" && o.Move.T.HasValue).Move;
+            s.DisplayStep(attack);
+            Assert.That(s.Game.Foe.Tomb[attack.T.Value],Is.Not.Null);
+        }
+
         [Test]
         public void Previewing_a_gear_preserves_the_clock_until_wound()
         {

@@ -2,6 +2,7 @@
 //   node unity/tools/export-data.mjs            writes unity/Mythos/Assets/Mythos/Resources/mythos-data.json
 //   node unity/tools/export-data.mjs --check    writes nothing; exit code 1 if that file is out of step with the browser game
 import fs from 'node:fs'; import { fileURLToPath } from 'node:url';
+import { timedClips } from './clip-times.mjs';
 import { RULES, SPELLS, STYLES, LIKE, NEEDS, LOOPS, ANSWERS, TRICKS } from '../../game/rules.js';
 import { story, identity } from '../../game/identity.js';
 import { LANDS } from '../../game/royale.js';
@@ -12,6 +13,9 @@ import { OVER } from '../../viewer/over.js';
 import { cutouts, closer, zoomWindow } from '../../game/cutouts.js';
 import { scaleOf, tableTurn } from "../../game/sizes.js";
 import { grade, grades } from '../../game/frames.js';
+import { element, tint } from '../../game/vfx.js';
+import { Color } from 'three';
+import { tableGains } from '../../game/sound.js';
 import { shot, slim, into, stoop, grabs } from '../../game/acts.js';
 import { EFFECTS, effectText } from '../../game/effects.js';
 import { all, old, soon } from '../../game/cast.js';
@@ -37,7 +41,21 @@ const deck = (k) => {
 const each = (l, f) => Object.fromEntries(l.map((k) => [k, f(k)]));
 const values = soon.filter((c, i) => ['level', 'atk', 'defense'].some((k) => c[k] !== all[i][k])); // numbers of tools/values.txt that are not packed yet
 
+// Painted moving parts in the Blender attack tracks. Only these joints fly
+// with a shot. The same rigs also use fx_ for eyes, body lights and guards.
+const missiles = {
+  polarion:['k'], obsequia:['great'], girasolde:['gold','spit'],
+  snaptrix:['a','b','drop','pet'], nepelikar:['a','b','drop'],
+  verdantis:['big','pet'], sylvagrand:['big','orb','pet','run'],
+  kohakura:['fire'], salvard:['box'], hangarde:['fa','fb'],
+  skvaldur:['cone','ice'], verdorm:['ice'],
+};
+// These hinges and roots sprout at the opponent's feet. Use the HITP
+// distances of the source rigs in place of the standard ray length.
+const planted = {snaptrix:5.9,nepelikar:5.9,verdantis:6,sylvagrand:6};
+
 const data = {
+  tableGains,
   lands: LANDS, rules, answers: ANSWERS, tricks: TRICKS, like: LIKE, loops: LOOPS, needs: NEEDS,
   spells: each(Object.keys(SPELLS), (k) => ({ ...SPELLS[k], ...(['field', 'sign', 'way', 'make'].includes(k) ? {} : { art: artOf(k, '') }) })), // those four have a picture for each deck, see decks
   styles: STYLES, effects: EFFECTS, loadouts,
@@ -49,15 +67,22 @@ const data = {
     spellGrade:each(Object.keys(SPELLS),kind=>grade({kind})) },
   ...(values.length ? { values: Object.fromEntries(values.map((c) => [c.slug, [c.level, c.atk, c.defense]])) } : {}),
   monsters: all.map(c=>{
+    const bytes=fs.readFileSync(ROOT+'assets/monsters/'+c.slug+'/'+c.slug+'_web.glb');
+    c={...c,clips:timedClips(bytes,c)};
     const pose={turn:tableTurn(c),defend:tableTurn(c,true)};
+    const substance=element(c);
+    const surface={substance,hue:'#'+tint(substance,new Color(c.accent)).getHexString()};
+    if(!/^#[0-9a-f]{6}$/.test(surface.hue))throw Error('Missing effect colour for '+c.slug);
     if(c.range!=='ranged'){
       // Bring the measured lateral contact, dive and wrap distances into the Unity rig.
       const [close,side]=slim(c,1);
       const strike={close,side,depth:into(c),dip:stoop(c,scaleOf(c),0),wrap:grabs(c)};
-      return monster(c,Object.values(strike).some(Boolean)?{pose,strike}:{pose});
+      return monster(c,{pose,surface,...(Object.values(strike).some(Boolean)?{strike}:{})});
     }
     const path=shot(c.slug);
-    return monster(c,{pose,shot:{from:path.from,end:path.end,high:path.high('fx_b')}});
+    const ground=planted[c.slug];
+    return monster(c,{pose,surface,shot:{from:path.from,end:ground??path.end,high:path.high('fx_b'),
+      planted:ground?true:undefined,solid:missiles[c.slug]?.map(name=>'fx_'+name)}});
   }),
   old: once(old).map((c) => monster(c, { old: true })),
 };

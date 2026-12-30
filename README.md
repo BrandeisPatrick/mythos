@@ -4,17 +4,19 @@ Mythos is one Unity game with 154 monsters and 23 decks. Web, phone and desktop 
 
 **[Play on web or phone](https://brandeispatrick.github.io/mythos/unity/)** · **[Windows and Mac](https://github.com/BrandeisPatrick/mythos/releases/latest)** · **[Compare all 227 illustrations](https://brandeispatrick.github.io/mythos/art/)**
 
-Play in landscape with touch or a mouse. Open **Decks** to inspect a champion, switch decks or change individual card counts in **Edit cards**. Each deck has a starter and three custom slots. During a duel, select a card to read its effect and stats. **Practice** offers a guided first duel, four quick examples and a ready hand for every deck. Your saved duel stays untouched.
+Play in landscape with touch or a mouse. Open **Decks** to turn through the 23 printed boxes. Tap a box for its champion and summon recipe. Switch decks or change individual card counts in **Edit cards**. Each deck has a starter and three custom slots.
+
+In a duel, tap a card for its effect and stats. Use the controls beside the card or drag it to an open spot. Tap empty space to back out. **Practice** offers a guided first duel, four quick examples and a ready hand for every deck. Your saved duel stays untouched.
 
 [Deck strategies, design rules and playtests](docs/DESIGN-CHECKS.md) · [Unit scale](docs/pictures/units-table.webp) · [Card finishes](docs/pictures/card-finishes.webp)
 
 ![The Dragon home screen in Unity](docs/pictures/unity-home.webp)
 
-[Yokai on a phone](docs/pictures/unity-yokai.webp) · [Deck selection](docs/pictures/deck-picker.webp) · [Art gallery](docs/pictures/art-gallery.webp)
+[Yokai on a phone](docs/pictures/unity-yokai.webp) · [Deck boxes](docs/pictures/deck-picker.webp) · [Inside the Dragon box](docs/pictures/deck-case.webp) · [Edit card counts](docs/pictures/deck-editor.webp) · [Art gallery](docs/pictures/art-gallery.webp)
 
 ![A duel after an F Summon](docs/pictures/unity-board.webp)
 
-[Watch the four summons and two attacks](https://brandeispatrick.github.io/mythos/card-play.mp4) · [Read a card and choose a target](docs/pictures/unity-attack.webp) · [Review the fusion materials](docs/pictures/unity-fusion.webp)
+[Dragon vs Dino in a real duel](https://brandeispatrick.github.io/mythos/duel.mp4) · [Four summons and two attacks in Practice](https://brandeispatrick.github.io/mythos/card-play.mp4) · [Preview an attack](docs/pictures/unity-attack.webp) · [Review the fusion materials](docs/pictures/unity-fusion.webp)
 
 | Summon | Emblem | How it works |
 |---|---|---|
@@ -29,7 +31,13 @@ Play in landscape with touch or a mouse. Open **Decks** to inspect a champion, s
 
 ## The Last Shore
 
-Open **Story** to explore seven regions and seven outlying landmarks on the 3D island. Tap the ground, use WASD or choose a destination under **Map**. The safe circle shrinks each day. Defeat the last rival to take the Crown. Story and quick duels save separately on the device.
+Open **Story** to explore seven regions and seven outlying landmarks. Tap the ground, use WASD or choose a destination under **Map**. The safe circle shrinks each day. Defeat the last rival to take the Crown.
+
+Try **Map → Duel station** during the first three days. Follow the path to Neon City, choose a rival and watch the platform open on Market Street. You can also challenge a nearby rival anywhere on the island. The landscape stays in view during the fight. Story and quick duels save separately on the device.
+
+![The two duelists on Market Street](docs/pictures/market-duel.webp)
+
+[Walk to Market Street and duel Plant](https://brandeispatrick.github.io/mythos/market-street.mp4) · [Read the player and rendering reviews](docs/qa/PLAYER-SESSIONS.md)
 
 ## Art gallery
 

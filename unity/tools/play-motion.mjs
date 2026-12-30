@@ -6,6 +6,7 @@ import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import sharp from 'sharp';
 import {player} from './web-player.mjs';
+import {duelControls,digitChange,menuVisible,watchDefender} from './duel-controls.mjs';
 
 const [mode='phone',dir='build/motion-'+mode,address]=process.argv.slice(2);
 const lessons=process.env.MYTHOS_PRACTICE??'FSXR';
@@ -14,7 +15,9 @@ fs.mkdirSync(dir,{recursive:true});
 sharp.concurrency(1);
 const {p,url,width,height,touch,close}=await player(mode,address);
 const unit=Math.min(width/1170,height/680),w=width/unit,h=height/unit;
-const drawer=Math.min(468,Math.max(396,w*.328));
+const controls=duelControls(width,height);
+const fusion=controls.fusion();
+const defender=await watchDefender(p);
 const errors=[],actions=[],models=new Set();
 const report={mode,width,height,touch,url,actions,errors,
   timing:'Milliseconds from pointer release through receipt of each screenshot, including capture overhead.'};
@@ -49,9 +52,10 @@ async function pixels(jpg){
     return out;
   }
   return {menu:box(24,22,96,42),board:box(w*.345,h*.224,w*.31,h*.466),
-    fan:box(w*.39,h*.815,w*.28,h*.17),
+    fan:box(w*.39,h-87,w*.28,81),
     rivalStats:box(w*.5-51,h*.338-12,102,24),
-    defender:box(w*.45,h*.213,w*.1,h*.153),life:box(w-139,42,110,43)};
+    defender:box(w*.45,h*.213,w*.1,h*.153),rivalHead:box(w*.45,h*.13,w*.1,h*.11),
+    life:box(w-139,42,110,43)};
 }
 function delta(a,b){
   let n=0;
@@ -123,10 +127,10 @@ async function record(name,x,y,minimum,expected){
     const delay=next-await sinceTap();
     if(delay>0)await wait(delay);
     const jpg=await shot(),byMs=await sinceTap(),current=await pixels(jpg);
-    const visible=delta(menu,current.menu)<7;
+    const visible=menuVisible(menu,current.menu);
     ready=visible?(ready??byMs):null;
     save(jpg,{byMs,menu:visible,boardDelta:delta(current.board,prior.board),
-      targetDelta:delta(current.defender,base.defender),lifeDelta:delta(current.life,base.life),
+      targetDelta:delta(current.defender,base.defender),digitChangePct:digitChange(current.life,base.life),
       ...(name==='hand'?{rivalStatDelta:delta(current.rivalStats,base.rivalStats)}:{}),
       ...(name==='R-guard'?{orangePercent:cheddar(current.defender)}:{})});
     prior=current;
@@ -144,9 +148,10 @@ async function record(name,x,y,minimum,expected){
   if(name==='hand')check(frames.every(f=>(f.rivalStatDelta??0)<12),'Uninvolved rival stats blinked during the landing');
   if(expected)check(models.has(expected),name+' missing '+expected);
   if(name==='F-attack'){
-    entry.damageVisibleByMs=frames.find(f=>f.lifeDelta>4)?.byMs;
-    check(frames.at(-1).lifeDelta>4,'No damage on the rival life plate');
-    check(frames.some(f=>f.byMs>0&&f.boardDelta>1&&f.lifeDelta<4),'Damage was visible before the wind-up');
+    entry.damageVisibleByMs=frames.find(f=>f.digitChangePct>3)?.byMs;
+    check(frames.at(-1).digitChangePct>3,'No damage on the rival life plate');
+    check(entry.damageVisibleByMs>750 && frames.some(f=>f.byMs>0 && f.byMs<entry.damageVisibleByMs && f.boardDelta>1),
+      'Rival life digits changed before the wind-up finished');
   }
   if(name==='R-guard'){
     const reveal=frames.filter(f=>f.orangePercent>4);
@@ -158,6 +163,14 @@ async function record(name,x,y,minimum,expected){
 }
 
 try{
+  const hiddenDelay=Number(process.env.MYTHOS_HIDDEN_DELAY_MS||0);
+  if(hiddenDelay>0){
+    report.hiddenDelayMs=hiddenDelay;
+    await p.route(url=>url.pathname.endsWith('/monsters/cheddar.bytes'),async route=>{
+      await wait(hiddenDelay);
+      await route.continue();
+    });
+  }
   await p.addInitScript(()=>{
     window.motionInput={at:-1};
     addEventListener('pointerup',e=>{
@@ -169,34 +182,40 @@ try{
   await wait(3000);
   for(const kind of ['hand',...lessons]){
     if(process.env.MYTHOS_GATE)execFileSync(process.env.MYTHOS_GATE);
+    const concealed=defender.count;
     models.clear();
     const index=kind==='hand'?0:'FSXR'.indexOf(kind);
     await tap(176,h/2+120);
     await tap(w/2+(index-1.5)*Math.min(372,(w-48)/4),300,kind==='hand'?0:2600);
     if(kind==='hand')await opening();
-    const left=14+drawer/2;
     if(kind==='hand'){
-      await tap(drawer-17,43);
+      await tap(...fusion.cancel);
       menu=(await pixels(await shot())).menu;
-      // Third hand card in Dragon practice is Rimelda. Use the actual eight-card fan spacing.
-      const span=w-543,size=Math.min(108,Math.max(64,span/(8*1.105+.22)));
-      await tap(w/2-1.5*Math.min(size*1.115,(span-size*1.23)/7),h-77);
-      await record('hand',left,307,3400,'rimelda');
+      await tap(...controls.rimelda);
+      await record('hand',...controls.summon,3400,'rimelda');
     }else{
       if(kind==='F'){
-        await tap(left,307);
-        await tap(w*.265,h-219);
-        await tap(w/2+10,h-229);
-        await tap(w/2+174,h-229);
-        await record('F-summon',(w+Math.min(1470,w))/2-174,h-55,5100,'glacendra');
-      }else await record(kind+'-summon',left,307,4900,{S:'torquebull',X:'megalorn',R:'drakhavn'}[kind]);
-      if(kind==='F'){
-        await tap(w/2,h*.548);
-        await record('F-attack',left,307,3400);
-      }
-      if(kind==='R'){
-        await tap(w/2-Math.min(h*.225,w*.132),h*.548);
-        await record('R-guard',w-left,403,4900,'cheddar');
+        await tap(...fusion.activate);
+        await tap(...fusion.target);
+        for(const point of fusion.materials)await tap(...point);
+        await record('F-summon',...fusion.confirm,5100,'glacendra');
+      }else await record(kind+'-summon',...controls.primary,4900,{S:'torquebull',X:'megalorn',R:'drakhavn'}[kind]);
+      if(kind==='F'||kind==='R'){
+        // The old pair of actions appeared over the opposing figure's head.
+        // These two practice defenders barely move before contact.
+        const field=await pixels(await shot());
+        await tap(...controls.figure(kind));
+        const selected=await pixels(await shot());
+        const change=delta(field.rivalHead,selected.rivalHead);
+        actions.at(-1).selectionHeadDelta=change;
+        check(change<22,kind+' attack selection obscured the defender');
+        if(kind==='F')await record('F-attack',...controls.attack(kind),3400);
+        else{
+          defender.concealed(concealed);
+          check(!models.has('cheddar'),'Concealed defender loaded before the attack');
+          await record('R-guard',...controls.attack(kind),4900,'cheddar');
+          actions.at(-1).defenderRequestedMs=await defender.revealed(concealed);
+        }
       }
     }
     await tap(71,41);

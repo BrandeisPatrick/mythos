@@ -1,6 +1,18 @@
 # Sound
 
-Fifty-five effects, fourteen pieces of music and one layer of tension, all computed: no samples, no recordings, no quoted tunes. `game/sound.js` plays them.
+## Unity effects
+
+The nine original takes in `foley/` were made with Sound for Mythos. Run `python3 audio/foley/mix.py` with ffmpeg and libmp3lame to mix them with the existing effects. Run `npm run unity:export` after any mix or level change. The web player unlocks sound on interaction and the native player loads the clips from Resources. Both use `tableGains` in `game/sound.js` for the same effects and volume.
+
+The four summon calls belong to the cards as they join. `DuelAudio.cs` chooses a second sound when the actual creature starts moving. For example, Megalorn’s splash peaks 0.89 seconds into the rise. Small swimmers displace a little water. Dawnkeel’s engines take over from the assembly sounds and the beam has its own release and contact.
+
+Glacendra’s close strike leaves a long shatter. A frost projectile has a shorter crack and a wash of water. Drakhavn’s launcher clicks into place as the ship prepares to fire. A blocked hit keeps the guard sound.
+
+Review a full turn with sound. Listen for the card landing before the body rises, the attack release 0.23 seconds before impact, and a single decisive hit. A fall leaves only a quiet trace of grit. Check the first move after unmuting and compare the same sequence on a phone and with stereo speakers.
+
+## Original sound bank
+
+The synthesis tools below produce the original effects, music and tension layer. The earlier browser player uses `game/sound.js`.
 
     python3 -m venv ~/snd && ~/snd/bin/pip install numpy scipy numba matplotlib     # once, outside the repository; ffmpeg with libmp3lame is needed too
     python audio/make.py                 # everything, about a minute and a half on four cores

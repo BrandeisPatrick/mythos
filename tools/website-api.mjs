@@ -34,7 +34,7 @@ const [loader] = ['.loader.js', '.framework.js.unityweb', '.wasm.unityweb', '.da
   return matches[0];
 });
 const sample = [
-  'revision.txt', 'index.html', 'manifest.webmanifest', 'sw.js', 'card-play.mp4',
+  'revision.txt', 'index.html', 'manifest.webmanifest', 'sw.js', 'card-play.mp4', 'duel.mp4', 'market-street.mp4',
   'art/index.html', 'art/gallery.css', 'art/gallery.js', 'art/cards.json',
   'art/cards/dravenna-earlier.webp', 'art/cards/dravenna-approved.webp',
   'unity/index.html', 'unity/manifest.webmanifest', 'unity/sound.js', 'unity/assets/sound/fx/tap.mp3',

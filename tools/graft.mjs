@@ -1,6 +1,7 @@
 // Puts a new attack into a finished monster and leaves everything else of it alone: body, pictures, paint and the other clips stay byte for byte.
 //   /opt/blender-venv/bin/python blender/monsters/<slug>.py --draft --out=build/new     the draft is enough: movement and effects do not need the baked pictures
 //   node tools/graft.mjs <slug ...> [from=build/new] [clips=attack]                     then tools/measure.mjs <slug> and tools/pack.py <slug>
+//   poses=1 updates only the named clips on the existing joints, retaining both meshes and all other takes.
 // Taken from the draft: the clips named, the mesh and the bones of the effects (fx_*), and how those stay hidden in the other clips. It stops if the skeleton of the body has changed: then the monster needs a full build.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -32,6 +33,24 @@ for (const slug of args.filter((a) => !a.includes('='))) {
   if (off > 2e-3) { const M = await bones(await io.readBinary(was)), N_ = await bones(doc), far = Math.max(...[...N_].filter(([n]) => !fx(n) && M.has(n)).map(([n, a]) => Math.max(...a.map((x, i) => Math.abs(x - M.get(n)[i])))));
     if (far < 3e-3 && J.animations.every((a) => take.has(a.name))) { for (const [name, [n]] of own) if (!fx(name)) { const k = J.nodes[nodes.get(name)]; k.translation = n.getTranslation(); k.rotation = n.getRotation(); } off = 0; } else console.log(`${slug}: bones in the bind pose differ by ${far.toFixed(4)}`); }
   if (off > 2e-3) throw new Error(`${slug}: the skeleton of the script and of the finished model differ by ${off.toFixed(4)}, build it anew`);
+  const poses=o.poses==='1';
+  if(poses){
+    // A slimmed rig can omit dormant effect bones. A changed body was
+    // rejected above. No draft geometry or rest pose belongs to this take.
+    fresh.length=0;
+    for(const n of R.listNodes())if(n.getMesh())n.setMesh(null).setSkin(null);
+    for(const a of R.listAnimations()){
+      if(!take.has(a.getName())){a.dispose();continue}
+      if(!J.animations.some(x=>x.name===a.getName()))throw Error(slug+': no such clip on the original rig');
+      for(const c of a.listChannels()){
+        const name=c.getTargetNode().getName();
+        if(nodes.has(name))continue;
+        if(!fx(name))throw Error(slug+': missing '+name);
+        a.removeChannel(c);
+        c.dispose();
+      }
+    }
+  }
   const order = [...joints, ...fresh], at = new Map(order.map((n, i) => [n, i]));
   for (const n of R.listNodes()) { const m = n.getMesh(); if (m && !/_fx$/.test(n.getName()) && !m.listPrimitives().every((p) => p.getMaterial()?.getName().startsWith('fx'))) { n.setMesh(null); n.setSkin(null); m.dispose(); } }
   const veil = R.listNodes().find((n) => n.getMesh()), s = veil?.getSkin();
@@ -53,7 +72,7 @@ for (const slug of args.filter((a) => !a.includes('='))) {
   const real = J.buffers.findIndex((x) => !x.extensions?.EXT_meshopt_compression?.fallback), spare = J.buffers.findIndex((x) => x.extensions?.EXT_meshopt_compression?.fallback), from = new Map([[J, bin], [N.J, N.bin]]);
   J.accessors.forEach((a) => { a.src = J; }); const moved = new Map(), bring = (i) => { if (!moved.has(i)) { moved.set(i, J.accessors.length); J.accessors.push({ ...N.J.accessors[i], src: N.J }); } return moved.get(i); };
   const theirs = N.J.nodes, up = new Map(theirs.flatMap((n, i) => (n.children ?? []).map((c) => [theirs[c].name, theirs[i].name])));
-  for (const n of theirs) { if (!fx(n.name) || n.mesh !== undefined) continue; if (!own.has(n.name)) continue; const { name, translation, rotation, scale } = n, k = nodes.get(name); if (k === undefined) { nodes.set(name, J.nodes.length); J.nodes.push({ name, translation, rotation, scale }); const p = J.nodes[nodes.get(up.get(name))]; (p.children ??= []).push(J.nodes.length - 1); } else Object.assign(J.nodes[k], { translation, rotation, scale }); }
+  if (!poses) for (const n of theirs) { if (!fx(n.name) || n.mesh !== undefined) continue; if (!own.has(n.name)) continue; const { name, translation, rotation, scale } = n, k = nodes.get(name); if (k === undefined) { nodes.set(name, J.nodes.length); J.nodes.push({ name, translation, rotation, scale }); const p = J.nodes[nodes.get(up.get(name))]; (p.children ??= []).push(J.nodes.length - 1); } else Object.assign(J.nodes[k], { translation, rotation, scale }); }
   const mine = effects(J), other = effects(N.J);
   if (other) {
     if (!mine) throw new Error(`${slug}: the finished model has no effects to replace`);

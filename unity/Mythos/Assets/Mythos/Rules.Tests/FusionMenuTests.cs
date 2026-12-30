@@ -6,6 +6,106 @@ namespace Mythos.Rules.Tests
 {
     public sealed class FusionMenuTests
     {
+        [Test]
+        public void A_set_ingredient_goes_under_the_dish_instead_of_to_the_graveyard()
+        {
+            var s=Practice.Open("Kitchen");
+            var p=s.Game.Me;
+            var spell=Practice.Starter(s);
+            var bun=p.Hand.Single(c=>c.Slug=="bun");
+            s.DisplayStep(s.Options(bun).Single(o=>o.Move.Hidden).Move);
+            int zone=System.Array.FindIndex(p.Field,c=>c?.Id==bun.Id && c.Hidden);
+            Assert.That(zone,Is.GreaterThanOrEqualTo(0));
+            var plan=new Fusion(s.Game,spell);
+            plan.Choose(plan.Targets.Single(c=>c.Slug=="clubossus"));
+            plan.PreviewRequiredSet();
+            Assert.That(plan.Chosen.Count,Is.EqualTo(5));
+            var events=s.DisplayStep(plan.Confirm());
+            Assert.That(events.Single(e=>e.E=="destroy" && e.Z==zone).Kept,Is.True);
+            var dish=p.Field.Single(c=>c?.Slug=="clubossus");
+            Assert.That(dish.Of.Count,Is.EqualTo(5));
+            Assert.That(dish.Of.Any(c=>c.Id==bun.Id),Is.True);
+            Assert.That(p.Grave.Any(c=>c.Id==bun.Id),Is.False);
+        }
+
+        [TestCase("Dragon",false)]
+        [TestCase("Kitchen",false)]
+        [TestCase("Topology",false)]
+        [TestCase("Hero",true)]
+        public void Rehearse_the_first_result_with_the_visible_practice_hand(string deck,bool forced)
+        {
+            var s=Practice.Open(deck);
+            var spell=Practice.Starter(s);
+            var before=s.Game.Check();
+            var plan=new Fusion(s.Game,spell);
+            plan.Choose(plan.Targets.First());
+            plan.PreviewRequiredSet();
+            Assert.That(plan.Full,Is.EqualTo(forced));
+            if(plan.Full)
+            {
+                var chosen=plan.Chosen.First();
+                plan.Toggle(chosen);
+                Assert.Throws<Refused>(()=>plan.Confirm());
+                plan.Toggle(chosen);
+                Assert.That(plan.Confirm().As,Is.EqualTo(plan.Target.Id));
+            }
+            Assert.That(s.Game.Check(),Is.EqualTo(before));
+        }
+
+        [Test]
+        public void Tie_can_combine_three_dragons_but_must_match_an_extra_deck_loop_total()
+        {
+            var s=Practice.Open("Topology");
+            var d=s.Game;
+            var spell=Practice.Starter(s);
+            var p=d.Me;
+            p.Hand.Clear();
+            p.Hand.Add(spell);
+            System.Array.Clear(p.Field,0,Rule.Zones);
+            foreach(var slug in new[]{"torulon","torulon","trefyrn","torulon"})
+                p.Hand.Add(new Card{Id=++d.Ids,Type="monster",Slug=slug});
+            var plan=new Fusion(d,spell);
+            Assert.That(plan.Targets.Any(c=>Book.LoopsOf(c.Slug)==6),Is.False);
+            plan.Choose(plan.Targets.First(c=>Book.LoopsOf(c.Slug)==5));
+            plan.PreviewRequiredSet();
+            Assert.That(plan.Chosen,Is.Empty);
+            foreach(var c in p.Hand.Skip(1).Take(3))plan.Toggle(c);
+            Assert.That(plan.Confirm().Ids.Count,Is.EqualTo(3));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Only_preview_a_forced_group_without_spending(bool extraCopy)
+        {
+            var d = new Session("Topology","Kitchen",104).Game;
+            d.Turn = 3;
+            var p = d.Me;
+            var draw = p.Hand.Concat(p.Deck).ToList();
+            var spell = draw.First(c => c.Kind=="make");
+            p.Deck.Clear();
+            p.Hand.Clear();
+            p.Hand.Add(spell);
+            p.Hand.AddRange(draw.Where(c=>Book.LoopsOf(c.Slug)==1).Take(extraCopy?6:5));
+            p.Field[2]=new Card{ Slug="catenyx",Pos="atk" };
+            var before=d.Check();
+            var plan=new Fusion(d,spell);
+            plan.Choose(plan.Targets.Single(c=>c.Slug=="nodurath"));
+            plan.PreviewRequiredSet();
+            Assert.That(plan.Full,Is.EqualTo(!extraCopy));
+            Assert.That(plan.Chosen.Count,Is.EqualTo(extraCopy?0:6));
+            if(!extraCopy)
+            {
+                var first=plan.Chosen.First();
+                plan.Toggle(first);
+                Assert.That(plan.Remaining,Is.EqualTo(1));
+                Assert.Throws<Refused>(()=>plan.Confirm());
+                plan.Toggle(first);
+                Assert.That(plan.Confirm().Ids.Count,Is.EqualTo(5));
+                Assert.That(plan.Confirm().Tributes.Single(),Is.EqualTo(2));
+            }
+            Assert.That(d.Check(),Is.EqualTo(before));
+        }
+
         [TestCase("Dragon")]
         [TestCase("Kitchen")]
         [TestCase("Topology")]

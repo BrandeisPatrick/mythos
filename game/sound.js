@@ -23,7 +23,22 @@ const LOOP = { home: 72.734694, dragon: 68.571429, magician: 80, fish: 76.800000
 const PAD = 0.5, FADE = 1.5, VOICES = 24, TWIN = 0.03, SAME = 4;
 const clamp = (x, a, b, or) => (x !== null && x !== '' && Number.isFinite(+x) ? Math.min(b, Math.max(a, +x)) : or), amp = (db) => 10 ** (db / 20);
 
+// Levels in dB for the current Unity player. The exporter uses the same list
+// for native PlayOneShot and for the files supplied to the browser mixer.
+const TABLE = {
+  tap:-16, pick:-13, card_pick:-7, draw:-10, lay:-8, card_down:-2, set:-8, turn:-7,
+  summon_small:-8, summon_medium:-7, unfold:-7, emerge:-5, spell:-7, trap:-5, fuse:-5,
+  sync_call:-4, stack_call:-5, ritual_call:-5,
+  breach:-3, keel:-3, engine:-4, tread:-3, kindle:-6, wing:-6, latch:-8, wake:-8,
+  loose:-1, swing:-6, beam:-5, arc_hit:-2, bite:-3,
+  collision:-2, break_ice:0, ice_shot:0, ricochet:-4, hit_light:-4, scatter:-10,
+  fire:-9, bolt:-8, wind:-9, turn_you:-6, turn_foe:-6, win:-2, lose:-5,
+};
+export const tableGains = Object.freeze(Object.fromEntries(Object.entries(TABLE)
+  .map(([name,db])=>[name,Math.round(.64*amp(db)*100000)/100000])));
+
 export function createSound({ base = 'assets/sound/' } = {}) {
+  let mix = MIX;
   const asked = (() => { try { return new URLSearchParams(location.search).has('sound'); } catch { return false; } })();
   const Audio = globalThis.AudioContext ?? globalThis.webkitAudioContext, mute = !Audio || (!!globalThis.navigator?.webdriver && !asked);
   const level = { fx: 0.8, music: 0.5 }, files = new Map(), voices = new Set();
@@ -31,7 +46,12 @@ export function createSound({ base = 'assets/sound/' } = {}) {
 
   const quiet = (f) => { try { return f(); } catch { return undefined; } };
   const hidden = () => globalThis.document?.visibilityState === 'hidden';
-  const url = (path) => new URL(base + path, globalThis.document?.baseURI ?? import.meta.url);
+  const version = new URL(import.meta.url).searchParams.get('v');
+  const url = (path) => {
+    const file = new URL(base + path, globalThis.document?.baseURI ?? import.meta.url);
+    if (version) file.searchParams.set('v', version);
+    return file;
+  };
   const loud = (x) => x * x; // the ear hears a slider this way
   // One move of a value from wherever it is now; no jumps, hence no clicks.
   const glide = (p, to, time, at = ctx.currentTime) => { const v = p.value; p.cancelScheduledValues(at); p.setValueAtTime(v, at); p.linearRampToValueAtTime(to, at + time); };
@@ -68,8 +88,8 @@ export function createSound({ base = 'assets/sound/' } = {}) {
     const now = ctx.currentTime; at = Math.max(at, now);
     const same = [...voices].filter((v) => v.name === name); if (same.some((v) => Math.abs(v.at - at) < TWIN)) return; // twice at the same moment is only louder
     if (same.length >= SAME) stop(same[0]); while (voices.size >= VOICES) stop([...voices].sort((a, b) => a.weight - b.weight || a.at - b.at)[0]);
-    const source = ctx.createBufferSource(), g = ctx.createGain(), v = { name, source, gain: g, at, weight: (MIX[name] ?? -5) + 20 * Math.log10(gain + 1e-3) };
-    source.buffer = buffer; source.playbackRate.value = rate; g.gain.value = gain * amp(MIX[name] ?? -5); source.connect(g);
+    const source = ctx.createBufferSource(), g = ctx.createGain(), v = { name, source, gain: g, at, weight: (mix[name] ?? -5) + 20 * Math.log10(gain + 1e-3) };
+    source.buffer = buffer; source.playbackRate.value = rate; g.gain.value = gain * amp(mix[name] ?? -5); source.connect(g);
     if (pan && ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(fxBus); v.out = p; } else { g.connect(fxBus); v.out = g; }
     voices.add(v); source.onended = () => { voices.delete(v); quiet(() => { source.disconnect(); g.disconnect(); v.out.disconnect(); }); };
     source.start(at); if (DUCK[name]) dip(...DUCK[name], at);
@@ -143,7 +163,8 @@ export function createSound({ base = 'assets/sound/' } = {}) {
     // Fades out every effect that sounds or is still to come: for a scene that is skipped.
     hush(time = 0.15) { quiet(() => { called++; for (const v of [...voices]) stop(v, clamp(time, 0.01, 2, 0.15)); if (ctx && until > ctx.currentTime) { until = 0; glide(duck.gain, 1, 0.6); } }); },
     // Fetches effects ahead of time, best at the start of a duel. Without names: all of them (about 1.1 MB).
-    load(names = Object.keys(MIX)) { quiet(() => { if (ctx && awake) for (const n of names) load(n); }); },
+    tableMix() { mix = TABLE; },
+    load(names = Object.keys(mix)) { quiet(() => { if (ctx && awake) for (const n of names) load(n); }); },
     music(name) { quiet(() => { want = name ? String(name).toLowerCase() : null; start(); }); },
     // Goes with the music: same level, same steps back. Call it as often as you like.
     tension(on) { quiet(() => { tight = !!on; strain(); }); },

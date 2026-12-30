@@ -17,7 +17,14 @@ const editor=process.env.UNITY || ({
 if(requested.some(name=>!Object.hasOwn(targets,name))) throw Error('Choose from '+Object.keys(targets).join(', '));
 if(!editor || !fs.existsSync(editor)) throw Error('Set UNITY to your licensed Unity '+version+' editor executable.');
 const generated='unity/Mythos/Assets/Mythos/Generated/Resources/';
-for (const item of ['Controls.bytes','Counters.bytes','frames/monster3.bytes','frames/spell3.bytes',
+const resources='unity/Mythos/Assets/Mythos/Resources/';
+const {walk}=JSON.parse(fs.readFileSync(resources+'mythos-data.json'));
+for(const file of ['Encounter.bytes','DuelInlay.png','LastShore.bytes','ShoreLight.bytes','Wayfarer.bytes','Townsfolk.bytes']){
+  if(!fs.existsSync(resources+file))throw Error('Missing Story asset '+file);
+}
+for (const item of ['Controls.bytes','DuelPrint.bytes','Counters.bytes','SurfaceTiles.bytes','frames/monster3.bytes','frames/spell3.bytes','frames/trap3.bytes',
+  ...walk.map(deck=>'boxes/'+deck.toLowerCase()+'.bytes'),
+  'frames/monster-mask.bytes','frames/spell-mask.bytes','frames/trap-mask.bytes',
   'Pearl.bytes','Horizon.bytes','Insignia.bytes','LineOfDusk.bytes','lobby/dragon.bytes','Oxanium-800.ttf',
   'asap-500.ttf','asap-700.ttf','alegreya-800.ttf','alegreya-sc-800.ttf']) {
   if(!fs.existsSync(generated+item)) throw Error('Missing '+item+'. Run npm run unity:export');

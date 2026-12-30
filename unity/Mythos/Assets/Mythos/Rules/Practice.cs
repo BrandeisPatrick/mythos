@@ -6,7 +6,7 @@ namespace Mythos.Rules
     public static class Practice
     {
         public static readonly string[] Examples = { "Dragon", "Racer", "Fish", "Norse" };
-        static Move Summon(int id) => new Move { A="summon", Id=id };
+        static Move Summon(int id, bool hidden=false) => new Move { A="summon", Id=id, Hidden=hidden };
         static Move Wind(int id) => new Move { A="wind", Id=id };
         static Move Play(int id) => new Move { A="play", Id=id };
         static Move Dock(int id, int zone) => new Move { A="dock", Id=id, Z=zone };
@@ -36,15 +36,20 @@ namespace Mythos.Rules
                 "Kitchen" => Replay(8,Summon(9),End),
                 "Clockwork" => Replay(25,Wind(15),End,Wind(2),End),
                 "Dino" => Replay(5,Summon(13),End),
-                "Sports" or "Myth" or "Trooper" or "Racer" or "Pixel" or "Candy" or "Puppet"
+                "Sports" or "Myth" or "Racer" or "Candy"
                     => Replay(4,Summon(9),End,Summon(1)),
+                // Leave face-up targets for the ace's power, including two rivals for Maestrigon.
+                "Trooper" => Replay(80,Summon(9),End,Summon(15)),
+                "Undead" => Replay(16,End,Summon(14),Play(16)),
+                "Starship" => Replay(2,Summon(4),Play(17),End),
+                "Puppet" => Replay(28,End,Summon(9,hidden:true),End,Summon(11)),
+                // Let the first attack resolve so Draxelor can strike twice and Khepharon can seal a zone.
+                "Pixel" => Replay(18,Summon(1),End,Summon(8)),
+                "Egypt" => Replay(191,End,Summon(8),End),
                 "Garden" => Replay(4,Summon(9),End),
-                "Undead" => Replay(71,Summon(4),Play(18),End),
                 "Fish" => Replay(18,Summon(14),End,Summon(10)),
                 "Bird" => Replay(6,Summon(4),End,Summon(10)),
                 "Norse" => Replay(17,Summon(11),End,Summon(2)),
-                "Egypt" => Replay(36,End,Summon(3),End),
-                "Starship" => Replay(6,Summon(4),End),
                 "Tech" => Replay(60,Summon(12),Dock(1,2),End),
                 "Shadow" => Replay(73,Summon(14),Play(18),End,Summon(9)),
                 "Magician" => Replay(71,Summon(3),Play(18),End),

@@ -7,7 +7,7 @@ import {fileURLToPath} from 'node:url';
 import sharp from 'sharp';
 import {all} from '../game/cast.js';
 import {folio} from '../game/folio.js';
-import {grade,frameSVG} from '../game/frames.js';
+import {grade,frameKind,frameMaskSVG,frameSVG} from '../game/frames.js';
 sharp.concurrency(1);
 sharp.cache({memory:32});
 const colorFile=id=>'build/Atelier/'+id+'.png';
@@ -100,12 +100,12 @@ export async function printScene(scene){
  const key=scene.split('-')[0];
  const monster=all.find(m=>m.slug===key);
  if(!monster&&!fs.existsSync('assets/spells/'+key+'.webp'))throw Error('Unknown card '+key);
- const kind=monster?'monster':'spell';
+ const kind=frameKind(key);
  const rank=grade(monster||{kind:key.split('_')[0]});
  const frame=await sharp(Buffer.from(frameSVG(kind,rank))).resize(width,height,{fit:'fill'}).png().toBuffer();
  const {art,rim,reach,crop,pos}=await layers(scene);
- const radius=(monster?5:13)*unit;
- const shape=Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${inner.width}" height="${inner.height}"><rect width="100%" height="100%" rx="${radius}" fill="white"/></svg>`);
+ const shape=await sharp(Buffer.from(frameMaskSVG(kind))).resize(width,height,{fit:'fill'})
+   .extract({left:trim,top:trim,width:inner.width,height:inner.height}).png().toBuffer();
  const face=await sharp(art).ensureAlpha().composite([{input:shape,blend:'dest-in'}]).png().toBuffer();
  const composite=await sharp({create:canvas}).composite([
   {input:face,left:inner.left,top:inner.top},{input:frame,left:offset,top:offset},

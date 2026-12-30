@@ -9,6 +9,19 @@ namespace Mythos
         // The table streams behind the matchup. Tap anywhere to skip it.
         void Matchup()
         {
+            if(board.IslandFight)
+            {
+                var header=new Rect(w*.5f-282,16,564,99);
+                Print(header,Cut.Panel,ReadingInk);
+                Crest(Square(header.x+55,header.center.y,68),mine);
+                Crest(Square(header.xMax-55,header.center.y,68),theirs);
+                Text(new Rect(header.x+97,header.y+6,370,39),"DAY "+campaign.Day+"    /    "+ShoreLocation().Name.ToUpperInvariant(),
+                    21,Gold,TextAnchor.MiddleCenter,bold,single:true);
+                Text(new Rect(header.x+95,header.y+37,374,56),Title(mine)+"   vs   "+Title(theirs),
+                    32,White,TextAnchor.MiddleCenter,menuFont,single:true);
+                if(Tap(new Rect(0,0,w,h)))meetingUntil=0;
+                return;
+            }
             Fill(new Rect(0,0,w,h),Ink);
             float width=w*.5f;
             for(int i=0;i<2;i++)
@@ -49,7 +62,9 @@ namespace Mythos
                 float size=Mathf.Min(h*.43f,w*.28f);
                 PaintCard(new Rect(center-size*.5f,h*.09f,size,size*1.46f),decisive,deck);
                 Text(new Rect(center-w*.23f,h*.762f,w*.46f,74),CardName(decisive,deck),43,White,TextAnchor.MiddleCenter,caps,single:true);
-                Stats(new Rect(center-148,h*.762f+69,359,40),decisive,deck,D.Winner??0);
+                if(finishPower!=null)
+                    Text(new Rect(center-w*.22f,h*.762f+69,w*.44f,40),finishPower+"  ·  Final blow",25,Gold,single:true);
+                else Stats(new Rect(center-148,h*.762f+69,359,40),decisive,deck,D.Winner??0);
             }
             else GUI.DrawTexture(new Rect(w*.45f,26,w*.52f,h-52),art.Large("lobby/"+deck.ToLowerInvariant(),this),ScaleMode.ScaleToFit);
             if(log){LogPanel();return;}

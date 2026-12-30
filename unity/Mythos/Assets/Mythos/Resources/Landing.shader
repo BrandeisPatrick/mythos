@@ -22,11 +22,18 @@ Shader "Mythos/Landing" {
    }
    half4 frag(V i):SV_Target {
     half t=_Progress;
-    half d=abs(length(i.uv)-lerp(.62,.89,smoothstep(0,1,t)));
-    half rim=1-smoothstep(.009,.054,d);
-    half glow=1-smoothstep(0,.15,d);
-    half alpha=smoothstep(0,.29,t)*(1-smoothstep(.46,1,t))*(.63*rim+.22*glow);
-    return half4(1,.985,.96,alpha);
+    // Under the card, a broad penumbra tightens and meets the edge of the stock.
+    half drop=smoothstep(0.,.42,t);
+    half2 q=abs(i.uv-half2(.083,.054)*(1.-.89*drop))-half2(.525,.779);
+    half edge=length(max(q,0.))+min(max(q.x,q.y),0.)-.032;
+    half shade=1.-smoothstep(-.12,lerp(.18,.042,drop),edge);
+    half outwards=.043+.19*smoothstep(.39,1.,t);
+    half rim=(1.-smoothstep(.003,.029,abs(edge-outwards)))*smoothstep(.34,.49,t);
+    half corners=smoothstep(-.13,-.02,min(q.x,q.y));
+    half light=rim*corners;
+    half fade=smoothstep(0.,.16,t)*(1.-smoothstep(.52,1.,t));
+    return half4(lerp(half3(.065,.046,.053),half3(.99,.79,.40),light),
+      (.32*shade+.72*light)*fade);
    }
    ENDCG
   }

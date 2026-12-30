@@ -9,8 +9,11 @@ import sharp from 'sharp';
 import { printArt } from './print-art.mjs';
 import { paintUI } from './interface-art.mjs';
 import { counters } from './counters.mjs';
+import { surfaceTiles } from './surface-tiles.mjs';
 
-const source = 'build/unity';
+// One Blender change can be rehearsed with the same packer as a full export.
+// Pass the output of tools/unity.mjs only=... followed by those monster slugs.
+const [source='build/unity',...subset] = process.argv.slice(2);
 const assets = 'unity/Mythos/Assets';
 const resources = assets + '/Mythos/Generated/Resources';
 const out = assets + '/StreamingAssets/Mythos';
@@ -24,9 +27,6 @@ function write(name, file) {
   fs.writeFileSync(name, file);
   bytes += file.length;
 }
-
-write(resources + '/Counters.bytes', counters());
-await paintUI();
 
 async function model(kind, name) {
   const doc = await io.read(source + '/' + kind + '/' + name + '/' + name + '.gltf');
@@ -50,27 +50,40 @@ async function model(kind, name) {
   if (glb.length > 32 * 1024 * 1024) throw new Error('Oversized model ' + name);
   write(out + '/' + kind + '/' + name + '.bytes', gzipSync(glb, { level: 4 }));
 }
-for (const kind of ['props','graves']) {
-  for (const file of fs.readdirSync(source + '/' + kind).sort()) {
-    if (file.startsWith('.')) continue;
-    await model(kind,file);
+if(subset.length) {
+  for(const name of subset) {
+    if(!data.monsters.some(c=>c.slug===name))throw Error('Unknown monster '+name);
+    await model('monsters',name);
   }
+  console.log('Updated Unity monsters',subset.join(', '));
+} else await fullExport();
+
+async function fullExport(){
+  write(resources + '/Counters.bytes', counters());
+  write(resources + '/SurfaceTiles.bytes', await surfaceTiles());
+  await paintUI();
+  for (const kind of ['props','graves']) {
+    for (const file of fs.readdirSync(source + '/' + kind).sort()) {
+      if (file.startsWith('.')) continue;
+      await model(kind,file);
+    }
+  }
+  const decks = data.walk.map(k => data.decks[k]);
+  let count = 0;
+  for (const c of data.monsters) {
+    if (count++ % 8 === 0 && process.env.MYTHOS_GATE) execFileSync(process.env.MYTHOS_GATE);
+    await model('monsters', c.slug);
+  }
+  for (const g of new Set(decks.map(x => x.ground).concat('arena'))) await model('grounds', g);
+  for (const file of Object.keys(data.tableGains)) {
+    write(resources + '/fx/' + file + '.mp3', fs.readFileSync(source + '/sound/fx/' + file + '.mp3'));
+  }
+  for (const font of ['asap-500', 'asap-700', 'alegreya-800', 'alegreya-sc-800']) {
+    const file = source + '/fonts/' + font + '.ttf';
+    if (fs.existsSync(file)) write(resources + '/' + font + '.ttf', fs.readFileSync(file));
+  }
+  for (const name of ['OFL-alegreya.txt','OFL-asap.txt'])
+    write(assets+'/StreamingAssets/Notices/'+name,fs.readFileSync('assets/fonts/'+name));
+  await printArt();
+  console.log('Unity player content', count, 'monsters,', decks.length, 'decks,', Math.round(bytes/1e6), 'MB');
 }
-const decks = data.walk.map(k => data.decks[k]);
-let count = 0;
-for (const c of data.monsters) {
-  if (count++ % 8 === 0 && process.env.MYTHOS_GATE) execFileSync(process.env.MYTHOS_GATE);
-  await model('monsters', c.slug);
-}
-for (const g of new Set(decks.map(x => x.ground).concat('arena'))) await model('grounds', g);
-for (const file of ['tap','draw','summon_medium','spell','hit_light','win','lose','turn_you','turn_foe','fuse']) {
-  write(resources + '/fx/' + file + '.mp3', fs.readFileSync(source + '/sound/fx/' + file + '.mp3'));
-}
-for (const font of ['asap-500', 'asap-700', 'alegreya-800', 'alegreya-sc-800']) {
-  const file = source + '/fonts/' + font + '.ttf';
-  if (fs.existsSync(file)) write(resources + '/' + font + '.ttf', fs.readFileSync(file));
-}
-for (const name of ['OFL-alegreya.txt','OFL-asap.txt'])
-  write(assets+'/StreamingAssets/Notices/'+name,fs.readFileSync('assets/fonts/'+name));
-await printArt();
-console.log('Unity player content', count, 'monsters,', decks.length, 'decks,', Math.round(bytes/1e6), 'MB');

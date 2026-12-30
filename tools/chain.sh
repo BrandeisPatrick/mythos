@@ -32,6 +32,7 @@ check export node unity/tools/export-data.mjs --check
 check replays node unity/tools/golden.mjs --check jobs=2
 check csharp npm run unity:test
 check island python3 unity/tools/check-map.py
+check avatar python3 unity/tools/check-avatar.py
 check edges node unity/tools/check-cutouts.mjs
 check players node unity/tools/verify-players.mjs Web Mac Windows
 if [[ $(uname -s) == Darwin ]]; then
@@ -41,8 +42,18 @@ fi
 check summons env MYTHOS_LEARN=1 MYTHOS_PRACTICE=FSXR MYTHOS_COMBAT=FR MYTHOS_STORY=night MYTHOS_TIMING=1 node unity/tools/play-web.mjs phone "$log/summons"
 check continuity node unity/tools/play-continuity.mjs phone "$log/continuity"
 check motion node unity/tools/play-motion.mjs phone "$log/plays"
+for flow in touch drag targets tribute clock late swipe; do
+  check "$flow-play" node "unity/tools/play-$flow.mjs" phone "$log/$flow-play"
+done
+check wide-targets node unity/tools/play-targets.mjs wide "$log/wide-targets"
+check kitchen node unity/tools/play-kitchen.mjs phone "$log/kitchen"
+check covered node unity/tools/play-kitchen.mjs phone "$log/covered" --covered
+check boxes env MYTHOS_BOXES_ALL=1 node unity/tools/play-boxes.mjs phone "$log/boxes"
+check street node unity/tools/play-route.mjs phone "$log/street" --wheel
+check destination node unity/tools/play-route.mjs tablet "$log/destination" --layers
 check campaign env MYTHOS_ALBUM=1 MYTHOS_SIGHTS=1 MYTHOS_STORY=encounter node unity/tools/play-web.mjs wide "$log/campaign"
 check safari node unity/tools/play-web.mjs webkit "$log/touch"
+check browser-bars env MYTHOS_DPI=2 node unity/tools/play-resize.mjs webkit "$log/browser-bars"
 check tablet node unity/tools/play-web.mjs tablet "$log/touch"
 check lobby node unity/tools/lobby.mjs phone "$log/lobby"
 check editor-touch node unity/tools/edit-deck.mjs phone "$log/editor-touch"

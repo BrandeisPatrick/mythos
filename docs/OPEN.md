@@ -1,10 +1,19 @@
-# Open faults · 29 December 2026
+# Open faults · 30 December 2026
 
 What is known to be wrong or weak in the public game. "Checked": seen in code, in a browser or on the picture. "Reported": still needs a fresh look. How to measure on a real phone: [DEVICES](plans/DEVICES.md).
 
 ## Current checks
 
-The [design and QA report](DESIGN-CHECKS.md) records the current Unity tests and the revised paired games. Retest the four matchups over 70% with a larger range of strategies. Human first-use testing, phone thermals and native mobile distribution remain open. Gameplay is landscape only. Portrait issues below describe the older browser build.
+The [design report](DESIGN-CHECKS.md) records measurements and the [player sessions](qa/PLAYER-SESSIONS.md) record play decisions. Gameplay is landscape only. Portrait issues below describe the older browser build.
+
+- Check the first deal, a hidden defender, speech-free sound effects and a three-duel session on physical phones. Include a human newcomer. Simulated viewports cannot measure comfort, heat, speaker response or battery drain. See [Devices](plans/DEVICES.md).
+- Ask how easily players find End turn when the inspector is open, and whether they can tell a spell from a monster at the edge of a full hand. The spell arch is provisional.
+- In [Dragon vs Dino](https://brandeispatrick.github.io/mythos/duel.mp4), Hallowed Ground and Primal Fury use the card owner's wording at 12–14 seconds. A new player read “your monsters” as their own. Name the side and the affected monster when the spell resolves. Keep any face-down target private.
+- At 20 seconds in the same duel, Kindrake's +500 floats toward the life plate while the battle still reads “0 battle damage”. The total is correct. Bring the recovery explanation forward to the moment the number appears.
+- On the map, compare the player marker with rival emblems in a crowded region. The stalls and pedestrians help locate the duel station. They have no separate shop or conversation actions.
+- Compare the four uneven matchups in human play. Separate deck strength from how early the computer spends a response.
+- Keep native mobile signing and distribution open. The public mobile game uses the Unity web player.
+- If a saved Story duel fails replay validation, the player returns to the island and the next save clears that encounter. The island survives. Keep a copy of a failing save before trying recovery. The reviewers did not find this failure in a valid save.
 
 ## Earlier browser build
 - **Three uneven pairs** (simulated): Trooper over Cake 80 to 20, Sports over Dragon 71 to 29, Hero over Shark 71 to 29. All decks together win 46 to 55 of 100.

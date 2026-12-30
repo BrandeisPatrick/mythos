@@ -5,6 +5,7 @@ import sharp from 'sharp';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {distance,player} from './web-player.mjs';
+import {duelControls,menuVisible} from './duel-controls.mjs';
 import {WALK} from '../../game/decks.js';
 import {identity} from '../../game/identity.js';
 
@@ -13,6 +14,7 @@ const list=only?only.split(','):WALK;
 const {p,url,width,height,touch,close}=await player(mode);
 const unit=Math.min(width/1170,height/680);
 const w=width/unit,h=height/unit;
+const controls=duelControls(width,height);
 const pause=n=>p.waitForTimeout(n);
 const click=async(x,y,ms=505)=>{
   if(touch)await p.touchscreen.tap(x*unit,y*unit);
@@ -26,12 +28,19 @@ p.on('console',m=>{if(/Exception|InvalidOperation|abort\(|Shader error|Missing a
 fs.mkdirSync(dir,{recursive:true});
 sharp.concurrency(1);
 const shot=async name=>p.screenshot({path:dir+'/'+name+'.png'});
-const menuImage=()=>p.screenshot({scale:'css',clip:{x:24*unit,y:22*unit,width:96*unit,height:42*unit}});
+const region=(image,x,y,dx,dy)=>sharp(image).resize(width,height,{fit:'fill'}).extract({
+  left:Math.round(x*unit),top:Math.round(y*unit),
+  width:Math.round(dx*unit),height:Math.round(dy*unit),
+}).png().toBuffer();
+const inspector=image=>region(image,16,12,356,126);
+const field=image=>region(image,w/2-h*.28,h*.36,h*.56,h*.35);
+const menuImage=async()=>sharp(await p.screenshot({scale:'css',clip:{x:24*unit,y:22*unit,width:96*unit,height:42*unit}}))
+  .removeAlpha().raw().toBuffer();
 async function waitForMenu(reference,deck){
   // A second fall or a triggered skill can keep the board busy after the figure lands.
   const start=Date.now();
   while(Date.now()-start<16000){
-    if(await distance(reference,await menuImage())<7)return;
+    if(menuVisible(reference,await menuImage()))return;
     await pause(200);
   }
   await shot(deck+'-unresolved');
@@ -45,7 +54,7 @@ try{
   // Use the menu as actually rendered at this viewport. Leave the example without playing a card.
   await click(177,h*.5+120);
   await click(w/2-1.5*Math.min(372,(w-48)/4),300,2300);
-  await click(Math.min(468,Math.max(396,w*.328))-17,43);
+  await click(...controls.fusion().cancel);
   const menu=await menuImage();
   await click(67,42);
   await click(w/2,h/2+45,1460);
@@ -69,29 +78,34 @@ try{
     await click(w-181,h*.46-19,1600);
     const hand=await shot(deck+'-hand');
     assert.ok(await distance(home,hand)>20,deck+' never opened');
-    const fusion=identity(deck).method==='fusion';
-    await click(185,310,fusion?640:deck==='Sports'?7850:4400);
+    const fusion=identity(deck).method==='fusion'?controls.fusion(deck):null;
+    await click(...(fusion?fusion.activate:controls.primary),fusion?640:deck==='Sports'?7850:4400);
     if(fusion){
       const extra=await shot(deck+'-extra');
-      await click(w*.265,h-222,431);
+      if(fusion.more){
+        await click(...fusion.more);
+        assert.ok(await distance(extra,await shot(deck+'-more'))>3,deck+' did not show the next results');
+        await click(...fusion.more);
+        assert.ok(await distance(extra,await shot(deck+'-page-one'))<7,deck+' did not return to the first results');
+      }
+      await click(...fusion.target,431);
       const materials=await shot(deck+'-materials');
       assert.ok(await distance(extra,materials)>3,deck+' did not choose a result');
-      const left=(w-Math.min(w,1470))/2;
-      await click(w-left-223,h-372);
+      await click(...fusion.back);
       assert.ok(await distance(extra,await shot(deck+'-back'))<7,deck+' did not go back');
-      await click(w*.265,h-222);
-      const mid=w/2+174;
-      const first=async()=>click(mid-(deck==='Hero'?0:164),h-233,362);
+      await click(...fusion.target);
+      const first=()=>click(...fusion.materials[0],362);
       await first();
       const one=await shot(deck+'-first');
       await first();
       assert.ok(await distance(materials,await shot(deck+'-undo'))<6,deck+' could not unselect');
-      await first();
-      if(deck!=='Hero')await click(mid,h-238,422);
+      // Hero's first form has one possible host. It opens preselected.
+      if(deck!=='Hero')for(const point of fusion.materials)await click(...point,422);
       const ready=await shot(deck+'-ready');
-      assert.ok(await distance(ready,materials)>1,deck+' no material feedback');
+      if(deck==='Hero')assert.ok(await distance(ready,one)>.3,deck+' host did not return after correction');
+      else assert.ok(await distance(ready,materials)>1,deck+' no material feedback');
       assert.ok(await distance(one,materials)>.3,deck+' no selection feedback');
-      await click(w-left-173,h-56,4800);
+      await click(...fusion.confirm,4800);
     }
     if(deck==='Sports'){
       await shot(deck+'-draft');
@@ -101,20 +115,40 @@ try{
     if(deck==='Bird'){
       await waitForMenu(menu,deck);
       await shot(deck+'-flight');
-      const landed=p.waitForResponse(r=>r.url().endsWith('/monsters/kondorath.bytes')&&r.ok(),{timeout:50000});
+      const landed=p.waitForResponse(r=>new URL(r.url()).pathname.endsWith('/monsters/kondorath.bytes')&&r.ok(),{timeout:50000});
       await click(w-100,h*.33+36);
       await landed;
       await pause(3000);
     }
     await waitForMenu(menu,deck);
     const board=await shot(deck+'-board');
-    assert.ok(await distance(board,hand)>8,deck+' did not leave the inspector');
+    // A small change in a loop count can keep almost the whole table identical.
+    // Require the menu to return, the inspector to clear and the field to change.
+    assert.ok(await distance(await inspector(board),await inspector(hand))>15,
+      deck+' did not leave the inspector');
+    assert.ok(await distance(await field(board),await field(hand))>5,
+      deck+' did not change the playing field');
     if(deck==='Dino'){
       // The raised head lies beyond the rectangle of the card on the ground.
+      // Check the two controls separately. A translucent drawer barely changes
+      // a whole-screen average, and a moving tail can also affect that average.
+      const [ax,ay]=controls.attack('F');
+      const button=image=>region(image,ax-52,ay-28,104,56);
+      const drawer=image=>region(image,22,104,331,209);
       await click(w/2+h*.177,h*.38);
+      const actions=await shot('Dino-actions');
+      assert.ok(!menuVisible(menu,await menuImage()) &&
+        await distance(await button(board),await button(actions))>20,
+        'Tap on the head did not open Regnath’s attack');
+      await click(...controls.details);
       const head=await shot('Dino-head');
-      assert.ok(await distance(board,head)>9,'Tap on the head did not select Regnath');
-      await click(Math.min(510,w*.426)-60,50);
+      assert.ok(await distance(await drawer(actions),await drawer(head))>18,
+        'Regnath’s details did not open');
+      await click(...controls.close);
+      const dismissed=await shot('Dino-dismissed');
+      assert.ok(menuVisible(menu,await menuImage()) &&
+        await distance(await drawer(board),await drawer(dismissed))<7,
+        'Could not leave Regnath’s details');
     }
     await click(67,42);
     await click(w/2,h/2+45,1460);

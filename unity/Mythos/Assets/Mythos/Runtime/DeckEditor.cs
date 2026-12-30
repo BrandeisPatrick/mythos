@@ -16,6 +16,8 @@ namespace Mythos
         string savedCards, editName, originalName, search, editProblem;
         DeckList draft;
         DeckList.Entry highlight;
+        Card recipeFor;
+        string recipeCopy, recipeMethod, recipeGrade;
         List<DeckList.Entry> visible;
         Page editorOrigin;
         readonly string[] filters={ "All", "Monsters", "Spells", "Traps", "Extra" };
@@ -192,14 +194,14 @@ namespace Mythos
         {
             string deck=draft.Family;
             Backdrop(deck);
-            Fill(new Rect(0,0,w,h),new Color(.02f,.04f,.09f,.59f));
+            Fill(new Rect(0,0,w,h),new Color(.02f,.04f,.09f,.48f));
             if(confirmSlot){ConfirmOverwrite();return;}
             if(discardingEdits || slotsVisible){EditorPrompt();return;}
             float side=Mathf.Clamp(w*.326f,383,478),divide=w-side;
             float left=25, span=divide-left-25;
             Fill(new Rect(divide,85,side,h-85),Night);
             Fill(new Rect(-area.x/unit,(area.yMax-Screen.height)/unit,Screen.width/unit,85+(Screen.height-area.yMax)/unit),Porcelain);
-            if(PaperAction(new Rect(13,6,124,69),"Back",Glyph.Back)){LeaveEditor();return;}
+            if(PaperAction(new Rect(7,0,136,81),"Back",Glyph.Back)){LeaveEditor();return;}
             Crest(Square(180,42,54),deck);
             Text(new Rect(223,6,w-938,68),Title(deck).ToUpperInvariant(),35,Slate,TextAnchor.MiddleLeft,menuFont,single:true);
             bool edited=Edited;
@@ -231,7 +233,7 @@ namespace Mythos
             float start=left+nav+12;
             Mark(start+14,123,27,Glyph.Search,Mist);
             string word=WriteIn(new Rect(start+31,97,span-nav-91,52),search,"Name or effect","card-search",46);
-            if(search.Length>0 && Plain(new Rect(divide-70,96,48,54),"",Glyph.Close))word="";
+            if(search.Length>0 && Plain(new Rect(divide-72,89,69,69),"",Glyph.Close))word="";
             if(word!=search){search=word;editorPage=0;RefreshCards();}
             if(visible.Count==0)
             {
@@ -266,10 +268,10 @@ namespace Mythos
             if(Plain(new Rect(left+294,foot,176,62),"Builds",Glyph.Copy,22))
             {slotsVisible=true;return;}
             int pages=Math.Max(1,(visible.Count+PerPage-1)/PerPage);
-            if(ToolButton(new Rect(divide-230,foot,66,62),Glyph.Left,pages>1))
+            if(ToolButton(new Rect(divide-237,foot-7,80,76),Glyph.Left,pages>1))
             {editorPage=(editorPage+pages-1)%pages;RefreshCards();return;}
             Text(new Rect(divide-164,foot,72,62),(editorPage+1)+" / "+pages,22,Mist);
-            if(ToolButton(new Rect(divide-92,foot,67,62),Glyph.Right,pages>1))
+            if(ToolButton(new Rect(divide-99,foot-7,81,76),Glyph.Right,pages>1))
             {editorPage=(editorPage+1)%pages;RefreshCards();return;}
             DeckDetails(divide+23,side-46,problem);
         }
@@ -291,9 +293,25 @@ namespace Mythos
                 var r=new Rect(x,y,96,140);
                 PaintCard(r,c,deck);
                 string name=Short(item.Name);
-                Text(new Rect(x+114,y-4,width-114,68),name,31,White,left,caps,fit:true);
                 string grade=Art.Rarity(c);
-                Text(new Rect(x+114,y+63,width-114,34),grade,21,GradeColor(grade),left,single:true);
+                if(c.Extra)
+                {
+                    if(recipeFor!=c)
+                    {
+                        recipeFor=c;
+                        recipeMethod=Method(deck)+"  ·  "+SummonGuide.Action(deck);
+                        recipeGrade=grade+(SummonGuide.FromSecondTurn(deck,c)?"  ·  Your 2nd turn+":"");
+                        recipeCopy=SummonGuide.Cost(deck,c);
+                    }
+                    Text(new Rect(x+114,y-4,width-114,42),name,31,White,left,caps,single:true);
+                    Text(new Rect(x+114,y+35,width-114,29),recipeGrade,19,GradeColor(grade),left,single:true);
+                    Text(new Rect(x+114,y+65,width-114,31),recipeMethod,21,Ice,left,single:true);
+                }
+                else
+                {
+                    Text(new Rect(x+114,y-4,width-114,68),name,31,White,left,caps,fit:true);
+                    Text(new Rect(x+114,y+63,width-114,34),WithLoops(grade,c),21,GradeColor(grade),left,single:true);
+                }
                 if(c.Slug!=null)
                 {
                     var m=Info(c);
@@ -306,7 +324,18 @@ namespace Mythos
                 }
                 else Text(new Rect(x+114,y+96,width-114,42),SpellLabel(c,deck),21,Ice,left,single:true);
                 float controls=h-224-pad;
-                EffectCopy(new Rect(x,y+157,width,controls-y-164),c,deck);
+                if(c.Extra)
+                {
+                    float top=y+146, room=controls-top-8;
+                    float costHeight=room*.49f;
+                    string effect=Effect(c,deck);
+                    const string paid="Costs a card from your hand. ";
+                    if(effect.StartsWith(paid,StringComparison.Ordinal) && Book.EffectOf(c.Slug)?.Cost=="card")
+                        effect=effect[paid.Length..];
+                    Text(new Rect(x,top,width,costHeight),recipeCopy,21,Ice,left,normal,fit:true);
+                    Text(new Rect(x,top+costHeight+3,width,room-costHeight),effect,22,White,left,normal,fit:true);
+                }
+                else EffectCopy(new Rect(x,y+157,width,controls-y-164),c,deck);
                 bool change=false;
                 if(CounterKey(x,controls,Glyph.Minus,item.Count>0))
                     change=draft.Change(item,-1);
@@ -343,7 +372,7 @@ namespace Mythos
             bool active=can&&(Hover(r)||Pressed(r));
             Fill(Inset(r,1),can?(active?Gold:Porcelain):Panel,35);
             Mark(x+35,y+32,35,glyph,can?Slate:Dim);
-            return can&&Tap(r);
+            return can&&Tap(Inset(r,-6));
         }
 
         void EditorPrompt()
@@ -352,18 +381,20 @@ namespace Mythos
             if(discardingEdits)
             {
                 var rect=new Rect(w/2-276,h/2-111,552,222);
+                if(OutsidePopup(rect)){discardingEdits=false;return;}
                 PanelBox(rect,Gold);
                 Text(new Rect(rect.x+22,rect.y+20,508,68),"Discard unsaved changes?",36,White,TextAnchor.MiddleCenter,caps,single:true);
                 Text(new Rect(rect.x+20,rect.y+84,512,36),"Your last saved list will stay intact.",22,Mist,TextAnchor.MiddleCenter,normal);
-                if(Key(new Rect(rect.x+25,rect.y+137,243,62),"Keep editing",true,23,Glyph.Edit))discardingEdits=false;
+                if(CancelKey(new Rect(rect.x+25,rect.y+137,243,62),"Keep editing",Glyph.Edit)){discardingEdits=false;return;}
                 if(Key(new Rect(rect.x+284,rect.y+137,243,62),"Discard",false,23,Glyph.Close))
                 {discardingEdits=false;FinishEditing(changeSlot);}
                 return;
             }
             var box=saveAs?new Rect(w/2-290,h/2-228,580,456):new Rect(w/2-319,h/2-278,638,556);
+            if(OutsidePopup(box)){slotsVisible=saveAs=false;return;}
             PanelBox(box,Tone(draft.Family));
             Text(new Rect(box.x+25,box.y+15,425,60),saveAs?"Replace a saved build":"Choose a build",35,White,TextAnchor.MiddleLeft,caps,single:true);
-            if(Plain(new Rect(box.xMax-90,box.y+8,78,66),"",Glyph.Close)){slotsVisible=saveAs=false;return;}
+            if(Plain(new Rect(box.xMax-97,box.y+1,92,80),"",Glyph.Close)){slotsVisible=saveAs=false;return;}
             for(int i=0;i<=SlotCount;i++)
             {
                 bool present=i==0||PlayerPrefs.HasKey(ListKey(draft.Family,i));
@@ -400,10 +431,11 @@ namespace Mythos
         void ConfirmOverwrite()
         {
             var box=new Rect(w/2-253,h/2-109,506,218);
+            if(OutsidePopup(box)){confirmSlot=saveAs=false;return;}
             PanelBox(box,Gold);
             Text(new Rect(box.x+26,box.y+17,454,58),"Replace "+SlotName(draft.Family,replaceSlot)+"?",36,White,TextAnchor.MiddleCenter,caps,single:true);
             Text(new Rect(box.x+26,box.y+80,454,40),"This replaces the saved card counts.",22,Mist);
-            if(Key(new Rect(box.x+26,box.y+133,216,62),"Cancel",true,23,Glyph.Back))confirmSlot=saveAs=false;
+            if(CancelKey(new Rect(box.x+26,box.y+133,216,62),"Cancel",Glyph.Back)){confirmSlot=saveAs=false;return;}
             if(Key(new Rect(box.x+264,box.y+133,216,62),"Replace",false,23,Glyph.Save))
             {confirmSlot=false;StoreBuild(replaceSlot);}
         }

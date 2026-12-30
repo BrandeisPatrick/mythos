@@ -1,5 +1,9 @@
-// Unity sends cue names to the Web Audio mixer.
+// Web player integration for display scaling and the Web Audio mixer.
 mergeInto(LibraryManager.library, {
+  MythosCanvasScale: function() {
+    var canvas = Module['canvas'];
+    return canvas && canvas.clientWidth ? canvas.width / canvas.clientWidth : 1;
+  },
   MythosPlayEffect: function(name) {
     var bus = globalThis.mythosEffects;
     if (!bus) return;

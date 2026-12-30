@@ -95,7 +95,7 @@ namespace Mythos
                                 continue;
                             }
                             Check(option.Move.As.HasValue?option.Title.Replace("Call",Method(deck)):option.Title,bold,23,drawer-114,31);
-                            Check(option.Detail,normal,20,drawer-104,26);
+                            Check(option.Detail,normal,20,drawer-122,26);
                         }
                     }
                     CheckOptions();
@@ -300,6 +300,25 @@ namespace Mythos
             scene.Overview=false;
             scene.Close=true;
             var actor=scene.Heroes[0];
+            actor.position=scene.Terrain.Ground(IslandView.Street);
+            foreach(var t in new[]{0,10,16,22})
+            {
+                if(t==0)scene.Follow(run,0);
+                else
+                    for(int frame=0;frame<36;frame++)
+                    {
+                        scene.Follow(run,1f/24);
+                        yield return null;
+                    }
+                scene.PoseTram(t);
+                cam.transform.rotation=Quaternion.Euler(23,-12,0);
+                cam.transform.position=new Vector3(-12.43f,2.29f,1)-cam.transform.forward*55;
+                cam.orthographicSize=4.37f;
+                yield return null;
+                Capture("market-"+t);
+            }
+            // The studio turntable below uses the rig's authoring coordinates.
+            actor.localScale=Vector3.one;
             actor.position=scene.Terrain.Ground(scene.Terrain.Nearest(new Vector3(3.5f,0,-3.5f)));
             var start=actor.position;
             scene.Follow(run,0);
@@ -316,6 +335,28 @@ namespace Mythos
                 cam.transform.position=start+Vector3.up*1.39f-cam.transform.forward*37;
                 yield return null;
                 Capture("hero-"+i);
+            }
+            actor.rotation=Quaternion.Euler(0,-32,0);
+            cam.transform.rotation=Quaternion.Euler(2,0,0);
+            cam.transform.position=start+Vector3.up*2.23f-cam.transform.forward*28;
+            cam.orthographicSize=.64f;
+            scene.StudioActor.Pose(0,.15f,true);
+            yield return null;
+            Capture("hero-detail");
+            cam.transform.position=start+Vector3.up*1.35f-cam.transform.forward*28;
+            cam.orthographicSize=1.56f;
+            for(int i=0;i<4;i++)
+            {
+                scene.StudioActor.Signal(.1f,i/3f);
+                yield return null;
+                Capture("gesture-"+i);
+            }
+            actor.rotation=Quaternion.Euler(0,76,0);
+            for(int i=-5;i<14;i++)
+            {
+                scene.StudioActor.Pose(7.63f/24,1f/24);
+                yield return null;
+                if(i>=0)Capture("stride-"+i.ToString("00"));
             }
             cam.targetTexture=null;
             target.Release();

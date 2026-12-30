@@ -9,100 +9,186 @@ namespace Mythos
     {
         Card ace;
         Card[] offerings;
+        int?[,] beforePayment;
+        readonly System.Collections.Generic.Dictionary<int,int> fromGrave=new();
+        (Vector2 point,float width,float angle,bool hand)[] origins;
         string ritualDeck;
         float arrival;
-        Rect Portrait => new Rect(w*.5f-h*.16f,h*(.482f-.32f*.73f),h*.32f,h*.32f*1.46f);
+        int arrivalSeat;
+        const float PortraitY=.45f;
+        Rect Portrait => new Rect(w*.5f-h*.16f,h*(PortraitY-.32f*.73f),h*.32f,h*.32f*1.46f);
 
         Card[] Materials(Move move)
         {
-            if(fusion!=null) return fusion.Chosen.ToArray();
+            // Playback clears a paid field slot before the ceremony begins.
+            beforePayment??=new int?[2,Rule.Zones];
+            fromGrave.Clear();
+            for(int p=0;p<2;p++)
+                for(int z=0;z<Rule.Zones;z++)beforePayment[p,z]=D.Side[p].Field[z]?.Id;
+            if(fusion!=null) return fusion.Chosen.Select(c=>c.Clone()).ToArray();
             if(move?.As==null) return null;
             var target=D.Me.Extra.Find(c=>c.Id==move.As);
             if(target==null) return null;
-            return D.Recipe(target).Of.Select(q=>q.Z is int z ? D.Me.Field[z] :
+            var price=D.Recipe(target).Of.Select(q=>q.Z is int z ? D.Me.Field[z] :
                 q.Id is int id ? match.Find(id) ?? D.Foe.Grave.Find(c=>c.Id==id) : null)
                 .Where(c=>c!=null).ToArray();
+            foreach(var card in price)
+                for(int seat=0;seat<2;seat++)
+                    if(D.Side[seat].Grave.Contains(card))fromGrave[card.Id]=seat;
+            return price.Select(c=>c.Clone()).ToArray();
+        }
+
+        // The paid prints meet under a face of the same size. Only then does the new card lift.
+        static float Join(float t) => Motion.Ease(t,.192f,.462f);
+        static float NewFace(float t) => Motion.Ease(t,.388f,.469f);
+        static float LiftFace(float t) => Motion.Ease(t,.413f,.652f);
+
+        (Vector2 point,float width,float angle,bool hand) OfferOrigin(Card card)
+        {
+            if(card==null || shown==null)return default;
+            if(fromGrave.TryGetValue(card.Id,out int seat))
+            {
+                var yard=CardBounds(Board.Yard(seat));
+                return (yard.center,Mathf.Max(53,yard.width),0,false);
+            }
+            foreach(var start in shown[arrivalSeat].Paid)
+            {
+                if(start.id!=card.Id)continue;
+                // The fan rotates about the lower edge of the card.
+                float raise=arrivalSeat==0 && held==card.Id?HandRaise(start.rect):0;
+                Vector2 offset=Quaternion.Euler(0,0,start.angle)*new Vector3(0,-start.rect.height*.5f-raise,0);
+                var pivot=new Vector2(start.rect.center.x,start.rect.yMax);
+                return (pivot+offset,start.rect.width,start.angle,true);
+            }
+            for(int z=0;z<Rule.Zones;z++)
+                if(beforePayment[arrivalSeat,z]==card.Id)
+                {
+                    var slot=CardBounds(board.Slot(arrivalSeat,z));
+                    return (slot.center,slot.width,0,false);
+                }
+            return default;
         }
 
         IEnumerator Arrival(Ev e,Card[] materials)
         {
             ace=new Card{Slug=e.Slug,Extra=true};
-            ritualDeck=match.Decks[e.P??D.Player];
+            arrivalSeat=e.P??D.Player;
+            ritualDeck=match.Decks[arrivalSeat];
             art.Face(ace,ritualDeck,this);
-            offerings=materials;
+            // Keep the left-to-right order of every source, including three-part payments.
+            // In particular, an S Summon's two hand cards must not cross on the way to the seal.
+            var approach=materials?.Select(card=>(card,start:OfferOrigin(card)))
+                .OrderBy(o=>o.start.width>0?o.start.point.x:w*.5f).ToArray();
+            // Locate a set material before hiding its identity from the other seat.
+            offerings=approach?.Select(o=>arrivalSeat==1 && o.card?.Hidden==true?null:o.card).ToArray();
+            origins=approach?.Select(o=>o.start).ToArray();
             int sides=Method(ritualDeck)[0] switch { 'S'=>4, 'X'=>6, 'R'=>5, _=>0 };
             var fx=board.Sigil(Tone(ritualDeck),sides);
+            var metal=fx.sharedMaterial;
             bool changedPile=false;
             for(arrival=0;arrival<1;arrival+=Time.deltaTime/2.32f)
             {
                 if(!fx) break;
-                if(!changedPile && arrival>=.20f){board.RefreshExtra(e.P??D.Player);changedPile=true;}
-                fx.sharedMaterial.SetFloat("_Progress",arrival);
+                if(!changedPile && arrival>=.20f){board.RefreshExtra(arrivalSeat);changedPile=true;}
+                // The sigil covers the camera. The cards and labels live inside the safe area.
+                Rect safe=Screen.safeArea;
+                if(safe.height>0 && safe.width>0)
+                    metal.SetVector("_Stage",new Vector4(safe.center.x/Screen.width,
+                        (safe.yMax-PortraitY*safe.height)/Screen.height,Screen.height/safe.height,1/safe.height));
+                metal.SetFloat("_Progress",arrival);
+                metal.SetVector("_Motion",new Vector4(Join(arrival),NewFace(arrival),LiftFace(arrival),0));
                 yield return null;
             }
             if(fx) fx.enabled=false;
             ace=null;
             offerings=null;
+            origins=null;
+        }
+
+        void Offer(Card card,int index,int count,char kind,float t,Vector2 center)
+        {
+            var source=origins[index];
+            float rank=index-(count-1)*.5f;
+            float side=rank/Mathf.Max(.5f,(count-1)*.5f);
+            float pitch=Mathf.Min(.307f,.72f/Mathf.Max(1,count-1));
+            float join=Join(t);
+            float ready=Motion.Ease(t,.015f,.20f);
+            float x=rank*pitch, y=.048f*(1-ready), turn=0;
+            switch(kind)
+            {
+                case 'S':
+                    // The two ranks level out before closing along the diamond's long axis.
+                    y-=side*.078f*(1-Motion.Ease(t,.14f,.32f));
+                    break;
+                case 'X':
+                    // Drop the lower layer first. The edges remain visible until the last layer seats.
+                    float drop=Motion.Ease(t,.16f+.038f*side,.39f+.038f*side);
+                    x=Mathf.Lerp(x,.032f*side,drop);
+                    y+=Mathf.Lerp(-.062f-.046f*side,-.016f*side,drop);
+                    turn=side*8*(1-drop);
+                    break;
+                case 'R':
+                    y+=.13f-.039f*Mathf.Abs(side)-.205f*join;
+                    turn=side*15;
+                    break;
+                default:
+                    // Opposite arcs keep the two faces apart until they meet.
+                    y+=side*.394f*join;
+                    turn=side*7+38*join;
+                    break;
+            }
+            float left=1-join;
+            Vector2 at=center+new Vector2(x,y)*(h*left);
+            float width=h*Mathf.Lerp(Mathf.Min(.202f,pitch*.80f)*(.87f+.13f*ready),.18f,join);
+            turn*=left;
+            float alpha=Motion.Ease(t,.02f,.128f);
+            if(source.width>0)
+            {
+                at=Vector2.Lerp(source.point,at,ready);
+                width=Mathf.Lerp(source.width,width,ready);
+                turn=Mathf.LerpAngle(source.angle,turn,ready);
+                if(source.hand || card==null || card.Hidden || fromGrave.ContainsKey(card.Id))alpha=1;
+            }
+            var tint=GUI.color;
+            var basis=GUI.matrix;
+            GUI.matrix=Tilt(basis,at,turn);
+            GUI.color=Opacity(tint,tint.a*alpha*(1-Motion.Ease(t,.43f,.483f)));
+            var paper=new Rect(at.x-.5f*width,at.y-.73f*width,width,1.46f*width);
+            if(card==null)GUI.DrawTexture(paper,art.Get("back"));
+            else PaintCard(paper,card,ritualDeck);
+            GUI.matrix=basis;
+            GUI.color=tint;
         }
 
         void Summoning()
         {
+            if(Event.current.type!=EventType.Repaint)return;
             float t=arrival;
-            Vector2 center=new Vector2(w*.5f,h*.482f);
+            var center=Portrait.center;
             int count=offerings?.Length??0;
-            char kind=Method(ritualDeck)[0];
-            var matrix=GUI.matrix;
+            string method=Method(ritualDeck);
+            if(t<.483f)
+                for(int i=0;i<count;i++)Offer(offerings[i],i,count,method[0],t,center);
+
             var tint=GUI.color;
-            GUI.color=Opacity(tint,Motion.Ease(t,.045f,.145f)*(1-Motion.Ease(t,.88f,1)));
-            if(t<.46f)
+            float exit=1-Motion.Ease(t,.88f,1);
+            float scale=Mathf.Min(1.22f,h/680);
+            GUI.color=Opacity(tint,tint.a*Motion.Ease(t,.045f,.145f)*exit);
+            Text(new Rect(.24f*w,.032f*h,.52f*w,.09f*h),method.ToUpperInvariant(),35*scale,Gold,single:true);
+            if(t>.388f)
             {
-                float phase=Mathf.SmoothStep(0,1,t/.46f);
-                float radius=Mathf.Lerp(h*.375f,0,phase);
-                float size=Mathf.Lerp(139,28,phase)*Motion.Ease(t,.04f,.14f);
-                float spacing=Mathf.Min(radius*1.29f,(w-200)*(1-phase)/Mathf.Max(1,count-1));
-                for(int i=0;i<count && size>4;i++)
-                {
-                    float a=2*Mathf.PI*i/count+2.29f*phase;
-                    var pt=center+new Vector2(Mathf.Cos(a),Mathf.Sin(a)*.66f)*radius;
-                    float turn=phase*95;
-                    if(kind=='X')
-                    {
-                        // Layers fall onto the same point from the two sides.
-                        float side=i-(count-1)*.5f;
-                        pt=center+new Vector2(side*spacing,-radius*.61f+side*15);
-                        turn=side*(1-phase)*16;
-                    }
-                    else if(kind=='S')
-                    {
-                        pt=center+new Vector2((i-(count-1)*.5f)*spacing,Mathf.Sin(i*2.9f+phase*5)*radius*.66f);
-                        turn=0;
-                    }
-                    else if(kind=='R')
-                    {
-                        pt=center+new Vector2((i-(count-1)*.5f)*spacing,.64f*radius);
-                        turn=(i-(count-1)*.5f)*15*(1-phase);
-                    }
-                    var r=new Rect(pt.x-size/2,pt.y-size*.73f,size,size*1.46f);
-                    var pivot=new Vector3(pt.x,pt.y,0);
-                    GUI.matrix=matrix*Matrix4x4.TRS(pivot,Quaternion.Euler(0,0,turn),Vector3.one)*Matrix4x4.Translate(-pivot);
-                    if(offerings[i]==null)GUI.DrawTexture(r,art.Get("back"));
-                    else PaintCard(r,offerings[i],ritualDeck);
-                    GUI.matrix=matrix;
-                }
-            }
-            else
-            {
-                float k=Motion.Ease(t,.46f,.72f);
-                float size=Portrait.width*k;
-                var color=GUI.color;
-                GUI.color=tint;
-                if(size>4)PaintCard(new Rect(center.x-size/2,center.y-.73f*size,size,size*1.46f),ace,ritualDeck,true);
-                GUI.color=color;
+                // Match Front(Portrait) exactly as the world card takes over, including its bare rim.
+                float width=Mathf.Lerp(.18f*h,Portrait.width,LiftFace(t));
+                GUI.color=Opacity(tint,tint.a*NewFace(t));
+                PaintCard(new Rect(center.x-width*.5f,center.y-width*.73f,width,width*1.46f),ace,ritualDeck);
                 var m=Info(ace);
-                Text(new Rect(w*.18f,h*.726f,w*.64f,64),Short(m.Name),46,White,TextAnchor.MiddleCenter,display);
-                Text(new Rect(w*.20f,h*.835f,w*.60f,38),"ATK  "+m.Atk+"     DEF  "+m.Defense,25,Gold);
+                GUI.color=Opacity(tint,tint.a*Motion.Ease(t,.422f,.525f)*exit);
+                Text(new Rect(.18f*w,.772f*h,.64f*w,.094f*h),Short(m.Name),46*scale,White,
+                    TextAnchor.MiddleCenter,display,single:true);
+                GUI.color=Opacity(tint,tint.a*Motion.Ease(t,.455f,.558f)*exit);
+                Text(new Rect(.20f*w,.869f*h,.60f*w,.062f*h),"Base    ATK  "+m.Atk+"     DEF  "+m.Defense,
+                    26*scale,Gold,single:true);
             }
-            Text(new Rect(w*.24f,h*.086f,w*.52f,62),Method(ritualDeck).ToUpperInvariant(),36,Gold);
             GUI.color=tint;
         }
     }

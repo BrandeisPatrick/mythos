@@ -1,36 +1,53 @@
 using System;
 using System.Linq;
-using Mythos.Rules;
 using UnityEngine;
+using Mythos.Rules;
 
 namespace Mythos
 {
     public sealed partial class MythosGame
     {
+        Card[] results;
+        bool MultipleResults=>results!=null && results.Length>1;
+
+        // A single legal outcome goes straight to the payment step. No move is
+        // committed until the player approves the exact set of cards below.
+        void OpenFusion()
+        {
+            fusion=new Fusion(D,selected);
+            results=fusion.Targets.GroupBy(c=>c.Slug).Select(g=>g.First()).ToArray();
+            first=0;
+            if(results.Length==1)ChooseResult(results[0]);
+            else Sound("tap");
+        }
+
+        void ChooseResult(Card card)
+        {
+            fusion.Choose(card);
+            // Mark a forced recipe for review. Copies in different places
+            // still need the player to choose which one to spend.
+            fusion.PreviewRequiredSet();
+            art.Face(card,mine,this);
+            board.Pieces.Prepare("monsters/"+card.Slug);
+            first=0;
+            Sound("tap");
+        }
+
+        void BackFromFusion()
+        {
+            first=0;
+            if(fusion.Target!=null && MultipleResults)fusion=new Fusion(D,fusion.Spell);
+            else fusion=null;
+            Sound("tap");
+        }
+
         void FusionChoice()
         {
-            bool choosing=fusion.Target==null;
-            float width=Mathf.Min(1470,w);
-            float height=408, x=(w-width)/2, y=h-height;
-            Fill(new Rect(0,0,w,h),new Color(.018f,.034f,.064f,.24f));
-            Fill(new Rect(0,y,w,height),Night);
-            Fill(new Rect(0,y,w,3),Tone(mine));
+            Fill(new Rect(0,0,w,h),Opacity(Carbon,.07f));
             Life(1);
-            float left=x+30;
-            Crest(Square(left+22,y+38,48),mine);
-            Text(new Rect(left+60,y+4,297,37),Method(mine).ToUpperInvariant(),22,Gold,TextAnchor.MiddleLeft,menuFont,single:true);
-            Text(new Rect(left+60,y+34,284,33),CardName(fusion.Spell,mine),20,Mist,TextAnchor.MiddleLeft,single:true);
-            string line=choosing?"Choose an Extra Deck monster":fusion.Full?"Review your summon":
-                "Choose "+fusion.Remaining+(fusion.Chosen.Count>0?" more":"")+(fusion.Remaining==1?" material":" materials");
-            Text(new Rect(w/2-258,y+4,547,61),line,30,White,single:true);
-            if(!choosing && Plain(new Rect(x+width-306,y+4,141,65),"Back",Glyph.Left,22))
-            {fusion=new Fusion(D,fusion.Spell);first=0;Sound("tap");return;}
-            if(Plain(new Rect(x+width-161,y+4,145,65),"Cancel",Glyph.Close,22))
-            {ClearChoice();Sound("tap");return;}
-            Fill(new Rect(x+22,y+72,width-44,1.5f),Line);
-            if(choosing)FusionTargets(x,y,width);
-            else FusionMaterials(x,y,width);
-            Life(0);
+            if(fusion.Target!=null)Life(0);
+            if(fusion.Target==null)FusionTargets();
+            else FusionMaterials();
         }
 
         string Price(Card c) => Price(D,c,options.FirstOrDefault(o=>o.Move.As==c.Id)?.Detail??"");
@@ -42,47 +59,47 @@ namespace Mythos
             return parts;
         }
 
-        void FusionTargets(float x,float y,float width)
+        void FusionTargets()
         {
-            var cards=fusion.Targets.GroupBy(c=>c.Slug).Select(g=>g.First()).ToArray();
             const int pageSize=3;
-            int count=Math.Min(cards.Length-first,pageSize);
-            float pitch=Mathf.Min(734,(width-46)/count);
+            int count=Math.Min(results.Length-first,pageSize);
+            float pitch=Mathf.Min(432,(w-40)/count);
+            // Keep the heading and Back in place, even on a one-card last page.
+            float width=Mathf.Min(w-12,Mathf.Max(944,pitch*count+28));
+            var tray=new Rect((w-width)*.5f,h-332,width,319);
+            PanelBox(tray,Tone(mine));
+            float y=tray.y;
+            Headline(new Rect(tray.x+32,y+4,180,38),"F SUMMON",24,Gold,TextAnchor.MiddleLeft);
+            Text(new Rect(tray.x+32,y+39,183,30),"Uses "+CardName(fusion.Spell,mine),20,Ice,TextAnchor.MiddleLeft,single:true);
+            Text(new Rect(w*.5f-248,y+4,496,65),mine=="Topology"?"Match the loops of an Extra Deck dragon":
+                "Choose a monster from your Extra Deck",25,White,single:true);
+            if(Plain(new Rect(tray.xMax-162,y+1,149,72),"Back",Glyph.Left,23))
+            {BackFromFusion();return;}
+            Fill(new Rect(tray.x+19,y+74,width-38,1.5f),Line);
             for(int i=0;i<count;i++)
             {
-                var card=cards[first+i];
-                float left=w/2+(i-count*.5f)*pitch;
-                var hit=new Rect(left,y+80,pitch-3,214);
-                if(i>0) Fill(new Rect(left-2,y+89,1.3f,192),Line);
-                if(Pressed(hit)||Hover(hit))Fill(hit,Panel,9);
-                float cw=count==3?104:125;
-                var portrait=new Rect(left+19,y+185-cw*.729f,cw,cw*1.458f);
-                PaintCard(portrait,card,mine);
-                float info=portrait.xMax+20, room=hit.xMax-info-17;
-                Text(new Rect(info,y+80,room-22,42),CardName(card,mine),29,White,TextAnchor.MiddleLeft,caps,single:true);
-                Mark(hit.xMax-22,y+102,22,Glyph.Right,Gold);
-                var m=D.Info(card);
-                Text(new Rect(info,y+120,room,31),"ATK  "+m.Atk+"     DEF  "+m.Defense,20,Gold,TextAnchor.MiddleLeft,single:true);
-                Text(new Rect(info,y+151,room,46),Price(card),20,Ice,TextAnchor.MiddleLeft,null,fit:true);
-                Text(new Rect(info,y+202,room,88),Effect(card,mine),20,White,TextAnchor.UpperLeft,normal,fit:true);
-                if(!Tap(hit))continue;
-                fusion.Choose(card);
-                art.Face(card,mine,this);
-                // Use material selection to prepare just the chosen ace, before its ceremony.
-                board.Pieces.Prepare("monsters/"+card.Slug);
-                first=0;Sound("tap");return;
+                var c=results[first+i];
+                var m=D.Info(c);
+                var cell=new Rect(w*.5f+(i-count*.5f)*pitch,y+83,pitch-5,220);
+                bool hot=Pressed(cell) || Hover(cell);
+                if(hot)Print(cell,Cut.Panel,Opacity(White,.14f));
+                if(i!=0)Fill(new Rect(cell.x-3,y+91,1.6f,197),Line);
+                PaintCard(new Rect(cell.x+17,y+108,111,162),c,mine,hot);
+                float x=cell.x+148,room=cell.width-156;
+                Mark(cell.xMax-16,y+107,22,Glyph.Chevron,Gold);
+                Text(new Rect(x,y+82,room-26,45),WithLoops(CardName(c,mine),c),29,White,TextAnchor.MiddleLeft,caps,single:true);
+                Text(new Rect(x,y+124,room,33),BaseStats(m),21,Gold,TextAnchor.MiddleLeft,single:true);
+                Text(new Rect(x,y+156,room,51),Price(c),20,Ice,TextAnchor.MiddleLeft,null,fit:true);
+                Text(new Rect(x,y+210,room,86),Effect(c,mine),20,White,TextAnchor.UpperLeft,normal,fit:true);
+                if(Tap(cell)){ChooseResult(c);return;}
             }
-            int page=(first/pageSize)+1, pages=(cards.Length+pageSize-1)/pageSize;
-            Text(new Rect(284,h-95,w-300-(pages>1?287:20),76),"Choose a result to see its materials. You can still go back.",
-                21,Mist,TextAnchor.MiddleCenter,normal,fit:true);
-            if(pages>1 && Key(new Rect(w-253,h-87,223,65),"More  "+page+" / "+pages,false,21,Glyph.Right))
-                first=page==pages?0:first+pageSize;
-        }
-
-        string SourceOf(Card c)
-        {
-            return fusion.Field(c)?"Zone "+(1+Array.IndexOf(D.Me.Field,c)):
-                (D.Asks(fusion.Target)?"Discard ":"Hand ")+(D.Me.Hand.IndexOf(c)+1);
+            if(results.Length>pageSize)
+            {
+                var more=new Rect(w*.5f-124,y-83,248,78);
+                if(TableKey(more,"More monsters",Glyph.Right))
+                {first=first+pageSize>=results.Length?0:first+pageSize;return;}
+            }
+            if(OutsidePopup(tray))BackFromFusion();
         }
 
         string ReviewPrice()
@@ -98,80 +115,136 @@ namespace Mythos
                 return verb+name+" ("+where+indices+")";
             }
             var sets=fusion.Chosen.GroupBy(c=>(CardName(c,mine),fusion.Field(c)));
-            string payment=CardName(fusion.Spell,mine)+"  ·  "+string.Join("  +  ",sets.Select(Describe));
+            string payment=string.Join("  +  ",sets.Select(Describe));
             int fee=D.Fee(target);
             return payment+(fee>0?"  +  "+fee+" LP":"");
         }
 
-        void FusionMaterials(float x,float y,float width)
+        void ToggleMaterial(Card c)
+        {
+            fusion.Toggle(c);
+            Sound("card_pick");
+        }
+
+        // During payment each monster is selectable in its own zone. Hand and field
+        // copies of the same card keep their distinct identities through confirmation.
+        void FusionMaterials()
         {
             var target=fusion.Target;
             var m=D.Info(target);
-            float span=350, left=x+28;
-            PaintCard(new Rect(left+4,y+96,75,109),target,mine);
-            Text(new Rect(left+96,y+91,span-113,43),CardName(target,mine),29,White,TextAnchor.MiddleLeft,caps,single:true);
-            Text(new Rect(left+96,y+135,span-113,32),"ATK  "+m.Atk+"     DEF  "+m.Defense,20,Gold,TextAnchor.MiddleLeft,single:true);
-            Text(new Rect(left+96,y+168,span-113,35),"Level "+m.Level,20,Mist,TextAnchor.MiddleLeft);
-            Text(new Rect(left,y+212,span-24,83),Effect(target,mine),20,White,TextAnchor.UpperLeft,normal,fit:true);
-            Fill(new Rect(left+span-5,y+90,1.5f,199),Line);
-            var list=fusion.Materials;
-            int across=Mathf.Clamp((int)((width-span-57)/142),5,7);
-            int count=Math.Min(across,list.Count-first);
-            float delta=Mathf.Min(164,(width-span-57)/count);
-            float mid=left+span+(width-span-57)/2;
-            for(int i=0;i<count;i++)
+            var chosen=fusion.Chosen;
+            bool full=fusion.Full;
+            int need=fusion.Remaining;
+            float left=Mathf.Min(w*.302f,426);
+            var info=new Rect(13,13,left-13,226);
+            PanelBox(info,Tone(mine));
+            PaintCard(new Rect(34,32,79,115),target,mine);
+            Text(new Rect(134,24,left-151,37),"F SUMMON   /   Uses "+CardName(fusion.Spell,mine),
+                22,Gold,TextAnchor.MiddleLeft,bold,single:true);
+            Text(new Rect(133,58,left-150,45),CardName(target,mine),30,White,TextAnchor.MiddleLeft,caps,single:true);
+            Text(new Rect(134,104,left-150,36),BaseStats(m),22,Gold,TextAnchor.MiddleLeft,single:true);
+            Text(new Rect(31,154,left-46,74),Effect(target,mine),21,White,TextAnchor.UpperLeft,normal,fit:true);
+
+            var prompt=new Rect(left+14,13,w-left-302,118);
+            PanelBox(prompt,full?Gold:Ice);
+            string step=full?"Ready to fuse":need==1?"Choose 1"+(chosen.Count>0?" more":"")+" material":
+                "Choose "+need+(chosen.Count>0?" more":"")+" materials";
+            int loops=Book.LoopsOf(target.Slug);
+            if(loops>0)
+                step=(full?"Ready to fuse":"Choose materials")+"   ·   "+chosen.Sum(c=>Book.LoopsOf(c.Slug))+" / "+loops+" loops";
+            Text(new Rect(prompt.x+18,20,prompt.width-36,46),step,29,White,single:true);
+            Text(new Rect(prompt.x+18,66,prompt.width-36,55),full?ReviewPrice():Price(target),
+                23,full?Gold:Ice,TextAnchor.MiddleCenter,bold,fit:true);
+
+            float stepX=Mathf.Abs(At(0,1).x-At(0,0).x);
+            for(int z=0;z<Rule.Zones;z++)
             {
-                var card=list[first+i];
-                bool picked=fusion.Chosen.Contains(card),fits=fusion.Fits(card);
-                float center=mid+(i-(count-1)*.5f)*delta;
-                var hit=new Rect(center-delta*.5f,y+78,delta,220);
-                var rect=new Rect(center-48,y+94-(picked?7:0),96,140);
-                PaintCard(rect,card,mine,picked);
-                if(fusion.Field(card))
-                {
-                    int zone=Array.IndexOf(D.Me.Field,card);
-                    bool defending=card.Pos=="def",ready=D.CanAttack(zone);
-                    var statusKey=new Rect(rect.x-9,rect.yMax-28,rect.width+18,30);
-                    Fill(statusKey,Night,6);
-                    var tint=ready?Gold:defending?Ice:Mist;
-                    Mark(statusKey.x+15,statusKey.center.y,19,defending?Glyph.Guard:Glyph.Attack,tint);
-                    var note=defending?"Defense":ready?"Ready":card.Attacked?"Spent":"No attack";
-                    Text(new Rect(statusKey.x+29,statusKey.y,statusKey.width-33,30),note,18,tint,TextAnchor.MiddleLeft,single:true);
-                }
-                if(!picked && !fits)Mark(rect.xMax-4,rect.y+5,22,Glyph.Again,Gold);
-                if(picked)
-                {
-                    Fill(Square(rect.xMax-6,rect.y+14,34),Ink,18);
-                    Mark(rect.xMax-6,rect.y+14,26,Glyph.Check,Gold);
-                }
-                Text(new Rect(hit.x+4,y+237,delta-8,30),CardName(card,mine),21,picked?Gold:White,single:true);
-                Text(new Rect(hit.x+3,y+265,delta-6,31),(!fits&&!picked?"Swap · ":"")+SourceOf(card),19,picked?Gold:Mist,single:true);
-                if(!Tap(hit))continue;
-                fusion.Toggle(card);Sound("tap");return;
+                var c=D.Me.Field[z];
+                if(c==null || !fusion.Materials.Contains(c))continue;
+                bool picked=chosen.Contains(c),fits=fusion.Fits(c);
+                var center=At(0,z);
+                float size=stepX*.94f;
+                var top=board.Tall(0,z)?.94f:.76f;
+                var hit=Rect.MinMaxRect(center.x-size*.5f,center.y-size*top,center.x+size*.5f,center.y+size*.47f);
+                var color=picked?Gold:fits?Ice:Mist;
+                Symbol(new Rect(center.x-size*.49f,center.y-size*.44f,size*.98f,size*.69f),Glyph.Ring,color);
+                var tag=new Rect(center.x-size*.5f,center.y+size*.18f,size,42);
+                Print(tag,Cut.Tag,ReadingInk);
+                Text(Inset(tag,3),WithLoops(CardName(c,mine),c),22,color,single:true);
+                var badge=Square(center.x+size*.33f,center.y-size*.45f,48);
+                Print(badge,Cut.Tip,picked?Gold:Carbon);
+                Mark(badge.center.x,badge.center.y,30,picked?Glyph.Check:fits?Glyph.Plus:Glyph.Again,picked?Carbon:color);
+                if(Tap(hit)){ToggleMaterial(c);return;}
             }
-            float start=Mathf.Max(284,left+259);
-            if(list.Count>across)
+
+            var hand=D.Me.Hand;
+            var original=GUI.color;
+            for(int i=0;i<hand.Count;i++)
             {
-                if(Plain(new Rect(start,h-87,130,64),"More",Glyph.Right,20))
-                {first=first+across>=list.Count?0:first+across;return;}
-                start+=137;
+                var c=hand[i];
+                bool offered=fusion.Materials.Contains(c);
+                bool picked=chosen.Contains(c),fits=offered && fusion.Fits(c);
+                var (box,angle)=HandSlot(0,hand.Count,i);
+                if(offered)box=MaterialBox(box,picked);
+                bool source=c==fusion.Spell;
+                GUI.color=Opacity(original,original.a*(offered || source?1:.4f));
+                PaintCard(box,c,mine,picked);
+                GUI.color=original;
+                if(source)
+                {
+                    var ticket=new Rect(box.x+box.width*.07f,box.y-25,box.width*.86f,33);
+                    Print(ticket,Cut.Tag,ReadingInk);
+                    Text(Inset(ticket,2),CardName(c,mine),20,Ice,single:true);
+                }
+                if(!offered)continue;
+                float mid=box.center.x;
+                var tag=new Rect(mid-box.width*.43f,box.y-33,box.width*.86f,38);
+                var ink=picked?Gold:fits?Ice:Mist;
+                Print(tag,Cut.Tag,ReadingInk);
+                string label=loops>0?LoopText(Book.LoopsOf(c.Slug)):CardName(c,mine);
+                if(hand.Exists(other=>other!=c && other.Slug==c.Slug))label+=" · "+(i+1);
+                Text(Inset(tag,3),label,21,ink,single:true);
+                var badge=Square(mid,h-34,47);
+                Print(badge,Cut.Tip,picked?Gold:Carbon);
+                Mark(mid,h-34,30,picked?Glyph.Check:fits?Glyph.Plus:Glyph.Again,picked?Carbon:ink);
+                float half=hand.Count>1?Mathf.Min(box.width*.51f,(HandSlot(0,hand.Count,1).box.x-HandSlot(0,hand.Count,0).box.x)*.5f):box.width*.6f;
+                if(Tap(Rect.MinMaxRect(mid-half,tag.y,mid+half,h))){ToggleMaterial(c);return;}
             }
-            float confirm=x+width-342;
-            string bill=fusion.Chosen.Count>0?ReviewPrice():Price(target);
-            string status=fusion.Full?"READY":fusion.Chosen.Count==0?"RECIPE":"SELECTED";
-            Text(new Rect(start,h-101,confirm-start-12,32),status,17,Ice,TextAnchor.MiddleLeft,menuFont);
-            Text(new Rect(start,h-70,confirm-start-17,63),bill,20,White,TextAnchor.UpperLeft,normal,fit:true);
-            var action=new Rect(confirm,h-91,316,71);
-            if(fusion.Full)
+            var back=new Rect(w-257,h-197,233,79);
+            var confirm=new Rect(w-267,h-106,250,86);
+            var replacement=chosen.Count==0?null:fusion.Materials.Find(c=>!chosen.Contains(c) && !fusion.Fits(c));
+            if(replacement!=null)
             {
-                if(Primary(action,"Summon "+CardName(target,mine),mine,23,Glyph.Summon))
+                var swap=new Rect(w-257,h-274,233,75);
+                int zone=Array.IndexOf(D.Me.Field,replacement);
+                string source=zone>=0?"Zone "+(zone+1):"Hand "+(D.Me.Hand.IndexOf(replacement)+1);
+                if(TableKey(swap,"Swap in",Glyph.Again,hint:CardName(replacement,mine)+" · "+source))
+                {ToggleMaterial(replacement);return;}
+            }
+            if(TableKey(back,MultipleResults?"Change result":"Back",Glyph.Left))
+            {BackFromFusion();return;}
+            if(full)
+            {
+                if(TableKey(confirm,"Summon",Glyph.Summon,true))
                 {StartCoroutine(Act(fusion.Confirm()));return;}
             }
             else
             {
-                Symbol(action,Glyph.Slash,Panel);
-                Caption(Inset(action,8),"Select "+fusion.Remaining+(fusion.Remaining==1?" material":" materials"),Glyph.Lock,22,Mist);
+                Print(confirm,Cut.Key,Opacity(Carbon,.55f));
+                Caption(Inset(confirm,8),"Summon",Glyph.Lock,25,Mist);
+                Tap(confirm);
             }
+            // Touching the description or instruction keeps it open. Open
+            // table space always dismisses the plan, without spending a card.
+            Tap(info);
+            Tap(prompt);
+            if(Tap(new Rect(0,0,w,h))){ClearChoice();Sound("tap");}
+        }
+
+        Rect MaterialBox(Rect box,bool picked)
+        {
+            box.y=h-box.height+(picked?4:23);
+            return box;
         }
     }
 }

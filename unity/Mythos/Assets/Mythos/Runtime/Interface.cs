@@ -86,6 +86,7 @@ namespace Mythos
         void Typeset(Rect r, GUIContent content, float size, Font font, bool fit, bool single)
         {
             label.font = font ? font : bold;
+            label.wordWrap = !single;
             label.fontSize = Pixels(size);
             if(single)
             {
@@ -124,7 +125,8 @@ namespace Mythos
             Symbol(guide,Glyph.Slash,Hover(guide)?MutedInk:Slate);
             Caption(Inset(guide,6),"First duel",Glyph.Play,24,White);
             if(Tap(guide)){guided=true;StartGame(false,"Dragon");return;}
-            Text(new Rect(359,6,w-715,78),"SUMMON PRACTICE",36,Slate,TextAnchor.MiddleCenter,menuFont,single:true);
+            Text(new Rect(359,3,w-715,51),"SUMMON PRACTICE",32,Slate,TextAnchor.MiddleCenter,menuFont,single:true);
+            Text(new Rect(359,48,w-715,31),"Start mid-duel with a ready hand.",20,MutedInk,TextAnchor.MiddleCenter,bold,single:true);
             if(PaperAction(new Rect(w-267,8,247,72),"All 23 decks",Glyph.Decks))
             {OpenDecks(Page.PracticeDeck);return;}
 

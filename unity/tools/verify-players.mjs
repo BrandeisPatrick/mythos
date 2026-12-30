@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import {gunzipSync} from 'node:zlib';
+import {timedClips} from './clip-times.mjs';
 import {folio} from '../../game/folio.js';
 import {playerSource,sourceFile} from './player-source.mjs';
 
@@ -16,7 +17,15 @@ const roots={
 const project='unity/Mythos/Assets/Mythos/';
 const generated=project+'Generated/Resources/';
 const dataFile=project+'Resources/mythos-data.json';
-const {walk,monsters,spells,decks,over}=JSON.parse(fs.readFileSync(dataFile));
+const {walk,monsters,spells,decks,over,tableGains}=JSON.parse(fs.readFileSync(dataFile));
+const cues=Object.keys(tableGains).map(key=>key+'.mp3').sort();
+function verifySound(folder) {
+  const files=fs.readdirSync(folder).filter(file=>file.endsWith('.mp3')).sort();
+  assert.deepEqual(files,cues,folder+' must match the table mix');
+  for(const file of cues)
+    assert.ok(fs.readFileSync(path.join(folder,file)).equals(fs.readFileSync('assets/sound/fx/'+file)),folder+'/'+file);
+}
+verifySound(generated+'fx');
 const approved=fs.readFileSync('docs/qa/illustrations.tsv','utf8').trimEnd().split('\n').slice(1).map(row=>{
   const [,,key,,kind]=row.split('\t');
   return (kind==='spell'?'spells/':'cards/')+key;
@@ -51,6 +60,8 @@ function catalog(root){
   });
 }
 const embedded=new Map([['mythos-source',sourceFile],['mythos-data',dataFile]]);
+for(const asset of ['LastShore','ShoreLight','Wayfarer','Encounter','Townsfolk'])
+  embedded.set(asset.toLowerCase(),project+'Resources/'+asset+'.bytes');
 const source=playerSource();
 assert.ok(fs.existsSync(sourceFile)&&fs.readFileSync(sourceFile,'utf8')===source,
   'Shared Unity source changed. Rebuild all release targets using npm run unity:build.');
@@ -70,6 +81,7 @@ for(const family of ['cards','spells','lobby']){
 }
 for(const deck of walk){
   const id=deck.toLowerCase();
+  assert.ok(embedded.has('boxes/'+id),'Missing printed deck box for '+deck);
   for(const key of [path.join('lobby',id),'lit_'+id]){
     const file=path.join('detail',key+'.bytes');
     assert.ok(detail.some(([name])=>name===file),file);
@@ -78,6 +90,36 @@ for(const deck of walk){
 assert.equal(detail.filter(([name])=>path.basename(name).startsWith('ace_')).length,0,'obsolete cover');
 for(const [type,total] of Object.entries({monsters:154,grounds:24,props:30,graves:23}))
   assert.equal(files.filter(([name])=>name.split(path.sep)[0]===type).length,total,type);
+let solidParts=0,solidRigs=0;
+for(const card of monsters) {
+  const packed=fs.readFileSync('unity/Mythos/Assets/StreamingAssets/Mythos/monsters/'+card.slug+'.bytes');
+  const model=gunzipSync(packed,{maxOutputLength:32*1024*1024});
+  assert.deepEqual(timedClips(model,card),card.clips,card.slug+' packed animation lengths');
+  const shot=card.shot;
+  if(!shot?.solid)continue;
+  // A renamed joint used to leave the visible jaws at the author's original
+  // distance while the spark hit the defender. Check the packed skin itself.
+  const rig=JSON.parse(model.toString('utf8',20,20+model.readUInt32LE(12)));
+  const tracks=rig.animations.find(a=>a.name==='attack').channels;
+  const joints=new Set(rig.skins.flatMap(s=>s.joints));
+  assert.equal(card.range,'ranged',card.slug);
+  assert.ok(shot.end>shot.from && shot.from>=0,card.slug+' shot range');
+  const matched=new Set();
+  for(const prefix of shot.solid){
+    const parts=[...joints].filter(i=>rig.nodes[i].name?.startsWith(prefix));
+    assert.ok(parts.length,card.slug+' missing '+prefix);
+    for(const i of parts){
+      assert.ok(!matched.has(i),card.slug+' overlapping shot groups');
+      const name=rig.nodes[i].name;
+      assert.doesNotMatch(name,/^fx_(eye|guard|wall|core|waist|tail)/,card.slug+' stationary part');
+      assert.ok(tracks.some(t=>t.target.node===i && t.target.path==='translation'),card.slug+' attack '+name);
+      matched.add(i);
+    }
+  }
+  solidRigs++;
+  solidParts+=matched.size;
+}
+assert.deepEqual([solidRigs,solidParts],[12,127],'Check painted projectiles in both seating orders after a rig change');
 
 // Unity 6000.7 writes a gzip archive containing a UnityFS 9 bundle of raw or LZ4 blocks.
 const align=(n,unit=4)=>Math.ceil(n/unit)*unit;
@@ -180,6 +222,9 @@ function verifyResources(platform,dir){
     const payload=asset.subarray(atSize+4,atSize+4+size);
     assert.ok(size && payload.length===size && payload.equals(fs.readFileSync(file)),'Stale or wrong resource for '+label);
     if(faces.includes(key))checkPrint(payload,288,427,label);
+    if(key.startsWith('boxes/'))
+      assert.ok(payload.toString('ascii',1,4)==='PNG' && payload.readUInt32BE(16)>=300 && payload.readUInt32BE(20)>=408,
+        'Deck box too small or missing for '+label);
     if(key.startsWith('over/'))assert.ok(payload.toString('ascii',1,4)==='PNG' && payload[25]===6,label+' needs an RGBA rim');
   }
 }
@@ -196,9 +241,7 @@ for(const platform of args.length ? args : ['Web','Windows','Mac']){
     const same=(file,src)=>assert.ok(fs.readFileSync('unity/builds/Web/'+file).equals(fs.readFileSync(src)),file);
     for(const file of ['alegreya-sc-800.woff2','asap-500.woff2','asap-700.woff2'])same(file,'assets/fonts/'+file);
     same('sound.js','game/sound.js');
-    const cues=fs.readdirSync(generated+'fx').filter(f=>f.endsWith('.mp3'));
-    for(const file of new Set([...cues,'pick.mp3','turn.mp3','lay.mp3']))
-      same('assets/sound/fx/'+file,'assets/sound/fx/'+file);
+    verifySound('unity/builds/Web/assets/sound/fx');
   }
   console.log(platform,files.length-detail.length,'models,',detail.length,'details and',faces.length,'card faces with rims verified');
 }

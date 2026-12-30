@@ -3,8 +3,8 @@ import test from 'node:test';
 import { all } from './cast.js';
 import { EFFECTS, effectText } from './effects.js';
 import { conditions, ready, skills } from './skills.js';
-import { frameSVG, grade, grades, rails } from './frames.js';
-import { STYLES, buildDeck } from './rules.js';
+import { frameKind, frameMaskSVG, frameSVG, grade, grades, rails } from './frames.js';
+import { SPELLS, STYLES, buildDeck } from './rules.js';
 import { WALK } from './decks.js';
 import { closer, cutouts, zoomWindow } from './cutouts.js';
 import { artOf, drawn, overOf, paintingOf, spellPainting } from '../viewer/look.js';
@@ -94,20 +94,27 @@ test('conditions use the public table, own hand size and graveyard at the instan
   assert.throws(()=>ready(d,0,m,'unknown'));
 });
 
-test('two silhouettes share four quiet finishes, with no card text or animation on the frame', () => {
+test('three silhouettes share four quiet finishes, with no card text or animation on the frame', () => {
   assert.deepEqual(grades.map(g=>g.finish),['Matte','Brushed','Woven','Foil']);
+  assert.deepEqual(Object.keys(rails),['monster','spell','trap']);
+  assert.equal(new Set(Object.values(rails)).size,3);
   const frames=new Set();
-  for (const kind of ['monster','spell']) for(const i of grades.keys()){
+  for (const kind of Object.keys(rails)) for(const i of grades.keys()){
     const svg=frameSVG(kind,i);
     assert.doesNotMatch(svg,/<(?:text|animate|image|script)/);
     assert.equal(svg.includes('stroke="url(#grain)"'),i>0);
-    assert.equal(svg.includes('Q98'),kind==='spell');
     assert.ok(svg.includes('stroke="'+rails[kind]+'"'));
     assert.equal(svg.includes('#fff1ae'),i===3);
-    assert.notEqual(rails.monster,rails.spell);
+    const profile=frameMaskSVG(kind).match(/<path d="([^"]+)"/)[1];
+    assert.ok(svg.includes('d="'+profile+'"'));
     frames.add(svg);
   }
-  assert.equal(frames.size,8);
+  assert.equal(frames.size,12);
+  for(const id of Object.keys(folio)){
+    const effect=SPELLS[id.split('_')[0]];
+    const kind=all.some(c=>c.slug===id)?'monster':effect.trap?'trap':'spell';
+    assert.equal(frameKind(id),kind,id);
+  }
   for(const deck of WALK){
     const members=all.filter(c=>c.deck===deck);
     const style=STYLES[deck];
@@ -117,6 +124,25 @@ test('two silhouettes share four quiet finishes, with no card text or animation 
     }
     for (const c of buildDeck(members,deck).filter(c=>c.kind))
       assert.ok(grades[grade(c)],deck+' '+c.kind);
+  }
+});
+
+test('a 60 px card keeps a distinct silhouette above the fan and along the foot', async()=>{
+  const sharp=(await import('sharp')).default;
+  sharp.concurrency(1);
+  const features={
+    // Top corners, shoulder and crown. Only this half is visible while resting.
+    top:{probes:[[2,4],[14,1],[30,2]],monster:'011',spell:'101',trap:'110'},
+    // Exposed side cut, lower corner and centre after selection.
+    foot:{probes:[[3,63],[1,85],[30,85]],monster:'101',spell:'111',trap:'010'}
+  };
+  for(const kind of Object.keys(rails)){
+    const sample=await sharp(Buffer.from(frameMaskSVG(kind))).resize(60,88,{fit:'fill'})
+      .extractChannel('alpha').raw().toBuffer();
+    for(const [region,row] of Object.entries(features)){
+      const actual=row.probes.map(([x,y])=>Number(sample[y*60+x]>=128)).join('');
+      assert.equal(actual,row[kind],kind+' '+region);
+    }
   }
 });
 

@@ -7,7 +7,7 @@ using UnityEngine.Networking;
 
 namespace Mythos
 {
-    // Packed artwork stays compressed until it is actually shown.
+    // Decode packed artwork on demand, with room to prepare the next deck fan.
     public sealed class Art
     {
         // Keep room for the album's 14 faces, their overlays and the next deck fan.
@@ -20,7 +20,20 @@ namespace Mythos
         readonly HashSet<string> unavailable = new();
         readonly List<string> age = new();
         int version, pixels;
+        public bool Loading => pending.Count!=0;
         public Texture2D Get(string key) => Read(key,false);
+
+        internal static string Stream(string key)
+        {
+            var url=Application.streamingAssetsPath+"/Mythos/"+key+".bytes";
+#if UNITY_WEBGL && !UNITY_EDITOR
+            // Art and rigs keep their names across releases. A returning
+            // browser should reuse a download only within this build.
+            return url+"?v="+Application.buildGUID;
+#else
+            return url.Contains("://")?url:new System.Uri(url).AbsoluteUri;
+#endif
+        }
 
         Texture2D Read(string key, bool pin)
         {
@@ -52,6 +65,7 @@ namespace Mythos
             if (!pin && (key.StartsWith("cards/",System.StringComparison.Ordinal) ||
                 key.StartsWith("spells/",System.StringComparison.Ordinal) ||
                 key.StartsWith("over/",System.StringComparison.Ordinal) ||
+                key.StartsWith("boxes/",System.StringComparison.Ordinal) ||
                 key.StartsWith("lit_",System.StringComparison.Ordinal) ||
                 key.StartsWith("lobby/",System.StringComparison.Ordinal)))
             {
@@ -94,7 +108,10 @@ namespace Mythos
 
         static int Grade(Card card) => Book.Data.Map("print").Map(card.Slug==null?"spellGrade":"monsterGrade").Whole(card.Slug??card.Kind);
         public static string Rarity(Card card) => (string)Book.Data.Map("print").List("grades")[Grade(card)];
-        public Texture2D Frame(Card card) => Get("frames/"+(card.Slug==null?"spell":"monster")+Grade(card));
+        static string Profile(Card card) => card.Slug!=null ? "monster" :
+            Book.Data.Map("spells").Map(card.Kind)?.Yes("trap")==true ? "trap" : "spell";
+        public Texture2D Frame(Card card) => Get("frames/"+Profile(card)+Grade(card));
+        public Texture2D Mask(Card card) => Get("frames/"+Profile(card)+"-mask");
 
         // Keep the hand immediately available. Only visible close-ups fetch the original painting.
         public Texture2D Large(string key, MonoBehaviour viewer)
@@ -112,9 +129,7 @@ namespace Mythos
 
         IEnumerator Load(string key, int requestVersion)
         {
-            var url=Application.streamingAssetsPath+"/Mythos/detail/"+key+".bytes";
-            if(!url.Contains("://")) url=new System.Uri(url).AbsoluteUri;
-            using var request=UnityWebRequest.Get(url);
+            using var request=UnityWebRequest.Get(Stream("detail/"+key));
             request.timeout=15;
             yield return request.SendWebRequest();
             if(requestVersion!=version) yield break;

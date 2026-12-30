@@ -7,6 +7,115 @@ namespace Mythos.Rules.Tests
 {
     public class SessionTests
     {
+        [TestCase("Kitchen","burger","bun","patty")]
+        [TestCase("Topology","trefyrn","torulon","catenyx")]
+        public void Split_from_the_active_spell_or_the_monster_even_during_battle(
+            string deck,string joined,string first,string second)
+        {
+            var s=Practice.Open(deck);
+            var d=s.Game;
+            var p=d.Me;
+            p.Hand.Clear();
+            System.Array.Clear(p.Field,0,Rule.Zones);
+            System.Array.Clear(p.Back,0,Rule.Zones);
+            d.Phase="battle";
+            p.Pulled=false;
+            var card=p.Field[2]=new Card { Id=++d.Ids,Slug=joined,Pos="atk",Attacked=true,
+                Of=new List<Card>{ new Card{Id=++d.Ids,Slug=first},new Card{Id=++d.Ids,Slug=second} } };
+            var way=p.Back[1]=new Card{Id=++d.Ids,Kind="way",Up=true};
+            var other=new Card{Kind="way",Up=true};
+            var before=d.Check();
+            var spell=s.Options(way).Single();
+            var unit=s.Options(card).Single(o=>o.Move.A=="split");
+            Assert.That(spell.Move.A,Is.EqualTo("split"));
+            Assert.That(spell.Move.Z,Is.EqualTo(unit.Move.Z));
+            Assert.That(spell.Detail,Does.Contain("Zone 3"));
+            Assert.That(s.Options(other),Is.Empty);
+            Assert.That(d.Check(),Is.EqualTo(before));
+            s.Step(spell.Move);
+            Assert.That(p.Pulled,Is.True);
+            Assert.That(p.Field.Where(c=>c!=null).Select(c=>c.Slug),Is.EquivalentTo(new[]{ first, second }));
+            Assert.That(s.Options(way),Is.Empty);
+        }
+
+        [Test]
+        public void Split_on_a_crowded_row_returns_overflow_from_the_dish()
+        {
+            var s=Practice.Open("Kitchen");
+            var d=s.Game;
+            var p=d.Me;
+            p.Hand.Clear();
+            Array.Clear(p.Field,0,Rule.Zones);
+            Array.Clear(p.Back,0,Rule.Zones);
+            d.Phase="battle";
+            p.Pulled=false;
+            Card Ingredient(string slug)=>new(){Id=++d.Ids,Slug=slug,Pos="atk",Type="monster"};
+            var dish=Ingredient("cheeseburger");
+            dish.Of=new List<Card>{Ingredient("patty"),Ingredient("bun"),Ingredient("cheddar")};
+            p.Field[0]=dish;
+            for(int z=1;z<=3;z++)p.Field[z]=Ingredient("tomato");
+            var way=p.Back[0]=new Card{Id=++d.Ids,Kind="way",Up=true};
+            int count=p.Deck.Count;
+            var events=s.DisplayStep(s.Options(way).Single().Move);
+            Assert.That(events.Select(e=>e.E),Is.EqualTo(new[]{"destroy","rise","rise","draw"}));
+            Assert.That(events.Where(e=>e.From=="split").Select(e=>e.Z),Is.EqualTo(new[]{0,4}));
+            Assert.That(events.Last().FromZone,Is.EqualTo(0));
+            Assert.That(events.Last().Card.Id,Is.EqualTo(p.Hand.Single().Id));
+            Assert.That(p.Deck.Count,Is.EqualTo(count));
+            Assert.That(d.CanAttack(0) || d.CanAttack(4),Is.False);
+        }
+
+        [TestCase(1)]
+        [TestCase(2)]
+        [TestCase(3)]
+        public void Restored_log_follows_the_original_moves_and_turns(int version)
+        {
+            var list=version==3?new DeckList("Dragon").Save():null;
+            var s=new Session("Dragon","Kitchen",2,legacy:version==1,playerList:list);
+            var live=new List<string>();
+            string Stamp(Session state,int before,Card[] back,Ev e) =>
+                $"{state.Steps}/{state.Game.Turn}/{before}/{e.P}/{e.E}/{e.Z}/"+string.Join(",",back.Select(c=>c?.Kind));
+            for(int i=0;i<60 && s.Game.Turn<4 && s.Game.Winner==null;i++)
+            {
+                int who=s.Game.Player;
+                var side=s.Game.Side[0];
+                var back=side.Back.Append(side.Ground).ToArray();
+                var move=!s.Human?null:s.Game.Ask!=null?s.Answers().Last().Move:new Move{A="finish"};
+                foreach(var e in s.DisplayStep(move))live.Add(Stamp(s,who,back,e));
+            }
+            Assert.That(live,Is.Not.Empty);
+            string save=s.Save();
+            var log=new List<string>();
+            var loaded=Session.Load(save,(source,before,back,e)=>{
+                log.Add(Stamp(source,before,back,e));
+                if(e.P==1 && e.E=="draw")Assert.That(e.Card,Is.Null);
+            });
+            Assert.That(log,Is.EqualTo(live));
+            Assert.That(loaded.Save(),Is.EqualTo(save));
+            Assert.That(Session.Load(save).Save(),Is.EqualTo(save));
+        }
+
+        [Test]
+        public void Restored_log_hides_a_defender_until_the_battle_that_reveals_it()
+        {
+            var s=Practice.Open("Norse");
+            int zone=Array.FindIndex(s.Game.Foe.Field,c=>c?.Hidden==true);
+            Assert.That(zone,Is.GreaterThanOrEqualTo(0));
+            string name=s.Game.Foe.Field[zone].Slug;
+            s.DisplayStep(s.Options(Practice.Starter(s)).First(o=>o.Move.As.HasValue).Move);
+            var attack=s.Game.Me.Field.Where(c=>c!=null).SelectMany(s.Options)
+                .First(o=>o.Move.A=="attack" && o.Move.T==zone);
+            s.DisplayStep(attack.Move);
+            var log=new List<Ev>();
+            var loaded=Session.Load(s.Save(),(source,before,back,e)=>log.Add(e));
+            var hidden=log.First(e=>e.P==1 && e.Hidden && e.Z==zone);
+            Assert.That(hidden.Slug,Is.Null);
+            var revealed=log.First(e=>e.E=="battle" && e.Target==zone && e.Flipped);
+            Assert.That(revealed.Foe,Is.EqualTo(name));
+            Assert.That(log.IndexOf(hidden),Is.LessThan(log.IndexOf(revealed)));
+            Assert.That(loaded.Save(),Is.EqualTo(s.Save()));
+        }
+
         [Test]
         public void Existing_duels_keep_their_original_skills_and_replay_hash()
         {
@@ -149,10 +258,152 @@ namespace Mythos.Rules.Tests
             row.Hand.Add(blade);
             row.Field[1]=new Card{Id=9002,Slug="rhincora",Pos="atk"};
             row.Field[3]=new Card{Id=9003,Slug="rhincora",Pos="atk"};
-            var picks=s.Options(blade).Where(o=>o.Move.A=="play").Select(o=>o.Detail).ToList();
-            Assert.That(picks.Count,Is.EqualTo(2));
-            Assert.That(picks.Any(x=>x.Contains("Zone 2")),Is.True);
-            Assert.That(picks.Any(x=>x.Contains("Zone 4")),Is.True);
+            var picks=s.Options(blade).Where(o=>o.Move.A=="play").ToList();
+            Assert.That(picks.Select(o=>s.TargetOf(blade,o.Move)),Is.EquivalentTo(new[]{6,8}));
+            Assert.That(picks.Any(x=>x.Detail.Contains("Zone 2")),Is.True);
+            Assert.That(picks.Any(x=>x.Detail.Contains("Zone 4")),Is.True);
+        }
+
+        [Test]
+        public void Preview_of_a_held_weapon_matches_the_field_after_play()
+        {
+            var s=Practice.Open("Fish");
+            var d=s.Game;
+            var gear=d.Me.Hand.First(c=>c.Kind=="equip");
+            var target=d.Me.Field[1];
+            var option=s.Options(gear).First(o=>o.Move.A=="play" && o.Move.Z==1);
+            Assert.That(option.Detail,Does.Contain("1400 to 2100 ATK"));
+            Assert.That(d.Atk(0,target),Is.EqualTo(1400));
+            s.Step(option.Move);
+            Assert.That(d.Atk(0,target),Is.EqualTo(2100));
+            Assert.That(d.Atk(0,d.Me.Field[2]),Is.EqualTo(1500));
+        }
+
+        [Test]
+        public void Ally_signatures_and_mixed_targets_keep_both_sides_of_the_same_zone_distinct()
+        {
+            var s=new Session("Dino","Starship",42);
+            var d=s.Game;
+            d.Turn=4;
+            d.Me.Field[0]=new Card{Id=++d.Ids,Slug="pipraptor",Pos="atk"};
+            d.Me.Field[4]=new Card{Id=++d.Ids,Slug="stegorin",Pos="atk"};
+            d.Foe.Field[0]=new Card{Id=++d.Ids,Slug="vigilette",Pos="atk"};
+            var sign=new Card{Id=++d.Ids,Type="spell",Kind="sign"};
+            var dusk=new Card{Id=++d.Ids,Type="spell",Kind="dusk"};
+            d.Me.Hand.Clear();
+            d.Me.Hand.Add(sign);
+            d.Me.Hand.Add(dusk);
+            IEnumerable<int?> Targets(Card c,string action) =>
+                s.Options(c).Where(o=>o.Move.A==action).Select(o=>s.TargetOf(c,o.Move));
+            Assert.That(Targets(sign,"play"),Is.EquivalentTo(new[]{5,9}));
+            Assert.That(Targets(dusk,"play"),Is.EquivalentTo(new[]{0,5,9}));
+            Assert.That(Targets(d.Me.Field[4],"attack"),Is.EquivalentTo(new[]{0}));
+
+            var caster=d.Me.Field[2]=new Card{Id=++d.Ids,Slug="kernelith",Pos="atk"};
+            d.Me.Hand.Remove(sign);
+            Assert.That(Targets(caster,"power"),Is.EquivalentTo(new[]{0,5,9}));
+        }
+
+        [Test]
+        public void Rear_row_and_ground_share_numbers_with_monsters_but_never_target_them()
+        {
+            var s=new Session("Dragon","Starship",42);
+            var d=s.Game;
+            var bolt=new Card{Id=++d.Ids,Type="spell",Kind="bolt"};
+            d.Me.Hand.Add(bolt);
+            d.Foe.Back[0]=new Card{Id=++d.Ids,Type="spell",Kind="deny"};
+            d.Foe.Ground=new Card{Id=++d.Ids,Type="spell",Kind="field"};
+            var choices=s.Options(bolt).Where(o=>o.Move.A=="play").ToList();
+            Assert.That(choices.Select(o=>o.Move.At),Is.EquivalentTo(new[]{0,5}));
+            foreach(var o in choices)Assert.That(s.TargetOf(bolt,o.Move),Is.Null);
+            Assert.That(s.TargetOf(new Card{Kind="make"},new Move{A="play",Z=1,As=2}),Is.Null);
+            Assert.That(s.TargetOf(new Card{Slug="cindermaw"},new Move{A="attack",Z=1}),Is.Null);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Star_of_ruin_warns_before_paying_into_shields_from_hand_or_back_row(bool fromBack)
+        {
+            var s=new Session("Dragon","Starship",42);
+            var d=s.Game;
+            var spell=new Card{Id=++d.Ids,Type="spell",Kind="smite"};
+            // Exercise an existing back-row card without making this spell settable.
+            if(fromBack)d.Me.Back[2]=spell;
+            else d.Me.Hand.Add(spell);
+            d.Foe.Field[0]=new Card{Id=++d.Ids,Slug="vigilette",Pos="atk"};
+            var hidden=d.Foe.Field[3]=new Card{Id=++d.Ids,Slug="corvantis",Pos="def",Hidden=true};
+            Assert.That(s.SpellWarning(spell),Is.Null);
+            var before=s.Options(spell).ToList();
+            Assert.That(before.All(o=>o.Title=="Activate spell"),Is.True);
+            d.Foe.Shield=true;
+            Assert.That(s.SpellWarning(new Card{Kind="dusk"}),Is.Null);
+            Assert.That(s.SpellWarning(spell),Is.EqualTo("Shield blocks destruction · Pay 1000 LP"));
+            var choices=s.Options(spell).ToList();
+            Assert.That(choices.Select(o=>o.Detail),Is.EqualTo(before.Select(o=>o.Detail)));
+            Assert.That(choices.Select(o=>s.TargetOf(spell,o.Move)),Is.EquivalentTo(new[]{0,3}));
+            Assert.That(choices.All(o=>o.Move.A=="play" && o.Title==s.SpellWarning(spell)),Is.True);
+            var pick=choices.Single(o=>o.Move.At==3);
+            Assert.That(pick.Detail,Does.Contain("Hidden monster"));
+            int life=d.Me.Life;
+            s.Step(pick.Move);
+            Assert.That(d.Me.Life,Is.EqualTo(life-Book.Spells["smite"].N));
+            Assert.That(d.Foe.Field[3],Is.SameAs(hidden));
+            Assert.That(hidden.Hidden,Is.True);
+        }
+
+        [TestCase("Tech","fluxara","Discard",2)]
+        [TestCase("Norse","drakhavn","Pay 1000 LP",1)]
+        [TestCase("Trooper","bastigon","Use 1 part",1)]
+        [TestCase("Dragon","cindermaw","Skip attack",1)]
+        public void Shield_warning_preserves_the_target_and_the_actual_payment(string deck,string slug,string cost,int count)
+        {
+            var s=new Session(deck,"Starship",42);
+            var d=s.Game;
+            d.Turn=4;
+            var source=d.Me.Field[1]=new Card{Id=++d.Ids,Slug=slug,Pos="atk"};
+            if(slug=="bastigon")source.Parts=new List<Card>{new Card{Id=++d.Ids,Slug="skirrow"}};
+            d.Me.Hand.Clear();
+            d.Me.Hand.Add(new Card{Id=++d.Ids,Type="spell",Kind="equip"});
+            d.Me.Hand.Add(new Card{Id=++d.Ids,Type="spell",Kind="draw"});
+            var target=d.Foe.Field[3]=new Card{Id=++d.Ids,Slug="vigilette",Pos="atk"};
+            List<Session.Option> Powers()=>s.Options(source).Where(o=>o.Move.A=="power").ToList();
+            var unshielded=Powers();
+            d.Foe.Shield=true;
+            var choices=Powers();
+            Assert.That(choices.Select(o=>o.Detail),Is.EqualTo(unshielded.Select(o=>o.Detail)));
+            Assert.That(choices.Select(o=>o.Detail).Distinct().Count(),Is.EqualTo(count));
+            foreach(var o in choices)
+            {
+                Assert.That(o.Title,Is.EqualTo("Shield blocks destruction"));
+                Assert.That(o.Detail,Does.Contain("Zone 2"));
+                Assert.That(o.Detail,Does.Contain(cost));
+                Assert.That(s.TargetOf(source,o.Move),Is.EqualTo(3));
+            }
+            var pick=choices.Last().Move;
+            int life=d.Me.Life;
+            s.Step(pick);
+            Assert.That(d.Foe.Field[3],Is.SameAs(target));
+            if(slug=="fluxara")Assert.That(d.Me.Grave.Last().Id,Is.EqualTo(pick.Id));
+            if(slug=="drakhavn")Assert.That(d.Me.Life,Is.EqualTo(life-1000));
+            if(slug=="bastigon")Assert.That(source.Parts,Is.Empty);
+            if(slug=="cindermaw")Assert.That(source.Calm,Is.True);
+        }
+
+        [Test]
+        public void Identical_tribute_choices_name_the_paid_zone_without_aiming_at_the_caster()
+        {
+            var s=new Session("Magician","Starship",42);
+            var d=s.Game;
+            var source=d.Me.Field[2]=new Card{Id=++d.Ids,Slug="folianix",Pos="atk"};
+            foreach(int z in new[]{0,4})d.Me.Field[z]=new Card{Id=++d.Ids,Slug="blottle",Token=true,Pos="def"};
+            var choices=s.Options(source).Where(o=>o.Move.A=="power").ToList();
+            Assert.That(choices.Select(o=>o.Move.Tributes.Single()),Is.EquivalentTo(new[]{0,4}));
+            foreach(var o in choices)
+            {
+                Assert.That(o.Detail,Does.Contain("Tribute"));
+                Assert.That(o.Detail,Does.Contain("Zone "+(o.Move.Tributes.Single()+1)));
+                Assert.That(s.TargetOf(source,o.Move),Is.Null);
+            }
         }
 
         [Test]

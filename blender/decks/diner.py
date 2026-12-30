@@ -107,7 +107,30 @@ def share(v, n, turn, r0, r1):
     return out
 
 
-def cheese_(turn=45):
+def toasted_cheddar(t):
+    """Two short contacts with the hot iron and the bubbles that broke beside them."""
+    top = smoothstep(t.n[:, 2], .32, .80)
+    rough = t.noise(.14, 27, 2)
+    t.shade(.63, smoothstep(t.z + rough * .024, .74, .92), '#8d3707')
+    t.light(.44, t.band(t.z + rough * .014, .912, .046, .018) * top, '#ffe68a')
+
+    # The slice has its own turn on the block. The marks follow it as it lifts.
+    u, v = .96 * t.x + .28 * t.y, .96 * t.y - .28 * t.x
+    for x, y, span, width in ((-.37, -.16, .82, .115), (.28, .18, .66, .094)):
+        edge = np.hypot((u - x) / width, (v - y) / span) + .19 * rough
+        heat = top * smoothstep(edge, 1.76, .46)
+        char = top * smoothstep(edge, 1.12, .53)
+        t.paint('#d4680d', .76 * heat).paint('#86340a', .88 * char).raise_(-.011, char)
+
+    for x, y, radius in ((-.82, .31, .155), (-.69, .56, .078), (.72, -.49, .185), (.46, -.72, .084), (.06, .89, .107)):
+        d = np.hypot(t.x - x, (t.y - y) * 1.12) / radius + .14 * rough
+        crust = top * smoothstep(d, 1.13, .62)
+        lip = top * t.band(d, 1.08, .42, .15)
+        t.paint('#aa4b09', .87 * crust).light(.62, lip, '#fff2a0')
+        t.raise_(.012, lip).raise_(-.016, crust)
+
+
+def cheese_(turn=45, *, aged=False):
     """One thick slice of cheddar, square, so hot that its corners run down over what lies below."""
     n, tn = 128, math.radians(turn); a = circ(n); e = 1.30 / np.maximum(np.abs(np.cos(a - tn + math.pi / 4)), np.abs(np.sin(a - tn + math.pi / 4))); e = np.minimum(e, 1.66) ; e = (np.roll(e, 1) + np.roll(e, -1) + 2 * e) / 4
     q = np.random.RandomState(3).uniform(0, 6.28, 4); e = e + .022 * np.sin(a * 7 + q[0]) + .016 * np.sin(a * 11 + q[1]); run = .075 * np.maximum(0, np.sin(a * 6 + q[2])) ** 3 + .06 * np.maximum(0, np.sin(a * 9 + q[3])) ** 4; e = e + run
@@ -126,6 +149,8 @@ def cheese_(turn=45):
     def fn(t):
         t.paint(t.ramp(t.n[:, 2] * .8 + t.noise(.6, 3, 2) * .12, [(-1, '#cf6f08'), (-.2, '#e88a0c'), (.4, '#f49d14'), (1, '#fbb026')])); t.light(.45, smoothstep(t.z, .90, .985), '#ffdf7a').shade(.22, smoothstep(t.z, .80, .92) * smoothstep(t.z, .985, .93), '#c8640a')
         t.light(.16, smoothstep(t.noise(.28, 8, 2, stretch=(1, 1, 3)), .2, .8), '#ffe9a0'); p, _ = t.spots(.33, .020, 6, vary=.9, jitter=.95); t.shade(.35, p * (t.n[:, 2] > .5), '#c8640a').raise_(-.008, p); t.raise_(.010, t.noise(.5, 14, 2)); t.shade(.5, t.hollow, '#8a3a08')
+        if aged:
+            toasted_cheddar(t)
     A = [tn + i * math.pi / 2 for i in range(4)]
     return dict(name='cheese', h=.10, soft=.0, geo=[(wet(g, fn), ('edge', 4, tn, .95, 1.36))], flaps=[(x, 1.08, .06) for x in A], limp=1.5)
 
@@ -256,7 +281,7 @@ def cap_(top=True):
     return dict(name='crown' if top else 'foot', h=H, soft=.22, geo=geo, flip=not top)
 
 
-def block_():
+def block_(*, aged=False):
     """The piece of cheddar the slice was cut from: pale, dense, a little crumbly at its edges."""
     W, H = 1.00, .82; n = 100; a = circ(n); p = 7.; c, s = np.cos(a), np.sin(a); o = np.stack([W * np.sign(c) * np.abs(c) ** (2 / p), W * .98 * np.sign(s) * np.abs(s) ** (2 / p)], 1); rings = []
     for k, z in ((0, 0), (.5, 0), (.94, 0), (.985, .02), (1, .07), (1.0, .22), (.995, .40), (1.0, .58), (.99, .72), (.965, .79), (.91, H), (.5, H), (0, H)):
@@ -267,6 +292,10 @@ def block_():
         t.paint(t.ramp(t.z / H + t.noise(.5, 3, 3) * .25, [(-.1, '#dd8d22'), (.5, '#f0ab38'), (1.1, '#f6bd52')])); 
         f = t.noise(.06, 9, 3); t.raise_(.006, f).light(.14, smoothstep(f, .1, .8), '#ffe2a0')
         h, q = t.spots(.47, .105, 14, vary=.75, jitter=.8); h = h * (np.abs(t.n[:, 2]) < .5); t.shade(.66, h, '#9a4c08').shade(.35, h * smoothstep(t.noise(.2, 3, 1) + (t.z % .47) * 1.2, .2, .7), '#5a2404').raise_(-.05, h); t.shade(.5, t.hollow, '#8a3a08')
+        if aged:
+            side = smoothstep(np.abs(t.n[:, 2]), .86, .32)
+            rind = side * smoothstep(t.z + .025 * f, .47, .67)
+            t.paint('#943b09', .79 * rind).light(.33, side * t.band(t.z + .018 * f, .47, .065, .019), '#ffe29a')
     return dict(name='block', h=H - .015, soft=.06, geo=[(matt(g, fn), None)])
 
 

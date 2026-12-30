@@ -5,6 +5,59 @@ namespace Mythos.Rules.Tests
 {
     public class CampaignTests
     {
+        [TestCase(null)]
+        [TestCase("")]
+        public void A_saved_island_can_start_a_starter_duel(string missingList)
+        {
+            var c=Campaign.New("Dragon",23);
+            c.PlayerList=missingList;
+            c.Encounter=c.Rivals[0];
+            c.DuelSave="";
+            c.UpgradeMap();
+            Assert.That(c.PlayerList,Is.Null);
+            Assert.That(c.Encounter,Is.Null);
+            Assert.That(c.DuelSave,Is.Null);
+            c.Challenge(c.Rivals[0]);
+            var duel=new Session(c.Player,c.Encounter,312,playerList:c.PlayerList);
+            Assert.That(c.Matches(duel));
+            Assert.That(duel.Save(),Does.StartWith("2\n"));
+        }
+
+        [Test]
+        public void A_resumed_encounter_uses_the_island_decks_and_list()
+        {
+            var c=Campaign.New("Dragon",24);
+            var deck=new DeckList(c.Player);
+            deck.TryBuild();
+            c.PlayerList=deck.Save();
+            c.Challenge(c.Rivals[0]);
+            c.DuelSave=new Session(c.Player,c.Encounter,42,playerList:c.PlayerList).Save();
+            c.UpgradeMap();
+            var resumed=Session.Load(c.DuelSave);
+            Assert.That(c.Matches(resumed));
+            Assert.That(resumed.PlayerList,Is.EqualTo(deck.Save()));
+            Assert.That(c.Matches(new Session(c.Player,c.Encounter,42)),Is.False);
+            Assert.That(c.Matches(new Session(c.Player,c.Rivals[1],42,playerList:c.PlayerList)),Is.False);
+        }
+
+        [Test]
+        public void Night_report_names_each_duel_and_skips_the_bye()
+        {
+            var c = new Campaign { Seed=123, Rivals={ "Kitchen", "Magician", "Undead", "Tech", "Bird", "Fish", "Norse" } };
+            c.Advance(75);
+            Assert.That(c.NightDuels.Select(d=>(d.Winner,d.Loser)), Is.EqualTo(new[] {
+                ("Kitchen", "Norse"), ("Magician", "Undead"), ("Bird", "Fish")
+            }));
+            Assert.That(c.Rivals, Is.EqualTo(new[] { "Kitchen", "Magician", "Tech", "Bird" }));
+            c.Advance(75);
+            Assert.That(c.NightDuels.Select(d=>(d.Winner,d.Loser)), Is.EqualTo(new[] { ("Kitchen", "Bird"), ("Tech", "Magician") }));
+            Assert.That(c.Rivals, Is.EqualTo(new[] { "Kitchen", "Tech" }));
+            c.Challenge("Tech");
+            c.Settle(true);
+            Assert.That(c.NightDuels, Is.Empty);
+            Assert.That(c.Rivals, Is.EqualTo(new[] { "Kitchen" }));
+        }
+
         [Test]
         public void Last_survivor_must_win_a_duel()
         {

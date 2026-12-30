@@ -49,6 +49,12 @@ namespace Mythos
 
         void PanelBox(Rect r,Color accent,bool west=true)
         {
+            if(page==Page.Duel)
+            {
+                Print(r,Cut.Panel,ReadingInk);
+                Fill(new Rect(west?r.x:r.xMax-4,r.y+13,4,r.height-26),accent);
+                return;
+            }
             Fill(r,Deep,11);
             float x=west?r.x:r.xMax-4;
             Fill(new Rect(x,r.y+13,4,r.height-26),accent,2);
@@ -90,6 +96,16 @@ namespace Mythos
         {
             bool down=Pressed(r),over=Hover(r);
             var fill=ButtonColor(color,filled,over,down);
+            if(page==Page.Duel && !strong)
+            {
+                if(filled)InkButton(r,true,down,over);
+                else
+                {
+                    Print(r,Cut.Key,Opacity(down?Edge:over?Slate:Carbon,down?.75f:over?.64f:.49f));
+                    Print(r,Cut.Chips,Opacity(Ice,down?.88f:.50f));
+                }
+                return r;
+            }
             if(strong)
             {
                 Symbol(r,Glyph.Slash,fill);

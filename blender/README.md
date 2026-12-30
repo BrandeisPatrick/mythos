@@ -23,6 +23,18 @@ and `npm install`. `blender/monsters/_example.py` is a whole small monster; read
 
 ## Output, in assets/monsters/<slug>/
 
+For a change to an existing pose, build the draft in a scratch directory and use `poses=1`. This mode keeps the existing meshes, paint, rig and other clips. It requires the same joints and clip duration. Check the landing, both seats and the first visible frame in Unity before exporting the game.
+
+```sh
+blender -b --factory-startup -t 1 --python-exit-code 1 -P blender/monsters/regnath.py -- --draft --out=build/new
+node tools/graft.mjs regnath from=build/new clips=summon poses=1
+node tools/unity.mjs only=regnath out=build/one
+node tools/unity.mjs check out=build/one
+node unity/tools/pack.mjs build/one regnath
+```
+
+The cutouts, hand paintings and 3D surfaces have separate exports. For a surface change, use `--nocard --texture=2048` in a scratch folder and verify the rig, vertex attributes, bind matrices and all takes before replacing the packed model. The seared rind belongs only to Aged Cheddar. Keep the ordinary slice on the burgers.
+
 | File | What it is |
 | --- | --- |
 | `<slug>.glb` | Skinned mesh, skeleton and the clips `idle`, `attack`, `defend`. Loads in Unity, Godot, Unreal, three.js |

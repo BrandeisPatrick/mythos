@@ -1,9 +1,11 @@
 Shader "Mythos/Summon" {
  Properties {
-  _Color("Accent",Color)=(1,.38,.14,1)
+  _Color("Enamel",Color)=(1,.38,.14,1)
   _Progress("Time",Float)=0
   _Aspect("Aspect",Float)=1.78
   _Sides("Shape",Float)=0
+  _Stage("Safe center, scale, pixel",Vector)=(.5,.55,1,.0015)
+  _Motion("Join, replace, lift",Vector)=(0,0,0,0)
  }
  SubShader {
   Tags { "Queue"="Overlay" "RenderType"="Transparent" }
@@ -15,72 +17,118 @@ Shader "Mythos/Summon" {
    CGPROGRAM
    #pragma vertex vert
    #pragma fragment frag
+   #pragma target 3.0
    #include "UnityCG.cginc"
-   float4 _Color;
+   half4 _Color;
    float _Progress,_Aspect,_Sides;
-   struct V { float4 pos:SV_POSITION; float2 uv:TEXCOORD0; };
+   float4 _Stage,_Motion;
+   struct V { float4 pos:SV_POSITION; float2 p:TEXCOORD0; float2 axis:TEXCOORD1; };
    V vert(float4 p:POSITION,float2 uv:TEXCOORD0) {
     V o;
-    o.pos=UnityObjectToClipPos(p);o.uv=uv;
+    o.pos=UnityObjectToClipPos(p);
+    o.p=(uv-_Stage.xy)*float2(_Aspect,1)*_Stage.z;
+    float angle=.38+1.46*_Motion.x+.51*_Motion.z;
+    o.axis=float2(cos(angle),sin(angle));
     return o;
    }
-   float beam(float v,float width) { return 1.-smoothstep(width*.14,width,abs(v)); }
+
+   float hexagon(float2 p) {
+    p=abs(p);
+    return max(p.x-.282,dot(p,float2(.496,.868))-.279);
+   }
+   // Distances in safe-area heights. The shoulders and curved lower edge follow the ritual crest.
+   float contour(float2 p) {
+    if(_Sides==0)return length(p)-.313;
+    if(_Sides==4)return dot(abs(p),float2(.625,.781))-.249;
+    if(_Sides==6)return hexagon(p);
+    float shoulder=(p.y+.33*abs(p.x)-.312)*.95;
+    float hull=length(float2(abs(p.x)+.125,min(0.,p.y-.01)*1.18))-.411;
+    return max(shoulder,hull);
+   }
+   float cut(float d,float aa) { return 1-smoothstep(-aa,aa,d); }
+   float stroke(float d,float width,float aa) { return cut(abs(d)-width,aa); }
+   float soft(float d,float width) { return 1-smoothstep(0,width,abs(d)); }
+
    half4 frag(V i):SV_Target {
     float t=_Progress;
-    float2 q=(i.uv-.5)*float2(_Aspect,1);
-    float a=atan2(q.y,q.x);
-    float r=length(q);
-    float burst=smoothstep(.30,.48,t);
-    float spread=lerp(.61,.335,smoothstep(0,.32,t))+burst*.138;
-    float shape=r;
-    if(_Sides==5) {
-     // Rounded lower face and two high shoulders follow the ritual shield.
-     float2 k=float2(abs(q.x),q.y);
-     shape=max(k.x*1.08,k.y+k.x*.32);
-     shape=max(shape,-k.y+k.x*.29+max(0,k.x-.19)*.42);
-    } else if(_Sides>0){
-     float stepAngle=6.283185/_Sides;
-     float theta=a+(_Sides==4?.785398:t*.33);
-     shape*=cos(floor(.5+theta/stepAngle)*stepAngle-theta);
-     if(_Sides==4)shape*=1.31;
-    }
-    float crest=beam(shape-spread,.004)+beam(shape-spread+.018,.0019);
-    float arcs=step(.36,cos(a*6-t*8))*beam(r-spread-.034,.007);
-    float ticks=step(.91,cos(a*78+t*3))*beam(r-spread+.045,.02);
-    float whirl=beam(sin(a*3+8*r-10*t),.33)*saturate(1-r*1.84);
-    float stars=pow(max(0.,cos(a*27+t*.4)*.42+cos(a*11)*.58),8.)*saturate(1-r*1.7);
-    float focus=beam(t-.48,.197)*saturate(.84-1.72*r);
-    half3 primary=lerp(_Color.rgb,half3(1,.75,.34),.33);
-    half3 c=half3(.014,.024,.062)+primary*.24*saturate(1-r*1.54);
-    if(_Sides==0){
-     float swirl=sin(a+6.5*r-5.5*t);
-     c+=lerp(half3(.28,.61,.96),primary,.5+.5*swirl)*beam(abs(swirl)-.74,.22)*.73*saturate(1.32-2.*r);
-     c+=primary*stars*.73;
+    float2 p=i.p;
+    half fade=smoothstep(0,.12,t)*(1-smoothstep(.88,1,t));
+    half3 ink=half3(.024,.039,.079);
+    half dark=1-smoothstep(.14,.82,dot(p,p));
+    half opacity=.65+.255*dark;
+    // Outside the cast shadow only the table dimmer remains.
+    if(abs(p.x)>.52 || abs(p.y)>.44)return half4(ink,opacity*fade);
+
+    float seat=smoothstep(0,.31,t);
+    float2 q=(p+float2(0,.013)*(1-seat))/(.946+.054*seat);
+    float aa=.72*_Stage.w;
+    float d=contour(q);
+    float below=contour(q+float2(-.003,.012));
+    float face=cut(d,aa),edge=cut(below,aa);
+    float join=_Motion.x,lift=_Motion.z;
+    float trace=d+.062;
+    float sweep;
+    if(_Sides==0) {
+     // Two curved channels close into a single circular cut.
+     sweep=dot(q,i.axis);
+     trace+=.73*sweep*sweep*(1-lift);
     } else if(_Sides==4) {
-     for(int n=0;n<3;n++){
-      float u=frac(t+n/3.);
-      float d=length(float2(q.x,(q.y+.46-.92*u)*3.65));
-      c+=half3(.23,.93,.75)*beam(d-.322,.012)*sin(3.14159*u)*.73;
-     }
+     sweep=abs(q.x)-.403*(1-join);
+     trace+=.126*join*(1-lift);
     } else if(_Sides==6) {
-     float orbit=length(float2(q.x,q.y*1.48));
-     c+=primary*beam(orbit-.375,.006);
-     c+=half3(.41,.78,1.)*beam(orbit-.374,.037)*pow(max(0.,cos(3.*atan2(q.y*1.48,q.x)-t*8.)),13.);
-     c+=primary*(stars+whirl*.38);
+     // A second hexagonal plate seats under the upper one.
+     sweep=q.y-lerp(.31,-.34,join);
+     trace=hexagon(q+float2(0,.052*(1-join)))+.064;
     } else {
-     float rise=frac(1.31*t+sin(floor(q.x*56.)*36.471))-.5;
-     c+=primary*beam(abs(q.x)-.338,.114)*beam(q.y-rise,.148)*(.42+.32*cos(q.x*352.));
-     c+=half3(.55,.85,.97)*beam(length(float2(q.x,(q.y+.366)*4.))-.389,.014);
+     // Light climbs from the keel to both shoulders.
+     sweep=q.y-.32*abs(q.x)-lerp(-.38,.32,join);
+     trace+=.065*(1-join);
     }
-    c+=primary*(crest+arcs+ticks+.29*beam(shape-spread,.065));
-    c+=half3(.38,.84,1)*beam(r-.32-.23*burst,.006)*step(.4,cos(a*3+6*t));
-    c+=primary*.56*focus;
-    half stats=1-smoothstep(.027,.068,abs(q.y+.361));
-    half nameBand=1-smoothstep(.033,.067,abs(q.y+.273));
-    half method=1-smoothstep(.029,.065,abs(q.y-.369));
-    half label=max(method,max(stats,nameBand*smoothstep(.39,.46,t)));
-    c*=1-.88*label*(1-smoothstep(.205,.317,abs(q.x)));
-    return half4(c,.91*smoothstep(0,.12,t)*(1-smoothstep(.88,1,t)));
+
+    half3 ivory=half3(1,.912,.723);
+    half3 deck=_Color.rgb;
+    half3 enamel=lerp(deck,half3(.49,.61,.79),.11);
+    half key=saturate(.51-1.25*q.x+1.23*q.y);
+    half charge=soft(sweep,.134)*(1-lift);
+    float foil=q.x+.65*q.y-.43*lift+.19;
+    half glint=soft(foil,.074);
+    half3 brass=lerp(half3(.39,.22,.115),half3(.98,.765,.447),key);
+    brass=lerp(brass,ivory,saturate(.68*charge+.42*glint));
+    half3 wall=lerp(half3(.124,.067,.052),half3(.39,.239,.138),key);
+    half3 color=ink*(1-.56*soft(max(below,0),.065));
+    color=lerp(color,wall,edge);
+    color=lerp(color,brass*.72,stroke(below,.0019,aa));
+
+    // Recessed enamel, a cut line and reflected light from the moving cards.
+    half pool=soft(d+.085,.14);
+    half3 bed=lerp(ink,enamel,.124+.22*pool+.096*key);
+    bed+=enamel*(.18*charge*pool+.15*soft(trace,.039));
+    half reflection=soft(foil+.052,.032)+.45*soft(foil-.004,.012);
+    bed+=ivory*(.061*reflection*pool+.052*charge);
+    bed=lerp(bed,ink,.52*soft(d+.027,.028));
+    bed=lerp(bed,ink,.65*stroke(trace+.004,.0027,aa));
+    bed=lerp(bed,lerp(enamel,ivory,.18+.47*charge),stroke(trace,.00175,aa));
+    // A narrow inlaid band between two bevels. Keep the one-pixel edges on phones.
+    half3 band=lerp(enamel*.34,enamel,.34*key+.36*charge);
+    band=lerp(band,ink,.68*stroke(d+.011,.0019,aa));
+    float clasp=abs(abs(q.y)-.059)+1.33*abs(d+.0165);
+    band=lerp(band,brass,.85*cut(clasp-.009,aa));
+    band=lerp(band,brass,stroke(d+.0053,.0043,aa));
+    band=lerp(band,ivory,(.37+.40*key)*stroke(d+.002,.0013,aa));
+    band=lerp(band,brass,stroke(d+.024,.0022,aa));
+    bed=lerp(bed,band,cut(-d-.027,aa));
+    color=lerp(color,bed,face);
+    color=lerp(color,ivory,.16*charge*soft(d+.013,.061));
+    half rim=soft(q.y,.16)*(1-face);
+    color=lerp(color,enamel,.14*rim*soft(d-.011,.076));
+    color=lerp(color,brass,.17*rim*soft(d-.011,.025));
+
+    // The print shades the metal as it lifts. Its chamfer follows the stock silhouette.
+    float width=lerp(.09,.16,lift);
+    float2 card=abs(p-float2(.006,-.019)*(.5+.5*lift))-width*float2(1,1.46);
+    float shadow=max(max(card.x,card.y),(card.x+card.y+.29*width)*.707);
+    color*=1-.61*_Motion.y*(1-smoothstep(-.012,.034,shadow));
+    return half4(color,lerp(opacity,1.,max(face,edge))*fade);
    }
    ENDCG
   }

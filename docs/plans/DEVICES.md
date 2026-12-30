@@ -17,11 +17,17 @@ An iPhone test of the earlier game on December 28, 2026 found that browser bars 
 
 ## Change decks and cards
 
-- [ ] With Dragon equipped, open **Decks**. Swipe, tap a card and try both arrows. Preview Kitchen. Its card should rise below the 3D ace while the check stays on Dragon. **Back** leaves Dragon equipped. Reopen through **Your deck**, select Kitchen, tap **Use Kitchen** and verify the lobby changes. **Decks → Done** should return home.
+- [ ] With Dragon equipped, open **Decks**. Swipe, tap the front and edge of a printed box and try both arrows. Preview Kitchen. Its box should rise below the 3D ace while the check stays on Dragon. **Back** leaves Dragon equipped. Reopen through **Your deck**, select Kitchen, tap **Use Kitchen** and verify the lobby changes. **Decks → Done** should return home.
+- [ ] On a slow connection, switch decks while the previous champion is loading. Wait until downloads finish. Confirm that the champion, name, box and summon method still match.
 - [ ] Use **Change rival** to choose a different opponent. Confirm that your deck stays put. Open **Collection**, inspect a card and its copy count, then return to **Decks → Edit cards**.
 - [ ] Remove one Main card. Check the warning and locked save action. Add a legal replacement. Check the Main and Extra totals, undo and redo, then name the copy and tap **Save & equip**. Reopen after a reload. Check the new counts and the unchanged **Starter** under **Builds**. Try **Reset → Back → Discard** and verify the saved copy survives.
 
 ## Play, save and resume
+
+- [ ] With only the upper hand visible, identify a monster, spell and trap from their outlines. Select the outermost cards, hold to read, drag a monster to a free zone and cancel on empty table space. Check that the selected card stays visible until it lands and that the creature rises from the same spot.
+- [ ] In Shark practice, set Oathbound Blade. Check the card back on the table, inspect it, switch targets and tap above the short shark to dismiss. Use the spell on one ally. Check that only that ally gains 700 ATK and the set card leaves.
+- [ ] In Kitchen practice, set the Bun, then use Cook to make Clubossus. Compare the spell and all five ingredients with the cost. Attack, activate Everything in Its Place and split the dish. Count five ingredients. Repeat on a slow connection.
+- [ ] Try a set defender. Keep the name and model hidden until the flip. Check the sequence of the turn, brace, hit and fall. Compare the life change and the result caption with the log. Verify that a mirrored deck identifies the opposing side as Rival.
 
 - [ ] Play three quick duels in succession without restarting the browser. Try Kitchen, Dragon and Puppet. Check both decks in the matchup. Tap neighboring cards quickly, inspect the raised card, close it and try **Extra → Hand**. Check that the inspector follows the intended tap and hides unknown opposing cards.
 - [ ] During one duel, wait for your turn with no pending choice. Record turn number, life totals, hand count, visible field and last event in **Log**. Close the log and choose **Menu → Save and leave**. Open the [direct Unity link](https://brandeispatrick.github.io/mythos/unity/) in the same browser. Choose **New duel → Keep save**.
@@ -31,10 +37,14 @@ An iPhone test of the earlier game on December 28, 2026 found that browser bars 
 
 ## Explore The Last Shore
 
+- [ ] While Neon City is safe, choose **Map → Duel station**. Follow the path to Market Street. Check both camera distances against the shop doors, couriers and crossing. Switch rival, challenge, leave, reload and resume. Look for the same street markings, bystanders and both duelists. Compare another encounter on a slope or bridge with a regular Duel in its own arena.
+
 - [ ] With a quick duel saved, choose **Story → Enter the island**. Tap open ground, try **Zoom**, then use **Map → Sights → Frostwatch → Follow**. Check that the route, player and rival names remain visible near trees, cliffs and screen edges.
 - [ ] Compare the blue safe area and gold forecast before and after a tide change. Record the day, survivors and position. Choose **Save & exit**, reload and select **Continue story**. Check the same run resumes. Return home and use **Resume** to check the separate quick duel.
 
 ## Review the art
+
+- [ ] Return with a browser that reviewed an earlier build. Reopen an old card and a trap, check the arched and notched frames, and verify the recorded choices and notes before changing any. The gallery revision changes its file URLs independently of the illustration IDs.
 
 - [ ] Open **Gallery**. Try both orientations. Use **Browse** to find a deck, enlarge a painting and tap **Switch art**. Zooming should leave the review count unchanged. Step through cards quickly. Choices should stay unavailable until both paintings for the named card load.
 - [ ] Choose **Earlier art**, **Approved art** and **Redraw** on three different cards using **Next unreviewed**. Check the first pick explains local saving. Add a test note. Reload and verify the picks, note and count under **My choices**. Return to **Collection** and verify the game still uses the approved art.

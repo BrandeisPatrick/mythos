@@ -15,7 +15,9 @@ The [phone layout review](research/UI.md) and [duel review](research/DUEL_REVIEW
 - Use the deck colour as a stripe on the ivory Duel button. Pressing it turns the button navy. During play, distinguish the usual choice with a light fill. Keep other choices dark and reactions equally weighted. Tapping a locked card must explain the rule. Keep all controls still. Indicate focus, selection and availability with shape or wording as well as colour.
 - Test with a mouse and landscape touch. Check long names, two copies in different zones, the selected card at both ends of a fan, low life, a hidden rival and a skipped attack. The first guided duel should teach one summon and one attack by playing them.
 
-Unity first measured 6,604 labels and paragraphs at 844 × 390, 1024 × 768, 1280 × 720 and 1920 × 1080. The five-ingredient Kitchen recipe exceeded the available width at every size. Grouping repeated ingredients made it fit. A second pass found zero overflows. Extending the check to include the effect banner, spell categories and post-summon choices produced 9,840 measurements with no overflows. The ivory lobby and deck selector pass covered 10,228 labels and paragraphs with no overflow. A first check flagged the long Kitchen recipe in three viewports. The recipe now appears in the two-line Extra Deck price area, so the test measures that area with the correct font, actual number of choices and any extra cost. Ordinary actions still have one line for their cost. The test measures text bounds. Inspect placement and legibility as well.
+Unity checked 10,312 labels and paragraphs across 844 × 390, 1024 × 768, 1280 × 720 and 1920 × 1080. No text overflowed the measured areas. The five-ingredient Kitchen recipe originally exceeded the available width. The confirmation view now groups repeated ingredients by source and gives them two lines. Compare both copies with the hand before confirming. An ordinary action gets one line of detail, with room at the right for a check.
+
+The [uncoached play sessions](qa/PLAYER-SESSIONS.md) found issues that measurements missed. The same values were readable in one inspector and overlapped by a quick action in another. During targeting, place the hand buttons above the card and move affected stat plates over their allies. Keep the choices on the same side while switching targets. A tap above a short figure can dismiss the inspector.
 
 The 23 deck buttons have three states each. The preview checks the 69 foreground and fill combinations in linear light. With feedback concentrated at the border, the lowest nominal text contrast is 4.85 to 1. This check covers solid button colours. It does not measure glare or legibility on a physical phone.
 
@@ -23,27 +25,42 @@ The 23 deck buttons have three states each. The preview checks the 69 foreground
 
 The web player follows the display refresh. The earlier 48 fps timer gave an uneven pattern on a 60 Hz display. The [frame intervals](qa/frame-pacing.tsv) count refreshes that contain a WebGL draw. Capture the screenshots in a separate pass so that recording does not affect these numbers.
 
-In Chromium on an M4, the 844 × 390 touch layout used a 1266 × 585 drawing buffer. The hand play, four summon methods, damaging attack and hidden defender test averaged 59.7 to 59.9 fps each. Across those seven actions the slowest p95 interval was 16.8 ms and the longest gap was 33.3 ms. The next draw after a tap took 28 to 31 ms. This measures submission to the browser. The time until a player actually sees a frame can be longer.
+The [96 samples](qa/frame-pacing.tsv) came from three fresh browsers on the same M4 Mac. Each ran seven actions, including a play from hand, F, S, X and R Summons, a damaging attack and a concealed defender. The table gives the range of average frame rates by action, the slowest 95th percentile interval, the longest interval inside those actions and how long it took to submit the next draw after input. A draw can still contain the old state.
 
-At 1920 × 1080 in Chromium on the same M4, the seven actions averaged 59.8 to 60 fps each. The slowest p95 was 16.8 ms and the longest gap was 33.4 ms during the R Summon. The next draw followed a mouse release by 7 to 12 ms. Opening Decks and entering S practice each had a gap of about 67 ms. Walking on the island averaged 59.9 fps.
+| Browser and input | Viewport | Drawing buffer | Action fps | 95th percentile | Longest gap | Input to draw |
+|---|---:|---:|---:|---:|---:|---:|
+| Chromium touch | 844 × 390 | 1688 × 780 | 59.6–59.9 | 16.8 ms | 33.4 ms | 28–31 ms |
+| Chromium mouse | 1920 × 1080 | 1920 × 1080 | 59.9–60.1 | 16.8 ms | 16.8 ms | 8–11 ms |
+| WebKit touch | 844 × 390 | 844 × 390 | 59.0–59.8 | 18 ms | 100 ms | 17–30 ms |
 
-WebKit initially paused for 173 ms about one second into the first F Summon. Four replays in fresh browser sessions had no gap above 35 ms. To test shader caching, a separate diagnostic changed a fractional shader constant in the browser. This produced a fresh compilation at the same point and a 97 ms frame gap. Unity now draws the transparent effect once at startup and reuses the same material for all four summons. Repeating the diagnostic moved compilation to startup. The longest gap fell to 34 ms on both first use and replay. The diagnostic change stays out of the game.
+A short pause when the deck boxes first appear can be distracting even when the duel runs smoothly. Check openings and travel separately.
 
-In the full WebKit retest at 844 × 390, all seven actions averaged 59.6 to 59.8 fps. The slowest p95 was 19 ms. The longest gap was 35 ms and the next draw followed touch release by 17 to 30 ms. The [96 measurements](qa/frame-pacing.tsv) include the two Chromium runs before the startup change and the WebKit run after it. These are browser tests on a Mac. Repeat the touch test with the packaged player before release.
+| Browser | Deck selector | Longest practice opening gap | Island walk | Longest gap in the session |
+|---|---:|---:|---:|---|
+| Chromium touch | 56.3 fps | 66.7 ms | 60.0 fps | 66.7 ms, opening S Practice |
+| Chromium mouse | 58.5 fps | 66.7 ms | 60.0 fps | 66.7 ms, opening S Practice |
+| WebKit touch | 55.9 fps | 67 ms | 60.0 fps | 268 ms, opening Decks |
 
-The seven-card deck selector at that size was slower at 56.3 fps. Cycling to the previous deck settled within 321 ms, including screenshot capture. The opening fan spreads the texture work across frames. The longest intervals in the four practice openings fell from roughly 67 to 84 ms in the earlier run to 50 to 51 ms in this run. The comparison covers short samples on one computer. Use the [device checklist](plans/DEVICES.md) to check sustained play, heat and touch comfort on phones.
+WebKit had three gaps over 100 ms. The first came on opening Decks. The next two were 243 and 128 ms when entering Story. A separate WebKit trace repeated the deck opening in fresh browser profiles. With the shader cached, the longest opening gap was 52–58 ms even when the champion download was held back for 2.1 seconds. Changing a fractional constant to require a fresh compilation of the painted surface shader reproduced a 269 ms gap. In that trace the program status query alone took 170 ms. Two more visits to Story had gaps of 49 and 59 ms. Keep first visits in the report, even if repeating a route is faster.
+
+Earlier in development, WebKit paused for 173 ms during the first F Summon. A separate diagnostic changed a fractional shader constant to force a new compilation. The stall moved to startup when Unity drew the transparent effect once during loading. The four summons now share that material. The diagnostic change stays out of the game.
+
+The simulated touch results cover layout and input on the Mac. Use the [device checklist](plans/DEVICES.md) to assess sustained play, heat, sound and touch comfort on a phone.
 
 The gallery has a separate test for all 227 pairs, notes, delayed pictures, retry, resume and transfer between fresh browser profiles.
 
-![The tutorial previews a target, zone and damage](pictures/unity-attack.webp)
+In a separate upgrade test, the previous gallery saved a choice and a note for Severed Word. The new gallery reopened the same card with its new trap frame and both decisions intact. All 227 keys still match their earlier illustrations. Page files and images use the release identifier to refresh the browser cache.
+
+![The selected rider previews 900 damage with Attack beside it](pictures/unity-attack.webp)
 
 ## Cards and table
 
 The [illustration review](CARD-ART.md) covers 223 starter faces, three tokens and the extra Topology field painting. All 227 use the selected crisp ink finish on slate scenery.
 
-![The same monster and spell with four rim finishes](pictures/card-finishes.webp)
+![Four rarity finishes on the three card types](pictures/card-finishes.webp)
 
-- Use one narrow, stationary rim. Monsters have cut corners. Spells and traps have round corners. Keep the silhouette at every rarity. The four textures are matte bronze, brushed blue, woven violet and faceted gold foil. The inspector also spells out the grade.
+- A monster has a copper rim and clipped corners. A spell has a teal arch between square shoulders. A trap has a magenta notch at the top, two side cuts and a split foot. Check the exposed half of the hand with all names hidden. The spell arch is the current trial for the owner's circular design.
+- Keep that silhouette and base colour at every rarity. Change the finish from matte to brushed, woven or faceted foil. A short inlay on the lower edge picks up the rarity colour. The inspector also spells out the grade.
 - Hands show just the painting and frame. Keep the original cutout above the rim. The reading panel holds name, ATK, DEF, level, effect, cost and condition. Show current strength on the field. Conceal an unknown face-down rival. Keep a log so a fast effect can be read again.
 - Rarity is descriptive. It changes no odds, damage or price. The two Dragon aces and the other finishing monsters get foil. Small companions stay matte. The grade table lives in [frames.js](../game/frames.js). The comparison deliberately uses the same art four times.
 - In landscape, keep the board central and the life plates in opposite corners. A touch should have the same meaning as a click. A normal move should be easy to find. Show the cost before spending. Warn before skipping an unopposed hit. A question about a response should leave the attacker, target and life totals visible.
@@ -52,6 +69,8 @@ The [illustration review](CARD-ART.md) covers 223 starter faces, three tokens an
 - Preserve the painted backgrounds, still flat controls, distinctive deck colours, readable silhouettes and original illustrations. Let creatures and cards move. Avoid screen shake, flashes and compulsory camera cuts. Match each attack to its body, aim and landing point.
 
 The shared [frame finishes](../game/frames.js) and [registered rims](../game/folio.js) keep colour and shape consistent within a type and grade. Measure visible alpha after export. Every starter face crosses the rim, with a minimum reach of 1.54% of a card width in the Unity textures. Check all 227 full-size faces and matching rim layers inside each packaged player.
+
+[Inspect a set spell](pictures/spell-target.webp) · [Summon or set from hand](pictures/hand-actions.webp) · [Read the Dragon box](pictures/deck-case.webp)
 
 ![Reviewing two selected materials before committing](pictures/unity-fusion.webp)
 ![The cards and summoned creature on the table](pictures/unity-board.webp)
@@ -68,6 +87,8 @@ At 844 × 390 with touch and 1280 × 720 with a mouse, the editor opened a sugge
 
 Repeat both checks whenever the release candidate changes. Touch emulation does not measure a physical phone’s sustained speed or temperature.
 
+The [landscape resize test](../unity/tools/play-resize.mjs) alternates between 844 × 315 and 844 × 390 to model a browser toolbar. In both Chromium and WebKit we chose the first fusion material, expanded the view, chose the second and reduced the view again. The selected pair survived. Glacendra appeared in the middle zone. After two more size changes the attack left Kitchen at 7100 LP.
+
 ```sh
 node unity/tools/lobby.mjs phone build/lobby-phone
 node unity/tools/lessons.mjs phone build/lessons
@@ -77,29 +98,33 @@ node unity/tools/edit-deck.mjs wide build/editor-wide
 
 ## Animation checks
 
-[Watch 48 seconds of play](https://brandeispatrick.github.io/mythos/card-play.mp4). This silent capture of the Unity web player runs at normal speed. It cuts between five practice hands. Watch the card leave the hand, the four summon methods, a hit against a visible unit and an attack on a concealed defender.
+[Watch the normal duel](https://brandeispatrick.github.io/mythos/duel.mp4) for a continuous stretch of play. [The Practice reel](https://brandeispatrick.github.io/mythos/card-play.mp4) cuts between five practice hands in the Unity web player at game speed. Compare a card played from hand, the four summon methods, an attack against a visible unit and a concealed defender. Both captures use the game's own effects audio.
 
 A play begins at the card’s position in the fan, pile or grave. The hand closes the gap as the card travels. Show the print during a slow load and retire it when the creature appears. Keep the figure, shadow, stats and tap area together when the camera moves. Spells and concealed cards still need a surface.
 
 ![Two Alcyrix figures facing Aged Cheddar with their stats and no prints beneath them](pictures/duel-birds.webp)
 
-In the repeatable Bird check the first Alcyrix has 1800 attack and the second has 1100. Aged Cheddar defends with 1200. The smaller attack costs its owner 100 life. The check verifies the three figures and three hidden prints before refresh, after refresh and after the attack.
+In the repeatable Bird check the first Alcyrix has 1800 attack and the second has 1100. Aged Cheddar defends with 1200. The smaller attack costs its owner 100 life. The check verifies the three figures and three hidden prints before refresh, after refresh and after the attack. It then sends a face-down tribute to the graveyard. The printed surface must leave the zone without ever needing a visible face.
 
 Two independent reviewers examined the movement strips. The [scan](qa/animation-clips.tsv) included 706 clips on 154 monsters and 76 clips on 30 spell and relic models. Eight poses per clip gave 6,256 samples covering entrances, idle poses, walks, attacks, guards, falls, splits, knots, projectiles and relic actions. Recheck unusual borders through the game camera. A projectile can leave the close-up and still hit a shield on the table.
 
-Each monster attacked and defended on both sides of the table. The [154 matchups](qa/animation-timing.tsv) produced 4,928 game-camera frames. The median entrance took 2.08 seconds. Attacks reached contact 1.25 seconds after starting and finished at 2.75 seconds. The two reviewers checked both seats again for the 22 matchups where a tall entrance, a small attacker or a contact point needed adjustment. A final pass checked two impacts at closer range. These retests preserved the outcome and timing of each duel.
+Each monster attacked and defended from both seats. The [154 matchups](qa/animation-timing.tsv) produced 4,928 camera samples across 308 plays. The median entrance took 2.46 seconds, including the print's flight and landing. Attacks reached contact after a median 1.04 seconds and finished after a median 2.42 seconds. Each attack registered one contact. The 154 defeated defenders each triggered one breakup cue after impact. The 154 survivors triggered none.
 
-The walkthroughs captured 252 action frames with touch and 249 with a mouse. The times below include the full sequence from confirmation until the controls reappear, including screenshot overhead. The attack on a hidden unit includes its reveal, guard and fall.
+Independent reviewers checked the poses from both seats. The [follow-up recordings](qa/PLAYER-SESSIONS.md#where-the-attack-lands) exposed a one-frame outline fault, jaws closing short of their targets and four loops missing their marks. Review these moments at normal speed, then step through the approach, point of contact and recoil. The frame and timing checks alone cannot tell whether a hit feels convincing.
+
+The walkthroughs captured 229 action frames with touch and 229 with a mouse. These are upper bounds from input release until the controls visibly return, including screenshot overhead. The attack on a hidden unit includes the reveal, guard and fall.
 
 | Play | Touch at 844 × 390 | Mouse at 1280 × 720 |
 |---|---:|---:|
-| Play from hand | 3.0 s | 2.8 s |
-| F Summon | 6.3 s | 6.3 s |
-| S Summon | 5.6 s | 5.5 s |
-| X Summon | 6.0 s | 5.8 s |
-| R Summon | 7.2 s | 7.2 s |
+| Play from hand | 2.5 s | 2.5 s |
+| F Summon | 5.6 s | 5.5 s |
+| S Summon | 4.8 s | 4.8 s |
+| X Summon | 5.1 s | 5.1 s |
+| R Summon | 6.0 s | 6.0 s |
 | Attack a visible unit | 3.0 s | 3.0 s |
-| Attack a hidden unit | 4.8 s | 4.6 s |
+| Attack a hidden unit | 4.8 s | 4.8 s |
+
+The Dragon attack took Kitchen from 8000 to 7100 LP. The digits first changed by 1.97 seconds on touch and 1.96 seconds with a mouse. The damage indicator travels before the counter updates. A first pass mistook the moving arena behind the translucent plate for a change in life. The [revised check](../unity/tools/play-motion.mjs) compares the digit strokes. In the same two recordings, the largest change with 8000 still showing was 0.58% of the score area. When the count started, the change rose above 9%.
 
 A second walkthrough delayed the arena by 950 ms and the creature by 2.05 seconds. The emblem covered the empty scene, the print stayed present during the creature download and duplicate taps opened a single inspection. Setting a hidden unit requested no model.
 
@@ -134,9 +159,13 @@ Long figures can turn into clear space. A tall monster stands slightly farther b
 
 ## The Last Shore
 
-![A route across the south to Cinder Steps](pictures/island-route.webp)
+![The map marks an eight-second walk to the duel station in Neon City](pictures/island-route.webp)
 
-The Blender island covers 57,719 walkable cells, up from 17,123 on the first map. The 55 terrain tiles hold 330,080 triangles. Test the seven regions, seven outlying destinations and the routes between them after each terrain export. Separate **Regions** and **Sights** labels share the same touch points. Select a place to plot a path. A white dotted line shows the walk.
+The Blender island covers 57,729 connected cells, including all 57,719 cells on the previous map. Its 55 terrain tiles hold 389,301 triangles. The map keeps the saved coordinates of all seven regions and seven outlying sights. Paths lead to an open viewpoint near the landmark. Check both zoom levels and the estimated arrival time on the walk.
+
+[On the walk through Neon City](https://brandeispatrick.github.io/mythos/market-street.mp4), **Map → Duel station** leads to a marked platform on Market Street. The player may change opponents at the station during the first three days. A challenge on foot keeps the actual surroundings, including at a bridge or on the Crown. Resume the fight in the same setting. Regular Duel uses its own arena.
+
+The traveler stands 1.76 metres tall at the same scale as doors and shop counters. The 20-bone rig has 9,973 vertices and 17,991 triangles. [Check the export](../unity/tools/check-avatar.py) before inspecting the figure during a turn, stopping, walking behind scenery and signaling a duel.
 
 The blue line marks the current safe area. The broken gold line marks tomorrow’s. Daylight lasts 75 seconds unless a duel ends it sooner. Duels pause the tide. Each night the safe radius falls from 43 through 33.5, 24 and 14.5 to 5. The player has 12 seconds of grace outside and recovers it inside. The 20-bone player model and the island have reproducible [Blender exports](../unity/README.md).
 
@@ -194,6 +223,21 @@ The four strongest results were retested on a fresh seed. Each pair played 2,500
 ```sh
 node tools/balance.mjs now n=2500 seed=2467 workers=2 pairs=Sports-Dragon,Trooper-Candy,Hero-Fish,Dino-Dragon
 ```
+
+### Changing a deck or saving a response
+
+The [Unity retest](qa/matchup-retest.tsv) played 64,000 additional games using the actual C# rules. Each cell below shows wins by the **first named deck** as a percentage of 2,000 games. Each comparison paired the same 1,000 seeds in each starting order. Only the opponent switched to its suggested list in the second column of results. The last two columns keep both starters and vary how **both** players use Pit and Mirror.
+
+| Pairing | Starters | Opponent switches | Spend early | Save for a threat |
+|---|---:|---:|---:|---:|
+| Sports vs Dragon | 70.80% | 70.40% | 70.30% | 73.80% |
+| Trooper vs Cake | 72.10% | 69.80% | 72.60% | 68.15% |
+| Hero vs Shark | 68.45% | 70.35% | 68.40% | 62.75% |
+| Dino vs Dragon | 70.95% | 64.20% | 71.30% | 69.85% |
+
+Against Dino, Dragon's Rider Relay turned 414 losses into wins and 279 wins into losses. Against Sports, the same switch gained only eight net wins. Shark's Undertow lost 38 net wins against Hero. Saving a response improved Shark's result in that pairing but hurt Dragon's against Sports. A trap must be present to change a decision. Dragon has one Pit and no Mirror in either list.
+
+All games finished. At least one reply changed in 8,872 games. These are simulations using the same computer planner on both sides. Keep the alternatives optional and test these pairings with human players before changing the rules. See [how to rerun the comparison](../unity/rules-check/README.md#play-the-four-hardest-pairings) for the policy definitions and all eight combinations.
 
 ## Optional builds and hand quality
 

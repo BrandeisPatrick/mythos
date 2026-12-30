@@ -24,7 +24,7 @@ const server = http.createServer((req,res) => {
   fs.createReadStream(f).pipe(res);
 });
 
-let browser, page, url, cards, touch;
+let browser, page, url, cards, touch, revision;
 const failures = [], screens = [];
 const earlier = '[data-edition="earlier"]', approved = '[data-edition="approved"]';
 const note = '=Check the "rim", please.\nKeep the pose.';
@@ -60,6 +60,10 @@ async function profile(width,height,mobile) {
     page.waitForResponse(r => new URL(r.url()).pathname.endsWith('/cards.json')),
     page.goto(url)
   ]);
+  revision=new URL(index.url()).search;
+  assert.match(revision,/^\?v=[a-f0-9]{16,64}$/);
+  assert.equal(await at('script[type="module"]').getAttribute('src'),'gallery.js'+revision);
+  assert.equal(await at('link[rel="stylesheet"]').getAttribute('href'),'gallery.css'+revision);
   const rows = await index.json();
   if (cards) assert.deepEqual(rows, cards);
   cards = rows;
@@ -78,7 +82,7 @@ async function current(card, choice='') {
   assert.equal(new URL(page.url()).hash, '#' + card.id);
   await text('#title', card.name);
   for (const [kind,selector] of [['earlier',earlier],['approved',approved]]) {
-    assert.equal(await at(selector + ' img').getAttribute('src'), 'cards/' + card.id + '-' + kind + '.webp');
+    assert.equal(await at(selector + ' img').getAttribute('src'), 'cards/' + card.id + '-' + kind + '.webp'+revision);
     assert.equal(await at(selector + ' .art').getAttribute('aria-pressed'), String(choice === kind));
   }
   assert.equal(await at('#redo').getAttribute('aria-pressed'), String(choice === 'redraw'));
@@ -151,7 +155,7 @@ async function test() {
   assert.equal(await at('.brand').getAttribute('href'),'../unity/');
   let unblock;
   const held = new Promise(resolve => { unblock = resolve; });
-  const delayed = '**/cards/' + second.id + '-approved.webp';
+  const delayed = '**/cards/' + second.id + '-approved.webp'+revision;
   await page.route(delayed, async route => { await held; await route.continue(); }, {times:1});
   await press('#next');
   await page.keyboard.press('1');
@@ -160,7 +164,7 @@ async function test() {
   assert.ok(await at(approved + ' .enlarge').isDisabled());
   unblock();
   await current(second);
-  const corrupt = '**/cards/' + third.id + '-earlier.webp';
+  const corrupt = '**/cards/' + third.id + '-earlier.webp'+revision;
   await page.route(corrupt, route => route.fulfill({contentType:'image/webp',body:Buffer.from('truncated')}), {times:1});
   await press('#next');
   await at('#retry').waitFor();

@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import sharp from 'sharp';
 import {player} from './web-player.mjs';
+import {duelControls,watchDefender} from './duel-controls.mjs';
 
 const [mode='wide',dir='build/smoothness-'+mode,address]=process.argv.slice(2);
 assert.ok(['phone','wide','desktop','tablet','webkit'].includes(mode),'Use phone, wide, desktop, tablet or webkit');
@@ -11,6 +12,8 @@ fs.mkdirSync(dir,{recursive:true});
 sharp.concurrency(1);
 const {p,url,width,height,touch,close}=await player(mode,address);
 const unit=Math.min(width/1170,height/680),w=width/unit,h=height/unit;
+const controls=duelControls(width,height);
+const defender=await watchDefender(p);
 const errors=[],samples=[],feedback=[],stalls=[],assets=[];
 const report={
   mode,width,height,touch,url,started:new Date().toISOString(),
@@ -117,7 +120,7 @@ async function measure(name,kind,commands=[],tail=4200){
   if(kind==='animation' && process.env.MYTHOS_FRAME_BUDGET){
     const budget=Number(process.env.MYTHOS_FRAME_BUDGET);
     check(budget>0 && row.p95Ms<=budget,name+' p95 exceeded '+budget+' ms');
-    check(row.over100ms===0,name+' stalled for more than 100 ms');
+    check(!row.gaps.some(g=>g.gapMs>100),name+' stalled for more than 100 ms including input and the final frame');
   }
 }
 
@@ -183,56 +186,59 @@ try{
   await measure('open F practice','transition',[
     ['back',71,41,680],['practice',176,h/2+120,540],['F',w/2-1.5*Math.min(372,(w-48)/4),300],
   ],2300);
-  const first=['first material',w/2+10,h-229,405];
+  const fusion=controls.fusion();
+  const first=['first material',...fusion.materials[0],405];
   await measure('choose F materials','interaction',[
-    ['activate',185,309,620],['choose result',w*.265,h-219,540],first,['undo',...first.slice(1)],
+    ['activate',...fusion.activate,620],['choose result',...fusion.target,540],first,['undo',...first.slice(1)],
   ],400);
-  const selection=area(w/2-42,h-329,w/2+71,h-168);
+  // Follow the first material in the actual hand. Include its highlight and check.
+  const selection=area(first[1]-37,h-128,first[1]+37,h-8);
   const empty=await pixels(await snapshot('materials'),selection);
   await visible('select material',first[1],first[2],selection,empty);
   await visible('undo material',first[1],first[2],selection,empty,true);
-  await measure('review F summon','interaction',[first,['second material',w/2+174,h-229]],520);
+  await measure('review F summon','interaction',[first,['second material',...fusion.materials[1]]],520);
   const review=await snapshot('review');
-  const left=(w-Math.min(w,1470))/2;
-  await measure('F summon','animation',[['confirm',w-left-174,h-55]],7350);
+  await measure('F summon','animation',[['confirm',...fusion.confirm]],8050);
   const summoned=await snapshot('summoned');
   check(difference(await pixels(review),await pixels(summoned))>10,'Summon did not leave the material picker');
   check(assets.some(path=>path.endsWith('/monsters/glacendra.bytes')),'Chosen dragon was not loaded');
-  await measure('prepare attack','interaction',[['inspect dragon',w*.5,h*.548]],510);
+  await measure('prepare attack','interaction',[['inspect dragon',...controls.figure('F')]],510);
   const forecast=await snapshot('forecast');
-  check(difference(await pixels(forecast),await pixels(summoned))>7,'Attack inspector did not open');
-  await measure('attack and fall','animation',[['attack',185,307]],3950);
+  // Only the contextual button and its immediate surroundings should change.
+  const [ax,ay]=controls.attack('F'),attack=area(ax-47,ay-20,ax+47,ay+20);
+  check(difference(await pixels(forecast,attack),await pixels(summoned,attack))>14,'Attack control did not open');
+  await measure('attack and fall','animation',[['attack',ax,ay]],4450);
   const after=await snapshot('after-attack');
   const rivalLife=area(w-139,45,w-39,84);
   check(difference(await pixels(summoned,rivalLife),await pixels(after,rivalLife))>3,'The hit did not change rival LP');
   await measure('leave practice','transition',[['menu',71,41,550],['leave',w/2,h/2+42]],1050);
-  const handWidth=w-543;
-  const size=Math.min(108,Math.max(64,handWidth/(8*1.105+.22)));
-  const pitch=Math.min(size*1.115,(handWidth-size*1.23)/7);
-  const drawer=Math.min(468,Math.max(396,w*.328));
   await measure('choose hand card','interaction',[
     ['practice',176,h/2+120,570],['Dragon',w/2-1.5*Math.min(372,(w-48)/4),300,2050],
-    ['close',drawer-17,43,480],['Rimelda',w/2-1.5*pitch,h-77],
+    ['close',...fusion.cancel,480],['Rimelda',...controls.rimelda],
   ],560);
   const start=assets.length;
-  await measure('hand to field','animation',[['summon',drawer/2+14,307]],3650);
+  await measure('hand to field','animation',[['summon',...controls.summon]],4520);
   check(assets.slice(start).some(path=>path.endsWith('/monsters/rimelda.bytes')),'No normal summon in pacing run');
   await snapshot('played');
   await measure('close hand lesson','transition',[['menu',71,41,550],['leave',w/2,h/2+42]],1050);
   // Measure the other three ceremonies and a concealed defender without recording frames.
   // Their material counts and movement paths differ, so a fusion alone cannot cover them.
   for(const [i,slug] of ['torquebull','megalorn','drakhavn'].entries()){
+    const concealed=defender.count;
     const kind='SXR'[i],before=assets.length;
     await measure('open '+kind+' practice','transition',[
       ['practice',176,h/2+120,560],[kind,w/2+(i-.5)*Math.min(372,(w-48)/4),300],
     ],2550);
-    await measure(kind+' summon','animation',[['confirm',drawer/2+14,307]],kind==='R'?8580:7630);
+    await measure(kind+' summon','animation',[['confirm',...controls.primary]],kind==='R'?9380:8350);
     check(assets.slice(before).some(path=>path.endsWith('/monsters/'+slug+'.bytes')),kind+' summon did not load '+slug);
     await snapshot(kind+'-summoned');
     if(kind==='R'){
-      await measure('select guarded target','interaction',[['inspect',w/2-Math.min(h*.225,w*.132),h*.548]],540);
+      await measure('select guarded target','interaction',[['inspect',...controls.figure('R')]],540);
       const hidden=assets.length;
-      await measure('reveal and defend','animation',[['attack',w-drawer/2-14,403]],5650);
+      defender.concealed(concealed);
+      check(!assets.slice(before).some(path=>path.endsWith('/monsters/cheddar.bytes')),'Loaded a face-down defender before the attack');
+      await measure('reveal and defend','animation',[['attack',...controls.attack('R')]],6450);
+      report.defenderRequestedMs=await defender.revealed(concealed);
       check(assets.slice(hidden).some(path=>path.endsWith('/monsters/cheddar.bytes')),'No concealed defender revealed');
       await snapshot('after-guard');
     }
@@ -255,9 +261,15 @@ try{
   const duel=await snapshot('duel');
   check(difference(await pixels(home),await pixels(duel))>20,'Duel did not open');
   const panel=area(34,100,336,350),closed=await pixels(duel,panel);
-  await visible('inspect hand',w/2,h-65,panel,closed);
-  await snapshot('inspect');
-  await visible('close inspector',Math.min(468,Math.max(396,w*.328))-17,43,panel,closed,true);
+  // The random hand may offer immediate actions. Both routes replace Menu.
+  const menu=area(24,22,120,64),unselected=await pixels(duel,menu);
+  await visible('inspect hand',w/2,h-43,menu,unselected);
+  const selectionShot=await snapshot('hand-selection');
+  if(difference(await pixels(selectionShot,panel),closed)<=10)
+    await visible('read card details',...controls.details,panel,closed);
+  check(difference(await pixels(await snapshot('inspect'),panel),closed)>10,'Card details did not open');
+  await visible('close inspector',...controls.close,panel,closed,true);
+  check(difference(await pixels(await snapshot('dismissed'),menu),unselected)<4,'Menu did not return');
 }catch(error){
   errors.push(error.message);
   await p.screenshot({path:dir+'/failure.png',scale:'css',timeout:4000}).catch(()=>{});

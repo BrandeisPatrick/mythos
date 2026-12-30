@@ -13,19 +13,23 @@ Shader "Mythos/Island" {
    #include "UnityCG.cginc"
    sampler2D _ShoreLight;
    float3 _Player;
-   float4 _Walkers[8];
+   float4 _Walkers[10];
    float4 _Spindles[4];
-   float _SafeRadius, _NextRadius, _Evening, _Intro, _Follow;
+   float _SafeRadius, _NextRadius, _Evening, _Intro, _Follow, _Arena, _FigureScale;
+   float _Tram,_Unfold;
+   float4 _Near;
    struct V { float4 pos:SV_POSITION; half4 c:COLOR; float3 world:TEXCOORD0; half sun:TEXCOORD1; };
    V vert(float4 pos:POSITION, float3 normal:NORMAL, half4 color:COLOR) {
     V o;
-    o.world=mul(unity_ObjectToWorld,pos).xyz;
+    // Shore light, windmills and cloud shadows stay in island coordinates during a duel.
+    o.world=_Arena>.5?pos.xyz:mul(unity_ObjectToWorld,pos).xyz;
     if(color.a>.615 && color.a<.64) {
      float f=sin(o.world.x*1.3+o.world.z*.46+_Time.y*1.31);
      o.world.x+=.018*f*min(3.,max(0.,o.world.y));
     }
     float3 n=UnityObjectToWorldNormal(normal);
     int rotor=(int)floor(color.a*255.+.5)-199;
+    if(rotor==7 || rotor==8)o.world.x+=_Tram;
     if(rotor>=0 && rotor<4){
      float4 hub=_Spindles[rotor];
      float s,c;
@@ -36,7 +40,17 @@ Shader "Mythos/Island" {
     }
     o.sun=saturate(dot(n,float3(-.594,.762,-.259)));
     o.c=color;
-    o.pos=UnityWorldToClipPos(o.world);
+    if(_Arena>.5) {
+     float3 p=mul(unity_ObjectToWorld,float4(o.world,1)).xyz;
+     o.pos=UnityWorldToClipPos(p);
+     // Keep depth between trees and terrain, reserving the near range for the
+     // stage. A canopy in front of the table must never mask a card or target.
+     #if defined(UNITY_REVERSED_Z)
+      o.pos.z*=.09;
+     #else
+      o.pos.z=lerp(o.pos.w,o.pos.z,.09);
+     #endif
+    } else o.pos=UnityWorldToClipPos(o.world);
     return o;
    }
 
@@ -69,14 +83,14 @@ Shader "Mythos/Island" {
    }
    half contact(float3 pos) {
     float shade=1;
-    [unroll] for(int j=0;j<8;j++) {
-     float2 v=pos.xz-_Walkers[j].xy;
+    [unroll] for(int j=0;j<10;j++) {
+     float2 v=(pos.xz-_Walkers[j].xy)/_FigureScale;
      float t=saturate(dot(v,float2(.62,.27)));
      float2 offset=v-t*float2(1.58,.69);
      float d=dot(offset,offset);
      float core=1-smoothstep(.012,.24,dot(v,v));
      float body=(1-smoothstep(.042,.246,d))*(.8-.36*t);
-     float reach=1-smoothstep(.24,.81,abs(pos.y-_Walkers[j].z));
+     float reach=1-smoothstep(.24,.81,abs(pos.y-_Walkers[j].z)/_FigureScale);
      shade=min(shade,1-(core*.29+body*.38)*reach);
     }
     return shade;
@@ -94,11 +108,13 @@ Shader "Mythos/Island" {
      c=lerp(c,half3(.68,.97,1),smoothstep(.53,.87,q)*.56);
      c*=.91+.12*sin(i.world.y*18+_Time.y*8+q*4);
     } else {
-     // Fade a small window in trees and cliffs that would hide the player.
-     float3 offset=mul((float3x3)UNITY_MATRIX_V,i.world-_Player-float3(0,1.22,0));
-     if(i.c.a>.58 && i.c.a<.9 && offset.z>1.27 && _Follow>.5) {
-      float d=length(offset.xy/float2(1.17,1.74));
-      if(d<.95) clip(smoothstep(.80,.95,d)-hash(floor(i.pos.xy)));
+     // In the close view, the lens sits just inside the street. Fade the
+     // row behind the camera, keeping nearer roofs and their silhouettes whole.
+     if(_Near.x>.18 && _Follow>.5 && i.c.a>.58) {
+      float nearPlane=_Player.z-i.world.z;
+      float behind=i.c.a<.68?1.:_Near.y;
+      float coverage=smoothstep(2.05,2.90,nearPlane)*smoothstep(.18,.97,_Near.x)*behind;
+      if(coverage>.01)clip(hash(floor(i.pos.xy))-coverage*smoothstep(.5,.95,_Follow));
      }
      half detail=grain(p*8.6+i.world.y*.65)-.5;
      if(i.c.a<.58) {
@@ -111,20 +127,26 @@ Shader "Mythos/Island" {
       c*=.911+.203*t+.125*detail+.126*(blades-.52)*grass;
       c*=lerp(half3(.42,.49,.621),half3(1.14,1.104,1.004),baked.r*(.41+.73*i.sun));
       c*=.615+.406*baked.a;
-      c*=contact(i.world);
-      c=lerp(c,half3(1.,.895,.446),.88*(1-smoothstep(.018,.062,abs(distance(_Player.xz,p)-.82))));
+      if(_Arena<.5) {
+       c*=contact(i.world);
+       c=lerp(c,half3(1.,.895,.446),.88*(1-smoothstep(.032,.096,abs(distance(_Player.xz,p)/_FigureScale-.92))));
+      }
      } else if(i.c.a>.844 && i.c.a<.873){
       float fire=grain(p*5.+float2(.51*_Time.y,-1.62*_Time.y)+i.world.y*1.65);
       c=lerp(half3(.72,.149,.041),half3(1.20,.89,.26),smoothstep(.08,1.,fire+.12*detail));
-     } else if(i.c.a>.874 && i.c.a<.89){
+     } else if((i.c.a>.874 && i.c.a<.89) || abs(i.c.a*255.-207.)<.47){
       c*=1.03+.31*i.sun+.19*_Evening;
       c+=.10+.064*sin(1.6*_Time.y+i.world.y*1.25);
      } else {
       float fine=grain(float2(p.x*9.+p.y*8.4, i.world.y*22.+detail));
       c*=half3(.55,.626,.754)+i.sun*half3(.662,.542,.334)+.12*detail+.068*(fine-.5);
       if(i.c.a<.67) c*=half3(.91,1.073,1.011)+half3(.094,.12,.05)*detail;
-      else if(i.world.y<1.22 && baked.g>.05) c*=contact(i.world);
+      else if(_Arena<.5 && i.world.y<1.22 && baked.g>.05) c*=contact(i.world);
      }
+    }
+    if(i.world.y<2.12 && p.x< -3. && p.x> -15. && abs(p.y-1.33)<2.) {
+     float2 under=abs(p-float2(-12.90+_Tram,1.33)-float2(.57,.22))-float2(1.34,.38);
+     c*=1.-.27*(1.-smoothstep(-.08,.41,max(under.x,under.y)));
     }
     // Cloud shadows move in world coordinates, independent of camera zoom.
     float clouds=grain(p*.133+_Time.y*float2(.028,-.021));
@@ -132,6 +154,13 @@ Shader "Mythos/Island" {
     c*=lerp(half3(1,1,1),half3(1.107,.837,.77),_Evening);
     float range=mul((float3x3)UNITY_MATRIX_V,i.world-_Player).z;
     c=lerp(c,half3(.567,.726,.893),smoothstep(3.,14.,-range)*.235*_Follow);
+    if(_Arena>.5) {
+     float3 local=mul(unity_ObjectToWorld,float4(i.world,1)).xyz;
+     float2 q=abs(local.xz-float2(.45,.34))-float2(10.31,8.43);
+     half shade=smoothstep(-.55,1.59,max(q.x,q.y));
+     c*=lerp(half3(1.,1.,1.),lerp(half3(.48,.49,.60),half3(.92,.96,1.),shade),_Unfold);
+     c=lerp(c,half3(.48,.64,.82),smoothstep(8.,25.,local.z)*.31);
+    }
     // The moving boundaries follow cliffs, trails and the waterline.
     float d=abs(radius-_SafeRadius);
     float border=max(.066,fwidth(radius)*.84);

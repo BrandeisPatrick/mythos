@@ -12,7 +12,7 @@ if [[ ${1:-} == --pages ]]; then
   [[ -z $(ls -A "$site") ]] || { echo "Pages directory must be empty."; exit 1; }
   unzip -q "$out/Mythos-Web.zip" -d "$site/unity"
   cp "$out/revision.txt" "$site/revision.txt"
-  cp index.html sw.js docs/pictures/card-play.mp4 "$site/"
+  cp index.html sw.js docs/pictures/{card-play,duel,market-street}.mp4 "$site/"
   node - "$site" <<'JS'
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
@@ -61,11 +61,11 @@ done
 echo "$head" >"$out/revision.txt"
 (cd "$out" && shasum -a 256 Mythos-{Mac,Web,Windows}.zip >SHA256SUMS)
 cat >"$out/notes.md" <<'NOTES'
-[Play Mythos on the web or a phone](https://brandeispatrick.github.io/mythos/) · [Watch the four summons](https://brandeispatrick.github.io/mythos/card-play.mp4) · [Browse the illustrations](https://brandeispatrick.github.io/mythos/art/)
+[Play Mythos on the web or a phone](https://brandeispatrick.github.io/mythos/) · [Watch a duel](https://brandeispatrick.github.io/mythos/duel.mp4) · [Walk to Market Street](https://brandeispatrick.github.io/mythos/market-street.mp4) · [Four practice summons](https://brandeispatrick.github.io/mythos/card-play.mp4) · [Browse the illustrations](https://brandeispatrick.github.io/mythos/art/)
 
-Play in landscape. Choose **Practice** and **First duel** for a guided F Summon and attack. **All 23 decks** opens a practice hand for every deck. **Story** opens The Last Shore. Select a name under **Map** to walk to a region or landmark.
+Play in landscape. Choose **Practice** and **First duel** for a guided F Summon and attack. **All 23 decks** opens a practice hand for each deck. Open **Story → Map → Duel station** to take a rival to Market Street while the city is safe. A chance encounter on the island can also become a fight on the spot.
 
-The same Unity game runs on the web, Windows and Mac. Explore 227 new illustrations, switch decks and adjust individual card counts. Follow the card from your hand to the table and see the creature take its place. [Design and playtest notes](https://github.com/BrandeisPatrick/mythos/blob/main/docs/DESIGN-CHECKS.md).
+The same Unity game runs on the web, Windows and Mac. Inspect a printed deck box, change individual card counts and play from a choice of 23 decks. Each card lands before its figure rises. Tap a piece to see its legal moves or drag to aim. [Design and playtest notes](https://github.com/BrandeisPatrick/mythos/blob/main/docs/DESIGN-CHECKS.md).
 
 These are direct desktop builds, outside app stores. Extract the full Windows folder before running Mythos.exe. The Mac app is for Apple silicon. Neither desktop download is notarized or signed with a distribution certificate. The Web archive requires an HTTP server.
 NOTES

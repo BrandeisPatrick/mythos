@@ -80,6 +80,12 @@ namespace Mythos.Rules
         }
 
         public bool Field(Card c) => d.Me.Field.Contains(c);
+        public void PreviewRequiredSet()
+        {
+            // A second copy, even of the same creature, is a real choice.
+            if(Chosen.Count==0 && combinations.Count==1)
+                Chosen.AddRange(combinations[0]);
+        }
         public bool Full => combinations.Any(list => list.Count == Chosen.Count && Chosen.All(list.Contains));
         public bool Fits(Card c) => combinations.Any(list => list.Contains(c) && Chosen.All(list.Contains));
         public int Remaining => combinations.Where(list=>Chosen.All(list.Contains))

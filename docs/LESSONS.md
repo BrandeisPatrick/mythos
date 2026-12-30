@@ -6,6 +6,34 @@ Each line: what goes wrong → what to do.
 
 ## Reviewing like a player
 
+- Tapping Regnath's head opened Attack and then the inspector, yet a whole-screen comparison failed because the panel lets the arena show through. Check the button, panel and dismissal in their own parts of the screen. Keep all three pictures when a tap fails.
+
+- Topology's practice hand starts with Catenyx in the same lane where Trefyrn will land. The two silhouettes and the quiet board make a whole-screen comparison unreliable. Require the menu to return and check the upper-left inspector and centre of the field separately.
+
+- During an attack, the camera moved the arena behind the translucent LP plate. A test that averaged all the pixels reported damage at 385 ms even though the digits still read 8000. Compare the pale strokes inside the number area. Check the first changed frame against the film and check the final total separately.
+
+- Watch the recovery number and read the line above the board at the same time. In the Dragon and Dino recording, a guard fell without dealing battle damage and then restored 500 life. Each event was correct. The line from the first event stayed up long enough to confuse the second.
+
+- Read a spell from both seats. “Your monsters” on a card refers to its owner. In a live caption a new player read it as an instruction for their own side during a rival turn. Name the side and the visible target.
+
+- Two independent players read their own face-up back-row paintings as active spells. Preserve the same card backs for both players until activation. Let the owner inspect the private artwork without changing the table.
+
+- A player saw Frostvane come from the deck and expected its summon ability. A creature entering play can look identical in two rule paths. Show the difference in the spell description and the lasting log.
+
+- A tap may work in isolation and still fail on a third deal. Test the original sequence at the same viewport as well as presses at different phases of an idle animation. Use the pointer-down pose when testing the space just above a short unit.
+
+- Leave a clear gap between the response icon and the second line of the action. A font measurement can miss a collision between two separately placed elements.
+
+- Test the same choice with a full hand, a set monster and an empty lane. Paying a set ingredient for a fusion and tributing a set monster follow different paths. The former travels to the seal. The latter needs a card back all the way to the graveyard.
+
+- A late download turns a three-dimensional duel into a fight between prints. Hold a response until the end of combat. Look for a missing body, a second arrival after defeat and an empty lane in the middle of a split.
+
+- A checked spell target can still have unreadable stats. Inspect the full target row on either side of the details panel and under quick actions. Check the old and new numbers against the duel log.
+
+- A slow first visit to a selector disappears in a warm profile. Delay both the old cover and its print, swipe, then release both requests. Confirm that the selected box and artwork still agree.
+
+- Sample the card from pickup through impact. At a perspective camera, smooth travel in world coordinates can still look like constant sliding or a jump at the near end. Measure the projected path and look at the transfer from print to model.
+
 - Judge the world and traveler as a single scene, in natural light and at dusk. Use several visual references to find common principles for the original work.
 
 - Look at how a character stands out against architecture before adding accessories. Check the pose and colour shapes at playing size.
@@ -437,7 +465,15 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 ## Open questions
 - Everything known to be open stands in `docs/OPEN.md`.
 - Speed, heat and glass on real phones: only counted, never measured.
-- Sound: not in step with the picture, never judged by a listener.
+- Check sound on physical phone speakers. Two reviewers heard the same long shatter in a ship's shot and a rider's blow. Both picked a shorter crack for the shot in a blind comparison. Line up release and impact with the visible attack and listen again in a duel.
+
+## Contact between the pieces
+
+- Eight selected poses missed a single bad frame in nine entrances. An outline calculated its width at each vertex, then hid thin vertices individually. The triangles connecting them stretched to the edge of the screen. Switch the stroke on for the whole rig together. Check the neighbouring frames in both directions at 60 Hz.
+- A burst on a defender can disguise a miss. Look at the teeth, petals and splinters as well as the light. Some rigs share a joint between the solid object and its trail. Moving that joint and correcting the trail in a shader would aim it twice. Give the solid piece its own child transform and keep the shared joint in place.
+- The end of a blade should touch a shield. A loop has to go further. Move the centre of the loop to the defender, using the reach from the Blender clip. Check both a small target and a wide one.
+- The kingfisher dove through its own print a second time after emerging. Join the authored clip underwater and follow the upward stroke. For descending cases, keep the latch and opening action, then look for a gap above the print.
+- The attack and the breakup have different clocks. A fixed delay played the last crackle before the cheese split apart. Fire the second sound with the first fragments from the defeat clip. Two creatures falling together share one cue.
 
 ## A first lesson
 - A lesson that is a real duel with laid cards needs no second set of rules: only the order of the cards, a simple rival and a kept beginning of the turn.

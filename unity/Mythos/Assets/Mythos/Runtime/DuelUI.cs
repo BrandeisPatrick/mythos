@@ -17,7 +17,9 @@ namespace Mythos
         readonly float[] lifeAt=new float[2];
         readonly Vector3[] blowAt=new Vector3[2];
         readonly int[] blow=new int[2];
-        const float Travel=.61f, CountTime=.54f;
+        Vector2 rivalDamageOffset;
+        const float Travel=.78f;
+        const float CountTime=.68f;
         int DisplayLife(int p) => Mathf.RoundToInt(Mathf.SmoothStep(lastLife[p],targetLife[p],(Time.time-lifeAt[p])/CountTime));
 
         void LifeChange(Ev e, Vector3? point=null)
@@ -27,8 +29,44 @@ namespace Mythos
             targetLife[p]=next;
             blow[p]=e.By??0;
             blowAt[p]=point??new Vector3(0,0,p==0?-2.7f:2.7f);
+            if(p==1)rivalDamageOffset=point.HasValue && shown!=null && unit>0 ? ClearRearRow(DamageStart(p)) : default;
             lifeAt[p]=Time.time+Travel;
             showUntil=0;
+        }
+
+        Vector2 DamageStart(int p)
+        {
+            // When our attack rebounds, keep our loss on our end of the table.
+            if(p==0 && blow[p]<0)return new Vector2(168,h-161);
+            var start=MapPosition(blowAt[p]+Vector3.up*1.46f);
+            float offset=Mathf.Min(w*.11f,h*.169f);
+            start.x=Mathf.Clamp(start.x+(p==1?offset:-offset),91,w-91);
+            start.y=Mathf.Clamp(start.y-20,80,h-139);
+            return start;
+        }
+
+        // Choose the path at contact. Rechecking a moving card edge during the flight can make the number jump.
+        Vector2 ClearRearRow(Vector2 start)
+        {
+            var row=shown[1];
+            var labelBox=new Rect(start.x-47,start.y-18,94,36);
+            float lift=0;
+            for(int z=0;z<=Rule.Zones;z++)
+            {
+                if(z<Rule.Zones && row.Back[z]==null)continue;
+                var card=CardBounds(z==Rule.Zones?board.DeckTop(1,true):board.Slot(1,z,true));
+                if(card.Overlaps(labelBox))lift=Mathf.Max(lift,labelBox.yMax+5-card.yMin);
+            }
+            if(lift<=0)return default;
+            float towardHit=Mathf.Min(32,lift*.4f);
+            if(row.Hand.Count>0)
+            {
+                bool right=start.x>=w*.5f;
+                var edge=HandSlot(1,row.Hand.Count,right?row.Hand.Count-1:0).box;
+                towardHit=right ? Mathf.Min(towardHit,start.x-edge.xMax-50) :
+                    Mathf.Max(towardHit,start.x-edge.xMin+50);
+            }
+            return new Vector2(-towardHit,-lift);
         }
 
         void LifeNumbers()
@@ -37,13 +75,19 @@ namespace Mythos
             {
                 float left=lifeAt[p]-Time.time;
                 if(left<=0 || blow[p]==0) continue;
-                float t=Mathf.SmoothStep(0,1,(Travel-left-.19f)/(Travel-.19f));
-                var start=MapPosition(blowAt[p]+Vector3.up*1.46f);
+                const float beat=.30f;
+                float t=Mathf.SmoothStep(0,1,(Travel-left-beat)/(Travel-beat));
+                var start=DamageStart(p);
+                if(p==1)start+=rivalDamageOffset;
+                start.y=Mathf.Max(30,start.y);
                 var dest=p==0?new Vector2(59,h-61):new Vector2(w-226,61);
                 var center=Vector2.Lerp(start,dest,t);
-                center.y-=Mathf.Sin(t*Mathf.PI)*39;
+                float arc=p==1?Mathf.Min(50,(start.y+dest.y)*.5f-29):39;
+                center.y-=Mathf.Sin(t*Mathf.PI)*arc;
                 var r=new Rect(center.x-62,center.y-28,124,56);
                 string amount=(blow[p]>0?"+":"")+blow[p];
+                if(p==0 && blow[p]<0)
+                    Print(Inset(r,-3),Cut.Tag,Opacity(Carbon,.77f*(1-Motion.Ease(t,.72f,1))));
                 float scale=39-10*t;
                 float opacity=1-Motion.Ease(t,.72f,1);
                 Text(new Rect(r.x+1,r.y+2,r.width,r.height),amount,scale,Opacity(Ink,opacity));
@@ -51,56 +95,62 @@ namespace Mythos
             }
         }
 
-        void Life(int p)
+        // A resolved spell can cover an entire side, including monsters that arrive later.
+        readonly struct SideStatus
+        {
+            public readonly bool Shield,Hushed,Barred;
+            public SideStatus(Side side) => (Shield,Hushed,Barred)=(side.Shield,side.Hushed,side.Barred);
+            public bool Active => Shield || Hushed || Barred;
+            public string Label => Hushed && Barred ? "No attacks · Set only" :
+                Hushed ? (Shield?"Shield · No attacks":"No attacks") :
+                Barred ? (Shield?"Shield · Set only":"Set only") : "Shields Up";
+
+            public string Detail(int seat,int player)
+            {
+                string text=Shield?"Monsters cannot be destroyed until "+(seat==0?"your":"the rival’s")+" next turn.":"";
+                if(!Hushed && !Barred)return text+" Battle damage still applies.";
+                string rule=Hushed && Barred?"No attacks or face-up summons":Hushed?"No attacks":"No face-up summons";
+                return text+(Shield?" ":"")+rule+(seat==player?" this turn.":" next turn.");
+            }
+        }
+
+        string recalledStatus;
+
+        void Life(int p,bool inspect=false)
         {
             int value=DisplayLife(p);
             string deck=match.Decks[p];
+            var status=shown?[p].Status??new SideStatus(D.Side[p]);
             var winner=shown==null?D.Winner:null;
             bool lost=winner!=null && winner!=p;
             bool active=winner==p || winner==null && D.Player==p;
             var accent=lost?new Color(.95f,.19f,.17f):Tone(deck);
             float x=p==0?16:w-269,y=p==0?h-106:16;
-            var strip=new Rect(x+30,y+4,222,82);
-            Fill(strip,Night,9);
-            var badge=Square(x+43,y+45,79);
-            Fill(Inset(badge,-4),Night,44);
-            Crest(Inset(badge,7),deck);
-            if(lost)Fill(badge,new Color(.13f,.05f,.06f,.65f),45);
-            Mark(x+43,y+45,86,Glyph.Ring,active?White:Edge);
-            Text(new Rect(x+94,y+6,144,26),Title(deck).ToUpperInvariant(),19,active?White:Mist,TextAnchor.MiddleLeft,single:true);
-            Text(new Rect(x+94,y+33,32,36),"LP",18,active?Gold:Mist,TextAnchor.MiddleLeft);
-            Text(new Rect(x+130,y+26,110,43),value.ToString(),35,lost?accent:
-                Time.time>=lifeAt[p] && Time.time-lifeAt[p]<CountTime?Gold:White,TextAnchor.MiddleLeft);
-            var bar=new Rect(x+94,y+71,139,6);
-            Fill(bar,Panel,3);
-            bar.width*=Mathf.Clamp01(value/(float)Rule.Life);
-            if(bar.width>0) Fill(bar,accent,3);
+            var strip=new Rect(x,y,252,91);
+            ShowLife(strip,deck,value,accent,active,lost,status,p);
+            if(!status.Active)return;
+            if(inspect && !guided && Tap(strip))
+            {
+                recalledStatus=status.Detail(p,D.Player);
+                effect=(p==0?"Your field":Title(deck)+"   /   Rival field",recalledStatus);
+                effectStart=revealUntil=Time.time;
+                effectUntil=effectStart+3.5f;
+            }
         }
 
         void TurnControl(bool input)
         {
             bool answer=!busy && D.Ask!=null && match.Human;
-            string phase=D.Phase=="battle"?"Battle":"Main";
-            float x=w-87,y=h*.34f;
-            var tab=Square(x,y,144);
+            var tab=TurnFlag(input,answer);
             bool warn=input && confirmEnd;
-            bool ending=input && !guided;
-            bool filled=ending&&!hasMove;
-            Color ink=filled?Night:White;
-            Fill(tab,filled?White:input && Hover(tab)?Panel:Night,72);
-            Mark(x,y,149,Glyph.Ring,filled?Panel:answer||input?Gold:Edge);
-            Text(new Rect(x-54,y-49,108,25),"TURN "+D.Turn,17,filled?Panel:Mist);
-            Text(new Rect(x-60,y-23,120,32),phase.ToUpperInvariant(),21,filled?Ink:Gold);
-            string text=busy?"Resolving":answer?"Respond":input?guided?"Guide":"End turn":D.Player==0?"Your turn":"Rival turn";
-            Fill(new Rect(x-43,y+13,86,1.45f),filled?Ink:Line);
-            Text(new Rect(x-58,y+18,116,33),text,21,ink,single:true);
             if(!input)return;
             if(warn)
             {
                 var box=new Rect(w-483,h*.5f-73,451,165);
                 PanelBox(box,Gold);
                 Text(new Rect(box.x+15,box.y+11,box.width-30,56),freeAttackText,23,White,TextAnchor.MiddleCenter,normal,fit:true);
-                if(Key(new Rect(box.x+17,box.y+82,202,66),"Keep playing",true,21,Glyph.Back))confirmEnd=false;
+                if(Key(new Rect(box.x+17,box.y+82,202,66),"Keep playing",true,21,Glyph.Back) || OutsidePopup(box))
+                {confirmEnd=false;return;}
                 if(Key(new Rect(box.x+231,box.y+82,202,66),"End anyway",false,21,Glyph.End))
                     StartCoroutine(Act(new Move{A="finish"}));
                 return;
@@ -108,6 +158,16 @@ namespace Mythos
             if(!Tap(tab))return;
             if(guided)Select(guideCard);
             else if(FreeAttack())confirmEnd=true;
+            else if(extraReady && extra)
+            {
+                freeAttackText="You still have a "+Method(mine)+" available.";
+                confirmEnd=true;
+            }
+            else if(!Practicing && hasMove && actedTurn!=D.Turn)
+            {
+                freeAttackText="You can still play. End the turn without making a move?";
+                confirmEnd=true;
+            }
             else StartCoroutine(Act(new Move{A="finish"}));
         }
 
@@ -130,7 +190,8 @@ namespace Mythos
             Text(new Rect(start+57,hint.y+31,hint.width-70,43),line,20,White,TextAnchor.MiddleLeft,normal,fit:true);
         }
 
-        bool confirmEnd, hasMove;
+        bool confirmEnd, hasMove, extraReady;
+        int actedTurn;
         string freeAttackText;
 
         bool FreeAttack()
@@ -161,11 +222,21 @@ namespace Mythos
             return false;
         }
 
+        // Keep the last playable state through selection and playback, keyed to the visible card.
+        readonly System.Collections.Generic.Dictionary<int,(bool attack,bool power)> fieldActions=new();
+
         void Available()
         {
             if(previous==match && evaluated==match.Steps) return;
             available.Clear();
             reserve.Clear();
+            fieldActions.Clear();
+            for(int z=0;z<Rule.Zones;z++)
+            {
+                var m=D.Side[0].Field[z];
+                if(match.Human && m!=null && !m.Hidden && (!guided || guideCard==m))
+                    fieldActions[m.Id]=(D.CanAttack(z),!guided && D.CanStart(z));
+            }
             foreach(var c in D.Side[0].Hand.Concat(D.Side[0].Extra))
             {
                 var move=match.Options(c).FirstOrDefault();
@@ -174,6 +245,7 @@ namespace Mythos
                 if(move.Move.A=="set")reserve.Add(c.Id);
             }
             hasMove=available.Count>0 || D.Side[0].Field.Concat(D.Side[0].Back).Any(c=>c!=null && match.Options(c).Any());
+            extraReady=D.Side[0].Extra.Any(c=>available.Contains(c.Id));
             previous=match;
             evaluated=match.Steps;
         }
@@ -181,12 +253,17 @@ namespace Mythos
         Rect FlyingBounds()
         {
             var card=board.MovingCard;
-            if(!card)return default;
-            var pt=MapPosition(card.position);
+            return card?CardBounds(new Board.CardPose(card)):default;
+        }
+
+        Rect CardBounds(Board.CardPose card)
+        {
+            var pt=MapPosition(card.Point);
             var r=new Rect(pt,Vector2.zero);
             for(int i=0;i<4;i++)
             {
-                var c=MapPosition(card.TransformPoint(new Vector3((i&1)-.5f,(i>>1)-.5f,0)));
+                var corner=new Vector3(((i&1)-.5f)*card.Scale.x,((i>>1)-.5f)*card.Scale.y,0);
+                var c=MapPosition(card.Point+card.Rotation*corner);
                 r=Rect.MinMaxRect(Mathf.Min(r.xMin,c.x),Mathf.Min(r.yMin,c.y),
                     Mathf.Max(r.xMax,c.x),Mathf.Max(r.yMax,c.y));
             }
@@ -199,6 +276,95 @@ namespace Mythos
             var gap=card.center-tag.center;
             var radius=(card.size+tag.size)*.5f;
             return Motion.Ease(Mathf.Max(Mathf.Abs(gap.x)-radius.x,Mathf.Abs(gap.y)-radius.y),2,26);
+        }
+
+        int revealPlateId;
+        Vector2 revealOffset;
+        float[,] showPlateAfter;
+
+        Rect StatPlate(int p,int z,Vector2 pt,float step)
+        {
+            float offset=p==0 ? (board.Tall(p,z)?.269f:.13f) :
+                Mathf.Lerp(.13f,.045f,board.TallClearance(Rule.Zones-1-z));
+            if(p==0)
+            {
+                var row=shown?[0].Field??D.Side[0].Field;
+                // Leave the trailing ice vane visible when there is a free
+                // shoulder. On a full row keep all five plates in their lanes.
+                if(row[z]?.Slug=="glacendra" && !row[z].Hidden &&
+                    (z==0 || row[z-1]==null) && (z==Rule.Zones-1 || row[z+1]==null))
+                    pt.x+=(z>2?-.413f:.413f)*step;
+            }
+            return new Rect(pt.x-step*.488f,pt.y+step*offset,step*.976f,35);
+        }
+
+        static readonly Color Bronze=new Color32(78,53,37,255);
+        static readonly Color Ocean=new Color32(18,69,96,255);
+
+        static Color StatColor(int change,Color normal,bool light=false)
+        {
+            if(change==0)return normal;
+            if(change>0)return light?new Color32(16,76,56,255):new Color32(142,243,189,255);
+            return light?new Color32(119,29,31,255):new Color32(255,159,143,255);
+        }
+
+        void BattleStats(Rect plate, Card card, int atk, int def, bool ready, bool lowered, Glyph marker, bool shield)
+        {
+            if(Event.current.type!=EventType.Repaint)return;
+            bool attacking=card.Pos=="atk";
+            var printed=D.Info(card);
+            float size=Mathf.Min(23,plate.width*(marker!=Glyph.None?.146f:.161f));
+            float gap=marker!=Glyph.None?size*.98f:0;
+            float width=(plate.width-gap)*.5f;
+            var left=new Rect(plate.x,plate.y,width,plate.height);
+            var right=new Rect(plate.xMax-width,plate.y,width,plate.height);
+            Fill(attacking?left:right,ready?Gold:attacking?Bronze:Ocean,5);
+            if(shield)Fill(new Rect(plate.x+4,plate.y,plate.width-8,2.5f),Ice,1);
+            if(gap>0)Mark(plate.center.x,plate.center.y,gap,marker,marker==Glyph.Lock?Gold:Ice);
+
+            // The active stance uses the same solid silhouette as its action button.
+            // A spent sword points down. The two values keep their left/right order.
+            void Value(Rect cell,bool blade,bool active,int value)
+            {
+                float d=size*(active?1.04f:.89f);
+                // Four tabular digits take just under two em in Asap.
+                float margin=(cell.width-d-size*1.96f)*.36f;
+                float x=blade?cell.x+margin+d*.5f:cell.xMax-margin-d*.5f;
+                var ink=!active?Mist:ready?Ink:blade?Gold:Ice;
+                if(active)
+                {
+                    var tint=GUI.color;
+                    var matrix=GUI.matrix;
+                    if(blade && lowered)GUI.matrix=Tilt(matrix,new Vector3(x,cell.center.y,0),90);
+                    GUI.color=Opacity(ink,tint.a);
+                    GUI.DrawTexture(Square(x,cell.center.y,d),LocalGlyph(blade?2:3));
+                    GUI.matrix=matrix;
+                    GUI.color=tint;
+                }
+                else Mark(x,cell.center.y,d,blade?Glyph.Attack:Glyph.Guard,Dim);
+                if(blade)cell.xMin=x+d*.5f;
+                else cell.xMax=x-d*.5f;
+                int change=value-(blade?printed.Atk:printed.Defense);
+                Text(cell,value.ToString(),size,StatColor(change,ink,ready && active),single:true);
+            }
+            Value(left,true,attacking,atk);
+            Value(right,false,!attacking,def);
+        }
+
+        void PlaceRevealValues(Ev e)
+        {
+            revealOffset=default;
+            if(e.P!=0 || e.E=="feud" || e.Z is not int source || e.Target is not int target || shown==null || unit<=0)return;
+            var field=shown[1].Field;
+            var defender=field[target];
+            if(defender==null || defender.Hidden)return;
+            revealPlateId=defender.Id;
+            float step=Mathf.Abs(At(1,1).x-At(1,0).x);
+            var plate=StatPlate(1,target,At(1,target),step);
+            // The far row runs right to left. Never displace a neighbour to make room.
+            bool left=target+1<Rule.Zones && field[target+1]==null;
+            bool right=target>0 && field[target-1]==null;
+            revealOffset=board.RevealOffset(source,plate,step,left,right,area,unit);
         }
 
         bool openingTable,sceneCover;
@@ -222,6 +388,7 @@ namespace Mythos
             if (Time.unscaledTime<meetingUntil){ Matchup(); return; }
             if(openingTable)
             {
+                if(board.IslandFight)island.Unfold(1);
                 // Hold the existing sky and emblem until there is a surface below the pieces.
                 // A slow or failed optional download must not block access to the duel.
                 if(!board.HasSurface && board.Pieces.Active>0 && Time.unscaledTime-fanStart<4)
@@ -248,29 +415,85 @@ namespace Mythos
                 return;
             }
             if (fusion!=null) { FusionChoice(); return; }
+            if (tribute!=null) { TributeChoice(); return; }
             TableControls();
             if(sceneCover && Time.unscaledTime-fanStart<.24f)
                 TableCover(1-Motion.Ease(Time.unscaledTime-fanStart,0,.24f));
         }
 
+        bool fieldVisible;
+        float fieldChanged=-1;
+        void LowerHand(bool lower)
+        {
+            if(fieldVisible==lower)return;
+            fieldVisible=lower;
+            fieldChanged=Time.unscaledTime;
+            extra=false;
+        }
+
+        // On compact screens the hand can overlap the rear slots. A visible
+        // hand card owns its pixels, even when a spell is set directly behind it.
+        bool OverHand()
+        {
+            if(fieldVisible || !Event.current.isMouse)return false;
+            var hand=extra?D.Side[0].Extra:D.Side[0].Hand;
+            var pointer=Event.current.mousePosition;
+            for(int i=0;i<hand.Count;i++)
+            {
+                var (slot,tilt)=HandPlace(0,hand,i);
+                var pivot=new Vector2(slot.center.x,slot.yMax);
+                Vector2 local=Quaternion.Euler(0,0,-tilt)*(pointer-pivot);
+                if(slot.Contains(local+pivot))return true;
+            }
+            return false;
+        }
+
         void TableControls()
         {
-            bool drawer = selected!=null || (!busy && D.Ask!=null);
-            bool inspect=!paused && !drawer && !busy && !log && !confirmEnd;
+            TrackDuelDrag();
+            bool quick = CanOfferActions();
+            bool drawer = (selected!=null || !busy && D.Ask!=null) && !Dragging;
+            bool inspect=pileSeat<0 && !paused && !drawer && !busy && !log && !confirmEnd && !Dragging;
             bool input=inspect && match.Human;
+            if(!inspect && recalledStatus!=null)
+            {
+                if(effect.text==recalledStatus)effectUntil=0;
+                recalledStatus=null;
+            }
             if(!busy && !paused && D.Ask==null)Available();
             hoverTarget=null;
-            if((busy || D.Ask?.Ids==null) && !discarding)Life(0);
-            Life(1);
+            if((busy || D.Ask?.Ids==null) && !discarding)Life(0,inspect);
+            Life(1,inspect);
             if (inspect)
             {
-                if (Key(new Rect(16,17,112,52),"Menu",false,21)) { paused=true; return; }
-                if (Key(new Rect(139,17,85,52),"Log",false,21)) { log=true; scroll=0; return; }
+                if (TableKey(new Rect(7,5,128,76),"Menu",Glyph.Menu)) { paused=true; return; }
+                if (TableKey(new Rect(137,5,109,76),"Log",Glyph.Log)) { log=true; scroll=0; return; }
+            }
+            // Never reuse End turn's hit area for a speed change. A finger can still be
+            // coming down while the rival draws the last card of their turn.
+            else if(busy && playingRival && ace==null && !guided && !clearRivalHand)
+            {
+                if(TableKey(new Rect(7,5,202,76),fastRival?"Rival  1.5×":"Rival  1×",Glyph.Skip))ChangeRivalSpeed();
+            }
+            bool handAbove=OverHand();
+            var pane=drawer && !quick && selected!=null && D.Ask==null?InspectorLayout().panel:default;
+            Rect actionStrip=default;
+            if(quick && !aiming)
+            {
+                var actions=ActionRects(ActionSize(),ActionAnchor());
+                var last=thirdLabel==null?actions.secondary:actions.third;
+                actionStrip=Inset(Rect.MinMaxRect(Mathf.Min(actions.primary.xMin,last.xMin),actions.primary.yMin,
+                    Mathf.Max(actions.primary.xMax,last.xMax),actions.secondary.yMax),-4);
             }
             var flying=FlyingBounds();
+            bool pickAlly=quick && selectedZone<0 && primaryChoice?.Move.A=="play" &&
+                TargetOf(primaryChoice.Move) is int ally && ally>=Rule.Zones;
+            if(shown==null)revealOffset=default;
             var rivalHand=shown?[1].Hand??D.Side[1].Hand;
-            for(int i=0;i<rivalHand.Count && (busy || D.Ask==null) && !guided;i++)
-                if(shown?[1].Flying!=rivalHand[i].Id)GUI.DrawTexture(HandPlace(1,rivalHand,i).box,art.Get("back"));
+            bool coveringHand=drawer && !quick && DrawerChoices.Count>0 && DrawerChoices[0].Payment!=null;
+            if(!coveringHand && (busy || D.Ask==null) && !guided)
+                for(int i=0;i<rivalHand.Count;i++)
+                    if(shown?[1].Flying!=rivalHand[i].Id)GUI.DrawTexture(HandPlace(1,rivalHand,i).box,art.Get("back"));
 
             for(int p=0;p<2;p++)
             for(int z=0;z<5;z++)
@@ -282,62 +505,112 @@ namespace Mythos
                 {
                     var pt=At(p,z);
                     bool tall=board.Tall(p,z),unknown=p==1 && m.Hidden;
-                    float offset=p==0 && tall?.269f:p==1?Mathf.Lerp(.13f,.045f,board.TallClearance(4-z)):.13f;
-                    var stats=unknown ? Square(pt.x,pt.y-step*.065f,33) :
-                        new Rect(pt.x-step*.48f,pt.y+step*offset,step*.96f,31);
-                    if(busy)stats.y-=board.RaiseLabel(p,z)*Mathf.Min(.86f*step,Mathf.Max(0,stats.y-98));
+                    if(unknown && board.Casting && z==Rule.Zones/2)continue;
+                    var stats=unknown ? Square(pt.x,pt.y-step*.065f,33) : StatPlate(p,z,pt,step);
+                    // Leave Activate and Set by the raised card. Move obscured
+                    // ally values above their figures while choosing a target.
+                    if(pickAlly && p==0 && actionStrip.Overlaps(stats))
+                    {
+                        stats.center=new Vector2(pt.x,pt.y-step*(tall?.88f:.65f)-stats.height*.5f);
+                    }
                     float reach=tall && p==0?step*.97f:step*(m.Hidden?.32f:.72f);
-                    var hit=Rect.MinMaxRect(pt.x-step*.48f,pt.y-reach,pt.x+step*.48f,
+                    var hit=Rect.MinMaxRect(pt.x-step*.48f,Mathf.Min(pt.y-reach,stats.yMin),pt.x+step*.48f,
                         Mathf.Max(stats.yMax,pt.y+step*.28f));
                     if(p==0 && tall)
                     {
                         if(z>0 && D.Vacant(p,z-1))hit.xMin-=step*.46f;
                         if(z<4 && D.Vacant(p,z+1))hit.xMax+=step*.46f;
                     }
+                    var pointer=Event.current.mousePosition;
+                    if(!busy && p==0 && !m.Hidden && !tall && Event.current.type==EventType.MouseDown &&
+                        pointer.y<pt.y-step*.56f &&
+                        hit.Contains(pointer) && !stats.Contains(pointer) &&
+                        !board.ReachesPoint(p,z,pointer,step,area,unit))hit=default;
                     var tint=GUI.color;
-                    if(busy)GUI.color=Opacity(tint,tint.a*Mathf.Min(ClearOf(flying,stats),board.LabelWeight(p,z)));
-                    if(GUI.color.a<.01f){GUI.color=tint;continue;}
-                    Fill(stats,p==0 && inspectNext==m.Id?Panel:Deep,5);
-                    if(unknown) Text(stats,"?",22,White);
-                    else
+                    if(busy)
                     {
-                        float size=Mathf.Min(20,step*.145f);
-                        bool attack=m.Pos=="atk";
-                        var half=new Rect(stats.x+size*1.12f,stats.y,stats.width*.5f-size,stats.height);
-                        Mark(stats.x+size*.63f,stats.center.y,size*.99f,Glyph.Attack,attack?Gold:Dim);
-                        Text(half,(view?.Attack[z]??D.Atk(p,m)).ToString(),size,attack?Gold:Mist,TextAnchor.MiddleLeft);
-                        half.x+=stats.width*.5f;
-                        Mark(stats.center.x+size*.63f,stats.center.y,size*.99f,Glyph.Guard,attack?Dim:Ice);
-                        Text(half,(view?.Defense[z]??D.Def(p,m)).ToString(),size,attack?Mist:Ice,TextAnchor.MiddleLeft);
-                        if(p==0 && input && (D.CanAttack(z) || D.CanStart(z)))
+                        if(view!=null && view.Committed.Contains(m.Id))continue;
+                        float combat=board.CombatLabel;
+                        if(p==1 && !unknown && m.Id==revealPlateId)
                         {
-                            bool attackReady=D.CanAttack(z);
-                            var accent=attackReady?Gold:Ice;
-                            var key=Square(stats.center.x,stats.yMax+13,31);
-                            Fill(new Rect(stats.x+4,stats.yMax-3,stats.width-8,3),accent);
-                            Fill(key,Night,16);
-                            Mark(key.center.x,key.center.y,24,attackReady?Glyph.Attack:Glyph.Magic,accent);
-                            hit.yMax=Mathf.Max(key.yMax,hit.yMax);
+                            if(combat<.01f)revealOffset=default;
+                            stats.position+=revealOffset*step;
+                        }
+                        float uncover=Motion.Ease(Time.unscaledTime-showPlateAfter[p,z],0,.12f);
+                        float visible=combat*Mathf.Min(uncover,Mathf.Min(ClearOf(flying,stats),board.LabelWeight(p,z)));
+                        if(visible>.01f)visible=Mathf.Min(visible,board.PlateVisibility(p,z,stats,step,area,unit));
+                        if(view!=null && view.Leaving==z)visible*=1-Motion.Ease(Time.time-view.LeftAt,0,.24f);
+                        GUI.color=Opacity(tint,tint.a*visible);
+                    }
+                    // A translucent button still needs a quiet area beneath the lettering.
+                    bool covered=actionStrip.Overlaps(stats);
+                    if(covered)showPlateAfter[p,z]=Time.unscaledTime+.105f;
+                    if(GUI.color.a>=.01f && !covered)
+                    {
+                        bool chosen=quick && p==0 && selected==m;
+                        if(chosen)
+                        {
+                            Mark(stats.center.x,stats.yMax+17,28,Glyph.Ready,Gold);
+                            Fill(Inset(stats,-3),Gold,5);
+                        }
+                        Fill(stats,Opacity(chosen || p==0 && inspectNext==m.Id?Panel:Carbon,chosen?.93f:.68f),3);
+                        if(unknown) Text(stats,"?",22,White);
+                        else
+                        {
+                            bool attacking=m.Pos=="atk";
+                            bool known=fieldActions.TryGetValue(m.Id,out var actions) && p==0 && !m.Hidden &&
+                                D.Player==0 && D.Ask==null && previous==match;
+                            bool ready=known && attacking && actions.attack;
+                            bool power=known && actions.power;
+                            var opposite=(shown?[1-p].Field??D.Side[1-p].Field)[Rule.Zones-1-z];
+                            bool locked=!m.Hidden && (m.Stuck>0 || m.Column || D.Has(opposite,"face"));
+                            var marker=power?Glyph.Magic:locked?Glyph.Lock:Glyph.None;
+                            BattleStats(stats,m,view?.Attack[z]??D.Atk(p,m),view?.Defense[z]??D.Def(p,m),
+                                ready,known && !ready,marker,view?.Status.Shield??D.Side[p].Shield);
+                            if(input && (ready || power))
+                            {
+                                hit.yMax+=22;
+                                float mid=stats.center.x;
+                                if(ready)
+                                {
+                                    Print(new Rect(mid-23,stats.yMax-1,46,18),Cut.Stub,Carbon);
+                                    Mark(mid,stats.yMax+6,21,Glyph.Ready,Gold);
+                                }
+                            }
                         }
                     }
                     GUI.color=tint;
-                    if(inspect && Tap(hit)){Select(m,p);return;}
+                    if(inspect && (p==0?SourceTap(handAbove?default:hit,m,false):Tap(hit))){Select(m,p);return;}
                     if(p==0 && QueueInspect && Tap(hit)){inspectNext=m.Id;return;}
-                    if(p==1 && !busy && selected!=null && owner==0 && D.Ask==null && !log && !paused)
+                    if(!busy && selected!=null && !Dragging && D.Ask==null && !log && !paused && !guided &&
+                        !handAbove && (!quick || !aiming) &&
+                        (!quick || m!=selected && (p!=0 || selectedZone>=0 || primaryChoice?.Move.A=="play")))
                     {
-                        int target=z;
-                        int found=options.FindIndex(o=>o.Move.A=="attack" && o.Move.T==target);
-                        if(found>=0 && (DrawerRight?hit.xMax<w-DrawerWidth-12:hit.x>DrawerWidth+12))
+                        // Only the pixels under the controls are blocked. The rest of that
+                        // figure and its stat plate can still be selected with a single tap.
+                        if(actionStrip.Contains(Event.current.mousePosition) || pane.Contains(Event.current.mousePosition))hit=default;
+                        var offered=DrawerChoices;
+                        int targetKey=p==0?Rule.Zones+z:z;
+                        int found=owner==0?offered.FindIndex(o=>(!quick || o.Move.A==primaryChoice?.Move.A) &&
+                            TargetOf(o.Move)==targetKey):-1;
+                        if(quick && p==0 && selectedZone<0 && found<0)hit=default;
+                        if(found>=0 && Hover(hit))hoverTarget=targetKey;
+                        if(p==0 && m==selected && board.PreviewHour.HasValue ? SourceTap(hit,m,false) : Tap(hit))
                         {
-                            if(Hover(hit))hoverTarget=target;
-                            if(Tap(hit))
+                            if(found>=0)
                             {
-                                focusTarget=target;
-                                int shown=Mathf.Clamp(Mathf.FloorToInt((h-(DrawerRight?110:14)-172-268)/66),2,4);
-                                first=(found/shown)*shown;
+                                // A drop or a first tap only aims. A second tap on the
+                                // same marked defender confirms the displayed attack.
+                                if(quick && p==1 && focusTarget==targetKey && actionList==options &&
+                                    primaryChoice?.Move.A=="attack" && primaryChoice.Move.T==z &&
+                                    UseAction("attack"))return;
+                                focusTarget=targetKey;
+                                if(quick)actionList=null;
+                                else first=(found/RowsInDrawer)*RowsInDrawer;
                                 Sound("tap");
-                                return;
                             }
+                            else Select(m,p);
+                            return;
                         }
                     }
                 }
@@ -353,7 +626,8 @@ namespace Mythos
                 {
                     var pt=At(p,z,true);
                     var r=new Rect(pt.x-step*.35f,pt.y-30,step*.70f,52);
-                    if(inspect && Tap(r)) { Select(b,p); return; }
+                    if(p==0 && fieldVisible)r=Square(pt.x,pt.y,Mathf.Min(ActionSize(),step*.93f));
+                    if(inspect && Tap(p==0 && handAbove?default:r)) { Select(b,p); return; }
                 }
             }
             for(int p=0;p<2;p++)
@@ -361,46 +635,73 @@ namespace Mythos
                 var ground=MapPosition(Board.GroundSlot(p));
                 if(inspect && D.Side[p].Ground!=null && Tap(new Rect(ground.x-53,ground.y-32,106,64)))
                 { Select(D.Side[p].Ground,p);return; }
-                var pile=MapPosition(Board.Pile(p,false));
-                var yard=MapPosition(Board.Grave(p));
-                var countBox=new Rect(pile.x-26,pile.y-19,52,30);
-                Fill(countBox,Deep,4);Text(countBox,(shown?[p].Deck??D.Side[p].Deck.Count).ToString(),18,White);
-                int inYard=shown?[p].Grave??D.Side[p].Grave.Count;
-                if(inYard>0)
+            }
+            if(mine=="Clockwork" && !guided && !Dragging && !busy && !paused && !log && !confirmEnd &&
+                pileSeat<0 && D.Ask==null && match.Human && (!quick || !aiming) && !handAbove &&
+                (!drawer || quick || !DrawerRight))
+            {
+                var face=ClockFace();
+                var pointer=Event.current.mousePosition;
+                if(Tap(OnDial(face,pointer) && !actionStrip.Contains(pointer)?face:default))
                 {
-                    bool nearDial=D.Side[p].Style=="Clockwork" || D.Side[p].Style=="Trooper";
-                    var grave=new Rect(yard.x-30+(nearDial?17:0)*(p==0?1:-1),yard.y+(nearDial?-15:5),60,31);
-                    Fill(grave,Deep,4);
-                    Text(grave,inYard.ToString(),18,Mist);
-                    if(inspect && Tap(new Rect(yard.x-49,yard.y-54,98,91))){Select(D.Side[p].Grave.Last(),p);return;}
+                    if(ConfirmingWind)ClearChoice();
+                    else ReviewWind(owner==0?selected:null);
+                    return;
                 }
             }
-            if(!drawer || D.Ask!=null || !DrawerRight)TurnControl(input||confirmEnd);
-            float by=h*.622f;
-            if(inspect && (D.Side[0].Extra.Count>0 || extra) && Key(new Rect(14,by,155,57),extra?"Hand":"Extra   "+D.Side[0].Extra.Count,false,22,extra?Glyph.Hand:Glyph.Decks))
-                extra=!extra;
+            if(quick || !drawer || D.Ask!=null || !DrawerRight)TurnControl(input||confirmEnd);
+            float by=board.IslandFight && w/h<1.82f?90:h*.622f-7;
+            if(inspect && !guided && (D.Side[0].Extra.Count>0 || extra) &&
+                TableKey(new Rect(8,by,extraReady&&!extra?225:199,76),extra?"Hand":"Extra Deck",
+                    extra?Glyph.Hand:extraReady?Glyph.Summon:Glyph.Decks,extra||extraReady,
+                    extraReady&&!extra?Method(mine)+" ready":null))
+            {SwitchHand();return;}
+            if(inspect && !guided && (fieldVisible || D.Side[0].Back.Any(c=>c!=null)) &&
+                TableKey(new Rect(8,by+77,144,76),fieldVisible?"Hand":"Field",fieldVisible?Glyph.Hand:Glyph.Eye,fieldVisible))
+            {LowerHand(!fieldVisible);return;}
+            // On 4:3 and 16:9 screens the deck can lie behind a visible shortcut.
+            // Let the shortcut claim the original press before the stack below it.
+            if(inspect && !guided && !handAbove && (InspectPile(0) || InspectPile(1)))return;
             if(!drawer && !paused && !log)
             {
-                if(!guided && ace==null)ShowEffects();
+                if(!guided && ace==null && pileSeat<0 && !confirmEnd)ShowEffects();
                 if(Time.unscaledTime<showUntil && !string.IsNullOrEmpty(note) && Time.time>=effectUntil)
                 {
                     var msg=new Rect(w*.32f,h*.442f-19,w*.36f,38);
                     Fill(msg,Deep,5); Text(msg,note,19,White);
                 }
-                Hand(inspect);
+                Hand(inspect && !fieldVisible);
+                if(flying.width>0 && flying.yMax>h*.65f)board.AboveHand(CardStock);
                 LifeNumbers();
             }
+            DrawDuelDrag();
             if(drawer && !busy)
             {
-                if(selected!=null && D.Ask==null) Hand(true);
-                if(selected!=null || D.Ask!=null) Drawer();
+                if(quick)
+                {
+                    Hand(true);
+                    // Hand() may have just dismissed the pair or selected a different card.
+                    if(selected!=null && actionList==options)ActionPair();
+                }
+                else if(selected!=null || D.Ask!=null) Drawer();
             }
-            if(guided && !busy && !paused && !log) Guide();
+            if(guided && !quick && !busy && !paused && !log) Guide();
+            if(inspect)ReadHeldCard();
+            if(pileSeat>=0){PilePanel();return;}
+            if(inspect && windHelp!=null && recalledStatus==windHelp && effect.text==windHelp &&
+                Time.time<effectUntil && Tap(new Rect(0,0,w,h)))
+            {effectUntil=0;recalledStatus=windHelp=null;return;}
+            if(inspect && (extra || fieldVisible) && Tap(new Rect(0,0,w,h)))
+            {LowerHand(false);extra=false;return;}
             if(log) LogPanel();
             if(paused)
             {
-                Fill(new Rect(0,0,w,h),Shade);
-                if(Key(new Rect(w/2-188,h/2-81,376,69),"Continue",true)) paused=false;
+                Fill(new Rect(0,0,w,h),Opacity(Shade,.42f));
+                if(Key(new Rect(w/2-188,h/2-171,376,69),fastRival?"Rival speed   1.5×":"Rival speed   1×",false,23,Glyph.Skip))
+                {ChangeRivalSpeed();return;}
+                if(Key(new Rect(w/2-188,h/2-81,376,69),"Continue",true) ||
+                    OutsidePopup(new Rect(w/2-200,h/2-179,400,Practicing?356:266)))
+                {paused=false;return;}
                 if(Practicing && Key(new Rect(w/2-188,h/2+99,376,69),"Restart practice")) { StartGame(false,mine); return; }
                 if(Key(new Rect(w/2-188,h/2+9,376,69),Practicing?"Leave practice":"Save and leave")) { Persist(); Home(); }
             }
@@ -414,11 +715,16 @@ namespace Mythos
         void Hand(bool input)
         {
             var hand=extra?D.Side[0].Extra:shown?[0].Hand??D.Side[0].Hand;
-            for(int i=0;i<hand.Count;i++)
+            int top=selected!=null?hand.IndexOf(selected):-1;
+            for(int order=0;order<hand.Count;order++)
             {
+                // Raise the whole chosen print over both neighbours in a tight fan.
+                int i=top<0 || order<top?order:order==hand.Count-1?top:order+1;
                 var c=hand[i];
-                if(shown?[0].Flying==c.Id)continue;
+                if(shown?[0].Flying==c.Id || LiftedForDrag(c))continue;
                 var (rect,angle)=HandPlace(0,hand,i);
+                float lift=Motion.Ease(Time.unscaledTime-fieldChanged,0,.22f);
+                rect.y+=Mathf.Lerp(0,h+70-rect.y,fieldVisible?lift:1-lift);
                 if(rect.y>=h+55)continue;
                 float size=rect.width;
                 bool ready=input && available.Contains(c.Id) && (!guided||guideCard==c);
@@ -426,21 +732,17 @@ namespace Mythos
                 var pivot = new Vector3(rect.center.x, rect.yMax, 0);
                 GUI.matrix=Tilt(matrix,pivot,angle);
                 var picture=rect;
-                if(selected==c)picture.y-=22*Motion.Ease(Time.unscaledTime-selectedAt,0,.16f);
-                else if(inspectNext==c.Id || (busy && held==c.Id))picture.y-=22;
-                if(ready && selected!=c)
+                if(selected==c || (busy && held==c.Id && shown?[0].Offered.ContainsKey(c.Id)!=true))picture.y-=SelectedLift(rect);
+                else if(inspectNext==c.Id)picture.y-=HandRaise(rect);
+                if(ready && selected!=c && !Dragging)
                 {
-                    if(reserve.Contains(c.Id))
-                    {
-                        var marker=Square(rect.center.x,rect.y-13,27);
-                        Fill(marker,Night,6);Symbol(Inset(marker,2),Glyph.Set,Mist);
-                    }
-                    else Fill(new Rect(rect.x+size*.20f,rect.y-8,size*.6f,6),Ice,3);
+                    float edge=rect.y-10;
+                    Fill(new Rect(rect.x+size*.25f,edge,size*.50f,5),reserve.Contains(c.Id)?Mist:Ice,1);
                 }
-                PaintCard(picture,c,mine,selected==c || inspectNext==c.Id,ready);
-                if(selected==c)rect.yMin-=22;
-                if(i+1<hand.Count)rect.width=HandPlace(0,hand,i+1).box.x-rect.x;
-                bool pick=(input || QueueInspect) && Tap(rect);
+                PaintCard(picture,c,mine,selected==c || inspectNext==c.Id);
+                if(selected==c)rect.yMin=picture.y;
+                if(selected!=c && i+1<hand.Count)rect.width=HandPlace(0,hand,i+1).box.x-rect.x;
+                bool pick=input?SourceTap(rect,c,true):QueueInspect && Tap(rect);
                 GUI.matrix=matrix;
                 if(!pick)continue;
                 if(busy)inspectNext=c.Id;
@@ -455,7 +757,7 @@ namespace Mythos
         bool AnswerButton(Rect r,string title,string result,Glyph icon)
         {
             ButtonFace(r,Panel);
-            Mark(r.x+32,r.center.y,29,icon,Ice);
+            Mark(r.x+32,r.y+20,27,icon,Ice);
             Text(new Rect(r.x+57,r.y+3,r.width-63,34),title,24,White,TextAnchor.MiddleLeft,single:true);
             Text(new Rect(r.x+15,r.y+36,r.width-25,29),result,18,Mist,TextAnchor.MiddleLeft,normal,single:true);
             return Tap(r);
@@ -528,7 +830,7 @@ namespace Mythos
             var card=match.Find(choice.Move.Id.Value);
             float y=h-311,wide=Mathf.Min(1480,w),x=(w-wide)/2;
             float details=408,right=x+wide-details;
-            Fill(new Rect(0,y,w,h-y),Night);
+            Fill(new Rect(0,y,w,h-y),ReadingInk);
             Fill(new Rect(0,y,w,3),Tone(mine));
             Text(new Rect(x+25,y+6,wide-details-202,50),heading,29,Gold,TextAnchor.MiddleLeft,single:true);
             int cols=Mathf.Clamp((int)((wide-details-46)/128),4,7);
@@ -561,9 +863,9 @@ namespace Mythos
                 StartCoroutine(Act(choice.Move));
         }
 
-        static Glyph ActionIcon(Move m) => m.A switch {
+        Glyph ActionIcon(Move m) => m.A switch {
             "attack"=>Glyph.Attack, "summon" when !m.Hidden=>Glyph.Summon, "summon" or "set"=>Glyph.Set,
-            "turn"=>Glyph.Guard, "wind"=>Glyph.Again, "dock"=>Glyph.Chain,
+            "turn"=>selected?.Pos=="def"?Glyph.Attack:Glyph.Guard, "wind"=>Glyph.Again, "dock"=>Glyph.Chain,
             "call"=>Glyph.Summon, "split"=>Glyph.Cards, _=>Glyph.Magic
         };
 
@@ -571,55 +873,118 @@ namespace Mythos
         {
             var move=option.Move;
             string title=move.As.HasValue?option.Title.Replace("Call",Method(mine)):option.Title;
-            bool detail=!string.IsNullOrEmpty(option.Detail);
+            string detailText=option.Detail;
+            bool detail=!string.IsNullOrEmpty(detailText);
             Color ink=main?Ink:White;
             var face=ButtonFace(r,main?White:Panel,main);
             Mark(face.x+31,face.center.y,31,ActionIcon(move),ink);
             float left=face.x+54,room=face.width-84;
             Text(new Rect(left,face.y+(detail?1:0),room,detail?31:face.height),title,
                 detail?22:23,ink,TextAnchor.MiddleLeft,null,single:true);
-            if(detail) Text(new Rect(left,face.y+29,room+10,26),option.Detail,20,main?Panel:Mist,TextAnchor.MiddleLeft,normal,single:true);
-            bool chosen=move.A=="attack" && move.T.HasValue && focusTarget==move.T;
+            if(detail) Text(new Rect(left,face.y+29,room-8,26),detailText,20,main?Panel:Mist,TextAnchor.MiddleLeft,normal,single:true);
+            bool chosen=focusTarget.HasValue && TargetOf(move)==focusTarget;
             if(chosen)Fill(new Rect(face.x+6,face.y+7,5,face.height-14),Brass,3);
             Mark(face.xMax-23,face.center.y,chosen?25:19,chosen?Glyph.Check:Glyph.Right,main?Ink:Dim);
             return Tap(r);
         }
 
         int? focusTarget, hoverTarget;
+        bool ConfirmingWind => selected!=null && board.PreviewHour.HasValue && DrawerChoices.Count==1 &&
+            DrawerChoices[0].Move.A=="wind";
+        System.Collections.Generic.List<Session.Option> DrawerChoices =>
+            actionList==options && payments!=null ? payments : options;
+        int? TargetOf(Move move) => match.TargetOf(selected,move);
+        int RowsInDrawer=>Mathf.Clamp(Mathf.FloorToInt((h-(DrawerRight?110:14)-172-268)/72),2,4);
+        (Rect panel,bool fusionCard,int count,bool reserveOnly) InspectorLayout()
+        {
+            var choices=DrawerChoices;
+            bool fusionCard=selected.Kind=="make" && Book.StyleOf(mine).Call=="fusion" && choices.Any(o=>o.Move.As.HasValue);
+            int n=fusionCard?choices.Count(o=>!o.Move.As.HasValue)+1:choices.Count;
+            bool reserveOnly=n==1 && !fusionCard && choices[0].Move.A=="set";
+            float height=owner==1 && selected.Hidden?171:n==0?375:
+                274+Mathf.Min(RowsInDrawer,n)*72+(reserveOnly?62:0)+(ConfirmingWind?112:0);
+            bool right=DrawerRight;
+            return (new Rect(right?w-DrawerWidth-14:14,right?110:14,DrawerWidth,height),fusionCard,n,reserveOnly);
+        }
+
         bool DrawerRight
         {
             get
             {
-                if(selected==null || D.Ask!=null)return false;
+                if(selected==null || D.Ask!=null || board.PreviewHour.HasValue)return false;
+                if(DropZone is int zone)return At(0,zone).x<w*.43f;
                 int z=Array.IndexOf(D.Side[owner].Field,selected);
-                return z>=0 && At(owner,z).x<w*.43f;
+                if(z>=0)return At(owner,z).x<w*.43f;
+                if(owner!=0 || selected.Kind==null || selected.Up)return false;
+                // Leave the legal allies and their stat plates exposed. The panel
+                // must stay put when the player switches between those allies.
+                int balance=0;
+                foreach(var choice in DrawerChoices)
+                    if(TargetOf(choice.Move) is int key && key>=Rule.Zones)
+                        balance+=Rule.Zones/2-(key-Rule.Zones);
+                return balance>0;
             }
+        }
+
+        // Compare the totals on the plate with the printed values, including auras and caps.
+        string FieldNote(int p,int zone,int attackChange,int defenseChange)
+        {
+            var m=D.Side[p].Field[zone];
+            string state=m.Column?"Carries the sun":m.Stuck>0?"Cannot attack":
+                D.Faced(p,zone)?"Attack blocked":D.Marked(p,m)>0?"Marked":
+                m.Twice?"Double attack":m.Past && !m.Attacked?"Direct attack":
+                D.Side[p].Shield?"Shields Up":null;
+            string Signed(int n) => n>0?"+"+n:"−"+(-n);
+            string change=attackChange==0 && defenseChange==0?null:
+                attackChange==defenseChange?Signed(attackChange)+" ATK & DEF":
+                attackChange==0?Signed(defenseChange)+" DEF":
+                Signed(attackChange)+" ATK"+(defenseChange==0?"":"  "+Signed(defenseChange)+" DEF");
+            return state==null?change:change==null?state:state+" · "+change;
         }
 
         void Drawer()
         {
             if(D.Ask!=null){ Response();return; }
-            bool right=DrawerRight;
-            float width=DrawerWidth,x=right?w-width-14:14,y=right?110:14;
-            bool f=selected.Kind=="make" && Book.StyleOf(mine).Call=="fusion";
-            bool isFusion=f && options.Any(o=>o.Move.As.HasValue);
-            int count=isFusion?options.Count(o=>!o.Move.As.HasValue)+1:options.Count;
-            float line=66;
-            int shown=Mathf.Clamp(Mathf.FloorToInt((h-y-172-268)/line),2,4);
+            var choices=DrawerChoices;
+            var (pane,isFusion,count,reserveOnly)=InspectorLayout();
+            float width=pane.width,x=pane.x,y=pane.y;
+            const float line=72;
+            int shown=RowsInDrawer;
+            first=Mathf.Max(0,Mathf.Min(first,(count-1)/shown*shown)/shown*shown);
             int pages=Mathf.Max(1,(count+shown-1)/shown);
             bool secret=owner==1 && selected.Hidden;
-            if(!isFusion && owner==0 && D.Ask==null && options.Count>0 && options[0].Payment is Recipe bill)
-                SummonPreview(bill);
-            bool reserveOnly=count==1 && !isFusion && options[0].Move.A=="set";
-            float height=secret?171:count==0?375:274+Mathf.Min(shown,count)*line+(reserveOnly?62:0);
-            var pane=new Rect(x,y,width,height);
+            var bill=!isFusion && owner==0 && choices.Count>0?choices[0].Payment:null;
+            float windHeight=ConfirmingWind?112:0;
+            if(bill!=null)SummonPreview(bill,pane);
+            // An open inspector intercepts only its own rectangle. A card below it
+            // is still visible and must be selectable without closing the panel.
+            var current=selected;
+            if(extra && bill!=null && bill.Of.Any(q=>q.Id.HasValue && D.Me.Hand.Any(c=>c.Id==q.Id)))
+                PaymentHand(bill,pane);
+            else Hand(!pane.Contains(Event.current.mousePosition));
+            if(selected!=current)return;
             PanelBox(pane,Tone(match.Decks[owner]));
-            if(Plain(new Rect(pane.xMax-58,y+4,53,56),"",Glyph.Close))
+            if(Plain(new Rect(pane.xMax-80,y,80,70),"",Glyph.Close))
             {ClearChoice();return;}
             string ownDeck=match.Decks[owner];
             string seat=owner==1?"RIVAL":D.Side[0].Field.Contains(selected)||D.Side[0].Ground==selected?"FIELD":
                 D.Side[0].Extra.Contains(selected)?"EXTRA":D.Side[0].Hand.Contains(selected)?"HAND":
-                D.Side[0].Grave.Contains(selected)?"GRAVE":"BACK ROW";
+                D.Side[0].Grave.Contains(selected)?"GRAVE":selected.Up?"BACK ROW":"SET";
+            if(OutsidePopup(pane)){ClearChoice();return;}
+            int graveIndex=D.Side[owner].Grave.IndexOf(selected);
+            if(graveIndex>=0)
+            {
+                var grave=D.Side[owner].Grave;
+                seat="GRAVE  "+(graveIndex+1)+" / "+grave.Count;
+                if(grave.Count>1)
+                {
+                    float navY=pane.yMax-82;
+                    if(Plain(new Rect(x+12,navY,width*.46f,76),"Previous",Glyph.Left))
+                    {Select(grave[(graveIndex+grave.Count-1)%grave.Count],owner);return;}
+                    if(Plain(new Rect(x+width*.51f,navY,width*.46f,76),"Next",Glyph.Right))
+                    {Select(grave[(graveIndex+1)%grave.Count],owner);return;}
+                }
+            }
             if(secret)
             {
                 Mark(pane.center.x,y+55,41,Glyph.Lock,Dim);
@@ -633,23 +998,24 @@ namespace Mythos
             string name=CardName(selected,ownDeck),grade=Art.Rarity(selected);
             bool monster=selected.Slug!=null;
             string type=monster?"Monster":SpellLabel(selected,ownDeck);
-            Text(new Rect(left,y+7,room-(pages>1?163:49),34),pages>1?seat:seat+"  /  "+Title(ownDeck).ToUpperInvariant(),17,Mist,leftAlign,single:true);
+            Text(new Rect(left,y+7,room-(pages>1?192:49),34),pages>1?seat:seat+"  /  "+Title(ownDeck).ToUpperInvariant(),17,Mist,leftAlign,single:true);
             Text(new Rect(left,y+39,room,48),name,35,White,leftAlign,caps,single:true);
             var finish=GradeColor(grade);
             Mark(left+8,y+100,16,Glyph.Gem,finish);
-            Text(new Rect(left+24,y+84,room-20,32),grade+(monster?"   /   Monster":""),19,finish,leftAlign,single:true);
+            int zone=monster?Array.IndexOf(D.Side[owner].Field,selected):-1;
+            string fieldNote=null;
             if(monster)
             {
                 var m=Info(selected);
-                bool boardCard=D.Side[owner].Field.Contains(selected);
-                int atk=boardCard?D.Atk(owner,selected):m.Atk,def=boardCard?D.Def(owner,selected):m.Defense;
-                void Stat(float start,float space,Glyph sign,int value,Color color)
+                int atk=zone>=0?D.Atk(owner,selected):m.Atk,def=zone>=0?D.Def(owner,selected):m.Defense;
+                if(zone>=0)fieldNote=FieldNote(owner,zone,atk-m.Atk,def-m.Defense);
+                void Stat(float start,float space,Glyph sign,int value,Color color,int change=0)
                 {
                     Mark(left+start+12,y+141,23,sign,color);
-                    Text(new Rect(left+start+28,y+118,space-28,46),value.ToString(),24,White,leftAlign,single:true);
+                    Text(new Rect(left+start+28,y+118,space-28,46),value.ToString(),24,StatColor(change,White),leftAlign,single:true);
                 }
-                Stat(0,room*.39f,Glyph.Attack,atk,Gold);
-                Stat(room*.39f,room*.39f,Glyph.Guard,def,Ice);
+                Stat(0,room*.39f,Glyph.Attack,atk,Gold,atk-m.Atk);
+                Stat(room*.39f,room*.39f,Glyph.Guard,def,Ice,def-m.Defense);
                 Stat(room*.78f,room*.22f,Glyph.Level,m.Level,Gold);
             }
             else
@@ -657,20 +1023,37 @@ namespace Mythos
                 Mark(left+12,y+141,25,Glyph.Magic,Ice);
                 Text(new Rect(left+32,y+119,room-34,42),type,22,Ice,leftAlign,single:true);
             }
+            Text(new Rect(left+24,y+84,room-24,32),WithLoops(fieldNote??grade+(monster?"   /   Monster":""),selected),
+                19,fieldNote==null?finish:White,leftAlign,single:true);
             EffectCopy(new Rect(x+19,y+169,width-36,93),selected,ownDeck);
+            if(windHeight>0)
+            {
+                int full=Book.Styles["Clockwork"].N;
+                bool strikes=board.PreviewHour==full;
+                string targetName=CardName(D.Me.Extra[0],mine);
+                string title=strikes?"Summon "+targetName+" now":"At exactly "+full+", summon "+targetName;
+                string result=strikes && D.Foe.Shield?"Their shield protects every face-up enemy. The clock resets.":
+                    "Destroy all face-up enemy monsters. The clock resets.";
+                Fill(new Rect(x+19,y+263,width-38,1.5f),Line);
+                Text(new Rect(x+19,y+269,width-38,37),title,24,Gold,leftAlign,single:true);
+                Text(new Rect(x+19,y+306,width-38,61),result,22,White,leftAlign,normal,fit:true);
+            }
             if(count==0)
             {
+                if(graveIndex>=0 && D.Side[owner].Grave.Count>1)return;
                 var hint=new Rect(x+20,y+274,width-40,88);
                 Fill(new Rect(hint.x,hint.y-4,hint.width,1.5f),Line);
                 Mark(hint.x+16,hint.center.y,29,owner==1?Glyph.Info:Glyph.Lock,owner==1?Mist:Gold);
-                Text(new Rect(hint.x+44,hint.y+4,hint.width-44,hint.height-8),owner==1?"Rival's card":Reason(),
+                var status=new SideStatus(D.Side[owner]);
+                string reason=owner==0?Reason():zone>=0 && status.Active?status.Detail(owner,D.Player):"Rival's card";
+                Text(new Rect(hint.x+44,hint.y+4,hint.width-44,hint.height-8),reason,
                     21,owner==1?White:Gold,leftAlign,normal,fit:true);
                 return;
             }
             if(pages>1)
             {
-                if(Plain(new Rect(pane.xMax-165,y+4,104,54),(first/shown+1)+" / "+pages,Glyph.Right,20))
-                {first=first+shown>=count?0:first+shown;return;}
+                if(Plain(new Rect(pane.xMax-212,y+2,132,65),"Page "+(first/shown+1)+"/"+pages,Glyph.Right,20))
+                {focusTarget=null;first=first+shown>=count?0:first+shown;return;}
             }
             if(reserveOnly)
             {
@@ -679,38 +1062,47 @@ namespace Mythos
             }
             int index=0;
             bool offered=false;
-            foreach(var option in options)
+            foreach(var option in choices)
             {
                 bool summon=isFusion && option.Move.As.HasValue;
                 if(summon&&offered)continue;
                 if(summon)offered=true;
                 if(index>=first && index<first+shown)
                 {
-                    var r=new Rect(x+15,y+263+line*(index-first),width-30,61);
+                    var r=new Rect(x+15,y+263+windHeight+line*(index-first),width-30,70);
                     if(summon)
                     {
-                        if(Key(r,"Choose summon",true,23,Glyph.Chain))
-                        {fusion=new Fusion(D,selected);first=0;Sound("tap");return;}
+                        if(Key(r,"Activate",true,23,Glyph.Chain))
+                        {OpenFusion();return;}
                     }
                     else
                     {
                         var m=option.Move;
-                        bool aiming=m.A=="attack" && m.T!=null;
-                        if(aiming && (Hover(r)||Pressed(r)))hoverTarget=m.T;
-                        bool light=aiming && focusTarget.HasValue?focusTarget==m.T:index==first;
+                        int? aimed=TargetOf(m);
+                        if(aimed.HasValue && (Hover(r)||Pressed(r)))hoverTarget=aimed;
+                        bool light=aimed.HasValue && focusTarget.HasValue?focusTarget==aimed:
+                            index==first && (!aimed.HasValue || choices.Count==1);
                         if(ActionButton(r,option,light))
-                        {StartCoroutine(Act(option.Move));return;}
+                        {
+                            if(m.A=="summon" && m.Tributes?.Count>0)OpenTribute(m);
+                            else if(m.A=="wind" && !ConfirmingWind)ReviewWind(selected);
+                            else StartCoroutine(Act(option.Move));
+                            return;
+                        }
                     }
                 }
                 index++;
             }
-            if((hoverTarget??focusTarget) is int target && D.Foe.Field[target]!=null)
+            if((hoverTarget??focusTarget) is int target)
             {
-                var spot=At(1,target);
-                float size=Mathf.Abs(At(1,1).x-At(1,0).x);
+                int targetSeat=target<Rule.Zones?1:0,slot=target%Rule.Zones;
+                var marked=D.Side[targetSeat].Field[slot];
+                if(marked==null)return;
+                var spot=At(targetSeat,slot);
+                float size=Mathf.Abs(At(targetSeat,1).x-At(targetSeat,0).x);
                 bool aimed=focusTarget==target;
                 // Leave the numbers beneath a face-up target unobstructed, even on touch-down.
-                float top=D.Foe.Field[target].Hidden?.28f:.50f;
+                float top=marked.Hidden?.28f:.50f;
                 Symbol(new Rect(spot.x-size*.46f,spot.y-size*top,size*.92f,size*.51f),Glyph.Ring,aimed?Gold:White);
                 if(aimed)
                 {
@@ -721,10 +1113,67 @@ namespace Mythos
             }
         }
 
-        void SummonPreview(Recipe bill)
+        void PaymentHand(Recipe bill,Rect pane)
         {
+            // The inspector already shows the result. Show the real prices where they will lift.
+            var hand=D.Me.Hand;
+            var original=GUI.color;
+            for(int pass=0;pass<2;pass++)
+            for(int i=0;i<hand.Count;i++)
+            {
+                var c=hand[i];
+                bool pay=bill.Of.Any(q=>q.Id==c.Id);
+                if(pay!=(pass==1))continue;
+                var slot=HandSlot(0,hand.Count,i,true);
+                var box=pay?MaterialBox(slot.box,true):slot.box;
+                var matrix=GUI.matrix;
+                if(!pay)GUI.matrix=Tilt(matrix,new Vector2(box.center.x,box.yMax),slot.angle);
+                GUI.color=Opacity(original,pay?original.a:.48f*original.a);
+                PaintCard(box,c,mine,pay);
+                GUI.color=original;
+                GUI.matrix=matrix;
+                if(!pay)continue;
+                float mid=box.center.x;
+                var tag=new Rect(mid-box.width*.43f,box.y-31,box.width*.86f,35);
+                Print(tag,Cut.Tag,ReadingInk);
+                Text(tag,"Hand "+(i+1),20,Gold,single:true);
+                Print(Square(mid,h-29,45),Cut.Tip,Gold);
+                Mark(mid,h-29,27,Glyph.Check,Ink);
+                // Keep a touch on the preview from closing the choice behind it.
+                if(!pane.Contains(Event.current.mousePosition))Tap(Rect.MinMaxRect(tag.x,tag.y,tag.xMax,h));
+            }
+        }
+
+        void SummonPreview(Recipe bill,Rect inspector)
+        {
+            var left=inspector.x+18;
+            int graveCount=0;
             foreach(var material in bill.Of)
             {
+                if(material.Id is int id)
+                {
+                    for(int p=0;p<2;p++)
+                    {
+                        var card=D.Side[p].Grave.Find(c=>c.Id==id);
+                        if(card==null)continue;
+                        var spot=MapPosition(Board.Grave(p));
+                        if(!inspector.Contains(spot))Mark(spot.x,spot.y-13,108,Glyph.Ring,Ice);
+                        // The rival grave normally sits under the inspector. Let players see
+                        // exactly which print they are taking, even with the tray open.
+                        var strip=new Rect(inspector.x,inspector.yMax+6,inspector.width,103);
+                        if(graveCount==0)
+                        {
+                            PanelBox(strip,Ice);
+                            Text(new Rect(strip.x+155,strip.y+8,strip.width-167,38),
+                                p==0?"Your graveyard":"Rival graveyard",22,Ice,TextAnchor.MiddleLeft,bold,single:true);
+                            Tap(strip);
+                        }
+                        PaintCard(new Rect(left+graveCount*66,strip.y+10,56,82),card,match.Decks[p]);
+                        Text(new Rect(strip.x+155,strip.y+44+graveCount*26,strip.width-171,30),
+                            CardName(card,match.Decks[p]),21,White,TextAnchor.MiddleLeft,bold,single:true);
+                        graveCount++;
+                    }
+                }
                 if(material.Z is not int z)continue;
                 var point=At(0,z);
                 var d=Square(point.x,point.y-28,86);
@@ -740,9 +1189,10 @@ namespace Mythos
                 var pane=new Rect(x,13,width,174);
                 PanelBox(pane,Tone(mine));
                 PaintCard(new Rect(x+21,34,87,127),bill.Card,mine);
-                float left=x+125,room=width-143;
+                float room=width-143;
+                left=x+125;
                 Text(new Rect(left,22,room,42),CardName(bill.Card,mine),31,White,TextAnchor.MiddleLeft,caps,single:true);
-                Text(new Rect(left,65,room,30),"ATK  "+m.Atk+"    DEF  "+m.Defense,20,Gold,TextAnchor.MiddleLeft,single:true);
+                Text(new Rect(left,65,room,30),BaseStats(m),20,Gold,TextAnchor.MiddleLeft,single:true);
                 Text(new Rect(left,100,room,79),Effect(bill.Card,mine),20,Mist,TextAnchor.UpperLeft,normal,fit:true);
                 return;
             }
@@ -755,8 +1205,15 @@ namespace Mythos
             bool stack=Book.StyleOf(mine).Call=="stack";
             var panel=new Rect(x,13,width,100);
             PanelBox(panel,Ice);
-            string verb=stack?"Stack beneath ":mine=="Clockwork"?"Strike twelve with ":"Combine for ";
-            Text(new Rect(x+20,20,width-40,32),verb+CardName(bill.Card,mine),22,Ice,TextAnchor.MiddleLeft,single:true);
+            string heading;
+            if(mine=="Clockwork")
+            {
+                int full=Book.Styles[mine].N;
+                heading=$"Clock {D.Me.Count} + {full-D.Me.Count} = {full}  ·  {line}";
+                line=SummonGuide.Cost(mine,bill.Card);
+            }
+            else heading=(stack?"Stack beneath ":"Combine for ")+CardName(bill.Card,mine);
+            Text(new Rect(x+20,20,width-40,32),heading,22,Ice,TextAnchor.MiddleLeft,single:true);
             Text(new Rect(x+20,52,width-40,54),line,20,White,TextAnchor.UpperLeft,normal,fit:true);
         }
 
@@ -765,6 +1222,13 @@ namespace Mythos
             if(guided && selected!=guideCard)return "Select "+CardName(guideCard,mine)+" to continue.";
             if(!match.Human) return "Wait for your turn.";
             if(D.Side[0].Grave.Contains(selected))return "In your graveyard.";
+            if(selected.Kind=="way" && selected.Up && mine is "Kitchen" or "Topology")
+            {
+                if(D.Me.Pulled)return mine=="Kitchen"?"Already split a dish this turn.":"Already untied a dragon this turn.";
+                if(mine=="Topology" && D.Free(0)==null)return "Free a monster zone to untie a dragon.";
+                return mine=="Kitchen"?"Cook a dish first. You can split it even after attacking.":
+                    "Tie a dragon first. You can untie it even after attacking.";
+            }
             if(D.Side[0].Ground==selected || selected.Up)return "Active on your field.";
             int z=Array.IndexOf(D.Me.Field,selected);
             if(z>=0)

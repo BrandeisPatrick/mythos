@@ -6,29 +6,11 @@ Read [CLAUDE.md](CLAUDE.md), [Style](docs/STYLE.md) and [Lessons](docs/LESSONS.m
 
 ## Current scope
 
-- Persona 3, 4 and 5 are all suitable visual references for the current world and traveler work.
-
-- Use Persona as a style reference for the original traveler and city detail.
-
-- Keep the Blender open world and traveler detailed in the exported game. Check both close and overhead cameras and the avatar on the actual station.
-
-- The owner picked finish E from eight alternatives for 3D units. Preserve the fine ink and reflective armour in the selector, during summons and in combat.
-
-- Try a marked street duel station with full-size buildings on the actual island. Keep field encounters and the regular arena working.
-
-- Use visually distinct unit styles for the comparison. Check both the lobby close-up and a crowded table.
-
-- Compare actual 3D unit rendering treatments at identical game moments before choosing. Record the evidence and performance.
-
-- Review graphics throughout the game at its normal playing size and measure the effect of higher detail. The building scale request applies to the island map.
-
-- New direction for Story architecture. Check full-size buildings against the traveler on foot, plus overhead navigation and duel framing.
-
-- Use headroom on capable hardware without splitting the Unity game. Monitor CPU, GPU and disk when building and testing.
-
-- Test the Story platform anywhere a challenge can start, including a resumed duel. Preserve the walkable terrain outside a fight.
-
-- For Story, the owner chose a marked duel platform on the island with the actual landscape and both characters around it. Add more detail to the island. Check the regular arena independently.
+- Persona 3, 4 and 5 inform the original traveler, city silhouettes, lighting and graphic accents. The island, people and street platform come from Blender. Check the 1.76 m traveler against doors and counters, the overhead path and the approach to a duel.
+- **Story → Map → Duel station** leads to Market Street while Neon City is safe. The platform sits on the island and keeps the two characters in view. Nearby challenges also work in the field. Keep saves on their encounter coordinates. Regular Duel has its own arena.
+- After a change to the landscape, test the routes, camera and silhouettes at both zoom levels, at dusk, near buildings and on a resumed fight. Rebuild the exported camera data when geometry changes.
+- The owner picked finish E after comparing eight treatments. Keep fine ink and reflective armour in the deck selector and during summons and combat. Check the same pose from both seats and at different playing sizes.
+- Monitor CPU, GPU, thermal state and free space. Use one Unity project and adjust rendering to the hardware. Measure play separately from screen capture.
 
 - The owner approved [all 227 illustrations](docs/qa/illustrations.tsv), including Dino, the three tokens and the additional Topology field. Keep [the art workflow](docs/CARD-ART.md), editable stages and original faces available. The game uses the approved prints. A personal gallery selection only changes that browser’s review notes. Use **My choices** to export a JSON backup, import it elsewhere or download a CSV.
 - The ivory orbit lobby uses the active deck’s champion and a matching stripe on Duel. Open **Decks** to preview a 3D ace, swipe through the fan and choose **Edit cards**. Save, equip and adjust up to three custom lists per deck. The original starter always stays available.
@@ -36,7 +18,7 @@ Read [CLAUDE.md](CLAUDE.md), [Style](docs/STYLE.md) and [Lessons](docs/LESSONS.m
 
 - Read [Design checks](docs/DESIGN-CHECKS.md) with [Style](docs/STYLE.md). These cover the deck exceptions, finish textures, one-turn lessons, player-facing controls, measured sizes, simulation results and issues found in play. Test both the shared data and the Unity player after a rule change.
 - The 23 opening positions in `Practice.cs` use real cards and seeds. A deck change can invalidate an opening. Verify that the player can still summon the ace through the visible options, including Bird’s delayed landing.
-- Current Unity duels use save version 2. Keep version 1 playable. New passive triggers change both the AI choices and the replay hash. The tests exercise an earlier save for each deck.
+- Starter duels use save version 2 and edited decks use version 3. Keep version 1 playable. New passive triggers change both the AI choices and the replay hash. The tests exercise an earlier save for each deck.
 
 - F, S, X and R are testing labels. The keys in saved rules remain fusion, sum, stack and ritual. The palette and emblem shapes come from `game/identity.js` and the existing drawings. Keep numbers and rules outside hand art.
 - The earlier JavaScript player, friend rooms and match of eight are archived in source. The old save keys stay intact. Unity has its own save format. The retiring service worker clears only the former game cache and refreshes tabs at the old entry point.
@@ -45,17 +27,18 @@ Read [CLAUDE.md](CLAUDE.md), [Style](docs/STYLE.md) and [Lessons](docs/LESSONS.m
 
 ## Duel motion
 
-For the next release, give all 23 decks printed TCG boxes. Keep the ace and confirm the preview, equipped state and direct taps at phone size. The spell frame is open for discussion. Compare a circle around the art with different square corners. The latest round calls for a tighter half-height resting hand, on-demand pile counts and a more graphic duel interface. Check each summon and material decision against reference play. Increase transparency while keeping controls easy to read and touch. Test a tap on empty space to dismiss each optional layer. Review the change in speed from pickup through landing. Repeat the tests with different player goals on phone and web. Keep the approved lobby.
+The ivory lobby and deck stripe remain. All 23 decks have printed boxes. In a duel the hand rests half exposed. Select a card for its effect, hold for a read, or drag to aim. Tapping open table space closes optional controls. Pile counts appear on inspection. The arched spell frame is a working version of the owner's circle-and-square idea. Its final shape remains open for review. Rarity changes the finish within each type.
 
-The owner rejected the second Dino preview’s timing and the fourth preview’s effects. Show the revised effects and sound together in one real duel. Keep the legible actions and distinctive hand frames. Rework the landing, rise, wind-up and strike. Start with independent players exploring the entire game and its UI without coaching. Record what they notice before checking individual frames. Check occluding stat plates, face-down responses and discard timing before shipping.
+Read the [player sessions](docs/qa/PLAYER-SESSIONS.md) and [earlier in-play comparison](docs/LESSONS.md#watching-a-summon-in-play) before retiming a play. The owner found the old landing weightless and the hit too fast. Review pickup, acceleration, printed contact, emergence, anticipation, strike and recovery with sound. Test a slow rig download and a set payment. A print should yield to the model in the same lane. Check both a normal duel and the four practice routes.
 
-For footage, record a continuous play in the released game with the hand, decision, fight and result visible. Label practice footage separately. Keep preview footage distinct from release footage.
+Use first-time players without coaching, then reproduce their findings with controlled gestures. Distinguish continuous duel footage from practice. Keep the [prior release](https://github.com/BrandeisPatrick/mythos/releases/tag/game-bb06817f68f2) available. The owner approved publishing the strongest version after independent reviews and release tests.
 
-The [Unity release](https://github.com/BrandeisPatrick/mythos/releases/tag/game-bb06817f68f2) passed its release checks. Read the [in-play comparison](docs/LESSONS.md#watching-a-summon-in-play) before changing the movement. Compare the contextual action icons, a quick landing with a grounded rise and an attack in one play. The owner approved successive playable QA builds and publication of the strongest result after independent reviews and release checks. Keep the previous release available throughout.
+In the practice walkthrough, compare the inspector and summoned figure separately. Check the full turn from a tap on Regnath's head to closing the details. In Topology, Trefyrn can enter the same space as its material and change very little of the overall screen.
 
 - `Playback.cs` shows each event after the rules have resolved the move. Keep visible hands, stats, response timing and grave counts separate from the saved state. A hidden defender must remain anonymous until the turn of the card.
 - `CardFlight.cs` moves the card from its actual hand slot, pile or grave. `Board.cs` retires the print when the correct rig arrives. Preserve the tap area and stat plate after the print goes away. An empty zone and a visible figure must never share a stale counter.
 - `Combat.cs` reads attack timing, measured reaches and guard windows from the shared data. Preserve the distinct launch, turn, recovery and fall of each body. Review on the full table from both seats and measure frame timing in a separate run without screenshots.
+- `SolidShot.cs` moves the painted parts of a ranged shot separately from its transparent trail. The export names the joints and the grounded attack centres. Rerun the [continuous outline check](unity/README.md#review-movement) for changes to the figure shaders. A single stray triangle can escape an eight-pose review.
 - [How to repeat the checks](unity/README.md#review-movement) covers loaded rigs, a slow connection, two identical birds, face-down cards and the 154 pairings.
 
 ## Test and release

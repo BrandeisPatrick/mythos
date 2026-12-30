@@ -200,12 +200,19 @@ air = {k: {0: None, 20: None, 25: (0, 0, 0)} for k in FT}
 UPW, DNW = pose(at=(-1.1, -.6, -.2), wings=(-36, -8, 0), dr=(8, 6)), pose(at=(-1.1, -.6, -.2), wings=(30, 8, 0), dr=(-8, -4))
 LAND = pose(hips=(0, .05, -.40), rot=(4, 0, 0), spine=(8, 0, 0), chest=(8, 0, 0), head=(0, 0, 0), at=(-1.15, -.7, -.35), wings=(20, 8, 0))
 SHOW = pose(hips=(0, .12, .06), rot=(-9, 0, 0), spine=(-4, 0, -4), chest=(-6, 0, -8), head=(6, 0, 8), at=(-1.10, -.35, .95), al=(-.25, -.15, .95), wings=(-26, -8, 8))
-K = {0: {'root': dict(loc=(0, 1.8, 5.0))}, 9: {'root': dict(loc=(0, .9, 2.8))}, 17: {'root': dict(loc=(0, .3, 1.1))}, 24: {'root': dict(loc=(0, 0, 0))}}
+# Begin with the rider close to the withers and the wings swept back.
+# The first downstroke lifts both off their print before the existing landing.
+FOLD = pose(hips=(0,.02,-.36), rot=(7,0,0), spine=(9,0,0), chest=(7,0,-6), neck=(5,0,0),
+            head=(-5,0,6), at=(-1.06,-.81,-.32), wings=(37,19,44), dr=(3,7))
+UNFURL = pose(hips=(0,.02,-.12), spine=(6,0,0), head=(-5,0,4), at=(-1.1,-.69,-.31),
+              wings=(-29,-2,22), dr=(6,5))
+K = {0: {'root': dict(loc=(0, .34, .08))}, 6: {'root': dict(loc=(0, .56, .61))},
+     12: {'root': dict(loc=(0, .67, 2.69))}, 17: {'root': dict(loc=(0, .3, 1.1))}, 24: {'root': dict(loc=(0, 0, 0))}}
 show(K, 'fx_ring', (24, .5, off((0, .6, .03))), (35, 2.8, off((0, .6, .03))), (41, 3.0, off((0, .6, -.05))))
 for i, n in enumerate(('fx_ice2', 'fx_ice3', 'fx_wall0', 'fx_wall4')):
     p = [(1.7, 1.6, 0), (-1.7, 1.5, 0), (1.5, -1.0, 0), (-1.5, -.9, 0)][i]
     show(K, n, (26 + i, (.4, .05, .4), off(p)), (31 + i, .7, off(p)), (50, .68, off(p)), (58, (.7, .02, .7), off(p)))
-go('summon', SUM, {0: UPW, 9: DNW, 17: UPW, 24: DNW, 30: LAND, 44: SHOW, 56: SHOW, SUM: READY}, K, air, step=2)
+go('summon', SUM, {0: FOLD, 6: UNFURL, 11: DNW, 17: UPW, 24: DNW, 30: LAND, 44: SHOW, 56: SHOW, SUM: READY}, K, air, step=1)
 
 slim(m)
 if __name__ == '__main__':

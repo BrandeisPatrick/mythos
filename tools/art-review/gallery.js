@@ -13,7 +13,8 @@ const choices = {earlier:'Earlier art', approved:'Approved art', redraw:'Redraw'
 const editions = ['earlier', 'approved'];
 const prefix = 'mythos.art.v1.';
 const keyFor = c => prefix + c.version;
-const path = (c, edition) => 'cards/' + c.id + '-' + edition + '.webp';
+const revision = new URL(import.meta.url).search;
+const path = (c, edition) => 'cards/' + c.id + '-' + edition + '.webp' + revision;
 const title = s => s[0].toUpperCase() + s.slice(1);
 let list, current, decks, zoomed, imported, saved = true;
 const picks = new Map();
@@ -52,7 +53,7 @@ function change(patch) {
 function icon(c) {
   const img = el('img');
   img.alt = '';
-  img.src = 'emblems/' + c.deck + '.svg';
+  img.src = 'emblems/' + c.deck + '.svg' + revision;
   return img;
 }
 function nextOpen(cardList, from = -1) {
@@ -369,7 +370,7 @@ function setup() {
   });
 }
 async function init() {
-  const response = await fetch('cards.json');
+  const response = await fetch('cards.json' + revision);
   if (!response.ok) throw Error('Card index unavailable');
   list = await response.json();
   if (!list.length || new Set(list.map(c=>c.id)).size !== list.length) throw Error('Invalid card index');

@@ -4,8 +4,9 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import sharp from 'sharp';
 import {emblem} from '../../game/identity.js';
-import {grades,frameSVG} from '../../game/frames.js';
+import {grades,rails,frameSVG,frameMaskSVG} from '../../game/frames.js';
 import {controlSheet} from './controls.mjs';
+import {duelPrint} from './duel-print.mjs';
 
 // This shades the distant landscape behind the names on the deck selector.
 function atmosphere(){
@@ -25,8 +26,28 @@ function save(f,buf){
 }
 const put=(key,buf)=>save(resources+key+'.bytes',buf);
 
+export async function paintFrames(destination=resources+'frames/'){
+ const write=async (name,svg)=>save(path.join(destination,name+'.bytes'),await sharp(Buffer.from(svg)).png().toBuffer());
+ for(const kind of Object.keys(rails)){
+  await write(kind+'-mask',frameMaskSVG(kind));
+  for(const rank of grades.keys())await write(kind+rank,frameSVG(kind,rank));
+ }
+}
+
+export async function paintBoxes(destination=resources+'boxes/'){
+ const {walk}=JSON.parse(fs.readFileSync('unity/Mythos/Assets/Mythos/Resources/mythos-data.json'));
+ for(const key of walk){
+  const id=key.toLowerCase();
+  const box=await sharp('assets/lobby/boxes/'+id+'.webp').resize(320,440,{fit:'inside'})
+   .png({palette:true,colours:256,effort:4,dither:.68}).toBuffer();
+  save(path.join(destination,id+'.bytes'),box);
+ }
+}
+
 export async function paintUI(){
+ await paintBoxes();
  put('Controls',await controlSheet());
+ put('DuelPrint',await duelPrint());
  put('LineOfDusk',await atmosphere());
  for(const face of ['Oxanium']){
   save(resources+face+'-800.ttf',fs.readFileSync('assets/fonts/'+face+'-800.ttf'));
@@ -51,11 +72,10 @@ export async function paintUI(){
    for(const ext of ['.bytes','.bytes.meta']) fs.rmSync(stem+slug+ext,{force:true});
   }
  }
- for(const kind of ['monster','spell'])for(const rank of grades.keys())
-  put('frames/'+kind+rank,await sharp(Buffer.from(frameSVG(kind,rank))).png().toBuffer());
+ await paintFrames();
 }
-if(path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+if(process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  sharp.concurrency(1);
  await paintUI();
- console.log('Lobby, controls, 23 matchups and 8 card finishes ready.');
+ console.log('Lobby, controls, 23 matchups and 12 card finishes ready.');
 }

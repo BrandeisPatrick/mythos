@@ -12,6 +12,13 @@ namespace Mythos.Rules
         public List<string> Rivals = new();
         public float X, Z = -9, TimeLeft = 75, Grace = 12, Radius = 43;
         public bool Lost;
+        // The map still needs last night's results after a save and reload.
+        [Serializable]
+        public struct NightDuel
+        {
+            public string Winner, Loser;
+        }
+        public List<NightDuel> NightDuels;
         public bool Over => Lost || Rivals.Count == 0;
         public float Safe => Limit(Day);
         public float Tomorrow => Limit(Day + 1);
@@ -22,11 +29,18 @@ namespace Mythos.Rules
 
         public void UpgradeMap()
         {
+            // Unity may write null strings as empty ones. An absent list means the starter.
+            if(string.IsNullOrEmpty(PlayerList))PlayerList=null;
+            if(string.IsNullOrEmpty(Encounter) || string.IsNullOrEmpty(DuelSave) ||
+                Rivals==null || !Rivals.Contains(Encounter))Encounter=DuelSave=null;
             if(MapVersion>=2) return;
             // Old saves keep their route, duel and the fraction of the night's tide already reached.
             Radius=Math.Clamp(5+(Radius-4)*9.5f/4.5f,Safe,43);
             MapVersion=2;
         }
+
+        public bool Matches(Session duel) => duel.Decks[0]==Player && duel.Decks[1]==Encounter &&
+            duel.PlayerList==PlayerList;
 
         public static Campaign New(string deck, int seed)
         {
@@ -66,8 +80,14 @@ namespace Mythos.Rules
         {
             var rng = new Chance(Seed + Day * 101 + Wins);
             var pairs = Rivals.OrderBy(_ => rng.Next()).ToList();
+            var results = new List<NightDuel>(pairs.Count/2);
             for (int i=1; i<pairs.Count; i+=2)
-                Rivals.Remove(pairs[rng.Next() < .5 ? i : i-1]);
+            {
+                var (winner, loser) = rng.Next() < .5 ? (pairs[i-1], pairs[i]) : (pairs[i], pairs[i-1]);
+                Rivals.Remove(loser);
+                results.Add(new NightDuel { Winner=winner, Loser=loser });
+            }
+            NightDuels = results;
             Day = Math.Min(5, Day+1);
             TimeLeft = 75;
             Grace = 12;

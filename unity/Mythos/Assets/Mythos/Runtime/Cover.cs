@@ -9,6 +9,7 @@ namespace Mythos
     {
         static string DeckPlan(string deck) => Book.StyleOf(deck).Win ?? DeckInfo(deck).Text("say");
         string focusDeck;
+        bool lookingAtBox;
         float meetingUntil;
         Card decisive;
 
@@ -83,9 +84,11 @@ namespace Mythos
             return Tap(r);
         }
 
-        bool Mode(Rect r,string label,Badge icon,bool main=false)
+        bool Mode(Rect r,string label,Badge icon,bool main=false,string detail=null)
         {
-            bool hot=Hover(r)||Pressed(r);
+            var hit=r;
+            if(main)hit.xMin=0;
+            bool hot=Hover(hit)||Pressed(hit);
             var tone=Tone(mine);
             var left=r.x;
             var ink=Slate;
@@ -108,9 +111,13 @@ namespace Mythos
             if(main&&hot) Fill(Square(left+38,r.center.y,n-7),White,40);
             BadgeArt(left+38,r.center.y,n,icon);
             float t=main?93:91;
-            Text(new Rect(left+t,r.y+2,r.width-t-(main?87:64),r.height-3),label,
+            float heading=detail==null?r.height-3:r.height*.59f;
+            Text(new Rect(left+t,r.y+2,r.width-t-(main?87:64),heading),label,
                 main?label=="DUEL"?66:43:37,ink,TextAnchor.MiddleLeft,menuFont,single:true);
-            return Tap(r);
+            if(detail!=null)
+                Text(new Rect(left+t,r.y+heading,r.width-t-47,r.height-heading-4),detail,21,
+                    main&&hot?Porcelain:MutedInk,TextAnchor.MiddleLeft,single:true);
+            return Tap(hit);
         }
 
         static Matrix4x4 Tilt(Matrix4x4 basis,Vector3 pivot,float angle) =>
@@ -121,11 +128,7 @@ namespace Mythos
             bool hot=Hover(r)||Pressed(r);
             var face=new Rect(r.x+9,r.y+12,r.width-5,r.height-22);
             Symbol(face,Glyph.MenuCut,hot?White:Opacity(Porcelain,.90f));
-            var matrix=GUI.matrix;
-            var card=new Rect(r.x+19,r.center.y-57,75,109);
-            GUI.matrix=Tilt(matrix,card.center,-9);
-            PaintCard(card,AceOf(theirs),theirs);
-            GUI.matrix=matrix;
+            DeckBox(new Rect(r.x+13,r.center.y-61,93,122),theirs);
             BadgeArt(r.x+132,r.y+38,30,Badge.Enemy);
             Text(new Rect(r.x+154,r.y+22,r.width-181,33),"CHANGE RIVAL",18,MutedInk,TextAnchor.MiddleLeft,menuFont,single:true);
             Text(new Rect(r.x+117,r.y+47,r.width-166,55),Title(theirs),32,Slate,TextAnchor.MiddleLeft,single:true);
@@ -150,21 +153,73 @@ namespace Mythos
             return Tap(r);
         }
 
+        // Resume can point to a different matchup or list than the active profile.
+        // Read the headers once per visit without replaying a duel on the home screen.
+        bool savedLabelsReady;
+        string savedMatch,savedRun;
+        void ReadSavedLabels(bool duel,bool story)
+        {
+            savedLabelsReady=true;
+            savedMatch=savedRun=null;
+            if(duel)
+            {
+                using var header=new System.IO.StringReader(PlayerPrefs.GetString(SaveKey));
+                header.ReadLine();
+                string player=header.ReadLine(), rival=header.ReadLine();
+                if(decks.Contains(player) && decks.Contains(rival))
+                    savedMatch=Title(player)+" vs "+Title(rival);
+            }
+            if(!story)return;
+            Campaign run;
+            try { run=JsonUtility.FromJson<Campaign>(PlayerPrefs.GetString(IslandKey)); }
+            catch(ArgumentException) { return; }
+            if(run==null || !decks.Contains(run.Player))return;
+            string list="Starter";
+            if(!string.IsNullOrEmpty(run.PlayerList))
+            {
+                // A slot can be edited after the run starts. Only name an exact, unique match.
+                list="Custom";
+                int found=0;
+                for(int i=1;i<=SlotCount;i++)
+                    if(SavedList(run.Player,i)==run.PlayerList)
+                    {
+                        if(found!=0){found=0;break;}
+                        found=i;
+                    }
+                if(found!=0)list=SlotName(run.Player,found);
+            }
+            savedRun=Title(run.Player)+"  ·  "+list;
+        }
+
+        // A backdrop click can only dismiss. The press and release must both miss the panel.
+        bool OutsidePopup(Rect box) =>
+            Tap(new Rect(0,0,w,box.y)) || Tap(new Rect(0,box.yMax,w,h-box.yMax)) ||
+            Tap(new Rect(0,box.y,box.x,box.height)) || Tap(new Rect(box.xMax,box.y,w-box.xMax,box.height));
+
+        bool CancelKey(Rect face,string title,Glyph glyph)
+        {
+            Caption(ButtonFace(face,White,true),title,glyph,23,Ink);
+            return Tap(Inset(face,-8));
+        }
+
         void Cover(bool result)
         {
             if(result){ResultScreen();return;}
             Orbit();
             bool saved=PlayerPrefs.HasKey(SaveKey);
+            bool onIsland=PlayerPrefs.HasKey(IslandKey);
+            if(!savedLabelsReady)ReadSavedLabels(saved,onIsland);
             if(replaceDuel)
             {
                 Fill(new Rect(0,0,w,h),Shade);
                 float width=497,x=w/2-width/2;
                 var box=new Rect(x,h*.5f-130,width,260);
+                if(OutsidePopup(box)){replaceDuel=false;return;}
                 PanelBox(box,Tone(mine));
                 Text(new Rect(x+26,box.y+18,width-36,61),"Replace saved duel?",38,White,TextAnchor.MiddleLeft,caps,single:true);
                 Text(new Rect(x+26,box.y+79,width-33,68),"Starting a new duel will end your unfinished match.",23,Mist,TextAnchor.MiddleLeft,normal,fit:true);
                 float half=(box.width-60)/2;
-                if(Key(new Rect(x+24,box.y+164,half,68),"Keep save",true,23,Glyph.Back))replaceDuel=false;
+                if(CancelKey(new Rect(x+24,box.y+164,half,68),"Keep save",Glyph.Back)){replaceDuel=false;return;}
                 if(Key(new Rect(x+36+half,box.y+164,half,68),"New duel",false,23,Glyph.Duel))
                 {replaceDuel=false;StartGame();}
                 return;
@@ -179,11 +234,11 @@ namespace Mythos
             {muted=!muted;PlayerPrefs.SetInt("quiet",muted?1:0);PlayerPrefs.Save();if(muted) Hush(); else Sound("tap");}
             float baseY=h*.5f-(saved?199:185);
             float pitch=76;
-            string story=PlayerPrefs.HasKey(IslandKey)?"CONTINUE STORY":"STORY";
-            if(Mode(new Rect(left,baseY,span,104),saved?"RESUME":"DUEL",Badge.Duel,true))
+            string story=onIsland?"CONTINUE STORY":"STORY";
+            if(Mode(new Rect(left,baseY,span,104),saved?"RESUME":"DUEL",Badge.Duel,true,savedMatch))
             {Sound("tap");StartGame(saved);return;}
             if(Mode(new Rect(left,baseY+110,span,pitch),"DECKS",Badge.Deck)){OpenDecks(Page.Player);return;}
-            if(Mode(new Rect(left,baseY+110+pitch,span,pitch),story,Badge.Chronicle)){Story();return;}
+            if(Mode(new Rect(left,baseY+110+pitch,span,pitch),story,Badge.Chronicle,detail:savedRun)){Story();return;}
             if(Mode(new Rect(left,baseY+110+pitch*2,span,pitch),"PRACTICE",Badge.Learn)){PracticeHub();return;}
             if(saved)
             {
@@ -209,8 +264,9 @@ namespace Mythos
 
         void OpenDecks(Page next)
         {
+            lookingAtBox=false;
             page=next;
-            glide=dragBy=0;
+            lastFanOffset=glide=dragBy=0;
             focusDeck=next==Page.Rival?theirs:next==Page.Browse?albumDeck:mine;
             focusSlot=ActiveSlot(focusDeck);
             Sound("tap");
@@ -226,6 +282,7 @@ namespace Mythos
 
         void ShiftDeck(int delta)
         {
+            lastFanOffset=Mathf.Repeat(lastFanOffset+delta+decks.Count*.5f,decks.Count)-decks.Count*.5f;
             glide=Mathf.Clamp(delta+FanOffset(),-4,4);
             released=Time.unscaledTime;
             dragBy=0;
@@ -233,6 +290,67 @@ namespace Mythos
         }
 
         Card AceOf(string key) => new Card{Type="monster",Extra=true,Slug=DeckInfo(key).Text("ace")};
+
+        int FanRadius => w>=1340?3:4;
+        string warmingDeck;
+        int fanImage;
+        float fanAfter;
+
+        // One embedded preview per quiet frame, starting with the backdrop and
+        // centre box. The 3D scene still waits until the player opens the picker.
+        void WarmDeckFan()
+        {
+            if(page is not (Page.Home or Page.Lessons) || preview || busy || replaceDuel || w<=0)
+            {
+                warmingDeck=null;
+                return;
+            }
+            if(warmingDeck!=mine)
+            {
+                warmingDeck=mine;
+                fanImage=0;
+                fanAfter=Time.unscaledTime+.3f;
+            }
+            if(fanImage>2*FanRadius+1 || Time.unscaledTime<fanAfter || Time.unscaledDeltaTime>.035f ||
+                art.Loading || board.Pieces.Active!=0 || Input.GetMouseButton(0) || Input.GetMouseButtonUp(0) ||
+                Input.touchCount>0)return;
+            int i=fanImage++;
+            if(i==0){art.Get("lit_"+mine.ToLowerInvariant());return;}
+            int offset=i%2==0?-(i/2):i/2;
+            string deck=decks[(decks.IndexOf(mine)+offset+decks.Count)%decks.Count];
+            art.Get("boxes/"+deck.ToLowerInvariant());
+        }
+
+        void DeckBox(Rect r,string deck)
+        {
+            if(Event.current.type==EventType.Repaint)
+                GUI.DrawTexture(r,art.Get("boxes/"+deck.ToLowerInvariant()),ScaleMode.ScaleToFit);
+        }
+
+        // Only a deliberate second tap opens a pack at reading size. No deck is equipped here.
+        void ReadBox()
+        {
+            var window=new Rect((w-953)*.5f,h*.5f-260,953,520);
+            Fill(new Rect(0,0,w,h),Opacity(Night,.56f));
+            var info=new Rect(window.x+424,window.y+14,529,492);
+            Fill(info,Opacity(Night,.72f),11);
+            DeckBox(new Rect(window.x,window.y,397,520),focusDeck);
+            float x=info.x+33,y=info.y+18,span=info.width-66;
+            var ace=AceOf(focusDeck);
+            Crest(Square(x+35,y+44,72),focusDeck);
+            Text(new Rect(x+88,y+4,span-131,31),Method(focusDeck).ToUpperInvariant(),20,Gold,TextAnchor.MiddleLeft);
+            Text(new Rect(x+87,y+31,span-131,55),Title(focusDeck),42,White,TextAnchor.MiddleLeft,menuFont,single:true);
+            if(Plain(new Rect(info.xMax-78,info.y+1,77,82),"",Glyph.Close) || OutsidePopup(window))
+            {lookingAtBox=false;return;}
+            Text(new Rect(x,y+95,span,78),DeckInfo(focusDeck).Text("story"),25,White,TextAnchor.UpperLeft,normal,fit:true);
+            Fill(new Rect(x,y+181,span,3),Tone(focusDeck));
+            Text(new Rect(x,y+197,span,46),CardName(ace,focusDeck),35,White,TextAnchor.MiddleLeft,caps,single:true);
+            Stats(new Rect(x,y+245,span,32),ace,focusDeck,0);
+            Text(new Rect(x,y+287,span,94),SummonGuide.Cost(focusDeck,ace),22,White,TextAnchor.UpperLeft,normal,fit:true);
+            if(Plain(new Rect(x-17,y+380,132,83),"Prev box",Glyph.Left,20))ShiftDeck(-1);
+            if(Plain(new Rect(x+span-115,y+380,132,83),"Next box",Glyph.Right,20))ShiftDeck(1);
+            if(Key(new Rect(x+128,y+385,span-256,73),"Back",true,24,Glyph.Back))lookingAtBox=false;
+        }
 
         void ChooseDeck()
         {
@@ -252,7 +370,8 @@ namespace Mythos
             bool lesson=page==Page.PracticeDeck, player=page==Page.Player, browsing=page==Page.Browse;
             string equipped=page==Page.Rival?theirs:browsing?albumDeck:mine;
             StageLight(focusDeck);
-            if(Plain(new Rect(19,9,133,74),"Back",Glyph.Back)){ClosePicker();return;}
+            if(lookingAtBox){ReadBox();return;}
+            if(Plain(new Rect(12,2,147,88),"Back",Glyph.Back)){ClosePicker();return;}
             string heading=lesson?"Summon practice":browsing?"Collection":player?"My decks":"Choose rival";
             Text(new Rect(w*.27f,5,w*.46f,73),heading.ToUpperInvariant(),36,Porcelain,TextAnchor.MiddleCenter,menuFont,single:true);
             if(!lesson)
@@ -271,9 +390,11 @@ namespace Mythos
             string action=lesson?"Practice":browsing?"View cards":current?"Done":player?"Use "+preview:"Choose rival";
             float y=h*.32f-56,width=w*.255f,x=w*.04f;
             Crest(Square(x+38,y+40,75),focusDeck);
-            Text(new Rect(x+92,y-2,width-76,35),Method(focusDeck).ToUpperInvariant(),19,Gold,TextAnchor.MiddleLeft);
+            Text(new Rect(x+92,y-2,width-76,35),Method(focusDeck).ToUpperInvariant()+"   /   "+SummonGuide.Action(focusDeck),19,Gold,TextAnchor.MiddleLeft,single:true);
             Text(new Rect(x+92,y+27,width-76,62),Title(focusDeck),45,Porcelain,TextAnchor.MiddleLeft,menuFont,single:true);
-            Text(new Rect(x,y+105,width+22,120),DeckPlan(focusDeck),23,White,TextAnchor.UpperLeft,normal,fit:true);
+            Text(new Rect(x,y+100,width+22,90),DeckPlan(focusDeck),23,White,TextAnchor.UpperLeft,normal,fit:true);
+            if(Plain(new Rect(x-11,y+185,187,65),"View box",Glyph.Focus,22))
+            {lookingAtBox=true;Sound("tap");return;}
             float k=w-310, ky=h*.46f-56;
             var choose=new Rect(k,ky,265,73);
             bool hot=Hover(choose)||Pressed(choose);
@@ -287,48 +408,73 @@ namespace Mythos
             DeckFan(equipped);
         }
 
-        float dragStart,dragBy,released,glide;
+        Vector2 dragStart;
+        float dragBy,released,glide,pressedOffset,lastFanOffset;
         float FanOffset()=>dragBy+glide*(1-Motion.Ease(Time.unscaledTime-released,0,.23f));
         void DeckFan(string equipped)
         {
             int center=decks.IndexOf(focusDeck);
-            int count=w>=1340?3:4;
+            int count=FanRadius;
             float step=Mathf.Min((w-216)/(2*count+1),count==3?166:137);
             float rowHeight=Mathf.Min(124,step*.94f)*1.46f+93;
             var row=new Rect(w*.5f-(count+.5f)*step,h-rowHeight,(count*2+1)*step,rowHeight);
             int next=0, id=GUIUtility.GetControlID(9711,FocusType.Passive);
             var e=Event.current;
-            if(e.type==EventType.MouseDown && e.button==0 && row.Contains(e.mousePosition))
+            if(e.type==EventType.MouseDown && e.button==0 && GUIUtility.hotControl==0 && row.Contains(e.mousePosition))
             {
                 GUIUtility.hotControl=id;
-                dragStart=e.mousePosition.x;
-                dragBy=0;
+                // Catch the box that was actually visible when the finger touched down.
+                // Hold the glide at that position until this press ends.
+                dragStart=e.mousePosition;
+                dragBy=pressedOffset=lastFanOffset;
+                glide=0;
                 e.Use();
             }
             else if(GUIUtility.hotControl==id)
             {
-                if(e.type==EventType.MouseDrag)
+                var travel=e.mousePosition-dragStart;
+                if(e.type==EventType.Ignore || Input.touchCount>1 ||
+                    (Input.touchCount==1 && Input.GetTouch(0).phase==TouchPhase.Canceled) ||
+                    (e.type==EventType.Repaint && Input.touchCount==0 && !Input.GetMouseButton(0) && !Input.GetMouseButtonUp(0)))
                 {
-                    dragBy=Mathf.Clamp((e.mousePosition.x-dragStart)/step,-count,count);
+                    glide=dragBy;
+                    dragBy=0;
+                    released=Time.unscaledTime;
+                    GUIUtility.hotControl=0;
+                }
+                else if(e.type==EventType.MouseDrag)
+                {
+                    dragBy=pressedOffset+Mathf.Clamp(travel.x/step,-count,count);
                     e.Use();
                 }
-                else if(e.type==EventType.MouseUp)
+                else if(e.type==EventType.MouseUp && e.button==0)
                 {
-                    if(Mathf.Abs(dragBy)>.22f)
-                        next=-(int)Mathf.Sign(dragBy)*Mathf.Max(1,Mathf.RoundToInt(Mathf.Abs(dragBy)));
-                    else if(row.Contains(e.mousePosition))next=Mathf.RoundToInt((dragStart-w*.5f)/step);
+                    if(Mathf.Abs(travel.x)>.22f*step && Mathf.Abs(travel.x)>Mathf.Abs(travel.y))
+                    {
+                        dragBy=pressedOffset+Mathf.Clamp(travel.x/step,-count,count);
+                        next=Mathf.RoundToInt(-dragBy);
+                        if(next==Mathf.RoundToInt(-pressedOffset))next-=(int)Mathf.Sign(travel.x);
+                    }
+                    else if(travel.magnitude<=step*.26f && row.Contains(e.mousePosition))
+                    {
+                        int middle=Mathf.RoundToInt(-pressedOffset);
+                        next=Mathf.Clamp(Mathf.RoundToInt((dragStart.x-w*.5f)/step-pressedOffset),middle-count,middle+count);
+                        if(next==0 && Mathf.Abs(pressedOffset)<.1f)
+                        {lookingAtBox=true;Sound("tap");}
+                    }
                     if(next==0){glide=FanOffset();released=Time.unscaledTime;dragBy=0;}
                     GUIUtility.hotControl=0;
                     e.Use();
                 }
             }
             else dragBy=0;
-            if(e.type==EventType.ScrollWheel && row.Contains(e.mousePosition))
+            if(e.type==EventType.ScrollWheel && GUIUtility.hotControl==0 && row.Contains(e.mousePosition))
             {
                 next=(int)Mathf.Sign(e.delta.y+e.delta.x);
                 e.Use();
             }
             float phase=FanOffset();
+            if(e.type==EventType.Repaint)lastFanOffset=phase;
             int around=Mathf.RoundToInt(-phase);
             for(int i=around-count;i<=around+count;i++)
             {
@@ -340,24 +486,34 @@ namespace Mythos
                 float y=h-height-76-13*scale-Mathf.Abs(pos)*.58f;
                 var r=new Rect(x-size/2,y,size,height);
                 var matrix=GUI.matrix;
-                GUI.matrix=Tilt(matrix,r.center,pos*1.68f);
-                PaintCard(r,AceOf(name),name,i==0);
-                if(name==equipped && page!=Page.PracticeDeck)
+                GUI.matrix=Tilt(matrix,r.center,pos*.94f);
+                bool usingDeck=name==equipped && page!=Page.PracticeDeck;
+                if(i==0 && !usingDeck)
+                    Fill(new Rect(x-step*.31f,h-65,step*.62f,4),Gold,2);
+                DeckBox(Inset(r,-size*.044f),name);
+                if(usingDeck)
                 {
                     var at=new Vector2(r.xMax-7,r.yMax-13);
                     Fill(Square(at.x,at.y,36),Ink,18);
                     Mark(at.x,at.y,26,Glyph.Check,Gold);
                 }
                 GUI.matrix=matrix;
+                if(usingDeck)
+                {
+                    var badge=new Rect(x-step*.414f,h-72,step*.828f,26);
+                    Fill(badge,Ink,4);
+                    Text(badge,page==Page.Browse?"OPEN":"IN USE",17,Gold,TextAnchor.MiddleCenter,menuFont,single:true);
+                }
                 Text(new Rect(x-step*.49f,h-50,step*.98f,36),Title(name),i==0?24:21,i==0?Gold:Porcelain,single:true);
             }
             float line=h-140;
-            if(Plain(Square(61,line,78),"",Glyph.Left))next=-1;
-            if(Plain(Square(w-61,line,78),"",Glyph.Right))next=1;
+            if(Plain(Square(61,line,88),"",Glyph.Left))next=-1;
+            if(Plain(Square(w-61,line,88),"",Glyph.Right))next=1;
             if(next!=0)ShiftDeck(next);
         }
         void ClosePicker()
         {
+            if(lookingAtBox){lookingAtBox=false;return;}
             if(page==Page.PracticeDeck)page=Page.Lessons;
             else if(page==Page.Browse)page=Page.Album;
             else Home();

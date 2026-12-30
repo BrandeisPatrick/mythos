@@ -52,6 +52,12 @@ namespace Mythos.Rules
             if(chain?.When=="spell")events.Add(new Ev("spell",Game.Player,chain.Z){Kind=chain.Card.Kind,At=chain.At});
             if(chain!=null)foreach(var link in chain.Links)events.Add(new Ev("snare",link.P){Kind=link.Kind});
             events.AddRange(Step(move));
+            // Overflow materials go back to the hand. Annotate their origin
+            // for both the live display and the replayed log.
+            var split=events.Find(e=>e.E=="destroy" && e.Why=="split");
+            if(split!=null)
+                foreach(var item in events)
+                    if(item.E=="draw" && item.P==split.P)item.FromZone=split.Z;
             int held=Game.Chain?.Links.Count??0;
             if(Game.Chain?.When=="spell")held++;
             for(int i=events.Count-1;i>=0 && held>0;i--)
@@ -65,6 +71,17 @@ namespace Mythos.Rules
                 int index=events.FindLastIndex(e=>e.P==stop.P && e.Kind==stop.Kind && e.E==(stop.CardStopped?"spell":"snare"));
                 if(index>=0)events.RemoveAt(index);
             }
+            // The public shield event is the same for all zones. Locate the body
+            // for the replay and caption without changing a rule event or a save.
+            Ev battle=null;
+            foreach(var e in events)
+            {
+                if(e.E is "battle" or "feud")battle=e;
+                if(e.E!="style" || e.Kind!="sign")continue;
+                if(battle!=null)e.Z=e.P==battle.P?battle.Z:battle.Target;
+                else if(move?.A is "power" or "play" && move.At is int target && target>=0 && target<Rule.Zones)
+                    e.Z=target;
+            }
             return events;
         }
 
@@ -75,7 +92,13 @@ namespace Mythos.Rules
             return string.Join("\n",head.Concat(moves));
         }
 
-        public static Session Load(string saved)
+        public static Session Load(string saved) => Load(saved,null);
+
+        // A resume can collect the log during the ordinary replay. Read each
+        // event immediately, before the next move changes the turn or the cards.
+        public delegate void ReplayEvent(Session source,int before,Card[] back,Ev entry);
+
+        public static Session Load(string saved,ReplayEvent record)
         {
             var lines = saved.Split('\n');
             bool edited=lines[0]=="3";
@@ -83,9 +106,36 @@ namespace Mythos.Rules
             if (lines.Length < start || lines.Length > 4096 || (!edited && lines[0] != "1" && lines[0] != "2")) throw new FormatException();
             var s = new Session(lines[1], lines[2], int.Parse(lines[3]), lines[0]=="1", edited?lines[5]:null);
             for (int i = start; i < lines.Length; i++)
-                s.Step(lines[i] == "" ? null : MoveText.ReadMove(lines[i]));
+            {
+                var move=lines[i]==""?null:MoveText.ReadMove(lines[i]);
+                if(record==null)s.Step(move);
+                else s.ReplayStep(move,record);
+            }
             if (s.Game.Check() != lines[4]) throw new FormatException("This duel used different rules.");
             return s;
+        }
+
+        void ReplayStep(Move move,ReplayEvent record)
+        {
+            int before=Game.Player;
+            var own=Game.Side[0];
+            var back=own.Back.Append(own.Ground).ToArray();
+            var hidden=Game.Side[1].Field.Select(c=>c?.Hidden==true).ToArray();
+            foreach(var entry in DisplayStep(move))
+            {
+                // A destroy event can follow a flip or an unseen payment in the
+                // same move. The final field no longer tells us which happened.
+                int seat=entry.P??before;
+                if(seat==0 && entry.Flipped && entry.Target is int target)hidden[target]=false;
+                if(seat==1 && entry.Z is int z && z>=0 && z<hidden.Length)
+                {
+                    if(entry.E=="destroy")entry.Hidden|=hidden[z];
+                    if(entry.E is "position" or "summon" or "rise" or "alight")hidden[z]=entry.Hidden;
+                    if(entry.Hidden)entry.Slug=null;
+                }
+                if(seat==1 && entry.E is "draw" or "drop")entry.Card=null;
+                record(this,before,back,entry);
+            }
         }
 
         public string Name(Card c, int seat = 0)
@@ -204,6 +254,17 @@ namespace Mythos.Rules
 
         string ShortName(Card c,int seat=0) => Name(c,seat).Split(',')[0];
         string Ally(int zone) => ShortName(Game.Me.Field[zone])+"   /   Zone "+(zone+1);
+        string Equipment(int zone)
+        {
+            var m=Game.Me.Field[zone];
+            return Game.Atk(Game.Player,m)+" to "+Game.WithEquipment(Game.Player,m)+" ATK";
+        }
+        Option WindOption(Card card, int hour, Move move)
+        {
+            string source = move.Z is int zone ? "zone " + (zone + 1) : "hand";
+            return new Option("Wind to " + hour, move, "Spend " + ShortName(card) + " from " + source);
+        }
+
         Option Attach(Card part,int zone,bool fromField)
         {
             bool cake=Game.Me.Style=="Candy";
@@ -212,6 +273,26 @@ namespace Mythos.Rules
             if(cake)detail+="   ·   +"+Game.Adds(Game.Player)+" ATK / DEF";
             return new Option(label,new Move{A="dock",Id=part.Id,Z=zone},detail);
         }
+        // Monster targets follow Duel.Marks. Rival slots start at zero, allies at Rule.Zones.
+        // A power's Z is its caster. Rear spells reuse At, including Rule.Zones for the ground.
+        public int? TargetOf(Card source, Move move)
+        {
+            if (move == null) return null;
+            if (move.A == "attack")
+                return move.T is int t && t >= 0 && t < Rule.Zones ? t : (int?)null;
+            if (source == null || move.A is not ("play" or "power") || move.As.HasValue || Game.Rear(source))
+                return null;
+            if (move.At is int at)
+                return at >= 0 && at < 2 * Rule.Zones ? at : (int?)null;
+            if (move.A == "play" && source.Kind is "equip" or "sign" &&
+                move.Z is int ally && ally >= 0 && ally < Rule.Zones)
+                return Rule.Zones + ally;
+            return null;
+        }
+
+        public string SpellWarning(Card source) => source?.Kind=="smite" && Game.Foe.Shield
+            ? "Shield blocks destruction · Pay "+Book.Spells["smite"].N+" LP" : null;
+
         string Target(Card card, int? at)
         {
             if(at==null)return "";
@@ -252,7 +333,7 @@ namespace Mythos.Rules
             };
         }
 
-        string ForecastText(int zone,int? target=null)
+        public string ForecastText(int zone,int? target=null)
         {
             var v=Game.PreviewBlow(zone,target,false,out int finishingHit);
             if(v==null || v.Unknown)return "Outcome unknown";
@@ -320,7 +401,8 @@ namespace Mythos.Rules
                     foreach (int? at in Targets(d.Marks(c)))
                     {
                         var fx=d.Fx(c);
-                        string action=SkillName(fx), target=Target(c,at);
+                        string action=fx.Deed=="kill" && d.Foe.Shield ? "Shield blocks destruction" : SkillName(fx);
+                        string target=Target(c,at);
                         if(fx.Cost=="give")
                             foreach(int give in d.Gives(z))
                                 yield return new Option(action,new Move{A="power",Z=z,At=at,Tributes=new List<int>{give}},
@@ -343,14 +425,26 @@ namespace Mythos.Rules
                     foreach(var part in p.Hand.Where(d.CanDock).GroupBy(card=>card.Slug).Select(group=>group.First()))
                         yield return Attach(part,z,true);
                 if (d.CanTurn(z)) yield return new Option(c.Pos == "atk" ? "Defend" : "Turn to attack", new Move { A = "turn", Z = z });
-                if (d.CanSplit(z)) yield return new Option("Split", new Move { A = "split", Z = z });
-                if (d.Winds(z) is int next) yield return new Option("Wind to " + next, new Move { A = "wind", Z = z });
+                if (d.CanSplit(z)) yield return new Option(p.Style=="Topology"?"Untie":"Split", new Move { A = "split", Z = z });
+                if (d.Winds(z) is int next) yield return WindOption(c,next,new Move { A = "wind", Z = z });
                 yield break;
             }
             if (p.Extra.Contains(c))
             {
                 foreach (var r in d.Hails().Where(x => x.Card == c))
                     yield return new Option("Call", new Move { A = "call", As = c.Id },Cost(r),r);
+                yield break;
+            }
+            if (c.Up && c.Kind=="way" && p.Back.Contains(c) && p.Style is "Kitchen" or "Topology")
+            {
+                // The spell and the summoned monster offer the same legal move.
+                foreach(int slot in Lists.Zones.Where(d.CanSplit))
+                {
+                    var unit=p.Field[slot];
+                    string verb=p.Style=="Kitchen"?"Split ":"Untie ";
+                    string cost="Zone "+(slot+1)+"   ·   "+unit.Of.Count+(p.Style=="Kitchen"?" ingredients":" dragons");
+                    yield return new Option(verb+ShortName(unit),new Move{ A="split", Z=slot },cost);
+                }
                 yield break;
             }
             if (!p.Hand.Contains(c) && (!p.Back.Contains(c) || c.Up)) yield break;
@@ -367,7 +461,7 @@ namespace Mythos.Rules
                     yield return new Option("Set in defense", new Move { A = "summon", Id = c.Id, Tributes = pay, Hidden = true },cost);
                 }
             }
-            if (d.Winds(id: c.Id) is int hour) yield return new Option("Wind to " + hour, new Move { A = "wind", Id = c.Id });
+            if (d.Winds(id: c.Id) is int hour) yield return WindOption(c,hour,new Move { A = "wind", Id = c.Id });
             if (d.CanDock(c)) foreach (int dock in d.Docks())yield return Attach(c,dock,false);
             if (d.CanPlay(c) && !Book.IsTrap(c.Kind))
             {
@@ -376,11 +470,15 @@ namespace Mythos.Rules
                     foreach (var r in d.Calls().Where(x => x.Ok))
                         yield return new Option("Call "+ShortName(r.Card), new Move { A = "play", Id = c.Id, As = r.Card.Id },Cost(r),r);
                 }
-                else foreach (var aim in Targets(d.Aims(c)))
-                    foreach (var at in Targets(d.Marks(c)))
-                        yield return new Option(c.Kind=="equip"?"Equip":c.Kind=="field"?"Activate field":"Activate spell",
-                            new Move { A="play",Z=aim,At=at,Id=c.Id },
-                            Join(aim.HasValue ? Ally(aim.Value) : "",Target(c,at)));
+                else
+                {
+                    string action=SpellWarning(c)??(c.Kind=="equip"?"Equip":c.Kind=="field"?"Activate field":"Activate spell");
+                    foreach (var aim in Targets(d.Aims(c)))
+                        foreach (var at in Targets(d.Marks(c)))
+                            yield return new Option(action,new Move { A="play",Z=aim,At=at,Id=c.Id },
+                                Join(aim.HasValue ? Ally(aim.Value) : "",
+                                    c.Kind=="equip" && aim.HasValue?Equipment(aim.Value):Target(c,at)));
+                }
             }
             if (d.CanSet(c)) yield return new Option("Set face down", new Move { A = "set", Id = c.Id });
         }

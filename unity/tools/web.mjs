@@ -1,6 +1,7 @@
 // Wrap the files emitted by Unity without changing its loader or WebAssembly.
 import fs from 'node:fs';
 import path from 'node:path';
+import {createHash} from 'node:crypto';
 import {brandPath} from './controls.mjs';
 const player = path.resolve('unity/builds/Web');
 const files = fs.readdirSync(path.join(player, 'Build'));
@@ -20,10 +21,17 @@ const write = (file,data) => fs.writeFileSync(path.join(player,file), data);
 const soundDir=path.join(player,'assets/sound/fx');
 fs.mkdirSync(soundDir,{recursive:true});
 fs.copyFileSync('game/sound.js',path.join(player,'sound.js'));
-const nativeSounds='unity/Mythos/Assets/Mythos/Generated/Resources/fx';
-const cues=fs.readdirSync(nativeSounds).filter(file=>file.endsWith('.mp3'));
-for(const file of new Set([...cues,'pick.mp3','turn.mp3','lay.mp3']))
-  fs.copyFileSync(path.join('assets/sound/fx',file),path.join(soundDir,file));
+const {tableGains}=JSON.parse(fs.readFileSync('unity/Mythos/Assets/Mythos/Resources/mythos-data.json'));
+const cues=Object.keys(tableGains).map(key=>key+'.mp3').sort();
+for(const file of fs.readdirSync(soundDir))
+  if(file.endsWith('.mp3') && !cues.includes(file)) fs.unlinkSync(path.join(soundDir,file));
+const audio=createHash('sha256').update(fs.readFileSync('game/sound.js'));
+for(const file of cues){
+  const bytes=fs.readFileSync(path.join('assets/sound/fx',file));
+  fs.writeFileSync(path.join(soundDir,file),bytes);
+  audio.update(file).update(bytes);
+}
+const audioVersion=audio.digest('hex').slice(0,16);
 const manifest=JSON.parse(fs.readFileSync('manifest.webmanifest'));
 for (const icon of manifest.icons) {
   const dest = path.basename(icon.src);
@@ -80,16 +88,17 @@ main:not(.failed) a{display:none}
 <p id="status" role="status">Preparing the table…</p>
 <a href="./" onclick="event.preventDefault();location.reload()">Retry loading</a></section></main>
 <script type="module">
-import {sound} from './sound.js';
+import {sound} from './sound.js?v=${audioVersion}';
+sound.tableMix();
 globalThis.mythosEffects=sound;
 let warmed=false;
 const openSound=()=>{
  sound.wake();
  if(warmed)return;
  warmed=true;
- sound.load(['summon_medium','spell','hit_light','fuse','turn_you','turn_foe']);
+ sound.load();
 };
-for(const e of ['pointerdown','touchend','keydown'])
+for(const e of ['pointerdown','pointerup','touchend','keydown'])
  document.addEventListener(e,openSound,{capture:true,passive:true});
 </script>
 <script src="${find('.loader.js')}"></script>
@@ -97,7 +106,14 @@ for(const e of ['pointerdown','touchend','keydown'])
 const canvas=document.querySelector('#player'), statusLine=document.querySelector('#status');
 const fail=message=>{document.getElementById('splash').classList.add('failed');statusLine.textContent='Could not load Mythos. Check your connection and try again.';console.error(message)};
 const config=${JSON.stringify(config)};
-config.devicePixelRatio=Math.min(devicePixelRatio||1,matchMedia('(pointer:coarse)').matches ? 1.5 : 1.75);
+// Spend the available pixels on fine ink without multiplying a full tablet or
+// laptop panel by its entire display scale. Use the same logical touch targets.
+const touch=matchMedia('(pointer:coarse)').matches;
+const limited=(navigator.deviceMemory||8)<=4 || (navigator.hardwareConcurrency||4)<6;
+const budget=touch ? (limited?840000:1450000) : (limited?1900000:3600000);
+const area=Math.max(innerWidth*innerHeight,1);
+const limit=limited ? (touch?1.5:1.75) : 2;
+config.devicePixelRatio=Math.min(devicePixelRatio||1,limit,Math.max(1,Math.sqrt(budget/area)));
 if(typeof createUnityInstance!=='function')fail('Loader unavailable');
 else createUnityInstance(canvas,config,value=>{
  document.querySelector('#progress').value=value;

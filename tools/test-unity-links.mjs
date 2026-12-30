@@ -26,6 +26,8 @@ for (const name of ['game','viewer','docs','archive','kept.json','arena.html']){
 }
 
 let oldWorker = false;
+const priorFiles=['unity/sound.js','unity/assets/sound/fx/tap.mp3','unity/StreamingAssets/Mythos/detail/lobby/dragon.bytes'];
+let servePrior=true;
 const server = http.createServer((req,res) => {
   const url = new URL(req.url,'http://localhost');
   const name = decodeURIComponent(url.pathname.slice(mount.length)).replace(/(^|\/)$/, '$1index.html');
@@ -33,6 +35,15 @@ const server = http.createServer((req,res) => {
   if (!url.pathname.startsWith(mount) || !file.startsWith(site+path.sep)) {
     res.writeHead(404);
     return res.end();
+  }
+  if(name==='prime.html'){
+    res.writeHead(200,{'content-type':'text/html'});
+    return res.end('<!doctype html><link rel="icon" href="data:,">');
+  }
+  if(servePrior && !url.search && priorFiles.includes(name)){
+    res.writeHead(200,{'content-type':types[path.extname(name)]??'application/octet-stream',
+      'cache-control':'public, max-age=3600, immutable'});
+    return res.end('old '+name);
   }
   if (oldWorker && name==='sw.js') file = new URL('../docs/history/browser/sw.js.txt',import.meta.url);
   const stat = fs.statSync(file,{throwIfNoEntry:false});
@@ -46,7 +57,7 @@ const server = http.createServer((req,res) => {
 });
 await new Promise(resolve => server.listen(0,'127.0.0.1',resolve));
 const root = 'http://127.0.0.1:'+server.address().port+mount;
-const fresh = '?deck=Dragon&from=home%20screen#first';
+const fresh = '?deck=Dragon&from=home%20screen&sound=1#first';
 const restored = '?home&deck=Shadow#return';
 const errors = [];
 let browser;
@@ -60,6 +71,39 @@ try {
     page.on('crash',()=>errors.push('Crashed '+page.url()));
   });
   context.on('response',r=>{if (r.status()>=400) errors.push(r.status()+' '+r.url());});
+  // Routing disables Chromium's HTTP cache. Exercise it before enabling the gallery redirect.
+  const prime=await context.newPage();
+  await prime.goto(root+'prime.html');
+  const readOld=()=>prime.evaluate(files=>Promise.all(files.map(async file=>(await fetch(file)).text())),priorFiles);
+  const prior=priorFiles.map(file=>'old '+file);
+  assert.deepEqual(await readOld(),prior);
+  servePrior=false;
+  assert.deepEqual(await readOld(),prior,'The old files must still be in the browser cache');
+  await prime.close();
+  const game=await context.newPage();
+  const soundPaths=[];
+  game.on('response',response=>{
+    const url=new URL(response.url());
+    if(url.pathname.endsWith('/sound.js') || url.pathname.endsWith('.mp3'))soundPaths.push(url);
+  });
+  const [cover] = await Promise.all([
+    game.waitForResponse(r=>r.url().includes('/Mythos/detail/lobby/dragon.bytes'),{timeout:150000}),
+    game.goto(root+fresh,{waitUntil:'commit'}),
+  ]);
+  assert.ok(cover.ok() && !(await cover.finished()),'Unity did not load the equipped cover');
+  assert.ok(new URL(cover.url()).searchParams.get('v'),'The cover needs a build revision');
+  assert.equal(game.url(),root+'unity/'+fresh);
+  await game.waitForFunction(()=>document.querySelector('#splash')?.hidden && document.querySelector('#player')?.width);
+  const [tap] = await Promise.all([
+    game.waitForResponse(r=>new URL(r.url()).pathname.endsWith('/fx/tap.mp3')),
+    game.touchscreen.tap(Math.round(width*.55),Math.round(height*.57)),
+  ]);
+  assert.ok(tap.ok() && !(await tap.finished()),'Tap sound did not load');
+  const version=soundPaths.find(url=>url.pathname.endsWith('/sound.js'))?.searchParams.get('v');
+  assert.match(version??'',/^[0-9a-f]{16}$/);
+  assert.ok(soundPaths.every(url=>url.searchParams.get('v')===version),'Mixed audio revisions');
+  assert.deepEqual(await tap.body(),fs.readFileSync(path.join(site,priorFiles[1])));
+  console.log('ok   Root opened Unity with query and fragment, bypassing cached sound code, cue and Dragon cover');
   // The native and Web players share an absolute Gallery link. Keep this test offline.
   await context.route('https://**/*',route => {
     const request=route.request();
@@ -68,16 +112,6 @@ try {
     errors.push('Unexpected external request '+request.url());
     return route.abort();
   });
-
-  const game=await context.newPage();
-  const [cover] = await Promise.all([
-    game.waitForResponse(r=>r.url().includes('/Mythos/detail/lobby/dragon.bytes'),{timeout:150000}),
-    game.goto(root+fresh,{waitUntil:'commit'}),
-  ]);
-  assert.ok(cover.ok() && !(await cover.finished()),'Unity did not load the equipped cover');
-  assert.equal(game.url(),root+'unity/'+fresh);
-  await game.waitForFunction(()=>document.querySelector('#splash')?.hidden && document.querySelector('#player')?.width);
-  console.log('ok   Fresh root opened Unity with query and fragment and loaded the Dragon cover');
 
   const [gallery] = await Promise.all([
     context.waitForEvent('page',{timeout:20000}),
