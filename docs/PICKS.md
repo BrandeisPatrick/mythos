@@ -1,6 +1,6 @@
 # What the owner chose
 
-Every choice of 26 to 30 December 2026 that was put before the owner: what was shown, what was taken, what was refused, and the reason where one was given. The rules that follow from them are in [STYLE](STYLE.md), with a diary that goes back to 25 December. One line for each single thing: **[picks.csv](picks.csv)**, 733 entries.
+Every choice of 26 to 30 December 2026 that was put before the owner: what was shown, what was taken, what was refused, and the reason where one was given. The rules that follow from them are in [STYLE](STYLE.md), with a diary that goes back to 25 December. One line for each single thing: **[picks.csv](picks.csv)**, 738 entries.
 
 | Round | What was shown | Taken | Refused | Words |
 |---|---|---|---|---|
@@ -112,3 +112,7 @@ The owner requested an audio pass alongside the effects in the full duel.
 The owner found the hand too tall and the pile numbers distracting. Show about half of each card at rest. Try an angular, high-contrast treatment for the duel controls. The reference sets a direction for exploration. Keep the chosen ivory lobby.
 
 The card still looked as if it moved at one speed. Vary its speed through the play. Run repeated independent phone and web visits with different reasons to play.
+
+Compare every decision from choosing a summon through calling the monster with actual Master Duel play. Keep the buttons and UI translucent so the table remains visible. Add a separate independent visual review.
+
+Make controls easy to hit. A tap on empty space dismisses the current inspection or backs out safely. Keep unanswered rule choices available.

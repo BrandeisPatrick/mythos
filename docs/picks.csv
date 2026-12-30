@@ -732,3 +732,8 @@ Duel refinement,2026-12-30,interface,Deck numbers,Persistent counts on the piles
 Duel refinement,2026-12-30,interface,Duel style,Current game controls,Explore an original high-contrast ink treatment with angular typography,accepted,"I want to try to see if we can create, like Persona 5 style UI."
 Duel refinement,2026-12-30,movement,Hand to table,Card reads as moving at a constant speed,"Vary the speed through pickup, release and landing",refused,I don’t think you constantly move the card.
 Duel refinement,2026-12-30,direction,Repeat play,A single review with the same goals,Test different player motivations on phone and web throughout the work,accepted,"You gotta have to, like, review constantly."
+Duel refinement,2026-12-30,interface,Fusion flow,Current summon and material selection,Compare every step of selecting and confirming against a competitive duel,refused,"this UI actually need to do one-to-one check with Master Du."
+Duel refinement,2026-12-30,interface,Button and panel treatment,Opaque surfaces,Prefer translucent controls over the live board,accepted,"Transparent buttons or transparent UIs I prefer."
+Duel refinement,2026-12-30,direction,Independent play review,Second visual opinion,Add an independent external critique of the game pictures,accepted,use it as independent viewer too
+Duel refinement,2026-12-30,interface,Mobile input,Small and hard to press controls,Test forgiving hit areas and intuitive controls,refused,"Some buttons are really hard to press."
+Duel refinement,2026-12-30,interface,Clicking open table space,UI stays up,Dismiss the current panel on an empty tap without playing a move,accepted,"when I click empty space, the UI should hide down."

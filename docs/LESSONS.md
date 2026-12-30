@@ -6,6 +6,8 @@ Each line: what goes wrong → what to do.
 
 ## Reviewing like a player
 
+- An independent first look mistook a recipe for an already paid cost and saw End turn as the only next move after summoning. Make the action and the source of each material clear. Verify the exact decision with a real tap.
+
 - A reviewer praised the flick sound and noticed repeated summon effects. The owner still saw a constant glide and wasted space in the hand. Check the distance covered between frames in screen space. Revisit the table on small screens and try reaching a second card with the drawer open.
 
 ## Hearing the duel

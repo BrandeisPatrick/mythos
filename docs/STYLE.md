@@ -136,6 +136,8 @@ Read this first. In quotes the owner's own words; what is marked *(ours)* is our
 - Action text must say what it does. Keep costs and targets on a separate line. Use short names on controls. Say which piece is missing and where to get it. Spell out what ended the match. Avoid long labels shrunk to fit.
 - Measure the actual words in the packaged fonts. Test text contrast at rest, under the pointer and when pressed. Give named skills a heading. Group repeated costs by quantity. Before resolving a response, identify the public threat and conceal unknown cards. Show the result and its owner in the log. Play a spell's effect only after the response chain resolves.
 - Preserve the physical size of a tall unit. Use its angle and position in the zone to clear a neighbouring stat label. Show a face-down defender turning over before the attack lands.
+- **Forgiving touch.** Size and space the hit areas for thumbs. Make visible controls work at their edges. A tap on open table space lowers the inspector or backs out one step without spending a card. A required response must remain reachable.
+- **Summon decisions.** Compare Master Duel one decision at a time. Test the hand, activation, eligible results, costs, source of each material, correction, confirmation and landing in the running player. Prefer translucent buttons and panels with clear ink over light and dark tables. Keep the artwork and screen design original.
 - **Keep the board open.** Rest the hand near the bottom with about half of each card visible. Raise the chosen card. Keep pile numbers off the board until requested. Try bold angles, strong contrast and expressive type for the duel in an original Mythos design.
 - **Read the type by silhouette.** Each card type needs an unmistakable frame at phone hand size, even with the art breaking over its edge. Keep a consistent shape and base colour within each type. Test monsters, spells and traps together with their names hidden. Rarity changes the finish and small accents, from matte through brushed and woven to foil. Keep badges, titles, effects and stats outside the painting.
 
@@ -197,6 +199,9 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 30 Dec 2026 | “Some buttons are really hard to press” and “when I click empty space, the UI should hide down” | Check taps at the edges and dismissal on the open table. |
+| 30 Dec 2026 | “One-to-one check with Master Du” and “Transparent buttons or transparent UIs I prefer” | Check the entire summon path. Keep the board visible through controls. |
+| 30 Dec 2026 | “Use it as independent viewer too” | Add an independent visual perspective to the player visits. |
 | 30 Dec 2026 | “They should probably just show half of it” and “all the numbers on top of the deck” | Tuck the hand down and reveal pile counts on request. |
 | 30 Dec 2026 | “Persona 5 style UI” | Explore bold, original graphic shapes and type in the duel. |
 | 30 Dec 2026 | “I don’t think you constantly move the card” | Vary the rhythm from lift to touchdown. |
