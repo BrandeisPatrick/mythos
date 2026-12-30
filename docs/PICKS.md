@@ -1,6 +1,6 @@
 # What the owner chose
 
-Every choice of 26 to 30 December 2026 that was put before the owner: what was shown, what was taken, what was refused, and the reason where one was given. The rules that follow from them are in [STYLE](STYLE.md), with a diary that goes back to 25 December. One line for each single thing: **[picks.csv](picks.csv)**, 761 entries.
+Every choice of 26 to 30 December 2026 that was put before the owner: what was shown, what was taken, what was refused, and the reason where one was given. The rules that follow from them are in [STYLE](STYLE.md), with a diary that goes back to 25 December. One line for each single thing: **[picks.csv](picks.csv)**, 763 entries.
 
 | Round | What was shown | Taken | Refused | Words |
 |---|---|---|---|---|
@@ -119,7 +119,7 @@ Make controls easy to hit. A tap on empty space dismisses the current inspection
 
 ## Hand and spell frames, 30 December
 
-The owner wants a tighter fan and rejected the current shape. Explore a visible circle around the spell art combined with square card edges. The exact shape is open for discussion.
+The owner wants a tighter fan and rejected the current shape. Explore a visible circle around the spell art combined with square card edges. See the later choice of C below.
 
 ## Deck packaging and transparency, 30 December
 
@@ -180,3 +180,7 @@ Look across the series for how to stage the character in a recognizable street a
 ## Story controls and card effects, 30 December
 
 Use a thumbstick or directional pad to steer the traveler. Ignore taps on scenery and make it possible to abandon the run. Rebuild missing card effects, with Mirror as the first example.
+
+## Spell frame C and art reference, 30 December
+
+The owner chose **C · Round art window on a square base** from the three spell shapes shown above a tucked hand. Keep the full teal circle and the dark base with its small diamond. The owner confirmed that Persona is the art reference.
