@@ -6,6 +6,8 @@ Read [CLAUDE.md](CLAUDE.md), [Style](docs/STYLE.md) and [Lessons](docs/LESSONS.m
 
 ## Current scope
 
+- Use Persona as a style reference for the original traveler and city detail.
+
 - Keep the Blender open world and traveler detailed in the exported game. Check both close and overhead cameras and the avatar on the actual station.
 
 - The owner picked finish E from eight alternatives for 3D units. Preserve the fine ink and reflective armour in the selector, during summons and in combat.

@@ -6,6 +6,8 @@ Each line: what goes wrong → what to do.
 
 ## Reviewing like a player
 
+- Look at how a character stands out against architecture before adding accessories. Check the pose and colour shapes at playing size.
+
 - Walk the route in Unity after the Blender export. Buildings that look correct from above may obscure the character from street level. Judge body detail while walking as well as at rest.
 
 - Compare one pose at two scales. In the eight-way review, E kept the details of the shark and clock readable up close. A stronger outer contour helped the jets against the runway.
