@@ -19,6 +19,7 @@ What the owner chose and refused, thing by thing, stands in [PICKS](PICKS.md). T
 - Increase detail on the playable Unity models. Preserve each silhouette, size and rig. Read the forms up close, then compare the same moves at actual board size on desktop and phone. Monitor CPU, GPU, frame times and loading cost.
 
 ## The Last Shore
+- **Move deliberately.** In Story, steer with a directional pad or thumbstick. Touching the scenery must never move the traveler. Keep the keyboard usable on desktop. Let the player abandon a run separately from saving and leaving.
 - **World art direction.** Draw from across Persona 3, 4 and 5 for the avatar and environment. Aim for expressive posture and a deliberate silhouette in a lived-in setting. Keep original Mythos designs and deck colours.
 
 - **Blender world and avatar.** Model more detailed open-world assets and the avatar in Blender. Look at both at street level, at walking distance, and during a Story duel. Keep the character and the way forward easy to spot.
@@ -125,6 +126,7 @@ Read this first. In quotes the owner's own words; what is marked *(ours)* is our
 - **No monster is done before its movement has been reviewed with care:** entrance, rest, every attack, guard and fall, picture by picture through the camera of the game, by somebody who did not make it. What was found and mended is told to the owner. A new model with borrowed or hurried moves is a draft.
 - **Calm.** No film cuts, no shaking, no flicker, no white flashes: they gave the owner a headache.
 - Whoever is attacked always answers with his guard or his fall, whatever position he stands in.
+- **Card effects.** Give each effect a visible consequence tied to its source and target. Rebuild missing effects, starting with Mirror. Review the response, resolution and result in the actual duel.
 - Light and fire belong on the monster and to its nature, not over the whole picture. **Show the effects together in a real duel.** Make the print, creature, attack and target feel like parts of the same physical scene. Review their finish at playing size.
 
 ## The table
@@ -218,6 +220,8 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 30 Dec 2026 | “Story should not use touch to move should be direction pad or joystick” and “Story should be able to abandon” | Steer deliberately, ignore taps on scenery and make ending a run an explicit choice. |
+| 30 Dec 2026 | “Lots of vfx from card effect is missing we need to rebuild them like mirror ones” | Check effects in a real fight and rebuild missing visuals, starting with Mirror. |
 | 30 Dec 2026 | “Persona game” and “Persona 3 4 5 etc” | Look across the series for how to stage the character in a recognizable street and distinguish different neighbourhoods. |
 | 30 Dec 2026 | “Reference persona game” | Use Persona as visual reference for the new Blender world and avatar work. |
 | 30 Dec 2026 | “Use blender for more detailed assets for open world” and “Also for avatar” | Use Blender to build finer details in the environment and the playable character. |

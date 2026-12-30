@@ -757,3 +757,6 @@ Blender world and avatar,2026-12-30,direction,Open world assets,Current island d
 Blender world and avatar,2026-12-30,direction,Avatar detail,Current travel character,Use Blender to add detail to the avatar as well,accepted,Also for avatar
 Character and world reference,2026-12-30,reference,Avatar and world art direction,Existing travel character and island,Use Persona as a visual reference for original Mythos art,accepted,Reference persona game
 Persona series reference,2026-12-30,reference,Traveler and world,Persona game,"Draw inspiration from the series across Persona 3, 4 and 5",accepted,Persona 3 4 5 etc
+Story controls and card effects,2026-12-30,direction,Walking,Tap to walk,Use a thumbstick or directional pad,accepted,Story should not use touch to move should be direction pad or joystick
+Story controls and card effects,2026-12-30,direction,Ending a run,Save and exit,Let the player abandon Story,accepted,Story should be able to abandon
+Story controls and card effects,2026-12-30,direction,Card effects,Spells and traps in play,Rebuild missing visual effects including Mirror,accepted,Lots of vfx from card effect is missing we need to rebuild them like mirror ones

@@ -1,6 +1,6 @@
 # What the owner chose
 
-Every choice of 26 to 30 December 2026 that was put before the owner: what was shown, what was taken, what was refused, and the reason where one was given. The rules that follow from them are in [STYLE](STYLE.md), with a diary that goes back to 25 December. One line for each single thing: **[picks.csv](picks.csv)**, 758 entries.
+Every choice of 26 to 30 December 2026 that was put before the owner: what was shown, what was taken, what was refused, and the reason where one was given. The rules that follow from them are in [STYLE](STYLE.md), with a diary that goes back to 25 December. One line for each single thing: **[picks.csv](picks.csv)**, 761 entries.
 
 | Round | What was shown | Taken | Refused | Words |
 |---|---|---|---|---|
@@ -176,3 +176,7 @@ Use Persona as visual reference for the new Blender world and avatar work.
 ## Persona series reference, 30 December
 
 Look across the series for how to stage the character in a recognizable street and distinguish different neighbourhoods.
+
+## Story controls and card effects, 30 December
+
+Use a thumbstick or directional pad to steer the traveler. Ignore taps on scenery and make it possible to abandon the run. Rebuild missing card effects, with Mirror as the first example.
