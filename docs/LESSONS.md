@@ -6,6 +6,10 @@ Each line: what goes wrong → what to do.
 
 ## Reviewing like a player
 
+- Check the platform edges, both duelists and silhouettes of landmarks on a narrow phone and a wide screen. Test every row for scenery crossing the cards.
+
+- Switching to an unrelated table at the start of a Story duel breaks the connection with the place the player just explored. Check a live encounter from exploration to combat, then back after the result and after reloading.
+
 - Two translucent surfaces can stack into an opaque one. Check the final image over different tables. Test the edge and centre of every printed deck box when the row overlaps.
 
 - A frame with a distinctive bottom edge loses that cue as soon as the hand is tucked. Compare each type using only its upper half and include overlapping cards.

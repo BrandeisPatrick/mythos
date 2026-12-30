@@ -129,6 +129,8 @@ Read this first. In quotes the owner's own words; what is marked *(ours)* is our
 - Graveyards are real objects. Spells that stay stand on the table as an object, spells that strike call one up.
 
 ## Interface
+- **Story encounters.** In the next release add detail to the 3D island and stage Story duels in the actual landscape. Keep the dedicated arena for regular play. Use a marked platform on the island, surrounded by the actual landscape and both characters. Show the live summons and attacks there.
+
 - **Actions where you play.** On selection show two purpose-drawn icons just above the card or figure. Use translucent backplates and clear symbols for Summon and Set, or for the available combat actions. Keep text off the resting board. Preserve access to effects, costs and target forecasts. Review the controls and the card forming together in one short play before choosing the direction.
 
 - Start with the lobby hierarchy of Master Duel and the open character staging of Shadowverse. Use Blender to make original scenes and interface pieces. Keep the controls responsive and type sharp. Use warm, creamy whites with the fine texture of Pokémon TCG Pocket on menu surfaces. This subtle grain is the exception to the plain colour rule.
@@ -202,6 +204,8 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 30 Dec 2026 | “A marked duel platform on the island” | Keep the landscape and the characters visible around a marked platform during play. |
+| 30 Dec 2026 | “We will see duel in that real map” | Add detail to the island and stage Story fights on the real map. Keep a dedicated duel space. |
 | 30 Dec 2026 | “Try to make UI more transparent” | Show the table through the controls. Check contrast in play. |
 | 30 Dec 2026 | “A real tcg box for each deck” | Design a physical box for every deck in the next release. |
 | 30 Dec 2026 | “A combination of circle” and “the square card” | Tighten the hand and review circular spell art in a rectangular body. The shape remains open. |

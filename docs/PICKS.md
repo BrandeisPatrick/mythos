@@ -1,6 +1,6 @@
 # What the owner chose
 
-Every choice of 26 to 30 December 2026 that was put before the owner: what was shown, what was taken, what was refused, and the reason where one was given. The rules that follow from them are in [STYLE](STYLE.md), with a diary that goes back to 25 December. One line for each single thing: **[picks.csv](picks.csv)**, 742 entries.
+Every choice of 26 to 30 December 2026 that was put before the owner: what was shown, what was taken, what was refused, and the reason where one was given. The rules that follow from them are in [STYLE](STYLE.md), with a diary that goes back to 25 December. One line for each single thing: **[picks.csv](picks.csv)**, 745 entries.
 
 | Round | What was shown | Taken | Refused | Words |
 |---|---|---|---|---|
@@ -124,3 +124,11 @@ The owner wants a tighter fan and rejected the current shape. Explore a visible 
 ## Deck packaging and transparency, 30 December
 
 The owner wants a TCG box for every deck in the next release and more transparency in the interface. Keep the field legible through the controls.
+
+## Story duels on the island, 30 December
+
+Add detail to the island and stage Story fights on the real map. Keep a dedicated duel space.
+
+## Story platform, 30 December
+
+Keep the landscape and the characters visible around a marked platform during play.

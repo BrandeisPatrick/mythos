@@ -6,6 +6,8 @@ Read [CLAUDE.md](CLAUDE.md), [Style](docs/STYLE.md) and [Lessons](docs/LESSONS.m
 
 ## Current scope
 
+- For Story, the owner chose a marked duel platform on the island with the actual landscape and both characters around it. Add more detail to the island. Check the regular arena independently.
+
 - The owner approved [all 227 illustrations](docs/qa/illustrations.tsv), including Dino, the three tokens and the additional Topology field. Keep [the art workflow](docs/CARD-ART.md), editable stages and original faces available. The game uses the approved prints. A personal gallery selection only changes that browser’s review notes. Use **My choices** to export a JSON backup, import it elsewhere or download a CSV.
 - The ivory orbit lobby uses the active deck’s champion and a matching stripe on Duel. Open **Decks** to preview a 3D ace, swipe through the fan and choose **Edit cards**. Save, equip and adjust up to three custom lists per deck. The original starter always stays available.
 - Check model detail in play and the cost of the export at phone and desktop sizes. Keep the 23 covers for this release. Future studies of camera, material and ink treatment stay separate from the playable game until reviewed.
