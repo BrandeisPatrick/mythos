@@ -6,6 +6,8 @@ Read [CLAUDE.md](CLAUDE.md), [Style](docs/STYLE.md) and [Lessons](docs/LESSONS.m
 
 ## Current scope
 
+- Use visually distinct unit styles for the comparison. Check both the lobby close-up and a crowded table.
+
 - Compare actual 3D unit rendering treatments at identical game moments before choosing. Record the evidence and performance.
 
 - Review graphics throughout the game at its normal playing size and measure the effect of higher detail. The building scale request applies to the island map.
