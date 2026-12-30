@@ -6,6 +6,8 @@ Read [CLAUDE.md](CLAUDE.md), [Style](docs/STYLE.md) and [Lessons](docs/LESSONS.m
 
 ## Current scope
 
+- New direction for Story architecture. Check full-size buildings against the traveler on foot, plus overhead navigation and duel framing.
+
 - Use headroom on capable hardware without splitting the Unity game. Monitor CPU, GPU and disk when building and testing.
 
 - Test the Story platform anywhere a challenge can start, including a resumed duel. Preserve the walkable terrain outside a fight.
