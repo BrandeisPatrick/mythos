@@ -108,6 +108,7 @@ Read this first. In quotes the owner's own words; what is marked *(ours)* is our
 - What won in the owner's choices: a shell that opens round one light; one bold closed outline; the thing that *is* the weapon. What lost: a person holding a weapon, toys, crowds of small parts.
 
 ## Movement
+- **Fixed battle camera.** Keep the board steady in every duel, including Practice and the street. Hold position, angle, framing and zoom through summons, attacks, hits, falls and effects. No shake, rotation or drift. Convey force with the fighters, effects and sound. Keep movement and zoom for exploring the island.
 - **Rhythm of a play.** A short pickup, a clear release, acceleration and a brief settle. Follow the actual card on screen. A constant glide misses the weight even if the total time is right.
 - **Sound is part of the move.** Check it in a complete duel. Distinguish picking up a card, landing, summoning, releasing a shot, blocking, impact and falling. Keep selection sounds quiet and repeated actions comfortable. Verify the first play after unmuting.
 - **The small moments matter.** Study actual competitive card game footage and review the normal play at speed and frame by frame. Follow the exact hand slot, the first visible edge on the board, where the card settles, the first readable part of the creature and the instant control returns. The table should feel responsive through the transitions.
@@ -122,7 +123,7 @@ Read this first. In quotes the owner's own words; what is marked *(ours)* is our
 - **Nothing appears out of nowhere, least of all a head.** Whatever is there at the end is seen coming: out of the card, out of the ground, out of the body.
 - **Enough frames.** Fast or winding movement gets a key on every frame; it flows, it never jumps or stiffens. Wind up, strike, follow through, settle.
 - **An attack must look right against everybody:** a small enemy, a huge one, a quite different creature, and with nobody in the way. It is judged through the real camera of the game, never only from the side.
-- **The way to the enemy is a straight line.** Whoever strikes close runs straight at the one he hits. So that he does not hide him the camera leans a little further to the side, without cuts. A curve is only for those whose nature it is: Topology's dragons wind themselves around their enemy.
+- **Straight attacks.** Melee attackers run straight toward their targets. Keep both figures readable from the fixed view. Topology’s dragons can wind around their enemies.
 - A shot starts at the muzzle and ends on the target. Both fighters are in the picture from the first step to the last; the camera stays far enough away.
 - **No monster is done before its movement has been reviewed with care:** entrance, rest, every attack, guard and fall, picture by picture through the camera of the game, by somebody who did not make it. What was found and mended is told to the owner. A new model with borrowed or hurried moves is a draft.
 - **Calm.** No film cuts, no shaking, no flicker, no white flashes: they gave the owner a headache.
@@ -224,6 +225,8 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 30 Dec 2026 | “Just keep the camera fixed.” | Remove the side rotation during attacks. |
+| 30 Dec 2026 | “Keep the battle board screen fixed.” | Anchor the board throughout every battle. |
 | 30 Dec 2026 | “also when player using keyboard they should not appear either” | Keep the thumbstick off when using the keyboard. |
 | 30 Dec 2026 | “the joy stick should auto hide” | Fade the control away at rest. |
 | 30 Dec 2026 | “in open world mode, ideally all UI remain tranparent with nice svg” and “avoid overflooding screen with text” | Lead with icons on transparent controls. Let a help icon reveal the words. |
