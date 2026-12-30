@@ -6,6 +6,8 @@ Each line: what goes wrong → what to do.
 
 ## Reviewing like a player
 
+- Use identical poses and lighting conditions for changes to how a model is shaded. Include metal, creatures, faces and food on contrasting battlegrounds. A striking solo image can hide a lost silhouette on the far side.
+
 - Judge extra detail in a normal landscape viewport. Check motion and sustained rendering cost as well as a still close-up before raising the quality ceiling.
 
 - A skyline can look convincing from the map and still have tiny doors beside a person. Compare the actual standing figure with the entrance opening, storey and roof in the walking camera.

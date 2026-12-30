@@ -129,6 +129,8 @@ Read this first. In quotes the owner's own words; what is marked *(ours)* is our
 - Graveyards are real objects. Spells that stay stand on the table as an object, spells that strike call one up.
 
 ## Interface
+- **Rendering the figures.** Compare different lighting and shading treatments on the same 3D units before choosing. Keep camera, pose and scale consistent. Include both sides of the duel and check movement, clarity and performance at actual play size.
+
 - **Building scale.** Use the walking character as the reference for full-size architecture. Check doors, storeys and rooflines in close and overhead views. Preserve access to paths, rivals, duel sites and the important landmarks.
 
 - **Hardware quality.** Push graphics quality to a good practical limit across the game. Use spare CPU and GPU capacity for richer detail on computers and phones. Keep one Unity game. Check the cost in the running player and preserve responsive input and steady motion on less powerful hardware.
@@ -208,6 +210,7 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 30 Dec 2026 | “Find out the best way to render them” | Try multiple ways to render the 3D units and compare them in Unity. |
 | 30 Dec 2026 | “Push all graphic quality to a good limit” | Refine the 3D map and other game visuals while preserving smooth play. |
 | 30 Dec 2026 | “Real sized building” | Make the island’s buildings believable beside the walking character. |
 | 30 Dec 2026 | “We can draw more cpu and gpu” | Scale detail to available hardware and keep monitoring performance. |

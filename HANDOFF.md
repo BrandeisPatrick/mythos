@@ -6,6 +6,8 @@ Read [CLAUDE.md](CLAUDE.md), [Style](docs/STYLE.md) and [Lessons](docs/LESSONS.m
 
 ## Current scope
 
+- Compare actual 3D unit rendering treatments at identical game moments before choosing. Record the evidence and performance.
+
 - Review graphics throughout the game at its normal playing size and measure the effect of higher detail. The building scale request applies to the island map.
 
 - New direction for Story architecture. Check full-size buildings against the traveler on foot, plus overhead navigation and duel framing.
