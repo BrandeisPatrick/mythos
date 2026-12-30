@@ -1,6 +1,6 @@
 # What the owner chose
 
-Every choice of 26 to 30 December 2026 that was put before the owner: what was shown, what was taken, what was refused, and the reason where one was given. The rules that follow from them are in [STYLE](STYLE.md), with a diary that goes back to 25 December. One line for each single thing: **[picks.csv](picks.csv)**, 771 entries.
+Every choice of 26 to 30 December 2026 that was put before the owner: what was shown, what was taken, what was refused, and the reason where one was given. The rules that follow from them are in [STYLE](STYLE.md), with a diary that goes back to 25 December. One line for each single thing: **[picks.csv](picks.csv)**, 772 entries.
 
 | Round | What was shown | Taken | Refused | Words |
 |---|---|---|---|---|
@@ -208,3 +208,7 @@ Let the stick fade when idle. Keep it hidden during keyboard play, even after th
 ## Battle camera, 30 December
 
 Keep the battle board fixed. Remove the mid-attack rotation and any screen shake. The fighters and their effects carry the impact.
+
+## Demo writing, 30 December
+
+Defer the story. Keep the playable island and the cards. Show practical guidance and results without committing to a plot or deck backstory.

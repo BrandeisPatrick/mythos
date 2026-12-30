@@ -770,3 +770,4 @@ Idle thumbstick,2026-12-30,direction,Story exploration,Always visible thumbstick
 Keyboard travel,2026-12-30,direction,Story exploration,Touch overlay alongside keyboard movement,Keep the thumbstick hidden when using the keyboard,accepted,also when player using keyboard they should not appear either
 Stable battle board,2026-12-30,direction,Combat,Screen movement during battle,Anchor the board throughout the battle,accepted,Keep the battle board screen fixed.
 Battle camera,2026-12-30,direction,Combat,Camera rotates as attackers advance,Hold a fixed camera for all plays,accepted,Just keep the camera fixed.
+Demo copy,2026-12-30,direction,Backstory,Background stories in the playable demo,Defer story decisions and keep text focused on play,accepted,We don't want to set any story for right now.
