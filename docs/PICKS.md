@@ -1,6 +1,6 @@
 # What the owner chose
 
-Every choice of 26 to 29 December 2026 that was put before the owner: what was shown, what was taken, what was refused, and the reason where one was given. The rules that follow from them are in [STYLE](STYLE.md), with a diary that goes back to 25 December. One line for each single thing: **[picks.csv](picks.csv)**, 720 entries.
+Every choice of 26 to 29 December 2026 that was put before the owner: what was shown, what was taken, what was refused, and the reason where one was given. The rules that follow from them are in [STYLE](STYLE.md), with a diary that goes back to 25 December. One line for each single thing: **[picks.csv](picks.csv)**, 722 entries.
 
 | Round | What was shown | Taken | Refused | Words |
 |---|---|---|---|---|
@@ -88,6 +88,8 @@ For a short public demonstration the owner chose real Unity gameplay showing 3D 
 ## Overnight duel QA
 
 For the 29–30 December release, the owner chose successive playable review builds and publication of the strongest result after independent reviews and tests pass.
+
+The owner rejected the pace of the Dino versus Dragon preview and chose a physical sequence. Let the card land promptly. Raise the creature from that print, wind up and drive hard into the target.
 
 ## Reading card types
 
