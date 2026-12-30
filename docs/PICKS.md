@@ -1,6 +1,6 @@
 # What the owner chose
 
-Every choice of 26 to 30 December 2026 that was put before the owner: what was shown, what was taken, what was refused, and the reason where one was given. The rules that follow from them are in [STYLE](STYLE.md), with a diary that goes back to 25 December. One line for each single thing: **[picks.csv](picks.csv)**, 763 entries.
+Every choice of 26 to 30 December 2026 that was put before the owner: what was shown, what was taken, what was refused, and the reason where one was given. The rules that follow from them are in [STYLE](STYLE.md), with a diary that goes back to 25 December. One line for each single thing: **[picks.csv](picks.csv)**, 764 entries.
 
 | Round | What was shown | Taken | Refused | Words |
 |---|---|---|---|---|
@@ -184,3 +184,7 @@ Use a thumbstick or directional pad to steer the traveler. Ignore taps on scener
 ## Spell frame C and art reference, 30 December
 
 The owner chose **C · Round art window on a square base** from the three spell shapes shown above a tucked hand. Keep the full teal circle and the dark base with its small diamond. The owner confirmed that Persona is the art reference.
+
+## Life plate emblems, 30 December
+
+The owner showed the Dragon icon beside the life total and requested more detailed SVGs for the full set.

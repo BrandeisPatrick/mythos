@@ -163,6 +163,7 @@ Read this first. In quotes the owner's own words; what is marked *(ours)* is our
 - **Read the type by silhouette.** Each card type needs an unmistakable frame at phone hand size, even with the art breaking over its edge. Keep a consistent shape and base colour within each type. Test monsters, spells and traps together with their names hidden. Rarity changes the finish and small accents, from matte through brushed and woven to foil. Keep badges, titles, effects and stats outside the painting.
 
 - **29 December, Unity and web.** Use the familiar flow of a competitive digital duel. Give the arena the center, life displays opposite corners, turn controls the right side and a selected card its own reading panel. Retain Mythos artwork, original controls and the flat style. In the hand show just the frame and art. Art breaks over the rim. Attack, defense and the complete effect live outside it. Optional flavor is one short joke, rooted in the deck’s story.
+- **Life plate emblems.** Draw a detailed SVG for each of the 23 decks, including the Dragon beside LP. Keep the silhouette, internal accents and summon outline legible in both corners at actual phone size. Check each crest in the lobby and on the table.
 - Give each deck one recognizable main color and one emblem. The symbol belongs to the deck. The shape belongs to its summon method. F Summon uses a circle, S a diamond, X a hexagon and R a shield. These are temporary labels. For F Summon, choose a result, choose legal materials, preview and explicitly confirm. Changing a choice spends nothing.
 - Story mode follows a moving character from above on a 3D Blender island. The safe circle contracts each day. Review every animation during QA.
 - **Flat and not distracting. This is the key.** Every button, panel and label is one plain colour with small round corners and one-coloured signs: no glass, metal, shine, relief, glow, pattern or shadow play. Nothing in the interface moves by itself. The eye goes to the monsters, the cards and the table, never to a frame or a button. Where another rule on this page asks for more show in the interface, this one wins.
@@ -220,6 +221,7 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 30 Dec 2026 | “all icon here deserves a better and a more complex svg” | Redraw the deck emblems as detailed SVGs. Check the actual life plate on a phone. |
 | 30 Dec 2026 | “C · Round art window on a square base” | Use C from the spell comparison across all spell finishes. |
 | 30 Dec 2026 | “Persona as the art reference” | The series guides the original character and street art. |
 | 30 Dec 2026 | “Story should not use touch to move should be direction pad or joystick” and “Story should be able to abandon” | Steer deliberately, ignore taps on scenery and make ending a run an explicit choice. |
