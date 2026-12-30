@@ -21,7 +21,7 @@ Read [CLAUDE.md](CLAUDE.md), [Style](docs/STYLE.md) and [Lessons](docs/LESSONS.m
 
 ## Duel motion
 
-The [Unity release](https://github.com/BrandeisPatrick/mythos/releases/tag/game-bb06817f68f2) passed its release checks. The owner still wants the summon animation to feel closer to the earlier web game. Read the [in-play comparison](docs/LESSONS.md#watching-a-summon-in-play) before changing the movement. The current feedback concerns the animation itself. Preserve the controls and the single Unity project.
+The [Unity release](https://github.com/BrandeisPatrick/mythos/releases/tag/game-bb06817f68f2) passed its release checks. Read the [in-play comparison](docs/LESSONS.md#watching-a-summon-in-play) before changing the movement. For the next private review show one play from selection through a slower, gradual card and creature reveal. Compare the contextual action icons in that same play. Keep the live build available during review.
 
 - `Playback.cs` shows each event after the rules have resolved the move. Keep visible hands, stats, response timing and grave counts separate from the saved state. A hidden defender must remain anonymous until the turn of the card.
 - `CardFlight.cs` moves the card from its actual hand slot, pile or grave. `Board.cs` retires the print when the correct rig arrives. Preserve the tap area and stat plate after the print goes away. An empty zone and a visible figure must never share a stale counter.

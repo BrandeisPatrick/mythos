@@ -6,6 +6,8 @@ Each line: what goes wrong → what to do.
 
 ## Watching a summon in play
 
+- For the next review, start with a playable card selected, show the action it offers, and let the shot run through the creature settling and the next input. Include touch and desktop at play size. An edit that skips a selection can hide the cause of a discontinuity.
+
 - A steady frame rate can still leave an empty zone between a card and its monster. In the Unity X Summon review the card was present at 3.19 s, the zone showed a ring at 3.54 s and the first readable shark appeared around 4.24 s. Compare the last visible material, the first recognizable pose and the appearance of the stats in the same shot.
 - In the earlier renderer, the two sharks circle and dive where Megalorn comes up. Glacendra faces the player before turning towards the opponent. Use the actual table camera when reviewing the dive, rider and wings. Check the original choreography in `game/story.js` and the entrance camera in `game/world.js`.
 - Keep the owner’s rule about retiring the print. Test an overlap during the arrival that leaves no printed art beneath the settled model. Preserve each rig’s first recognizable movement. Check Rimelda’s knee landing and draw, and whether Glacendra’s wing hides the rider.

@@ -76,3 +76,7 @@ The owner reconfirmed one Unity game across hardware. Keep one release path and 
 ## Summons in the gameplay clip
 
 The owner found the summons in the Unity clip less convincing than in the original web game. The follow-up clarified that this concerns the animation during play. No change to the selection controls or new animation direction has been chosen.
+
+## Card formation and board actions
+
+The owner then requested a slower, gradual appearance of both the card and creature on the board. Discard the duplicate print once the creature stands. Replace the crowded default action panel with translucent icons over the selection. Show the two changes together in a private play before choosing a treatment.

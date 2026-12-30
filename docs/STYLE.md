@@ -93,6 +93,8 @@ Read this first. In quotes the owner's own words; what is marked *(ours)* is our
 - What won in the owner's choices: a shell that opens round one light; one bold closed outline; the thing that *is* the weapon. What lost: a person holding a weapon, toys, crowds of small parts.
 
 ## Movement
+- **The small moments matter.** Study actual competitive card game footage and review the normal play at speed and frame by frame. Follow the exact hand slot, the first visible edge on the board, where the card settles, the first readable part of the creature and the instant control returns. The table should feel responsive through the transitions.
+- **Form on the board.** Let the outline and face of the card resolve gradually in the destination zone. Carry the artwork into a visible opening pose of the creature, then fade the print away. The standing model owns the zone. No modeled player hand. Slow the placing, forming, emerging and settling so each part reads without an empty pause.
 - **Judge the summon in play.** Use the earlier web game's entrances as the reference for how a summon should feel in Unity. Watch the whole sequence from the materials leaving to the monster taking its stance. Keep the action readable at play size. Watch with and without sound and check what is visible when the card disappears.
 - Give the player time to follow the card from its origin to the chosen zone. Slow down the entrance, attack and response. Let the eye see the preparation, contact and recovery of each move. Keep the motion smooth through the whole play, including the handoff from card to figure. Inspect every animation in detail. Have two independent reviewers check the timing and smoothness in real play on both sides.
 - **Every entrance and every attack must make sense for this one monster:** would this thing really arrive like that, really fight like that? No common box, no flames on a bell, no lightning on a sandwich.
@@ -120,6 +122,7 @@ Read this first. In quotes the owner's own words; what is marked *(ours)* is our
 - Graveyards are real objects. Spells that stay stand on the table as an object, spells that strike call one up.
 
 ## Interface
+- **Actions where you play.** On selection show two purpose-drawn icons just above the card or figure. Use translucent backplates and clear symbols for Summon and Set, or for the available combat actions. Keep text off the resting board. Preserve access to effects, costs and target forecasts. Review the controls and the card forming together in one short play before choosing the direction.
 
 - Start with the lobby hierarchy of Master Duel and the open character staging of Shadowverse. Use Blender to make original scenes and interface pieces. Keep the controls responsive and type sharp. Use warm, creamy whites with the fine texture of Pokémon TCG Pocket on menu surfaces. This subtle grain is the exception to the plain colour rule.
 - Judge the whole screen at playing size. The current deck, objective and primary action should be clear before reading the small print. Give navigation, secondary actions and rules less weight. Use the same typography, spacing, icon weights and button states from the first screen to the result, including on landscape phones. Compare the screens side by side. Fitting the text inside a box is only the first check.
@@ -187,6 +190,9 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 29 Dec 2026 | “It’s really more subtle” | Compare the small details of card placement in actual TCG play before adding spectacle. |
+| 29 Dec 2026 | “The object is supposed to be gradually forming on the board” and “don't model a hand” | Slow the transition from the arriving card into the creature. Remove duplicate art after the handoff. |
+| 29 Dec 2026 | “Half transparent” and “Both together in one short play” | Review quiet, local action icons and the slower summon in a single sequence. |
 | 29 Dec 2026 | “Nah it’s like the animation summon animation summon game play” | The concern in the gameplay clip is the summon itself. Compare how each monster enters in the earlier web game and in Unity. |
 | 29 Dec 2026 | "Our next checkpoint is to have a Unity-only version" and "supporting different hardware experiences" | Use the same game on every device and retire the separate browser player across the repository. |
 | 29 Dec 2026 | "inspect all animation in details and use two review agents" and "the playing experience feels not smooth at all", reinforced by "it needs to be smooth" | Review the full set and the transitions in play, with two independent judgements. |
