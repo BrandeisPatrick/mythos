@@ -6,6 +6,8 @@ Each line: what goes wrong → what to do.
 
 ## Reviewing like a player
 
+- Use the saved encounter position for both a new and a resumed fight. Check a cliff, water crossing, settlement, forest and the storm edge for obstructions.
+
 - Check the platform edges, both duelists and silhouettes of landmarks on a narrow phone and a wide screen. Test every row for scenery crossing the cards.
 
 - Switching to an unrelated table at the start of a Story duel breaks the connection with the place the player just explored. Check a live encounter from exploration to combat, then back after the result and after reloading.
