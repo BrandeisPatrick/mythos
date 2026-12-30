@@ -19,7 +19,7 @@ What the owner chose and refused, thing by thing, stands in [PICKS](PICKS.md). T
 - Increase detail on the playable Unity models. Preserve each silhouette, size and rig. Read the forms up close, then compare the same moves at actual board size on desktop and phone. Monitor CPU, GPU, frame times and loading cost.
 
 ## The Last Shore
-- **World art direction.** Use Persona as a reference for the avatar and environment. Aim for expressive posture and a deliberate silhouette in a lived-in setting. Keep original Mythos designs and deck colours.
+- **World art direction.** Draw from across Persona 3, 4 and 5 for the avatar and environment. Aim for expressive posture and a deliberate silhouette in a lived-in setting. Keep original Mythos designs and deck colours.
 
 - **Blender world and avatar.** Model more detailed open-world assets and the avatar in Blender. Look at both at street level, at walking distance, and during a Story duel. Keep the character and the way forward easy to spot.
 
@@ -218,6 +218,7 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 30 Dec 2026 | “Persona game” and “Persona 3 4 5 etc” | Look across the series for how to stage the character in a recognizable street and distinguish different neighbourhoods. |
 | 30 Dec 2026 | “Reference persona game” | Use Persona as visual reference for the new Blender world and avatar work. |
 | 30 Dec 2026 | “Use blender for more detailed assets for open world” and “Also for avatar” | Use Blender to build finer details in the environment and the playable character. |
 | 30 Dec 2026 | “E · Fine ink and reflective armour” | Use finish E for the 3D figures across the game. Check details both up close and in a crowded fight. |

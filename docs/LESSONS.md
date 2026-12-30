@@ -6,6 +6,8 @@ Each line: what goes wrong → what to do.
 
 ## Reviewing like a player
 
+- Judge the world and traveler as a single scene, in natural light and at dusk. Use several visual references to find common principles for the original work.
+
 - Look at how a character stands out against architecture before adding accessories. Check the pose and colour shapes at playing size.
 
 - Walk the route in Unity after the Blender export. Buildings that look correct from above may obscure the character from street level. Judge body detail while walking as well as at rest.

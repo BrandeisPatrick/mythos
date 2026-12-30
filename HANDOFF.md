@@ -6,6 +6,8 @@ Read [CLAUDE.md](CLAUDE.md), [Style](docs/STYLE.md) and [Lessons](docs/LESSONS.m
 
 ## Current scope
 
+- Persona 3, 4 and 5 are all suitable visual references for the current world and traveler work.
+
 - Use Persona as a style reference for the original traveler and city detail.
 
 - Keep the Blender open world and traveler detailed in the exported game. Check both close and overhead cameras and the avatar on the actual station.
