@@ -29,18 +29,20 @@ What the owner chose and refused, thing by thing, stands in [PICKS](PICKS.md). T
 - **Review in rounds.** Vary the reasons to play on phone and desktop. Revisit expectations, missed taps and confusing screens after changes. Keep a record of the actions tried and issues still open.
 - **Overnight duel review, 29–30 December.** Give fresh reviewers a playable build without hints. Have them explore freely as ordinary players and comment on anything in the game, including every screen and control. Collect their first impressions separately, then check what they missed. Correct and repeat. For this release the owner authorized the team to select and ship the strongest candidate after reviews and tests pass. Keep one Unity source for every platform.
 
+- **Physical TCG boxes.** Give all 23 decks their own printed box in the next release. The cover, deck colour and emblem must read at phone size. Preserve the 3D ace, swipes and direct selection.
+
 - **Lobby and deck selection.** Keep the chosen ivory Home E with its blue orbit, airborne Ashkarion and ivory Duel ribbon. The owner reconfirmed that screen after seeing the older dark Yokai lobby and requested its release. Improve the deck icon, cover art and deck selector. Keep each crest easy to distinguish at phone size.
 
 - **Unity menu review 3.** Home E is selected. Use the ivory Duel ribbon with a stripe in the equipped deck’s colour and navy on press. Keep the player’s deck at the upper left, a separate rival selector and room around the ace. Keep Decks C and Matchup B.
 
 - **Unity lobby art.** Keep the warm ivory Blender backdrop with a blue circular opening and fine gold trim. Keep the matching nine navy, ivory and gold icons. The owner also liked the new airborne Ashkarion illustration. Use the active champion as the focus.
 
-- **Unity menu review 2.** Decks C is the choice. Fan the cards below the 3D ace on its home battleground. Keep the equipped check separate from the raised preview. Support swipes, arrows and direct taps. Neither Home version was chosen.
+- **Unity menu review 2.** Decks C is the choice. Fan the deck choices below the 3D ace on its home battleground. Keep the equipped check separate from the raised preview. Support swipes, arrows and direct taps. Neither Home version was chosen.
 - **Unity menu review 1.** Use the side-by-side matchup with a central VS and both deck emblems. Neither of the Home or Decks layouts was chosen. Explore new compositions for them.
 
 - **[3D row review 3](history/monsters/REVIEW.md) · `cf44b19bcd`.** The 16 originals stay: Domelet, Skyhook, Skirrow, Meteorn, Quartermane, Amanitor, Sylvagrand, Gobrilith, Skvaldur, Vigilette, Hangarde, Sarakappa, Torulon, Krullor, Gantodile and Springald. Sizes unchanged. It sets no rule in favour of existing designs.
 - **[Card pictures](history/ART.md).** None of the six paintings chosen earlier is used: Megalorn, Dravenna, Cuculore, Nodurath, Cheeseburger, Maestrigon. The reason: "Not TCG enough".
-- **[Screens](history/SCREENS.md).** Living world, Deck boxes and Big show stay away. No reason was given.
+- **[Screens](history/SCREENS.md).** Living world and Big show stay away. The original box screen was declined. The newer request for individual TCG packaging takes precedence.
 
 ## Permission for card pictures
 
@@ -137,7 +139,7 @@ Read this first. In quotes the owner's own words; what is marked *(ours)* is our
 - Measure the actual words in the packaged fonts. Test text contrast at rest, under the pointer and when pressed. Give named skills a heading. Group repeated costs by quantity. Before resolving a response, identify the public threat and conceal unknown cards. Show the result and its owner in the log. Play a spell's effect only after the response chain resolves.
 - Preserve the physical size of a tall unit. Use its angle and position in the zone to clear a neighbouring stat label. Show a face-down defender turning over before the attack lands.
 - **Forgiving touch.** Size and space the hit areas for thumbs. Make visible controls work at their edges. A tap on open table space lowers the inspector or backs out one step without spending a card. A required response must remain reachable.
-- **Summon decisions.** Compare Master Duel one decision at a time. Test the hand, activation, eligible results, costs, source of each material, correction, confirmation and landing in the running player. Prefer translucent buttons and panels with clear ink over light and dark tables. Keep the artwork and screen design original.
+- **Summon decisions.** Compare Master Duel one decision at a time. Test the hand, activation, eligible results, costs, source of each material, correction, confirmation and landing in the running player. Let more of the actual board show through the buttons and panels. Keep text, icons and selection states clear over light and dark tables. Keep the artwork and screen design original.
 - **Keep the board open.** Bring the cards closer together without losing the individual touch targets. Rest the hand near the bottom with about half of each card visible. Raise the chosen card. Keep pile numbers off the board until requested. Try bold angles, strong contrast and expressive type for the duel in an original Mythos design.
 - **Spell shape study.** The rounded rectangle was rejected. Discuss how a circle holding the art meets the square card. Compare a tight hand and full-size cards before choosing.
 - **Read the type by silhouette.** Each card type needs an unmistakable frame at phone hand size, even with the art breaking over its edge. Keep a consistent shape and base colour within each type. Test monsters, spells and traps together with their names hidden. Rarity changes the finish and small accents, from matte through brushed and woven to foil. Keep badges, titles, effects and stats outside the painting.
@@ -200,6 +202,8 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 30 Dec 2026 | “Try to make UI more transparent” | Show the table through the controls. Check contrast in play. |
+| 30 Dec 2026 | “A real tcg box for each deck” | Design a physical box for every deck in the next release. |
 | 30 Dec 2026 | “A combination of circle” and “the square card” | Tighten the hand and review circular spell art in a rectangular body. The shape remains open. |
 | 30 Dec 2026 | “Some buttons are really hard to press” and “when I click empty space, the UI should hide down” | Check taps at the edges and dismissal on the open table. |
 | 30 Dec 2026 | “One-to-one check with Master Du” and “Transparent buttons or transparent UIs I prefer” | Check the entire summon path. Keep the board visible through controls. |

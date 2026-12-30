@@ -6,6 +6,8 @@ Each line: what goes wrong → what to do.
 
 ## Reviewing like a player
 
+- Two translucent surfaces can stack into an opaque one. Check the final image over different tables. Test the edge and centre of every printed deck box when the row overlaps.
+
 - A frame with a distinctive bottom edge loses that cue as soon as the hand is tucked. Compare each type using only its upper half and include overlapping cards.
 
 - An independent first look mistook a recipe for an already paid cost and saw End turn as the only next move after summoning. Make the action and the source of each material clear. Verify the exact decision with a real tap.
