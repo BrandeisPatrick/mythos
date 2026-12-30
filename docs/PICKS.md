@@ -1,6 +1,6 @@
 # What the owner chose
 
-Every choice of 26 to 30 December 2026 that was put before the owner: what was shown, what was taken, what was refused, and the reason where one was given. The rules that follow from them are in [STYLE](STYLE.md), with a diary that goes back to 25 December. One line for each single thing: **[picks.csv](picks.csv)**, 764 entries.
+Every choice of 26 to 30 December 2026 that was put before the owner: what was shown, what was taken, what was refused, and the reason where one was given. The rules that follow from them are in [STYLE](STYLE.md), with a diary that goes back to 25 December. One line for each single thing: **[picks.csv](picks.csv)**, 765 entries.
 
 | Round | What was shown | Taken | Refused | Words |
 |---|---|---|---|---|
@@ -188,3 +188,7 @@ The owner chose **C · Round art window on a square base** from the three spell 
 ## Life plate emblems, 30 December
 
 The owner showed the Dragon icon beside the life total and requested more detailed SVGs for the full set.
+
+## Rarity priority, 30 December
+
+The current finish differences are too subtle. The owner wants a stronger frame design for each rarity in a later round. Leave the four finishes in place for the current release.
