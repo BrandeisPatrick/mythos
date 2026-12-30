@@ -1,6 +1,6 @@
 # What the owner chose
 
-Every choice of 26 to 29 December 2026 that was put before the owner: what was shown, what was taken, what was refused, and the reason where one was given. The rules that follow from them are in [STYLE](STYLE.md), with a diary that goes back to 25 December. One line for each single thing: **[picks.csv](picks.csv)**, 723 entries.
+Every choice of 26 to 29 December 2026 that was put before the owner: what was shown, what was taken, what was refused, and the reason where one was given. The rules that follow from them are in [STYLE](STYLE.md), with a diary that goes back to 25 December. One line for each single thing: **[picks.csv](picks.csv)**, 724 entries.
 
 | Round | What was shown | Taken | Refused | Words |
 |---|---|---|---|---|
@@ -91,7 +91,7 @@ For the 29–30 December release, the owner chose successive playable review bui
 
 The owner rejected the pace of the Dino versus Dragon preview and chose a physical sequence. Let the card land promptly. Raise the creature from that print, wind up and drive hard into the target.
 
-Have fresh reviewers play as ordinary players. Give each an independent first try without explaining the change or naming the suspected problem.
+Have fresh reviewers explore the whole game as ordinary players, including the UI. They can flag anything they find. Give each an independent first try without explaining the change or naming the suspected problem.
 
 ## Reading card types
 
