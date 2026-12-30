@@ -1,6 +1,6 @@
 # What the owner chose
 
-Every choice of 26 to 30 December 2026 that was put before the owner: what was shown, what was taken, what was refused, and the reason where one was given. The rules that follow from them are in [STYLE](STYLE.md), with a diary that goes back to 25 December. One line for each single thing: **[picks.csv](picks.csv)**, 766 entries.
+Every choice of 26 to 30 December 2026 that was put before the owner: what was shown, what was taken, what was refused, and the reason where one was given. The rules that follow from them are in [STYLE](STYLE.md), with a diary that goes back to 25 December. One line for each single thing: **[picks.csv](picks.csv)**, 767 entries.
 
 | Round | What was shown | Taken | Refused | Words |
 |---|---|---|---|---|
@@ -196,3 +196,7 @@ The current finish differences are too subtle. The owner wants a stronger frame 
 ## Hand availability, 30 December
 
 Cards without a legal move should look half grey and half transparent. Remove the bars above the hand.
+
+## Open-world controls, 30 December
+
+Keep the scenery visible under transparent SVG controls. Open the labels through a help button.

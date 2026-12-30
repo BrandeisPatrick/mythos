@@ -19,6 +19,7 @@ What the owner chose and refused, thing by thing, stands in [PICKS](PICKS.md). T
 - Increase detail on the playable Unity models. Preserve each silhouette, size and rig. Read the forms up close, then compare the same moves at actual board size on desktop and phone. Monitor CPU, GPU, frame times and loading cost.
 
 ## The Last Shore
+- **Quiet exploration.** Give open-world controls transparent backgrounds and legible original SVG icons. Keep the landscape visible. A help button can expand the labels and explain the controls. Keep text short in the normal walking view.
 - **Move deliberately.** In Story, steer with a directional pad or thumbstick. Touching the scenery must never move the traveler. Keep the keyboard usable on desktop. Let the player abandon a run separately from saving and leaving.
 - **World art direction.** Draw from across Persona 3, 4 and 5 for the avatar and environment. Aim for expressive posture and a deliberate silhouette in a lived-in setting. Keep original Mythos designs and deck colours.
 
@@ -223,6 +224,7 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 30 Dec 2026 | “in open world mode, ideally all UI remain tranparent with nice svg” and “avoid overflooding screen with text” | Lead with icons on transparent controls. Let a help icon reveal the words. |
 | 30 Dec 2026 | “what is the bar on top so weird” and “half grey and half transparent” | Remove both bars. Half desaturate cards with no legal play and halve their opacity. |
 | 30 Dec 2026 | “right now it’s too simple” and “It’s not priority” | Keep rarity finishes in place for this build. Revisit the frames after the controls, effects and emblems. |
 | 30 Dec 2026 | “all icon here deserves a better and a more complex svg” | Redraw the deck emblems as detailed SVGs. Check the actual life plate on a phone. |
