@@ -6,6 +6,8 @@ Each line: what goes wrong → what to do.
 
 ## Reviewing like a player
 
+- Judge extra detail in a normal landscape viewport. Check motion and sustained rendering cost as well as a still close-up before raising the quality ceiling.
+
 - A skyline can look convincing from the map and still have tiny doors beside a person. Compare the actual standing figure with the entrance opening, storey and roof in the walking camera.
 
 - A smooth browser on a desktop machine with a phone viewport measures layout and browser rendering on that machine. Check actual phones separately for heat, GPU load and sustained frame rate.

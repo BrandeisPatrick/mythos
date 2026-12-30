@@ -131,7 +131,7 @@ Read this first. In quotes the owner's own words; what is marked *(ours)* is our
 ## Interface
 - **Building scale.** Use the walking character as the reference for full-size architecture. Check doors, storeys and rooflines in close and overhead views. Preserve access to paths, rivals, duel sites and the important landmarks.
 
-- **Hardware quality.** Use spare CPU and GPU capacity for richer detail on computers and phones. Keep one Unity game. Check the cost in the running player and preserve responsive input and steady motion on less powerful hardware.
+- **Hardware quality.** Push graphics quality to a good practical limit across the game. Use spare CPU and GPU capacity for richer detail on computers and phones. Keep one Unity game. Check the cost in the running player and preserve responsive input and steady motion on less powerful hardware.
 
 - **Story encounters.** In the next release add detail to the 3D island and stage Story duels in the actual landscape. Keep the dedicated arena for regular play. Place the marked platform where the two characters meet, with both duelists in view. Aim to support any reachable meeting point, including hills and coasts. Show the live summons and attacks there.
 
@@ -208,6 +208,7 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 30 Dec 2026 | “Push all graphic quality to a good limit” | Refine the 3D map and other game visuals while preserving smooth play. |
 | 30 Dec 2026 | “Real sized building” | Make the island’s buildings believable beside the walking character. |
 | 30 Dec 2026 | “We can draw more cpu and gpu” | Scale detail to available hardware and keep monitoring performance. |
 | 30 Dec 2026 | “Ideally duel anywhere in the map” | Bring the marked platform to each encounter on the walkable island. |
