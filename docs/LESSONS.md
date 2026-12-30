@@ -4,6 +4,10 @@ How to make this game well. Add what you learn in the same commit and replace wh
 
 Each line: what goes wrong → what to do.
 
+## Hearing the duel
+
+- The first play with audio exposed the same loud tap during every selection and the same entrance for a rider and an ace. Check the full sequence. Measure the onset of each cue against the event in the game and listen for masking, repetition and a missing release.
+
 ## Reading the models
 
 - Check the exported mesh and available maps before adding geometry. The packer drops the distant mesh and discards occlusion and roughness. Added detail has to survive a landscape phone view and load without interrupting the turn.

@@ -95,6 +95,7 @@ Read this first. In quotes the owner's own words; what is marked *(ours)* is our
 - What won in the owner's choices: a shell that opens round one light; one bold closed outline; the thing that *is* the weapon. What lost: a person holding a weapon, toys, crowds of small parts.
 
 ## Movement
+- **Sound is part of the move.** Check it in a complete duel. Distinguish picking up a card, landing, summoning, releasing a shot, blocking, impact and falling. Keep selection sounds quiet and repeated actions comfortable. Verify the first play after unmuting.
 - **The small moments matter.** Study actual competitive card game footage and review the normal play at speed and frame by frame. Follow the exact hand slot, the first visible edge on the board, where the card settles, the first readable part of the creature and the instant control returns. The table should feel responsive through the transitions.
 - **Form on the board.** Let the outline and face of the card resolve gradually in the destination zone. Carry the artwork into a visible opening pose of the creature, then fade the print away. The standing model owns the zone. No modeled player hand. Keep the chosen card visible through a quick, firm landing. The creature rises from the point of contact and plants its weight there.
 - **Judge the summon in play.** Use the earlier web game's entrances as the reference for how a summon should feel in Unity. Watch the whole sequence from the materials leaving to the monster taking its stance. Keep the action readable at play size. Watch with and without sound and check what is visible when the card disappears.
@@ -193,6 +194,7 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 30 Dec 2026 | “Fix sounds too” | Review the sound and motion together throughout a play. |
 | 30 Dec 2026 | “3d models can be more detailed since we are on unity nown” | Bring out the detail of the playable figures at board scale. |
 | 29 Dec 2026 | “Vfx too cheap” and “Everything together in a real duel” | Refine the effects throughout an actual play. Keep the source, contact and result clear. |
 | 29 Dec 2026 | “All UI stuff too” and “Review should review anything” | Leave the first visit open-ended across the entire game. |

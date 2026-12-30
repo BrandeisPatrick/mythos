@@ -21,7 +21,7 @@ Read [CLAUDE.md](CLAUDE.md), [Style](docs/STYLE.md) and [Lessons](docs/LESSONS.m
 
 ## Duel motion
 
-The owner rejected the second Dino preview’s timing and the fourth preview’s effects. Show the revised effects in one real duel. Keep the legible actions and distinctive hand frames. Rework the landing, rise, wind-up and strike. Start with independent players exploring the entire game and its UI without coaching. Record what they notice before checking individual frames. Check occluding stat plates, face-down responses and discard timing before shipping.
+The owner rejected the second Dino preview’s timing and the fourth preview’s effects. Show the revised effects and sound together in one real duel. Keep the legible actions and distinctive hand frames. Rework the landing, rise, wind-up and strike. Start with independent players exploring the entire game and its UI without coaching. Record what they notice before checking individual frames. Check occluding stat plates, face-down responses and discard timing before shipping.
 
 For footage, record a continuous play in the released game with the hand, decision, fight and result visible. Label practice footage separately. Keep preview footage distinct from release footage.
 

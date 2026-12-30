@@ -1,6 +1,6 @@
 # What the owner chose
 
-Every choice of 26 to 30 December 2026 that was put before the owner: what was shown, what was taken, what was refused, and the reason where one was given. The rules that follow from them are in [STYLE](STYLE.md), with a diary that goes back to 25 December. One line for each single thing: **[picks.csv](picks.csv)**, 727 entries.
+Every choice of 26 to 30 December 2026 that was put before the owner: what was shown, what was taken, what was refused, and the reason where one was given. The rules that follow from them are in [STYLE](STYLE.md), with a diary that goes back to 25 December. One line for each single thing: **[picks.csv](picks.csv)**, 728 entries.
 
 | Round | What was shown | Taken | Refused | Words |
 |---|---|---|---|---|
@@ -102,3 +102,7 @@ The owner could not distinguish the existing frames in play. Test more distinct 
 ## Unity model detail
 
 The owner requested more detail on the 3D figures in play. Compare the same figures across devices and preserve the approved paintings.
+
+## Unity duel audio
+
+The owner requested an audio pass alongside the effects in the full duel.
