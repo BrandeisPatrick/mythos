@@ -26,6 +26,7 @@ What the owner chose and refused, thing by thing, stands in [PICKS](PICKS.md). T
 
 ## Decisions with a limited scope
 
+- **Review in rounds.** Vary the reasons to play on phone and desktop. Revisit expectations, missed taps and confusing screens after changes. Keep a record of the actions tried and issues still open.
 - **Overnight duel review, 29–30 December.** Give fresh reviewers a playable build without hints. Have them explore freely as ordinary players and comment on anything in the game, including every screen and control. Collect their first impressions separately, then check what they missed. Correct and repeat. For this release the owner authorized the team to select and ship the strongest candidate after reviews and tests pass. Keep one Unity source for every platform.
 
 - **Lobby and deck selection.** Keep the chosen ivory Home E with its blue orbit, airborne Ashkarion and ivory Duel ribbon. The owner reconfirmed that screen after seeing the older dark Yokai lobby and requested its release. Improve the deck icon, cover art and deck selector. Keep each crest easy to distinguish at phone size.
@@ -95,6 +96,7 @@ Read this first. In quotes the owner's own words; what is marked *(ours)* is our
 - What won in the owner's choices: a shell that opens round one light; one bold closed outline; the thing that *is* the weapon. What lost: a person holding a weapon, toys, crowds of small parts.
 
 ## Movement
+- **Rhythm of a play.** A short pickup, a clear release, acceleration and a brief settle. Follow the actual card on screen. A constant glide misses the weight even if the total time is right.
 - **Sound is part of the move.** Check it in a complete duel. Distinguish picking up a card, landing, summoning, releasing a shot, blocking, impact and falling. Keep selection sounds quiet and repeated actions comfortable. Verify the first play after unmuting.
 - **The small moments matter.** Study actual competitive card game footage and review the normal play at speed and frame by frame. Follow the exact hand slot, the first visible edge on the board, where the card settles, the first readable part of the creature and the instant control returns. The table should feel responsive through the transitions.
 - **Form on the board.** Let the outline and face of the card resolve gradually in the destination zone. Carry the artwork into a visible opening pose of the creature, then fade the print away. The standing model owns the zone. No modeled player hand. Keep the chosen card visible through a quick, firm landing. The creature rises from the point of contact and plants its weight there.
@@ -134,6 +136,7 @@ Read this first. In quotes the owner's own words; what is marked *(ours)* is our
 - Action text must say what it does. Keep costs and targets on a separate line. Use short names on controls. Say which piece is missing and where to get it. Spell out what ended the match. Avoid long labels shrunk to fit.
 - Measure the actual words in the packaged fonts. Test text contrast at rest, under the pointer and when pressed. Give named skills a heading. Group repeated costs by quantity. Before resolving a response, identify the public threat and conceal unknown cards. Show the result and its owner in the log. Play a spell's effect only after the response chain resolves.
 - Preserve the physical size of a tall unit. Use its angle and position in the zone to clear a neighbouring stat label. Show a face-down defender turning over before the attack lands.
+- **Keep the board open.** Rest the hand near the bottom with about half of each card visible. Raise the chosen card. Keep pile numbers off the board until requested. Try bold angles, strong contrast and expressive type for the duel in an original Mythos design.
 - **Read the type by silhouette.** Each card type needs an unmistakable frame at phone hand size, even with the art breaking over its edge. Keep a consistent shape and base colour within each type. Test monsters, spells and traps together with their names hidden. Rarity changes the finish and small accents, from matte through brushed and woven to foil. Keep badges, titles, effects and stats outside the painting.
 
 - **29 December, Unity and web.** Use the familiar flow of a competitive digital duel. Give the arena the center, life displays opposite corners, turn controls the right side and a selected card its own reading panel. Retain Mythos artwork, original controls and the flat style. In the hand show just the frame and art. Art breaks over the rim. Attack, defense and the complete effect live outside it. Optional flavor is one short joke, rooted in the deck’s story.
@@ -194,6 +197,10 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 30 Dec 2026 | “They should probably just show half of it” and “all the numbers on top of the deck” | Tuck the hand down and reveal pile counts on request. |
+| 30 Dec 2026 | “Persona 5 style UI” | Explore bold, original graphic shapes and type in the duel. |
+| 30 Dec 2026 | “I don’t think you constantly move the card” | Vary the rhythm from lift to touchdown. |
+| 30 Dec 2026 | “A lot of checks with different motivations” | Repeat phone and web visits under different conditions and goals. |
 | 30 Dec 2026 | “Fix sounds too” | Review the sound and motion together throughout a play. |
 | 30 Dec 2026 | “3d models can be more detailed since we are on unity nown” | Bring out the detail of the playable figures at board scale. |
 | 29 Dec 2026 | “Vfx too cheap” and “Everything together in a real duel” | Refine the effects throughout an actual play. Keep the source, contact and result clear. |

@@ -1,6 +1,6 @@
 # What the owner chose
 
-Every choice of 26 to 30 December 2026 that was put before the owner: what was shown, what was taken, what was refused, and the reason where one was given. The rules that follow from them are in [STYLE](STYLE.md), with a diary that goes back to 25 December. One line for each single thing: **[picks.csv](picks.csv)**, 728 entries.
+Every choice of 26 to 30 December 2026 that was put before the owner: what was shown, what was taken, what was refused, and the reason where one was given. The rules that follow from them are in [STYLE](STYLE.md), with a diary that goes back to 25 December. One line for each single thing: **[picks.csv](picks.csv)**, 733 entries.
 
 | Round | What was shown | Taken | Refused | Words |
 |---|---|---|---|---|
@@ -106,3 +106,9 @@ The owner requested more detail on the 3D figures in play. Compare the same figu
 ## Unity duel audio
 
 The owner requested an audio pass alongside the effects in the full duel.
+
+## Duel refinement, 30 December
+
+The owner found the hand too tall and the pile numbers distracting. Show about half of each card at rest. Try an angular, high-contrast treatment for the duel controls. The reference sets a direction for exploration. Keep the chosen ivory lobby.
+
+The card still looked as if it moved at one speed. Vary its speed through the play. Run repeated independent phone and web visits with different reasons to play.

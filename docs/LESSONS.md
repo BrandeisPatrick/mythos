@@ -4,6 +4,10 @@ How to make this game well. Add what you learn in the same commit and replace wh
 
 Each line: what goes wrong → what to do.
 
+## Reviewing like a player
+
+- A reviewer praised the flick sound and noticed repeated summon effects. The owner still saw a constant glide and wasted space in the hand. Check the distance covered between frames in screen space. Revisit the table on small screens and try reaching a second card with the drawer open.
+
 ## Hearing the duel
 
 - The first play with audio exposed the same loud tap during every selection and the same entrance for a rider and an ace. Check the full sequence. Measure the onset of each cue against the event in the game and listen for masking, repetition and a missing release.

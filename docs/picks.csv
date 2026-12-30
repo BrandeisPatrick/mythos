@@ -727,3 +727,8 @@ Overnight QA,2026-12-29,movement,Effects in play,Fourth Unity preview,Improve th
 Overnight QA,2026-12-29,movement,Next effects review,"Landing, hit, ceremony or whole play",Show the full sequence together in a real duel,accepted,Everything together in a real duel
 Unity detail,2026-12-30,models,Playable figures,Existing Unity models,Increase visible model detail across hardware,accepted,3d models can be more detailed since we are on unity nown
 Unity duel audio,2026-12-30,sound,The full duel,"Current selection, arrival and attack sounds",Revise sounds through the whole play,refused,Fix sounds too
+Duel refinement,2026-12-30,interface,Hand space,Full hand covers the board,Show about half of each card at rest and raise the chosen card,refused,They should probably just show half of it.
+Duel refinement,2026-12-30,interface,Deck numbers,Persistent counts on the piles,Keep the piles clear and make counts available on demand,refused,I don't know why you have to have all the numbers on top of the deck.
+Duel refinement,2026-12-30,interface,Duel style,Current game controls,Explore an original high-contrast ink treatment with angular typography,accepted,"I want to try to see if we can create, like Persona 5 style UI."
+Duel refinement,2026-12-30,movement,Hand to table,Card reads as moving at a constant speed,"Vary the speed through pickup, release and landing",refused,I don’t think you constantly move the card.
+Duel refinement,2026-12-30,direction,Repeat play,A single review with the same goals,Test different player motivations on phone and web throughout the work,accepted,"You gotta have to, like, review constantly."
