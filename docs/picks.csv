@@ -707,3 +707,7 @@ Unity release,2026-12-29,direction,"Web, mobile and PC",Separate players or one 
 Lobby comparison,2026-12-29,screen,Home,Live dark Yokai lobby or ivory Dragon lobby,Ivory Dragon lobby,accepted,"please update this new style"
 Lobby comparison,2026-12-29,screen,Lobby and deck selection,Older dark lobby and deck art,Rework the cover and deck icon,refused,"the cover art needs rework"
 Cover sheet,2026-12-29,painting,23 lobby champions,Ivory lobby cover sheet,Use this set for this release,accepted,"for this build but next build those picture still too heavy ai feeling"
+Unity duel,2026-12-29,board,Summoned monsters,Bird and Kitchen pieces over printed cards,Clear the print when the figure emerges,refused,"when summoned, no need to show the card anymore it is distracting"
+Unity duel,2026-12-29,movement,Playing cards,Current on-board card motion,Show the play from its origin to its zone,refused,The card animations looks bad on board
+Unity duel,2026-12-29,movement,Tempo,Current summon and attack timing,Slow the actions down,refused,"all animation attack summon, feels too fast to me"
+Unity duel,2026-12-29,movement,Duel smoothness,Current play experience,Review every animation with two independent reviewers,refused,"the playing experience feels not smooth at all"

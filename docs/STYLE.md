@@ -93,6 +93,7 @@ Read this first. In quotes the owner's own words; what is marked *(ours)* is our
 - What won in the owner's choices: a shell that opens round one light; one bold closed outline; the thing that *is* the weapon. What lost: a person holding a weapon, toys, crowds of small parts.
 
 ## Movement
+- Give the player time to follow the card from its origin to the chosen zone. Slow down the entrance, attack and response. Let the eye see the preparation, contact and recovery of each move. Inspect every animation in detail. Have two independent reviewers check the timing and smoothness in real play on both sides.
 - **Every entrance and every attack must make sense for this one monster:** would this thing really arrive like that, really fight like that? No common box, no flames on a bell, no lightning on a sandwich.
 - **The body moves by its own laws, at rest too.** A fish drives itself with its tail: one wave runs from head to fin, sideways, small in front and largest at the end, the fin last. A dinosaur carries its tail off the ground as a counterweight, against the step, late in every turn, up when the head goes down; a blow with it begins in the feet and the hip. Whoever walks sets each foot down and leaves it there until the body has passed over it. Nobody hangs in the air bent, wags a tail on a stiff body or slides home with still feet. This comes before being different from the neighbour.
 - **A machine is rigid.** The wings of a jet never bend or flap ("it suppose to be riged"). Whatever is built moves as a whole: it rolls, dives, brakes, trembles. Only true joints turn, each on its hinge and in one stiff piece: rotor, wheel, flap, barrel. Animals bend, machines do not.
@@ -109,6 +110,7 @@ Read this first. In quotes the owner's own words; what is marked *(ours)* is our
 - Light and fire belong on the monster and to its nature, not over the whole picture.
 
 ## The table
+- Once a monster has emerged, leave its 3D figure and stats on the table. Remove the printed card beneath it. Face-down cards keep their backs until revealed.
 - Seen from above at an angle, nicely lit, always in **landscape**. Show a rotation prompt on narrow screens.
 - **The picture is the table.** Controls cover as little as possible and come when they are needed.
 - **Counters never stand in the interface. They are part of the thing that counts:** the hours on the clock beside the deck, tiers as small cakes, cubes, lamps, pupils and swallowed sharks as circling fins at the feet of the ace, parts as what hangs on it, levels as dots of light at the left edge of the zone, and only in the decks that add them up. How many cards a deck or a graveyard holds stands on that pile, and only when asked. No thing on the table, no counter.
@@ -124,7 +126,7 @@ Read this first. In quotes the owner's own words; what is marked *(ours)* is our
 - A player can switch decks and edit individual card counts. Distinguish the equipped deck from a preview, show Main and Extra separately and make the effect of each change clear. Keep starter decks available.
 - Action text must say what it does. Keep costs and targets on a separate line. Use short names on controls. Say which piece is missing and where to get it. Spell out what ended the match. Avoid long labels shrunk to fit.
 - Measure the actual words in the packaged fonts. Test text contrast at rest, under the pointer and when pressed. Give named skills a heading. Group repeated costs by quantity. Before resolving a response, identify the public threat and conceal unknown cards. Show the result and its owner in the log. Play a spell's effect only after the response chain resolves.
-- Preserve the physical size of a tall unit. Use its angle and position on the card to clear a neighbouring stat label. Show a face-down defender turning over before the attack lands.
+- Preserve the physical size of a tall unit. Use its angle and position in the zone to clear a neighbouring stat label. Show a face-down defender turning over before the attack lands.
 - Give every monster the same cut-corner profile and every spell or trap the same rounded profile. Keep the type colour and shape consistent within each family. Give the narrow rim a subtle rarity accent and texture, from matte through brushed and woven to foil. Keep badges, titles, effects and stats outside the painting.
 
 - **29 December, Unity and web.** Use the familiar flow of a competitive digital duel. Give the arena the center, life displays opposite corners, turn controls the right side and a selected card its own reading panel. Retain Mythos artwork, original controls and the flat style. In the hand show just the frame and art. Art breaks over the rim. Attack, defense and the complete effect live outside it. Optional flavor is one short joke, rooted in the deck’s story.
@@ -184,6 +186,9 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 29 Dec 2026 | "inspect all animation in details and use two review agents" and "the playing experience feels not smooth at all" | Review the full set and the transitions in play, with two independent judgements. |
+| 29 Dec 2026 | "The card animations looks bad on board" and "all animation attack summon, feels too fast to me" | Show the journey onto the board. Slow down summons and attacks so each step reads on first viewing. |
+| 29 Dec 2026 | "when summoned, no need to show the card anymore it is distracting" | Clear the print underneath the figure after the summon. |
 | 29 Dec 2026 | "for this build but next build those picture still too heavy ai feeling" | Use this set now. Study a more individually illustrated finish for the next covers. |
 | 29 Dec 2026 | "Lobby and deck selection", "the deck icon needs rework", "the cover art needs rework" and "please update this new style" | The owner prefers the ivory Dragon reference to the older dark menu. Keep the layout and improve the deck art and selector. |
 | 29 Dec 2026 | "it needs to have choice for each card" | Make an art gallery for later individual decisions. |
