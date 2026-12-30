@@ -1,6 +1,6 @@
 # What the owner chose
 
-Every choice of 26 to 29 December 2026 that was put before the owner: what was shown, what was taken, what was refused, and the reason where one was given. The rules that follow from them are in [STYLE](STYLE.md), with a diary that goes back to 25 December. One line for each single thing: **[picks.csv](picks.csv)**, 712 entries.
+Every choice of 26 to 29 December 2026 that was put before the owner: what was shown, what was taken, what was refused, and the reason where one was given. The rules that follow from them are in [STYLE](STYLE.md), with a diary that goes back to 25 December. One line for each single thing: **[picks.csv](picks.csv)**, 718 entries.
 
 | Round | What was shown | Taken | Refused | Words |
 |---|---|---|---|---|
@@ -80,3 +80,7 @@ The owner found the summons in the Unity clip less convincing than in the origin
 ## Card formation and board actions
 
 The owner then requested a slower, gradual appearance of both the card and creature on the board. Discard the duplicate print once the creature stands. Replace the crowded default action panel with translucent icons over the selection. Show the two changes together in a private play before choosing a treatment.
+
+## Gameplay clip
+
+For a short public demonstration the owner chose real Unity gameplay showing 3D combat. Keep the actions and outcome visible. The choice of footage is still open.

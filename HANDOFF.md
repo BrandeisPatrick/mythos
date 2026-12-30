@@ -21,6 +21,8 @@ Read [CLAUDE.md](CLAUDE.md), [Style](docs/STYLE.md) and [Lessons](docs/LESSONS.m
 
 ## Duel motion
 
+For footage, record a continuous play in the released game with the hand, decision, fight and result visible. Label practice footage separately. Keep preview footage distinct from release footage.
+
 The [Unity release](https://github.com/BrandeisPatrick/mythos/releases/tag/game-bb06817f68f2) passed its release checks. Read the [in-play comparison](docs/LESSONS.md#watching-a-summon-in-play) before changing the movement. For the next private review show one play from selection through a slower, gradual card and creature reveal. Compare the contextual action icons in that same play. Keep the live build available during review.
 
 - `Playback.cs` shows each event after the rules have resolved the move. Keep visible hands, stats, response timing and grave counts separate from the saved state. A hidden defender must remain anonymous until the turn of the card.

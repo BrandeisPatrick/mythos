@@ -177,6 +177,7 @@ Read this first. In quotes the owner's own words; what is marked *(ours)* is our
 ## How we work
 - Research first, then several drafts side by side, then independent reviewers and the owner’s pick. Split work by deck or file. Keep a short visual review for the owner and a detailed, repeatable handoff for the people and agents continuing the work.
 - Show, do not tell: real screenshots and moving pictures, before and after, few words.
+- For a gameplay clip, film an actual duel. Keep the hand, board, choices and consequences in view as the 3D monsters fight. Leave art sheets and staged model fights out of the clip.
 - Use the direct screen comparison for a menu decision. Group Home, deck selection and match-up by direction. Let the owner enlarge each one, compare it with today and choose a direction or none. A project overview is for finding evidence.
 - **A page with many things has keys for each of them** (good, change, and what bothers), and for whatever is made again two versions to choose from.
 - Show one topic at a time on its own private page. Use large pictures and one question per step, with a short reply to copy into chat. Wait for the owner before the next topic. Our own pick is marked and "none" is always there. Two fresh reviewers look first, they do not choose. Silence is not a yes.
@@ -190,6 +191,7 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 29 Dec 2026 | “Show like real play, real gameplay” | Show the fight as a player sees it in Unity, with the decision and its result. |
 | 29 Dec 2026 | “It’s really more subtle” | Compare the small details of card placement in actual TCG play before adding spectacle. |
 | 29 Dec 2026 | “The object is supposed to be gradually forming on the board” and “don't model a hand” | Slow the transition from the arriving card into the creature. Remove duplicate art after the handoff. |
 | 29 Dec 2026 | “Half transparent” and “Both together in one short play” | Review quiet, local action icons and the slower summon in a single sequence. |
