@@ -17,6 +17,8 @@ What the owner chose and refused, thing by thing, stands in [PICKS](PICKS.md). T
 - Increase detail on the playable Unity models. Preserve each silhouette, size and rig. Read the forms up close, then compare the same moves at actual board size on desktop and phone. Monitor CPU, GPU, frame times and loading cost.
 
 ## The Last Shore
+- **Street duels.** Aim for a fight on the street among full-size buildings. A dedicated duel station is a good first step. Check that you can reach it on foot, recognize the same street in the duel and see the people and moves clearly.
+
 
 - Landscape gameplay on every device. Use the same controls with touch and a mouse.
 - The player wants a detailed human figure and a more realistic 3D island. Use an expressive, inked cel-shaded adventurer with an articulated gait, a distinct silhouette and deck colours. Make regions recognizable by their landforms from the overhead view.
@@ -210,6 +212,7 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 30 Dec 2026 | “battle on the street with all building real size” and “start having dedicated duel station” | Work toward battles on actual streets beside full-size buildings. A marked station can be the first playable step. |
 | 30 Dec 2026 | “Different rendering style” | Compare visibly different styles on identical unit poses. |
 | 30 Dec 2026 | “Find out the best way to render them” | Try multiple ways to render the 3D units and compare them in Unity. |
 | 30 Dec 2026 | “Push all graphic quality to a good limit” | Refine the 3D map and other game visuals while preserving smooth play. |

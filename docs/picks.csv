@@ -750,3 +750,5 @@ Building scale,2026-12-30,direction,Story architecture,Miniature buildings,Make 
 Graphics quality,2026-12-30,direction,Rendering quality,More capable Unity hardware,Raise detail to a useful limit across the game and check smoothness on representative hardware,accepted,The. Push all graphic quality to a good limit
 Unit rendering,2026-12-30,direction,3D units,Current Unity rendering,Compare alternative render treatments for the actual unit models and choose the strongest in play,accepted,Review different ways render the our units 3d model find out the best way to render them
 Unit style trials,2026-12-30,direction,Unit style comparison,Lighting changes alone,Show distinct rendering styles across identical unit poses,accepted,Different rendering style
+Street duels,2026-12-30,direction,Story duel surroundings,Only open countryside,Aim for a battle on a street among full-size buildings,accepted,Ideally we can make the the battle on the street with all building real size
+Street duels,2026-12-30,direction,Street duel staging,Unrestricted location,A dedicated duel station is an acceptable first step,accepted,Or we can start having dedicated duel station

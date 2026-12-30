@@ -6,6 +6,8 @@ Each line: what goes wrong → what to do.
 
 ## Reviewing like a player
 
+- When testing a street duel, follow a route on foot, start play, reload and return. Judge building scale against doorways and people from both camera positions.
+
 - A light intensity change cannot test how a character might look with a different style of contour, painted halftone, cel shadows or reflective material. Choose the visual variable before comparing.
 
 - Use identical poses and lighting conditions for changes to how a model is shaded. Include metal, creatures, faces and food on contrasting battlegrounds. A striking solo image can hide a lost silhouette on the far side.
