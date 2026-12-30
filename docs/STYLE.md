@@ -26,6 +26,8 @@ What the owner chose and refused, thing by thing, stands in [PICKS](PICKS.md). T
 
 ## Decisions with a limited scope
 
+- **Overnight duel review, 29–30 December.** Deliver playable candidates to independent reviewers, make corrections and repeat with fresh reviewers. For this release the owner authorized the team to select and ship the strongest candidate after reviews and tests pass. Keep one Unity source for every platform.
+
 - **Lobby and deck selection.** Keep the chosen ivory Home E with its blue orbit, airborne Ashkarion and ivory Duel ribbon. The owner reconfirmed that screen after seeing the older dark Yokai lobby and requested its release. Improve the deck icon, cover art and deck selector. Keep each crest easy to distinguish at phone size.
 
 - **Unity menu review 3.** Home E is selected. Use the ivory Duel ribbon with a stripe in the equipped deck’s colour and navy on press. Keep the player’s deck at the upper left, a separate rival selector and room around the ace. Keep Decks C and Matchup B.
@@ -191,6 +193,7 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 29 Dec 2026 | “Multiple rounds of reviews by independent review agents” and “ship the strongest version tonight” | Send playable candidates to QA, repeat the review after changes, then publish the tested winner. |
 | 29 Dec 2026 | “Show like real play, real gameplay” | Show the fight as a player sees it in Unity, with the decision and its result. |
 | 29 Dec 2026 | “It’s really more subtle” | Compare the small details of card placement in actual TCG play before adding spectacle. |
 | 29 Dec 2026 | “The object is supposed to be gradually forming on the board” and “don't model a hand” | Slow the transition from the arriving card into the creature. Remove duplicate art after the handoff. |

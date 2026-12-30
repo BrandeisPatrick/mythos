@@ -6,6 +6,8 @@ Each line: what goes wrong → what to do.
 
 ## Watching a summon in play
 
+- Test a complete move from a real opening. Record the starting seed and legal turns so the next reviewer can replay the same situation. Use a second matchup to test how the change transfers to other creatures.
+
 - For short fight footage keep the selection and the changed life total or final board in one take. Identify practice captures as practice. Watch the loop at phone width before judging whether both fighters read.
 
 - For the next review, start with a playable card selected, show the action it offers, and let the shot run through the creature settling and the next input. Include touch and desktop at play size. An edit that skips a selection can hide the cause of a discontinuity.

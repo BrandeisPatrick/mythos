@@ -23,7 +23,7 @@ Read [CLAUDE.md](CLAUDE.md), [Style](docs/STYLE.md) and [Lessons](docs/LESSONS.m
 
 For footage, record a continuous play in the released game with the hand, decision, fight and result visible. Label practice footage separately. Keep preview footage distinct from release footage.
 
-The [Unity release](https://github.com/BrandeisPatrick/mythos/releases/tag/game-bb06817f68f2) passed its release checks. Read the [in-play comparison](docs/LESSONS.md#watching-a-summon-in-play) before changing the movement. For the next private review show one play from selection through a slower, gradual card and creature reveal. Compare the contextual action icons in that same play. Keep the live build available during review.
+The [Unity release](https://github.com/BrandeisPatrick/mythos/releases/tag/game-bb06817f68f2) passed its release checks. Read the [in-play comparison](docs/LESSONS.md#watching-a-summon-in-play) before changing the movement. Compare the contextual action icons, a slower card and creature reveal and an attack in one play. The owner approved successive playable QA builds and publication of the strongest result after independent reviews and release checks. Keep the previous release available throughout.
 
 - `Playback.cs` shows each event after the rules have resolved the move. Keep visible hands, stats, response timing and grave counts separate from the saved state. A hidden defender must remain anonymous until the turn of the card.
 - `CardFlight.cs` moves the card from its actual hand slot, pile or grave. `Board.cs` retires the print when the correct rig arrives. Preserve the tap area and stat plate after the print goes away. An empty zone and a visible figure must never share a stale counter.
