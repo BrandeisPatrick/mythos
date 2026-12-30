@@ -6,6 +6,8 @@ Each line: what goes wrong → what to do.
 
 ## Watching a summon in play
 
+- The fourth preview cut Tricerion’s flight from 1.08 to 0.46 seconds and put the hit 1.17 seconds into combat. The owner still found the effects cheap. Assess what throws a shadow, where the light comes from and how the body responds. Show the result in one real turn and keep technical samples separate.
+
 - The second Dino preview kept the card visible and synchronized contact with damage, yet the owner felt the card drag and the attack lacked weight. The flight alone took 1.08 seconds. The attacker eased to a stop at contact. The earlier web game concentrated most lunges in the last 0.42 to 0.60 seconds. Time the card flight, rise, preparation, final rush and reaction separately.
 - Let independent reviewers explore any part of the game, from the first screen onward, without cues. Check every remaining screen separately at phone and desktop size. Record their choices, where they hesitate and their verdict before sharing the known concerns. Only then ask which part drags, when force transfers and whether they would play another turn at this pace. A frame check can prove that the print is present and the hit synchronized. It cannot establish that either action feels right.
 

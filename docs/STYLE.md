@@ -112,7 +112,7 @@ Read this first. In quotes the owner's own words; what is marked *(ours)* is our
 - **No monster is done before its movement has been reviewed with care:** entrance, rest, every attack, guard and fall, picture by picture through the camera of the game, by somebody who did not make it. What was found and mended is told to the owner. A new model with borrowed or hurried moves is a draft.
 - **Calm.** No film cuts, no shaking, no flicker, no white flashes: they gave the owner a headache.
 - Whoever is attacked always answers with his guard or his fall, whatever position he stands in.
-- Light and fire belong on the monster and to its nature, not over the whole picture.
+- Light and fire belong on the monster and to its nature, not over the whole picture. **Show the effects together in a real duel.** Make the print, creature, attack and target feel like parts of the same physical scene. Review their finish at playing size.
 
 ## The table
 - Once a monster has emerged, leave its 3D figure and stats on the table. Remove the printed card beneath it. Face-down cards keep their backs until revealed.
@@ -193,6 +193,7 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 29 Dec 2026 | “Vfx too cheap” and “Everything together in a real duel” | Refine the effects throughout an actual play. Keep the source, contact and result clear. |
 | 29 Dec 2026 | “All UI stuff too” and “Review should review anything” | Leave the first visit open-ended across the entire game. |
 | 29 Dec 2026 | “The reviewer should generic real player mimicking” | Start with an ordinary play session. Collect independent impressions before explaining the change. |
 | 29 Dec 2026 | “Maybe too slow moving the card” and “Make it physical. The card lands, the monster rises from that spot, winds up and hits hard.” | A clear landing, a planted rise, a loaded stance and a fast strike. Judge weight and pace independently from continuity. |
