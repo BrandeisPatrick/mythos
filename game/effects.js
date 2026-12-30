@@ -105,8 +105,8 @@ const SPEND = { draxelor: 'a cube', maestrigon: 'a string', bastigon: 'one soldi
 export function effectText(slug,role){
   const f=EFFECTS[slug];
   if(!f)return '';
-  if(slug==='dravenna')return 'When summoned, call a random egg or hatchling in defense.';
-  if(slug==='overtime')return 'When summoned, choose a player from your deck to join the field.';
+  if(slug==='dravenna')return 'When summoned, call a random egg or hatchling token in defense.';
+  if(slug==='overtime')return 'When summoned, choose a player from your deck to join in defense.';
   const name=f.skill?f.skill+' · ':'';
   const pay=f.cost&&f.when!=='main'?(f.cost==='card'?'Costs a card from your hand. ':'Costs '+f.pay+' life. '):'';
   if(f.when==='stand')return plain(pay+DEED[f.deed](f.n)+'.');

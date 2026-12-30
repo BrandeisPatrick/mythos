@@ -10,11 +10,12 @@ namespace Mythos
         {
             public Card Card;
             public int Control;
-            public bool Hand, Moving, Cancelled, Inspect, OverDial;
+            public bool Hand, Moving, Cancelled, Inspect, OverDial, Direct, OverRival;
             public float Began;
             public Vector2 Start, Point;
             public Rect Frame, Print;
             public int? Zone, Wind;
+            public System.Collections.Generic.List<int> NeedleSlots;
         }
 
         CardPress cardPress;
@@ -95,6 +96,41 @@ namespace Mythos
             if(!pick)Sound("tap");
         }
 
+        // A rear slot and a monster can have the same number. Only the
+        // matching spell option may spend the card, after a separate tap.
+        void ReviewNeedle(int slot)
+        {
+            var plays=options.FindAll(o=>o.Move.A=="play");
+            int index=plays.FindIndex(o=>o.Move.At==slot);
+            if(index<0)return;
+            CanOfferActions();
+            payments=plays;
+            readingDetails=true;
+            focusTarget=slot;
+            first=index/RowsInDrawer*RowsInDrawer;
+            Sound("tap");
+        }
+
+        Rect NeedleHit(int slot) => Inset(CardBounds(slot==Rule.Zones ? board.FieldSlot(1) : board.Slot(1,slot,true)),-10);
+
+        int? NeedleAt(CardPress press)
+        {
+            foreach(int slot in press.NeedleSlots)
+                if(NeedleHit(slot).Contains(press.Point))return slot;
+            return null;
+        }
+
+        void NeedleRing(int slot,bool active,bool confirm=false)
+        {
+            if(Event.current.type!=EventType.Repaint)return;
+            var r=NeedleHit(slot);
+            Symbol(r,Glyph.Ring,active?Gold:Opacity(White,.56f));
+            if(!confirm)return;
+            var check=Square(r.xMax-9,r.yMin+11,34);
+            Fill(check,Gold,17);
+            Mark(check.center.x,check.center.y,24,Glyph.Check,Ink);
+        }
+
         // Only the button that won the original press may start a drag. This includes
         // the rotation of the fan, the inspector and all controls above the board.
         bool SourceTap(Rect hit,Card card,bool hand)
@@ -108,7 +144,7 @@ namespace Mythos
 
             Rect print=default;
             int? wind=null;
-            bool attack=false;
+            bool attack=false,direct=false;
             if(hand)
             {
                 if(extra)return tapped;
@@ -134,18 +170,23 @@ namespace Mythos
                 int z=Array.IndexOf(D.Me.Field,card);
                 if(z<0)return tapped;
                 wind=D.Winds(z);
-                attack=D.CanAttack(z) && Array.Exists(D.Foe.Field,c=>c!=null);
+                attack=D.CanAttack(z);
+                direct=attack && D.Direct(z);
                 if(!attack && !wind.HasValue)return tapped;
             }
-            cardPress=new CardPress { Card=card, Hand=hand, Control=GUIUtility.hotControl, Began=Time.unscaledTime,
+            cardPress=new CardPress { Card=card, Hand=hand, Control=GUIUtility.hotControl, Began=Time.unscaledTime, Direct=direct,
                 Wind=wind, Inspect=hand ? card.Kind!=null || !D.CanSummon(card) || !D.Free(0).HasValue : !attack,
+                NeedleSlots=hand && card.Kind=="bolt"?D.Marks(card):null,
                 Start=pressPoint, Point=pressPoint, Frame=area, Print=print };
             return tapped;
         }
 
         void OnApplicationFocus(bool focused)
         {
-            if(!focused && cardPress!=null)cardPress.Cancelled=true;
+            if(focused)return;
+            CancelStoryInput();
+            handPreview=null;
+            if(cardPress!=null)cardPress.Cancelled=true;
         }
 
         void TrackDuelDrag()
@@ -178,7 +219,12 @@ namespace Mythos
             }
             press.Moving=true;
             press.OverDial=mine=="Clockwork" && OnDial(ClockFace(),press.Point);
-            press.Zone=press.OverDial ? null : DragTarget(press);
+            press.Zone=press.OverDial?null:DragTarget(press);
+            // The visible plate takes priority, but its invisible padding must
+            // never steal the outside edge of a real defender on a short screen.
+            press.OverRival=!press.Hand && !press.Inspect && !press.OverDial &&
+                (LifePlate(1).Contains(press.Point) || !press.Zone.HasValue && OverRival(press.Point));
+            if(press.OverRival)press.Zone=null;
             e.Use();
             if(!release)return;
             GUIUtility.hotControl=0;
@@ -189,8 +235,29 @@ namespace Mythos
                 return;
             }
             ClearChoice();
+            if(press.OverRival)
+            {
+                // Like a drop on a monster, this only previews a legal attack.
+                if(!press.Direct)
+                {
+                    Notice("Attack a defending monster first.");
+                    return;
+                }
+                Select(press.Card);
+                aimAtRival=true;
+                return;
+            }
             if(press.Inspect)
             {
+                if(press.NeedleSlots?.Count>0)
+                {
+                    if(NeedleAt(press) is int slot)
+                    {
+                        Select(press.Card);
+                        ReviewNeedle(slot);
+                    }
+                    return;
+                }
                 // A picture can look like a monster even when it is a spell.
                 // Open its legal plays, including targets and costs, from a drop.
                 if(press.Hand && InsideTable(press))Select(press.Card);
@@ -212,6 +279,19 @@ namespace Mythos
         bool InsideTable(CardPress press) => press.Start.y-press.Point.y>30 &&
             press.Point.y>h*.12f && press.Point.y<h*.855f &&
             press.Point.x>w*.095f && press.Point.x<w*.905f && !OverHand();
+
+        Rect RivalFigure()
+        {
+            var seat=island.Rival;
+            var foot=MapPosition(seat.position);
+            float height=IslandView.WalkerHeight*seat.lossyScale.y/IslandView.WalkerScale;
+            var head=MapPosition(seat.position+Vector3.up*height);
+            float half=Mathf.Max(45,(foot.y-head.y)*.44f);
+            return Rect.MinMaxRect(foot.x-half,head.y-20,foot.x+half,foot.y+20);
+        }
+
+        bool OverRival(Vector2 point) =>
+            Inset(LifePlate(1),-14).Contains(point) || board.IslandFight && island && RivalFigure().Contains(point);
 
         int? DragTarget(CardPress press)
         {
@@ -292,6 +372,20 @@ namespace Mythos
                 if(!press.Hand)
                 {
                     ZoneRing(0,Array.IndexOf(D.Me.Field,press.Card),true);
+                    if(!press.Inspect && !press.OverDial && (press.Direct || press.OverRival))
+                    {
+                        var badge=LifePlate(1);
+                        var tint=press.OverRival?(press.Direct?Gold:Signal):White;
+                        Mark(badge.x+44,badge.y+44,98,Glyph.Ring,tint);
+                        if(board.IslandFight && island)
+                        {
+                            var actor=RivalFigure();
+                            Symbol(actor,Glyph.Ring,tint);
+                        }
+                        var hint=new Rect(badge.x-280,badge.y+17,268,57);
+                        Print(hint,Cut.Tag,Opacity(Carbon,.82f));
+                        Text(Inset(hint,7),press.Direct?"Direct attack":"Target a monster first",22,tint,single:true);
+                    }
                     return;
                 }
                 var from=press.Print;
@@ -300,10 +394,14 @@ namespace Mythos
                 var print=new Rect(Vector2.zero,Vector2.Lerp(from.size,to.size,f));
                 print.center=press.Point+(from.center-press.Start)*(1-f);
                 if(press.Zone.HasValue)print.center=Vector2.Lerp(print.center,to.center,.59f);
+                bool needle=press.NeedleSlots?.Count>0 && !press.OverDial;
+                int? aimed=needle?NeedleAt(press):null;
+                if(needle)foreach(int slot in press.NeedleSlots)NeedleRing(slot,aimed==slot);
                 PaintCard(print,press.Card,mine);
                 if(press.Inspect && !press.OverDial)
                 {
-                    string action=InsideTable(press)?"Release to inspect":"Drag onto the field";
+                    string action=needle ? (aimed.HasValue?"Release to review":"Aim at a marked card") :
+                        InsideTable(press)?"Release to inspect":"Drag onto the field";
                     var r=new Rect(Mathf.Clamp(print.center.x-132,12,w-276),Mathf.Max(8,print.y-63),264,58);
                     Print(r,Cut.Tag,Opacity(Carbon,.75f));
                     Text(Inset(r,9),action,22,White,single:true);

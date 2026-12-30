@@ -42,7 +42,7 @@ export const ANSWERS = ['mirror', 'pit', 'deny', 'hush', 'equip', 'dusk', 'bolt'
 // other deck has, and its own mix of small, middle and boss monsters and common spells. win and weak: the plan in a few words.
 // n: the strength of the rule, as written in the text. tools/balance.mjs checks that all of them are fair.
 export const STYLES = {
-  Dragon: { way: 'Riders', name: 'Wyrmblood', text: 'While Rimelda stands open on your side, Frostvane costs nothing. With Dravenna, Cindermaw costs nothing.',
+  Dragon: { way: 'Riders', name: 'Wyrmblood', text: 'With Rimelda face up, Frostvane needs no tribute. Dravenna does the same for Cindermaw. Each still uses your normal summon.',
     win: 'Bring rider and dragon together: the two become one.', weak: 'A rider alone. Traps and spells: only in battle does he land on his feet.',
     call: 'fusion', great: ['ashkarion', 'glacendra'], make: { name: 'Bond', text: 'A rider and their dragon, from your hand or table, become one.' },
     sign: { name: 'Call of the Elder Wyrm', text: 'Bring your rider’s dragon from your deck. Its summon effect does not trigger.' },
@@ -123,7 +123,7 @@ export const STYLES = {
   Topology: { way: 'Loops', name: 'Unbroken Line', text: 'Once a turn, if you have an open zone, untie a dragon into its parts.',
     win: 'Tie small loops into greater ones, up to seven.', weak: 'One great knot alone. Traps and spells.',
     call: 'fusion', great: ['nodurath'], make: { name: 'Tie', text: 'Dragons from your hand or table tie into one: their loops add up.' },
-    sign: { name: 'Loose Ends', text: 'Summon up to two one-loop dragons from your deck in attack position, as space allows.' },
+    sign: { name: 'Loose Ends', text: 'Bring up to two one-loop dragons from your deck in attack. Their summon effects do not trigger.' },
     mix: [12, 3, 0], spells: { make: 3, sign: 3, draw: 3, mirror: 2, pit: 2, hush: 1, revive: 1 } },
   Trooper: { way: 'All Aboard', name: 'All Aboard', text: 'As your turn begins and one of yours stands, another soldier lands beside it. Three of them climb into the tank Bastigon.',
     win: 'Keep one soldier alive, and the crew of the tank comes by itself.', weak: 'An empty table: nobody lands.',

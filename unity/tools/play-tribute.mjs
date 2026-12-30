@@ -16,7 +16,7 @@ const d=Math.min(74,Math.max(48,65*u))/u;
 const c=duelControls(width,height),f=c.fusion(),frost=c.slot(5,5);
 const summon=[frost.raisedX-.825*d,frost.row],set=[frost.raisedX+1.21*d,frost.row];
 const empty=[w*.19,h*.47],confirm=[w-95,h-63],back=[w-228,h-63];
-const depth=Math.min(h,w*7.28/12.28),plate=[w/2,h/2+.1146*depth+17.5];
+const plate=[w/2,c.near.plate];
 const issues=[],delta={},moves=[],report={mode,width,height,touch,delta,moves,issues,frostvane:0};
 p.on('pageerror',e=>issues.push(e.message));
 p.on('console',m=>{

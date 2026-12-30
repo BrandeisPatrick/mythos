@@ -234,11 +234,11 @@ namespace Mythos
             {muted=!muted;PlayerPrefs.SetInt("quiet",muted?1:0);PlayerPrefs.Save();if(muted) Hush(); else Sound("tap");}
             float baseY=h*.5f-(saved?199:185);
             float pitch=76;
-            string story=onIsland?"CONTINUE STORY":"STORY";
+            string islandMode=onIsland?"RESUME ISLAND":"ISLAND";
             if(Mode(new Rect(left,baseY,span,104),saved?"RESUME":"DUEL",Badge.Duel,true,savedMatch))
             {Sound("tap");StartGame(saved);return;}
             if(Mode(new Rect(left,baseY+110,span,pitch),"DECKS",Badge.Deck)){OpenDecks(Page.Player);return;}
-            if(Mode(new Rect(left,baseY+110+pitch,span,pitch),story,Badge.Chronicle,detail:savedRun)){Story();return;}
+            if(Mode(new Rect(left,baseY+110+pitch,span,pitch),islandMode,Badge.Chronicle,detail:savedRun)){Story();return;}
             if(Mode(new Rect(left,baseY+110+pitch*2,span,pitch),"PRACTICE",Badge.Learn)){PracticeHub();return;}
             if(saved)
             {
@@ -342,7 +342,7 @@ namespace Mythos
             Text(new Rect(x+87,y+31,span-131,55),Title(focusDeck),42,White,TextAnchor.MiddleLeft,menuFont,single:true);
             if(Plain(new Rect(info.xMax-78,info.y+1,77,82),"",Glyph.Close) || OutsidePopup(window))
             {lookingAtBox=false;return;}
-            Text(new Rect(x,y+95,span,78),DeckInfo(focusDeck).Text("story"),25,White,TextAnchor.UpperLeft,normal,fit:true);
+            Text(new Rect(x,y+95,span,78),DeckPlan(focusDeck),25,White,TextAnchor.UpperLeft,normal,fit:true);
             Fill(new Rect(x,y+181,span,3),Tone(focusDeck));
             Text(new Rect(x,y+197,span,46),CardName(ace,focusDeck),35,White,TextAnchor.MiddleLeft,caps,single:true);
             Stats(new Rect(x,y+245,span,32),ace,focusDeck,0);

@@ -13,7 +13,8 @@ const shapes = {
 
 export function identity(deck) {
   const method = STYLES[deck].call;
-  const [shape, path, scale] = shapes[method];
+  const [shape, path, fit] = shapes[method];
+  const scale = crests[deck]?.scale ?? fit;
   const [color] = DECK[deck];
   const linear = [1,3,5].map(i => parseInt(color.slice(i, i+2), 16)/255)
     .map(x => x <= .04045 ? x/12.92 : ((x+.055)/1.055)**2.4);
@@ -22,12 +23,26 @@ export function identity(deck) {
   return { method, shape, path, scale, color, ink, summon: CALLING[method].word };
 }
 
+function plate({ path, color }) {
+  return `<path d="${path}" fill="${color}" stroke="#0f192c" stroke-width="6"/>
+    <path d="${path}" transform="scale(.961)" fill="none" stroke="#ffe1a0" stroke-width="5"/>`;
+}
+
 export function emblem(deck, signs, bare = false) {
-  const { path, scale, color, ink } = identity(deck);
-  const sign = crests[deck] ?? signs[deck.toLowerCase()];
-  if (!sign) throw new Error('Missing emblem for ' + deck);
-  const outline = bare ? '' : `<path d="${path}" fill="${color}" stroke="${ink}" stroke-opacity=".45" stroke-width="6" stroke-linejoin="round"/>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="260" height="260" viewBox="-130 -130 260 260">${outline}<path transform="scale(${bare ? 1 : scale})" fill="${bare ? '#fff' : ink}" fill-rule="evenodd" d="${sign}"/></svg>`;
+  const badge = identity(deck);
+  const { color, ink, scale } = badge;
+  const { path, detail = [] } = crests[deck] ?? { path: signs?.[deck.toLowerCase()] };
+  if (!path) throw new Error('Missing emblem for ' + deck);
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="260" height="260" viewBox="-130 -130 260 260" stroke-linejoin="round">';
+  const mark = `<path fill-rule="evenodd" d="${path}"/>`;
+  if (bare) return `${svg}<g fill="#fff">${mark}</g></svg>`;
+  const inlay = detail.map(([fill, d, mirror]) => {
+    const layer = `<path fill="${fill}" d="${d}"/>`;
+    return mirror ? `${layer}<g transform="scale(-1 1)">${layer}</g>` : layer;
+  }).join('');
+  // Paint the outline behind the silhouette so narrow teeth and feathers stay white.
+  const edge = ink === '#ffffff' ? `<g stroke="#111a2b" stroke-width="8">${mark}</g>` : '';
+  return `${svg}${plate(badge)}<g transform="scale(${scale})" color="${color}" fill="${ink}">${edge}${mark}${inlay}</g></svg>`;
 }
 
 export const story = {

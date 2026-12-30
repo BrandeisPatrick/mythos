@@ -15,9 +15,12 @@ const u=Math.min(width/1170,height/680),w=width/u,h=height/u;
 const d=Math.min(74,Math.max(48,65*u))/u;
 const controls=duelControls(width,height),defender=await watchDefender(p);
 // Choose the lane left of centre, also Drakhavn's starting lane in Norse practice.
-const source=controls.figure('R'),attack=controls.attack('R'),target=[w/2,h*.29];
-const lane=[source[0],h*.585],stats=[source[0],h*.638],life=[194,h-59];
-const summon=[lane[0]-.82*d,h*.51-.67*d],set=[lane[0]+1.185*d,summon[1]];
+const {near,far}=controls;
+const source=controls.figure('R'),attack=controls.attack('R'),target=[w/2,far.y];
+const lane=[source[0],near.y],stats=[source[0],near.plate],life=[194,h-59];
+const ring=[w/2,far.y-.21*far.step];
+const dropY=Math.max(far.plate+21.5+d/2,near.y-near.step*.46*1.458/2-.655*d);
+const summon=[lane[0]-.82*d,dropY],set=[lane[0]+1.185*d,dropY];
 const issues=[],delta={},report={mode,width,height,touch,delta,issues,rimeldaRequests:0};
 let committed=false;
 p.on('pageerror',e=>issues.push(e.message));
@@ -41,6 +44,26 @@ async function change(key,a,b,[x,y],sx=64,sy=36){
     width:Math.round(sx*u),height:Math.round(sy*u)}).removeAlpha().raw().toBuffer();
   const first=await sample(a),second=await sample(b);
   return delta[key]=Math.round(100*first.reduce((n,v,i)=>n+Math.abs(v-second[i]),0)/first.length)/100;
+}
+
+// Compare the same print, away from neighbours, before and after the
+// normal summon. Opacity affects contrast. Desaturation also reduces colour.
+async function printSample(image,slot){
+  const [x,y]=slot.point;
+  const rgb=await sharp(image).extract({left:Math.round((x-33)*u),top:Math.round((y-28)*u),
+    width:Math.round(60*u),height:Math.round(60*u)}).removeAlpha().raw().toBuffer();
+  const luma=[],red=[],blue=[];
+  for(let i=0;i<rgb.length;i+=3){
+    const r=rgb[i],g=rgb[i+1],b=rgb[i+2];
+    luma.push(.2126*r+.7152*g+.0722*b);
+    red.push(r-g);
+    blue.push(b-g);
+  }
+  function spread(values){
+    const mean=values.reduce((a,b)=>a+b,0)/values.length;
+    return Math.sqrt(values.reduce((sum,v)=>sum+(v-mean)**2,0)/values.length);
+  }
+  return {contrast:spread(luma),colour:Math.hypot(spread(red),spread(blue))};
 }
 async function tap(x,y,delay=430){
   if(touch)await p.touchscreen.tap(x*u,y*u);
@@ -115,14 +138,41 @@ try{
   assert.equal(report.rimeldaRequests,1,'Expected a single confirmed summon');
   assert.ok(await change('chosen-stats',opening,placed,stats,130,28)>15,'The chosen lane is empty');
   assert.ok(await change('centre-stats',opening,placed,[w/2,stats[1]],130,28)<8,'Used the default lane');
+  const copy=controls.slot(4,7);
+  const before=await printSample(opening,controls.slot(5)),after=await printSample(placed,copy);
+  const contrast=after.contrast/before.contrast,colour=after.colour/before.colour;
+  report.hand={before,after,contrast,colour};
+  assert.ok(contrast>.29 && contrast<.76,'Second Rimelda should be translucent and still visible');
+  assert.ok(colour>.1 && colour<.49 && colour<contrast*.84,'Second Rimelda should also lose half her saturation');
+  await tap(...copy.point);
+  const inspected=await shot('inspect-unavailable');
+  assert.ok(await change('unavailable-inspector',placed,inspected,[160,194,249,245])>12,'Could not read the unavailable copy');
+  await tap(...controls.close);
+  assert.ok(await change('restored-grey',placed,await shot('unavailable-closed'),copy.point,54,52)<5,
+    'Closing the inspector left the unavailable card highlighted');
+
+  // A defender still stands. Aiming at the crest must not bypass it.
+  const blocked=await drag(source,[w-225,58],'blocked');
+  assert.ok(await change('guarded',placed,blocked,[w-418,62],184,39)>8,'Missing guard reminder');
+  const denied=await shot('guarded');
+  assert.ok(menuVisible(idle,await menu()),'An illegal direct attack opened an action');
+  assert.ok(await change('guarded-life',placed,denied,[w-91,62],95,35)<4,'An illegal direct attack spent life');
 
   // Moving back onto the attacker must cancel the drag without triggering a tap.
   const aim=await drag(source,target,'aim',lane);
-  assert.ok(await change('target',placed,aim,[w/2,h*.246],130,84)>3,'Defender was unmarked');
+  assert.ok(await change('target',placed,aim,ring,130,84)>3,'Defender was unmarked');
   assert.ok(menuVisible(idle,await menu()),'Cancelled attack left an action open');
-  await drag(source,target);
+  // Leave the unavailable hand card open. The visible monster beside it
+  // must still be able to aim in a single gesture, without spending the hit.
+  await tap(...copy.point);
+  await shot('before-inspector-drag');
+  const switchAim=await drag(source,target,'inspector-drag');
+  assert.ok(await change('switch-target',placed,switchAim,ring,130,84)>3,
+    'The unavailable hand card prevented the field monster aiming');
   const preview=await shot('forecast');
-  assert.ok(await change('attack',placed,preview,attack)>14,'No attack confirmation');
+  assert.ok(await change('attack',placed,preview,controls.attack('R',false))>14,'No attack confirmation');
+  assert.ok(await change('panel-closed',placed,preview,[160,194,249,245])<6,
+    'The old hand card still covers the field after a drag');
   assert.ok(await change('life-preview',placed,preview,life,93,33)<4,'Preview spent life');
   // The release only aimed. Tapping the highlighted defender a second time
   // should confirm, just like the separate Attack key tested below.
@@ -136,6 +186,15 @@ try{
   await practice(3);
   await tap(...controls.primary,2850);
   const hidden=await settle(idle,'norse');
+  // A menu opened between actions must freeze idle figures and torches, too.
+  await tap(74,43,340);
+  const atRest=await shot('idle-pause');
+  assert.ok(await change('pause-at-rest',hidden,atRest,[w/2,h/2,360,308])>18,'Menu did not open between actions');
+  await wait(840);
+  const held=await shot('idle-held');
+  assert.ok(await change('still-at-rest',atRest,held,[w/2,h/2,902,415])<2,'Figures moved behind the idle menu');
+  await tap(w/2,h/2-45,470);
+  assert.ok(menuVisible(idle,await menu()),'Idle menu did not close');
   const aiming=await drag(source,target,'hidden-aim');
   assert.ok(await change('back-aim',hidden,aiming,target,64,26)<6,'Drag uncovered the defender');
   const forecast=await shot('hidden-forecast');
@@ -148,6 +207,38 @@ try{
   const cleared=await settle(idle,'revealed-and-defeated');
   report.defenderRequestedMs=await defender.revealed(0);
   assert.ok(await change('defeat',hidden,cleared,target,85,40)>12,'Hidden defender survived the attack');
+  // Restart the lesson during rival playback. Confirming that the lesson
+  // starts again catches an old coroutine writing to the replacement table.
+  await tap(w-87,h*.34+37,1400);
+  const rivalTurn=await shot('rival-turn');
+  const speed=[193,43,81,34];
+  assert.ok(await change('rival-speed',cleared,rivalTurn,speed)>8,'Rival speed did not replace Log');
+  await tap(191,42,170);
+  const faster=await shot('faster');
+  assert.ok(await change('faster',rivalTurn,faster,speed)>4,'Rival speed did not respond');
+  await tap(74,43,230);
+  const pause=await shot('pause');
+  const panel=[w/2,h/2,360,308];
+  assert.ok(await change('pause',faster,pause,panel)>18,'Cannot open Menu during the rival turn');
+  await wait(990);
+  const still=await shot('paused');
+  assert.ok(await change('frozen',pause,still,[w/2,h/2,902,415])<2,'Movement continued during pause');
+  await tap(w/2,h/2-45,330);
+  const continued=await shot('continued');
+  assert.ok(await change('resume',still,continued,panel)>18,'Menu did not close');
+  // Keep Menu usable through the rival's full-screen summon. Prove that
+  // the click arrived before asking the paused table to restart.
+  await tap(74,43,290);
+  const reopened=await shot('pause-at-summon');
+  assert.ok(await change('reopened',continued,reopened,panel)>18,'Menu vanished as the rival began summoning');
+  const confirm=[w/2,h/2-47,304,39];
+  assert.ok(await change('continue-button',pause,reopened,confirm)<18,'Continue was missing on the second pause');
+  await tap(w/2,h/2+130,3050);
+  const restart=await shot('restart');
+  assert.ok(await change('restart',cleared,restart,[160,194,249,245])>17,'Practice did not restart');
+  await tap(...controls.primary,2850);
+  const repeated=await settle(idle,'summoned-again');
+  assert.ok(await change('resummoned',hidden,repeated,[source[0],near.y+.269*near.step+17.5],128,24)<5,'A stale turn replaced the new summon');
   assert.deepEqual(issues,[]);
   console.log('ok',mode,'drag, cancel, lane, attack and concealed defender',report);
 }catch(e){

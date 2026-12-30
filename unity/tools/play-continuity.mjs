@@ -26,7 +26,7 @@ async function sample(img,cx,cy,ww,hh){
   return sharp(img).extract({left,top,width:Math.round(ww*u),height:Math.round(hh*u)})
     .resize(96,64,{fit:'fill'}).removeAlpha().raw().toBuffer();
 }
-const zone=img=>sample(img,w*.5,h*.548,112,85);
+const zone=img=>sample(img,...controls.figure('F'),112,85);
 const menu=img=>sample(img,72,41,98,46);
 const inspector=img=>sample(img,172,182,286,192);
 const portrait=img=>sample(img,80,104,68,90);
@@ -161,7 +161,7 @@ try{
   assert.equal(requests.length,0,'Loading the set defender exposed the hidden creature');
   results.hiddenDelta=diff(await zone(set),await zone(before));
   assert.ok(results.hiddenDelta>14,'Card back absent in the chosen zone');
-  results.navyBack=navy(await sample(set,w/2,h*.59,112,42));
+  results.navyBack=navy(await sample(set,w/2,controls.near.y,112,42));
   results.deckDelta=diff(await pile(before),await pile(set));
   assert.ok(results.navyBack>.35,'A face replaced the navy back of the set monster');
   assert.ok(navy(await pile(set))>.25 && results.deckDelta<8,'Setting a card exposed or changed the draw pile');

@@ -42,15 +42,20 @@ fi
 check summons env MYTHOS_LEARN=1 MYTHOS_PRACTICE=FSXR MYTHOS_COMBAT=FR MYTHOS_STORY=night MYTHOS_TIMING=1 node unity/tools/play-web.mjs phone "$log/summons"
 check continuity node unity/tools/play-continuity.mjs phone "$log/continuity"
 check motion node unity/tools/play-motion.mjs phone "$log/plays"
+check tempo node unity/tools/play-tempo.mjs phone "$log/tempo"
+check reading node unity/tools/play-reading.mjs phone "$log/reading"
+check needle node unity/tools/play-needle.mjs phone "$log/needle"
 for flow in touch drag targets tribute clock late swipe; do
   check "$flow-play" node "unity/tools/play-$flow.mjs" phone "$log/$flow-play"
 done
 check wide-targets node unity/tools/play-targets.mjs wide "$log/wide-targets"
+check wide-drag node unity/tools/play-drag.mjs wide "$log/wide-drag"
 check kitchen node unity/tools/play-kitchen.mjs phone "$log/kitchen"
 check covered node unity/tools/play-kitchen.mjs phone "$log/covered" --covered
 check boxes env MYTHOS_BOXES_ALL=1 node unity/tools/play-boxes.mjs phone "$log/boxes"
 check street node unity/tools/play-route.mjs phone "$log/street" --wheel
-check destination node unity/tools/play-route.mjs tablet "$log/destination" --layers
+check abandon node unity/tools/play-route.mjs wide "$log/abandon" --duel
+check destination node unity/tools/play-route.mjs tablet "$log/destination" --layers --visits
 check campaign env MYTHOS_ALBUM=1 MYTHOS_SIGHTS=1 MYTHOS_STORY=encounter node unity/tools/play-web.mjs wide "$log/campaign"
 check safari node unity/tools/play-web.mjs webkit "$log/touch"
 check browser-bars env MYTHOS_DPI=2 node unity/tools/play-resize.mjs webkit "$log/browser-bars"

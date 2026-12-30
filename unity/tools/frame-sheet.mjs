@@ -2,7 +2,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
-import {frameMaskSVG, frameSVG, grades} from '../../game/frames.js';
+import {frameSVG, grades} from '../../game/frames.js';
+import {cardWindow} from '../../tools/card-window.mjs';
 
 const root='unity/Mythos/Assets/Mythos/';
 const {over:edges}=JSON.parse(fs.readFileSync(root+'Resources/mythos-data.json'));
@@ -22,16 +23,16 @@ for(const [row,kind] of Object.keys(panel).entries()){
   const name=panel[kind];
   const file=root+'Generated/Resources/'+(kind==='monster'?'cards':'spells')+'/'+name+'.bytes';
   const over=root+'Generated/Resources/over/'+name+'.bytes';
-  const clip=await sharp(Buffer.from(frameMaskSVG(kind))).resize(width,height)
-    .extract({left:trim,top:trim,...inside}).png().toBuffer();
-  const art=await sharp(file).resize({...inside,fit:'fill'}).ensureAlpha()
-    .composite([{input:clip,blend:'dest-in'}]).png().toBuffer();
+  const face=sharp(file);
+  if(kind!=='spell')face.resize({...inside,fit:'fill'});
+  const art=await cardWindow(face,kind,width,height);
   const [l,t,w,h]=edges[name].map(v=>Math.round(v*2));
-  const layer=await sharp(over).resize(w,h,{fit:'fill'}).png().toBuffer();
+  const layer=kind==='spell'?null:await sharp(over).resize(w,h,{fit:'fill'}).png().toBuffer();
   for(const i of grades.keys()){
     const x=35+247*i;
     const rim=await sharp(Buffer.from(frameSVG(kind,i))).resize(width,height).png().toBuffer();
-    images.push({input:art,left:x+trim,top:y+trim},{input:rim,left:x,top:y},{input:layer,left:x+l,top:y+t});
+    images.push({...art,left:x+art.left,top:y+art.top},{input:rim,left:x,top:y});
+    if(layer)images.push({input:layer,left:x+l,top:y+t});
   }
 }
 const output=process.argv[2] ?? 'docs/pictures/card-finishes.webp';

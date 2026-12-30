@@ -21,6 +21,7 @@ namespace Mythos
         Material stone;
         Board table;
         int challenger;
+        internal Transform Rival => Heroes[challenger];
         Vector3 camp;
         Quaternion direction;
         Vector3 leaderScale;
@@ -75,6 +76,7 @@ namespace Mythos
 
         public void Stand(Campaign game,Board board,Transform mount)
         {
+            HideFind();
             if(!platform)
             {
                 var data=Resources.Load<TextAsset>("Encounter");
@@ -147,7 +149,7 @@ namespace Mythos
             float progress=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.04f,.81f,t));
             stone.SetFloat("_Unfold",progress);
             mat.SetFloat("_Unfold",progress);
-            table.Approach(t,Close?25:49,Mathf.Clamp(height,1.36f,4.5f)*transform.localScale.x);
+            table.OpenPlatform(t);
             float walk=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.015f,.91f,t));
             float step=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.49f,.74f,t));
             for(int side=0;side<2;side++)

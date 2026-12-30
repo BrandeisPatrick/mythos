@@ -1,14 +1,18 @@
 # Mythos
 
-Mythos is one Unity game with 154 monsters and 23 decks. Web, phone and desktop players share the same cards, rules, illustrations and animations. Each deck has a story, a color and an emblem. Its shape tells you how the deck summons its ace.
+Mythos is one Unity game with 154 monsters and 23 decks. Web, phone and desktop players share the same cards, rules, illustrations and animations. Each deck has its own strategy and colour. The shape of its emblem tells you how to summon its ace.
 
 **[Play on web or phone](https://brandeispatrick.github.io/mythos/unity/)** · **[Windows and Mac](https://github.com/BrandeisPatrick/mythos/releases/latest)** · **[Compare all 227 illustrations](https://brandeispatrick.github.io/mythos/art/)**
 
 Play in landscape with touch or a mouse. Open **Decks** to turn through the 23 printed boxes. Tap a box for its champion and summon recipe. Switch decks or change individual card counts in **Edit cards**. Each deck has a starter and three custom slots.
 
-In a duel, tap a card for its effect and stats. Use the controls beside the card or drag it to an open spot. Tap empty space to back out. **Practice** offers a guided first duel, four quick examples and a ready hand for every deck. Your saved duel stays untouched.
+Copper corners mark monsters, a teal circle marks spells and a pink notch marks traps. A faded card has no legal play right now. Tap it to see why. A trap you can set stays in colour.
 
-[Deck strategies, design rules and playtests](docs/DESIGN-CHECKS.md) · [Unit scale](docs/pictures/units-table.webp) · [Card finishes](docs/pictures/card-finishes.webp)
+The battle camera stays fixed through summons and attacks. Tap a card for its effect and stats. During the rival’s turn, [tap a card in your hand](docs/pictures/rival-reading.webp) to read it without committing a move. Use the controls beside the card or drag it to an open spot. Tap empty space to back out. **Practice** offers a guided first duel, four quick examples and a ready hand for every deck. Your saved duel stays untouched.
+
+To speed up repeated attacks, open **Menu → My attack animations** and choose **1.5×**. Summons keep their usual timing. **Rival speed** controls the other side separately. Both start at **1×**.
+
+[Deck strategies, design rules and playtests](docs/DESIGN-CHECKS.md) · [Unit scale](docs/pictures/units-table.webp) · [23 emblems](docs/pictures/deck-emblems.webp) · [SVG files](docs/pictures/mythos-deck-emblems.zip) · [Card finishes](docs/pictures/card-finishes.webp)
 
 ![The Dragon home screen in Unity](docs/pictures/unity-home.webp)
 
@@ -16,7 +20,7 @@ In a duel, tap a card for its effect and stats. Use the controls beside the card
 
 ![A duel after an F Summon](docs/pictures/unity-board.webp)
 
-[Dragon vs Dino in a real duel](https://brandeispatrick.github.io/mythos/duel.mp4) · [Four summons and two attacks in Practice](https://brandeispatrick.github.io/mythos/card-play.mp4) · [Preview an attack](docs/pictures/unity-attack.webp) · [Review the fusion materials](docs/pictures/unity-fusion.webp)
+[Kitchen fuses and attacks in 33 seconds](https://brandeispatrick.github.io/mythos/duel-fusion.mp4) · [The Dragon rematch](https://brandeispatrick.github.io/mythos/duel.mp4) · [Four summons and two attacks in Practice](https://brandeispatrick.github.io/mythos/card-play.mp4) · [Mirror, shields and traps](https://brandeispatrick.github.io/mythos/effects.mp4) · [Preview an attack](docs/pictures/unity-attack.webp) · [Review the fusion materials](docs/pictures/unity-fusion.webp)
 
 | Summon | Emblem | How it works |
 |---|---|---|
@@ -25,19 +29,25 @@ In a duel, tap a card for its effect and stats. Use the controls beside the card
 | X | Hexagon | Stack the required units beneath your ace. |
 | R | Shield | Play a ritual spell and offer the required units. |
 
-![The Last Shore with a deck-coloured adventurer](docs/pictures/wayfarer.png)
+![The island run and the selected deck’s adventurer](docs/pictures/wayfarer.png)
 ![Seven regions and the shrinking safe zone](docs/pictures/last-shore.png)
 ![Glacendra entering the duel through an F Summon](docs/pictures/f-summon.png)
 
-## The Last Shore
+## Island run
 
-Open **Story** to explore seven regions and seven outlying landmarks. Tap the ground, use WASD or choose a destination under **Map**. The safe circle shrinks each day. Defeat the last rival to take the Crown.
+Open **Island** to explore seven regions and seven outlying landmarks. Drag at the lower left to steer. The thumbstick fades when you stop and stays hidden when you use WASD or the arrow keys. Tap [**?**](docs/pictures/story-help.webp) or press **H** to see what the icons mean. Tap the scenery or press Escape to close the labels. You can also follow a route by choosing a name under **Map**. Tap a [rival emblem](docs/pictures/story-rival.webp) to identify a rival without changing your route. To choose that opponent at the duel station, use the arrows beside the name. The safe circle shrinks each day. Defeat the last rival to win.
 
-Try **Map → Duel station** during the first three days. Follow the path to Neon City, choose a rival and watch the platform open on Market Street. You can also challenge a nearby rival anywhere on the island. The landscape stays in view during the fight. Story and quick duels save separately on the device.
+Watch the blue ring and tomorrow’s broken gold line. The map warns you before a risky trip. If the tide catches you outside, tap **Return to safety** to start walking back. The countdown keeps running.
+
+For a short detour, choose **Fairground** on the map. Tap the ticket on the left, then **Find baker**. Show your ticket at the bakery beside the duel station. The crossed swords on the right start a fight. You can take a closer look at regional souvenirs with **Zoom** and **Look again**. Keep an eye on the tide while you explore.
+
+Try **Map → Duel station** during the first three days. Follow the path to Neon City, choose a rival and watch the platform open on Market Street. You can also challenge a nearby rival anywhere on the island. The landscape stays in view during the fight. Island runs and quick duels save separately on the device.
+
+**Save & exit** keeps the run. To start over, choose **Abandon run** on the island or from **Menu** during an island duel. Confirming erases only the current island run. **Keep run** takes you back.
 
 ![The two duelists on Market Street](docs/pictures/market-duel.webp)
 
-[Walk to Market Street and duel Plant](https://brandeispatrick.github.io/mythos/market-street.mp4) · [Read the player and rendering reviews](docs/qa/PLAYER-SESSIONS.md)
+[Touch and keyboard movement](https://brandeispatrick.github.io/mythos/steering.mp4) · [Take a ticket to the bakery](https://brandeispatrick.github.io/mythos/ticket.mp4) · [Walk to Market Street](https://brandeispatrick.github.io/mythos/market-street.mp4) · [Read the player and rendering reviews](docs/qa/PLAYER-SESSIONS.md)
 
 ## Art gallery
 
@@ -69,7 +79,7 @@ Open [Mythos locally](http://127.0.0.1:8000). The [handover](HANDOFF.md) covers 
 ## Where things are
 | Folder | What |
 |---|---|
-| [`unity/`](unity) | Unity 6 project, C# duel engine, story, builds and tests |
+| [`unity/`](unity) | Unity 6 project, C# duel engine, island, builds and tests |
 | [`game/`](game) | card data, reference rules, regression tests and historical source |
 | [`docs/history/browser/`](docs/history/browser) | archived launcher, cache and packaging fixtures |
 | [`viewer/`](viewer) | what a card looks like, names and colours of the decks |

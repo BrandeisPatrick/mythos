@@ -35,11 +35,14 @@ An iPhone test of the earlier game on December 28, 2026 found that browser bars 
 - [ ] Tap **Resume**, compare the recorded turn and make one more move. Finish the duel, check **Duel log** against the result and return **Home**. **Duel** should replace **Resume**.
 - [ ] Switch apps and return during play. Check hit timing, life changes and audio. Try **Sound** and **Muted** on Home. Compare warmth, stalls and touch response in the first and third duels. Record frame rate, memory and battery use only when measured, with the method.
 
-## Explore The Last Shore
+## Explore the island
+
+- [ ] On a phone, let the introductory thumbstick disappear. Tap the left side once, then drag. Only the drag should move the traveler. Release, wait one second and drag again. Switch to a keyboard, walk with WASD and arrow keys, then open Help with H. Check that the stick stays hidden until the next drag.
+- [ ] Tap **?** for labels. Hide them on open ground. Move through the Fairground with a rival in reach. Pick up the ticket on the left and choose **Find baker**. Check that the bread icon stays in place on the map. Follow it to the station, exchange the ticket once and reload. Confirm the bun is there, the ticket is gone and the crossed swords on the right still start a duel.
 
 - [ ] While Neon City is safe, choose **Map → Duel station**. Follow the path to Market Street. Check both camera distances against the shop doors, couriers and crossing. Switch rival, challenge, leave, reload and resume. Look for the same street markings, bystanders and both duelists. Compare another encounter on a slope or bridge with a regular Duel in its own arena.
 
-- [ ] With a quick duel saved, choose **Story → Enter the island**. Tap open ground, try **Zoom**, then use **Map → Sights → Frostwatch → Follow**. Check that the route, player and rival names remain visible near trees, cliffs and screen edges.
+- [ ] With a quick duel saved, choose **Island → Enter the island**. Tap open ground, try **Zoom**, then use **Map → Sights → Frostwatch → Follow**. Check that the route, player and rival names remain visible near trees, cliffs and screen edges.
 - [ ] Compare the blue safe area and gold forecast before and after a tide change. Record the day, survivors and position. Choose **Save & exit**, reload and select **Continue story**. Check the same run resumes. Return home and use **Resume** to check the separate quick duel.
 
 ## Review the art

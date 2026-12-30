@@ -5,6 +5,91 @@ namespace Mythos.Rules.Tests
 {
     public class CampaignTests
     {
+        [Test]
+        public void A_sight_can_close_while_its_entrance_is_still_inside_the_blue_ring()
+        {
+            var c=new Campaign { Day=2,Radius=33.5f,TimeLeft=7, X=-16.25f,Z=-.75f,
+                Rivals={ "Kitchen","Undead" } };
+            const float x=-28,z=14.25f; // Signal Bluffs
+            Assert.That(c.TideAt(x,z,6),Is.EqualTo(Campaign.Risk.None));
+            Assert.That(c.TideAt(x,z,11),Is.EqualTo(Campaign.Risk.Closing));
+            Assert.That(c.TimeLeft,Is.EqualTo(7));
+            c.Advance(7);
+            Assert.That(c.Day,Is.EqualTo(3));
+            Assert.That(c.TideAt(x,z,0),Is.EqualTo(Campaign.Risk.Closing));
+            c.Advance(1);
+            Assert.That(c.TideAt(x,z,0),Is.EqualTo(Campaign.Risk.Outside));
+            Assert.That(c.TideAt(c.X,c.Z,11),Is.EqualTo(Campaign.Risk.None));
+            Assert.That(c.Outside,Is.False);
+            Assert.That(c.Grace,Is.EqualTo(12));
+        }
+
+        [Test]
+        public void Danger_tracks_the_moving_line_and_ends_before_grace_has_recovered()
+        {
+            var c=new Campaign { Day=3, Radius=33.5f, X=-28, Z=14.25f, Rivals={ "Kitchen" } };
+            Assert.That(c.Outside,Is.False);
+            c.Advance(1);
+            Assert.That(c.Outside,Is.True);
+            Assert.That(c.Grace,Is.EqualTo(11));
+            c.Advance(4);
+            Assert.That(c.Radius,Is.EqualTo(24));
+            Assert.That(c.Grace,Is.EqualTo(7));
+            c.X=-24;
+            c.Z=0;
+            Assert.That(c.Outside,Is.False);
+            Assert.That(c.TideAt(c.X,c.Z,1),Is.EqualTo(Campaign.Risk.None));
+            c.Advance(1);
+            Assert.That(c.Grace,Is.EqualTo(9));
+            c.X=-25;
+            c.Advance(9);
+            Assert.That(c.Lost,Is.True);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void The_baker_accepts_the_fairground_ticket_in_either_route_order(bool bakeryFirst)
+        {
+            var c=Campaign.New("Kitchen",47);
+            var control=Campaign.New("Kitchen",47);
+            c.UpgradeMap();
+            Assert.That(c.ShowTicket,Is.False);
+            if(bakeryFirst)Assert.That(c.Visit(Campaign.NeonCity),Is.True);
+            Assert.That(c.TicketPunched,Is.False);
+            Assert.That(c.Visit(Campaign.Fairground),Is.True);
+            Assert.That(c.ShowTicket,Is.True);
+            Assert.That(c.Visit(Campaign.Fairground),Is.False);
+            c.Advance(75);
+            control.Advance(75);
+            c.UpgradeMap();
+            Assert.That(c.ShowTicket,Is.True);
+            Assert.That(c.Visit(Campaign.NeonCity),Is.True);
+            Assert.That(c.ShowTicket,Is.False);
+            Assert.That(c.TicketPunched,Is.True);
+            Assert.That(c.Visit(Campaign.NeonCity),Is.False);
+            Assert.That(c.Rivals,Is.EqualTo(control.Rivals));
+            Assert.That(c.TimeLeft,Is.EqualTo(control.TimeLeft));
+            Assert.That(c.Wins,Is.EqualTo(0));
+        }
+
+        [Test]
+        public void Region_and_sight_visits_stay_separate_and_stop_during_danger()
+        {
+            var c=Campaign.New("Bird",15);
+            Assert.That(c.Visit(-1),Is.False);
+            Assert.That(c.Visit(14),Is.False);
+            Assert.That(c.Visit(11),Is.True);
+            Assert.That(c.ShowTicket,Is.False);
+            c.Grace=11;
+            Assert.That(c.Visit(Campaign.Fairground),Is.False);
+            c.Grace=12;
+            c.Challenge(c.Rivals[0]);
+            Assert.That(c.Visit(Campaign.Fairground),Is.False);
+            c.Settle(false);
+            Assert.That(c.Visit(Campaign.Fairground),Is.False);
+            Assert.That(c.Visited(11),Is.True);
+        }
+
         [TestCase(null)]
         [TestCase("")]
         public void A_saved_island_can_start_a_starter_duel(string missingList)
@@ -38,6 +123,23 @@ namespace Mythos.Rules.Tests
             Assert.That(resumed.PlayerList,Is.EqualTo(deck.Save()));
             Assert.That(c.Matches(new Session(c.Player,c.Encounter,42)),Is.False);
             Assert.That(c.Matches(new Session(c.Player,c.Rivals[1],42,playerList:c.PlayerList)),Is.False);
+        }
+
+        [Test]
+        public void A_saved_invitation_lasts_while_the_rival_remains_on_the_shore()
+        {
+            var c=new Campaign { Player="Dragon",Invitation="Undead",Seed=123,MapVersion=2,
+                Rivals={ "Kitchen","Magician","Undead","Tech","Bird","Fish","Norse" } };
+            c.UpgradeMap();
+            Assert.That(c.Invitation,Is.EqualTo("Undead"));
+            c.Advance(75);
+            Assert.That(c.Invitation,Is.Null);
+            c.Invitation="Undead";
+            c.UpgradeMap();
+            Assert.That(c.Invitation,Is.Null);
+            c.Invitation="Kitchen";
+            c.Advance(75);
+            Assert.That(c.Invitation,Is.EqualTo("Kitchen"));
         }
 
         [Test]

@@ -6,6 +6,45 @@ Each line: what goes wrong → what to do.
 
 ## Reviewing like a player
 
+- A diagonal stroke can cross a tile margin even if all its endpoints are inside. Check the rasterized icon sheet before starting a player build. The lower tip of the Abandon mark crossed the ten-pixel margin by one pixel.
+- Menu can open on a quiet frame between two rival moves. Pause the board for the whole time the menu is open. Compare the entire image twice, during a move and between moves. Include the background ship, torches and idle poses.
+- A camera rotation can feel like a shake. Removing the orbit alone leaves zoom changes when a tall monster arrives or falls. Frame the biggest stance before play. Compare the camera, projection, surface and projected corners during each move and again after a reload.
+- A long jaw can cover its target from a fixed view. Check the defenders in the same lane from both seats. Keep the bite in place and give the attacker room to face the contact point.
+- A card name that fits the inspector can still clip in an editor tile. Measure the actual grid cells with the loaded fonts, including the extra line and the copy count.
+- An LP warning can be accurate but incomplete. If the attacker and its life cost will both be lost, name both. If a choice spends a trap for the same result, make that cost explicit.
+- Tapping a hand card during a long rival turn should let the player read it. A finger may still be on the card when a response appears. Keep that release from choosing Pass or Use.
+
+- A browser can report touch support for a desktop mouse. Use the last real press to decide whether to show a guide. A hidden joystick still occupies part of the landscape. Measure a drag from where the thumb lands. A tap in the same place must leave the traveler and any current route alone. Check the first frame after switching to a keyboard.
+- Check the bottom edge of the map in a nearly square landscape window. Allow for the padding around the destination when placing Cancel. While the prompt is open, only its choices and the rescue control should take input.
+- Dismissing a risk warning in the input handler can still leave a button underneath it listening for the same release. Check by tapping Save & exit through an open warning. The map should stay open. Reopen the warning with the very next tap. Register the same map buttons on every input event and suppress the action during dismissal.
+- A passing rival can change the meaning of a touch between press and release. Keep the local visit and the duel in separate places. Test with both actions available.
+- A changing summon overlay can steal a menu tap. Check opening the menu twice during the same opponent turn and restarting from the second pause.
+
+- A locked card can sit in the inspector while the player starts an attack from the table. Try the drag before closing the panel. Check that the preview appears and the hit still needs confirmation.
+- Test the actual width of a corner message, including who countered which spell. An inspector that fits the same words says little about a narrow caption.
+- A set-only trap is playable. Consult the same options that open the card actions. Dim a card only if the list is empty. Composite the face and its projecting art before applying opacity so their overlap stays even.
+- Check the very first frame after confirming a lane. A destination in the move can come from a tap or a drag. Only an actual drag begins over that lane.
+- Name the protected figure on a shield response. Mirror can consume a card while the attack goes through. Compare the Use and Pass outcomes before committing, then check the defender and the actual life loss.
+- A saved duel can agree with the rules while the displayed counter is still moving. Check both. Follow one number all the way to the life plate and watch for a duplicate at the handoff.
+- A Blender shot can be correct in isolation and face away from its victim in play. Check Mirror through the duel camera from both seats. During a shield or counter, follow the effect through the next attack. Pause on the first clear frame after the prop goes away to catch a fallen unit popping back.
+- A spell or trap that waits for a response can outlive its hand slot. Keep the public origin through the decision and a reload. Match the physical copy, especially if two cards have the same name.
+- A test that only confirms that a player moved will still pass if scenery taps accidentally steer them. Measure a stationary scene after a tap, a deliberate drag, then a release and a canceled touch. Resume a separate quick duel after clearing Story.
+
+
+- A player won a long duel and still missed Attack. After an ally arrived, the action moved nearly a button and a half away. Repeat the same tap as slots fill, in both corners and the middle. Keep a clear gap between four-digit ATK and DEF values.
+
+- Four concealed defenders in a row felt slow even at a steady 60 frames per second. Time the wait for contact separately from frame pacing. Let the player shorten their attacks while keeping the rise from the card at its original speed.
+
+- A safe route on day one can cost the run on day three. Check the destination against the tide at arrival, tell the player before they start and leave a way back while time remains.
+
+- The first spell of a pair showed its numbers only half a second before the next one covered them. Time a caption from the change it explains. Count the second draw and the restored life total through the next turn.
+
+- A card can already be gone from the rules when its strength changes on screen. Read an equipped defender at contact. Test the same exchange after a reload and keep the target private through the flip.
+
+- A clear route for a character's feet still left a striped piece of coat behind a roof. Sample the shoulders too. At the Fairground the closest spot in a straight line took a long walk around the player. Count walkable steps, inspect both zoom levels and repeat in a crowd.
+
+- A pause on the first visit disappeared when the browser cached its shaders. Compare a deliberately cold program with a normal run and time the splash separately from the first trip to each scene.
+
 - Tapping Regnath's head opened Attack and then the inspector, yet a whole-screen comparison failed because the panel lets the arena show through. Check the button, panel and dismissal in their own parts of the screen. Keep all three pictures when a tap fails.
 
 - Topology's practice hand starts with Catenyx in the same lane where Trefyrn will land. The two silhouettes and the quiet board make a whole-screen comparison unreliable. Require the menu to return and check the upper-left inspector and centre of the field separately.
@@ -32,6 +71,7 @@ Each line: what goes wrong → what to do.
 
 - A slow first visit to a selector disappears in a warm profile. Delay both the old cover and its print, swipe, then release both requests. Confirm that the selected box and artwork still agree.
 
+- A print entering from the far hand can trigger the same border warning as a clipped wing. Check the landing and the following five views separately. Keep all flagged images available to the reviewer. A moving camera can bring a lamp or railing across the edge.
 - Sample the card from pickup through impact. At a perspective camera, smooth travel in world coordinates can still look like constant sliding or a jump at the near end. Measure the projected path and look at the transfer from print to model.
 
 - Judge the world and traveler as a single scene, in natural light and at dusk. Use several visual references to find common principles for the original work.

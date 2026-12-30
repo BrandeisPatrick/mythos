@@ -36,6 +36,62 @@ namespace Mythos.Rules
             return (origin==null?"":origin+"  ·  ")+"No summon effect";
         }
 
+        public static string Flight(Session source,Ev e,bool covered)
+        {
+            if(e.P==1 && (covered || e.Hidden || e.Slug==null))
+                return "A face-down rival bird took flight.";
+            return source.Game.Facts(e.Slug).Name.Split(',')[0]+" took flight.";
+        }
+
+        // The result screen should agree with the attack preview when a
+        // monster's own skill finishes what the contact damage started.
+        public static string FinishingSkill(IReadOnlyList<Ev> events,int index)
+        {
+            var end=events[index];
+            if(end.E!="life" || end.Now!=0 || end.Blow || end.By is not int bonus || bonus>=0 ||
+                end.Src?.Slug==null || end.P==end.Src.P)return null;
+            int hit=0;
+            for(int i=index-1;i>=0;i--)
+            {
+                var item=events[i];
+                if(item.E is "turn" or "feud" or "spell")break;
+                if(item.E=="battle")
+                {
+                    if(hit<=0 || item.P!=end.Src.P || item.Slug!=end.Src.Slug)break;
+                    string skill=Book.EffectOf(item.Slug)?.Skill??"skill";
+                    return (hit-bonus)+" damage\n"+hit+" battle + "+(-bonus)+" from "+skill;
+                }
+                if(item.E!="life" || item.P!=end.P)continue;
+                if(!item.Blow || hit>0)return null;
+                hit=-(item.By??0);
+            }
+            return null;
+        }
+
+        // Several abilities can pay out in one frame at the start of a turn.
+        // Combine only adjacent recoveries from the same side. Keep each log row.
+        public static (int count,int amount,string text) Recovery(IReadOnlyList<Ev> events,int first,string actor)
+        {
+            var source=events[first];
+            if(source.E!="effect" || source.P is not int p)return default;
+            int count=0,amount=0;
+            for(int j=first;j+1<events.Count;j+=2)
+            {
+                var effect=events[j];
+                var gain=events[j+1];
+                if(effect.E!="effect" || effect.Slug==null || effect.P!=p || gain.E!="life" ||
+                    gain.By is not int n || n<=0 || gain.Blow || gain.P!=p ||
+                    gain.Src?.Slug!=effect.Slug || gain.Src.P!=p)break;
+                count++;
+                amount+=n;
+            }
+            if(count==0)return default;
+            string skill=count==1?Book.EffectOf(source.Slug)?.Skill:count+" effects";
+            string line=(string.IsNullOrEmpty(skill)?"":skill+"   ·   ")+
+                (p==0?"You recover ":actor+" recovers ")+amount+" LP.";
+            return (count,amount,line);
+        }
+
         public static string Material(Session source,int seat,Ev e,bool covered=false)
         {
             if(e.Wind)return null;

@@ -135,7 +135,8 @@ try{
       const [ax,ay]=controls.attack('F');
       const button=image=>region(image,ax-52,ay-28,104,56);
       const drawer=image=>region(image,22,104,331,209);
-      await click(w/2+h*.177,h*.38);
+      const {step,y}=controls.near;
+      await click(w/2+.78*step,y-.90*step);
       const actions=await shot('Dino-actions');
       assert.ok(!menuVisible(menu,await menuImage()) &&
         await distance(await button(board),await button(actions))>20,

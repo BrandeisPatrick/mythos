@@ -7,7 +7,8 @@ import {fileURLToPath} from 'node:url';
 import sharp from 'sharp';
 import {all} from '../game/cast.js';
 import {folio} from '../game/folio.js';
-import {grade,frameKind,frameMaskSVG,frameSVG} from '../game/frames.js';
+import {grade,frameKind,frameSVG} from '../game/frames.js';
+import {cardWindow} from './card-window.mjs';
 sharp.concurrency(1);
 sharp.cache({memory:32});
 const colorFile=id=>'build/Atelier/'+id+'.png';
@@ -104,15 +105,13 @@ export async function printScene(scene){
  const rank=grade(monster||{kind:key.split('_')[0]});
  const frame=await sharp(Buffer.from(frameSVG(kind,rank))).resize(width,height,{fit:'fill'}).png().toBuffer();
  const {art,rim,reach,crop,pos}=await layers(scene);
- const shape=await sharp(Buffer.from(frameMaskSVG(kind))).resize(width,height,{fit:'fill'})
-   .extract({left:trim,top:trim,width:inner.width,height:inner.height}).png().toBuffer();
- const face=await sharp(art).ensureAlpha().composite([{input:shape,blend:'dest-in'}]).png().toBuffer();
- const composite=await sharp({create:canvas}).composite([
-  {input:face,left:inner.left,top:inner.top},{input:frame,left:offset,top:offset},
-  {input:rim,left:crop.left,top:crop.top}]).png().toBuffer();
+ const face=await cardWindow(sharp(art),kind,width,height,offset);
+ const layersToDraw=[face,{input:frame,left:offset,top:offset}];
+ if(kind!=='spell')layersToDraw.push({input:rim,left:crop.left,top:crop.top});
+ const composite=await sharp({create:canvas}).composite(layersToDraw).png().toBuffer();
  fs.mkdirSync(proof,{recursive:true});
  await sharp(composite).resize(524).png().toFile(path.join(proof,scene+'.png'));
- console.log(scene,'visible edge',reach+'%',pos.join(' '));
+ console.log(scene,kind==='spell'?'archived edge':'visible edge',reach+'%',pos.join(' '));
  return {key,art,rim,reach:+reach,pos};
 }
 if(path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){

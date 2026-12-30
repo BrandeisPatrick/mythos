@@ -26,7 +26,14 @@ Shader "Mythos/Fragments" {
     half a=v.color.a;
     half r=length(q), x=abs(q.x),y=abs(q.y);
     half edge=clamp(fwidth(r),.07,.45);
-    if(k<.5) {
+    if(k>10.5) {
+     // A bright edge on one side of the cut and dark enamel on the other.
+     half aa=clamp(fwidth(q.x)*.52,.03,.42);
+     half rim=smoothstep(.54-aa,.61+aa,x);
+     half light=1.-smoothstep(.11,.49,abs(q.x+.17));
+     c=lerp(c,half3(1.,.98,.87),light*.89)*(1.-rim*.53);
+     a*=1.-smoothstep(.92-aa,1.,x);
+    } else if(k<.5) {
      // Uneven edge and cooler underside on a soft cloud of disturbed dust.
      half cap=r+.13*sin(5*q.x+q.y+2*t)*cos(4*q.y-q.x)+.072*cos(9*q.x-5*q.y+3*t);
      a*=smoothstep(0.,.14,t)*(1.-smoothstep(.08,1.,cap));

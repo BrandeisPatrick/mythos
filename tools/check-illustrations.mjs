@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {all} from '../game/cast.js';
 import {WALK} from '../game/decks.js';
-import {grade, grades} from '../game/frames.js';
+import {frameKind, grade, grades} from '../game/frames.js';
 import {SPELLS, STYLES, spellOf} from '../game/rules.js';
 import {titleOf} from '../viewer/look.js';
 
@@ -38,7 +38,12 @@ async function checkProof(id, expected) {
     const dy = top - Math.min(y, height - y - 1);
     pixels = Math.max(pixels, dx, dy);
   }
-  assert.equal((pixels / unit).toFixed(2), expected, id + ' overhang changed');
+  if (frameKind(id.split('-')[0]) === 'spell') {
+    assert.ok(pixels <= 1, id + ' has art beyond the spell window');
+    const opaque = (x,y) => data[Math.round(top + y*unit)*width + Math.round((15+x)*unit)] >= 175;
+    assert.ok(opaque(50,49) && opaque(4,49) && opaque(50,118), id + ' missing spell window or base');
+    assert.ok(!opaque(4,8) && !opaque(4,118) && !opaque(96,118), id + ' rectangular spell edge');
+  } else assert.equal((pixels / unit).toFixed(2), expected, id + ' overhang changed');
 }
 
 for (const row of list) {

@@ -19,9 +19,9 @@ namespace Mythos
         static Spell Spell(Card c,string deck) => Book.SpellOf(c.Kind,Book.StyleOf(deck)?.Key ?? deck);
         static string CardName(Card c,string deck) => c.Slug == null ? Spell(c,deck)?.Name ?? c.Kind : Short(Info(c).Name);
         static string LoopText(int count) => count+(count==1?" loop":" loops");
-        string BaseStats(Monster m)
+        string BaseStats(Monster m,int? seat=null)
         {
-            int bonus=D.Bonus(D.Me);
+            int bonus=D.Bonus(seat.HasValue?D.Side[seat.Value]:D.Me);
             string printed="ATK "+m.Atk+"   DEF "+m.Defense;
             return bonus==0?printed:printed+"   +"+bonus+" field";
         }
@@ -47,6 +47,7 @@ namespace Mythos
         void EffectCopy(Rect r, Card c, string deck, bool album=false)
         {
             string description=Effect(c,deck);
+            if(c.Token)description=(description=="No special effect."?"":description+" ")+"Tokens vanish when they leave the field.";
             int split=description.IndexOf(" · ",StringComparison.Ordinal);
             if(split>0)
             {
@@ -70,13 +71,13 @@ namespace Mythos
         }
         void OnDestroy(){if(stock)Destroy(stock);}
 
-        void PaintCard(Rect rect, Card card, string deck, bool chosen=false)
+        void PaintCard(Rect rect, Card card, string deck, bool chosen=false, float mute=0)
         {
             var texture = art.Face(card,deck,rect.width>=170 ? this : null);
-            var key = Art.Key(card,deck);
             float u = rect.width/100;
             if(Event.current.type!=EventType.Repaint)return;
-            var mask=art.Mask(card);
+            var mat=CardStock;
+            var mask=art.BindFrame(mat,card);
             var tint=GUI.color;
             if(chosen)
             {
@@ -84,20 +85,29 @@ namespace Mythos
                 GUI.DrawTexture(Inset(rect,-Mathf.Max(3.3f,u*4.2f)),mask);
                 GUI.color=tint;
             }
-            var mat=CardStock;
-            mat.SetTexture("_Frame",art.Frame(card));
-            mat.SetTexture("_Mask",mask);
             mat.SetColor("_Tint",tint);
             mat.SetFloat("_Printed",1);
             mat.SetFloat("_World",0);
-            Graphics.DrawTexture(rect,texture,mat);
-
-            var over = Book.Data.Map("over").List(key);
-            if (over != null)
+            mat.SetFloat("_Mute",mute);
+            // Print the projecting artwork and the face in one pass. At half
+            // opacity the overlap must let through just as much table as the rim.
+            var cut=Vector4.zero;
+            if(Art.HasCutout(card))
             {
-                float N(int i) => (float)(double)over[i]*u;
-                GUI.DrawTexture(new Rect(rect.x+N(0),rect.y+N(1),N(2),N(3)),art.Get("over/"+key));
+                var key=Art.Key(card,deck);
+                var over=Book.Data.Map("over").List(key);
+                if(over!=null)
+                {
+                    float N(int i)=>(float)(double)over[i]*u;
+                    float x=N(0),y=N(1),w=N(2),h=N(3);
+                    cut=new Vector4(x/rect.width,1-(y+h)/rect.height,w/rect.width,h/rect.height);
+                    mat.SetTexture("_Cut",art.Get("over/"+key));
+                    rect=Rect.MinMaxRect(rect.x+Mathf.Min(x,0),rect.y+Mathf.Min(y,0),
+                        rect.x+Mathf.Max(rect.width,x+w),rect.y+Mathf.Max(rect.height,y+h));
+                }
             }
+            mat.SetVector("_CutUV",cut);
+            Graphics.DrawTexture(rect,texture,mat);
         }
 
         void Stats(Rect r,Card c,string deck, int seat)
@@ -169,7 +179,7 @@ namespace Mythos
                 Text(new Rect(w*.3f,h-83,w*.4f,74),(id+1)+" / "+gallery.Count,22,White);
                 return;
             }
-            Text(new Rect(65,78,w-130,60),DeckInfo(albumDeck).Text("story"),24,Mist,TextAnchor.MiddleCenter,normal,fit:true);
+            Text(new Rect(65,78,w-130,60),DeckPlan(albumDeck),24,Mist,TextAnchor.MiddleCenter,normal,fit:true);
             int cols=7,per=cols*2;
             float dx=(w-52)/cols,dy=(h-229)/2,cw=Mathf.Min(dx*.76f,(dy-68)/1.46f);
             for(int n=0;n<per && first+n<gallery.Count;n++)
@@ -206,7 +216,7 @@ namespace Mythos
         string finishReason,lastHit,finishPower;
         static string LogActor(Session s,int seat) =>
             seat==0?"You":s.Decks[0]==s.Decks[1]?"Rival":Title(s.Decks[1]);
-        void Record(Ev e,int before,Card[] back,Session source=null,List<LogLine> restored=null,string outcome=null)
+        void Record(Ev e,int before,Card[] back,Session source=null,List<LogLine> restored=null,string outcome=null,bool announce=true)
         {
             source??=match;
             var game=source.Game;
@@ -215,7 +225,7 @@ namespace Mythos
                 LogLine.Add(restored??history,live,source,before,e,line,material);
             int p = e.P ?? before;
             string actor=LogActor(source,p);
-            bool covered=e.E=="destroy" && live && e.Z is int slot && shown?[p].Field[slot]?.Hidden==true;
+            bool covered=(e.E is "destroy" or "soar") && live && e.Z is int slot && shown?[p].Field[slot]?.Hidden==true;
             var material=LogLine.Material(source,p,e,covered);
             if(material!=null)
             {
@@ -236,14 +246,19 @@ namespace Mythos
                     string block=LogActor(source,1-p)+" countered "+spellName;
                     string detail=e.Kind=="draw"?"No cards drawn.":"The effect was cancelled.";
                     text=block+"   /   "+detail;
-                    if(live)effects.Enqueue((block,detail));
+                    if(live)
+                    {
+                        effect=(block,detail);
+                        effectStart=Time.time;
+                        effectUntil=effectStart+2.1f;
+                    }
                     break;
                 case "gale":
                     string lost=p==0?string.Join(", ",e.AtList.Where(i=>back[i]!=null).Select(i=>CardName(back[i],source.Decks[0]))):"";
                     if(string.IsNullOrEmpty(lost))lost=e.N==1?(e.Ground?"a field spell":"a back-row card"):e.N+" cards";
                     string removal=actor+" lost "+lost;
                     text=removal;
-                    if(live)effects.Enqueue(("Sent to the graveyard",removal));
+                    if(live && announce)QueueEffect("Sent to the graveyard",removal);
                     break;
                 case "draw":
                     if(e.FromZone.HasValue)
@@ -252,7 +267,7 @@ namespace Mythos
                         break;
                     }
                     text=p==0?"You drew "+Short(source.Name(e.Card)):actor+" drew a card";
-                    if(e.Help)text+="   /   Comeback draw";
+                    if(e.Help)text+="   /   Comeback draw · Empty field against a monster, no life lead";
                     break;
                 case "drop": text=actor+(e.Own?" discarded a card":" lost a card from hand");break;
                 case "set": text=actor+" set a card   /   "+zone;break;
@@ -269,14 +284,14 @@ namespace Mythos
                 case "position": text=actor+"   /   "+zone+"   /   "+(e.Hidden?"Face down":e.Pos=="atk"?"Attack position":"Defense position");break;
                 case "destroy":
                     string reason=e.Why switch {
-                        "return"=>"returned", "tribute"=>"tributed", "fuse"=>"used as material",
+                        "return"=>e.Token?"Token left play":"returned", "tribute"=>"tributed", "fuse"=>"used as material",
                         "split"=>game.Side[p].Style=="Topology"?"untied":"split", _=>"destroyed"
                     };
                     text=actor+"   /   "+((e.Hidden || covered) && p==1?"Face-down monster":unitName)+"   /   "+reason;
                     break;
             }
             if (e.E=="wrap") text="Zone "+(p==0?e.Z+1:5-e.Z)+" blocked by a mummy.";
-            if (e.E=="soar") text=unitName+" took flight.";
+            if (e.E=="soar") text=LogLine.Flight(source,e,covered);
             if (e.E=="alight") text=unitName+" returned.";
             if (e.E=="turn") text="Turn " + game.Turn + "   /   " + actor;
             if (e.E=="life") text=actor+"  "+(e.By>0?"+":"")+e.By+" LP";
@@ -288,7 +303,8 @@ namespace Mythos
                     AddLine("Revealed   /   "+RevealedStats(e,game));
                     // The compact label was already shown at the edge of the flip.
                 }
-                text=unitName+" attacked "+target+(e.Pos=="def"?" in defense":"");
+                text=e.E=="feud"?EffectText.ForcedAttack(source,e,past:true):
+                    unitName+" attacked "+target+(e.Pos=="def"?" in defense":"");
             }
             if(live && e.E=="battle")
             {
@@ -312,45 +328,63 @@ namespace Mythos
                 else if(e.Src?.Slug!=null)decisive=new Card{Type="monster",Slug=e.Src.Slug};
                 string by=e.Src?.Kind!=null ? Book.SpellOf(e.Src.Kind,D.Side[e.Src.P].Style)?.Name :
                     e.Src?.Slug!=null ? Short(D.Facts(e.Src.Slug)?.Name) : lastHit;
-                finishReason=(by??actor)+"   ·   "+Mathf.Abs(e.By??0)+" damage";
+                finishReason=(by??actor)+"   ·   "+(outcome??Mathf.Abs(e.By??0)+" damage");
             }
-            if(live && e.E=="win" && e.Why=="deck")
+            if(e.E=="win")
             {
-                finishPower=null;
-                decisive=null;
-                finishReason=D.Winner==0?"Your rival ran out of cards.":"You ran out of cards.";
+                text=actor+" won";
+                if(e.Why=="deck")
+                {
+                    var ending=p==0?"Your rival ran out of cards.":"You ran out of cards.";
+                    text+="   /   "+ending;
+                    if(live)
+                    {
+                        finishPower=null;
+                        decisive=null;
+                        finishReason=ending;
+                    }
+                }
             }
             if (e.E=="summon" || e.E=="rise")
             {
                 text=actor+(e.Hidden?" set a monster":"   /   "+(e.Fuse?Method(source.Decks[p])+"   ":"")+unitName);
+                if(e.Token && !e.Hidden)text+=e.Pos=="atk"?"   /   Token in attack":"   /   Token in defense";
                 if(LogLine.Arrival(game,e) is string origin)text+="   /   "+origin;
             }
             if (e.E=="spell" || e.E=="snare" || e.E=="effect")
             {
                 var spell = e.Kind == null ? null : Book.SpellOf(e.Kind,game.Side[p].Style);
                 var m=e.Slug==null?null:game.Facts(e.Slug);
-                var body = spell?.Text ?? m?.Text;
+                string report=spell==null?EffectText.Triggered(source,e):
+                    EffectText.Spell(source,e,live?shown?[p].Field:game.Side[p].Field,actor);
+                var body = report ?? spell?.Text ?? m?.Text;
                 if (!string.IsNullOrEmpty(body))
                 {
                     string title=actor+"   /   "+(spell?.Name ?? Short(m?.Name));
                     text=title+"   /   "+body;
-                    // The log keeps the full effect. A short live caption names the actual play.
+                    // Keep the log readable after a reload. The animation can also name the paid cards.
                     if(outcome!=null)body=outcome;
                     if(live && (e.E=="spell" || e.E=="snare"))
                     {
                         // A new animation takes over the caption. The full sequence stays in the log.
-                        effect=(title,body);
+                        var key=(game.Turn,p,e.Kind);
+                        effect=(previousCast==key?title+"   ·   Again":title,body);
+                        previousCast=key;
                         effectStart=Time.time;
                         effectUntil=Time.time+2.1f;
                     }
-                    else if(live)effects.Enqueue((title,body));
+                    else if(live && announce)QueueEffect(title,body);
                 }
             }
             if (!string.IsNullOrEmpty(text)) AddLine(text);
         }
 
+        (int turn,int owner,string kind) previousCast;
         float revealUntil,effectStart;
-        bool clearRivalHand;
+        bool sideCaption;
+        float anchoredAt=-1,cornerWidth;
+        // Outcomes can outlive the casting animation and its placement flags.
+        void QueueEffect(string title,string body) => effects.Enqueue(((title,body),sideCaption));
         string revealLine;
 
         string RevealedStats(Ev e,Duel game=null)
@@ -359,11 +393,31 @@ namespace Mythos
             return (e.P==0?"Your ":"Rival’s ")+e.Atk+" ATK   vs   "+target+"   "+e.Against+(e.Pos=="def"?" DEF":" ATK");
         }
 
-        void RevealCaption(Ev e)
+        void RevealCaption(Ev e,string reason=null)
         {
+            // Reveal and attack belong to the same instant. The victim may
+            // already have left the field in the resolved game.
+            if(shown!=null && e.P is int p && e.Z is int lane && e.Atk is int force)
+                shown[p].Attack[lane]=force;
             revealLine=RevealedStats(e);
+            if(!string.IsNullOrEmpty(reason))revealLine=reason+"\n"+revealLine;
             revealUntil=Time.time+2.35f;
             PlaceRevealValues(e);
+        }
+
+        // The left rail can be too narrow for a counter, even at minimum type
+        // size. Let the title wrap and reserve its lines before placing the result.
+        (float title,float height) SideNotice(string name,string body,float width)
+        {
+            float Lines(string value,Font font,int points)
+            {
+                label.font=font;
+                label.fontSize=Pixels(points);
+                label.wordWrap=true;
+                return Mathf.Ceil(label.CalcHeight(new GUIContent(value),(width-26)*unit)/unit);
+            }
+            float title=Mathf.Clamp(Lines(name,bold,21)+4,31,80);
+            return (title,Mathf.Clamp(title+Lines(body,normal,20)+21,94,244));
         }
 
         void ShowEffects()
@@ -371,30 +425,42 @@ namespace Mythos
             if(Time.time<revealUntil)
             {
                 float span=Mathf.Min(w-559,526);
-                var caption=new Rect((w-span)*.5f,53,span,42);
+                int split=revealLine.IndexOf('\n');
+                var caption=new Rect((w-span)*.5f,53,span,split<0?42:64);
                 Fill(caption,Deep,5);
-                Text(Inset(caption,5),revealLine,21,Gold,single:true);
+                if(split<0)Text(Inset(caption,5),revealLine,21,Gold,single:true);
+                else
+                {
+                    Text(new Rect(caption.x+6,caption.y+3,span-12,29),revealLine[..split],21,Gold,single:true);
+                    Text(new Rect(caption.x+6,caption.y+32,span-12,29),revealLine[(split+1)..],21,White,single:true);
+                }
                 return;
             }
             if(Time.time<effectStart)return;
+            bool atSide=sideCaption;
             if(Time.time>=effectUntil)
             {
                 if(effects.Count==0) return;
-                effect=effects.Dequeue();
+                (effect,atSide)=effects.Dequeue();
+                effectStart=Time.time;
                 effectUntil=Time.time+(effects.Count>0?2.1f:3.5f);
             }
             // Leave both pile counts and the complete discard path visible.
-            if(clearRivalHand)
+            if(anchoredAt!=effectStart)
             {
-                float edge=Mathf.Clamp(MapPosition(Board.Pile(1,false)).x-74,204,344);
-                label.font=normal;
-                label.wordWrap=true;
-                label.fontSize=Pixels(20);
-                float lines=label.CalcHeight(new GUIContent(effect.text),(edge-26)*unit)/unit;
-                var corner=new Rect(13,15,edge,Mathf.Clamp(lines+55,94,244));
+                // A side-on attack moves the projected pile. Keep the words
+                // on their original lines until this notice ends.
+                anchoredAt=effectStart;
+                cornerWidth=atSide?Mathf.Clamp(MapPosition(Board.Pile(1,false)).x-74,204,344):0;
+            }
+            if(cornerWidth>0)
+            {
+                float edge=cornerWidth;
+                var (title,total)=SideNotice(effect.name,effect.text,edge);
+                var corner=new Rect(12,88,edge,total);
                 PanelBox(corner,Gold);
-                Text(new Rect(corner.x+12,corner.y+5,edge-24,31),effect.name,21,Gold,TextAnchor.MiddleLeft,single:true);
-                Text(new Rect(corner.x+12,corner.y+39,edge-24,corner.height-46),effect.text,20,White,TextAnchor.UpperLeft,normal,fit:true);
+                Text(new Rect(corner.x+12,corner.y+5,edge-24,title),effect.name,21,Gold,TextAnchor.MiddleLeft,fit:true);
+                Text(new Rect(corner.x+12,corner.y+title+8,edge-24,total-title-15),effect.text,20,White,TextAnchor.UpperLeft,normal,fit:true);
                 if(Tap(corner))effectUntil=0;
                 return;
             }

@@ -104,7 +104,7 @@ namespace Mythos.Rules
             if (c.When == "attack" && c.Links.Count == 0) e.Attacker = new Attacker { P = Player, Z = c.Z, Slug = Me.Field[c.Z.Value].Slug };
             var out_ = new List<Ev> { e };
             if (kind == "deny") out_.Add(Pay(p, id));
-            c.Links.Add(new Link { P = p, Kind = kind });
+            c.Links.Add(new Link { P = p, Kind = kind, FromZone = i });
             out_.AddRange(Next(1 - p));
             return out_;
         }

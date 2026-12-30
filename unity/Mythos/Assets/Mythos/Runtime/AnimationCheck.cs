@@ -35,21 +35,43 @@ namespace Mythos
             Debug.Log("TYPE CHECK "+decks.Count*3+" button colours, minimum contrast "+least.ToString("F2"));
             label=new GUIStyle {padding=new RectOffset(),wordWrap=true,richText=false};
             int checks=0,failures=0;
-            foreach(var size in new[]{new Vector2(844,390),new Vector2(1024,768),new Vector2(1280,720),new Vector2(1920,1080)})
+            foreach(var size in new[]{new Vector2(844,390),new Vector2(1024,768),new Vector2(1200,700),new Vector2(1280,720),new Vector2(1920,1080)})
             {
                 unit=Mathf.Min(size.x/1170,size.y/680);
                 w=size.x/unit;
+                h=size.y/unit;
                 float drawer=DrawerWidth;
-                void Check(string text,Font font,int points,float width,float height,bool single=true)
+                void Check(string text,Font font,int points,float width,float height,bool single=true,int minimum=0)
                 {
                     if(string.IsNullOrEmpty(text))return;
                     checks++;
                     var content=new GUIContent(text);
                     var r=new Rect(0,0,Mathf.Round(width*unit),Mathf.Round(height*unit));
                     Typeset(r,content,points,font,true,single);
-                    if(label.CalcHeight(content,r.width)<=r.height && (!single || label.CalcSize(content).x<=r.width))return;
+                    if(label.CalcHeight(content,r.width)<=r.height && (!single || label.CalcSize(content).x<=r.width) &&
+                        (minimum==0 || label.fontSize>=Pixels(minimum) &&
+                        text.Split('\n').All(line=>label.CalcSize(new GUIContent(line)).x<=r.width)))return;
                     if(++failures<=24)Debug.LogWarning("TYPE OVERFLOW "+size+" "+label.fontSize+"px in "+r.width+"x"+r.height+" "+text);
                 }
+                void CheckSide(string name,string text)
+                {
+                    const int edge=204;
+                    var (title,total)=SideNotice(name,text,edge);
+                    Check(name,bold,21,edge-24,title,false);
+                    Check(text,normal,20,edge-24,total-title-15,false);
+                }
+                CheckSide("Kitchen countered Maw of the Deep","The effect was cancelled.");
+                Check(EffectText.ShieldedTrap("mirror"),bold,21,Mathf.Min(w-342,839)-184,34);
+                Check("Melt Away   ·   Your rival’s face-up monsters lose 200 ATK.",bold,21,514,29);
+                Check("WASD or arrows",bold,20,Mathf.Min(236,w-1011)-10,30);
+                for(int i=0;i<PerPage;i++)
+                {
+                    var (tile,print,name,count)=EditorCell(i);
+                    if(name.xMin<tile.xMin || name.xMax>tile.xMax || name.yMin<print.yMax ||
+                        count.yMin<name.yMax || count.yMax>tile.yMax || tile.yMax>h-79)
+                        throw new InvalidDataException("Deck editor overlap at "+size+" in cell "+i);
+                }
+                string longest=decks.Select(Title).OrderByDescending(t=>TextWidth(t,21,bold)).First();
                 foreach(var deck in decks)
                 {
                     float span=Mathf.Min(w*.321f,432),picker=w*.255f;
@@ -57,10 +79,21 @@ namespace Mythos
                     float step=Mathf.Min((w-216)/(sides*2+1),sides==3?166:137);
                     Check(Title(deck),menuFont,33,span-164,45);
                     Check(Title(deck),menuFont,45,picker-76,62);
-                    Check(DeckPlan(deck),normal,23,picker+22,120,false);
+                    Check(DeckPlan(deck),normal,23,picker+22,90,false);
+                    Check(DeckPlan(deck),normal,25,463,78,false);
+                    Check(DeckPlan(deck),normal,24,w-130,60,false);
                     Check(Title(deck),bold,24,step*.98f,36);
                     Check("Use "+Title(deck),menuFont,24,232,67);
                     Check("Using "+Title(deck),bold,24,209,36);
+                    // Every cell has the same label widths, even after sorting and filtering.
+                    var cell=EditorCell(0);
+                    foreach(var entry in new DeckList(deck).Cards)
+                    {
+                        string title=EditorName(entry.Name,cell.name.width);
+                        Check(title,bold,EditorNameSize,cell.name.width,cell.name.height,false,17);
+                        for(int n=0;n<=entry.Limit;n++)
+                            Check(EditorQuantity(entry.Card.Extra,n),bold,EditorCountSize,cell.count.width,cell.count.height,true,17);
+                    }
                     var roster=Book.Monsters.FindAll(m=>!m.Old && m.Deck==deck);
                     var spells=Deck.Build(roster.Where(m=>m.Role!="token").ToList(),deck)
                         .Where(c=>c.Kind!=null).GroupBy(c=>c.Kind).Select(g=>g.First());
@@ -70,8 +103,18 @@ namespace Mythos
                         string effectText=Effect(card,deck);
                         Check(effectText,normal,24,w*.43f,128,false);
                         Check(effectText,normal,20,Mathf.Min(w-558,750)-76,67,false);
-                        if(card.Slug==null)Check(SpellLabel(card,deck),bold,23,drawer-218,47);
+                        if(card.Slug==null)
+                        {
+                            Check(SpellLabel(card,deck),bold,23,drawer-218,47);
+                            CheckSide(longest+" countered "+CardName(card,deck),"The effect was cancelled.");
+                        }
                         int split=effectText.IndexOf(" · ",StringComparison.Ordinal);
+                        // The small read-only panel is also available while the rival moves.
+                        Check(CardName(card,deck),caps,29,224,42);
+                        if(split>0)Check(effectText[..split],bold,21,298,27);
+                        Check(split>0?effectText[(split+3)..]:effectText,normal,22,328,split>0?91:120,false);
+                        if(card.Slug!=null)
+                            Check("Lose "+CardName(card,deck)+" and 8000 LP",normal,21,(Mathf.Min(w-342,839)-184)*.5f-31,34);
                         if(split>0)Check(effectText[..split],bold,21,drawer-73,27);
                         Check(split>0?effectText[(split+3)..]:effectText,normal,22,drawer-43,split>0?61:90,false);
                     }

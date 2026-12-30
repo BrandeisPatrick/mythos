@@ -28,12 +28,12 @@ const crop=(img,x,y,a,b)=>sharp(img).extract({
 }).removeAlpha().raw().toBuffer();
 const menu=img=>crop(img,72,41,98,46);
 const life=img=>crop(img,194,h-59,93,33);
-const zone=img=>crop(img,w/2,h/2+depth*.078,depth*.20,depth*.176);
+const zone=img=>crop(img,w/2,actions.near.y,depth*.20,depth*.176);
 const diff=(a,b)=>a.reduce((n,v,i)=>n+Math.abs(v-b[i]),0)/a.length;
 // Follow the blue-slate print up the central lane. The red 3D archer
 // leaves only a few blue pixels over the warm Dragon board.
 async function print(img){
-  const rgb=await crop(img,w/2,h/2-.04*depth,.54*depth,.44*depth);
+  const rgb=await crop(img,w/2,(actions.near.y+actions.far.y)/2,.54*depth,.44*depth);
   const stride=3*Math.round(.54*depth*unit);
   let blue=0,totalY=0;
   for(let i=0;i<rgb.length;i+=3){

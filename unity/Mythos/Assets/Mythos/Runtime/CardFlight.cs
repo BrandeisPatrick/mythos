@@ -164,7 +164,7 @@ namespace Mythos
         {
             SetPrint(travelling,card,p,hidden,false);
             cutout.enabled=false;
-            if(hidden)return;
+            if(hidden || !Art.HasCutout(card))return;
             var key=Art.Key(card,duel.Side[p].Style);
             var over=Book.Data.Map("over").List(key);
             if(over==null)return;
@@ -425,6 +425,7 @@ namespace Mythos
                 {
                     card.SetTexture("_Frame",mat.GetTexture("_Frame"));
                     card.SetTexture("_Mask",mat.GetTexture("_Mask"));
+                    card.SetVector(Art.PrintUV,mat.GetVector(Art.PrintUV));
                 }
                 Graphics.DrawTexture(new Rect(0,0,4,4),mat.mainTexture,card);
             }
@@ -447,7 +448,6 @@ namespace Mythos
             System.Action<int,Card> landed,System.Action<string> sound)
         {
             var origin=Spot(p,from);
-            if(p==1)farTops[from]=0;
             parts.Sort((a,b)=>Mathf.Abs(b.zone-from).CompareTo(Mathf.Abs(a.zone-from)));
             const float travel=.58f,interval=.108f;
             float final=travel+interval*(parts.Count-1);
@@ -497,7 +497,7 @@ namespace Mythos
             foreach(var (z,_) in parts)returningAt[p,z]=0;
         }
 
-        internal IEnumerator LandMonster(int p,int z,Card card,bool intro,System.Action<string> sound=null)
+        internal IEnumerator LandMonster(int p,int z,Card card,bool intro,System.Action<string> sound=null,bool callsToken=false)
         {
             entrySeat=p;
             entryZone=z;
@@ -552,6 +552,9 @@ namespace Mythos
             for(float time=0;time<length;time+=Time.deltaTime)
             {
                 if(intro && !forming[p,z])entryTime+=Time.deltaTime;
+                // Let the first figure finish its clip while the second print
+                // forms in its own lane. Never cut a creature out of its card.
+                if(callsToken && !forming[p,z] && entryTime>=labelAfter+.29f && time>=length-Motion.FormCard)break;
                 yield return null;
             }
             entrySeat=-1;

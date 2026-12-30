@@ -54,7 +54,7 @@ namespace Mythos
 
 
         int sourceSeat=-1;
-        float combatOpacity=1,combatLane;
+        float combatOpacity=1;
         internal float CombatLabel => sourceSeat>=0?combatOpacity:1;
 
         Renderer spark;
@@ -93,7 +93,7 @@ namespace Mythos
             return defending && anim && anim["stance"]!=null?"stance":"idle";
         }
 
-        public IEnumerator Leave(Ev e)
+        public IEnumerator Leave(Ev e,bool swallowed=false,Card recall=null)
         {
             if(e.Z is not int z || e.P is not int p)yield break;
             counters.Remove(p,z);
@@ -104,7 +104,7 @@ namespace Mythos
                 tile.enabled=false;
                 covered[p,z]=null;
                 // The offering leaves this zone for the seal in Arrival.
-                if(e.Why=="fuse" && !e.Wind)yield break;
+                if(e.Why=="return" || e.Why=="fuse" && !e.Wind)yield break;
                 yield return Travel(null,p,start,Yard(p),true,true,.64f,consume:true);
                 yield break;
             }
@@ -118,9 +118,26 @@ namespace Mythos
             var print=MountPrint(p,z);
             if(print.InUse)Pieces.HoldMonsters=true;
             else tiles[p,z,0].enabled=false;
-            try { yield return Depart(unit,e.Why,Vector3.zero); }
+            Renderer receipt=null;
+            if(recall!=null && !print.InUse)
+            {
+                // A recall folds the figure back into the card that flies out.
+                // Keep rival cards concealed, even before the lift.
+                receipt=tiles[p,z,0];
+                var to=Slot(p,z);
+                receipt.transform.SetPositionAndRotation(to.Point,to.Rotation);
+                SetPrint(receipt,recall,p,p==1,false);
+                receipt.sharedMaterial.SetFloat(Departing,1);
+                receipt.enabled=true;
+            }
+            try { yield return Depart(unit,swallowed?"pit":e.Why,Vector3.zero,recall:receipt); }
             finally
             {
+                if(receipt)
+                {
+                    receipt.sharedMaterial.SetFloat(Departing,0);
+                    receipt.enabled=false;
+                }
                 if(print.InUse)
                 {
                     print.Restore(true);
@@ -131,7 +148,7 @@ namespace Mythos
 
         // Some rigs have a full defeat, split or binding take. Give the others a weight shift
         // and a grounded departure, keeping rigid pieces intact throughout.
-        IEnumerator Depart(Transform body,string why,Vector3 push,System.Action scatter=null)
+        IEnumerator Depart(Transform body,string why,Vector3 push,System.Action scatter=null,Renderer recall=null)
         {
             var anim=body.GetComponentInChildren<Animation>();
             bool has(string clip)=>anim && anim[clip]!=null;
@@ -146,6 +163,7 @@ namespace Mythos
             };
             float seconds=take!=null?Mathf.Clamp(anim[take].length*.76f,1.04f,1.82f):payment?.62f:1.02f;
             seconds*=payment?1.13f:1.09f;
+            if(why=="pit")seconds=.69f;
             if(take!=null)Clip(body,take,seconds,null);
             var start=body.position;
             var original=body.rotation;
@@ -164,7 +182,22 @@ namespace Mythos
                 float recoil=payment?0:Motion.Ease(f,0,why=="battle"?.14f:.31f);
                 float lift=payment?Mathf.Sin(Mathf.PI*f)*.52f:Mathf.Sin(Mathf.PI*recoil)*.11f;
                 body.position=start+push*((take==null?.56f:.25f)*recoil)+Vector3.up*lift;
-                if(take==null && !payment)
+                if(recall)
+                {
+                    float fold=Motion.Ease(f,.08f,.9f);
+                    recall.sharedMaterial.SetFloat(Departing,1-Motion.Ease(f,.19f,.73f));
+                    body.position=start+Vector3.up*(.13f*Mathf.Sin(f*Mathf.PI));
+                    body.localScale=size*(1-.86f*fold);
+                    dissolve=Motion.Ease(f,.48f,.91f);
+                }
+                else if(why=="pit")
+                {
+                    // The jaws carry the body below the board before they open.
+                    float sink=Motion.Ease(f,.045f,.78f);
+                    body.position=start-Vector3.up*((tall+1.2f)*sink);
+                    dissolve=Motion.Ease(f,.12f,.86f);
+                }
+                else if(take==null && !payment)
                 {
                     float topple=Motion.Ease(f,.06f,.56f);
                     body.rotation=Quaternion.AngleAxis(16*recoil+57*topple,Vector3.Cross(Vector3.up,push))*original;
@@ -175,7 +208,7 @@ namespace Mythos
                 float guard=payment?dissolve:Motion.Ease(f,0,.16f);
                 fade.SetVector(Dissolve,new Vector4(dissolve,1/tall,guard,0));
                 foreach(var part in parts)if(part)part.SetPropertyBlock(fade);
-                if(!marked && f>=(payment?.24f:fallen?.59f:.53f))
+                if(!recall && !marked && f>=(payment?.24f:fallen?.59f:.53f))
                 {
                     marked=true;
                     scatter?.Invoke();
@@ -255,11 +288,7 @@ namespace Mythos
             try { yield return Exchange(e,contact,attackerFalls,targetFalls,source.InUse,swing,fall,windup); }
             finally
             {
-                if(sourceSeat>=0)
-                {
-                    sourceSeat=-1;
-                    if(Eye)DuelCamera();
-                }
+                sourceSeat=-1;
                 source.Restore(attackerFalls);
                 guard.Restore(targetFalls);
                 Pieces.HoldMonsters=false;
@@ -384,23 +413,22 @@ namespace Mythos
             bool tyrant=!printed && actor.Slug=="regnath";
             bool shark=!printed && actor.Slug=="megalorn";
             reach=Mathf.Clamp(reach,.45f,Vector3.Distance(start,end)-.14f);
-            var stop=end-direction*reach+Vector3.Cross(direction,Vector3.up)*side;
+            var strikeAxis=direction;
+            if(target && profile>.01f && shoulder<=0)
+            {
+                // A straight line to an open shoulder keeps the jaws and the
+                // defender visible together. Pivot around the bite, keeping reach.
+                var row=duel.Side[p].Field;
+                int zone=e.Z.Value;
+                bool crowded=zone>0 && row[zone-1]!=null || zone+1<Rule.Zones && row[zone+1]!=null;
+                float angle=(crowded?9:p==0?23:17)*profile;
+                strikeAxis=Quaternion.AngleAxis(-face*angle,Vector3.up)*direction;
+                facing=Quaternion.LookRotation(strikeAxis);
+            }
+            var stop=end-strikeAxis*reach+Vector3.Cross(strikeAxis,Vector3.up)*side;
             if(actor.Slug=="hushby")stop+=Vector3.up*guardHeight;
             if(shoulder>0)facing=Quaternion.Slerp(facing,Quaternion.LookRotation(end-stop),.64f);
-            float disparity=Motion.Ease(Mathf.Abs(tall-attackerHeight),.5f,2.4f);
             float mass=Motion.Ease(Mathf.Max(tall,attackerHeight),2.3f,4.2f);
-            float broadside=target && !ranged?Motion.Ease(Mathf.Abs(direction.z),.72f,.99f)*Mathf.Max(disparity,mass*.58f):0;
-            float orbit=Mathf.Lerp(.76f*(ranged?4:10+14*broadside),38,profile);
-            float pitch=Mathf.Lerp(3+3*broadside,-5,profile);
-            // A low view separates the burger layers from the defending bun.
-            if(actor.Slug is "burger" or "cheeseburger" || rival?.Slug=="cheddar")
-            {
-                pitch=-10;
-                orbit=Mathf.Max(orbit,22);
-            }
-            float tailRoom=other==1?Motion.Ease(thickness,5.4f,6.65f)*.65f:0;
-            // The last coil rises above the guard as Nodurath unwinds.
-            if(other==1 && actor.Slug=="nodurath")tailRoom=Mathf.Max(tailRoom,.72f);
 
             if(!spark)
             {
@@ -440,23 +468,16 @@ namespace Mythos
             float curve=shark && target?Motion.Ease(Mathf.Abs(direction.x),.24f,.77f):0;
             float turnIn=Mathf.Lerp(prepare+.13f,launch-.04f,profile);
             float turnOut=Mathf.Lerp(finish-.42f,Mathf.Max(release,backAt-.19f),profile);
-            // Keep the high framing through a far-side knockout. Some bodies
-            // rear to their full height a beat after taking the hit.
-            float lowerAt=Mathf.Min(hit+1.01f,finish-.39f);
-            combatLane=(start.x+end.x)*.425f*profile;
             sourceSeat=p;
-            bool striking=false,touched=false,returning=false,braced=false,gathered=false,released=false,reframe=false;
+            bool striking=false,touched=false,returning=false,braced=false,gathered=false,released=false;
             Coroutine down=null,lost=null;
             // On a trade the first body to shed fragments supplies one shared cue.
             void ScatterOnce(){fall?.Invoke();fall=null;}
             for(float t=0;t<finish;t+=Time.deltaTime)
             {
-                // Frame both pieces early so camera travel never cancels the lunge.
+                // Ease the guard and the attacker into the strike together.
                 float lean=Motion.Ease(t,0,launch+.09f+.10f*profile)*(1-Motion.Ease(t,release,finish));
                 combatOpacity=1-Motion.Ease(t,0,.18f)*(1-Motion.Ease(t,finish-.21f,finish));
-                Eye.transform.rotation=Quaternion.Euler(TableAngle+lean*pitch,face*lean*orbit,0);
-                FrameTable();
-                if(tailRoom>0)Eye.transform.position+=Eye.transform.up*(tailRoom*lean);
                 if(!striking && t>=prepare)
                 {
                     striking=true;
@@ -533,15 +554,6 @@ namespace Mythos
                 }
                 if(t>=hit)
                 {
-                    // Release the extra camera height during recovery. The controls
-                    // and pile targets must stay put when they become tappable.
-                    if(!reframe && t>=lowerAt)
-                    {
-                        reframe=true;
-                        if(attackerFalls && p==1)farTops[e.Z.Value]=0;
-                        if(targetFalls && other==1 && e.Target is int fallen)farTops[fallen]=0;
-                        Headroom();
-                    }
                     if(!touched)
                     {
                         touched=true;
@@ -583,7 +595,6 @@ namespace Mythos
             if(solid)solid.enabled=false;
             if(target && !targetFalls)target.SetPositionAndRotation(end,rivalPose);
             if(!attackerFalls)unit.SetPositionAndRotation(start,original);
-            DuelCamera();
             if(down!=null)yield return down;
             if(lost!=null)yield return lost;
         }

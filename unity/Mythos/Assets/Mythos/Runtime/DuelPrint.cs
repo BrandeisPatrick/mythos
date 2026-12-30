@@ -90,10 +90,13 @@ namespace Mythos
             Print(badge,Cut.Tip,Carbon);
             Crest(Inset(badge,8),name);
             if(lost)Print(badge,Cut.Tip,Opacity(Carbon,.55f));
-            var title=Title(name).ToUpperInvariant();
-            Headline(new Rect(x+93,y+4-lift*.7f,143,29),title,20,active?White:Mist,TextAnchor.MiddleLeft);
+            float since=Time.time-lifeAt[p];
+            bool counting=blow[p]!=0 && since>=0 && since<CountTime+.26f;
+            var title=counting?(blow[p]>0?"+":"")+blow[p]+" LP":Title(name).ToUpperInvariant();
+            var accentInk=counting?blow[p]>0?Ice:Gold:active?White:Mist;
+            Headline(new Rect(x+93,y+4-lift*.7f,143,29),title,counting?24:20,accentInk,TextAnchor.MiddleLeft);
             Text(new Rect(x+92,y+31-lift,31,36),"LP",19,active?Gold:Mist,TextAnchor.MiddleLeft);
-            var ink=lost?accent:Time.time>=lifeAt[p]&&Time.time-lifeAt[p]<CountTime?Gold:White;
+            var ink=lost?accent:counting?accentInk:White;
             Headline(new Rect(x+125,y+23-lift,106,50),value.ToString(),38,ink,TextAnchor.MiddleLeft);
             var bar=new Rect(x+88,y+67-lift,143,13);
             Print(bar,Cut.Gauge,Opacity(White,.23f));
@@ -105,12 +108,13 @@ namespace Mythos
             Text(new Rect(x+110,y+65,123,27),status.Label,20,tint,TextAnchor.MiddleLeft,single:true);
         }
 
-        void ChangeRivalSpeed()
+        void ChangeSpeed(bool attack)
         {
-            fastRival=!fastRival;
+            if(attack)fastAttack=!fastAttack;
+            else fastRival=!fastRival;
             if(!preview)
             {
-                PlayerPrefs.SetInt("rival.speed",fastRival?1:0);
+                PlayerPrefs.SetInt(attack?"attack.speed":"rival.speed",(attack?fastAttack:fastRival)?1:0);
                 PlayerPrefs.Save();
             }
             Sound("tap");
@@ -131,26 +135,30 @@ namespace Mythos
             // Leave the turn number and phase informational. Give the action
             // its own full thumb target, biased toward the open edge below it.
             var action=new Rect(x,lower.y-4,hit.width,Mathf.Max(80,lower.height+13));
-            bool hot=input && (Pressed(action)||Hover(action));
-            if(input || answer)
+            bool quiet=end && hasMove;
+            bool held=input && Pressed(action);
+            bool hot=held || input && Hover(action);
+            if(input)
             {
                 var under=lower;
                 under.position+=new Vector2(5,6);
-                Print(under,Cut.Edge,end?Signal:Gold);
+                Print(under,Cut.Edge,quiet && !hot?Opacity(Mist,.32f):end?Signal:Gold);
             }
-            bool light=input || answer;
+            bool light=input && (!quiet || held);
             Print(lower,Cut.Tail,Opacity(light?hot?Gold:stamp:Carbon,hot?.80f:light?.66f:.53f));
-            string phase=D.Phase=="battle"?"BATTLE":"MAIN";
-            if(compact)Headline(new Rect(x+18,y+1,129,34),"T"+D.Turn+"  /  "+phase,19,White);
+            bool bonus=Time.time<comebackUntil;
+            string phase=bonus?"+1 DRAW":D.Phase=="battle"?"BATTLE":"MAIN";
+            if(compact)Headline(new Rect(x+18,y+1,129,34),bonus?"COMEBACK +1":"T"+D.Turn+"  /  "+phase,19,bonus?Gold:White);
             else
             {
-                Text(new Rect(x+34,y+8,133,30),"TURN "+D.Turn,19,Mist);
-                Headline(new Rect(x+28,y+31,141,45),phase,30,White);
+                Text(new Rect(x+34,y+8,133,30),bonus?"COMEBACK":"TURN "+D.Turn,19,bonus?Gold:Mist);
+                Headline(new Rect(x+28,y+31,141,45),phase,bonus?25:30,bonus?Gold:White);
             }
-            string text=busy?"Resolving":answer?"Respond":input?guided?"Guide":"End turn":D.Player==0?"Your turn":"Rival turn";
-            Color ink=light?Carbon:White;
-            Headline(new Rect(x+18,lower.y+4,hit.width-(light?56:28),lower.height-8),text,compact?22:26,ink,TextAnchor.MiddleCenter,bold);
-            if(light)Mark(w-26,lower.center.y,22,Glyph.Chevron,ink);
+            string text=answer?"Your choice":input?guided?"Guide":"End turn":
+                drawing?"Drawing":busy && !playingRival?"Resolving":D.Player==0?"Your turn":"Rival turn";
+            Color ink=answer?Gold:light?Carbon:White;
+            Headline(new Rect(x+18,lower.y+4,hit.width-(input?56:28),lower.height-8),text,compact?22:26,ink,TextAnchor.MiddleCenter,bold);
+            if(input)Mark(w-26,lower.center.y,22,Glyph.Chevron,ink);
             return action;
         }
     }

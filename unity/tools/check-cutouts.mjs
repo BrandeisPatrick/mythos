@@ -5,7 +5,9 @@ import sharp from 'sharp';
 import {WALK} from '../../game/decks.js';
 import {all} from '../../game/cast.js';
 import {buildDeck} from '../../game/rules.js';
+import {frameKind, grades} from '../../game/frames.js';
 import {artOf} from '../../viewer/look.js';
+import {shoreIcons} from './shore-icons.mjs';
 
 const root='unity/Mythos/Assets/Mythos/';
 const {over}=JSON.parse(fs.readFileSync(root+'Resources/mythos-data.json'));
@@ -15,8 +17,23 @@ for(const deck of WALK){
     faces.add(c.slug||artOf(c.kind,deck).split('/').at(-1).split('.')[0]);
 }
 sharp.concurrency(1);
+assert.ok(fs.readFileSync(root+'Generated/Resources/ShoreIcons.bytes').equals(await shoreIcons()),
+  'The Story icons changed. Regenerate the interface art.');
+// Catch an old export even when the new SVG source is correct.
+for(const suffix of ['-mask',...grades.keys()]){
+  const name='spell'+suffix;
+  const pixels=await sharp(root+'Generated/Resources/frames/'+name+'.bytes')
+    .resize(100,146).extractChannel('alpha').raw().toBuffer();
+  const solid=(x,y)=>pixels[y*100+x]>180;
+  assert.ok(!solid(4,8) && !solid(4,118) && !solid(96,118),name+' rectangular spell edge');
+  assert.ok(solid(3,49) && solid(50,96) && solid(96,49) && solid(50,118),name+' incomplete ring or base');
+  assert.equal(solid(50,49),suffix==='-mask',name+' art window');
+}
 let smallest=Infinity;
+let spells=0;
 for(const key of faces){
+  // All registered layers remain available, including the ones hidden for round spells.
+  if(frameKind(key)==='spell')spells++;
   const [left,top,width,height]=over[key];
   const texture=root+'Generated/Resources/over/'+key+'.bytes';
   const {data,info}=await sharp(texture).extractChannel('alpha').raw().toBuffer({resolveWithObject:true});
@@ -29,4 +46,4 @@ for(const key of faces){
   assert.ok(span>0 && span<=15.2,key+' has '+span.toFixed(2)+' units over the rim');
   smallest=Math.min(smallest,span);
 }
-console.log(faces.size+' visible card cutouts. Minimum extension '+smallest.toFixed(2)+'% of the card width.');
+console.log(faces.size+' registered cutouts, '+(faces.size-spells)+' visible, '+spells+' round spell windows. Minimum extension '+smallest.toFixed(2)+'% of the card width.');

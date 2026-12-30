@@ -4,7 +4,7 @@
 import fs from 'node:fs'; import { fileURLToPath } from 'node:url';
 import { timedClips } from './clip-times.mjs';
 import { RULES, SPELLS, STYLES, LIKE, NEEDS, LOOPS, ANSWERS, TRICKS } from '../../game/rules.js';
-import { story, identity } from '../../game/identity.js';
+import { identity } from '../../game/identity.js';
 import { LANDS } from '../../game/royale.js';
 import { ace } from '../../game/decks.js';
 import { folio } from '../../game/folio.js';
@@ -29,14 +29,14 @@ const ROOT = fileURLToPath(new URL('../../', import.meta.url)), FILE = 'unity/My
 const steps = (f) => Array.from({ length: 12 }, (_, i) => i + 1).filter((l) => f(l) !== f(l - 1)).map((l) => [l, f(l)]);
 const rules = Object.fromEntries(Object.entries(RULES).map(([k, v]) => [k, typeof v === 'function' ? steps(v) : v]));
 
-const FIELDS = ['slug', 'name', 'deck', 'role', 'attribute', 'type', 'level', 'atk', 'defense', 'extra', 'needs', 'text', 'accent', 'range', 'reach', 'lore', 'clips', 'size', 'min', 'max', 'look', 'scale', 'card', 'pic', 'web'];
+const FIELDS = ['slug', 'name', 'deck', 'role', 'attribute', 'type', 'level', 'atk', 'defense', 'extra', 'needs', 'text', 'accent', 'range', 'reach', 'clips', 'size', 'min', 'max', 'look', 'scale', 'card', 'pic', 'web'];
 const monster = (c, more) => { const x = { ...c, scale: c.size ? scaleOf(c) : 1, text: effectText(c.slug, c.role), ...more }; return Object.fromEntries([...FIELDS, ...Object.keys(more ?? {})].filter((k) => x[k] !== undefined && x[k] !== false && x[k] !== '').map((k) => [k, x[k]])); };
 const once = (l) => { const had = new Set(); return l.filter((c) => !had.has(c.slug) && had.add(c.slug)); }; // cast.js names some of the retired ones twice
 
 const live = new Set(all.map((c) => c.deck));
 const deck = (k) => {
   const [color, ink, place] = DECK[k], art = Object.fromEntries(['field', 'sign', 'make', 'way'].filter((x) => x === 'field' || x === 'sign' || (x === 'make' ? STYLES[k].make : !STYLES[k].ace)).map((x) => [x, artOf(x, k)]));
-  return { title: titleOf(k), live: live.has(k), color, ink, place, ground: GROUNDS.includes(fileOf(k)) ? fileOf(k) : 'arena', file: fileOf(k), emblem: emblemOf(k), ...(SAY[k] ? { say: SAY[k] } : {}), ...(live.has(k) ? { art, story: story[k], ace: ace(k, all).slug, summon: identity(k).summon, shape: identity(k).shape, contrast: identity(k).ink } : {}) }; // the retired ones have no pictures
+  return { title: titleOf(k), live: live.has(k), color, ink, place, ground: GROUNDS.includes(fileOf(k)) ? fileOf(k) : 'arena', file: fileOf(k), emblem: emblemOf(k), ...(SAY[k] ? { say: SAY[k] } : {}), ...(live.has(k) ? { art, ace: ace(k, all).slug, summon: identity(k).summon, shape: identity(k).shape, contrast: identity(k).ink } : {}) }; // the retired ones have no pictures
 };
 const each = (l, f) => Object.fromEntries(l.map((k) => [k, f(k)]));
 const values = soon.filter((c, i) => ['level', 'atk', 'defense'].some((k) => c[k] !== all[i][k])); // numbers of tools/values.txt that are not packed yet

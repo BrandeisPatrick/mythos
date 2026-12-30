@@ -159,8 +159,10 @@ namespace Mythos
                 Heroes[i].localScale*=WalkerScale;
                 if(i>0) Heroes[i].rotation=Quaternion.LookRotation(Land(i-1));
                 if(i==0) greeter=characters.Spawn(transform,coat,badge,0);
-                Heroes[i].position=Terrain.Ground(Terrain.Nearest(i==0?new Vector3(game.X,0,game.Z):
-                    Land(i-1).normalized*game.CampDistance(i-1)));
+                var at=i==0?new Vector3(game.X,0,game.Z):Land(i-1).normalized*game.CampDistance(i-1);
+                // Rounding a valid save to the nearest cell can move the player
+                // beyond the last step of the station and lose the invitation.
+                Heroes[i].position=Terrain.Ground(i==0 && Terrain.Open(at)?at:Terrain.Nearest(at));
                 actors[i].Pose(0,0,soleDrop:Terrain.SoleDrop(Heroes[i].position)/Heroes[i].localScale.y);
             }
             var marker=new Shape();
@@ -169,6 +171,11 @@ namespace Mythos
             pointer=Place(marker,"Player",transform);
             LayStation();
             MakeTownsfolk();
+            foreach(int index in LoadFinds())
+            {
+                Loaded=.94f+index*.008f;
+                if(index%3==2)yield return null;
+            }
             PlanRoutes(game);
             height=12;
             Follow(game,0);
@@ -204,18 +211,29 @@ namespace Mythos
             var path=routes[roster[i]];
             var position=Heroes[i].position;
             position.y=0;
-            while(path.Count>0 && (position-path.Peek()).sqrMagnitude<.014f) path.Pop();
+            float reached=greeted.Contains(i)?.0051f:.014f;
+            while(path.Count>0 && (position-path.Peek()).sqrMagnitude<reached)path.Pop();
             var camp=Land(i-1).normalized*game.CampDistance(i-1);
             var target=camp+new Vector3(Mathf.Sin(Time.time*.7f+i),0,Mathf.Cos(Time.time*.7f+i))*1.05f;
             var player=Heroes[0].position;
             player.y=0;
             var apart=position-player;
-            // Stop to face the traveler at a meeting. A rival behind a wall
-            // can take one clear step into the street before settling.
+            // A straight step cannot clear the back of a building. Plan once
+            // when the two meet, then walk out from under the eaves.
             if(i==Partner && stillTime>.19f && apart.sqrMagnitude<2.36f*2.36f)
             {
-                greeted.Add(i);
-                if(Terrain.ClearAngle(position)>58 || apart.sqrMagnitude<.76f*.76f)
+                if(greeted.Add(i))
+                {
+                    path.Clear();
+                    if(Terrain.ClearAngle(position)>54)
+                        Terrain.Route(position,player,path,meeting:true);
+                }
+                if(path.Count>0)
+                {
+                    Move(i,path.Peek(),2.05f);
+                    return;
+                }
+                if(apart.sqrMagnitude<.76f*.76f)
                 {
                     var clear=Terrain.StepAside(player,position,apart.x>0?1:-1);
                     if((clear-position).sqrMagnitude>.012f)
@@ -292,11 +310,20 @@ namespace Mythos
             crownBlend=Mathf.Lerp(crownBlend,north*nearSteps*crossing,ease);
             bool meeting=Partner>0 && Partner<Heroes.Length && !Introduction;
             Vector3 companion=meeting?Heroes[Partner].position:leader;
+            mat.SetVector("_Companion",new Vector4(companion.x,companion.y,companion.z,meeting?WalkerHeight:0));
             var fromStreet=leader-Street;
             float market=Mathf.SmoothStep(0,1,Mathf.InverseLerp(3.39f,2.18f,Mathf.Abs(fromStreet.z)))*
                 Mathf.SmoothStep(0,1,Mathf.InverseLerp(6.38f,3.98f,Mathf.Abs(fromStreet.x)));
             float sight=Terrain.ClearAngle(leader);
-            if(meeting)sight=Mathf.Max(sight,Terrain.ClearAngle(companion));
+            // Keep the shot on the traveler while an obscured rival approaches.
+            if(meeting && routes[roster[Partner]].Count==0)
+            {
+                // A clear foot position can leave the coat behind a roof edge.
+                float centre=Terrain.ClearAngle(companion);
+                var margin=Vector3.right*.21f;
+                float coat=Mathf.Max(Terrain.ClearAngle(companion-margin),Terrain.ClearAngle(companion+margin));
+                sight=Mathf.Max(sight,Mathf.Max(centre,Mathf.Min(51,coat+Mathf.Clamp(coat-25,0,4))));
+            }
             // The foreground stalls already yield in the close street view.
             sight=Mathf.Lerp(sight,25,market*nearBlend);
             // Hold a single pitch while walking. Looking over each tree on a
@@ -320,9 +347,10 @@ namespace Mythos
             close+=Vector3.back*(crownBlend*Mathf.Lerp(.27f,.72f,nearBlend));
             var focus=Vector3.Lerp(close,Vector3.back*1.8f,mapBlend);
             Eye.transform.position=focus-Eye.transform.forward*90;
+            ShowFind();
             mat.SetFloat("_Intro",Introduction?1:0);
             mat.SetFloat("_Follow",1-mapBlend);
-            mat.SetVector("_Near",new Vector4(nearBlend*(1-crownBlend),market,0,0));
+            mat.SetVector("_Near",new Vector4(nearBlend*(1-crownBlend),market,WalkerHeight,0));
             mat.SetFloat("_Tram",TramX(Time.time));
             greeter.Root.gameObject.SetActive(Introduction);
             pointer.gameObject.SetActive(!Introduction && !Overview);

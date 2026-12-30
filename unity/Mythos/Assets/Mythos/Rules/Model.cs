@@ -66,13 +66,16 @@ namespace Mythos.Rules
         public List<int> Ids;
     }
 
-    public sealed class Link { public int P; public string Kind; }
+    // Recover a card's original slot from the moves, including across a
+    // response prompt. These presentation fields never enter Canon.
+    public sealed class Link { public int P; public string Kind; public int? FromZone; }
 
     /// What is going on while the other side may answer.
     public sealed class Chain
     {
         public string When;
-        public int? Z, T, P, At, As;
+        public int? Z, T, P, At, As, FromZone;
+        public int? FromHandIndex, FromHandCount;
         public Card Card;
         public List<Payer> Given;
         public List<Link> Links = new List<Link>();
@@ -97,6 +100,7 @@ namespace Mythos.Rules
     {
         public string E;
         public int? P, Z, T, Target, Id, By, Now, N, At, FromZone, Atk, Against, Loss, Under, Parts;
+        public int? FromHandIndex, FromHandCount, FromHandId;
         public List<int> AtList, May, Ids;
         public string Slug, Kind, Why, From, Form, Foe, Pos, Result, When, Make;
         public bool Hidden, Token, Fuse, Air, Draft, Help, Own, Part, Kept, Wind, Out, Ground, Forced, Flipped, Direct, Blow, Main, Stay, Yard, CardStopped, Heads;

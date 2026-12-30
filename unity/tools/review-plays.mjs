@@ -51,8 +51,10 @@ for(const [deck,entries] of groups){
     const {data,info}=await sharp(name).removeAlpha().raw().toBuffer({resolveWithObject:true});
     assert.equal(info.width,width);assert.equal(info.height,height*2);
     // These margin differences flag a crest or a wing touching the edge. Inspect flagged frames by eye.
-    // Check entry only. The extra headroom on a tall entrance can also move scenery across this margin.
-    let change=0,edge=0,moving=0;
+    // Only test entry here. The player also checks the board corners through contact and recovery.
+    // MotionReview captures the flying print twice, the seated print once,
+    // then five views of the model. A card can enter from outside the frame.
+    let change=0,moving=0,flightEdge=0,modelEdge=0;
     for(let col=1;col<8;col++){
       let visible=0,border=0;
       for(let y=0;y<height;y++)for(let x=66;x<tile-66;x++){
@@ -64,10 +66,13 @@ for(const [deck,entries] of groups){
       }
       if(visible>16)moving++;
       change=Math.max(change,visible);
-      edge=Math.max(edge,border);
+      if(col<3)flightEdge=Math.max(flightEdge,border);
+      else modelEdge=Math.max(modelEdge,border);
     }
-    if(change<52||edge>10||moving<2)flags.push({slug,change,edge,moving});
-    measurements.push({...r,change,edge,moving});
+    const edge=Math.max(flightEdge,modelEdge);
+    const motion={change,edge,moving,flightEdge,modelEdge};
+    if(change<52||edge>10||moving<2)flags.push({slug,...motion});
+    measurements.push({...r,...motion});
     const y=i*(2*perRow+margin);
     const caption=deck+'  /  '+slug+'   →   '+defender+'      '+(r.seat==='0'?'Near':'Far')+'      Entry '+r.arrival_s+' s      Hit '+r.contact_s+' s      End '+r.attack_s+' s      '+(r.fall==='True'?'Fall':'Hold');
     const label='<svg width="'+pageWidth+'" height="34" xmlns="http://www.w3.org/2000/svg"><text x="10" y="23" font-family="sans-serif" font-size="17" fill="white">'+esc(caption)+'</text></svg>';
@@ -87,8 +92,14 @@ for(const [deck,entries] of groups){
   names.push('<h2>'+deck+'</h2><img loading="lazy" alt="'+deck+' entrance and combat sheets" src="'+target+'">');
 }
 fs.writeFileSync(path.join(root,'review.json'),JSON.stringify({measurements,flags},null,2)+'\n');
-fs.writeFileSync(path.join(root,'index.html'),'<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mythos · Duel movement</title><style>body{background:#0f1925;color:#faf3df;font:16px system-ui;margin:2em auto;max-width:1480px;padding-inline:12px}img{width:100%}</style><h1>Mythos · Duel movement</h1><p>'+measurements.length+' pairs. Arrival above, attack and response below. Simulated at 24 frames per second. Open the original frame sheets for the full camera.</p>'+names.join('\n'));
+const inspect=flags.filter(f=>f.modelEdge>10||f.change<52||f.moving<2);
+const flight=flags.filter(f=>!inspect.includes(f));
+const links=items=>items.map(({slug})=>'<a href="'+encodeURIComponent(slug)+'.jpg">'+esc(slug)+'</a>').join(', ');
+const findings=(inspect.length?'<h2>Check the figure or camera</h2><p>'+links(inspect)+'</p>':'')+
+  (flight.length?'<details><summary>Edges during card travel only ('+flight.length+')</summary><p>'+links(flight)+'</p></details>':'');
+fs.writeFileSync(path.join(root,'index.html'),'<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mythos · Duel movement</title><style>body{background:#0f1925;color:#faf3df;font:16px system-ui;margin:2em auto;max-width:1480px;padding-inline:12px}img{width:100%}a{color:#91dcff}p{line-height:1.6}</style><h1>Mythos · Duel movement</h1><p>'+measurements.length+' pairs. Arrival above, attack and response below. Simulated at 24 frames per second. Open the original frame sheets for the full camera.</p>'+findings+names.join('\n'));
 const span=key=>{const a=measurements.map(r=>+r[key]).sort((a,b)=>a-b);return [a[0],a[Math.floor(a.length/2)],a.at(-1)]};
 console.log('Arrival, hit, recovery (min / median / max in seconds)',span('arrival_s'),span('contact_s'),span('attack_s'));
-console.log('Inspect margins or low movement',flags.map(x=>x.slug).join(', '));
+console.log('Inspect model margins or low movement',inspect.map(x=>x.slug).join(', ')||'none');
+console.log(flight.length,'more with changes at the edge during card travel only. See index.html.');
 console.log(measurements.length,'pairs in',names.length,'decks,',measurements.length*16,'frames');

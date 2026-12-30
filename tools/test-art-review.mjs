@@ -224,6 +224,24 @@ async function test() {
   await press('.tile');
   const dino = cards.find(c => c.deck === 'Dino' && c.name === 'Hallowed Ground');
   await current(dino);
+  for (const side of [earlier, approved]) {
+    const spell = await at(side + ' img').evaluate(img => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 130;
+      canvas.height = 176;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      // The gallery leaves 15 units of transparent clearance around the print.
+      const pixel = (x,y) => ctx.getImageData(x+15,y+15,1,1).data;
+      return {
+        clear: [[4,8],[4,118],[96,118]].every(([x,y]) => pixel(x,y)[3] < 20),
+        window: pixel(50,49)[3] > 245 && pixel(50,96)[1] > 160,
+        diamond: pixel(45,118)[1] > 155 && pixel(50,118)[1] < 70
+      };
+    });
+    assert.deepEqual(spell, {clear:true, window:true, diamond:true}, side + ' spell frame');
+  }
+  await shot('spell-dino');
   await press('#index');
   await tiles(cards.filter(c => c.deck === 'Dino').length);
   await at('.tile img').first().evaluate(img => img.decode());

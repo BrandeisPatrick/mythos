@@ -8,12 +8,14 @@ namespace Mythos
     {
         // Each Select() gets a fresh option list. Never carry aiming or payments across selections.
         List<Session.Option> actionList, payments;
-        string actionTitle,actionHint,abilityLabel,abilityCost,thirdLabel;
-        string[] hitPreviews;
+        string actionTitle,actionHint,abilityLabel,abilityCost,thirdLabel,fighterLabel;
+        (string text,bool risk)[] hitPreviews;
         bool risky;
         Session.Option primaryChoice, otherChoice;
         bool readingDetails, aiming;
         int selectedZone, targetCount;
+        bool aimAtRival;
+        bool warnBeforeBattle;
         static readonly string[] targetNames = { "target0", "target1", "target2", "target3", "target4" };
 
         bool CanOfferActions()
@@ -25,25 +27,34 @@ namespace Mythos
                 actionList = options;
                 payments = null;
                 actionTitle = Short(CardName(selected, mine));
+                fighterLabel=null;
+                if(selected.Token)actionTitle+="  ·  Token";
                 readingDetails = aiming = risky = false;
                 actionHint=null;
                 abilityLabel=abilityCost=thirdLabel=null;
                 primaryChoice = otherChoice = null;
                 targetCount=0;
+                warnBeforeBattle=false;
                 selectedZone = System.Array.IndexOf(D.Me.Field, selected);
                 if(selectedZone >= 0)
                 {
                     foreach(var option in options)
                     {
                         if(option.Move.A!="attack")continue;
-                        if(focusTarget.HasValue && option.Move.T!=focusTarget)continue;
+                        if(aimAtRival?option.Move.T.HasValue:focusTarget.HasValue && option.Move.T!=focusTarget)continue;
                         primaryChoice??=option;
                         targetCount++;
                     }
-                    if(!focusTarget.HasValue && selected.Pos=="atk")otherChoice=options.Find(o=>o.Move.A=="turn");
+                    if(!aimAtRival && !focusTarget.HasValue && selected.Pos=="atk")otherChoice=options.Find(o=>o.Move.A=="turn");
                     if(primaryChoice!=null)
                     {
-                        if(focusTarget is int target)
+                        // On a full row an action can sit over a different fighter.
+                        if(selectedZone>0 && D.Me.Field[selectedZone-1]!=null ||
+                            selectedZone+1<Rule.Zones && D.Me.Field[selectedZone+1]!=null)
+                            fighterLabel=CardName(selected,mine);
+                        warnBeforeBattle=D.Phase=="main" && D.Me.Hand.Exists(c=>D.CanSummon(c) && D.Openly(c));
+                        if(aimAtRival)actionTitle="Direct attack";
+                        else if(focusTarget is int target)
                         {
                             var defender=D.Foe.Field[target];
                             string name=defender?.Hidden==true?"face-down card":Short(match.Name(defender,1));
@@ -51,42 +62,42 @@ namespace Mythos
                         }
                         else if(options.Exists(o=>o.Move.A=="power"))
                         {
-                            abilityLabel=D.Fx(selected)?.Deed switch {
-                                "kill"=>"Destroy", "return"=>"Return", "mark"=>"Mark",
-                                "draw"=>"Draw", "lift"=>"Fly", "spit"=>"Release",
-                                "feud"=>"Strings", "hide"=>"Hide", "grow"=>"Boost", _=>"Skill"
-                            };
                             var fx=D.Fx(selected);
+                            abilityLabel=fx?.Deed switch {
+                                "kill"=>"Destroy", "return"=>"Return foe", "mark"=>"Mark",
+                                "draw"=>"Draw", "lift"=>"Fly", "spit"=>"Release",
+                                "feud"=>"Force fight", "hide"=>"Hide", "grow"=>"+"+fx.N+" ATK",
+                                "tire"=>"Disarm foe", "twice"=>"+1 attack", "weaken"=>"Weaken",
+                                "row"=>"Hit back row", "veil"=>"Set target", "raise"=>"Revive",
+                                "burn"=>"Deal "+fx.N, "drop"=>"Foe drops 1", "lock"=>"Take aim", _=>"Skill"
+                            };
                             abilityCost=fx?.Cost switch {
-                                "life"=>fx.Pay+" LP", "rest"=>"Skip attack", "give"=>"Tribute",
+                                "life"=>"Pay "+fx.Pay+" LP", "rest"=>"Spend attack", "give"=>"Tribute",
                                 "card"=>"Discard 1", "part"=>fx.Pay+" part"+(fx.Pay==1?"":"s"), _=>null
                             };
                         }
                         else if(options.Exists(o=>o.Move.A=="wind"))abilityLabel="Wind";
                         else if(options.Exists(o=>o.Move.A=="split"))abilityLabel=mine=="Topology"?"Untie":"Split";
                         else if(options.Exists(o=>o.Move.A is not ("attack" or "turn")))abilityLabel="More";
-                        // The rules never describe a concealed defender. Show the public prediction only.
                         if(targetCount>1)
                         {
-                            // Rule.Zones is populated by Book.Load in Start.
-                            hitPreviews??=new string[Rule.Zones];
-                            actionHint=targetCount+" targets";
+                            // The last slot is the rival, when a direct attack can bypass defenders.
+                            hitPreviews??=new (string,bool)[Rule.Zones+1];
+                            actionHint="Attack › Choose 1 of "+targetCount;
                             foreach(var o in options)
-                                if(o.Move.A=="attack" && o.Move.T is int slot)
+                                if(o.Move.A=="attack")
                                 {
-                                    string line=match.ForecastText(selectedZone,slot)
-                                        .Replace("Outcome unknown","Unknown").Replace(" damage","")
-                                        .Replace("You lose ","Lose ").Replace("Your monster falls","You fall");
-                                    if(line.StartsWith("Deal ") && D.Forecast(selectedZone,slot)?.Theirs.Contains(slot)==true)
-                                        line="KO  ·  −"+line.Substring(5)+" LP";
-                                    hitPreviews[slot]=line;
+                                    var preview=AttackPreview(o.Move.T,true);
+                                    if(!o.Move.T.HasValue)preview.text="Direct · "+preview.text;
+                                    hitPreviews[o.Move.T??Rule.Zones]=preview;
                                 }
                         }
                         else
                         {
-                            var preview=D.Forecast(selectedZone,primaryChoice.Move.T);
-                            risky=preview!=null && !preview.Unknown && (preview.Me<0 || preview.Mine.Count>0);
-                            actionHint=match.ForecastText(selectedZone,primaryChoice.Move.T);
+                            var targetZone=primaryChoice.Move.T;
+                            (actionHint,risky)=AttackPreview(targetZone,false);
+                            if(!aimAtRival && !focusTarget.HasValue)
+                                actionHint=(targetZone.HasValue?"Attack › ":"Direct attack › ")+actionHint;
                         }
                     }
                 }
@@ -133,6 +144,28 @@ namespace Mythos
                 }
             }
             return !readingDetails && primaryChoice != null;
+        }
+
+        (string text,bool risk) AttackPreview(int? target,bool compact)
+        {
+            // A previously seen monster can be face down again. Keep the hint and its colour neutral.
+            if(target is int zone && D.Foe.Field[zone]?.Hidden==true)
+                return (compact?"Unknown":"Outcome unknown",false);
+            var hit=D.Forecast(selectedZone,target);
+            if(hit==null || hit.Unknown)return (compact?"Unknown":"Outcome unknown",false);
+            bool risk=hit.Me<0 || hit.Mine.Count>0;
+            if(!compact)return (match.ForecastText(selectedZone,target),risk);
+
+            // The life total caps the loss. Keep the full finishing blow from the public forecast.
+            if(hit.Foe<=-D.Foe.Life)return (match.ForecastText(selectedZone,target).Replace(" damage",""),risk);
+            if(hit.Me<0)return ((hit.Mine.Count>0?"Fall · −":"You −")+(-hit.Me)+" LP",risk);
+            if(hit.Foe<0)
+            {
+                if(target is int slot && hit.Theirs.Contains(slot))return ("KO · −"+(-hit.Foe)+" LP",risk);
+                return (target.HasValue?"Deal "+(-hit.Foe):(-hit.Foe).ToString(),risk);
+            }
+            if(hit.Theirs.Count>0)return (hit.Mine.Count>0?"Both fall":"Target falls",risk);
+            return (hit.Mine.Count>0?"Your unit falls":"No damage",risk);
         }
 
         static string ActionKey(Session.Option option)
@@ -186,8 +219,8 @@ namespace Mythos
                 var move = choice.Move;
                 if(move.A=="play" && move.As.HasValue && selected.Kind=="make")
                     OpenFusion();
-                else if(!aiming && move.A=="play" && targetCount>1 &&
-                    options.Exists(o=>o.Move.A=="play" && (TargetOf(o.Move) is not int t || t>=Rule.Zones)))
+                else if(!aiming && move.A=="play" && (selected.Kind=="bolt" || targetCount>1 &&
+                    options.Exists(o=>o.Move.A=="play" && (TargetOf(o.Move) is not int t || t>=Rule.Zones))))
                 {
                     payments=options.FindAll(o=>o.Move.A=="play");
                     readingDetails=true;
@@ -253,52 +286,29 @@ namespace Mythos
             if(right=="set" && selected.Kind==null)secondWidth=2.07f*d;
             if(right=="ability" && abilityCost!=null)secondWidth=2.37f*d;
             if(left=="set" && selected.Kind==null)firstWidth=2.07f*d;
+            if(field)
+            {
+                // Reserve the same side of a fighter on every board. Another
+                // ally entering play must not put Defend under the Attack tap.
+                var at=At(0,selectedZone);
+                float step=Mathf.Abs(At(0,1).x-At(0,0).x);
+                float above=At(1,0).y+step*.13f+42;
+                float below=at.y+step*.13f-d-7;
+                float row=Mathf.Min(below,Mathf.Max(above,h*.498f-d*.5f));
+                // Leave room for the prow or wings. Use a fixed footprint so idle poses never move a button.
+                float clearance=step*(board.Tall(0,selectedZone)?1.14f:.56f);
+                var strike=new Rect(Mathf.Min(at.x+clearance,w-firstWidth-margin),row,firstWidth,d);
+                var alternate=new Rect(Mathf.Max(at.x-clearance-secondWidth,margin),row,secondWidth,d);
+                return (strike,alternate,default,left,right);
+            }
             float thirdWidth=thirdLabel==null?0:2.32f*d;
             float width=firstWidth+secondWidth+gutter+(thirdLabel==null?0:thirdWidth+gutter);
             float x=Mathf.Clamp(anchor.center.x-width*.5f,margin,w-margin-width);
             float y=anchor.yMin-margin-d;
-            bool mirror=false;
             if(DropZone is int dropped)
             {
                 y=Mathf.Max(y,Mathf.Min(DropActionsTop(dropped),anchor.yMin-d-4));
                 if(y<h*.34f+78)x=Mathf.Min(x,w-171-width);
-            }
-            if(field)
-            {
-                // A lone figure has room beside it. On a busy row the keys
-                // belong above the selected lane, never above a different ally.
-                var point=At(0,selectedZone);
-                float step=Mathf.Abs(At(0,1).x-At(0,0).x);
-                float nearEdge=.56f*step;
-                bool east=point.x<=w*.5f+1;
-                int dir=At(0,1).x>At(0,0).x?1:-1;
-                bool Occupied(int n)=>n>=0 && n<Rule.Zones && D.Me.Field[n]!=null;
-                bool crowded=Occupied(selectedZone+dir) || Occupied(selectedZone-dir);
-                if(crowded)
-                {
-                    x=Mathf.Clamp(point.x-width*.5f,margin,w-width-margin);
-                    y=point.y-.51f*step-d;
-                    for(int z=0;z<Rule.Zones;z++)
-                    {
-                        if(D.Foe.Field[z]==null)continue;
-                        var spot=At(1,z);
-                        if(spot.x+step*.5f<x || spot.x-step*.5f>x+width)continue;
-                        float edge=D.Foe.Field[z].Hidden?spot.y+step*.22f:StatPlate(1,z,spot,step).yMax;
-                        y=Mathf.Max(y,edge+7);
-                    }
-                    // A tall opposing figure may leave no space between the rows.
-                    // Tuck the pair below our own numbers instead of hiding theirs.
-                    float below=StatPlate(0,selectedZone,point,step).yMax+17;
-                    if(y+d>point.y-step*.31f && below+d<h-111)y=below;
-                }
-                else
-                {
-                    if(point.x+nearEdge+width>w-122)east=false;
-                    if(point.x-nearEdge-width<122)east=true;
-                    mirror=!east;
-                    x=east?point.x+nearEdge:point.x-nearEdge-width;
-                    y=Mathf.Clamp(point.y-.37f*step-d*.5f,h*.365f,h*.63f-d);
-                }
             }
             x=Mathf.Clamp(x,margin,w-margin-width);
             y=Mathf.Clamp(y,margin,h-margin-d);
@@ -311,13 +321,6 @@ namespace Mythos
             var primary=new Rect(x,y,firstWidth,d);
             var secondary=new Rect(primary.xMax+gutter,y,secondWidth,d);
             var third=new Rect(secondary.xMax+gutter,y,thirdWidth,d);
-            // Attack stays next to the selected figure on either side of the table.
-            if(mirror)
-            {
-                primary.x=x+width-firstWidth;
-                secondary.x=primary.x-gutter-secondWidth;
-                third.x=x;
-            }
             return (primary,secondary,third,left,right);
         }
 
@@ -332,9 +335,14 @@ namespace Mythos
             string prompt=primaryChoice.Move.A=="attack"?"Attack  ·  Choose target":
                 risky?actionHint:"Activate  ·  Choose target";
             bool inHand=selectedZone<0;
+            bool overflow=!inHand && abilityLabel!=null && !aiming;
+            if(overflow)title+=otherChoice==null?"   /   More actions ›":"   /   Defend & more ›";
             float infoWidth=inHand?Mathf.Clamp(w*.275f,375,429):Mathf.Min(w*.256f,Mathf.Max(TextWidth(title,d*.31f,bold),
                 TextWidth(targetCount>1?prompt:actionHint??"",d*.265f,bold))+d*1.13f);
-            var details = new Rect(12, 9, infoWidth+18,d+7+(inHand?97:0));
+            if(overflow)infoWidth=Mathf.Max(infoWidth,373);
+            if(warnBeforeBattle)infoWidth=Mathf.Max(infoWidth,352);
+            var details = new Rect(12, 9, infoWidth+18,d+7+(inHand?97:warnBeforeBattle?49:0));
+            details=ClearNeedleTargets(details);
             try
             {
                 GUI.color = Opacity(saved, saved.a * reveal);
@@ -342,7 +350,7 @@ namespace Mythos
                 if(string.IsNullOrEmpty(actionHint))Caption(details,title,Glyph.Info,d*.32f,White);
                 else
                 {
-                    Mark(details.x+d*.43f,details.y+d*.56f,d*.36f,Glyph.Info,White);
+                    Mark(details.x+d*.43f,details.y+d*.56f,d*.36f,overflow?Glyph.Menu:Glyph.Info,overflow?Gold:White);
                     var line=new Rect(details.x+d*.72f,details.y+.114f*d,details.width-.82f*d,.435f*d);
                     string type=selected.Kind==null?"Monster":Spell(selected,mine)?.Trap==true?"Trap":"Spell";
                     Text(line,inHand?title+"   /   "+type:title,d*.31f,White,TextAnchor.MiddleLeft,bold,single:true);
@@ -353,9 +361,16 @@ namespace Mythos
                         Fill(new Rect(details.x+17,details.y+d+3,details.width-34,1.4f),Line);
                         EffectCopy(new Rect(details.x+18,details.y+d+9,details.width-36,85),selected,mine);
                     }
+                    else if(warnBeforeBattle)
+                    {
+                        Text(new Rect(details.x+18,details.y+d+2,details.width-36,46),
+                            "Monsters summoned from hand after this attack can’t attack this turn.",19,White,
+                            TextAnchor.UpperLeft,normal,fit:true);
+                    }
                 }
                 if(TapAction(details, "details")) return;
 
+                if(fighterLabel!=null)FrameFighter(anchor);
                 if(aiming)
                 {
                     if(PickAttackTarget(d)) return;
@@ -375,6 +390,31 @@ namespace Mythos
                 if(Tap(new Rect(0, 0, w, h))) UseAction("cancel");
             }
             finally { GUI.color = saved; }
+        }
+
+        void FrameFighter(Rect anchor)
+        {
+            if(Event.current.type!=EventType.Repaint)return;
+            float span=anchor.width/.96f;
+            var at=At(0,selectedZone);
+            var plate=StatPlate(0,selectedZone,at,span);
+            var badge=new Rect(plate.x-3,plate.yMax,plate.width+6,27);
+            Fill(badge,Gold,4);
+            Text(Inset(badge,2),fighterLabel,21,Carbon,TextAnchor.MiddleCenter,bold,single:true);
+            float top=at.y-span*.84f,bottom=plate.yMin-6;
+            for(int pass=0;pass<2;pass++)
+            {
+                float b=pass==0?2:0;
+                var ink=pass==0?Carbon:Gold;
+                for(int i=0;i<2;i++)
+                {
+                    float side=i==0?anchor.xMin:anchor.xMax;
+                    float start=i==0?side:side-19;
+                    Fill(new Rect(start-b,top-b,19+2*b,5+2*b),ink);
+                    Fill(new Rect(side-2.5f-b,top-b,5+2*b,20+2*b),ink);
+                    Fill(new Rect(side-2.5f-b,bottom-19-b,5+2*b,19+2*b),ink);
+                }
+            }
         }
 
         static string ActionLabel(string key) => key switch {
@@ -414,7 +454,8 @@ namespace Mythos
                     var caption = cell;
                     caption.xMin = center + icon * .5f + .13f * d;
                     caption.xMax -= .12f * d;
-                    string detail=warning?"At risk":key=="set" && selected.Kind==null?"Face down":key=="ability"?abilityCost:null;
+                    string detail=warning?"At risk":key=="set" && selected.Kind==null?"Face down":
+                        key=="summon" && D.Phase=="battle"?"No attack yet":key=="ability"?abilityCost:null;
                     if(detail!=null)
                     {
                         Headline(new Rect(caption.x,cell.y+.10f*d,caption.width,.43f*d),key=="ability"?abilityLabel:ActionLabel(key),size,ink,TextAnchor.MiddleLeft,bold);
@@ -443,14 +484,14 @@ namespace Mythos
                     Mark(at.x, target.y + side * .04f, side * .32f, Glyph.Ready, Gold);
                     var hit=Rect.MinMaxRect(at.x-span*.495f,Mathf.Min(target.yMin,at.y-span*.78f),
                         at.x+span*.495f,Mathf.Max(StatPlate(1,t,at,span).yMax+6,at.y+span*.36f));
-                    if(m.A=="attack" && hitPreviews[t]!=null)
+                    if(m.A=="attack")
                     {
                         // Leave the space between fighters clear for a tall
                         // attacker. The preview itself belongs to the target.
                         bool high=board.Tall(0,selectedZone);
                         var result=new Rect(at.x-span*.483f,high?Mathf.Max(49,target.y-42):hit.yMax-3,span*.966f,36);
                         Print(result,Cut.Tag,ReadingInk);
-                        Text(Inset(result,3),hitPreviews[t],20,hitPreviews[t].StartsWith("Lose")?
+                        Text(Inset(result,3),hitPreviews[t].text,20,hitPreviews[t].risk?
                             new Color32(255,179,159,255):Gold,single:true);
                         if(high)hit.yMin=Mathf.Min(hit.yMin,result.yMin);
                         else hit.yMax=result.yMax;
@@ -461,7 +502,7 @@ namespace Mythos
                 {
                     var direct = new Rect(w - 277 - 2.45f * d, 16, 2.3f * d, d);
                     Fill(direct, Opacity(White,.65f), d * .2f);
-                    Caption(direct, "Direct", Glyph.Attack, d * .34f, Panel);
+                    Caption(direct,m.A=="attack"?hitPreviews[Rule.Zones].text:"Direct",Glyph.Attack,d*.30f,Panel);
                     if(TapAction(direct, "direct")) return true;
                 }
             }

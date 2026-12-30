@@ -14,7 +14,7 @@ sharp.concurrency(1);
 const {p,url,width,height,touch,close}=await player(mode,address);
 const u=Math.min(width/1170,height/680),w=width/u,h=height/u;
 const c=duelControls(width,height),gear=c.slot(7).point;
-const dial=[w/2+h*.602,h*.677],grave=[w/2+h*.693,h*.577];
+const dial=c.project(7.47,.48,-5.22),grave=c.project(9.17,.08,-2.95);
 const confirm=[c.primary[0],c.primary[1]+112];
 const fan=[w/2,h-31,540,54],help=[w/2,95,480,80];
 const print=[80,103,78,113],button=[...confirm,307,50];
@@ -33,9 +33,8 @@ async function tap(x,y,delay=510){
   else {await p.mouse.click(x*u,y*u,{delay:95});await p.mouse.move(width-3,3)}
   await wait(delay);
 }
-async function dragToDial(){
+async function drag([x,y],[a,b],label){
   const session=touch && await p.context().newCDPSession(p);
-  const [x,y]=gear,[a,b]=dial;
   const finger=(type,t)=>session.send('Input.dispatchTouchEvent',{type,
     touchPoints:type==='touchEnd'?[]:[{x:(x+(a-x)*t)*u,y:(y+(b-y)*t)*u,id:1}]});
   try{
@@ -45,7 +44,7 @@ async function dragToDial(){
     if(touch)for(let i=1;i<=8;i++){await finger('touchMove',i/8);await wait(32)}
     else await p.mouse.move(a*u,b*u,{steps:14});
     await wait(165);
-    await shot('drag');
+    await shot(label);
     if(touch)await finger('touchEnd');
     else await p.mouse.up();
   }finally{if(session)await session.detach()}
@@ -68,8 +67,10 @@ async function checkHour(key,image,expected){
   let lamps='';
   for(let i=0;i<12;i++){
     const angle=(i+(i===0?.65:i===11?.30:.50))*Math.PI/6;
-    const x=Math.round(width/2+height*(.610+.0615*Math.sin(angle)));
-    const y=Math.round(height*(.669-.054*Math.cos(angle)));
+    // The lamp strip in relic_clockwork.py is tilted 19 degrees on the board.
+    const tilt=19*Math.PI/180,r=.52*.935*1.54,rise=.355*1.54,along=r*Math.cos(angle);
+    const [x,y]=c.project(7.47+r*Math.sin(angle),.48+along*Math.sin(tilt)+rise*Math.cos(tilt),
+      -5.22+along*Math.cos(tilt)-rise*Math.sin(tilt)).map(v=>Math.round(v*u));
     let lit=0;
     for(let j=-radius;j<=radius;j++)for(let k=-radius;k<=radius;k++){
       const at=3*((y+j)*width+x+k);
@@ -132,7 +133,7 @@ try{
   await checkHour('cancelled',cancelled,8);
   assert.ok(await change('undo-cost',start,cancelled,fan)<4,'Cancelling spent a card');
 
-  await dragToDial();
+  await drag(gear,dial,'drag');
   const drop=await shot('dropped');
   assert.ok(await change('same-card',cost,drop,print)<4,'Drop selected a different gear');
   assert.ok(await change('same-cost',cost,drop,button)<4,'Drop did not offer the same price');
@@ -141,9 +142,9 @@ try{
   const board=await settled(idle);
   await checkHour('reset',board,0);
   assert.ok(await change('paid',start,board,fan)>10,'Hand did not change');
-  assert.ok(await change('tower',start,board,[w/2,h*.53,115,99])>15,'No figure in the centre');
+  assert.ok(await change('tower',start,board,[...c.figure('S'),115,99])>15,'No figure in the centre');
   for(const i of [0,1])
-    assert.ok(await change('enemy-'+i,start,board,[w/2+i*h*.20,h*.338,120,24])>15,'Rival plate stayed up');
+    assert.ok(await change('enemy-'+i,start,board,[w/2+i*c.far.step,c.far.plate,120,24])>15,'Rival plate stayed up');
 
   await tap(...grave);
   const spent=await shot('spent-gear');
@@ -154,6 +155,23 @@ try{
   await tap(...c.details);
   const field=await shot('tower-on-field');
   assert.ok(await change('ace-on-field',opening,field,print)<4,'Summoned figure differs from the offered ace');
+  // Wind cleared both opposing lanes. Aim at the crest and then the LP
+  // digits. Both should offer a direct strike without spending the attack.
+  await tap(...c.close);
+  const rival=[w-91,62,95,35],strike=[...c.attack('S'),75,41];
+  await drag(c.figure('S'),[w-225,60],'direct-aim');
+  const aim=await shot('direct-preview');
+  assert.ok(await change('aim-attack',board,aim,strike)>12,'No direct attack preview');
+  assert.ok(await change('aim-life',board,aim,rival)<3,'Aiming spent life');
+  await tap(w*.70,h*.33);
+  const cancel=await shot('direct-cancel');
+  assert.ok(menuVisible(idle,await menu(cancel)),'Open space did not cancel a direct attack');
+  await drag(c.figure('S'),[w-91,62],'life-aim');
+  const numbers=await shot('life-preview');
+  assert.ok(await change('same-attack',aim,numbers,strike)<6,'LP digits and crest gave different moves');
+  await tap(...c.attack('S'),3900);
+  const hit=await shot('direct-hit');
+  assert.ok(await change('confirmed-damage',board,hit,rival)>4,'Direct hit did not change rival life');
   assert.deepEqual(issues,[]);
   console.log('ok',mode,'Clockwork help, preview, cancel, Wind and summon',changes,hours);
 }catch(e){

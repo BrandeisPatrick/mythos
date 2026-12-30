@@ -191,6 +191,20 @@ namespace Mythos
                 bones[18].localRotation=Quaternion.Euler(-2+5*blend+3*wind,(portrait?-17:0)+5*breath,5*wind);
             }
 
+            // A shorter gesture than calling an ace. Pose already owns the feet
+            // and stride, so walking away can blend out the reach immediately.
+            public Vector3 Receive(float weight,bool left)
+            {
+                int arm=left?6:12;
+                float side=left?weight:-weight;
+                bones[1].localRotation*=Quaternion.Euler(-4*weight,-15*side,0);
+                bones[2].localRotation*=Quaternion.Euler(7*weight,13*side,0);
+                bones[arm].localRotation*=Quaternion.Euler(27*weight,0,-32*side);
+                bones[arm+1].localRotation*=Quaternion.Euler(63*weight,0,0);
+                bones[arm+2].localRotation*=Quaternion.Euler(-13*weight,52*side,9*side);
+                return bones[arm+2].position;
+            }
+
             public void Signal(float dt,float action)
             {
                 Pose(0,dt,true);

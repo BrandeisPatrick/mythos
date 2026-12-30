@@ -5,7 +5,19 @@ import assert from 'node:assert/strict';
 export function duelControls(width,height){
   const unit=Math.min(width/1170,height/680),w=width/unit,h=height/unit;
   const d=Math.min(74,Math.max(48,65*unit))/unit;
-  const depth=Math.min(h,w*7.28/12.28),step=depth*.225;
+  // The regular table seen through Board.DuelCamera and Frame, in canvas units.
+  const angle=44*Math.PI/180,distance=38.6,down=.20;
+  const sin=Math.sin(angle),cos=Math.cos(angle),focal=17*h/Math.max(7.28,12.28*h/w);
+  function project(x,y,z){
+    const scale=focal/(distance+z*cos-(y+down)*sin);
+    return [w/2+x*scale,h/2-((y+down)*cos+z*sin)*scale];
+  }
+  function row(z){
+    const [x,y]=project(3,.08,z),step=x-w/2;
+    return {y,step,plate:y+.13*step+17.5};
+  }
+  const near=row(-3.1),far=row(3.1);
+  const attackY=Math.min(near.y+.13*near.step-d/2-7,Math.max(far.y+.13*near.step+42+d/2,h*.498));
   const drawer=Math.min(468,Math.max(396,w*.328));
   function slot(index,count=8){
     assert.ok(index>=1&&index<=count,'Hand slot out of range');
@@ -36,29 +48,29 @@ export function duelControls(width,height){
       activate:[source.raisedX-.62*d,source.row],
       cancel:[source.raisedX+1.225*d,source.row],
       target:[w/2-(perPage-1)*pitch/2,h-149],more:results>3?[w/2,h-376]:null,
-      materials:materials.map(n=>n==='field'?[w/2,h*.555]:slot(n,count).material),
+      materials:materials.map(n=>n==='field'?[w/2,near.y-.14*near.step]:slot(n,count).material),
       back:[w-140,h-147],confirm:[w-142,h-58],
     };
   }
   const rimelda=slot(3);
   // Glacendra is in the middle. Drakhavn stands one zone to the left.
-  const fieldX=kind=>w/2-(kind==='R'?step:0);
+  const fieldX=kind=>w/2-(kind==='R'?near.step:0);
   return {
-    slot,fusion,
+    slot,fusion,project,near,far,
     rimelda:rimelda.point,
     wyrmblood:slot(1).point,
     cindermaw:slot(2).point,
     field:[80,h*.622+108],
-    rear:[w/2-depth*.498,h/2+depth*.30],
-    deck:[w/2+depth*.746,h/2+depth*.29],
+    rear:project(-6,.08,-6.7),
+    deck:project(9,.12,-6.7),
     summon:[rimelda.raisedX-.825*d,rimelda.row],
     set:[rimelda.raisedX+1.21*d,rimelda.row],
     details:[70,12+d/2],
     close:[drawer-26,49],
     primary:[14+drawer/2,312],
-    empty:[w*.5,h*.438],
-    figure:kind=>[fieldX(kind),h*.548],
-    attack:kind=>[fieldX(kind)+.56*step+d,h*.50],
+    empty:[w/2,(far.plate+17.5+near.y-.72*near.step)/2],
+    figure:kind=>[fieldX(kind),near.y-.18*near.step],
+    attack:(kind,tall=true)=>[fieldX(kind)+(tall?1.14:.56)*near.step+d,attackY],
   };
 }
 
@@ -110,7 +122,7 @@ export async function watchDefender(page){
   };
 }
 
-// A moving camera changes the board behind the translucent life plate.
+// Animated effects and lighting can change the board behind the translucent life plate.
 // Count changes in the pale digit strokes, as a percentage of the score box.
 export function digitChange(a,b){
   let changed=0;

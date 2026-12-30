@@ -268,7 +268,9 @@ namespace Mythos.Rules
             int a = Player;
             final=0;
             if(c.Side[1-a].Life==0)
-                final=-(events.LastOrDefault(e=>e.E=="life" && e.P==1-a && e.Now==0)?.By??0);
+                // A skill can deal the last few points after a much larger hit.
+                // Keep overkill from the events and count the whole exchange.
+                final=-events.Where(e=>e.E=="life" && e.P==1-a).Sum(e=>e.By??0);
             return new Forecast { Mine=Fallen(a), Theirs=Fallen(1-a), Me=c.Side[a].Life-Side[a].Life,
                 Foe=c.Side[1-a].Life-Side[1-a].Life };
         }

@@ -7,6 +7,15 @@ namespace Mythos
     {
         int pileSeat=-1;
 
+        void EmptyDeck(int p)
+        {
+            if((shown?[p].Deck??D.Side[p].Deck.Count)>0)return;
+            var point=MapPosition(Board.Pile(p,false));
+            var box=new Rect(point.x-65,point.y-20,130,40);
+            Print(box,Cut.Tag,Carbon);
+            Text(box,"Deck empty",21,Gold,single:true);
+        }
+
         void SwitchHand(bool? showExtra=null)
         {
             bool open=showExtra??!extra;

@@ -29,14 +29,14 @@ namespace Mythos
         Card selected;
         float selectedAt;
         int owner, first;
-        bool busy, muted, paused, extra, fastRival, playingRival;
+        bool busy, muted, paused, extra, fastRival, fastAttack, playingRival, playingAttack;
         bool preview=false;
         string note = "";
         List<Session.Option> options = new();
         float showUntil;
         Font bold, normal, display, caps;
         readonly List<LogLine> history = new();
-        readonly Queue<(string name,string text)> effects = new();
+        readonly Queue<((string name,string text) caption,bool atSide)> effects = new();
         (string name,string text) effect;
         float effectUntil;
         Fusion fusion;
@@ -108,10 +108,18 @@ namespace Mythos
 #endif
             muted = PlayerPrefs.GetInt("quiet", 0) != 0;
             fastRival=PlayerPrefs.GetInt("rival.speed",0)==1;
+            fastAttack=PlayerPrefs.GetInt("attack.speed",0)==1;
             bold = Resources.Load<Font>("asap-700");
             normal = Resources.Load<Font>("asap-500");
             display = Resources.Load<Font>("alegreya-800");
             caps = Resources.Load<Font>("alegreya-sc-800");
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
+            if(Environment.GetCommandLineArgs().Contains("-mythosEffect"))
+            {
+                StartCoroutine(EffectReview());
+                return;
+            }
+#endif
             LoadLobbyDecks();
             CheckLoadout();
             Debug.Log("Mythos ready · " + decks.Count + " decks");
@@ -174,6 +182,9 @@ namespace Mythos
 
         void Sound(string effect)
         {
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
+            effectCue?.Invoke(effect);
+#endif
             if (muted) return;
 #if UNITY_WEBGL && !UNITY_EDITOR
             MythosPlayEffect(effect);
@@ -217,9 +228,24 @@ namespace Mythos
             if(!decks.Contains(theirs))theirs=rival;
         }
 
+        void EndPlayback()
+        {
+            if(busy)
+            {
+                StopAllCoroutines();
+                Hush();
+            }
+            shown=null;
+            inspectNext=held=heldZone=null;
+            handPreview=null;
+            ace=null;
+            cardPress=null;
+            playingRival=playingAttack=false;
+        }
+
         void Home()
         {
-            if (busy) StopAllCoroutines();
+            EndPlayback();
             bool leavingWorld=page==Page.Duel || page==Page.Result || page==Page.Island;
             if(leavingWorld)
             {
@@ -228,8 +254,6 @@ namespace Mythos
                 Resources.UnloadUnusedAssets();
             }
             match = null;
-            shown=null;
-            inspectNext=null;
             guideCard=null;
             guided=false;
             if (Practicing)
@@ -253,7 +277,11 @@ namespace Mythos
             var restored=resume?new List<LogLine>():null;
             try
             {
-                match = lesson!=null ? Practice.Open(lesson) : resume ? Session.Load(campaign!=null ? campaign.DuelSave : PlayerPrefs.GetString(SaveKey),
+                match = lesson!=null ? Practice.Open(lesson) : resume ? Session.Load(
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
+                    effectSave ??
+#endif
+                    (campaign!=null ? campaign.DuelSave : PlayerPrefs.GetString(SaveKey)),
                     (source,before,back,entry)=>Record(entry,before,back,source,restored)) :
                     new Session(mine, theirs, UnityEngine.Random.Range(1, 1000000000),
                         playerList:campaign!=null?campaign.PlayerList:preview?null:EquippedList(mine));
@@ -271,6 +299,9 @@ namespace Mythos
                 Debug.LogWarning(e.Message);
                 return;
             }
+            // A restart from the rival menu can interrupt a coroutine that owns
+            // the previous table. Stop it before replacing its meshes or views.
+            EndPlayback();
             if (lesson!=null && !Practicing)
             {
                 previousDeck=mine;
@@ -286,6 +317,7 @@ namespace Mythos
             {
                 lastLife[i]=targetLife[i]=D.Side[i].Life;
                 lifeAt[i]=-1;
+                blow[i]=0;
             }
             page = Page.Duel;
             actedTurn=-1;
@@ -296,6 +328,7 @@ namespace Mythos
             openingTable=!preview;
             sceneCover=false;
             fanStart=Time.unscaledTime-(preview?1:0);
+            answerAt=-1;
             history.Clear();
             showPlateAfter=new float[2,Rule.Zones];
             if(restored!=null)
@@ -304,10 +337,13 @@ namespace Mythos
                 history.AddRange(restored);
             }
             effects.Clear();
+            previousCast=default;
             effect = default;
-            revealUntil=effectStart=effectUntil=0;
+            comebackUntil=revealUntil=effectStart=effectUntil=0;
+            drawing=false;
             pendingTrap=null;
-            clearRivalHand=false;
+            sideCaption=false;
+            anchoredAt=-1;
             log = false;
             pileSeat=-1;
             paused = extra = busy = fieldVisible = false;
@@ -342,6 +378,7 @@ namespace Mythos
         {
             confirmEnd=false;
             focusTarget=hoverTarget=null;
+            aimAtRival=false;
             answerIndex=0;
             discarding=false;
             board.Preview(null);
@@ -360,6 +397,7 @@ namespace Mythos
             LowerHand(false);
             confirmEnd=false;
             focusTarget=hoverTarget=null;
+            aimAtRival=false;
             selected = c;
             selectedAt=Time.unscaledTime;
             board.Preview(seat==0?c:null);
@@ -405,6 +443,7 @@ namespace Mythos
             nextAction=Time.time+.27f;
             if (D.Winner != null)
             {
+                handPreview=null;
                 if (campaign != null) ResolveIsland();
                 page = Page.Result;
                 Sound(D.Winner == 0 ? "win" : "lose");
@@ -419,15 +458,32 @@ namespace Mythos
         bool turned;
         void Update()
         {
+            // A desktop browser can advertise touch support even when every
+            // press came from a mouse. Remember how Story was actually opened.
+            if(Input.touchCount>0)shoreTouch=true;
+            else if(Input.GetMouseButtonDown(0))shoreTouch=false;
             if (turned != (Screen.height > Screen.width))
             {
                 turned = !turned;
-                AudioListener.pause = turned;
+                CancelStoryInput();
                 if (turned) Hush();
             }
-            float speed=turned?0:fastRival && playingRival && busy && page==Page.Duel && !preview?1.5f:1;
+            // The menu can open between rival actions, when no coroutine is busy.
+            bool frozen=turned || (page==Page.Duel && paused);
+            if(AudioListener.pause!=frozen)
+            {
+                AudioListener.pause=frozen;
+                if(frozen && !turned)Hush();
+            }
+            bool faster=playingAttack?fastAttack:playingRival && fastRival;
+            float speed=frozen?0:faster && busy && page==Page.Duel && !preview?1.5f:1;
             if(Time.timeScale!=speed)Time.timeScale=speed;
             if (turned || (page==Page.Island && island && !island.Ready)) return;
+            if(abandonRun)
+            {
+                if(Input.GetKeyDown(KeyCode.Escape) || Input.GetMouseButtonDown(1))AnswerAbandonRun(false);
+                return;
+            }
 #if DEVELOPMENT_BUILD || UNITY_EDITOR
             if(scanning)return;
 #endif
@@ -435,17 +491,21 @@ namespace Mythos
             if(page is Page.Player or Page.Rival or Page.PracticeDeck or Page.Browse)
                 board.Lobby(art,focusDeck);
             else board.HideLobby();
-            if (!busy && (Input.GetKeyDown(KeyCode.Escape) || Input.GetMouseButtonDown(1)))
+            bool back=Input.GetKeyDown(KeyCode.Escape) || Input.GetMouseButtonDown(1);
+            if(back && handPreview!=null)handPreview=null;
+            else if ((!busy || paused) && back)
             {
                 if(page==Page.Editor)EditorBack();
                 else if(replaceDuel) replaceDuel=false;
                 else if (log) log=false;
+                else if (page==Page.Island && shoreHelp)ToggleShoreHelp();
                 else if (page==Page.Island && island && island.Overview && !introduction) island.Overview=false;
                 else if (page==Page.Album && albumCard!=null) albumCard=null;
                 else if (page==Page.PracticeDeck || page==Page.Player || page==Page.Rival || page==Page.Browse) ClosePicker();
                 else if (page==Page.Duel)
                 {
-                    if (pileSeat>=0) pileSeat=-1;
+                    if (paused) paused=false;
+                    else if (pileSeat>=0) pileSeat=-1;
                     else if (discarding){discarding=false;first=0;}
                     else if (fusion!=null) BackFromFusion();
                     else if (tribute!=null) BackFromTribute();
@@ -453,7 +513,7 @@ namespace Mythos
                     else if (confirmEnd) confirmEnd=false;
                     else if (fieldVisible) LowerHand(false);
                     else if (extra) extra=false;
-                    else if (D.Ask==null) paused=!paused;
+                    else if (D.Ask==null || campaign!=null && match.Human) paused=!paused;
                 }
                 else if (page!=Page.Home) { SaveIsland(); Home(); }
                 return;
@@ -463,7 +523,11 @@ namespace Mythos
                 if(Input.GetKeyDown(KeyCode.LeftArrow))ShiftDeck(-1);
                 if(Input.GetKeyDown(KeyCode.RightArrow))ShiftDeck(1);
             }
-            if (page==Page.Island && !introduction && Input.GetKeyDown(KeyCode.M)) island.Overview=!island.Overview;
+            if (page==Page.Island && !introduction && island && !campaign.Over)
+            {
+                if(Input.GetKeyDown(KeyCode.M)){UseStoryKeys();island.Overview=!island.Overview;}
+                if(Input.GetKeyDown(KeyCode.H) || Input.GetKeyDown(KeyCode.F1)){UseStoryKeys();ToggleShoreHelp();}
+            }
             if (page == Page.Island) { Walk(); return; }
             if(page==Page.Duel && board.IslandFight && openingTable)
                 island.Unfold(Mathf.Clamp01(1-(meetingUntil-Time.unscaledTime)/1.08f));
@@ -478,6 +542,9 @@ namespace Mythos
         {
             if (busy) yield break;
             playingRival=move==null && !match.Human;
+            if(move!=null && D.Ask!=null && match.Human)answerAt=Time.unscaledTime;
+            playingAttack=false;
+            comebackUntil=0;
             busy = true;
             LowerHand(false);
             var paid=Materials(move);
@@ -505,7 +572,9 @@ namespace Mythos
                 }
             }
             held=selected?.Id;
-            heldZone=move?.A=="summon"?move.To:null;
+            // A chosen lane is a destination. Start from there only if the player
+            // has already dragged the preview out of the hand.
+            heldZone=move?.A=="summon" && move.To==DropZone?DropZone:null;
             inspectNext=null;
             extra = false;
             ClearChoice();
@@ -523,14 +592,28 @@ namespace Mythos
                 yield break;
             }
             if(firstChoice)actedTurn=turn;
+            playingAttack=events.Any(e=>e.E=="battle" && e.P==0);
             Persist();
             yield return ShowMove(events,before,paid);
             board.Sync();
             shown=null;
             for(int i=0;i<2;i++)targetLife[i]=D.Side[i].Life;
-            if(D.Winner!=null)yield return new WaitForSeconds(.88f);
+            if(D.Winner!=null)
+            {
+                // A lethal spell may deliver damage on the final playback frame.
+                // Let the receipt land and the visible counter reach zero.
+                float settled=Mathf.Max(lifeAt[0],lifeAt[1])+CountTime+.22f;
+                yield return new WaitForSeconds(Mathf.Max(.88f,settled-Time.time));
+            }
             else if(!match.Human)yield return new WaitForSeconds(.18f);
-            else yield return null;
+            else
+            {
+                // A burn or payment can finish the move. Let the counter
+                // reach its new value before offering End turn.
+                float arrival=Mathf.Max(lifeAt[0],lifeAt[1])+CountTime-Time.time;
+                if(arrival>0)yield return new WaitForSeconds(arrival);
+                else yield return null;
+            }
             busy=false;
             if(guided)
             {
@@ -548,6 +631,9 @@ namespace Mythos
                 showUntil=0;
             }
             Ready();
+            // Leave time to read changed stats before another rival play covers them.
+            if(playingRival && !match.Human && events.Any(e=>e.E=="spell" && e.P==1))
+                nextAction=Mathf.Max(nextAction,effectStart+1.61f);
             if(inspectNext is int id && page==Page.Duel && D.Ask==null && !guided)
             {
                 var own=D.Side[0];

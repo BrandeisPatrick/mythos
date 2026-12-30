@@ -53,8 +53,9 @@ async function pixels(jpg){
   }
   return {menu:box(24,22,96,42),board:box(w*.345,h*.224,w*.31,h*.466),
     fan:box(w*.39,h-87,w*.28,81),
-    rivalStats:box(w*.5-51,h*.338-12,102,24),
-    defender:box(w*.45,h*.213,w*.1,h*.153),rivalHead:box(w*.45,h*.13,w*.1,h*.11),
+    rivalStats:box(w*.5-51,controls.far.plate-12,102,24),
+    defender:box(w*.45,controls.far.y-.38*controls.far.step,w*.1,.77*controls.far.step),
+    rivalHead:box(w*.45,controls.far.y-.80*controls.far.step,w*.1,.55*controls.far.step),
     life:box(w-139,42,110,43)};
 }
 function delta(a,b){

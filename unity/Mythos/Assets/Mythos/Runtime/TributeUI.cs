@@ -121,7 +121,8 @@ namespace Mythos
             string title=hidden?"Set":"Summon";
             if(full)
             {
-                if(TableKey(confirm,title,hidden?Glyph.Set:Glyph.Summon,true))
+                string wait=!hidden && D.Phase=="battle"?"No attack yet":null;
+                if(TableKey(confirm,title,hidden?Glyph.Set:Glyph.Summon,true,wait))
                 {StartCoroutine(Act(tribute.Confirm()));return;}
             }
             else

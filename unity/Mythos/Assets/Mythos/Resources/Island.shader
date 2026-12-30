@@ -17,7 +17,7 @@ Shader "Mythos/Island" {
    float4 _Spindles[4];
    float _SafeRadius, _NextRadius, _Evening, _Intro, _Follow, _Arena, _FigureScale;
    float _Tram,_Unfold;
-   float4 _Near;
+   float4 _Near,_Companion;
    struct V { float4 pos:SV_POSITION; half4 c:COLOR; float3 world:TEXCOORD0; half sun:TEXCOORD1; };
    V vert(float4 pos:POSITION, float3 normal:NORMAL, half4 color:COLOR) {
     V o;
@@ -96,6 +96,24 @@ Shader "Mythos/Island" {
     return shade;
    }
 
+   half3 underfoot(half3 c,float3 world) {
+    if(_Arena>.5)return c;
+    c*=contact(world);
+    float rim=abs(distance(_Player.xz,world.xz)/_FigureScale-.92);
+    return lerp(c,half3(1.,.895,.446),.88*(1-smoothstep(.032,.096,rim)));
+   }
+
+   // Only the trees and roofs between the lens and a walker should
+   // dissolve. Measure the coat in the current orthographic camera plane.
+   float sightline(float3 gap,float height) {
+    float y=dot(UNITY_MATRIX_V[1].xyz,gap)/height;
+    float top=max(.13,.95*UNITY_MATRIX_V[1].y);
+    float2 d=float2(gap.x/height,y-clamp(y,.13,top));
+    // Keep the ground intact, including the swords painted on the quay.
+    float above=smoothstep(.04,.145,gap.y)*smoothstep(-.156,-.016,y);
+    return above*(1.-smoothstep(.084,.216,dot(d,d)))*smoothstep(.055,.19,-gap.z);
+   }
+
    half4 frag(V i):SV_Target {
     float2 p=i.world.xz;
     half4 baked=tex2D(_ShoreLight,p/104.+.5);
@@ -110,10 +128,12 @@ Shader "Mythos/Island" {
     } else {
      // In the close view, the lens sits just inside the street. Fade the
      // row behind the camera, keeping nearer roofs and their silhouettes whole.
-     if(_Near.x>.18 && _Follow>.5 && i.c.a>.58) {
+     if(_Arena<.5 && _Follow>.5 && _Intro<.5 && i.c.a>.58) {
       float nearPlane=_Player.z-i.world.z;
-      float behind=i.c.a<.68?1.:_Near.y;
-      float coverage=smoothstep(2.05,2.90,nearPlane)*smoothstep(.18,.97,_Near.x)*behind;
+      float behind=i.c.a<.68?smoothstep(1.58,2.06,nearPlane):smoothstep(2.05,2.90,nearPlane)*_Near.y;
+      float coverage=behind*smoothstep(.18,.97,_Near.x)*smoothstep(.035,.24,i.world.y-_Player.y);
+      if(_Near.z>0.)coverage=max(coverage,sightline(i.world-_Player,_Near.z));
+      if(_Companion.w>0.)coverage=max(coverage,sightline(i.world-_Companion.xyz,_Companion.w));
       if(coverage>.01)clip(hash(floor(i.pos.xy))-coverage*smoothstep(.5,.95,_Follow));
      }
      half detail=grain(p*8.6+i.world.y*.65)-.5;
@@ -127,10 +147,7 @@ Shader "Mythos/Island" {
       c*=.911+.203*t+.125*detail+.126*(blades-.52)*grass;
       c*=lerp(half3(.42,.49,.621),half3(1.14,1.104,1.004),baked.r*(.41+.73*i.sun));
       c*=.615+.406*baked.a;
-      if(_Arena<.5) {
-       c*=contact(i.world);
-       c=lerp(c,half3(1.,.895,.446),.88*(1-smoothstep(.032,.096,abs(distance(_Player.xz,p)/_FigureScale-.92))));
-      }
+      c=underfoot(c,i.world);
      } else if(i.c.a>.844 && i.c.a<.873){
       float fire=grain(p*5.+float2(.51*_Time.y,-1.62*_Time.y)+i.world.y*1.65);
       c=lerp(half3(.72,.149,.041),half3(1.20,.89,.26),smoothstep(.08,1.,fire+.12*detail));
@@ -140,7 +157,8 @@ Shader "Mythos/Island" {
      } else {
       float fine=grain(float2(p.x*9.+p.y*8.4, i.world.y*22.+detail));
       c*=half3(.55,.626,.754)+i.sun*half3(.662,.542,.334)+.12*detail+.068*(fine-.5);
-      if(i.c.a<.67) c*=half3(.91,1.073,1.011)+half3(.094,.12,.05)*detail;
+      if(abs(i.c.a*255.-177.)<.47) c=underfoot(c,i.world);
+      else if(i.c.a<.67) c*=half3(.91,1.073,1.011)+half3(.094,.12,.05)*detail;
       else if(_Arena<.5 && i.world.y<1.22 && baked.g>.05) c*=contact(i.world);
      }
     }

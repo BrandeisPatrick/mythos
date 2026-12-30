@@ -28,6 +28,13 @@ namespace Mythos
                 File.WriteAllBytes(Path.Combine(output,tag+".jpg"),picture.EncodeToJPG(94));
                 Destroy(picture);
                 checks++;
+                if(tag is "street-fair" or "street-city" or "street-station" or "walking-camp" or "station-path" or "tide-closing")
+                {
+                    shoreHelp=true;
+                    yield return null;
+                    yield return Shot("help-"+tag);
+                    shoreHelp=false;
+                }
             }
             OpenDecks(Page.Player);
             foreach(string key in new[]{"Dragon","Clockwork","Candy","Shadow"})
@@ -60,6 +67,41 @@ namespace Mythos
                     island.Follow(campaign,0);
                     yield return Shot("arrival");
                     introduction=island.Introduction=island.Overview=false;
+                    island.Follow(campaign,0);
+                    var campPosition=island.Heroes[0].position;
+                    foreach(bool overview in new[]{false,true})
+                    {
+                        island.Overview=overview;
+                        island.Follow(campaign,0);
+                        StoryPress(new Vector2(w*.61f,h*.43f),MouseStick);
+                        StoryPress(RivalMarker(1,PlayerBounds(),out _).center,MouseStick);
+                        if(overview)StoryPress(MapPosition(map.Ground(Site(4))),MouseStick);
+                        yield return null;
+                        if(island.Path.Count>0 || island.Heroes[0].position!=campPosition || stickDragging || stickAxis!=Vector2.zero)
+                            throw new InvalidOperationException("Scenery or a rival started a walk");
+                        ReleaseStick();
+                    }
+                    island.Overview=false;
+                    foreach(bool zoom in new[]{false,true})
+                    {
+                        island.Close=zoom;
+                        island.Follow(campaign,0);
+                        yield return null;
+                        StoryPress(StickHome,MouseStick);
+                        if(stickPointer!=MouseStick || stickAxis!=Vector2.zero)
+                            throw new InvalidOperationException("The center of the stick should be neutral");
+                        SteerStick(StickHome+new Vector2(100,-100));
+                        var heading=WalkDirection(stickAxis);
+                        var onScreen=MapPosition(campPosition+heading)-MapPosition(campPosition);
+                        if(!Mathf.Approximately(stickAxis.magnitude,1) ||
+                            Vector2.Dot(onScreen.normalized,new Vector2(1,-1).normalized)<.999f)
+                            throw new InvalidOperationException("Stick and screen directions differ");
+                        yield return Shot(zoom?"stick-zoom":"stick-wide");
+                        CancelStoryInput();
+                        if(stickPointer!=NoStick || stickAxis!=Vector2.zero)
+                            throw new InvalidOperationException("Stick held after focus loss");
+                    }
+                    island.Close=false;
                     island.Follow(campaign,0);
                 }
                 var point=n<14?map.Entrance(n):
@@ -104,6 +146,7 @@ namespace Mythos
                 }
                 if(n==17)
                 {
+                    campaign.Visit(Campaign.Fairground);
                     island.Overview=true;
                     island.Follow(campaign,0);
                     selectedSite=StationSite;
@@ -123,7 +166,7 @@ namespace Mythos
                         }
                         yield return null;
                     }
-                    if(!IslandView.AtStation(campaign) || island.Overview || invited==null || nearest<0)
+                    if(!IslandView.AtStation(campaign) || island.Overview || campaign.Invitation==null || nearest<0)
                         throw new InvalidOperationException("Station route or invitation failed");
                     loc=island.Heroes[0].position;
                     Debug.Log("Station reached in "+(Time.time-start)+" seconds");
@@ -148,7 +191,10 @@ namespace Mythos
                 // inspecting the occupied gate, particularly in a crowded camp.
                 if(n<7)
                 {
-                    yield return new WaitForSeconds(.69f);
+                    yield return new WaitForSeconds(1.35f);
+                    var other=island.Heroes[1].position;
+                    if(!map.Open(other) || (n==1 || n==4) && map.ClearAngle(other)>55)
+                        throw new InvalidOperationException("Rival stayed behind scenery at "+names[n]+" "+other);
                     for(int j=1;j<island.Heroes.Length;j++)
                         if((island.Heroes[j].position-island.Heroes[0].position).sqrMagnitude<.29f*.29f)
                             throw new InvalidOperationException("Overlapping walkers at "+names[n]);
@@ -163,16 +209,57 @@ namespace Mythos
                     island.Follow(campaign,0);
                 }
                 yield return Shot("walking-"+names[n]);
+                if(n<14 || n==17)
+                {
+                    int site=n==17?Campaign.NeonCity:n;
+                    if(ShoreLocation().Site!=site || VisitLabel(site)==null)
+                        throw new InvalidOperationException("Missing story action at "+names[n]);
+                    Explore(site);
+                    if(!campaign.Visited(site) || n==17 && !campaign.TicketPunched)
+                        throw new InvalidOperationException("Missing visit at "+names[n]);
+                    yield return new WaitForSeconds(.72f);
+                    yield return Shot("visit-"+names[n]);
+                    if(site<7)
+                    {
+                        island.Close=true;
+                        island.Follow(campaign,0);
+                        yield return new WaitForSeconds(.35f);
+                        yield return Shot("souvenir-"+names[n]);
+                        if(n==0)
+                        {
+                            yield return new WaitForSeconds(.96f);
+                            yield return Shot("scale-lower");
+                            yield return new WaitForSeconds(.47f);
+                            yield return Shot("scale-away");
+                            yield return new WaitForSeconds(1.55f);
+                            if(VisitLabel(site)!="Look again")
+                                throw new InvalidOperationException("Could not revisit the scale");
+                            int visits=campaign.Visits;
+                            string firstLook=VisitReply(site);
+                            Explore(site);
+                            yield return new WaitForSeconds(.22f);
+                            yield return Shot("scale-lift");
+                            yield return new WaitForSeconds(.38f);
+                            yield return Shot("scale-raised");
+                            if(campaign.Visits!=visits || VisitReply(site)==firstLook)
+                                throw new InvalidOperationException("Expected a second look without another mark");
+                        }
+                        island.Close=false;
+                        island.Follow(campaign,0);
+                    }
+                }
                 if(nearest<0)nearest=0;
                 Challenge();
                 if(page!=Page.Duel || !board.IslandFight || !island.Ready || !board.HasSurface)
                     throw new InvalidOperationException("Missing duel at "+names[n]);
+                var framing=new Board.ViewCheck(board);
                 nextAction=float.PositiveInfinity;
                 if(n==17)
                 {
                     for(int k=0;k<=8;k++)
                     {
                         island.Unfold(k/8f);
+                        framing.Sample();
                         yield return Shot("station-open-"+k);
                     }
                 }
@@ -193,6 +280,7 @@ namespace Mythos
                         yield return Shot("monster-"+names[n]);
                     }
                 }
+                framing.Sample();
                 if(n==0 || n==10 || n==16 || n>=17)
                 {
                     campaign.DuelSave=match.Save();
@@ -210,7 +298,21 @@ namespace Mythos
                     nextAction=float.PositiveInfinity;
                     yield return new WaitForSeconds(.36f);
                     yield return Shot("resume-"+names[n]);
+                    // Compare the restored board with the pre-save projection too.
+                    framing.Sample();
+                    if(n==17)
+                    {
+                        paused=true;
+                        AskAbandonRun();
+                        yield return Shot("abandon-duel");
+                        AnswerAbandonRun(false);
+                        if(!paused || abandonRun || page!=Page.Duel || match.Save()!=restored.DuelSave)
+                            throw new InvalidOperationException("Keeping the run changed a resumed duel");
+                        paused=false;
+                    }
                 }
+                framing.Dispose();
+                Debug.Log("FIXED VIEW "+names[n]+" "+framing.Samples+" samples, peak board drift "+framing.Drift+" px");
                 // Simulate the result solely to check camera restoration and roster compaction.
                 campaign.Settle(true);
                 if(!campaign.Over)
@@ -223,7 +325,111 @@ namespace Mythos
                 }
                 Debug.Log("Encounter verified "+names[n]+" at "+loc);
             }
+            // This is on the platform, but rounding both coordinates pushes
+            // the traveler out. Hold an invitation as its owner leaves at night.
             Home();
+            campaign=new Campaign { Player="Dragon",Seed=123,MapVersion=2,X=-15.35f,Z=-.10f,Invitation="Undead",
+                Rivals={ "Kitchen","Magician","Undead","Tech","Bird","Fish","Norse" } };
+            campaign=JsonUtility.FromJson<Campaign>(JsonUtility.ToJson(campaign));
+            campaign.UpgradeMap();
+            mine=campaign.Player;
+            introduction=false;
+            EnterIsland();
+            while(!island.Ready)yield return null;
+            yield return null;
+            if(!IslandView.AtStation(campaign) || CurrentRival!="Undead" ||
+                Mathf.Abs(campaign.X+15.35f)>.001f || Mathf.Abs(campaign.Z+.1f)>.001f)
+                throw new InvalidOperationException("The saved position lost its invitation");
+            pressedRival=CurrentRival;
+            campaign.TimeLeft=.001f;
+            yield return null;
+            if(campaign.Day!=2 || campaign.Rivals.Contains(pressedRival) || CurrentRival==pressedRival || CurrentRival==null)
+                throw new InvalidOperationException("The overnight rival did not change");
+            ReleaseChallenge();
+            if(page!=Page.Island || campaign.Encounter!=null)
+                throw new InvalidOperationException("A held press challenged the new rival");
+            yield return Shot("station-overnight");
+
+            // Repeat the walk from the station to Signal Bluffs. The warning
+            // changes as the tide reaches it. The player can still take the risk.
+            const int bluffs=5;
+            float retreatStart=Time.time;
+            while(campaign.Radius>campaign.Safe && Time.time-retreatStart<6)yield return null;
+            if(campaign.Radius>campaign.Safe)throw new InvalidOperationException("Second tide did not settle");
+            island.Overview=showSights=true;
+            island.Follow(campaign,0);
+            campaign.TimeLeft=.001f;
+            yield return null;
+            if(campaign.Day!=3 || SiteRisk(bluffs)!=Campaign.Risk.Closing)
+                throw new InvalidOperationException("Expected a receding shoreline at Signal Bluffs");
+            yield return Shot("tide-closing");
+            while(campaign.Radius>campaign.Safe && Time.time-retreatStart<12)yield return null;
+            if(campaign.Radius>campaign.Safe)throw new InvalidOperationException("Third tide did not settle");
+            var stationPosition=island.Heroes[0].position;
+            ChooseSite(bluffs);
+            if(SiteRisk(bluffs)!=Campaign.Risk.Outside || warnedSite!=bluffs || island.Path.Count>0)
+                throw new InvalidOperationException("The unsafe route did not ask first");
+            yield return Shot("tide-warning");
+            if(!TidePress(new Vector2(w*.55f,h*.48f)) || warnedSite>=0 || island.Path.Count>0)
+                throw new InvalidOperationException("Tapping blank space should only dismiss the warning");
+            ChooseSite(bluffs);
+            AnswerTideChoice(false);
+            yield return null;
+            if(warnedSite>=0 || island.Path.Count>0 || island.Heroes[0].position!=stationPosition)
+                throw new InvalidOperationException("Cancel started a walk");
+            yield return Shot("tide-cancel");
+            ChooseSite(bluffs);
+            AnswerTideChoice(true);
+            if(!FollowingSite(bluffs) || warnedSite>=0)
+                throw new InvalidOperationException("Could not deliberately visit an unsafe sight");
+            yield return new WaitForSeconds(.4f);
+            yield return Shot("tide-route");
+            island.Overview=false;
+            float walkStart=Time.time;
+            while(island.Path.Count>0 && Time.time-walkStart<20 && !campaign.Over)yield return null;
+            if(campaign.Over || !campaign.Outside || ShoreLocation().Site!=bluffs+StationSite || !ShowSafety)
+                throw new InvalidOperationException("Expected a live return button at Signal Bluffs");
+            yield return Shot("tide-outside");
+            island.Overview=true;
+            island.Follow(campaign,0);
+            yield return Shot("tide-outside-map");
+            float remaining=campaign.Grace;
+            var stranded=island.Heroes[0].position;
+            if(!TidePress(SafetyButton.center) || !returning || island.Path.Count==0 || selectedSite>=0)
+                throw new InvalidOperationException("Return did not find a route");
+            var wayBack=island.Path.ToArray();
+            if(!TidePress(SafetyButton.center) || !island.Path.SequenceEqual(wayBack) ||
+               campaign.Grace!=remaining || island.Heroes[0].position!=stranded)
+                throw new InvalidOperationException("A second press moved the traveler or changed the timer");
+            yield return Shot("tide-return");
+            while(returning && !campaign.Over && Time.time-walkStart<32)
+            {
+                if(!island.Terrain.Open(island.Heroes[0].position))
+                    throw new InvalidOperationException("The route back crossed a blocked cell");
+                yield return null;
+            }
+            if(returning || campaign.Over || campaign.Outside || campaign.Day!=3 || island.Path.Count!=0)
+                throw new InvalidOperationException("Failed to walk back into the blue ring");
+            yield return Shot("tide-safe");
+            island.Overview=false;
+            island.Follow(campaign,0);
+            StoryPress(StickHome,MouseStick);
+            SteerStick(StickHome+Vector2.right*62);
+            if(!stickDragging || stickAxis.x<.99f)throw new InvalidOperationException("No active drag before the prompt");
+            AskAbandonRun();
+            if(!abandonRun || stickPointer!=NoStick)throw new InvalidOperationException("Stick survived the prompt");
+            float secondsLeft=campaign.TimeLeft;
+            yield return Shot("abandon-walk");
+            AnswerAbandonRun(false);
+            if(campaign.TimeLeft!=secondsLeft || page!=Page.Island || abandonRun)
+                throw new InvalidOperationException("Keeping the run spent time or left the island");
+            var quick=PlayerPrefs.GetString(SaveKey);
+            var story=PlayerPrefs.GetString(IslandKey);
+            AskAbandonRun();
+            AnswerAbandonRun(true);
+            if(page!=Page.Home || campaign!=null || PlayerPrefs.GetString(SaveKey)!=quick ||
+               PlayerPrefs.GetString(IslandKey)!=story)
+                throw new InvalidOperationException("A private abandon check touched a real save or failed to leave");
             Debug.Log("Encounters complete "+checks+" pictures");
             Application.Quit(0);
         }

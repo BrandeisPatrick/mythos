@@ -7,7 +7,8 @@ import path from 'node:path';
 import sharp from 'sharp';
 import {closer, cutouts, innerWindow, zoomWindow} from '../game/cutouts.js';
 import {folio} from '../game/folio.js';
-import {frameKind, frameMaskSVG, frameSVG, grades} from '../game/frames.js';
+import {frameKind, frameSVG, grades} from '../game/frames.js';
+import {cardWindow} from './card-window.mjs';
 import {emblem} from '../game/identity.js';
 import {OVER} from '../viewer/over.js';
 
@@ -23,7 +24,7 @@ const px = n => Math.round(n * 6);
 const width = px(100), height = px(145.76), pad = px(15), trim = px(2.7);
 const inside = {width: width - 2 * trim, height: height - 2 * trim};
 const canvas = {width: width + 2 * pad, height: height + 2 * pad, channels: 4, background: '#00000000'};
-const frames = new Map(), masks = new Map();
+const frames = new Map();
 
 async function layer(image, x, y) {
   const {data, info: {width, height, channels}} = await image.raw().toBuffer({resolveWithObject: true});
@@ -37,6 +38,7 @@ async function earlier(id, kind) {
   const [x, y, w, h] = cut || zoom ? (cut?.art ?? innerWindow).map(px) : [trim, trim, inside.width, inside.height];
   const plate = sharp(file).resize(w, h, {fit: 'cover'});
   const face = plate.clone().extract({left: trim - x, top: trim - y, ...inside});
+  if (kind === 'spell') return {face};
 
   if (cut) {
     // Cut the tip from the same scaled picture so it lines up on both sides of the rail.
@@ -52,9 +54,10 @@ async function earlier(id, kind) {
   return {face, rim: await layer(tip, left, top)};
 }
 
-function approved(id) {
-  const [x, y] = folio[id].map(px);
+function approved(id, kind) {
   const face = sharp(source(`assets/folio/${id}.webp`));
+  if (kind === 'spell') return {face};
+  const [x, y] = folio[id].map(px);
   const rim = {input: source(`assets/folio/${id}-rim.webp`), left: pad + x, top: pad + y};
   return {face, rim};
 }
@@ -67,14 +70,10 @@ async function pair({id, kind, rarity}, folder) {
     const frame = sharp(Buffer.from(frameSVG(type, rank))).resize(width, height, {fit: 'fill'});
     frames.set(key, await layer(frame, 0, 0));
   }
-  if (!masks.has(type)) {
-    const mask = sharp(Buffer.from(frameMaskSVG(type))).resize(width, height, {fit:'fill'});
-    masks.set(type, await mask.extract({left:trim, top:trim, ...inside}).png().toBuffer());
-  }
   for (const [edition, art] of [['earlier', earlier], ['approved', approved]]) {
     const {face, rim} = await art(id, type);
-    const window = await layer(face.ensureAlpha().composite([{input: masks.get(type), blend: 'dest-in'}]), trim, trim);
-    await sharp({create: canvas}).composite([window, frames.get(key), rim])
+    const window = await cardWindow(face, type, width, height, pad);
+    await sharp({create: canvas}).composite([window, frames.get(key), ...(rim ? [rim] : [])])
       .webp({quality: 94, alphaQuality: 100, effort: 4, smartSubsample: true})
       .toFile(path.join(folder, 'cards', `${id}-${edition}.webp`));
   }
@@ -94,6 +93,7 @@ const revision=path.resolve(folder,'../revision.txt');
 const version=fs.existsSync(revision)?fs.readFileSync(revision,'utf8').trim():
   createHash('sha256').update(JSON.stringify(cards)).update(fs.readFileSync(import.meta.filename))
     .update(fs.readFileSync(source('game/frames.js')))
+    .update(fs.readFileSync(source('tools/card-window.mjs')))
     .update(fs.readFileSync(path.join(folder,'gallery.css')))
     .update(fs.readFileSync(path.join(folder,'gallery.js'))).digest('hex').slice(0,16);
 if(!/^[a-f0-9]{16,64}$/.test(version))throw Error('Invalid gallery release identifier');

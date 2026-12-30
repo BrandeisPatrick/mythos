@@ -2,13 +2,25 @@
 
 This record separates what reviewers tried, what the game measured and what still needs human judgment. The reviewers were independent software agents. They chose their own moves in isolated profiles of the real Unity Web player. The phone layout used touch events at 844 × 390 on a Mac. The desktop layout used a mouse at 1200 × 700. Reviewers saw screenshots after their moves. They could miss a sound, a fast flash or a transition between frames.
 
+## Playing with a fixed camera
+
+[Kitchen’s first attack](https://brandeispatrick.github.io/mythos/duel-fusion.mp4) shows an unexpected result. Dragon destroyed Flame Patty with Maw of the Deep. Kitchen spent three cards from hand, summoned Cheeseburger, split it and attacked with all three ingredients. Dragon went from 8,000 to 4,400 LP. The reviewer followed the attack and damage. Seeing Flame Patty again was confusing. They needed the third page of the log to see where the three materials came from.
+
+[In the rematch](https://brandeispatrick.github.io/mythos/duel.mp4), the same reviewer drew two cards, summoned Dravenna, then stopped a spell and a monster using Storm Needle and Maw. Later, outside the clip, they committed to Ashkarion. Kitchen countered Bond. The reviewer wanted the recipe visible before the spell became available and expected to set a trap in the exact lane they dragged it to.
+
+The two recordings keep the decisions and game audio at normal speed. Across the visit the desktop browser submitted 20,670 WebGL draws over about 345 seconds. The 95th percentile interval was 16.8 ms and the longest was 66.7 ms. The tab stayed visible and kept its WebGL context. These measurements include screen recording.
+
+The next reviewer used touch at 844 × 390. They entered Island, opened Help, steered, took the map route to the station and challenged Egypt. On the street they fused Ashkarion, revived Cindermaw and attacked three times. The two direct hits left Egypt with 2,900 LP. They liked the dotted route once discovered. They wanted the intro to explain how to reach a duel, and a way to tell what a visit earned.
+
+Both reviewers identified the tucked hand as the hardest thing to read. They switched cards with taps and never tried the hold. A separate review found that Attack covered the usual tap point for the other Rimelda. The printed values underneath remained visible. Test switching units on a crowded row, particularly when selecting the adjacent figure would spend an attack. The touch visit recorded 8,717 draws over about 146 seconds. Its longest gap was 50 ms.
+
 ## What the players uncovered
 
 | Test | What happened | Change to check |
 |---|---|---|
 | First visit | A player could select a card and still be unsure which spell or material would be spent. | Show legal choices at the source, with a separate cost review. Keep effects in the inspector. |
 | Learn a deck | A visitor won with Dragon, then switched to Cake for Story. Another edited Clockwork and reached turn 13. | Keep the starter intact, save the equipped list and explain the dial before spending a card. |
-| Story against Yokai | The visitor won on turn 19 after paying 1,000 life to clear the final defender. The next visit restored day three, the tide timer and the tent. The visitor expected something to happen at a destination. | Add a marked, reachable duel station in Neon City with an opponent picker. The other landmarks still have discovery text. |
+| Story against Yokai | The visitor won on turn 19 after paying 1,000 life to clear the final defender. The next visit restored day three, the tide timer and the tent. The visitor expected something to happen at a destination. | Check the marked duel station in Neon City, the Fairground ticket, and interactions at all 14 landmarks. |
 | Speed button | As the player went to change rival speed, End turn replaced it under the finger. The next human turn ended without a move. | Keep the two actions on opposite sides. Warn before skipping a fresh playable turn. |
 | Custom Topology against Clockwork | The visitor won on turn 15, recovered a trapped ace, played a 6,000 ATK finisher, and saved two different builds. A six-card payment had only one solution. The boosted strength disappeared on the result screen. | Label loop counts. Preview the forced payment and keep confirmation reversible. Preserve the final battle power. |
 | Dragon against Egypt on a phone screen | Won on turn 11, then saved and resumed day two. The visitor tapped an egg to pay for Frostvane. The game forgot the summon and selected the egg instead. The first row offered to sacrifice a 3,300 ATK ace. | Choose tributes on the field. Require an explicit confirmation. Test selecting and removing a payment, a double tribute, a set monster, a full field and a blocked slot. |
@@ -35,10 +47,27 @@ Only frames that issued WebGL draws were counted. A long gap is over 100 ms. The
 | Desktop, Kitchen and Topology | 478 | 107 | 28,661 | 16.7 | 16.7 | 183.4 | 1 |
 | Phone, Dragon against Kitchen | 273 | 61 | 16,287 | 16.7 | 16.8 | 50.0 | 0 |
 | Desktop, Topology against Kitchen | 154 | 26 | 9,215 | 16.7 | 16.7 | 83.4 | 0 |
+| Phone, Dragon against Shark | 553 | 89 | 33,111 | 16.7 | 16.8 | 33.4 | 0 |
+| Desktop, edited Topology and rematch | 739 | 102 | 44,322 | 16.7 | 16.7 | 83.4 | 0 |
+| Phone, Dragon against Puppet and the bakery | 535 | 108 | 31,974 | 16.7 | 16.8 | 33.5 | 0 |
+| Desktop, custom Clockwork and practice | 607 | 144 | 36,407 | 16.7 | 16.7 | 66.6 | 0 |
+| Desktop, Dragon against Kitchen and rematch | 272 | 56 | 16,295 | 16.7 | 16.8 | 50.1 | 0 |
+| Phone, Signal Bluffs and Undead | 244 | 59 | 14,586 | 16.7 | 16.8 | 33.5 | 0 |
+| Desktop, two F Summons at 1× | 174 | 39 | 10,415 | 16.7 | 16.7 | 33.4 | 0 |
 
 The long frame in the Kitchen and Topology visit began on the first trip from Practice to All 23 decks. The visible boxes and backdrop now share a bounded cache, with one preview decoded per quiet lobby frame. A fresh profile visiting All 23 decks without screenshots during the transition drew 84 frames in the first 1.45 seconds. The longest interval was 33.4 ms.
 
-### What the last two players noticed
+### What the players noticed
+
+In a new Dragon game, the player spent five cards before Bond unlocked. Kitchen countered Maw of the Deep, beat Frostvane and removed Rimelda. The player had three copies of Bond and Call of the Elder Wyrm on turn five with no legal play. Kitchen won on turn six. The [earlier simulations](alternate-matches.tsv) found 366 turns with no action in 13,880 turns for the Dragon starter and 296 in 14,650 with Rider Relay. Those samples cannot show whether another play would have won this game. The lists and draw order stay unchanged.
+
+The visitor thought Wyrmblood gave another summon. The print now names both riders and explains that the normal summon is still spent. When both pieces are missing, Bond can point to riders whose partners Call can still bring from the deck. At the table, check the attack previews separately. The visitor cancelled a losing attack in game one. In the rematch they accepted a loss of 500 life and lost exactly 500.
+
+Three issues surfaced in those games. The side message cut off the name of the countered trap. Also, Clubossus used the text from the card when it destroyed the player's own Wyrmblood. The caption and restored log now count the actual cards lost on the correct side. The printed instructions remain in the inspector.
+
+The player also tried to attack with Dravenna while Cindermaw’s details were open. We reproduced the missed drag in Practice with the unavailable copy of Rimelda open. In the updated phone and wide sessions, one drag from the visible Rimelda to Flame Patty dismissed the hand details and [previewed a 400 LP loss](../pictures/hand-aim.webp). Life stayed at 5,800 until confirmation. The original visitor checked the new captures and correctly predicted the drop to 5,400. They were less sure that Rimelda would leave the table. They could also explain Wyrmblood after reading the new wording.
+
+The phone visitor steered right away, revealed the labels, found the baker and used the beacon at Signal Bluffs. They tapped a rival at (827, 304) on the street and at (355, 158) on the map without feedback. They found Undead through the station arrows. In the repeat test, a tap in either spot briefly identified the rival and their location. The view stayed put as the [marker hint](../pictures/story-rival.webp) faded. The same visitor understood where to find the rival but wondered whether they still needed to select the deck at the station. The station arrows make that choice. In the duel they fused Ashkarion, lost it to a trap and checked why two Frostvanes were unavailable. The visitor wanted a clearer view of the road behind roofs and expected to see a reply from the ship at the beacon.
 
 The phone player fused Glacendra, dragged it onto Flame Patty, checked the predicted 1,200 damage and eventually lost on turn ten. On turn five the player had brought Frostvane straight from the deck with Call of the Elder Wyrm. Clubossus could still attack on turn six. The player had expected a freeze. A regular summon triggers Frostvane's effect, while the spell bypasses that trigger. The spell and log now say so. The two paths have separate rule checks.
 
@@ -46,9 +75,65 @@ The desktop player chose Topology for the loop arithmetic. They tied two dragons
 
 In an earlier Dragon duel, the concealed defender stayed anonymous until its card turned over. Domelet's face, name and defense appeared together. The model rose over its own print before Ashkarion wound up. Both life totals stayed at 8,000. The result stayed on screen as the attacker returned.
 
-The [continuous Dragon vs Dino clip](https://brandeispatrick.github.io/mythos/duel.mp4) shows the opening exchange of a fresh, ordinary duel. Dravenna brings Kindrake onto the table. Dino plays two spells and Tricerion attacks twice. Watch Dragon lose 500 life and recover it when Kindrake falls. Later in the same match Glacendra fused from two cards on the table and hit for 900. That full visit drew 7,136 frames in 119 seconds on a 1200 × 700 desktop browser. The 95th percentile interval was 16.7 ms and the longest was 50 ms. That includes recording overhead.
+In an earlier game against Kitchen, the player summoned Rimelda, sent Dravenna into a face-down defender and hit directly with Rimelda. Aged Cheddar lowered the attackers’ power by 200. The player could see the new numbers but went to page two of the log to find the reason.
+
+On turns five and six the player called Cindermaw, fused it with a spare Dravenna from hand and kept the rider on the table. They praised the payment labels and the way Clubossus stacked its ingredients. They tried twice to read a hand card while Kitchen played and saw no response. By turn seven Dragon led 7,200 to 5,100. We stopped there. Aged Cheddar’s reveal now explains the reduction. A press on a hand card during a rival move brings up a [read-only view](../pictures/rival-reading.webp). We held that press through the arrival of a trap prompt, released and checked that neither choice had been made. We repeated this at both rival speeds with mouse and touch.
+
+An earlier Dragon vs Dino game began with another rider. Dravenna brings Kindrake onto the table. Dino plays two spells and Tricerion attacks twice. Watch Dragon lose 500 life and recover it when Kindrake falls. Later in the same match Glacendra fused from two cards on the table and hit for 900. That full visit drew 7,136 frames in 119 seconds on a 1200 × 700 desktop browser. The 95th percentile interval was 16.7 ms and the longest was 50 ms. That includes recording overhead.
 
 Both visitors thought their own set spells looked active. Set cards now show their backs on both sides of the arena. The owner of a set card can still inspect it or choose it in the response panel. The hand stays intentionally low at rest. An open inspector can cover End turn, so the player must dismiss it before finishing the turn. Summons after an attack remain legal. Those new arrivals wait until their next turn to attack.
+
+### Playing through the next turn
+
+On the touch layout, a visitor won on turn eleven with Cindermaw dealing the last 1,300 damage. They had 4,400 LP left. They saved, left and returned to the Fairground on day two. They wanted to take the ticket mentioned on the sign. They also expected a drag to the rival's crest to show the direct attack.
+
+The desktop visitor swapped a copy of Unbroken Line for Dawn of the Fallen and saved the list. They made Pentavyrn with 3 + 1 + 1 loops and won on turn three, then won a rematch on turn five. A four-loop selection still suggested an impossible fifth material. Refresh the choice as the sum changes. Another monster arrived after the first attack. The player expected it to attack immediately. Show that restriction before the summon.
+
+Two more reviewers inspected the opening of Dragon against Dino, including the transfer of the extra card into the hand. Both understood why 500 life came back. Neither could tell why the player received two cards. The rules grant a comeback draw from turn three when the player has an empty field, the rival has a monster, the player is level or behind on life and there are enough cards in the deck. Inspect the turn flag as the second card moves. The earlier Dragon vs Dino recording predates this pass.
+
+### Seventeen turns on a phone layout
+
+Dragon beat Puppet with 1,200 LP left. Cindermaw struck for 3,100. A tap that worked earlier missed Attack when a new ally shifted the controls about 140 pixels. The visitor also struggled to separate the four-digit values under the defender. In a second game on the island they traded the ticket at the bakery, reloaded the visit and lost to the tide on the way back from Signal Bluffs.
+
+We compared three placements in the same positions. The low row interfered with set spells. Splitting the controls kept Attack on the right and the other choice on the left. The final pass checked 15 positions each on phone, tablet and desktop. In all four phone versions of the original play, the missed point at (431, 195) landed inside Attack. The stat line now separates the two numbers.
+
+After several face-down defenders in succession the visitor wanted a faster way through the reveal and strike. We replayed the same Ritual lesson with **My attack animations** at both speeds. From input release, the phone layout sent the hit cue at 2,897 and 1,963 ms, and desktop at 2,853 and 1,919 ms. The last summon cue moved by at most 5 ms. All five attack cues played in the same order. This measures the command to the mixer. The default remains 1×.
+
+### A close call with Clockwork
+
+The next desktop player swapped in Clepsamir and Tintamar, saved the custom deck and beat Kitchen on turn 16. The rival controlled five monsters and still had 3,000 life. It had played two copies of Vault of Ages, drawn its last four cards and then lost on the next draw. The pile still looked full, and the log ended at the start of the turn. Empty piles now give up their printed card, and the log records the win and its cause.
+
+Storm Needle showed the name of the targeted spell below “Activate spell.” The player tried to tap that card, then dragged onto it. The interaction now previews the legal target, shows a face-down card by position and asks for a separate confirmation. A Hero practice deal reproduced all three targets on touch and mouse. The test switches targets and cancels by tapping or dropping on an empty area. It resolves a field spell and a face-down card in separate runs.
+
+In the Clockwork match, Wind replaced Defend and a skill later replaced Wind. The extra choices were inside the details box. Label the additional actions and preview the attack restriction before paying for a tower in battle. The player also tried the same summon in Practice and returned to the saved duel.
+
+## Reading the hand
+
+Two independent reviewers looked at the same three hands without a key. One read every available slot. The other mistook a bright monster for a disabled one and mixed up two slots in the Fairground hand. Both understood that faded cards were unavailable. The art alone can be hard to read at phone size. A tap lifts the card into full colour, shows its type and explains any restriction.
+
+In the [touch recipe](../pictures/touch-recipe.webp), the player can see which of two identical cards will be spent. The Dragon practice hand includes two copies of Rimelda. The drag test compares the second copy before and after the first summon, away from the edges shared with neighbouring cards. It checks luminance contrast separately from colour variation. It also opens and closes the unavailable copy to verify that the tap still works. Hero practice supplies a full-colour trap whose only play is to set it.
+
+On the touch layout the unavailable copy retained 52.3% of the luminance contrast and 26.0% of the colour variation measured before summoning. On the desktop layout it retained 53.7% and 26.5%. The shader halves saturation and opacity in the same draw. A second check kept Storm Needle’s target visible through a field spell and set a trap on the next tap.
+
+## Testing pause and resume
+
+When Menu opened between rival moves, the camera stayed still but the ship and torches continued to move. We paused the whole duel whenever the menu was open. We compared the full images on touch at 844 × 390 and on desktop at 1280 × 720. Both pairs matched pixel for pixel at rest and during the rival’s move. [The input test](../../unity/tools/play-drag.mjs) also checks Continue, reopening Menu during a summon and restarting a practice hand.
+
+## Reviewing single moves
+
+The [saved positions](../../unity/Mythos/Assets/Mythos/Rules.Tests/Golden/effects.json) include the original seed, steps, chosen move, ordered effects and final state check. Replay them with `npm run unity:test`. For the visual review the development player loaded each position and executed one legal move. We captured 30 images per game second and paired the game’s own sound effects with their recorded cue frames. The [39 recorded plays](effect-plays.tsv) cover 4,992 frames and 153 cue starts. The [short reel](https://brandeispatrick.github.io/mythos/effects.mp4) shows a trap, reflections, a shield response, a return to hand and damage. These clips measure choreography. For hardware performance, use the separate Web player timings.
+
+| Where we looked | What the reviewers saw | What changed |
+|---|---|---|
+| Summon into Maw of the Deep | A tapped card appeared over its destination before its first moving frame. Teeth outlasted the portal. | Leave from the selected hand slot unless there is an actual dropped preview. Retract the teeth with the water. |
+| Vengeful Mirror | The far side showed the back of the prop. Numbers returned for a few frames before the reflected strike. | Angle the glass toward its victim and hold the labels down through impact. |
+| Shield and counter | A blocked reflection was easy to miss. The cancellation mark sat on a hidden defender. | Keep the shield intercept visible and draw the seal over the interrupted spell. Check that the attack continues. |
+| Pull the Thread | A returned monster vanished before its card appeared. | Fold it into the rising print. Show only the back of an opposing card. |
+| Damage and recovery | Two copies of the same number overlapped near the life plate. | Hand the value from the traveling number to the counter once. Verify the displayed total as well as the save. |
+| Equipment and field spells | A sword passed through the bearer. Activate covered the old strength. | Plant the blade beside the figure and shift covered figures’ values above their heads. |
+| Storm Needle | The follow-up message covered surviving cards after the animation. | Keep queued outcomes on the same side as the spell. Verify the untouched cards without dismissing the message first. |
+
+A fresh reviewer read “Shield blocks destruction” as protection for the defender. The [updated Mirror decision](../pictures/mirror-warning.webp) identifies the shielded attacker. Both Pass and Use predict the loss of Taperling and 1,900 LP. The warning explains that using Mirror also spends the trap. The replay starts with Hangarde attacking Taperling. Hangarde survives, Taperling falls, the defending player goes from 8,000 to 6,100 and Taperling deals a separate 200 damage to the rival. The revised replay kept the same eight sound cues and resolved on frame 209. The reviewer identified both outcomes on a second viewing. A fresh reviewer chose Pass without coaching to save the trap. They also identified the loss of Rimelda and 400 LP in the attack preview.
 
 ## Two reviews of the same moves
 
@@ -90,6 +175,10 @@ In Kitchen we set a Golden Bun, played Cook, summoned Clubossus, dealt 1600 dama
 Two more reviewers independently inspected the 23 deck sheets from opposite seats. The Garden fighters seemed to snap at empty tiles. The sparks hit the defender, but several jaws and thorns stayed at the distance set in Blender. Of the 53 ranged fighters, 12 move a total of 127 painted joints with their shots. Clockwork also has two ranged fighters with tinted effects. Verify the jaws on the defender, the trail meeting the jaws and the attacker's own eyes and armour staying in place.
 
 The repeat at 60 simulation steps per second covered 21 pairings in both directions. The 18 pairings with matching earlier recordings retained their timings and outcomes. Snaptrix now closes around Alcyrix, Nepelikar around Holdfast and Sylvagrand around Mantepher. The second reviewer also caught two loops closing beside their targets. All four Topology wraps now use the centre of their loop to measure reach. Look at both the small target inside Catenyx and the wide one inside Pentavyrn.
+
+The latest review found border changes in 152 of 308 entrances. In 129 the changes were confined to the card’s flight and landing. We checked the remaining 23 sets of five poses. A camera shift brings lamps and railings into the margin. Murarin’s armour descends from above and joins at the shoulders. We recorded Murarin, Regnath and Clubossus from both seats at 60 simulation steps per second. The tail and the top bun stayed in view. The largest one-frame dark patch in those six transfers was 29 pixels.
+
+Eight attack poses left a reviewer unsure whether Alcyrix missed. We revisited both seats at 60 simulation steps per second. The reviewer could then follow the beak to the rim of Finnarel’s water shield, see the flash and watch the recoil. The shield remains faint from the front. From both sides the same reviewer saw Ankylord curl into a ball and ram Vigilette. Its [attack in Blender](../../blender/monsters/ankylord.py) folds the club under the body for impact and releases it as the animal unrolls.
 
 The first 42 continuous entrances exposed a new fault that the selected poses had missed. At frame 50, a black triangle shot across the board for one frame in nine of them. A [repeatable image check](../../unity/tools/check-ink.mjs) reproduced all nine. At 384 × 216 the largest patch contained 1,738 unusually dark pixels visible for only one frame. After making the outline switch uniform, 22 retests including all nine had at most 17 such pixels. The check looks at the first 22 intervals after the figure mounts. Inspect candidate frames in context. Intentional dark markings can move quickly too.
 
@@ -139,12 +228,30 @@ The synchronized camera test included readback and rendering at 1280 × 720. Med
 
 ## Island and traveler
 
+We compared the [24 SVG controls](../pictures/shore-icons.svg) with and without labels across 844 × 390, 1024 × 768 and 1280 × 720. Two magnifying glasses looked alike on a phone. The local action now uses a hand and a star. The same loaf marks the Fairground errand and the bakery on the map. In a separate review the loaf looked too close to the movement area and changed sides between views. The action now stays on the left, clear of the drag area. Neon City and the station have two routes to one block. The leader lines meet in one ring and stop at the edges of the labels. Keep the errand on the left and the duel on the right.
+
+On a fresh review of the phone screenshots, the visitor picked the loaf and then the highlighted Duel station label. With Help open they expected the arrows to change opponents and the stick to move the traveler. They hesitated over the unlabelled station controls and the countdown. Check those first impressions in a playable session.
+
+[See keyboard movement with Help open](../pictures/island-keys.webp). [Watch the change of input](https://brandeispatrick.github.io/mythos/steering.mp4) in the Unity Web player. In a desktop browser the first version mistook touch capability for an actual touch. The next run entered from a mouse with no stick. It showed a guide from the Help icon, kept the labels after the guide faded and hid the stick through both WASD and arrow-key travel. With a mouse drag still held, D took over. Releasing D stopped the traveler even when the held pointer moved again. A new drag restored steering. In the same session the reviewer saved and resumed a street duel, abandoned the run and checked that the original quick duel survived.
+
+We also repeated the ticket, station, opponent selection and reload in WebKit at 844 × 390. WebKit used touch taps and mouse drags. Chromium exercised finger drags and cancellations. None of these sessions measured a physical phone.
+
+In the 844 × 390 touch run the same press location took the ticket, opened the map and started a route to the bakery. Changing the station opponent and reloading preserved both that choice and the spent ticket. After two nights, a press on Save & exit dismissed the risk warning and left the map open. Going to Signal Bluffs and using Return to safety brought the traveler inside the ring again after 3.71 seconds in this run. At 1170 × 1050 a reviewer found that the hit areas of Cancel and Cinder Steps overlapped. After the fix the same reviewer measured a nine-pixel gap. A tap at (760, 1006) closed the warning and left the traveler in place. We resized back to phone width, dismissed the warning through Save & exit and reopened it with the next tap.
+
 The visual references were the publisher’s screenshots for [Persona 3 Reload](https://store.steampowered.com/app/2161700/Persona_3_Reload/), [Persona 4 Golden](https://store.steampowered.com/app/1113000/Persona_4_Golden/) and [Persona 5 Royal](https://store.steampowered.com/app/1687950/Persona_5_Royal/). Compare the scale of a door to a passerby, the way a canopy identifies a stop, and how shop signs and light change the street. Mythos uses its own meshes, costume, artwork and emblems.
 
-One island unit represents 2.25 metres. A 0.78-unit traveler stands about 1.76 metres tall. The same landmark, route and 20-joint rig remain on the island during the duel. An encounter changes the camera and the scale of the whole scene. A quick duel keeps the deck’s own arena.
+One island unit represents 2.25 metres. A 0.78-unit traveler stands about 1.76 metres tall. The same landmark, route and 20-joint rig remain on the island during the duel. When exploration ends, the game sets the duel view and scene scale before the platform opens. The camera stays fixed until exploration resumes. A quick duel keeps the deck’s own arena.
 
 The development camera visits seven region centres, seven outposts, the Crown, a crossing, the starting camp and two station views. It walks to the station from spawn, stages other encounters at known coordinates and reloads selected fights through the real save format. It simulates the result for the return-camera check. The browser route uses ordinary controls with a fresh profile. Repeat these walks on real devices to assess finger reach, heat and battery use.
 
-We checked all 19 encounters on each of three landscape layouts. The 844 × 390, 1280 × 720 and 1024 × 768 runs each captured 102 views. Check the station opening against the crosswalk, then compare the monster and the same street after a reload. A final reviewer could still locate the traveler at the lighthouse thanks to the gold silhouette behind the roof. The rival emblems made the player marker harder to pick out on the full island map.
+The [latest camera checks](board-camera.tsv) followed all 19 encounters on each layout. The phone, desktop and tablet runs captured 148 views apiece, including the approach, the opening platform and a resumed fight. They recorded 5,268 camera samples across these encounters. None of the four projected corners moved.
 
-In the [recorded station visit](https://brandeispatrick.github.io/mythos/market-street.mp4) Dragon walked from camp to Neon City, looked around the station and challenged Plant. During the third turn a trap took out Ashkarion. Its rider returned in defense. The other rider attacked a concealed defender with 2,000 defense and lost 300 life. The two characters, street stalls and platform remained together throughout. The video skips pauses between inputs. We recorded this visit before the last changes to duplicate card labels and the sound of a defeated monster breaking apart. The entire 117-second session ran in a 1200 × 700 desktop browser on an M4 with canvas capture and game audio. We counted 7,028 drawn frames. The 95th percentile interval was 16.8 ms. The longest was 50 ms. No WebGL context was lost.
+The first 844 × 390, 1280 × 720 and 1024 × 768 runs each captured 102 views. Check the station opening against the crosswalk, then compare the monster and the same street after a reload. A reviewer located the traveler at the lighthouse thanks to the gold silhouette behind the roof. The crowded full map now uses a gold compass and a rotating heading for the traveler.
+
+On the next pass the Cake rival was behind a shop at the Fairground. A change in transparency broke the roof into speckles. The rival now walks around the shop to a point the camera can see. The path search counts actual steps around the player. The camera checks both shoulders before settling. At Night Hollow the gold name above the selected rival agrees with the Duel button, even with a second name in view.
+
+At Ember Peak a reviewer saw the traveler's boots hovering above broken rocks. Sixteen different positions left a blocked view or an uneven surface. A short Blender staircase now gives both figures a flat place to stand. The highest step carries a compass, and the scale lifts clear of the lantern. The walking grid checks 22 points against the exported stone.
+
+[The station opening](https://brandeispatrick.github.io/mythos/market-street.mp4) follows an assisted walk through Neon City. Dragon changes rivals at the station and starts a duel with Starship. In the separate [frame sequence](../pictures/station-camera.webp), compare the street markings, counters and doors as the two duelists take their places. The platform opens around the crossed swords. The final images compare a summon in progress and the figures in their saved positions.
+
+In an earlier station visit Dragon walked from camp to Neon City, looked around the station and challenged Plant. During the third turn a trap took out Ashkarion. Its rider returned in defense. The other rider attacked a concealed defender with 2,000 defense and lost 300 life. The two characters, street stalls and platform remained together throughout. We recorded this visit before the last changes to duplicate card labels and the sound of a defeated monster breaking apart. The entire 117-second session ran in a 1200 × 700 desktop browser on an M4 with canvas capture and game audio. We counted 7,028 drawn frames. The 95th percentile interval was 16.8 ms. The longest was 50 ms. No WebGL context was lost.

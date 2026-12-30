@@ -186,7 +186,7 @@ namespace Mythos
                 Text(new Rect(.18f*w,.772f*h,.64f*w,.094f*h),Short(m.Name),46*scale,White,
                     TextAnchor.MiddleCenter,display,single:true);
                 GUI.color=Opacity(tint,tint.a*Motion.Ease(t,.455f,.558f)*exit);
-                Text(new Rect(.20f*w,.869f*h,.60f*w,.062f*h),"Base    ATK  "+m.Atk+"     DEF  "+m.Defense,
+                Text(new Rect(.20f*w,.869f*h,.60f*w,.062f*h),"Base    "+BaseStats(m,arrivalSeat),
                     26*scale,Gold,single:true);
             }
             GUI.color=tint;

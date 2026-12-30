@@ -162,15 +162,69 @@ namespace Mythos.Rules.Tests
             var choices=s.Answers().ToList();
             Assert.That(s.Incoming().title,Does.Contain("Dravenna"));
             Assert.That(choices.First().Detail,Does.Contain("Deal 500"));
-            Assert.That(choices.Last().Detail,Does.Contain("Lose 200 LP"));
-            Assert.That(choices.Last().Detail,Does.Contain("Unit falls"));
+            Assert.That(choices.Last().Detail,Is.EqualTo("Lose Dravenna and 200 LP"));
             Assert.That(d.Check(),Is.EqualTo(before));
             Assert.That(d.Foe.Field[3].Plus,Is.Zero);
             Assert.That(d.Foe.Back[2],Is.SameAs(blade));
         }
 
         [Test]
-        public void A_hidden_defender_cannot_be_identified_from_a_target_or_damage_preview()
+        public void The_blade_can_trade_both_monsters_instead_of_losing_a_defender_and_life()
+        {
+            var s=Practice.Open("Fish");
+            var blade=s.Game.Me.Hand.Single(c=>c.Kind=="equip");
+            s.Step(s.Options(blade).First(o=>o.Move.A=="set").Move);
+            s.Step(new Move{A="finish"});
+            for(int i=0;i<16 && !s.Human;i++)s.Step(null);
+            var choices=s.Answers().ToList();
+            Assert.That(choices.Last().Detail,Is.EqualTo("Lose Serrath and 700 LP"));
+            Assert.That(choices.First().Detail,Is.EqualTo("Both fall · No LP lost"));
+            var incoming=s.Game.Ask;
+            int life=s.Game.Side[0].Life;
+            s.Step(choices.First().Move);
+            Assert.That(s.Game.Side[0].Life,Is.EqualTo(life));
+            Assert.That(s.Game.Side[0].Field[incoming.T.Value],Is.Null);
+            Assert.That(s.Game.Side[1].Field[incoming.Z.Value],Is.Null);
+        }
+
+        [TestCase(false,"You lose Rimelda and 400 LP")]
+        [TestCase(true,"You lose 400 LP")]
+        public void A_losing_attack_names_only_a_monster_that_will_fall(bool shield,string expected)
+        {
+            var s=new Session("Dragon","Kitchen",2030);
+            var d=s.Game;
+            d.Turn=3;
+            d.Player=0;
+            d.Me.Shield=shield;
+            var rider=d.Me.Field[2]=new Card{Id=++d.Ids,Slug="rimelda",Pos="atk"};
+            d.Foe.Field[2]=new Card{Id=++d.Ids,Slug="patty",Pos="atk"};
+            d.Foe.Ground=new Card{Id=++d.Ids,Type="spell",Kind="field",Up=true};
+            var before=d.Check();
+            Assert.That(s.ForecastText(2,2),Is.EqualTo(expected));
+            var attack=s.Options(rider).Single(o=>o.Move.A=="attack");
+            Assert.That(attack.Detail,Does.EndWith(shield?expected:"You lose a unit and 400 LP"));
+            Assert.That(d.Check(),Is.EqualTo(before));
+            s.Step(attack.Move);
+            Assert.That(d.Me.Life,Is.EqualTo(7600));
+            Assert.That(d.Me.Field[2]!=null,Is.EqualTo(shield));
+        }
+
+        [Test]
+        public void A_coin_toss_cannot_promise_a_loss()
+        {
+            var s=new Session("Dragon","Kitchen",2030);
+            var d=s.Game;
+            d.Player=0;
+            d.Me.Style="Western";
+            d.Me.Back[4]=new Card{Id=++d.Ids,Type="spell",Kind="way",Up=true};
+            d.Me.Field[2]=new Card{Id=++d.Ids,Slug="rimelda",Pos="atk"};
+            d.Foe.Field[2]=new Card{Id=++d.Ids,Slug="patty",Pos="atk"};
+            Assert.That(s.ForecastText(2,2),Is.EqualTo("Outcome unknown"));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void A_hidden_defender_cannot_be_identified_from_a_target_or_damage_preview(bool known)
         {
             var s=new Session("Dragon","Kitchen",2030);
             var d=s.Game;
@@ -178,7 +232,8 @@ namespace Mythos.Rules.Tests
             d.Player=0;
             var attacker=new Card{Id=5330,Type="monster",Slug="dravenna",Pos="atk"};
             d.Me.Field[2]=attacker;
-            d.Foe.Field[0]=new Card{Type="monster",Slug="patty",Id=5331,Pos="def",Hidden=true};
+            d.Foe.Field[0]=new Card{Type="monster",Slug="patty",Id=5331,Pos="def",Hidden=true,Known=known};
+            Assert.That(s.ForecastText(2,0),Is.EqualTo("Outcome unknown"));
             var hit=s.Options(attacker).Single(o=>o.Move.A=="attack" && o.Move.T==0);
             Assert.That(hit.Title,Does.Not.Contain("Patty"));
             Assert.That(hit.Detail,Does.Contain("Zone 5"));
@@ -320,6 +375,59 @@ namespace Mythos.Rules.Tests
             Assert.That(s.TargetOf(new Card{Slug="cindermaw"},new Move{A="attack",Z=1}),Is.Null);
         }
 
+        [TestCase(1,"Destroy face-down card","Back row 4")]
+        [TestCase(0,"Destroy back-row card","Everything in Its Place · Back row 5")]
+        [TestCase(5,"Destroy field spell","Hallowed Ground · Field")]
+        public void Needle_names_only_public_targets_and_destroys_the_chosen_card(int slot,string action,string target)
+        {
+            var s=Practice.Open("Hero");
+            var d=s.Game;
+            var needle=d.Me.Hand.First(c=>c.Kind=="bolt");
+            var before=s.Save();
+            var rear=d.Foe.Back.Append(d.Foe.Ground).ToArray();
+            var plays=s.Options(needle).Where(o=>o.Move.A=="play").ToList();
+            Assert.That(plays.Select(o=>o.Move.At),Is.EqualTo(new[]{1,0,5}));
+            var choice=plays.Single(o=>o.Move.At==slot);
+            Assert.That(choice.Title,Is.EqualTo(action));
+            Assert.That(choice.Detail,Is.EqualTo(target));
+            Assert.That(s.Save(),Is.EqualTo(before));
+
+            s.Step(choice.Move);
+            rear[slot]=null;
+            Assert.That(d.Foe.Back.Append(d.Foe.Ground),Is.EqualTo(rear));
+            Assert.That(d.Me.Hand.Contains(needle),Is.False);
+        }
+
+        [TestCase(false,false)]
+        [TestCase(false,true)]
+        [TestCase(true,false)]
+        [TestCase(true,true)]
+        public void Wind_warns_before_summoning_a_tower_that_must_wait(bool fromField,bool battle)
+        {
+            var s=Practice.Open("Clockwork");
+            var d=s.Game;
+            var gear=d.Me.Hand.First(c=>c.Slug=="clepsamir");
+            if(fromField)
+            {
+                s.Step(s.Options(gear).First(o=>o.Move.A=="summon" && !o.Move.Hidden).Move);
+                gear=d.Me.Field.Single(c=>c?.Slug=="clepsamir");
+            }
+            if(battle)d.Phase="battle";
+            var before=s.Save();
+            var wind=s.Options(gear).Single(o=>o.Move.A=="wind");
+            var hour=d.Winds(wind.Move.Z,wind.Move.Id);
+            Assert.That(hour,Is.EqualTo(12));
+            Assert.That(wind.Detail,Does.Contain(fromField?"from zone":"from hand"));
+            Assert.That(s.WindWarning(11),Is.Null);
+            Assert.That(s.WindWarning(hour),Is.EqualTo(battle?"Cannot attack until your next turn.":null));
+            Assert.That(s.Save(),Is.EqualTo(before));
+
+            s.Step(wind.Move);
+            int tower=Array.FindIndex(d.Me.Field,c=>c?.Slug=="campanorex");
+            Assert.That(tower,Is.GreaterThanOrEqualTo(0));
+            Assert.That(d.CanAttack(tower),Is.EqualTo(!battle));
+        }
+
         [TestCase(false)]
         [TestCase(true)]
         public void Star_of_ruin_warns_before_paying_into_shields_from_hand_or_back_row(bool fromBack)
@@ -419,6 +527,81 @@ namespace Mythos.Rules.Tests
             Assert.That(say.Contains("Dravenna") || say.Contains("Rimelda"),Is.True);
         }
 
+        static (Session session,Card bond) WaitingForBond(string list=null)
+        {
+            var s=new Session("Dragon","Kitchen",2,playerList:list);
+            s.Game.Turn=5;
+            var p=s.Game.Me;
+            p.Deck.AddRange(p.Hand);
+            p.Hand=p.Deck.Where(c=>c.Kind=="make").ToList();
+            p.Hand.Add(p.Deck.First(c=>c.Kind=="sign"));
+            p.Deck.RemoveAll(p.Hand.Contains);
+            return (s,p.Hand.First());
+        }
+
+        [Test]
+        public void Bond_explains_both_future_riders_without_offering_a_move()
+        {
+            var (s,bond)=WaitingForBond();
+            var d=s.Game;
+            var before=d.Check();
+            var hint=s.MissingMaterials(bond);
+            Assert.That(hint,Does.Contain("Rimelda or Dravenna").And.Contain("face-up"));
+            Assert.That(hint,Does.Contain("Call of the Elder Wyrm").And.Contain("their dragon"));
+            Assert.That(d.Me.Hand.SelectMany(s.Options),Is.Empty);
+            Assert.That(d.Check(),Is.EqualTo(before));
+            d.Player=1;
+            d.Ask=new Ask{P=0};
+            Assert.That(s.MissingMaterials(bond),Is.Null);
+        }
+
+        [TestCase("rimelda")]
+        [TestCase("frostvane")]
+        public void Bond_omits_an_exhausted_route(string spent)
+        {
+            var (s,bond)=WaitingForBond();
+            var p=s.Game.Me;
+            p.Deck.RemoveAll(c=>c.Slug==spent);
+            Assert.That(s.MissingMaterials(bond),Is.EqualTo("With Dravenna face-up, Call of the Elder Wyrm brings Cindermaw."));
+            p.Deck.RemoveAll(c=>c.Slug=="cindermaw");
+            Assert.That(s.MissingMaterials(bond),Does.Not.Contain("Call"));
+        }
+
+        [Test]
+        public void Bond_uses_only_distinct_remaining_Extra_cards_in_an_edited_deck()
+        {
+            var list=new DeckList("Dragon").Save().Replace("x.glacendra","x.ashkarion");
+            var (s,bond)=WaitingForBond(list);
+            var extra=s.Game.Me.Extra;
+            var hint=s.MissingMaterials(bond);
+            Assert.That(hint,Is.EqualTo("With Dravenna face-up, Call of the Elder Wyrm brings Cindermaw."));
+            extra.RemoveAt(0);
+            Assert.That(s.MissingMaterials(bond),Is.EqualTo(hint));
+            extra.Clear();
+            Assert.That(s.MissingMaterials(bond),Is.Null);
+        }
+
+        [Test]
+        public void Bond_respects_turn_restrictions_and_room_for_both_monsters()
+        {
+            var (s,bond)=WaitingForBond();
+            var d=s.Game;
+            d.Turn=1;
+            Assert.That(s.MissingMaterials(bond),Is.Null);
+            Assert.That(Why.Of(d,bond).Play.Say,Is.EqualTo("Available from your second turn"));
+            d.Turn=5;
+            d.Me.Barred=true;
+            Assert.That(s.MissingMaterials(bond),Is.Null);
+            d.Me.Barred=false;
+            for(int z=0;z<Rule.Zones-1;z++)d.Me.Tomb[z]="rimelda";
+            Assert.That(s.MissingMaterials(bond),Does.Not.Contain("Call"));
+            d.Me.Tomb[Rule.Zones-1]="rimelda";
+            Assert.That(s.MissingMaterials(bond),Does.Not.Contain("Call"));
+            Array.Clear(d.Me.Tomb,0,Rule.Zones);
+            d.Me.Hand.RemoveAll(c=>c.Kind=="sign");
+            Assert.That(s.MissingMaterials(bond),Does.Not.Contain("Call"));
+        }
+
         [Test]
         public void A_lethal_blow_reports_full_damage_while_life_stops_at_zero()
         {
@@ -437,6 +620,31 @@ namespace Mythos.Rules.Tests
             var hit=s.DisplayStep(option.Move).First(o=>o.E=="life");
             Assert.That(hit.By,Is.EqualTo(-3100));
             Assert.That(hit.Now,Is.EqualTo(0));
+        }
+
+        [Test]
+        public void The_lethal_forecast_includes_both_the_attack_and_pack_hunt()
+        {
+            var s=new Session("Dino","Kitchen",22);
+            var d=s.Game;
+            d.Player=0;
+            d.Turn=5;
+            var attacker=d.Me.Field[2]=new Card{Id=++d.Ids,Type="monster",Slug="pipraptor",Pos="atk"};
+            d.Me.Field[1]=new Card{Id=++d.Ids,Type="monster",Slug="tricerion",Pos="def"};
+            d.Foe.Life=2200;
+            Assert.That(s.ForecastText(2),Is.EqualTo("Deal 2100 damage"));
+            d.Foe.Life=2000;
+            Assert.That(d.Forecast(2).Foe,Is.EqualTo(-2000));
+            var option=s.Options(attacker).First(o=>o.Move.A=="attack");
+            Assert.That(option.Detail,Is.EqualTo("2100 damage · Lethal"));
+            var events=s.DisplayStep(option.Move);
+            var hits=events.Where(e=>e.E=="life" && e.P==1).ToList();
+            Assert.That(hits.Select(e=>e.By),Is.EqualTo(new[]{-1800,-300}));
+            Assert.That(hits.Last().Now,Is.Zero);
+            int last=events.IndexOf(hits.Last());
+            Assert.That(LogLine.FinishingSkill(events,last),Is.EqualTo("2100 damage\n1800 battle + 300 from Pack Hunt"));
+            hits.Last().Src.Slug="tricerion";
+            Assert.That(LogLine.FinishingSkill(events,last),Is.Null);
         }
 
         [Test]

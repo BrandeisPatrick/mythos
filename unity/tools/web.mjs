@@ -38,7 +38,7 @@ for (const icon of manifest.icons) {
   fs.copyFileSync(icon.src,path.join(player,dest));
   icon.src=dest;
 }
-Object.assign(manifest,{name:'Mythos · The Last Shore',short_name:'Mythos',start_url:'./',orientation:'landscape'});
+Object.assign(manifest,{name:'Mythos',short_name:'Mythos',start_url:'./',orientation:'landscape'});
 write('manifest.webmanifest',JSON.stringify(manifest,null,2));
 fs.copyFileSync('assets/lobby/Pearl.webp',path.join(player,'dawn.webp'));
 fs.copyFileSync('assets/lobby/ashkarion.webp',path.join(player,'rider.webp'));
@@ -53,7 +53,7 @@ write('index.html',`<!doctype html>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<title>Mythos · The Last Shore</title>
+<title>Mythos</title>
 <style>
 *{box-sizing:border-box}
 @font-face{font-family:AlegreyaSC;src:url(alegreya-sc-800.woff2) format('woff2');font-weight:800;font-display:swap}

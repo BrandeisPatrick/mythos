@@ -54,6 +54,8 @@ namespace Mythos
 
         static string Price(Duel game,Card c,string parts)
         {
+            int loops=Book.LoopsOf(c.Slug);
+            if(loops>0)parts="Any mix totaling "+LoopText(loops);
             if(game.Asks(c))parts+="  +  discard 1";
             if(game.Fee(c)>0)parts+="  +  "+game.Fee(c)+" LP";
             return parts;
@@ -150,10 +152,15 @@ namespace Mythos
             string step=full?"Ready to fuse":need==1?"Choose 1"+(chosen.Count>0?" more":"")+" material":
                 "Choose "+need+(chosen.Count>0?" more":"")+" materials";
             int loops=Book.LoopsOf(target.Slug);
+            string payment=full?ReviewPrice():Price(target);
             if(loops>0)
-                step=(full?"Ready to fuse":"Choose materials")+"   ·   "+chosen.Sum(c=>Book.LoopsOf(c.Slug))+" / "+loops+" loops";
+            {
+                int paid=chosen.Sum(c=>Book.LoopsOf(c.Slug));
+                step=(full?"Ready to fuse":"Choose materials")+"   ·   "+paid+" / "+loops+" loops";
+                if(!full)payment="Add exactly "+LoopText(loops-paid)+" from hand or field";
+            }
             Text(new Rect(prompt.x+18,20,prompt.width-36,46),step,29,White,single:true);
-            Text(new Rect(prompt.x+18,66,prompt.width-36,55),full?ReviewPrice():Price(target),
+            Text(new Rect(prompt.x+18,66,prompt.width-36,55),payment,
                 23,full?Gold:Ice,TextAnchor.MiddleCenter,bold,fit:true);
 
             float stepX=Mathf.Abs(At(0,1).x-At(0,0).x);
@@ -225,7 +232,9 @@ namespace Mythos
             {BackFromFusion();return;}
             if(full)
             {
-                if(TableKey(confirm,"Summon",Glyph.Summon,true))
+                // A changed Hero keeps its original stance and attack status.
+                string wait=D.Phase=="battle" && m.Role!="form"?"Attacks next turn":null;
+                if(TableKey(confirm,"Summon",Glyph.Summon,true,wait))
                 {StartCoroutine(Act(fusion.Confirm()));return;}
             }
             else

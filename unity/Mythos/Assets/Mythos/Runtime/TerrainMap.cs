@@ -28,7 +28,7 @@ namespace Mythos
         bool[] walkable;
         int width;
         int[] before;
-        readonly Queue<int> open = new();
+        readonly Queue<(int cell,int steps)> open = new();
 
         public IEnumerable<float> Load()
         {
@@ -130,7 +130,10 @@ namespace Mythos
             crest=Mathf.Max(crest,Ground(at+Vector3.back*reach).y);
             float rise=crest-at.y;
             at.y=0;
-            float ground=Mathf.SmoothStep(0,1,Mathf.InverseLerp(4.19f,5.02f,(at-Centers[0]).magnitude));
+            var peak=at-Centers[0];
+            float ground=Mathf.SmoothStep(0,1,Mathf.InverseLerp(4.19f,5.02f,peak.magnitude));
+            // The dressed basalt under the shrine is level, unlike the surrounding scree.
+            if(Mathf.Abs(peak.x)<1.52f && Mathf.Abs(peak.z+4)<.42f)ground=1;
             float drop=Mathf.Max(0,.059f-rise)*ground;
             // The station disc and its two raised side rails sit above the pavement.
             var from=at-IslandView.Street;
@@ -175,18 +178,6 @@ namespace Mythos
             return best;
         }
 
-        public Vector3 TapPoint(Ray ray)
-        {
-            // Trace the actual height grid, including the bridge decks and ridges.
-            var distance=(10-ray.origin.y)/ray.direction.y;
-            var start=ray.GetPoint(distance);
-            for (int i=0;i<200;i++)
-            {
-                var point=start+ray.direction*(i*.125f);
-                if (point.y<=Ground(point).y) return point;
-            }
-            return start;
-        }
         public Vector3 Nearest(Vector3 p)
         {
             int i=Index(p);
@@ -224,26 +215,98 @@ namespace Mythos
         static readonly (int x,int y)[] Steps = {
             (0,-1),(-1,0),(1,0),(0,1),(-1,-1),(1,-1),(-1,1),(1,1)
         };
-        public void Route(Vector3 start,Vector3 target,Stack<Vector3> path)
+
+        bool CanStep(int n,int to,int x,int y) =>
+            to>=0 && to<walkable.Length && walkable[to] &&
+            (x==0 || y==0 || walkable[n+x] && walkable[n+y*width]);
+
+        // Race the tide by distance, including the extra length of diagonals.
+        // Search toward the circle itself. Its nearest point may be underwater.
+        float[] costToShore;
+        public bool ToSafety(Vector3 start,float radius,Stack<Vector3> path)
         {
-            path.Clear();
-            open.Clear();
-            int goal=Index(Nearest(target)),origin=Index(Nearest(start));
-            Array.Fill(before,-1);
-            open.Enqueue(origin); before[origin]=origin;
-            while(open.Count>0 && before[goal]<0)
+            int origin=Index(Nearest(start));
+            float bound=radius-.45f; // Arrive inside even with the walker's stopping distance.
+            costToShore??=new float[walkable.Length];
+            Array.Fill(costToShore,float.PositiveInfinity);
+            costToShore[origin]=0;
+            var pending=new SortedSet<(float estimate,int cell)> { (0,origin) };
+            while(pending.Count>0)
             {
-                var n=open.Dequeue();
+                var next=pending.Min;
+                pending.Remove(next);
+                int n=next.cell;
+                if(Position(n).sqrMagnitude<=bound*bound)
+                {
+                    path.Clear();
+                    TracePath(origin,n,path);
+                    return path.Count>0;
+                }
                 foreach(var (x,y) in Steps)
                 {
                     int to=n+y*width+x;
-                    if(to<0 || to>=before.Length || before[to]>=0 || !walkable[to])continue;
-                    if(x!=0 && y!=0 && (!walkable[n+x] || !walkable[n+y*width]))continue;
+                    if(!CanStep(n,to,x,y))continue;
+                    float length=costToShore[n]+(x==0 || y==0?.25f:.3535534f);
+                    if(length>=costToShore[to])continue;
+                    float remaining=Mathf.Max(0,Position(to).magnitude-bound);
+                    if(!float.IsPositiveInfinity(costToShore[to]))
+                        pending.Remove((costToShore[to]+remaining,to));
                     before[to]=n;
-                    open.Enqueue(to);
+                    costToShore[to]=length;
+                    pending.Add((length+remaining,to));
+                }
+            }
+            return false;
+        }
+
+        public void Route(Vector3 start,Vector3 target,Stack<Vector3> path,bool meeting=false)
+        {
+            path.Clear();
+            open.Clear();
+            int end=Index(Nearest(target)),origin=Index(Nearest(start));
+            int goal=meeting?origin:end;
+            float best=float.MaxValue;
+            Array.Fill(before,-1);
+            open.Enqueue((origin,0)); before[origin]=origin;
+            while(open.Count>0 && (meeting || before[goal]<0))
+            {
+                var (n,steps)=open.Dequeue();
+                // Around a stall, the nearest clear cell in a straight line can
+                // be a long lap around the player. Allow a short greeting only.
+                if(meeting && steps>=9)break;
+                foreach(var (x,y) in Steps)
+                {
+                    int to=n+y*width+x;
+                    if(!CanStep(n,to,x,y) || before[to]>=0)continue;
+                    if(meeting)
+                    {
+                        var spot=Position(to);
+                        var gap=spot-target;
+                        float rise=Mathf.Abs(elevation[to]-elevation[end]);
+                        // Search only the walkable area around this player.
+                        // Don't cross their feet or step out of challenge range.
+                        if(gap.sqrMagnitude<.68f*.68f || gap.sqrMagnitude+rise*rise>2.26f*2.26f)continue;
+                        if(Mathf.Abs(gap.x)>.48f && gap.sqrMagnitude>.84f*.84f && sight[to]<=54)
+                        {
+                            // Keep the greeter on the approaching side when possible.
+                            // Prefer space for both shoulders and a level eyeline.
+                            float crossing=(start.x-target.x)*gap.x<0?1:0;
+                            float edges=Mathf.Max(sight[to-1],sight[to+1]);
+                            float cost=crossing+.13f*steps+Mathf.Abs(gap.z)+rise+
+                                Mathf.Abs(Mathf.Abs(gap.x)-1.26f)+.063f*Mathf.Max(0,sight[to]-30)+.018f*Mathf.Max(0,edges-40);
+                            if(cost<best){best=cost;goal=to;}
+                        }
+                    }
+                    before[to]=n;
+                    open.Enqueue((to,steps+1));
                 }
             }
             if(before[goal]<0)return;
+            TracePath(origin,goal,path);
+        }
+
+        void TracePath(int origin,int goal,Stack<Vector3> path)
+        {
             int last=0;
             for(int i=goal;i!=origin;i=before[i])
             {

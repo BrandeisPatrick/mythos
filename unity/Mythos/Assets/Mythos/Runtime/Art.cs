@@ -110,8 +110,22 @@ namespace Mythos
         public static string Rarity(Card card) => (string)Book.Data.Map("print").List("grades")[Grade(card)];
         static string Profile(Card card) => card.Slug!=null ? "monster" :
             Book.Data.Map("spells").Map(card.Kind)?.Yes("trap")==true ? "trap" : "spell";
-        public Texture2D Frame(Card card) => Get("frames/"+Profile(card)+Grade(card));
-        public Texture2D Mask(Card card) => Get("frames/"+Profile(card)+"-mask");
+        internal static bool HasCutout(Card card) => Profile(card)!="spell";
+
+        // The spell painting starts 71 pixels above the 400 x 584 proof.
+        // Unity measures from the bottom. The other faces retain their 2.7-unit inset.
+        internal static readonly int PrintUV=Shader.PropertyToID("_PrintUV");
+        static readonly Vector4 SpellWindow=new(400f/370,584f/542,-15f/370,-113f/542);
+        static readonly Vector4 InsetWindow=new(1.05708f,1.03852f,-.02854f,-.01926f);
+        internal Texture2D BindFrame(Material mat,Card card)
+        {
+            string profile=Profile(card);
+            var mask=Get("frames/"+profile+"-mask");
+            mat.SetTexture("_Frame",Get("frames/"+profile+Grade(card)));
+            mat.SetTexture("_Mask",mask);
+            mat.SetVector(PrintUV,profile=="spell"?SpellWindow:InsetWindow);
+            return mask;
+        }
 
         // Keep the hand immediately available. Only visible close-ups fetch the original painting.
         public Texture2D Large(string key, MonoBehaviour viewer)

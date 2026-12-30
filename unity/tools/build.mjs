@@ -19,10 +19,10 @@ if(!editor || !fs.existsSync(editor)) throw Error('Set UNITY to your licensed Un
 const generated='unity/Mythos/Assets/Mythos/Generated/Resources/';
 const resources='unity/Mythos/Assets/Mythos/Resources/';
 const {walk}=JSON.parse(fs.readFileSync(resources+'mythos-data.json'));
-for(const file of ['Encounter.bytes','DuelInlay.png','LastShore.bytes','ShoreLight.bytes','Wayfarer.bytes','Townsfolk.bytes']){
+for(const file of ['Encounter.bytes','DuelInlay.png','LastShore.bytes','ShoreLight.bytes','ShoreProps.bytes','Wayfarer.bytes','Townsfolk.bytes']){
   if(!fs.existsSync(resources+file))throw Error('Missing Story asset '+file);
 }
-for (const item of ['Controls.bytes','DuelPrint.bytes','Counters.bytes','SurfaceTiles.bytes','frames/monster3.bytes','frames/spell3.bytes','frames/trap3.bytes',
+for (const item of ['Controls.bytes','DuelPrint.bytes','ShoreGlass.bytes','ShoreIcons.bytes','Counters.bytes','SurfaceTiles.bytes','frames/monster3.bytes','frames/spell3.bytes','frames/trap3.bytes',
   ...walk.map(deck=>'boxes/'+deck.toLowerCase()+'.bytes'),
   'frames/monster-mask.bytes','frames/spell-mask.bytes','frames/trap-mask.bytes',
   'Pearl.bytes','Horizon.bytes','Insignia.bytes','LineOfDusk.bytes','lobby/dragon.bytes','Oxanium-800.ttf',

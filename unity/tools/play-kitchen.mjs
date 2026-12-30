@@ -120,15 +120,15 @@ try {
   await tap(spell.raisedX-.62*d,spell.row,2650);
   const active=await shot('active');
   // A field ingredient in Zone 2 makes the dish appear one lane left.
-  const step=Math.min(h,w*7.28/12.28)*.225;
-  await tap(w/2-(covered?step:0),h*.56);
-  await tap(w/2,h*.29);
+  const {step,y}=layout.near;
+  await tap(w/2-(covered?step:0),y-.12*step);
+  await tap(w/2,layout.far.y);
   const aim=await shot('target');
   const life=image=>part(image,w-145,40,104,40);
   const full=await rivalGauge(active);
   assert.ok(full>110*u && Math.abs(await rivalGauge(aim)-full)<=2 &&
     await distance(await life(aim),await life(active))<4,'First tap spent the attack');
-  await tap(w/2,h*.29,3950);
+  await tap(w/2,layout.far.y,3950);
   const battle=await shot('battle');
   // Clubossus deals 1,600 to an opponent at 8,000. Measure the remaining bar
   // as well as the digits, since two digits occupy very little of the panel.
@@ -146,7 +146,7 @@ try {
   await wait(1540);
   const waiting=await shot(covered?'waiting-for-cheddar':'split');
   report.splitMs=Date.now()-startSplit;
-  const slot=(image,i)=>part(image,w/2+step*(i-.38),h*.526,step*.76,h*.15);
+  const slot=(image,i)=>part(image,w/2+step*(i-.38),y-.26*step,step*.76,h*.15);
   let split=waiting;
   if(covered){
     assert.ok(report.delayed&&!models.includes('cheddar.bytes'),'Missed delayed returns');

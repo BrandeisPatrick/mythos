@@ -17,7 +17,18 @@ const roots={
 const project='unity/Mythos/Assets/Mythos/';
 const generated=project+'Generated/Resources/';
 const dataFile=project+'Resources/mythos-data.json';
-const {walk,monsters,spells,decks,over,tableGains}=JSON.parse(fs.readFileSync(dataFile));
+const exported=JSON.parse(fs.readFileSync(dataFile));
+const {walk,monsters,spells,decks,over,tableGains,styles}=exported;
+// The demo uses a play plan for every deck. Keep draft story text in the source archive.
+for(const deck of walk)assert.ok(styles[deck].win?.trim(),'Missing play plan for '+deck);
+function checkDemoCopy(value){
+  if(!value || typeof value!=='object')return;
+  for(const [key,entry] of Object.entries(value)){
+    assert.doesNotMatch(key,/^(?:lore|story|backstory|flavou?r)$/i,'Story field in the playable demo');
+    checkDemoCopy(entry);
+  }
+}
+checkDemoCopy(exported);
 const cues=Object.keys(tableGains).map(key=>key+'.mp3').sort();
 function verifySound(folder) {
   const files=fs.readdirSync(folder).filter(file=>file.endsWith('.mp3')).sort();
@@ -60,7 +71,7 @@ function catalog(root){
   });
 }
 const embedded=new Map([['mythos-source',sourceFile],['mythos-data',dataFile]]);
-for(const asset of ['LastShore','ShoreLight','Wayfarer','Encounter','Townsfolk'])
+for(const asset of ['LastShore','ShoreLight','Wayfarer','Encounter','Townsfolk','ShoreProps'])
   embedded.set(asset.toLowerCase(),project+'Resources/'+asset+'.bytes');
 const source=playerSource();
 assert.ok(fs.existsSync(sourceFile)&&fs.readFileSync(sourceFile,'utf8')===source,

@@ -49,8 +49,12 @@ namespace Mythos.Rules
         {
             var events=new List<Ev>();
             var chain=Game.Chain;
-            if(chain?.When=="spell")events.Add(new Ev("spell",Game.Player,chain.Z){Kind=chain.Card.Kind,At=chain.At});
-            if(chain!=null)foreach(var link in chain.Links)events.Add(new Ev("snare",link.P){Kind=link.Kind});
+            if(chain?.When=="spell")events.Add(new Ev("spell",Game.Player,chain.Z){
+                Kind=chain.Card.Kind,At=chain.At,FromZone=chain.FromZone,
+                FromHandIndex=chain.FromHandIndex,FromHandCount=chain.FromHandCount,
+                FromHandId=chain.FromHandIndex.HasValue?chain.Card.Id:(int?)null});
+            if(chain!=null)foreach(var link in chain.Links)
+                events.Add(new Ev("snare",link.P,link.FromZone){Kind=link.Kind,When=chain.When});
             events.AddRange(Step(move));
             // Overflow materials go back to the hand. Annotate their origin
             // for both the live display and the replayed log.
@@ -66,23 +70,88 @@ namespace Mythos.Rules
                     events.RemoveAt(i);
                     held--;
                 }
-            foreach(var stop in events.Where(e=>e.E=="stopped").ToArray())
+            ResolveResponses(events);
+            // The defender may already be gone or have gained a win bonus.
+            // At the instant the Blade opens, show only its value at contact.
+            var blade=events.Find(e=>e.E=="snare" && e.Kind=="equip");
+            if(blade!=null)
             {
-                int index=events.FindLastIndex(e=>e.P==stop.P && e.Kind==stop.Kind && e.E==(stop.CardStopped?"spell":"snare"));
-                if(index>=0)events.RemoveAt(index);
+                var strike=events.Find(e=>e.E=="battle" && e.P!=blade.P && e.Pos=="atk" && !e.Flipped);
+                blade.Target=strike?.Target;
+                blade.Against=strike?.Against;
+                blade.Foe=strike?.Foe;
             }
+            // A deck with one card left can be the result of a draw or no draw.
+            var spring=events.Find(e=>e.E=="spell" && e.Kind=="mend");
+            if(spring!=null)spring.N=events.Count(e=>e.E=="draw" && e.P==spring.P);
             // The public shield event is the same for all zones. Locate the body
             // for the replay and caption without changing a rule event or a save.
-            Ev battle=null;
-            foreach(var e in events)
+            Ev battle=null,trap=null,summon=null;
+            for(int i=0;i<events.Count;i++)
             {
+                var e=events[i];
+                if(e.E=="summon")summon=e;
+                if(e.E=="snare" && e.Kind is "mirror" or "pit")
+                {
+                    trap=e;
+                    trap.Target=e.Attacker?.Z??chain?.Z??(e.Kind=="pit"?summon?.Z:move?.Z);
+                }
+                if(trap!=null && e.E=="destroy" && e.Why=="trap")
+                {
+                    trap.Target=e.Z;
+                    trap=null;
+                }
+                // The log replays one event at a time. Keep the public result on
+                // the triggering effect, without recording the names of set cards.
+                if(e.E=="effect" && i+1<events.Count && events[i+1].P==1-e.P)
+                {
+                    var next=events[i+1];
+                    if(next.E=="boost" && next.Z==null && next.By<0)e.By=next.By;
+                    if(next.E=="gale" && Game.EffectOf(e.Slug)?.Deed=="row")
+                    {
+                        e.N=next.N;
+                        e.Ground=next.Ground;
+                    }
+                }
                 if(e.E is "battle" or "feud")battle=e;
                 if(e.E!="style" || e.Kind!="sign")continue;
-                if(battle!=null)e.Z=e.P==battle.P?battle.Z:battle.Target;
+                if(trap!=null && trap.P!=e.P)
+                {
+                    e.Z=trap.Target;
+                    trap=null;
+                }
+                else if(i>0 && events[i-1] is {E:"shot",T:int marked} shot && shot.P==1-e.P)
+                    e.Z=marked;
+                else if(battle!=null)e.Z=e.P==battle.P?battle.Z:battle.Target;
                 else if(move?.A is "power" or "play" && move.At is int target && target>=0 && target<Rule.Zones)
                     e.Z=target;
             }
             return events;
+        }
+
+        static void ResolveResponses(List<Ev> events)
+        {
+            foreach(var stop in events.Where(e=>e.E=="stopped").ToArray())
+            {
+                int end=events.IndexOf(stop);
+                if(end==0)continue;
+                int index=events.FindLastIndex(end-1,e=>e.P==stop.P && e.Kind==stop.Kind &&
+                    e.E==(stop.CardStopped?"spell":"snare"));
+                if(index<0)continue;
+                events.RemoveAt(index);
+                if(stop.CardStopped)continue;
+
+                // A counter to a counter resolves before the surviving spell
+                // or trap. Leave each discard with its answer and stop at the
+                // first event outside this chain (such as a new summon).
+                end--;
+                int first=end-1;
+                while(first>=0 && events[first] is {E:"snare",Kind:"deny"} or {E:"drop",Own:true,Part:false})first--;
+                if(first<0 || events[first].E is not ("spell" or "snare"))continue;
+                var survivor=events[first];
+                events.RemoveAt(first);
+                events.Insert(end,survivor);
+            }
         }
 
         public string Save()
@@ -129,7 +198,7 @@ namespace Mythos.Rules
                 if(seat==0 && entry.Flipped && entry.Target is int target)hidden[target]=false;
                 if(seat==1 && entry.Z is int z && z>=0 && z<hidden.Length)
                 {
-                    if(entry.E=="destroy")entry.Hidden|=hidden[z];
+                    if(entry.E is "destroy" or "soar")entry.Hidden|=hidden[z];
                     if(entry.E is "position" or "summon" or "rise" or "alight")hidden[z]=entry.Hidden;
                     if(entry.Hidden)entry.Slug=null;
                 }
@@ -162,6 +231,17 @@ namespace Mythos.Rules
             { Title=title; Move=move; Detail=detail; Payment=payment; }
         }
 
+        // The inspector already names the selected monster above its narrow target rows.
+        string Loss(List<int> fallen,int life,bool inDrawer=false)
+        {
+            string lp=(-life)+" LP";
+            if(fallen.Count==0)return lp;
+            if(fallen.Count>1)return fallen.Count+" units and "+lp;
+            var card=Game.Side[0].Field[fallen[0]];
+            string unit=!inDrawer && card?.Slug!=null && !card.Hidden?ShortName(card):"a unit";
+            return unit+" and "+lp;
+        }
+
         // Show only a move the opponent has revealed. A set card stays anonymous.
         public (string title,string detail) Incoming()
         {
@@ -183,7 +263,9 @@ namespace Mythos.Rules
                     };
                     title=initial+"   /   "+title;
                 }
-                return (title,card?.Text??"Respond before the spell resolves.");
+                var play=new Ev(q.When=="open"?"snare":"spell",p,q.Z){Kind=q.Kind,When=chain?.When,Target=q.T};
+                string consequence=EffectText.Spell(this,play,Game.Side[p].Field,"Rival");
+                return (title,consequence!=null?"If unanswered   ·   "+consequence:card?.Text??"Respond before the spell resolves.");
             }
             if(q.Z is int z && Game.Me.Field[z] is Card c && !c.Hidden)
             {
@@ -195,7 +277,7 @@ namespace Mythos.Rules
                     var f=Game.Forecast(z,q.T,true);
                     string target=q.T is int t?ShortName(Game.Side[0].Field[t]):"you directly";
                     string effect=f==null || f.Unknown?"Result uncertain":
-                        f.Foe<0?"You could lose "+(-f.Foe)+" LP":
+                        f.Foe<0?"You could lose "+Loss(f.Theirs,f.Foe):
                         f.Theirs.Count>0?"Your defender would fall":"No damage to you";
                     return (name+" attacks "+target,effect+" if you pass.");
                 }
@@ -208,22 +290,32 @@ namespace Mythos.Rules
         {
             var q=Game.Ask;
             if(q==null || !Human || q.Ids!=null)return "";
-            if(q.When=="attack" && q.Z is int z && (response==null || response.Kind=="equip"))
+            bool through=Game.Me.Shield && response?.Kind=="mirror";
+            if(q.When=="attack" && q.Z is int z && (response==null || response.Kind=="equip" || through))
             {
                 var copy=Game.Twin();
-                if(response!=null)
+                if(response?.Kind=="equip")
                 {
                     if(!(q.T is int t) || copy.Foe.Field[t]==null)return "";
                     copy.Foe.Field[t].Plus+=Book.Spells["equip"].N;
                 }
                 var hit=copy.Forecast(z,q.T,true);
-                if(hit==null || hit.Unknown)return "Outcome unknown";
-                string life=hit.Foe<0?"Lose "+(-hit.Foe)+" LP":hit.Me<0?"Deal "+(-hit.Me):"No LP lost";
-                return hit.Theirs.Count>0?life+" · Unit falls":life;
+                if(hit==null || hit.Unknown)return through?"Attack continues":"Outcome unknown";
+                // A shielded Mirror has the same battle result as Pass. The gold warning explains why.
+                string life=hit.Foe<0?"Lose "+(-hit.Foe)+" LP":hit.Me<0?"Deal "+(-hit.Me)+" LP":"No LP lost";
+                bool attacker=hit.Mine.Contains(z);
+                bool defender=q.T is int guard && hit.Theirs.Contains(guard);
+                if(attacker && defender)return "Both fall · "+life;
+                if(hit.Foe<0 && hit.Theirs.Count>0)return "Lose "+Loss(hit.Theirs,hit.Foe);
+                if(defender)return "Defender falls · "+life;
+                if(attacker)return "Attacker falls · "+life;
+                return through?"Attack continues · "+life:life;
             }
             if(response==null)return q.When=="open"?"Resolve chain":"Keep set card";
             return response.Kind switch {
                 "deny"=>"Discard one card", "bolt"=>q.When=="set"?"Destroy set card":"Stop spell",
+                "mirror" when through=>"Attack continues",
+                "pit" when Game.Me.Shield=>"Monster stays in play",
                 "mirror"=>"Destroy attacker", "pit"=>"Destroy summon", "hush"=>"Stop battle",
                 "dusk"=>"Turn face down", "sign" when q.When=="fall"=>"Revive hero",
                 _=>"If unanswered"
@@ -265,6 +357,11 @@ namespace Mythos.Rules
             return new Option("Wind to " + hour, move, "Spend " + ShortName(card) + " from " + source);
         }
 
+        public string WindWarning(int? hour) =>
+            Game.Me.Style=="Clockwork" && hour==Book.Styles["Clockwork"].N &&
+            (Game.Me.Hushed || !Game.CanBattle() || Game.Phase=="battle" && !Book.Styles["Clockwork"].Quick)
+                ? "Cannot attack until your next turn." : null;
+
         Option Attach(Card part,int zone,bool fromField)
         {
             bool cake=Game.Me.Style=="Candy";
@@ -292,6 +389,9 @@ namespace Mythos.Rules
 
         public string SpellWarning(Card source) => source?.Kind=="smite" && Game.Foe.Shield
             ? "Shield blocks destruction · Pay "+Book.Spells["smite"].N+" LP" : null;
+
+        string NeedleAction(int at) => at==Rule.Zones ? "Destroy field spell" :
+            Game.Foe.Back[at].Up ? "Destroy back-row card" : "Destroy face-down card";
 
         string Target(Card card, int? at)
         {
@@ -333,12 +433,13 @@ namespace Mythos.Rules
             };
         }
 
-        public string ForecastText(int zone,int? target=null)
+        public string ForecastText(int zone,int? target=null,bool inDrawer=false)
         {
+            if(target is int t && Game.Foe.Field[t]?.Hidden==true)return "Outcome unknown";
             var v=Game.PreviewBlow(zone,target,false,out int finishingHit);
             if(v==null || v.Unknown)return "Outcome unknown";
             if(finishingHit!=0)return finishingHit>0?finishingHit+" damage · Lethal":"Lethal";
-            if(v.Me<0)return "You lose "+(-v.Me)+" LP";
+            if(v.Me<0)return "You lose "+Loss(v.Mine,v.Me,inDrawer);
             if(v.Foe<0)return "Deal "+(-v.Foe)+" damage";
             if(v.Theirs.Count>0 && v.Mine.Count>0)return "Both fall";
             if(v.Theirs.Count>0)return "Defeat target";
@@ -356,12 +457,28 @@ namespace Mythos.Rules
         // Offer the closest legal recipe instead of a generic blocked message.
         public string MissingMaterials(Card spell)
         {
+            if(Game.Player!=0 || Game.Ask!=null || Game.Winner!=null || !Game.Me.Hand.Contains(spell))return null;
             if(spell?.Kind!="make" || Book.StyleOf(Game.Me.Style).Call!="fusion")return null;
-            var best=Game.Calls().OrderBy(o=>o.Missing.Count).FirstOrDefault();
+            var calls=Game.Calls();
+            var best=calls.OrderBy(o=>o.Missing.Count).FirstOrDefault();
             if(best==null || best.Ok || best.Why!=null || best.Missing.Count==0)return null;
             if(Game.Me.Style=="Hero")return "Summon Masquerin before changing forms.";
             if(Game.Me.Style=="Topology")return "Combine smaller knots to match the target loop count.";
-            string need=string.Join(" + ",best.Missing.Select(k=>Game.Facts(k).Name.Split(',')[0]));
+            string Piece(string slug)=>Game.Facts(slug).Name.Split(',')[0];
+            if(Game.Me.Style=="Dragon" && best.Missing.Count==2 && Game.Me.Hand.Find(c=>c.Kind=="sign") is Card call &&
+                Lists.Zones.Count(z=>Game.Vacant(0,z))>=2 && Game.Dragon(0)==null)
+            {
+                // Both pieces are missing. Each distinct Extra target lists its rider first.
+                var pairs=calls.Where(r=>r.Why==null).Select(r=>r.Card.Slug).Distinct()
+                    .Select(slug=>Book.Needs[slug]).Where(pair=>pair.All(k=>Game.Me.Deck.Any(c=>c.Slug==k))).ToList();
+                if(pairs.Count>0)
+                {
+                    string riders=string.Join(" or ",pairs.Select(pair=>Piece(pair[0])));
+                    string dragon=pairs.Count==1?Piece(pairs[0][1]):"their dragon";
+                    return "With "+riders+" face-up, "+Name(call)+" brings "+dragon+".";
+                }
+            }
+            string need=string.Join(" + ",best.Missing.Select(Piece));
             return "For "+ShortName(best.Card)+", you need "+need+" in hand or on the field.";
         }
 
@@ -393,7 +510,7 @@ namespace Mythos.Rules
                         var foe = d.Foe.Field[t];
                         if (foe == null) continue;
                         yield return new Option(foe.Hidden?"Attack face-down monster":"Attack "+ShortName(foe,1),
-                            new Move { A="attack", Z=z, T=t }, "Zone "+(5-t)+(foe.Hidden?"":foe.Pos=="def"?" · DEF":" · ATK")+"   ·   "+ForecastText(z,t));
+                            new Move { A="attack", Z=z, T=t }, "Zone "+(5-t)+(foe.Hidden?"":foe.Pos=="def"?" · DEF":" · ATK")+"   ·   "+ForecastText(z,t,inDrawer:true));
                     }
                 }
                 if (d.CanStart(z))
@@ -475,7 +592,8 @@ namespace Mythos.Rules
                     string action=SpellWarning(c)??(c.Kind=="equip"?"Equip":c.Kind=="field"?"Activate field":"Activate spell");
                     foreach (var aim in Targets(d.Aims(c)))
                         foreach (var at in Targets(d.Marks(c)))
-                            yield return new Option(action,new Move { A="play",Z=aim,At=at,Id=c.Id },
+                            yield return new Option(c.Kind=="bolt" && at is int slot ? NeedleAction(slot) : action,
+                                new Move { A="play",Z=aim,At=at,Id=c.Id },
                                 Join(aim.HasValue ? Ally(aim.Value) : "",
                                     c.Kind=="equip" && aim.HasValue?Equipment(aim.Value):Target(c,at)));
                 }

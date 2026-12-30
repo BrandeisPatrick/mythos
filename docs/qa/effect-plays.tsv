@@ -1,0 +1,40 @@
+case	player	rival	move_frame	resolved_frame	frames	audio_cues	result
+mirror	Hero	Fish	34	129	150	13 card_pick, 34 turn, 52 trap, 74 break_ice	c3e69329
+mirror-answer	Fish	Dino	34	119	140	34 turn, 52 trap, 74 break_ice	e1ae2f1c
+mirror-shield	Undead	Starship	34	209	251	34 turn, 52 trap, 74 ricochet, 109 latch, 129 beam, 136 arc_hit, 159 scatter, 200 arc_hit	3ece5c4e
+mirror-counter	Hero	Fish	34	218	239	34 turn, 52 trap, 53 pick, 68 ricochet, 89 turn, 143 wind, 163 swing, 170 ricochet	7e6b2adf
+mirror-pass	Hero	Fish	34	129	150	34 turn, 52 trap, 74 break_ice	428b6815
+pit	Hero	Fish	34	171	192	13 card_pick, 34 draw, 47 card_down, 54 summon_small, 108 turn, 126 trap, 145 collision	72697b0c
+pit-answer	Fish	Dino	34	102	123	34 turn, 52 trap, 71 collision	acf9734e
+mirror-hidden	Shadow	Dino	34	115	136	34 turn, 52 trap, 74 break_ice	1951042d
+equip-answer	Fish	Dino	34	170	191	34 turn, 52 trap, 98 wind, 116 swing, 123 collision, 149 scatter	89985601
+dusk	Fish	Dino	34	98	119	34 turn, 52 trap	ba0e1346
+hush	Tech	Dino	34	97	118	34 turn, 52 trap	216ea131
+bolt-set	Fish	Fish	34	78	99	34 turn, 52 trap, 53 loose, 62 arc_hit	f676924d
+bolt-stop	Fish	Hero	34	80	101	34 turn, 52 trap, 53 ricochet	fd104813
+deny	Trooper	Magician	34	95	116	34 turn, 52 trap, 53 pick, 68 ricochet	eba14713
+field	Fish	Kitchen	34	51	72	13 card_pick, 34 draw, 49 spell	be63e79d
+equip	Fish	Kitchen	34	93	114	13 card_pick, 34 draw, 52 spell	76fd2402
+draw	Fish	Kitchen	34	98	119	13 card_pick, 34 draw, 52 spell, 69 draw, 83 draw	8f3c70e8
+burn	Norse	Kitchen	34	114	135	13 card_pick, 34 draw, 52 spell, 53 kindle, 75 arc_hit	0f8ee2c3
+mend	Norse	Kitchen	34	90	111	13 card_pick, 34 draw, 52 spell, 53 draw	80d735c1
+way	Dragon	Kitchen	34	51	72	13 card_pick, 34 draw, 49 spell	dc107e0a
+sign	Starship	Kitchen	34	54	75	13 card_pick, 34 draw, 52 spell	c430daf3
+bolt	Fish	Fish	34	73	94	13 card_pick, 34 draw, 52 spell, 53 loose, 62 arc_hit	3fbebd83
+bolt-field	Fish	Dino	34	73	94	13 card_pick, 34 draw, 52 spell, 53 loose, 62 arc_hit	ebe219ae
+gale	Bird	Fish	34	81	102	13 card_pick, 34 draw, 52 spell, 53 wind, 63 scatter	820aa62a
+smite	Racer	Dino	34	103	124	13 card_pick, 34 draw, 52 spell, 67 arc_hit	02faf506
+smite-hidden	Racer	Shadow	34	89	110	13 card_pick, 34 draw, 52 spell, 67 arc_hit	f651a43c
+revive	Tech	Dino	34	143	164	13 card_pick, 34 draw, 52 spell, 69 draw, 82 card_down, 89 latch	794c6341
+boost	Magician	Dino	34	50	71	13 card_pick, 34 pick	ecd5a4da
+tire	Clockwork	Dino	34	54	75	13 card_pick, 34 latch	33eb3f8c
+weaken	Bird	Dino	34	36	57	13 card_pick	610f5b84
+bounce	Puppet	Dino	34	71	92	13 card_pick, 56 card_pick	3daf55f7
+overload	Tech	Dino	34	100	121	13 card_pick, 34 pick, 60 arc_hit	d3295a5d
+token	Dragon	Kitchen	34	163	184	13 card_pick, 34 draw, 47 card_down, 54 summon_small, 112 summon_small	2388e55c
+aim	Starship	Kitchen	34	54	75	13 card_pick, 34 latch	88806e6f
+skill	Trooper	Kitchen	34	93	114	13 card_pick, 34 latch, 45 arc_hit	54ad24b8
+feud	Puppet	Kitchen	34	115	136	13 card_pick, 34 latch, 39 wind, 54 swing, 61 collision, 94 scatter	06248509
+wrap	Egypt	Kitchen	34	144	165	13 card_pick, 39 wind, 64 loose, 71 collision, 104 scatter	23e148ad
+twice	Pixel	Kitchen	34	36	57	13 card_pick, 34 latch	84c3b7cd
+bell	Clockwork	Kitchen	34	313	334	13 card_pick, 34 sync_call, 116 card_down, 123 engine, 197 unfold	517f8fad

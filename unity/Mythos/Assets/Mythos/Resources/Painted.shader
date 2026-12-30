@@ -4,6 +4,7 @@ Shader "Mythos/Painted" {
   _Slope("Painted normals", 2D) = "bump" {}
   _Frame("Frame", 2D) = "black" {}
   _Mask("Card silhouette",2D)="white" {}
+  _PrintUV("Art scale and offset", Vector)=(1,1,0,0)
   _Framed("Visible face",Float)=0
   _Wrapped("Wrapped",Float)=0
   _Spell("Spell",Float)=0
@@ -65,6 +66,7 @@ Shader "Mythos/Painted" {
    #pragma require 2darray
    #include "UnityCG.cginc"
    sampler2D _MainTex,_Slope,_Frame,_Mask;
+   float4 _PrintUV;
    UNITY_DECLARE_TEX2DARRAY(_SurfaceTiles);
    half _PaintScale,_Finish,_StageNear;
    half4 _Color,_Radiance,_TableHue;
@@ -99,7 +101,7 @@ Shader "Mythos/Painted" {
     if(_Flat>.5) {
      if(_Framed<.5) return half4(ink.rgb,1);
      clip(tex2D(_Mask,i.uv).a-.42);
-     ink=tex2D(_MainTex,saturate((i.uv-.5)*float2(1.05708,1.03852)+.5))*_Color;
+     ink=tex2D(_MainTex,saturate(i.uv*_PrintUV.xy+_PrintUV.zw))*_Color;
      half4 frame=tex2D(_Frame,i.uv);
      return half4(lerp(ink.rgb,frame.rgb,frame.a),1);
     }

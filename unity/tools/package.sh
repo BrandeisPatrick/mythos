@@ -10,13 +10,52 @@ if [[ ${1:-} == --pages ]]; then
   [[ $(cat "$out/revision.txt") == "$head" ]] || { echo "Package this revision first."; exit 1; }
   mkdir -p "$site"
   [[ -z $(ls -A "$site") ]] || { echo "Pages directory must be empty."; exit 1; }
-  unzip -q "$out/Mythos-Web.zip" -d "$site/unity"
+  # On APFS, the local QA site can share the large art and mesh files.
+  # Compare every file with the release ZIP before sharing its storage.
+  store=StreamingAssets/Mythos
+  archive="$out/Mythos-Web.zip"
+  if [[ $(uname -s) == Darwin && -d unity/builds/Web/$store ]] &&
+    python3 - "$archive" "$store" <<'PY'
+from pathlib import Path
+from zipfile import ZipFile
+import sys
+
+root = Path("unity/builds/Web")
+folder = root / sys.argv[2]
+with ZipFile(sys.argv[1]) as archive:
+    expected = {name for name in archive.namelist() if name.startswith(sys.argv[2] + "/") and not name.endswith("/")}
+    actual = {str(p.relative_to(root)) for p in folder.rglob("*") if not p.is_dir() or p.is_symlink()}
+    if expected != actual or any((root / n).is_symlink() or archive.read(n) != (root / n).read_bytes() for n in actual):
+        sys.exit(1)
+PY
+  then
+    unzip -q "$archive" -d "$site/unity" -x "$store/*"
+    mkdir -p "$site/unity/StreamingAssets"
+    cp -cR "unity/builds/Web/$store" "$site/unity/StreamingAssets/"
+    echo "Reused verified Unity files for local site testing"
+  else
+    unzip -q "$archive" -d "$site/unity"
+  fi
   cp "$out/revision.txt" "$site/revision.txt"
-  cp index.html sw.js docs/pictures/{card-play,duel,market-street}.mp4 "$site/"
+  copy=(cp)
+  if [[ $(uname -s) == Darwin ]]; then copy+=(-c); fi
+  "${copy[@]}" index.html sw.js docs/pictures/{card-play,duel,duel-fusion,market-street,ticket,effects,steering}.mp4 "$site/"
   node - "$site" <<'JS'
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
+const {execFileSync} = require('node:child_process');
 const pictures = fs.readFileSync('docs/qa/illustrations.tsv', 'utf8').trimEnd().split('\n').slice(1);
+const {sign} = JSON.parse(fs.readFileSync('assets/look3/look.json','utf8'));
+const {emblem} = require('./game/identity.js');
+const badges = 'docs/pictures/mythos-deck-emblems.zip';
+const decks = new Map(pictures.map(row => row.split('\t').slice(0,2)));
+decks.delete('Shared');
+assert.equal(decks.size,23);
+assert.equal(execFileSync('unzip',['-Z1',badges],{encoding:'utf8'}).trim().split('\n').length,decks.size);
+for(const [deck,title] of decks) {
+  const svg=execFileSync('unzip',['-p',badges,title+'.svg'],{encoding:'utf8'});
+  assert.equal(svg.trim(),emblem(deck,sign).trim(),title+' emblem in the SVG download');
+}
 process.chdir(process.argv[2]);
 const manifest = JSON.parse(fs.readFileSync('unity/manifest.webmanifest'));
 manifest.start_url = './unity/';
@@ -61,11 +100,13 @@ done
 echo "$head" >"$out/revision.txt"
 (cd "$out" && shasum -a 256 Mythos-{Mac,Web,Windows}.zip >SHA256SUMS)
 cat >"$out/notes.md" <<'NOTES'
-[Play Mythos on the web or a phone](https://brandeispatrick.github.io/mythos/) · [Watch a duel](https://brandeispatrick.github.io/mythos/duel.mp4) · [Walk to Market Street](https://brandeispatrick.github.io/mythos/market-street.mp4) · [Four practice summons](https://brandeispatrick.github.io/mythos/card-play.mp4) · [Browse the illustrations](https://brandeispatrick.github.io/mythos/art/)
+[Play Mythos on the web or a phone](https://brandeispatrick.github.io/mythos/) · [Kitchen fuses and attacks in 33 seconds](https://brandeispatrick.github.io/mythos/duel-fusion.mp4) · [The Dragon rematch](https://brandeispatrick.github.io/mythos/duel.mp4) · [Walk to Market Street](https://brandeispatrick.github.io/mythos/market-street.mp4) · [Four practice summons](https://brandeispatrick.github.io/mythos/card-play.mp4) · [Mirror and traps](https://brandeispatrick.github.io/mythos/effects.mp4) · [Take a ticket to the baker](https://brandeispatrick.github.io/mythos/ticket.mp4) · [Browse the illustrations](https://brandeispatrick.github.io/mythos/art/)
 
-Play in landscape. Choose **Practice** and **First duel** for a guided F Summon and attack. **All 23 decks** opens a practice hand for each deck. Open **Story → Map → Duel station** to take a rival to Market Street while the city is safe. A chance encounter on the island can also become a fight on the spot.
+Play in landscape. Open **Island** and drag in the lower left or use WASD or the arrow keys. The thumbstick fades at rest and stays hidden during keyboard play. Use **?** or **H** to see control labels. [See touch and keyboard movement](https://brandeispatrick.github.io/mythos/steering.mp4).
 
-The same Unity game runs on the web, Windows and Mac. Inspect a printed deck box, change individual card counts and play from a choice of 23 decks. Each card lands before its figure rises. Tap a piece to see its legal moves or drag to aim. [Design and playtest notes](https://github.com/BrandeisPatrick/mythos/blob/main/docs/DESIGN-CHECKS.md).
+Choose **Practice** and **First duel** for a guided F Summon and attack. **All 23 decks** opens a practice hand for each deck. Open **Island → Map → Duel station** to take a rival to Market Street while the city is safe. A chance encounter on the island can also become a fight on the spot.
+
+The same Unity game runs on the web, Windows and Mac. Inspect a printed deck box, change individual card counts and play from a choice of 23 decks. The camera holds still through summons and attacks. Each card lands before its figure rises. During the rival’s turn, press a hand card to read it. Tap a piece to see its legal moves or drag to aim. A faded hand card has no legal move. Tap to read why. [Design and playtest notes](https://github.com/BrandeisPatrick/mythos/blob/main/docs/DESIGN-CHECKS.md).
 
 These are direct desktop builds, outside app stores. Extract the full Windows folder before running Mythos.exe. The Mac app is for Apple silicon. Neither desktop download is notarized or signed with a distribution certificate. The Web archive requires an HTTP server.
 NOTES

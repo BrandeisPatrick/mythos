@@ -7,6 +7,7 @@ import {emblem} from '../../game/identity.js';
 import {grades,rails,frameSVG,frameMaskSVG} from '../../game/frames.js';
 import {controlSheet} from './controls.mjs';
 import {duelPrint} from './duel-print.mjs';
+import {shoreIcons} from './shore-icons.mjs';
 
 // This shades the distant landscape behind the names on the deck selector.
 function atmosphere(){
@@ -44,7 +45,29 @@ export async function paintBoxes(destination=resources+'boxes/'){
  }
 }
 
+// Leave the landscape visible through the glass. Use a broken bevel so
+// the gold on the illustration stays brighter than the control around it.
+export async function paintShore(){
+ const glass=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <defs>
+   <linearGradient id="ink" x1="0" y1="0" x2=".28" y2="1">
+    <stop stop-color="#223954" stop-opacity=".54"/><stop offset="1" stop-color="#07101f" stop-opacity=".42"/>
+   </linearGradient>
+   <linearGradient id="rim" x1="0" y1="0" x2=".8" y2="1">
+    <stop stop-color="#fff4c8" stop-opacity=".85"/><stop offset=".52" stop-color="#f5fbff" stop-opacity=".26"/>
+    <stop offset="1" stop-color="#a8d3f0" stop-opacity=".6"/>
+   </linearGradient>
+  </defs>
+  <circle cx="80" cy="80" r="72" fill="url(#ink)" stroke="#08162c" stroke-opacity=".29" stroke-width="6"/>
+  <circle cx="80" cy="80" r="73" fill="none" stroke="url(#rim)" stroke-width="2.5"/>
+  <path d="M18 61A65 65 0 0 1 67 16M107 139A65 65 0 0 0 143 97" fill="none" stroke="#ffe5aa" stroke-opacity=".66" stroke-linecap="round" stroke-width="2"/>
+ </svg>`;
+ put('ShoreGlass',await sharp(Buffer.from(glass)).png().toBuffer());
+ put('ShoreIcons',await shoreIcons());
+}
+
 export async function paintUI(){
+ await paintShore();
  await paintBoxes();
  put('Controls',await controlSheet());
  put('DuelPrint',await duelPrint());

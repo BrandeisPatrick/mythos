@@ -61,20 +61,20 @@ function change(a,b){
 }
 
 // Both allies are on the near row. The table fits by width on a tablet.
-const depth=Math.min(h,w*7.28/12.28),step=depth*.2277,y=h/2+depth*.0848;
+const {near:{step,y,plate},far}=controls;
 const lanes=[w/2-step,w/2],empty=controls.empty;
 // Both recipients stand on the left or centre, so the inspector opens on the right.
 const firstRow=[w-controls.primary[0],controls.primary[1]+96];
 const rings=lanes.map(x=>[x,y-step*.21,step*.88,step*.54]);
 const seals=lanes.map(x=>[x+step*.31,y-step*.27,33,33]);
 const rows=[0,1].map(i=>[firstRow[0],firstRow[1]+72*i,2*controls.primary[0]-118,33]);
-const attacks=lanes.map(x=>[x-step*.183,y+step*.13+17,step*.31,25]);
+const attacks=lanes.map(x=>[x-step*.183,plate,step*.31,25]);
 const quickValues=attacks.map(([x,cy,a,b])=>{
   const conflict=Math.abs(x-spell.raisedX)<step*.5+1.93*d &&
     spell.row-d*.5-4<cy+18 && spell.row+d*.5+4>cy-17;
   return [x,conflict?y-step*.65-17:cy,a,b];
 });
-const back=[w/2,h/2-depth*.211,step*.7,step*.27];
+const back=[w/2,far.y,step*.7,step*.27];
 const hand=[w/2,h-45,335,72];
 const lifted=[w/2,h-92,90,105];
 const white=(r,g,b)=>r>190&&g>181&&b>165&&Math.max(r,g,b)-Math.min(r,g,b)<49;

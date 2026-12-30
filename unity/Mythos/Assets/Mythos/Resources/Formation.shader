@@ -3,6 +3,7 @@ Shader "Mythos/Formation" {
   _MainTex("Print",2D)="white" {}
   _Frame("Frame",2D)="black" {}
   _Mask("Card silhouette",2D)="white" {}
+  _PrintUV("Art scale and offset", Vector)=(1,1,0,0)
   _Framed("Visible face",Float)=0
   _Color("Tint",Color)=(1,1,1,1)
   _Impression("Seat and lift", Vector)=(0,0,0,0)
@@ -19,6 +20,7 @@ Shader "Mythos/Formation" {
    #pragma fragment frag
    #include "UnityCG.cginc"
    sampler2D _MainTex,_Frame,_Mask;
+   float4 _PrintUV;
    half4 _Color,_Impression;
    half _Framed;
    struct V { float4 pos:SV_POSITION; float2 uv:TEXCOORD0; };
@@ -44,7 +46,7 @@ Shader "Mythos/Formation" {
     float2 xy=(uv-.5)*float2(1,1.458);
     float d=border(xy);
     float aa=max(.004,.75*fwidth(d));
-    float2 paperUV=(uv-.5)*float2(1.05708,1.03852)+.5;
+    float2 paperUV=uv*_PrintUV.xy+_PrintUV.zw;
     half4 art=tex2D(_MainTex,saturate(lerp(uv,paperUV,_Framed)))*_Color;
     half mask=lerp(1.,tex2D(_Mask,saturate(uv)).a,_Framed);
     half4 stock=tex2D(_Frame,saturate(uv));

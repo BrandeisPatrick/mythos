@@ -92,6 +92,10 @@ namespace Mythos
 
         void ClearEffects()
         {
+            ClearStrokes();
+            if(lines)Destroy(lines);
+            lines=null;
+            drawing=null;
             if(spray)Destroy(spray);
             cloud=ward=null;
             writeAt=activeCount=0;

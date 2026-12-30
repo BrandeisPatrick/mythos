@@ -1,0 +1,99 @@
+scene	case	samples	peak_board_drift_px
+roster	first seats	21004	0
+roster	reversed seats	20825	0
+effect	mirror	190	0
+effect	mirror-answer	176	0
+effect	mirror-shield	291	0
+effect	mirror-counter	276	0
+effect	mirror-pass	185	0
+effect	pit	228	0
+effect	pit-answer	160	0
+effect	mirror-hidden	172	0
+effect	equip-answer	233	0
+effect	dusk	155	0
+effect	hush	154	0
+effect	bolt-set	127	0
+effect	bolt-stop	135	0
+effect	deny	151	0
+effect	field	108	0
+effect	equip	149	0
+effect	draw	150	0
+effect	burn	165	0
+effect	mend	144	0
+effect	way	101	0
+effect	sign	112	0
+effect	bolt	129	0
+effect	bolt-field	130	0
+effect	gale	139	0
+effect	smite	161	0
+effect	smite-hidden	145	0
+effect	revive	200	0
+effect	boost	107	0
+effect	tire	119	0
+effect	weaken	98	0
+effect	bounce	134	0
+effect	overload	163	0
+effect	token	213	0
+effect	aim	116	0
+effect	skill	157	0
+effect	feud	185	0
+effect	wrap	213	0
+effect	twice	99	0
+effect	bell	374	0
+island 844x390	ember	48	0
+island 844x390	grove	178	0
+island 844x390	ruins	27	0
+island 844x390	hollow	25	0
+island 844x390	fair	27	0
+island 844x390	city	27	0
+island 844x390	gale	178	0
+island 844x390	steps	28	0
+island 844x390	shrine	27	0
+island 844x390	gorge	26	0
+island 844x390	frost	53	0
+island 844x390	mill	179	0
+island 844x390	bluffs	26	0
+island 844x390	stones	27	0
+island 844x390	crown	28	0
+island 844x390	bridge	26	0
+island 844x390	camp	204	0
+island 844x390	station	338	0
+island 844x390	evening	202	0
+island 1280x720	ember	47	0
+island 1280x720	grove	287	0
+island 1280x720	ruins	26	0
+island 1280x720	hollow	25	0
+island 1280x720	fair	27	0
+island 1280x720	city	26	0
+island 1280x720	gale	172	0
+island 1280x720	steps	27	0
+island 1280x720	shrine	27	0
+island 1280x720	gorge	24	0
+island 1280x720	frost	49	0
+island 1280x720	mill	283	0
+island 1280x720	bluffs	25	0
+island 1280x720	stones	25	0
+island 1280x720	crown	27	0
+island 1280x720	bridge	26	0
+island 1280x720	camp	309	0
+island 1280x720	station	334	0
+island 1280x720	evening	199	0
+island 1024x768	ember	47	0
+island 1024x768	grove	171	0
+island 1024x768	ruins	26	0
+island 1024x768	hollow	25	0
+island 1024x768	fair	27	0
+island 1024x768	city	27	0
+island 1024x768	gale	172	0
+island 1024x768	steps	27	0
+island 1024x768	shrine	24	0
+island 1024x768	gorge	24	0
+island 1024x768	frost	52	0
+island 1024x768	mill	283	0
+island 1024x768	bluffs	25	0
+island 1024x768	stones	27	0
+island 1024x768	crown	27	0
+island 1024x768	bridge	26	0
+island 1024x768	camp	198	0
+island 1024x768	station	220	0
+island 1024x768	evening	201	0

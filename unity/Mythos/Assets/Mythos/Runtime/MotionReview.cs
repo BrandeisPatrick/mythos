@@ -11,6 +11,58 @@ namespace Mythos
 {
     public sealed partial class Board
     {
+        // Measure the physical board, not its changing shadows or particle colours.
+        // Sample automatic draws as well as simulated steps that never render.
+        internal sealed class ViewCheck : IDisposable
+        {
+            readonly Board board;
+            readonly Matrix4x4 view,lens,stagePose,floorPose;
+            readonly Rect viewport;
+            readonly Vector3[] anchors=new Vector3[4];
+            public int Samples { get; private set; }
+            public float Drift { get; private set; }
+            bool changed;
+
+            public ViewCheck(Board table)
+            {
+                board=table;
+                var eye=table.Eye;
+                view=eye.worldToCameraMatrix;
+                lens=eye.projectionMatrix;
+                viewport=eye.pixelRect;
+                stagePose=table.stage.localToWorldMatrix;
+                floorPose=table.surface.localToWorldMatrix;
+                for(int i=0;i<4;i++)anchors[i]=Project(i);
+                Camera.onPreCull+=OnDraw;
+            }
+
+            Vector3 Project(int i) => board.Eye.WorldToScreenPoint(board.stage.TransformPoint(
+                Spot(i/2,i%2==0?0:Rule.Zones-1,true)));
+
+            void OnDraw(Camera eye)
+            {
+                if(eye==board.Eye && board.stage && board.surface)Sample();
+            }
+
+            public void Sample()
+            {
+                Samples++;
+                var eye=board.Eye;
+                changed|=eye.orthographic || viewport!=eye.pixelRect || view!=eye.worldToCameraMatrix ||
+                    lens!=eye.projectionMatrix || stagePose!=board.stage.localToWorldMatrix ||
+                    floorPose!=board.surface.localToWorldMatrix;
+                for(int i=0;i<anchors.Length;i++)
+                    Drift=Mathf.Max(Drift,Vector3.Distance(anchors[i],Project(i)));
+            }
+
+            public void Dispose()
+            {
+                Camera.onPreCull-=OnDraw;
+                if(changed || Samples==0 || !float.IsFinite(Drift) || Drift>.01f)
+                    throw new InvalidOperationException("Battle board moved during "+Samples+" samples, drift "+Drift+" px");
+            }
+        }
+
         internal bool HasPrintedPiece(int p,int z) => tiles[p,z,0].enabled;
         internal bool HasMountedPiece(int p,int z) => standing[p,z] && standing[p,z].childCount>0;
         internal Vector3 ReviewPosition(int p,int z) => standing[p,z].position;
@@ -107,7 +159,8 @@ namespace Mythos
             Time.captureDeltaTime=film?1f/60:1f/24;
             var still=film?new Texture2D(width,height,TextureFormat.RGB24,false):null;
             bool reverse=Environment.GetCommandLineArgs().Contains("-reverseSeats");
-            int done=0,failed=0;
+            int done=0,failed=0,views=0;
+            float drift=0;
             using var table=new StreamWriter(Path.Combine(dir,"duels.tsv"));
             table.WriteLine("deck\tslug\tdefender\tseat\tarrival_s\tseat_s\tcontact_s\tattack_s\tfall\tok\tflight_s\trush_s\tpush");
             static string Sec(float n)=>n.ToString("F3",CultureInfo.InvariantCulture);
@@ -123,8 +176,10 @@ namespace Mythos
                 var actor=roster[n];
                 if(!string.IsNullOrEmpty(only) && !only.Split(',').Contains(actor.Slug))continue;
                 int frame=0;
+                Board.ViewCheck framing=null;
                 void RecordFrame()
                 {
+                    framing.Sample();
                     if(!film)return;
                     string folder=Path.Combine(dir,actor.Slug);
                     if(frame==0)Directory.CreateDirectory(folder);
@@ -147,6 +202,7 @@ namespace Mythos
                 duel.Side[q].Field[t]=defender;
                 board.Set(duel,art,session.Decks[0]);
                 board.Frame(1280,720);
+                framing=new Board.ViewCheck(board);
                 board.Pieces.Prepare("monsters/"+actor.Slug);
                 yield return null;
                 while(board.Pieces.Active>0)yield return null;
@@ -238,6 +294,10 @@ namespace Mythos
                     && (melee?drive>=0 && drive<.59f:rush<0) && push>.10f
                     && end-contact>=.65f && board.CheckPiece(p,z,actor.Slug)
                     && board.CheckPiece(q,t,rival.Slug)!=fall;
+                framing.Sample();
+                framing.Dispose();
+                views+=framing.Samples;
+                drift=Mathf.Max(drift,framing.Drift);
                 if(!ok)failed++;
                 done++;
                 table.WriteLine(string.Join("\t",actor.Deck,actor.Slug,rival.Slug,p,Sec(arrivalTime),Sec(seat),Sec(contact),Sec(end),fall,ok,
@@ -255,6 +315,7 @@ namespace Mythos
             Destroy(rt);
             Destroy(sheet);
             if(still)Destroy(still);
+            Debug.Log("FIXED VIEW "+views+" samples, peak board drift "+Sec(drift)+" px");
             Debug.Log("MOTION CHECK "+done+" pairs, "+failed+" failures, "+board.Pieces.Faults+" load errors");
             bool passed=done>0 && failed==0 && board.Pieces.Faults==0 && (!string.IsNullOrEmpty(only) || done==154);
             Application.Quit(passed?0:1);

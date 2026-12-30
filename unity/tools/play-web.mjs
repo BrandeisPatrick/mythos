@@ -308,20 +308,22 @@ try {
       await shot('mid-route',4400);
       const frame=await shot('challenge',10800);
       const portion=async image=>sharp(image).resize(width,height,{fit:'fill'}).extract({
-        left:Math.round(width/2-278*unit),top:Math.round(height-100*unit),
-        width:Math.round(312*unit),height:Math.round(70*unit)
+        left:Math.round(width/2-148*unit),top:Math.round(height-100*unit),
+        width:Math.round(296*unit),height:Math.round(70*unit)
       }).png().toBuffer();
-      await at(X/2+91,Y-65);
+      await at(X/2+212,Y-65);
       const second=await shot('invited',330);
       assert.ok(await distance(await portion(frame),await portion(second))>2,'Rival did not change at the station');
-      await at(X/2+248,Y-65);
+      await at(X/2+447,Y-65);
       await checkStation(start,await shot('first-duel',4100));
       await at(71,41);
       await at(X/2,Y/2+42);
     } else {
       await map();
-      await click(.611,.44);
-      await shot('walk',1450);
+      await p.keyboard.down('ArrowRight');
+      await p.waitForTimeout(670);
+      await p.keyboard.up('ArrowRight');
+      await shot('walk',780);
       await click(1-80*unit/width,47*unit/height);
     }
     await shot('left');

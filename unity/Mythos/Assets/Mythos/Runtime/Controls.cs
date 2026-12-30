@@ -55,7 +55,7 @@ namespace Mythos
                 Fill(new Rect(west?r.x:r.xMax-4,r.y+13,4,r.height-26),accent);
                 return;
             }
-            Fill(r,Deep,11);
+            Fill(r,page==Page.Island?Opacity(Carbon,.72f):Deep,11);
             float x=west?r.x:r.xMax-4;
             Fill(new Rect(x,r.y+13,4,r.height-26),accent,2);
         }
@@ -71,7 +71,7 @@ namespace Mythos
             "Follow" or "Close" or "Zoom" or "Wide" => Glyph.Focus,
             "Cancel" or "Leave practice" => Glyph.Close,
             "All 23 decks" or "Decks" => Glyph.Decks,
-            "Story mode" or "Resume story" or "Map" => Glyph.Story,
+            "Island" or "Resume island" or "Map" => Glyph.Story,
             "Enter the island" or "Return to island" => Glyph.Marker,
             "Summon practice" or "Learn & practice" or "Guided duel" => Glyph.Practice,
             "Deck editor" or "Edit cards" => Glyph.Edit,
@@ -96,6 +96,7 @@ namespace Mythos
         {
             bool down=Pressed(r),over=Hover(r);
             var fill=ButtonColor(color,filled,over,down);
+            if(page==Page.Island)fill.a=Mathf.Min(fill.a,filled?.84f:.66f);
             if(page==Page.Duel && !strong)
             {
                 if(filled)InkButton(r,true,down,over);

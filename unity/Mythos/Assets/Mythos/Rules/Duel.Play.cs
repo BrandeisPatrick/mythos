@@ -291,10 +291,23 @@ namespace Mythos.Rules
                 great = Calls().Find(x => x.Card.Id == @as)?.Card;
                 Need(great != null && Recipe(great, target, Player, given).Ok, "Choose what it brings.");
             }
-            if (held == null) p.Back[from] = null;
-            else p.Hand.Remove(held);
-            var out_ = new List<Ev> { new Ev("spell", Player, target) { Kind = card.Kind, At = at, Make = great?.Slug, FromZone = held == null ? from : (int?)null } };
-            out_.AddRange(Moment(new Chain { When = "spell", Card = card, Z = target, At = at, As = great != null ? @as : null, Given = great != null ? given : null }));
+            var cast = new Ev("spell", Player, target) { Kind = card.Kind, At = at, Make = great?.Slug };
+            if (held == null)
+            {
+                cast.FromZone = from;
+                p.Back[from] = null;
+            }
+            else
+            {
+                cast.FromHandIndex = p.Hand.IndexOf(held);
+                cast.FromHandCount = p.Hand.Count;
+                cast.FromHandId = held.Id;
+                p.Hand.Remove(held);
+            }
+            var out_ = new List<Ev> { cast };
+            out_.AddRange(Moment(new Chain { When = "spell", Card = card, Z = target, At = at, As = great != null ? @as : null,
+                FromZone = cast.FromZone, FromHandIndex = cast.FromHandIndex, FromHandCount = cast.FromHandCount,
+                Given = great != null ? given : null }));
             return out_;
         }
 

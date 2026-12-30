@@ -1914,6 +1914,92 @@ def ember():
         q=p+u*(.64+.85*abs(cos(1.26*j)))
         ledge(q,u,.186+.137*abs(cos(j)),.051+.024*sin(j*1.61),'8e422b','3a3031')
 
+def ember_step(x,y):
+    # A short flight of steps, shared by the basalt treads and the walking grid.
+    if y>-19.56:return 0
+    d=max(abs(x-1)-1.52,-20.42-y)
+    if d<0:return 1.84
+    if d<.25:return 1.716
+    if d<.50:return 1.592
+    if d<.75:return 1.468
+    return 0
+
+def scale_shrine():
+    global group
+    # Dress the outcrop after planting. Keep the separate rock and forest
+    # random streams identical everywhere else on the island.
+    for name,tris in groups.items():
+        if 'Ember Peak' not in name and not name.startswith(('04 |','04b |')):continue
+        for a,b,c,_ in tris:
+            for p in (a,b,c):
+                h=ember_step(p.x,p.y)
+                if h:p.z=min(p.z,h-.145)
+    group='66 | Ember Peak • dressed basalt'
+    for j in range(3,-1,-1):
+        y=-20.415-.25*j
+        h=ember_step(1,y)
+        width=3.04+.50*j
+        size=.25 if j else .855
+        box(P((1,y+size/2,h-.75)),width,size,.731,'3a3440')
+        n=6+j
+        for k in range(n):
+            centre=P((1+((k+.5)/n-.5)*width,y+size/2,h))
+            slab=['574b47','66554d','706055','584e4e'][(j*3+k)%4]
+            def rim(inset):
+                a=X*(width/n*.5-inset);b=Y*(size*.5-inset)
+                return [centre-a-b,centre+a-b,centre+a+b,centre-a+b]
+            outline=rim(.016)
+            quad(*outline,slab)
+            edge=[pt-Z*.021 for pt in rim(.003)]
+            for i in range(4):
+                quad(edge[i-1],edge[i],outline[i],outline[i-1],tint(slab,1.17))
+            box(centre-Y*(size/2+.003)-Z*.042,width/n-.02,.017,.016,'cc924e')
+        for side in (-1,1):
+            stud=P((1+side*(width/2-.12),y+.117,h))
+            box(stud,.125,.125,.006,'352b34',pi/4)
+            box(stud+Z*.006,.082,.082,.005,'d6a262',pi/4)
+
+    # Inlay a compass in the top tread. Its longest points lead up to the scale.
+    p=P((1,-19.988,1.846))
+    for i in range(8):
+        u=direction(i*pi/4); v=Z.cross(u)
+        tip=p+u*(.324 if i%2==0 else .196)
+        a,b=p+u*.089-v*.049,p+u*.089+v*.049
+        face(p,a,tip,'eab363')
+        face(p,tip,b,'b57238')
+        if i%2: box(p+u*.25-Z*.006,.029,.029,.009,'f4c674',pi/4)
+
+    # Two tapered iron posts carry a dragon scale. The lower frame is clear
+    # of both heads when the traveler and a rival stand on the upper tread.
+    group='67 | Ember Peak • votive scale'
+    base=P((1,-19.51,1.84))
+    for side in (-1,1):
+        p=base+X*1.247*side
+        spire(p-Z*.38,.234,.173,.63,'4d4552',6,pi/6)
+        spire(p+Z*.24,.144,.092,1.24,'532e30',8)
+        for z,r in [(.23,.187),(.32,.14),(1.19,.11),(1.44,.125)]:
+            spire(p+Z*z,r,r,.044,'d7a453',8,pi/8)
+        spire(p+Z*1.48,.117,0,.221,'fac374',6)
+        beam=p+Z*1.316
+        branch(beam,beam-Y*.273,.038,.036,'432c32')
+        lantern(beam-Y*.235,.68)
+    def rope(t):
+        return base+P((2.49*t-1.245,-.02,1.313-.218*sin(pi*t)))
+    for i in range(24):
+        branch(rope(i/24),rope((i+1)/24),.026,.026,'cc9154' if i%2 else '916239',5)
+    for i in (4,7,17,20):
+        p=rope(i/24)
+        q=p-Z*.138+X*.036-Y*.041
+        quad(p-X*.037,p+X*.037,q+X*.041,q-X*.034,'fceac6')
+        face(q-X*.034,q+X*.041,q-Z*.113-X*.033,'e55035')
+    centre=rope(.5)-Z*.191
+    for span,offset,col in [(.188,.034,'ffbf5c'),(.149,.058,'ae271a')]:
+        rim=[centre+span*(X*x+Z*z)-Y*offset for x,z in
+             [(0,1),(.73,.49),(.56,-.28),(0,-1.18),(-.56,-.28),(-.73,.49)]]
+        for i,pt in enumerate(rim):
+            face(pt,rim[i-1],centre-Y*(offset+.056),col if i%2 else tint(col,.81))
+    branch(centre-Y*.115-Z*.138,centre-Y*.115+Z*.126,.009,.009,'ffe09b',4)
+
 def forest():
     global group
     group='04h | Wild Grove • flowering canopy'
@@ -2983,9 +3069,10 @@ def save():
             lamp=code in ('61e2c1','ffe09b','fb6c88','df8edb','6ce9ec','ffce58')
             foliage=title.startswith('04') or title.startswith('22b')
             surface=115 if terrain else 64 if title.startswith('Water') else 218 if lava else 225 if crystal or lamp else 160 if foliage else 191
+            if title.startswith('66') and max(a.z,b.z,c.z)-min(a.z,b.z,c.z)<.023:surface=177
             if title.startswith('Rotor'): surface=199+int(title[5])
             if title.startswith('Tram'): surface=207 if lamp else 206
-            if surface in (160,191) and bvh.ray_cast((a+b+c)/3+SUN*.028,SUN,10)[0] is not None:
+            if surface in (160,177,191) and bvh.ray_cast((a+b+c)/3+SUN*.028,SUN,10)[0] is not None:
                 raw=tuple(round(v*k) for v,k in zip(raw,(.70,.76,.83)))
             mid=(a+b+c)/3
             tile=(math.floor(mid.x/12), math.floor(mid.y/12))
@@ -3036,6 +3123,7 @@ def save():
                     offset=abs(x-river(j0))
                     if offset<2.13: h=.65+.26*cos(offset*.75)
                 if hypot(x,y)<2.66: h=.59+.17*int(hypot(x,y)<2.32)+.17*int(hypot(x,y)<1.98)
+                if -21.25<y<-19.5:h=max(h,ember_step(x,y))
                 inside=(bank(x,y)>1.03 or on_street(x,y)) and not water(x,y)
                 free=inside and not any((a-x)**2+(b-y)**2<r*r for a,b,r in obstacles)
                 grid.append((h,free))
@@ -3080,4 +3168,5 @@ old_masonry()
 festivals()
 beacon_house()
 crown()
+scale_shrine()
 save()

@@ -94,42 +94,61 @@ namespace Mythos
                 yield return Adjust(unit,origin,facing);
         }
 
-        // The Maw closes at frame 33 of 78. The Mirror fires at 0.55 seconds.
-        // Anchor each to the real target and start its fall while the prop is still active.
-        internal IEnumerator Spring(string kind,int p,int z,System.Func<IEnumerator> caught)
+        // Both rigs reach the strike near 0.55 in the source take. The jaws
+        // close at 33/78 of their take. Keep glass, contact and recoil in phase.
+        internal IEnumerator Spring(string kind,int p,int z,System.Func<IEnumerator> caught,bool blocked=false)
         {
             var actor=standing[p,z];
             var point=actor?actor.position:Spot(p,z);
+            var target=FocusOf(p,z);
             var prop=ShowSpell(kind);
             bool pit=kind=="pit";
             prop.position=point+Vector3.up*.036f;
             if(!pit)
             {
-                prop.position+=Vector3.forward*(p==0?2.24f:-2.24f);
-                prop.rotation=Quaternion.Euler(0,p*180,0);
+                float side=point.x>0?-1:1;
+                prop.position+=new Vector3(side*(p==0?.84f:2.82f),0,p==0?2.64f:-3.04f);
+                // The glass and its lance face local +Z.
+                prop.rotation=Quaternion.LookRotation(Vector3.ProjectOnPlane(point-prop.position,Vector3.up));
             }
-            prop.localScale=Vector3.one*(pit?.75f:.83f);
-            float limit=Time.time+1.15f;
+            prop.localScale=Vector3.one*(pit?.82f:.925f);
+            var pane=prop.TransformPoint(new Vector3(0,1.92f,.1f));
+            float limit=Time.time+.43f;
             while(prop && prop.childCount==0 && Time.time<limit)yield return null;
-            if(!prop || prop.childCount==0)
+            if(!prop)yield break;
+            float rate=pit?.9f:.76f;
+            float length=Length(prop,"work",1.3f)/rate;
+            float hit=pit?length*(33f/78f):.55f/rate;
+            var anim=prop.GetComponentInChildren<Animation>();
+            if(anim && anim["work"]!=null)
             {
-                if(prop)Destroy(prop.gameObject);
-                yield return caught();
-                yield break;
+                anim["work"].speed=rate;
+                anim["work"].time=0;
             }
+            // A late download must not erase the hit or place a second prop.
+            else if(prop.childCount==0)prop.gameObject.SetActive(false);
             veiledSeat=p;
             veiledZone=z;
             veilBehind=1;
-            float length=Length(prop,"work",pit?2.6f:1.4f);
-            float hit=pit?length*(33f/78f):.55f;
             Coroutine fall=null;
             for(float t=0;t<length;t+=Time.deltaTime)
             {
-                veilLabel=1-Motion.Ease(t,.02f,.19f);
+                veilLabel=1-Motion.Ease(t,0,.12f);
+                if(blocked)veilLabel+=Motion.Ease(t,hit+.21f,hit+.54f);
                 if(p==0)veilBehind=1-Motion.Ease(t,.04f,.21f)+Motion.Ease(t,hit+.11f,hit+.5f);
+                if(pit)
+                {
+                    // Close the fangs into the last ring of water as the
+                    // authored mouth descends through the plane of the table.
+                    float shut=Motion.Ease(t,hit+.15f,hit+.49f);
+                    prop.localScale=new Vector3(1-.91f*shut,1-.98f*shut,1-.91f*shut)*.82f;
+                    PitJaws(point,t,hit);
+                }
+                else ReflectedStrike(pane,target,t,hit,blocked);
                 if(fall==null && t>=hit)
                 {
-                    Illuminate(point+Vector3.up*.84f,pit?new Color(1,.63f,.23f):new Color(.84f,.35f,.67f),2.24f,.66f,.42f);
+                    Illuminate(target,blocked?Azure:pit?Brass:RoseGlass,2.62f,.83f,.43f);
+                    if(!blocked)Facets(target,pit?Vector3.up:(target-pane).normalized,pit?Ember:RoseGlass,1.27f,21);
                     fall=StartCoroutine(caught());
                 }
                 yield return null;
@@ -139,6 +158,8 @@ namespace Mythos
             else yield return caught();
             veiledSeat=-1;
         }
+
+        internal IEnumerator ShieldHit(int p,int z) => Repel(FocusOf(p,z));
 
         int veiledSeat=-1,veiledZone=-1;
         float veilLabel=1,veilBehind=1;
@@ -211,14 +232,14 @@ namespace Mythos
             veiledSeat=-1;
         }
 
-        public IEnumerator Volley(Ev e,System.Action contact)
+        public IEnumerator Volley(Ev e,System.Action contact,bool targetFalls)
         {
             if(e.T is not int z)yield break;
             int p=e.P.Value;
             var source=e.Z.HasValue?standing[p,e.Z.Value]:null;
             if(source)
             {
-                yield return Battle(new Ev("shot",p,e.Z){Slug=source.name,Target=z},_=>contact());
+                yield return Battle(new Ev("shot",p,e.Z){Slug=source.name,Target=z},_=>contact(),targetFalls:targetFalls);
                 yield break;
             }
             // A delayed strike can outlive its shooter.
@@ -234,8 +255,32 @@ namespace Mythos
 
         public IEnumerator Fly(Ev e)
         {
-            if(!e.Id.HasValue || !units.TryGetValue(e.Id.Value,out var bird))yield break;
-            counters.Remove(e.P.Value,e.Z.Value);
+            if(e.P is not int p || e.Z is not int z)yield break;
+            counters.Remove(p,z);
+            if(covered[p,z]!=null || !e.Id.HasValue || !units.TryGetValue(e.Id.Value,out var bird) || !loaded.Contains(e.Id.Value))
+            {
+                // Carry a set back or a still-loading print with the flock. Never
+                // fetch a concealed rig. Each slot can rise independently.
+                if(e.Id is int id && units.TryGetValue(id,out var pending) && pending)
+                    pending.SetActive(false);
+                var tile=tiles[p,z,0];
+                if(!tile.enabled)yield break;
+                var from=new CardPose(tile.transform);
+                for(float t=0;t<1;t+=Time.deltaTime/1.34f)
+                {
+                    float lift=Mathf.Clamp01((t-.12f)/.88f);
+                    float bank=(from.Point.x<0?-1:1)*Mathf.Sin(t*Mathf.PI);
+                    tile.transform.SetPositionAndRotation(from.Point+Vector3.up*(lift*lift*16),
+                        from.Rotation*Quaternion.Euler(0,bank*22,bank*13));
+                    tile.transform.localScale=from.Scale*(1-Motion.Ease(t,.44f,.89f));
+                    yield return null;
+                }
+                tile.enabled=false;
+                covered[p,z]=null;
+                tile.transform.SetPositionAndRotation(from.Point,from.Rotation);
+                tile.transform.localScale=from.Scale;
+                yield break;
+            }
             var root=bird.transform;
             Vector3 origin=root.position;
             var pose=root.rotation;

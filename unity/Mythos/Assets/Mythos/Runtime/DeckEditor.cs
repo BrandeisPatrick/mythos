@@ -10,7 +10,9 @@ namespace Mythos
     {
         const int SlotCount=3;
         const int NewCopy=-2;
-        const int PerPage=12;
+        const int EditorColumns=6, PerPage=2*EditorColumns;
+        const int EditorNameSize=19, EditorCountSize=18;
+        const float EditorLeft=25;
         int focusSlot, editSlot, editorPage, editorFilter, changeSlot;
         bool inList, sortByName, slotsVisible, discardingEdits, saveAs;
         string savedCards, editName, originalName, search, editProblem;
@@ -190,6 +192,41 @@ namespace Mythos
             return false;
         }
 
+        float EditorSide => Mathf.Clamp(w*.326f,383,478);
+        float EditorSpan => w-EditorSide-2*EditorLeft;
+
+        (Rect tile,Rect print,Rect name,Rect count) EditorCell(int i)
+        {
+            float row=Mathf.Min(270,(h-251)*.5f),dx=EditorSpan/EditorColumns;
+            float top=169+Mathf.Max(0,(h-260-2*row)/2);
+            float cx=EditorLeft+dx*(i%EditorColumns+.5f),y=top+row*(i/EditorColumns);
+            var tile=new Rect(cx-dx*.49f,y,dx*.98f,row-3);
+            // Leave room for two lines, the copy count and the selected print's rim.
+            float size=Mathf.Min(dx*.795f,(row-92)/1.46f);
+            var print=new Rect(cx-size/2,y+4,size,size*1.46f);
+            var name=new Rect(tile.x+4,print.yMax+7,tile.width-8,49);
+            var count=new Rect(tile.x,name.yMax+1,tile.width,24);
+            return (tile,print,name,count);
+        }
+
+        string EditorName(string title,float width)
+        {
+            string name=Short(title);
+            int split=name.IndexOf(' ');
+            if(split<0 || TextWidth(name,EditorNameSize,bold)<=width)return name;
+            // Balance the two lines at a word boundary using the rendered widths.
+            float best=float.PositiveInfinity;
+            for(int i=split;i>=0;i=name.IndexOf(' ',i+1))
+            {
+                float longest=Mathf.Max(TextWidth(name[..i],EditorNameSize,bold),
+                    TextWidth(name[(i+1)..],EditorNameSize,bold));
+                if(longest<best){best=longest;split=i;}
+            }
+            return name[..split]+"\n"+name[(split+1)..];
+        }
+
+        static string EditorQuantity(bool extra,int count) => count==0?"Available":(extra?"Extra  ":"")+"×"+count;
+
         void EditDeck()
         {
             string deck=draft.Family;
@@ -197,8 +234,8 @@ namespace Mythos
             Fill(new Rect(0,0,w,h),new Color(.02f,.04f,.09f,.48f));
             if(confirmSlot){ConfirmOverwrite();return;}
             if(discardingEdits || slotsVisible){EditorPrompt();return;}
-            float side=Mathf.Clamp(w*.326f,383,478),divide=w-side;
-            float left=25, span=divide-left-25;
+            float side=EditorSide,divide=w-side;
+            float left=EditorLeft,span=EditorSpan;
             Fill(new Rect(divide,85,side,h-85),Night);
             Fill(new Rect(-area.x/unit,(area.yMax-Screen.height)/unit,Screen.width/unit,85+(Screen.height-area.yMax)/unit),Porcelain);
             if(PaperAction(new Rect(7,0,136,81),"Back",Glyph.Back)){LeaveEditor();return;}
@@ -241,23 +278,19 @@ namespace Mythos
                 if(Key(new Rect(left+span/2-100,h*.43f+73,200,63),"Clear filters"))
                 {editorFilter=0;search="";inList=false;RefreshCards();return;}
             }
-            float row=Mathf.Min(270,(h-251)*.5f), dx=span/6;
-            float size=Mathf.Min(dx*.795f,(row-69)/1.46f);
-            float top=169+Mathf.Max(0,(h-260-2*row)/2);
             for(int i=0;i<PerPage && editorPage*PerPage+i<visible.Count;i++)
             {
                 var entry=visible[editorPage*PerPage+i];
-                float cx=left+dx*(i%6+.5f),y=top+row*(i/6);
-                var tile=new Rect(cx-dx*.49f,y,dx*.98f,row-3);
-                var rect=new Rect(cx-size/2,y+4,size,size*1.46f);
+                var (tile,print,name,count)=EditorCell(i);
                 bool current=entry==highlight;
                 if(current || Hover(tile))Fill(tile,Opacity(Panel,current?.85f:.55f),9);
-                PaintCard(rect,entry.Card,deck,current);
-                string name=Short(entry.Name);
-                Text(new Rect(tile.x+2,rect.yMax+5,tile.width-4,27),name,19,current?Gold:White,single:true);
-                bool extra=entry.Card.Extra;
-                string quantity=entry.Count==0?"Available":(extra?"Extra  ":"")+"×"+entry.Count;
-                Text(new Rect(tile.x,rect.yMax+30,tile.width,24),quantity,18,entry.Count==0?Dim:extra?Ice:Mist,single:true);
+                PaintCard(print,entry.Card,deck,current);
+                if(Event.current.type==EventType.Repaint)
+                {
+                    Text(name,EditorName(entry.Name,name.width),EditorNameSize,current?Gold:White,fit:true);
+                    bool extra=entry.Card.Extra;
+                    Text(count,EditorQuantity(extra,entry.Count),EditorCountSize,entry.Count==0?Dim:extra?Ice:Mist,single:true);
+                }
                 if(Tap(tile)){highlight=entry;Sound("tap");GUI.FocusControl(null);return;}
             }
             float foot=h-72;

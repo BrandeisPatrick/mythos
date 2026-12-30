@@ -17,6 +17,7 @@ namespace Mythos
             public readonly int[] Attack=new int[Rule.Zones], Defense=new int[Rule.Zones];
             public readonly List<Card> Hand;
             public readonly Card[] Back;
+            public readonly Dictionary<int,int> Carried;
             public SideStatus Status;
             public int Deck, Grave, Flying=-1;
             public int[] Previous;
@@ -36,6 +37,13 @@ namespace Mythos
                 Hand=new List<Card>(side.Hand);
                 Back=side.Back.Append(side.Ground).ToArray();
                 for(int z=0;z<Rule.Zones;z++)Read(d,p,z,side.Field[z]);
+                if(side.Style=="Fish")
+                {
+                    Carried=new Dictionary<int,int>();
+                    for(int z=0;z<Rule.Zones;z++)
+                        if(side.Field[z]?.Parts is { } parts)
+                            foreach(var part in parts)Carried[part.Id]=z;
+                }
             }
 
             public void Read(Duel d,int p,int z,Card card)
@@ -55,7 +63,7 @@ namespace Mythos
         View[] shown;
         int? held;
         int? inspectNext;
-        float fanStart;
+        float fanStart,answerAt=-1;
 
         // The top of each print is the resting hit area. The chosen card rises
         // until the bottom edge clears the screen, independent of the fan size.
@@ -91,6 +99,11 @@ namespace Mythos
         {
             var end=HandSlot(p,hand.Count,index);
             if(shown?[p].Offered.TryGetValue(hand[index].Id,out var origin)==true)return (origin,0);
+            // Response panels displace both hands. Restore them from the
+            // same screen edges as the panels clear, including on a pass.
+            float sinceAnswer=Time.unscaledTime-answerAt;
+            if(sinceAnswer<.20f)
+                end.box.y=Mathf.Lerp(p==0?h+12:-end.box.height-6,end.box.y,Motion.Ease(sinceAnswer,0,.20f));
             // Stagger the first paint of each face and cutout. Use the same moving slot
             // for drawing, hit testing and taking a card before the fan has settled.
             float sinceDeal=Time.unscaledTime-fanStart;
@@ -136,6 +149,8 @@ namespace Mythos
             return hand.FindIndex(c=>c.Slug==card.Slug && c.Kind==card.Kind && D.Side[p].Hand.All(remains=>remains.Id!=c.Id));
         }
 
+        float comebackUntil;
+        bool drawing;
         IEnumerator Deal(Ev e,int p)
         {
             var view=shown[p];
@@ -145,21 +160,26 @@ namespace Mythos
             view.Reflow();
             view.Hand.Add(card);
             view.Flying=card.Id;
+            drawing=returnedFrom<0;
+            if(e.Help)comebackUntil=Time.time+1.55f;
             if(returnedFrom<0)view.Deck=Math.Max(D.Side[p].Deck.Count,view.Deck-1);
             var to=HandSlot(p,view.Hand.Count,view.Hand.Count-1);
             Sound(returnedFrom<0?"draw":"card_pick");
             var source=returnedFrom<0?board.DeckTop(p):board.Slot(p,returnedFrom);
+            if(returnedFrom<0)board.SetPile(p,0,view.Deck);
             yield return board.Travel(card,p,source,Front(to.box,to.angle),returnedFrom<0 || p==1,p==1,.46f);
             view.Flying=-1;
+            drawing=false;
         }
 
-        IEnumerator Enter(Ev e,int p,Card[] paid)
+        IEnumerator Enter(Ev e,int p,Card[] paid,bool callsToken)
         {
             int z=e.Z.Value;
             var side=D.Side[p];
             var card=side.Field[z];
             if(card==null || card.Slug!=e.Slug)
-                card=new Card{Slug=e.Slug,Id=-100-p*Rule.Zones-z,Hidden=e.Hidden,Pos=e.Hidden?"def":"atk"};
+                card=new Card{Slug=e.Slug,Id=-100-p*Rule.Zones-z,Hidden=e.Hidden,Token=e.Token,
+                    Pos=e.Pos??(e.Hidden || e.Token?"def":"atk")};
             // Rules may already have put the summoned card face down in a later reaction.
             if(card.Hidden!=e.Hidden)
             {
@@ -188,15 +208,28 @@ namespace Mythos
             }
             else if(!e.Token && e.E!="alight")
             {
-                int index=Spent(p,card);
-                var from=index>=0?Take(p,index):e.From=="grave"?Board.Yard(p):board.DeckTop(p);
-                if(e.From=="grave")shown[p].Grave=Math.Max(0,shown[p].Grave-1);
-                else if(e.From=="deck")shown[p].Deck=Math.Max(0,shown[p].Deck-1);
+                int index=e.From is null or "hand"?Spent(p,card):-1;
+                bool fromGrave=e.From is "land" or "grave";
+                var from=index>=0?Take(p,index):fromGrave?Board.Yard(p):board.DeckTop(p);
+                if(e.From is "form" or "belly")
+                {
+                    int at=e.From=="belly" && shown[p].Carried!=null &&
+                        shown[p].Carried.TryGetValue(card.Id,out int host)?host:z;
+                    var pose=board.Slot(p,at);
+                    from=new Board.CardPose(pose.Point+Vector3.up*.82f,pose.Scale*.64f,pose.Rotation);
+                }
+                if(fromGrave)shown[p].Grave=Math.Max(0,shown[p].Grave-1);
+                else if(e.From=="deck")
+                {
+                    shown[p].Deck=Math.Max(0,shown[p].Deck-1);
+                    board.SetPile(p,0,shown[p].Deck);
+                }
                 Sound("draw");
-                yield return board.Travel(card,p,from,to,p==1 || index<0 && e.From!="grave",e.Hidden,Motion.PlaceCard,true,land:Sound);
+                bool back=e.Hidden || e.From=="deck" || p==1 && (e.From is "hand" or null);
+                yield return board.Travel(card,p,from,to,back,e.Hidden,Motion.PlaceCard,true,land:Sound);
             }
             shown[p].Read(D,p,z,card);
-            yield return board.LandMonster(p,z,card,true,Sound);
+            yield return board.LandMonster(p,z,card,true,Sound,callsToken);
         }
 
         IEnumerator BackRow(Ev e,int p)
@@ -211,14 +244,14 @@ namespace Mythos
             board.LandSpell(p,z,card);
         }
 
-        IEnumerator Cast(Ev e,int p,bool defer)
+        IEnumerator Cast(Ev e,int p,bool defer,int? revived)
         {
             int? rear=e.E=="snare"?e.Z:e.FromZone;
             var view=shown[p];
             var side=D.Side[p];
             var card=rear.HasValue?view.Back[rear.Value]:null;
-            card??=new Card{Kind=e.Kind,Id=-1};
-            int i=rear.HasValue?-1:Spent(p,card);
+            card??=new Card{Type="spell",Kind=e.Kind,Id=e.FromHandId??-1};
+            int i=rear.HasValue?-1:e.FromHandId is int id?view.Hand.FindIndex(c=>c.Id==id):Spent(p,card);
             bool field=e.Kind=="field";
             int stay=field?Rule.Zones:Array.FindIndex(side.Back,c=>c!=null && c.Up && c.Kind==e.Kind &&
                 !view.Back.Any(b=>b!=null && b.Up && b.Id==c.Id));
@@ -226,6 +259,14 @@ namespace Mythos
                 new Board.CardPose(new Vector3(0,.92f,0),new Vector3(2.14f,3.12f,1),Quaternion.Euler(58,0,0));
             if(rear.HasValue)board.Lift(p,rear.Value,true);
             var from=rear.HasValue?board.Slot(p,rear.Value,true):i>=0?Take(p,i):board.DeckTop(p);
+            bool replayed=false;
+            if(i<0 && !rear.HasValue && e.FromHandIndex is int index && e.FromHandCount is int count)
+            {
+                // A response can outlive its original turn of the hand or a reload.
+                var slot=HandSlot(p,count,index);
+                from=Front(slot.box,slot.angle);
+                replayed=true;
+            }
             board.WarmSpell(e.Kind);
             // A rear-row card must clear the caption before the effect begins.
             float flight=stay>=0?.49f:.58f;
@@ -233,7 +274,7 @@ namespace Mythos
                 effectStart=Time.time+flight;
                 effectUntil=effectStart+2.1f;
             }
-            if(rear.HasValue || i>=0)
+            if(rear.HasValue || i>=0 || replayed)
             {
                 Sound(rear.HasValue?"turn":"draw");
                 yield return board.Travel(card,p,from,to,p==1 || rear.HasValue,false,flight,consume:stay<0);
@@ -241,14 +282,46 @@ namespace Mythos
             if(stay>=0)board.LandSpell(p,stay,field?side.Ground:side.Back[stay]);
             if(defer)yield break;
             Sound(e.E=="snare"?"trap":"spell");
-            yield return board.Spell(e);
+            int? lane=e.Kind=="revive"?revived:e.E=="snare"?e.Target:e.Z;
+            void Apply()
+            {
+                if(e.E=="snare" && e.Kind=="equip")
+                {
+                    if(e.Target is int slot && e.Against is int attack)view.Attack[slot]=attack;
+                    return;
+                }
+                if(!field && e.Kind!="equip" && !(e.Kind=="sign" && side.Style=="Dino"))return;
+                for(int z=0;z<Rule.Zones;z++)
+                    if(view.Field[z] is Card seen && !seen.Hidden && side.Field[z] is Card now &&
+                        now.Id==seen.Id && !now.Hidden && now.Slug==seen.Slug)
+                        view.Read(D,p,z,now);
+            }
+            if(field || e.Kind=="way")
+            {
+                int visible=0;
+                for(int z=0;z<Rule.Zones;z++)if(view.Field[z] is {Hidden:false})visible|=1<<z;
+                var origin=field?Board.GroundSlot(p):Board.Spot(p,Mathf.Max(0,stay),true);
+                board.StartCoroutine(board.EnchantField(p,origin,visible,field));
+            }
+            if(e.Kind=="sign")
+            {
+                if(lane is int chosen)board.Inspire(p,chosen,true);
+                else if(side.Style=="Starship")
+                {
+                    for(int z=0;z<Rule.Zones;z++)
+                        if(view.Field[z] is {Hidden:false})board.StartCoroutine(board.ShieldHit(p,z));
+                }
+                else if(side.Style=="Clockwork")board.StartCoroutine(board.Toll(p));
+            }
+            yield return board.Spell(e,lane,Apply);
         }
 
         IEnumerator Clash(List<Ev> events,int i,int before)
         {
             var e=events[i];
             int p=e.P.Value, other=e.E=="feud"?p:1-p;
-            if(e.Flipped && e.Target is int q)
+            // A flip ability has its own position event before combat.
+            if(e.Flipped && e.Target is int q && shown[other].Field[q]?.Hidden==true)
             {
                 void FaceUp()
                 {
@@ -268,7 +341,19 @@ namespace Mythos
             yield return board.Battle(e,point=>{
                 Sound(cue.impact);
                 if(cue.fire && down)Sound("fire");
-                if(hit!=null)LifeChange(hit,point);
+                if(hit!=null)
+                {
+                    // A loss on the rebound travels back from the attacker's own lane.
+                    LifeChange(hit,hit.P==p && e.Z is int launch ? Board.Spot(p,launch) : point);
+                    // The two stat plates yield to the strike. Keep the comparison
+                    // available on the existing caption line until the counter lands.
+                    if(e.E=="battle" && e.Foe!=null && !e.Flipped && Time.time>=revealUntil &&
+                        Time.time>=effectUntil && effects.Count==0)
+                    {
+                        revealLine=RevealedStats(e);
+                        revealUntil=Time.time+Travel+CountTime;
+                    }
+                }
                 else if(down && e.E=="battle" && e.Pos=="def")
                 {
                     revealLine=Short(D.Facts(e.Foe).Name)+" fell in defense  ·  0 battle damage";
@@ -289,9 +374,33 @@ namespace Mythos
         }
 
         Ev pendingTrap;
-        IEnumerator RemoveFromField(Ev e,int seat,View view)
+        IEnumerator RemoveFromField(Ev e,int seat,View view,bool swallowed=false)
         {
-            yield return board.Leave(e);
+            var recalled=e.Why=="return" && !e.Token && e.Z is int from?view.Field[from]:null;
+            yield return board.Leave(e,swallowed,recalled);
+            if(e.Why=="return" && !e.Token && e.Z is int zone && view.Field[zone] is Card original)
+            {
+                var side=D.Side[seat];
+                // Some aces return to their own pile. An unseen rival card
+                // must show its back through the whole trip.
+                if(side.Extra.Exists(c=>c.Id==original.Id))
+                {
+                    yield return board.Travel(original,seat,board.Slot(seat,zone),board.DeckTop(seat,true),
+                        seat==1,seat==1,.46f);
+                    board.RefreshExtra(seat);
+                }
+                else if(side.Deck.Exists(c=>c.Id==original.Id))
+                {
+                    yield return board.Travel(original,seat,board.Slot(seat,zone),board.DeckTop(seat),
+                        seat==1,true,.46f);
+                    board.SetPile(seat,0,++view.Deck);
+                }
+                else
+                {
+                    foreach(var c in side.Hand.Where(c=>c.Id==original.Id || c.Id==e.Under))
+                        yield return Deal(new Ev("draw",seat){FromZone=zone,Card=c},seat);
+                }
+            }
             if(!e.Kept && !e.Token && e.Why!="return")
                 view.Grave=Math.Min(view.Grave+1,D.Side[seat].Grave.Count);
         }
@@ -301,16 +410,56 @@ namespace Mythos
             var ingredients=new List<Card>();
             var leaving=new List<Coroutine>();
             int splitOrigin=-1;
-            clearRivalHand=events.Any(x=>x.E=="drop" && !x.Part && x.P==1);
+            int announced=-1,earlyBoost=-1;
+            Ev source=null;
+            // Choose the caption position before the caster moves. Keep the
+            // rival's hand, back row and target clear for the entire sequence.
+            sideCaption=events.Any(x=>x.P==1 && (x.E is "gale" or "destroy" or "position" ||
+                x.E=="drop" && !x.Part || x.E=="life" && x.By<0 || x.E=="style" && x.Kind=="sign"));
             for(int i=0;i<events.Count;i++)
             {
                 var e=events[i];
                 int p=e.P??before;
                 var view=shown[p];
+                if(e.E is "spell" or "snare" or "effect" or "feud" or "battle" or "bell")source=e;
+                Vector3? originPoint=source is {E:"effect",P:int casterSeat,Z:int casterZone} &&
+                    casterZone>=0 && casterZone<Rule.Zones?
+                    Board.Spot(casterSeat,casterZone)+Vector3.up*1.12f:null;
                 if(e.E is "feud" or "battle")
                 {
                     yield return Clash(events,i,before);
                     continue;
+                }
+                // Keep the first total visible before a skill starts a second
+                // change on the same counter. Other animations keep running.
+                var delta=e.E=="effect" && i+1<events.Count?events[i+1]:e;
+                if(delta.E=="life" && delta.P is int seatWithChange && delta.Now!=targetLife[seatWithChange] &&
+                    blow[seatWithChange]!=0)
+                {
+                    float left=lifeAt[seatWithChange]+CountTime+.10f-Time.time;
+                    if(left>0)yield return new WaitForSeconds(left);
+                }
+                if(e.E=="effect")
+                {
+                    var actor=LogActor(match,p);
+                    var heal=LogLine.Recovery(events,i,actor);
+                    if(heal.count>0)
+                    {
+                        int last=i+2*heal.count-1;
+                        for(int j=i;j<=last;j++)Record(events[j],before,shown[0].Back,announce:false);
+                        string name=heal.count>1?"Recovery":Short(D.Facts(e.Slug).Name);
+                        if(Time.time<revealUntil && D.EffectOf(e.Slug)?.When=="fall")
+                        {
+                            // The guard has fallen. Explain the new total on the same line.
+                            revealLine=name+"   ·   "+heal.text;
+                            revealUntil=Time.time+Travel+CountTime+.08f;
+                        }
+                        else QueueEffect(actor+"   /   "+name,heal.text);
+                        board.Replenish(p,originPoint);
+                        LifeChange(events[last],e.Z is int zone?Board.Spot(p,zone):null,heal.amount);
+                        i=last;
+                        continue;
+                    }
                 }
                 string result=null;
                 if(p==0 && e.E=="spell" && e.Kind=="make" && paid is {Length:>0})
@@ -323,23 +472,84 @@ namespace Mythos
                         result=string.Join(" + ",names)+"   /   "+Short(D.Facts(arrival.Slug).Name);
                     }
                 }
+                else if(e.E is "spell" or "snare" && e.Kind=="sign" && D.Side[p].Style=="Puppet")
+                {
+                    var forced=events.Skip(i+1).FirstOrDefault(x=>x.E=="feud" && x.P!=p);
+                    if(forced!=null)result=EffectText.ForcedAttack(match,forced);
+                }
                 else if(e.E=="effect" && i+1<events.Count)
                 {
                     var after=events[i+1];
-                    if((after.P??before)==p && after.Slug!=null && after.E=="summon" && !after.Hidden)
-                        result="Called "+Short(D.Facts(after.Slug).Name)+(after.Pos=="def"?" in defense.":".");
+                    result=EffectText.Triggered(match,e,after);
+                    // Explain a back-row loss with the monster that caused it.
+                    // Preserve both log entries, but don't repeat it over the next hit.
+                    if(after.E=="gale" && after.P==1-p && D.EffectOf(e.Slug) is {Deed:"row"} row && result!=null)
+                    {
+                        if(after.P==0 && after.N==1 && after.AtList is {Count:1} slots &&
+                            shown[0].Back[slots[0]] is Card lost)
+                        {
+                            string skill=row.Skill==null?"":row.Skill+"   ·   ";
+                            result=skill+"You lose "+CardName(lost,match.Decks[0])+".";
+                        }
+                        announced=i+1;
+                    }
                 }
-                Record(e,before,shown[0].Back,outcome:result);
+                else if(e.E=="life" && e.Now==0)result=LogLine.FinishingSkill(events,i);
+                Record(e,before,shown[0].Back,outcome:result,announce:i!=announced);
                 if(e.E=="stopped" && pendingTrap?.Kind==e.Kind)pendingTrap=null;
                 switch(e.E)
                 {
+                    case "stopped":
+                        Sound("ricochet");
+                        yield return board.Counterseal(p,e.Kind);
+                        break;
+                    case "gale" when e.AtList is {Count:>0} slots:
+                        bool sweep=source?.Kind=="gale" || slots.Count>1;
+                        yield return board.BreakRow(p,slots,sweep,originPoint??Vector3.up*.88f,Sound);
+                        foreach(int victim in slots)view.Back[victim]=null;
+                        view.Grave=Math.Min(view.Grave+slots.Count,D.Side[p].Grave.Count);
+                        break;
+                    case "tire" when e.Z is int bound:
+                        Sound("latch");
+                        yield return board.Bind(p,bound,false,originPoint);
+                        break;
+                    case "aim" when e.T is int mark:
+                        Sound("latch");
+                        yield return board.Bind(1-p,mark,true,originPoint);
+                        break;
+                    case "bell":
+                        Sound("unfold");
+                        yield return board.Toll(p);
+                        break;
+                    case "wrap" when e.Z is int tomb:
+                        yield return board.Bind(p,tomb,false,originPoint);
+                        break;
+                    case "boost":
+                        if(source?.Kind=="equip")break;
+                        for(int slot=0;slot<Rule.Zones;slot++)
+                        {
+                            if(e.Z!=null && slot!=e.Z || view.Field[slot] is not {Hidden:false} body)continue;
+                            if(i!=earlyBoost)board.Inspire(p,slot,e.By>0,!e.Z.HasValue);
+                            var current=D.Side[p].Field[slot];
+                            if(current!=null && current.Id==body.Id && !current.Hidden)view.Read(D,p,slot,current);
+                        }
+                        break;
+                    case "shed" when e.Z is int host:
+                        board.Inspire(p,host,false,true);
+                        Sound("latch");
+                        break;
+                    case "offer" when e.Yard:
+                        board.Replenish(p,Board.Grave(p));
+                        break;
+                    case "offer" when e.Stay && e.Z is int raised:
+                        board.Inspire(p,raised,true,true);
+                        break;
                     case "position" when e.Z is int z:
                         if(e.Hidden)
                         {
                             var curtain=pendingTrap?.Kind=="dusk"?pendingTrap:null;
                             if(curtain!=null)
                             {
-                                clearRivalHand=p==1;
                                 var spell=Book.SpellOf(curtain.Kind,D.Side[curtain.P.Value].Style);
                                 string caster=curtain.P==0?"You":"Rival";
                                 string target=p==0?"Your monster":"Rival’s monster";
@@ -354,11 +564,36 @@ namespace Mythos
                             });
                             if(curtain!=null)pendingTrap=null;
                         }
-                        else yield return board.Reveal(p,z,()=>{
-                            Uncover(p,z);
-                            var strike=events.Skip(i+1).FirstOrDefault(x=>x.E=="battle" && x.Flipped && x.Target==z);
-                            if(strike!=null)RevealCaption(strike);
-                        });
+                        else
+                        {
+                            var strike=events.Skip(i+1).FirstOrDefault(x=>x.E=="battle" && x.P==1-p && x.Flipped && x.Target==z);
+                            if(view.Field[z]?.Hidden==true)Sound("turn");
+                            yield return board.Reveal(p,z,()=>
+                            {
+                                Uncover(p,z);
+                                string reason=null;
+                                if(i+1<events.Count && events[i+1] is { E:"effect", By:int by } flip && by<0 &&
+                                    flip.P==p && D.EffectOf(flip.Slug)?.Deed=="weaken")
+                                {
+                                    var attackers=shown[1-p];
+                                    if(strike!=null && i+2<events.Count && events[i+2] is { E:"boost", Z:null } boost &&
+                                        boost.P==1-p && boost.By==by)
+                                    {
+                                        reason=EffectText.Triggered(match,flip,boost);
+                                        if(D.EffectOf(flip.Slug).Skill is string skill)reason=skill+"   ·   "+reason;
+                                        announced=i+1;
+                                        earlyBoost=i+2;
+                                    }
+                                    for(int slot=0;slot<Rule.Zones;slot++)
+                                        if(attackers.Field[slot] is { Hidden:false })
+                                        {
+                                            attackers.Attack[slot]=Mathf.Max(0,attackers.Attack[slot]+by);
+                                            if(reason!=null)board.Inspire(1-p,slot,false,true);
+                                        }
+                                }
+                                if(strike!=null)RevealCaption(strike,reason);
+                            });
+                        }
                         // A revealed material can already have been replaced in the resolved state.
                         var after=D.Side[p].Field[z];
                         if(after!=null && after.Id==view.Field[z]?.Id && after.Slug==view.Field[z].Slug && after.Hidden==e.Hidden)
@@ -370,12 +605,23 @@ namespace Mythos
                     case "style" when e.Kind=="sign" && e.Z is int saved:
                         var survivor=view.Field[saved];
                         var savedName=survivor!=null?Short(match.Name(survivor,p)):"the monster";
-                        effect=("Shields Up","Saved "+savedName+" in zone "+(p==0?saved+1:Rule.Zones-saved)+".");
-                        effectStart=Time.time;
-                        effectUntil=effectStart+2.2f;
-                        Sound("ricochet");
-                        board.Work(p);
-                        yield return new WaitForSeconds(.43f);
+                        IEnumerator Shield()
+                        {
+                            effect=("Shields Up","Saved "+savedName+" in zone "+(p==0?saved+1:Rule.Zones-saved)+".");
+                            effectStart=Time.time;
+                            effectUntil=effectStart+2.2f;
+                            Sound("ricochet");
+                            board.Work(p);
+                            yield return board.ShieldHit(p,saved);
+                        }
+                        if(pendingTrap?.Kind is "mirror" or "pit" && pendingTrap.P!=p)
+                        {
+                            string kind=pendingTrap.Kind;
+                            pendingTrap=null;
+                            Sound("trap");
+                            yield return board.Spring(kind,p,saved,Shield,true);
+                        }
+                        else yield return Shield();
                         break;
                     case "count": case "style":
                         board.Work(p);
@@ -392,6 +638,10 @@ namespace Mythos
                         }
                         break;
                     case "destroy":
+                        bool shot=i>0 && events[i-1].E=="shot" && events[i-1].P!=p && events[i-1].T==e.Z;
+                        if(!shot && e.Z is int laneHit && (e.Why=="effect" || e.Why=="ambush" ||
+                            e.Why=="spell" && source?.E is not ("feud" or "battle" or "bell")))
+                            yield return board.Shatter(p,laneHit,originPoint,Sound);
                         if(e.Why=="split" && e.Z is int origin)
                         {
                             splitOrigin=origin;
@@ -405,17 +655,16 @@ namespace Mythos
                             pendingTrap=null;
                             var spell=Book.SpellOf(trap.Kind,D.Side[trap.P.Value].Style);
                             int zone=e.Z.Value;
-                            clearRivalHand=p==1;
                             string victim=p==1 && view.Field[zone]?.Hidden==true?"Face-down monster":Short(D.Facts(e.Slug).Name);
-                            effect=(spell.Name+"   /   "+victim,spell.Text);
-                            effectStart=Time.time;
-                            effectUntil=effectStart+2.36f;
                             Sound("trap");
                             yield return board.Spring(trap.Kind,p,zone,()=>{
-                                Sound("collision");
+                                effect=(LogActor(match,trap.P.Value)+"   /   "+spell.Name,victim+" destroyed.");
+                                effectStart=Time.time;
+                                effectUntil=effectStart+2.02f;
+                                Sound(trap.Kind=="mirror"?"break_ice":"collision");
                                 view.Leaving=zone;
                                 view.LeftAt=Time.time;
-                                return RemoveFromField(e,p,view);
+                                return RemoveFromField(e,p,view,trap.Kind=="pit");
                             });
                             view.Leaving=-1;
                         }
@@ -462,7 +711,9 @@ namespace Mythos
                             effectStart=Time.time;
                             effectUntil=effectStart+2.1f;
                         }
-                        yield return Enter(e,p,paid is {Length:>0}?paid:ingredients.ToArray());
+                        bool callsToken=i+2<events.Count && events[i+1].E=="effect" && events[i+1].Slug==e.Slug &&
+                            events[i+2].E=="summon" && events[i+2].Token && events[i+2].P==p && events[i+2].Z!=e.Z;
+                        yield return Enter(e,p,paid is {Length:>0}?paid:ingredients.ToArray(),callsToken);
                         ingredients.Clear();
                         paid=null;
                         break;
@@ -475,6 +726,17 @@ namespace Mythos
                     case "drop" when e.Card!=null:
                     case "dock" when e.Id.HasValue:
                         int index=view.Hand.FindIndex(c=>c.Id==(e.Card?.Id??e.Id));
+                        if(index<0 && e.E=="dock" && e.Z is int socket && e.Slug!=null)
+                        {
+                            // A mechanical part can come straight from the graveyard or deck.
+                            bool fromDeck=D.Side[p].Deck.Count<view.Deck;
+                            var start=fromDeck?board.DeckTop(p):Board.Yard(p);
+                            var module=new Card{Type="monster",Id=e.Id.Value,Slug=e.Slug};
+                            yield return board.Travel(module,p,start,board.Slot(p,socket),fromDeck,false,.47f,consume:true);
+                            Sound("latch");
+                            board.Inspire(p,socket,true);
+                            break;
+                        }
                         if(index<0)break;
                         var card=view.Hand[index];
                         if(e.Part)
@@ -487,11 +749,16 @@ namespace Mythos
                         else
                         {
                             var to=e.E=="dock"?board.Slot(p,e.Z.Value):Board.Yard(p);
+                            if(e.E=="drop")Sound("pick");
                             yield return board.Travel(card,p,from,to,p==1,p==1 && e.E=="drop",.47f,consume:true);
                             if(e.E=="drop")view.Grave=Math.Min(view.Grave+1,D.Side[p].Grave.Count);
+                            else if(e.Z is int attached){Sound("latch");board.Inspire(p,attached,true);}
                         }
                         break;
                     case "turn":
+                        // Retire the previous play after a full read. A late
+                        // response still gets its time while the first card travels.
+                        if(Time.time-effectStart>=2.1f)effectUntil=0;
                         for(int seat=0;seat<2;seat++)shown[seat].Status=new SideStatus(D.Side[seat]);
                         Sound(p==0?"turn_you":"turn_foe");
                         break;
@@ -499,18 +766,26 @@ namespace Mythos
                         // A quick spell can trigger another summon before its target turns over.
                         // Follow the resolved events so the curtain falls on the affected zone.
                         if(e.Kind is "dusk" or "pit" or "mirror")pendingTrap=e;
-                        yield return Cast(e,p,e==pendingTrap);
+                        int? revived=e.Kind=="revive"?events.Skip(i+1).FirstOrDefault(a=>a.E=="rise" &&
+                            a.From=="grave" && a.P==p)?.Z:null;
+                        yield return Cast(e,p,e==pendingTrap,revived);
                         break;
                     case "shot":
-                        yield return board.Volley(e,()=>Sound("hit_light"));
+                        bool fatal=i+1<events.Count && events[i+1] is {E:"destroy",Why:"effect"} casualty &&
+                            casualty.P!=p && casualty.Z==e.T;
+                        yield return board.Volley(e,()=>Sound("hit_light"),fatal);
                         break;
                     case "life":
+                        if(e.By>0)board.Replenish(p,originPoint);
+                        else if(!e.Blow && e.By<0 && e.Now!=targetLife[p] && e.Src?.P!=p &&
+                            (source?.E=="effect" || e.Src?.Kind=="burn"))
+                            yield return board.Scorch(p,originPoint,Sound);
                         LifeChange(e);
                         break;
                 }
             }
             foreach(var payment in leaving)yield return payment;
-            clearRivalHand=false;
+            sideCaption=false;
             if(D.Ask==null)pendingTrap=null;
         }
     }

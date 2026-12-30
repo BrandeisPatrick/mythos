@@ -23,6 +23,10 @@ namespace Mythos
         readonly Color back = new Color(.85f,.85f,.91f);
         Mesh quad;
         Renderer sigil;
+#if UNITY_WEBGL && !UNITY_EDITOR
+        // Returning Home unloads unused assets. Keep these programs through a table reset.
+        readonly List<Material> firstDraw = new();
+#endif
         Art art;
         readonly GameObject[] relics=new GameObject[2];
         TablePieces counters;
@@ -31,6 +35,7 @@ namespace Mythos
         int? preview;
         public int? PreviewHour => preview;
         readonly Renderer[,] stacks=new Renderer[2,2];
+        readonly Renderer[,,] stock=new Renderer[2,2,5];
         static readonly HashSet<string> Objects=new() { "draw","dusk","equip","hush","mirror","pit","revive" };
         public static Vector3 Grave(int p) => new Vector3(p==0?9.17f:-9.17f,.08f,p==0?-2.95f:2.95f);
         public static Vector3 Pile(int p,bool extra) => new Vector3((p==0?1:-1)*(extra?-9:9),.12f,p==0?-6.7f:6.7f);
@@ -39,12 +44,10 @@ namespace Mythos
         Duel duel;
         Transform stage;
         Transform surface;
-        float approach;
         readonly List<Transform> entering=new();
 
-        // The platform opens from the crossing before the decks and graves settle.
-        // The card camera and hit targets are unchanged once the match begins.
-        internal void Approach(float progress,float pitch,float size)
+        // The floor and duelists appear in place, already framed for play.
+        internal void OpenPlatform(float progress)
         {
             if(!IslandFight || !stage)return;
             if(progress<=0)
@@ -61,18 +64,11 @@ namespace Mythos
                 foreach(var child in entering)if(child)child.gameObject.SetActive(true);
                 entering.Clear();
             }
-            float lift=1-Mathf.SmoothStep(0,1,progress);
-            approach=lift*(size-8.62f);
-            Eye.transform.rotation=Quaternion.Euler(Mathf.Lerp(TableAngle,pitch,lift),0,0);
-            FrameTable();
-            Eye.transform.position+=Vector3.up*(lift*1.87f);
-            Frame(Screen.width,Screen.height);
         }
         internal bool IslandFight { get; private set; }
         internal int CallingSeat => sourceSeat>=0?sourceSeat:entrySeat;
         internal bool HasSurface => surface && surface.childCount>0;
-        float tableLight,headroom,requestedRoom;
-        readonly float[] farTops=new float[Rule.Zones];
+        float tableLight;
         static readonly int TableLight=Shader.PropertyToID("_TableLight");
         static readonly int TableHue=Shader.PropertyToID("_TableHue");
         static readonly int CastShadows=Shader.PropertyToID("_CastShadows");
@@ -82,13 +78,9 @@ namespace Mythos
         {
             if(!stage || duel==null) return;
             DrawEffects();
+            FlushStrokes();
             tableLight=Mathf.MoveTowards(tableLight,duel.Player==0?-1:1,4*Time.deltaTime);
             Shader.SetGlobalFloat(TableLight,tableLight);
-            if(!Mathf.Approximately(headroom,requestedRoom))
-            {
-                headroom=Mathf.MoveTowards(headroom,requestedRoom,Time.deltaTime*1.9f);
-                FrameTable();
-            }
             counters?.Draw(Eye,standing);
             for(int p=0;p<2;p++)
                 if(dials[p]!=null && relics[p]) dials[p].Show(relics[p].transform,p==0?preview??lit[0]:lit[1]);
@@ -148,6 +140,17 @@ namespace Mythos
             // Compile the actual summon pass behind the loading screen. At progress zero it is transparent.
             sigil.transform.localScale = Vector3.one * .01f;
             sigil.enabled = true;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            // WebKit can synchronously compile a program at its first draw. Use the
+            // same camera and render target under the splash, with a subpixel quad.
+            var pose=Matrix4x4.TRS(sigil.transform.position,sigil.transform.rotation,Vector3.one*.00001f);
+            foreach(string pass in new[]{"Enamel","Island","Traveller","CardStock","Landing","Formation","Fragments"})
+            {
+                var material=new Material(Resources.Load<Shader>(pass));
+                firstDraw.Add(material);
+                Graphics.DrawMesh(quad,pose,material,0,Eye,0,null,UnityEngine.Rendering.ShadowCastingMode.Off,false);
+            }
+#endif
             yield return new WaitForEndOfFrame();
             sigil.enabled = false;
         }
@@ -156,6 +159,9 @@ namespace Mythos
         {
             ClearEffects();
             counters?.Clear();
+#if UNITY_WEBGL && !UNITY_EDITOR
+            foreach(var material in firstDraw)Destroy(material);
+#endif
             if(sigil) Destroy(sigil.sharedMaterial);
             Destroy(quad);
         }
@@ -163,31 +169,25 @@ namespace Mythos
         public const int TableAngle=44;
         public void DuelCamera()
         {
-            Eye.orthographic = false;
-            Eye.transform.rotation = Quaternion.Euler(TableAngle, 0, 0);
-            FrameTable();
+            Eye.orthographic=false;
+            Eye.transform.rotation=Quaternion.Euler(TableAngle,0,0);
+            // Reserve space for the tallest far-side summons before the first card.
+            // The street has a wider lens to include both duelists.
+            Eye.transform.position=IslandFight
+                ? -Eye.transform.forward*35f+Vector3.down*.90f
+                : -Eye.transform.forward*38.6f+Vector3.down*.20f;
+            var screen=Screen.safeArea;
+            if(Eye.targetTexture)Frame(Eye.targetTexture.width,Eye.targetTexture.height);
+            else Frame(screen.width,screen.height);
         }
 
-        // Make space for a tall silhouette on the far row without changing the scale of any piece.
-        void FrameTable()
+        // Only a change in the available display area can change this framing.
+        public void Frame(float width,float height)
         {
-            float room=Mathf.SmoothStep(0,1,headroom);
-            Eye.transform.position=-Eye.transform.forward*(34+room*4.6f)+Vector3.down*(1.36f-room*.84f);
-            // Hold the height of an outer lane as the camera leans into a long strike.
-            if(sourceSeat>=0)Eye.transform.position+=Eye.transform.up*(combatLane*Eye.transform.up.x);
-        }
-
-        void Headroom(bool immediate=false)
-        {
-            requestedRoom=0;
-            for(int z=0;z<Rule.Zones;z++)requestedRoom=Mathf.Max(requestedRoom,farTops[z]);
-            if(immediate){headroom=requestedRoom;FrameTable();}
-        }
-
-        public void Frame(float width, float height)
-        {
+            if(width<=0 || height<=0)return;
             float span=IslandFight?Mathf.Max(8.62f,14.36f*height/width):Mathf.Max(7.28f,12.28f*height/width);
-            Eye.fieldOfView = Mathf.Rad2Deg * 2 * Mathf.Atan((span+approach) / 34);
+            float fov=Mathf.Rad2Deg*2*Mathf.Atan(span/34);
+            if(!Mathf.Approximately(Eye.fieldOfView,fov))Eye.fieldOfView=fov;
         }
 
         public void ResetTable()
@@ -198,7 +198,6 @@ namespace Mythos
             if (stage) Destroy(stage.gameObject);
             stage=null;
             entering.Clear();
-            approach=0;
             IslandFight=false;
             surface=null;
             lobbyKey=null;
@@ -226,8 +225,6 @@ namespace Mythos
             travelling=cutout=landing=outline=spark=null;
             entrySeat=sourceSeat=veiledSeat=-1;
             Casting=false;
-            requestedRoom=headroom=0;
-            System.Array.Clear(farTops,0,farTops.Length);
         }
 
         Renderer Plane(string title, Vector3 pos, float width, float height, Color color)
@@ -298,9 +295,9 @@ namespace Mythos
                 for(int k=0;k<2;k++)
                 {
                     var point=Pile(p,k==1);
-                    // Thin ivory stock and a navy edge. Avoid strobing black/white steps as the view leans.
+                    // Thin ivory stock and a navy edge.
                     for(int n=0;n<5;n++)
-                        Plane("Stack",point+Vector3.up*n*.036f,1.97f,2.87f,n%2==0?
+                        stock[p,k,n]=Plane("Stack",point+Vector3.up*n*.036f,1.97f,2.87f,n%2==0?
                             new Color(.48f,.49f,.52f):new Color(.74f,.70f,.62f));
                     stacks[p,k]=Plane("Top",point+Vector3.up*.18f,1.97f,2.87f,Color.white);
                 }
@@ -329,16 +326,49 @@ namespace Mythos
         }
 
         internal bool Casting { get; private set; }
-        public IEnumerator Spell(Ev e)
+        internal IEnumerator Spell(Ev e,int? lane,System.Action apply)
         {
-            if(!Objects.Contains(e.Kind) || !stage)yield break;
+            if(!Objects.Contains(e.Kind) || !stage)
+            {
+                apply();
+                yield break;
+            }
             Casting=true;
+            int p=e.P.Value;
             var piece=ShowSpell(e.Kind);
-            float limit=Time.time+1.6f;
+            if(lane is int z && e.Kind is "equip" or "revive")
+            {
+                var spot=Spot(p,z);
+                // An equipped blade stands beside the bearer. Favour an empty
+                // neighbour and use the seam between lanes in a crowded row.
+                float sign=spot.x>0?-1:1;
+                int near=z+(p==0?1:-1)*(int)sign;
+                if(standing[p,near] && z>0 && z<Rule.Zones-1 && !standing[p,2*z-near])sign=-sign;
+                piece.position=spot+(e.Kind=="revive"?Vector3.forward*.72f:new Vector3(sign*1.36f,0,.31f));
+                piece.rotation=Quaternion.Euler(0,180,0);
+            }
+            float limit=Time.time+.54f;
             while(piece && piece.childCount==0 && Time.time<limit)yield return null;
-            if(piece && piece.childCount>0)yield return new WaitForSeconds(Length(piece,"work",1.3f));
-            if(piece)Destroy(piece.gameObject);
+            bool loaded=piece && piece.childCount>0;
+            if(!loaded && piece)piece.gameObject.SetActive(false);
+            float duration=loaded?Length(piece,"work",1.3f):.72f;
+            yield return new WaitForSeconds(.55f);
+            apply();
+            if(e.Kind=="equip" && lane is int slot)Inspire(p,slot,true);
+            if(e.Kind=="hush")StartCoroutine(Toll(p));
+            if(e.Kind=="draw")Facets(Pile(p,false)+Vector3.up*.27f,Vector3.up,Brass,.96f,10);
+            // Deal through the open vault and bring the revived figure through
+            // the gate while its doors are still open.
+            float exit=duration-.55f;
+            if(e.Kind is "revive" or "draw")StartCoroutine(RetireProp(piece,exit));
+            else yield return RetireProp(piece,exit);
             Casting=false;
+        }
+
+        static IEnumerator RetireProp(Transform prop,float remaining)
+        {
+            if(remaining>0)yield return new WaitForSeconds(remaining);
+            if(prop)Destroy(prop.gameObject);
         }
 
         internal Transform ShowSpell(string kind)
@@ -352,9 +382,18 @@ namespace Mythos
             return piece.transform;
         }
 
+        internal void SetPile(int p,int pile,int count)
+        {
+            int layers=Mathf.Clamp(count-1,0,5);
+            for(int n=0;n<5;n++)stock[p,pile,n].enabled=n<layers;
+            stacks[p,pile].enabled=count>0;
+            stacks[p,pile].transform.position=Pile(p,pile==1)+Vector3.up*(layers*.036f);
+        }
+
         internal void RefreshExtra(int p)
         {
             var side=duel.Side[p];
+            SetPile(p,1,side.Extra.Count);
             var mat=stacks[p,1].sharedMaterial;
             var top=side.Extra.Count>0?side.Extra[0]:null;
             mat.mainTexture=top==null?art.Get("back"):art.BoardFace(top,side.Style);
@@ -368,6 +407,7 @@ namespace Mythos
             for(int p=0;p<2;p++)
             {
                 var side=duel.Side[p];
+                SetPile(p,0,side.Deck.Count);
                 stacks[p,0].sharedMaterial.mainTexture=art.Get("back");
                 RefreshExtra(p);
                 bool clock=side.Style=="Clockwork", tally=clock || side.Style=="Trooper";
@@ -408,12 +448,10 @@ namespace Mythos
                 standing[p,z]=null;
                 covered[p,z]=m?.Hidden==true?m:null;
                 large[p,z]=false;
-                if(p==1)farTops[z]=0;
                 if (m == null || m.Hidden) continue;
                 live.Add(m.Id);
                 Place(p,z,m,summon);
             }
-            Headroom(!summon);
             Details();
             foreach (int id in units.Keys.Where(id => !live.Contains(id)).ToArray())
             {
@@ -470,14 +508,6 @@ namespace Mythos
             float height=(float)(look?.Number("tall")??0)*go.transform.localScale.y;
             large[p,z]=height>4 || depth>4.45f;
             float top=(float)(double)info.Data.List("max")[2]*go.transform.localScale.y;
-            if(p==1)
-            {
-                // Long tails and the Kitchen assembly also rise above the resting silhouette.
-                float peak=Mathf.Max(top,depth*.75f);
-                if(info.Deck=="Kitchen" && info.Needs!=null)peak=Mathf.Max(peak,4.12f);
-                farTops[z]=Mathf.Clamp01((peak-3.27f)*.96f);
-                if(summon || entrySeat==p)Headroom();
-            }
             // Keep tall heads off the rival's stat line. Turn a long flank into open space.
             if(p==0 && large[p,z]) go.transform.position+=Vector3.back*.57f;
             if(depth>4.45f && !left && !right)
@@ -548,8 +578,7 @@ namespace Mythos
                             "campanorex"=>.96f,"frostvane"=>.44f,"corvantis"=>.51f,
                             "polarion"=>.98f, "lodegar"=>.46f, "quadrixel"=>.68f, _=>0
                         };
-                        // Keep the opening pose readable. A few far-side spirals need
-                        // the extra headroom until their authored descent has begun.
+                        // Keep the opening pose tucked until the descent begins.
                         float first=highUntil>0?.62f:p==1 && top>4.1f?.78f:inSlot?.88f:.84f;
                         if(summon && slug=="campanorex")first=p==1?.32f:.54f;
                         if(summon && slug=="polarion" && p==1)first=.48f;
@@ -597,6 +626,8 @@ namespace Mythos
             if(piece)piece.SetPositionAndRotation(end,after);
         }
 
+        internal bool FaceDown(int seat,int zone) => covered[seat,zone]!=null;
+
         // Resolve can remove a defender in the same step as its reveal. Use the previous
         // slot for the animation, and only show the face after the rules turn it up.
         public IEnumerator Reveal(int p,int z,System.Action faceUp=null)
@@ -643,9 +674,7 @@ namespace Mythos
         void FrameCard(Material mat,Card card)
         {
             mat.SetFloat("_Framed",card==null?0:1);
-            if(card==null)return;
-            mat.SetTexture("_Frame",art.Frame(card));
-            mat.SetTexture("_Mask",art.Mask(card));
+            if(card!=null)art.BindFrame(mat,card);
         }
     }
 }

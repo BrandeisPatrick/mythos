@@ -7,13 +7,18 @@ What is known to be wrong or weak in the public game. "Checked": seen in code, i
 The [design report](DESIGN-CHECKS.md) records measurements and the [player sessions](qa/PLAYER-SESSIONS.md) record play decisions. Gameplay is landscape only. Portrait issues below describe the older browser build.
 
 - Check the first deal, a hidden defender, speech-free sound effects and a three-duel session on physical phones. Include a human newcomer. Simulated viewports cannot measure comfort, heat, speaker response or battery drain. See [Devices](plans/DEVICES.md).
-- Ask how easily players find End turn when the inspector is open, and whether they can tell a spell from a monster at the edge of a full hand. The spell arch is provisional.
-- In [Dragon vs Dino](https://brandeispatrick.github.io/mythos/duel.mp4), Hallowed Ground and Primal Fury use the card owner's wording at 12–14 seconds. A new player read “your monsters” as their own. Name the side and the affected monster when the spell resolves. Keep any face-down target private.
-- At 20 seconds in the same duel, Kindrake's +500 floats toward the life plate while the battle still reads “0 battle damage”. The total is correct. Bring the recovery explanation forward to the moment the number appears.
-- On the map, compare the player marker with rival emblems in a crowded region. The stalls and pedestrians help locate the duel station. They have no separate shop or conversation actions.
+- Ask how easily players find End turn when the inspector is open, and whether they can tell a spell from a monster at the edge of a full hand. The owner chose the circular window on a square base. Review stronger rarity treatments in a later design round.
+- Ask a newcomer to explain two spells in succession, why a defender fell without taking life, and where a bonus draw came from. Aged Cheddar now shows its 200 ATK reduction when revealed. Check whether the caption is readable on a small phone. Read a hand card during a long rival turn and hold it through a response prompt.
+- Compare the first-turn view of a locked F Summon with the later recipe. A reviewer learned too late that a rider in hand could count. Test whether players can trace the source of a rival’s materials without opening the log, and whether dragging a trap to the back row puts it where they expect.
+- Check Finnarel’s water shield in a phone duel. A reviewer could see the beak hit the shield in the close replay of Alcyrix’s attack but found the rim faint from the front. Keep this separate from the protection that stops Mirror.
+- Check whether the **At risk** label and the attack preview together make it clear which monster falls and how much life is lost. Ask a player what spending a trap would change against a shielded attacker. Keep hidden outcomes uncertain.
+- Time three direct attacks in a row with a human player. One desktop visitor found the repeated confirmations slow. Keep damage visible before the player commits.
+- Check decisions near deck exhaustion. One rival played two draw spells while ahead on the board and ran out of cards. Verify the empty pile and the last line of the log before changing how the rival chooses.
+- At close zoom, a cutaway in a roof can look like the traveler running on the roof. Check the street behind the timber house on the way to the station. After removing the earlier story hints, check whether optional visits still make the available actions clear.
+- Try thumbstick steering, the map marker, the Fairground ticket and the bakery on a physical phone. The keepsakes are short encounters. The pedestrians have no separate dialogue.
 - Compare the four uneven matchups in human play. Separate deck strength from how early the computer spends a response.
 - Keep native mobile signing and distribution open. The public mobile game uses the Unity web player.
-- If a saved Story duel fails replay validation, the player returns to the island and the next save clears that encounter. The island survives. Keep a copy of a failing save before trying recovery. The reviewers did not find this failure in a valid save.
+- If a saved island duel fails replay validation, the player returns to the island and the next save clears that encounter. The island survives. Keep a copy of a failing save before trying recovery. The reviewers did not find this failure in a valid save.
 
 ## Earlier browser build
 - **Three uneven pairs** (simulated): Trooper over Cake 80 to 20, Sports over Dragon 71 to 29, Hero over Shark 71 to 29. All decks together win 46 to 55 of 100.
