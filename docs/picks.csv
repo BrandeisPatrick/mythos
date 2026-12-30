@@ -711,3 +711,4 @@ Unity duel,2026-12-29,board,Summoned monsters,Bird and Kitchen pieces over print
 Unity duel,2026-12-29,movement,Playing cards,Current on-board card motion,Show the play from its origin to its zone,refused,The card animations looks bad on board
 Unity duel,2026-12-29,movement,Tempo,Current summon and attack timing,Slow the actions down,refused,"all animation attack summon, feels too fast to me"
 Unity duel,2026-12-29,movement,Duel smoothness,Current play experience,Review every animation with two independent reviewers,refused,"the playing experience feels not smooth at all"
+Unity-only checkpoint,2026-12-29,direction,Game versions,Release paths for web and native hardware,One shared Unity game with device adaptations,accepted,"We're only keeping one version, but supporting different hardware experiences."

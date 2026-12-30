@@ -8,7 +8,7 @@ What the owner chose and refused, thing by thing, stands in [PICKS](PICKS.md). T
 
 ## One game across platforms
 
-- Ship one Unity game on the web, on phones and on desktop. Open the same player from both existing play links. Preserve landscape play, deck identities and saved Unity duels.
+- **Unity-only checkpoint.** Ship one game from one Unity project and one revision. Keep the cards, art, rules and motion together. Adapt input, rendering and packaging to each device. Both play links must open the same landscape Web player and keep existing Unity saves accessible. Retain the older browser code as reference only.
 
 ## Asset detail
 
@@ -163,7 +163,7 @@ Read this first. In quotes the owner's own words; what is marked *(ours)* is our
 ## Play
 
 - Give decks distinct ways to win and monsters individual abilities that matter to the decisions. Use original costs, conditions and effects. Review real matches with an agent choosing from the information a player can see.
-- **Browser edition, match of eight.** Keep the seven-land tournament available alongside the new Unity story mode. Eight duelists land on seven lands, look for rivals and stake **points** in card duels; the winner of a duel takes them, no card changes hands. The space gets smaller, the last one standing wins. A deck is stronger on its own ground. Computer rivals first. The length of a match, the number of points and what pushes the duelists together are open: they are tried in a private playable version, and the owner plays before anything is decided. **The look is anime sun:** hard sunlight, big clouds, long shadows, close to how the duel looks. Three real, navigable 3D islands, tap a land and glide there. Everything our own: no name, person, place, object or scene of another work may be recognised. The story, a realm for duelists, waits.
+- **Archived match of eight.** Preserve the old seven-land tournament rules and maps as reference material for future work in Unity. The playable campaign is The Last Shore.
 - Rules like the very first duels. The logic is very simple and intuitive: the story of a deck is its rule, in one sentence.
 - **12 · References for calling the ace.** Fusion, Xyz, ritual and synchro are conceptual starting points only. The player should see how to call their ace and what it costs. To avoid IP overlap, create original Mythos terms and presentation, including names, symbols, art and rules text. Keep branding original. Show a future redesign for approval before changing the game.
 - **There is a tutorial, and it is played, not read:** a short real duel that cannot be lost, one new thing at a time, shown by light and shape; it can be left at any moment. Every deck lets you try out how its ace is called.
@@ -186,6 +186,7 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 29 Dec 2026 | "Our next checkpoint is to have a Unity-only version" and "supporting different hardware experiences" | Use the same game on every device and retire the separate browser player across the repository. |
 | 29 Dec 2026 | "inspect all animation in details and use two review agents" and "the playing experience feels not smooth at all", reinforced by "it needs to be smooth" | Review the full set and the transitions in play, with two independent judgements. |
 | 29 Dec 2026 | "The card animations looks bad on board" and "all animation attack summon, feels too fast to me" | Show the journey onto the board. Slow down summons and attacks so each step reads on first viewing. |
 | 29 Dec 2026 | "when summoned, no need to show the card anymore it is distracting" | Clear the print underneath the figure after the summon. |

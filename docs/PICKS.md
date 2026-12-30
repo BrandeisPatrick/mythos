@@ -68,3 +68,7 @@ The owner showed the older dark Yokai lobby and picked the ivory Dragon screen a
 ## Unity duel
 
 The owner showed two birds and a Kitchen monster standing on their own printed cards. Remove that duplicate art once the figures appear. Make the card travel clearly onto the board and slow down summons and attacks. The owner found the experience uneven and wants two independent reviews of all motion.
+
+## Unity-only checkpoint
+
+The owner reconfirmed one Unity game across hardware. Keep one release path and one gameplay project. Phones use landscape touch, and desktop players can use a mouse. Keep the former browser sources for reference and migration tests.
