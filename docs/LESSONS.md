@@ -6,6 +6,8 @@ Each line: what goes wrong → what to do.
 
 ## Reviewing like a player
 
+- Compare one pose at two scales. In the eight-way review, E kept the details of the shark and clock readable up close. A stronger outer contour helped the jets against the runway.
+
 - When testing a street duel, follow a route on foot, start play, reload and return. Judge building scale against doorways and people from both camera positions.
 
 - A light intensity change cannot test how a character might look with a different style of contour, painted halftone, cel shadows or reflective material. Choose the visual variable before comparing.

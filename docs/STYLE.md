@@ -11,6 +11,8 @@ What the owner chose and refused, thing by thing, stands in [PICKS](PICKS.md). T
 - **Unity-only checkpoint.** Ship one game from one Unity project and one revision. Keep the cards, art, rules and motion together. Adapt input, rendering and packaging to each device. Both play links must open the same landscape Web player and keep existing Unity saves accessible. Retain the older browser code as reference only.
 
 ## Asset detail
+- **Unit finish E.** Use fine ink, reflective armour and clean areas of colour on the figures. Keep the outer silhouette clear on the table. Preserve face, feather and cloth markings up close. Let metal and jewels catch the light as the figure turns.
+
 
 - Keep the ivory lobby cover set for this release. For the next edition, research how to give the same figures more individual detail and a less synthetic finish using the existing Blender pipeline. Try different surface treatment, lighting and hand-directed poses before choosing a new direction.
 
@@ -212,6 +214,7 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 30 Dec 2026 | “E · Fine ink and reflective armour” | Use finish E for the 3D figures across the game. Check details both up close and in a crowded fight. |
 | 30 Dec 2026 | “battle on the street with all building real size” and “start having dedicated duel station” | Work toward battles on actual streets beside full-size buildings. A marked station can be the first playable step. |
 | 30 Dec 2026 | “Different rendering style” | Compare visibly different styles on identical unit poses. |
 | 30 Dec 2026 | “Find out the best way to render them” | Try multiple ways to render the 3D units and compare them in Unity. |

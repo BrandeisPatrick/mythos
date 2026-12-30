@@ -6,6 +6,8 @@ Read [CLAUDE.md](CLAUDE.md), [Style](docs/STYLE.md) and [Lessons](docs/LESSONS.m
 
 ## Current scope
 
+- The owner picked finish E from eight alternatives for 3D units. Preserve the fine ink and reflective armour in the selector, during summons and in combat.
+
 - Try a marked street duel station with full-size buildings on the actual island. Keep field encounters and the regular arena working.
 
 - Use visually distinct unit styles for the comparison. Check both the lobby close-up and a crowded table.

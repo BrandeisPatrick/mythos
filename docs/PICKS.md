@@ -1,6 +1,6 @@
 # What the owner chose
 
-Every choice of 26 to 30 December 2026 that was put before the owner: what was shown, what was taken, what was refused, and the reason where one was given. The rules that follow from them are in [STYLE](STYLE.md), with a diary that goes back to 25 December. One line for each single thing: **[picks.csv](picks.csv)**, 753 entries.
+Every choice of 26 to 30 December 2026 that was put before the owner: what was shown, what was taken, what was refused, and the reason where one was given. The rules that follow from them are in [STYLE](STYLE.md), with a diary that goes back to 25 December. One line for each single thing: **[picks.csv](picks.csv)**, 754 entries.
 
 | Round | What was shown | Taken | Refused | Words |
 |---|---|---|---|---|
@@ -160,3 +160,7 @@ Compare visibly different styles on identical unit poses.
 ## Street duels, 30 December
 
 Work toward battles on actual streets beside full-size buildings. A marked station can be the first playable step.
+
+## Fine ink for units, 30 December
+
+Use finish E for the 3D figures across the game. Check details both up close and in a crowded fight.
