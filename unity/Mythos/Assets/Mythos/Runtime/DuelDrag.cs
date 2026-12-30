@@ -10,91 +10,46 @@ namespace Mythos
         {
             public Card Card;
             public int Control;
-            public bool Hand, Moving, Cancelled, Inspect, OverDial, Direct, OverRival;
-            public float Began;
+            public bool Hand, Moving, Scanning, Cancelled, Inspect, OverDial, Direct, OverRival;
+            public float Began, ReadAt;
             public Vector2 Start, Point;
             public Rect Frame, Print;
-            public int? Zone, Wind;
-            public System.Collections.Generic.List<int> NeedleSlots;
+            public int? Zone, Wind, SpellTarget;
+            public System.Collections.Generic.List<int> NeedleSlots, SpellTargets;
         }
 
         CardPress cardPress;
         Vector2 pressPoint;
+        int readEndedFrame=-10;
         bool Dragging => cardPress?.Moving==true;
+        bool CanReadFan => cardPress is { Hand:true, Moving:false } &&
+            (selected==null || selectedZone<0 && actionList==options && !readingDetails && !aiming && !DropZone.HasValue);
+        bool ReadingAnother => CanReadFan && handPreview!=null && handPreview!=selected;
+        float FanReveal => cardPress==null?0:Motion.Ease(Time.unscaledTime-cardPress.ReadAt,0,.10f);
+
         void ReadHeldCard()
         {
-            var press=cardPress;
-            if(press==null || !press.Hand || press.Moving || Event.current.type!=EventType.Repaint)return;
-            float t=Motion.Ease(Time.unscaledTime-press.Began,.30f,.43f);
-            if(t<=0)return;
-            var old=GUI.color;
-            GUI.color=Opacity(old,old.a*t);
-            var card=press.Card;
-            float x=Mathf.Clamp(press.Start.x-313,16,w-631);
-            float y=h-421+(1-t)*24;
-            var panel=new Rect(x,y,615,246);
+            if(!ReadingAnother || Event.current.type!=EventType.Repaint)return;
+            var card=handPreview;
+            var panel=HandPreviewBox;
+            panel.xMin-=54;
+            float rise=FanReveal;
+            var ink=GUI.color;
+            GUI.color=Opacity(ink,ink.a*rise);
+            panel.y+=12*(1-rise);
+            float x=panel.x,y=panel.y;
             Print(panel,Cut.Panel,Opacity(Carbon,.78f));
-            PaintCard(new Rect(x+23,y+22,138,201),card,mine);
-            Text(new Rect(x+190,y+16,395,49),CardName(card,mine),34,White,TextAnchor.MiddleLeft,caps,single:true);
-            Stats(new Rect(x+190,y+65,395,35),card,mine,0);
-            EffectCopy(new Rect(x+190,y+106,395,116),card,mine);
-            GUI.color=old;
+            PaintCard(new Rect(x+16,y+11,63,92),card,mine);
+            string type=card.Kind==null?"Monster":Spell(card,mine)?.Trap==true?"Trap":"Spell";
+            Text(new Rect(x+94,y+8,306,25),type,19,Mist,TextAnchor.MiddleLeft);
+            Text(new Rect(x+94,y+31,306,39),CardName(card,mine),29,White,TextAnchor.MiddleLeft,caps,single:true);
+            Stats(new Rect(x+94,y+69,306,34),card,mine,0);
+            EffectCopy(new Rect(x+17,y+109,382,111),card,mine);
+            GUI.color=ink;
         }
         int? DropZone => selected!=null && actionList==options && primaryChoice?.Move.A=="summon"
             ? primaryChoice.Move.To : null;
         int? heldZone;
-
-        // Project the same point as the 3D dial, including the camera's allowance for tall monsters.
-        Rect ClockFace()
-        {
-            var spot=Board.DialSpot(0);
-            var at=MapPosition(spot);
-            float scale=MapPosition(spot+Vector3.right).x-at.x;
-            return Square(at.x,at.y-.1f*scale,Mathf.Max(ActionSize(),2.42f*scale));
-        }
-
-        static bool OnDial(Rect face,Vector2 point) =>
-            (point-face.center).sqrMagnitude<=face.width*face.width*.25f;
-
-        string windHelp;
-        void ReviewWind(Card gear)
-        {
-            bool pick=gear!=null && gear!=selected;
-            if(pick)
-            {
-                ClearChoice();
-                Select(gear);
-            }
-            if(gear!=null && owner==0 && options.Exists(o=>o.Move.A=="wind"))
-            {
-                // Initialize the same selection as a normal tap, then isolate its legal Wind move.
-                CanOfferActions();
-                payments=options.FindAll(o=>o.Move.A=="wind");
-                primaryChoice=null;
-                focusTarget=null;
-                aiming=false;
-                readingDetails=true;
-                first=0;
-                if(!pick)Sound("tap");
-                return;
-            }
-            var side=D.Me;
-            var clock=Book.Styles["Clockwork"];
-            string aceName=Short(D.Facts(clock.Ace).Name);
-            string reason=side.Pulled?"Already wound this turn.":side.Barred?"Winding is blocked this turn.":
-                D.Stood(0)?aceName+" is already on your field.":side.Extra.Count==0?"Your Extra Deck is empty.":null;
-            if(reason==null && gear?.Slug!=null && side.Hand.Contains(gear))
-                reason=Why.Of(D,gear).Wind?.Say;
-            if(reason==null && !side.Hand.Exists(c=>c.Slug!=null) && !Array.Exists(side.Field,c=>c!=null && !c.Token))
-                reason="You need a gear in your hand or on your field.";
-            ClearChoice();
-            extra=false;
-            windHelp=recalledStatus=reason??"Drag a gear here from hand or field. Confirm Wind to spend it and add its level once per turn.";
-            effect=($"Clock   {side.Count}   /   {clock.N}    ·    Hit exactly {clock.N} to summon {aceName}",windHelp);
-            effectStart=revealUntil=Time.time;
-            effectUntil=effectStart+5;
-            if(!pick)Sound("tap");
-        }
 
         // A rear slot and a monster can have the same number. Only the
         // matching spell option may spend the card, after a separate tap.
@@ -117,6 +72,73 @@ namespace Mythos
         {
             foreach(int slot in press.NeedleSlots)
                 if(NeedleHit(slot).Contains(press.Point))return slot;
+            return null;
+        }
+
+        Rect RearHit(int slot) => Inset(CardBounds(board.Slot(0,slot,true)),-9);
+
+        int? RearSlotAt(CardPress press)
+        {
+            if(!press.Hand || !D.Answers(press.Card) || press.SpellTarget.HasValue || press.OverDial)return null;
+            // Exclude the resting fan where it overlaps the near edge of the row.
+            int count=D.Me.Hand.Count;
+            if(press.Point.y>=HandSlot(0,count,count/2).box.y || (press.Point-press.Start).sqrMagnitude<30*30)return null;
+            for(int slot=0;slot<Rule.Zones;slot++)
+                if(RearHit(slot).Contains(press.Point))return slot;
+            return null;
+        }
+
+        void ReviewSet(Card card,int slot)
+        {
+            string place="Back row "+(slot+1);
+            if(D.Me.Back[slot]!=null)
+            {
+                Notice(place+" is occupied.");
+                return;
+            }
+            Select(card);
+            var choice=options.Find(o=>o.Move.A=="set");
+            if(choice==null){ClearChoice();return;}
+            // A dual-use spell dropped here offers Set and Cancel. Its other
+            // use is still available on a fresh tap or a drop on a target.
+            choice.Move.Rear=slot;
+            options.Clear();
+            options.Add(new Session.Option(choice.Title,choice.Move,place));
+        }
+
+        // Only offer drops when each legal activation identifies one distinct
+        // monster. Keep rear cards, summon payments and untargeted spells separate.
+        System.Collections.Generic.List<int> SpellTargets(Card card)
+        {
+            if(card.Kind is null or "bolt" or "make")return null;
+            System.Collections.Generic.List<int> targets=null;
+            foreach(var option in match.Options(card))
+            {
+                if(option.Move.A!="play")continue;
+                if(match.TargetOf(card,option.Move) is not int key)return null;
+                targets??=new();
+                if(targets.Contains(key))return null;
+                targets.Add(key);
+            }
+            return targets;
+        }
+
+        int? SpellTargetAt(CardPress press)
+        {
+            if(OverHand() || LifePlate(1).Contains(press.Point) || LifePlate(0).Contains(press.Point))return null;
+            foreach(int key in press.SpellTargets)
+            {
+                int p=key<Rule.Zones?1:0,z=key%Rule.Zones;
+                var card=D.Side[p].Field[z];
+                if(card==null)continue;
+                var at=At(p,z);
+                float step=Mathf.Abs(At(p,1).x-At(p,0).x);
+                // A face-down rival has only the footprint of its back.
+                if((p==0 || !card.Hidden) && StatPlate(p,z,at,step).Contains(press.Point))return key;
+                float reach=card.Hidden?.36f:board.Tall(p,z)?.96f:.78f;
+                if(Mathf.Abs(press.Point.x-at.x)<step*.49f &&
+                    press.Point.y>=at.y-step*reach && press.Point.y<=at.y+step*.38f)return key;
+            }
             return null;
         }
 
@@ -205,21 +227,55 @@ namespace Mythos
             if(cancelled || GUIUtility.hotControl!=press.Control)
             {
                 if(GUIUtility.hotControl==press.Control)GUIUtility.hotControl=0;
+                if(press.Scanning || press.Hand && handPreview!=null)readEndedFrame=Time.frameCount;
+                if(press.Hand)handPreview=null;
                 cardPress=null;
                 return;
+            }
+            if(CanReadFan && handPreview==null && e.type==EventType.Repaint && Time.unscaledTime-press.Began>=.30f)
+            {
+                press.ReadAt=press.Began+.30f;
+                handPreview=press.Card;
             }
             if(e.button!=0 || e.type is not (EventType.MouseDrag or EventType.MouseUp))return;
             bool release=e.type==EventType.MouseUp;
             press.Point=e.mousePosition;
             float threshold=Mathf.Clamp(ActionSize()*.19f,11,19);
-            if(!press.Moving && (press.Point-press.Start).sqrMagnitude<threshold*threshold)
+            var travel=press.Point-press.Start;
+            bool still=travel.sqrMagnitude<threshold*threshold;
+            // Keep the original source for an upward drag, even after a hold.
+            // Once a sideways sweep reaches a neighbour, its release only closes the read.
+            bool sideways=!still && Mathf.Abs(travel.y)<=Mathf.Max(.92f*threshold,.20f*Mathf.Abs(travel.x));
+            if(CanReadFan && (press.Scanning || sideways || still && handPreview!=null))
+            {
+                var card=still && !press.Scanning?press.Card:HandAtPointer(handPreview??press.Card);
+                if(card!=null || press.Scanning)
+                {
+                    if(handPreview==null)press.ReadAt=Time.unscaledTime;
+                    handPreview=card??handPreview;
+                    press.Scanning|=handPreview!=press.Card;
+                    e.Use();
+                    if(release)
+                    {
+                        GUIUtility.hotControl=0;
+                        readEndedFrame=Time.frameCount;
+                        handPreview=null;
+                        cardPress=null;
+                    }
+                    return;
+                }
+            }
+            if(!press.Moving && still)
             {
                 if(release)cardPress=null;
                 return; // Leave an ordinary tap to its original button.
             }
+            if(press.Hand)handPreview=null;
+            if(press.Hand && !press.Moving)press.SpellTargets=SpellTargets(press.Card);
             press.Moving=true;
-            press.OverDial=mine=="Clockwork" && OnDial(ClockFace(),press.Point);
+            press.OverDial=mine=="Clockwork" && (OnDial(ClockFace(),press.Point) || WindButton.Contains(press.Point));
             press.Zone=press.OverDial?null:DragTarget(press);
+            press.SpellTarget=press.OverDial || press.SpellTargets==null?null:SpellTargetAt(press);
             // The visible plate takes priority, but its invisible padding must
             // never steal the outside edge of a real defender on a short screen.
             press.OverRival=!press.Hand && !press.Inspect && !press.OverDial &&
@@ -249,6 +305,11 @@ namespace Mythos
             }
             if(press.Inspect)
             {
+                if(RearSlotAt(press) is int rear)
+                {
+                    ReviewSet(press.Card,rear);
+                    return;
+                }
                 if(press.NeedleSlots?.Count>0)
                 {
                     if(NeedleAt(press) is int slot)
@@ -256,6 +317,16 @@ namespace Mythos
                         Select(press.Card);
                         ReviewNeedle(slot);
                     }
+                    return;
+                }
+                if(press.SpellTargets!=null)
+                {
+                    if(press.SpellTarget is not int target)return;
+                    Select(press.Card);
+                    // A drop marks the same pending choice as a tap on the
+                    // monster. Only Activate can spend the spell or its cost.
+                    if(options.Exists(o=>o.Move.A=="play" && TargetOf(o.Move)==target))focusTarget=target;
+                    else ClearChoice();
                     return;
                 }
                 // A picture can look like a monster even when it is a spell.
@@ -349,7 +420,13 @@ namespace Mythos
             if(D.Side[p].Field[z] is Card card && !card.Hidden)
                 at.y=Mathf.Min(at.y-step*.21f,StatPlate(p,z,at,step).yMin-step*.29f-4);
             var ring=new Rect(at.x-step*.47f,at.y-step*.29f,step*.94f,step*.58f);
-            Symbol(ring,Glyph.Ring,Opacity(active && p==1 && !Dragging?Gold:White,active?.96f:.39f));
+            bool aimed=active && (p==1 || cardPress?.SpellTargets!=null);
+            if(aimed)
+            {
+                Symbol(Inset(ring,-2.7f),Glyph.Aim,Opacity(Carbon,.91f));
+                Symbol(ring,Glyph.Aim,Gold);
+            }
+            else Symbol(ring,Glyph.Ring,Opacity(White,active?.96f:.39f));
         }
 
         void DrawDuelDrag()
@@ -395,12 +472,20 @@ namespace Mythos
                 print.center=press.Point+(from.center-press.Start)*(1-f);
                 if(press.Zone.HasValue)print.center=Vector2.Lerp(print.center,to.center,.59f);
                 bool needle=press.NeedleSlots?.Count>0 && !press.OverDial;
-                int? aimed=needle?NeedleAt(press):null;
+                int? aimed=needle?NeedleAt(press):press.SpellTarget;
                 if(needle)foreach(int slot in press.NeedleSlots)NeedleRing(slot,aimed==slot);
+                if(press.SpellTargets!=null && !press.OverDial)
+                    foreach(int key in press.SpellTargets)ZoneRing(key<Rule.Zones?1:0,key%Rule.Zones,aimed==key);
+                var rear=RearSlotAt(press);
+                if(D.Answers(press.Card) && !press.OverDial)
+                    for(int z=0;z<Rule.Zones;z++)
+                        if(z==rear || D.Me.Back[z]==null)
+                            Symbol(RearHit(z),Glyph.Ring,z!=rear?Opacity(White,.44f):D.Me.Back[z]==null?Gold:Signal);
                 PaintCard(print,press.Card,mine);
                 if(press.Inspect && !press.OverDial)
                 {
-                    string action=needle ? (aimed.HasValue?"Release to review":"Aim at a marked card") :
+                    string action=rear is int place ? (D.Me.Back[place]==null?"Review Set":"Occupied")+"  ·  Back row "+(place+1) :
+                        needle || press.SpellTargets!=null ? (aimed.HasValue?"Release to review":"Aim at a marked card") :
                         InsideTable(press)?"Release to inspect":"Drag onto the field";
                     var r=new Rect(Mathf.Clamp(print.center.x-132,12,w-276),Mathf.Max(8,print.y-63),264,58);
                     Print(r,Cut.Tag,Opacity(Carbon,.75f));
@@ -418,6 +503,8 @@ namespace Mythos
                 ZoneRing(0,zone,true);
                 PaintCard(DropPrint(zone),selected,mine);
             }
+            else if(selected!=null && actionList==options && primaryChoice?.Move.A=="set" && primaryChoice.Move.Rear is int back)
+                Symbol(RearHit(back),Glyph.Ring,Gold);
             else if(focusTarget is int target && actionList==options && !readingDetails && selected!=null)
                 ZoneRing(target<Rule.Zones?1:0,target%Rule.Zones,true);
         }

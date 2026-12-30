@@ -6,6 +6,7 @@ What is known to be wrong or weak in the public game. "Checked": seen in code, i
 
 The [design report](DESIGN-CHECKS.md) records measurements and the [player sessions](qa/PLAYER-SESSIONS.md) record play decisions. Gameplay is landscape only. Portrait issues below describe the older browser build.
 
+- Have a new player try Clockwork without coaching. Ask what is spent, whether 10 plus 3 summons the tower, and how to tell when Wind can be used again. Include a full field and a protected rival.
 - Check the first deal, a hidden defender, speech-free sound effects and a three-duel session on physical phones. Include a human newcomer. Simulated viewports cannot measure comfort, heat, speaker response or battery drain. See [Devices](plans/DEVICES.md).
 - Ask how easily players find End turn when the inspector is open, and whether they can tell a spell from a monster at the edge of a full hand. The owner chose the circular window on a square base. Review stronger rarity treatments in a later design round.
 - Ask a newcomer to explain two spells in succession, why a defender fell without taking life, and where a bonus draw came from. Aged Cheddar now shows its 200 ATK reduction when revealed. Check whether the caption is readable on a small phone. Read a hand card during a long rival turn and hold it through a response prompt.

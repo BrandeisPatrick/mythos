@@ -16,6 +16,11 @@ namespace Mythos
         float w, h, unit;
         Rect area;
         bool replaceDuel;
+#if UNITY_WEBGL && !UNITY_EDITOR
+        [System.Runtime.InteropServices.DllImport("__Internal")]
+        static extern void MythosShowDownloads(int visible);
+        bool? downloadsVisible;
+#endif
         GUIStyle label;
         void OnGUI()
         {
@@ -23,6 +28,14 @@ namespace Mythos
             if (scanning) return;
 #endif
             if (!board || decks == null) return;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            bool offer=page==Page.Home && !replaceDuel && Screen.width>=Screen.height;
+            if(downloadsVisible!=offer)
+            {
+                downloadsVisible=offer;
+                MythosShowDownloads(offer?1:0);
+            }
+#endif
             area = Screen.safeArea;
             if (area.width <= 0 || area.height <= 0) return;
             unit = Mathf.Min(area.width / 1170, area.height / 680);
@@ -126,7 +139,7 @@ namespace Mythos
             Caption(Inset(guide,6),"First duel",Glyph.Play,24,White);
             if(Tap(guide)){guided=true;StartGame(false,"Dragon");return;}
             Text(new Rect(359,3,w-715,51),"SUMMON PRACTICE",32,Slate,TextAnchor.MiddleCenter,menuFont,single:true);
-            Text(new Rect(359,48,w-715,31),"Start mid-duel with a ready hand.",20,MutedInk,TextAnchor.MiddleCenter,bold,single:true);
+            Text(new Rect(359,48,w-715,31),"Slide across your hand to read. Drag up to aim.",20,MutedInk,TextAnchor.MiddleCenter,bold,single:true);
             if(PaperAction(new Rect(w-267,8,247,72),"All 23 decks",Glyph.Decks))
             {OpenDecks(Page.PracticeDeck);return;}
 

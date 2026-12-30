@@ -212,3 +212,11 @@ Keep the battle board fixed. Remove the mid-attack rotation and any screen shake
 ## Demo writing, 30 December
 
 Defer the story. Keep the playable island and the cards. Show practical guidance and results without committing to a plot or deck backstory.
+
+## Web downloads and spell art, 30 December
+
+Offer both Mac and Windows downloads on the Web. Fit spell illustrations to their frames in every player. For a permanent spell, place the object where its card landed.
+
+## Clockwork, 30 December
+
+The owner identified the countdown and boss arrival as the problem. When offered different rules, they clarified that explaining how to use Wind and why it may be unavailable comes first. Retain the exact-twelve rule for this pass.

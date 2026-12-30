@@ -382,6 +382,7 @@ namespace Mythos
             answerIndex=0;
             discarding=false;
             board.Preview(null);
+            windChoices=null;
             selected = null;
             fusion = null;
             tribute = null;
@@ -400,7 +401,8 @@ namespace Mythos
             aimAtRival=false;
             selected = c;
             selectedAt=Time.unscaledTime;
-            board.Preview(seat==0?c:null);
+            // Selecting a fighter to attack does not preview spending it as a gear.
+            board.Preview(seat==0 && !D.Side[0].Field.Contains(c)?c:null);
             owner = seat;
             first = 0;
             options = seat == 0 ? match.Options(c).ToList() : new List<Session.Option>();
@@ -469,7 +471,7 @@ namespace Mythos
                 if (turned) Hush();
             }
             // The menu can open between rival actions, when no coroutine is busy.
-            bool frozen=turned || (page==Page.Duel && paused);
+            bool frozen=turned || (page==Page.Duel && (paused || log));
             if(AudioListener.pause!=frozen)
             {
                 AudioListener.pause=frozen;
@@ -492,8 +494,16 @@ namespace Mythos
                 board.Lobby(art,focusDeck);
             else board.HideLobby();
             bool back=Input.GetKeyDown(KeyCode.Escape) || Input.GetMouseButtonDown(1);
+            // A browser can deliver the release and Escape on adjacent input frames.
+            // Consume the cancellation once, before the table can interpret it as Pause.
+            if(back && page==Page.Duel && (cardPress!=null || Time.frameCount-readEndedFrame<=1))
+            {
+                if(cardPress!=null)cardPress.Cancelled=true;
+                handPreview=null;
+                return;
+            }
             if(back && handPreview!=null)handPreview=null;
-            else if ((!busy || paused) && back)
+            else if ((!busy || paused || log) && back)
             {
                 if(page==Page.Editor)EditorBack();
                 else if(replaceDuel) replaceDuel=false;
@@ -507,6 +517,7 @@ namespace Mythos
                     if (paused) paused=false;
                     else if (pileSeat>=0) pileSeat=-1;
                     else if (discarding){discarding=false;first=0;}
+                    else if (windChoices!=null) ClearChoice();
                     else if (fusion!=null) BackFromFusion();
                     else if (tribute!=null) BackFromTribute();
                     else if (selected!=null) ClearChoice();
@@ -567,8 +578,7 @@ namespace Mythos
                 {
                     var c=cards[i];
                     if(!fusion.Chosen.Contains(c) && c!=fusion.Spell)continue;
-                    var r=HandSlot(0,cards.Count,i).box;
-                    shown[0].Offered[c.Id]=c==fusion.Spell?r:MaterialBox(r,true);
+                    shown[0].Offered[c.Id]=FusionSlot(cards.Count,i,c!=fusion.Spell,true);
                 }
             }
             held=selected?.Id;

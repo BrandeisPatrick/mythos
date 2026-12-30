@@ -6,6 +6,7 @@ import path from 'node:path';
 import {gunzipSync} from 'node:zlib';
 import {timedClips} from './clip-times.mjs';
 import {folio} from '../../game/folio.js';
+import {frameKind} from '../../game/frames.js';
 import {playerSource,sourceFile} from './player-source.mjs';
 
 const roots={
@@ -56,7 +57,8 @@ assert.deepEqual(over,folio,'Exported card rim positions');
 
 // A stale export and a stale player could match. Check the new print's baseline JPEG size too.
 const baseline=Buffer.from('ffc0001108','hex');
-const closeups=new Set(faces.map(key=>path.join('detail',key+'.bytes')));
+const closeups=new Map(faces.map(key=>[path.join('detail',key+'.bytes'),key]));
+const round=new Set(faces.filter(key=>frameKind(path.basename(key))==='spell'));
 function checkPrint(bytes,width,height,label){
   const p=bytes.indexOf(baseline);
   assert.ok(p>=0 && bytes.readUInt16BE(p+5)===height && bytes.readUInt16BE(p+7)===width,
@@ -66,7 +68,10 @@ function catalog(root){
   const dir=path.join(root,'Mythos');
   return fs.readdirSync(dir,{recursive:true}).filter(name=>name.endsWith('.bytes')).sort().map(name=>{
     const bytes=fs.readFileSync(path.join(dir,name));
-    if(closeups.has(name))checkPrint(bytes,568,843,path.join(dir,name));
+    if(closeups.has(name)){
+      if(round.has(closeups.get(name)))checkPrint(bytes,640,640,path.join(dir,name));
+      else checkPrint(bytes,568,843,path.join(dir,name));
+    }
     return [name,createHash('sha256').update(bytes).digest('hex')];
   });
 }
@@ -232,7 +237,7 @@ function verifyResources(platform,dir){
     const atSize=align(4+asset.readUInt32LE(0)), size=asset.readUInt32LE(atSize);
     const payload=asset.subarray(atSize+4,atSize+4+size);
     assert.ok(size && payload.length===size && payload.equals(fs.readFileSync(file)),'Stale or wrong resource for '+label);
-    if(faces.includes(key))checkPrint(payload,288,427,label);
+    if(faces.includes(key))checkPrint(payload,288,round.has(key)?288:427,label);
     if(key.startsWith('boxes/'))
       assert.ok(payload.toString('ascii',1,4)==='PNG' && payload.readUInt32BE(16)>=300 && payload.readUInt32BE(20)>=408,
         'Deck box too small or missing for '+label);

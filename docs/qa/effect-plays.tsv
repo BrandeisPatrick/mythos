@@ -16,7 +16,7 @@ deny	Trooper	Magician	34	95	116	34 turn, 52 trap, 53 pick, 68 ricochet	eba14713
 field	Fish	Kitchen	34	51	72	13 card_pick, 34 draw, 49 spell	be63e79d
 equip	Fish	Kitchen	34	93	114	13 card_pick, 34 draw, 52 spell	76fd2402
 draw	Fish	Kitchen	34	98	119	13 card_pick, 34 draw, 52 spell, 69 draw, 83 draw	8f3c70e8
-burn	Norse	Kitchen	34	114	135	13 card_pick, 34 draw, 52 spell, 53 kindle, 75 arc_hit	0f8ee2c3
+burn	Norse	Kitchen	34	115	136	13 card_pick, 34 draw, 52 spell, 53 kindle, 75 arc_hit	0f8ee2c3
 mend	Norse	Kitchen	34	90	111	13 card_pick, 34 draw, 52 spell, 53 draw	80d735c1
 way	Dragon	Kitchen	34	51	72	13 card_pick, 34 draw, 49 spell	dc107e0a
 sign	Starship	Kitchen	34	54	75	13 card_pick, 34 draw, 52 spell	c430daf3
@@ -38,3 +38,10 @@ feud	Puppet	Kitchen	34	115	136	13 card_pick, 34 latch, 39 wind, 54 swing, 61 col
 wrap	Egypt	Kitchen	34	144	165	13 card_pick, 39 wind, 64 loose, 71 collision, 104 scatter	23e148ad
 twice	Pixel	Kitchen	34	36	57	13 card_pick, 34 latch	84c3b7cd
 bell	Clockwork	Kitchen	34	313	334	13 card_pick, 34 sync_call, 116 card_down, 123 engine, 197 unfold	517f8fad
+hero-0h-1f-1set	Hero	Hero	34	236	257	34 draw, 52 spell, 53 pick, 68 fuse, 150 card_down, 157 emerge, 211 loose, 220 arc_hit	3b11275f
+kitchen-3h-0f-0set	Hero	Kitchen	34	213	234	34 draw, 52 spell, 53 fuse, 135 card_down, 142 emerge	dd1040d8
+kitchen-4h-1f-1set	Hero	Kitchen	34	241	262	34 draw, 52 spell, 53 fuse, 135 card_down, 142 emerge, 216 loose, 225 arc_hit	fe86083a
+dragon-1h-1f-0set	Hero	Dragon	34	204	225	34 draw, 52 spell, 53 fuse, 135 card_down, 142 wing	0ede5dde
+topology-defend	Topology	Kitchen	34	133	154	13 card_pick, 34 pick, 89 unfold, 107 lay, 110 lay	d6e01911
+kitchen-defend	Kitchen	Bird	34	121	142	13 card_pick, 34 pick, 77 unfold, 95 lay, 98 lay	6f84376c
+kitchen-crowded	Kitchen	Hero	34	193	214	13 card_pick, 34 pick, 96 unfold, 114 lay, 136 card_pick, 150 card_pick, 164 card_pick, 178 card_pick	b938aa0d

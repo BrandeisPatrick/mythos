@@ -117,6 +117,7 @@ namespace Mythos.Rules
     {
         public string A;
         public int? P, Id, Z, T, At, As, To;
+        public int? Rear; // Old set moves can carry an unrelated To.
         public bool Hidden;
         public List<int> Ids, Tributes;
     }

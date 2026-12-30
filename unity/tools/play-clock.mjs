@@ -104,6 +104,10 @@ try{
   await shot('picker');
   await tap(w-181,h*.46-19,2700);
   const opening=await shot('lesson');
+  // The proposed gear is a real card. Selecting it must review the same cost as Wind.
+  await tap(...c.slot(7).material);
+  const cardReview=await shot('lesson-gear');
+  await checkHour('lesson-gear',cardReview,12);
   await tap(...c.empty);
   const start=await shot('eight'),idle=await menu(start);
   await checkHour('start',start,8);
@@ -111,10 +115,29 @@ try{
   const rules=await sample(opening,[c.primary[0]*2+187,88,294,19]);
   assert.ok(rules.filter(v=>v>175).length>rules.length*.02,'Missing second line of the clock lesson');
 
+  await tap(w-94,h*.34+35);
+  const confirmEnd=await shot('end-with-twelve-ready');
+  assert.ok(await change('end-offer',start,confirmEnd,[w-260,h*.5,334,114])>15,'End turn skipped the ready boss warning');
+  await tap(w-366,h*.5+40);
+  const resumed=await shot('keep-turn');
+  assert.ok(menuVisible(idle,await menu(resumed)),'Keep playing did not return to this turn');
+  await checkHour('kept',resumed,8);
   await tap(...dial);
   const info=await shot('dial-help');
-  assert.ok(await change('dial-help',start,info,help)>15,'The clock did not explain winding');
-  await tap(...c.empty);
+  const choices=[284,197,428,274];
+  assert.ok(await change('dial-help',start,info,choices)>16,'The dial did not offer legal gears');
+  await tap(w-97,h*.56);
+  const backOnce=await shot('dial-closed');
+  assert.ok(await change('outside-clock',start,backOnce,fan)<3,'Closing the list spent a gear');
+  await tap(w-94,h*.34+125);
+  const keyed=await shot('wind-key');
+  assert.ok(await change('same-picker',info,keyed,choices)<3,'Wind and the dial gave different options');
+  await tap(247,235);
+  const fromList=await shot('pick-gear');
+  await checkHour('gear-list',fromList,12);
+  assert.ok(await change('pick-confirmation',start,fromList,button)>35,'The first matching gear skipped its preview');
+  assert.ok(await change('lesson-cost',cardReview,fromList,button)<4,'Extra Deck and Wind disagree on the price');
+  await tap(...c.empty,700);
   const back=await shot('help-closed');
   assert.ok(await change('dismiss',start,back,help)<5,'Open space did not dismiss dial help');
 
@@ -123,10 +146,21 @@ try{
   await tap(...gear);
   const preview=await shot('preview-twelve');
   await checkHour('preview',preview,12);
+  const key=[w-94,h*.34+125];
+  const bank=[key[0]+13,key[1]-15,107,29];
+  const plan=[key[0],key[1]+16,140,26];
+  assert.ok(await change('banked-hour',start,preview,bank)<4,'The saved hour disappeared during the forecast');
+  assert.ok(await change('forecast',start,preview,plan)>6,'The Wind key did not show its new calculation');
+  await tap(...key);
+  const keyedGear=await shot('wind-selected');
+  assert.ok(await change('selected-action',keyedGear,fromList,button)<4,'Wind did not review the selected gear');
+  await tap(...c.empty,650);
+  await tap(...gear);
   await tap(...dial);
   const cost=await shot('review-wind');
   assert.ok(await change('wind-button',start,cost,button)>35,'Missing Wind confirmation');
   await checkHour('review',cost,12);
+  assert.ok(await change('same-list-cost',cost,fromList,button)<4,'Exact matches disagree about the level or result');
   await tap(...c.empty,700);
   const cancelled=await shot('cancelled');
   assert.ok(menuVisible(idle,await menu(cancelled)),'The Wind confirmation stayed open');
@@ -146,6 +180,14 @@ try{
   for(const i of [0,1])
     assert.ok(await change('enemy-'+i,start,board,[w/2+i*c.far.step,c.far.plate,120,24])>15,'Rival plate stayed up');
 
+  // A locked Wind is still tappable. It tells the player what happened to the clock.
+  await tap(...key);
+  const locked=await shot('already-summoned');
+  assert.ok(await change('lock-explanation',board,locked,[298,152,483,68])>20,'Locked Wind gave no explanation');
+  await tap(w-97,h*.56);
+  const unchanged=await shot('closed-lock');
+  await checkHour('still-reset',unchanged,0);
+  assert.ok(await change('same-fan',board,unchanged,fan)<4,'Asking about a lock spent another gear');
   await tap(...grave);
   const spent=await shot('spent-gear');
   assert.ok(await change('gear-in-grave',cost,spent,print)<4,'Wrong gear in the graveyard');

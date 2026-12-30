@@ -122,6 +122,17 @@ namespace Mythos
             return payment+(fee>0?"  +  "+fee+" LP":"");
         }
 
+        string MissingPrice(System.Collections.Generic.List<Card> missing)
+        {
+            bool form=D.Info(fusion.Target).Role=="form";
+            string Name(Card c) => form ?
+                fusion.Field(c)?"Transform "+CardName(c,mine):"Discard 1 from hand" : CardName(c,mine);
+            string line=string.Join("  +  ",missing.GroupBy(Name).Select(g=>
+                g.Count()>1?g.Count()+"× "+g.Key:g.Key));
+            int fee=D.Fee(fusion.Target);
+            return line+(fee>0?"  +  "+fee+" LP":"");
+        }
+
         void ToggleMaterial(Card c)
         {
             fusion.Toggle(c);
@@ -136,7 +147,8 @@ namespace Mythos
             var m=D.Info(target);
             var chosen=fusion.Chosen;
             bool full=fusion.Full;
-            int need=fusion.Remaining;
+            var missing=full?null:fusion.Missing();
+            int need=missing?.Count??0;
             float left=Mathf.Min(w*.302f,426);
             var info=new Rect(13,13,left-13,226);
             PanelBox(info,Tone(mine));
@@ -152,7 +164,7 @@ namespace Mythos
             string step=full?"Ready to fuse":need==1?"Choose 1"+(chosen.Count>0?" more":"")+" material":
                 "Choose "+need+(chosen.Count>0?" more":"")+" materials";
             int loops=Book.LoopsOf(target.Slug);
-            string payment=full?ReviewPrice():Price(target);
+            string payment=full?ReviewPrice():MissingPrice(missing);
             if(loops>0)
             {
                 int paid=chosen.Sum(c=>Book.LoopsOf(c.Slug));
@@ -163,6 +175,8 @@ namespace Mythos
             Text(new Rect(prompt.x+18,66,prompt.width-36,55),payment,
                 23,full?Gold:Ice,TextAnchor.MiddleCenter,bold,fit:true);
 
+            // The top edge of a raised hand label belongs to that ingredient.
+            float handTop=FusionSlot(D.Me.Hand.Count,0,true,true).y-33;
             float stepX=Mathf.Abs(At(0,1).x-At(0,0).x);
             for(int z=0;z<Rule.Zones;z++)
             {
@@ -172,10 +186,11 @@ namespace Mythos
                 var center=At(0,z);
                 float size=stepX*.94f;
                 var top=board.Tall(0,z)?.94f:.76f;
-                var hit=Rect.MinMaxRect(center.x-size*.5f,center.y-size*top,center.x+size*.5f,center.y+size*.47f);
+                var hit=Rect.MinMaxRect(center.x-size*.5f,center.y-size*top,center.x+size*.5f,Mathf.Min(center.y+size*.47f,handTop));
                 var color=picked?Gold:fits?Ice:Mist;
                 Symbol(new Rect(center.x-size*.49f,center.y-size*.44f,size*.98f,size*.69f),Glyph.Ring,color);
-                var tag=new Rect(center.x-size*.5f,center.y+size*.18f,size,42);
+                float lowest=handTop-48;
+                var tag=new Rect(center.x-size*.5f,Mathf.Min(center.y+size*.13f,lowest),size,42);
                 Print(tag,Cut.Tag,ReadingInk);
                 Text(Inset(tag,3),WithLoops(CardName(c,mine),c),22,color,single:true);
                 var badge=Square(center.x+size*.33f,center.y-size*.45f,48);
@@ -191,36 +206,31 @@ namespace Mythos
                 var c=hand[i];
                 bool offered=fusion.Materials.Contains(c);
                 bool picked=chosen.Contains(c),fits=offered && fusion.Fits(c);
-                var (box,angle)=HandSlot(0,hand.Count,i);
-                if(offered)box=MaterialBox(box,picked);
+                var box=FusionSlot(hand.Count,i,offered,picked);
                 bool source=c==fusion.Spell;
                 GUI.color=Opacity(original,original.a*(offered || source?1:.4f));
                 PaintCard(box,c,mine,picked);
                 GUI.color=original;
-                if(source)
-                {
-                    var ticket=new Rect(box.x+box.width*.07f,box.y-25,box.width*.86f,33);
-                    Print(ticket,Cut.Tag,ReadingInk);
-                    Text(Inset(ticket,2),CardName(c,mine),20,Ice,single:true);
-                }
                 if(!offered)continue;
                 float mid=box.center.x;
-                var tag=new Rect(mid-box.width*.43f,box.y-33,box.width*.86f,38);
+                float tagWidth=MaterialTagWidth(hand.Count,box.width);
+                var tag=new Rect(mid-tagWidth*.5f,box.y-33,tagWidth,38);
                 var ink=picked?Gold:fits?Ice:Mist;
                 Print(tag,Cut.Tag,ReadingInk);
-                string label=loops>0?LoopText(Book.LoopsOf(c.Slug)):CardName(c,mine);
-                if(hand.Exists(other=>other!=c && other.Slug==c.Slug))label+=" · "+(i+1);
-                Text(Inset(tag,3),label,21,ink,single:true);
-                var badge=Square(mid,h-34,47);
+                bool copies=hand.Exists(other=>other!=c && other.Slug==c.Slug);
+                string title=loops>0?LoopText(Book.LoopsOf(c.Slug)):CardName(c,mine);
+                Text(Inset(tag,3),MaterialLabel(title,copies,i+1,tagWidth-6),21,ink,single:true);
+                var badge=Square(box.x+21,box.y+21,42);
                 Print(badge,Cut.Tip,picked?Gold:Carbon);
-                Mark(mid,h-34,30,picked?Glyph.Check:fits?Glyph.Plus:Glyph.Again,picked?Carbon:ink);
-                float half=hand.Count>1?Mathf.Min(box.width*.51f,(HandSlot(0,hand.Count,1).box.x-HandSlot(0,hand.Count,0).box.x)*.5f):box.width*.6f;
+                Mark(badge.center.x,badge.center.y,30,picked?Glyph.Check:fits?Glyph.Plus:Glyph.Again,picked?Carbon:ink);
+                float half=hand.Count>1?FusionPitch(hand.Count,box.width)*.5f:box.width*.6f;
                 if(Tap(Rect.MinMaxRect(mid-half,tag.y,mid+half,h))){ToggleMaterial(c);return;}
             }
             var back=new Rect(w-257,h-197,233,79);
             var confirm=new Rect(w-267,h-106,250,86);
             var replacement=chosen.Count==0?null:fusion.Materials.Find(c=>!chosen.Contains(c) && !fusion.Fits(c));
-            if(replacement!=null)
+            // Another copy in the same row already has a full-card swap target.
+            if(replacement!=null && !chosen.Any(c=>c.Slug==replacement.Slug && fusion.Field(c)==fusion.Field(replacement)))
             {
                 var swap=new Rect(w-257,h-274,233,75);
                 int zone=Array.IndexOf(D.Me.Field,replacement);
@@ -232,7 +242,7 @@ namespace Mythos
             {BackFromFusion();return;}
             if(full)
             {
-                // A changed Hero keeps its original stance and attack status.
+                // Changing form preserves attacks spent. An arrival effect may change stance.
                 string wait=D.Phase=="battle" && m.Role!="form"?"Attacks next turn":null;
                 if(TableKey(confirm,"Summon",Glyph.Summon,true,wait))
                 {StartCoroutine(Act(fusion.Confirm()));return;}
@@ -248,6 +258,36 @@ namespace Mythos
             Tap(info);
             Tap(prompt);
             if(Tap(new Rect(0,0,w,h))){ClearChoice();Sound("tap");}
+        }
+
+        float FusionPitch(int count,float width) =>
+            Mathf.Min(width*1.045f,(w-548-width)/Mathf.Max(1,count-1));
+
+        float MaterialTagWidth(int count,float width) => Mathf.Min(width+3,FusionPitch(count,width)-2);
+
+        string MaterialLabel(string name,bool copies,int slot,float space)
+        {
+            // The price above the field keeps the full name and payment source.
+            // Preserve the copy number on narrow prints, even in a large hand.
+            string suffix=copies?" · "+slot:"";
+            if(TextWidth(name+suffix,18,bold)<=space)return name+suffix;
+            string compact=name switch
+            {
+                "Aged Cheddar"=>"Cheddar","Golden Bun"=>"Bun","Flame Patty"=>"Patty",_=>name
+            };
+            if(TextWidth(compact+suffix,16,bold)<=space)return compact+suffix;
+            if(name.EndsWith("loop") || name.EndsWith("loops"))return name;
+            return TextWidth("Hand "+slot,16,bold)<=space?"Hand "+slot:slot.ToString();
+        }
+
+        // Keep each chosen print at this exact position through the first frame of payment.
+        Rect FusionSlot(int count,int index,bool offered,bool picked)
+        {
+            var box=HandSlot(0,count,index).box;
+            box.x=w*.5f+(index-(count-1)*.5f)*FusionPitch(count,box.width)-box.width*.5f;
+            if(!offered)return box;
+            box.y=h-box.height+(picked?-8:13);
+            return box;
         }
 
         Rect MaterialBox(Rect box,bool picked)

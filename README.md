@@ -2,13 +2,21 @@
 
 Mythos is one Unity game with 154 monsters and 23 decks. Web, phone and desktop players share the same cards, rules, illustrations and animations. Each deck has its own strategy and colour. The shape of its emblem tells you how to summon its ace.
 
-**[Play on web or phone](https://brandeispatrick.github.io/mythos/unity/)** · **[Windows and Mac](https://github.com/BrandeisPatrick/mythos/releases/latest)** · **[Compare all 227 illustrations](https://brandeispatrick.github.io/mythos/art/)**
+**[Play on web or phone](https://brandeispatrick.github.io/mythos/unity/)** · **[Mac, Apple silicon](https://github.com/BrandeisPatrick/mythos/releases/latest/download/Mythos-Mac.zip)** · **[Windows, 64-bit](https://github.com/BrandeisPatrick/mythos/releases/latest/download/Mythos-Windows.zip)** · **[Compare all 227 illustrations](https://brandeispatrick.github.io/mythos/art/)**
 
-Play in landscape with touch or a mouse. Open **Decks** to turn through the 23 printed boxes. Tap a box for its champion and summon recipe. Switch decks or change individual card counts in **Edit cards**. Each deck has a starter and three custom slots.
+Play in landscape with touch or a mouse. Open **Download** in the Web lobby to install a desktop copy. Browser saves stay in that browser. [Release notes and checksums](https://github.com/BrandeisPatrick/mythos/releases/latest).
 
-Copper corners mark monsters, a teal circle marks spells and a pink notch marks traps. A faded card has no legal play right now. Tap it to see why. A trap you can set stays in colour.
+Open **Decks** to turn through the 23 printed boxes. Tap a box for its champion and summon recipe. Switch decks or change individual card counts in **Edit cards**. Each deck has a starter and three custom slots.
 
-The battle camera stays fixed through summons and attacks. Tap a card for its effect and stats. During the rival’s turn, [tap a card in your hand](docs/pictures/rival-reading.webp) to read it without committing a move. Use the controls beside the card or drag it to an open spot. Tap empty space to back out. **Practice** offers a guided first duel, four quick examples and a ready hand for every deck. Your saved duel stays untouched.
+Copper corners mark monsters, a teal circle marks spells and a pink notch marks traps. A faded card has no legal play right now. Tap it to see why. A trap you can set stays in colour. [See all 70 fitted spell windows](docs/pictures/spell-frames.webp).
+
+The battle camera stays fixed through summons and attacks. Hold a card and slide across your hand to read the next one. Let go to put it back. Tap a card for its effect and stats. During the rival’s turn, [tap a card in your hand](docs/pictures/rival-reading.webp) to read it without committing a move. Use the controls beside the card or drag it to an open spot. Tap empty space to back out. **Practice** offers a guided first duel, four quick examples and a ready hand for every deck. Your saved duel stays untouched.
+
+For **F Summon**, activate the spell, choose the monster and check which cards it needs. Tap another copy to swap it in. Review the hand numbers and field zones before you press **Summon**.
+
+For **Clockwork**, tap **Wind** or the clock, then pick a monster from your hand or field. Review the math before confirming. Each turn you can spend one monster to advance the clock by its level. At 8, a Level 4 summons Campanorex immediately. A Level 5 wraps the clock to 1. Close the preview to keep the card. Tap a locked **Wind** to see when you can use it again. [Watch the clock reach 12 and reset](https://brandeispatrick.github.io/mythos/clockwork.mp4).
+
+When a spell stays on the table, tap the object in its slot to read it. A trap dragged to an open back-row slot stays there after you choose **Set**.
 
 To speed up repeated attacks, open **Menu → My attack animations** and choose **1.5×**. Summons keep their usual timing. **Rival speed** controls the other side separately. Both start at **1×**.
 
@@ -20,7 +28,7 @@ To speed up repeated attacks, open **Menu → My attack animations** and choose 
 
 ![A duel after an F Summon](docs/pictures/unity-board.webp)
 
-[Kitchen fuses and attacks in 33 seconds](https://brandeispatrick.github.io/mythos/duel-fusion.mp4) · [The Dragon rematch](https://brandeispatrick.github.io/mythos/duel.mp4) · [Four summons and two attacks in Practice](https://brandeispatrick.github.io/mythos/card-play.mp4) · [Mirror, shields and traps](https://brandeispatrick.github.io/mythos/effects.mp4) · [Preview an attack](docs/pictures/unity-attack.webp) · [Review the fusion materials](docs/pictures/unity-fusion.webp)
+[Four rival Fusion payments](https://brandeispatrick.github.io/mythos/rival-payments.mp4) · [Kitchen fuses and attacks in 33 seconds](https://brandeispatrick.github.io/mythos/duel-fusion.mp4) · [The Dragon rematch](https://brandeispatrick.github.io/mythos/duel.mp4) · [Four summons and two attacks in Practice](https://brandeispatrick.github.io/mythos/card-play.mp4) · [Mirror, shields and traps](https://brandeispatrick.github.io/mythos/effects.mp4) · [Preview an attack](docs/pictures/unity-attack.webp) · [Review the fusion materials](docs/pictures/unity-fusion.webp)
 
 | Summon | Emblem | How it works |
 |---|---|---|

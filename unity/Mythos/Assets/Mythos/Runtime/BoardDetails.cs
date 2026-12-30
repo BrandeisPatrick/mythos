@@ -10,9 +10,193 @@ namespace Mythos
     {
         readonly GameObject[,] tombs=new GameObject[2,Rule.Zones];
         readonly Renderer[] grounds=new Renderer[2];
+        readonly (int id,GameObject body)[,] permanent=new (int,GameObject)[2,Rule.Zones+1];
+        readonly Material[] fieldFaces=new Material[2];
+        Material fieldRim;
+        Mesh fieldToken;
         readonly Dictionary<int,GameObject> modules=new();
         readonly HashSet<int> attached=new();
         public static Vector3 GroundSlot(int p) => new Vector3(p==0?-7.78f:7.78f,.09f,p==0?-.17f:.17f);
+
+        void ClearSpell(int p,int z)
+        {
+            var body=permanent[p,z].body;
+            permanent[p,z]=default;
+            if(body)
+            {
+                body.SetActive(false);
+                Destroy(body);
+            }
+            var tile=z==Rule.Zones?grounds[p]:tiles[p,z,1];
+            tile.enabled=false;
+            tile.sharedMaterial.SetFloat(Departing,0);
+        }
+
+        // A face-down card owns only its back. A public spell keeps its print
+        // through the download, then yields the same spot to its own object.
+        void SpellSlot(int p,int z,Card card,bool landing=false)
+        {
+            bool field=z==Rule.Zones;
+            bool active=field?card!=null:card is {Up:true,Kind:"way"};
+            var prior=permanent[p,z];
+            if(prior.body && active && prior.id==card.Id)return;
+            if(prior.body)ClearSpell(p,z);
+            var tile=field?grounds[p]:tiles[p,z,1];
+            tile.enabled=card!=null;
+            if(card==null)return;
+            SetPrint(tile,card,p,!field && !card.Up,true);
+            if(!active)return;
+
+            var body=new GameObject(field?"Hallowed Ground":"Continuous spell");
+            body.transform.SetParent(stage,false);
+            body.transform.position=tile.transform.position;
+            permanent[p,z]=(card.Id,body);
+            if(field)
+            {
+                MountField(body,p,tile.sharedMaterial);
+                if(landing)StartCoroutine(UnfoldSpell(p,z,body,tile));
+                else tile.enabled=false;
+                return;
+            }
+            body.transform.rotation=Quaternion.Euler(0,180*p,0);
+            body.transform.localScale=Vector3.one*1.24f;
+            Pieces.Spawn("props/relic_"+FileOf(p),body.transform,ready:anim=>{
+                if(!body || permanent[p,z].body!=body)return;
+                if(!landing && !HasSurface && anim && anim["idle"]!=null)
+                {
+                    anim.Stop();
+                    anim.Play("idle");
+                    anim.Sample();
+                    tile.enabled=false;
+                }
+                else StartCoroutine(UnfoldSpell(p,z,body,tile));
+            });
+        }
+
+        IEnumerator UnfoldSpell(int p,int z,GameObject body,Renderer tile)
+        {
+            bool field=z==Rule.Zones;
+            var medallion=field?body.GetComponent<Renderer>():null;
+            var transfer=field?new MaterialPropertyBlock():null;
+            float end=field?.40f:.49f;
+            for(float t=0;t<end;t+=Time.deltaTime)
+            {
+                if(!body || permanent[p,z].body!=body)yield break;
+                if(field)
+                {
+                    float up=Motion.Ease(t,.015f,.31f);
+                    float settle=Motion.Ease(t,.26f,end);
+                    float span=.76f+.27f*up-.03f*settle;
+                    body.transform.localScale=new Vector3(span,.08f+1.05f*up-.13f*settle,span);
+                    transfer.SetVector(Transfer,new Vector4(Motion.Ease(t,.035f,.255f),.16f,0,1));
+                    medallion.SetPropertyBlock(transfer);
+                }
+                tile.sharedMaterial.SetFloat(Departing,Motion.Ease(t,field?.07f:.16f,end));
+                yield return null;
+            }
+            if(!body || permanent[p,z].body!=body)yield break;
+            if(field)
+            {
+                body.transform.localScale=Vector3.one;
+                medallion.SetPropertyBlock(null);
+            }
+            tile.enabled=false;
+            tile.sharedMaterial.SetFloat(Departing,0);
+        }
+
+        // A replacement settles over the old field as its setting folds down.
+        IEnumerator ReplaceField(int p,GameObject old,float flight)
+        {
+            for(float t=0;old && permanent[p,Rule.Zones].body==old && t<flight;t+=Time.deltaTime)
+            {
+                float fold=Motion.Ease(t,flight*.33f,flight*.96f);
+                old.transform.localScale=new Vector3(1-.36f*fold,1-.97f*fold,1-.36f*fold);
+                yield return null;
+            }
+        }
+
+        void MountField(GameObject body,int p,Material print)
+        {
+            if(!fieldToken)fieldToken=FieldMedallion(print.GetVector(Art.PrintUV));
+            if(!fieldRim)
+            {
+                fieldRim=Pieces.GetDefaultMaterial();
+                materials.Add(fieldRim);
+                fieldRim.SetFloat("_Flat",2);
+                fieldRim.SetFloat("_Surface",1);
+                fieldRim.renderQueue=2010;
+            }
+            if(!fieldFaces[p])
+            {
+                fieldFaces[p]=Pieces.GetDefaultMaterial();
+                materials.Add(fieldFaces[p]);
+                fieldFaces[p].SetFloat("_Flat",1);
+                fieldFaces[p].renderQueue=2010;
+            }
+            fieldFaces[p].mainTexture=print.mainTexture;
+            body.AddComponent<MeshFilter>().sharedMesh=fieldToken;
+            body.AddComponent<MeshRenderer>().sharedMaterials=new[]{fieldRim,fieldFaces[p]};
+        }
+
+        // The base rests flat. A sloped bezel presents the round spell window
+        // to the fixed camera, with the landscape upright from either seat.
+        static Mesh FieldMedallion(Vector4 window)
+        {
+            const int sides=64;
+            var points=new List<Vector3>();
+            var ink=new List<Color32>();
+            var uv=new List<Vector2>();
+            var rim=new List<int>();
+            var face=new List<int>();
+            // The inner rail is 43 units from (50,49) on a 100 × 146 spell.
+            Vector2 Crop(float x,float z)=>new Vector2((.5f+.43f*x)*window.x+window.z,
+                (97+43*z)/146*window.y+window.w);
+            void Band(float radius,float height,float slope,Color32 shade,bool marks=false)
+            {
+                int first=points.Count;
+                for(int i=0;i<sides;i++)
+                {
+                    float a=i*2*Mathf.PI/sides,x=Mathf.Cos(a),z=Mathf.Sin(a);
+                    points.Add(new Vector3(x*radius,height+slope*z*radius,z*radius));
+                    uv.Add(Crop(x,z));
+                    float glint=Mathf.Pow(Mathf.Abs(.78f*x+.62f*z),8);
+                    var tint=marks && i%8==0?new Color32(255,238,164,255):shade;
+                    ink.Add((Color)tint*(.89f+.14f*x+.25f*glint));
+                    if(first==0)continue;
+                    int a0=first+i,a1=first+(i+1)%sides;
+                    rim.Add(a0-sides);rim.Add(a0);rim.Add(a1-sides);
+                    rim.Add(a1-sides);rim.Add(a0);rim.Add(a1);
+                }
+            }
+            Band(.88f,0,0,new Color32(18,20,36,255));
+            Band(1.02f,.06f,.025f,new Color32(45,30,42,255));
+            Band(1.06f,.13f,.06f,new Color32(245,168,77,255));
+            Band(1.04f,.19f,.08f,new Color32(72,39,38,255));
+            Band(1.04f,.32f,.14f,new Color32(13,115,112,255),true);
+            Band(1.06f,.39f,.16f,new Color32(108,59,36,255));
+            Band(.98f,.47f,.16f,new Color32(255,220,122,255));
+            Band(.86f,.47f,.16f,new Color32(197,115,43,255),true);
+            Band(.82f,.415f,.16f,new Color32(26,18,32,255));
+            int center=points.Count;
+            points.Add(Vector3.up*.415f);
+            ink.Add(Color.white);
+            uv.Add(Crop(0,0));
+            for(int i=0;i<sides;i++)
+            {
+                face.Add(center);
+                face.Add(center-sides+(i+1)%sides);
+                face.Add(center-sides+i);
+            }
+            var mesh=new Mesh{name="Field medallion",subMeshCount=2};
+            mesh.SetVertices(points);
+            mesh.SetColors(ink);
+            mesh.SetUVs(0,uv);
+            mesh.SetTriangles(rim,0);
+            mesh.SetTriangles(face,1);
+            mesh.RecalculateNormals();
+            mesh.UploadMeshData(true);
+            return mesh;
+        }
 
         void Details()
         {
@@ -20,13 +204,7 @@ namespace Mythos
             for(int p=0;p<2;p++)
             {
                 var side=duel.Side[p];
-                var slot=grounds[p];
-                slot.enabled=side.Ground!=null;
-                if(slot.enabled)
-                {
-                    slot.sharedMaterial.mainTexture=art.BoardFace(side.Ground,side.Style);
-                    FrameCard(slot.sharedMaterial,side.Ground);
-                }
+                SpellSlot(p,Rule.Zones,side.Ground);
                 for(int z=0;z<Rule.Zones;z++)
                 {
                     var m=side.Field[z];

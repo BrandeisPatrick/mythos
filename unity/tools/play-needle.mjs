@@ -32,8 +32,8 @@ async function tap(x,y,ms=480){
   else {await p.mouse.click(x*u,y*u,{delay:90});await p.mouse.move(width-3,3)}
   await wait(ms);
 }
-async function drag([x,y]){
-  const [a,b]=spell.point;
+async function drag([x,y],source=spell){
+  const [a,b]=source.point;
   if(touch){
     const session=await p.context().newCDPSession(p);
     const finger=(type,t)=>session.send('Input.dispatchTouchEvent',{type,
@@ -76,6 +76,15 @@ function paper(rgb){
   for(let i=0;i<rgb.length;i+=3)if(Math.min(rgb[i],rgb[i+1],rgb[i+2])>120)lit++;
   return +(3*lit/rgb.length).toFixed(3);
 }
+// The Kitchen spell's sandwich turns in place. Measure how much of the
+// slot its glowing cheese covers, in percent, through the whole idle cycle.
+function cheese(frame){
+  const rgb=frame(cards[1]);
+  let gold=0;
+  for(let i=0;i<rgb.length;i+=3)
+    if(rgb[i]>210 && rgb[i+1]>180 && rgb[i+1]-rgb[i+2]>75)gold++;
+  return +(300*gold/rgb.length).toFixed(2);
+}
 
 try{
   await p.goto(url,{timeout:120000});
@@ -107,7 +116,10 @@ try{
     if(Math.max(trap[i],trap[i+1],trap[i+2])-Math.min(trap[i],trap[i+1],trap[i+2])>86)vivid++;
   results.trapColour=+(3*vivid/trap.length).toFixed(3);
   assert.ok(results.trapColour>.15,'A legal set-only trap was muted');
-  const differences=frame=>cards.map(card=>change(start(card),frame(card)));
+  results.cheese=cheese(start);
+  assert.ok(results.cheese>20,'The continuous spell did not appear in its slot');
+  const differences=frame=>cards.map((card,i)=>i===1 ?
+    +Math.abs(results.cheese-cheese(frame)).toFixed(2) : change(start(card),frame(card)));
   async function check(label,expected){
     const frame=await shot(label);
     const highlighted=rows.map(row=>paper(frame(row)));
@@ -119,10 +131,11 @@ try{
     }
   }
   async function closed(label){
-    const frame=await shot(label);
+    const frame=await shot(label),delta=differences(frame);
+    results[label]={delta};
     assert.ok(menuVisible(start(menu),frame(menu)),label+' left the panel open');
     assert.ok(change(start(fan),frame(fan))<5,label+' spent a card');
-    assert.ok(differences(frame).every(n=>n<5),label+' changed a target');
+    assert.ok(delta.every(n=>n<5),label+' changed a target');
   }
   async function commit(label,index){
     await tap(rows[index][0],rows[index][1],3800);
@@ -131,8 +144,55 @@ try{
     assert.ok(menuVisible(start(menu),frame(menu)),label+' did not return control');
     assert.ok(change(start(fan),frame(fan))>10,label+' did not spend the spell');
     for(let i=0;i<3;i++)assert.ok(i===index?delta[i]>12:delta[i]<5,label+' wrong target '+i);
+    if(index===1)assert.ok(cheese(frame)<2,'The destroyed continuous spell is still visible');
+  }
+  async function restart(label){
+    await tap(72,41);
+    await tap(w/2,h/2+134,2700);
+    await tap(...c.fusion('Hero').cancel);
+    await closed(label);
   }
 
+  // Drag Maw of the Deep to the fourth slot. The preview may mark the
+  // destination but the face-down card must wait for a separate Set tap.
+  const fourth=c.project(3,.08,-6.7),pit=c.slot(6,6);
+  const rear=[c.rear,fourth].map(point=>[...point,48,34]);
+  const landing=frame=>rear.map(box=>change(start(box),frame(box)));
+  const setKey=card=>[card.raisedX-.62*d,card.row];
+  const cancelKey=card=>[card.raisedX+.93*d,card.row];
+  const ring=[...fourth,112,112];
+  await drag(fourth,pit);
+  const review=await shot('review-fourth');
+  results.preview={slots:landing(review),ring:change(start(ring),review(ring))};
+  assert.ok(!menuVisible(start(menu),review(menu)) && results.preview.ring>3,'Rear drop did not mark slot 4');
+  assert.ok(results.preview.slots.every(v=>v<5),'Rear drop set the trap before confirmation');
+  await tap(...cancelKey(pit));
+  await closed('cancel-fourth');
+  await drag(fourth,pit);
+  await tap(...setKey(pit),2250);
+  const placed=await shot('set-fourth');
+  results.placed=landing(placed);
+  assert.ok(menuVisible(start(menu),placed(menu)) && results.placed[0]<5 && results.placed[1]>15,
+    'Set did not preserve back-row slot 4');
+  assert.ok(differences(placed).every(v=>v<5),'Setting the trap changed a rival target');
+  // Storm Needle can either be set or activated. An occupied drop cannot
+  // fall back to the first open slot or activate it against a rival card.
+  const needle=c.slot(1,5);
+  await drag(fourth,needle);
+  const blocked=await shot('occupied');
+  const notice=[w/2,h*.442,242,34];
+  results.occupied=change(placed(notice),blocked(notice));
+  assert.ok(results.occupied>8 && menuVisible(start(menu),blocked(menu)),'No occupied-slot warning');
+  assert.ok(change(placed(fan),blocked(fan))<5 && rear.every(box=>change(placed(box),blocked(box))<5),
+    'An occupied drop changed the back row or spent a card');
+  assert.ok(differences(blocked).every(v=>v<5),'An occupied drop changed a rival target');
+  await drag(c.rear,needle);
+  await tap(...setKey(needle),2250);
+  const reserved=await shot('set-needle');
+  assert.ok(landing(reserved).every(v=>v>15) && differences(reserved).every(v=>v<5),
+    'Dropping Storm Needle on your back row should only offer Set');
+
+  await restart('reset-row');
   await tap(...spell.point);
   await tap(spell.raisedX-.825*d,spell.row);
   await check('activate',-1);
@@ -152,10 +212,12 @@ try{
   await check('drop-field',2);
   await commit('destroy-field',2);
 
-  await tap(72,41);
-  await tap(w/2,h/2+134,2700);
-  await tap(...c.fusion('Hero').cancel);
-  await closed('restart');
+  await restart('restore-field');
+  await drag(targets[1]);
+  await check('drop-continuous',1);
+  await commit('destroy-continuous',1);
+
+  await restart('restart');
   await tap(...spell.point);
   await tap(...targets[1]);
   await check('tap-face-up',1);
@@ -168,14 +230,16 @@ try{
   await tap(...c.slot(5,5).point);
   const selectedTrap=await shot('inspect-trap');
   assert.ok(!menuVisible(start(menu),selectedTrap(menu)),'The set-only trap did not open');
-  await tap(...c.primary,2250);
+  await tap(...setKey(c.slot(5,5)),2250);
   const set=await shot('trap-set');
   assert.ok(menuVisible(start(menu),set(menu)),'Setting a trap did not return control');
+  results.tapDefault=landing(set);
+  assert.ok(results.tapDefault[0]>15 && results.tapDefault[1]<5,'Tapping Set must use the first open slot');
   const field=[...c.field,117,47];
   assert.ok(change(beforeSet(field),set(field))>10,'The trap did not open the Field shortcut');
   assert.ok(change(beforeSet(fan),set(fan))>8,'The set-only trap remained in hand');
   assert.deepEqual(issues,[]);
-  console.log('ok',mode,'Storm Needle tap, drag, retarget, cancel, field spell and set-only trap');
+  console.log('ok',mode,'Storm Needle targets, tap Set, chosen rear slot, cancel and occupied slot');
 }catch(error){
   issues.push(error.message);
   await shot('failure').catch(()=>{});

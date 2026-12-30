@@ -157,6 +157,11 @@ namespace Mythos
             if(!Tap(tab))return;
             if(guided)Select(guideCard);
             else if(FreeAttack())confirmEnd=true;
+            else if(mine=="Clockwork" && extraReady)
+            {
+                freeAttackText="You can Wind to 12 and summon Campanorex. End anyway?";
+                confirmEnd=true;
+            }
             else if(extraReady && extra)
             {
                 freeAttackText="You still have a "+Method(mine)+" available.";
@@ -389,6 +394,7 @@ namespace Mythos
         {
             board.Frame(area.width,area.height);
             if (Time.unscaledTime<meetingUntil){ Matchup(); return; }
+            if(log){LogPanel();return;}
             if(openingTable)
             {
                 if(board.IslandFight)island.Unfold(1);
@@ -408,12 +414,13 @@ namespace Mythos
             bool rival=!paused && !guided && !log && pileSeat<0 && !confirmEnd && !Dragging &&
                 (busy?playingRival:!match.Human && selected==null && D.Ask==null);
             bool readHand=rival && D.Player==1 && ace==null && !extra && !fieldVisible;
-            if(!readHand)handPreview=null;
+            if(!readHand && !CanReadFan)handPreview=null;
             if(Event.current.type==EventType.MouseDown)pressedDuringRival=rival;
             if(rival)
             {
                 if(TableKey(new Rect(7,5,128,76),"Menu",Glyph.Menu)){paused=true;return;}
-                if(TableKey(new Rect(137,5,121,76),fastRival?"1.5×":"1×",Glyph.Skip) && pressedDuringRival)
+                if(TableKey(new Rect(137,5,109,76),"Log",Glyph.Log)){log=true;scroll=0;return;}
+                if(TableKey(new Rect(7,82,121,76),fastRival?"1.5×":"1×",Glyph.Skip) && pressedDuringRival)
                     ChangeSpeed(false);
             }
             if (ace!=null)
@@ -431,6 +438,7 @@ namespace Mythos
                 if(paused)PauseOverlay();
                 return;
             }
+            if(windChoices!=null){ChooseGear();return;}
             if (fusion!=null) { FusionChoice(); return; }
             if (tribute!=null) { TributeChoice(); return; }
             TableControls(readHand);
@@ -451,19 +459,38 @@ namespace Mythos
 
         // On compact screens the hand can overlap the rear slots. A visible
         // hand card owns its pixels, even when a spell is set directly behind it.
-        bool OverHand()
+        bool OverHand() => HandAtPointer()!=null;
+        Card HandAtPointer(Card reading=null)
         {
-            if(fieldVisible || !Event.current.isMouse)return false;
+            if(fieldVisible || !Event.current.isMouse)return null;
             var hand=extra?D.Side[0].Extra:D.Side[0].Hand;
             var pointer=Event.current.mousePosition;
+            Card hit=null;
             for(int i=0;i<hand.Count;i++)
             {
                 var (slot,tilt)=HandPlace(0,hand,i);
                 var pivot=new Vector2(slot.center.x,slot.yMax);
                 Vector2 local=Quaternion.Euler(0,0,-tilt)*(pointer-pivot);
-                if(slot.Contains(local+pivot))return true;
+                // A tilted edge can expose the print beneath it. Choose the
+                // topmost visible card first, then steady a read near a seam.
+                if(selected==hand[i])slot.yMin-=SelectedLift(slot);
+                if(reading!=null)
+                {
+                    slot.yMin-=8;
+                    if(hand[i]==reading)
+                    {
+                        var stable=slot;
+                        if(i+1<hand.Count)stable.width=HandPlace(0,hand,i+1).box.x-slot.x;
+                        stable.xMin-=6;
+                        stable.xMax+=6;
+                        if(stable.Contains(local+pivot))return hand[i];
+                    }
+                }
+                if(!slot.Contains(local+pivot))continue;
+                if(selected==hand[i] && reading==null)return hand[i];
+                hit=hand[i];
             }
-            return false;
+            return hit;
         }
 
         bool pressedDuringRival;
@@ -494,14 +521,42 @@ namespace Mythos
                 { log=true; scroll=0; return; }
             }
             bool handAbove=OverHand();
+            // Claim the visible preview before any fighter behind it.
+            if(QueueInspect && inspectNext is int queued && (shown?[0].Hand??D.Side[0].Hand).Exists(c=>c.Id==queued) &&
+                Tap(QueuedPreviewBox))
+            {inspectNext=null;return;}
             var pane=drawer && !quick && selected!=null && D.Ask==null?InspectorLayout().panel:default;
-            Rect actionStrip=default;
+            Rect actionStrip=default,otherAction=default;
+            bool Blocked(Vector2 pt)=>actionStrip.Contains(pt)||otherAction.Contains(pt);
             if(quick && !aiming)
             {
                 var actions=ActionRects(ActionSize(),ActionAnchor());
                 var last=thirdLabel==null?actions.secondary:actions.third;
-                actionStrip=Inset(Rect.MinMaxRect(Mathf.Min(actions.primary.xMin,last.xMin),actions.primary.yMin,
-                    Mathf.Max(actions.primary.xMax,last.xMax),actions.secondary.yMax),-4);
+                if(selectedZone>=0)
+                {
+                    actionStrip=actions.primary;
+                    otherAction=actions.secondary;
+                }
+                else actionStrip=Inset(Rect.MinMaxRect(actions.primary.xMin,actions.primary.yMin,last.xMax,actions.secondary.yMax),-4);
+            }
+            // The clock shares the shelf with the rear row. A visible key or
+            // dial must claim its own press before an adjacent card can take it.
+            if(mine=="Clockwork" && !guided && !Dragging && !busy && !paused && !log && !confirmEnd &&
+                pileSeat<0 && D.Ask==null && match.Human && (!quick || !aiming))
+            {
+                var face=ClockFace();
+                var pointer=Event.current.mousePosition;
+                bool canTouch=!pane.Contains(pointer) && !Blocked(pointer) && !handAbove;
+                bool ownGear=owner==0 && selected?.Slug!=null && !ConfirmingWind &&
+                    (D.Me.Hand.Contains(selected) || Array.IndexOf(D.Me.Field,selected)>=0);
+                bool clearKey=!WindButton.Overlaps(pane) && !WindButton.Overlaps(actionStrip) && !WindButton.Overlaps(otherAction);
+                bool command=(inspect || ownGear && clearKey) && WindKey();
+                if(command || Tap(canTouch && OnDial(face,pointer)?face:default))
+                {
+                    if(ConfirmingWind)ClearChoice();
+                    else ReviewWind(owner==0?selected:null);
+                    return;
+                }
             }
             var flying=FlyingBounds();
             bool showAllies=quick && selectedZone<0 && primaryChoice?.Move.A=="play" &&
@@ -514,7 +569,7 @@ namespace Mythos
                     if(option.Move.A!="play" || option.Move.At is not int slot)continue;
                     var hit=NeedleHit(slot);
                     var pointer=Event.current.mousePosition;
-                    if(pane.Contains(pointer) || actionStrip.Contains(pointer))hit=default;
+                    if(pane.Contains(pointer) || Blocked(pointer))hit=default;
                     if(Hover(hit))hoverTarget=slot;
                     if(Tap(hit)){ReviewNeedle(slot);return;}
                     if(quick)NeedleRing(slot,hoverTarget==slot);
@@ -577,7 +632,7 @@ namespace Mythos
                         GUI.color=Opacity(tint,tint.a*visible);
                     }
                     // A translucent button still needs a quiet area beneath the lettering.
-                    bool covered=actionStrip.Overlaps(stats);
+                    bool covered=actionStrip.Overlaps(stats) || otherAction.Overlaps(stats);
                     if(covered)showPlateAfter[p,z]=Time.unscaledTime+.105f;
                     if(GUI.color.a>=.01f && !covered)
                     {
@@ -622,7 +677,7 @@ namespace Mythos
                     {
                         // Only the pixels under the controls are blocked. The rest of that
                         // figure and its stat plate can still be selected with a single tap.
-                        if(actionStrip.Contains(Event.current.mousePosition) || pane.Contains(Event.current.mousePosition))hit=default;
+                        if(Blocked(Event.current.mousePosition) || pane.Contains(Event.current.mousePosition))hit=default;
                         var offered=DrawerChoices;
                         int targetKey=p==0?Rule.Zones+z:z;
                         int found=owner==0?offered.FindIndex(o=>(!quick || o.Move.A==primaryChoice?.Move.A) &&
@@ -666,27 +721,23 @@ namespace Mythos
                     var pt=At(p,z,true);
                     var r=new Rect(pt.x-step*.35f,pt.y-30,step*.70f,52);
                     if(p==0 && fieldVisible)r=Square(pt.x,pt.y,Mathf.Min(ActionSize(),step*.93f));
+                    if(b.Up && b.Kind=="way")
+                    {
+                        float rear=Mathf.Abs(At(p,1,true).x-At(p,0,true).x);
+                        r.xMin=Mathf.Min(r.xMin,pt.x-.44f*rear);
+                        r.xMax=Mathf.Max(r.xMax,pt.x+.44f*rear);
+                        r.yMin=Mathf.Min(r.yMin,pt.y-.54f*rear);
+                        r.yMax=Mathf.Max(r.yMax,pt.y+.24f*rear);
+                    }
                     if(inspect && Tap(p==0 && handAbove?default:r)) { Select(b,p); return; }
                 }
             }
             for(int p=0;p<2;p++)
             {
                 var ground=MapPosition(Board.GroundSlot(p));
-                if(inspect && D.Side[p].Ground!=null && Tap(new Rect(ground.x-53,ground.y-32,106,64)))
+                float step=Mathf.Abs(At(p,1).x-At(p,0).x);
+                if(inspect && D.Side[p].Ground!=null && Tap(Rect.MinMaxRect(ground.x-53,ground.y-Mathf.Max(32,.37f*step),ground.x+53,ground.y+32)))
                 { Select(D.Side[p].Ground,p);return; }
-            }
-            if(mine=="Clockwork" && !guided && !Dragging && !busy && !paused && !log && !confirmEnd &&
-                pileSeat<0 && D.Ask==null && match.Human && (!quick || !aiming) && !handAbove &&
-                (!drawer || quick || !DrawerRight))
-            {
-                var face=ClockFace();
-                var pointer=Event.current.mousePosition;
-                if(Tap(OnDial(face,pointer) && !actionStrip.Contains(pointer)?face:default))
-                {
-                    if(ConfirmingWind)ClearChoice();
-                    else ReviewWind(owner==0?selected:null);
-                    return;
-                }
             }
             if(quick || !drawer || D.Ask!=null || !DrawerRight)TurnControl(input||confirmEnd);
             float by=board.IslandFight && w/h<1.82f?90:h*.622f-7;
@@ -711,7 +762,7 @@ namespace Mythos
                     Fill(msg,Deep,5); Text(msg,note,19,White);
                 }
                 Hand(inspect && !fieldVisible,readHand);
-                if(flying.width>0 && (flying.yMax>h*.65f || handPreview!=null && flying.Overlaps(HandPreviewBox)))
+                if(flying.width>0 && (flying.yMax>h*.65f || (handPreview!=null || inspectNext.HasValue) && flying.Overlaps(HandPreviewBox)))
                     board.AboveHand(CardStock);
                 LifeNumbers();
             }
@@ -722,19 +773,15 @@ namespace Mythos
                 {
                     Hand(true);
                     // Hand() may have just dismissed the pair or selected a different card.
-                    if(selected!=null && actionList==options)ActionPair();
+                    if(selected!=null && actionList==options && !ReadingAnother)ActionPair();
                 }
                 else if(selected!=null || D.Ask!=null) Drawer();
             }
             if(guided && !quick && !busy && !paused && !log) Guide();
-            if(inspect)ReadHeldCard();
+            if(inspect || quick)ReadHeldCard();
             if(pileSeat>=0){PilePanel();return;}
-            if(inspect && windHelp!=null && recalledStatus==windHelp && effect.text==windHelp &&
-                Time.time<effectUntil && Tap(new Rect(0,0,w,h)))
-            {effectUntil=0;recalledStatus=windHelp=null;return;}
             if(inspect && (extra || fieldVisible) && Tap(new Rect(0,0,w,h)))
             {LowerHand(false);extra=false;return;}
-            if(log) LogPanel();
         }
 
         void PauseOverlay()
@@ -766,16 +813,22 @@ namespace Mythos
         // Reading a print never selects a move or holds up the rival's next play.
         Card handPreview;
         Rect HandPreviewBox => new Rect(w-374,h-360,362,232);
-        void ShowHandPreview()
+        Rect QueuedPreviewBox => new Rect(w-374,h-360,362,270);
+        void ShowHandPreview(Card card,bool queued=false)
         {
-            var box=HandPreviewBox;
+            var box=queued?QueuedPreviewBox:HandPreviewBox;
             float x=box.x,y=box.y;
             Print(box,Cut.Panel,Opacity(Carbon,.78f));
-            PaintCard(new Rect(x+16,y+12,53,77),handPreview,mine);
-            Text(new Rect(x+82,y+11,224,42),CardName(handPreview,mine),29,White,TextAnchor.MiddleLeft,caps,single:true);
+            PaintCard(new Rect(x+16,y+12,53,77),card,mine);
+            Text(new Rect(x+82,y+11,224,42),CardName(card,mine),29,White,TextAnchor.MiddleLeft,caps,single:true);
             Mark(x+332,y+32,26,Glyph.Close,Mist);
-            Stats(new Rect(x+82,y+52,266,35),handPreview,mine,0);
-            EffectCopy(new Rect(x+17,y+98,328,120),handPreview,mine);
+            Stats(new Rect(x+82,y+52,266,35),card,mine,0);
+            EffectCopy(new Rect(x+17,y+98,328,120),card,mine);
+            if(queued)
+            {
+                Mark(x+31,y+241,27,Glyph.Hour,Gold);
+                Text(new Rect(x+52,y+222,box.width-66,38),"Opens when this play ends",22,Gold,TextAnchor.MiddleLeft,bold,single:true);
+            }
         }
 
         void Hand(bool input,bool readHand=false)
@@ -785,7 +838,14 @@ namespace Mythos
             bool press=readHand && e.type==EventType.MouseDown && e.button==0 && GUIUtility.hotControl==0 &&
                 Input.touchCount<=1 && new Rect(0,0,w,h).Contains(e.mousePosition);
             bool visible=false;
-            int top=selected!=null?hand.IndexOf(selected):-1;
+            Card waiting=null;
+            bool local=input && !busy && !extra && !fieldVisible;
+            var front=local && e.type==EventType.MouseDown?HandAtPointer():null;
+            // Suspend the original choice while inspecting another print. Release
+            // returns to the same choice without arming either player's actions.
+            bool browse=ReadingAnother;
+            var focused=browse?handPreview:selected;
+            int top=focused!=null?hand.IndexOf(focused):-1;
             float fade=Motion.Ease(Time.unscaledTime-handChangedAt,0,.16f);
             for(int order=0;order<hand.Count;order++)
             {
@@ -801,16 +861,19 @@ namespace Mythos
                 var pivot = new Vector3(rect.center.x, rect.yMax, 0);
                 GUI.matrix=Tilt(matrix,pivot,angle);
                 var picture=rect;
-                if(selected==c || (busy && held==c.Id && shown?[0].Offered.ContainsKey(c.Id)!=true))picture.y-=SelectedLift(rect);
-                else if(inspectNext==c.Id)picture.y-=HandRaise(rect);
-                bool reading=readHand && handPreview?.Id==c.Id;
+                if(selected==c && !browse || (busy && held==c.Id && shown?[0].Offered.ContainsKey(c.Id)!=true))picture.y-=SelectedLift(rect);
+                // During recovery a tap reads the print. Lift it once, when controls are ready.
+                if(QueueInspect && inspectNext==c.Id)waiting=c;
+                bool reading=(readHand || browse) && handPreview?.Id==c.Id;
+                if(reading && !readHand)picture.y-=16*FanReveal;
                 visible|=reading;
-                bool examining=selected==c || inspectNext==c.Id || reading;
+                bool examining=focused==c || inspectNext==c.Id || reading;
                 float mute=examining || previous!=match ? 0 :
                     Mathf.Lerp(wasDim.Contains(c.Id)?.5f:0,dim.Contains(c.Id)?.5f:0,fade);
                 PaintCard(picture,c,mine,examining,mute);
                 if(selected==c)rect.yMin=picture.y;
-                if(selected!=c && i+1<hand.Count)rect.width=HandPlace(0,hand,i+1).box.x-rect.x;
+                if(local && e.type==EventType.MouseDown && front!=c)rect=default;
+                else if(!local && selected!=c && i+1<hand.Count)rect.width=HandPlace(0,hand,i+1).box.x-rect.x;
                 // Use the tilted hit area on press. Leave no button armed for
                 // a release that might fall over a newly arrived response.
                 bool hit=press && rect.Contains(e.mousePosition);
@@ -828,11 +891,18 @@ namespace Mythos
                 else Select(c);
                 return;
             }
+            if(waiting!=null && !readHand)
+            {
+                if(e.type==EventType.Repaint)ShowHandPreview(waiting,true);
+                // An open spot or the close mark cancels only the pending inspection.
+                if(Tap(new Rect(0,0,w,h)))inspectNext=null;
+                return;
+            }
             if(!readHand || handPreview==null)return;
             if(press){handPreview=null;e.Use();}
             else if(e.type==EventType.Repaint)
             {
-                if(visible)ShowHandPreview();
+                if(visible)ShowHandPreview(handPreview);
                 else handPreview=null;
             }
         }
@@ -955,14 +1025,15 @@ namespace Mythos
 
         Glyph ActionIcon(Move m) => m.A switch {
             "attack"=>Glyph.Attack, "summon" when !m.Hidden=>Glyph.Summon, "summon" or "set"=>Glyph.Set,
-            "turn"=>selected?.Pos=="def"?Glyph.Attack:Glyph.Guard, "wind"=>Glyph.Again, "dock"=>Glyph.Chain,
-            "call"=>Glyph.Summon, "split"=>Glyph.Cards, _=>Glyph.Magic
+            "turn"=>selected?.Pos=="def"?Glyph.Attack:Glyph.Guard, "wind"=>Glyph.Hour, "dock"=>Glyph.Chain,
+            "call"=>mine=="Clockwork"?Glyph.Hour:Glyph.Summon, "split"=>Glyph.Cards, _=>Glyph.Magic
         };
 
         bool ActionButton(Rect r, Session.Option option,bool main)
         {
             var move=option.Move;
             string title=move.As.HasValue?option.Title.Replace("Call",Method(mine)):option.Title;
+            if(mine=="Clockwork" && move.A=="call")title="Wind to 12   ·   "+Method(mine);
             string detailText=option.Detail;
             if(D.Phase=="battle" && move.A=="split" && move.Z is int slot)
                 detailText="Zone "+(slot+1)+" · "+D.Me.Field[slot].Of.Count+" parts · No attack yet";
@@ -1010,7 +1081,8 @@ namespace Mythos
             bool fusionCard=selected.Kind=="make" && Book.StyleOf(mine).Call=="fusion" && choices.Any(o=>o.Move.As.HasValue);
             int n=fusionCard?choices.Count(o=>!o.Move.As.HasValue)+1:choices.Count;
             bool reserveOnly=n==1 && !fusionCard && choices[0].Move.A=="set";
-            float height=owner==1 && selected.Hidden?171:n==0?375:
+            bool recipe=owner==0 && selected.Extra && D.Me.Extra.Contains(selected);
+            float height=owner==1 && selected.Hidden?171:n==0?(recipe?426:375):
                 274+Mathf.Min(RowsInDrawer,n)*72+(reserveOnly?62:0)+WindHeight;
             bool right=DrawerRight;
             var panel=new Rect(right?w-DrawerWidth-14:14,right?110:14,DrawerWidth,height);
@@ -1069,7 +1141,7 @@ namespace Mythos
             // An open inspector intercepts only its own rectangle. A card below it
             // is still visible and must be selectable without closing the panel.
             var current=selected;
-            if(extra && bill!=null && bill.Of.Any(q=>q.Id.HasValue && D.Me.Hand.Any(c=>c.Id==q.Id)))
+            if((extra || mine=="Clockwork") && bill!=null && bill.Of.Any(q=>q.Id.HasValue && D.Me.Hand.Any(c=>c.Id==q.Id)))
                 PaymentHand(bill,pane);
             else Hand(!pane.Contains(Event.current.mousePosition));
             if(selected!=current)return;
@@ -1139,12 +1211,9 @@ namespace Mythos
             EffectCopy(new Rect(x+19,y+169,width-36,93),selected,ownDeck);
             if(windHeight>0)
             {
-                int full=Book.Styles["Clockwork"].N;
-                bool strikes=board.PreviewHour==full;
-                string targetName=CardName(D.Me.Extra[0],mine);
-                string title=strikes?"Summon "+targetName+" now":"At exactly "+full+", summon "+targetName;
-                string result=strikes && D.Foe.Shield?"Their shield protects every face-up enemy. The clock resets.":
-                    "Destroy all face-up enemy monsters. The clock resets.";
+                int next=board.PreviewHour.Value;
+                string title=match.ClockSum(Info(selected).Level,next);
+                string result=match.WindResult(next);
                 Fill(new Rect(x+19,y+263,width-38,1.5f),Line);
                 Text(new Rect(x+19,y+269,width-38,37),title,24,Gold,leftAlign,single:true);
                 Text(new Rect(x+19,y+306,width-38,61),result,22,White,leftAlign,normal,fit:true);
@@ -1157,7 +1226,7 @@ namespace Mythos
             if(count==0)
             {
                 if(graveIndex>=0 && D.Side[owner].Grave.Count>1)return;
-                var hint=new Rect(x+20,y+274,width-40,88);
+                var hint=new Rect(x+20,y+274,width-40,pane.height-287);
                 Fill(new Rect(hint.x,hint.y-4,hint.width,1.5f),Line);
                 Mark(hint.x+16,hint.center.y,29,owner==1?Glyph.Info:Glyph.Lock,owner==1?Mist:Gold);
                 var status=new SideStatus(D.Side[owner]);
@@ -1173,7 +1242,8 @@ namespace Mythos
             }
             if(reserveOnly)
             {
-                string how=Spell(selected,mine)?.Trap==true?"Activate in response on your rival’s turn.":Reason();
+                string how=choices[0].Move.Rear.HasValue?"Set face down in this slot.":
+                    Spell(selected,mine)?.Trap==true?"Activate in response on your rival’s turn.":Reason();
                 Text(new Rect(x+20,pane.yMax-70,width-40,62),how,20,Mist,TextAnchor.MiddleLeft,normal,fit:true);
             }
             int index=0;
@@ -1262,8 +1332,11 @@ namespace Mythos
                 Text(tag,"Hand "+(i+1),20,Gold,single:true);
                 Print(Square(mid,h-29,45),Cut.Tip,Gold);
                 Mark(mid,h-29,27,Glyph.Check,Ink);
-                // Keep a touch on the preview from closing the choice behind it.
-                if(!pane.Contains(Event.current.mousePosition))Tap(Rect.MinMaxRect(tag.x,tag.y,tag.xMax,h));
+                if(!pane.Contains(Event.current.mousePosition) && Tap(Rect.MinMaxRect(tag.x,tag.y,tag.xMax,h)) && mine=="Clockwork")
+                {
+                    ReviewWind(c);
+                    return;
+                }
             }
         }
 
@@ -1326,14 +1399,18 @@ namespace Mythos
             }));
             if(line.Length==0)return;
             bool stack=Book.StyleOf(mine).Call=="stack";
-            var panel=new Rect(x,13,width,100);
+            string warning=mine=="Clockwork"?match.WindWarning(FullHour):null;
+            bool shield=mine=="Clockwork" && D.Foe.Shield;
+            var panel=new Rect(x,13,width,100+(warning==null?0:43)+(shield?43:0));
             PanelBox(panel,Ice);
             string heading;
             if(mine=="Clockwork")
             {
                 int full=Book.Styles[mine].N;
-                heading=$"Clock {D.Me.Count} + {full-D.Me.Count} = {full}  ·  {line}";
+                heading=$"Wind  {D.Me.Count} + {full-D.Me.Count} = {full}  ·  {line}";
                 line=SummonGuide.Cost(mine,bill.Card);
+                if(shield)Text(new Rect(x+20,107,width-40,36),"Their shield protects their monsters.",21,Gold,TextAnchor.MiddleLeft,bold,single:true);
+                if(warning!=null)Text(new Rect(x+20,shield?150:107,width-40,36),warning,21,Gold,TextAnchor.MiddleLeft,bold,single:true);
             }
             else heading=(stack?"Stack beneath ":"Combine for ")+CardName(bill.Card,mine);
             Text(new Rect(x+20,20,width-40,32),heading,22,Ice,TextAnchor.MiddleLeft,single:true);
@@ -1361,13 +1438,25 @@ namespace Mythos
                 if(why.By.HasValue)return "Blocked by the monster directly opposite.";
                 return why.Attack?.Say ?? why.Turn?.Say ?? why.Power?.Say ?? "Wait for your next turn.";
             }
+            if(mine=="Clockwork" && D.Me.Extra.Contains(selected))
+            {
+                int at=D.Me.Count;
+                string why=match.WindLock()??(FullHour-at<3?"The next Wind passes 12 and wraps.":"Spend one monster each turn. Hit exactly 12 to summon.");
+                return "Clock "+at+" / "+FullHour+"   ·   "+why;
+            }
             string missingMaterial=match.MissingMaterials(selected);
             if(missingMaterial!=null)return missingMaterial;
             if(D.Me.Extra.Contains(selected))
             {
                 var r=D.Recipe(selected);
                 var missing=Why.Of(D,r).Call?.Say;
-                if(!string.IsNullOrEmpty(missing)) return missing;
+                if(!string.IsNullOrEmpty(missing))
+                {
+                    // Show what the player can save for a later summon.
+                    if(r.Why=="turn" && Book.StyleOf(mine).Call=="fusion")
+                        return missing+".\n"+SummonGuide.Cost(mine,selected);
+                    return missing;
+                }
                 return "Activate "+Book.StyleOf(mine).Make?.Name+" to begin "+Method(mine)+".";
             }
             if(selected.Kind!=null && (D.Me.Hand.Contains(selected)||D.Me.Back.Contains(selected)))

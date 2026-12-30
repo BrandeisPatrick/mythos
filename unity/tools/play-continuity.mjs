@@ -178,13 +178,21 @@ try{
   results.printDelta=diff(await zone(waiting),await zone(second));
   assert.ok(results.printDelta>12,'A blank zone was left while the rig loaded');
   await wait(1110);
-  await shot('emerging');
+  const emerging=await shot('emerging');
   // Ask for an inspection during the entrance. A second tap must not automatically play a card.
   await tap(...controls.slot(4,7).point,100);
+  const pending=await shot('reading-while-resolving');
+  const read=img=>sample(img,w-195,h-238,307,205);
+  const label=img=>sample(img,w-212,h-119,264,34);
+  results.reviewDelta=diff(await read(pending),await read(emerging));
+  results.promiseDelta=diff(await label(pending),await label(emerging));
+  assert.ok(results.reviewDelta>13 && results.promiseDelta>14,
+    'The queued choice needs its printed effect and a clear indication of when actions will appear');
   await tap(...controls.slot(4,7).point,3020);
   const held=await shot('queued');
   results.inspectorDelta=diff(await inspector(held),await inspector(second));
   assert.ok(results.inspectorDelta>14,'The tap during recovery was discarded');
+  assert.ok(diff(await read(held),await read(pending))>13,'The preview hid the live selection');
   await tap(...controls.close,420);
   const final=await shot('settled');
   results.printRemoved=diff(await zone(waiting),await zone(final));

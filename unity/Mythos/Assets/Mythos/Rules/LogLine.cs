@@ -12,6 +12,9 @@ namespace Mythos.Rules
         readonly int step, seat;
         readonly bool turnStart;
         readonly List<string> materials;
+        int rivalDraws;
+        bool battle;
+        string removalSource;
 
         LogLine(int turn,int player,int move,int actor,string text,bool start,bool payment)
         {
@@ -104,7 +107,7 @@ namespace Mythos.Rules
 
         // Live play prepends each event. A restored duel appends and reverses once.
         public static void Add(List<LogLine> lines,bool live,Session source,int before,Ev e,
-            string text,string material=null)
+            string actor,string text,string material=null)
         {
             int last=live?0:lines.Count-1;
             var previous=lines.Count==0?null:lines[last];
@@ -113,12 +116,45 @@ namespace Mythos.Rules
             // Finish advances the game before its discards are shown.
             bool ending=before!=game.Player && !start && previous?.Turn!=game.Turn;
             int turn=game.Turn-(ending?1:0), seat=e.P??before;
-            bool join=material!=null && previous!=null && previous.Payment &&
-                previous.step==source.Steps && previous.Turn==turn && previous.seat==seat;
+            bool sameMove=previous!=null && previous.step==source.Steps && previous.Turn==turn;
+            bool draw=seat==1 && e.E=="draw" && !e.Help && !e.Draft && !e.FromZone.HasValue;
+            if(sameMove)
+            {
+                // The rival's hand is private. Count only ordinary draws from the deck.
+                if(draw && previous.rivalDraws>0)
+                {
+                    previous.Text=actor+" drew "+(++previous.rivalDraws)+" cards";
+                    return;
+                }
+                if(previous.battle && e.E=="life" && e.Blow)
+                {
+                    previous.Text+="   ·   "+text;
+                    previous.battle=false;
+                    return;
+                }
+                // Name the source alongside our own losses. Leave long lists their own row.
+                if(e.E=="gale" && seat==0 && previous.removalSource!=null)
+                {
+                    string loss=previous.removalSource+"   /   "+text;
+                    if(loss.Length<=100)
+                    {
+                        previous.Text=loss;
+                        previous.removalSource=null;
+                        return;
+                    }
+                }
+            }
+            bool join=material!=null && sameMove && previous.Payment && previous.seat==seat;
             var row=previous;
             if(!join)
             {
                 row=new LogLine(turn,ending?before:game.Player,source.Steps,seat,text,start,material!=null);
+                if(draw)row.rivalDraws=1;
+                row.battle=e.E=="battle" || e.E=="destroy" && e.Why=="battle";
+                if(e.E=="effect" && seat==1 && !e.Hidden && e.Slug!=null && e.N>0 &&
+                    game.EffectOf(e.Slug) is {Deed:"row"} power)
+                    row.removalSource=actor+"   /   "+game.Facts(e.Slug).Name.Split(',')[0]+
+                        (power.Skill==null?"":"   ·   "+power.Skill);
                 // Keep a turn announcement until it has a play of its own.
                 if(previous!=null && previous.turnStart && previous.Turn==turn)lines[last]=row;
                 else if(live)lines.Insert(0,row);

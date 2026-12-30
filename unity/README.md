@@ -53,6 +53,8 @@ node unity/tools/lobby.mjs phone build/lobby-phone
 node unity/tools/play-motion.mjs phone build/motion-phone
 node unity/tools/play-continuity.mjs phone build/continuity
 node unity/tools/play-touch.mjs phone build/taps
+node unity/tools/play-fan.mjs phone build/read-fan
+node unity/tools/play-fan.mjs wide build/read-fan-wide
 MYTHOS_DPI=2 node unity/tools/play-resize.mjs webkit build/short-webkit
 MYTHOS_DPI=2 node unity/tools/play-resize.mjs phone build/short-chromium
 node unity/tools/play-late.mjs phone build/delayed-pieces
@@ -85,6 +87,8 @@ The lesson walkthrough opens every deck through the actual picker. For each of t
 
 For native desktop verification, run the player executable with `-batchmode -nographics -mythosVerify -logFile <path>`. It checks the shipped roster and island, plays opening sequences with all 23 decks, replays each saved duel and exits. It leaves player preferences alone. The Pages workflow also runs this on Windows. Use `node unity/tools/verify-players.mjs Web Mac Windows iOS` to compare all packaged models and streamed paintings with the source export.
 
+The hand test compares a sideways scan with each card’s individual preview. It crosses tilted edges, moves over End turn, cancels, then checks that a deliberate upward drag can still aim. On the shark board it switches between neighbours by tapping their figures and stats. Repeat the Kitchen split with `--covered` to delay two returning pieces and inspect the transfer on the table.
+
 Each street test checks compact icons, expanded labels and the effect of tapping the scenery. The thumbstick must move, cancel, recentre, disappear and respond on the next drag. Repeat on a desktop with Help open and keyboard movement active. Use `--duel` to save a quick duel, enter Island, resume a fight and abandon the island run. Confirm the original duel still has its Resume label. Keep these tests in a fresh browser profile.
 
 The street tests cover different trips. Follow the fairground path and return by the towers with `--wheel`. Use `--layers` to check that switching between Regions and Sights keeps the destination, arrival estimate and automatic invitation at the station. Run `node unity/tools/play-route.mjs tablet build/ticket --layers --visits` to take the ticket, choose the bakery by name, reload and check the invitation and spent ticket. The phone version of `--visits` taps the loaf on foot, then again in the same place on the map. Use `--markers` on the phone layout to check that a tap on a rival at the edge or on the map briefly identifies them without moving the traveler. `webkit` checks touchscreen taps and uses a mouse for dragging. The phone and tablet profiles in Chromium dispatch touch starts, moves, cancellations and releases.
@@ -114,6 +118,10 @@ For the spell check launch the same preview at `-screen-width 768 -screen-height
 Blender traces the view of a standing traveler through the actual scene. It saves a one-byte camera angle beside each navigation sample inside `LastShore.bytes`. Run `python3 unity/tools/check-map.py` after changing the mesh. Check both zoom levels, the station disk, steps and a roof from behind. Keep the camera steady while walking, including when switching from the map.
 
 ## Review movement
+
+Run `node unity/tools/play-clock.mjs phone` and repeat with `wide`. Check the selected payment in the opening lesson, the reminder before ending, cancellation through the dial and Wind, all twelve lamps, the cleared field, the reset and the direct attack. Compare the normal Summon and Wind labels while holding a Level 4 at 8.
+
+In `play-downloads.mjs`, try `wide`, `phone` and `webkit`. Each run intercepts the two ZIP responses locally after clicking the links. Verify both public release URLs and archive checksums separately. Confirm the key is absent while playing and returns in the lobby.
 
 Run `play-motion.mjs` with a fresh profile. It plays a monster, all four summon methods, a damaging attack and a face-down defender through the visible practice controls. Each action produces a frame strip and timestamped images. Capture time contributes to the timestamps. Use `smoothness.mjs` separately for frame pacing. It counts browser refreshes with a WebGL draw and reports the median, p95, p99 and worst frame gaps. A touch viewport on a computer cannot establish a phone’s thermal or battery behaviour.
 
@@ -153,6 +161,10 @@ do
 done
 node unity/tools/check-ink.mjs build/entry-front build/entry-reverse
 ```
+
+### Check a crowded field
+
+Run `node unity/tools/play-gap.mjs phone` and repeat with `wide`. Switch between the middle and each end by the body and stat plates. The selected unit changes and the life counters stay put until the deliberate attack. Run `node unity/tools/play-kitchen.mjs phone` to check the top edge of the third ingredient’s label, then repeat with `--covered` to delay one returning model.
 
 ### Replay a saved effect
 
@@ -214,6 +226,6 @@ Choose a deck and a rival, then press Duel. For a guided start, choose **Practic
 
 A muted card has no available play. Tap to lift it, read the restriction and view its stats. The example in Dragon practice keeps the second copy of Rimelda visible after the first summon. A card with Set available stays in colour.
 
-Tap a card to see its stats, effect and legal actions. Tap a different card to compare it, and tap a unit to choose a target. The predicted result assumes no response. Opposing cards that are still unknown stay hidden. Extra opens the cards beside the deck. For fusion, activate the spell, select a result, then select the exact materials. Use Back or Cancel to revise the plan. A second tap on a selected material deselects it. Press Escape or right-click to go back. The duel log remains available after the last move.
+Tap a card to see its stats, effect and legal actions. Tap a different card to compare it, and tap a unit to choose a target. The predicted result assumes no response. Opposing cards that are still unknown stay hidden. Extra opens the cards beside the deck. For fusion, activate the spell, select a result, then select the exact materials. Tapping the other copy swaps it in. Check the hand numbers and field zones before confirming. Use Back or Cancel to revise the plan. A second tap on a selected material deselects it. Press Escape or right-click to go back. The duel log remains available after the last move.
 
 The island run saves separately from a quick duel. Drag in the lower left to move. The thumbstick appears while you drag and fades at rest. WASD or arrow keys leave it hidden. Tap **?** or press **H** to show labels. Tap empty ground or press Escape to close them. Touching a landmark or another character in the landscape leaves the player still. Press M or use Map to survey the whole island, Follow to return, and Zoom for a close view. Switch between Regions and Sights on the map and select a name to plot a route. The blue ring is the safe area and the dashed gold ring forecasts the next one. Approach a rival or walk to **Duel station** and invite one while Market Street is safe. Winning advances the day. Losing a duel or staying outside for twelve seconds ends the run. Use **Save & exit** to keep playing later. **Abandon run** on the island or in the island duel menu asks for confirmation before clearing that run. The quick duel and edited decks stay available.

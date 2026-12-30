@@ -15,7 +15,7 @@ The [phone layout review](research/UI.md) and [duel review](research/DUEL_REVIEW
 - Use the deck colour as a stripe on the ivory Duel button. Pressing it turns the button navy. During play, distinguish the usual choice with a light fill. Keep other choices dark and reactions equally weighted. Tapping a locked card must explain the rule. Keep all controls still. Indicate focus, selection and availability with shape or wording as well as colour.
 - Test with a mouse and landscape touch. Check long names, two copies in different zones, the selected card at both ends of a fan, low life, a hidden rival and a skipped attack. The first guided duel should teach one summon and one attack by playing them.
 
-A counter against Maw of the Deep clipped its name on the side of the board. That area was missing from the first text check. It now lets the title wrap before placing the result. Unity checked 33,365 labels and paragraphs across 844 × 390, 1024 × 768, 1200 × 700, 1280 × 720 and 1920 × 1080. No text overflowed those measured areas. The five-ingredient Kitchen recipe originally exceeded the available width. The confirmation view now groups repeated ingredients by source and gives them two lines. Compare both copies with the hand before confirming. An ordinary action gets one line of detail, with room at the right for a check.
+A counter against Maw of the Deep clipped its name on the side of the board. That area was missing from the first text check. It now lets the title wrap before placing the result. A second pass caught the longer text for Aurorin on four screens. The shorter version gives the five-card limit and the order of removal. Unity checked 46,800 labels and paragraphs across 844 × 315, 844 × 390, 1024 × 768, 1200 × 700, 1280 × 720 and 1920 × 1080. No text overflowed those measured areas. The five-ingredient Kitchen recipe originally exceeded the available width. The confirmation view now groups repeated ingredients by source and gives them two lines. Compare both copies with the hand before confirming. An ordinary action gets one line of detail, with room at the right for a check.
 
 The [uncoached play sessions](qa/PLAYER-SESSIONS.md) found issues that measurements missed. The same values were readable in one inspector and overlapped by a quick action in another. During targeting, place the hand buttons above the card and move affected stat plates over their allies. Keep the choices on the same side while switching targets. A tap above a short figure can dismiss the inspector.
 
@@ -30,16 +30,18 @@ The [96 samples](qa/frame-pacing.tsv) came from three fresh browsers on the same
 | Browser and input | Viewport | Drawing buffer | Action fps | 95th percentile | Longest gap | Input to draw |
 |---|---:|---:|---:|---:|---:|---:|
 | Chromium touch | 844 × 390 | 1688 × 780 | 59.7–59.9 | 16.8 ms | 33.4 ms | 28–32 ms |
-| Chromium mouse | 1920 × 1080 | 1920 × 1080 | 59.9–60.1 | 16.8 ms | 16.8 ms | 9–13 ms |
-| WebKit touch | 844 × 390 | 844 × 390 | 59.7–59.8 | 18 ms | 35 ms | 15–26 ms |
+| Chromium mouse | 1920 × 1080 | 1920 × 1080 | 59.9–60.1 | 16.8 ms | 16.8 ms | 9–16 ms |
+| WebKit touch | 844 × 390 | 844 × 390 | 59.8–59.9 | 19 ms | 35 ms | 18–29 ms |
 
 A short pause when the deck boxes first appear can be distracting even when the duel runs smoothly. Check openings and travel separately.
 
 | Browser | Deck selector | Longest practice opening gap | Island walk | Longest gap in the session |
 |---|---:|---:|---:|---|
-| Chromium touch | 56.4 fps | 66.7 ms | 59.9 fps | 66.7 ms, opening F Practice |
-| Chromium mouse | 58.3 fps | 66.7 ms | 60.0 fps | 66.7 ms, opening F Practice |
-| WebKit touch | 56.6 fps | 87 ms | 60.0 fps | 87 ms, opening F Practice |
+| Chromium touch | 56.2 fps | 66.7 ms | 59.9 fps | 66.7 ms, opening F Practice |
+| Chromium mouse | 58.1 fps | 66.7 ms | 60.0 fps | 66.7 ms, opening F Practice |
+| WebKit touch | 56.2 fps | 198 ms | 60.0 fps | 198 ms, opening F Practice |
+
+One WebKit run had a 198 ms gap on entry to F Practice. Three repeats in new browser profiles measured 74, 62 and 71 ms. All 21 measured gameplay actions across the three browsers stayed under 36 ms per frame.
 
 Earlier in development, WebKit paused for 173 ms during the first F Summon. A separate diagnostic changed a fractional shader constant to force a new compilation. The stall moved to startup when Unity drew the transparent effect once during loading. The four summons now share that material. The diagnostic change stays out of the game.
 
@@ -63,11 +65,17 @@ The [illustration review](CARD-ART.md) covers 223 starter faces, three tokens an
 - Hands show just the painting and frame. Monsters and traps keep their original cutouts above the rim. Use the full circle to crop spell art in the hand, on the table, during flight and in both gallery editions. The reading panel holds name, ATK, DEF, level, effect, cost and condition. Show current strength on the field. Conceal an unknown face-down rival. Keep a log so a fast effect can be read again.
 - Rarity is descriptive. It changes no odds, damage or price. The two Dragon aces and the other finishing monsters get foil. Small companions stay matte. The grade table lives in [frames.js](../game/frames.js). The comparison deliberately uses the same art four times.
 - In landscape, keep the board central and the life plates in opposite corners. A touch should have the same meaning as a click. A normal move should be easy to find. Show the cost before spending. Warn before skipping an unopposed hit. A question about a response should leave the attacker, target and life totals visible.
-- An F Summon begins by activating the spell. Choose a result, select legal cards from hand or field, review, then confirm. Toggling, backing up or cancelling spends nothing. The result and its materials use the same rules in the drawer and in play.
+- An F Summon begins by activating the spell. Choose a result, select legal cards from hand or field, review, then confirm. Tapping another copy swaps it in. The proposed ingredients must still work with every chosen card. The final price identifies hand numbers, zones and other costs. Toggling, backing up or cancelling spends nothing.
+- In a rival F Summon, count the cards from the hand and field. Keep the backs on private cards. For a set material, start sideways at the original spot. Let the top row clear the title before it appears.
+- Hold or slide to read a tucked card. Crossing into another card should keep the gesture in reading mode until release. Drag up from the first card to aim. On a crowded field, leave the body and stats of the next fighter free to tap, including when there is a gap.
 - Show progress with things on the table. Count levels in dots and parts as cubes, cake layers, fins, pupils, birds, strings or lamps. Selected gears preview the clock hand. Clearing the selection restores it.
 - Preserve the painted backgrounds, still flat controls, distinctive deck colours, readable silhouettes and original illustrations. Let creatures and cards move. Avoid screen shake, flashes and compulsory camera cuts. Match each attack to its body, aim and landing point.
 
 The shared [frame finishes](../game/frames.js) and [registered rims](../game/folio.js) keep colour and shape consistent within a type and grade. Measure visible alpha after export. Of 223 starter faces, 154 extend beyond the rim by at least 1.54% of a card width. The other 69 sit inside round spell windows. Check all 227 full-size faces and matching rim layers inside each packaged player.
+
+The 69 starter spell pictures and Topology’s additional field each have their own [window](../blender/illustrations/spell-windows.json). All 292 marked details fit the circular window in the small and large prints. Tall compositions use extra scenery at the sides. The original paintings, full portraits, rims and three trap prints stay intact. The game checks the small and large prints during export and verifies them again inside each player.
+
+[All 70 fitted spell paintings](pictures/spell-frames.webp) · [Earlier and fitted windows](pictures/spell-frames-before-after.webp) · [Two columns on a phone](https://brandeispatrick.github.io/mythos/spell-frames-before-after-phone.webp)
 
 [See the unavailable monster](pictures/hand-faded.webp) · [Check why it cannot be played](pictures/hand-reason.webp) · [Aim from the open inspector](pictures/hand-aim.webp) · [Inspect a set spell](pictures/spell-target.webp) · [Check all five lanes after a split](pictures/kitchen-split.webp) · [Summon or set from hand](pictures/hand-actions.webp) · [Read the Dragon box](pictures/deck-case.webp)
 
@@ -101,7 +109,7 @@ node unity/tools/edit-deck.mjs wide build/editor-wide
 
 ## Animation checks
 
-The [effect review](qa/PLAYER-SESSIONS.md#reviewing-single-moves) follows 39 legal moves through the board, captions, sound cues and life totals. [Watch seven examples](https://brandeispatrick.github.io/mythos/effects.mp4), including both sides of a reflection.
+The [effect review](qa/PLAYER-SESSIONS.md#reviewing-single-moves) follows 46 legal moves through the board, captions, sound cues and life totals. [Watch four rival payments](https://brandeispatrick.github.io/mythos/rival-payments.mp4) with private cards hidden. [Watch seven examples](https://brandeispatrick.github.io/mythos/effects.mp4), including both sides of a reflection.
 
 [Watch Kitchen fuse, split and attack](https://brandeispatrick.github.io/mythos/duel-fusion.mp4) and [see Dragon stop two plays in the rematch](https://brandeispatrick.github.io/mythos/duel.mp4). Both are continuous stretches of ordinary play at 1×. [The Practice reel](https://brandeispatrick.github.io/mythos/card-play.mp4) cuts between five practice hands in the Unity web player at game speed. Compare a card played from hand, the four summon methods, an attack against a visible unit and a concealed defender. All three captures use the game's own effects audio.
 
@@ -113,7 +121,7 @@ In the repeatable Bird check the first Alcyrix has 1800 attack and the second ha
 
 Two independent reviewers examined the movement strips. The [scan](qa/animation-clips.tsv) included 706 clips on 154 monsters and 76 clips on 30 spell and relic models. Eight poses per clip gave 6,256 samples covering entrances, idle poses, walks, attacks, guards, falls, splits, knots, projectiles and relic actions. Recheck unusual borders through the game camera. A projectile can leave the close-up and still hit a shield on the table.
 
-The battle camera holds 44 degrees throughout a duel. It starts wide enough to fit Maestrigon’s defensive stance. On the island it includes the two duelists. During the attack a long creature can turn its head into contact. Keep all four corners of the board still. The [camera report](qa/board-camera.tsv) covers two roster passes, 39 effect decisions and 19 locations on each of three landscape layouts. We measured no movement in the 41,829 camera samples from the two roster passes. Each pass also recorded 2,464 images. The entrance checks flagged no clipped or stationary figures.
+The battle camera holds 44 degrees throughout a duel. It starts wide enough to fit Maestrigon’s defensive stance. On the island it includes the two duelists. During the attack a long creature can turn its head into contact. Keep all four corners of the board still. The [camera report](qa/board-camera.tsv) covers two roster passes, 46 effect decisions and 19 locations on each of three landscape layouts. The 55,224 samples showed no camera movement. The two roster passes accounted for 41,829 samples, the saved decisions for 7,971 and the encounters for 5,424. Each pass also recorded 2,464 images. The entrance checks flagged no clipped or stationary figures.
 
 Each monster attacked and defended from both seats. The [154 matchups](qa/animation-timing.tsv) produced 4,928 camera samples across 308 plays. The median entrance took 2.46 seconds, including the print's flight and landing. Attacks reached contact after a median 1.04 seconds and finished after a median 2.42 seconds. Each attack registered one contact. The 154 defeated defenders each triggered one breakup cue after impact. The 154 survivors triggered none.
 
@@ -194,7 +202,7 @@ The deck drawing is unique. Its outline identifies the temporary summon method. 
 |---|---|---|---|
 | Dragon | F | #c8302c | Pair the right rider and dragon. Decide whether to spend the rider on the field or in hand. |
 | Kitchen | F | #ff6a4d | Combine ingredients, then split the dish to reuse the layers. |
-| Clockwork | S | #c8744e | Wind to exactly twelve. A gear played after six can make Ratchet stronger. |
+| Clockwork | S | #c8744e | Spend one monster per turn. Add its level to the clock. Exactly 12 summons Campanorex. Going past 12 keeps the excess. |
 | Dino | R | #8d4f2a | Defeat prey first. Feed it from the opposing graveyard to a surviving dinosaur. |
 | Sports | S | #f47b20 | Draft around Holdfast and two level fours. Save a four in hand. |
 | Myth | R | #e0a92e | Make two columns. Keep one standing to protect the sun in battle. |

@@ -46,7 +46,7 @@ const icons={
   ButtonCut:'!M0 4L4 0H30Q32 0 32 2V23L23 32H2Q0 32 0 30Z',
   Corner:'!M0 0H32L0 32Z',
   Ring:'!M16 1a15 15 0 1 1 0 30 15 15 0 1 1 0-30M16 2.25a13.75 13.75 0 1 1 0 27.5 13.75 13.75 0 1 1 0-27.5',
-  Hour:'!M16 0l14 8v16l-14 8-14-8V8z',
+  Hour:'M27 11a12 12 0 1 0 0 10M27 4v8h-8M16 8v8l5 4M5 16h2M16 25v2',
   Edit:'M5 21l16-16a4 4 0 0 1 6 6L11 27l-8 2zM17 9l6 6M5 21l6 6',
   Plus:'M6 16h20M16 6v20',
   Minus:'M6 16h20',
@@ -64,6 +64,7 @@ const icons={
   Chevron:'!M2 4h20l9 12-9 12H2l9-12z',
   Copy:'M11 10h16v18H11zM6 23H4V4h16v2',
   Pause:'!M7 4h6v24H7zm12 0h6v24h-6z',
+  Aim:'!M16 1a15 15 0 1 1 0 30 15 15 0 1 1 0-30M16 3.1a12.9 12.9 0 1 1 0 25.8 12.9 12.9 0 1 1 0-25.8M13 3.8l3 4.4 3-4.4zM13 28.2l3-4.4 3 4.4zM3.8 13l4.4 3-4.4 3zM28.2 13l-4.4 3 4.4 3z',
 };
 export const glyphs=Object.keys(icons);
 export const brandPath=icons.Brand.slice(1);

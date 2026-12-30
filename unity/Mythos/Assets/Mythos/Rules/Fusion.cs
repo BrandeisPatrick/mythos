@@ -88,8 +88,12 @@ namespace Mythos.Rules
         }
         public bool Full => combinations.Any(list => list.Count == Chosen.Count && Chosen.All(list.Contains));
         public bool Fits(Card c) => combinations.Any(list => list.Contains(c) && Chosen.All(list.Contains));
-        public int Remaining => combinations.Where(list=>Chosen.All(list.Contains))
-            .Min(list=>list.Count)-Chosen.Count;
+        // A field dish and loose ingredients can satisfy the same recipe.
+        // Every hint must describe one plan that keeps the player's choices.
+        List<Card> Completion() => combinations.Where(list=>Chosen.All(list.Contains))
+            .OrderBy(list=>list.Count).First();
+        public int Remaining => Completion().Count-Chosen.Count;
+        public List<Card> Missing() => Completion().Where(c=>!Chosen.Contains(c)).ToList();
         public void Toggle(Card c)
         {
             if (!Materials.Contains(c) || Chosen.Remove(c)) return;

@@ -435,12 +435,7 @@ namespace Mythos
 
         internal void Lift(int p,int z,bool rear) => tiles[p,z,rear?1:0].enabled=false;
 
-        internal void LandSpell(int p,int z,Card card)
-        {
-            var slot=z==Rule.Zones?grounds[p]:tiles[p,z,1];
-            SetPrint(slot,card,p,z!=Rule.Zones && !card.Up,true);
-            slot.enabled=true;
-        }
+        internal void LandSpell(int p,int z,Card card) => SpellSlot(p,z,card,landing:true);
 
         // A split sends the original materials out from the same place.
         // Deal the longest paths first so the centre can settle between them.
@@ -448,7 +443,12 @@ namespace Mythos
             System.Action<int,Card> landed,System.Action<string> sound)
         {
             var origin=Spot(p,from);
-            parts.Sort((a,b)=>Mathf.Abs(b.zone-from).CompareTo(Mathf.Abs(a.zone-from)));
+            parts.Sort((a,b)=>{
+                int longest=Mathf.Abs(b.zone-from).CompareTo(Mathf.Abs(a.zone-from));
+                return longest==0?a.zone.CompareTo(b.zone):longest;
+            });
+            var lead=tiles[p,parts[0].zone,0];
+            bool unfolded=lead.enabled && lead.sharedMaterial.shader==paper;
             const float travel=.58f,interval=.108f;
             float final=travel+interval*(parts.Count-1);
             int seated=0;
@@ -462,6 +462,7 @@ namespace Mythos
                     if(standing[p,k] || covered[p,k]!=null)bypass[i]=p==0?2.48f:-2.68f;
                 var tile=tiles[p,z,0];
                 covered[p,z]=null;
+                if(i==0 && unfolded)continue;
                 Paper(tile,-.23f,inPlace:true);
                 SetPrint(tile,card,p,false,true);
                 tile.enabled=false;
@@ -482,7 +483,7 @@ namespace Mythos
                     pos.z+=bypass[i]*Mathf.Min(1,arc*1.37f);
                     var rot=Flat(card.Pos=="def")*Quaternion.Euler(-12*arc,0,Mathf.Sign(goal.x-origin.x)*arc*9);
                     tile.transform.SetPositionAndRotation(pos,rot);
-                    Paper(tile,elapsed-.19f,inPlace:true);
+                    Paper(tile,elapsed+(i==0 && unfolded?.13f:-.19f),inPlace:true);
                     tile.enabled=true;
                     if(elapsed<travel)continue;
                     tile.transform.SetPositionAndRotation(goal,Flat(card.Pos=="def"));

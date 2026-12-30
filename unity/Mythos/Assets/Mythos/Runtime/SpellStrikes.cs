@@ -136,8 +136,7 @@ namespace Mythos
                     if(at>=travel && done==i)
                     {
                         done++;
-                        var target=ground?grounds[p]:tiles[p,z,1];
-                        if(target)target.enabled=false;
+                        ClearSpell(p,z);
                         Facets(point,Vector3.up,wind?SpringTint:Azure,1.04f,12);
                         Illuminate(point,Azure,2.24f,.74f,.33f);
                         if(i==0)sound(wind?"scatter":"arc_hit");

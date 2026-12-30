@@ -159,6 +159,7 @@ namespace Mythos
             {
                 anim.Play("rise");
                 anim.PlayQueued("idle");
+                ready?.Invoke(anim);
                 yield break;
             }
             if (summon && anim["summon"] != null)

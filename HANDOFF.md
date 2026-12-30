@@ -4,6 +4,10 @@ Mythos ships one Unity game. [Play on the web or a phone](https://brandeispatric
 
 Read [CLAUDE.md](CLAUDE.md), [Style](docs/STYLE.md) and [Lessons](docs/LESSONS.md). [Earlier handover](docs/history/hand-off-before-unity.md) and the old plans record the pre-Unity game. Their branch names and revision numbers are historical.
 
+## Release checkpoint
+
+The [Clockwork walkthrough](https://brandeispatrick.github.io/mythos/clockwork.mp4) shows the payment, the boss, the reset and a direct attack. See [updated spell prints](https://brandeispatrick.github.io/mythos/spell-frames-phone.webp) and [player feedback](docs/qa/PLAYER-SESSIONS.md). Keep the exact-12 rule. The next device check is a first visit to F Practice on mobile Safari. WebKit paused for 198 ms once on entry, with three repeats under 75 ms. Native mobile signing remains open.
+
 ## Current scope
 
 - This is a gameplay demo. Keep backstory out of the player, including the deck boxes, Collection, card details, island introduction and visits. The **Island** menu opens the existing run. Preserve its save key. Plot and character histories remain open.
@@ -16,7 +20,10 @@ Read [CLAUDE.md](CLAUDE.md), [Style](docs/STYLE.md) and [Lessons](docs/LESSONS.m
 - **Map → Fairground → Take ticket** starts a short detour. Take it to the bakery beside the duel station. Keep the visit on the left and Duel on the right, even when the nearest rival changes. All seven regions and their outer sights have short optional encounters. The clock keeps running. Older saves begin with no visits recorded. Recheck the destination, visits and ticket after a reload.
 - Check **Outside ring** and **Tide closing** from the map. Cancel once before accepting a risky route. **Return to safety** starts a walk and uses the remaining time outside. Repeat a station choice across midnight when a rival disappears.
 - After a change to the landscape, test the routes, camera and silhouettes at both zoom levels, at dusk, near buildings and on a resumed fight. Rebuild the exported camera data when geometry changes.
-- Compare the [shielded Mirror decision](docs/pictures/mirror-warning.webp) with the [39 saved plays](docs/qa/effect-plays.tsv). The generic rules stay visible. A gold line identifies the protected monster. If the attack continues, both Use and Pass identify the threatened defender and life loss. The warning also explains what using Mirror costs.
+- Compare the [shielded Mirror decision](docs/pictures/mirror-warning.webp) with the [46 saved plays](docs/qa/effect-plays.tsv). The generic rules stay visible. A gold line identifies the protected monster. If the attack continues, both Use and Pass identify the threatened defender and life loss. The warning also explains what using Mirror costs.
+- The Web lobby’s Download menu opens both ZIP links. Check it in Chromium and WebKit, on keyboard and touch, then enter Practice and make sure the links leave the screen. Both links track the latest public release.
+- In Clockwork, open Wind without selecting a card. Compare the list with the clock. Cancel, inspect a different gear, test going past 12 and reach it exactly. Check the reason after paying. Try 10 plus 3, the Extra Deck choice, a field with five fighters and a second tap after the boss lands. Opening the same fighter for attack must leave the clock alone.
+- Check the two kinds of permanent spell in play. Inspect a field medallion and a continuous spell in its original slot. Watch removal and a delayed model. The printed card should give way to the object as it appears.
 - Keep the hand tucked and free of bars. Verify one copy of Rimelda becomes half grey and half transparent after summoning the other. Tap it to see the full print and the reason. With that inspector open, drag a visible monster onto its target. Confirm that the inspector gives way to an aim preview and LP stays unchanged until confirmation. A set-only trap should remain in colour. Try the same sequence with mouse and touch.
 - Use the [23 emblems](docs/pictures/deck-emblems.webp) on the boxes, life plates, deck selector and gallery. Rebuild the boxes when a design changes. Check an emblem at playing size as well as in the source SVG.
 - The owner picked finish E after comparing eight treatments. Keep fine ink and reflective armour in the deck selector and during summons and combat. Check the same pose from both seats and at different playing sizes.
@@ -37,13 +44,19 @@ Read [CLAUDE.md](CLAUDE.md), [Style](docs/STYLE.md) and [Lessons](docs/LESSONS.m
 
 ## Duel motion
 
+- Press and hold or slide across the hand to read. A sweep that reaches a neighbour ends with a read, including a release over End turn. Drag up from the original card to aim. With Summon and Set open, try reading a second card and returning to the first choice.
+- On a crowded row, select the next fighter at the height of Attack, then by its stats. Check both directions and the cost of the alternate skill. In F Summon, tap a different copy of a material to replace it and check the hand numbers before confirming.
+- Watch a Kitchen split from both seats. The first ingredient should appear as the dish opens. Its origin and the lane it lands in must stay clear even with a delayed download. Check the attack comparison during the windup and again at contact. Keep hidden monsters private through the start of a reveal.
+
+Tap a hand card while your own play is resolving. The preview can be dismissed. If left open it should lead to the same card’s actions once, with a single lift. A second press during recovery must never play the next card.
+
 While the rival plays, pressing a visible hand card opens a read-only view of its printed stats and effect. A response takes priority. A press that began on a hand card must never answer an incoming prompt on release. Check it at both speeds with mouse and touch.
 
 The ivory lobby and deck stripe remain. All 23 decks have printed boxes. In a duel the hand rests half exposed. Select a card for its effect, hold for a read, or drag to aim. Tapping open table space closes optional controls. Pile counts appear on inspection. The owner chose spell frame C, a complete round teal art window above a narrow square base. Monsters and traps keep the art over the rim. Keep all four rarity finishes for this release. The owner wants a later redesign to make the grades more distinct.
 
 Read the [player sessions](docs/qa/PLAYER-SESSIONS.md) and [earlier in-play comparison](docs/LESSONS.md#watching-a-summon-in-play) before retiming a play. The owner found the old landing weightless and the hit too fast. Review pickup, acceleration, printed contact, emergence, anticipation, strike and recovery with sound. Test a slow rig download and a set payment. A print should yield to the model in the same lane. Check both a normal duel and the four practice routes.
 
-Use first-time players without coaching, then reproduce their findings with controlled gestures. Distinguish continuous duel footage from practice. Keep the [prior release](https://github.com/BrandeisPatrick/mythos/releases/tag/game-b54295d5938a) available. The owner approved publishing the strongest version after independent reviews and release tests.
+Use first-time players without coaching, then reproduce their findings with controlled gestures. Distinguish continuous duel footage from practice. Keep the [prior release](https://github.com/BrandeisPatrick/mythos/releases/tag/game-90e85d3d6ea1) available. The owner approved publishing the strongest version after independent reviews and release tests.
 
 In the practice walkthrough, compare the inspector and summoned figure separately. Check the full turn from a tap on Regnath's head to closing the details. In Topology, Trefyrn can enter the same space as its material and change very little of the overall screen.
 

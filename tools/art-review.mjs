@@ -9,6 +9,7 @@ import {closer, cutouts, innerWindow, zoomWindow} from '../game/cutouts.js';
 import {folio} from '../game/folio.js';
 import {frameKind, frameSVG, grades} from '../game/frames.js';
 import {cardWindow} from './card-window.mjs';
+import {spellFace} from './spell-art.mjs';
 import {emblem} from '../game/identity.js';
 import {OVER} from '../viewer/over.js';
 
@@ -54,9 +55,9 @@ async function earlier(id, kind) {
   return {face, rim: await layer(tip, left, top)};
 }
 
-function approved(id, kind) {
+async function approved(id, kind) {
+  if (kind === 'spell') return {face: await spellFace(id)};
   const face = sharp(source(`assets/folio/${id}.webp`));
-  if (kind === 'spell') return {face};
   const [x, y] = folio[id].map(px);
   const rim = {input: source(`assets/folio/${id}-rim.webp`), left: pad + x, top: pad + y};
   return {face, rim};
@@ -94,6 +95,8 @@ const version=fs.existsSync(revision)?fs.readFileSync(revision,'utf8').trim():
   createHash('sha256').update(JSON.stringify(cards)).update(fs.readFileSync(import.meta.filename))
     .update(fs.readFileSync(source('game/frames.js')))
     .update(fs.readFileSync(source('tools/card-window.mjs')))
+    .update(fs.readFileSync(source('tools/spell-art.mjs')))
+    .update(fs.readFileSync(source('blender/illustrations/spell-windows.json')))
     .update(fs.readFileSync(path.join(folder,'gallery.css')))
     .update(fs.readFileSync(path.join(folder,'gallery.js'))).digest('hex').slice(0,16);
 if(!/^[a-f0-9]{16,64}$/.test(version))throw Error('Invalid gallery release identifier');

@@ -77,7 +77,7 @@ for (const [slug,[skill,line,condition]] of Object.entries(skills)) {
 
 const WHEN = { come: 'When you summon it', flip: 'When flipped face up', win: 'After defeating a monster', hurt: 'After dealing battle damage', fall: 'When defeated in battle', gone: 'When destroyed', turn: 'At the start of your turn', given: 'When used as a tribute', leave: 'When the hero leaves this form', hold: 'After surviving an attack' };
 const DEED = {
-  draw: (n) => (n > 1 ? `draw ${n} cards` : 'draw a card'), burn: (n) => `deal ${n} damage to your rival`, heal: (n) => `recover ${n} life points`, row: (n) => (n > 1 ? 'destroy all cards behind your rival’s monsters' : 'destroy a card behind your rival’s monsters'),
+  draw: (n) => (n > 1 ? `draw ${n} cards` : 'draw a card'), burn: (n) => `deal ${n} damage to your rival`, heal: (n) => `recover ${n} life points`, row: (n) => (n > 1 ? `destroy up to ${n} rival cards. Back row first, field spell last` : 'destroy a rival back row card, or the field spell if the row is empty'),
   kill: (n) => `destroy your rival’s strongest face-up monster with ${n} ATK or less`, return: (n) => `your rival’s strongest face-up monster${n ? ` with ${n} ATK or less` : ''} goes back to the hand`, call: (n) => `a small monster${n > 9000 ? '' : ` with ${n} ATK or less`} comes from your deck`,
   raise: () => 'another small fallen monster comes back', tire: () => 'your rival’s strongest face-up monster cannot attack next turn', weaken: (n) => `all face-up rival monsters lose ${n} ATK`, drop: () => 'your rival discards a random card',
   grow: (n) => `it gains ${n} ATK`, avenge: () => 'the monster that beat it falls as well',
@@ -94,7 +94,7 @@ const DEED = {
 };
 // The same deeds when their owner starts them and chooses what they hit; and what he gives for them.
 const CHOSEN = {
-  kill: (n) => `destroy a face-up rival monster${n > 9000 ? '' : ` with ${n} ATK or less`}`, return: () => 'return an enemy monster to its owner’s hand', tire: () => 'prevent a face-up enemy from attacking next turn', row: () => 'destroy a card behind your rival’s monsters, or your rival’s field spell',
+  kill: (n) => `destroy a face-up rival monster${n > 9000 ? '' : ` with ${n} ATK or less`}`, return: () => 'return an enemy monster to its owner’s hand', tire: () => 'prevent a face-up enemy from attacking next turn', row: () => 'destroy one card in the rival’s back row or their field spell',
   raise: () => 'a small fallen monster comes back', spit: () => 'release the strongest swallowed shark in attack position. It cannot attack this turn', lift: () => 'fly out of reach until your next turn', mark: (n) => `mark a face-up enemy. It loses ${n} ATK and DEF for each monster you control`, feud: () => 'force an enemy to attack a teammate or its own player if alone', veil: () => 'turn another face-up monster face down in defense', hide: () => 'turn this card face down in defense', twice: () => 'it may attack twice this turn',
 };
 DEED.twice = CHOSEN.twice;

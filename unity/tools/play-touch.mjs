@@ -125,8 +125,47 @@ try{
   const refused=await shot('incomplete');
   const diff=await distance(refused,partial);
   await check('Incomplete confirmation spends nothing',diff<3,+diff.toFixed(1));
+  // The same rider appears twice. Switching copies must keep the other material.
+  await tap(...f.materials[1]);
+  const ready=await shot('ready');
+  const badge=async (image,n)=>{
+    const size=c.slot(n).size;
+    const px=c.ingredient(n)[0]-size/2+21;
+    const py=h-size*1.458+13;
+    const mark=await sample(image,px-13,py-13,26,26);
+    return mark.reduce((sum,x)=>sum+x,0)/mark.length;
+  };
+  const marks=async image=>Promise.all([3,5,8].map(n=>badge(image,n)));
+  const first=await marks(ready);
+  await tap(...c.ingredient(5));
+  const other=await shot('other-rider');
+  const second=await marks(other);
+  const confirm=image=>sample(image,w-252,h-95,205,65);
+  const cost=image=>sample(image,w*.37,65,w*.32,51);
+  await check('Swap copies by tapping the other rider',first[0]>first[1]+30 && second[1]>second[0]+30 &&
+    Math.abs(first[2]-second[2])<5 && delta(await confirm(ready),await confirm(other))<4,
+    [first,second].map(row=>row.map(Math.round)));
+  const updated=delta(await cost(ready),await cost(other));
+  await check('Payment shows the revised hand positions',updated>1,updated);
+  await tap(...c.ingredient(5));
+  const undo=await shot('undo-rider');
+  const lock=delta(await confirm(undo),await confirm(partial));
+  await check('Undoing a swap locks Summon',lock<4 && delta(await confirm(undo),await confirm(ready))>15,lock);
   await tap(w*.19,h*.47,600);
-  await restored('dismiss-payment');
+  const dismissed=await restored('dismiss-payment');
+  // The result is prefetched on selection. Confirm that no other figure was
+  // fetched and that every hand slot, field lane and LP counter is still intact.
+  const fetched=requests.slice(requestsBefore).map(path=>path.split('/').pop());
+  await check('Only the proposed ace was prefetched',fetched.length===1 && fetched[0]==='glacendra.bytes',fetched);
+  const regions=[[10,h-100,224,92],[w-245,4,234,94]];
+  for(let n=1;n<=8;n++){
+    const [x,y]=c.slot(n).point;
+    regions.push([x-26,y-18,52,36]);
+  }
+  for(let i=-2;i<=2;i++)regions.push([w/2+(i-.30)*c.near.step,c.near.y-50,c.near.step*.60,88]);
+  const differences=[];
+  for(const rect of regions)differences.push(delta(await sample(start,...rect),await sample(dismissed,...rect)));
+  await check('Material changes spend nothing',Math.max(...differences)<5,differences);
   assert.deepEqual(issues,[]);
 } finally {
   fs.writeFileSync(dir+'/review.json',JSON.stringify(record,null,2));

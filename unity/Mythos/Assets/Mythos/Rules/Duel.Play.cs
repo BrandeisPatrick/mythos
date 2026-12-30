@@ -236,13 +236,16 @@ namespace Mythos.Rules
         /// Can this card of your hand be set now?
         public bool CanSet(Card card) => card?.Type == "spell" && Answers(card) && Winner == null && Me.Hand.Contains(card) && Me.Back.Any(b => b == null);
 
-        /// It goes face-down behind the monsters.
-        public virtual List<Ev> Set(int id)
+        /// A tap, an old replay or the computer uses the first open slot.
+        public virtual List<Ev> Set(int id) => SetAt(id, Array.IndexOf(Me.Back, null));
+
+        List<Ev> SetAt(int id, int z)
         {
             var p = Me;
             var card = p.Hand.Find(c => c.Id == id);
-            int z = Array.IndexOf(p.Back, null);
             Need(CanSet(card), "You cannot set that now.");
+            Need(z >= 0 && z < p.Back.Length, "There is no such back-row slot.");
+            Need(p.Back[z] == null, "That back-row slot is occupied.");
             p.Hand.Remove(card);
             p.Back[z] = card;
             var out_ = new List<Ev> { new Ev("set", Player, z) };

@@ -38,6 +38,72 @@ namespace Mythos.Rules.Tests
             Assert.That(f.CanSet(new Card { Type = "monster", Slug = "low", Id = 1 }), Is.False);
         }
 
+        [Test]
+        public void A_set_destination_must_be_open_and_the_card_must_be_settable()
+        {
+            var d = Start();
+            var trap = Spell("pit");
+            var draw = Spell("draw");
+            d.Me.Hand = Pile(trap, draw);
+            d.Me.Back[0] = Spell("mirror");
+            foreach (int slot in new[] { -1, 0, Rule.Zones })
+                Refused(d, new Move { A = "set", Id = trap.Id, Rear = slot });
+            Refused(d, new Move { A = "set", Id = draw.Id, Rear = 3 });
+            Same(d.Do(Lay(trap)), new Ev("set", 0, 1));
+            Assert.That(d.Me.Back[1], Is.SameAs(trap));
+        }
+
+        [Test]
+        public void Storm_Needle_answers_the_chosen_slot()
+        {
+            var d = Start();
+            var trap = Spell("mirror");
+            var previous = Spell("pit");
+            d.Me.Hand = Pile(trap);
+            d.Me.Back[0] = previous;
+            d.Foe.Back[1] = Spell("bolt");
+            var events = d.Do(new Move { A = "set", Id = trap.Id, Rear = 4 });
+            Assert.That(events.First().Z, Is.EqualTo(4));
+            Assert.That(d.Ask.Z, Is.EqualTo(4));
+            Assert.That(d.Me.Back[4], Is.SameAs(trap));
+            d.Do(Answer(1));
+            Assert.That(d.Me.Back[4], Is.Null);
+            Assert.That(d.Me.Back[0], Is.SameAs(previous));
+            Assert.That(d.Me.Grave.Single().Id, Is.EqualTo(trap.Id));
+        }
+
+        [Test]
+        public void A_legacy_set_ignores_the_summon_destination()
+        {
+            var d = Start();
+            var card = Spell("dusk");
+            card.Id = 30;
+            d.Me.Hand = Pile(card);
+            var move = ReadMove("{\"a\":\"set\",\"id\":30,\"to\":3}");
+            Assert.That(move.Rear, Is.Null);
+            Same(d.Do(move), new Ev("set", 0, 0));
+            Assert.That(d.Me.Back[0], Is.SameAs(card));
+        }
+
+        [TestCase(null)]
+        [TestCase(0)]
+        [TestCase(3)]
+        public void A_saved_set_keeps_its_destination(int? destination)
+        {
+            var s = Practice.Open("Hero");
+            var trap = s.Game.Me.Hand.Single(c => c.Kind == "pit");
+            var move = s.Options(trap).Single(o => o.Move.A == "set").Move;
+            Assert.That(move.Rear, Is.Null);
+            move.Rear = destination;
+            if (!destination.HasValue) Assert.That(Write(move), Does.Not.Contain("\"rear\""));
+            Assert.That(ReadMove(Write(move)).Rear, Is.EqualTo(destination));
+            s.Step(move);
+            var saved = s.Save();
+            var loaded = Session.Load(saved);
+            Assert.That(loaded.Game.Me.Back[destination ?? 0]?.Id, Is.EqualTo(trap.Id));
+            Assert.That(loaded.Save(), Is.EqualTo(saved));
+        }
+
         [Test(Description = "the duel waits for the one who is asked")]
         public void The_duel_waits()
         {

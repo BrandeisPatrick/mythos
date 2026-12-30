@@ -211,9 +211,18 @@ try{
   // starts again catches an old coroutine writing to the replacement table.
   await tap(w-87,h*.34+37,1400);
   const rivalTurn=await shot('rival-turn');
-  const speed=[193,43,81,34];
-  assert.ok(await change('rival-speed',cleared,rivalTurn,speed)>8,'Rival speed did not replace Log');
-  await tap(191,42,170);
+  const speed=[63,120,81,34];
+  assert.ok(await change('rival-speed',cleared,rivalTurn,speed)>8,'Missing separate rival speed key');
+  await tap(191,42,190);
+  const review=await shot('rival-log');
+  assert.ok(await change('open-log',rivalTurn,review,[w/2,h/2,590,435])>12,'Rival Log did not open');
+  await wait(625);
+  const reading=await shot('rival-log-hold');
+  assert.ok(await change('hold-log',review,reading,[w/2,h/2,590,435])<2,'Duel log moved under the reader');
+  await tap(13,204,160);
+  const resumed=await shot('rival-log-resume');
+  assert.ok(await change('close-log',review,resumed,[w/2,h/2,590,435])>12,'Rival Log did not close');
+  await tap(61,120,170);
   const faster=await shot('faster');
   assert.ok(await change('faster',rivalTurn,faster,speed)>4,'Rival speed did not respond');
   await tap(74,43,230);

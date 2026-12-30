@@ -14,7 +14,7 @@ namespace Mythos
             Arrow, Trophy, Heart, Marker, Gem, Skip, Sun, Focus,
             MenuCut, ButtonCut, Corner, Ring, Hour, Edit, Plus, Minus,
             Undo, Redo, Search, Save, Tip, TrophyStar, Sort, Down,
-            Eye, Ready, Slash, Chevron, Copy, Pause, None
+            Eye, Ready, Slash, Chevron, Copy, Pause, Aim, None
         }
         static readonly Color Edge = new Color32(86,106,137,255);
         static readonly Color Dim = new Color32(145,164,192,255);

@@ -221,10 +221,10 @@ namespace Mythos
             source??=match;
             var game=source.Game;
             bool live=restored==null;
-            void AddLine(string line,string material=null) =>
-                LogLine.Add(restored??history,live,source,before,e,line,material);
             int p = e.P ?? before;
             string actor=LogActor(source,p);
+            void AddLine(string line,string material=null) =>
+                LogLine.Add(restored??history,live,source,before,e,actor,line,material);
             bool covered=(e.E is "destroy" or "soar") && live && e.Z is int slot && shown?[p].Field[slot]?.Hidden==true;
             var material=LogLine.Material(source,p,e,covered);
             if(material!=null)
@@ -280,7 +280,7 @@ namespace Mythos
                 case "tire": text=actor+"   /   "+zone+" cannot attack";break;
                 case "bell": text=actor+"   /   The bell rang";break;
                 case "coin": text=actor+"   /   "+(e.Heads?"Heads":"Tails");break;
-                case "count": text=actor+"   /   Clock at "+(e.Now==0?12:e.Now);break;
+                case "count": text=actor+"   /   "+(e.Out?"Clock reset to 0":"Clock at "+e.Now);break;
                 case "position": text=actor+"   /   "+zone+"   /   "+(e.Hidden?"Face down":e.Pos=="atk"?"Attack position":"Defense position");break;
                 case "destroy":
                     string reason=e.Why switch {
@@ -457,7 +457,7 @@ namespace Mythos
             {
                 float edge=cornerWidth;
                 var (title,total)=SideNotice(effect.name,effect.text,edge);
-                var corner=new Rect(12,88,edge,total);
+                var corner=new Rect(12,playingRival?162:88,edge,total);
                 PanelBox(corner,Gold);
                 Text(new Rect(corner.x+12,corner.y+5,edge-24,title),effect.name,21,Gold,TextAnchor.MiddleLeft,fit:true);
                 Text(new Rect(corner.x+12,corner.y+title+8,edge-24,total-title-15),effect.text,20,White,TextAnchor.UpperLeft,normal,fit:true);

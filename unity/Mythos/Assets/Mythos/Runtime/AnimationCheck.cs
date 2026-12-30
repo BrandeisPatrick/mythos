@@ -35,13 +35,13 @@ namespace Mythos
             Debug.Log("TYPE CHECK "+decks.Count*3+" button colours, minimum contrast "+least.ToString("F2"));
             label=new GUIStyle {padding=new RectOffset(),wordWrap=true,richText=false};
             int checks=0,failures=0;
-            foreach(var size in new[]{new Vector2(844,390),new Vector2(1024,768),new Vector2(1200,700),new Vector2(1280,720),new Vector2(1920,1080)})
+            foreach(var size in new[]{new Vector2(844,390),new Vector2(844,315),new Vector2(1024,768),new Vector2(1200,700),new Vector2(1280,720),new Vector2(1920,1080)})
             {
                 unit=Mathf.Min(size.x/1170,size.y/680);
                 w=size.x/unit;
                 h=size.y/unit;
                 float drawer=DrawerWidth;
-                void Check(string text,Font font,int points,float width,float height,bool single=true,int minimum=0)
+                void Check(string text,Font font,float points,float width,float height,bool single=true,int minimum=0)
                 {
                     if(string.IsNullOrEmpty(text))return;
                     checks++;
@@ -60,7 +60,41 @@ namespace Mythos
                     Check(name,bold,21,edge-24,title,false);
                     Check(text,normal,20,edge-24,total-title-15,false);
                 }
+                float historyWidth=Mathf.Clamp(w*.71f,848,996)-201;
+                Check("Kitchen   /   Clubossus   /   You lost Vengeful Mirror, Hallowed Ground",normal,23,historyWidth,70,false);
+                Check("House Burger attacked directly   ·   You  -2500 LP",normal,23,historyWidth,70,false);
+                Check("You   /   Torquebull   /   destroyed   ·   You  -600 LP",normal,23,historyWidth,70,false);
+                float sealScale=Mathf.Min(1.22f,h/680);
+                Check("RIVAL F SUMMON",bold,32*sealScale,.52f*w,.068f*h);
+                Check("4 from hand  +  1 from field",bold,24*sealScale,.50f*w,.052f*h);
+                // A crowded board keeps both neighbours tappable. Use the narrowest action tile.
+                float action=Mathf.Clamp(65*unit,48,74)/unit;
+                foreach(string text in new[]{"Attack","Defend","Destroy","Return foe","Mark","Draw","Fly","Release",
+                    "Force fight","Hide","+2000 ATK","Disarm foe","+1 attack","Weaken","Hit back row","Set target",
+                    "Revive","Deal 1000","Foe drops 1","Take aim","Skill","Wind","Untie","Split","More"})
+                    Check(CompactSkill(text),bold,action*.258f,action*.87f,action*.327f);
+                Check("At risk",bold,action*RiskText,action*.87f,action*RiskHeight);
+                Check("Face down",bold,action*.231f,action*1.142f,action*.38f);
+                float gears=Mathf.Min(w*.55f,692)-48;
+                Check(WindHelp,normal,23,gears,68,false);
+                Check("Free a monster zone before using Level 4 from hand.",bold,25,gears,41);
+                Check("No open zone. Wind a matching monster on your field instead.",normal,23,gears,68,false);
+                Check("Wind  11/12",bold,24,118,39);
+                Check("Used this turn",normal,21,151,34);
+                Check("Summon boss",bold,action*.231f,action*1.38f,action*.38f);
+                Check("Opens when this play ends",bold,22,296,38);
+                Check("Campanorex is already on your field.",bold,25,gears,41);
+                Check("The clock resets after a summon. You can only have one Campanorex on your field.",normal,23,gears,68,false);
+                Check("Their shield protects their monsters.",bold,21,Mathf.Min(533,w-drawer-319)-40,36);
+                Check("You can Wind to 12 and summon Campanorex. End anyway?",normal,23,421,56,false);
+                Check("8 + 5 = 13   ·   Wraps to 1",normal,24,drawer-38,37);
+                Check("Summon Campanorex now. Their shield protects their monsters.",normal,22,drawer-38,61,false);
+                Check("No summon yet. Your next gear will pass 12 and wrap around.",normal,22,drawer-38,61,false);
+                Check("Cannot attack until your next turn.",bold,21,Mathf.Min(533,w-drawer-319)-40,36);
+                Check("Disarm foe   ·   Spend attack",bold,22,391-.82f*action,32);
+                Check("Slide across your hand to read. Drag up to aim.",bold,20,w-715,31);
                 CheckSide("Kitchen countered Maw of the Deep","The effect was cancelled.");
+                CheckSide("Rival’s Cheeseburger splits","Everything in Its Place   ·   1 to field   ·   2 to hand");
                 Check(EffectText.ShieldedTrap("mirror"),bold,21,Mathf.Min(w-342,839)-184,34);
                 Check("Melt Away   ·   Your rival’s face-up monsters lose 200 ATK.",bold,21,514,29);
                 Check("WASD or arrows",bold,20,Mathf.Min(236,w-1011)-10,30);
@@ -78,6 +112,8 @@ namespace Mythos
                     int sides=w>=1340?3:4;
                     float step=Mathf.Min((w-216)/(sides*2+1),sides==3?166:137);
                     Check(Title(deck),menuFont,33,span-164,45);
+                    Check(LifeTitle(deck,0,true),menuFont,20,143,29);
+                    Check(LifeTitle(deck,1,true),menuFont,20,143,29);
                     Check(Title(deck),menuFont,45,picker-76,62);
                     Check(DeckPlan(deck),normal,23,picker+22,90,false);
                     Check(DeckPlan(deck),normal,25,463,78,false);
@@ -111,6 +147,19 @@ namespace Mythos
                         int split=effectText.IndexOf(" · ",StringComparison.Ordinal);
                         // The small read-only panel is also available while the rival moves.
                         Check(CardName(card,deck),caps,29,224,42);
+                        Check(CardName(card,deck),caps,29,306,39);
+                        if(card.Slug!=null && Book.StyleOf(deck).Call=="fusion")
+                        {
+                            string title=deck=="Topology"?LoopText(Book.LoopsOf(card.Slug)):CardName(card,deck);
+                            foreach(int count in new[]{6,8,10})
+                            {
+                                float available=MaterialTagWidth(count,HandSlot(0,count,0).box.width)-6;
+                                Check(MaterialLabel(title,false,count,available),bold,21,available,32,true,15);
+                                Check(MaterialLabel(title,true,count,available),bold,21,available,32,true,15);
+                            }
+                        }
+                        if(split>0)Check(effectText[..split],bold,21,352,27);
+                        Check(split>0?effectText[(split+3)..]:effectText,normal,22,382,split>0?82:111,false);
                         if(split>0)Check(effectText[..split],bold,21,298,27);
                         Check(split>0?effectText[(split+3)..]:effectText,normal,22,328,split>0?91:120,false);
                         if(card.Slug!=null)

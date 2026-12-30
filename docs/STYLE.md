@@ -143,6 +143,10 @@ Read this first. In quotes the owner's own words; what is marked *(ours)* is our
 - Graveyards are real objects. Spells that stay stand on the table as an object, spells that strike call one up.
 
 ## Interface
+
+- **Web downloads.** Offer Mac and Windows downloads from the Web game. Let the player keep playing without downloading.
+- **Spell windows.** Fit the subject of every spell painting to the chosen frame across devices. Keep the ring clear and the whole action easy to recognize.
+- **Permanent spells.** When a spell stays on the board, put its object in the slot where the card landed. That is also where the player should tap to inspect it.
 - **Rendering the figures.** Try distinct rendering styles on the same 3D models before choosing. Vary edges, shadow shapes, texture and material response. Keep camera, pose and scale consistent. Include both sides of the duel and check movement, clarity and performance at actual play size.
 
 - **Building scale.** Use the walking character as the reference for full-size architecture. Check doors, storeys and rooflines in close and overhead views. Preserve access to paths, rivals, duel sites and the important landmarks.
@@ -178,7 +182,7 @@ Read this first. In quotes the owner's own words; what is marked *(ours)* is our
 - **Less text.** The interface guides, not words. No instructions where a shape or a light can show it.
 - What you touch explains itself right where you touch it, also in the rival's turn. The body counts, not only the floor under it.
 - The normal move is white. Other available moves are one plain dark colour. A move that has to wait is dim and says why. When several results are ready, show the cost under each. **Choosing what to call and what to pay for it happens in the drawer:** the possible cards stand side by side at the foot on one plain colour, above them the hand and the own row; whoever pays is marked right where he stands, the cheapest are proposed and a touch changes them, one key confirms. Each button stays still while the hand opens.
-- In Clockwork the clock itself shows the next hour while a gear is selected. Closing the preview restores the old hour. Only the named move spends the gear.
+- Clockwork must explain Wind, when the boss arrives and why a move is locked. Keep the current count visible. Show the selected gear’s level, the next hour and any wrap before payment. Only the named move spends the gear.
 - **What would happen stands behind an arrow, what has happened is one single number.** It appears where the blow lands, glides to the life of whoever lost it, and only then the life counts down; the same on every camera. No shaking, no red flash.
 - **One button at the right edge, always in the same place. Its form says whose turn it is:** a dark square is mine, white when nothing is left to do, a flat tab at the edge while the other one plays. It asks once before a blow is wasted that would cost nothing.
 - **The turn changes without a banner.** Half a second, three quiet things together: the light goes over to the other half of the table, the button changes its form, the white ring goes to the other face. Nothing flies in.
@@ -227,6 +231,10 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 30 Dec | Show the permanent spell’s object where the spell is. | Keep it and its controls on the occupied slot. |
+| 30 Dec | How does Wind work, when does the boss arrive and why can’t I click? | Show the current count, the effect of each gear and the reason Wind is locked. |
+| 30 Dec | Fit the art of all spells to the frame. | Check the focal point of every round spell and each trap at playing size. |
+| 30 Dec | Offer Mac and Windows downloads on the web. | Add both download choices to the Web lobby. |
 | 30 Dec 2026 | “We don’t want to set any story for right now.” | Keep demo text focused on actions and outcomes. Defer backstory. |
 | 30 Dec 2026 | “Just keep the camera fixed.” | Remove the side rotation during attacks. |
 | 30 Dec 2026 | “Keep the battle board screen fixed.” | Anchor the board throughout every battle. |

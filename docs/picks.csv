@@ -771,3 +771,7 @@ Keyboard travel,2026-12-30,direction,Story exploration,Touch overlay alongside k
 Stable battle board,2026-12-30,direction,Combat,Screen movement during battle,Anchor the board throughout the battle,accepted,Keep the battle board screen fixed.
 Battle camera,2026-12-30,direction,Combat,Camera rotates as attackers advance,Hold a fixed camera for all plays,accepted,Just keep the camera fixed.
 Demo copy,2026-12-30,direction,Backstory,Background stories in the playable demo,Defer story decisions and keep text focused on play,accepted,We don't want to set any story for right now.
+Desktop links,2026-12-30,direction,Web lobby,Web player without direct desktop links,Offer Mac and Windows downloads,accepted,prompt download for Mac and Windows
+Spell fit,2026-12-30,direction,Card paintings,One crop for the round windows,Fit every spell to its frame,accepted,the art needs to be adjusted to actually fit the frame
+Clockwork,2026-12-30,direction,Wind,Countdown controls playstyle or art,Explain Wind and when the boss arrives,accepted,Currently it is hard to understand the rule and how to use wind and why I can’t click it wind
+Permanent spell,2026-12-30,direction,Table,Separate card and object,Keep the object where the spell landed,accepted,place at the place where spell is

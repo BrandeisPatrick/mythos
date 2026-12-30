@@ -284,7 +284,7 @@ namespace Mythos.Rules
             switch (m.A)
             {
                 case "set":
-                    return Set(card);
+                    return m.Rear is int slot ? SetAt(card, slot) : Set(card);
                 case "call":
                     return Call(m.As ?? -1, Given());
                 case "summon":

@@ -1,5 +1,9 @@
 // Web player integration for display scaling and the Web Audio mixer.
 mergeInto(LibraryManager.library, {
+  MythosShowDownloads: function(visible) {
+    var show = globalThis.mythosShowDownloads;
+    if (show) show(!!visible);
+  },
   MythosCanvasScale: function() {
     var canvas = Module['canvas'];
     return canvas && canvas.clientWidth ? canvas.width / canvas.clientWidth : 1;

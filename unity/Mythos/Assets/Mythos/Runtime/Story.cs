@@ -628,7 +628,10 @@ namespace Mythos
                 if(Plain(new Rect(x+wide-159,y+28,140,81),"Back",Glyph.Back,23)){Home();return;}
                 Text(new Rect(x+38,y+104,wide-62,82),"Island run",58,White,TextAnchor.MiddleLeft,display);
                 Text(new Rect(x+38,y+190,wide-76,78),"Last player standing wins.",23,Gold,TextAnchor.MiddleLeft,normal);
-                Text(new Rect(x+38,y+268,wide-76,114),"Stay in the blue ring. Duel nearby rivals.\nDrag at lower left or use WASD or arrow keys.\nTap ? to show labels.",22,Mist,TextAnchor.MiddleLeft,normal,fit:true);
+                const string route="Stay in the blue ring. Duel nearby rivals.\nChoose Map › Duel station to walk there.\n";
+                string guide=shoreTouch?route+"Drag at lower left. Tap ? for labels.":
+                    route+"Move with WASD or arrows. H shows labels.";
+                Text(new Rect(x+38,y+268,wide-76,114),guide,22,Mist,TextAnchor.MiddleLeft,normal,fit:true);
                 if(Primary(new Rect(x+38,y+398,wide-76,70),"Enter the island",mine))
                 { introduction=island.Introduction=island.Overview=false; GuideStick(shoreTouch); SaveIsland(); }
                 return;

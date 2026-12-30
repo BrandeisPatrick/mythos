@@ -140,13 +140,16 @@ namespace Mythos
 
         string VisitReply(int site)
         {
-            if(site>=StationSite)return TerrainMap.Names[site-StationSite]+" visited.";
-            if(revisiting && lastVisit==site)return FindNames[site];
+            if(site<StationSite && revisiting && lastVisit==site)return FindNames[site];
+            int total=StationSite+TerrainMap.Names.Length,visited=0;
+            for(int i=0;i<total;i++)if(campaign.Visited(i))visited++;
+            string progress=visited+"/"+total+" places visited";
+            if(site>=StationSite)return TerrainMap.Names[site-StationSite]+"\n"+progress;
             if(site==Campaign.Fairground)
-                return QuayOpen?"Ticket collected.\nVisit the bakery at Duel station.":
-                    "Ticket collected.\nDuel station unavailable.";
-            if(site==Campaign.NeonCity && campaign.TicketPunched)return "Ticket accepted.\nMorning buns";
-            return FindNames[site]+"\nVisit recorded.";
+                return "Ticket collected · "+progress+"\n"+
+                    (QuayOpen?"Visit the bakery at Duel station.":"Duel station unavailable.");
+            if(site==Campaign.NeonCity && campaign.TicketPunched)return "Ticket accepted · Morning buns\n"+progress;
+            return FindNames[site]+"\n"+progress;
         }
 
         string VisitLabel(int site)

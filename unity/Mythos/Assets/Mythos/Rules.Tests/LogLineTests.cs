@@ -31,10 +31,64 @@ namespace Mythos.Rules.Tests
             Assert.That(LogLine.Arrival(d,arrival),Is.Null);
         }
 
-        static void Record(List<LogLine> lines,bool live,Session session,int before,Ev e)
+        static void Record(List<LogLine> lines,bool live,Session session,int before,Ev e,string text=null)
         {
-            string item=LogLine.Material(session,e.P??before,e);
-            LogLine.Add(lines,live,session,before,e,item==null?e.E:"Materials",item);
+            int seat=e.P??before;
+            string item=LogLine.Material(session,seat,e);
+            string actor=seat==0?"You":session.Decks[0]==session.Decks[1]?"Rival":session.Decks[1];
+            LogLine.Add(lines,live,session,before,e,actor,text??(item==null?e.E:"Materials"),item);
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void Kitchen_losses_and_repeated_draws_stay_readable_in_both_log_orders(bool live)
+        {
+            var s=new Session("Racer","Kitchen",21);
+            s.Game.Turn=4;
+            s.Game.Player=1;
+            var rows=new List<LogLine>();
+            void Show(Ev e,string text)=>Record(rows,live,s,1,e,text);
+            Show(new Ev("effect",1){Slug="clubossus",N=2,Ground=true},"Kitchen   /   Clubossus");
+            Show(new Ev("gale",0){N=2,Ground=true},"You lost Vengeful Mirror, Hallowed Ground");
+            Show(new Ev("spell",1){Kind="sign"},"Kitchen   /   Order Up!");
+            for(int i=0;i<3;i++)
+                Show(new Ev("draw",1){Card=live?new Card{Slug="patty"}:null},"Kitchen drew a card");
+            Show(new Ev("battle",1),"Clubossus attacked Torquebull");
+            Show(new Ev("destroy",0){Why="battle"},"You   /   Torquebull   /   destroyed");
+            Show(new Ev("life",0){Blow=true,By=-600},"You  -600 LP");
+            Show(new Ev("battle",1){Direct=true},"House Burger attacked directly");
+            Show(new Ev("life",0){Blow=true,By=-2500},"You  -2500 LP");
+            Show(new Ev("life",1){By=400},"Kitchen  +400 LP");
+            if(live)rows.Reverse();
+            Assert.That(rows.Select(r=>r.Text),Is.EqualTo(new[]{
+                "Kitchen   /   Clubossus   /   You lost Vengeful Mirror, Hallowed Ground",
+                "Kitchen   /   Order Up!","Kitchen drew 3 cards","Clubossus attacked Torquebull",
+                "You   /   Torquebull   /   destroyed   ·   You  -600 LP",
+                "House Burger attacked directly   ·   You  -2500 LP","Kitchen  +400 LP"
+            }));
+            Assert.That(rows.All(r=>r.Turn==4 && r.Player==1),Is.True);
+        }
+
+        [Test]
+        public void Draws_keep_their_source_owner_and_move()
+        {
+            var s=new Session("Kitchen","Kitchen",8);
+            var rows=new List<LogLine>();
+            void Show(Ev e,string text)=>Record(rows,false,s,0,e,text);
+            Show(new Ev("draw",0),"You drew Golden Bun");
+            Show(new Ev("draw",0),"You drew Flame Patty");
+            Show(new Ev("draw",1),"Rival drew a card");
+            Show(new Ev("draw",1){Help=true},"Comeback draw");
+            Show(new Ev("draw",1){Draft=true},"Draft");
+            Show(new Ev("draw",1){FromZone=2},"Rival returned a card to hand");
+            Show(new Ev("draw",1),"Rival drew a card");
+            s.DisplayStep(new Move{A="summon",Id=9});
+            Show(new Ev("draw",1),"Rival drew a card");
+            Show(new Ev("draw",1),"Rival drew a card");
+            Assert.That(rows.Select(r=>r.Text),Is.EqualTo(new[]{
+                "You drew Golden Bun","You drew Flame Patty","Rival drew a card","Comeback draw",
+                "Draft","Rival returned a card to hand","Rival drew a card","Rival drew 2 cards"
+            }));
         }
 
         [Test]

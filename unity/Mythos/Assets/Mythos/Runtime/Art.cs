@@ -112,10 +112,10 @@ namespace Mythos
             Book.Data.Map("spells").Map(card.Kind)?.Yes("trap")==true ? "trap" : "spell";
         internal static bool HasCutout(Card card) => Profile(card)!="spell";
 
-        // The spell painting starts 71 pixels above the 400 x 584 proof.
-        // Unity measures from the bottom. The other faces retain their 2.7-unit inset.
+        // The spell square spans (3,2) to (97,96) on a 100 x 146 card.
+        // Unity measures from the bottom. Other faces retain their 2.7-unit inset.
         internal static readonly int PrintUV=Shader.PropertyToID("_PrintUV");
-        static readonly Vector4 SpellWindow=new(400f/370,584f/542,-15f/370,-113f/542);
+        static readonly Vector4 SpellWindow=new(100f/94,146f/94,-3f/94,-50f/94);
         static readonly Vector4 InsetWindow=new(1.05708f,1.03852f,-.02854f,-.01926f);
         internal Texture2D BindFrame(Material mat,Card card)
         {

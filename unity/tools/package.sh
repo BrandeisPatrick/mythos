@@ -39,7 +39,8 @@ PY
   cp "$out/revision.txt" "$site/revision.txt"
   copy=(cp)
   if [[ $(uname -s) == Darwin ]]; then copy+=(-c); fi
-  "${copy[@]}" index.html sw.js docs/pictures/{card-play,duel,duel-fusion,market-street,ticket,effects,steering}.mp4 "$site/"
+  "${copy[@]}" index.html sw.js docs/pictures/{card-play,duel,duel-fusion,market-street,ticket,effects,steering,rival-payments,clockwork}.mp4 "$site/"
+  "${copy[@]}" docs/pictures/{spell-frames-phone,spell-frames-before-after-phone}.webp "$site/"
   node - "$site" <<'JS'
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
@@ -100,9 +101,15 @@ done
 echo "$head" >"$out/revision.txt"
 (cd "$out" && shasum -a 256 Mythos-{Mac,Web,Windows}.zip >SHA256SUMS)
 cat >"$out/notes.md" <<'NOTES'
-[Play Mythos on the web or a phone](https://brandeispatrick.github.io/mythos/) · [Kitchen fuses and attacks in 33 seconds](https://brandeispatrick.github.io/mythos/duel-fusion.mp4) · [The Dragon rematch](https://brandeispatrick.github.io/mythos/duel.mp4) · [Walk to Market Street](https://brandeispatrick.github.io/mythos/market-street.mp4) · [Four practice summons](https://brandeispatrick.github.io/mythos/card-play.mp4) · [Mirror and traps](https://brandeispatrick.github.io/mythos/effects.mp4) · [Take a ticket to the baker](https://brandeispatrick.github.io/mythos/ticket.mp4) · [Browse the illustrations](https://brandeispatrick.github.io/mythos/art/)
+[Play Mythos on the web or a phone](https://brandeispatrick.github.io/mythos/) · [Fitted spell paintings](https://brandeispatrick.github.io/mythos/spell-frames-phone.webp) · [Four rival Fusion payments](https://brandeispatrick.github.io/mythos/rival-payments.mp4) · [Kitchen fuses and attacks in 33 seconds](https://brandeispatrick.github.io/mythos/duel-fusion.mp4) · [The Dragon rematch](https://brandeispatrick.github.io/mythos/duel.mp4) · [Walk to Market Street](https://brandeispatrick.github.io/mythos/market-street.mp4) · [Four practice summons](https://brandeispatrick.github.io/mythos/card-play.mp4) · [Mirror and traps](https://brandeispatrick.github.io/mythos/effects.mp4) · [Take a ticket to the baker](https://brandeispatrick.github.io/mythos/ticket.mp4) · [Browse the illustrations](https://brandeispatrick.github.io/mythos/art/)
 
-Play in landscape. Open **Island** and drag in the lower left or use WASD or the arrow keys. The thumbstick fades at rest and stays hidden during keyboard play. Use **?** or **H** to see control labels. [See touch and keyboard movement](https://brandeispatrick.github.io/mythos/steering.mp4).
+**Clockwork** now shows how each monster changes the clock before you spend it. At 8, a Level 4 summons Campanorex. A Level 5 wraps to 1. Tap **Wind** even when locked to see why. [Watch a 27-second play](https://brandeispatrick.github.io/mythos/clockwork.mp4).
+
+The Web lobby’s **Download** button opens both desktop releases. All 70 round spell paintings have individual framing. A permanent spell leaves its object in the slot where it landed.
+
+Play in landscape. Hold a card and slide across the hand to read. Drag up from the first card to aim. For F Summon, tap another copy to swap it in and check the exact cost before you commit.
+
+Open **Island** and drag in the lower left or use WASD or the arrow keys. The thumbstick fades at rest and stays hidden during keyboard play. Use **?** or **H** to see control labels. [See touch and keyboard movement](https://brandeispatrick.github.io/mythos/steering.mp4).
 
 Choose **Practice** and **First duel** for a guided F Summon and attack. **All 23 decks** opens a practice hand for each deck. Open **Island → Map → Duel station** to take a rival to Market Street while the city is safe. A chance encounter on the island can also become a fight on the spot.
 

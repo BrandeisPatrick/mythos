@@ -11,8 +11,8 @@ namespace Mythos
         Card[] offerings;
         int?[,] beforePayment;
         readonly System.Collections.Generic.Dictionary<int,int> fromGrave=new();
-        (Vector2 point,float width,float angle,bool hand)[] origins;
-        string ritualDeck;
+        (Vector2 point,float width,float angle,bool hand,float setHeight)[] origins;
+        string ritualDeck,materialSource;
         float arrival;
         int arrivalSeat;
         const float PortraitY=.45f;
@@ -43,13 +43,13 @@ namespace Mythos
         static float NewFace(float t) => Motion.Ease(t,.388f,.469f);
         static float LiftFace(float t) => Motion.Ease(t,.413f,.652f);
 
-        (Vector2 point,float width,float angle,bool hand) OfferOrigin(Card card)
+        (Vector2 point,float width,float angle,bool hand,float setHeight) OfferOrigin(Card card)
         {
             if(card==null || shown==null)return default;
             if(fromGrave.TryGetValue(card.Id,out int seat))
             {
                 var yard=CardBounds(Board.Yard(seat));
-                return (yard.center,Mathf.Max(53,yard.width),0,false);
+                return (yard.center,Mathf.Max(53,yard.width),0,false,0);
             }
             foreach(var start in shown[arrivalSeat].Paid)
             {
@@ -58,13 +58,18 @@ namespace Mythos
                 float raise=arrivalSeat==0 && held==card.Id?HandRaise(start.rect):0;
                 Vector2 offset=Quaternion.Euler(0,0,start.angle)*new Vector3(0,-start.rect.height*.5f-raise,0);
                 var pivot=new Vector2(start.rect.center.x,start.rect.yMax);
-                return (pivot+offset,start.rect.width,start.angle,true);
+                return (pivot+offset,start.rect.width,start.angle,true,0);
             }
             for(int z=0;z<Rule.Zones;z++)
                 if(beforePayment[arrivalSeat,z]==card.Id)
                 {
+                    if(card.Hidden)
+                    {
+                        var back=CardBounds(board.TakeSetMaterial(arrivalSeat,z));
+                        return (back.center,back.height,90,false,back.width);
+                    }
                     var slot=CardBounds(board.Slot(arrivalSeat,z));
-                    return (slot.center,slot.width,0,false);
+                    return (slot.center,slot.width,0,false,0);
                 }
             return default;
         }
@@ -82,6 +87,14 @@ namespace Mythos
             // Locate a set material before hiding its identity from the other seat.
             offerings=approach?.Select(o=>arrivalSeat==1 && o.card?.Hidden==true?null:o.card).ToArray();
             origins=approach?.Select(o=>o.start).ToArray();
+            materialSource=null;
+            if(arrivalSeat==1 && Method(ritualDeck)[0]=='F' && origins is {Length:>0} &&
+                origins.All(o=>o.width>0) && fromGrave.Count==0)
+            {
+                int inHand=origins.Count(o=>o.hand), onField=origins.Length-inHand;
+                if(inHand>0)materialSource=inHand+" from hand";
+                if(onField>0)materialSource+=(inHand>0?"  +  ":"")+onField+" from field";
+            }
             int sides=Method(ritualDeck)[0] switch { 'S'=>4, 'X'=>6, 'R'=>5, _=>0 };
             var fx=board.Sigil(Tone(ritualDeck),sides);
             var metal=fx.sharedMaterial;
@@ -153,8 +166,21 @@ namespace Mythos
             var basis=GUI.matrix;
             GUI.matrix=Tilt(basis,at,turn);
             GUI.color=Opacity(tint,tint.a*alpha*(1-Motion.Ease(t,.43f,.483f)));
-            var paper=new Rect(at.x-.5f*width,at.y-.73f*width,width,1.46f*width);
-            if(card==null)GUI.DrawTexture(paper,art.Get("back"));
+            float height=1.46f*width;
+            bool back=card==null;
+            if(source.setHeight>0)
+            {
+                height=Mathf.Lerp(source.setHeight,height,ready);
+                if(!back)
+                {
+                    // Only the owner sees the front as their set material turns over.
+                    float flip=Motion.Ease(t,.044f,.181f);
+                    width*=Mathf.Max(.025f,Mathf.Abs(Mathf.Cos(Mathf.PI*flip)));
+                    back=flip<.5f;
+                }
+            }
+            var paper=new Rect(at.x-.5f*width,at.y-.5f*height,width,height);
+            if(back)GUI.DrawTexture(paper,art.Get("back"));
             else PaintCard(paper,card,ritualDeck);
             GUI.matrix=basis;
             GUI.color=tint;
@@ -173,8 +199,16 @@ namespace Mythos
             var tint=GUI.color;
             float exit=1-Motion.Ease(t,.88f,1);
             float scale=Mathf.Min(1.22f,h/680);
-            GUI.color=Opacity(tint,tint.a*Motion.Ease(t,.045f,.145f)*exit);
-            Text(new Rect(.24f*w,.032f*h,.52f*w,.09f*h),method.ToUpperInvariant(),35*scale,Gold,single:true);
+            // The top hand crosses the title on the way in.
+            float title=arrivalSeat==1?Motion.Ease(t,.11f,.18f):Motion.Ease(t,.045f,.145f);
+            GUI.color=Opacity(tint,tint.a*title*exit);
+            if(materialSource!=null)
+            {
+                // Keep both lines above the rim, even when the sigil reaches its full size.
+                Text(new Rect(.24f*w,.006f*h,.52f*w,.068f*h),"RIVAL "+method.ToUpperInvariant(),32*scale,Gold,single:true);
+                Text(new Rect(.25f*w,.071f*h,.50f*w,.052f*h),materialSource,24*scale,White,single:true);
+            }
+            else Text(new Rect(.24f*w,.032f*h,.52f*w,.09f*h),method.ToUpperInvariant(),35*scale,Gold,single:true);
             if(t>.388f)
             {
                 // Match Front(Portrait) exactly as the world card takes over, including its bare rim.

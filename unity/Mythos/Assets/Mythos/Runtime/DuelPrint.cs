@@ -78,6 +78,14 @@ namespace Mythos
             return Tap(hit);
         }
 
+        string LifeTitle(string deck,int p,bool mirror)
+        {
+            string name=Title(deck).ToUpperInvariant();
+            if(!mirror)return name;
+            string side=p==0?"YOU":"RIVAL";
+            return TextWidth("RIVAL · "+name,16,menuFont)<=141?side+" · "+name:side;
+        }
+
         void ShowLife(Rect rect,string name,int value,Color accent,bool active,bool lost,SideStatus status,int p)
         {
             float x=rect.x,y=rect.y,lift=status.Active?12:0;
@@ -92,7 +100,7 @@ namespace Mythos
             if(lost)Print(badge,Cut.Tip,Opacity(Carbon,.55f));
             float since=Time.time-lifeAt[p];
             bool counting=blow[p]!=0 && since>=0 && since<CountTime+.26f;
-            var title=counting?(blow[p]>0?"+":"")+blow[p]+" LP":Title(name).ToUpperInvariant();
+            var title=counting?(blow[p]>0?"+":"")+blow[p]+" LP":LifeTitle(name,p,match.Decks[0]==match.Decks[1]);
             var accentInk=counting?blow[p]>0?Ice:Gold:active?White:Mist;
             Headline(new Rect(x+93,y+4-lift*.7f,143,29),title,counting?24:20,accentInk,TextAnchor.MiddleLeft);
             Text(new Rect(x+92,y+31-lift,31,36),"LP",19,active?Gold:Mist,TextAnchor.MiddleLeft);
@@ -125,6 +133,7 @@ namespace Mythos
             // Leave the visiting duelist's face and shoulders visible beside the street.
             bool compact=board.IslandFight;
             float x=w-(compact?149:181),y=compact?110:h*.34f-72;
+            if(!compact && mine=="Clockwork")y-=15;
             var hit=new Rect(x,y,w-x,compact?89:147);
             bool end=input && !guided;
             Color stamp=end && !hasMove?Signal:White;

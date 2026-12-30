@@ -7,6 +7,8 @@ import {all} from '../../game/cast.js';
 import {buildDeck} from '../../game/rules.js';
 import {frameKind, grades} from '../../game/frames.js';
 import {artOf} from '../../viewer/look.js';
+import {spellFace,spellScenes} from '../../tools/spell-art.mjs';
+import {printPair} from './print-art.mjs';
 import {shoreIcons} from './shore-icons.mjs';
 
 const root='unity/Mythos/Assets/Mythos/';
@@ -17,6 +19,7 @@ for(const deck of WALK){
     faces.add(c.slug||artOf(c.kind,deck).split('/').at(-1).split('.')[0]);
 }
 sharp.concurrency(1);
+sharp.cache(false);
 assert.ok(fs.readFileSync(root+'Generated/Resources/ShoreIcons.bytes').equals(await shoreIcons()),
   'The Story icons changed. Regenerate the interface art.');
 // Catch an old export even when the new SVG source is correct.
@@ -47,3 +50,16 @@ for(const key of faces){
   smallest=Math.min(smallest,span);
 }
 console.log(faces.size+' registered cutouts, '+(faces.size-spells)+' visible, '+spells+' round spell windows. Minimum extension '+smallest.toFixed(2)+'% of the card width.');
+
+// The additional Topology field is in the gallery but absent from the starters.
+// Compare each complete print to catch stale crops, including equal-sized swaps.
+const round=Object.keys(over).filter(key=>frameKind(key)==='spell');
+assert.deepEqual(round.sort(),[...spellScenes.keys()].sort(),'Round spell registrations');
+for(const key of round){
+  const {hand,detail}=await printPair(await spellFace(key));
+  const file='spells/'+key+'.bytes';
+  const message=' for '+key+'. Run node unity/tools/print-art.mjs --round-spells';
+  assert.ok(hand.equals(fs.readFileSync(root+'Generated/Resources/'+file)),'Stale hand print'+message);
+  assert.ok(detail.equals(fs.readFileSync(root+'../StreamingAssets/Mythos/detail/'+file)),'Stale detail print'+message);
+}
+console.log(round.length+' fitted spell paintings match both exported sizes.');

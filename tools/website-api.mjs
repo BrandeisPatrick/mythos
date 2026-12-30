@@ -35,7 +35,7 @@ const [loader] = ['.loader.js', '.framework.js.unityweb', '.wasm.unityweb', '.da
 });
 const sample = [
   'revision.txt', 'index.html', 'manifest.webmanifest', 'sw.js', 'card-play.mp4', 'duel.mp4', 'duel-fusion.mp4', 'market-street.mp4',
-  'ticket.mp4', 'effects.mp4', 'steering.mp4', 'art/emblems/Dragon.svg',
+  'ticket.mp4', 'effects.mp4', 'steering.mp4', 'rival-payments.mp4', 'clockwork.mp4', 'spell-frames-phone.webp', 'spell-frames-before-after-phone.webp', 'art/emblems/Dragon.svg',
   'art/index.html', 'art/gallery.css', 'art/gallery.js', 'art/cards.json',
   'art/cards/dravenna-earlier.webp', 'art/cards/dravenna-approved.webp',
   'unity/index.html', 'unity/manifest.webmanifest', 'unity/sound.js', 'unity/assets/sound/fx/tap.mp3',

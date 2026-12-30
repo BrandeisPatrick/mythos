@@ -46,7 +46,8 @@ namespace Mythos.Rules.Tests
         {
             var clock = new Session("Clockwork", "Kitchen", 97).Game;
             string winding = SummonGuide.Cost("Clockwork", clock.Me.Extra[0]);
-            Assert.That(winding, Does.Contain("1 gear per turn"));
+            Assert.That(winding, Does.Contain("Wind once per turn"));
+            Assert.That(winding, Does.Contain("Spend a monster from hand or field"));
             Assert.That(winding, Does.Contain("exactly " + Book.Styles["Clockwork"].N));
             var ship = new Session("Norse", "Kitchen", 97).Game;
             int life = Book.Styles["Norse"].N;

@@ -351,6 +351,67 @@ namespace Mythos.Rules
             var m=Game.Me.Field[zone];
             return Game.Atk(Game.Player,m)+" to "+Game.WithEquipment(Game.Player,m)+" ATK";
         }
+        public string WindLock(Card gear=null)
+        {
+            var d=Game;
+            var p=d.Me;
+            if(p.Style!="Clockwork")return "Choose the Clockwork deck to Wind.";
+            if(d.Stood(d.Player))return "Campanorex is already on your field.";
+            if(p.Extra.Count==0)return "Campanorex is no longer in your Extra Deck.";
+            if(p.Pulled)return "You already used Wind. You can Wind again next turn.";
+            if(p.Barred)return "A rival effect blocks Wind this turn.";
+            if(gear==null)
+            {
+                if(!p.Hand.Any(c=>c.Slug!=null) && !p.Field.Any(c=>c!=null && !c.Token))
+                    return "You need a monster in your hand or on your field.";
+                return null;
+            }
+            int z=Array.IndexOf(p.Field,gear);
+            if(gear.Token || gear.Slug==null || z<0 && !p.Hand.Contains(gear))
+                return "Choose a monster from your hand or field.";
+            if((z>=0?d.Winds(z):d.Winds(id:gear.Id)).HasValue)return null;
+            if(z<0 && !d.Free(d.Player).HasValue)
+            {
+                int full=Book.Styles["Clockwork"].N;
+                bool other=Lists.Zones.Any(zone=>p.Field[zone]!=null && d.Winds(zone)==full);
+                return other?"No open zone. Wind a matching monster on your field instead.":
+                    "No open zone for Campanorex. Free a monster zone first.";
+            }
+            return "This monster cannot summon Campanorex now.";
+        }
+
+        public string WindGoal()
+        {
+            int full=Book.Styles["Clockwork"].N;
+            int left=full-Game.Me.Count;
+            if(left<3)return "No exact 12. Every monster will go past 12 and wrap.";
+            if(Game.Me.Hand.Any(c=>c.Slug!=null && Game.Winds(id:c.Id)==full) ||
+               Lists.Zones.Any(z=>Game.Me.Field[z]!=null && Game.Winds(z)==full))
+                return "Use Level "+left+" to summon Campanorex now.";
+            if(!Game.Free(Game.Player).HasValue && Game.Me.Hand.Any(c=>c.Slug!=null && Game.Info(c).Level==left))
+                return "Free a monster zone before using Level "+left+" from hand.";
+            return "Reach exactly "+full+" to summon Campanorex. "+left+" to go.";
+        }
+
+        public string WindResult(int next)
+        {
+            int target=Book.Styles["Clockwork"].N;
+            if(next==target)return Game.Foe.Shield ?
+                "Summon Campanorex now. Their shield protects their monsters." :
+                "Summon Campanorex now. Destroy all face-up enemy monsters.";
+            if(next<Game.Me.Count)return "Past 12 wraps to "+next+". No summon. Wind again next turn.";
+            int remaining=target-next;
+            return remaining<=2?"No summon yet. Your next gear will pass 12 and wrap around.":
+                remaining+" more to summon Campanorex. Wind again next turn.";
+        }
+
+        public string ClockSum(int level,int next)
+        {
+            int at=Game.Me.Count;
+            string sum=at+" + "+level+" = "+(at+level);
+            return next<at?sum+"   ·   Wraps to "+next:sum;
+        }
+
         Option WindOption(Card card, int hour, Move move)
         {
             string source = move.Z is int zone ? "zone " + (zone + 1) : "hand";
@@ -419,7 +480,7 @@ namespace Mythos.Rules
             string names=string.Join(" + ",parts.GroupBy(name=>name).Select(g=>g.Count()==1?g.Key:g.Count()+"× "+g.Key));
             if(method=="sum" && cards.All(c=>c?.Slug!=null))
             {
-                if(family=="Clockwork")return "Strike twelve"+(names==""?"":" · "+names);
+                if(family=="Clockwork")return "Spend "+names+" to reach "+Book.Styles[family].N;
                 var levels=cards.Select(c=>Game.Info(c).Level).ToList();
                 return "Combine LV "+string.Join(" + ",levels)+" = "+levels.Sum();
             }

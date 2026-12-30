@@ -7,17 +7,25 @@ export async function cardWindow(face,kind,w,h,pad=0){
   const trim=Math.round(.027*w);
   let left=trim,top=trim,width=w-2*trim,height=h-2*trim;
   if(kind==='spell'){
-    // On a 400 × 584 card the painting spans (15, -71) to (385, 471).
-    // Apply any crop from the earlier edition before moving it into this window.
     const {data,info}=await face.raw().toBuffer({resolveWithObject:true});
-    const scaled=Math.round(h*542/584),skip=Math.round(h*71/584);
-    width=Math.round(w*370/400);
-    height=Math.round(h*382/584);
-    left=Math.round((w-width)/2);
-    top=0;
-    face=sharp(data,{raw:info}).resize(width,scaled,{fit:'fill'}).extract({left:0,top:skip,width,height});
+    if(info.width===info.height){
+      // Registered prints cover the 94-unit ring centred at (50,49).
+      width=Math.round(w*.94);
+      height=Math.round(h*94/146);
+      left=Math.round((w-width)/2);
+      top=Math.round((h*98/146-height)/2);
+      face=sharp(data,{raw:info}).resize(width,height,{fit:'fill'});
+    }else{
+      // Keep the earlier gallery edition and unregistered draft proofs as shown.
+      const scaled=Math.round(h*542/584),skip=Math.round(h*71/584);
+      width=Math.round(w*370/400);
+      height=Math.round(h*382/584);
+      left=Math.round((w-width)/2);
+      top=0;
+      face=sharp(data,{raw:info}).resize(width,scaled,{fit:'fill'}).extract({left:0,top:skip,width,height});
+    }
   }
-  const key=kind+w+'x'+h;
+  const key=[kind,w,h,left,top,width,height].join('/');
   if(!masks.has(key)){
     const mask=sharp(Buffer.from(artMaskSVG(kind))).resize(w,h,{fit:'fill'}).extract({left,top,width,height});
     masks.set(key,await mask.png().toBuffer());

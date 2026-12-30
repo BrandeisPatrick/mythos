@@ -39,7 +39,7 @@ test('a burger cooked after the first attack says when it can attack', () => {
 
 test('Hero: thirty cards and two of its power, one hero, five forms beside the deck', () => {
   const l = whole('Hero'), main = l.filter((c) => !c.extra); assert.equal(main.length, 32); assert.equal(new Set(main.filter((c) => c.type === 'monster').map((c) => c.slug)).size, 1); assert.equal(l.length - main.length, 5); assert.equal(duel('Hero').me.extra.length, 5);
-  assert.equal(spellOf('make', 'Hero').name, 'Quick Change'); assert.match(effectText('aurorin', 'form'), /^Costs a card from your hand\. When the hero takes this form: destroy all cards/); assert.match(effectText('galerin', 'form'), /it may attack twice this turn\.$/);
+  assert.equal(spellOf('make', 'Hero').name, 'Quick Change'); assert.equal(effectText('aurorin', 'form'), 'Costs a card from your hand. When the hero takes this form: destroy up to 5 rival cards. Back row first, field spell last.'); assert.match(effectText('galerin', 'form'), /it may attack twice this turn\.$/);
 });
 const hero = (o = {}, minds) => { const d = duel('Hero', minds), c = spell('make'), c2 = spell('make'); d.me.hand = [c, c2]; d.me.field[1] = mon('masquerin', o); return { d, c, c2 }; };
 test('the spell puts a form over the hero: his strength, his place and what he has done stay; the old form waits again', () => {

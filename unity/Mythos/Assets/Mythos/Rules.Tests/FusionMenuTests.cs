@@ -28,6 +28,33 @@ namespace Mythos.Rules.Tests
             Assert.That(p.Grave.Any(c=>c.Id==bun.Id),Is.False);
         }
 
+        [Test]
+        public void Picking_a_loose_bun_replaces_the_suggested_burger_recipe()
+        {
+            var s=Practice.Open("Kitchen");
+            var p=s.Game.Me;
+            var burger=p.Extra.First(c=>c.Slug=="burger");
+            p.Extra.Remove(burger);
+            burger.Of=new List<Card>{p.Field[2],p.Deck.First(c=>c.Slug=="bun")};
+            p.Deck.Remove(burger.Of[1]);
+            burger.Pos="atk";
+            p.Field[2]=burger;
+            var plan=new Fusion(s.Game,Practice.Starter(s));
+            plan.Choose(plan.Targets.First(c=>c.Slug=="cheeseburger"));
+            Assert.That(plan.Missing().Select(c=>c.Slug),Is.EquivalentTo(new[]{"burger","cheddar"}));
+            var before=s.Game.Check();
+            var bun=p.Hand.Single(c=>c.Slug=="bun");
+            plan.Toggle(bun);
+            var next=plan.Missing();
+            Assert.That(next.Select(c=>c.Slug),Is.EquivalentTo(new[]{"patty","cheddar"}));
+            Assert.That(plan.Fits(burger),Is.False);
+            foreach(var card in next)plan.Toggle(card);
+            Assert.That(plan.Missing(),Is.Empty);
+            Assert.That(plan.Confirm().Tributes,Is.Empty);
+            Assert.That(plan.Chosen,Does.Contain(bun));
+            Assert.That(s.Game.Check(),Is.EqualTo(before));
+        }
+
         [TestCase("Dragon",false)]
         [TestCase("Kitchen",false)]
         [TestCase("Topology",false)]
@@ -142,7 +169,11 @@ namespace Mythos.Rules.Tests
                 foreach (var choice in plan.Materials)
                 {
                     if (plan.Full) break;
-                    if (plan.Fits(choice)) plan.Toggle(choice);
+                    if (!plan.Fits(choice)) continue;
+                    plan.Toggle(choice);
+                    var suggested=plan.Missing();
+                    Assert.That(suggested.Count,Is.EqualTo(plan.Remaining));
+                    Assert.That(suggested.All(c=>plan.Fits(c) && !plan.Chosen.Contains(c)),Is.True);
                 }
                 Assert.That(plan.Full, Is.True, target.Slug);
                 Assert.That(plan.Remaining, Is.Zero);

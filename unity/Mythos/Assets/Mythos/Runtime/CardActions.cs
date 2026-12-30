@@ -48,9 +48,8 @@ namespace Mythos
                     if(!aimAtRival && !focusTarget.HasValue && selected.Pos=="atk")otherChoice=options.Find(o=>o.Move.A=="turn");
                     if(primaryChoice!=null)
                     {
-                        // On a full row an action can sit over a different fighter.
-                        if(selectedZone>0 && D.Me.Field[selectedZone-1]!=null ||
-                            selectedZone+1<Rule.Zones && D.Me.Field[selectedZone+1]!=null)
+                        // A tall fighter's wide buttons can reach across an empty lane.
+                        if(System.Array.Exists(D.Me.Field,ally=>ally!=null && ally!=selected))
                             fighterLabel=CardName(selected,mine);
                         warnBeforeBattle=D.Phase=="main" && D.Me.Hand.Exists(c=>D.CanSummon(c) && D.Openly(c));
                         if(aimAtRival)actionTitle="Direct attack";
@@ -117,28 +116,42 @@ namespace Mythos
                         primaryChoice=options.Find(o=>o.Move.A=="play" &&
                             (!focusTarget.HasValue || TargetOf(o.Move)==focusTarget));
                         otherChoice=options.Find(o=>o.Move.A=="set");
-                        if(primaryChoice!=null)
+                        if(primaryChoice==null && otherChoice!=null)
+                        {
+                            primaryChoice=otherChoice;
+                            otherChoice=null;
+                            actionHint=primaryChoice.Move.Rear.HasValue
+                                ? "Set face down   ·   "+primaryChoice.Detail : "Set face down in your back row";
+                        }
+                        else if(primaryChoice!=null)
                         {
                             actionHint=SpellLabel(selected,mine);
                             if(!focusTarget.HasValue)targetCount=options.FindAll(o=>o.Move.A=="play").Count;
                             if(targetCount>1)actionHint=targetCount+" targets";
                             else if(primaryChoice.Move.At.HasValue || primaryChoice.Move.Z.HasValue)
                                 actionHint=primaryChoice.Detail;
+                            if(selected.Kind=="revive" && D.Lost(0) is { Count: > 0 } lost)
+                                actionHint=Short(CardName(lost[0],mine))+" in defense";
                             if(match.SpellWarning(selected) is string warning)
                             {
+                                if(targetCount<=1 && primaryChoice.Move.At is int lane)
+                                    actionTitle+="   ·   Zone "+(Rule.Zones-lane);
                                 actionHint=warning;
                                 risky=true;
                             }
+                            else if(selected.Kind=="smite")
+                                actionHint+="  ·  Pay "+Book.Spells["smite"].N+" LP";
                         }
                     }
                     else if(primaryChoice!=null)
                     {
                         var m=Info(selected);
                         actionHint=WithLoops(m.Atk+" ATK   "+m.Defense+" DEF",selected);
+                        if(!D.CanBattle())actionHint+="   ·   No attacks on turn 1";
                         if(primaryChoice.Move.To is int zone)actionTitle+="   /   Zone "+(zone+1);
                         var bonus=options.Find(o=>o.Move.A!="summon");
                         if(bonus!=null)thirdLabel=bonus.Move.A switch {
-                            "wind"=>bonus.Title,"dock"=>mine=="Candy"?"Stack":"Dock",_=>"More"
+                            "wind"=>"Wind","dock"=>mine=="Candy"?"Stack":"Dock",_=>"More"
                         };
                     }
                 }
@@ -188,7 +201,7 @@ namespace Mythos
             }
             else if(key == "details" || key == "ability" && abilityLabel!=null || key=="other" && thirdLabel!=null)
             {
-                if((key=="other" || key=="ability" && abilityLabel=="Wind") && board.PreviewHour.HasValue)
+                if(key=="ability" && abilityLabel=="Wind" || key=="other" && board.PreviewHour.HasValue)
                 {
                     ReviewWind(selected);
                     return true;
@@ -295,6 +308,15 @@ namespace Mythos
                 float above=At(1,0).y+step*.13f+42;
                 float below=at.y+step*.13f-d-7;
                 float row=Mathf.Min(below,Mathf.Max(above,h*.498f-d*.5f));
+                if(fighterLabel!=null)
+                {
+                    // Center each command on a lane boundary. Both neighbouring
+                    // figures and their stat plates stay available for switching.
+                    float tile=Mathf.Clamp(step*.68f,d*.96f,d*1.16f);
+                    var attackTile=new Rect(at.x+(step-tile)*.5f,row,tile,d);
+                    var otherTile=new Rect(at.x-(step+tile)*.5f,row,tile,d);
+                    return (attackTile,otherTile,default,left,right);
+                }
                 // Leave room for the prow or wings. Use a fixed footprint so idle poses never move a button.
                 float clearance=step*(board.Tall(0,selectedZone)?1.14f:.56f);
                 var strike=new Rect(Mathf.Min(at.x+clearance,w-firstWidth-margin),row,firstWidth,d);
@@ -336,12 +358,14 @@ namespace Mythos
                 risky?actionHint:"Activate  ·  Choose target";
             bool inHand=selectedZone<0;
             bool overflow=!inHand && abilityLabel!=null && !aiming;
+            string skill=overflow && fighterLabel!=null && !string.IsNullOrEmpty(abilityCost)
+                ? abilityLabel+"   ·   "+abilityCost : null;
             if(overflow)title+=otherChoice==null?"   /   More actions ›":"   /   Defend & more ›";
             float infoWidth=inHand?Mathf.Clamp(w*.275f,375,429):Mathf.Min(w*.256f,Mathf.Max(TextWidth(title,d*.31f,bold),
                 TextWidth(targetCount>1?prompt:actionHint??"",d*.265f,bold))+d*1.13f);
             if(overflow)infoWidth=Mathf.Max(infoWidth,373);
             if(warnBeforeBattle)infoWidth=Mathf.Max(infoWidth,352);
-            var details = new Rect(12, 9, infoWidth+18,d+7+(inHand?97:warnBeforeBattle?49:0));
+            var details = new Rect(12, 9, infoWidth+18,d+7+(inHand?97:warnBeforeBattle?49:0)+(skill==null?0:34));
             details=ClearNeedleTargets(details);
             try
             {
@@ -352,7 +376,7 @@ namespace Mythos
                 {
                     Mark(details.x+d*.43f,details.y+d*.56f,d*.36f,overflow?Glyph.Menu:Glyph.Info,overflow?Gold:White);
                     var line=new Rect(details.x+d*.72f,details.y+.114f*d,details.width-.82f*d,.435f*d);
-                    string type=selected.Kind==null?"Monster":Spell(selected,mine)?.Trap==true?"Trap":"Spell";
+                    string type=selected.Kind==null?"Level "+Info(selected).Level+" monster":Spell(selected,mine)?.Trap==true?"Trap":"Spell";
                     Text(line,inHand?title+"   /   "+type:title,d*.31f,White,TextAnchor.MiddleLeft,bold,single:true);
                     line.y+=d*.391f;
                     Text(line,aiming?prompt:actionHint,d*.263f,risky?new Color32(255,154,132,255):Gold,TextAnchor.MiddleLeft,bold,single:true);
@@ -361,9 +385,14 @@ namespace Mythos
                         Fill(new Rect(details.x+17,details.y+d+3,details.width-34,1.4f),Line);
                         EffectCopy(new Rect(details.x+18,details.y+d+9,details.width-36,85),selected,mine);
                     }
-                    else if(warnBeforeBattle)
+                    else if(skill!=null)
                     {
-                        Text(new Rect(details.x+18,details.y+d+2,details.width-36,46),
+                        Mark(details.x+d*.43f,details.y+d+16,22,Glyph.Magic,Ice);
+                        Text(new Rect(line.x,details.y+d,line.width,32),skill,22,Ice,TextAnchor.MiddleLeft,bold,single:true);
+                    }
+                    if(warnBeforeBattle)
+                    {
+                        Text(new Rect(details.x+18,details.y+d+2+(skill==null?0:34),details.width-36,46),
                             "Monsters summoned from hand after this attack can’t attack this turn.",19,White,
                             TextAnchor.UpperLeft,normal,fit:true);
                     }
@@ -379,9 +408,10 @@ namespace Mythos
                 {
                     var (primary,secondary,third,left,right)=ActionRects(d,anchor);
                     float size=d*.331f, icon=d*.488f;
-                    if(LocalButton(primary, left, true, true, size, icon)) return;
+                    bool tower=thirdLabel=="Wind" && board.PreviewHour==FullHour;
+                    if(LocalButton(primary, left, !tower, true, size, icon)) return;
                     if(LocalButton(secondary, right, false, right!="cancel", size, icon)) return;
-                    if(thirdLabel!=null && LocalButton(third,"other",false,true,size,icon))return;
+                    if(thirdLabel!=null && LocalButton(third,"other",tower,true,size,icon))return;
                 }
 
                 // A dropped card can be picked up again before choosing Summon or Set.
@@ -421,6 +451,40 @@ namespace Mythos
             "summon" => "Summon", "play" => "Activate", "set" => "Set", "attack" => "Attack", "defend" => "Defend", _ => "Cancel"
         };
 
+        static string CompactSkill(string action) => action switch
+        {
+            "Destroy" => "Break", "Return foe" => "Return", "Force fight" => "Duel",
+            "Disarm foe" => "Disarm", "Hit back row" => "Strike", "Set target" => "Flip",
+            "Foe drops 1" => "Discard", "+1 attack" => "Again", "Take aim" => "Aim",
+            _ => action.StartsWith("Deal ") ? "Burn" : action.StartsWith("+") ? "Boost" : action
+        };
+
+        const float RiskText=.212f, RiskHeight=.30f;
+
+        void FieldAction(Rect cell,string key,bool warning,Color ink)
+        {
+            if(Event.current.type!=EventType.Repaint)return;
+            float d=cell.height,x=cell.center.x,y=cell.y;
+            string detail=warning?"At risk":null;
+            float symbol=d*(detail==null?.46f:.30f);
+            float mid=y+d*(detail==null?.327f:.192f);
+            if(key=="ability")Mark(x,mid,symbol,Glyph.Magic,ink);
+            else
+            {
+                var old=GUI.color;
+                GUI.color=Opacity(ink,old.a);
+                GUI.DrawTexture(Square(x,mid,symbol),LocalGlyph(key=="attack"?2:3));
+                GUI.color=old;
+            }
+            string action=key=="ability"?CompactSkill(abilityLabel):ActionLabel(key);
+            var line=new Rect(cell.x+d*.045f,y+d*(detail==null?.54f:.329f),cell.width-d*.09f,d*.327f);
+            Headline(line,action,.258f*d,ink,TextAnchor.MiddleCenter,bold);
+            if(detail==null)return;
+            line.y=y+.66f*d;
+            line.height=d*RiskHeight;
+            Text(line,detail,d*RiskText,ink,TextAnchor.MiddleCenter,bold,single:true);
+        }
+
         bool LocalButton(Rect cell, string key, bool firstButton, bool named, float size, float icon)
         {
             float d = cell.height;
@@ -435,13 +499,20 @@ namespace Mythos
                 Fill(Inset(cell,d*.074f),Opacity(down?White:Carbon,down?.87f:.55f),d*.5f);
                 Mark(cell.center.x,cell.center.y,d*.90f,Glyph.Ring,Opacity(ink,.61f));
             }
+            if(named && selectedZone>=0 && fighterLabel!=null)
+            {
+                FieldAction(cell,key,warning,ink);
+                return TapAction(cell,key);
+            }
             float center = named ? cell.x + .19f * d + icon * .5f : cell.center.x;
             if(Event.current.type == EventType.Repaint)
             {
                 var tint = GUI.color;
                 if(key == "cancel") Mark(center, cell.center.y, icon * .89f, Glyph.Close, ink);
+                else if(key=="other" && thirdLabel=="Wind" || key=="ability" && abilityLabel=="Wind")
+                    Mark(center,cell.center.y,icon*.93f,Glyph.Hour,paper?ink:Gold);
                 else if(key=="ability" || key=="play")Mark(center,cell.center.y,icon*.93f,Glyph.Magic,paper?ink:Ice);
-                else if(key=="other")Mark(center,cell.center.y,icon*.93f,mine=="Clockwork"?Glyph.Again:Glyph.Chain,paper?ink:Gold);
+                else if(key=="other")Mark(center,cell.center.y,icon*.93f,Glyph.Chain,paper?ink:Gold);
                 else
                 {
                     int index = key switch { "summon" => 0, "set" => 1, "attack" => 2, _ => 3 };
@@ -456,9 +527,12 @@ namespace Mythos
                     caption.xMax -= .12f * d;
                     string detail=warning?"At risk":key=="set" && selected.Kind==null?"Face down":
                         key=="summon" && D.Phase=="battle"?"No attack yet":key=="ability"?abilityCost:null;
+                    if(key=="other" && thirdLabel=="Wind" && board.PreviewHour is int next)
+                        detail=next==FullHour?"Summon boss":next<D.Me.Count?"Wrap to "+next:"To "+next+" / "+FullHour;
+                    if(key=="summon" && thirdLabel=="Wind" && detail==null)detail=Short(CardName(selected,mine));
                     if(detail!=null)
                     {
-                        Headline(new Rect(caption.x,cell.y+.10f*d,caption.width,.43f*d),key=="ability"?abilityLabel:ActionLabel(key),size,ink,TextAnchor.MiddleLeft,bold);
+                        Headline(new Rect(caption.x,cell.y+.10f*d,caption.width,.43f*d),key=="other"?thirdLabel:key=="ability"?abilityLabel:ActionLabel(key),size,ink,TextAnchor.MiddleLeft,bold);
                         Text(new Rect(caption.x,cell.y+.46f*d,caption.width,.38f*d),detail,.231f*d,
                             key=="ability" && !paper?Gold:ink,TextAnchor.MiddleLeft,bold,single:true);
                     }

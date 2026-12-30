@@ -40,6 +40,11 @@ export function duelControls(width,height){
     Topology:{count:6,spell:1,results:4,materials:['field',6]},
     Hero:{count:6,spell:4,results:5,materials:['field']},
   };
+  function ingredient(n,count=8){
+    const {size}=slot(n,count);
+    const pitch=Math.min(size*1.045,(w-548-size)/Math.max(1,count-1));
+    return [w/2+(n-(count+1)/2)*pitch,h-79];
+  }
   function fusion(deck='Dragon'){
     const {count,spell,results,materials}=starters[deck];
     const source=slot(spell,count),perPage=Math.min(3,results);
@@ -48,7 +53,7 @@ export function duelControls(width,height){
       activate:[source.raisedX-.62*d,source.row],
       cancel:[source.raisedX+1.225*d,source.row],
       target:[w/2-(perPage-1)*pitch/2,h-149],more:results>3?[w/2,h-376]:null,
-      materials:materials.map(n=>n==='field'?[w/2,near.y-.14*near.step]:slot(n,count).material),
+      materials:materials.map(n=>n==='field'?[w/2,near.y-.14*near.step]:ingredient(n,count)),
       back:[w-140,h-147],confirm:[w-142,h-58],
     };
   }
@@ -56,7 +61,7 @@ export function duelControls(width,height){
   // Glacendra is in the middle. Drakhavn stands one zone to the left.
   const fieldX=kind=>w/2-(kind==='R'?near.step:0);
   return {
-    slot,fusion,project,near,far,
+    slot,fusion,ingredient,project,near,far,
     rimelda:rimelda.point,
     wyrmblood:slot(1).point,
     cindermaw:slot(2).point,

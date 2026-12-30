@@ -2,6 +2,32 @@
 
 This record separates what reviewers tried, what the game measured and what still needs human judgment. The reviewers were independent software agents. They chose their own moves in isolated profiles of the real Unity Web player. The phone layout used touch events at 844 × 390 on a Mac. The desktop layout used a mouse at 1200 × 700. Reviewers saw screenshots after their moves. They could miss a sound, a fast flash or a transition between frames.
 
+## Learning a deck through play
+
+In an earlier build a desktop reviewer played Clockwork through turn 11. The dial went from 3 to 7 to 10. Going past 12 looked like lost progress. The reviewer could not tell why the next Wind was blocked. A system pause interrupted that run, so we left it out of the timing comparison.
+
+A second reviewer studied the phone views. Choosing a monster hid the saved hour and left the normal Summon highlighted even when Wind could bring out Campanorex. They also found a full-field case where the game recommended a Level 4 from hand without an open zone. Keep the hour beside the proposed result. Highlight the move that reaches 12. The exact payment, protection and attack restrictions matter whether a player starts from a card, Wind, the dial or the Extra Deck.
+
+[Watch the 27-second Web play](https://brandeispatrick.github.io/mythos/clockwork.mp4). At 8, the player spends a Level 4, checks the reset after Campanorex lands, then attacks for 2,900. In a separate turn-five save at 10, the player picked Pendulux from a list of six monsters. Adding 3 left 1. The Wind lock explained the one-per-turn limit. Both the payment and the new count matched the rules replay.
+
+A fresh reviewer tried Clockwork on the landscape touch layout without move instructions. They wound Tintamar, Cuculore and Pendulux on turns 1, 3 and 5. The clock reached 5, 9 and 12. Campanorex cleared both opposing monsters. Tickit finished the game on turn 7 at 6,000 LP to 0. The session lasted 224 seconds and included 56 gestures and 13,406 drawn frames. The 95th percentile interval was 16.8 ms and the longest was 50 ms.
+
+That player tapped Tickit while the boss was still resolving. The card rose early. Their next tap closed the newly available actions. We changed the first tap to display the pending card’s printed effect, with actions deferred until the play ends. The card rises once when ready. The reviewer also found a target outline hard to see. A gold ring with four inward pointers and a dark edge now marks the chosen slot.
+
+A touch reviewer played Racer against Kitchen through turn 8. They made 56 moves and gestures in 219 seconds and lost to a 3,200 ATK Cheeseburger with 3,100 LP left. They looked for level information in the small card view, a Set button beside a trap and a clear way to change the target of Star of Ruin. The player drew 13,092 frames. The 95th percentile interval was 16.8 ms. We repeated the targeting sequence on phone and desktop layouts. Both previews could be cancelled or changed. Only the confirmed hit cost 1,000 LP.
+
+## Following each decision
+
+Two independent reviewers sampled the previous [Kitchen duel](https://brandeispatrick.github.io/mythos/duel-fusion.mp4) and [Practice recording](https://brandeispatrick.github.io/mythos/card-play.mp4) at 200 ms intervals. Both read the opening burger as a casualty at 20.4–22.6 seconds. The last caption still credited Hallowed Ground. Both looked for a comparison before impact.
+
+The split now names the owner and the dish. It counts the pieces going to the field and hand. The first returning ingredient forms in the original spot while the dish opens. The attack comparison starts during the windup and keeps a concealed defender’s power private. A separate visual reviewer spotted a second selection during a hold and could not tell the two sides apart in mirror games. The reading gesture now gives one card focus, and matching deck names get a side label.
+
+[Watch four rival payments](https://brandeispatrick.github.io/mythos/rival-payments.mp4) at game speed. These saved decisions were recorded in the development player. Kitchen uses three hand cards. Dragon combines a rider and a card from hand. Hero changes a set monster. Kitchen uses four hand cards and one set monster. All four plays ended on the expected save with 1,115 camera samples and no measured drift.
+
+We also resumed Kitchen against Hero on turn 13 with all five lanes occupied. We held back the Clubossus model until after splitting it. The print held its place. The first ingredient landed in the vacated lane and four cards returned to hand. Releasing the late download did not replace the new piece. The browser save matched the C# result byte for byte.
+
+The first rival Fusion pass drew the source count across the seal and briefly lost a set card. We inspected every frame around the transfer. The title waits for the top hand, and both title and count clear the rim. A set Hero turns from the horizontal position in its field slot. Its back stays visible through the merge.
+
 ## Playing with a fixed camera
 
 [Kitchen’s first attack](https://brandeispatrick.github.io/mythos/duel-fusion.mp4) shows an unexpected result. Dragon destroyed Flame Patty with Maw of the Deep. Kitchen spent three cards from hand, summoned Cheeseburger, split it and attacked with all three ingredients. Dragon went from 8,000 to 4,400 LP. The reviewer followed the attack and damage. Seeing Flame Patty again was confusing. They needed the third page of the log to see where the three materials came from.
@@ -121,7 +147,7 @@ When Menu opened between rival moves, the camera stayed still but the ship and t
 
 ## Reviewing single moves
 
-The [saved positions](../../unity/Mythos/Assets/Mythos/Rules.Tests/Golden/effects.json) include the original seed, steps, chosen move, ordered effects and final state check. Replay them with `npm run unity:test`. For the visual review the development player loaded each position and executed one legal move. We captured 30 images per game second and paired the game’s own sound effects with their recorded cue frames. The [39 recorded plays](effect-plays.tsv) cover 4,992 frames and 153 cue starts. The [short reel](https://brandeispatrick.github.io/mythos/effects.mp4) shows a trap, reflections, a shield response, a return to hand and damage. These clips measure choreography. For hardware performance, use the separate Web player timings.
+The [saved positions](../../unity/Mythos/Assets/Mythos/Rules.Tests/Golden/effects.json) include the original seed, steps, chosen move, ordered effects and final state check. Replay them with `npm run unity:test`. For the visual review the development player loaded each position and executed one legal move. We captured 30 images per game second and paired the game’s own sound effects with their recorded cue frames. The [46 recorded plays](effect-plays.tsv) cover 6,481 frames and 196 cue starts. Across the 46 plays the camera stayed fixed for 7,971 measurements. The [short reel](https://brandeispatrick.github.io/mythos/effects.mp4) shows a trap, reflections, a shield response, a return to hand and damage. These clips measure choreography. For hardware performance, use the separate Web player timings.
 
 | Where we looked | What the reviewers saw | What changed |
 |---|---|---|

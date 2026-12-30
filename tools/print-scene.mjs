@@ -9,6 +9,7 @@ import {all} from '../game/cast.js';
 import {folio} from '../game/folio.js';
 import {grade,frameKind,frameSVG} from '../game/frames.js';
 import {cardWindow} from './card-window.mjs';
+import {spellFace,spellScenes} from './spell-art.mjs';
 sharp.concurrency(1);
 sharp.cache({memory:32});
 const colorFile=id=>'build/Atelier/'+id+'.png';
@@ -105,7 +106,8 @@ export async function printScene(scene){
  const rank=grade(monster||{kind:key.split('_')[0]});
  const frame=await sharp(Buffer.from(frameSVG(kind,rank))).resize(width,height,{fit:'fill'}).png().toBuffer();
  const {art,rim,reach,crop,pos}=await layers(scene);
- const face=await cardWindow(sharp(art),kind,width,height,offset);
+ const picture=kind==='spell'&&spellScenes.get(key)===scene ? await spellFace(key) : sharp(art);
+ const face=await cardWindow(picture,kind,width,height,offset);
  const layersToDraw=[face,{input:frame,left:offset,top:offset}];
  if(kind!=='spell')layersToDraw.push({input:rim,left:crop.left,top:crop.top});
  const composite=await sharp({create:canvas}).composite(layersToDraw).png().toBuffer();

@@ -428,6 +428,80 @@ namespace Mythos.Rules.Tests
             Assert.That(d.CanAttack(tower),Is.EqualTo(!battle));
         }
 
+        [TestCase(3,7,"5 more")]
+        [TestCase(6,10,"pass 12")]
+        [TestCase(8,12,"Summon Campanorex now")]
+        [TestCase(9,1,"wraps to 1")]
+        [TestCase(10,2,"wraps to 2")]
+        public void Wind_shows_the_sum_before_taking_a_gear(int current,int next,string outcome)
+        {
+            var s=Practice.Open("Clockwork");
+            var d=s.Game;
+            d.Me.Count=current;
+            var gear=d.Me.Hand.First(c=>c.Slug=="clepsamir");
+            var before=s.Save();
+            Assert.That(s.WindLock(gear),Is.Null);
+            Assert.That(d.Winds(id:gear.Id),Is.EqualTo(next));
+            Assert.That(s.ClockSum(4,next),Does.StartWith(current+" + 4 = "+(current+4)));
+            Assert.That(s.WindResult(next),Does.Contain(outcome));
+            Assert.That(s.Save(),Is.EqualTo(before));
+            s.Step(s.Options(gear).Single(o=>o.Move.A=="wind").Move);
+            Assert.That(d.Me.Hand.Contains(gear),Is.False);
+            Assert.That(d.Me.Count,Is.EqualTo(next%12));
+            Assert.That(s.WindLock(),Does.Contain(next==12?"Campanorex":"next turn"));
+            Assert.That(d.Me.Field.Any(c=>c?.Slug=="campanorex"),Is.EqualTo(next==12));
+        }
+
+        [Test]
+        public void Wind_lock_names_the_missing_requirement()
+        {
+            var s=Practice.Open("Clockwork");
+            var d=s.Game;
+            var gear=d.Me.Hand.First(c=>c.Slug=="clepsamir");
+            d.Me.Barred=true;
+            Assert.That(s.WindLock(gear),Does.Contain("blocks Wind"));
+            d.Me.Barred=false;
+            for(int i=0;i<Rule.Zones;i++)
+                d.Me.Field[i]=new Card{Id=++d.Ids,Slug="clepsamir",Pos="atk"};
+            Assert.That(s.WindLock(gear),Does.Contain("No open zone"));
+            Assert.That(s.WindLock(d.Me.Field[1]),Is.Null);
+            d.Me.Extra.Clear();
+            Assert.That(s.WindLock(gear),Does.Contain("Extra Deck"));
+        }
+
+        [Test]
+        public void Clock_hint_must_have_a_zone_and_a_matching_level_before_promising_the_boss()
+        {
+            var s=Practice.Open("Clockwork");
+            var d=s.Game;
+            var gear=d.Me.Hand.First(c=>c.Slug=="clepsamir");
+            Assert.That(s.WindGoal(),Does.Contain("Level 4"));
+            Assert.That(s.WindGoal(),Does.Contain("now"));
+            for(int i=0;i<Rule.Zones;i++)
+                d.Me.Field[i]=new Card{Id=++d.Ids,Slug="pendulux",Pos="atk"};
+            Assert.That(s.WindGoal(),Does.StartWith("Free a monster zone"));
+            Assert.That(s.WindLock(gear),Does.Contain("Free a monster zone"));
+            Assert.That(d.Winds(0),Is.EqualTo(11));
+            d.Me.Field[1].Slug="clepsamir";
+            Assert.That(s.WindGoal(),Does.Contain("now"));
+            Assert.That(s.WindLock(gear),Does.Contain("matching monster"));
+            Assert.That(s.WindLock(d.Me.Field[1]),Is.Null);
+        }
+
+        [Test]
+        public void Clock_separates_the_goal_from_the_moves_currently_available()
+        {
+            var s=Practice.Open("Clockwork");
+            s.Game.Me.Hand.RemoveAll(c=>c.Slug!=null);
+            Assert.That(s.WindLock(),Does.Contain("monster"));
+            s.Game.Me.Field[1]=new Card{Id=++s.Game.Ids,Slug="pendulux",Pos="atk"};
+            Assert.That(s.WindLock(),Is.Null);
+            Assert.That(s.WindGoal(),Does.Contain("4 to go"));
+            s.Game.Me.Count=10;
+            Assert.That(s.WindGoal(),Does.Contain("wrap"));
+            Assert.That(s.Game.Winds(1),Is.EqualTo(1));
+        }
+
         [TestCase(false)]
         [TestCase(true)]
         public void Star_of_ruin_warns_before_paying_into_shields_from_hand_or_back_row(bool fromBack)
@@ -669,7 +743,11 @@ namespace Mythos.Rules.Tests
                     if(deck=="Dino")Assert.That(option.Detail,Does.Contain("Bury"));
                     if(deck=="Egypt")Assert.That(option.Detail,Does.StartWith("Return"));
                     if(deck=="Myth")Assert.That(option.Detail,Does.StartWith("Keep as pillars"));
-                    if(deck=="Clockwork")Assert.That(option.Detail,Does.StartWith("Strike twelve"));
+                    if(deck=="Clockwork")
+                    {
+                        Assert.That(option.Detail,Does.StartWith("Spend "));
+                        Assert.That(option.Detail,Does.EndWith(" to reach 12"));
+                    }
                     else if(Book.Styles[deck].Call=="sum")Assert.That(option.Detail,Does.StartWith("Combine LV"));
                     if(Book.Styles[deck].Call=="stack")Assert.That(option.Detail,Does.StartWith("Stack"));
                 }

@@ -80,7 +80,7 @@ namespace Mythos.Rules.Tests
         {
             var l = DeckOf("Hero"); var main = l.Where(c => !c.Extra).ToList(); Assert.That(main.Count, Is.EqualTo(32)); Assert.That(main.Where(c => c.Type == "monster").Select(c => c.Slug).Distinct().Count(), Is.EqualTo(1)); Assert.That(l.Count - main.Count, Is.EqualTo(5));
             Assert.That(Fight("Hero").Me.Extra.Count, Is.EqualTo(5)); Assert.That(Face("make", "Hero").Name, Is.EqualTo("Quick Change"));
-            Assert.That(Words("aurorin"), Does.Match(@"^Costs a card from your hand\. When the hero takes this form: destroy all cards")); Assert.That(Words("galerin"), Does.Match(@"it may attack twice this turn\.$"));
+            Assert.That(Words("aurorin"), Is.EqualTo("Costs a card from your hand. When the hero takes this form: destroy up to 5 rival cards. Back row first, field spell last.")); Assert.That(Words("galerin"), Does.Match(@"it may attack twice this turn\.$"));
         }
 
         [Test(Description = "the spell puts a form over the hero: his strength, his place and what he has done stay; the old form waits again")]
@@ -107,6 +107,19 @@ namespace Mythos.Rules.Tests
             var ev = d.Do(ToAttack(1, 0)); Assert.That(Kinds(ev), Is.EqualTo(new[] { "battle", "destroy", "life", "rise" })); Assert.That(new[] { d.Me.Field[1].Slug, d.Me.Field[1].Pos, d.Me.Grave.Last().Slug }, Is.EqualTo(new[] { "masquerin", "def", "galerin" })); Assert.That(Tally(d), Is.EqualTo(everything));
             var e = Masked(out c); e.Do(ToPlay(c, @as: Waiting(e, "galerin"))); e.Finish(); var s = Spell("smite"); e.Me.Hand = Pile(s); e.Do(ToPlay(s, at: 1)); Assert.That(e.Foe.Field[1], Is.Null); Assert.That(e.Foe.Grave.Where(x => x.Slug != null).Select(x => x.Slug), Is.EqualTo(new[] { "masquerin", "galerin" }));
             var f = Masked(out c); f.Do(ToPlay(c, @as: Waiting(f, "galerin"))); f.Finish(); var r = Spell("sign"); f.Me.Hand = Pile(r); f.Do(ToPlay(r, at: 1)); Assert.That(f.Foe.Extra.Count, Is.EqualTo(5), "sent back, the form waits beside the deck"); Assert.That(f.Foe.Hand.Last().Slug, Is.EqualTo("masquerin"));
+        }
+
+        [TestCase(5, true)]
+        [TestCase(4, false)]
+        public void Aurorin_clears_the_back_row_before_spending_any_remaining_hit_on_the_field(int count,bool fieldSurvives)
+        {
+            var d=Masked(out var change);
+            for(int i=0;i<count;i++)d.Foe.Back[i]=Spell("mend");
+            d.Foe.Ground=Spell("land");
+            var effects=d.Do(ToPlay(change,@as:Waiting(d,"aurorin")));
+            Assert.That(effects.Single(e=>e.E=="gale").N,Is.EqualTo(5));
+            Assert.That(d.Foe.Back.All(c=>c==null),Is.True);
+            Assert.That(d.Foe.Ground!=null,Is.EqualTo(fieldSurvives));
         }
 
         [Test(Description = "what the forms do")]

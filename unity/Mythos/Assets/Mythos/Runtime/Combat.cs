@@ -93,7 +93,18 @@ namespace Mythos
             return defending && anim && anim["stance"]!=null?"stance":"idle";
         }
 
-        public IEnumerator Leave(Ev e,bool swallowed=false,Card recall=null)
+        // A hidden material changes from a world tile to a moving back in one frame.
+        internal CardPose TakeSetMaterial(int p,int z)
+        {
+            var tile=tiles[p,z,0];
+            var pose=new CardPose(tile.transform);
+            counters.Remove(p,z);
+            covered[p,z]=null;
+            tile.enabled=false;
+            return pose;
+        }
+
+        public IEnumerator Leave(Ev e,bool swallowed=false,Card recall=null,Ev firstPart=null)
         {
             if(e.Z is not int z || e.P is not int p)yield break;
             counters.Remove(p,z);
@@ -115,7 +126,7 @@ namespace Mythos
             float deadline=Time.time+.75f;
             while(unit && unit.childCount>0 && forming[p,z]==unit && Time.time<deadline)yield return null;
             if(!unit || !unit.gameObject.activeSelf || standing[p,z]!=unit)yield break;
-            var print=MountPrint(p,z);
+            var print=MountPrint(p,z,reserveSlot:firstPart?.Z==z);
             if(print.InUse)Pieces.HoldMonsters=true;
             else tiles[p,z,0].enabled=false;
             Renderer receipt=null;
@@ -130,7 +141,20 @@ namespace Mythos
                 receipt.sharedMaterial.SetFloat(Departing,1);
                 receipt.enabled=true;
             }
-            try { yield return Depart(unit,swallowed?"pit":e.Why,Vector3.zero,recall:receipt); }
+            // Let the first returning ingredient form beneath the opening dish.
+            // The same surface then flies out, even if its model is still loading.
+            Renderer unfolding=null;
+            if(e.Why=="split" && firstPart is {Hidden:false,Z:int lane})
+            {
+                unfolding=tiles[p,lane,0];
+                unfolding.enabled=false;
+                Paper(unfolding,-.23f,inPlace:true);
+                SetPrint(unfolding,new Card{Slug=firstPart.Slug},p,false,true);
+                // Rise events omit the stance inherited from the dish or knot.
+                bool defending=duel.Side[p].Field[lane]?.Pos=="def";
+                unfolding.transform.SetPositionAndRotation(Spot(p,z)+Vector3.up*.32f,Flat(defending));
+            }
+            try { yield return Depart(unit,swallowed?"pit":e.Why,Vector3.zero,recall:receipt,unfolding:unfolding); }
             finally
             {
                 if(receipt)
@@ -148,7 +172,7 @@ namespace Mythos
 
         // Some rigs have a full defeat, split or binding take. Give the others a weight shift
         // and a grounded departure, keeping rigid pieces intact throughout.
-        IEnumerator Depart(Transform body,string why,Vector3 push,System.Action scatter=null,Renderer recall=null)
+        IEnumerator Depart(Transform body,string why,Vector3 push,System.Action scatter=null,Renderer recall=null,Renderer unfolding=null)
         {
             var anim=body.GetComponentInChildren<Animation>();
             bool has(string clip)=>anim && anim[clip]!=null;
@@ -179,6 +203,15 @@ namespace Mythos
             {
                 float f=t/seconds;
                 float dissolve=Motion.Ease(f,payment?.18f:fallen?.63f:take!=null?.68f:.56f,1);
+                if(unfolding)
+                {
+                    dissolve=Motion.Ease(t,seconds-.53f,seconds);
+                    if(t>=seconds-.36f)
+                    {
+                        unfolding.enabled=true;
+                        Paper(unfolding,t-seconds+.13f,inPlace:true);
+                    }
+                }
                 float recoil=payment?0:Motion.Ease(f,0,why=="battle"?.14f:.31f);
                 float lift=payment?Mathf.Sin(Mathf.PI*f)*.52f:Mathf.Sin(Mathf.PI*recoil)*.11f;
                 body.position=start+push*((take==null?.56f:.25f)*recoil)+Vector3.up*lift;
@@ -263,7 +296,8 @@ namespace Mythos
             }
         }
 
-        PrintedFighter MountPrint(int seat,int z)
+        Renderer departingDish;
+        PrintedFighter MountPrint(int seat,int z,bool reserveSlot=false)
         {
             var piece=standing[seat,z];
             var tile=tiles[seat,z,0];
@@ -271,6 +305,19 @@ namespace Mythos
             // A delayed model can still own a print using the formation shader.
             // Finish the handoff before giving its surface to the combat animation.
             EndPaper(seat,z,true);
+            if(reserveSlot)
+            {
+                // On a full row the first ingredient needs this very tile while
+                // the unloaded dish is still lifting away as a print.
+                var at=tile.transform;
+                if(!departingDish)departingDish=Plane("Splitting dish",at.position,1,1,Color.white);
+                departingDish.transform.SetPositionAndRotation(at.position,at.rotation);
+                departingDish.transform.localScale=at.localScale;
+                departingDish.sharedMaterial.CopyPropertiesFromMaterial(tile.sharedMaterial);
+                tile.enabled=false;
+                tile=departingDish;
+                tile.enabled=true;
+            }
             return new PrintedFighter(tile,piece);
         }
 

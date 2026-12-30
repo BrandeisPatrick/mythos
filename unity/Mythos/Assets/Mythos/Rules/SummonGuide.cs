@@ -52,7 +52,7 @@ namespace Mythos.Rules
             // Prices.Offer has special hand, field and graveyard rules for each family.
             return style.Key switch
             {
-                "Clockwork" => $"Wind 1 gear per turn from hand or field. Add its level to hit exactly {style.N}.",
+                "Clockwork" => $"Wind once per turn. Spend a monster from hand or field. Add its level to hit exactly {style.N}.",
                 "Racer" => "Use a Level 3 and a Level 4 racer on your field.",
                 "Sports" => "Use Holdfast on your field + two Level 4 players. One player may come from hand.",
                 "Starship" => "Use a Level 2 scout on your field + two Level 3 ships from hand or field.",
@@ -68,7 +68,7 @@ namespace Mythos.Rules
                 "Garden" => $"{activate}. Offer 1 blooming plant. Plants bloom at the start of your turn.",
                 "Magician" => $"{activate}. Offer 2 ink tokens on your field.",
                 "Egypt" => $"{activate}. Return 2 insects from your graveyard to the bottom of your deck.",
-                "Dino" => $"{activate}. Use a dinosaur you control + a Main Deck monster in your rival’s graveyard.",
+                "Dino" => $"{activate}. Use a dinosaur you control + an eligible monster in your rival’s graveyard.",
                 "Norse" => $"{activate}. Offer 2 beasts on your field, or just 1 at {style.N} LP or less.",
                 "Myth" => $"{activate}. Turn 2 statues on your field into columns. Keep 1 zone free.",
                 _ => ""

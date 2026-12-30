@@ -24,7 +24,10 @@ for(const [row,kind] of Object.keys(panel).entries()){
   const file=root+'Generated/Resources/'+(kind==='monster'?'cards':'spells')+'/'+name+'.bytes';
   const over=root+'Generated/Resources/over/'+name+'.bytes';
   const face=sharp(file);
-  if(kind!=='spell')face.resize({...inside,fit:'fill'});
+  if(kind==='spell'){
+    const {width,height}=await face.metadata();
+    if(width!==height)throw Error('Reprint the round spell windows before making the finish sheet.');
+  }else face.resize({...inside,fit:'fill'});
   const art=await cardWindow(face,kind,width,height);
   const [l,t,w,h]=edges[name].map(v=>Math.round(v*2));
   const layer=kind==='spell'?null:await sharp(over).resize(w,h,{fit:'fill'}).png().toBuffer();

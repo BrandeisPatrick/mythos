@@ -191,9 +191,10 @@ namespace Mythos
             {
                 // A form change mutates the old field card in place. Its previous
                 // identity is still visible to the player at the start of this event.
-                paid=new Card[]{p==1 && old.Hidden?null:old};
+                paid=new[]{p==1 && old.Hidden?new Card{Id=old.Id,Hidden=true}:old};
                 shown[p].Field[z]=null;
-                yield return board.Leave(new Ev("destroy",p,z){Slug=old.Slug,Why="return"});
+                // The set tile remains in its lane until the seal takes it in Arrival.
+                if(!old.Hidden)yield return board.Leave(new Ev("destroy",p,z){Slug=old.Slug,Why="return"});
             }
             bool great=e.Fuse || e.Form!=null;
             if(!e.Hidden)board.Pieces.Prepare("monsters/"+e.Slug);
@@ -267,9 +268,9 @@ namespace Mythos
                 from=Front(slot.box,slot.angle);
                 replayed=true;
             }
-            board.WarmSpell(e.Kind);
             // A rear-row card must clear the caption before the effect begins.
             float flight=stay>=0?.49f:.58f;
+            board.WarmSpell(p,e.Kind,flight);
             if(rear.HasValue) {
                 effectStart=Time.time+flight;
                 effectUntil=effectStart+2.1f;
@@ -279,7 +280,12 @@ namespace Mythos
                 Sound(rear.HasValue?"turn":"draw");
                 yield return board.Travel(card,p,from,to,p==1 || rear.HasValue,false,flight,consume:stay<0);
             }
-            if(stay>=0)board.LandSpell(p,stay,field?side.Ground:side.Back[stay]);
+            if(stay>=0)
+            {
+                var landed=field?side.Ground:side.Back[stay];
+                board.LandSpell(p,stay,landed);
+                view.Back[stay]=landed;
+            }
             if(defer)yield break;
             Sound(e.E=="snare"?"trap":"spell");
             int? lane=e.Kind=="revive"?revived:e.E=="snare"?e.Target:e.Z;
@@ -338,6 +344,18 @@ namespace Mythos
                 (x.Why=="battle" || e.E=="feud" && x.Why=="spell"));
             bool lost=Fell(p,e.Z),down=Fell(other,e.Target);
             var cue=DuelAudio.Strike(D.Facts(e.Slug),e.Target.HasValue && !lost && !down);
+            // Read the same public matchup as the attacker draws back and as the hit lands.
+            bool compared=false;
+            void Compare(float seconds)
+            {
+                if(e.E!="battle" || e.Flipped || e.Foe==null || e.Target is not int lane ||
+                    shown[other].Field[lane]?.Hidden!=false)return;
+                if(!compared && (Time.time<revealUntil || Time.time<effectUntil || effects.Count>0))return;
+                revealLine=RevealedStats(e);
+                revealUntil=Time.time+seconds;
+                compared=true;
+            }
+            Compare(2.35f);
             yield return board.Battle(e,point=>{
                 Sound(cue.impact);
                 if(cue.fire && down)Sound("fire");
@@ -345,14 +363,7 @@ namespace Mythos
                 {
                     // A loss on the rebound travels back from the attacker's own lane.
                     LifeChange(hit,hit.P==p && e.Z is int launch ? Board.Spot(p,launch) : point);
-                    // The two stat plates yield to the strike. Keep the comparison
-                    // available on the existing caption line until the counter lands.
-                    if(e.E=="battle" && e.Foe!=null && !e.Flipped && Time.time>=revealUntil &&
-                        Time.time>=effectUntil && effects.Count==0)
-                    {
-                        revealLine=RevealedStats(e);
-                        revealUntil=Time.time+Travel+CountTime;
-                    }
+                    Compare(Travel+CountTime);
                 }
                 else if(down && e.E=="battle" && e.Pos=="def")
                 {
@@ -646,8 +657,25 @@ namespace Mythos
                         {
                             splitOrigin=origin;
                             Sound("pick");
-                            foreach(var part in events.Skip(i+1).TakeWhile(a=>a.E=="rise" && a.From=="split"))
+                            var returning=events.Skip(i+1).TakeWhile(a=>a.E=="rise" && a.From=="split" && a.P==p)
+                                .OrderByDescending(a=>Mathf.Abs(a.Z.Value-origin)).ThenBy(a=>a.Z.Value).ToArray();
+                            foreach(var part in returning)
                                 if(!part.Hidden)board.Pieces.Prepare("monsters/"+part.Slug);
+                            // A split belongs to the deck. An earlier field spell may still be on screen.
+                            var style=Book.StyleOf(D.Side[p].Style);
+                            string action=style.Key=="Topology"?" unties":" splits";
+                            int toHand=events.Skip(i+1+returning.Length).TakeWhile(a=>a.E=="draw" && a.P==p && a.FromZone==origin).Count();
+                            string returns=returning.Length+" to field"+(toHand>0?"   ·   "+toHand+" to hand":"");
+                            effect=((p==0?"Your ":"Rival’s ")+Short(D.Facts(e.Slug).Name)+action,style.Name+"   ·   "+returns);
+                            revealUntil=0;
+                            effectStart=Time.time;
+                            effectUntil=effectStart+2.75f;
+                            view.Leaving=origin;
+                            view.LeftAt=Time.time;
+                            yield return board.Leave(e,firstPart:returning.FirstOrDefault());
+                            view.Leaving=-1;
+                            view.Field[origin]=null;
+                            break;
                         }
                         if(e.Why=="trap" && pendingTrap?.Kind is "pit" or "mirror")
                         {
@@ -672,7 +700,12 @@ namespace Mythos
                         {
                             var used=view.Field[e.Z.Value];
                             ingredients.Add(used);
-                            if(used?.Hidden==true)yield return RemoveFromField(e,p,view);
+                            // Leave a set material in place until all hand and field cards can move together.
+                            if(used?.Hidden==true && !e.Wind)
+                            {
+                                if(!e.Kept && !e.Token)view.Grave=Math.Min(view.Grave+1,D.Side[p].Grave.Count);
+                            }
+                            else if(used?.Hidden==true)yield return RemoveFromField(e,p,view);
                             else leaving.Add(board.StartCoroutine(RemoveFromField(e,p,view)));
                         }
                         else
@@ -745,7 +778,8 @@ namespace Mythos
                             view.Paid.Add((card.Id,at.box,at.angle));
                         }
                         var from=Take(p,index);
-                        if(e.Part)ingredients.Add(p==0?card:null);
+                        // Retain the paid slot for a rival card without exposing its face or slug.
+                        if(e.Part)ingredients.Add(p==0?card:new Card{Id=card.Id,Hidden=true});
                         else
                         {
                             var to=e.E=="dock"?board.Slot(p,e.Z.Value):Board.Yard(p);

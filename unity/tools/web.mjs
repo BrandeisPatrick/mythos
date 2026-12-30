@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {brandPath} from './controls.mjs';
+import {downloadCSS,downloadHTML} from './desktop-downloads.mjs';
 const player = path.resolve('unity/builds/Web');
 const files = fs.readdirSync(path.join(player, 'Build'));
 function find(ext) {
@@ -78,6 +79,7 @@ a:hover,a:focus-visible{color:#12263d;text-decoration:underline}
 main:not(.failed) a{display:none}
 #turn-device{display:none}
 @media(orientation:portrait){#turn-device{position:fixed;inset:0;z-index:2147483647;background:#080e1b;color:#eef2ff;font:600 18px system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:25px}#turn-device b{font:700 44px Georgia,serif}#turn-device i{width:75px;height:38px;border:3px solid #eac486;border-radius:7px;box-shadow:inset -6px 0 #eac486}}
+${downloadCSS}
 </style>
 </head>
 <body>
@@ -87,6 +89,7 @@ main:not(.failed) a{display:none}
 <section><small><svg viewBox="0 0 32 32" aria-hidden="true"><path d="${brandPath}"/></svg>THE LAST SHORE</small><h1>MYTHOS</h1><progress id="progress" max="1" value="0" aria-label="Loading Mythos"></progress>
 <p id="status" role="status">Preparing the table…</p>
 <a href="./" onclick="event.preventDefault();location.reload()">Retry loading</a></section></main>
+${downloadHTML}
 <script type="module">
 import {sound} from './sound.js?v=${audioVersion}';
 sound.tableMix();
@@ -121,7 +124,8 @@ else createUnityInstance(canvas,config,value=>{
 }).then(instance=>{
  // Let Unity size the canvas and submit its first frame before uncovering it.
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
-   document.querySelector('#splash').hidden=true;canvas.focus();
+   document.querySelector('#splash').hidden=true;
+   if(!document.querySelector('#desktop-dialog').open)canvas.focus();
  }));
 }).catch(fail);
 </script>

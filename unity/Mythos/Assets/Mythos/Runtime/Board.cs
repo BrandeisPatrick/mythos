@@ -96,8 +96,10 @@ namespace Mythos
 
         public void Work(int seat)
         {
-            if(!relics[seat])return;
-            var anim=relics[seat].GetComponentInChildren<Animation>();
+            var piece=relics[seat];
+            for(int z=0;!piece && z<Rule.Zones;z++)piece=permanent[seat,z].body;
+            if(!piece)return;
+            var anim=piece.GetComponentInChildren<Animation>();
             if(!anim || anim["work"]==null) return;
             anim.CrossFade("work",.1f);
             if(anim["idle"]!=null)anim.CrossFadeQueued("idle",.2f);
@@ -163,6 +165,7 @@ namespace Mythos
             foreach(var material in firstDraw)Destroy(material);
 #endif
             if(sigil) Destroy(sigil.sharedMaterial);
+            if(fieldToken)Destroy(fieldToken);
             Destroy(quad);
         }
 
@@ -205,7 +208,9 @@ namespace Mythos
             arena=null;
             lobbySky=null;
             preview=null;
-            for(int p=0;p<2;p++) { relics[p]=null; dials[p]=null; }
+            for(int p=0;p<2;p++) { relics[p]=null; dials[p]=null; fieldFaces[p]=null; }
+            fieldRim=null;
+            System.Array.Clear(permanent,0,permanent.Length);
             Shader.SetGlobalFloat(CastShadows,0);
             Shader.SetGlobalFloat(StageNear,0);
             Pieces.Clear();
@@ -320,9 +325,12 @@ namespace Mythos
             return sigil;
         }
 
-        public void WarmSpell(string kind)
+        internal void WarmSpell(int p,string kind,float flight)
         {
-            if(Objects.Contains(kind))Pieces.Prepare("props/deed_"+kind);
+            if(kind=="way")Pieces.Prepare("props/relic_"+FileOf(p));
+            else if(kind=="field" && permanent[p,Rule.Zones].body)
+                StartCoroutine(ReplaceField(p,permanent[p,Rule.Zones].body,flight));
+            else if(Objects.Contains(kind))Pieces.Prepare("props/deed_"+kind);
         }
 
         internal bool Casting { get; private set; }
@@ -412,39 +420,35 @@ namespace Mythos
                 RefreshExtra(p);
                 bool clock=side.Style=="Clockwork", tally=clock || side.Style=="Trooper";
                 if(tally) lit[p]=clock?side.Count:duel.Stood(p)?0:Mathf.Min(3,side.Field.Count(x=>x!=null));
-                if((tally || duel.On(p)) && !relics[p])
+                // These counters belong to the deck, independent of spell slots.
+                if(tally && !relics[p])
                 {
                     var piece=relics[p]=new GameObject("Relic");
                     piece.transform.SetParent(stage,false);
-                    int sign=p==0?1:-1;
-                    if(tally) dials[p]=new Dial();
-                    piece.transform.position=tally?DialSpot(p,clock)
-                                                    :new Vector3(-9*sign,.08f,-2.25f*sign);
+                    dials[p]=new Dial();
+                    piece.transform.position=DialSpot(p,clock);
                     piece.transform.rotation=clock?Quaternion.Euler(19,180,0):Quaternion.Euler(0,180*p,0);
                     piece.transform.localScale=Vector3.one*(clock?1.54f:1.37f);
                     Pieces.Spawn("props/relic_"+FileOf(p),piece.transform);
                 }
-                else if(!tally && !duel.On(p) && relics[p]) Destroy(relics[p]);
             }
             for (int p = 0; p < 2; p++)
             for (int z = 0; z < 5; z++)
             {
                 var side = duel.Side[p];
-                for (int r = 0; r < 2; r++)
-                {
-                    var card = r == 0 ? side.Field[z] : side.Back[z];
-                    var tile=tiles[p,z,r];
-                    if(r==0)
-                    {
-                        if(StillForming(p,z,card))continue;
-                        if(forming[p,z] || paper && tile.sharedMaterial.shader==paper)EndPaper(p,z,false);
-                    }
-                    tile.enabled=card!=null && (r==1 || card.Hidden || !loaded.Contains(card.Id) || keys[card.Id]!=card.Slug);
-                    if(!tile.enabled)continue;
-                    SetPrint(tile,card,p,r==0?card.Hidden:!card.Up,true);
-                    tile.transform.rotation=Flat(card.Pos=="def");
-                }
+                SpellSlot(p,z,side.Back[z]);
                 var m = side.Field[z];
+                var tile=tiles[p,z,0];
+                if(!StillForming(p,z,m))
+                {
+                    if(forming[p,z] || paper && tile.sharedMaterial.shader==paper)EndPaper(p,z,false);
+                    tile.enabled=m!=null && (m.Hidden || !loaded.Contains(m.Id) || keys[m.Id]!=m.Slug);
+                    if(tile.enabled)
+                    {
+                        SetPrint(tile,m,p,m.Hidden,true);
+                        tile.transform.rotation=Flat(m.Pos=="def");
+                    }
+                }
                 standing[p,z]=null;
                 covered[p,z]=m?.Hidden==true?m:null;
                 large[p,z]=false;

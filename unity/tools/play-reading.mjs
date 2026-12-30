@@ -97,7 +97,8 @@ const hand=(frame,n)=>Array.from({length:n},(_,i)=>{
 });
 let opening;
 const mine=f=>[menu,log,turn].every(rect=>menuVisible(opening(rect),f(rect)));
-const rival=f=>menuVisible(opening(menu),f(menu)) && !menuVisible(opening(log),f(log));
+const rival=f=>menuVisible(opening(menu),f(menu)) && menuVisible(opening(log),f(log)) &&
+  pale(f([18,96,48,42]))>.035 && !menuVisible(opening(turn),f(turn));
 
 async function deal(label){
   await see(label+'-megalorn',f=>inspector(f) && pale(f([45,294,300,38]),135)>.45);
@@ -174,7 +175,7 @@ async function play(label,fast,reading){
   }
   await tap([w-87,h*.34+37]);
   const start=await see(label+'-rival',rival);
-  assert.equal(pale(start([209,23,24,39]))>.02,fast,label+' wrong speed on the table');
+  assert.equal(pale(start([79,100,24,39]))>.02,fast,label+' wrong speed on the table');
   let release;
   try{
     if(reading){

@@ -6,6 +6,20 @@ Each line: what goes wrong → what to do.
 
 ## Reviewing like a player
 
+- Menu and Log can stay available during the rival’s turn. Wait for the player’s End turn button and a settled hand before testing a play. For an animated spell, track the object’s distinctive material and the slots around it across cancellation and removal.
+- An exact sum can still need an open zone. Use the legal payment before promising a summon. Show the count and proposed result together. Record both reaching 12 and resetting to 0 in the log. Once the boss has landed, explain the one-boss limit in place of the summon instructions.
+- A canvas can consume Enter and Space before the browser acts on a focused button. Check Tab, both activation keys, Escape and focus restoration with the Web player running.
+
+- During recovery, lifting a card before its actions are ready makes the next tap ambiguous. Show its details immediately and lift only when actions appear. Check a repeat tap during the entrance and one after it.
+- An old Set record can contain an ignored destination. Keep that interpretation and store new back-row choices in a separate field. Test the historical Clockwork and Dragon save as well as a new save.
+- In Clockwork, selecting an attacker used to appear to spend it. Keep hour previews for gears in hand and Wind confirmations. Show exactly what a Level 5 does at 10. Mark a move to 11 as a poor setup even though no wrap occurs yet.
+- A field ingredient can take a tap on the top of a raised hand label. Stop the field’s tap area above the label. Change the suggested ingredients as soon as one choice rules out a prepared dish.
+- Four cards plus a field spell and five cards plus a field spell have different outcomes. Test both, then check the entire effect sentence in the smallest result tile.
+- The first six frames of a rival summon can cross the title. Bring the title in after the cards leave the top hand and keep the payment line clear of the largest ring. Locate a face-down material before replacing it with its back.
+- Watch the same split without the log. A bonus from the previous spell can make a deliberate split look like destruction. Name the split when it starts. Follow the first ingredient from the opening dish through landing, with the next model held back.
+- A visible strip between two tilted cards can miss a press if each hit area is cut to the horizontal spacing before rotation. Check both edges at single-pixel intervals. Include a slight upward wobble on a sideways sweep.
+- A control can be large enough to tap and still steal a neighbouring fighter’s taps. Switch monsters in both directions at button height, then tap the stat plates. Read any skill cost at the smallest playing size.
+
 - A diagonal stroke can cross a tile margin even if all its endpoints are inside. Check the rasterized icon sheet before starting a player build. The lower tip of the Abandon mark crossed the ten-pixel margin by one pixel.
 - Menu can open on a quiet frame between two rival moves. Pause the board for the whole time the menu is open. Compare the entire image twice, during a move and between moves. Include the background ship, torches and idle poses.
 - A camera rotation can feel like a shake. Removing the orbit alone leaves zoom changes when a tall monster arrives or falls. Frame the biggest stance before play. Compare the camera, projection, surface and projected corners during each move and again after a reload.

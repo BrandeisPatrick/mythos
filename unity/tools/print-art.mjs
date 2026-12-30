@@ -5,6 +5,8 @@ import {fileURLToPath} from 'node:url';
 import {execFileSync} from 'node:child_process';
 import sharp from 'sharp';
 import {folio} from '../../game/folio.js';
+import {frameKind} from '../../game/frames.js';
+import {spellFace} from '../../tools/spell-art.mjs';
 import {all} from '../../game/cast.js';
 import {WALK} from '../../game/decks.js';
 import {cutouts,closer,innerWindow} from '../../game/cutouts.js';
@@ -41,6 +43,7 @@ async function face(key,folder,src){
     const size=fresh?{width:392,height:490,fit:'inside'}:{width:352};
     write('over/'+key,await sharp(edge).resize({...size,withoutEnlargement:true}).png().toBuffer());
   }
+  if(fresh&&frameKind(key)==='spell')return roundSpell(key);
   if(!fresh && cutouts[key] && !OVER[key])input=await windowSprites(file,key,cutouts[key]);
   else if(!fresh && closer.has(key)){
     const zoom=innerWindow[2]/94.6;
@@ -48,19 +51,38 @@ async function face(key,folder,src){
     input=await sharp(file).extract({left:Math.round(w*(1-1/zoom)/2),top:Math.round(h*(1-1/zoom)/2),
       width:Math.round(w/zoom),height:Math.round(h/zoom)}).png().toBuffer();
   }
-  await painting(input,folder+'/'+key,288,640);
+  await painting(sharp(input),folder+'/'+key,288,640);
+}
+
+async function roundSpell(key){
+  await painting(await spellFace(key),'spells/'+key,288,640);
+}
+
+export async function printPair(input,small=288,big=640){
+  const picture=width=>input.clone().resize({width,withoutEnlargement:true}).flatten({background:'#191929'});
+  const hand=await picture(small).jpeg({quality:91}).toBuffer();
+  const detail=await picture(big).jpeg({quality:95,chromaSubsampling:'4:4:4'}).toBuffer();
+  return {hand,detail};
 }
 
 async function painting(input,name,small,big){
-  const picture=width=>sharp(input).resize({width,withoutEnlargement:true}).flatten({background:'#191929'});
-  write(name,await picture(small).jpeg({quality:91}).toBuffer());
-  write(name,await picture(big).jpeg({quality:95,chromaSubsampling:'4:4:4'}).toBuffer(),large);
+  const {hand,detail}=await printPair(input,small,big);
+  write(name,hand);
+  write(name,detail,large);
 }
 
-export async function printArt(){
+export async function printArt({roundOnly=false}={}){
   let count=0;
   function check(){
     if(count++%7===0 && process.env.MYTHOS_GATE)execFileSync(process.env.MYTHOS_GATE);
+  }
+  if(roundOnly){
+    for(const key of Object.keys(folio).filter(id=>frameKind(id)==='spell')){
+      check();
+      await roundSpell(key);
+    }
+    console.log('Unity printed',count,'round spells at hand and detail size.');
+    return;
   }
   for(const {slug} of all){
     check();
@@ -73,15 +95,17 @@ export async function printArt(){
   }
   for(const deck of WALK){
     const key='lit_'+deck.toLowerCase();
-    await painting('assets/look3/'+key+'.webp',key,914,1600);
+    await painting(sharp('assets/look3/'+key+'.webp'),key,914,1600);
   }
   write('back',await sharp('assets/cards/back.webp').resize({width:256,withoutEnlargement:true})
     .flatten({background:'#191929'}).jpeg({quality:88}).toBuffer());
   console.log('Unity printed',count,'card faces including',Object.keys(folio).length,'new scenes and',WALK.length,'settings.');
 }
 
-if(path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   sharp.concurrency(1);
-  sharp.cache({memory:25});
-  await printArt();
+  sharp.cache(false);
+  const args=process.argv.slice(2);
+  if(args.length&&args.join(' ')!=='--round-spells')throw Error('Usage: node unity/tools/print-art.mjs [--round-spells]');
+  await printArt({roundOnly:args.length>0});
 }
