@@ -14,7 +14,7 @@ What the owner chose and refused, thing by thing, stands in [PICKS](PICKS.md). T
 
 - Keep the ivory lobby cover set for this release. For the next edition, research how to give the same figures more individual detail and a less synthetic finish using the existing Blender pipeline. Try different surface treatment, lighting and hand-directed poses before choosing a new direction.
 
-- A later Unity pass should increase the detail of game assets where it is visible. Finish the card illustrations, menus and duel controls first. Compare at play size and monitor CPU and GPU while working.
+- Increase detail on the playable Unity models. Preserve each silhouette, size and rig. Read the forms up close, then compare the same moves at actual board size on desktop and phone. Monitor CPU, GPU, frame times and loading cost.
 
 ## The Last Shore
 
@@ -193,6 +193,7 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 30 Dec 2026 | “3d models can be more detailed since we are on unity nown” | Bring out the detail of the playable figures at board scale. |
 | 29 Dec 2026 | “Vfx too cheap” and “Everything together in a real duel” | Refine the effects throughout an actual play. Keep the source, contact and result clear. |
 | 29 Dec 2026 | “All UI stuff too” and “Review should review anything” | Leave the first visit open-ended across the entire game. |
 | 29 Dec 2026 | “The reviewer should generic real player mimicking” | Start with an ordinary play session. Collect independent impressions before explaining the change. |

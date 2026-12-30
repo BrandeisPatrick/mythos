@@ -725,3 +725,4 @@ Overnight QA,2026-12-29,direction,Independent reviewers,Frame and timing review,
 Overnight QA,2026-12-29,direction,Review scope,Duel controls and movement,Free exploration of the whole game including all UI,accepted,All UI stuff too / Review should review anything
 Overnight QA,2026-12-29,movement,Effects in play,Fourth Unity preview,Improve the production quality of the effects throughout a play,refused,Vfx too cheap
 Overnight QA,2026-12-29,movement,Next effects review,"Landing, hit, ceremony or whole play",Show the full sequence together in a real duel,accepted,Everything together in a real duel
+Unity detail,2026-12-30,models,Playable figures,Existing Unity models,Increase visible model detail across hardware,accepted,3d models can be more detailed since we are on unity nown

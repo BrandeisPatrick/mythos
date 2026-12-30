@@ -4,6 +4,10 @@ How to make this game well. Add what you learn in the same commit and replace wh
 
 Each line: what goes wrong → what to do.
 
+## Reading the models
+
+- Check the exported mesh and available maps before adding geometry. The packer drops the distant mesh and discards occlusion and roughness. Added detail has to survive a landscape phone view and load without interrupting the turn.
+
 ## Watching a summon in play
 
 - The fourth preview cut Tricerion’s flight from 1.08 to 0.46 seconds and put the hit 1.17 seconds into combat. The owner still found the effects cheap. Assess what throws a shadow, where the light comes from and how the body responds. Show the result in one real turn and keep technical samples separate.
