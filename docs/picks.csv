@@ -721,3 +721,4 @@ Overnight QA,2026-12-29,direction,Duel release,Private review or release after t
 Overnight QA,2026-12-29,interface,Hand card types,Thin frame and corner variations,Make the shapes easy to distinguish by type,refused,"now I cant even tell the card frame difference"
 Overnight QA,2026-12-29,movement,Dino versus Dragon,A slow card flight and continuous approach,Retime the landing and strike,refused,The summon and attack still feel wrong
 Overnight QA,2026-12-29,movement,Summon and attack,Timing and weight,"Quick card landing, planted rise, wind-up and sharp contact",accepted,"Make it physical. The card lands, the monster rises from that spot, winds up and hits hard."
+Overnight QA,2026-12-29,direction,Independent reviewers,Frame and timing review,Play a normal duel before a technical inspection,accepted,The reviewer should generic real player mimicking

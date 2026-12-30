@@ -26,7 +26,7 @@ What the owner chose and refused, thing by thing, stands in [PICKS](PICKS.md). T
 
 ## Decisions with a limited scope
 
-- **Overnight duel review, 29–30 December.** Deliver playable candidates to independent reviewers, make corrections and repeat with fresh reviewers. For this release the owner authorized the team to select and ship the strongest candidate after reviews and tests pass. Keep one Unity source for every platform.
+- **Overnight duel review, 29–30 December.** Have fresh reviewers play as ordinary players. Give them a playable build without hints, collect their first impressions separately, then run focused checks. Correct and repeat. For this release the owner authorized the team to select and ship the strongest candidate after reviews and tests pass. Keep one Unity source for every platform.
 
 - **Lobby and deck selection.** Keep the chosen ivory Home E with its blue orbit, airborne Ashkarion and ivory Duel ribbon. The owner reconfirmed that screen after seeing the older dark Yokai lobby and requested its release. Improve the deck icon, cover art and deck selector. Keep each crest easy to distinguish at phone size.
 
@@ -193,6 +193,7 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 29 Dec 2026 | “The reviewer should generic real player mimicking” | Start with an ordinary play session. Collect independent impressions before explaining the change. |
 | 29 Dec 2026 | “Maybe too slow moving the card” and “Make it physical. The card lands, the monster rises from that spot, winds up and hits hard.” | A clear landing, a planted rise, a loaded stance and a fast strike. Judge weight and pace independently from continuity. |
 | 29 Dec 2026 | “Now I can’t even tell the card frame difference” | Make the shape of each card type distinct in a real hand. Check same-rarity pairs at phone size. |
 | 29 Dec 2026 | “Multiple rounds of reviews by independent review agents” and “ship the strongest version tonight” | Send playable candidates to QA, repeat the review after changes, then publish the tested winner. |
