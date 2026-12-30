@@ -1,6 +1,6 @@
 // The log of a duel: what happened, turn by turn. One line for each move, what came of it as small signs behind it.
 // Nothing the other one has to keep secret gets in: hidden cards stay hidden, their draws are not listed.
-import { DECK, BASE, short, artOf, emblemOf, drawn, paintingOf, portrait } from '../viewer/look.js';
+import { DECK, BASE, short, spellPainting as artOf, emblemOf, drawn, paintingOf, portrait } from '../viewer/look.js';
 import { SPELLS, STYLES } from './rules.js';
 import { pt } from './points.js';
 

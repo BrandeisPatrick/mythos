@@ -2,6 +2,7 @@ import { pt } from '../game/points.js';
 import { facts, title } from './print.js';
 import { STYLES } from '../game/rules.js';
 import { OVER } from './over.js';
+import { folio } from '../game/folio.js';
 import { cutouts, closer, zoomWindow, innerWindow } from '../game/cutouts.js';
 import { grade, grades, frameURL } from '../game/frames.js';
 // Shared by the game and the arena page: card frames and the card picture itself.
@@ -40,21 +41,29 @@ export const emblem = (deck) => `url(${new URL(emblemOf(deck), document.baseURI)
 const picture = (src, cls = '') => { const im = new Image(); im.alt = ''; im.className = cls; im.draggable = false; im.decoding = 'async'; im.onerror = () => { im.remove(); }; im.src = src; return im; };
 
 // The painting of a monster (blender/paint.py). Until it has one its figure stands before the place its deck comes from.
-export const paintingOf = (c) => c.pic && `${BASE}${c.slug}/${c.pic}`;
+// Keep canonical art paths for saved editions. The current print and its rim travel together.
+export const paintingOf = (c) => folio[c.slug] ? `assets/folio/${c.slug}.webp` : c.pic && `${BASE}${c.slug}/${c.pic}`;
+export function spellPainting(kind,deck) {
+  const src=artOf(kind,deck);
+  const key=src.split('/').at(-1).split('.')[0];
+  return folio[key] ? 'assets/folio/'+key+'.webp' : src;
+}
 const HIGH = { torulon: 0, catenyx: 0, trefyrn: 0, kohakura: 45, umbrisse: 60, amanitor: 40, clepsamir: 0, cuculore: 0, campanorex: 0, quartowl: 0, markadder: 0, snaptome: 0, solenake: 0, heliantheon: 0, papyrath: 30, bun: 15, cheddar: 15, patty: 15, burger: 15, cheeseburger: 25, ankylord: 70, springald: 0, tickit: 40 }; // whose head is not in the upper part of the painting: how far down to look, in %
 // Whoever it is, small and round or square: the upper part of the painting; without one the head of the cut-out figure (big: how many times as wide as the frame). Food is known by its whole shape.
 export function portrait(c, big = 1.7) {
   const i = new Image(), own = paintingOf(c), [x, y, k] = HEAD[c.slug] ?? [50, big > 2 ? 22 : 24, big]; i.alt = ''; i.src = own ?? `${BASE}${c.slug}/${c.card}`;
-  if (own) i.style.cssText = `position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:none;object-position:50% ${HIGH[c.slug] ?? (c.deck === 'Kitchen' ? 55 : 14)}%`; else if (c.deck === 'Kitchen' && big < 2) i.className = 'whole'; else i.style.cssText = `width:${k * 100}%;transform:translate(-${x}%,-${y}%)`;
+  if (own) i.style.cssText = `position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:none;object-position:50% ${folio[c.slug] ? 46 : HIGH[c.slug] ?? (c.deck === 'Kitchen' ? 55 : 14)}%`; else if (c.deck === 'Kitchen' && big < 2) i.className = 'whole'; else i.style.cssText = `width:${k * 100}%;transform:translate(-${x}%,-${y}%)`;
   return i;
 }
 // What goes over the frame of a card (tools/over.py): its file, and where it lies. The page asks for it only where the card is large enough (cards.css).
 const nameOf = (x) => x.slug ?? artOf(x.kind, x.deck).match(/(\w+)\.webp$/)[1];
-export const overOf = (x) => { const n = nameOf(x), at = OVER[n]; return at && { src: x.slug ? `${BASE}${n}/${n}_over.webp` : `${SPELLART}${n}_over.webp`, at }; };
+export const overOf = (x) => { const n = nameOf(x), at = OVER[n];
+  if(folio[n])return {src:`assets/folio/${n}-rim.webp`,at:folio[n]};
+  return at && { src: x.slug ? `${BASE}${n}/${n}_over.webp` : `${SPELLART}${n}_over.webp`, at }; };
 function extendPainting(card,pic,face,src) {
   const key=nameOf(face), over=overOf(face), cut=!over && cutouts[key];
   if(!cut && !over)return;
-  const zoom=closer.has(key);
+  const zoom=!folio[key] && closer.has(key);
   if(cut || zoom) {
     const [left,top,width,height]=cut?cut.art:innerWindow;
     pic.firstElementChild.style.cssText='left:calc(var(--u)*'+(left-2.7)+');top:calc(var(--u)*'+(top-2.7)+');width:calc(var(--u)*'+width+');height:calc(var(--u)*'+height+')';
@@ -92,7 +101,7 @@ export function monsterCard(c, atk = c.atk, def = c.defense) {
   for (const [k, word, now, was] of [['atk', 'Attack', atk, c.atk], ['def', 'Defence', def, c.defense]]) { const n = el('em', `${k}${now > was ? ' up' : now < was ? ' low' : ''}`, pt(now)); n.setAttribute('aria-label', `${word} ${pt(now)}`); e.append(n); } return e;
 }
 export function spellCard(s, name = s.name, deck = 'Dragon') { // the home ground looks different for every deck
-  const x = { kind: s.kind, name, deck }; const printed = drawn(s.kind, deck) ? card(x, artOf(s.kind, deck)) : card(x, emblemOf(deck), true, scene(deck, true));
+  const x = { kind: s.kind, name, deck }; const printed = drawn(s.kind, deck) ? card(x, spellPainting(s.kind, deck)) : card(x, emblemOf(deck), true, scene(deck, true));
   printed.dataset.effect = s.text || '';
   return printed; // without a picture of its own: the deck's emblem before its home ground
 }

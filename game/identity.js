@@ -1,13 +1,14 @@
 // Keep the four rule keys and deck palette stable across the browser and Unity.
 import { STYLES } from './rules.js';
+import { crests } from './crests.js';
 import { DECK } from '../viewer/look.js';
 import { CALLING } from '../viewer/print.js';
 
 const shapes = {
   fusion: ['circle', 'M0 -124a124 124 0 1 1 0 248a124 124 0 1 1 0 -248', .94],
-  sum: ['diamond', 'M0 -129L129 0 0 129 -129 0Z', .75],
+  sum: ['diamond', 'M0 -127L127 0 0 127 -127 0Z', .75],
   stack: ['hexagon', 'M0 -127L112 -64 112 64 0 127 -112 64 -112 -64Z', .9],
-  ritual: ['shield', 'M0 -123L112 -86V-4Q110 76 0 128Q-110 76 -112 -4V-86Z', .85],
+  ritual: ['shield', 'M0 -123L112 -86V-4Q110 76 0 127Q-110 76 -112 -4V-86Z', .85],
 };
 
 export function identity(deck) {
@@ -23,16 +24,16 @@ export function identity(deck) {
 
 export function emblem(deck, signs, bare = false) {
   const { path, scale, color, ink } = identity(deck);
-  const sign = signs[deck.toLowerCase()];
+  const sign = crests[deck] ?? signs[deck.toLowerCase()];
   if (!sign) throw new Error('Missing emblem for ' + deck);
-  const outline = bare ? '' : `<path d="${path}" fill="${color}" stroke="#ffffff" stroke-opacity=".64" stroke-width="4"/>`;
+  const outline = bare ? '' : `<path d="${path}" fill="${color}" stroke="${ink}" stroke-opacity=".45" stroke-width="6" stroke-linejoin="round"/>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="260" height="260" viewBox="-130 -130 260 260">${outline}<path transform="scale(${bare ? 1 : scale})" fill="${bare ? '#fff' : ink}" fill-rule="evenodd" d="${sign}"/></svg>`;
 }
 
 export const story = {
   Dragon: 'The rider asked for a lift and the dragon took it personally.',
   Kitchen: 'The kitchen ran out of plates three patties ago.',
-  Clockwork: 'The town hired a dragon to make sure nobody slept through noon.',
+  Clockwork: 'After a century of overtime, the clock tower finally walked off the job.',
   Dino: 'Nobody told the winner what the winner was having for dinner.',
   Sports: 'The team has been playing overtime since last Tuesday.',
   Myth: 'Two columns hold up the sun while the rest of the temple sleeps in.',

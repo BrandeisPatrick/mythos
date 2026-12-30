@@ -55,7 +55,7 @@ namespace Mythos
             float radius=card.Slug==null ? 13*u : 5*u;
             Fill(Inset(rect,chosen ? -5 : -2),chosen ? White : ready ? Ice : Ink,radius+2);
             Fill(rect,Ink,radius);
-            GUI.DrawTexture(Inset(rect,2.7f*u),texture,ScaleMode.ScaleAndCrop,true,0,Color.white,0,radius);
+            GUI.DrawTexture(Inset(rect,2.7f*u),texture,ScaleMode.ScaleAndCrop,true,0,GUI.color,0,radius);
             GUI.DrawTexture(rect,art.Frame(card));
             var over = Book.Data.Map("over").List(key);
             if (over != null)
@@ -88,38 +88,84 @@ namespace Mythos
             EffectCopy(new Rect(r.x,r.y+142,r.width,r.height-142),c,deck,true);
         }
 
+        string albumDeck;
+        DeckList album;
+        List<DeckList.Entry> gallery;
+
+        void OpenAlbum(string deck)
+        {
+            albumDeck=deck;
+            album=ReadDeck(deck,ActiveSlot(deck))??new DeckList(deck);
+            gallery=album.Cards.Where(e=>e.Count>0).OrderBy(e=>e.Section).ToList();
+            page=Page.Album;albumCard=null;first=0;
+        }
+
         void Album()
         {
-            Backdrop(mine);
-            if (Key(new Rect(23,21,104,52),"Back")) { if (albumCard != null) albumCard=null; else Home(); return; }
-            Crest(new Rect(w*.5f-167,15,61,61),mine);
-            Text(new Rect(w*.5f-98,12,330,62),Title(mine)+"   /   "+Method(mine),25,White,TextAnchor.MiddleLeft);
-            var units = Book.Monsters.FindAll(m=>!m.Old && m.Deck==mine && m.Role!="token");
-            var cards = units.Select(m=>new Card { Slug=m.Slug, Extra=m.Extra }).ToList();
-            cards.AddRange(Deck.Build(units,mine).Where(c=>c.Kind!=null).GroupBy(c=>c.Kind).Select(g=>g.First()));
-            if (albumCard != null)
+            Backdrop(albumDeck);
+            if(Plain(new Rect(15,8,125,73),"Back",Glyph.Back))
+            { if(albumCard!=null)albumCard=null;else Home();return; }
+            Crest(Square(192,42,56),albumDeck);
+            if(Plain(new Rect(230,8,266,73),Title(albumDeck)+"   /   "+Method(albumDeck),Glyph.Down,24))
+            {OpenDecks(Page.Browse);return;}
+            if(Plain(new Rect(w-430,9,172,70),"Practice",Glyph.Practice))
+            {StartGame(false,albumDeck);return;}
+            if(Primary(new Rect(w-234,11,212,64),"Edit cards",albumDeck,23)){BeginEdit(albumDeck,ActiveSlot(albumDeck));return;}
+            if(albumCard!=null)
             {
-                int index = cards.FindIndex(c=>c.Kind==albumCard.Kind && c.Slug==albumCard.Slug);
-                float size = Mathf.Min(h*.67f/1.46f, w*.36f);
-                PaintCard(new Rect(w*.29f-size/2,(h-size*1.46f)/2,size,size*1.46f),albumCard,mine);
-                var details = new Rect(w*.49f,h*.21f,w*.43f,299);
-                Detail(details,albumCard,mine,0);
-                Text(new Rect(details.x,details.yMax,details.width,90),DeckInfo(mine).Text("story"),22,Mist,TextAnchor.UpperLeft,normal,fit:true);
-                if (Key(new Rect(28,h-81,142,54),"Previous")) albumCard=cards[(index+cards.Count-1)%cards.Count];
-                if (Key(new Rect(w-170,h-81,142,54),"Next")) albumCard=cards[(index+1)%cards.Count];
-                Text(new Rect(w*.3f,h-81,w*.4f,54),(index+1)+" / "+cards.Count,22,White);
+                int id=gallery.FindIndex(e=>e.Card==albumCard);
+                float size=Mathf.Min(h*.64f/1.46f,w*.36f);
+                PaintCard(new Rect(w*.275f-size/2,(h-size*1.46f)/2,size,size*1.46f),albumCard,albumDeck);
+                var details=new Rect(w*.484f,h*.202f,w*.45f,308);
+                Detail(details,albumCard,albumDeck,0);
+                var e=gallery[id];
+                string location=e.Card.Extra?"Extra Deck":"Main Deck";
+                string related=MaterialNames(e.Card,albumDeck);
+                Text(new Rect(details.x,details.yMax+9,details.width,38),location+"    ·    "+e.Count+(e.Count==1?" copy":" copies"),23,Gold,TextAnchor.MiddleLeft);
+                Text(new Rect(details.x,details.yMax+50,details.width,71),related,21,Mist,TextAnchor.UpperLeft,normal,fit:true);
+                int next=0;
+                if(Plain(new Rect(25,h-83,185,74),"Previous",Glyph.Left))next=-1;
+                if(Plain(new Rect(w-210,h-83,185,74),"Next",Glyph.Right))next=1;
+                if(next!=0)
+                {
+                    id=(id+next+gallery.Count)%gallery.Count;albumCard=gallery[id].Card;
+                    first=id/14*14;
+                }
+                Text(new Rect(w*.3f,h-83,w*.4f,74),(id+1)+" / "+gallery.Count,22,White);
                 return;
             }
-            Text(new Rect(38,81,w-76,61),DeckInfo(mine).Text("story"),22,Mist,TextAnchor.MiddleCenter,normal);
-            int cols=8, rows=2;
-            float dx=(w-48)/cols,dy=(h-218)/rows,cw=Mathf.Min(dx*.85f,dy*.565f);
-            for (int n=0; n<cols*rows && first+n<cards.Count;n++)
+            Text(new Rect(65,78,w-130,60),DeckInfo(albumDeck).Text("story"),24,Mist,TextAnchor.MiddleCenter,normal,fit:true);
+            int cols=7,per=cols*2;
+            float dx=(w-52)/cols,dy=(h-229)/2,cw=Mathf.Min(dx*.76f,(dy-68)/1.46f);
+            for(int n=0;n<per && first+n<gallery.Count;n++)
             {
-                var r = new Rect(24+dx*(n%cols+.5f)-cw*.5f,155+dy*(n/cols),cw,cw*1.46f);
-                PaintCard(r,cards[first+n],mine);
-                if (Tap(r)) albumCard=cards[first+n];
+                var e=gallery[first+n];
+                float x=26+dx*(n%cols+.5f),y=147+dy*(n/cols);
+                var r=new Rect(x-cw*.5f,y,cw,cw*1.46f);
+                var tile=new Rect(x-dx*.48f,y-3,dx*.96f,dy);
+                PaintCard(r,e.Card,albumDeck,Hover(tile));
+                Text(new Rect(tile.x,r.yMax+4,tile.width,29),Short(e.Name),20,White,single:true);
+                Text(new Rect(tile.x,r.yMax+31,tile.width,27),(e.Card.Extra?"Extra":"Main")+"  ×"+e.Count,18,e.Card.Extra?Gold:Mist);
+                if(Tap(tile)){albumCard=e.Card;return;}
             }
-            if (cards.Count>cols*rows && Key(new Rect(w*.4f,h-68,w*.20f,46),first==0?"More":"Previous")) first=first==0?cols*rows:0;
+            int pages=Mathf.Max(1,(gallery.Count+per-1)/per);
+            if(pages>1)
+            {
+                if(Plain(new Rect(17,h-80,157,70),"Previous",Glyph.Left,21))first=first==0?(pages-1)*per:first-per;
+                if(Plain(new Rect(w-170,h-80,155,70),"Next",Glyph.Right,21))first=first+per>=gallery.Count?0:first+per;
+            }
+            Text(new Rect(184,h-80,w-368,70),"Main "+album.Main+"    ·    Extra "+album.Extra+"         /         "+(first/per+1)+" of "+pages,22,Mist);
+        }
+
+        static string MaterialNames(Card card,string deck)
+        {
+            if(!card.Extra)return "";
+            var parts=Info(card)?.Needs;
+            if(parts==null)Book.Needs.TryGetValue(card.Slug,out parts);
+            string make=Book.StyleOf(deck)?.Make?.Name;
+            if(parts==null || parts.Count==0)return DeckPlan(deck);
+            var labels=parts.Select(k=>Short(Book.Monsters.Find(m=>m.Slug==k)?.Name));
+            return (make!=null?make+" + ":"")+string.Join(" + ",labels);
         }
 
         string finishReason,lastHit;
@@ -176,20 +222,26 @@ namespace Mythos
             if (e.E=="alight") text=Short(D.Facts(e.Slug)?.Name)+" returned.";
             if (e.E=="turn") text="Turn " + D.Turn + "   /   " + actor;
             if (e.E=="life") text=actor+"  "+(e.By>0?"+":"")+e.By+" LP";
-            if (e.E=="battle")
+            if (e.E is "battle" or "feud")
             {
-                string target=e.Direct?"directly":Short(D.Facts(e.Foe)?.Name);
+                string target=e.Foe==null?"directly":Short(D.Facts(e.Foe)?.Name);
                 if(e.Flipped)
                 {
-                    string values="ATK "+e.Atk+"   vs   "+(e.Pos=="def"?"DEF ":"ATK ")+e.Against;
-                    history.Insert(0,target+" revealed   /   "+values);
-                    effects.Enqueue((target+" revealed",values));
+                    history.Insert(0,"Revealed   /   "+RevealedStats(e));
+                    // The compact label was already shown at the edge of the flip.
                 }
                 text=unitName+" attacked "+target;
             }
-            if(e.E=="battle") lastHit=text;
+            if(e.E=="battle")
+            {
+                lastHit=text;
+                string finisher=e.P==D.Winner?e.Slug:e.Foe;
+                if(!string.IsNullOrEmpty(finisher))decisive=new Card{Type="monster",Slug=finisher};
+            }
             if(e.E=="life" && e.Now<=0)
             {
+                if(e.Src?.Kind!=null)decisive=new Card{Type="spell",Kind=e.Src.Kind};
+                else if(e.Src?.Slug!=null)decisive=new Card{Type="monster",Slug=e.Src.Slug};
                 string by=e.Src?.Kind!=null ? Book.SpellOf(e.Src.Kind,D.Side[e.Src.P].Style)?.Name :
                     e.Src?.Slug!=null ? Short(D.Facts(e.Src.Slug)?.Name) : lastHit;
                 finishReason=(by??actor)+"   ·   "+Mathf.Abs(e.By??0)+" damage";
@@ -206,14 +258,43 @@ namespace Mythos
                 {
                     string title=actor+"   /   "+(spell?.Name ?? Short(m?.Name));
                     text=title+"   /   "+body;
-                    if(e.Kind!="deny")effects.Enqueue((title,body));
+                    if(e.E=="spell" || e.E=="snare")
+                    {
+                        // A new animation takes over the caption. The full sequence stays in the log.
+                        effect=(title,body);
+                        effectUntil=Time.time+2.1f;
+                    }
+                    else effects.Enqueue((title,body));
                 }
             }
             if (!string.IsNullOrEmpty(text)) history.Insert(0,text);
         }
 
+        float revealUntil;
+        string revealLine;
+
+        string RevealedStats(Ev e)
+        {
+            var target=Short(D.Facts(e.Foe)?.Name);
+            return (e.P==0?"Your ":"Rival’s ")+e.Atk+" ATK   vs   "+target+"   "+e.Against+(e.Pos=="def"?" DEF":" ATK");
+        }
+
+        void RevealCaption(Ev e)
+        {
+            revealLine=RevealedStats(e);
+            revealUntil=Time.time+2.35f;
+        }
+
         void ShowEffects()
         {
+            if(Time.time<revealUntil)
+            {
+                float span=Mathf.Min(w-559,526);
+                var caption=new Rect((w-span)*.5f,53,span,42);
+                Fill(caption,Deep,5);
+                Text(Inset(caption,5),revealLine,21,Gold,single:true);
+                return;
+            }
             if(Time.time>=effectUntil)
             {
                 if(effects.Count==0) return;
@@ -221,11 +302,12 @@ namespace Mythos
                 effectUntil=Time.time+(effects.Count>0?2.1f:3.5f);
             }
             float width=Mathf.Min(w-558,750);
-            var box=new Rect((w-width)/2,6,width,110);
-            Symbol(box,Glyph.MenuCut,Deep);
+            var box=new Rect((w-width)/2,50,width,105);
+            PanelBox(box,Gold);
             Mark(box.x+26,box.center.y,27,Glyph.Magic,Gold);
             Text(new Rect(box.x+51,box.y+5,box.width-72,30),effect.name,21,Gold,TextAnchor.MiddleLeft,single:true);
             Text(new Rect(box.x+51,box.y+37,box.width-76,67),effect.text,20,White,TextAnchor.UpperLeft,normal,fit:true);
+            if(Tap(box))effectUntil=0;
         }
 
         void LogPanel()

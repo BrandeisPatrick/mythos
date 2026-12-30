@@ -23,11 +23,6 @@ VICTIM, POSE, TURN = 'hoplyon', .1, 40
 BRIGHT = dict(finish=.55, vignette=.22, contrast=1.04, bloom=.30)
 
 
-UNPACK = '''import { NodeIO } from '@gltf-transform/core'; import { ALL_EXTENSIONS } from '@gltf-transform/extensions'; import { dequantize } from '@gltf-transform/functions'; import { MeshoptDecoder } from 'meshoptimizer';
-await MeshoptDecoder.ready; const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder }), d = await io.read(process.argv[1]); await d.transform(dequantize());
-for (const e of d.getRoot().listExtensionsUsed()) if (/meshopt|quantization/.test(e.extensionName)) e.dispose(); await io.write(process.argv[2], d);'''
-
-
 def scene(deck, **k):
     """stage() for the packed grounds: Blender cannot read their compression everywhere, so an unpacked copy is made in build/ first."""
     root = os.path.abspath(kit.ROOT); a, b = (os.path.join(root, *q, 'assets/grounds', deck) for q in ((), ('build/unpacked',))); os.makedirs(b, exist_ok=True); f, g = os.path.join(a, 'ground.glb'), os.path.join(b, 'ground.glb')

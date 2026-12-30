@@ -1,6 +1,6 @@
 // Exercise the real WebAssembly player with touch or mouse, and verify that its models arrive.
 import fs from 'node:fs';
-import { player } from './web-player.mjs';
+import { distance, player } from './web-player.mjs';
 import assert from 'node:assert/strict';
 
 const [mode='wide',prefix='build/player',address] = process.argv.slice(2);
@@ -17,7 +17,7 @@ try {
     AudioBufferSourceNode.prototype.start=function(...args) {
       const result=play.apply(this,args);
       if(this.buffer?.duration>0 && this.buffer.getChannelData(0).some(t=>Math.abs(t)>.001))
-        audio.push({length:this.buffer.duration,state:this.context.state});
+        audio.push({at:performance.now(),length:this.buffer.duration,state:this.context.state});
       return result;
     };
     let seen=false;
@@ -59,7 +59,9 @@ try {
     else {await p.mouse.move(width*x,height*y);await p.mouse.down();await p.waitForTimeout(160);await p.mouse.up();}
     await p.waitForTimeout(600);
   };
-  await p.goto(url,{timeout:120000});
+  const addressToPlay=new URL(url);
+  if(process.env.MYTHOS_TIMING)addressToPlay.searchParams.set('sound','1');
+  await p.goto(addressToPlay.href,{timeout:120000});
   if(process.env.MYTHOS_ALBUM){
     const fonts=await p.evaluate(async()=>{
       await document.fonts.ready;
@@ -70,16 +72,30 @@ try {
   }
   await p.waitForFunction(()=>document.getElementById('splash')?.hidden,null,{timeout:150000});
   await shot('home',4200);
-  const unit=Math.min(width/1170,height/680), y=1-164*unit/height;
+  const unit=Math.min(width/1170,height/680);
   const X=width/unit, Y=height/unit;
   const at=(x,y)=>click(x/X,y/Y);
+  const practice=()=>at(176,Y*.5+120);
+  const left=(X-Math.min(X,1470))*.5;
+  const target=()=>at(X*.265,Y-219);
+  const first=()=>at(X*.5+10,Y-229);
+  const second=()=>at(X*.5+174,Y-229);
+  const confirm=()=>at(X-left-174,Y-55);
   const lessons=process.env.MYTHOS_PRACTICE || '';
+  const ace={F:'glacendra',S:'torquebull',X:'megalorn',R:'drakhavn'};
+  async function checkSummon(letter,start,before,after){
+    // F loads the chosen model while the player picks materials. Check the visible result too.
+    const model='/monsters/'+ace[letter]+'.bytes';
+    assert.ok(loads.slice(start).some(url=>url.endsWith(model)),letter+' did not load '+model);
+    assert.ok(await distance(dir+'/'+before+'.png',dir+'/'+after+'.png')>8,letter+' did not leave the picker');
+  }
   if(process.env.MYTHOS_ALBUM){
     const detail=key=>loads.some(url=>url.includes('/detail/'+key));
-    assert.ok(detail('ace_dragon') && detail('lit_dragon'),'Cover art did not load');
-    await at(X*.045+56,Y-74);
+    assert.ok(detail('lobby/dragon'),'Cover art did not load');
+    await at(X-257,43);
     await shot('album');
-    await at(24+(X-48)/16,192);
+    assert.ok(detail('lit_dragon'),'Album background did not load');
+    await at(26+(X-52)/14,196);
     await shot('painting',1250);
     assert.ok(detail('cards/'),'Missing original card art');
     for(let i=0;i<9;i++) await at(X-94,Y-54);
@@ -90,23 +106,23 @@ try {
     await shot('album-back',800);
   }
   if(process.env.MYTHOS_LEARN){
-    await at(X*.045+545,50);
+    await practice();
     await at(225,55);
     await shot('learn-bond',1700);
-    await at(219,384);
-    await at(X/2-98,Y/2-43);
-    await at(X/2-196,Y/2-43);
-    await at(X/2,Y/2-43);
-    await shot('learn-materials',450);
+    await at(185,308);
     const start=loads.length;
-    await at(X/2+359,Y/2+245);
-    await shot('learn-attack',3600);
-    assert.ok(loads.slice(start).some(u=>u.includes('/glacendra.bytes')),'Lesson did not summon the chosen dragon');
+    await target();
+    await first();
+    await second();
+    await shot('learn-materials',450);
+    await confirm();
+    await shot('learn-attack',6810);
+    await checkSummon('F',start,'learn-materials','learn-attack');
     await click(.5,.55);
     await shot('learn-forecast',400);
-    await at(195,385);
-    await shot('learn-result',3650);
-    await at(X*.045+120,Y-94);
+    await at(195,307);
+    await shot('learn-result',4250);
+    await at(X*.061+Math.min(572,X*.433)*.79,Y*.5+181);
     await shot('learn-home',750);
   }
   const summons=['F','S','X','R'];
@@ -114,20 +130,19 @@ try {
   for(const letter of lessons) {
     const id=summons.indexOf(letter);
     assert.ok(id>=0);
-    await at(X*.045+520,50);
+    await practice();
     await shot(letter+'-choose',300);
-    const pitch=Math.min(322,(X-56)/4);
+    const pitch=Math.min(372,(X-48)/4);
     await at(X/2+(id-1.5)*pitch,300);
     await shot(letter+'-card',2300);
-    const drawer=Math.min(440,X*.374);
+    const drawer=Math.min(468,Math.max(396,X*.328));
+    const start=loads.length;
     if(letter==='F'){
-      await at(18+drawer*.5,385);
+      await at(18+drawer*.5,309);
       await shot('F-extra',400);
-      const target=()=>at(X*.5-98,Y*.5-43);
-      const first=()=>at(X*.5-196,Y*.5-43);
       await target();
       await shot('F-materials',300);
-      await at(X/2-423,Y/2+242);
+      await at(X-left-222,Y-374);
       await shot('F-back',350);
       await target();
       await first();
@@ -135,40 +150,52 @@ try {
       await first();
       await shot('F-cleared',300);
       await first();
-      await at(X*.5,Y*.5-43);
+      await second();
       await shot('F-review',250);
     }
-    const start=loads.length;
-    if(letter==='F') await at(X/2+359,Y/2+245);
-    else await at(18+drawer*.5,385);
-    await shot(letter+'-summon',605);
-    await shot(letter+'-result',3400);
+    if(letter==='F') await confirm();
+    else await at(18+drawer*.5,309);
+    await shot(letter+'-summon',letter==='F'||letter==='R'?1890:1490);
+    await shot(letter+'-result',5360);
+    await checkSummon(letter,start,letter==='F'?'F-review':letter+'-card',letter+'-result');
     monsters.push([letter,loads.slice(start).filter(f=>f.includes('/monsters/'))]);
     if(process.env.MYTHOS_COMBAT?.includes(letter)) {
       await click(letter==='R'?.384:.50,.548);
       await shot(letter+'-attack-menu',250);
-      const x=(18+drawer*.5)*unit, h=385*unit;
+      // The Norse ace stands to the left. Its inspector moves down on the right.
+      const right=letter==='R';
+      const x=(right?X-14-drawer*.5:14+drawer*.5)*unit;
+      const h=((right?110:14)+263+30)*unit;
       const beforeHit=loads.length;
+      const strikeAt=process.env.MYTHOS_TIMING?await p.evaluate(()=>performance.now()):0;
       if(touch) await p.touchscreen.tap(x,h);
       else await p.mouse.click(x,h,{delay:125});
       await shot(letter+'-attack',260);
       if(letter==='R'){
-        await shot('R-reveal',430);
-        await shot('R-guard',270);
+        await shot('R-reveal',310);
+        await shot('R-guard',630);
         assert.ok(loads.slice(beforeHit).some(url=>url.includes('/monsters/')),'The hidden defender did not appear');
       }
-      await shot(letter+'-contact',170);
-      await shot(letter+'-damage',260);
-      await shot(letter+'-outcome',letter==='R'?2280:1510);
+      await shot(letter+'-contact',letter==='R'?1660:1050);
+      await shot(letter+'-damage',325);
+      await shot(letter+'-outcome',2360);
+      if(process.env.MYTHOS_TIMING){
+        const cues=await p.evaluate(start=>window.playedEffects.filter(x=>x.at>=start)
+          .map(x=>({...x,elapsedMs:Math.round(x.at-start)})),strikeAt);
+        fs.writeFileSync(dir+'/'+letter+'-impact-audio.json',JSON.stringify(cues,null,2));
+        const earliest=letter==='R'?1700:780;
+        assert.ok(cues.some(c=>c.state==='running'&&c.elapsedMs>=earliest),letter+' hit had no audible cue after windup');
+        console.log(letter+' impact cue times (ms)',cues.map(c=>c.elapsedMs));
+      }
     }
     await at(71,41);
     await at(X/2,Y/2+42);
     await shot(letter+'-end',500);
   }
-  if(lessons)console.log('Streamed after confirmation',monsters);
+  if(lessons)console.log('Streamed during selection and play',monsters);
   const story=process.env.MYTHOS_STORY;
   if(story) {
-    const launch=()=>click(.045+288*unit/width,49*unit/height);
+    const launch=()=>at(176,Y*.5+41);
     const map=()=>click(1-206*unit/width,48*unit/height);
     await launch();
     await shot('intro',1350);
@@ -226,13 +253,13 @@ try {
     await shot('returned');
   }
   const start=loads.length;
-  await click(.215,y);
+  await at(189,Y*.5-132);
   await shot('field',3900);
   await timed('duel');
   assert.ok(loads.slice(start).some(x=>x.includes('/grounds/')), 'Duel did not load');
   await click(.5,1-65*unit/height);
   await shot('inspect');
-  await click((Math.min(440,width/unit*.374)-42)*unit/width,60*unit/height);
+  await at(Math.min(468,Math.max(396,X*.328))-17,43);
   await shot('after');
   if(process.env.MYTHOS_TIMING){
     const audio=await p.evaluate(()=>window.playedEffects);

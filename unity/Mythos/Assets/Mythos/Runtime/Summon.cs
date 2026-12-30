@@ -11,6 +11,7 @@ namespace Mythos
         Card[] offerings;
         string ritualDeck;
         float arrival;
+        Rect Portrait => new Rect(w*.5f-h*.16f,h*(.482f-.32f*.73f),h*.32f,h*.32f*1.46f);
 
         Card[] Materials(Move move)
         {
@@ -31,17 +32,15 @@ namespace Mythos
             offerings=materials;
             int sides=Method(ritualDeck)[0] switch { 'S'=>4, 'X'=>6, 'R'=>5, _=>0 };
             var fx=board.Sigil(Tone(ritualDeck),sides);
-            for(arrival=0;arrival<1;arrival+=Time.deltaTime/1.82f)
+            bool changedPile=false;
+            for(arrival=0;arrival<1;arrival+=Time.deltaTime/2.32f)
             {
                 if(!fx) break;
+                if(!changedPile && arrival>=.20f){board.RefreshExtra(e.P??D.Player);changedPile=true;}
                 fx.sharedMaterial.SetFloat("_Progress",arrival);
                 yield return null;
             }
-            if(fx)
-            {
-                Destroy(fx.sharedMaterial);
-                Destroy(fx.gameObject);
-            }
+            if(fx) fx.enabled=false;
             ace=null;
             offerings=null;
         }
@@ -54,14 +53,14 @@ namespace Mythos
             char kind=Method(ritualDeck)[0];
             var matrix=GUI.matrix;
             var tint=GUI.color;
-            GUI.color=new Color(1,1,1,Mathf.SmoothStep(0,1,t*9)*Mathf.Clamp01((1-t)*8));
+            GUI.color=Opacity(tint,Motion.Ease(t,.045f,.145f)*(1-Motion.Ease(t,.88f,1)));
             if(t<.46f)
             {
                 float phase=Mathf.SmoothStep(0,1,t/.46f);
                 float radius=Mathf.Lerp(h*.375f,0,phase);
-                float size=Mathf.Lerp(139,28,phase);
+                float size=Mathf.Lerp(139,28,phase)*Motion.Ease(t,.04f,.14f);
                 float spacing=Mathf.Min(radius*1.29f,(w-200)*(1-phase)/Mathf.Max(1,count-1));
-                for(int i=0;i<count;i++)
+                for(int i=0;i<count && size>4;i++)
                 {
                     float a=2*Mathf.PI*i/count+2.29f*phase;
                     var pt=center+new Vector2(Mathf.Cos(a),Mathf.Sin(a)*.66f)*radius;
@@ -86,15 +85,19 @@ namespace Mythos
                     var r=new Rect(pt.x-size/2,pt.y-size*.73f,size,size*1.46f);
                     var pivot=new Vector3(pt.x,pt.y,0);
                     GUI.matrix=matrix*Matrix4x4.TRS(pivot,Quaternion.Euler(0,0,turn),Vector3.one)*Matrix4x4.Translate(-pivot);
-                    PaintCard(r,offerings[i],ritualDeck);
+                    if(offerings[i]==null)GUI.DrawTexture(r,art.Get("back"));
+                    else PaintCard(r,offerings[i],ritualDeck);
                     GUI.matrix=matrix;
                 }
             }
             else
             {
-                float k=Mathf.Clamp01((t-.46f)*6.7f);
-                float size=h*(.32f+.026f*Mathf.Sin(k*Mathf.PI))*(1-Mathf.Pow(1-k,3));
-                if(size>4) PaintCard(new Rect(center.x-size/2,center.y-.73f*size,size,size*1.46f),ace,ritualDeck,true);
+                float k=Motion.Ease(t,.46f,.72f);
+                float size=Portrait.width*k;
+                var color=GUI.color;
+                GUI.color=tint;
+                if(size>4)PaintCard(new Rect(center.x-size/2,center.y-.73f*size,size,size*1.46f),ace,ritualDeck,true);
+                GUI.color=color;
                 var m=Info(ace);
                 Text(new Rect(w*.18f,h*.726f,w*.64f,64),Short(m.Name),46,White,TextAnchor.MiddleCenter,display);
                 Text(new Rect(w*.20f,h*.835f,w*.60f,38),"ATK  "+m.Atk+"     DEF  "+m.Defense,25,Gold);

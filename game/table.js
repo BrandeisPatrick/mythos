@@ -3,7 +3,7 @@
 import { pt } from './points.js';
 import { stock } from './read.js';
 import { Duel, CALL, knit, isAce, outdated, buildDeck, think, reply, gifts, renew, spellOf, STYLES, SPELLS, RULES, NEEDS, LOOPS } from './rules.js';
-import { DECK, BASE, GROUNDS, el, short, emblem, emblemOf, artOf, drawn, overOf, fileOf, titleOf, monsterCard, paintingOf, portrait, spellCard, cardBack, tilting } from '../viewer/look.js';
+import { DECK, BASE, GROUNDS, el, short, emblem, emblemOf, spellPainting as artOf, drawn, overOf, fileOf, titleOf, monsterCard, paintingOf, portrait, spellCard, cardBack, tilting } from '../viewer/look.js';
 import { CALLING } from '../viewer/print.js';
 import { story } from './identity.js';
 import { EFFECTS, effectText } from './effects.js';

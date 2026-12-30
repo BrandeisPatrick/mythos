@@ -1,4 +1,6 @@
-# How the game fits weak and strong phones
+# Earlier browser rendering budgets
+
+This page records the former JavaScript implementation. Use the [Unity measurements](DESIGN-CHECKS.md) and [current test procedure](../unity/README.md#review-movement) for phone and desktop performance.
 
 Monsters get the power of the device, everything around them gives way first. `game/tier.js` holds the budgets, the choice and the pilot; `game/read.js` brings models into memory; `game/world.js` uses both.
 

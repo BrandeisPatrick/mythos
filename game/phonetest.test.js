@@ -34,5 +34,5 @@ test('the game writes into a box of its own', () => {
 });
 test('only the switch loads it: one place names the file', () => {
   const root = new URL('..', import.meta.url), text = (f) => fs.readFileSync(new URL(f, root), 'utf8'); for (const f of fs.readdirSync(new URL('game', root)).filter((f) => f.endsWith('.js') && !f.startsWith('phonetest'))) assert.ok(!text(`game/${f}`).includes('phonetest.js'), f);
-  const l = text('index.html').split('\n').filter((x) => x.includes('phonetest.js')); assert.equal(l.length, 1); assert.match(l[0], /^\s*if \(\/\[\?&\]phonetest\\b\/\.test\(location\.search\)\) await /);
+  const l = text('docs/history/browser/index.html.txt').split('\n').filter((x) => x.includes('phonetest.js')); assert.equal(l.length, 1); assert.match(l[0], /^\s*if \(\/\[\?&\]phonetest\\b\/\.test\(location\.search\)\) await /);
 });

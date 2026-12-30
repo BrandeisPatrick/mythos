@@ -238,28 +238,39 @@ namespace Mythos.Rules
 
         /// What this blow would bring if nobody answers it, tried out on a copy. Null: there is no such blow.
         /// seen: whoever asks knows the target although it lies face-down, because it is his own.
-        public Forecast Forecast(int z, int? target = null, bool seen = false)
+        public Forecast Forecast(int z, int? target = null, bool seen = false) => PreviewBlow(z,target,seen,out _);
+
+        // The forecast records the LP change. Give the player the full blow separately.
+        internal Forecast PreviewBlow(int z,int? target,bool seen,out int finishingHit)
         {
+            finishingHit=0;
             var t = target == null ? null : Foe.Field[target.Value];
             if (Me.Field[z] == null || (target == null ? !Direct(z) : t == null)) return null;
             if (t != null && t.Hidden && !t.Known && !seen) return new Forecast { Unknown = true };
-            var low = TryBlow(z, target, 0);
-            var high = TryBlow(z, target, 0.999);
-            return low.Same(high) ? low : new Forecast { Unknown = true };
+            var low=TryBlow(z,target,0,out int first);
+            var high=TryBlow(z,target,.999,out int second);
+            if(!low.Same(high))return new Forecast { Unknown=true };
+            finishingHit=first==second?first:-1;
+            return low;
         }
 
         /// The same with a certain throw of the coin.
-        Forecast TryBlow(int z, int? target, double dice)
+        Forecast TryBlow(int z,int? target,double dice,out int final)
         {
             var c = Twin();
             var m = c.Me.Field[z];
             c.Rnd = () => dice;
             c.Phase = "battle";
             m.Attacked = m.Fought = true;
-            var gone = c.Clash(z, target).Where(e => e.E == "destroy" && e.Why != "tribute").ToList();
+            var events=c.Clash(z,target);
+            var gone=events.Where(e=>e.E=="destroy" && e.Why!="tribute").ToList();
             List<int> Fallen(int p) => gone.Where(e => e.P == p && Side[p].Field[e.Z.Value] != null).Select(e => e.Z.Value).OrderBy(q => q).ToList();
             int a = Player;
-            return new Forecast { Mine = Fallen(a), Theirs = Fallen(1 - a), Me = c.Side[a].Life - Side[a].Life, Foe = c.Side[1 - a].Life - Side[1 - a].Life };
+            final=0;
+            if(c.Side[1-a].Life==0)
+                final=-(events.LastOrDefault(e=>e.E=="life" && e.P==1-a && e.Now==0)?.By??0);
+            return new Forecast { Mine=Fallen(a), Theirs=Fallen(1-a), Me=c.Side[a].Life-Side[a].Life,
+                Foe=c.Side[1-a].Life-Side[1-a].Life };
         }
     }
 }

@@ -6,11 +6,13 @@ import { RULES, SPELLS, STYLES, LIKE, NEEDS, LOOPS, ANSWERS, TRICKS } from '../.
 import { story, identity } from '../../game/identity.js';
 import { LANDS } from '../../game/royale.js';
 import { ace } from '../../game/decks.js';
+import { folio } from '../../game/folio.js';
+import { loadouts } from '../../game/loadouts.js';
 import { OVER } from '../../viewer/over.js';
 import { cutouts, closer, zoomWindow } from '../../game/cutouts.js';
 import { scaleOf, tableTurn } from "../../game/sizes.js";
 import { grade, grades } from '../../game/frames.js';
-import { shot } from '../../game/acts.js';
+import { shot, slim, into, stoop, grabs } from '../../game/acts.js';
 import { EFFECTS, effectText } from '../../game/effects.js';
 import { all, old, soon } from '../../game/cast.js';
 import { SAY, WALK, ROAD } from '../../game/decks.js';
@@ -38,17 +40,22 @@ const values = soon.filter((c, i) => ['level', 'atk', 'defense'].some((k) => c[k
 const data = {
   lands: LANDS, rules, answers: ANSWERS, tricks: TRICKS, like: LIKE, loops: LOOPS, needs: NEEDS,
   spells: each(Object.keys(SPELLS), (k) => ({ ...SPELLS[k], ...(['field', 'sign', 'way', 'make'].includes(k) ? {} : { art: artOf(k, '') }) })), // those four have a picture for each deck, see decks
-  styles: STYLES, effects: EFFECTS,
+  styles: STYLES, effects: EFFECTS, loadouts,
   decks: each(Object.keys(STYLES), deck), walk: WALK, road: ROAD, grounds: GROUNDS,
   over: { ...Object.fromEntries(Object.entries(cutouts).map(([key,cut])=>[key,cut.overlay])),
-    ...each(Object.keys(OVER),key=>closer.has(key)?zoomWindow(OVER[key]):OVER[key]) },
+    ...each(Object.keys(OVER),key=>closer.has(key)?zoomWindow(OVER[key]):OVER[key]), ...folio },
   print: { rim: RIM, badge: BADGE, calling: CALLING, element: ELEMENT, face: FACE, head: HEAD,
     grades:grades.map(g=>g.name), monsterGrade:Object.fromEntries(all.map(c=>[c.slug,grade(c)])),
     spellGrade:each(Object.keys(SPELLS),kind=>grade({kind})) },
   ...(values.length ? { values: Object.fromEntries(values.map((c) => [c.slug, [c.level, c.atk, c.defense]])) } : {}),
   monsters: all.map(c=>{
     const pose={turn:tableTurn(c),defend:tableTurn(c,true)};
-    if(c.range!=='ranged')return monster(c,{pose});
+    if(c.range!=='ranged'){
+      // Bring the measured lateral contact, dive and wrap distances into the Unity rig.
+      const [close,side]=slim(c,1);
+      const strike={close,side,depth:into(c),dip:stoop(c,scaleOf(c),0),wrap:grabs(c)};
+      return monster(c,Object.values(strike).some(Boolean)?{pose,strike}:{pose});
+    }
     const path=shot(c.slug);
     return monster(c,{pose,shot:{from:path.from,end:path.end,high:path.high('fx_b')}});
   }),

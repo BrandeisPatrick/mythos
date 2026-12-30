@@ -27,10 +27,10 @@ test('what goes over the frame of a card: every layer that viewer/over.js names 
   for (const f of all) { const n = path.basename(f, '_over.webp'), [x, y, w, h] = OVER[n]; assert.ok(fs.existsSync(f.startsWith('spells') ? `${a}/spells/${n}.webp` : `${a}/monsters/${n}/${n}_pic.webp`), n); assert.ok(fs.statSync(`${a}/${f}`).size < 120 * 1024, `${n} is small`); assert.ok(x >= -15 && y >= -15 && x + w <= 115.1 && y + h <= 160.9, `${n} lies on its card`); }
 });
 
-// The website is packed by a list of folders (tools/site.mjs). A folder that the game asks for and the list forgets shows empty pages on the play link while every other test is green.
-test('the packed website takes along every folder of pictures and sounds that the game names', () => {
-  const at = path.resolve(import.meta.dirname, '..'), read = (p) => fs.readFileSync(path.join(at, p), 'utf8'), named = new Set(), code = [...fs.readdirSync(path.join(at, 'game')).filter((x) => /\.(js|css)$/.test(x) && !x.endsWith('.test.js')).map((x) => `game/${x}`), ...read('tools/site.mjs').match(/viewer\/[a-z]+\.(js|css)/g), 'index.html'];
+// Keep the old asset inventory usable for reference and migration checks.
+test('the archived browser inventory accounts for its pictures and sounds', () => {
+  const at = path.resolve(import.meta.dirname, '..'), read = (p) => fs.readFileSync(path.join(at, p), 'utf8'), named = new Set(), code = [...fs.readdirSync(path.join(at, 'game')).filter((x) => /\.(js|css)$/.test(x) && !x.endsWith('.test.js')).map((x) => `game/${x}`), ...read('docs/history/browser/site.mjs.txt').match(/viewer\/[a-z]+\.(js|css)/g), 'docs/history/browser/index.html.txt'];
   for (const p of code) for (const [, d] of read(p).matchAll(/assets\/([a-z][a-z0-9]*)\//g)) if (fs.existsSync(path.join(at, 'assets', d))) named.add(d);
-  const rules = read('tools/site.mjs').match(/\/\^assets\S*?\$\/(?=\.test)/g).map((r) => new RegExp(r.slice(1, -1))), lost = [...named].flatMap((d) => fs.readdirSync(path.join(at, 'assets', d)).filter((x) => /\.(webp|glb|jpg)$/.test(x) && !rules.some((r) => r.test(`assets/${d}/${x}`))).slice(0, 1).map((x) => `assets/${d}/${x}`));
-  assert.ok(named.size > 8 && rules.length > 5, 'folders and rules were found'); assert.deepEqual(lost, [], 'tools/site.mjs forgets them');
+  const rules = read('docs/history/browser/site.mjs.txt').match(/\/\^assets\S*?\$\/(?=\.test)/g).map((r) => new RegExp(r.slice(1, -1))), lost = [...named].flatMap((d) => fs.readdirSync(path.join(at, 'assets', d)).filter((x) => /\.(webp|glb|jpg)$/.test(x) && !rules.some((r) => r.test(`assets/${d}/${x}`))).slice(0, 1).map((x) => `assets/${d}/${x}`));
+  assert.ok(named.size > 8 && rules.length > 5, 'folders and rules were found'); assert.deepEqual(lost, [], 'docs/history/browser/site.mjs.txt forgets them');
 });

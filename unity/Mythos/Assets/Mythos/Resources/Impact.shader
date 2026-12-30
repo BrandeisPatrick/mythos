@@ -7,6 +7,7 @@ Shader "Mythos/Impact" {
   Tags { "Queue"="Transparent+1" "RenderType"="Transparent" }
   Pass {
    Cull Off
+   ZTest Always
    ZWrite Off
    Blend SrcAlpha One
    CGPROGRAM
@@ -28,7 +29,7 @@ Shader "Mythos/Impact" {
     half flare=saturate(1-abs(i.uv.y)*17)*c+saturate(1-abs(i.uv.x)*21)*c;
     half wave=1-smoothstep(.0,.047,abs(r-.18-_Burst*.61));
     half alpha=c*c*1.38+flare+.85*wave;
-    return half4(_Color.rgb+pow(c,5),alpha*(1-_Burst));
+    return half4(_Color.rgb+.68*pow(c,5),min(.86,alpha)*(1-_Burst));
    }
    ENDCG
   }

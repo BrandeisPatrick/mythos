@@ -11,6 +11,7 @@ const s = await serve(), b = await browser();
 try {
   const p = await b.newPage({ viewport: { width: +o.w, height: +o.h } }), errs = [];
   p.on('pageerror', (e) => errs.push(e.message));
+  p.on('response', r => { if (r.status() >= 400) errs.push(r.status() + ' ' + new URL(r.url()).pathname); });
   p.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
   // Libraries come from node_modules, so the check needs no network.
   await p.route('https://**/*', (r) => {
@@ -20,7 +21,7 @@ try {
   // The page's own clock is frozen; frames are stepped by hand below.
   if (o.index) await p.route('**/assets/monsters/index.json', (r) => r.fulfill({ path: path.resolve(root, o.index), contentType: 'application/json' }));
   await p.addInitScript(() => { window.requestAnimationFrame = () => 0; });
-  await p.goto(`${s.url}/arena.html?you=${you}&foe=${foe}`);
+  await p.goto(`${s.url}/viewer/arena.html?you=${you}&foe=${foe}`);
   try { await p.waitForFunction(() => window.arena, null, { timeout: 20000, polling: 100 }); } catch { throw new Error('page did not start: ' + errs.join('\n')); }
   await p.evaluate(() => arena.stage.step(1));
   let last = 0;
@@ -33,5 +34,5 @@ try {
     await p.screenshot({ path: f }); console.log(f);
   }
   const real = errs.filter((e) => !/ERR_FAILED/.test(e));
-  if (real.length) console.log('ERRORS', real.join('\n'));
+  if (real.length) throw new Error(real.join('\n'));
 } finally { await b.close(); s.close(); }

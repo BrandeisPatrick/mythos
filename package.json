@@ -5,7 +5,7 @@
   "scripts": {
     "sheet": "node tools/sheet.mjs",
     "test": "node --test --test-reporter=tap --test-concurrency=2 game/*.test.js",
-    "build": "node tools/site.mjs",
+    "build": "node unity/tools/build.mjs Web",
     "check": "bash tools/chain.sh",
     "unity:export": "bash unity/tools/export.sh",
     "unity:build": "node unity/tools/build.mjs",

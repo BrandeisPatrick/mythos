@@ -36,6 +36,48 @@ namespace Mythos.Rules.Tests
             Assert.That(secret.detail,Does.Not.Contain(shown.title));
         }
 
+
+        [Test]
+        public void Attack_preview_compares_using_a_set_blade_with_passing_without_spending_it()
+        {
+            var s=new Session("Dragon","Kitchen",2030);
+            var d=s.Game;
+            d.Turn=4;
+            d.Player=1;
+            d.Me.Field[0]=new Card{Type="monster",Slug="patty",Pos="atk",Id=5000};
+            d.Foe.Field[3]=new Card{Type="monster",Slug="dravenna",Pos="atk",Id=5001};
+            var blade=new Card{Type="spell",Kind="equip",Id=5002};
+            d.Foe.Back[2]=blade;
+            d.Ask=new Ask{When="attack",P=0,Z=0,T=3,May=new List<int>{2}};
+            var before=d.Check();
+            var choices=s.Answers().ToList();
+            Assert.That(s.Incoming().title,Does.Contain("Dravenna"));
+            Assert.That(choices.First().Detail,Does.Contain("Deal 500"));
+            Assert.That(choices.Last().Detail,Does.Contain("Lose 200 LP"));
+            Assert.That(choices.Last().Detail,Does.Contain("Unit falls"));
+            Assert.That(d.Check(),Is.EqualTo(before));
+            Assert.That(d.Foe.Field[3].Plus,Is.Zero);
+            Assert.That(d.Foe.Back[2],Is.SameAs(blade));
+        }
+
+        [Test]
+        public void A_hidden_defender_cannot_be_identified_from_a_target_or_damage_preview()
+        {
+            var s=new Session("Dragon","Kitchen",2030);
+            var d=s.Game;
+            d.Turn=4;
+            d.Player=0;
+            var attacker=new Card{Id=5330,Type="monster",Slug="dravenna",Pos="atk"};
+            d.Me.Field[2]=attacker;
+            d.Foe.Field[0]=new Card{Type="monster",Slug="patty",Id=5331,Pos="def",Hidden=true};
+            var hit=s.Options(attacker).Single(o=>o.Move.A=="attack" && o.Move.T==0);
+            Assert.That(hit.Title,Does.Not.Contain("Patty"));
+            Assert.That(hit.Detail,Does.Contain("Zone 5"));
+            Assert.That(hit.Detail,Does.Contain("unknown"));
+            Assert.That(hit.Detail,Does.Not.Contain("1100"));
+            Assert.That(d.Foe.Field[0].Hidden,Is.True);
+        }
+
         [Test]
         public void A_stopped_spell_never_plays_its_work_animation()
         {
@@ -124,6 +166,56 @@ namespace Mythos.Rules.Tests
             var say=s.MissingMaterials(bond);
             Assert.That(say,Does.Contain("hand or on the field"));
             Assert.That(say.Contains("Dravenna") || say.Contains("Rimelda"),Is.True);
+        }
+
+        [Test]
+        public void A_lethal_blow_reports_full_damage_while_life_stops_at_zero()
+        {
+            var s=new Session("Dragon","Kitchen",2030);
+            var d=s.Game;
+            d.Turn=13;
+            d.Player=0;
+            d.Foe.Life=2300;
+            var attacker=new Card{Id=6150,Type="monster",Slug="glacendra",Pos="atk"};
+            d.Me.Field[2]=attacker;
+            Assert.That(d.Atk(0,attacker),Is.EqualTo(3100));
+            var option=s.Options(attacker).First(o=>o.Move.A=="attack");
+            Assert.That(option.Detail,Does.Contain("3100 damage · Lethal"));
+            Assert.That(d.Forecast(2).Foe,Is.EqualTo(-2300));
+            Assert.That(d.Foe.Life,Is.EqualTo(2300));
+            var hit=s.DisplayStep(option.Move).First(o=>o.E=="life");
+            Assert.That(hit.By,Is.EqualTo(-3100));
+            Assert.That(hit.Now,Is.EqualTo(0));
+        }
+
+        [Test]
+        public void Summon_previews_use_legal_materials_without_spending_a_card()
+        {
+            foreach(string deck in Book.Data.Texts("walk"))
+            {
+                var s=Practice.Open(deck);
+                var d=s.Game;
+                string before=s.Save();
+                var choices=s.Options(Practice.Starter(s)).Where(x=>x.Move.As.HasValue).ToArray();
+                Assert.That(choices,Is.Not.Empty,deck);
+                foreach(var option in choices)
+                {
+                    var recipe=option.Payment;
+                    Assert.That(recipe,Is.Not.Null,deck);
+                    Assert.That(recipe.Ok,Is.True,deck);
+                    Assert.That(recipe.Card.Id,Is.EqualTo(option.Move.As),deck);
+                    Assert.That(recipe.Of,Is.Not.Empty,deck);
+                    Assert.That(option.Detail,Is.Not.Empty,deck);
+                    Assert.That(option.Detail,Does.Not.Contain("Empty"),deck);
+                    if(deck=="Dino")Assert.That(option.Detail,Does.Contain("Bury"));
+                    if(deck=="Egypt")Assert.That(option.Detail,Does.StartWith("Return"));
+                    if(deck=="Myth")Assert.That(option.Detail,Does.StartWith("Keep as pillars"));
+                    if(deck=="Clockwork")Assert.That(option.Detail,Does.StartWith("Strike twelve"));
+                    else if(Book.Styles[deck].Call=="sum")Assert.That(option.Detail,Does.StartWith("Combine LV"));
+                    if(Book.Styles[deck].Call=="stack")Assert.That(option.Detail,Does.StartWith("Stack"));
+                }
+                Assert.That(s.Save(),Is.EqualTo(before),deck);
+            }
         }
 
         [Test]

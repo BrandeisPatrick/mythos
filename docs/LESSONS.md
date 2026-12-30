@@ -4,10 +4,36 @@ How to make this game well. Add what you learn in the same commit and replace wh
 
 Each line: what goes wrong → what to do.
 
+## Reviewing a painted card
+
+- Check a small proof beside the earlier art. Then inspect the actual Blender pose and full painting. Count toes, fingers, tail tips and weapon ends. Compare eye colour between cards depicting the same creature.
+- A crop can remove the cause of an action. Include the hoop bracket, an anchored chain or the split through a prop. Check that the illustration still explains the effect with the card name hidden.
+- The layer crossing the frame and the picture behind it must use one camera and one scale. Inspect narrow strings, frame corners and the top and bottom tips of an object. Check that only the subject covers the rim.
+- Distinguish an art inventory from the starting lists. Tokens and unused field scenes can have a valid picture without appearing in the opening deck.
+
+## Timing a duel in Unity
+
+- A fast frame rate can still feel uneven. A 48 fps timer on a 60 Hz display alternated short and long intervals. On the web, follow the display refresh. Measure the gaps between actual draws as well as the average.
+- Resolving a move mutates the whole table at once. Snapshot what the player saw before the move. Delay the result, grave count and hidden name until their own visual events. Check a defeated defender and a surviving guard.
+- A separate 3D card and a painted hand make the wrong layer appear in front. Delay the closing fan while the played card clears it. Fade the labels that intersect the card’s projected corners. Remove any material counters with their host.
+- Clearing a card on a timer can leave a blank space on a slow connection. Keep a temporary print until the host rig arrives. A docked part can load first. Use the host’s own load callback.
+- A rounded panel drawn with an explicit tint can stay opaque as its text fades. Pass the group alpha to the panel and artwork. Keep unrelated stats present. Once a flip has revealed the defender’s numbers, keep them visible when the figure takes over.
+- Read the name and method on every frame of a summon. A narrow arc that looks fine on a circle can cross the same text on the S diamond or the R shield. Dim the effect behind each line and ease the materials in as the hand fades.
+- With the browser choosing refresh, the default importer budgets half a 30 Hz frame. Give the rig loader about four milliseconds to share across imports. Start preparing the chosen F monster while the player reviews materials. A concealed card must wait for its reveal.
+- Dealing the entire opening hand on the first paint can stall the browser. Bring each card into the fan in turn. Check the first second on a slow connection too. Keep the deck emblem over the sky until the arena arrives, then fade it as the hand enters. Skipping the matchup must start the deal immediately once the surface is ready.
+- A runner can disappear into a giant when its destination is the centre of the defender. Measure the reach, guard and relative silhouettes. Check from the far side too. The side of the camera lean changes with the attacker’s direction.
+- A sheet of isolated clips misses premature updates, missing exits and motion cut off by another action. Also run both seats at the actual table, try a slow first request and watch the handoff from card to figure. Keep screenshot work out of frame-timing samples.
+
 ## Unity and web playtests
+
+- A smooth duel can hide a slow first visit to the deck selector. Measure the transition, browsing and stable play separately. Reuse the temporary sky and stagger model inflation and scene import.
+- Buffer compressed map reads and build terrain tiles across frames. Keep movement and HUD controls inactive until the terrain and all actors exist.
+- Test the original play URL with the previous service worker controlling it. Keep the Unity player at its existing path, and leave other active game and review tabs alone.
+- A spell title can recur across decks. Save art choices by card ID and the exact illustration take. Verify a transfer in a fresh browser profile.
 - A layer can cross the rim only because of transparent padding. Measure its opaque pixels after export and inspect the entire hand at playing size.
 - A cancelled spell should not animate as a success. Keep pending effects with the response chain until it resolves. Test a pass, a counter, a counter to the counter and a reload at the prompt.
 - Track models by zone when adjusting idle positions. Keep the previous face-down slot for the reveal, even when the battle destroys the defender in the same step.
+- A selected unit on the left opens its actions on the right, below the life plate. Check the side and vertical offset before tapping. Verify that a concealed defender actually appears during combat.
 - Measure with the packaged fonts at the smallest landscape size. Group duplicate ingredients by quantity before trying to shrink a long recipe. Keep each condition with its effect.
 - Compare all forms under the same camera and write down the rig reference. A trophy or a tall spell emerging from a book is a poor measure of its bearer.
 - A deck-wide average hid a matchup above 70%. Report the paired table, change one family of effects at a time and count how often each condition actually resolves. A small repeated effect on a disposable companion can change the whole game.

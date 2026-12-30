@@ -57,24 +57,21 @@ jobs:
           node-version: 24
       - run: npm ci --ignore-scripts
       - run: npm test
-      - run: npm run build
-      - name: Include verified Unity build
+      - name: Stage the verified Unity player for Pages
         env:
           GH_TOKEN: ${{ github.token }}
           PLAYER_SHA: ${{ inputs.player }}
         run: |
           [[ "$PLAYER_SHA" =~ ^[a-f0-9]{64}$ ]]
-          gh release download "game-${GITHUB_SHA:0:12}" -R "$GITHUB_REPOSITORY" -p Mythos-Web.zip
-          echo "$PLAYER_SHA  Mythos-Web.zip" | sha256sum --check
-          unzip -q Mythos-Web.zip -d build/site/unity
-          test -s build/site/unity/index.html
-          test "$(find build/site/unity/StreamingAssets/Mythos/monsters -name '*.bytes' | wc -l)" -eq 154
+          gh release download "game-${GITHUB_SHA:0:12}" -R "$GITHUB_REPOSITORY" -p Mythos-Web.zip -p revision.txt -D build/release
+          echo "$PLAYER_SHA  build/release/Mythos-Web.zip" | sha256sum --check
+          bash unity/tools/package.sh --pages build/site
           du -sh build/site
       - uses: actions/upload-pages-artifact@v5
         with:
           path: build/site
   deploy:
-    needs: pack
+    needs: [pack, windows]
     runs-on: ubuntu-latest
     permissions:
       pages: write

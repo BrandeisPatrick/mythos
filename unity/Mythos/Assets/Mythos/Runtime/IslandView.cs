@@ -56,6 +56,8 @@ namespace Mythos
             return c;
         }
         public TerrainMap Terrain;
+        public float Loaded { get; private set; }
+        public bool Ready => Loaded>=1;
         public Vector3 Land(int i) => Terrain.Centers[i];
         public readonly Stack<Vector3> Path = new();
         public Transform[] Heroes;
@@ -67,7 +69,7 @@ namespace Mythos
         readonly List<string> roster = new();
         readonly Dictionary<string, Stack<Vector3>> routes = new();
         public Camera Eye;
-        float height;
+        float height,mapBlend,nearBlend;
         public bool Overview;
 
         Transform Place(Shape geo,string title,Transform parent)
@@ -84,24 +86,32 @@ namespace Mythos
         void OnDestroy()
         {
             foreach(var m in meshes) Destroy(m);
+            if(Terrain!=null) foreach(var tile in Terrain.Tiles) Destroy(tile);
             characters?.Dispose();
             if(mat)Destroy(mat);
             if(sunlight) Destroy(sunlight);
         }
 
-        public void Draw(Campaign game,Camera eye,Art art)
+        public System.Collections.IEnumerator Draw(Campaign game,Camera eye,Art art)
         {
             Eye=eye;
+            yield return null;
             mat=new Material(Resources.Load<Shader>("Island"));
             sunlight=new Texture2D(2,2,TextureFormat.RGBA32,true,true);
             sunlight.LoadImage(Resources.Load<TextAsset>("ShoreLight").bytes,true);
             sunlight.wrapMode=TextureWrapMode.Clamp;
             mat.SetTexture("_ShoreLight",sunlight);
+            Loaded=.1f;
+            yield return null;
             Terrain=new TerrainMap();
+            foreach(float share in Terrain.Load())
+            {
+                Loaded=.1f+.78f*share;
+                yield return null;
+            }
             mat.SetVectorArray("_Spindles",Terrain.Spindles);
             foreach(var tile in Terrain.Tiles)
             {
-                meshes.Add(tile);
                 var patch=new GameObject("Land");
                 patch.transform.SetParent(transform,false);
                 patch.AddComponent<MeshFilter>().sharedMesh=tile;
@@ -115,6 +125,8 @@ namespace Mythos
             roster.Add(game.Player);
             roster.AddRange(game.Rivals);
             Heroes=new Transform[game.Rivals.Count+1];
+            Loaded=.92f;
+            yield return null;
             characters=new Wayfarer();
             actors=new Wayfarer.Actor[Heroes.Length];
             for(int i=0;i<Heroes.Length;i++)
@@ -136,6 +148,7 @@ namespace Mythos
             PlanRoutes(game);
             height=12;
             Follow(game,0);
+            Loaded=1;
         }
 
         public void PlanRoutes(Campaign game)
@@ -171,7 +184,16 @@ namespace Mythos
             var target=camp+new Vector3(Mathf.Sin(Time.time*.7f+i),0,Mathf.Cos(Time.time*.7f+i))*1.05f;
             var player=Heroes[0].position;
             player.y=0;
-            if ((player-position).sqrMagnitude<2.25f && Vector3.Dot(target-position,player-position)>0)
+            var apart=position-player;
+            if(apart.sqrMagnitude<1.4f*1.4f)
+            {
+                // Make room for a player's final step into an encounter.
+                var yieldTo=player+(apart.sqrMagnitude>.001f?apart.normalized:Dir(i))*1.48f;
+                if(!Terrain.Open(yieldTo))yieldTo=Terrain.Nearest(yieldTo);
+                Move(i,yieldTo,4.7f);
+                return;
+            }
+            if (apart.sqrMagnitude<2.56f && Vector3.Dot(target-position,player-position)>0)
             {
                 Move(i,position,0);
                 return;
@@ -202,7 +224,10 @@ namespace Mythos
         public void Follow(Campaign game,float dt)
         {
             pointer.position=Heroes[0].position+Vector3.up*(3.04f+.083f*Mathf.Sin(Time.time*3));
-            pointer.localScale=Vector3.one*(Overview?3.7f:1.22f);
+            float ease=dt==0?1:1-Mathf.Exp(-7.8f*dt);
+            mapBlend=Mathf.Lerp(mapBlend,Overview?1:0,ease);
+            nearBlend=Mathf.Lerp(nearBlend,Close?1:0,ease);
+            pointer.localScale=Vector3.one*Mathf.Lerp(1.22f,3.7f,mapBlend);
             mat.SetVector("_Player",Heroes[0].position);
             for(int i=0;i<walkers.Length;i++)
             {
@@ -213,14 +238,16 @@ namespace Mythos
             mat.SetFloat("_SafeRadius",game.Radius);
             mat.SetFloat("_Evening",Mathf.SmoothStep(0,1,1-Mathf.Clamp01(game.TimeLeft/34)));
             mat.SetFloat("_NextRadius",game.Tomorrow<game.Safe ? game.Tomorrow : -1);
-            Eye.transform.rotation=Quaternion.Euler(Overview?53:Close?28:46,0,0);
+            float pitch=Mathf.Lerp(Mathf.Lerp(46,28,nearBlend),53,mapBlend);
+            Eye.transform.rotation=Quaternion.Euler(pitch,0,0);
             float size=Overview?Mathf.Max(41.5f,51/Eye.aspect):Close?3.94f:Mathf.Max(7.85f,10/Eye.aspect);
-            height=Mathf.Lerp(height,size,dt==0?1:dt*6);
+            height=Mathf.Lerp(height,size,ease);
             Eye.orthographicSize=height;
-            var focus=Overview?Vector3.back*1.8f:Heroes[0].position+Vector3.up*(Close?1.06f:.42f);
+            var close=Heroes[0].position+Vector3.up*Mathf.Lerp(.42f,1.06f,nearBlend);
+            var focus=Vector3.Lerp(close,Vector3.back*1.8f,mapBlend);
             Eye.transform.position=focus-Eye.transform.forward*90;
             mat.SetFloat("_Intro",Introduction?1:0);
-            mat.SetFloat("_Follow",Overview?0:1);
+            mat.SetFloat("_Follow",1-mapBlend);
             greeter.Root.gameObject.SetActive(Introduction);
             pointer.gameObject.SetActive(!Introduction);
             if(Introduction)

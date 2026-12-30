@@ -52,10 +52,15 @@ namespace Mythos
                 }
                 foreach(var deck in decks)
                 {
-                    float cover=Mathf.Min(560,w*.425f);
-                    Check(Title(deck),caps,73,cover-241,114);
-                    Check(DeckInfo(deck).Text("say"),normal,27,cover+12,45);
-                    Check(Title(deck).ToUpperInvariant(),bold,19,131,24);
+                    float span=Mathf.Min(w*.321f,432),picker=w*.255f;
+                    int sides=w>=1340?3:4;
+                    float step=Mathf.Min((w-216)/(sides*2+1),sides==3?166:137);
+                    Check(Title(deck),menuFont,33,span-164,45);
+                    Check(Title(deck),menuFont,45,picker-76,62);
+                    Check(DeckPlan(deck),normal,23,picker+22,120,false);
+                    Check(Title(deck),bold,24,step*.98f,36);
+                    Check("Use "+Title(deck),menuFont,24,232,67);
+                    Check("Using "+Title(deck),bold,24,209,36);
                     var roster=Book.Monsters.FindAll(m=>!m.Old && m.Deck==deck);
                     var spells=Deck.Build(roster.Where(m=>m.Role!="token").ToList(),deck)
                         .Where(c=>c.Kind!=null).GroupBy(c=>c.Kind).Select(g=>g.First());
@@ -76,8 +81,21 @@ namespace Mythos
                         foreach(var c in lesson.Game.Me.Hand.Concat(lesson.Game.Me.Field).Concat(lesson.Game.Me.Extra))
                         foreach(var option in lesson.Options(c))
                         {
-                            Check(option.Move.As.HasValue?option.Title.Replace("Call",Method(deck)):option.Title,bold,23,drawer-132,31);
-                            Check(option.Detail,normal,20,drawer-122,26);
+                            if(c.Kind=="make" && Book.StyleOf(deck).Call=="fusion" && option.Move.As.HasValue)
+                            {
+                                // This price wraps in the Extra Deck picker, outside the single-line drawer.
+                                var result=option.Payment.Card;
+                                int count=Math.Min(3,lesson.Game.Makes().Select(x=>x.Slug).Distinct().Count());
+                                float pitch=Mathf.Min(734,(Mathf.Min(1470,w)-46)/count);
+                                float room=pitch-59-(count==3?104:125);
+                                Check("Choose summon",bold,23,drawer-90,55);
+                                Check(CardName(result,deck),caps,29,room-22,42);
+                                Check(Price(lesson.Game,result,option.Detail),bold,20,room,46,false);
+                                Check(Effect(result,deck),normal,20,room,88,false);
+                                continue;
+                            }
+                            Check(option.Move.As.HasValue?option.Title.Replace("Call",Method(deck)):option.Title,bold,23,drawer-114,31);
+                            Check(option.Detail,normal,20,drawer-104,26);
                         }
                     }
                     CheckOptions();
@@ -252,7 +270,7 @@ namespace Mythos
             cam.enabled=false;
             cam.aspect=16f/9;
             var shot=new Texture2D(target.width,target.height,TextureFormat.RGB24,false);
-            scene.Draw(run,cam,art);
+            yield return scene.Draw(run,cam,art);
             void Capture(string title)
             {
                 cam.Render();

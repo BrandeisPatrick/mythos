@@ -2,11 +2,21 @@ import { chromium, webkit, devices } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
+import sharp from 'sharp';
+
+export async function distance(a,b){
+  const sample=x=>sharp(x).resize(100,48,{fit:'fill'}).removeAlpha().raw().toBuffer();
+  const x=await sample(a),y=await sample(b);
+  let n=0;
+  for(let i=0;i<x.length;i++)n+=Math.abs(x[i]-y[i]);
+  return n/x.length;
+}
 
 export async function player(mode='wide',address) {
   const home=path.resolve('unity/builds/Web');
   const types={'.html':'text/html','.js':'text/javascript','.wasm':'application/wasm','.webp':'image/webp','.png':'image/png','.webmanifest':'application/manifest+json'};
   types['.woff2']='font/woff2';
+  types['.mp3']='audio/mpeg';
   const server=http.createServer((req,res)=>{
     const url=new URL(req.url,'http://localhost/');
     const f=path.resolve(home, '.'+url.pathname.replace(/\/$/,'/index.html'));

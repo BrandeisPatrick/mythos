@@ -73,7 +73,11 @@ namespace Mythos
                 catch(Exception e) { Debug.LogWarning(e.Message); campaign=null; }
             }
             introduction=campaign==null;
-            campaign??=Campaign.New(mine,UnityEngine.Random.Range(1,int.MaxValue));
+            if(campaign==null)
+            {
+                campaign=Campaign.New(mine,UnityEngine.Random.Range(1,int.MaxValue));
+                campaign.PlayerList=preview?null:EquippedList(mine);
+            }
             EnterIsland();
         }
 
@@ -85,7 +89,7 @@ namespace Mythos
             page=Page.Island;
             island=new GameObject("The Crown").AddComponent<IslandView>();
             island.Overview=island.Introduction=introduction;
-            island.Draw(campaign,board.Eye,art);
+            island.StartCoroutine(island.Draw(campaign,board.Eye,art));
             destination=new Vector3(campaign.X,0,campaign.Z);
             nearest=selectedSite=-1;
             showSights=false;
@@ -129,8 +133,7 @@ namespace Mythos
         void Walk()
         {
             if(!island || paused || campaign.Over) return;
-            island.Follow(campaign,Time.deltaTime);
-            if(introduction) return;
+            if(introduction){island.Follow(campaign,Time.deltaTime);return;}
             float dt=Time.deltaTime;
             var pos=island.Heroes[0].position; pos.y=0;
             if(Input.GetMouseButtonDown(0))
@@ -187,6 +190,7 @@ namespace Mythos
                 float distance=(island.Heroes[i].position-now).magnitude;
                 if(distance<closest) { closest=distance;nearest=i-1; }
             }
+            island.Follow(campaign,dt);
             if(Time.unscaledTime>=nextSave || campaign.Over) SaveIsland();
             if(!island.Overview && nearest>=0 && (Input.GetKeyDown(KeyCode.Space)||Input.GetKeyDown(KeyCode.Return))) Challenge();
         }
@@ -237,6 +241,16 @@ namespace Mythos
         void IslandHud()
         {
             if(!island) return;
+            if(!island.Ready)
+            {
+                Fill(new Rect(-area.x/unit,(area.yMax-Screen.height)/unit,Screen.width/unit,Screen.height/unit),Porcelain);
+                float x=w*.5f,y=h*.5f;
+                Crest(Square(x,y-58,94),mine);
+                Text(new Rect(x-300,y+3,600,67),"THE LAST SHORE",40,Slate,TextAnchor.MiddleCenter,menuFont);
+                Fill(new Rect(x-182,y+88,364,6),Line,3);
+                Fill(new Rect(x-182,y+88,364*island.Loaded,6),Tone(mine),3);
+                return;
+            }
             if(campaign.Over)
             {
                 Fill(new Rect(0,0,w,h),Shade);
@@ -265,6 +279,16 @@ namespace Mythos
             {
                 var pt=MapPosition(island.Heroes[i].position+Vector3.up*2.78f);
                 string deck=campaign.Rivals[i-1];
+                if(!island.Overview)
+                {
+                    var feet=MapPosition(island.Heroes[i].position);
+                    if(feet.x<20 || feet.x>w-20 || feet.y<50 || feet.y>h-40)
+                    {
+                        // An off-screen rival has one edge marker, even if their head is still visible.
+                        Crest(Square(Mathf.Clamp(feet.x,29,w-29),Mathf.Clamp(feet.y,125,h-151),40),deck);
+                        continue;
+                    }
+                }
                 float size=island.Overview?35:40;
                 var crest=new Rect(pt.x-size/2,pt.y-size-3,size,size);
                 if(crest.Overlaps(playerArea))
@@ -296,18 +320,6 @@ namespace Mythos
                         selectedSite=i;
                         island.Terrain.Route(island.Heroes[0].position,Site(i),island.Path);
                         Sound("tap");
-                    }
-                }
-            }
-            else
-            {
-                for(int i=1;i<island.Heroes.Length;i++)
-                {
-                    Vector2 pt=MapPosition(island.Heroes[i].position);
-                    if(pt.x<20||pt.x>w-20||pt.y<50||pt.y>h-40)
-                    {
-                        pt.x=Mathf.Clamp(pt.x,29,w-29);pt.y=Mathf.Clamp(pt.y,125,h-151);
-                        Crest(new Rect(pt.x-20,pt.y-20,40,40),campaign.Rivals[i-1]);
                     }
                 }
             }

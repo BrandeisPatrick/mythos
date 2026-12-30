@@ -2,7 +2,8 @@
 import fs from 'node:fs';
 import sharp from 'sharp';
 import { frameSVG, grades } from '../../game/frames.js';
-import { OVER } from '../../viewer/over.js';
+const root='unity/Mythos/Assets/Mythos/';
+const {over:edges}=JSON.parse(fs.readFileSync(root+'Resources/mythos-data.json'));
 sharp.concurrency(1);
 const width=200, images=[];
 for(const [i,meta] of grades.entries()){
@@ -12,14 +13,14 @@ for(const [i,meta] of grades.entries()){
   for(const kind of ['monster','spell']){
     const y=kind==='monster'?113:444;
     const name=kind==='monster'?'dravenna':'make_dragon';
-    const file=kind==='monster'?'assets/monsters/dravenna/dravenna_pic.webp':'assets/spells/make_dragon.webp';
-    const over=kind==='monster'?'assets/monsters/dravenna/dravenna_over.webp':'assets/spells/make_dragon_over.webp';
+    const file=root+'Generated/Resources/'+(kind==='monster'?'cards':'spells')+'/'+name+'.bytes';
+    const over=root+'Generated/Resources/over/'+name+'.bytes';
     const height=292;
     const radius=kind==='monster'?4:22;
     const clip='<svg width="188" height="280" xmlns="http://www.w3.org/2000/svg"><rect width="188" height="280" rx="'+radius+'" fill="white"/></svg>';
     const art=await sharp(file).resize(188,280).ensureAlpha().composite([{input:Buffer.from(clip),blend:'dest-in'}]).png().toBuffer();
     const rim=await sharp(Buffer.from(frameSVG(kind,i))).resize(width,height).png().toBuffer();
-    const [l,t,w,h]=OVER[name].map(v=>Math.round(v*2));
+    const [l,t,w,h]=edges[name].map(v=>Math.round(v*2));
     const layer=await sharp(over).resize(w,h,{fit:'fill'}).png().toBuffer();
     images.push({input:art,left:x+6,top:y+6},{input:rim,left:x,top:y},{input:layer,left:x+l,top:y+t});
   }

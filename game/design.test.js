@@ -3,11 +3,13 @@ import test from 'node:test';
 import { all } from './cast.js';
 import { EFFECTS, effectText } from './effects.js';
 import { conditions, ready, skills } from './skills.js';
-import { frameSVG, grade, grades } from './frames.js';
+import { frameSVG, grade, grades, rails } from './frames.js';
 import { STYLES, buildDeck } from './rules.js';
 import { WALK } from './decks.js';
 import { closer, cutouts, zoomWindow } from './cutouts.js';
-import { artOf, drawn } from '../viewer/look.js';
+import { artOf, drawn, overOf, paintingOf, spellPainting } from '../viewer/look.js';
+import { folio } from './folio.js';
+import { existsSync } from 'node:fs';
 import { OVER } from '../viewer/over.js';
 
 test('every playable face has art beyond its rim and fits within the hand clearance', () => {
@@ -27,9 +29,24 @@ test('every playable face has art beyond its rim and fits within the hand cleara
       assert.ok(left<=2.7 && top<=2.7 && left+width>=97.3 && top+height>=143.06,id);
       assert.ok(cut.points.every(([x,y])=>x>=0&&x<=146&&y>=0&&y<=216),id);
     }
-    const [x,y,w,h]=cut?cut.overlay:closer.has(id)?zoomWindow(OVER[id]):OVER[id];
+    const [x,y,w,h]=folio[id] ?? (cut?cut.overlay:closer.has(id)?zoomWindow(OVER[id]):OVER[id]);
     const beyond=Math.max(-x,-y,x+w-100,y+h-145.76);
     assert.ok(beyond>0 && beyond<=15.2,id+' '+beyond);
+  }
+});
+
+test('the browser uses each new painting with its own aligned edge', () => {
+  for(const [id,at] of Object.entries(folio)){
+    const unit=all.find(c=>c.slug===id);
+    const [kind,key]=id.split('_');
+    const deck=WALK.find(d=>d.toLowerCase()===key)??'Dragon';
+    const src=unit?paintingOf(unit):spellPainting(kind,deck);
+    assert.equal(src,'assets/folio/'+id+'.webp');
+    const edge=overOf(unit??{kind,deck});
+    assert.deepEqual(edge,{src:'assets/folio/'+id+'-rim.webp',at});
+    for(const file of [src,edge.src])assert.ok(existsSync(file),file);
+    assert.equal(at.length,4);
+    assert.ok(at.every(Number.isFinite) && at[2]>0 && at[3]>0,id);
   }
 });
 
@@ -85,6 +102,9 @@ test('two silhouettes share four quiet finishes, with no card text or animation 
     assert.doesNotMatch(svg,/<(?:text|animate|image|script)/);
     assert.equal(svg.includes('stroke="url(#grain)"'),i>0);
     assert.equal(svg.includes('Q98'),kind==='spell');
+    assert.ok(svg.includes('stroke="'+rails[kind]+'"'));
+    assert.equal(svg.includes('#fff1ae'),i===3);
+    assert.notEqual(rails.monster,rails.spell);
     frames.add(svg);
   }
   assert.equal(frames.size,8);

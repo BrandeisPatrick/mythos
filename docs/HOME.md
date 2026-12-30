@@ -1,4 +1,8 @@
-# The game on the Home Screen
+# Earlier Home Screen cache
+
+This page records the retired browser game. The live root redirects to the [Unity Web player](https://brandeispatrick.github.io/mythos/unity/). Its [migration worker](../sw.js) clears the old game cache and preserves saved data. Refer to [the current release procedure](../HANDOFF.md#test-and-release).
+
+## Historical behaviour
 
 *Share → Add to Home Screen* gives a game with its own icon, name and start picture, without the bars of the browser. It starts without a network and takes a new version whole or not at all. Whoever only opens the link meets nothing of this: no file more is loaded, nothing is kept.
 

@@ -2,7 +2,7 @@
 import { STYLES } from './rules.js';
 
 export const grades = [
-  {name:'Common', finish:'Matte', color:'#be936f', light:'#daba90', shade:'#976e59'},
+  {name:'Common', finish:'Matte', color:'#a67050', light:'#ce9271', shade:'#80513e'},
   {name:'Rare', finish:'Brushed', color:'#56a9df', light:'#bdeaff', shade:'#346788'},
   {name:'Super Rare', finish:'Woven', color:'#9f77da', light:'#e6cdfa', shade:'#643e98'},
   {name:'Ultra Rare', finish:'Foil', color:'#e8a63c', light:'#ffefb0', shade:'#b66c2d'}
@@ -21,6 +21,8 @@ export function grade(c) {
   return c.level>=4 ? 1 : 0;
 }
 
+// A thin continuous rail carries the card type even where the foil crosses it.
+export const rails = {monster:'#b27042',spell:'#128374'};
 const texture = [
   '',
   '<path d="M0 .5h8M1 2h5" stroke="white" stroke-width=".39" opacity=".34"/>',
@@ -29,6 +31,7 @@ const texture = [
 ];
 
 export function frameSVG(kind,rank){
+  if(!Object.hasOwn(rails,kind) || !grades[rank])throw new RangeError('Unknown frame');
   const {color,light,shade}=grades[rank];
   const shape=kind==='monster'?'M7 2H93L98 7V139L93 144H7L2 139V7Z':
     'M17 2H83Q98 2 98 17V129Q98 144 83 144H17Q2 144 2 129V17Q2 2 17 2Z';
@@ -37,9 +40,11 @@ export function frameSVG(kind,rank){
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 146" width="500" height="730">'+
     '<defs><linearGradient id="t" x1="0" y1="0" x2=".83" y2="1">'+colors+'</linearGradient>'+
     '<pattern id="grain" patternUnits="userSpaceOnUse" width="8" height="'+(rank===1?2.6:8)+'" patternTransform="rotate(-23)">'+texture[rank]+'</pattern></defs>'+
-    '<g fill="none" stroke-linejoin="round"><path d="'+shape+'" stroke="#121422" stroke-width="5.6"/>'+
-    '<path d="'+shape+'" stroke="'+(rank?'url(#t)':color)+'" stroke-width="4"/>'+
-    (rank?'<path d="'+shape+'" stroke="url(#grain)" stroke-width="3.6"/>':'')+'</g></svg>';
+    '<g fill="none" stroke-linejoin="round"><path d="'+shape+'" stroke="#0c1020" stroke-width="6"/>'+
+    '<path d="'+shape+'" stroke="'+rails[kind]+'" stroke-width="4.35"/>'+
+    '<path d="'+shape+'" stroke="'+(rank?'url(#t)':kind==='monster'?'#ad714f':'#5eb5a6')+'" stroke-width="2.55"/>'+
+    (rank?'<path d="'+shape+'" stroke="url(#grain)" stroke-width="2.45"/>':'')+
+    (rank===3?'<path d="M18 2H82" stroke="#fff1ae" stroke-width="1.35"/>':'')+'</g></svg>';
 }
 const cache=new Map();
 export function frameURL(kind,rank){

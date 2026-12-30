@@ -25,7 +25,7 @@ Fifty-five effects, fourteen pieces of music and one layer of tension, all compu
 - The effects are all equally loud as files; how loud each one is in the game stands in `MIX` in `sound.js`, how far the music steps back in `DUCK`. No need to set `gain` for that.
 - Silent in automated tests (`navigator.webdriver`) unless `?sound` is in the address.
 - The game's own speed (1x, 1.5x, 2x) does not change the sounds. A `delay` should be divided by it: `delay: 0.4 / set.speed`.
-- `tools/site.mjs` copies the sounds to the website from the last commit: a new file has to be committed first.
+- The [Unity web packager](../unity/tools/web.mjs) includes the sound cues. Check the built Web and desktop players before release.
 
 ## Effects
 

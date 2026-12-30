@@ -1,0 +1,228 @@
+deck	display_name	slug	card	kind	rarity	blender_pose	painting	visible_reach_percent
+Dragon	Dragon	dravenna	Dravenna	monster	Rare	6	A	7.31
+Dragon	Dragon	cindermaw	Cindermaw	monster	Super Rare	18	L	13.02
+Dragon	Dragon	ashkarion	Ashkarion	monster	Ultra Rare	8	A	9.79
+Dragon	Dragon	rimelda	Rimelda	monster	Rare	0	A	10.29
+Dragon	Dragon	frostvane	Frostvane	monster	Super Rare	5	J	7.56
+Dragon	Dragon	glacendra	Glacendra	monster	Ultra Rare	8	C	13.76
+Dragon	Dragon	ovember	Ovember	token	Common	4	A	6.81
+Dragon	Dragon	kindrake	Kindrake	token	Common	7	A	8.80
+Dragon	Dragon	make_dragon	Bond	spell	Super Rare	2	A	9.05
+Dragon	Dragon	sign_dragon	Call of the Elder Wyrm	spell	Ultra Rare	5	A	9.79
+Dragon	Dragon	way_dragon	Wyrmblood	spell	Super Rare	7	A	7.81
+Dragon	Dragon	field_dragon	Hallowed Ground	spell	Rare	0	A	8.37
+Kitchen	Kitchen	bun	Golden Bun	monster	Common	1	A	7.81
+Kitchen	Kitchen	cheddar	Aged Cheddar	monster	Common	1	A	9.29
+Kitchen	Kitchen	patty	Flame Patty	monster	Rare	2	A	10.53
+Kitchen	Kitchen	burger	House Burger	monster	Super Rare	1	A	10.29
+Kitchen	Kitchen	cheeseburger	Cheeseburger	monster	Super Rare	0	A	11.03
+Kitchen	Kitchen	clubossus	Clubossus	monster	Ultra Rare	1	A	5.08
+Kitchen	Kitchen	sign_kitchen	Order Up!	spell	Ultra Rare	0	A	6.81
+Kitchen	Kitchen	way_kitchen	Everything in Its Place	spell	Super Rare	3	A	7.56
+Kitchen	Kitchen	make_kitchen	Cook	spell	Super Rare	0	A	10.29
+Kitchen	Kitchen	field_kitchen	Hallowed Ground	spell	Rare	4	A	12.27
+Clockwork	Clockwork	pendulux	Pendulux	monster	Common	2	C	6.14
+Clockwork	Clockwork	tickit	Tickit	monster	Common	5	A	8.30
+Clockwork	Clockwork	clepsamir	Clepsamir	monster	Rare	1	A	3.59
+Clockwork	Clockwork	cuculore	Cuculore	monster	Rare	4	A	11.28
+Clockwork	Clockwork	tintamar	Tintamar	monster	Rare	2	A	7.81
+Clockwork	Clockwork	campanorex	Campanorex	monster	Ultra Rare	0	A	8.12
+Clockwork	Clockwork	engrenix	Engrenix	monster	Common	0	A	1.60
+Clockwork	Clockwork	sign_clockwork	The Stopped Hour	spell	Ultra Rare	4	A	6.63
+Clockwork	Clockwork	field_clockwork	Hallowed Ground	spell	Rare	1	A	6.63
+Dino	Dino	stegorin	Stegorin	monster	Rare	3	A	8.30
+Dino	Dino	ankylord	Ankylord	monster	Rare	9	A	11.03
+Dino	Dino	domelet	Domelet	monster	Rare	7	A	9.61
+Dino	Dino	pipraptor	Pipraptor	monster	Rare	2	A	11.28
+Dino	Dino	tricerion	Tricerion	monster	Rare	0	A	10.29
+Dino	Dino	regnath	Regnath	monster	Ultra Rare	10	A	11.77
+Dino	Dino	sign_dino	Primal Fury	spell	Ultra Rare	2	A	12.77
+Dino	Dino	make_dino	Feeding Time	spell	Super Rare	2	A	12.02
+Dino	Dino	field_dino	Hallowed Ground	spell	Rare	2	A	9.79
+Sports	Sports	holdfast	Holdfast	monster	Common	6	A	9.29
+Sports	Sports	quickstep	Quickstep	monster	Rare	3	A	12.27
+Sports	Sports	hardknock	Hardknock	monster	Rare	4	A	10.85
+Sports	Sports	kickstar	Kickstar	monster	Rare	4	A	8.05
+Sports	Sports	skyhook	Skyhook	monster	Rare	4	A	7.38
+Sports	Sports	overtime	Overtime	monster	Ultra Rare	3	A	6.39
+Sports	Sports	sign_sports	Substitution	spell	Ultra Rare	10	A	5.57
+Sports	Sports	field_sports	Hallowed Ground	spell	Rare	1	A	7.81
+Myth	Greek	amphorax	Amphorax	monster	Rare	4	A	9.29
+Myth	Greek	strixaspis	Strixaspis	monster	Rare	3	A	10.29
+Myth	Greek	aurippos	Aurippos	monster	Rare	5	A	9.61
+Myth	Greek	trileon	Trileon	monster	Rare	5	A	10.04
+Myth	Greek	stylodrax	Stylodrax	monster	Rare	6	A	10.53
+Myth	Greek	heliantheon	Heliantheon	monster	Ultra Rare	2	A	9.05
+Myth	Greek	trochelios	Trochelios	monster	Rare	1	A	10.04
+Myth	Greek	field_myth	Hallowed Ground	spell	Rare	4	A	5.89
+Myth	Greek	make_myth	Sunrise	spell	Super Rare	0	A	7.06
+Myth	Greek	sign_myth	First Light	spell	Ultra Rare	1	A	10.04
+Trooper	Trooper	salvard	Salvard	monster	Rare	8	A	8.80
+Trooper	Trooper	skirrow	Skirrow	monster	Rare	3	A	6.07
+Trooper	Trooper	vexillor	Vexillor	monster	Rare	1	A	5.08
+Trooper	Trooper	arcwright	Arcwright	monster	Rare	2	A	4.90
+Trooper	Trooper	meteorn	Meteorn	monster	Rare	10	A	8.12
+Trooper	Trooper	bastigon	Bastigon	monster	Ultra Rare	5	A	7.81
+Trooper	Trooper	field_trooper	Hallowed Ground	spell	Rare	0	A	7.81
+Trooper	Trooper	sign_trooper	Fire from Orbit	spell	Ultra Rare	4	A	11.10
+Racer	Racer	kartouche	Kartouche	monster	Common	5	A	3.34
+Racer	Racer	driftara	Driftara	monster	Common	4	A	8.80
+Racer	Racer	quartermane	Quartermane	monster	Rare	4	A	8.55
+Racer	Racer	endurion	Endurion	monster	Rare	4	A	9.05
+Racer	Racer	torquebull	Torquebull	monster	Ultra Rare	4	A	8.12
+Racer	Racer	rimbolo	Rimbolo	monster	Common	4	A	8.05
+Racer	Racer	behemotor	Behemotor	monster	Rare	6	A	6.56
+Racer	Racer	field_racer	Hallowed Ground	spell	Rare	4	A	5.82
+Racer	Racer	sign_racer	Overtake	spell	Ultra Rare	5	A	4.58
+Garden	Plant	girasolde	Girasolde	monster	Rare	2	A	5.32
+Garden	Plant	snaptrix	Snaptrix	monster	Rare	2	A	7.06
+Garden	Plant	amanitor	Amanitor	monster	Rare	0	A	6.07
+Garden	Plant	nepelikar	Nepelikar	monster	Rare	1	A	5.64
+Garden	Plant	verdantis	Verdantis	monster	Rare	0	A	9.61
+Garden	Plant	sylvagrand	Sylvagrand	monster	Ultra Rare	8	A	9.29
+Garden	Plant	akenelle	Akenelle	monster	Rare	2	A	10.04
+Garden	Plant	boutonelle	Boutonelle	monster	Rare	1	A	8.30
+Garden	Plant	field_garden	Hallowed Ground	spell	Rare	2	A	6.32
+Garden	Plant	make_garden	Bloom	spell	Super Rare	0	A	7.06
+Garden	Plant	sign_garden	Crimson Harvest	spell	Ultra Rare	0	A	8.30
+Undead	Undead	taperling	Taperling	monster	Common	0	A	13.76
+Undead	Undead	hushby	Hushby	monster	Common	1	A	11.03
+Undead	Undead	foliander	Foliander	monster	Rare	4	A	10.53
+Undead	Undead	catafalco	Catafalco	monster	Rare	0	A	7.87
+Undead	Undead	umbrisse	Umbrisse	monster	Rare	3	A	7.63
+Undead	Undead	obsequia	Obsequia	monster	Ultra Rare	4	A	10.78
+Undead	Undead	sign_undead	Raise the Yard	spell	Ultra Rare	0	A	6.81
+Undead	Undead	field_undead	Hallowed Ground	spell	Rare	1	A	10.04
+Pixel	Pixel	gelbit	Gelbit	monster	Rare	1	A	8.80
+Pixel	Pixel	tesserax	Tesserax	monster	Rare	5	A	6.07
+Pixel	Pixel	rotorix	Rotorix	monster	Rare	0	A	9.61
+Pixel	Pixel	pinxel	Pinxel	monster	Rare	0	A	5.14
+Pixel	Pixel	voxalier	Voxalier	monster	Rare	3	A	6.81
+Pixel	Pixel	draxelor	Draxelor	monster	Ultra Rare	10	A	10.29
+Pixel	Pixel	cabochip	Cabochip	monster	Rare	0	A	7.31
+Pixel	Pixel	quadrixel	Quadrixel	monster	Rare	3	A	9.05
+Pixel	Pixel	field_pixel	Hallowed Ground	spell	Rare	0	A	4.08
+Pixel	Pixel	sign_pixel	Insert Coin	spell	Ultra Rare	3	A	7.56
+Fish	Shark	gobrilith	Gobrilith	monster	Rare	4	A	12.77
+Fish	Shark	malleor	Malleor	monster	Rare	11	A	12.02
+Fish	Shark	serrath	Serrath	monster	Rare	5	A	8.05
+Fish	Shark	carcharion	Carcharion	monster	Rare	8	A	8.30
+Fish	Shark	rhincora	Rhincora	monster	Rare	1	A	10.53
+Fish	Shark	megalorn	Megalorn	monster	Ultra Rare	4	A	9.05
+Fish	Shark	finnarel	Finnarel	monster	Rare	0	A	3.84
+Fish	Shark	lamnette	Lamnette	monster	Rare	7	A	6.56
+Fish	Shark	field_fish	Hallowed Ground	spell	Rare	1	A	5.89
+Fish	Shark	sign_fish	Drowning Current	spell	Ultra Rare	5	A	8.30
+Bird	Bird	tytonelle	Tytonelle	monster	Rare	4	A	8.37
+Bird	Bird	balaenor	Balaenor	monster	Rare	2	A	12.27
+Bird	Bird	alcyrix	Alcyrix	monster	Rare	7	A	9.54
+Bird	Bird	rondivane	Rondivane	monster	Rare	8	A	10.04
+Bird	Bird	pavorion	Pavorion	monster	Rare	5	A	6.88
+Bird	Bird	kondorath	Kondorath	monster	Ultra Rare	4	A	11.28
+Bird	Bird	field_bird	Hallowed Ground	spell	Rare	2	A	7.06
+Bird	Bird	sign_bird	Feather Storm	spell	Ultra Rare	0	A	11.84
+Norse	Norse	skaldvegg	Skaldvegg	monster	Rare	1	A	5.57
+Norse	Norse	skvaldur	Skvaldur	monster	Rare	1	A	9.36
+Norse	Norse	hrafnor	Hrafnor	monster	Rare	6	A	6.88
+Norse	Norse	vargrim	Vargrim	monster	Rare	5	A	10.53
+Norse	Norse	verdorm	Verdorm	monster	Rare	3	A	7.87
+Norse	Norse	drakhavn	Drakhavn	monster	Ultra Rare	4	A	9.61
+Norse	Norse	ursvald	Ursvald	monster	Rare	0	A	4.90
+Norse	Norse	field_norse	Hallowed Ground	spell	Rare	0	A	4.58
+Norse	Norse	make_norse	Wake	spell	Super Rare	1	A	6.07
+Norse	Norse	sign_norse	The Long Winter	spell	Ultra Rare	1	J	6.07
+Egypt	Egypt	khepsol	Khepsol	monster	Rare	4	A	9.54
+Egypt	Egypt	selkarth	Selkarth	monster	Rare	4	A	10.78
+Egypt	Egypt	akridos	Akridos	monster	Rare	2	A	6.81
+Egypt	Egypt	mantepher	Mantepher	monster	Rare	1	A	8.05
+Egypt	Egypt	papyrath	Papyrath	monster	Rare	8	A	3.34
+Egypt	Egypt	khepharon	Khepharon	monster	Ultra Rare	8	A	8.05
+Egypt	Egypt	benbenor	Benbenor	monster	Rare	2	A	5.08
+Egypt	Egypt	field_egypt	Hallowed Ground	spell	Rare	1	A	9.79
+Egypt	Egypt	make_egypt	Unseal	spell	Super Rare	2	A	3.41
+Egypt	Egypt	sign_egypt	The Weighing	spell	Ultra Rare	1	A	6.81
+Starship	Starship	vigilette	Vigilette	monster	Common	0	A	8.87
+Starship	Starship	corvantis	Corvantis	monster	Common	7	A	7.31
+Starship	Starship	bombarque	Bombarque	monster	Common	5	A	10.53
+Starship	Starship	velocyne	Velocyne	monster	Common	1	A	10.78
+Starship	Starship	hangarde	Hangarde	monster	Common	5	A	11.28
+Starship	Starship	dawnkeel	Dawnkeel	monster	Ultra Rare	4	A	9.54
+Starship	Starship	sondelle	Sondelle	monster	Common	4	A	7.06
+Starship	Starship	field_starship	Hallowed Ground	spell	Rare	1	A	9.86
+Starship	Starship	sign_starship	Shields Up	spell	Ultra Rare	4	A	9.79
+Tech	Tech	medusync	Medusync	monster	Rare	1	A	11.28
+Tech	Tech	coilopter	Coilopter	monster	Rare	0	A	5.82
+Tech	Tech	lodegar	Lodegar	monster	Rare	4	A	3.84
+Tech	Tech	solenake	Solenake	monster	Rare	0	A	5.82
+Tech	Tech	fluxara	Fluxara	monster	Rare	3	A	6.81
+Tech	Tech	polarion	Axivorn	monster	Ultra Rare	3	A	6.88
+Tech	Tech	gaussel	Gaussel	monster	Rare	1	A	6.39
+Tech	Tech	field_tech	Hallowed Ground	spell	Rare	0	A	6.39
+Tech	Tech	sign_tech	Core Salvage	spell	Ultra Rare	0	A	8.55
+Shadow	Yokai	chochinra	Chochinra	monster	Common	2	A	10.78
+Shadow	Yokai	sarakappa	Sarakappa	monster	Common	5	A	8.62
+Shadow	Yokai	origamune	Origamune	monster	Common	1	A	12.02
+Shadow	Yokai	shizuren	Shizuren	monster	Common	4	J	12.27
+Shadow	Yokai	kurohane	Kurohane	monster	Common	0	A	6.32
+Shadow	Yokai	kohakura	Kohakura	monster	Ultra Rare	6	A	8.55
+Shadow	Yokai	field_shadow	Hallowed Ground	spell	Rare	1	C	9.05
+Shadow	Yokai	sign_shadow	Moonless Arrival	spell	Ultra Rare	0	A	9.05
+Magician	Magician	blottle	Blottle	token	Common	4	A	10.53
+Magician	Magician	quartowl	Quartowl	monster	Common	3	A	6.81
+Magician	Magician	markadder	Markadder	monster	Rare	0	A	11.28
+Magician	Magician	snaptome	Snaptome	monster	Rare	3	A	11.03
+Magician	Magician	arcanthe	Arcanthe	monster	Rare	3	A	7.81
+Magician	Magician	folianix	Folianix	monster	Ultra Rare	3	A	8.30
+Magician	Magician	field_magician	Hallowed Ground	spell	Rare	2	A	9.05
+Magician	Magician	make_magician	Write	spell	Super Rare	0	A	8.30
+Magician	Magician	sign_magician	Falling Constellation	spell	Ultra Rare	0	A	8.30
+Topology	Topology	torulon	Torulon	monster	Common	5	A	9.54
+Topology	Topology	catenyx	Catenyx	monster	Rare	2	A	4.83
+Topology	Topology	trefyrn	Trefyrn	monster	Rare	3	A	3.90
+Topology	Topology	tetranyx	Tetranyx	monster	Super Rare	4	A	8.87
+Topology	Topology	pentavyrn	Pentavyrn	monster	Super Rare	5	A	4.65
+Topology	Topology	nodurath	Nodurath	monster	Ultra Rare	4	A	8.62
+Topology	Topology	field_topology	Hallowed Ground	spell	Rare	1	A	7.31
+Topology	Topology	make_topology	Tie	spell	Super Rare	3	A	8.05
+Topology	Topology	sign_topology	Loose Ends	spell	Ultra Rare	3	A	4.83
+Topology	Topology	way_topology	Unbroken Line	spell	Super Rare	49	A	6.56
+Candy	Cake	macarella	Macarella	monster	Rare	0	A	12.02
+Candy	Cake	cupalier	Cupalier	monster	Rare	3	A	6.81
+Candy	Cake	crostaceus	Crostaceus	monster	Rare	0	A	8.80
+Candy	Cake	krullor	Krullor	monster	Rare	4	A	9.79
+Candy	Cake	slicerath	Slicerath	monster	Rare	8	A	5.82
+Candy	Cake	torteron	Marchipane	monster	Ultra Rare	4	A	6.07
+Candy	Cake	field_candy	Hallowed Ground	spell	Rare	0	A	10.85
+Candy	Cake	sign_candy	Melting Crown	spell	Ultra Rare	1	J	2.35
+Hero	Hero	masquerin	Masquerin	monster	Rare	3	A	9.54
+Hero	Hero	galerin	Galerin	monster	Super Rare	5	A	11.28
+Hero	Hero	cinderin	Cinderin	monster	Super Rare	6	C	10.04
+Hero	Hero	murarin	Murarin	monster	Super Rare	5	A	10.29
+Hero	Hero	lancerin	Lancerin	monster	Super Rare	4	A	8.80
+Hero	Hero	aurorin	Aurorin	monster	Ultra Rare	6	A	14.01
+Hero	Hero	sign_hero	Last Stand	spell	Ultra Rare	0	A	7.87
+Hero	Hero	make_hero	Quick Change	spell	Super Rare	2	A	9.54
+Hero	Hero	way_hero	Never the Same Mask	spell	Super Rare	0	A	9.54
+Hero	Hero	field_hero	Hallowed Ground	spell	Rare	2	A	9.79
+Puppet	Puppet	matronyx	Matronyx	monster	Rare	3	A	9.79
+Puppet	Puppet	gantodile	Gantodile	monster	Rare	5	A	9.54
+Puppet	Puppet	springald	Springald	monster	Rare	3	A	11.53
+Puppet	Puppet	umbrelace	Umbrelace	monster	Rare	2	A	11.28
+Puppet	Puppet	kernelith	Kernelith	monster	Rare	2	A	11.60
+Puppet	Puppet	maestrigon	Maestrigon	monster	Ultra Rare	4	C	4.08
+Puppet	Puppet	filandrel	Filandrel	monster	Rare	0	A	9.79
+Puppet	Puppet	sign_puppet	The Show Goes On	spell	Ultra Rare	2	A	7.06
+Puppet	Puppet	field_puppet	Hallowed Ground	spell	Rare	2	A	10.29
+Shared	Shared spells	bolt	Storm Needle	spell	Common	5	A	7.38
+Shared	Shared spells	burn	Rain of Cinders	spell	Common	3	A	10.04
+Shared	Shared spells	deny	Severed Word	spell	Super Rare	1	A	3.84
+Shared	Shared spells	draw	Vault of Ages	spell	Rare	8	A	8.80
+Shared	Shared spells	dusk	Curtain of Dusk	spell	Rare	7	A	9.05
+Shared	Shared spells	equip	Oathbound Blade	spell	Common	4	A	9.86
+Shared	Shared spells	gale	Sundering Gale	spell	Common	0	A	10.53
+Shared	Shared spells	hush	Bell of Silence	spell	Rare	4	J	3.59
+Shared	Shared spells	mend	Sacred Spring	spell	Common	1	A	11.28
+Shared	Shared spells	mirror	Vengeful Mirror	spell	Rare	4	A	8.55
+Shared	Shared spells	pit	Maw of the Deep	spell	Rare	4	J	5.57
+Shared	Shared spells	revive	Dawn of the Fallen	spell	Super Rare	12	D	10.78
+Shared	Shared spells	smite	Star of Ruin	spell	Rare	4	A	10.78

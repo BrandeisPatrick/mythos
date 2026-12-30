@@ -2,7 +2,7 @@
 // of blender/press.py. A small picture holds the relief, so that the metal of the frame answers to the light and to the turn of the card.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { BASE, scene, artOf, emblemOf, drawn, overOf, paintingOf } from '../viewer/look.js';
+import { BASE, scene, spellPainting as artOf, emblemOf, drawn, overOf, paintingOf } from '../viewer/look.js';
 import { BADGE, DOT, EDGE, LINE, RIM, ROUND, facts, title } from '../viewer/print.js';
 import { frameURL, grade } from './frames.js';
 

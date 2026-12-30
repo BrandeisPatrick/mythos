@@ -7,7 +7,7 @@ namespace Mythos.Rules
     [Serializable]
     public sealed class Campaign
     {
-        public string Player, Encounter, DuelSave;
+        public string Player, PlayerList, Encounter, DuelSave;
         public int Seed, Wins, Day = 1, MapVersion;
         public List<string> Rivals = new();
         public float X, Z = -9, TimeLeft = 75, Grace = 12, Radius = 43;

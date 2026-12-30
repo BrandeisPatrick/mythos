@@ -33,7 +33,7 @@ namespace Mythos
             }
         }
         readonly Dictionary<string,Piece> kinds=new();
-        readonly List<(Piece piece, Vector3 at, int n, int index, float size)> active=new();
+        readonly List<(int seat,int zone,Piece piece, Vector3 at, int n, int index, float size)> active=new();
         readonly Material paint;
         public TablePieces(Figures figures)
         {
@@ -77,10 +77,12 @@ namespace Mythos
                     if(piece.Edge>0) point+=new Vector3(-1.09f,0,1.27f-i*piece.Edge);
                     else if(piece.Ring==0)
                         point+=new Vector3((at.x>0?-1:1)*(1.01f-i*piece.Row),i*piece.Step,-.62f);
-                    active.Add((piece,point,count,i,size));
+                    active.Add((p,z,piece,point,count,i,size));
                 }
             }
         }
+
+        public void Remove(int p,int z) => active.RemoveAll(item=>item.seat==p && item.zone==z);
 
         public void Draw(Camera eye)
         {

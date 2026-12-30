@@ -10,16 +10,23 @@ namespace Mythos
     public sealed partial class MythosGame : MonoBehaviour
     {
         const string SaveKey = "mythos.duel.1";
-        enum Page { Home, Player, Rival, Duel, Result, Album, Island, Lessons, PracticeDeck }
+        enum Page { Home, Player, Rival, Duel, Result, Album, Island, Lessons, PracticeDeck, Editor, Browse }
         Page page;
         readonly Art art = new();
         Board board;
+#if UNITY_WEBGL && !UNITY_EDITOR
+        [System.Runtime.InteropServices.DllImport("__Internal")]
+        static extern void MythosPlayEffect(string name);
+#else
         AudioSource audioSource;
+        readonly Dictionary<string,AudioClip> sounds = new();
+#endif
         Session match;
         Duel D => match.Game;
         List<string> decks;
         string mine, theirs;
         Card selected;
+        float selectedAt;
         int owner, first;
         bool busy, muted, paused, extra;
         bool preview=false;
@@ -82,12 +89,22 @@ namespace Mythos
 
         void Start()
         {
-            Application.targetFrameRate = Application.isMobilePlatform ? 30 : 48;
-            QualitySettings.vSyncCount = 0;
+            // A 48 Hz timer skips one refresh in five on a 60 Hz display.
+#if UNITY_WEBGL && !UNITY_EDITOR
+            Application.targetFrameRate = -1;
+#else
+            Application.targetFrameRate = 60;
+            QualitySettings.vSyncCount = Application.isMobilePlatform ? 0 : Screen.currentResolution.refreshRateRatio.value>=119 ? 2 : 1;
+#endif
             Book.Load(Resources.Load<TextAsset>("mythos-data").text);
             decks = Book.Data.Texts("walk");
             board = gameObject.AddComponent<Board>();
+            menuFont=Resources.Load<Font>("Oxanium-800");
+#if !UNITY_WEBGL || UNITY_EDITOR
             audioSource = gameObject.AddComponent<AudioSource>();
+            // Hold the short cues across screen changes so the first tap never has to decode them again.
+            foreach (var cue in Resources.LoadAll<AudioClip>("fx")) sounds[cue.name]=cue;
+#endif
             muted = PlayerPrefs.GetInt("quiet", 0) != 0;
             bold = Resources.Load<Font>("asap-700");
             normal = Resources.Load<Font>("asap-500");
@@ -95,9 +112,21 @@ namespace Mythos
             caps = Resources.Load<Font>("alegreya-sc-800");
             mine = PlayerPrefs.GetString("deck", "Dragon");
             if (!decks.Contains(mine)) mine = "Dragon";
-            theirs = mine == "Kitchen" ? "Dragon" : "Kitchen";
+            theirs = PlayerPrefs.GetString("rival",mine == "Kitchen" ? "Dragon" : "Kitchen");
+            if(!decks.Contains(theirs))theirs="Kitchen";
+            CheckLoadout();
             Debug.Log("Mythos ready · " + decks.Count + " decks");
 #if DEVELOPMENT_BUILD || UNITY_EDITOR
+            if(Environment.GetCommandLineArgs().Contains("-mythosBirds"))
+            {
+                StartCoroutine(BirdTable());
+                return;
+            }
+            if(Environment.GetCommandLineArgs().Contains("-mythosMotion"))
+            {
+                StartCoroutine(MotionReview());
+                return;
+            }
             if(Environment.GetCommandLineArgs().Contains("-mythosType"))
             {
                 try { TypeReview(); Application.Quit(); }
@@ -142,12 +171,25 @@ namespace Mythos
         void Sound(string effect)
         {
             if (muted) return;
-            var clip = Resources.Load<AudioClip>("fx/" + effect);
-            if (!clip) return;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            MythosPlayEffect(effect);
+#else
+            if (!sounds.TryGetValue(effect, out var clip)) return;
             if (clip.loadState == AudioDataLoadState.Loaded) audioSource.PlayOneShot(clip, .48f);
             else StartCoroutine(PlayWhenReady(clip));
+#endif
         }
 
+        void Hush()
+        {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            MythosPlayEffect(null);
+#else
+            audioSource.Stop();
+#endif
+        }
+
+#if !UNITY_WEBGL || UNITY_EDITOR
         IEnumerator PlayWhenReady(AudioClip clip)
         {
             if (clip.loadState == AudioDataLoadState.Unloaded) clip.LoadAudioData();
@@ -155,13 +197,20 @@ namespace Mythos
             if (!muted && clip.loadState == AudioDataLoadState.Loaded) audioSource.PlayOneShot(clip,.48f);
         }
 
+#endif
         void Home()
         {
             if (busy) StopAllCoroutines();
-            board.ResetTable();
-            art.Clear();
-            Resources.UnloadUnusedAssets();
+            bool leavingWorld=page==Page.Duel || page==Page.Result || page==Page.Island;
+            if(leavingWorld)
+            {
+                board.ResetTable();
+                art.Clear();
+                Resources.UnloadUnusedAssets();
+            }
             match = null;
+            shown=null;
+            inspectNext=null;
             guideCard=null;
             guided=false;
             if (Practicing)
@@ -169,8 +218,15 @@ namespace Mythos
                 mine=previousDeck; theirs=previousRival;
                 previousDeck=previousRival=null;
             }
-            CloseIsland();
+            if(leavingWorld)CloseIsland();
+            if(!preview)
+            {
+                mine=PlayerPrefs.GetString("deck",mine);
+                theirs=PlayerPrefs.GetString("rival",theirs);
+            }
             page = Page.Home;
+            showUntil=meetingUntil=0;
+            log=replaceDuel=false;
             paused = busy = extra = false;
             ClearChoice();
         }
@@ -180,11 +236,12 @@ namespace Mythos
             try
             {
                 match = lesson!=null ? Practice.Open(lesson) : resume ? Session.Load(campaign?.DuelSave ?? PlayerPrefs.GetString(SaveKey)) :
-                    new Session(mine, theirs, UnityEngine.Random.Range(1, 1000000000));
+                    new Session(mine, theirs, UnityEngine.Random.Range(1, 1000000000),
+                        playerList:campaign!=null?campaign.PlayerList:preview?null:EquippedList(mine));
             }
             catch (Exception e)
             {
-                note = "This save could not be opened. Start a new duel.";
+                note = resume?"This save could not be opened. Start a new duel.":"This save could not be opened. Choose a starter deck.";
                 Debug.LogWarning(e.Message);
                 return;
             }
@@ -195,7 +252,7 @@ namespace Mythos
             }
             mine = match.Decks[0];
             theirs = match.Decks[1];
-            if (!Practicing && !preview) PlayerPrefs.SetString("deck", mine);
+            if (!Practicing && !preview && !resume && campaign==null) PlayerPrefs.SetString("deck",mine);
             art.Clear();
             board.Set(D,art,mine);
             for(int i=0;i<2;i++)
@@ -205,15 +262,20 @@ namespace Mythos
             }
             page = Page.Duel;
             finishReason=lastHit=null;
+            decisive=null;
+            meetingUntil=lesson==null && !resume && !preview?Time.unscaledTime+1.08f:0;
+            openingTable=!preview;
+            sceneCover=false;
+            fanStart=Time.unscaledTime-(preview?1:0);
             history.Clear();
             effects.Clear();
             effect = default;
-            effectUntil=0;
+            revealUntil=effectUntil=0;
             log = false;
             paused = extra = busy = false;
             ClearChoice();
             Persist();
-            Notice(Title(mine) + "   /   " + Title(theirs));
+            showUntil=0;
             Sound("draw");
             Ready();
             if (lesson!=null)
@@ -240,6 +302,7 @@ namespace Mythos
         void ClearChoice()
         {
             confirmEnd=false;
+            focusTarget=hoverTarget=null;
             answerIndex=0;
             discarding=false;
             board.Preview(null);
@@ -254,7 +317,9 @@ namespace Mythos
             if (D.Ask != null || busy || c == null) return;
             if (selected == c) { ClearChoice(); return; }
             confirmEnd=false;
+            focusTarget=hoverTarget=null;
             selected = c;
+            selectedAt=Time.unscaledTime;
             board.Preview(seat==0?c:null);
             owner = seat;
             first = 0;
@@ -272,7 +337,7 @@ namespace Mythos
         float nextAction;
         void Ready()
         {
-            nextAction=Time.time+.54f;
+            nextAction=Time.time+.27f;
             if (D.Winner != null)
             {
                 if (campaign != null) ResolveIsland();
@@ -294,18 +359,27 @@ namespace Mythos
                 turned = !turned;
                 Time.timeScale = turned ? 0 : 1;
                 AudioListener.pause = turned;
+                if (turned) Hush();
             }
-            if (turned) return;
+            if (turned || (page==Page.Island && island && !island.Ready)) return;
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
+            if(scanning)return;
+#endif
+            if(page is Page.Player or Page.Rival or Page.PracticeDeck or Page.Browse)
+                board.Lobby(art,focusDeck);
+            else board.HideLobby();
             if (!busy && (Input.GetKeyDown(KeyCode.Escape) || Input.GetMouseButtonDown(1)))
             {
-                if(replaceDuel) replaceDuel=false;
+                if(page==Page.Editor)EditorBack();
+                else if(replaceDuel) replaceDuel=false;
                 else if (log) log=false;
                 else if (page==Page.Island && island && island.Overview && !introduction) island.Overview=false;
                 else if (page==Page.Album && albumCard!=null) albumCard=null;
-                else if (page==Page.PracticeDeck) page=Page.Lessons;
+                else if (page==Page.PracticeDeck || page==Page.Player || page==Page.Rival || page==Page.Browse) ClosePicker();
                 else if (page==Page.Duel)
                 {
-                    if (fusion?.Target!=null) { fusion=new Fusion(D,fusion.Spell); first=0; }
+                    if (discarding){discarding=false;first=0;}
+                    else if (fusion?.Target!=null) { fusion=new Fusion(D,fusion.Spell); first=0; }
                     else if (selected!=null) ClearChoice();
                     else if (confirmEnd) confirmEnd=false;
                     else if (extra) extra=false;
@@ -314,9 +388,14 @@ namespace Mythos
                 else if (page!=Page.Home) { SaveIsland(); Home(); }
                 return;
             }
+            if(page is Page.Player or Page.Rival or Page.PracticeDeck or Page.Browse)
+            {
+                if(Input.GetKeyDown(KeyCode.LeftArrow))ShiftDeck(-1);
+                if(Input.GetKeyDown(KeyCode.RightArrow))ShiftDeck(1);
+            }
             if (page==Page.Island && !introduction && Input.GetKeyDown(KeyCode.M)) island.Overview=!island.Overview;
             if (page == Page.Island) { Walk(); return; }
-            if (page != Page.Duel || paused || busy || log) return;
+            if (page != Page.Duel || paused || busy || log || openingTable || Time.unscaledTime<meetingUntil) return;
             if (!match.Human && selected==null && Time.time>=nextAction && board.Pieces.Active==0) StartCoroutine(Act(null));
         }
 
@@ -325,82 +404,37 @@ namespace Mythos
             if (busy) yield break;
             busy = true;
             var paid=Materials(move);
+            shown=new[]{new View(D,0),new View(D,1)};
+            held=selected?.Id;
+            inspectNext=null;
             extra = false;
             ClearChoice();
             var before = D.Player;
-            var back=D.Side[0].Back.Append(D.Side[0].Ground).ToArray();
             List<Ev> events;
             try { events = match.DisplayStep(move); }
             catch (Refused e)
             {
+                shown=null;
                 busy = false;
                 Notice(e.Message);
                 Ready();
                 yield break;
             }
             Persist();
-            float delay = .14f;
-            for(int i=0;i<events.Count;i++)
-            {
-                var e=events[i];
-                Record(e,before,back);
-                switch (e.E)
-                {
-                    case "position":
-                        if(!e.Hidden && e.Z.HasValue)yield return board.Reveal(e.P??before,e.Z.Value);
-                        break;
-                    case "count": case "style":
-                        board.Work(e.P ?? before);
-                        break;
-                    case "soar":
-                        yield return board.Fly(e);
-                        break;
-                    case "alight":
-                        Notice(Short(D.Facts(e.Slug)?.Name)+" returned");
-                        delay=.7f;
-                        break;
-                    case "battle":
-                        if(e.Flipped && e.Target.HasValue)yield return board.Reveal(1-e.P.Value,e.Target.Value);
-                        var hit=events.Skip(i+1).TakeWhile(x=>x.E=="destroy" || x.E=="life").FirstOrDefault(x=>x.E=="life");
-                        yield return board.Battle(e,point=>{
-                            Sound("hit_light");
-                            if(hit!=null) LifeChange(hit,point);
-                        });
-                        break;
-                    case "destroy":
-                        yield return board.Leave(e);
-                        break;
-                    case "summon": case "rise":
-                        bool great=e.Fuse || e.Form!=null;
-                        Sound(great ? "fuse" : "summon_medium");
-                        if (great && !e.Hidden && e.Slug!=null) yield return Arrival(e,paid);
-                        if (!e.Hidden) Notice(Short(D.Facts(e.Slug)?.Name));
-                        delay = .6f;
-                        break;
-                    case "turn":
-                        Sound(e.P == 0 ? "turn_you" : "turn_foe");
-                        delay = .48f;
-                        break;
-                    case "spell": case "snare":
-                        board.Spell(e);
-                        Sound("spell");
-                        Notice(Book.SpellOf(e.Kind, D.Side[e.P ?? before].Style)?.Name ?? "Spell");
-                        delay = .55f;
-                        break;
-                    case "life":
-                        LifeChange(e);
-                        break;
-                }
-            }
+            yield return ShowMove(events,before,paid);
             board.Sync();
-            for(int i=0;i<2;i++) targetLife[i]=D.Side[i].Life;
-            yield return new WaitForSeconds(D.Winner!=null ? 1.18f : delay);
-            busy = false;
+            shown=null;
+            for(int i=0;i<2;i++)targetLife[i]=D.Side[i].Life;
+            if(D.Winner!=null)yield return new WaitForSeconds(.88f);
+            else if(!match.Human)yield return new WaitForSeconds(.18f);
+            else yield return null;
+            busy=false;
             if(guided)
             {
                 if(move?.A=="attack")
                 {
                     int damage=events.Where(e=>e.E=="life" && e.P==1).Sum(e=>-(e.By??0));
+                    decisive=guideCard;
                     finishReason="You fused "+Short(match.Name(guideCard))+" and dealt "+damage+" damage.";
                     page=Page.Result;
                     Sound("win");
@@ -410,6 +444,13 @@ namespace Mythos
                 showUntil=0;
             }
             Ready();
+            if(inspectNext is int id && page==Page.Duel && D.Ask==null && !guided)
+            {
+                var own=D.Side[0];
+                var next=own.Hand.Concat(own.Field).FirstOrDefault(c=>c?.Id==id);
+                if(next!=null)Select(next);
+            }
+            inspectNext=null;
         }
 
 #if DEVELOPMENT_BUILD || UNITY_EDITOR
@@ -424,6 +465,7 @@ namespace Mythos
             campaign=Campaign.New(mine,79);
             introduction=false;
             EnterIsland();
+            while(!island.Ready) yield return null;
             yield return new WaitForSeconds(.7f);
             ScreenCapture.CaptureScreenshot(output + "/island.png");
             island.Overview=true;

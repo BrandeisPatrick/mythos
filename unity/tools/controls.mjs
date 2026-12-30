@@ -45,15 +45,32 @@ const icons={
   MenuCut:'!M0 2Q0 0 2 0H30Q32 0 32 2V24L24 32H2Q0 32 0 30Z',
   ButtonCut:'!M0 4L4 0H30Q32 0 32 2V23L23 32H2Q0 32 0 30Z',
   Corner:'!M0 0H32L0 32Z',
-  Ring:'M16 2a14 14 0 1 1 0 28 14 14 0 1 1 0-28',
+  Ring:'!M16 1a15 15 0 1 1 0 30 15 15 0 1 1 0-30M16 2.25a13.75 13.75 0 1 1 0 27.5 13.75 13.75 0 1 1 0-27.5',
   Hour:'!M16 0l14 8v16l-14 8-14-8V8z',
+  Edit:'M5 21l16-16a4 4 0 0 1 6 6L11 27l-8 2zM17 9l6 6M5 21l6 6',
+  Plus:'M6 16h20M16 6v20',
+  Minus:'M6 16h20',
+  Undo:'M12 5L3 14l9 9M4 14h13q11 0 11 12',
+  Redo:'M20 5l9 9-9 9m8-9H15Q4 14 4 26',
+  Search:'M22 13a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM20 20l9 9',
+  Save:'M5 4h17l5 5v19H5zM10 4v8h11V4M11 27V17h10v10',
+  Tip:'!M1 0h29q2 0 2 2v28q0 2-2 2H0Q0 32 0 30V2Q0 0 1 0Z',
+  TrophyStar:'!M16 1l4 9 11 2-8 7 2 10-9-5-9 5 2-10-8-7 11-2Z',
+  Sort:'M3 8h17M3 16h12M3 24h7M24 12v15M19 22l5 5 5-5',
+  Down:'M6 11l10 10 10-10',
+  Eye:'M2 16Q16-5 30 16 16 37 2 16ZM21 16a5 5 0 1 1-10 0 5 5 0 0 1 10 0Z',
+  Ready:'!M1 24L16 5l15 19-15-8z',
+  Slash:'!M0 0H32L20 32H0Z',
+  Chevron:'!M2 4h20l9 12-9 12H2l9-12z',
+  Copy:'M11 10h16v18H11zM6 23H4V4h16v2',
+  Pause:'!M7 4h6v24H7zm12 0h6v24h-6z',
 };
 export const glyphs=Object.keys(icons);
 export const brandPath=icons.Brand.slice(1);
 export async function controlSheet(){
   const draw=Object.entries(icons).map(([name,d],i)=>{
     const fill=d.startsWith('!');
-    const inset=['ButtonCut','MenuCut','Corner'].includes(name)?0:1;
+    const inset=['ButtonCut','MenuCut','Corner','Slash'].includes(name)?0:1;
     const x=32*(i%8),y=32*Math.floor(i/8);
     return '<g transform="translate('+(x+inset)+' '+(y+inset)+') scale('+(1-inset/16)+')"><path fill-rule="evenodd" stroke-width="2.45" stroke-linecap="round" stroke-linejoin="round" fill="'+(fill?'white':'none')+'" stroke="'+(fill?'none':'white')+'" d="'+d.replace(/^!/,'')+'"/></g>';
   }).join('');

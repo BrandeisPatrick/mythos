@@ -26,7 +26,7 @@ namespace Mythos
         {
             var data=Resources.Load<TextAsset>("Wayfarer");
             using var zip=new GZipStream(new MemoryStream(data.bytes),CompressionMode.Decompress);
-            using var r=new BinaryReader(zip);
+            using var r=new BinaryReader(new BufferedStream(zip,65536));
             int n=r.ReadByte(),points=r.ReadUInt16(),triangles=r.ReadInt32();
             names=new string[n]; parents=new int[n]; pivots=new Vector3[n];
             var bind=new Matrix4x4[n];

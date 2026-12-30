@@ -10,18 +10,26 @@ using UnityEngine.Networking;
 
 namespace Mythos
 {
-    // GLB geometry and the four original skeletal clips are streamed when a piece enters play.
+    // Stream each rig and its clips once per table. A public play can warm the rig during card travel.
     public sealed class Figures : MonoBehaviour, IMaterialGenerator
     {
         readonly Dictionary<string, GameObject> originals = new();
         readonly HashSet<string> loading = new();
         readonly List<GltfImport> imports = new();
         Shader paint;
+        TimeBudgetPerFrameDeferAgent budget;
         int generation;
         int active;
         public int Active => active;
         public int Faults { get; private set; }
-        void Awake() => paint = Resources.Load<Shader>("Painted");
+        void Awake()
+        {
+            paint=Resources.Load<Shader>("Painted");
+            // Share about four milliseconds across imports. glTFast assumes 30 Hz when
+            // the browser controls refresh, so its default can consume a whole 60 Hz frame.
+            budget=gameObject.AddComponent<TimeBudgetPerFrameDeferAgent>();
+            budget.SetFrameBudget(Application.targetFrameRate<0?.12f:.24f);
+        }
 
         public Material GetDefaultMaterial(bool pointsSupport = false) => new Material(paint);
         public void SetLogger(GLTFast.Logging.ICodeLogger logger) {}
@@ -66,14 +74,20 @@ namespace Mythos
 
         void OnDestroy() => Clear();
 
-        public void Spawn(string path, Transform root, bool summon = false) =>
-            StartCoroutine(Create(path, root, summon, generation));
+        public void Spawn(string path, Transform root, bool summon = false, Action<Animation> ready = null) =>
+            StartCoroutine(Create(path, root, summon, generation, ready:ready));
 
-        IEnumerator Create(string path, Transform root, bool summon, int version)
+        public void Prepare(string path)
         {
-            while (loading.Contains(path) || active >= 2)
+            if (!originals.ContainsKey(path) && !loading.Contains(path))
+                StartCoroutine(Create(path, null, false, generation, true));
+        }
+
+        IEnumerator Create(string path, Transform root, bool summon, int version, bool prepare=false, Action<Animation> ready=null)
+        {
+            while (loading.Contains(path) || (!originals.ContainsKey(path) && active >= 2))
             {
-                if (version != generation || !root) yield break;
+                if (version != generation || (!prepare && !root)) yield break;
                 yield return null;
             }
             if (!originals.ContainsKey(path))
@@ -91,7 +105,7 @@ namespace Mythos
                     yield break;
                 }
             }
-            if (!root || version != generation) yield break;
+            if (prepare || !root || version != generation) yield break;
             var model = Instantiate(originals[path], root, false);
             model.SetActive(true);
             if(path.StartsWith("props/deed_"))
@@ -101,7 +115,7 @@ namespace Mythos
                 foreach(var renderer in model.GetComponentsInChildren<Renderer>())renderer.SetPropertyBlock(soft);
             }
             var anim = model.GetComponentInChildren<Animation>();
-            if (!anim) yield break;
+            if (!anim) {ready?.Invoke(null);yield break;}
             foreach (AnimationState state in anim)
                 state.wrapMode = state.name == "idle" || state.name=="stance" || state.name=="walk"
                     ? WrapMode.Loop : WrapMode.Once;
@@ -118,11 +132,13 @@ namespace Mythos
             }
             if (summon && anim["summon"] != null)
             {
-                anim["summon"].speed = Mathf.Max(1, anim["summon"].length / 1.15f);
+                var intro=anim["summon"];
+                intro.speed= intro.length / Motion.Entrance(intro.length);
                 anim.Play("summon");
-                anim.PlayQueued("idle");
+                anim.CrossFadeQueued("idle",.16f);
             }
             else if (anim["idle"]!=null) anim.Play("idle");
+            ready?.Invoke(anim);
         }
 
         IEnumerator Fetch(string path, int version)
@@ -138,16 +154,34 @@ namespace Mythos
                 Debug.LogWarning(path + " " + request.error);
                 yield break;
             }
-            byte[] glb;
-            try
+            // Our packed GLBs have a single gzip member. Decode into the final buffer
+            // and share the frame budget with the card already moving on screen.
+            var data=request.downloadHandler.data;
+            if(data.Length<18) yield break;
+            int length=BitConverter.ToInt32(data,data.Length-4);
+            if(length<12 || length>64*1024*1024) yield break;
+            var glb=new byte[length];
+            using (var zip = new GZipStream(new MemoryStream(data), CompressionMode.Decompress))
             {
-                using var zip = new GZipStream(new MemoryStream(request.downloadHandler.data), CompressionMode.Decompress);
-                using var output = new MemoryStream();
-                zip.CopyTo(output);
-                glb = output.ToArray();
+                int offset=0;
+                double until=Time.realtimeSinceStartupAsDouble+.0025;
+                while(offset<length)
+                {
+                    int count;
+                    try { count=zip.Read(glb,offset,Math.Min(131072,length-offset)); }
+                    catch (InvalidDataException e) { Debug.LogWarning(e.Message); yield break; }
+                    if(count==0)yield break;
+                    offset+=count;
+                    if(Time.realtimeSinceStartupAsDouble<until)continue;
+                    yield return null;
+                    if(version!=generation)yield break;
+                    until=Time.realtimeSinceStartupAsDouble+.0025;
+                }
             }
-            catch (InvalidDataException e) { Debug.LogWarning(e.Message); yield break; }
-            var asset = new GltfImport(materialGenerator: this);
+            data=null;
+            yield return null;
+            if (version != generation) yield break;
+            var asset = new GltfImport(deferAgent:budget,materialGenerator:this);
             var task = asset.Load(glb, importSettings: new ImportSettings {
                 AnimationMethod = AnimationMethod.Legacy, GenerateMipMaps = true
             });

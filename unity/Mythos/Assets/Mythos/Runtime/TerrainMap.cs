@@ -14,19 +14,27 @@ namespace Mythos
         public readonly Vector3[] Outposts = new Vector3[7];
         public readonly Vector4[] Spindles = new Vector4[4];
         public static readonly string[] Names = { "Cinder Steps","Lantern Shrine","Amber Gorge","Frostwatch","Mill Vale","Signal Bluffs","Standing Stones" };
-        readonly float[] elevation;
-        readonly bool[] walkable;
-        readonly int width;
-        readonly int[] before;
+        float[] elevation;
+        bool[] walkable;
+        int width;
+        int[] before;
         readonly Queue<int> open = new();
 
-        public TerrainMap()
+        public IEnumerable<float> Load()
         {
             var data=Resources.Load<TextAsset>("LastShore");
             using var zipped=new GZipStream(new MemoryStream(data.bytes),CompressionMode.Decompress);
-            using var r=new BinaryReader(zipped);
+            using var r=new BinaryReader(new BufferedStream(zipped,65536));
             int count=r.ReadInt32();
-            for(int i=0;i<count;i++) Tiles.Add(ReadTile(r));
+            // Keep the WebGL main thread available while inflating and uploading the island.
+            var slice=Time.realtimeSinceStartupAsDouble;
+            for(int i=0;i<count;i++)
+            {
+                Tiles.Add(ReadTile(r));
+                if(Time.realtimeSinceStartupAsDouble-slice<.010 && i+1<count)continue;
+                yield return (i+1f)/count;
+                slice=Time.realtimeSinceStartupAsDouble;
+            }
             foreach(var sites in new[] { Centers,Outposts })
                 for(int i=0;i<sites.Length;i++)sites[i]=new Vector3(r.ReadSingle(),0,r.ReadSingle());
             for(int i=0;i<Spindles.Length;i++)

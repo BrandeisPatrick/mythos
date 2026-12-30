@@ -98,13 +98,17 @@ def backdrop(low, high, mid=None):
 
 
 # ------------------------------------------------------------------ actors
+UNPACK = '''import { NodeIO } from '@gltf-transform/core'; import { ALL_EXTENSIONS } from '@gltf-transform/extensions'; import { dequantize } from '@gltf-transform/functions'; import { MeshoptDecoder } from 'meshoptimizer';
+await MeshoptDecoder.ready; const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder }), d = await io.read(process.argv[1]); await d.transform(dequantize());
+for (const e of d.getRoot().listExtensionsUsed()) if (/meshopt|quantization/.test(e.extensionName)) e.dispose(); await io.write(process.argv[2], d);'''
+
+
 def figure(slug):
     """The file of a monster. Many large files (<slug>.glb) in the repository are older than what the game shows, or missing: then the game's own light file
     is unpacked into build/plain and used instead, without the vertex colours (they tell the game how a cloth is woven, they are no paint)."""
     big = os.path.join(ROOT, 'assets', 'monsters', slug, slug + '.glb')
     sys.path.insert(0, os.path.join(HERE, '..', 'tools')); from stale import stale
     if os.path.exists(big) and (os.path.basename(os.path.normpath(ROOT)) in ('plain', 'unpacked') or not stale(slug)): return big
-    from art_next import UNPACK
     code = UNPACK.replace('await io.write', "for (const m of d.getRoot().listMeshes()) for (const p of m.listPrimitives()) if (p.getAttribute('COLOR_0')) p.setAttribute('COLOR_0', null); await io.write")
     light, out = big[:-4] + '_web.glb', os.path.join(HERE, '..', 'build', 'fresh', slug + '.glb'); os.makedirs(os.path.dirname(out), exist_ok=True)
     if not os.path.exists(out) or os.path.getmtime(out) < os.path.getmtime(light): subprocess.run(['node', '--input-type=module', '-e', code, os.path.abspath(light), os.path.abspath(out)], check=True, cwd=os.path.abspath(os.path.join(HERE, '..')))

@@ -16,11 +16,13 @@ namespace Mythos
         readonly bool[,] large=new bool[2,Rule.Zones];
         public bool Tall(int p,int z) => large[p,z];
         readonly Dictionary<int, string> keys = new();
+        readonly HashSet<int> loaded = new();
         readonly List<Material> materials = new();
         readonly Renderer[,,] tiles = new Renderer[2, 5, 2];
         readonly Color empty = new Color(.17f, .19f, .24f);
         readonly Color back = new Color(.85f,.85f,.91f);
         Mesh quad;
+        Renderer sigil;
         Art art;
         readonly GameObject[] relics=new GameObject[2];
         TablePieces counters;
@@ -33,7 +35,10 @@ namespace Mythos
         public static Vector3 Pile(int p,bool extra) => new Vector3((p==0?1:-1)*(extra?-9:9),.12f,p==0?-6.7f:6.7f);
         Duel duel;
         Transform stage;
-        float tableLight;
+        Transform surface;
+        internal bool HasSurface => surface && surface.childCount>0;
+        float tableLight,headroom,requestedRoom;
+        readonly float[] farTops=new float[Rule.Zones];
         static readonly int TableLight=Shader.PropertyToID("_TableLight");
         static readonly int TableHue=Shader.PropertyToID("_TableHue");
         static readonly int CastShadows=Shader.PropertyToID("_CastShadows");
@@ -43,6 +48,11 @@ namespace Mythos
             if(!stage || duel==null) return;
             tableLight=Mathf.MoveTowards(tableLight,duel.Player==0?-1:1,4*Time.deltaTime);
             Shader.SetGlobalFloat(TableLight,tableLight);
+            if(!Mathf.Approximately(headroom,requestedRoom))
+            {
+                headroom=Mathf.MoveTowards(headroom,requestedRoom,Time.deltaTime*1.9f);
+                FrameTable();
+            }
             counters?.Draw(Eye);
             for(int p=0;p<2;p++)
                 if(dials[p]!=null && relics[p]) dials[p].Show(relics[p].transform,p==0?preview??lit[0]:lit[1]);
@@ -86,16 +96,53 @@ namespace Mythos
             DuelCamera();
             Eye.gameObject.AddComponent<AudioListener>();
             Pieces = gameObject.AddComponent<Figures>();
+
+            var plane = new GameObject("Summon");
+            plane.transform.SetParent(Eye.transform,false);
+            plane.transform.localPosition = Vector3.forward;
+            plane.AddComponent<MeshFilter>().sharedMesh = quad;
+            sigil = plane.AddComponent<MeshRenderer>();
+            sigil.sharedMaterial = new Material(Resources.Load<Shader>("Summon"));
+            sigil.enabled = false;
         }
 
-        void OnDestroy() { counters?.Clear(); Destroy(quad); }
+        IEnumerator Start()
+        {
+            if(Application.isBatchMode) yield break;
+            // Compile the actual summon pass behind the loading screen. At progress zero it is transparent.
+            sigil.transform.localScale = Vector3.one * .01f;
+            sigil.enabled = true;
+            yield return new WaitForEndOfFrame();
+            sigil.enabled = false;
+        }
+
+        void OnDestroy()
+        {
+            counters?.Clear();
+            if(sigil) Destroy(sigil.sharedMaterial);
+            Destroy(quad);
+        }
 
         public const int TableAngle=44;
         public void DuelCamera()
         {
             Eye.orthographic = false;
             Eye.transform.rotation = Quaternion.Euler(TableAngle, 0, 0);
-            Eye.transform.position = -Eye.transform.forward * 34 + Vector3.down * 1.36f;
+            FrameTable();
+        }
+
+        // Make space for a tall silhouette on the far row without changing the scale of any piece.
+        void FrameTable()
+        {
+            float room=Mathf.SmoothStep(0,1,headroom);
+            Eye.transform.position=-Eye.transform.forward*(34+room*4.6f)+Vector3.down*(1.36f-room*.84f);
+        }
+
+        void Headroom(bool immediate=false)
+        {
+            requestedRoom=0;
+            for(int z=0;z<Rule.Zones;z++)requestedRoom=Mathf.Max(requestedRoom,farTops[z]);
+            if(immediate){headroom=requestedRoom;FrameTable();}
         }
 
         public void Frame(float width, float height)
@@ -106,8 +153,13 @@ namespace Mythos
         public void ResetTable()
         {
             StopAllCoroutines();
+            sigil.enabled = false;
             if (stage) Destroy(stage.gameObject);
             stage=null;
+            lobbyKey=null;
+            champion=null;
+            arena=null;
+            lobbySky=null;
             preview=null;
             for(int p=0;p<2;p++) { relics[p]=null; dials[p]=null; }
             Shader.SetGlobalFloat(CastShadows,0);
@@ -121,6 +173,11 @@ namespace Mythos
             System.Array.Clear(large,0,large.Length);
             units.Clear();
             keys.Clear();
+            loaded.Clear();
+            travelling=cutout=landing=spark=null;
+            entrySeat=guarded=-1;
+            requestedRoom=headroom=0;
+            System.Array.Clear(farTops,0,farTops.Length);
         }
 
         Renderer Plane(string title, Vector3 pos, float width, float height, Color color)
@@ -144,6 +201,7 @@ namespace Mythos
         {
             ResetTable();
             duel = d;
+            DuelCamera();
             counters ??= new TablePieces(Pieces);
             art = pictures;
             tableLight=duel.Player==0?-1:1;
@@ -155,18 +213,19 @@ namespace Mythos
             stage = new GameObject("Board").transform;
             stage.SetParent(transform, false);
             var land = new GameObject(ground).transform;
+            surface=land;
             land.SetParent(stage, false);
             land.localRotation = Quaternion.Euler(0,180,0);
             Pieces.Spawn("grounds/" + ground, land);
             var sky=Plane("Horizon",Vector3.down*5,128,96,new Color(.52f,.55f,.61f));
-            sky.sharedMaterial.mainTexture=art.Get("lit_"+deck.ToLowerInvariant());
+            sky.sharedMaterial.mainTexture=art.BoardSky(deck);
             for (int p = 0; p < 2; p++)
             for (int z = 0; z < 5; z++)
             for (int r = 0; r < 2; r++)
             {
                 var spot = Spot(p, z, r == 1);
-                float w = r == 0 ? 1.87f : 1.46f;
-                tiles[p,z,r] = Plane("Card", spot, w, w * 1.4f, empty);
+                float w = r == 0 ? 1.87f : 1.69f;
+                tiles[p,z,r] = Plane("Card", spot, w, w * 1.458f, empty);
             }
             for (int p=0;p<2;p++)
             {
@@ -181,9 +240,11 @@ namespace Mythos
                 for(int k=0;k<2;k++)
                 {
                     var point=Pile(p,k==1);
+                    // Thin ivory stock and a navy edge. Avoid strobing black/white steps as the view leans.
                     for(int n=0;n<5;n++)
-                        Plane("Stack",point+Vector3.up*n*.058f,1.97f,2.75f,n%2==0?Color.white:empty);
-                    stacks[p,k]=Plane("Top",point+Vector3.up*.3f,1.97f,2.75f,Color.white);
+                        Plane("Stack",point+Vector3.up*n*.036f,1.97f,2.87f,n%2==0?
+                            new Color(.48f,.49f,.52f):new Color(.74f,.70f,.62f));
+                    stacks[p,k]=Plane("Top",point+Vector3.up*.18f,1.97f,2.87f,Color.white);
                 }
             }
             Sync(false);
@@ -193,34 +254,31 @@ namespace Mythos
 
         public Renderer Sigil(Color accent,int sides)
         {
-            var plane=new GameObject("Summon");
-            plane.AddComponent<MeshFilter>().sharedMesh=quad;
-            plane.transform.SetParent(Eye.transform,false);
-            plane.transform.localPosition=Vector3.forward;
             float size=2*Mathf.Tan(Eye.fieldOfView*.5f*Mathf.Deg2Rad);
-            plane.transform.localScale=new Vector3(size*Eye.aspect,size,1);
-            var draw=plane.AddComponent<MeshRenderer>();
-            var mat=new Material(Resources.Load<Shader>("Summon")) { color=accent };
+            sigil.transform.localScale=new Vector3(size*Eye.aspect,size,1);
+            var mat=sigil.sharedMaterial;
+            mat.color=accent;
+            mat.SetFloat("_Progress",0);
             mat.SetFloat("_Aspect",Eye.aspect);
             mat.SetFloat("_Sides",sides);
-            draw.sharedMaterial=mat;
-            return draw;
+            sigil.enabled=true;
+            return sigil;
         }
 
-        public void Spell(Ev e)
+        public void WarmSpell(string kind)
         {
-            if(!Objects.Contains(e.Kind) || !stage)return;
-            StartCoroutine(Expire(ShowSpell(e.Kind)));
+            if(Objects.Contains(kind))Pieces.Prepare("props/deed_"+kind);
         }
 
-        // Allow the whole clip to play even on a cold network request.
-        static IEnumerator Expire(Transform piece)
+        public IEnumerator Spell(Ev e)
         {
-            float limit=Time.time+31;
-            while(piece && piece.childCount==0 && Time.time<limit) yield return null;
+            if(!Objects.Contains(e.Kind) || !stage)yield break;
+            var piece=ShowSpell(e.Kind);
+            float limit=Time.time+1.6f;
+            while(piece && piece.childCount==0 && Time.time<limit)yield return null;
             if(!piece)yield break;
-            var anim=piece.GetComponentInChildren<Animation>();
-            Destroy(piece.gameObject,(anim?anim["work"]?.length??1.3f:0)+.05f);
+            if(piece.childCount>0)yield return new WaitForSeconds(Length(piece,"work",1.3f));
+            Destroy(piece.gameObject);
         }
 
         internal Transform ShowSpell(string kind)
@@ -234,6 +292,15 @@ namespace Mythos
             return piece.transform;
         }
 
+        internal void RefreshExtra(int p)
+        {
+            var side=duel.Side[p];
+            var mat=stacks[p,1].sharedMaterial;
+            var top=side.Extra.Count>0?side.Extra[0]:null;
+            mat.mainTexture=top==null?art.Get("back"):art.BoardFace(top,side.Style);
+            FrameCard(mat,top);
+        }
+
         public void Sync(bool summon = true)
         {
             counters.Sync(duel);
@@ -242,8 +309,7 @@ namespace Mythos
             {
                 var side=duel.Side[p];
                 stacks[p,0].sharedMaterial.mainTexture=art.Get("back");
-                stacks[p,1].sharedMaterial.mainTexture=side.Extra.Count>0?art.Face(side.Extra[0],side.Style):art.Get("back");
-                FrameCard(stacks[p,1].sharedMaterial,side.Extra.Count>0?side.Extra[0]:null);
+                RefreshExtra(p);
                 bool clock=side.Style=="Clockwork", tally=clock || side.Style=="Trooper";
                 if(tally) lit[p]=clock?side.Count:duel.Stood(p)?0:Mathf.Min(3,side.Field.Count(x=>x!=null));
                 if((tally || duel.On(p)) && !relics[p])
@@ -267,29 +333,29 @@ namespace Mythos
                 for (int r = 0; r < 2; r++)
                 {
                     var card = r == 0 ? side.Field[z] : side.Back[z];
-                    bool visible = card != null && (r == 0 ? !card.Hidden : card.Up || p == 0);
-                    tiles[p,z,r].enabled = card != null;
-                    if (card == null) continue;
-                    var mat = tiles[p,z,r].sharedMaterial;
-                    mat.color = visible ? Color.white : back;
-                    mat.mainTexture = visible ? art.Face(card, side.Style) : art.Get("back");
-                    FrameCard(mat,visible?card:null);
-                    tiles[p,z,r].transform.rotation = Quaternion.Euler(0, card.Pos == "def" ? 90 : 0, 0) * Quaternion.Euler(90,0,0);
+                    var tile=tiles[p,z,r];
+                    tile.enabled=card!=null && (r==1 || card.Hidden || !loaded.Contains(card.Id) || keys[card.Id]!=card.Slug);
+                    if(!tile.enabled)continue;
+                    SetPrint(tile,card,p,r==0?card.Hidden:!card.Up && p==1,true);
+                    tile.transform.rotation=Flat(card.Pos=="def");
                 }
                 var m = side.Field[z];
                 standing[p,z]=null;
                 covered[p,z]=m?.Hidden==true?m:null;
                 large[p,z]=false;
+                if(p==1)farTops[z]=0;
                 if (m == null || m.Hidden) continue;
                 live.Add(m.Id);
                 Place(p,z,m,summon);
             }
+            Headroom(!summon);
             Details();
             foreach (int id in units.Keys.Where(id => !live.Contains(id)).ToArray())
             {
                 Destroy(units[id]);
                 units.Remove(id);
                 keys.Remove(id);
+                loaded.Remove(id);
             }
         }
 
@@ -300,24 +366,28 @@ namespace Mythos
             {
                 Destroy(units[m.Id]);
                 units.Remove(m.Id);
+                loaded.Remove(m.Id);
             }
-            if (!units.TryGetValue(m.Id, out var go))
+            bool created=!units.TryGetValue(m.Id,out var go);
+            if (created)
             {
                 go = new GameObject(m.Slug);
                 go.transform.SetParent(stage, false);
                 go.transform.localScale = ModelScale(duel.Info(m));
-                Pieces.Spawn("monsters/" + m.Slug, go.transform, summon);
                 units[m.Id] = go;
                 keys[m.Id] = m.Slug;
             }
             go.SetActive(true);
             standing[p,z]=go.transform;
+            if(loaded.Contains(m.Id))tiles[p,z,0].enabled=false;
             var anim=go.GetComponentInChildren<Animation>();
-            if(anim && anim["stance"]!=null)
+            if(anim && !anim.IsPlaying("summon") && anim["stance"]!=null)
             {
                 if(m.Pos=="def" && !anim.IsPlaying("stance")) anim.CrossFade("stance",.14f);
                 if(m.Pos!="def" && anim.IsPlaying("stance")) anim.CrossFade("idle",.14f);
             }
+            var previous=go.transform.position;
+            var rotation=go.transform.rotation;
             go.transform.position = Spot(p,z) + Vector3.up * .02f;
             var info=duel.Info(m);
             float x=go.transform.position.x;
@@ -331,6 +401,15 @@ namespace Mythos
             float depth=(float)(look?.Number("deep")??0)*go.transform.localScale.z;
             float height=(float)(look?.Number("tall")??0)*go.transform.localScale.y;
             large[p,z]=height>4 || depth>4.45f;
+            float top=(float)(double)info.Data.List("max")[2]*go.transform.localScale.y;
+            if(p==1)
+            {
+                // Long tails and the Kitchen assembly also rise above the resting silhouette.
+                float peak=Mathf.Max(top,depth*.75f);
+                if(info.Deck=="Kitchen" && info.Needs!=null)peak=Mathf.Max(peak,4.12f);
+                farTops[z]=Mathf.Clamp01((peak-3.27f)*.96f);
+                if(summon || entrySeat==p)Headroom();
+            }
             // Keep tall heads off the rival's stat line. Turn a long flank into open space.
             if(p==0 && large[p,z]) go.transform.position+=Vector3.back*.57f;
             if(depth>4.45f && !left && !right)
@@ -343,11 +422,48 @@ namespace Mythos
                 if(left!=right)go.transform.position+=Vector3.right*(left?.33f:-.33f)*(p==0?1:-1);
             }
             go.transform.rotation=Quaternion.Euler(0,p*180+(x>.1f?-1:1)*(p==0?1:-1)*facing*Mathf.Rad2Deg,0);
+            if(created)
+            {
+                bool reveal=entrySeat==p && entryZone==z;
+                Pieces.Spawn("monsters/"+m.Slug,go.transform,summon,animation=>{
+                    if(!go || standing[p,z]!=go.transform)return;
+                    loaded.Add(m.Id);
+                    tiles[p,z,0].enabled=false;
+                    if(!animation)return;
+                    if(summon || reveal)
+                    {
+                        float span=!summon?.32f:top>5.3f?1.18f:top>4.1f && p==1?.83f:.49f;
+                        float highUntil=!summon || p==0?0:m.Slug switch {
+                            "kondorath"=>.78f, "clubossus"=>1.53f,
+                            "drakhavn"=>.52f, "umbrisse"=>.35f, "torquebull"=>.43f,
+                            "dawnkeel"=>.85f, "campanorex"=>.84f,
+                            "lodegar"=>.46f, "quadrixel"=>.57f, _=>0
+                        };
+                        StartCoroutine(Emerge(go.transform,animation.transform,Spot(p,z),span,highUntil));
+                    }
+                    if(!summon && m.Pos=="def" && animation["stance"]!=null)animation.CrossFade("stance",.14f);
+                });
+            }
+            else if(summon && (Vector3.Distance(previous,go.transform.position)>.01f || Quaternion.Angle(rotation,go.transform.rotation)>.5f))
+                StartCoroutine(Adjust(go.transform,previous,rotation));
+        }
+
+        static IEnumerator Adjust(Transform piece,Vector3 start,Quaternion before)
+        {
+            var end=piece.position;
+            var after=piece.rotation;
+            for(float t=0;piece && t<.34f;t+=Time.deltaTime)
+            {
+                float f=Motion.Ease(t,0,.34f);
+                piece.SetPositionAndRotation(Vector3.Lerp(start,end,f),Quaternion.Slerp(before,after,f));
+                yield return null;
+            }
+            if(piece)piece.SetPositionAndRotation(end,after);
         }
 
         // Resolve can remove a defender in the same step as its reveal. Use the previous
         // slot for the animation, and only show the face after the rules turn it up.
-        public IEnumerator Reveal(int p,int z)
+        public IEnumerator Reveal(int p,int z,System.Action faceUp=null)
         {
             var card=covered[p,z];
             if(card==null || card.Hidden)yield break;
@@ -357,16 +473,15 @@ namespace Mythos
             var upright=Quaternion.Euler(0,card.Pos=="def"?90:0,0)*Quaternion.Euler(90,0,0);
             var origin=tile.transform.position;
             bool shown=false;
-            for(float t=0;t<1;t+=Time.deltaTime/.38f)
+            for(float t=0;t<1;t+=Time.deltaTime/.72f)
             {
                 float f=Mathf.SmoothStep(0,1,t);
                 if(!shown && f>=.5f)
                 {
                     shown=true;
-                    var mat=tile.sharedMaterial;
-                    mat.color=Color.white;
-                    mat.mainTexture=art.Face(card,duel.Side[p].Style);
-                    FrameCard(mat,card);
+                    SetPrint(tile,card,p,false,true);
+                    Pieces.Prepare("monsters/"+card.Slug);
+                    faceUp?.Invoke();
                 }
                 var pivot=Quaternion.Slerp(pose,upright,f);
                 tile.transform.rotation=pivot*Quaternion.Euler(0,180*(f-(shown?1:0)),0);
@@ -375,144 +490,13 @@ namespace Mythos
             }
             tile.transform.rotation=upright;
             tile.transform.position=origin;
-            Place(p,z,card,false);
-            var model=standing[p,z];
-            float limit=Time.time+1.5f;
-            while(model && model.childCount==0 && Time.time<limit)yield return null;
-            yield return new WaitForSeconds(.2f);
+            yield return LandMonster(p,z,card,false);
         }
 
         void FrameCard(Material mat,Card card)
         {
             mat.SetFloat("_Framed",card==null?0:1);
             if(card!=null)mat.SetTexture("_Frame",art.Frame(card));
-        }
-
-        // Keep each shooter's own arrow, beam or breath. Map only the flight beyond its muzzle.
-        static Renderer[] Aim(Transform unit,Monster actor,Vector3 direction,Vector3 goal)
-        {
-            var path=actor.Data.Map("shot");
-            if(path==null)return System.Array.Empty<Renderer>();
-            float k=unit.localScale.y;
-            float from=(float)path.Number("from")*k, end=(float)path.Number("end")*k;
-            var origin=unit.position;
-            var offset=goal-origin-direction*end-Vector3.up*(float)path.Number("high")*k;
-            var flight=new MaterialPropertyBlock();
-            flight.SetVector("_ShotStart",new Vector4(origin.x,origin.y,origin.z,from));
-            flight.SetVector("_ShotDirection",new Vector4(direction.x,direction.y,direction.z,1/Mathf.Max(.15f,end-from)));
-            flight.SetVector("_ShotCorrection",offset);
-            var parts=unit.GetComponentsInChildren<Renderer>(true);
-            foreach(var part in parts) part.SetPropertyBlock(flight);
-            return parts;
-        }
-
-        static bool Clip(Transform root,string name,float seconds,string then="idle")
-        {
-            if(!root) return false;
-            var anim=root.GetComponentInChildren<Animation>();
-            if(!anim || anim[name]==null) return false;
-            anim[name].time=0;
-            anim[name].speed=anim[name].length/seconds;
-            anim.CrossFade(name,.07f);
-            if(then!=null && anim[then]!=null) anim.CrossFadeQueued(then,.09f);
-            return true;
-        }
-
-        public IEnumerator Leave(Ev e)
-        {
-            if(!e.Z.HasValue || !e.P.HasValue || e.Hidden) yield break;
-            var unit=standing[e.P.Value,e.Z.Value];
-            if(!unit || !unit.gameObject.activeSelf || unit.name!=e.Slug) yield break;
-            const float seconds=.58f;
-            bool animated=e.Why switch {
-                "fuse" => Clip(unit,"tie",seconds,null),
-                "split" => Clip(unit,"apart",seconds,null) || Clip(unit,"untie",seconds,null),
-                "battle" => Clip(unit,"fall",seconds,null) || Clip(unit,"defeat",seconds,null),
-                _ => Clip(unit,"defeat",seconds,null)
-            };
-            if(animated) yield return new WaitForSeconds(seconds-.04f);
-            unit.gameObject.SetActive(false);
-        }
-
-        public IEnumerator Battle(Ev e,System.Action<Vector3> contact)
-        {
-            int p=e.P.Value;
-            var unit=standing[p,e.Z.Value];
-            var end=e.Target.HasValue?Spot(1-p,e.Target.Value):new Vector3(0,.08f,p==0?6:-6);
-            if(!unit) { contact(end); yield break; }
-            var target=e.Target.HasValue?standing[1-p,e.Target.Value]:null;
-            var start=unit.position;
-            if(target)end=target.position;
-            var actor=duel.Facts(e.Slug);
-            bool ranged=actor.Data.Text("range")=="ranged";
-            var attack=actor.Data.Map("clips")?.Map("attack");
-            float point=attack==null?.43f:Mathf.Clamp((float)(attack.Number("hit")/attack.Number("seconds")),.12f,.85f);
-            var original=unit.rotation;
-            var direction=(end-start).normalized;
-            var facing=Quaternion.LookRotation(direction);
-            float tall=target?(float)(duel.Facts(target.name).Data.Map("look")?.Number("tall")??2.4)*target.localScale.y:3.1f;
-            var goal=end+Vector3.up*Mathf.Clamp(tall*.45f,.31f,1.7f)-direction*.23f;
-            var shot=ranged?Aim(unit,actor,direction,goal):System.Array.Empty<Renderer>();
-            var rivalPose=target?target.rotation:Quaternion.identity;
-            float reach=Mathf.Clamp((float)(actor.Data.Map("look")?.Number("tip")??1.65)*unit.localScale.y,.55f,3.94f);
-            var impact=new GameObject("Contact");
-            impact.transform.SetParent(stage,false);
-            impact.transform.rotation=Eye.transform.rotation;
-            impact.AddComponent<MeshFilter>().sharedMesh=quad;
-            var spark=impact.AddComponent<MeshRenderer>();
-            var mat=new Material(Resources.Load<Shader>("Impact"));
-            mat.color=ColorUtility.TryParseHtmlString(actor.Data.Text("accent"),out var color)?color:Color.white;
-            spark.sharedMaterial=mat;
-            spark.enabled=false;
-
-            float footwork=!ranged && Clip(unit,"walk",.24f,null)?.22f:0;
-            bool striking=false,touched=false,returning=false,braced=false;
-            float hit=footwork+point*1.21f;
-            float finish=Mathf.Max(footwork+1.25f,hit+.57f);
-            for(float t=0;t<finish;t+=Time.deltaTime)
-            {
-                float lean=Mathf.SmoothStep(0,1,Mathf.Min(t/Mathf.Max(.18f,hit), (finish-t)/Mathf.Max(.15f,finish-hit)));
-                Eye.transform.rotation=Quaternion.Euler(TableAngle+lean*4,(direction.x<0?1:-1)*lean*(ranged?5:13),0);
-                Eye.transform.position=-Eye.transform.forward*34+Vector3.down*1.36f;
-                unit.rotation=Quaternion.Slerp(original,facing,Mathf.SmoothStep(0,1,Mathf.Min(t/.14f,(finish-t)/.22f)));
-                impact.transform.rotation=Eye.transform.rotation;
-                if(!striking && t>=footwork) { Clip(unit,"attack",1.21f);striking=true; }
-                if(target)
-                {
-                    target.rotation=Quaternion.Slerp(rivalPose,Quaternion.LookRotation(-direction),lean);
-                    if(!braced && t>=hit-.29f) { braced=true; Clip(target,"defend",.68f); }
-                }
-                if(!ranged)
-                {
-                    float k=t<hit?t/hit:1-(t-hit)/(finish-hit);
-                    unit.position=Vector3.Lerp(start,end-direction*reach,Mathf.SmoothStep(0,1,k));
-                    if(actor.Deck=="Topology")
-                        unit.position+=Vector3.Cross(Vector3.up,direction)*Mathf.Sin(t/finish*2*Mathf.PI)*.84f;
-                    if(!returning && t>=hit+.18f) { returning=true;Clip(unit,"back",finish-t); }
-                }
-                if(t>=hit)
-                {
-                    if(!touched)
-                    {
-                        touched=true;
-                        contact(end);
-                        Clip(target,"hit",.44f);
-                    }
-                    float k=Mathf.Clamp01((t-hit)/.37f);
-                    mat.SetFloat("_Burst",k);
-                    impact.transform.position=goal-Eye.transform.forward*.32f;
-                    impact.transform.localScale=Vector3.one*(Mathf.Clamp(tall*.72f,1,2.32f)+k);
-                    spark.enabled=k<1;
-                }
-                yield return null;
-            }
-            Destroy(impact);
-            Destroy(mat);
-            foreach(var part in shot)if(part)part.SetPropertyBlock(null);
-            if(target)target.rotation=rivalPose;
-            DuelCamera();
-            unit.position=start;
-            unit.rotation=original;
         }
     }
 }

@@ -1,8 +1,10 @@
 # Mythos in Unity
 
-The Unity 6.7 project is in `Mythos/`. It targets the web, Windows, macOS, iOS and Android. Web builds can also run in a phone browser. Hold the device in landscape orientation. Native builds need the matching platform module and an activated Editor. Only build a store package after setting up signing.
+Build every target from the Unity 6.7 project in [`Mythos/`](Mythos). The same Web build serves phone and desktop browsers. Windows and macOS run native players from the same revision. Keep gameplay in the shared C# runtime and use platform settings for touch, mouse, display resolution and frame pacing. Phone play is landscape. Native iOS and Android builds require the matching platform tools, device tests and signing before distribution.
 
 ## Play in the editor
+
+The build command embeds a shared source identifier in each Unity player. It covers C# code, the scene, shaders, plug-ins, deck data, editor version and package manifests. The release check reads it back from the compiled resources and compares it to the working tree. It also checks actual streamed models, illustrations and embedded artwork. If gameplay inputs change, rebuild every target before packaging.
 
 Use Node 24, Python 3 and Unity 6000.7.1f1. Run these commands at the repository root before opening the project. The Python environment converts the original fonts.
 
@@ -44,21 +46,29 @@ MYTHOS_PRACTICE=FSXR MYTHOS_COMBAT=FR MYTHOS_STORY=night node unity/tools/play-w
 MYTHOS_STORY=encounter MYTHOS_TIMING=1 node unity/tools/play-web.mjs wide
 MYTHOS_LEARN=1 MYTHOS_SIGHTS=1 MYTHOS_STORY=encounter node unity/tools/play-web.mjs wide
 MYTHOS_SIGHTS=1 MYTHOS_STORY=sights node unity/tools/play-web.mjs tablet
-MYTHOS_DPI=1.5 node unity/tools/lessons.mjs phone build/lessons
+node unity/tools/lessons.mjs phone build/lessons
+node unity/tools/edit-deck.mjs phone build/editor-phone
+node unity/tools/edit-deck.mjs wide build/editor-wide
+node unity/tools/lobby.mjs phone build/lobby-phone
+node unity/tools/play-motion.mjs phone build/motion-phone
+node unity/tools/play-continuity.mjs phone build/continuity
+MYTHOS_DPI=2 node unity/tools/smoothness.mjs phone build/frames-phone
+node unity/tools/smoothness.mjs desktop build/frames-desktop
+node unity/tools/smoothness.mjs webkit build/frames-webkit
 node unity/tools/player-qa.mjs wide build/match-1
 ```
 
-The browser opens the WebAssembly player and streams animated models from `StreamingAssets/Mythos`. Serve that folder unchanged. The game uses the small card paintings immediately. It requests the larger paintings for the current cover and any card opened for inspection or summoned from the Extra Deck. The separate detail cache holds a maximum of 4.5 million source pixels. The original browser player and online rooms stay available at the parent URL.
+The browser opens the WebAssembly player and streams animated models from `StreamingAssets/Mythos`. Serve that folder unchanged. The game uses the small card paintings immediately. It requests the larger paintings for the current cover and any card opened for inspection or summoned from the Extra Deck. The separate detail cache holds a maximum of 4.5 million source pixels. The seven-million-pixel preview cache also covers temporary deck skies, lobbies, hand art and overlays. The board retains its live materials. Both public addresses use this Unity player. The launcher opens the [personal gallery](https://brandeispatrick.github.io/mythos/art/) in a browser.
 
 Install the test engines with `npx playwright install chromium webkit`. The `night` test follows the day transition, then reloads a saved run. The `encounter` test approaches a duelist, starts a match and resumes it from storage. Timing counts browser frames containing WebGL draws. A desktop browser with a phone viewport can check touch controls but cannot measure a phone’s battery use or frame rate.
 
-The lesson walkthrough opens every deck through the actual picker. For the four F decks it checks the Extra Deck selection and cancels. A separate test commits each summon through the rules engine. The player QA console displays the current board in `last.png` with a fixed width of 800 pixels. Type a coordinate pair like `345,200` to tap, a number to wait in milliseconds, or `done` to exit. It records the visible frames and choices in the requested folder. Use a new directory for each session.
+The lesson walkthrough opens every deck through the actual picker. For each of the four F decks the test picks an Extra Deck result, goes back, removes a chosen material, selects it again and confirms the summon. The player QA console displays the current board in `last.png` with a fixed width of 800 pixels. Type a coordinate pair like `345,200` to tap, a number to wait in milliseconds, or `done` to exit. It records the visible frames and choices in the requested folder. Use a new directory for each session.
 
 For native desktop verification, run the player executable with `-batchmode -nographics -mythosVerify -logFile <path>`. It checks the shipped roster and island, plays opening sequences with all 23 decks, replays each saved duel and exits. It leaves player preferences alone. The Pages workflow also runs this on Windows. Use `node unity/tools/verify-players.mjs Web Mac Windows iOS` to compare all packaged models and streamed paintings with the source export.
 
 ## Keep the versions together
 
-The build entry point runs `node unity/tools/check-cutouts.mjs` on the exported card layers. It measures visible pixels outside the frame for the full playable roster. Use `game/cutouts.js` for the shared artwork coordinates and `game/frames.js` for rim profiles and texture levels. The player and its Web loading screen use the same two font families.
+The build entry point runs `node unity/tools/check-cutouts.mjs` on the exported card layers. It measures visible pixels outside the frame for the full playable roster. Use `game/folio.js` for the registered artwork coordinates and `game/frames.js` for rim profiles and texture levels. The player uses Oxanium, Alegreya and Asap.
 
 - The canonical game data is in `game/`, `viewer/` and `assets/`. After changing cards or effects, run `node unity/tools/export-data.mjs` and `node unity/tools/golden.mjs`, then test and export. Keep the generated JSON and reference duels in Git.
 - `npm run unity:test` requires the .NET 10 SDK. It compiles the rules for .NET Standard 2.1. It also replays the browser results and checks the menu, save and campaign rules. The same tests are available in Unity's Edit Mode runner.
@@ -70,9 +80,48 @@ Launch the preview with `-batchmode -mythosType` for the text check. It measures
 
 For the spell check launch the same preview at `-screen-width 768 -screen-height 432 -batchmode -mythosField` with `MYTHOS_SHOTS` set. Run `node unity/tools/check-field.mjs <directory>` on the results. It compares the central playing area with an empty arena at eight times per spell. A missing spell, contact with the top or bottom of the view, or a bright area over 1% of the frame fails the check. Torches outside the sampled area keep moving in the empty scene.
 
+## Review movement
+
+Run `play-motion.mjs` with a fresh profile. It plays a monster, all four summon methods, a damaging attack and a face-down defender through the visible practice controls. Each action produces a frame strip and timestamped images. Capture time contributes to the timestamps. Use `smoothness.mjs` separately for frame pacing. It counts browser refreshes with a WebGL draw and reports the median, p95, p99 and worst frame gaps. A touch viewport on a computer cannot establish a phone’s thermal or battery behaviour.
+
+`play-continuity.mjs` holds the first arena request for 950 ms and checks that the opening cards wait for a surface. It then sets a monster, checks that it stays concealed and repeats the public play with a 2.05 second delay on the figure. It checks the visible handoff and the next inspection during recovery. Only the response times change. The same game code and normal player controls run throughout.
+
+The pacing run samples all four summon methods, a play from the hand, an attack, a hidden defender and movement on the island. `report.json` includes individual gaps over 40 ms and the completion times of model requests. `MYTHOS_FRAME_BUDGET=35` also fails an animation sample if its p95 draw interval exceeds 35 ms or any gap exceeds 100 ms. Test on hardware with a working GPU and a visible page. Software rendering can give very different results.
+
+Build the development player with `npm run unity:build -- Check`. On Apple silicon the following commands render the two seats separately. Each roster member attacks once and defends once per pass. The second pass swaps both seats and whether the defender survives. The fixture records the real camera and animation code at a fixed simulation step of 1/24 second. These are controlled visual tests, separate from network play and frame-rate measurement.
+
+```sh
+preview="unity/builds/Check/Mythos.app/Contents/MacOS/Mythos Preview"
+for seat in front reverse
+do
+  out="$PWD/build/cast-$seat"
+  mkdir -p "$out"
+  set -- -mythosMotion
+  if [ "$seat" = reverse ]; then set -- "$@" -reverseSeats; fi
+  MYTHOS_SHOTS="$out" "$preview" -batchmode -job-worker-count 2 -screen-width 768 -screen-height 432 -logFile "$out/scan.log" "$@"
+  node unity/tools/review-plays.mjs "$out"
+done
+node unity/tools/compare-motion.mjs build/cast-front build/cast-reverse build/animation-timing.tsv
+```
+
+Check `duels.tsv`, `review.json`, the deck sheets and the full-width images for any clips near the border. For a narrow rerun set `MYTHOS_FOCUS` to a comma-separated list of slugs. The next check places two Alcyrix figures across from Aged Cheddar. It verifies that the three prints stay hidden through a board refresh and a nonlethal attack. Run this one in a window so Unity can photograph the HUD. All these test switches are excluded from production builds.
+
+```sh
+mkdir -p build/birds
+MYTHOS_SHOTS="$PWD/build/birds" "$preview" -mythosBirds -screen-fullscreen 0 -screen-width 1280 -screen-height 720 -logFile "$PWD/build/birds/scan.log"
+grep 'BIRD CHECK figures and printed surfaces True' build/birds/scan.log
+ls build/birds/{birds,refreshed,after-guard}.png
+```
+
+After checking the two clip scans with `review.mjs`, combine those results and the browser reports with the following command. The five input folders should all come from the same revision. Each clip needs eight samples, visible movement and at least one nonempty pose.
+
+```sh
+node unity/tools/qa-report.mjs build/results build/poses build/objects build/frames-phone build/frames-desktop build/frames-webkit
+```
+
 ## Controls
 
-Choose a deck and a rival, then press Duel. For a guided start, choose **Summon practice**. Choose **First duel** to fuse and attack in a protected turn, **All 23 decks** to try a specific strategy, or one of the four shortcuts for Dragon, Racer, Shark and Norse. Practice keeps your saved match and selected deck intact.
+Choose a deck and a rival, then press Duel. For a guided start, choose **Practice**. Choose **First duel** to fuse and attack in a protected turn, **All 23 decks** to try a specific strategy, or one of the four shortcuts for Dragon, Racer, Shark and Norse. Practice keeps your saved match and selected deck intact.
 
 Tap a card to see its stats, effect and legal actions. Tap a different card to compare it, and tap a unit to choose a target. The predicted result assumes no response. Opposing cards that are still unknown stay hidden. Extra opens the cards beside the deck. For fusion, activate the spell, select a result, then select the exact materials. Use Back or Cancel to revise the plan. A second tap on a selected material deselects it. Press Escape or right-click to go back. The duel log remains available after the last move.
 

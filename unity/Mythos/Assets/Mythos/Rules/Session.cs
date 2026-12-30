@@ -10,14 +10,17 @@ namespace Mythos.Rules
         public readonly Duel Game;
         public readonly string[] Decks;
         public readonly int Seed;
+        public readonly string PlayerList;
         readonly List<string> moves = new List<string>();
         public bool Human => (Game.Ask?.P ?? Game.Player) == 0;
         public int Steps => moves.Count;
 
-        public Session(string player, string rival, int seed, bool legacy = false)
+        public Session(string player, string rival, int seed, bool legacy = false, string playerList = null)
         {
             Decks = new[] { player, rival };
             Seed = seed;
+            if (legacy && playerList != null) throw new ArgumentException("Older duels use the original deck.");
+            PlayerList = playerList;
             var all = Book.Monsters.Where(m => !m.Old).ToList();
             List<Card> Pack(string name)
             {
@@ -25,7 +28,8 @@ namespace Mythos.Rules
                 if (cards.Count == 0) throw new ArgumentException("Unknown deck");
                 return Deck.Build(cards, name);
             }
-            Game = new Duel(all, Pack(player), Pack(rival), seed, Decks) { Choice = true, LegacySkills = legacy };
+            var own = playerList == null ? Pack(player) : DeckList.Deal(player,playerList);
+            Game = new Duel(all, own, Pack(rival), seed, Decks) { Choice = true, LegacySkills = legacy };
             Game.Minds[0] = Mindset.Ask;
             Game.Minds[1] = Mindset.Computer;
             Game.Begin();
@@ -64,14 +68,21 @@ namespace Mythos.Rules
             return events;
         }
 
-        public string Save() => string.Join("\n", new[] { Game.LegacySkills?"1":"2", Decks[0], Decks[1], Seed.ToString(), Game.Check() }.Concat(moves));
+        public string Save()
+        {
+            var head=new List<string> { PlayerList!=null?"3":Game.LegacySkills?"1":"2", Decks[0], Decks[1], Seed.ToString(), Game.Check() };
+            if(PlayerList!=null)head.Add(PlayerList);
+            return string.Join("\n",head.Concat(moves));
+        }
 
         public static Session Load(string saved)
         {
             var lines = saved.Split('\n');
-            if (lines.Length < 5 || lines.Length > 4096 || (lines[0] != "1" && lines[0] != "2")) throw new FormatException();
-            var s = new Session(lines[1], lines[2], int.Parse(lines[3]), lines[0]=="1");
-            for (int i = 5; i < lines.Length; i++)
+            bool edited=lines[0]=="3";
+            int start=edited?6:5;
+            if (lines.Length < start || lines.Length > 4096 || (!edited && lines[0] != "1" && lines[0] != "2")) throw new FormatException();
+            var s = new Session(lines[1], lines[2], int.Parse(lines[3]), lines[0]=="1", edited?lines[5]:null);
+            for (int i = start; i < lines.Length; i++)
                 s.Step(lines[i] == "" ? null : MoveText.ReadMove(lines[i]));
             if (s.Game.Check() != lines[4]) throw new FormatException("This duel used different rules.");
             return s;
@@ -96,7 +107,9 @@ namespace Mythos.Rules
         {
             public readonly string Title, Detail;
             public readonly Move Move;
-            public Option(string title, Move move, string detail = "") { Title=title; Move=move; Detail=detail; }
+            public readonly Recipe Payment;
+            public Option(string title, Move move, string detail = "", Recipe payment=null)
+            { Title=title; Move=move; Detail=detail; Payment=payment; }
         }
 
         // Show only a move the opponent has revealed. A set card stays anonymous.
@@ -110,7 +123,17 @@ namespace Mythos.Rules
             {
                 int p=Game.Chain?.Links.LastOrDefault()?.P ?? Game.Player;
                 var card=Book.SpellOf(q.Kind,Game.Side[p].Style);
-                return ((p==0?"You played ":"Rival played ")+(card?.Name??"a spell"),card?.Text??"Respond before the spell resolves.");
+                string title=(p==0?"You played ":"Rival played ")+(card?.Name??"a spell");
+                var chain=Game.Chain;
+                if(q.When=="open" && chain!=null)
+                {
+                    string initial=chain.When switch {
+                        "spell"=>Book.SpellOf(chain.Card.Kind,Game.Me.Style)?.Name??"Spell",
+                        "attack"=>"Attack","set"=>"Card set","summon"=>"Summon",_=>"Effect"
+                    };
+                    title=initial+"   /   "+title;
+                }
+                return (title,card?.Text??"Respond before the spell resolves.");
             }
             if(q.Z is int z && Game.Me.Field[z] is Card c && !c.Hidden)
             {
@@ -130,6 +153,33 @@ namespace Mythos.Rules
             return ("Response window","Choose a set card or pass.");
         }
 
+        // Compare the two outcomes of a public attack without spending a card or guessing a counter.
+        public string ResponseDetail(Card response=null)
+        {
+            var q=Game.Ask;
+            if(q==null || !Human || q.Ids!=null)return "";
+            if(q.When=="attack" && q.Z is int z && (response==null || response.Kind=="equip"))
+            {
+                var copy=Game.Twin();
+                if(response!=null)
+                {
+                    if(!(q.T is int t) || copy.Foe.Field[t]==null)return "";
+                    copy.Foe.Field[t].Plus+=Book.Spells["equip"].N;
+                }
+                var hit=copy.Forecast(z,q.T,true);
+                if(hit==null || hit.Unknown)return "Outcome unknown";
+                string life=hit.Foe<0?"Lose "+(-hit.Foe)+" LP":hit.Me<0?"Deal "+(-hit.Me):"No LP lost";
+                return hit.Theirs.Count>0?life+" · Unit falls":life;
+            }
+            if(response==null)return q.When=="open"?"Resolve chain":"Keep set card";
+            return response.Kind switch {
+                "deny"=>"Discard one card", "bolt"=>q.When=="set"?"Destroy set card":"Stop spell",
+                "mirror"=>"Destroy attacker", "pit"=>"Destroy summon", "hush"=>"Stop battle",
+                "dusk"=>"Turn face down", "sign" when q.When=="fall"=>"Revive hero",
+                _=>"If unanswered"
+            };
+        }
+
         public IEnumerable<Option> Answers()
         {
             var q = Game.Ask;
@@ -147,9 +197,9 @@ namespace Mythos.Rules
                     foreach (var cost in Game.Side[0].Hand)
                         yield return new Option(Name(c) + " · discard " + Name(cost), new Move { A = "answer", Z = z, Id = cost.Id });
                 }
-                else yield return new Option(Name(c), new Move { A = "answer", Z = z });
+                else yield return new Option(Name(c), new Move { A = "answer", Z = z },ResponseDetail(c));
             }
-            yield return new Option("Pass", new Move { A = "answer" });
+            yield return new Option("Pass", new Move { A = "answer" },ResponseDetail());
         }
 
         string ShortName(Card c,int seat=0) => Name(c,seat).Split(',')[0];
@@ -166,7 +216,12 @@ namespace Mythos.Rules
         {
             if(at==null)return "";
             int z=at.Value;
-            if(Game.Rear(card))return z==5?"Field spell":"Back row "+(5-z);
+            if(Game.Rear(card))
+            {
+                if(z==5)return Game.Foe.Ground is Card ground?ShortName(ground,1)+" · Field":"Field spell";
+                string place="Back row "+(5-z);
+                return Game.Foe.Back[z] is Card back && back.Up ? ShortName(back,1)+" · "+place:place;
+            }
             return z<5 ? ShortName(Game.Foe.Field[z],1)+"   /   Zone "+(5-z)
                        : ShortName(Game.Me.Field[z-5])+"   /   Your zone "+(z-4);
         }
@@ -175,14 +230,33 @@ namespace Mythos.Rules
 
         string Cost(Recipe r)
         {
-            var parts=r.Of.Select(x=>ShortName(x.Z.HasValue?Game.Me.Field[x.Z.Value]:
-                Find(x.Id.Value)??Game.Foe.Grave.Find(c=>c.Id==x.Id)));
-            return string.Join(" + ",parts.GroupBy(name=>name).Select(g=>g.Count()==1?g.Key:g.Count()+"× "+g.Key));
+            var cards=r.Of.Select(x=>x.Z.HasValue?Game.Me.Field[x.Z.Value]:
+                Find(x.Id.Value)??Game.Foe.Grave.Find(c=>c.Id==x.Id)).ToList();
+            string family=Game.Me.Style;
+            string method=Book.StyleOf(family).Call;
+            var parts=cards.Select(c=>ShortName(c));
+            string names=string.Join(" + ",parts.GroupBy(name=>name).Select(g=>g.Count()==1?g.Key:g.Count()+"× "+g.Key));
+            if(method=="sum" && cards.All(c=>c?.Slug!=null))
+            {
+                if(family=="Clockwork")return "Strike twelve"+(names==""?"":" · "+names);
+                var levels=cards.Select(c=>Game.Info(c).Level).ToList();
+                return "Combine LV "+string.Join(" + ",levels)+" = "+levels.Sum();
+            }
+            if(method=="stack")return "Stack "+names;
+            if(method!="ritual")return names;
+            return family switch {
+                "Egypt"=>"Return "+names+" to deck",
+                "Myth"=>"Keep as pillars · "+names,
+                "Dino"=>"Offer "+ShortName(cards[0])+" · Bury "+ShortName(cards[1]),
+                _=>"Offer "+names
+            };
         }
 
-        static string ForecastText(Forecast v)
+        string ForecastText(int zone,int? target=null)
         {
+            var v=Game.PreviewBlow(zone,target,false,out int finishingHit);
             if(v==null || v.Unknown)return "Outcome unknown";
+            if(finishingHit!=0)return finishingHit>0?finishingHit+" damage · Lethal":"Lethal";
             if(v.Me<0)return "You lose "+(-v.Me)+" LP";
             if(v.Foe<0)return "Deal "+(-v.Foe)+" damage";
             if(v.Theirs.Count>0 && v.Mine.Count>0)return "Both fall";
@@ -232,14 +306,13 @@ namespace Mythos.Rules
             {
                 if (d.CanAttack(z))
                 {
-                    if (d.Direct(z)) yield return new Option("Direct attack", new Move { A = "attack", Z = z },ForecastText(d.Forecast(z)));
+                    if (d.Direct(z)) yield return new Option("Direct attack", new Move { A = "attack", Z = z },ForecastText(z));
                     for (int t = Rule.Zones - 1; t >= 0; t--)
                     {
                         var foe = d.Foe.Field[t];
                         if (foe == null) continue;
-                        var forecast = d.Forecast(z, t);
                         yield return new Option(foe.Hidden?"Attack face-down monster":"Attack "+ShortName(foe,1),
-                            new Move { A="attack", Z=z, T=t }, "Zone "+(5-t)+"   ·   "+ForecastText(forecast));
+                            new Move { A="attack", Z=z, T=t }, "Zone "+(5-t)+(foe.Hidden?"":foe.Pos=="def"?" · DEF":" · ATK")+"   ·   "+ForecastText(z,t));
                     }
                 }
                 if (d.CanStart(z))
@@ -277,7 +350,7 @@ namespace Mythos.Rules
             if (p.Extra.Contains(c))
             {
                 foreach (var r in d.Hails().Where(x => x.Card == c))
-                    yield return new Option("Call", new Move { A = "call", As = c.Id },Cost(r));
+                    yield return new Option("Call", new Move { A = "call", As = c.Id },Cost(r),r);
                 yield break;
             }
             if (!p.Hand.Contains(c) && (!p.Back.Contains(c) || c.Up)) yield break;
@@ -301,7 +374,7 @@ namespace Mythos.Rules
                 if (d.Brings(c.Kind))
                 {
                     foreach (var r in d.Calls().Where(x => x.Ok))
-                        yield return new Option("Call "+ShortName(r.Card), new Move { A = "play", Id = c.Id, As = r.Card.Id },Cost(r));
+                        yield return new Option("Call "+ShortName(r.Card), new Move { A = "play", Id = c.Id, As = r.Card.Id },Cost(r),r);
                 }
                 else foreach (var aim in Targets(d.Aims(c)))
                     foreach (var at in Targets(d.Marks(c)))

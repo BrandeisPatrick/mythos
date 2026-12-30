@@ -1,18 +1,20 @@
 # Mythos
 
-A 3D card duel with 154 monsters and 23 decks. Each deck has a story, a color and an emblem. The shape of that emblem tells you how the deck summons its ace.
+Mythos is one Unity game with 154 monsters and 23 decks. Web, phone and desktop players share the same cards, rules, illustrations and animations. Each deck has a story, a color and an emblem. Its shape tells you how the deck summons its ace.
 
-**[Play in Unity](https://brandeispatrick.github.io/mythos/unity/)** · **[Browser edition](https://brandeispatrick.github.io/mythos/)** · **[Windows and Mac downloads](https://github.com/BrandeisPatrick/mythos/releases/latest)**
+**[Play on web or phone](https://brandeispatrick.github.io/mythos/unity/)** · **[Windows and Mac](https://github.com/BrandeisPatrick/mythos/releases/latest)** · **[Compare all 227 illustrations](https://brandeispatrick.github.io/mythos/art/)**
 
-Use touch on a phone or a mouse on a computer. Hold the phone sideways to play. In Unity, select a card to read its effect and stats. Open **Summon practice** for a guided first duel, four quick examples and a ready hand for any of the 23 decks. Your saved duel stays untouched. In Story mode, tap a destination or walk with the arrow keys or WASD. Find a rival and duel before the tide rises.
+Play in landscape with touch or a mouse. Open **Decks** to inspect a champion, switch decks or change individual card counts in **Edit cards**. Each deck has a starter and three custom slots. During a duel, select a card to read its effect and stats. **Practice** offers a guided first duel, four quick examples and a ready hand for every deck. Your saved duel stays untouched.
 
 [Deck strategies, design rules and playtests](docs/DESIGN-CHECKS.md) · [Unit scale](docs/pictures/units-table.webp) · [Card finishes](docs/pictures/card-finishes.webp)
 
 ![The Dragon home screen in Unity](docs/pictures/unity-home.webp)
 
+[Yokai on a phone](docs/pictures/unity-yokai.webp) · [Deck selection](docs/pictures/deck-picker.webp) · [Art gallery](docs/pictures/art-gallery.webp)
+
 ![A duel after an F Summon](docs/pictures/unity-board.webp)
 
-[See all 223 card faces](docs/pictures/hand-faces.webp) · [Read a card and choose a target](docs/pictures/unity-attack.webp) · [Review the fusion materials](docs/pictures/unity-fusion.webp)
+[Watch the four summons and two attacks](https://brandeispatrick.github.io/mythos/card-play.mp4) · [Read a card and choose a target](docs/pictures/unity-attack.webp) · [Review the fusion materials](docs/pictures/unity-fusion.webp)
 
 | Summon | Emblem | How it works |
 |---|---|---|
@@ -25,36 +27,43 @@ Use touch on a phone or a mouse on a computer. Hold the phone sideways to play. 
 ![Seven regions and the shrinking safe zone](docs/pictures/last-shore.png)
 ![Glacendra entering the duel through an F Summon](docs/pictures/f-summon.png)
 
-## Pick an edition
+## The Last Shore
 
-- **Unity** has single-player duels, a card collection and The Last Shore, a solo story on a Blender island. Explore seven regions and seven outlying landmarks, from the glacial cirque of Night Hollow to the volcanic crater at Ember Peak. Each day the safe circle shrinks. Defeat the last rival to take the Crown. Story and quick duels save separately on the device.
-- **Browser edition** includes duels against a friend by link and the classic match of eight, solo or with friends. Add it to the Home Screen for offline play once the game reports it is ready. The Unity Friends button opens this edition. Saves stay in the edition where they started.
+Open **Story** to explore seven regions and seven outlying landmarks on the 3D island. Tap the ground, use WASD or choose a destination under **Map**. The safe circle shrinks each day. Defeat the last rival to take the Crown. Story and quick duels save separately on the device.
 
-![Browser edition with the painted Dragon ace](docs/pictures/home.webp)
-![A duel of two Shark decks on the table](docs/pictures/duel.webp)
+## Art gallery
 
-![Eight duelists on seven lands](docs/pictures/match.webp)
+Choose **Gallery** to compare the earlier and approved art, flag a redraw and keep a note on each card. The gallery remembers this browser’s place. Use **My choices** to back up your review or move it to another device. Personal choices leave the game art unchanged.
 
 ## Start
 
-Use Node 24, Python 3 and Git. The source and art occupy several GB.
+All game builds come from [one Unity project](unity/Mythos). Each release is tied to a single Git revision.
+
+| Device | What to open | Controls |
+|---|---|---|
+| Phone or tablet | [Unity Web](https://brandeispatrick.github.io/mythos/unity/) | Landscape touch |
+| Desktop browser | [Same Unity Web player](https://brandeispatrick.github.io/mythos/) | Mouse and keyboard |
+| Windows or Apple silicon Mac | [Native player downloads](https://github.com/BrandeisPatrick/mythos/releases/latest) | Mouse and keyboard |
+
+The native phone targets use this project too. They need device checks and signing before distribution. Progress stays on the device or browser that saved it.
+
+Follow the [Unity setup guide](unity/README.md) to install the editor, Python tools and Node dependencies. Build and serve the WebGL player from the repository root.
 
 ```sh
-git clone https://github.com/BrandeisPatrick/mythos
-cd mythos
-npm ci
 npm test
+npm run unity:export
 npm run build
-python3 -m http.server 8000 --bind 127.0.0.1 --directory build/site
+python3 -m http.server 8000 --bind 127.0.0.1 --directory unity/builds/Web
 ```
 
-Open [the local browser game](http://127.0.0.1:8000). For Unity use the [player build guide](unity/README.md). [HANDOFF.md](HANDOFF.md) explains the release checks.
+Open [Mythos locally](http://127.0.0.1:8000). The [handover](HANDOFF.md) covers release checks. The two public play URLs share the same Unity player and save path. The former JavaScript player and its friend rooms and match of eight remain in the source archive. The old browser saves are separate from Unity saves.
 
 ## Where things are
 | Folder | What |
 |---|---|
 | [`unity/`](unity) | Unity 6 project, C# duel engine, story, builds and tests |
-| [`game/`](game) | rules, table, pages, match of eight, play with a friend; the tests lie beside the code |
+| [`game/`](game) | card data, reference rules, regression tests and historical source |
+| [`docs/history/browser/`](docs/history/browser) | archived launcher, cache and packaging fixtures |
 | [`viewer/`](viewer) | what a card looks like, names and colours of the decks |
 | [`assets/`](assets) | models, card pictures, battlegrounds, sounds: everything the game loads |
 | [`blender/`](blender) | one script for each monster and the kits of the decks: [how they are built](blender/README.md) |
@@ -95,4 +104,4 @@ An ace waits beside its deck and is called, never drawn. In brackets: the name i
 Read [HANDOFF.md](HANDOFF.md) first: what is live, what is open, what waits for the owner. Then [CLAUDE.md](CLAUDE.md) (rules of work), [docs/STYLE.md](docs/STYLE.md) (the taste of the owner, it wins over everything) and [docs/LESSONS.md](docs/LESSONS.md). Every pick of the owner is listed in [docs/PICKS.md](docs/PICKS.md).
 
 ## Rights
-The code is public to read. No licence has been chosen, so all rights stay with the owner. Names, monsters, pictures, sounds and texts were made for this game. The card pictures were painted with an openly licensed picture model from our own 3D models. Libraries and fonts keep their own licences: three.js, PeerJS and meshoptimizer (MIT), the letters under the Open Font License ([`assets/fonts`](assets/fonts)).
+The code is public to read. No licence has been chosen, so all rights stay with the owner. Names, monsters, pictures, sounds and texts were made for this game. The card art uses the game’s original Blender models and scenes with AI-assisted painting. Libraries and fonts keep their own licences: three.js, PeerJS and meshoptimizer (MIT), the letters under the Open Font License ([`assets/fonts`](assets/fonts)).

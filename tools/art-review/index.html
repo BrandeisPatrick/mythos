@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101f36">
+<meta name="robots" content="noindex,nofollow">
+<title>Mythos · Art gallery</title>
+<link rel="icon" href="emblems/Dragon.svg">
+<link rel="stylesheet" href="gallery.css">
+<script src="gallery.js" type="module"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="icons" aria-hidden="true">
+  <symbol id="crest" viewBox="0 0 32 32"><path fill-rule="evenodd" stroke="none" fill="currentColor" d="M16 1l4 6-4 5-4-5zM1 5l9 4 6 7 6-7 9-4-3 9-5 1 3 1-2 4-4 1-4 10-4-10-4-1-2-4 3-1-5-1zM9 12l5 7-1 3 3 4 3-4-1-3 5-7-7 6z"/></symbol>
+  <symbol id="grid" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5M7 10.5h7m-3.5-3.5v7"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5.5 5.5L20 6"/></symbol>
+  <symbol id="ticklist" viewBox="0 0 24 24"><path d="m3 6 2 2 3-4m-5 9 2 2 3-4m-5 8h5M12 6h9m-9 7h9m-9 6h9"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="go" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="pencil" viewBox="0 0 24 24"><path d="M4 16 16 4q1-1 2 0l2 2q1 1 0 2L8 20l-5 1Zm10-10 4 4"/></symbol>
+  <symbol id="flag" viewBox="0 0 24 24"><path d="M5 22V3m0 1c4-5 9 4 15-1v10c-6 5-11-4-15 1"/></symbol>
+  <symbol id="undo" viewBox="0 0 24 24"><path d="M9 6 3 12l6 6M3 12h12a6 6 0 0 1 6 6"/></symbol>
+  <symbol id="star" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="m12 1 3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/></symbol>
+</svg>
+<header>
+  <a class="brand" href="../unity/" aria-label="Play Mythos" title="Play Mythos"><svg><use href="#crest"/></svg><span>MYTHOS</span></a>
+  <span class="product">Art gallery</span>
+  <button class="light" id="browse"><svg><use href="#grid"/></svg>Browse</button>
+  <div id="tally" aria-live="polite"><span><b id="count">0 / 227</b><span> reviewed</span></span><progress value="0" max="227"></progress></div>
+  <button class="light" id="records"><svg><use href="#ticklist"/></svg>My choices</button>
+</header>
+<div class="workspace">
+  <aside aria-label="Choose a deck">
+    <div class="rail-title">Decks <span>Reviewed</span></div>
+    <nav id="decks"></nav>
+    <a href="../unity/" class="play"><svg><use href="#crest"/></svg>Play Mythos<svg><use href="#go"/></svg></a>
+  </aside>
+  <main id="studio" hidden>
+    <div class="heading">
+      <div class="identity"><img id="deck-icon" alt=""><span id="family"></span><i></i><span id="type"></span><i></i><span id="grade"></span></div>
+      <h1 id="title" aria-live="polite"></h1>
+      <button id="index" aria-label="Browse the current deck"></button>
+    </div>
+    <section id="pair" aria-label="Pick one painting">
+      <button id="previous" class="arrow prev" aria-label="Previous card"><svg><use href="#arrow"/></svg></button>
+      <div class="option" data-edition="earlier">
+        <button class="art" aria-pressed="false"><img alt="" draggable="false"><span class="choice"><span class="radio"><svg><use href="#check"/></svg></span>Earlier art</span></button>
+        <button class="enlarge" aria-label="Zoom in on earlier art"><svg><use href="#plus"/></svg></button>
+      </div>
+      <span class="divide" aria-hidden="true"><svg><use href="#star"/></svg></span>
+      <div class="option" data-edition="approved">
+        <button class="art" aria-pressed="false"><img alt="" draggable="false"><span class="choice"><span class="radio"><svg><use href="#check"/></svg></span>Approved art</span></button>
+        <button class="enlarge" aria-label="Zoom in on approved art"><svg><use href="#plus"/></svg></button>
+      </div>
+      <button id="next" class="arrow" aria-label="Next card"><svg><use href="#arrow"/></svg></button>
+      <button id="retry" class="primary" hidden>Reload paintings</button>
+    </section>
+    <footer>
+      <button id="redo" aria-pressed="false"><svg><use href="#flag"/></svg>Redraw</button>
+      <button id="note"><svg><use href="#pencil"/></svg><span>Add note</span></button>
+      <button id="reset" title="Clear just this pick and keep its note" aria-label="Clear choice" disabled><svg><use href="#undo"/></svg><span>Clear</span></button>
+      <button id="continue" class="primary">Next unreviewed<svg><use href="#go"/></svg></button>
+    </footer>
+  </main>
+  <p id="loading" role="status">Opening the collection…</p>
+</div>
+<div id="notice" role="status" hidden></div>
+<dialog id="library" aria-labelledby="browseTitle">
+  <div class="bar"><h2 id="browseTitle">Browse cards</h2><button class="exit" aria-label="Close"><svg><use href="#close"/></svg></button></div>
+  <div class="filters">
+    <label class="search"><svg><use href="#search"/></svg><input type="search" id="find" placeholder="Find a card" aria-label="Find a card"></label>
+    <select id="groups" aria-label="Deck"><option value="">All decks</option></select>
+    <select id="status" aria-label="Review status"><option value="">All cards</option><option value="open">Unreviewed</option><option value="earlier">Earlier art</option><option value="approved">Approved art</option><option value="redraw">Redraw</option><option value="note">With notes</option></select>
+  </div>
+  <div id="results"></div>
+</dialog>
+<dialog id="feedback" aria-labelledby="noteTitle">
+  <div class="bar"><h2 id="noteTitle">Card note</h2><button class="exit" aria-label="Close"><svg><use href="#close"/></svg></button></div>
+  <label id="forCard" for="words"></label>
+  <textarea rows="5" maxlength="1600" placeholder="What should stay or change in this painting?" id="words"></textarea>
+  <div class="actions"><button id="cancelNote" class="soft">Cancel</button><button class="primary" id="saveNote">Save note</button></div>
+</dialog>
+<dialog id="summary" aria-labelledby="summaryTitle">
+  <div class="bar"><h2 id="summaryTitle">My choices</h2><button class="exit" aria-label="Close"><svg><use href="#close"/></svg></button></div>
+  <p id="storage"></p>
+  <div id="breakdown"></div>
+  <p>Save a copy to move between devices or share your picks. Reviewing a card leaves the live game unchanged.</p>
+  <div class="actions"><button class="primary" id="saveFile">Export choices</button><button class="soft" id="openFile">Import</button><button class="soft" id="csv">CSV</button></div>
+  <input id="file" type="file" accept=".json,application/json" hidden>
+  <p id="importStatus" role="status" hidden></p>
+  <div class="actions" id="merge" hidden><button id="keep" class="soft">Cancel</button><button class="primary" id="confirm">Import choices</button></div>
+  <small>On a keyboard, use ← and → to move. Press 1 or 2 to pick art, 3 to request a redraw, and N for notes.</small>
+</dialog>
+<dialog id="large" aria-label="Enlarged painting">
+  <div class="bar"><h2 id="zoomTitle"></h2><button id="switch">Switch art</button><button class="exit" aria-label="Close"><svg><use href="#close"/></svg></button></div>
+  <div id="pan"><button id="zoom" aria-label="Toggle zoom"><img alt=""></button></div>
+</dialog>
+<noscript>Enable JavaScript to save a choice for each card.</noscript>
+</body></html>

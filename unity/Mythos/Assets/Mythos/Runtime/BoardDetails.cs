@@ -24,7 +24,7 @@ namespace Mythos
                 slot.enabled=side.Ground!=null;
                 if(slot.enabled)
                 {
-                    slot.sharedMaterial.mainTexture=art.Face(side.Ground,side.Style);
+                    slot.sharedMaterial.mainTexture=art.BoardFace(side.Ground,side.Style);
                     FrameCard(slot.sharedMaterial,side.Ground);
                 }
                 for(int z=0;z<Rule.Zones;z++)
@@ -82,16 +82,68 @@ namespace Mythos
             }
         }
 
+        public IEnumerator Turn(int p,int z)
+        {
+            var card=duel.Side[p].Field[z];
+            var unit=standing[p,z];
+            if(!unit || card==null || card.Hidden)yield break;
+            var origin=unit.position;
+            var facing=unit.rotation;
+            Place(p,z,card,false);
+            if(Quaternion.Angle(facing,unit.rotation)>.5f || Vector3.Distance(origin,unit.position)>.01f)
+                yield return Adjust(unit,origin,facing);
+        }
+
+        public IEnumerator Cover(int p,int z)
+        {
+            var card=duel.Side[p].Field[z];
+            if(card==null || !card.Hidden)yield break;
+            var body=standing[p,z];
+            if(body)yield return Depart(body,"return",Vector3.zero);
+            var to=Slot(p,z,sideways:true);
+            var from=new CardPose(to.Point+Vector3.up*1.4f,to.Scale*.23f,Flat(false));
+            yield return Travel(card,p,from,to,false,true,.54f,true);
+            yield return LandMonster(p,z,card,false);
+        }
+
+        public IEnumerator Volley(Ev e,System.Action contact)
+        {
+            if(e.T is not int z)yield break;
+            int p=e.P.Value;
+            var source=e.Z.HasValue?standing[p,e.Z.Value]:null;
+            if(source)
+            {
+                yield return Battle(new Ev("shot",p,e.Z){Slug=source.name,Target=z},_=>contact());
+                yield break;
+            }
+            // A delayed strike can outlive its shooter.
+            var site=Spot(1-p,z);
+            for(float t=0;t<1;t+=Time.deltaTime/.82f)
+            {
+                Ring(site,t);
+                yield return null;
+            }
+            Ring(site,1);
+            contact();
+        }
+
         public IEnumerator Fly(Ev e)
         {
             if(!e.Id.HasValue || !units.TryGetValue(e.Id.Value,out var bird))yield break;
+            counters.Remove(e.P.Value,e.Z.Value);
             var root=bird.transform;
             Vector3 origin=root.position;
-            Clip(root,"soar",.67f);
-            for(float t=0;t<1;t+=Time.deltaTime/.68f)
+            var pose=root.rotation;
+            // The birds unfold their wings in the first beat of their own attack.
+            float hit=(float)duel.Facts(e.Slug).Data.Map("clips").Map("attack").Number("hit");
+            float length=Length(root,"attack",2.3f);
+            Clip(root,"attack",1.38f*length/Mathf.Max(.38f,hit),null);
+            for(float t=0;t<1;t+=Time.deltaTime/1.34f)
             {
-                float up=t*t;
-                root.position=origin+Vector3.up*(up*16)+root.forward*(1.43f*t);
+                float lift=Mathf.Clamp01((t-.12f)/.88f);
+                float bank=(origin.x<0?-1:1)*Mathf.Sin(t*Mathf.PI);
+                root.rotation=pose*Quaternion.Euler(-23*lift,0,bank*12);
+                root.position=origin+Vector3.up*(lift*lift*16)+pose*Vector3.forward*(lift*2.3f);
                 yield return null;
             }
             bird.SetActive(false);

@@ -12,7 +12,9 @@ namespace Mythos
             Check, Close, Play, Again, Home, Attack, Guard, Level,
             Magic, Summon, Set, Hand, Chain, Info, End, Lock,
             Arrow, Trophy, Heart, Marker, Gem, Skip, Sun, Focus,
-            MenuCut, ButtonCut, Corner, Ring, Hour, None
+            MenuCut, ButtonCut, Corner, Ring, Hour, Edit, Plus, Minus,
+            Undo, Redo, Search, Save, Tip, TrophyStar, Sort, Down,
+            Eye, Ready, Slash, Chevron, Copy, Pause, None
         }
         static readonly Color Edge = new Color32(86,106,137,255);
         static readonly Color Dim = new Color32(145,164,192,255);
@@ -26,15 +28,17 @@ namespace Mythos
             if(icon==Glyph.None || Event.current.type!=EventType.Repaint)return;
             var atlas=art.Get("Controls");
             var before=GUI.color;
+            tint.a*=before.a;
             GUI.color=tint;
             int i=(int)icon;
             const float tile=1f/8f, pad=.72f/768;
             float x=i%8*tile+pad,y=1-(i/8+1)*tile+pad,t=tile-pad*2;
-            if((icon==Glyph.MenuCut || icon==Glyph.ButtonCut) && r.width>r.height)
+            if(icon==Glyph.Slash || icon==Glyph.MenuCut || icon==Glyph.ButtonCut)
             {
-                float end=r.height*.42f;
-                GUI.DrawTextureWithTexCoords(new Rect(r.x,r.y,end,r.height),atlas,new Rect(x,y,t*.42f,t));
-                GUI.DrawTextureWithTexCoords(new Rect(r.x+end-1.3f,r.y,r.width-end*2+2.6f,r.height),atlas,new Rect(x+t*.42f,y,t*.16f,t));
+                float end=Mathf.Min(r.width*.44f,r.height*.42f);
+                float first=icon==Glyph.Slash?0:end;
+                if(first>0)GUI.DrawTextureWithTexCoords(new Rect(r.x,r.y,first,r.height),atlas,new Rect(x,y,t*.42f,t));
+                GUI.DrawTextureWithTexCoords(new Rect(r.x+first-(first>0?1.6f:0),r.y,r.width-first-end+(first>0?3.2f:1.6f),r.height),atlas,new Rect(x+t*.42f,y,t*.16f,t));
                 GUI.DrawTextureWithTexCoords(new Rect(r.xMax-end,r.y,end,r.height),atlas,new Rect(x+t*.58f,y,t*.42f,t));
             }
             else GUI.DrawTextureWithTexCoords(r,atlas,new Rect(x,y,t,t));
@@ -45,10 +49,9 @@ namespace Mythos
 
         void PanelBox(Rect r,Color accent,bool west=true)
         {
-            Fill(r,Edge,7);
-            Fill(Inset(r,1.6f),Deep,6);
+            Fill(r,Deep,11);
             float x=west?r.x:r.xMax-4;
-            Fill(new Rect(x,r.y+5,4,r.height-10),accent,2);
+            Fill(new Rect(x,r.y+13,4,r.height-26),accent,2);
         }
 
         static Glyph Icon(string label) => label switch {
@@ -64,7 +67,13 @@ namespace Mythos
             "All 23 decks" or "Decks" => Glyph.Decks,
             "Story mode" or "Resume story" or "Map" => Glyph.Story,
             "Enter the island" or "Return to island" => Glyph.Marker,
-            "Summon practice" => Glyph.Practice,
+            "Summon practice" or "Learn & practice" or "Guided duel" => Glyph.Practice,
+            "Deck editor" or "Edit cards" => Glyph.Edit,
+            "Choose summon" => Glyph.Chain,
+            "Keep playing" => Glyph.Back,
+            "Play a duel" => Glyph.Duel,
+            "Practice again" => Glyph.Again,
+            "Save & equip" => Glyph.Save,
             "Sound" => Glyph.Sound, "Muted" => Glyph.Muted,
             "Rivals" => Glyph.Rivals, "Cards" => Glyph.Cards,
             "Friend" or "Friends" => Glyph.Friends, "Hand" => Glyph.Hand,
@@ -80,11 +89,17 @@ namespace Mythos
         Rect ButtonFace(Rect r,Color color,bool filled=false,bool strong=false)
         {
             bool down=Pressed(r),over=Hover(r);
-            if(down) r=Inset(r,1.6f);
-            var edge=over||down?filled?White:Ice:filled?Color.Lerp(color,White,.32f):Edge;
-            var mask=strong?Glyph.ButtonCut:Glyph.MenuCut;
-            Symbol(r,mask,edge);
-            Symbol(Inset(r,over||down?2.6f:1.55f),mask,ButtonColor(color,filled,over,down));
+            var fill=ButtonColor(color,filled,over,down);
+            if(strong)
+            {
+                Symbol(r,Glyph.Slash,fill);
+                if(over || down)Fill(new Rect(r.x+3,r.y+6,4,r.height-12),White,2);
+            }
+            else
+            {
+                Fill(r,fill,9);
+                if(over||down) Fill(new Rect(r.x+14,r.yMax-4,r.width-28,3),filled?Ink:Gold,2);
+            }
             return r;
         }
 
@@ -107,15 +122,36 @@ namespace Mythos
 
         bool Key(Rect r,string text,bool main=false,float size=23,Glyph glyph=Glyph.None)
         {
+            var icon=glyph!=Glyph.None?glyph:Icon(text);
+            if(!main && (text=="Back" || text=="Next" || text=="Previous" || text=="Cancel" || text=="More"))
+                return Plain(r,text,icon,size);
             var face=ButtonFace(r,main?White:Panel,main);
-            Caption(face,text,glyph!=Glyph.None?glyph:Icon(text),size,main?Ink:White);
+            Caption(face,text,icon,size,main?Ink:White);
             return Tap(r);
         }
 
         bool Primary(Rect r,string caption,string deck,float size=26,Glyph glyph=Glyph.None)
         {
             var face=ButtonFace(r,Tone(deck),true,true);
+            face.xMax-=r.height*.25f;
             Caption(face,caption,glyph!=Glyph.None?glyph:Icon(caption),size,Contrast(deck));
+            return Tap(r);
+        }
+
+        bool Plain(Rect r,string caption,Glyph icon,float size=23,bool selected=false)
+        {
+            bool on=selected||Hover(r)||Pressed(r);
+            if(on)Fill(r,new Color(1,1,1,Pressed(r)?.15f:.065f),7);
+            Caption(r,caption,icon,size,on?Gold:White);
+            return Tap(r);
+        }
+
+        bool RoundKey(float x,float y,float d,Glyph icon,bool selected=false)
+        {
+            var r=Square(x,y,d);
+            bool on=selected||Hover(r)||Pressed(r);
+            Fill(r,on?Panel:Deep,d*.5f);
+            Mark(x,y,d*.51f,icon,on?Gold:White);
             return Tap(r);
         }
 

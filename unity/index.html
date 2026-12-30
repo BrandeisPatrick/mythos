@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mythos · Local Unity build</title>
+<p>Run <code>npm run build</code> at the repository root, then <a href="./builds/Web/">open the Unity player</a>.</p>
+<script>
+// A source checkout stores the compiled player in builds/Web. Pages serves the archive directly here.
+fetch('./builds/Web/index.html', {method: 'HEAD'}).then(response => {
+  if (response.ok) location.replace('./builds/Web/' + location.search + location.hash);
+}).catch(() => {});
+</script>
+</html>

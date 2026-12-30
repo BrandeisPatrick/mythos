@@ -75,6 +75,11 @@ Shader "Mythos/Summon" {
     c+=primary*(crest+arcs+ticks+.29*beam(shape-spread,.065));
     c+=half3(.38,.84,1)*beam(r-.32-.23*burst,.006)*step(.4,cos(a*3+6*t));
     c+=primary*.56*focus;
+    half stats=1-smoothstep(.027,.068,abs(q.y+.361));
+    half nameBand=1-smoothstep(.033,.067,abs(q.y+.273));
+    half method=1-smoothstep(.029,.065,abs(q.y-.369));
+    half label=max(method,max(stats,nameBand*smoothstep(.39,.46,t)));
+    c*=1-.88*label*(1-smoothstep(.205,.317,abs(q.x)));
     return half4(c,.91*smoothstep(0,.12,t)*(1-smoothstep(.88,1,t)));
    }
    ENDCG

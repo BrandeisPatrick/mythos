@@ -13,7 +13,7 @@ const old = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, 'utf8')) : {}
 const slugs = fs.readdirSync(DIR).filter((s) => fs.existsSync(path.join(DIR, s, `${s}_web.glb`)) && fs.existsSync(path.join(DIR, s, `${s}.json`))).sort();
 const s = await serve(), b = await browser(), p = await b.newPage({ viewport: { width: 300, height: 300 } });
 await p.route('https://**/*', (r) => { const m = r.request().url().match(/npm\/three@[^/]+\/(.*)$/); return m ? r.fulfill({ path: path.join(root, 'node_modules/three', m[1]), contentType: 'text/javascript' }) : r.abort(); });
-await p.route('**/measure.html', (r) => r.fulfill({ contentType: 'text/html', body: `<!doctype html>${fs.readFileSync(path.join(root, 'index.html'), 'utf8').match(/<script type="importmap">[\s\S]*?<\/script>/)[0]}<body></body>` }));
+await p.route('**/measure.html', (r) => r.fulfill({ contentType: 'text/html', body: `<!doctype html>${fs.readFileSync(path.join(root, 'docs/history/browser/index.html.txt'), 'utf8').match(/<script type="importmap">[\s\S]*?<\/script>/)[0]}<body></body>` }));
 await p.goto(`${s.url}/measure.html`);
 await p.evaluate(async () => {
   const THREE = await import('three'), { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js'), { MeshoptDecoder } = await import('three/addons/libs/meshopt_decoder.module.js');

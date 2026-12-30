@@ -10,15 +10,34 @@ namespace Mythos
     // Packed artwork stays compressed until it is actually shown.
     public sealed class Art
     {
-        readonly Dictionary<string,Texture2D> images = new();
+        // Keep room for the album's 14 faces, their overlays and the next deck fan.
+        const int PreviewBudget = 7_000_000;
+        readonly Dictionary<string,(Texture2D image, LinkedListNode<string> preview)> images = new();
+        readonly LinkedList<string> previews = new();
+        int previewPixels;
         readonly Dictionary<string,Texture2D> detail = new();
         readonly HashSet<string> pending = new();
         readonly HashSet<string> unavailable = new();
         readonly List<string> age = new();
         int version, pixels;
-        public Texture2D Get(string key)
+        public Texture2D Get(string key) => Read(key,false);
+
+        Texture2D Read(string key, bool pin)
         {
-            if (images.TryGetValue(key, out var image)) return image;
+            if (images.TryGetValue(key, out var cached))
+            {
+                if (cached.preview != null)
+                {
+                    previews.Remove(cached.preview);
+                    if (pin)
+                    {
+                        previewPixels -= cached.image.width * cached.image.height;
+                        images[key] = (cached.image,null);
+                    }
+                    else previews.AddLast(cached.preview);
+                }
+                return cached.image;
+            }
             var bytes = Resources.Load<TextAsset>(key);
             if (!bytes)
             {
@@ -26,11 +45,29 @@ namespace Mythos
                 return Texture2D.grayTexture;
             }
             bool mips=key!="Controls";
-            image = new Texture2D(2, 2, TextureFormat.RGBA32, mips);
+            var image = new Texture2D(2, 2, TextureFormat.RGBA32, mips);
             image.filterMode=mips ? FilterMode.Trilinear : FilterMode.Bilinear;
             image.wrapMode = TextureWrapMode.Clamp;
             image.LoadImage(bytes.bytes, true);
-            images[key] = image;
+            if (!pin && (key.StartsWith("cards/",System.StringComparison.Ordinal) ||
+                key.StartsWith("spells/",System.StringComparison.Ordinal) ||
+                key.StartsWith("over/",System.StringComparison.Ordinal) ||
+                key.StartsWith("lit_",System.StringComparison.Ordinal) ||
+                key.StartsWith("lobby/",System.StringComparison.Ordinal)))
+            {
+                images[key] = (image,previews.AddLast(key));
+                previewPixels += image.width * image.height;
+                while (previewPixels > PreviewBudget && previews.Count > 1)
+                {
+                    var oldest = previews.First.Value;
+                    var texture = images[oldest].image;
+                    previews.RemoveFirst();
+                    images.Remove(oldest);
+                    previewPixels -= texture.width * texture.height;
+                    Object.Destroy(texture);
+                }
+            }
+            else images[key] = (image,null);
             return image;
         }
 
@@ -43,9 +80,15 @@ namespace Mythos
             return Path.GetFileNameWithoutExtension(file);
         }
 
+        static string FaceKey(Card c, string deck) => (c.Slug == null ? "spells/" : "cards/") + Key(c, deck);
+
+        // A board material can keep displaying a face between turns without asking for it again.
+        public Texture2D BoardSky(string deck) => Read("lit_"+deck.ToLowerInvariant(),true);
+        public Texture2D BoardFace(Card c, string deck) => Read(FaceKey(c,deck),true);
+
         public Texture2D Face(Card c, string deck, MonoBehaviour viewer = null)
         {
-            var key=(c.Slug == null ? "spells/" : "cards/") + Key(c, deck);
+            var key=FaceKey(c,deck);
             return viewer ? Large(key,viewer) : Get(key);
         }
 
@@ -110,7 +153,9 @@ namespace Mythos
             pixels=0;
             foreach (var image in detail.Values) Object.Destroy(image);
             detail.Clear();
-            foreach (var image in images.Values) Object.Destroy(image);
+            previews.Clear();
+            previewPixels=0;
+            foreach (var cached in images.Values) Object.Destroy(cached.image);
             images.Clear();
         }
     }

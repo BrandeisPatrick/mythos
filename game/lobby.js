@@ -7,7 +7,7 @@
 //   first()    null, or { start(), skip() } while the very first lesson is still to come: then Duel leads into it and Skip stands beside it
 //   of(deck)   null, or what starts the try-out of that deck: then Try stands beside Duel on its page and after a defeat
 //   open()     the door behind How to play in the settings
-import { DECK, el, short, titleOf, artOf, monsterCard, paintingOf, spellCard } from '../viewer/look.js';
+import { DECK, el, short, titleOf, spellPainting as artOf, monsterCard, paintingOf, spellCard } from '../viewer/look.js';
 import { effectText } from './effects.js';
 import { story, identity } from './identity.js';
 import { SAY, VIEW, WALK, joins, kin, pack, plain, rule, six } from './decks.js';
