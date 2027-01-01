@@ -70,6 +70,12 @@ The redesign the owner asked for on 31 December. Detail, open choices and checks
   - **Resistance lives in what was destroyed:** shards of towers, torn roads in the sky, dust, an abandoned amusement park, a camp of long round tents under lamps.
   - **Sacred is big floating islands close to each other,** joined by bridges, with one great tree and one golden ring. It must not look Japanese: no tile roofs, paper windows, stone lanterns, foxes or pink blossom.
 - **Sacred is calm.** Few things, large and far apart, under much empty sky. Never a sky full of spheres, rings or jewels.
+- **Two ways to play, seen at once on the home screen.** The old left menu stays the model: **Duel, Story, Decks, Tutorial,** with sound and, on the web, Download. A player who does not want the story finds a duel right away: pick a deck, pick an opponent, the computer or a friend with a room code.
+- **White and elegant.** The whole interface takes the white theme of the old home: white ground, dark blue ink, one clear colour for the chosen line. High-level, calm, little text.
+- **The cover picture is a scene of our own.** Built in Blender with interesting figures and a place, rendered once and stored as a picture, in several versions to choose from. No dragon that looks generated. Last in the order of work.
+- **One big world you can walk freely.** Story asks for your origin, then you move anywhere. **M or the map sign shows the whole world.** Sections may load on the way, hidden by a ride: motorbike, bus, subway.
+- **Clean before rich.** Finer models, calm surfaces, no noise of grass, leaves or stone pictures. **People move.** Few who walk, talk and work beat many who stand still.
+- **Mac app and phone first.** The web follows when there is a clever way to show the world there; until then it may be simpler or without Story.
 - **Every ace earns its entrance.** The faction's summon plays, the ace comes in its own way, and then it stands on the board facing the enemy, never its owner. It does not turn round for us: in Freedom's summon we only see its back.
 - The present character model and the present art are refused. Show new ones as pictures with options and a marked pick, little text.
 
@@ -270,6 +276,11 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 1 Jan | “I like the white, elegant, high level theme”; the left menu of the old home with Duel and Story; Tutorial and the web's Download stay | Four factions: two ways to play, white and elegant |
+| 1 Jan | A standard duel against the computer or somebody online with a room code; Story is one open world with a map on M, your origin, and rides that hide the loading | Four factions: one big world; [RUN](RUN.md) |
+| 1 Jan | “The human figures in the game are not even moving”, “not clean”, maybe too many of them | Four factions: clean before rich, people move |
+| 1 Jan | “Let's try to do the mobile first, and the MacBook app first” | Four factions: Mac and phone first, the web later |
+| 1 Jan | The dragon on the cover still looks generated; a Blender scene, rendered once and stored | Four factions: the cover picture is a scene of our own |
 | 1 Jan | “The player figure is not needed” | Duels: the two duelists leave the board, the monsters have it alone |
 | 1 Jan | “Wait we already have a good board and game basic rule mechanic in old unity repo why u don't use that” and “We already has a lot of prebuilt animations” | The prototype's small duel is thrown away; the real game runs on the street |
 | 1 Jan | “Improved dynamics of hair of cape” | Hair and cloth of the walking heroes are simulated live |
