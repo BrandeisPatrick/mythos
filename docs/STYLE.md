@@ -41,6 +41,7 @@ The redesign the owner asked for on 31 December. Detail, open choices and checks
 - **Colour is consistent twice.** Inside a deck all monsters share the deck's colour, the ace too. All aces of a faction share the faction's colours and pattern. So an ace wears both, and ordinary monsters only their deck's.
 - **Who stays.** Old models that do not fit at all may go. Unique and fun ones such as the burger and the cake stay.
 - **Clothes tell the world.** The high-ups of Dominance wear pieces of the other worlds.
+- **Strings belong to Dominance.** Its characters control things with them, and its open world is designed around them. **Masks belong to ritual,** so to Sacred, and they have to be beautiful: slim feathers, fine metal edges, no blunt human face.
 - The worlds collide in one ancient world, as a battle royale. Places reach the detail of Persona 5.
 - The present character model and the present art are refused. Show new ones as pictures with options and a marked pick, little text.
 
@@ -241,6 +242,10 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 31 Dec | “This mask is ugly” | The first drafts of Sacred's mask are out: a blunt human face with stubby petals. Redrawn slim and fine. |
+| 31 Dec | “Mask is a common feature of ritual” | Four factions: the mask is Sacred's sign. The drafts of Dominance and Defiance lose theirs. |
+| 31 Dec | Dominance uses strings to control things: “That should be their open world design” | Four factions: strings. Its city hangs on them. |
+| 31 Dec | “Defiance summon needs to be changed” | FACTIONS: the first draft is out, three new ones are open. |
 | 31 Dec | Colour has to be consistent within a deck, and between the aces of the same faction. | Four factions: an ace wears its deck's colour and its faction's. |
 | 31 Dec | “unique and fun ones like burger and cake should stay” | Four factions: who stays. |
 | 31 Dec | “It's ok to drop some old models if they don't fit at all” | Four factions: who stays. Before, a good monster was never dropped; in the redesign a misfit may be. |

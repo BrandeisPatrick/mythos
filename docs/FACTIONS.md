@@ -23,6 +23,9 @@ Two kinds of lines stand here. **Decided** is what the owner said, 31 December 2
 7. **Places are as detailed as the best stylish role-playing games.** Persona 5 is the measure.
 8. **Refused:** "unity" as the idea of a faction, the present character model, and the present art.
 9. **Who stays.** Old models that do not fit at all may be dropped. One-of-a-kind, fun ones such as the burger and the cake stay.
+10. **Dominance controls with strings, and its open world is built on that.** Its characters move things and people by strings.
+11. **The mask is the sign of ritual.** Masks are a common feature of Sacred. Refused: a plain human face, half white and half blue, with short petals for a crown. Sacred has to be beautiful.
+12. **Defiance needs another way to call its ace.** The first draft, two equals as the ground under the ace, was turned down.
 
 Winning strategy and balance come later. Nothing is deleted until the owner has seen the list and said yes.
 
@@ -40,6 +43,8 @@ Each choice is shown with pictures on the owner's private page. Ours is marked. 
 | Freedom | white and mint | white and rainbow · white, black and lime |
 | Defiance | black and ember | black and violet · black and blood red |
 | Sacred | sky blue and gold | deep blue and gold · ice blue and silver |
+| Defiance's summon | turn the blow back | break the chains · the fallen stand up |
+| Sacred's mask | two wings folded over the face | a white stag with thin gold antlers · a crown with a veil of drops |
 | The ace's two colours | about a third deck, two thirds faction | more deck · almost all faction |
 | Who goes | Hero, Sports: plain human figures, like the refused character model | keep them · drop others |
 | Drawing | flat light and ink | today's · printed dots · brush |
@@ -69,13 +74,24 @@ Each choice is shown with pictures on the owner's private page. Ours is marked. 
 
 Candy, Puppet, Pixel, Kitchen and others would change the way they call their ace. Topology's lavender is too close to the purple of Dominance and needs another deck colour; green is proposed.
 
-**Clothes** (proposed): parade uniform · riding suit · long torn coat · long robes with a crown of light. Faces stay covered.
+**Clothes** (proposed): parade uniform · riding suit · long torn coat · long robes with a mask of feathers.
+
+**Faces** (proposed). Only Sacred and its aces wear masks, so that a mask always means ritual. Dominance shows darkness with one thin line of gold: behind the ruler's collar and under the soldiers' caps. Defiance wears a scarf over the mouth and shows two ember eyes under the hood. Freedom wears a helmet.
+
+**Dominance outside its hall: the city on strings** (proposed)
+- Houses, bridges, street lamps and guards all hang from one great ring over the city. Every string ends in the ruler's hand.
+- The ruler can change the map while you walk: a house is lifted across and set down in the street before you.
+- Strings are purple and thin; the city is ivory and gold. Count the purple here too.
+- Not decided: what a player can do to a string, such as cutting it to drop a bridge or to free a guard.
 
 **Calling the ace** (proposed)
 - **Dominance:** three monsters are pulled up on threads, one of them may be the rival's. Each becomes a piece of the ring. It snaps shut and the ace is there.
 - **Freedom:** every monster given moves the hand. At 8 the ace comes early and smaller, at 12 whole.
-- **Defiance:** two equals become the ground under the ace. Struck down, it burns one of them and rises again.
-- **Sacred:** the offering lights feathers. The ace is exactly as strong as what was offered.
+- **Defiance,** three to choose from. In all of them two equals cross and the ace comes out of the cross; purple is the invader's.
+  - *Turn the blow back* (ours): called in the rival's turn, when they attack. Two equals cross, hold the lance, and the ace breaks out and throws it back. The harder the blow, the stronger the ace.
+  - *Break the chains:* two equals are chained to one post and pull apart until it bursts. Each link left over is one strike back.
+  - *The fallen stand up:* only when you are behind. One who stands and one who fell crack the ground, and the ace climbs out.
+- **Sacred:** each offering lights feathers and leaves one wing. The two wings fold into a mask in the ring, and the ace comes down and puts it on. It is exactly as strong as what was offered.
 
 **Colours in numbers** (proposed, our pick of each)
 
