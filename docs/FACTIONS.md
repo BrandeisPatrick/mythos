@@ -12,13 +12,13 @@ Two kinds of lines stand here. **Decided** is what the owner said, 31 December 2
 | Calls its ace by | fusion | synchro, tied to time | xyz: break the chains | ritual |
 | Colour | ivory and gold, purple as the **accent** | white and mint | black and dark purple, no orange, no red | sky blue and gold |
 | Lives in | the seat of power | a high-tech city | a quarter under attack and the tunnels below it | the sky |
-| Wears | the high-ups carry pieces taken from the other worlds | open | open | its characters a mask of two wings folded over the face |
+| Wears | the high-ups carry pieces taken from the other worlds | clean racing suits, no sponsor tags | hoods and dust goggles, some a scarf | its characters a mask of two wings folded over the face |
 
 1. **Purple is never the main colour and never more than half.** This holds for the picture, the place, each figure and the ace of Dominance. Purple marks what belongs to the ruler: lining, sash, banner, thread.
 2. **Two families of colour, and the ace belongs to both.** Inside a deck every monster shares the deck's colour, the ace too. Across decks the aces of one faction share the faction's colours and its pattern. Ordinary monsters show their deck only, never the faction.
 3. **Clothes tell the world.** Each faction has its own cut, cloth and headgear. With the colour taken away you still know where somebody is from.
 4. **Each faction has its own style, range of colours, place and way of summoning.** No two factions share a main colour.
-5. **Freedom's clock.** Each turn one monster from the field or the hand can be given up to turn the clock. Twelve is the biggest. An ace can come from 8 to 12.
+5. **Freedom's speed meter.** It lies flat in a spell slot like a card, is always on and shows the speed. At any time a unit on the board can be given up to push it on. Past a mark, a touch on the Extra Deck forms the speed gate, and the ace comes out of that gate. This replaces the clock that took one monster each turn.
 6. **The worlds collide.** The lands of the factions crash into one another in one ancient world: a battle royale. Sacred stays above it.
 7. **Places are as detailed as the best stylish role-playing games.** Persona 5 is the measure.
 8. **Refused:** "unity" as the idea of a faction, the present character model, and the present art.
@@ -37,11 +37,16 @@ Two kinds of lines stand here. **Decided** is what the owner said, 31 December 2
 20. **Resistance is black and dark purple.** The main colour is near black, purple comes second. Its fire burns violet. This replaces black and ember. What belongs to the invader, lances and posts, is ivory and gold.
 21. **Similar ratios of size.** No jet, ship or tank is bigger than the dragon. Not one to one; a fantasy burger may be big.
 22. **Summons are shown on the board as well,** in true size with the camera of the game.
-23. **The hooded fighter of Resistance is refused:** not cool. Characters need a strong silhouette, visible eyes and a stance.
+23. **The first fighter of Resistance is refused:** not cool, a hood with a dark hole for a face. Characters need a strong silhouette, visible eyes and a stance.
 24. **Assets are finer than the first drafts.** Rings, stages, characters and aces. They are built outside the game until the owner says go.
 25. **The third faction is called Resistance.** Earlier drafts and pictures called it by another name.
 26. **Resistance is an underground resistance.** It lives and fights from the tunnels below its city. Its sign is a pair of goggles against the dust; some also wear a scarf, not all.
 27. **The birds belong to Resistance.** The Bird deck already calls its ace by stacking two, and the condor comes out of the broken chain.
+28. **Resistance wears hoods.** The face stays readable under them, and the goggles stay visible.
+29. **How Dominance fuses.** First a ring appears. The chosen units turn into particles and fuse into that ring. The ace comes down out of the ring with strings attached, and the strings let go when it has landed. This replaces the crystal heart.
+30. **Monsters come and go as light.** Whenever a monster appears or disappears it turns into light particles, in every faction.
+31. **Freedom dresses like racing drivers.** One-piece suits as in Formula 1, but clean: no sponsor tags.
+32. **Freedom rides light bikes,** in the spirit of Tron. Our own design. They replace the giant single wheel.
 
 Winning strategy and balance come later. Nothing is deleted until the owner has seen the list and said yes.
 
@@ -57,12 +62,12 @@ Shown with pictures on the owner's private page. Ours is marked. Silence is not 
 |---|---|---|
 | How the ruler of Dominance reaches everybody | rank by rank: ruler, generals, officers, guards | every string straight from the one hand |
 | The dragon of Dominance | ivory armour, its own red wings | ivory with wine wings; black and gold |
-| The main character of Resistance, with dust goggles | the Night Crow: a collar of black feathers, goggles over the eyes, a loose scarf | the Tunnel Runner; the Signal; the Breaker |
+| The main character of Resistance, with hood and dust goggles | the Night Crow: a collar of black feathers, goggles over the eyes, a loose scarf | the Tunnel Runner; the Signal; the Breaker |
 | Sizes on the board | [every monster, today and new](sizes_proposal.csv): dragon 4.4 long, vehicles at most 3.9 | sizes as today |
 
 **One ring, four answers** (proposed as the pattern aces share)
 - **Dominance closes it.** A full ring above the head, made of white, black and blue pieces, clamped with gold.
-- **Freedom leaves it open.** A ring behind the ace with a gap and twelve marks: the clock. The duelist rides one.
+- **Freedom leaves it open.** A ring with a gap and twelve marks: the speed meter, the speed gate and the wheels of the light bikes.
 - **Resistance breaks it.** Pieces of a shackle on the ground around the feet.
 - **Sacred parts it.** Two halves like wings, with feathers of light.
 
@@ -85,7 +90,7 @@ Shown with pictures on the owner's private page. Ours is marked. Silence is not 
 
 Candy, Puppet, Pixel, Kitchen and others would change the way they call their ace. Topology's lavender is too close to the purple of Dominance and needs another deck colour; green is proposed.
 
-**Clothes** (proposed): parade uniform · riding suit · field jacket or work coat, mended, with dust goggles · long robes with a mask of feathers.
+**Clothes** (proposed where not decided above): parade uniform · racing suit · field jacket or work coat, mended, with hood and dust goggles · long robes with a mask of feathers.
 
 **Faces** (proposed). Every character hides the face in the way of its world. Sacred: the folded wings. Dominance: darkness with one thin line of gold, behind the ruler's collar and under the soldiers' caps. Resistance: dust goggles with clear glass, sometimes a scarf; the eyes stay visible (decided). Freedom: a helmet with a mint visor.
 
@@ -103,10 +108,10 @@ Candy, Puppet, Pixel, Kitchen and others would change the way they call their ac
 - Not decided: what a player can do to a string. Our idea: cut the one above an officer, and everybody below stops obeying.
 
 **Calling the ace** (proposed)
-- **Dominance:** the heart of the ace wakes first, a crystal in a gold cage. It sends its order along three strings, and three monsters walk into the circle on their own feet; one of them may be the rival's. Each becomes a piece of the ring. Gold clamps shut it, it rises, the ace stands there, and the heart sinks into its chest.
-- **Freedom:** twelve plates lock into a clock. Every monster given moves the hand by its level. At 8 the ace comes early and smaller, at 12 whole.
-- **Resistance:** break the chains, see above. The post and the lances are ivory and gold, the invader's.
-- **Sacred:** each offering turns into light and opens feathers on the ring. The ring parts like two wings and the ace comes down between them. It is exactly as strong as what was offered. No mask on the monster.
+- **Dominance:** the order is decided, see 29. Ours: each unit's particles become its own quarter of the ring, in the colour of its world; one of the three may be the rival's. The full ring tips over and hangs above the field as a gate. At the end it stays as a halo.
+- **Freedom:** the meter, the Extra Deck and the gate are decided, see 5. Ours: the dial goes to 12 and the mark is 10; it gains 1 each turn by itself and each unit adds its level; five start lamps fill above the gate, and when they change the ace shoots out; afterwards the meter starts again at 0. Still to be said: the mark, the steps, and whether the number should climb or count down.
+- **Resistance:** break the chains, see above. The two equals turn into light, the light draws the cross, and the ace grows out of it. The post and the lances are ivory and gold, the invader's.
+- **Sacred:** each offering turns into light and opens feathers on the ring. The ring parts like two wings and the ace comes down between them, built out of falling light. It is exactly as strong as what was offered. No mask on the monster.
 
 **Colours in numbers** (the picked versions; the exact tones may still move)
 

@@ -36,14 +36,14 @@ What the owner chose and refused, thing by thing, stands in [PICKS](PICKS.md). T
 
 ## Four factions
 The redesign the owner asked for on 31 December. Detail, open choices and checks: [FACTIONS](FACTIONS.md). Not in the game until approved.
-- **Four worlds, each with its own clothes, place, range of colours and way of calling its ace.** Dominance (fusion): control, one centre, very powerful. Freedom (synchro): liberated, very high-tech. Resistance (xyz): looked down on, invaded, fighting back from underground, with dust goggles and sometimes a scarf. Sacred (ritual): in the sky, takes no side, heavenly, heroic, very beautiful.
+- **Four worlds, each with its own clothes, place, range of colours and way of calling its ace.** Dominance (fusion): control, one centre, very powerful. Freedom (synchro): liberated, very high-tech, dressed like racing drivers in clean suits without sponsor tags, on light bikes. Resistance (xyz): looked down on, invaded, fighting back from underground, in hoods, with dust goggles and sometimes a scarf. Sacred (ritual): in the sky, takes no side, heavenly, heroic, very beautiful.
 - **Colours.** Freedom white and mint, Resistance black and dark purple, no orange and no red, Sacred sky blue and gold. Dominance is ivory and gold with purple as its accent: **never the main colour, never more than half** of a picture, a place or a figure. Resistance is mostly near black, its purple is dark; that keeps the two apart.
 - **Colour is consistent twice.** Inside a deck all monsters share the deck's colour, the ace too. All aces of a faction share the faction's colours and pattern. So an ace wears both, about a third deck and two thirds faction, and ordinary monsters only their deck's.
 - **Who stays.** Old models that do not fit at all may go. Unique and fun ones such as the burger and the cake stay. Hero and Sports stay out for now and are redesigned later.
 - **Clothes tell the world.** The high-ups of Dominance wear pieces of the other worlds.
 - **Drawn in flat light and ink.** Freedom is built first.
 - **Strings belong to Dominance.** They mean that one ruler controls everybody, as a hierarchy, and its open world is designed around that. Nobody hangs from them. **Resistance breaks its chains** to call its ace. **Masks are for characters, never for monsters.** In Sacred the mask is the sign of ritual: two wings folded over the face. It has to be beautiful: slim feathers, fine metal edges, no blunt human face.
-- **A summon shows only monsters and the thing that calls them, never the player.** This holds for all four factions. Summons, rings and stages are richly detailed.
+- **A summon shows only monsters and the thing that calls them, never the player.** This holds for all four factions. Summons, rings and stages are richly detailed. **Whenever a monster appears or disappears it is made of light particles.** Fusion: a ring, the units stream into it as particles, the ace comes down on strings, the strings let go at the landing. Synchro: a speed meter lies flat in a spell slot, given units push it, then the Extra Deck opens a speed gate.
 - **Three places, three designs:** the characters in the open world, the choice of the hero, the choice of the units. Each has its own look; do not carry the one into the other.
 - **Characters have to look cool.** A silhouette known at thumbnail size, slim and about eight heads tall, one big uneven shape, a relaxed and dangerous stance, eyes and hair worth remembering. No black hole under a hood, no boxy body, no belts everywhere.
 - **Sizes keep similar ratios.** Not one to one, and a fantasy burger may be big, but no jet, ship or tank is bigger than the dragon. Compare them in one row with one camera.
@@ -250,6 +250,13 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 1 Jan | “They ride tron like motor bike” | Four factions: Freedom rides light bikes of our own design. They replace the giant wheel. |
+| 1 Jan | “The meter on spell board needs to be lay on the board” | Four factions: the speed meter lies flat in its slot like a card. |
+| 1 Jan | “Freedom ppl dress like f1 drivers but cloth is clean no sponser tags” | Four factions: clean racing suits for Freedom. |
+| 1 Jan | “Resistance need have hood” | Four factions: hoods for Resistance, face and goggles stay visible. |
+| 1 Jan | “When monster disappear or appear they become light particles” | Every summon: monsters come and go as light. |
+| 1 Jan | “there is a speed meter on the spell slot always on”; give up units to push it, past a mark touch the Extra Deck, “the speed gate forms and monster come out from that gate” | Four factions: how Freedom calls its ace. This replaces the clock. |
+| 1 Jan | Fusion: “first appear a ring and select unit become particle fuse into that ring and then the ace descend from the ring with strings attached and string detach when hero landed” | Four factions: how Dominance calls its ace. This replaces the crystal heart. |
 | 1 Jan | “For some of the animation, I want to see it on the board, like physical game board.” | Four factions: summons are also shown on a solid board in true size. |
 | 1 Jan | “Bird should be resistant” | Four factions: the Bird deck belongs to Resistance, the condor is its ace. |
 | 1 Jan | “the style should be underground resistance with anti dust google glass and scraf (sometimes)” | Four factions: tunnels below the city, dust goggles as the sign, a scarf on some. The four fighters are redrawn. |
