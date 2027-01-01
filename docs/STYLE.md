@@ -45,9 +45,12 @@ The redesign the owner asked for on 31 December. Detail, open choices and checks
 - **Strings belong to Dominance.** They mean that one ruler controls everybody, as a hierarchy, and its open world is designed around that. Nobody hangs from them. **Resistance breaks its chains** to call its ace: they hang as a giant X in the sky. The ace comes from a dot far away, grows, breaks through the X and lands close to us. **Masks are for characters, never for monsters.** In Sacred the mask is the sign of ritual: two wings folded over the face. It has to be beautiful: slim feathers, fine metal edges, no blunt human face.
 - **A summon shows only monsters and the thing that calls them, never the player.** This holds for all four factions. Summons, rings and stages are richly detailed. **Whenever a monster appears or disappears it is made of light particles.** Fusion: a ring, the units stream into it as particles, the ace comes down on strings, the strings let go at the landing. Synchro: a speed meter lies flat in a spell slot, given units push it, then the Extra Deck opens a speed gate, in smooth, flowing movements, and the ace takes a long run through it, so that one feels the speed. Ritual: light comes out of a door and assembles into the monster.
 - **Three places, three designs:** the characters in the open world, the choice of the hero, the choice of the units. Each has its own look; do not carry the one into the other.
-- **Characters have to look cool.** A silhouette known at thumbnail size, slim and about eight heads tall, one big uneven shape, a relaxed and dangerous stance, eyes and hair worth remembering. No black hole under a hood, no boxy body, no belts everywhere.
+- **Characters have to look cool.** A silhouette known at thumbnail size, slim and about eight heads tall, one big uneven shape, a relaxed and dangerous stance. No boxy body, no belts everywhere.
+- **Every character covers the face, and no eyes are shown** until there is a detailed human model. Each land does it in its own way: a closed visor in Freedom, darkness with one line of gold or a half mask in Dominance, a hood and one-piece dust goggles in Resistance, two folded wings under a hood in Sacred. This holds for heroes and for passers-by.
+- **Heroes and streets reach the level of Persona 3, 4 and 5.** A hero stands close to the camera, cut out with a glowing edge in the colour of the land, the land behind darkened into two colours. A street is full: a shop in every house with its goods inside, floors above it, signs and posters of brands that exist only here, wires, plants, machines, and people with something to do.
 - **Sizes keep similar ratios.** Not one to one, and a fantasy burger may be big, but no jet, ship or tank is bigger than the dragon. Compare them in one row with one camera.
 - **Show a summon on the real board too:** true sizes, true zones, the camera of the game.
+- **Scenes and pictures come from our own 3D,** made in Blender and shown in Unity. No scene painted by a picture generator, neither in the game nor in a proposal. Polishing a 3D picture further is possible, but only after talking it over with the owner.
 - **Pictures must not look machine-made.** Flat light, ink lines of varying weight, decided shapes. The older glossy paintings are out.
 - **Recolour a monster by its parts and keep its painting.** Wings, skin, armour and cloth each change as a whole, with all their light and dark. Never by steps of brightness: that leaves blotches.
 - The worlds collide in one ancient world, as a battle royale. **Dominance lies in the centre of the map,** Freedom, Resistance and Sacred around it. The places are 3D maps in the style of Persona 5: dense, graphic, walked through behind a running hero.
@@ -56,7 +59,12 @@ The redesign the owner asked for on 31 December. Detail, open choices and checks
 - **The camera of a summon is calm.** The monster moves, the camera stays. No cut or swing without need.
 - **Freedom is one city, a racing metropolis,** the future as people around the year 2000 imagined it: pill towers, bubbles, chrome, clear mint plastic. One highway for duels while riding. **Very high buildings are its own sign.** No second city, no scrap town.
 - **Resistance lives in what was left behind:** an abandoned amusement park, abandoned and destroyed cities, the tunnels below.
-- **Every land has its own way to build,** known by its outline alone. Dominance and Sacred must never share marble, columns and domes again.
+- **Every land has its own way to build,** known by its outline alone. Two lands never share their stone, their roofs or their arches.
+  - **Dominance is a citadel over an old town:** sandstone on a steep crag in the sea, very thin towers, violet slate; tunnel mouths and a modern harbour at its foot; below it canals, plaster houses and clay roofs. The opera, a stage with a curtain, is its crown. It has two maps: one on the surface, one underground.
+  - **Freedom is square and retro tech:** plain blocks with flat roofs full of machines, old computers and tape decks as skyscrapers, blue glass, straight roads on pillars over the sea, one giant spire. No round pill towers.
+  - **Resistance lives in what was destroyed:** shards of towers, torn roads in the sky, dust, an abandoned amusement park, a camp of long round tents under lamps.
+  - **Sacred is big floating islands close to each other,** joined by bridges, with one great tree and one golden ring. It must not look Japanese: no tile roofs, paper windows, stone lanterns, foxes or pink blossom.
+- **Sacred is calm.** Few things, large and far apart, under much empty sky. Never a sky full of spheres, rings or jewels.
 - **Every ace earns its entrance.** The faction's summon plays, the ace comes in its own way, and then it stands on the board facing the enemy, never its owner. It does not turn round for us: in Freedom's summon we only see its back.
 - The present character model and the present art are refused. Show new ones as pictures with options and a marked pick, little text.
 
@@ -257,6 +265,24 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 1 Jan | Pictures for Resistance: a camp of long round tents at night; a dead city with standing shards, torn roads and dust; a cracked arena under the moon; a bent tower with a spiral | Resistance: a camp inside a dead city, next to the amusement park. |
+| 1 Jan | Pictures for Freedom: city decks in the sea joined by roads on pillars, a race track beside a giant spire, square blocks with flat roofs, a canyon of blue glass with flat teal towers behind, a road at night with lit windows, a toy-like house with a glass tube | Freedom: square, retro tech, blue glass, three distances, roads over the sea, a few pop houses. |
+| 1 Jan | “This is a good reference for dominance style”: a sandstone fortress with violet roofs on a crag, tunnels and a harbour at its foot; an old town of clay roofs and canals | Dominance: a citadel over an old canal town. The opera becomes its crown. |
+| 1 Jan | “Scared is too Japanese style nope I don't want that” | Sacred: nothing Japanese. An observatory in the sky is proposed and being built. |
+| 1 Jan | “the synchro building needs to be mor3 retro tech more square” | Freedom: no round towers; square ones like computers, tape decks and monitors. |
+| 1 Jan | “Can u build a minimum playable version” | The prototype gets a rival in the street and one short duel with an ace. |
+| 1 Jan | “Racer pose does now look good” | The seated racer pose stays for now; a faster one is made beside it to compare. |
+| 1 Jan | “Avoid showing eyes for now” and “Until later we have detailed human model” | No eyes on any character until there is a detailed human model. |
+| 1 Jan | “Same for resistance maybe use anti dust google like arc5” | Resistance: one-piece dust goggles over the eyes, scarf, hood. |
+| 1 Jan | “I feel like they can all just cover their face” | Every hero covers the face in the way of its land. |
+| 1 Jan | “their street build, their buildings, you know, the level of detail” | Streets and buildings of all four lands get the density of Persona. |
+| 1 Jan | “Nah not strong enough check persona 3 or 4 or5” | Heroes: close camera, cut-out edge, land in two colours behind them. |
+| 1 Jan | “Try to use 3D Blender to create the scenes instead of using AI generating scenes” | No generated scenes any more. Everything shown comes from Blender and Unity; further polish only after a talk. |
+| 1 Jan | “instead of bubbles, maybe for sacred, it's like floating island. Floating island next to each other. The islands are bigger.” | Sacred: a chain of big islands with bridges. The glass spheres are gone. |
+| 1 Jan | “I think right now the sacred design is too distracting” and “not too many” | Sacred: calm. One tree, one ring, much empty sky. |
+| 1 Jan | “Now build the prototype in unity and show me all” | A small Unity project of its own shows every land, hero, unit and summon. The game stays as it is. |
+| 1 Jan | “Dominance has two maps basically one surface one underground” | Dominance: the opera palace on the surface, a second map below it. |
+| 1 Jan | “A / B” | Dominance builds like an opera palace, Sacred with golden rings and glass spheres (taken back the same day, see above). Refused: needles, pyramid, shells, paper roofs. |
 | 1 Jan | “the architecture design for both the sacred and the dominance, it's a little bit too similar” | Every land gets its own way to build. Dominance: stage, needles or pyramid. Sacred: shells, rings or paper roofs. The choice is open. |
 | 1 Jan | “some amusement park, but it's abandoned. Some cities abandoned, some cities being like destroyed” | Resistance: the surface is an abandoned amusement park inside a ruined city. |
 | 1 Jan | “there's no need for two cities, just one city with metropolis and high speed” | Freedom: one fast metropolis as people dreamed it around 2000. The scrap town is gone. |

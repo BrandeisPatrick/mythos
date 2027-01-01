@@ -851,3 +851,30 @@ Factions,2027-01-01,direction,End of the Freedom summon,The ace turns round and 
 Factions,2027-01-01,direction,Cities of Freedom,A rich city above and a scrap town below,"One metropolis, the future as imagined around 2000",to change,"there's no need for two cities, just one city with metropolis and high speed"
 Factions,2027-01-01,direction,Land of Resistance,A dead fairground town,An abandoned amusement park in destroyed cities,decided,"some amusement park, but it's abandoned. Some cities abandoned, some cities being like destroyed"
 Factions,2027-01-01,direction,Buildings of Sacred and Dominance,"White marble, columns and domes for both",A building style of its own for every land,to change,"the architecture design for both the sacred and the dominance, it's a little bit too similar"
+Factions,2027-01-01,direction,Buildings of Dominance,An opera palace; needles around a pointed door; a stepped pyramid,The opera palace,chosen,A / B
+Factions,2027-01-01,direction,Buildings of Sacred,Shells and petals; golden rings and glass spheres with gardens; paper roofs,Golden rings and glass spheres with gardens,chosen,A / B
+Factions,2027-01-01,direction,Maps of Dominance,One court,"Two maps, one on the surface and one underground",to change,Dominance has two maps basically one surface one underground
+Factions,2027-01-01,direction,Prototype in Unity,Places and films made in Blender,"A prototype in Unity that shows everything, beside the game",decided,Now build the prototype in unity and show me all
+Factions,2027-01-01,direction,Land of Sacred,Many glass spheres with gardens between golden rings,Big floating islands close to each other,to change,"instead of bubbles, maybe for sacred, it's like floating island. Floating island next to each other. The islands are bigger."
+Factions,2027-01-01,direction,Calm of Sacred,About thirty spheres and a dozen rings in view,"Few things, much empty sky",to change,I think right now the sacred design is too distracting
+Factions,2027-01-01,picture,Painted scenes of the redesign,"Map, lands and heroes painted by a picture generator",Scenes built in Blender and shown in Unity,refused,"all the images are all 2 AI generated. Try to use 3D Blender to create the scenes"
+Factions,2027-01-01,direction,Polish on top of 3D pictures,More polish after the 3D step,Optional and only after a talk,open,"maybe we can polish it, but discuss with me"
+Factions,2027-01-01,picture,First 3D heroes,Small figures in front of a land,"Close camera, cut-out edge, land in two colours",to change,"Nah not strong enough check persona 3 or 4 or5"
+Factions,2027-01-01,direction,Faces of the heroes,Open faces,Covered in the way of each land,decided,"I feel like they can all just cover their face"
+Factions,2027-01-01,direction,Eyes,Eyes drawn on the heroes,None until there is a detailed human model,decided,"Avoid showing eyes for now / Until later we have detailed human model"
+Factions,2027-01-01,direction,Goggles of Resistance,Two round glasses,One-piece dust goggles,decided,"Same for resistance maybe use anti dust google like arc5"
+Factions,2027-01-01,direction,Streets and buildings,Places with little street life,The density of Persona 3 to 5,to change,"their street build, their buildings, you know, the level of detail"
+Factions,2027-01-01,picture,Seated racer with two fingers up,"Racer on the bike, two fingers up",Kept; a riding pose is made to compare,kept for now,"Racer pose does now look good"
+Factions,2027-01-01,direction,Buildings of Freedom,"Round white pill towers with holes, bubbles, capsules",Square and retro tech,to change,the synchro building needs to be mor3 retro tech more square
+Factions,2027-01-01,direction,Buildings of Sacred,"Village with curved blue tile roofs, paper windows, stone lanterns, foxes, pink blossom",Nothing Japanese,refused,Scared is too Japanese style nope I don't want that
+Factions,2027-01-01,direction,"Dominance, the seat",Stepped opera palace of stone fins,"A sandstone citadel with violet roofs and thin towers on a crag in the sea, tunnels and a modern harbour at its foot",chosen,This is a good reference for dominance style
+Factions,2027-01-01,direction,"Dominance, the town",Street of ivory theatre fronts,An old canal town with plaster houses and clay roofs,chosen,(picture of the owner)
+Factions,2027-01-01,direction,"Freedom, the city from afar",City on round feet in clear water,"City decks in the sea, long straight roads on pillars, a race track, one giant spire",chosen,Synchro dimension (picture of the owner)
+Factions,2027-01-01,direction,"Freedom, ordinary blocks",Only special towers,Plain square blocks with flat roofs full of machines,chosen,(picture of the owner)
+Factions,2027-01-01,direction,"Freedom, depth of a street",Near and far towers in the same tone,"Near blue glass in full detail, far towers as flat teal shapes, long upright banners",chosen,(picture of the owner)
+Factions,2027-01-01,direction,"Freedom, odd houses",Round plaza with a bubble,Toy-like pop houses between plain blocks,chosen,(picture of the owner)
+Factions,2027-01-01,direction,"Freedom, the road",Road with low rails,"High road walls, tall bent lamps, warm lit windows",chosen,(picture of the owner)
+Factions,2027-01-01,direction,"Resistance, the camp",People between the rides of the park,Rows of long round tents in dark green and violet under lamps,chosen,Resistance dimension (picture of the owner)
+Factions,2027-01-01,direction,"Resistance, the dead city",Ruined city as a backdrop,"Standing shards of towers, torn roads in the sky, dust, a cracked arena, a bent tower with a spiral",chosen,(pictures of the owner)
+Factions,2027-01-01,direction,Minimum playable version,A prototype to look at and walk through,"One short duel with an ace, from the choice of the hero to win or lose",decided,Can u build a minimum playable version
+Factions,2027-01-01,picture,Steered racer,"Seated, two fingers up; crouched and fast","Both are shown, no word yet",open,Racer pose does now look good

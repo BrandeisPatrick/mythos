@@ -1,65 +1,69 @@
 # Picture board: four factions
 
-How the redesign of Mythos should look. The rules are in [docs/FACTIONS.md](../docs/FACTIONS.md), the taste in [docs/STYLE.md](../docs/STYLE.md). If a picture and a rule differ, the rule wins. **Nothing here is in the game yet.** The pictures marked *proposed* have not been approved.
+How the redesign of Mythos should look. The rules are in [docs/FACTIONS.md](../docs/FACTIONS.md), the taste in [docs/STYLE.md](../docs/STYLE.md). If a picture and a rule differ, the rule wins. **Nothing here is in the game yet.**
 
-## One world, torn apart (proposed)
+Every picture is our own 3D, built in Blender and most of them seen in a Unity prototype. The painted drafts that stood here before are gone: the owner wants no scenes from a picture generator.
 
-The ruler in the centre pulls the lands back together with strings.
+## What is being built again
 
-![The world seen from above: a stepped opera palace in the centre, the city of round mint towers on the left, the ruined amusement park on the right, paper roofs on islands above](world.jpg)
+The owner looked at these pictures and sent references. Three lands change their buildings; the pictures below still show the state before.
 
-## Four lands, four ways to build
+| Land | Seen below | Becomes |
+|---|---|---|
+| **Dominance** | a stepped palace, a street of ivory theatre fronts | a sandstone citadel with violet roofs on a crag in the sea, tunnels and a modern harbour at its foot; an old canal town with clay roofs; the opera is the crown |
+| **Freedom** | round white towers | a square retro-tech city: plain blocks, old computers and tape decks as skyscrapers, blue glass, city decks in the sea, long roads on pillars, a race track, one giant spire |
+| **Resistance** | the abandoned amusement park and the places below it (they stay) | also a camp of long round tents inside a dead city of standing shards and torn roads |
+| **Sacred** | a village that looks Japanese | an observatory in the sky: white domes, open round arches, thin gold rings, sails. Nothing Japanese |
 
-Each land is known by its outline alone. The ideas of Freedom and Resistance are decided. For Dominance and Sacred the owner chooses one of three; ours is marked.
+## One world, torn apart
+
+It was one continent once. The ruler in the centre pulls the pieces back together with strings. Every hero starts at home (proposed).
+
+![The world: the palace of Dominance in the centre, Freedom on the left, Resistance on the right, the islands of Sacred above](world.jpg)
+
+## Four lands, four streets
+
+One dense street for each land, as full as in Persona 3 to 5: shops with their goods inside, signs, wires, plants, people with something to do.
 
 | | |
 |---|---|
-| ![A racer in a canyon of very high round towers, a monorail in a clear tube](build-freedom.jpg) **Freedom:** one fast city, the future as people dreamed it around 2000 | ![A round plaza with a clear bubble as the station, a cafe and an arcade](build-freedom-plaza.jpg) **Freedom,** the plaza |
-| ![An abandoned amusement park with a broken big wheel before the moon](build-resistance.jpg) **Resistance:** an abandoned amusement park | ![A destroyed city with a fallen tower and stairs to the subway](build-resistance-city.jpg) **Resistance,** the ruined city around it |
+| ![A golden street of theatre shops climbs to the palace](street-dominance.jpg) **Curtain Street, Dominance** | ![A clean white street with mint signs at sunrise](street-freedom.jpg) **Sunrise Street, Freedom** |
+| ![A dark winding alley with violet lights and hooded people](street-resistance.jpg) **Crow Lane, Resistance** | ![A village on a floating island under a blue sky](street-sacred.jpg) **Wind village, Sacred** |
 
-| Dominance | | |
-|---|---|---|
-| ![A stepped palace with stone fins and curtains](build-dominance-a.jpg) **A, the opera** (ours) | ![A fortress of needles and ribs](build-dominance-b.jpg) **B, the needles** | ![A gigantic stepped pyramid](build-dominance-c.jpg) **C, the pyramid** |
-
-| Sacred | | |
-|---|---|---|
-| ![Halls like shells and petals](build-sacred-a.jpg) **A, the shells** | ![Golden rings and glass spheres with gardens](build-sacred-b.jpg) **B, the rings** | ![Wide upswept roofs of wood and paper](build-sacred-c.jpg) **C, the paper roofs** (ours) |
-
-## Walkable 3D maps
-
-Built in Blender, seen from behind a running hero. Places have painted surfaces, real lamps, signs and people. Characters stay in flat light and ink. Dominance and Sacred still show their old marble buildings until a style is chosen.
+## More places
 
 | | |
 |---|---|
-| ![Dominance, the court](map-dominance.jpg) **Dominance, the court** | ![Freedom, the Speedway: a racer between very high round towers](map-freedom.jpg) **Freedom, the Speedway** |
-| ![Resistance: the bear gate of the abandoned amusement park, a broken big wheel before the moon](map-resistance.jpg) **Resistance, the abandoned amusement park** | ![Sacred, the sky garden](map-sacred.jpg) **Sacred, the sky garden** |
+| ![The opera stairs with the golden box](dominance-opera.jpg) **The opera, Dominance** | ![Golden drums and wheels that wind the strings](dominance-below.jpg) **Below the stage, Dominance** |
+| ![A racer on the ring road between towers](freedom-road.jpg) **The ring road, Freedom** | ![The bear gate of the abandoned amusement park](resistance-park.jpg) **Luna Park, Resistance** |
 
 ### Under the Resistance
 
-A surface and four places below it, all on one subway line. The names and the order are proposed.
+Four places on one subway line.
 
 | | |
 |---|---|
-| ![A tiled subway platform with purple pillars, the lit train beside it](resistance-subway.jpg) **Ghost Gate,** the subway | ![A dead station with a train people live in, a noodle stall and a huge fan](resistance-hideout.jpg) **The Hideout** |
-| ![A round duel platform over dark water, a crowd on the galleries](resistance-pump-hall.jpg) **Pump Hall,** the duel ring | ![A lane of stalls two floors high with lanterns and a giant burger](resistance-night-market.jpg) **Night Market** |
+| ![A tiled subway platform](resistance-subway.jpg) **Ghost Gate** | ![A dead station with a huge fan](resistance-hideout.jpg) **The Hideout** |
+| ![A round duel platform in an old pump hall](resistance-pump-hall.jpg) **Pump Hall** | ![A lane of stalls with lanterns](resistance-night-market.jpg) **Night Market** |
 
 ## The heroes
 
-The Night Crow of Resistance is decided. The other three are proposed.
+Every face is covered and no eyes are shown until there is a detailed human model. Close to the camera, cut out with a glowing edge, the land behind in two colours.
 
 | | |
 |---|---|
-| ![The ruler of Dominance](hero-dominance.jpg) | ![The racer of Freedom](hero-freedom.jpg) |
-| ![The Night Crow of Resistance](hero-resistance.jpg) | ![The winged mask of Sacred](hero-sacred.jpg) |
+| ![The Ruler: darkness with one line of gold under the cap](hero-dominance.jpg) **The Ruler, Dominance** | ![The Night Crow: hood, one-piece dust goggles, scarf](hero-resistance.jpg) **The Night Crow, Resistance** |
+| ![The Racer sits on the bike, two fingers up, visor closed](hero-freedom.jpg) **The Racer, Freedom,** seated | ![The Racer crouched at full speed](hero-freedom-fast.jpg) **The Racer, Freedom,** fast. One of the two stays; still open |
+| ![The Sky Priest: two folded wings over the face, under a hood](hero-sacred.jpg) **The Sky Priest, Sacred** | |
 
 ## Calling the ace
 
-No player, only monsters, and they come and go as light. The camera stays calm: the board, one shot for the summon, the board again. First the summon of the faction, then an entrance only this ace has. At the end it stands on the board facing the enemy.
+No player, only monsters, and they come and go as light. The camera stays calm.
 
 | | |
 |---|---|
-| ![Dominance: the ring and the strings](summon-dominance.jpg) **A ring fuses the units.** The ace comes down on strings, which let go, and it opens its wings | ![Freedom: the run on the highway](summon-freedom.jpg) **The speed meter fills, the gate opens.** The ace races through the city, faster with every ring, and comes in over our cards. We see its back the whole time |
-| ![Resistance: the X in the sky breaks](summon-resistance.jpg) **Two birds turn into light** and chain a giant X across the moon. The ace comes as a dot from far away, breaks it and lands right in front of us | ![Sacred: the door of light](summon-sacred.jpg) **A door of wings opens.** Light becomes a closed bud, which opens petal by petal |
+| ![Dominance: the dragon opens its wings](summon-dominance.jpg) **A ring fuses the units.** The ace comes down on strings, which let go | ![Freedom: the jet races down the highway](summon-freedom.jpg) **The speed meter fills, the gate opens.** The ace races through the city. We see its back the whole time |
+| ![Resistance: the condor in front of the moon, pieces of the chain in the air](summon-resistance.jpg) **Two birds turn into light** and chain an X across the moon. The ace comes from far away, breaks it and lands in front of us | ![Sacred: a dragon in an opening flower](summon-sacred.jpg) **A door of wings opens.** Light becomes a closed bud, which opens petal by petal |
 
 ## Decks and their aces
 

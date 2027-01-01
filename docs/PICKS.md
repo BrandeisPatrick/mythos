@@ -1,6 +1,6 @@
 # What the owner chose
 
-Every choice of 26 December 2026 to 1 January 2027 that was put before the owner: what was shown, what was taken, what was refused, and the reason where one was given. The rules that follow from them are in [STYLE](STYLE.md), with a diary that goes back to 25 December. One line for each single thing: **[picks.csv](picks.csv)**, 852 entries.
+Every choice of 26 December 2026 to 1 January 2027 that was put before the owner: what was shown, what was taken, what was refused, and the reason where one was given. The rules that follow from them are in [STYLE](STYLE.md), with a diary that goes back to 25 December. One line for each single thing: **[picks.csv](picks.csv)**, 879 entries.
 
 | Round | What was shown | Taken | Refused | Words |
 |---|---|---|---|---|
@@ -237,4 +237,12 @@ At midday the owner changed two summons and one land. The X of Resistance moves 
 
 In the afternoon two things went out again. The ace of Freedom had turned round at the end to show its face: not needed, its back is fine. And Freedom had two cities: one is enough, a fast metropolis the way people around 2000 imagined the future. The idea of Resistance was confirmed and sharpened to an abandoned amusement park and destroyed cities. Sacred and Dominance were found too similar in their buildings. Three styles for each of the two are on the private page, and no choice has been made yet.
 
-Still open: whether the ruler commands rank by rank or straight from one hand, and the clothes in detail. The state is in [FACTIONS](FACTIONS.md). The picks choose a direction. Building it in the game has not been approved yet.
+In the evening the two open building styles were picked: the opera palace for Dominance, golden rings and glass spheres for Sacred, where we had marked the paper roofs. Dominance gets a second map, underground. And the next step was approved: a prototype in Unity that shows every land, hero, unit and summon. Seen built, the spheres and rings of Sacred were too many and too distracting: they went out, and big floating islands close to each other came in.
+
+The same night the pictures themselves were questioned: too much made by a picture generator. Everything shown is now built in Blender and seen in Unity; polishing a 3D picture further waits for a talk. The first 3D heroes were not strong enough beside Persona 3, 4 and 5, so they were made again: close to the camera, cut out with a glowing edge, the land behind in two colours. Their faces went the other way: too much of them was worse than none. All heroes now cover the face, and no eyes are shown until there is a detailed human model. Resistance got one-piece dust goggles. The level of Persona is also asked of streets and buildings; each land got one dense street for it.
+
+Then the owner looked at the built streets and sent pictures. Two lands were turned round. Freedom had round white towers: it has to be square and retro tech. Sacred had become Japanese: that is out. For three lands the pictures gave the direction. Dominance is a sandstone citadel with violet roofs on a crag in the sea, with an old canal town of clay roofs below it. Freedom is a city of square blocks on decks in the sea, with long roads on pillars, a race track, one giant spire, and a canyon of blue glass. Resistance is a camp of long tents in a dead city of standing shards and torn roads. We describe what we take from these pictures in words; the pictures themselves are not ours and do not go into this repository.
+
+The next step is a minimum playable version: one street, one rival, one short duel with an ace.
+
+Still open: whether the ruler commands rank by rank or straight from one hand, and the clothes in detail. The state is in [FACTIONS](FACTIONS.md). The picks choose a direction. Building the factions into the game itself has not been approved yet.

@@ -688,6 +688,12 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - **A camera that follows a fast thing should be left behind at the end.** Let it slow down before the last gate. The monster flies on alone, and that is what feels fast.
 - **Nothing may shrink away inside one blurred frame.** With motion blur a ring that is scaled to zero smears over the whole picture. Switch it off for the next frame instead.
 - **Height needs a low eye and a narrow gap.** Blocks of 60 metres looked like any town. Towers of 120 to 420 metres beside the road, a wide lens near the ground and a strip of sky between them made the city. Let such towers throw no shadow, or the road lies in the dark.
+- **Detail is things, not texture.** A street looked empty with the finest walls and full with plain ones, once every house had a shop with goods, a floor above it, a sign, a wire and somebody at the counter. Build a kit of about forty parts for a land, each with real size and free places for signs, and lay the street from it.
+- **Clean lands need clean surfaces.** Every painted wall had cracks and stains. In Resistance that is right; in Freedom it made white houses look like ruins, whatever the light did.
+- **Cut a hero out of the land.** The same figure looked weak inside its land and strong in front of it: close, low camera, a thick edge in the faction's colour, the land behind in two colours with print dots.
+- **Cover a face instead of half-modelling it.** A simple face next to a detailed costume pulls every look to the weakest part. Visor, mask, goggles or shadow read at once and tell the land as well.
+- **One heavy job on the graphics card at a time.** Two bakes side by side came out black, and a bake beside two renders filled the memory. Queue them.
+- **Fill light follows the sky.** A mint sky over white houses makes every shadow green. Tint the light of the sky against its own colour and keep the picture of the sky as it is.
 
 ## Unity player checks
 

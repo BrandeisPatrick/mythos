@@ -11,8 +11,8 @@ Two kinds of lines stand here. **Decided** is what the owner said, 31 December 2
 | Stands for | control, one centre, very powerful | liberation, very high-tech, futuristic | rebellion: looked down on, invaded, fighting back | a higher place, takes no side, heavenly, heroic, very beautiful |
 | Calls its ace by | fusion | synchro, tied to time | xyz: break the chains | ritual |
 | Colour | ivory and gold, purple as the **accent** | white and mint | black and dark purple, no orange, no red | sky blue and gold |
-| Lives in | the seat of power | one fast metropolis, the future as people dreamed it around 2000 | an abandoned amusement park in a ruined city, and the tunnels below it | the sky |
-| Wears | the high-ups carry pieces taken from the other worlds | clean racing suits, no sponsor tags | hoods and dust goggles, some a scarf | its characters a mask of two wings folded over the face |
+| Lives in | a citadel on a crag in the sea, an old canal town at its foot | a square, retro-tech city on decks in the sea, joined by long straight roads | an abandoned amusement park in a destroyed city, a camp of tents, and the tunnels below | big floating islands in the sky |
+| Wears | the high-ups carry pieces taken from the other worlds; half masks | clean racing suits, no sponsor tags; a closed visor | hoods and one-piece dust goggles, some a scarf | hoods, and a mask of two wings folded over the face |
 
 1. **Purple is never the main colour and never more than half.** This holds for the picture, the place, each figure and the ace of Dominance. Purple marks what belongs to the ruler: lining, sash, banner, thread.
 2. **Two families of colour, and the ace belongs to both.** Inside a deck every monster shares the deck's colour, the ace too. Across decks the aces of one faction share the faction's colours and its pattern. Ordinary monsters show their deck only, never the faction.
@@ -69,7 +69,17 @@ Two kinds of lines stand here. **Decided** is what the owner said, 31 December 2
 52. **The ace of Freedom does not turn to us.** In its summon we see it from behind the whole time.
 53. **Freedom is one city, a metropolis of high speed.** It looks the way people around the year 2000 imagined the future. Refused: two cities, a rich one above and a scrap town below.
 54. **Resistance lives in what was left behind:** an abandoned amusement park, abandoned and destroyed cities.
-55. **Every land has its own way to build.** Sacred and Dominance were too similar: both had white marble, columns and domes. Which style each of the two gets is open, see below.
+55. **Every land has its own way to build.** Sacred and Dominance were too similar: both had white marble, columns and domes. **Dominance is an opera palace:** the whole palace is a stage, with curtains, boxes, and the ruler in the golden box. Refused for it: needles, a pyramid. What stands around the opera is decided in 63. **Sacred is a country of big floating islands close to each other.** Golden rings and glass spheres were picked first and taken back once they were built: too many of them, too distracting. Also refused: shells, paper roofs.
+56. **Dominance has two maps, one on the surface and one underground.**
+57. **A prototype in Unity shows everything:** every land to walk or ride through, the heroes, the units and the summons. It stands beside the game and does not touch it.
+58. **Faces are covered and no eyes are shown,** until there is a detailed human model. This replaces the wish for visible eyes in 23 and 33. Freedom: the visor stays closed. Resistance: one-piece dust goggles, a hood, often the scarf over the mouth. Sacred: two wings folded over the whole face, under a hood. Dominance: darkness with one line of gold for the ruler, half masks for the others.
+59. **Scenes are built in 3D, not painted by a generator.** More polish on top of a 3D picture only after talking about it.
+60. **Heroes, streets and buildings reach the level of detail of Persona 3, 4 and 5.**
+61. **Freedom is square and retro tech.** Refused: round white pill towers with holes. The owner's references for this city, in our words: plain square blocks with flat roofs full of machines; a canyon of deep blue glass whose far towers are flat teal shapes in the haze; long upright banners; low wide cars of the fifties; straight roads on thin pillars over the sea, from one city deck to the next; a race track beside one giant spire with slanted blades; high road walls, tall bent lamps, warm lit windows; and now and then an odd house like a toy, a slanted box on one stem with a glass tube and a saucer on its roof.
+62. **Sacred must not look Japanese.** Refused: curved tile roofs, paper windows, stone lanterns, fox statues, pink blossom, kimono cloth.
+63. **Dominance is a citadel over an old town.** The owner's references, in our words: a fortress of warm sandstone that grows out of a steep crag in the sea, very thin high towers, blue-violet slate roofs, an inner garden; round tunnel mouths and a modern harbour at its foot, old stone against new machines; blades of broken sky standing around the island. Below it an old town: plaster houses, roofs of clay tiles up to the horizon, narrow canals with small bridges.
+64. **Resistance lives in a camp inside a dead city.** The owner's references, in our words: rows of long round tents in dark green and violet under lamps on posts; standing shards of towers with bent iron; torn elevated roads that hang in the sky; dust on the ground under a grey sky; a cracked arena under the moon; one bent tower with a spiral around it. This joins the abandoned amusement park (54).
+65. **Next comes a minimum playable version** of the prototype: choose a hero, walk a street, challenge a rival, play one short duel, call the ace, win or lose.
 
 Winning strategy and balance come later. Nothing is deleted until the owner has seen the list and said yes.
 
@@ -81,8 +91,8 @@ What its three worlds do well, and what we take (proposed, studied on 1 January)
 
 | World there | What makes it work | What we take |
 |---|---|---|
-| Fusion | a fortress academy alone on a crag in a violet sea; strict symmetry; troops in rows, ranks told apart by uniform; mirrors in the sky that watch | Dominance: violet evening with gold walls and long shadows, one axis, rows of officers, mirror shards that show the other lands |
-| Synchro | cold glass towers on plates; race lanes strung like a net; side roads close when a race comes | Freedom: a canyon of very high towers with one racing highway through it, at sunrise; its lower town is not taken |
+| Fusion | a fortress academy alone on a crag in a violet sea, over a town of clay roofs; strict order; troops in rows, ranks told apart by uniform; mirrors in the sky that watch | Dominance: violet evening with gold walls and long shadows, one axis, rows of officers, mirror shards that show the other lands |
+| Synchro | cold glass towers on plates; race lanes strung like a net; side roads close when a race comes | Freedom: square city decks in the sea, a canyon of very high towers with one racing highway through it, at sunrise; its lower town is not taken |
 | Xyz | a cheerful city by a bay, turned to grey dust in one day; people live in tents in a ruined arena, under the moon | Resistance: an abandoned amusement park in a ruined city, moonlight, black and charcoal; purple only on scarf, tents and flags |
 
 The main lesson: each world has **its own light**, not only its own colours.
@@ -94,8 +104,7 @@ Shown with pictures on the owner's private page. Ours is marked. Silence is not 
 | Choice | Ours | Other |
 |---|---|---|
 | How the ruler of Dominance reaches everybody | rank by rank: ruler, generals, officers, guards | every string straight from the one hand |
-| Buildings of Dominance | **A, the opera:** the whole palace is a stage, stepped sharp stone fins, curtains, boxes, the ruler in the golden box | B, needles and ribs around one pointed door · C, one gigantic stepped pyramid with one throne |
-| Buildings of Sacred | **C, paper roofs:** wide upswept roofs of white wood and pale paper, hanging bridges, lanterns, still water | A, shells and petals (close to the round houses of Freedom) · B, golden rings and glass spheres with gardens |
+| The underground of Dominance | **the works below the stage:** golden drums and winches that wind every string of the city | a treasure vault |
 | Sizes on the board | [every monster, today and new](sizes_proposal.csv): dragon 4.4 long, vehicles at most 3.9 | sizes as today |
 
 **One ring, four answers** (proposed as the pattern aces share)
@@ -147,16 +156,17 @@ Candy, Puppet, Pixel, Kitchen and others would change the way they call their ac
 - **All four** keep the camera calm: the board, one shot for the summon, the board again. On the board the camera of the table does not move.
 
 **One world** (proposed)
-- It was one world once and was torn into four. The ruler in the centre now pulls the lands back together with strings from the ring. So the edges are torn rock, and pieces of ground float in the gaps.
+- It was one continent once and was torn into four. Every hero starts at home, in the street of the own land; Curtain Street in the middle is where all four meet.
+- The ruler in the centre now pulls the lands back together with strings from the ring. So the edges are torn rock, and pieces of ground float in the gaps.
 - The ruler's palace stands on every horizon. It is the one thing all lands share.
 - Each land has its hour: Dominance evening, Freedom sunrise, Resistance night, Sacred noon. Sacred is the only land no string reaches.
 - Camera: about two metres high, the hero in the lower left third, seen from behind, the path leads to one clear goal.
 
-**Four ways to build** (proposed, for 55). Each land is known by its outline alone.
-- **Dominance, closed and sharp:** steps and fins that point to the one on top. Ivory stone, gold edges, curtains.
-- **Freedom, round and clear:** pill towers, bubbles, capsules, drawn chrome, clear mint plastic, pearl shells, windows with round corners, a monorail in a tube. No balloon animals, no sky blue plastic.
-- **Resistance, left behind:** rides, steel frames, brick, torn track, leaning towers, tents made from what was found.
-- **Sacred, open and light:** you see the sky through every house. Nothing heavy, no marble, no columns, no domes.
+**Four ways to build** (decided in 55 and 61 to 64, the details are proposed). Each land is known by its outline alone.
+- **Dominance, the citadel, old and in command:** heavy rock, thin towers. The opera is its crown: one huge arch with a violet curtain half drawn and gold light inside. Sandstone and ivory over half, violet slate about a tenth, clay roofs in the town in a soft greyed rose. The theatre shops stay at the ground floors. The works below the stage begin behind the tunnel mouths.
+- **Freedom, square and clean:** half of it plain office blocks with window bands, ribs and blue glass, half of it home computers, hi-fi racks, monitors, cassettes, keyboards and consoles of 1983 to 2000 grown to skyscrapers. White first, then deep blue and teal glass, mint light, a few warm windows. No beige dirt. Three distances: full detail near, bluer in the middle, flat teal far away.
+- **Resistance, left behind:** shards, rides, steel frames, brick, torn track, leaning towers, tunnel tents sewn from what was found. Hope comes from few small warm lights.
+- **Sacred, an observatory in the sky, open and light:** big islands side by side, each a step higher than the last, joined by short bridges. White shells and domes, tall slim round arches open to the sky, thin gold rings, roofs of stretched sky-blue sail, star globes, telescopes, sun dials, glider wings. **One** great tree with white and pale gold leaves and **one** great golden ring; everything else is calm. No marble blocks and no curtains, so that it stays apart from Dominance, and no church and no Greek temple either.
 
 **How an ace comes in** (proposed, for 43 and 44): board, summon of the faction, the ace's own moment seen from the enemy's side, board again with the ace facing the enemy. Ten to twelve seconds, three shots at most.
 - **Ashkarion, Dominance:** comes down on strings, wrapped in its wings like a cloak. The strings let go, the wings fly open, the sword goes up.
@@ -179,7 +189,16 @@ Candy, Puppet, Pixel, Kitchen and others would change the way they call their ac
   - *Night Market, deep down:* stalls two floors high, lanterns, a giant burger, a bar built from two trains.
   - Later stops on the line: Old Arena, Deep Line.
   - Near black and dark purple everywhere; no red awnings or orange lanterns. Light is warm white and lilac.
-- **Dominance, the court** (built with the old marble, waits for the choice of a style)**:** steps that climb to the ruler, statues that grow with the rank, strings from the top down to every rank, the puppet theatre, a banquet table for the Candy deck.
+- **Four streets, one for each land** (built, details proposed), all on the same plan so that they can be compared. Those of Dominance, Freedom and Sacred are being built again after 61, 62 and 63:
+  - *Curtain Street, Dominance:* five terraces climb to the palace; the new one has plaster houses, clay roofs and a canal. Both sides are alike. The higher, the richer: messengers and servants below, robes and gold above. Tailors, mask makers, box offices, playbills. Over the palace hangs one giant hand with its strings.
+  - *Sunrise Street, Freedom:* white walls, mint signs, all shops open; the towers behind it become square. Noodles, cards, records, tuning, a games hall, chargers for light bikes, a monorail in a clear tube.
+  - *Crow Lane, Resistance:* a winding alley built on ruins. Tea, repairs, a bath, a hidden door, a cat, washing lines, posters against the strings, paper lanterns in white and violet.
+  - *Wind village, Sacred:* houses on the islands with room between them. Tea, glider wings, a warm bath, bells, and boats that lie in the air. Its first houses looked Japanese and are replaced.
+- **Dominance, two maps** (56):
+  - *The opera palace, the surface:* the square is a stage at dusk. Rows of people, officers on the steps, the ruler in the golden box above the curtain.
+  - *Below the stage:* the works that wind the strings. Golden drums, counterweights, rails, and the strings that go up through the floor.
+- **Freedom, Freedom City:** you ride a light bike down the highway between very high towers at sunrise, with two rivals beside you.
+- **Sacred, the sky islands:** a path of flagstones at noon over two bridges and three islands, up to the great tree in front of the golden ring. A giant fox sleeps beside the way.
 - **Freedom, one city:**
   - *The Speedway:* a highway between pill towers 120 to 420 metres high, a monorail in a clear tube, capsule cars in the air, a glass tube round the long curve, rings of light, a stadium at the end. Duels are fought on the bike: the hand floats beside the rider as cards of light, and the monsters fly along.
   - *The pit:* a deck with a garage for light bikes, a cafe and a starting gantry.
