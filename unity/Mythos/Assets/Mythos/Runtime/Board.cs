@@ -255,7 +255,7 @@ namespace Mythos
         {
             ResetTable();
             duel = d;
-            IslandFight=island && journey!=null;
+            IslandFight=Venue.Now!=null || island && journey!=null;
             DuelCamera();
             counters ??= new TablePieces(Pieces);
             art = pictures;
@@ -271,7 +271,8 @@ namespace Mythos
             var land = new GameObject(IslandFight?"Duel platform":ground).transform;
             surface=land;
             land.SetParent(stage, false);
-            if(IslandFight)island.Stand(journey,this,land);
+            if(Venue.Now!=null)Venue.Now.Stand(this,land);
+            else if(IslandFight)island.Stand(journey,this,land);
             else
             {
                 land.localRotation = Quaternion.Euler(0,180,0);

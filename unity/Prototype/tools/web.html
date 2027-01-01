@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Mythos Prototype</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<style>
+html,body{margin:0;height:100%;background:#120c1c;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;outline:0}
+#load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:22px;background:#120c1c;transition:opacity .5s;color:#f3e7cd;font:600 17px/1.5 system-ui,sans-serif;text-align:center}
+#load svg{width:112px;height:112px}#bar{width:220px;height:5px;background:#ffffff22;transform:skewX(-20deg)}#now{height:100%;width:0;background:linear-gradient(90deg,#35e0ae,#d9a33a,#8a4be0);transition:width .2s}
+#say{max-width:30em;padding:0 24px;min-height:1.5em}
+</style></head><body>
+<canvas id="c" tabindex="0" aria-label="Mythos prototype"></canvas>
+<div id="load"><svg viewBox="0 0 100 100" fill="none" stroke-width="7" stroke-linecap="round" aria-hidden="true"><path d="M50 10a40 40 0 0 1 38 28" stroke="#d9a33a"/><path d="M88 62a40 40 0 0 1-26 26" stroke="#8a4be0"/><path d="M38 88a40 40 0 0 1-26-26" stroke="#35e0ae"/><path d="M12 38a40 40 0 0 1 24-26" stroke="#7cc0ff"/></svg><div id="bar" role="progressbar" aria-label="Loading"><div id="now"></div></div><div id="say"></div></div>
+<script type="module">
+// the sounds of the game: the player calls them by name
+import {sound} from './sound.js';
+sound.tableMix(); globalThis.mythosEffects=sound; let warm=false;
+for(const e of ['pointerdown','pointerup','touchend','keydown'])document.addEventListener(e,()=>{sound.wake();if(!warm){warm=true;sound.load()}},{capture:true,passive:true});
+</script>
+<script src="Build/Web.loader.js"></script>
+<script>
+const say=t=>{document.getElementById('say').textContent=t},load=document.getElementById('load'),phone=matchMedia('(pointer:coarse)').matches,most=Math.min(devicePixelRatio||1,phone?1.6:2);let sharp=most;
+// A slow machine gets a softer picture instead of a slow one: the size follows the time between frames.
+function pace(u){let last=0,n=0,sum=0,good=0;const f=t=>{const d=t-last;last=t;if(d>4&&d<120&&document.visibilityState==='visible'){n++;sum+=d}if(n>=90){const ms=sum/n;n=sum=0;if(ms>24&&sharp>1){sharp=Math.max(1,sharp-.25);good=0;u.Module.devicePixelRatio=sharp}else if(ms<17.5&&sharp<most&&++good>12){sharp=Math.min(most,sharp+.25);good=-40;u.Module.devicePixelRatio=sharp}}requestAnimationFrame(f)};requestAnimationFrame(f)}
+addEventListener('contextmenu',e=>e.preventDefault());
+if(typeof createUnityInstance!=='function')say('The player did not load. Please reload the page.');
+else createUnityInstance(document.getElementById('c'),{dataUrl:'Build/Web.data.unityweb',frameworkUrl:'Build/Web.framework.js.unityweb',codeUrl:'Build/Web.wasm.unityweb',streamingAssetsUrl:'StreamingAssets',companyName:'Mythos',productName:'Mythos Prototype',productVersion:'1',devicePixelRatio:sharp,showBanner:(m,t)=>{if(t==='error')say(m)}},p=>{document.getElementById('now').style.width=p*100+'%'}).then(u=>{window.unity=u;pace(u);load.style.opacity=0;setTimeout(()=>load.remove(),500)}).catch(e=>say(String(e&&e.message||e)));
+</script></body></html>

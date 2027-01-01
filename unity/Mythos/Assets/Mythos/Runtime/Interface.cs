@@ -27,7 +27,7 @@ namespace Mythos
 #if DEVELOPMENT_BUILD || UNITY_EDITOR
             if (scanning) return;
 #endif
-            if (!board || decks == null) return;
+            if (!board || decks == null || page==Page.Away) return;
 #if UNITY_WEBGL && !UNITY_EDITOR
             bool offer=page==Page.Home && !replaceDuel && Screen.width>=Screen.height;
             if(downloadsVisible!=offer)

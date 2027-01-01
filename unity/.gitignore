@@ -14,6 +14,18 @@ Mythos/.vs/
 Mythos/.idea/
 Mythos/.vscode/
 builds/
+Prototype/[Ll]ibrary/
+Prototype/[Tt]emp/
+Prototype/[Ll]ogs/
+Prototype/[Uu]ser[Ss]ettings/
+Prototype/Assets/Game/Resources
+Prototype/Data/
+Prototype/*.csproj
+Prototype/*.sln
+Prototype/*.slnx
+# the prototype's packed places, figures and films: made by its tools, see unity/Prototype/README.md
+Prototype/Assets/StreamingAssets/
+Prototype/Assets/StreamingAssets.meta
 # tools that live only on this machine, and what they make
 .tools/
 rules-check/**/bin/

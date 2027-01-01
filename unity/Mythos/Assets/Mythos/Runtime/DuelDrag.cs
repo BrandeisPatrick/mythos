@@ -353,16 +353,16 @@ namespace Mythos
 
         Rect RivalFigure()
         {
-            var seat=island.Rival;
+            var seat=RivalSeat;
             var foot=MapPosition(seat.position);
-            float height=IslandView.WalkerHeight*seat.lossyScale.y/IslandView.WalkerScale;
+            float height=RivalSize;
             var head=MapPosition(seat.position+Vector3.up*height);
             float half=Mathf.Max(45,(foot.y-head.y)*.44f);
             return Rect.MinMaxRect(foot.x-half,head.y-20,foot.x+half,foot.y+20);
         }
 
         bool OverRival(Vector2 point) =>
-            Inset(LifePlate(1),-14).Contains(point) || board.IslandFight && island && RivalFigure().Contains(point);
+            Inset(LifePlate(1),-14).Contains(point) || board.IslandFight && RivalSeat && RivalFigure().Contains(point);
 
         int? DragTarget(CardPress press)
         {
@@ -454,7 +454,7 @@ namespace Mythos
                         var badge=LifePlate(1);
                         var tint=press.OverRival?(press.Direct?Gold:Signal):White;
                         Mark(badge.x+44,badge.y+44,98,Glyph.Ring,tint);
-                        if(board.IslandFight && island)
+                        if(board.IslandFight && RivalSeat)
                         {
                             var actor=RivalFigure();
                             Symbol(actor,Glyph.Ring,tint);

@@ -397,7 +397,7 @@ namespace Mythos
             if(log){LogPanel();return;}
             if(openingTable)
             {
-                if(board.IslandFight)island.Unfold(1);
+                if(board.IslandFight)Unfold(1);
                 // Hold the existing sky and emblem until there is a surface below the pieces.
                 // A slow or failed optional download must not block access to the duel.
                 if(!board.HasSurface && board.Pieces.Active>0 && Time.unscaledTime-fanStart<4)
@@ -420,6 +420,7 @@ namespace Mythos
             {
                 if(TableKey(new Rect(7,5,128,76),"Menu",Glyph.Menu)){paused=true;return;}
                 if(TableKey(new Rect(137,5,109,76),"Log",Glyph.Log)){log=true;scroll=0;return;}
+                if(FoldKey())return;
                 if(TableKey(new Rect(7,82,121,76),fastRival?"1.5×":"1×",Glyph.Skip) && pressedDuringRival)
                     ChangeSpeed(false);
             }
@@ -519,6 +520,7 @@ namespace Mythos
                 if (TableKey(new Rect(7,5,128,76),"Menu",Glyph.Menu)) { paused=true; return; }
                 if(!storyQuestion && TableKey(new Rect(137,5,109,76),"Log",Glyph.Log) && !pressedDuringRival)
                 { log=true; scroll=0; return; }
+                if(!storyQuestion && !pressedDuringRival && FoldKey())return;
             }
             bool handAbove=OverHand();
             // Claim the visible preview before any fighter behind it.
@@ -798,7 +800,7 @@ namespace Mythos
             if(Practicing && Key(new Rect(w/2-188,h/2+93,376,80),"Restart practice")) { StartGame(false,mine); return; }
             if(campaign!=null && Key(new Rect(w/2-188,h/2+93,376,80),"Abandon run",false,23,Glyph.Close))
             {AskAbandonRun();return;}
-            string exit=Practicing?"Leave practice":D.Winner.HasValue && campaign==null?"Leave duel":"Save and leave";
+            string exit=Practicing?"Leave practice":D.Winner.HasValue && campaign==null || Venue.Now!=null?"Leave duel":"Save and leave";
             if(Key(new Rect(w/2-188,h/2+3,376,80),exit)) { Persist(); Home(); }
         }
 

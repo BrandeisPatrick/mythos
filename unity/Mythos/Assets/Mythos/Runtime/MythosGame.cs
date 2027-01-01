@@ -10,8 +10,12 @@ namespace Mythos
     public sealed partial class MythosGame : MonoBehaviour
     {
         const string SaveKey = "mythos.duel.1";
-        enum Page { Home, Player, Rival, Duel, Result, Album, Island, Lessons, PracticeDeck, Editor, Browse }
+        enum Page { Home, Player, Rival, Duel, Result, Album, Island, Lessons, PracticeDeck, Editor, Browse, Away }
+#if MYTHOS_LANDS
+        Page page=Page.Away;
+#else
         Page page;
+#endif
         readonly Art art = new();
         Board board;
 #if UNITY_WEBGL && !UNITY_EDITOR
@@ -52,7 +56,10 @@ namespace Mythos
         static string Short(string text) => text?.Split(',')[0] ?? "";
         static string Label(Card c, int p, Session match) => Short(match.Name(c, p));
 
+#if !MYTHOS_LANDS
+        // The lands start the game themselves and lend it their duel stations.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+#endif
         static void Run()
         {
 #if UNITY_STANDALONE && !UNITY_EDITOR
@@ -269,6 +276,7 @@ namespace Mythos
             log=replaceDuel=false;
             paused = busy = extra = false;
             ClearChoice();
+            if(Venue.Now!=null){Wait();Venue.Now.Leave();}
         }
 
         void StartGame(bool resume = false, string lesson = null)
@@ -324,7 +332,7 @@ namespace Mythos
             finishReason=lastHit=finishPower=null;
             decisive=null;
             meetingUntil=lesson==null && !resume && !preview?Time.unscaledTime+1.08f:0;
-            if(board.IslandFight && meetingUntil>0)island.Unfold(0);
+            if(board.IslandFight && meetingUntil>0)Unfold(0);
             openingTable=!preview;
             sceneCover=false;
             fanStart=Time.unscaledTime-(preview?1:0);
@@ -363,7 +371,7 @@ namespace Mythos
 
         void Persist()
         {
-            if (Practicing || preview) return;
+            if (Practicing || preview || Venue.Now!=null) return;
             if (campaign != null)
             {
                 SaveIsland();
@@ -447,6 +455,7 @@ namespace Mythos
             {
                 handPreview=null;
                 if (campaign != null) ResolveIsland();
+                Venue.Now?.Ended(D.Winner);
                 page = Page.Result;
                 Sound(D.Winner == 0 ? "win" : "lose");
             }
@@ -460,6 +469,7 @@ namespace Mythos
         bool turned;
         void Update()
         {
+            if(page==Page.Away)return;
             // A desktop browser can advertise touch support even when every
             // press came from a mouse. Remember how Story was actually opened.
             if(Input.touchCount>0)shoreTouch=true;
@@ -541,7 +551,7 @@ namespace Mythos
             }
             if (page == Page.Island) { Walk(); return; }
             if(page==Page.Duel && board.IslandFight && openingTable)
-                island.Unfold(Mathf.Clamp01(1-(meetingUntil-Time.unscaledTime)/1.08f));
+                Unfold(Mathf.Clamp01(1-(meetingUntil-Time.unscaledTime)/1.08f));
             if (page != Page.Duel || paused || busy || log || pileSeat>=0 || openingTable || Time.unscaledTime<meetingUntil) return;
             // Optional scenery downloads may outlast a turn. The table can use prints
             // for missing rigs, so a slow background fetch cannot hold the rival indefinitely.

@@ -15,7 +15,7 @@ namespace Mythos
                 Print(header,Cut.Panel,ReadingInk);
                 Crest(Square(header.x+55,header.center.y,68),mine);
                 Crest(Square(header.xMax-55,header.center.y,68),theirs);
-                Text(new Rect(header.x+97,header.y+6,370,39),"DAY "+campaign.Day+"    /    "+ShoreLocation().Name.ToUpperInvariant(),
+                Text(new Rect(header.x+97,header.y+6,370,39),Venue.Now!=null?Venue.Now.Title:"DAY "+campaign.Day+"    /    "+ShoreLocation().Name.ToUpperInvariant(),
                     21,Gold,TextAnchor.MiddleCenter,bold,single:true);
                 Text(new Rect(header.x+95,header.y+37,374,56),Title(mine)+"   vs   "+Title(theirs),
                     32,White,TextAnchor.MiddleCenter,menuFont,single:true);
@@ -92,7 +92,7 @@ namespace Mythos
             if(guided && Plain(new Rect(x,y+363,width*.51f,71),"Replay lesson",Glyph.Again))
             { StartGame(false,"Dragon");return; }
             var home=guided?new Rect(x+width*.56f,y+363,width*.44f,71):new Rect(x,y+363,width,71);
-            if(Plain(home,"Home",Glyph.Home))Home();
+            if(Plain(home,Venue.Now!=null?Venue.Now.Back:"Home",Venue.Now!=null?Glyph.Marker:Glyph.Home))Home();
         }
     }
 }
