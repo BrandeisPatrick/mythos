@@ -37,13 +37,20 @@ What the owner chose and refused, thing by thing, stands in [PICKS](PICKS.md). T
 ## Four factions
 The redesign the owner asked for on 31 December. Detail, open choices and checks: [FACTIONS](FACTIONS.md). Not in the game until approved.
 - **Four worlds, each with its own clothes, place, range of colours and way of calling its ace.** Dominance (fusion): control, one centre, very powerful. Freedom (synchro): liberated, very high-tech. Defiance (xyz): looked down on, invaded, fighting back. Sacred (ritual): in the sky, takes no side, heavenly, heroic, very beautiful.
-- **Colours.** Freedom white and mint, Defiance black and ember, Sacred sky blue and gold. Dominance is ivory and gold with purple as its accent: **never the main colour, never more than half** of a picture, a place or a figure.
+- **Colours.** Freedom white and mint, Defiance black and dark purple, no orange and no red, Sacred sky blue and gold. Dominance is ivory and gold with purple as its accent: **never the main colour, never more than half** of a picture, a place or a figure. Defiance is mostly near black, its purple is dark; that keeps the two apart.
 - **Colour is consistent twice.** Inside a deck all monsters share the deck's colour, the ace too. All aces of a faction share the faction's colours and pattern. So an ace wears both, about a third deck and two thirds faction, and ordinary monsters only their deck's.
 - **Who stays.** Old models that do not fit at all may go. Unique and fun ones such as the burger and the cake stay. Hero and Sports stay out for now and are redesigned later.
 - **Clothes tell the world.** The high-ups of Dominance wear pieces of the other worlds.
 - **Drawn in flat light and ink.** Freedom is built first.
-- **Strings belong to Dominance.** They mean that one ruler controls everybody, as a hierarchy, and its open world is designed around that. Nobody hangs from them. **Defiance breaks its chains** to call its ace. **Masks belong to ritual,** so to Sacred: two wings folded over the face. They have to be beautiful: slim feathers, fine metal edges, no blunt human face.
-- The worlds collide in one ancient world, as a battle royale. Places reach the detail of Persona 5.
+- **Strings belong to Dominance.** They mean that one ruler controls everybody, as a hierarchy, and its open world is designed around that. Nobody hangs from them. **Defiance breaks its chains** to call its ace. **Masks are for characters, never for monsters.** In Sacred the mask is the sign of ritual: two wings folded over the face. It has to be beautiful: slim feathers, fine metal edges, no blunt human face.
+- **A summon shows only monsters and the thing that calls them, never the player.** This holds for all four factions. Summons, rings and stages are richly detailed.
+- **Three places, three designs:** the characters in the open world, the choice of the hero, the choice of the units. Each has its own look; do not carry the one into the other.
+- **Characters have to look cool.** A silhouette known at thumbnail size, slim and about eight heads tall, one big uneven shape, a relaxed and dangerous stance, eyes and hair worth remembering. No black hole under a hood, no boxy body, no belts everywhere.
+- **Sizes keep similar ratios.** Not one to one, and a fantasy burger may be big, but no jet, ship or tank is bigger than the dragon. Compare them in one row with one camera.
+- **Show a summon on the real board too:** true sizes, true zones, the camera of the game.
+- **Pictures must not look machine-made.** Flat light, ink lines of varying weight, decided shapes. The older glossy paintings are out.
+- **Recolour a monster by its parts and keep its painting.** Wings, skin, armour and cloth each change as a whole, with all their light and dark. Never by steps of brightness: that leaves blotches.
+- The worlds collide in one ancient world, as a battle royale. **Dominance lies in the centre of the map,** Freedom, Defiance and Sacred around it. Places reach the detail of Persona 5.
 - The present character model and the present art are refused. Show new ones as pictures with options and a marked pick, little text.
 
 ## Decisions with a limited scope
@@ -243,6 +250,16 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 1 Jan | “For some of the animation, I want to see it on the board, like physical game board.” | Four factions: summons are also shown on a solid board in true size. |
+| 1 Jan | The Defiance character “does not look cool at all” | Four factions: what makes a character cool. Hooded fighter dropped, four new ones to choose from. |
+| 1 Jan | Orange and red do not look good on Defiance: “the main color is dark and the subcolor should be purple” | Four factions: black and dark purple. This replaces black and ember, picked the day before. |
+| 1 Jan | Some jets are “so much bigger” than the dragon; the ratios have to be similar, a fantasy burger may be big | Four factions: sizes. A proposal for every monster lies in docs/sizes_proposal.csv. |
+| 1 Jan | “The old painting looks too AI generated”, the new ones look better | Four factions: pictures in flat light and ink. |
+| 1 Jan | Masks are for characters, units need none: “Just a character type mask.” The open world, the choice of the hero and the choice of the unit each have their own design. Be more concise. | Four factions: masks, three places. The proposal page is made anew and shorter. |
+| 1 Jan | “summon animaiton should not involve player”, said twice, and the summons should be more detailed | Four factions: a summon shows only monsters. All four films made anew. |
+| 1 Jan | “try to build more detailed pilot assets” | Four factions: rings, stages and characters in finer detail, still outside the game. |
+| 1 Jan | “I do think the color redesign can be better”, with a picture of the blotchy dragon | Four factions: recolour by parts, keep the painting. |
+| 1 Jan | “the map central should be purple fraction, outer is S and X and R” | Four factions: Dominance in the centre of the map. |
 | 31 Dec | “string doesn't mean everyone is being hanged”, it means one person controls everybody, “or hierarchy” | Four factions: strings show who commands whom. City and summon of Dominance redrawn, everybody on their own feet. |
 | 31 Dec | Picks: break the chains, two wings as the mask, ivory and gold, white and mint, black and ember, sky blue and gold, one third deck, flat light and ink, Freedom first. | FACTIONS: from open to decided. |
 | 31 Dec | “Sport team and hero will be redesigned later” | Four factions: both stay out for now. |

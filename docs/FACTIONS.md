@@ -2,7 +2,7 @@
 
 The design system for the coming redesign. [STYLE](STYLE.md) is the authority on taste; this page holds the detail for the factions. **Nothing here is in the game yet.** The game keeps its decks, rules and looks until the owner approves the change.
 
-Two kinds of lines stand here. **Decided** is what the owner said, 31 December 2026. **Open** is our proposal, waiting for a word.
+Two kinds of lines stand here. **Decided** is what the owner said, 31 December 2026 and 1 January 2027. **Open** is our proposal, waiting for a word.
 
 ## Decided
 
@@ -10,9 +10,9 @@ Two kinds of lines stand here. **Decided** is what the owner said, 31 December 2
 |---|---|---|---|---|
 | Stands for | control, one centre, very powerful | liberation, very high-tech, futuristic | rebellion: looked down on, invaded, fighting back | a higher place, takes no side, heavenly, heroic, very beautiful |
 | Calls its ace by | fusion | synchro, tied to time | xyz: break the chains | ritual |
-| Colour | ivory and gold, purple as the **accent** | white and mint | black and ember | sky blue and gold |
+| Colour | ivory and gold, purple as the **accent** | white and mint | black and dark purple, no orange, no red | sky blue and gold |
 | Lives in | the seat of power | a high-tech city | a quarter under attack | the sky |
-| Wears | the high-ups carry pieces taken from the other worlds | open | open | a mask of two wings folded over the face |
+| Wears | the high-ups carry pieces taken from the other worlds | open | open | its characters a mask of two wings folded over the face |
 
 1. **Purple is never the main colour and never more than half.** This holds for the picture, the place, each figure and the ace of Dominance. Purple marks what belongs to the ruler: lining, sash, banner, thread.
 2. **Two families of colour, and the ace belongs to both.** Inside a deck every monster shares the deck's colour, the ace too. Across decks the aces of one faction share the faction's colours and its pattern. Ordinary monsters show their deck only, never the faction.
@@ -24,12 +24,21 @@ Two kinds of lines stand here. **Decided** is what the owner said, 31 December 2
 8. **Refused:** "unity" as the idea of a faction, the present character model, and the present art.
 9. **Who stays.** Old models that do not fit at all may be dropped. One-of-a-kind, fun ones such as the burger and the cake stay.
 10. **One ruler controls everybody, and the strings show it.** The open world of Dominance is built on that, as a hierarchy. Strings say who commands whom. Nobody hangs from them: people and monsters stand and walk on their own feet.
-11. **The mask is the sign of ritual.** Masks are a common feature of Sacred, and its mask is two wings folded over the face. Not taken: a white stag, a crown with a veil of drops. Refused: a plain human face, half white and half blue, with short petals for a crown. Sacred has to be beautiful.
+11. **The mask is the sign of ritual, and only characters wear it.** Masks are a common feature of Sacred, and its mask is two wings folded over the face. No monster wears one, the ace included. Not taken: a white stag, a crown with a veil of drops. Refused: a plain human face, half white and half blue, with short petals for a crown. Sacred has to be beautiful.
 12. **Defiance breaks the chains.** Two equals are chained to one post and pull apart until it bursts; the ace comes out of the break. Each link left over is one strike back. Not taken: turn the blow back, the fallen stand up, and the first draft with two equals as the ground under the ace.
 13. **An ace is about one third deck, two thirds faction.**
 14. **Drawn in flat light and ink.** Three flat steps of light, dark outlines. This is the way of drawing for the redesign.
 15. **Freedom is built first.**
 16. **Hero and Sports stay out for now and are redesigned later.** Keep their cards, rules and files. Their plain human figures look like the refused character model.
+
+17. **A summon shows only monsters.** Never the player, in no faction. What calls the ace is a thing: a ring, a clock, a chain, a pair of wings. Summons are richly detailed.
+18. **Dominance lies in the centre of the map.** Freedom, Defiance and Sacred lie around it.
+19. **Three places, three designs.** The characters in the open world, the choice of the hero and the choice of the units each have their own design.
+20. **Defiance is black and dark purple.** The main colour is near black, purple comes second. Its fire burns violet. This replaces black and ember. What belongs to the invader, lances and posts, is ivory and gold.
+21. **Similar ratios of size.** No jet, ship or tank is bigger than the dragon. Not one to one; a fantasy burger may be big.
+22. **Summons are shown on the board as well,** in true size with the camera of the game.
+23. **The hooded fighter of Defiance is refused:** not cool. Characters need a strong silhouette, visible eyes and a stance.
+24. **Assets are finer than the first drafts.** Rings, stages, characters and aces. They are built outside the game until the owner says go.
 
 Winning strategy and balance come later. Nothing is deleted until the owner has seen the list and said yes.
 
@@ -44,6 +53,9 @@ Shown with pictures on the owner's private page. Ours is marked. Silence is not 
 | Choice | Ours | Other |
 |---|---|---|
 | How the ruler of Dominance reaches everybody | rank by rank: ruler, generals, officers, guards | every string straight from the one hand |
+| The dragon of Dominance | ivory armour, its own red wings | ivory with wine wings; black and gold |
+| The main character of Defiance | the Night Crow: a collar of black feathers, a cloth over the mouth | the Lance Thief; the Chain Dancer; the Last Prince |
+| Sizes on the board | [every monster, today and new](sizes_proposal.csv): dragon 4.4 long, vehicles at most 3.9 | sizes as today |
 
 **One ring, four answers** (proposed as the pattern aces share)
 - **Dominance closes it.** A full ring above the head, made of white, black and blue pieces, clamped with gold.
@@ -55,6 +67,7 @@ Shown with pictures on the owner's private page. Ours is marked. Silence is not 
 - The deck's colour goes on one large living part: wings, skin, cloth, hull. It is the same tone as on the small ones.
 - The faction's colours go on armour, bone, horns, weapon and trim, always in the same order from dark to light. In Dominance purple covers at most a fifth of the whole ace.
 - Small ones: one main tone, the deck's; other hues go quiet. Food keeps the colours of food.
+- Keep the painting. Change whole parts (armour, wings, skin, cloth) along a smooth ramp from their dark to their light. Steps of brightness over the whole body break wings and scales into blotches.
 
 **Homes for decks that do not fit at first sight** (proposed)
 
@@ -71,7 +84,12 @@ Candy, Puppet, Pixel, Kitchen and others would change the way they call their ac
 
 **Clothes** (proposed): parade uniform · riding suit · long torn coat · long robes with a mask of feathers.
 
-**Faces** (proposed). Only Sacred and its aces wear masks, so that a mask always means ritual. Dominance shows darkness with one thin line of gold: behind the ruler's collar and under the soldiers' caps. Defiance wears a scarf over the mouth and shows two ember eyes under the hood. Freedom wears a helmet.
+**Faces** (proposed). Every character hides the face in the way of its world. Sacred: the folded wings. Dominance: darkness with one thin line of gold, behind the ruler's collar and under the soldiers' caps. Defiance: a cloth or a collar over the mouth, the eyes stay visible. Freedom: a helmet with a mint visor.
+
+**The three places** (proposed)
+- **Open world:** characters walk the map in their own clothes, faces hidden, each in its land.
+- **Choice of the hero:** one large painting, one line, the faction's colours; the other three heads wait below.
+- **Choice of the units:** monsters in rows, each deck in its own colour. Only the ace also wears its faction's pattern. No characters here.
 
 **Dominance outside its hall: a city in steps** (proposed)
 - The city is a stair. The ruler stands at the top in front of the closed ring, three generals one step down, officers below them, guards in the street. Who stands higher is drawn bigger.
@@ -82,10 +100,10 @@ Candy, Puppet, Pixel, Kitchen and others would change the way they call their ac
 - Not decided: what a player can do to a string. Our idea: cut the one above an officer, and everybody below stops obeying.
 
 **Calling the ace** (proposed)
-- **Dominance:** one gesture of the ruler, and three monsters walk into the circle on their own feet; one of them may be the rival's. Each becomes a piece of the ring. It snaps shut and rises, and the ace stands there, on the ruler's string as well.
-- **Freedom:** every monster given moves the hand. At 8 the ace comes early and smaller, at 12 whole.
-- **Defiance:** break the chains, see above. The post and the lances are purple, the invader's.
-- **Sacred:** each offering lights feathers and leaves one wing. The two wings fold into a mask in the ring, and the ace comes down and puts it on. It is exactly as strong as what was offered.
+- **Dominance:** the heart of the ace wakes first, a crystal in a gold cage. It sends its order along three strings, and three monsters walk into the circle on their own feet; one of them may be the rival's. Each becomes a piece of the ring. Gold clamps shut it, it rises, the ace stands there, and the heart sinks into its chest.
+- **Freedom:** twelve plates lock into a clock. Every monster given moves the hand by its level. At 8 the ace comes early and smaller, at 12 whole.
+- **Defiance:** break the chains, see above. The post and the lances are ivory and gold, the invader's.
+- **Sacred:** each offering turns into light and opens feathers on the ring. The ring parts like two wings and the ace comes down between them. It is exactly as strong as what was offered. No mask on the monster.
 
 **Colours in numbers** (the picked versions; the exact tones may still move)
 
@@ -93,11 +111,12 @@ Candy, Puppet, Pixel, Kitchen and others would change the way they call their ac
 |---|---|---|---|---|---|
 | Dominance | `#cbb59a` | `#f6ead6` | `#22182c` | `#8d55e6` | `#f0b64c` |
 | Freedom | `#ffffff` | `#c9d8dc` | `#2b3d46` | `#35efbc` | `#d4ff3a` |
-| Defiance | `#2b262c` | `#4d464c` | `#040305` | `#ff5a1a` | `#fff1dc` |
+| Defiance | `#282533` | `#4a4656` | `#0d0b12` | `#43238a`, small lights `#7b3ff2` and `#c7a8ff` | worn steel `#8d8996` |
 | Sacred | `#a9d8ff` | `#d6ecff` | `#2a6ad4` | `#5aa9f6` | `#ffd76e` |
 
 ## How to check a picture
 
+- No player in a summon, no mask on a monster.
 - Count the purple in pixels: in the whole picture, and again on each figure cut out from its background. Both stay under half. Aim for a third or less.
 - Put all four factions side by side at the size of a phone picture. Each must be known without reading.
 - Put two decks of one faction in a row, two small ones and the ace of each. The small ones and their ace must look like one deck, and the two aces like one army.
