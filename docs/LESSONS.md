@@ -211,6 +211,7 @@ Each line: what goes wrong → what to do.
 - Colours that look right one by one can still be confused at phone size. Put all factions side by side, small, before choosing.
 - A sign that several sides wear means nothing. Three of four factions had masks, so none of them read as ritual. Give each sign one owner and take it off everybody else.
 - A mask modelled as a human face turns into a dead head: few shapes, one size, a hard half-and-half split. Long slim feathers in three sizes, each with a thin metal edge and a quill, look precious at once. Try the mask on the smallest and the largest wearer before showing it.
+- A word like strings can name a relation, not a thing. Before you draw it literally, say in one line what it shows: here, who commands whom. The first draft had every guard hanging under a cross of sticks, and that told the wrong story.
 - White in a lamp grows with the thing: the white rim that is a fine line on a small ring blinds as a ring four metres wide → on great turbines and glass the brightest tone is the colour of the deck, white only as a thin streak.
 - Grain over painting makes glaze leathery → brushed parts stay plain; run `tools/paint.mjs` on every web model.
 - Black gaps between texture pieces make small figures dirty → `tools/fill.mjs`.

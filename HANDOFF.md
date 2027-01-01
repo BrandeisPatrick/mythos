@@ -10,7 +10,7 @@ The [Clockwork walkthrough](https://brandeispatrick.github.io/mythos/clockwork.m
 
 ## Waiting for the owner: four factions
 
-The owner wants the game rebuilt around four factions. [FACTIONS](docs/FACTIONS.md) holds what is decided and what is open. So far there are only draft pictures and films on the owner's private page. No model, rule, card or screen in the game has changed. Build nothing of it before the open choices are picked. Until then the scope below stays as it is.
+The owner wants the game rebuilt around four factions. [FACTIONS](docs/FACTIONS.md) holds what is decided and what is open. The direction is picked: colours, masks, summons, the way of drawing, and Freedom as the first faction to be built. So far there are only draft pictures and films on the owner's private page. No model, rule, card or screen in the game has changed. Wait for the owner's go before building Freedom. Until then the scope below stays as it is.
 
 ## Current scope
 

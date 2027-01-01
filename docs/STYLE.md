@@ -37,11 +37,12 @@ What the owner chose and refused, thing by thing, stands in [PICKS](PICKS.md). T
 ## Four factions
 The redesign the owner asked for on 31 December. Detail, open choices and checks: [FACTIONS](FACTIONS.md). Not in the game until approved.
 - **Four worlds, each with its own clothes, place, range of colours and way of calling its ace.** Dominance (fusion): control, one centre, very powerful. Freedom (synchro): liberated, very high-tech. Defiance (xyz): looked down on, invaded, fighting back. Sacred (ritual): in the sky, takes no side, heavenly, heroic, very beautiful.
-- **Colours.** Freedom white, Defiance black, Sacred light blue and gold. Dominance has purple as its accent: **never the main colour, never more than half** of a picture, a place or a figure.
-- **Colour is consistent twice.** Inside a deck all monsters share the deck's colour, the ace too. All aces of a faction share the faction's colours and pattern. So an ace wears both, and ordinary monsters only their deck's.
-- **Who stays.** Old models that do not fit at all may go. Unique and fun ones such as the burger and the cake stay.
+- **Colours.** Freedom white and mint, Defiance black and ember, Sacred sky blue and gold. Dominance is ivory and gold with purple as its accent: **never the main colour, never more than half** of a picture, a place or a figure.
+- **Colour is consistent twice.** Inside a deck all monsters share the deck's colour, the ace too. All aces of a faction share the faction's colours and pattern. So an ace wears both, about a third deck and two thirds faction, and ordinary monsters only their deck's.
+- **Who stays.** Old models that do not fit at all may go. Unique and fun ones such as the burger and the cake stay. Hero and Sports stay out for now and are redesigned later.
 - **Clothes tell the world.** The high-ups of Dominance wear pieces of the other worlds.
-- **Strings belong to Dominance.** Its characters control things with them, and its open world is designed around them. **Masks belong to ritual,** so to Sacred, and they have to be beautiful: slim feathers, fine metal edges, no blunt human face.
+- **Drawn in flat light and ink.** Freedom is built first.
+- **Strings belong to Dominance.** They mean that one ruler controls everybody, as a hierarchy, and its open world is designed around that. Nobody hangs from them. **Defiance breaks its chains** to call its ace. **Masks belong to ritual,** so to Sacred: two wings folded over the face. They have to be beautiful: slim feathers, fine metal edges, no blunt human face.
 - The worlds collide in one ancient world, as a battle royale. Places reach the detail of Persona 5.
 - The present character model and the present art are refused. Show new ones as pictures with options and a marked pick, little text.
 
@@ -242,6 +243,9 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 31 Dec | “string doesn't mean everyone is being hanged”, it means one person controls everybody, “or hierarchy” | Four factions: strings show who commands whom. City and summon of Dominance redrawn, everybody on their own feet. |
+| 31 Dec | Picks: break the chains, two wings as the mask, ivory and gold, white and mint, black and ember, sky blue and gold, one third deck, flat light and ink, Freedom first. | FACTIONS: from open to decided. |
+| 31 Dec | “Sport team and hero will be redesigned later” | Four factions: both stay out for now. |
 | 31 Dec | “This mask is ugly” | The first drafts of Sacred's mask are out: a blunt human face with stubby petals. Redrawn slim and fine. |
 | 31 Dec | “Mask is a common feature of ritual” | Four factions: the mask is Sacred's sign. The drafts of Dominance and Defiance lose theirs. |
 | 31 Dec | Dominance uses strings to control things: “That should be their open world design” | Four factions: strings. Its city hangs on them. |
