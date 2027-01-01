@@ -251,6 +251,7 @@ Historical entries describe their own versions. Use the sections above for curre
 | Date | The word | What it changed |
 |---|---|---|
 | 1 Jan | “For some of the animation, I want to see it on the board, like physical game board.” | Four factions: summons are also shown on a solid board in true size. |
+| 1 Jan | “Bird should be resistant” | Four factions: the Bird deck belongs to Resistance, the condor is its ace. |
 | 1 Jan | “the style should be underground resistance with anti dust google glass and scraf (sometimes)” | Four factions: tunnels below the city, dust goggles as the sign, a scarf on some. The four fighters are redrawn. |
 | 1 Jan | “Not defiance should be resistance” | The third faction is called Resistance from now on. |
 | 1 Jan | The Resistance character “does not look cool at all” | Four factions: what makes a character cool. Hooded fighter dropped, four new ones to choose from. |

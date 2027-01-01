@@ -1,6 +1,6 @@
 # What the owner chose
 
-Every choice of 26 December 2026 to 1 January 2027 that was put before the owner: what was shown, what was taken, what was refused, and the reason where one was given. The rules that follow from them are in [STYLE](STYLE.md), with a diary that goes back to 25 December. One line for each single thing: **[picks.csv](picks.csv)**, 820 entries.
+Every choice of 26 December 2026 to 1 January 2027 that was put before the owner: what was shown, what was taken, what was refused, and the reason where one was given. The rules that follow from them are in [STYLE](STYLE.md), with a diary that goes back to 25 December. One line for each single thing: **[picks.csv](picks.csv)**, 821 entries.
 
 | Round | What was shown | Taken | Refused | Words |
 |---|---|---|---|---|
@@ -227,6 +227,6 @@ Shown on a private page: four drafts of a redesign around four factions, with Bl
 
 Picked from the options the same evening: break the chains for Resistance, two wings folded over the face as Sacred's mask, ivory and gold with a purple accent, white and mint, black and ember, sky blue and gold, aces one third deck and two thirds faction, flat light and ink, Freedom first. Hero and Sports stay out for now and are redesigned later. Sent back: the city on strings, because everybody hung from them. The strings mean that one ruler controls everybody, as a hierarchy.
 
-The third faction was renamed on 1 January: it is called Resistance, and every file follows. The same day its style was set: an underground resistance with dust goggles and, on some, a scarf. The four fighters shown before (Night Crow, Lance Thief, Chain Dancer, Last Prince) are redrawn for it; nobody had been picked.
+The third faction was renamed on 1 January: it is called Resistance, and every file follows. The same day its style was set: an underground resistance with dust goggles and, on some, a scarf. The four fighters shown before (Night Crow, Lance Thief, Chain Dancer, Last Prince) are redrawn for it; nobody had been picked. The Bird deck joins Resistance.
 
 Still open: whether the ruler commands rank by rank or straight from one hand, and the clothes in detail. The state is in [FACTIONS](FACTIONS.md). The picks choose a direction. Building it in the game has not been approved yet.

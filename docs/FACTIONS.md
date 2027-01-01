@@ -41,6 +41,7 @@ Two kinds of lines stand here. **Decided** is what the owner said, 31 December 2
 24. **Assets are finer than the first drafts.** Rings, stages, characters and aces. They are built outside the game until the owner says go.
 25. **The third faction is called Resistance.** Earlier drafts and pictures called it by another name.
 26. **Resistance is an underground resistance.** It lives and fights from the tunnels below its city. Its sign is a pair of goggles against the dust; some also wear a scarf, not all.
+27. **The birds belong to Resistance.** The Bird deck already calls its ace by stacking two, and the condor comes out of the broken chain.
 
 Winning strategy and balance come later. Nothing is deleted until the owner has seen the list and said yes.
 
