@@ -387,6 +387,7 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - **Dark on dark sinks at hand size.** Large, the picture was the best of all, at 66 points it was a brown mass. → Judge at 66 points first, then large.
 
 - **The picture on a card can go bad without anybody touching it.** It is taken at a set moment of a clip; when the clip is built anew the monster may already have leapt out of the picture (Cuculore, and Coilopter and Fluxara seen from the wrong side). → After every new clip render the card picture again and look at it (`blender/paint.json` holds clip, moment and angle). The same after every change of a body: Stegorin and Corvantis came with new models and still wore their old bodies on the card.
+- Brief a riding or fighting pose joint by joint: hips, knees, feet, back, elbows, head. "Lies forward along the bike" gave a stiff plank.
 
 ## Interface
 - Every size a robot looks at was tall enough, and on the owner's flat screen the life panel lay over the extra deck → `tools/piles.mjs` measures the player's three piles at fifteen sizes with and without a notch; the table gives way by what would be covered (`clear_` in `game/table.js`).
@@ -440,6 +441,7 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - A name that went with the old page was still used in the rival's turn, and the rival stood still → after taking something out, let `tools/play.mjs` play a whole duel, upright and wide.
 - A style for the new sheets made the closing keys of the old pale ones white on white → a new page styles only what lies inside itself; `tools/pages.mjs` compares the key with its sheet.
 - A drag that began on the body of a monster, above its button, did nothing: the browser took it for scrolling and cancelled it → the whole table has `touch-action:none`, and a robot drags from beside the body. A refusal that only shakes for half a second is not seen → it opens the buttons, which say why.
+- Something that lies flat in a back slot disappears behind the hand once the camera leans in. Only the outermost slots stay free.
 
 ## Rules and balance
 - The tank was blamed for taking down a cake with every tier. In the 140 historical deals the tank shot Marchipane in nine, Fire from Orbit took it in 86 and Star of Ruin in 41. Count named events and repeated calls before changing a card. Replay the same deals and a fresh seed.

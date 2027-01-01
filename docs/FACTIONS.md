@@ -46,7 +46,7 @@ Two kinds of lines stand here. **Decided** is what the owner said, 31 December 2
 29. **How Dominance fuses.** First a ring appears. The chosen units turn into particles and fuse into that ring. The ace comes down out of the ring with strings attached, and the strings let go when it has landed. This replaces the crystal heart.
 30. **Monsters come and go as light.** Whenever a monster appears or disappears it turns into light particles, in every faction.
 31. **Freedom dresses like racing drivers.** One-piece suits as in Formula 1, but clean: no sponsor tags.
-32. **Freedom rides light bikes,** in the spirit of Tron. Our own design. They replace the giant single wheel.
+32. **Freedom rides light bikes,** in the spirit of Tron. Our own design. They replace the giant single wheel. The rider crouches like a professional racer: hips high and back, knees bent and tight, back arched, head up. Lying flat and stiff is refused: ugly.
 
 Winning strategy and balance come later. Nothing is deleted until the owner has seen the list and said yes.
 
@@ -109,7 +109,7 @@ Candy, Puppet, Pixel, Kitchen and others would change the way they call their ac
 
 **Calling the ace** (proposed)
 - **Dominance:** the order is decided, see 29. Ours: each unit's particles become its own quarter of the ring, in the colour of its world; one of the three may be the rival's. The full ring tips over and hangs above the field as a gate. At the end it stays as a halo.
-- **Freedom:** the meter, the Extra Deck and the gate are decided, see 5. Ours: the dial goes to 12 and the mark is 10; it gains 1 each turn by itself and each unit adds its level; five start lamps fill above the gate, and when they change the ace shoots out; afterwards the meter starts again at 0. Still to be said: the mark, the steps, and whether the number should climb or count down.
+- **Freedom:** the meter, the Extra Deck and the gate are decided, see 5. Ours: the meter takes the outermost slot beside the Extra Deck, where the hand never covers it; the dial goes to 12 and the mark is 10; it gains 1 each turn by itself and each unit adds its level; five start lamps fill above the gate, and when they change the ace shoots out; afterwards the meter starts again at 0. Still to be said: the mark, the steps, and whether the number should climb or count down.
 - **Resistance:** break the chains, see above. The two equals turn into light, the light draws the cross, and the ace grows out of it. The post and the lances are ivory and gold, the invader's.
 - **Sacred:** each offering turns into light and opens feathers on the ring. The ring parts like two wings and the ace comes down between them, built out of falling light. It is exactly as strong as what was offered. No mask on the monster.
 
