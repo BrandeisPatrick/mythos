@@ -880,3 +880,7 @@ Factions,2027-01-01,direction,Minimum playable version,A prototype to look at an
 Factions,2027-01-01,screen,Where a duel stands,"A game table in the street with small monsters; monsters of real size on open ground with a small board to choose",Real size on open ground at a duel station,decided,"The duel have to be up here exactly on the street, on open land"
 Factions,2027-01-01,direction,The open world as a game,"A run of days from the edge of the map to its centre, a boss each day, the worlds fade","Battle royale in days, like Elden Ring Nightreign",decided,it's gonna be open world and it's gonna be like battle royale
 Factions,2027-01-01,picture,Steered racer,"Seated, two fingers up; crouched and fast","Both are shown, no word yet",open,Racer pose does now look good
+Factions,2027-01-01,play,The duel of the prototype,"A small new duel with three lanes; the real duel of the game with its board, decks and movements",The real duel of the game,decided,"we already have a good board and game basic rule mechanic in old unity repo"
+Factions,2027-01-01,screen,Player figures in a duel,"Both duelists stand beside the board; no player figure","No player figure",decided,The player figure is not needed
+Factions,2027-01-01,screen,The board in the street,"Always there; can be folded away","Can be folded away",decided,The board scene can be hidden so it shows more space
+Factions,2027-01-01,motion,Hair and capes,"Baked into the walk; simulated live",Simulated live,decided,Improved dynamics of hair of cape

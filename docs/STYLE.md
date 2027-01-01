@@ -25,6 +25,9 @@ What the owner chose and refused, thing by thing, stands in [PICKS](PICKS.md). T
 
 - **Blender world and avatar.** Model more detailed open-world assets and the avatar in Blender. Look at both at street level, at walking distance, and during a Story duel. Keep the character and the way forward easy to spot.
 
+- **Build on the game we have.** New worlds and prototypes use its rules, board, cards, decks and movements. Never write a stand-in for something that already exists.
+- **A duel shows no player figures.** They walk the world; on the board only cards and monsters stand. The board itself can be folded away so that the street shows.
+- **Hair and cloth are alive.** Capes, coats, scarves and long hair follow the movement with weight.
 - **Street duels.** Aim for a fight on the street among full-size buildings. A dedicated duel station is a good first step. Check that you can reach it on foot, recognize the same street in the duel and see the people and moves clearly.
 
 
@@ -267,6 +270,10 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 1 Jan | “The player figure is not needed” | Duels: the two duelists leave the board, the monsters have it alone |
+| 1 Jan | “Wait we already have a good board and game basic rule mechanic in old unity repo why u don't use that” and “We already has a lot of prebuilt animations” | The prototype's small duel is thrown away; the real game runs on the street |
+| 1 Jan | “Improved dynamics of hair of cape” | Hair and cloth of the walking heroes are simulated live |
+| 1 Jan | “The board scene can be hidden so it shows more space” | A key beside the menu folds the board away |
 | 1 Jan | The open world is a battle royale in days, like Elden Ring Nightreign: from the edge to the centre, a boss each day, the worlds fade, better cards and more decks on the way; highway, buses and subway are left from the time when the four worked together | A new page, [RUN](RUN.md) |
 | 1 Jan | The duel has to be in the street, on open land, the monsters in the real space; a board to select is fine; a dedicated duel station | Four factions: duels in the real space, one station for each land |
 | 1 Jan | Pictures for Resistance: a camp of long round tents at night; a dead city with standing shards, torn roads and dust; a cracked arena under the moon; a bent tower with a spiral | Resistance: a camp inside a dead city, next to the amusement park. |

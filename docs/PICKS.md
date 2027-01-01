@@ -247,4 +247,6 @@ The next step is a minimum playable version: one street, one rival, one short du
 
 The first draft of that duel stood on a small game table in the street. Refused: the monsters have to stand in the real space, on open ground, at a duel station made for it. In the same hour the owner told the whole game: a battle royale in days from the edge of the map to its centre. It is written down in [RUN](RUN.md).
 
+That duel was our own small stand-in, with three lanes and a few rules, and it was refused: the game already has a good board, its rules and many finished movements. The prototype now runs the game's own duel on the street. The board can be folded away to show more of the street, the two duelists are not on it, and the hair and capes of the heroes move by themselves in the streets.
+
 Still open: whether the ruler commands rank by rank or straight from one hand, and the clothes in detail. The state is in [FACTIONS](FACTIONS.md). The picks choose a direction. Building the factions into the game itself has not been approved yet.

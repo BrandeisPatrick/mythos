@@ -37,8 +37,8 @@ How one game goes in the open world of the four factions. The owner's words come
 
 A hero of Dominance lives in the core. For a fair start the run begins in its harbour village at the edge (proposed).
 
-**Cards that fit every deck** (first ideas): draw two · gain one light · swap two lanes · bring one unit back to the hand · the next unit strikes at once · look at the rival's hand.
+**Cards that fit every deck** (first ideas): draw two · gain one light · swap two monsters · bring one unit back to the hand · the next unit strikes at once · look at the rival's hand.
 
 ## Where it stands
 
-The prototype has one duel with these rules: three lanes, five lights call the ace, 20 life. Days, rewards, the shrinking map, buses and the subway ride are not built.
+The prototype plays the real duel of the game, with its rules, board, decks and movements, on the duel station of each land. Each hero picks one of two of the game's decks. Days, rewards, the shrinking map, buses and the subway ride are not built.

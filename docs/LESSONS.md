@@ -706,3 +706,14 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - Keep tap destinations on reachable land. Test the spawn positions at every radius and exclude pockets cut off by terrain.
 - Compare captures before contact, during damage and after the animation. The game rules know the result immediately. Only show the new life value after the hit reaches the opponent.
 - A browser can keep refreshing even when Unity misses a frame. Count frames with WebGL draw calls and distinguish a touch viewport from a physical phone.
+
+## The game inside a land
+
+- Before building any part of a new world, look whether the game already has it. A small duel written beside the real one cost a day and was thrown away.
+- Leave the table in its own numbers. Draw the land with a second camera that stands where the table's camera would stand if one table unit were 55 centimetres; the table draws on top without clearing the picture. Nothing in the rules, movements or touch has to change.
+- Two projects that share code share its colour mode too. The game works in gamma; shaders that reckon in linear light have to turn every picture when they read it and turn the result back at the end.
+- A rematch sets the board up again in the same place. Clear what the last duel laid on the ground first, or it stays behind in the street.
+- Thin marks on a floor can be cut out of a finished land file. The baked light of everything else stays, and no new bake is needed.
+- A cape wants a light cloth with real weight: too much air and it floats, too stiff and it hangs like a board. Judge it in a run, a stop and a turn.
+- A browser slows a page that is covered by another window. Drive the frames by messages when testing there, or every timing is wrong.
+- Some hosts refuse files over 32 MB or packs that begin like a picture. Cut large files and give every pack a plain header.

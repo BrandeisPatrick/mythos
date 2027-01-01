@@ -83,6 +83,10 @@ Two kinds of lines stand here. **Decided** is what the owner said, 31 December 2
 66. **The open world is a battle royale in days,** like Elden Ring Nightreign: start at the edge, grow stronger, beat a boss each day, move inwards while the worlds fade, meet the final boss in the centre. The rules are in [RUN](RUN.md).
 67. **The four once worked together.** What they shared still stands: one highway through all lands for motorbikes and buses, and the subway.
 68. **A duel stands on open ground in the street,** with monsters of real size in the real space. Every land has a duel station of its own. Refused: a small game table with little figures on it.
+69. **The duel is the game's own.** Rules, board, cards, decks, rival and movements come from the Unity game we already have. The new lands are built around it; a second, smaller duel is never made beside it.
+70. **No player figure in a duel.** The two duelists walk the streets, but while a duel runs the ground belongs to the monsters. The people who watch stay behind the rails.
+71. **The board can be folded away,** so that more of the street shows. Then only thin outlines of the card places lie on the ground.
+72. **Hair, capes, coats and scarves move by themselves:** they lag in a run, swing past in a stop and wrap in a turn.
 
 Winning strategy and balance come later. Nothing is deleted until the owner has seen the list and said yes.
 
