@@ -667,6 +667,9 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - A card the owner had picked lay in the right folder, and the game went on showing the old one: a short list in the code still said this deck had no picture of its own. Every test was green, because the old picture exists too → after every round of picks compare what the game **draws** with what the owner **saw**, card by card, as pictures. Of 214 cards two were wrong.
 - On a page for the owner one picture was called "Today" that was not in the game: it had been accepted and then held back by us. The owner chose "today" and got a third picture nobody had shown → "today" on a page is always taken from the running game, and whatever is held back is said to the owner at once.
 
+- **Light that becomes a body needs the body's outline.** A cloud of sparks alone reads as a cloud. Spread the sparks evenly over the skin, not over the corners of the mesh, let them hang in the air for a moment, and put a faint flat shape of light under them. Then let the details flow in from the feet.
+- **A mechanism looks smooth when everything shares one curve.** Plates that arrive one by one with a bounce look like a machine gun. Let all of them turn out of one point with the same slow start and slow end, half a frame apart.
+
 ## Unity player checks
 
 - A skinned mesh can be reused for multiple renders in one player frame. Let a frame pass between sampled poses or a moving clip may appear still.

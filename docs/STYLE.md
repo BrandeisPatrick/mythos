@@ -43,14 +43,14 @@ The redesign the owner asked for on 31 December. Detail, open choices and checks
 - **Clothes tell the world.** The high-ups of Dominance wear pieces of the other worlds.
 - **Drawn in flat light and ink.** Freedom is built first.
 - **Strings belong to Dominance.** They mean that one ruler controls everybody, as a hierarchy, and its open world is designed around that. Nobody hangs from them. **Resistance breaks its chains** to call its ace. **Masks are for characters, never for monsters.** In Sacred the mask is the sign of ritual: two wings folded over the face. It has to be beautiful: slim feathers, fine metal edges, no blunt human face.
-- **A summon shows only monsters and the thing that calls them, never the player.** This holds for all four factions. Summons, rings and stages are richly detailed. **Whenever a monster appears or disappears it is made of light particles.** Fusion: a ring, the units stream into it as particles, the ace comes down on strings, the strings let go at the landing. Synchro: a speed meter lies flat in a spell slot, given units push it, then the Extra Deck opens a speed gate.
+- **A summon shows only monsters and the thing that calls them, never the player.** This holds for all four factions. Summons, rings and stages are richly detailed. **Whenever a monster appears or disappears it is made of light particles.** Fusion: a ring, the units stream into it as particles, the ace comes down on strings, the strings let go at the landing. Synchro: a speed meter lies flat in a spell slot, given units push it, then the Extra Deck opens a speed gate, in smooth, flowing movements. Ritual: light comes out of a door and assembles into the monster.
 - **Three places, three designs:** the characters in the open world, the choice of the hero, the choice of the units. Each has its own look; do not carry the one into the other.
 - **Characters have to look cool.** A silhouette known at thumbnail size, slim and about eight heads tall, one big uneven shape, a relaxed and dangerous stance, eyes and hair worth remembering. No black hole under a hood, no boxy body, no belts everywhere.
 - **Sizes keep similar ratios.** Not one to one, and a fantasy burger may be big, but no jet, ship or tank is bigger than the dragon. Compare them in one row with one camera.
 - **Show a summon on the real board too:** true sizes, true zones, the camera of the game.
 - **Pictures must not look machine-made.** Flat light, ink lines of varying weight, decided shapes. The older glossy paintings are out.
 - **Recolour a monster by its parts and keep its painting.** Wings, skin, armour and cloth each change as a whole, with all their light and dark. Never by steps of brightness: that leaves blotches.
-- The worlds collide in one ancient world, as a battle royale. **Dominance lies in the centre of the map,** Freedom, Resistance and Sacred around it. Places reach the detail of Persona 5.
+- The worlds collide in one ancient world, as a battle royale. **Dominance lies in the centre of the map,** Freedom, Resistance and Sacred around it. The places are 3D maps in the style of Persona 5: dense, graphic, walked through behind a running hero.
 - The present character model and the present art are refused. Show new ones as pictures with options and a marked pick, little text.
 
 ## Decisions with a limited scope
@@ -250,6 +250,10 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 1 Jan | “Also we want to build persona style 3d maps” | Four factions: places are walkable 3D maps. Prototypes first. |
+| 1 Jan | “Puppet deck should be in dominance” | FACTIONS: from open to decided. |
+| 1 Jan | Sacred: “monster appear from the door light particles coming out of the door assemble into a unit” | Four factions: how Sacred calls its ace. This replaces the coming down from above. |
+| 1 Jan | “The s summon door can be a bit more smoother”; “The summon animation needs more detail” | Four factions: the gate flows; all four summons made richer. |
 | 1 Jan | Picks: the Night Crow for Resistance, the dragon in ivory with red wings. | FACTIONS: from open to decided. |
 | 1 Jan | “Improve the posture now the motor riding is too ugly” | Four factions: a rider crouches with tension, never lies flat. |
 | 1 Jan | “They ride tron like motor bike” | Four factions: Freedom rides light bikes of our own design. They replace the giant wheel. |

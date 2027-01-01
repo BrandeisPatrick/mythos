@@ -49,6 +49,11 @@ Two kinds of lines stand here. **Decided** is what the owner said, 31 December 2
 32. **Freedom rides light bikes,** in the spirit of Tron. Our own design. They replace the giant single wheel. The rider crouches like a professional racer: hips high and back, knees bent and tight, back arched, head up. Lying flat and stiff is refused: ugly.
 33. **The main character of Resistance is the Night Crow.** Hood and ragged black hair, goggles over the eyes, a fan of black feathers on one shoulder, a loose dark purple scarf. Not taken: the Tunnel Runner, the Signal, the Breaker.
 34. **The dragon of Dominance wears ivory armour and keeps its own red wings.** Not taken: wine wings; black and gold.
+35. **The Puppet deck belongs to Dominance.** Somebody else always pulls the strings.
+36. **How Sacred calls.** The monster appears at a door. Light particles come out of the door and assemble into the unit. This replaces the ace that came down from above between two wings.
+37. **The speed gate moves smoothly.** It forms, opens and leaves in flowing movements, without jumps.
+38. **Summons carry more detail** than the films of the morning of 1 January, in all four factions.
+39. **The places become 3D maps in the style of Persona.** Dense, graphic places that are walked through, seen from behind a running hero. First prototypes are built in Blender.
 
 Winning strategy and balance come later. Nothing is deleted until the owner has seen the list and said yes.
 
@@ -82,7 +87,6 @@ Shown with pictures on the owner's private page. Ours is marked. Silence is not 
 | Deck | Home | Why |
 |---|---|---|
 | Candy | Dominance | the banquet of the ruler |
-| Puppet | Dominance | somebody else always pulls the strings |
 | Pixel | Freedom | an arcade that got loose |
 | Kitchen | Resistance | the street kitchen that feeds the rebels |
 | Magician | Sacred | the library in the sky |
@@ -109,9 +113,15 @@ Candy, Puppet, Pixel, Kitchen and others would change the way they call their ac
 
 **Calling the ace** (proposed)
 - **Dominance:** the order is decided, see 29. Ours: each unit's particles become its own quarter of the ring, in the colour of its world; one of the three may be the rival's. The full ring tips over and hangs above the field as a gate. At the end it stays as a halo.
-- **Freedom:** the meter, the Extra Deck and the gate are decided, see 5. Ours: the meter takes the outermost slot beside the Extra Deck, where the hand never covers it; the dial goes to 12 and the mark is 10; it gains 1 each turn by itself and each unit adds its level; five start lamps fill above the gate, and when they change the ace shoots out; afterwards the meter starts again at 0. Still to be said: the mark, the steps, and whether the number should climb or count down.
+- **Freedom:** the meter, the Extra Deck and the gate are decided, see 5. Ours: the meter takes the outermost slot beside the Extra Deck, where the hand never covers it; the dial goes to 12 and the mark is 10; it gains 1 each turn by itself and each unit adds its level; lines of light draw the gate, twelve plates glide out of its middle, a shutter closes it, five start lamps fill above it, and when they change the shutter opens and the ace shoots out; afterwards the meter starts again at 0. Still to be said: the mark, the steps, and whether the number should climb or count down.
 - **Resistance:** break the chains, see above. The two equals turn into light, the light draws the cross, and the ace grows out of it. The post and the lances are ivory and gold, the invader's.
-- **Sacred:** each offering turns into light and opens feathers on the ring. The ring parts like two wings and the ace comes down between them, built out of falling light. It is exactly as strong as what was offered. No mask on the monster.
+- **Sacred:** the door and the light are decided, see 36. Ours: each offering turns into light and becomes one leaf of a round door, and a wing folds over it, like the mask. A seal in the middle turns, the wings swing open, and the light leaves the door. It gathers in the air as the shape of the creature, then the creature becomes solid from the feet up. It is exactly as strong as what was offered. No mask on the monster.
+
+**The first four 3D maps** (proposed)
+- **Resistance, the hideout:** an abandoned station under the city. A train turned into homes, a noodle and burger stall, a workshop for goggles and hoods, crows on the signal bridge, a huge fan with light behind it. Near black and purple; no red awnings or orange lanterns.
+- **Dominance, the court:** steps that climb to the ruler, statues that grow with the rank, strings from the top down to every rank, the puppet theatre, a banquet table for the Candy deck.
+- **Freedom, the racing city:** a deck high above the water, light roads, a pit garage with light bikes, a cafe, a starting gantry, the speed gate at the end.
+- **Sacred, the sky garden:** floating islands, a round library, water that falls into the sky, a sleeping giant beast, the door of folded wings.
 
 **Colours in numbers** (the picked versions; the exact tones may still move)
 
