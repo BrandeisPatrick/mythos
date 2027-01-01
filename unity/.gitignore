@@ -19,6 +19,7 @@ Prototype/[Tt]emp/
 Prototype/[Ll]ogs/
 Prototype/[Uu]ser[Ss]ettings/
 Prototype/Assets/Game/Resources
+Prototype/Assets/Game/Generated
 Prototype/Data/
 Prototype/*.csproj
 Prototype/*.sln

@@ -1,6 +1,6 @@
 """Lays the files of the real decks beside the lands: python3 tools/decks.py Dragon Topology Racer Starship Bird Trooper Garden Magician
-They are links to the files of the game, never copies with a life of their own."""
-import json, os, sys, shutil
+They are copies (on a Mac they share their space on the disk): what is changed here must never reach the game."""
+import json, os, sys, shutil, subprocess
 here = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); game = os.path.join(here, '../Mythos/Assets'); src = game + '/StreamingAssets/Mythos/'; out = here + '/Assets/StreamingAssets/Mythos/'
 data = json.load(open(game + '/Mythos/Resources/mythos-data.json')); decks = sys.argv[1:] or ['Dragon', 'Topology', 'Racer', 'Starship', 'Bird', 'Trooper', 'Garden', 'Magician']
 shutil.rmtree(out, ignore_errors=True); size = 0
@@ -8,7 +8,7 @@ def take(name):
     global size
     a = src + name
     if not os.path.exists(a): return False
-    os.makedirs(os.path.dirname(out + name), exist_ok=True); os.link(a, out + name); size += os.path.getsize(a); return True
+    os.makedirs(os.path.dirname(out + name), exist_ok=True); subprocess.run(['cp', '-cp', a, out + name], check=True); size += os.path.getsize(a); return True
 for m in data['monsters']:
     if m.get('deck') in decks and not m.get('old') and not take('monsters/' + m['slug'] + '.bytes'): print('NO MODEL', m['slug'])
 files = {data['decks'][d]['file'] for d in decks}

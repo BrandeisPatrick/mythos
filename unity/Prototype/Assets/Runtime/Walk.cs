@@ -35,11 +35,15 @@ namespace Mythos.Prototype
             else { var f = stand ?? run; breath += dt * 1.15f; int i = (int)breath % f.Frames.Length; mix = Mathf.SmoothStep(0, 1, breath - Mathf.Floor(breath)); mesh.sharedMesh = f.Frames[i]; skinStand.SetFloat("_Mix", mix); draw.sharedMaterial = skinStand; }
             var b = body.position; b.y = placed || Post.HasValue ? Mathf.Lerp(b.y, ground, 1 - Mathf.Exp(-dt * 14)) : ground; body.position = b; Land.Paint(skinRun, light); Land.Paint(skinStand, light); if (soft != null) { Land.Paint(soft.Skin, light); soft.Go(dt, body, moving, moving ? phase : breath, mix, ground); }
         }
+        /// <summary>Somebody to face: the camera glides to the side until both stand free in the picture.</summary>
+        public Vector3? Meet; float meet; Vector3 met;
         void See(float dt, float way, bool moving)
         {
             var c = Boot.Eye; float yaw = way + CamYaw; var back = Quaternion.Euler(0, yaw, 0) * Vector3.back; const float D = 4.7f; var q = Land.At(S, out var tan); float ds = Vector3.Dot(back, tan) * D, dtt = Vector3.Dot(back, q.Side) * D; float s2 = S + ds, t2 = T + dtt;
             var far = Land.At(Mathf.Clamp(s2, 0, Land.Length), out var t3); float over = Mathf.Min(0, s2); t2 = Mathf.Clamp(t2, -Mathf.Max(.2f, far.L - .25f), Mathf.Max(.2f, far.R - .25f)); var g = Land.Point(Mathf.Clamp(s2, 0, Land.Length), t2, out far, out t3) + t3 * over; bob += dt * (moving ? 12 : 0);
             var e = g + Vector3.up * (1.62f + Mathf.Sin(bob) * .018f + Mathf.Max(0, -CamPitch) * .035f); var look = body.position + Quaternion.Euler(0, yaw, 0) * new Vector3(.42f, 0, 0) + Vector3.up * (1.72f - CamPitch * .05f) + (q.P - body.position) * .25f + tan * 1.5f; look.y += .25f;
+            meet = Mathf.MoveTowards(meet, Meet.HasValue ? 1 : 0, placed ? dt * 1.3f : 1); if (Meet.HasValue) met = Meet.Value;
+            if (meet > 0) { float m = Mathf.SmoothStep(0, 1, meet); var side = Vector3.Cross(Vector3.up, tan).normalized; e = Vector3.Lerp(e, body.position - tan * 2.5f + side * 2.5f + Vector3.up * 1.6f, m); look = Vector3.Lerp(look, Vector3.Lerp(body.position, met, .42f) + Vector3.up * 1.3f, m); }
             float w = placed ? 1 - Mathf.Exp(-dt * 7) : 1; eye = Vector3.Lerp(eye, e, w); aim = Vector3.Lerp(aim, look, placed ? 1 - Mathf.Exp(-dt * 10) : 1); placed = true; c.transform.position = eye; c.transform.rotation = Quaternion.LookRotation(aim - eye); c.fieldOfView = Mathf.Lerp(c.fieldOfView, 47 + speed * .5f, 1 - Mathf.Exp(-dt * 3));
         }
         public virtual void Snap() => placed = false;

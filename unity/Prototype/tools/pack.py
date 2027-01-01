@@ -46,28 +46,34 @@ js="""<script>
 {
   // the player asks for single files; they are slices of a few bundles
   const index = %s;
-  const packs = {}, real = window.fetch.bind(window);
-  const bundle = (name) => packs[name] ||= real('pack/' + name + '.bin').then((r) => {
-    if (!r.ok) throw new Error(r.status + ' ' + name);
-    return r.blob();
-  }).catch((e) => { delete packs[name]; throw e; });
+  const packs = {}, real = window.fetch.bind(window), sizes = %s;
+  // always ask the server whether the stored copy is still right: an old pack under a new page would be read at the wrong places
+  const fresh = (url, cache = 'no-cache') => real(url, { cache });
+  const bundle = (name) => packs[name] ||= (async () => {
+    for (const how of ['no-cache', 'reload']) {
+      const r = await fresh('pack/' + name + '.bin', how);
+      if (!r.ok) throw new Error(r.status + ' ' + name);
+      const b = await r.blob(); if (b.size === sizes[name]) return b;
+    }
+    throw new Error('This page is older than its files. Please reload it.');
+  })().catch((e) => { delete packs[name]; throw e; });
   window.fetch = async (what, init) => {
     const url = new URL(typeof what === 'string' ? what : what.url || String(what), location.href);
     if (url.pathname.endsWith('/Build/data.bin')) {
-      const parts = %s.map((p) => real(p)), size = %d;
+      const parts = %s.map((p) => fresh(p)), size = %d;
       const stream = new ReadableStream({ async start(c) {
         try { for (const p of parts) { const r = (await p).body.getReader(); for (;;) { const { done, value } = await r.read(); if (done) break; c.enqueue(value); } } c.close(); } catch (e) { c.error(e); }
       } });
       return new Response(stream, { status: 200, headers: { 'Content-Length': String(size), 'Content-Type': 'application/octet-stream' } });
     }
     const fx = url.pathname.split('/assets/sound/fx/')[1], at = fx ? '@fx/' + fx : url.pathname.split('/StreamingAssets/')[1], slot = at && index[at];
-    if (!slot) return real(what, init);
+    if (!slot) return url.pathname.includes('/Build/') ? fresh(url.href) : real(what, init);
     const blob = (await bundle(slot[0])).slice(slot[1], slot[1] + slot[2], 'application/octet-stream');
     return new Response(blob, { status: 200, headers: { 'Content-Length': String(slot[2]), 'Content-Type': 'application/octet-stream' } });
   };
 }
 </script>
-"""%(json.dumps(index,separators=(',',':')),json.dumps(PARTS),len(whole))
+"""%(json.dumps(index,separators=(',',':')),json.dumps({p:os.path.getsize(f"{out}/pack/{p}.bin") for p in P},separators=(',',':')),json.dumps(PARTS),len(whole))
 i=page.index('<script src="Build/loader.js">'); page=page[:i]+js+page[i:]
 extra='../builds/Prototype/head.html' # lines only the host of this page needs
 if os.path.exists(extra): page=page.replace('</title>','</title>\n'+open(extra).read().strip())

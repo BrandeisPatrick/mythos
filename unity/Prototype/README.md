@@ -2,7 +2,7 @@
 
 The redesign in [FACTIONS](../../docs/FACTIONS.md) as a playable world: a map, the places of four lands to walk or ride through, four heroes, the units, the summons, and real duels in the street.
 
-**The duel is the game's own.** `Assets/Game` and `Assets/Plugins` are links into `unity/Mythos`: rules, board, cards, decks, rival, movements and screens are the same files. Editing them here edits the game. The prototype only adds lands and figures. `csc.rsp` sets `MYTHOS_LANDS`, so the game waits until a land calls it. `Venue.cs` in the game is the hook: a place that lends its ground to a duel. `Assets/Runtime/Duel.cs` is our venue, the duel station.
+**The duel is the game's own.** `Assets/Game` and `Assets/Plugins` are links into `unity/Mythos`: rules, board, cards, decks, rival, movements and screens are the same files. Editing them here edits the game. The prototype adds lands and figures, and lays its own card pictures, deck boxes and monster colours over the game's (`tools/links.py`, from `unity/builds/Prototype/own`); the game's files stay as they are. `csc.rsp` sets `MYTHOS_LANDS`, so the game waits until a land calls it. `Venue.cs` in the game is the hook: a place that lends its ground to a duel. `Assets/Runtime/Duel.cs` is our venue, the duel station.
 
 | Land | Places |
 |---|---|
@@ -24,8 +24,9 @@ The redesign in [FACTIONS](../../docs/FACTIONS.md) as a playable world: a map, t
 - `tools/land.py` packs one place: shapes, materials, people, and the light of every lamp per corner. Only the sun is live. **Bake one place at a time.** Several at once run out of graphics memory and come out black; the tool now stops when that happens.
 - `tools/marks.py` lists or cuts thin painted marks out of a station's floor without a new bake.
 - `tools/tight.py` packs lands, units and figures to less than half, without loss; `tools/thin.py` does it for pictures. The plain files stay in `unity/builds/Prototype/plain`; `marks.py` reads those.
-- `tools/decks.py` lays the files of the chosen real decks beside the lands, as links.
-- `tools/pack.py` bundles the web build for a small host: fewer files, none over 32 MB, all of it under 250 MB. `build.sh` leaves the campaign's island out.
+- `tools/decks.py` copies the files of the chosen real decks beside the lands; `tools/coats.py` paints their aces in the colours of the faction by the rules in `tools/looks.py`.
+- `tools/cards/all.sh work_dir` makes the card pictures, deck boxes and the screen after a duel from our own 3D: the monster in a pose (`figures.py`, poses in `jobs.py`), a place of its faction behind it, its edges over the frame (`prints.py`), the boxes (`boxes.py`).
+- `tools/pack.py` bundles the web build for a small host: fewer files, none over 32 MB, all of it under 250 MB. The page asks the server each time whether a stored pack is still right, so an update never mixes old and new files. `tools/links.py` leaves the campaign's island out.
 - `tools/figures.py` packs the heroes, the people and the bike, `tools/figures/` their bodies, hair and cloth, which `Runtime/Soft.cs` moves live; the monsters on the unit pages wear the colours of their faction; `tools/pictures.sh` the painted surfaces; `tools/icons.mjs` the signs; `tools/discs.py` the moon.
 - Blender looks along another axis: a point (x, y, z) there is (x, z, y) here, and turning directions are mirrored.
 
@@ -35,5 +36,5 @@ The redesign in [FACTIONS](../../docs/FACTIONS.md) as a playable world: a map, t
 - The heroes on the choice screen are pictures of 3D figures in two layers, land and figure, so that the land can drift behind them. Walking figures are simpler.
 - Faces are covered on purpose, see FACTIONS 58.
 - Nobody can be talked to. One rival waits at each station. Days, rewards and the shrinking map of [RUN](../../docs/RUN.md) are not built.
-- In a duel the monsters still wear the game's old colours.
+- Eight monsters wear the colours of their faction in a duel, among them the aces of six decks. The others keep their old ones, on the board and on their cards; Topology and Magician have none yet. Spell cards still show the old paintings.
 - The places of a faction are cut from drafts; their maps are not drawn to scale with each other.

@@ -47,7 +47,12 @@ namespace Mythos.Prototype
                 {
                     int nf = int.Parse(ac); var sub = j[0] + "_act" + G("eye", 0); Directory.CreateDirectory(Path.Combine(dir, sub)); float eyeAt = G("eye", 0); for (int q = -24; q < nf; q++) { float u = q / (float)nf; Walk.Stick = u < .40f ? Vector2.up : u < .66f ? Vector2.zero : Vector2.down; Walk.CamYaw = 0; Clock += 1 / 24f; Shader.SetGlobalFloat("_Clock", Clock); Walk.Go(1 / 24f); if (q < 0) continue; var at = Land.Point(Walk.S, Walk.T, out _, out var ahead); Eye.transform.position = at + Quaternion.Euler(0, eyeAt, 0) * -ahead * 3.1f + Vector3.up * 1.25f; Eye.transform.LookAt(at + Vector3.up * .95f); Eye.fieldOfView = 44; Take(Path.Combine(sub, (q + 1).ToString("0000") + ".png"), false); if (q % 8 == 0) yield return null; } Walk.Stick = Vector2.zero; Walk.Snap(); continue;
                 }
-                Walk.Stick = new Vector2(0, G("run", 0)); for (int q = 0; q < 3; q++) { Walk.Go(.001f); yield return null; } Walk.Stick = Vector2.zero; Take(j[0] + "_" + (n++).ToString("00") + ".png", o.ContainsKey("glass"));
+                Walk.Stick = new Vector2(0, G("run", 0)); for (int q = 0; q < 3; q++) { Walk.Go(.001f); yield return null; } Walk.Stick = Vector2.zero;
+                if (o.ContainsKey("alone")) // the place without its walker, seen from any height: a backdrop for a card
+                {
+                    foreach (var r in Walk.GetComponentsInChildren<Renderer>()) r.enabled = false; var at = Land.Point(Walk.S, Walk.T, out _, out var ahead); Eye.transform.position = at + Vector3.up * G("high", .6f); Eye.transform.rotation = Quaternion.LookRotation(ahead) * Quaternion.Euler(G("pitch", 0), G("yaw", 0), G("roll", 0)); Eye.fieldOfView = G("fov", 62);
+                }
+                Take(j[0] + "_" + (n++).ToString("00") + ".png", o.ContainsKey("glass"));
             }
             Eye.targetTexture = null; Glass.targetTexture = null; Debug.Log("SHOTS DONE");
         }

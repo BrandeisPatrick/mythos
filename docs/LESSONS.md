@@ -718,3 +718,7 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - A browser slows a page that is covered by another window. Drive the frames by messages when testing there, or every timing is wrong.
 - Some hosts refuse files over 32 MB or packs that begin like a picture. Cut large files and give every pack a plain header.
 - The small host also stops at 256 MB for a whole page. Store shapes as columns of small steps before zipping them: lands shrink to a third or less without losing a bit, and they open faster. Painted prints can be saved at quality 84; nobody sees it.
+- Never hard-link files of one project into another: a picture saved here was saved there as well, and 98 prints of the game had to be brought back. Link for reading, copy for writing, and lay changed files over the others in a folder of their own.
+- The web setting "WebAssembly 2023" makes the first touch on a phone fail with an error window; a mouse never shows it. Leave it off, and always try a real touch before a page goes out.
+- Files without a version in their address come from the browser's store after an update, and a new page reads an old pack at the wrong places. Ask the server each time, and compare the size.
+- Cards drawn from the game's own 3D match the board by themselves: low camera, strong perspective, a light edge, the place out of focus, a wing or a blade over the frame. A flat vehicle needs a tilt of 20 degrees or more, or it is a line.

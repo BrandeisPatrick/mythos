@@ -37,7 +37,7 @@ namespace Mythos.Prototype
         float NearRival() => rival && Walk ? Mathf.Abs(Walk.S - rivalS) + Mathf.Abs(Walk.T) * .4f : 99;
         void KeepOff(float dt) // nobody runs through the rival
         {
-            if (!rival || !Walk || station != null) return; rival.Go(dt); if (rivalMark) { rivalMark.rotation = Eye.transform.rotation; rivalMark.position = courtAt + Vector3.up * (2.35f + Mathf.Sin(Clock * 2) * .05f); } float d = Walk.S - rivalS; if (Mathf.Abs(d) < .9f && Mathf.Abs(Walk.T) < .75f) { float side = Walk.T >= 0 ? 1 : -1; Walk.T = Mathf.MoveTowards(Walk.T, side * .8f, .09f); }
+            if (!rival || !Walk || station != null) return; rival.Go(dt); if (rivalMark) { rivalMark.rotation = Eye.transform.rotation; rivalMark.position = courtAt + Vector3.up * (2.35f + Mathf.Sin(Clock * 2) * .05f); } float d = Walk.S - rivalS; Walk.Meet = d > -6 && d < -.6f && Mathf.Abs(Walk.CamYaw) < 50 ? courtAt : (Vector3?)null; if (Mathf.Abs(d) < .9f && Mathf.Abs(Walk.T) < .75f) { float side = Walk.T >= 0 ? 1 : -1; Walk.T = Mathf.MoveTowards(Walk.T, side * .8f, .09f); }
         }
 
         // ---- the real duel, on this ground
@@ -72,7 +72,7 @@ namespace Mythos.Prototype
             {
                 if (!slate) { using var z = new GZipStream(new MemoryStream(Resources.Load<TextAsset>("Encounter").bytes), CompressionMode.Decompress); using var r = new BinaryReader(new BufferedStream(z)); slate = TerrainMap.ReadTile(r); slate.name = "Duel platform"; }
                 stone = new Material(Resources.Load<Shader>("Encounter")); stone.SetTexture("_Inlay", Resources.Load<Texture2D>("DuelInlay")); var me = Of(b.chosen); var foe = b.rivalOf; stone.SetColor("_Home", me.Accent); stone.SetColor("_Away", foe.Accent); stone.SetFloat("_Station", 0); stone.SetFloat("_Dusk", 0); stone.SetFloat("_Unfold", 0);
-                char c = Places.Hero(place); int row = c == 'F' ? 5 : c == 'D' ? 2 : c == 'X' ? 3 : 6; var q = c == 'F' ? ("#8d9a9e", "#d5e6e4", "#2fd8ac") : c == 'D' ? ("#a08a66", "#e9bd5e", "#8a55c8") : c == 'X' ? ("#3d3a4c", "#a49cc0", "#8a4be0") : ("#93a6bb", "#ecc763", "#59aaf2");
+                char c = Places.Hero(place); int row = c == 'F' ? 5 : c == 'D' ? 2 : c == 'X' ? 3 : 6; var q = c == 'F' ? ("#8d9a9e", "#d5e6e4", "#2fd8ac") : c == 'D' ? ("#d9ccb4", "#e9bd5e", "#8a55c8") : c == 'X' ? ("#3d3a4c", "#a49cc0", "#8a4be0") : ("#93a6bb", "#ecc763", "#59aaf2");
                 stone.SetColor("_Region", H(q.Item1)); stone.SetColor("_Metal", H(q.Item2)); stone.SetColor("_Enamel", H(q.Item3)); stone.SetVector("_Cut", new Vector4(.2f, 1 - (row + .5f) / 8, b.courtAt.x, b.courtAt.z));
                 slab = new GameObject("Slate and brass"); slab.transform.SetParent(mount, false); slab.AddComponent<MeshFilter>().sharedMesh = slate; slab.AddComponent<MeshRenderer>().sharedMaterial = stone; slab.SetActive(false);
             }

@@ -4,7 +4,7 @@ import numpy as np
 from mathutils import Vector as V,Matrix,Quaternion
 from math import sin,cos,pi,radians
 HERE=os.path.dirname(os.path.abspath(__file__))
-B=np.load(HERE+'/base.npz')
+B=np.load(HERE+'/base.npz') if os.path.exists(HERE+'/base.npz') else {} # the posed body: only people need it, monsters do not
 def fresh():
     bpy.ops.wm.read_factory_settings(use_empty=True)
 def srgb(h):
