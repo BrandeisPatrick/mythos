@@ -1,6 +1,6 @@
 # What the owner chose
 
-Every choice of 26 December 2026 to 1 January 2027 that was put before the owner: what was shown, what was taken, what was refused, and the reason where one was given. The rules that follow from them are in [STYLE](STYLE.md), with a diary that goes back to 25 December. One line for each single thing: **[picks.csv](picks.csv)**, 836 entries.
+Every choice of 26 December 2026 to 1 January 2027 that was put before the owner: what was shown, what was taken, what was refused, and the reason where one was given. The rules that follow from them are in [STYLE](STYLE.md), with a diary that goes back to 25 December. One line for each single thing: **[picks.csv](picks.csv)**, 848 entries.
 
 | Round | What was shown | Taken | Refused | Words |
 |---|---|---|---|---|
@@ -232,5 +232,7 @@ The third faction was renamed on 1 January: it is called Resistance, and every f
 The scenes of the open world shown on 1 January did not match each other. They were painted again as one set, after a study of the three worlds of the reference series: same camera, the ruler's tower on every horizon, and each land with its own hour of the day. Two drafts of that set were dropped by our own count before they were shown as final: a night version of Freedom with 7 percent white, and a Resistance that was 53 percent purple.
 
 The first 3D maps were sent back the same night: the places should look as good as Persona 4 and 5. They were made again with painted surfaces, lamps, signs and people. Resistance grew from one hideout to a surface, a subway and regions below it. The ace now has to face the enemy after its summon, and each ace may enter in its own way.
+
+At midday the owner changed two summons and one land. The X of Resistance moves into the sky and the ace breaks it; the first film of that was sent back for too many changes of camera and made again as one calm shot. Then the owner asked for the ace to come from a dot far away and to land close, and the same shot was built around that. The ace of Freedom gets a longer run through its gate. Freedom itself moves closer to the racing world of 5D's, and very high buildings become its own sign.
 
 Still open: whether the ruler commands rank by rank or straight from one hand, and the clothes in detail. The state is in [FACTIONS](FACTIONS.md). The picks choose a direction. Building it in the game has not been approved yet.

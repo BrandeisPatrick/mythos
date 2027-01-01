@@ -12,7 +12,7 @@ The ruler in the centre pulls the lands back together with strings. The ivory to
 
 | | |
 |---|---|
-| ![Dominance](place-dominance.jpg) **Dominance, evening.** Strict symmetry, ranks in rows, mirror shards that watch the other lands | ![Freedom](place-freedom.jpg) **Freedom, sunrise.** Cold towers on plates, a crowded town below, race lanes between the houses |
+| ![Dominance](place-dominance.jpg) **Dominance, evening.** Strict symmetry, ranks in rows, mirror shards that watch the other lands | ![Freedom](place-freedom.jpg) **Freedom, sunrise.** The highest buildings of the world, one racing highway, a scrap town far below |
 | ![Resistance](place-resistance.jpg) **Resistance, moonlight.** A happy city turned to dust, tents in a broken arena, purple only in small places | ![Sacred](place-sacred.jpg) **Sacred, noon.** Above the clouds, out of reach of every string |
 
 ## Walkable 3D maps
@@ -21,8 +21,16 @@ Built in Blender, seen from behind a running hero. Places have painted surfaces,
 
 | | |
 |---|---|
-| ![Dominance, the court](map-dominance.jpg) **Dominance, the court** | ![Freedom, the racing city](map-freedom.jpg) **Freedom, the racing city** |
+| ![Dominance, the court](map-dominance.jpg) **Dominance, the court** | ![Freedom, the Speedway: a racer between very high white towers](map-freedom.jpg) **Freedom, the Speedway** |
 | ![Resistance, the surface](map-resistance.jpg) **Resistance, the surface** | ![Sacred, the sky garden](map-sacred.jpg) **Sacred, the sky garden** |
+
+### Freedom: one road, two cities
+
+Very high buildings are the sign of this land. Duels are fought while riding: the hand floats beside the racer, the monsters fly along. The name of the Yard is proposed.
+
+| | |
+|---|---|
+| ![Two racers duel side by side, cards of light beside each, a white starship and a green machine above them](freedom-duel.jpg) **The duel on the road** | ![The scrap town with a helmet shop, a noodle stall and a crane, the white towers across the water](freedom-yard.jpg) **The Yard,** the scrap town |
 
 ### Under the Resistance
 
@@ -44,12 +52,12 @@ The Night Crow of Resistance is decided. The other three are proposed.
 
 ## Calling the ace
 
-No player, only monsters, and they come and go as light. First the summon of the faction, then an entrance only this ace has. At the end it stands on the board facing the enemy.
+No player, only monsters, and they come and go as light. The camera stays calm: the board, one shot for the summon, the board again. First the summon of the faction, then an entrance only this ace has. At the end it stands on the board facing the enemy.
 
 | | |
 |---|---|
-| ![Dominance: the ring and the strings](summon-dominance.jpg) **A ring fuses the units.** The ace comes down on strings, which let go, and it opens its wings | ![Freedom: the speed gate](summon-freedom.jpg) **The speed meter fills, the gate opens.** The ace brakes in the air and locks on |
-| ![Resistance: the broken chains](summon-resistance.jpg) **Two birds break their chains** and become one, which dives back from the moon | ![Sacred: the door of light](summon-sacred.jpg) **A door of wings opens.** Light becomes a closed bud, which opens petal by petal |
+| ![Dominance: the ring and the strings](summon-dominance.jpg) **A ring fuses the units.** The ace comes down on strings, which let go, and it opens its wings | ![Freedom: the run on the highway](summon-freedom.jpg) **The speed meter fills, the gate opens.** The ace races along the highway, faster with every ring, and shoots out over the board |
+| ![Resistance: the X in the sky breaks](summon-resistance.jpg) **Two birds turn into light** and chain a giant X across the moon. The ace comes as a dot from far away, breaks it and lands right in front of us | ![Sacred: the door of light](summon-sacred.jpg) **A door of wings opens.** Light becomes a closed bud, which opens petal by petal |
 
 ## Decks and their aces
 

@@ -42,8 +42,8 @@ The redesign the owner asked for on 31 December. Detail, open choices and checks
 - **Who stays.** Old models that do not fit at all may go. Unique and fun ones such as the burger and the cake stay. Hero and Sports stay out for now and are redesigned later.
 - **Clothes tell the world.** The high-ups of Dominance wear pieces of the other worlds.
 - **Drawn in flat light and ink.** Freedom is built first.
-- **Strings belong to Dominance.** They mean that one ruler controls everybody, as a hierarchy, and its open world is designed around that. Nobody hangs from them. **Resistance breaks its chains** to call its ace. **Masks are for characters, never for monsters.** In Sacred the mask is the sign of ritual: two wings folded over the face. It has to be beautiful: slim feathers, fine metal edges, no blunt human face.
-- **A summon shows only monsters and the thing that calls them, never the player.** This holds for all four factions. Summons, rings and stages are richly detailed. **Whenever a monster appears or disappears it is made of light particles.** Fusion: a ring, the units stream into it as particles, the ace comes down on strings, the strings let go at the landing. Synchro: a speed meter lies flat in a spell slot, given units push it, then the Extra Deck opens a speed gate, in smooth, flowing movements. Ritual: light comes out of a door and assembles into the monster.
+- **Strings belong to Dominance.** They mean that one ruler controls everybody, as a hierarchy, and its open world is designed around that. Nobody hangs from them. **Resistance breaks its chains** to call its ace: they hang as a giant X in the sky. The ace comes from a dot far away, grows, breaks through the X and lands close to us. **Masks are for characters, never for monsters.** In Sacred the mask is the sign of ritual: two wings folded over the face. It has to be beautiful: slim feathers, fine metal edges, no blunt human face.
+- **A summon shows only monsters and the thing that calls them, never the player.** This holds for all four factions. Summons, rings and stages are richly detailed. **Whenever a monster appears or disappears it is made of light particles.** Fusion: a ring, the units stream into it as particles, the ace comes down on strings, the strings let go at the landing. Synchro: a speed meter lies flat in a spell slot, given units push it, then the Extra Deck opens a speed gate, in smooth, flowing movements, and the ace takes a long run through it, so that one feels the speed. Ritual: light comes out of a door and assembles into the monster.
 - **Three places, three designs:** the characters in the open world, the choice of the hero, the choice of the units. Each has its own look; do not carry the one into the other.
 - **Characters have to look cool.** A silhouette known at thumbnail size, slim and about eight heads tall, one big uneven shape, a relaxed and dangerous stance, eyes and hair worth remembering. No black hole under a hood, no boxy body, no belts everywhere.
 - **Sizes keep similar ratios.** Not one to one, and a fantasy burger may be big, but no jet, ship or tank is bigger than the dragon. Compare them in one row with one camera.
@@ -53,6 +53,8 @@ The redesign the owner asked for on 31 December. Detail, open choices and checks
 - The worlds collide in one ancient world, as a battle royale. **Dominance lies in the centre of the map,** Freedom, Resistance and Sacred around it. The places are 3D maps in the style of Persona 5: dense, graphic, walked through behind a running hero.
 - **The scenes of the open world match.** One world torn into four lands: one way of drawing, one camera behind the hero, the ruler's ivory tower on every horizon. Each land has its own light as well as its own colours. The fusion, synchro and xyz worlds of Arc-V are the school for this; take the idea, never the design.
 - **Places look as good as Persona 4 and 5.** Painted surfaces with wear, light from lamps you can see, thin haze, wet floors, signs, posters and people. Characters stay in flat light and ink, so they stand out. Resistance has a surface, several regions underground and a subway between them.
+- **The camera of a summon is calm.** The monster moves, the camera stays. No cut or swing without need.
+- **Freedom is a racing world,** close to the world of 5D's in its idea: one highway for duels while riding, a scrap town below. **Very high buildings are its own sign.**
 - **Every ace earns its entrance.** The faction's summon plays, the ace comes in its own way, and then it stands on the board facing the enemy, never its owner.
 - The present character model and the present art are refused. Show new ones as pictures with options and a marked pick, little text.
 
@@ -253,6 +255,12 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 1 Jan | “Resistance summon should a object from far away to close far away like a dot and land close” | Resistance: the ace is a dot on the moon, grows, breaks the X and lands right in front of us, in one shot. |
+| 1 Jan | “Unique open world design element of speed world is high buildings” | Freedom: a canyon of very high towers. No other land has them. |
+| 1 Jan | “X summon animation feedback too many unnecessary change of camera” | Every summon: one calm shot between the two views of the board. |
+| 1 Jan | “The synchro should be more like yugioh 5ds world” | Freedom becomes a racing world: one highway, a rich city above, a scrap town below, duels while riding. |
+| 1 Jan | “The speed summon needs better animation the animation of unit go through the gate may require more time of animation make ppl feel the speed” | Freedom: a long run on the highway behind the gate. |
+| 1 Jan | “the X can be in the sky and the monster flys down from key breaking the X” (key read as sky) | Resistance: a giant X of chains locks the night, and the ace breaks through it. |
 | 1 Jan | “The open world should be more better graphically . Like persona 4 5 level and similar” | Places get painted surfaces, real light, signs and people. Characters stay flat and inked. |
 | 1 Jan | “Summon could desearve a summon animation and then ace monster come out should facing the enemy”, “Not owner”; “Summon ace may desearve custom animation” | The ace faces the rival. Each ace gets its own entrance after the gate of its faction. |
 | 1 Jan | “Resistant has surface and more underground reagon and subway” | Resistance becomes a surface and four places below it on one subway line. |
