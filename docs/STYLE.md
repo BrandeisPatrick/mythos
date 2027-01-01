@@ -51,6 +51,7 @@ The redesign the owner asked for on 31 December. Detail, open choices and checks
 - **Pictures must not look machine-made.** Flat light, ink lines of varying weight, decided shapes. The older glossy paintings are out.
 - **Recolour a monster by its parts and keep its painting.** Wings, skin, armour and cloth each change as a whole, with all their light and dark. Never by steps of brightness: that leaves blotches.
 - The worlds collide in one ancient world, as a battle royale. **Dominance lies in the centre of the map,** Freedom, Resistance and Sacred around it. The places are 3D maps in the style of Persona 5: dense, graphic, walked through behind a running hero.
+- **The scenes of the open world match.** One world torn into four lands: one way of drawing, one camera behind the hero, the ruler's ivory tower on every horizon. Each land has its own light as well as its own colours. The fusion, synchro and xyz worlds of Arc-V are the school for this; take the idea, never the design.
 - The present character model and the present art are refused. Show new ones as pictures with options and a marked pick, little text.
 
 ## Decisions with a limited scope
@@ -250,6 +251,8 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 1 Jan | “Study art style of fusion dimension and synchro dimension and xyz dimension” | FACTIONS: what the three worlds do well and what we take. Every land gets its own light. |
+| 1 Jan | “Some scene like open map doesn't match”; “Get inspired from arc 5” | Four factions: the open-world scenes are painted anew as one set, and the first 3D maps follow them. |
 | 1 Jan | “Also we want to build persona style 3d maps” | Four factions: places are walkable 3D maps. Prototypes first. |
 | 1 Jan | “Puppet deck should be in dominance” | FACTIONS: from open to decided. |
 | 1 Jan | Sacred: “monster appear from the door light particles coming out of the door assemble into a unit” | Four factions: how Sacred calls its ace. This replaces the coming down from above. |

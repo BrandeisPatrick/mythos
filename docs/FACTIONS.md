@@ -54,12 +54,24 @@ Two kinds of lines stand here. **Decided** is what the owner said, 31 December 2
 37. **The speed gate moves smoothly.** It forms, opens and leaves in flowing movements, without jumps.
 38. **Summons carry more detail** than the films of the morning of 1 January, in all four factions.
 39. **The places become 3D maps in the style of Persona.** Dense, graphic places that are walked through, seen from behind a running hero. First prototypes are built in Blender.
+40. **The scenes of the open world match.** They are four lands of one world: the same way of drawing, the same camera behind the hero, and every picture belongs to the land it shows.
+41. **The look of the places learns from the series Arc-V,** from its fusion, synchro and xyz worlds. What we learned is below; the rule about copying stays.
 
 Winning strategy and balance come later. Nothing is deleted until the owner has seen the list and said yes.
 
 ### The reference
 
 The owner's reference for the factions is the series Arc-V: one way of summoning for each world, clothes that tell the worlds apart, worlds that collide. Take the idea and the rule. Make the names, faces, costumes, monsters, cards, signs and the story our own. Do not rebuild a scene, a character or a card from it.
+
+What its three worlds do well, and what we take (proposed, studied on 1 January):
+
+| World there | What makes it work | What we take |
+|---|---|---|
+| Fusion | a fortress academy alone on a crag in a violet sea; strict symmetry; troops in rows, ranks told apart by uniform; mirrors in the sky that watch | Dominance: violet evening with gold walls and long shadows, one axis, rows of officers, mirror shards that show the other lands |
+| Synchro | two cities on top of each other, cold glass towers on plates and a warm crowded town below; race lanes strung like a net; side roads close when a race comes | Freedom: the same two levels in white and mint, at sunrise, lanes right between the houses |
+| Xyz | a cheerful city by a bay, turned to grey dust in one day; people live in tents in a ruined arena, under the moon | Resistance: a dead fairground city, tents in a broken arena, moonlight, black and charcoal; purple only on scarf, tents and flags |
+
+The main lesson: each world has **its own light**, not only its own colours.
 
 ## Open
 
@@ -116,6 +128,13 @@ Candy, Puppet, Pixel, Kitchen and others would change the way they call their ac
 - **Freedom:** the meter, the Extra Deck and the gate are decided, see 5. Ours: the meter takes the outermost slot beside the Extra Deck, where the hand never covers it; the dial goes to 12 and the mark is 10; it gains 1 each turn by itself and each unit adds its level; lines of light draw the gate, twelve plates glide out of its middle, a shutter closes it, five start lamps fill above it, and when they change the shutter opens and the ace shoots out; afterwards the meter starts again at 0. Still to be said: the mark, the steps, and whether the number should climb or count down.
 - **Resistance:** break the chains, see above. The two equals turn into light, the light draws the cross, and the ace grows out of it. The post and the lances are ivory and gold, the invader's.
 - **Sacred:** the door and the light are decided, see 36. Ours: each offering turns into light and becomes one leaf of a round door, and a wing folds over it, like the mask. A seal in the middle turns, the wings swing open, and the light leaves the door. It gathers in the air as the shape of the creature, then the creature becomes solid from the feet up. It is exactly as strong as what was offered. No mask on the monster.
+- **All four** end with a cut to a low, close camera: the ace stands over you for the last second.
+
+**One world** (proposed)
+- It was one world once and was torn into four. The ruler in the centre now pulls the lands back together with strings from the ring. So the edges are torn rock, and pieces of ground float in the gaps.
+- The ivory tower with its gold ring stands on every horizon. It is the one thing all lands share.
+- Each land has its hour: Dominance evening, Freedom sunrise, Resistance night, Sacred noon. Sacred is the only land no string reaches.
+- Camera: about two metres high, the hero in the lower left third, seen from behind, the path leads to one clear goal.
 
 **The first four 3D maps** (proposed)
 - **Resistance, the hideout:** an abandoned station under the city. A train turned into homes, a noodle and burger stall, a workshop for goggles and hoods, crows on the signal bridge, a huge fan with light behind it. Near black and purple; no red awnings or orange lanterns.
@@ -137,6 +156,7 @@ Candy, Puppet, Pixel, Kitchen and others would change the way they call their ac
 - No player in a summon, no mask on a monster.
 - Count the purple in pixels: in the whole picture, and again on each figure cut out from its background. Both stay under half. Aim for a third or less.
 - Put all four factions side by side at the size of a phone picture. Each must be known without reading.
+- Count the main colour too. Freedom: at least four pixels in ten are white. Resistance: purple under a tenth of a place, black and grey carry it.
 - Put two decks of one faction in a row, two small ones and the ace of each. The small ones and their ace must look like one deck, and the two aces like one army.
 - Turn the picture grey. The clothes alone must still tell the four apart.
 
