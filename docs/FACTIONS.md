@@ -47,6 +47,8 @@ Two kinds of lines stand here. **Decided** is what the owner said, 31 December 2
 30. **Monsters come and go as light.** Whenever a monster appears or disappears it turns into light particles, in every faction.
 31. **Freedom dresses like racing drivers.** One-piece suits as in Formula 1, but clean: no sponsor tags.
 32. **Freedom rides light bikes,** in the spirit of Tron. Our own design. They replace the giant single wheel. The rider crouches like a professional racer: hips high and back, knees bent and tight, back arched, head up. Lying flat and stiff is refused: ugly.
+33. **The main character of Resistance is the Night Crow.** Hood and ragged black hair, goggles over the eyes, a fan of black feathers on one shoulder, a loose dark purple scarf. Not taken: the Tunnel Runner, the Signal, the Breaker.
+34. **The dragon of Dominance wears ivory armour and keeps its own red wings.** Not taken: wine wings; black and gold.
 
 Winning strategy and balance come later. Nothing is deleted until the owner has seen the list and said yes.
 
@@ -61,8 +63,6 @@ Shown with pictures on the owner's private page. Ours is marked. Silence is not 
 | Choice | Ours | Other |
 |---|---|---|
 | How the ruler of Dominance reaches everybody | rank by rank: ruler, generals, officers, guards | every string straight from the one hand |
-| The dragon of Dominance | ivory armour, its own red wings | ivory with wine wings; black and gold |
-| The main character of Resistance, with hood and dust goggles | the Night Crow: a collar of black feathers, goggles over the eyes, a loose scarf | the Tunnel Runner; the Signal; the Breaker |
 | Sizes on the board | [every monster, today and new](sizes_proposal.csv): dragon 4.4 long, vehicles at most 3.9 | sizes as today |
 
 **One ring, four answers** (proposed as the pattern aces share)

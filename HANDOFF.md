@@ -10,7 +10,7 @@ The [Clockwork walkthrough](https://brandeispatrick.github.io/mythos/clockwork.m
 
 ## Waiting for the owner: four factions
 
-The owner wants the game rebuilt around four factions. [FACTIONS](docs/FACTIONS.md) holds what is decided and what is open. The direction is picked: colours, masks, summons, the way of drawing, and Freedom as the first faction to be built. So far there are only draft pictures, films and figures on the owner's private page. Two choices wait there: the main character of Resistance and the colours of the dragon. A new size for every monster is proposed in [sizes_proposal.csv](docs/sizes_proposal.csv); the game still uses the old ones. No model, rule, card or screen in the game has changed. Wait for the owner's go before building Freedom. Until then the scope below stays as it is.
+The owner wants the game rebuilt around four factions. [FACTIONS](docs/FACTIONS.md) holds what is decided and what is open. The direction is picked: colours, masks, summons, the way of drawing, and Freedom as the first faction to be built. So far there are only draft pictures, films and figures on the owner's private page. Its two choices are made: the Night Crow for Resistance, the dragon in ivory with red wings. Still open: where the mark of Freedom's speed meter lies. A new size for every monster is proposed in [sizes_proposal.csv](docs/sizes_proposal.csv); the game still uses the old ones. No model, rule, card or screen in the game has changed. Wait for the owner's go before building Freedom. Until then the scope below stays as it is.
 
 ## Current scope
 

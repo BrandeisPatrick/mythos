@@ -250,6 +250,7 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 1 Jan | Picks: the Night Crow for Resistance, the dragon in ivory with red wings. | FACTIONS: from open to decided. |
 | 1 Jan | “Improve the posture now the motor riding is too ugly” | Four factions: a rider crouches with tension, never lies flat. |
 | 1 Jan | “They ride tron like motor bike” | Four factions: Freedom rides light bikes of our own design. They replace the giant wheel. |
 | 1 Jan | “The meter on spell board needs to be lay on the board” | Four factions: the speed meter lies flat in its slot like a card. |
