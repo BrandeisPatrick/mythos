@@ -681,6 +681,7 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - **One shot can hold a whole summon.** The first film of the X had five camera places and felt restless, although each of them was good. The same action in front of one standing camera was easier to read. Choose the one place that sees the start, the middle and the end, and test that before drawing anything else.
 - **From a dot to a giant: divide the distance by the same factor in every frame.** Equal steps in metres keep it a dot and then it jumps at the camera; equal factors let it grow evenly. Behind a near backdrop like the moon, fake the far part with the size. Keep its way clear of whatever hangs in front.
 - **Measure the lowest point of a standing figure.** From above the ace seemed to stand; from a low camera it floated half a metre over the ground.
+- **Go through a gate without a cut.** Show the first frames of the next shot inside the gate, fixed to the screen and not to the gate. When the gate is wider than the picture, the next shot is already there.
 - **Nothing may shrink away inside one blurred frame.** With motion blur a ring that is scaled to zero smears over the whole picture. Switch it off for the next frame instead.
 - **Height needs a low eye and a narrow gap.** Blocks of 60 metres looked like any town. Towers of 120 to 420 metres beside the road, a wide lens near the ground and a strip of sky between them made the city. Let such towers throw no shadow, or the road lies in the dark.
 
