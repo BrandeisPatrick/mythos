@@ -8,6 +8,10 @@ Read [CLAUDE.md](CLAUDE.md), [Style](docs/STYLE.md) and [Lessons](docs/LESSONS.m
 
 The [Clockwork walkthrough](https://brandeispatrick.github.io/mythos/clockwork.mp4) shows the payment, the boss, the reset and a direct attack. See [updated spell prints](https://brandeispatrick.github.io/mythos/spell-frames-phone.webp) and [player feedback](docs/qa/PLAYER-SESSIONS.md). Keep the exact-12 rule. The next device check is a first visit to F Practice on mobile Safari. WebKit paused for 198 ms once on entry, with three repeats under 75 ms. Native mobile signing remains open.
 
+## Waiting for the owner: four factions
+
+The owner wants the game rebuilt around four factions. [FACTIONS](docs/FACTIONS.md) holds what is decided and what is open. So far there are only draft pictures and films on the owner's private page. No model, rule, card or screen in the game has changed. Build nothing of it before the open choices are picked. Until then the scope below stays as it is.
+
 ## Current scope
 
 - This is a gameplay demo. Keep backstory out of the player, including the deck boxes, Collection, card details, island introduction and visits. The **Island** menu opens the existing run. Preserve its save key. Plot and character histories remain open.

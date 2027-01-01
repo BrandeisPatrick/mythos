@@ -34,6 +34,16 @@ What the owner chose and refused, thing by thing, stands in [PICKS](PICKS.md). T
 - Keep refining the art after the first playable build. Put detail into the character, terrain, light and card paintings. Compare the same scenes on screen and measure the cost on CPU and GPU.
 - Give the island more traversable land, a varied coastline, local landmarks and routes to explore. Keep earlier saves playable when changing the map.
 
+## Four factions
+The redesign the owner asked for on 31 December. Detail, open choices and checks: [FACTIONS](FACTIONS.md). Not in the game until approved.
+- **Four worlds, each with its own clothes, place, range of colours and way of calling its ace.** Dominance (fusion): control, one centre, very powerful. Freedom (synchro): liberated, very high-tech. Defiance (xyz): looked down on, invaded, fighting back. Sacred (ritual): in the sky, takes no side, heavenly, heroic, very beautiful.
+- **Colours.** Freedom white, Defiance black, Sacred light blue and gold. Dominance has purple as its accent: **never the main colour, never more than half** of a picture, a place or a figure.
+- **Colour is consistent twice.** Inside a deck all monsters share the deck's colour, the ace too. All aces of a faction share the faction's colours and pattern. So an ace wears both, and ordinary monsters only their deck's.
+- **Who stays.** Old models that do not fit at all may go. Unique and fun ones such as the burger and the cake stay.
+- **Clothes tell the world.** The high-ups of Dominance wear pieces of the other worlds.
+- The worlds collide in one ancient world, as a battle royale. Places reach the detail of Persona 5.
+- The present character model and the present art are refused. Show new ones as pictures with options and a marked pick, little text.
+
 ## Decisions with a limited scope
 
 - **Demo copy.** Leave backstory and flavour text out of the playable demo. Describe what a deck does, how to play, where to go and what changed. Preserve the island, characters and encounters. Leave plot, character histories and setting decisions open.
@@ -231,6 +241,19 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 31 Dec | Colour has to be consistent within a deck, and between the aces of the same faction. | Four factions: an ace wears its deck's colour and its faction's. |
+| 31 Dec | “unique and fun ones like burger and cake should stay” | Four factions: who stays. |
+| 31 Dec | “It's ok to drop some old models if they don't fit at all” | Four factions: who stays. Before, a good monster was never dropped; in the redesign a misfit may be. |
+| 31 Dec | “Don't make purple [the faction's] color the main color or more than 50%” | Four factions: purple is an accent in Dominance. Measure it. |
+| 31 Dec | Rebels dark, synchro “more white”, ritual blue, fusion purple. | Four factions: colours. |
+| 31 Dec | “only the ace ones share common design patterns” | Four factions: ordinary monsters keep their deck's look. |
+| 31 Dec | Look more at Arc-V, because the clothes differ between its worlds. | Four factions: clothes tell the world. The idea is the reference, nothing is copied. |
+| 31 Dec | Fusion is dominance and control, its high-ups carry elements of other worlds. Synchro is high-tech and liberated. The rebels are looked down on and invaded. The last is sacred, in the sky, light blue and gold, “very beautiful”. | Four factions: what each stands for. |
+| 31 Dec | “unity is a very bad idea” | No faction stands for unity. |
+| 31 Dec | Worlds colliding in an ancient world, a battle royale. | Four factions. |
+| 31 Dec | I don't like the current character model and the art. “instead of text, try to visualize” | Both are refused. Propose with pictures and options. |
+| 31 Dec | Synchro is about time: give a monster from field or hand each turn to turn the clock, twelve is the biggest. | FACTIONS: Freedom's clock. |
+| 31 Dec | Anime render styles, newer web graphics and levels per device, for the future. | FACTIONS: Later. |
 | 30 Dec | Show the permanent spell’s object where the spell is. | Keep it and its controls on the occupied slot. |
 | 30 Dec | How does Wind work, when does the boss arrive and why can’t I click? | Show the current count, the effect of each gear and the reason Wind is locked. |
 | 30 Dec | Fit the art of all spells to the frame. | Check the focal point of every round spell and each trap at playing size. |

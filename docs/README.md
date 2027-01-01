@@ -6,6 +6,7 @@
 | Page | What |
 |---|---|
 | [STYLE](STYLE.md) | the owner's taste, and a diary of every word about it. It wins over every other page |
+| [FACTIONS](FACTIONS.md) | the design system of the coming redesign: four factions, their colours, clothes, aces and summons. What is decided and what is open |
 | [Design checks](DESIGN-CHECKS.md) | interface, unit sizes, card art, animations, current deck strategies and four agent-played matches |
 | [Card illustration](CARD-ART.md) and [gallery](https://brandeispatrick.github.io/mythos/art/) | Blender staging, approved takes and per-card choices |
 | [Player sessions](qa/PLAYER-SESSIONS.md) and [effect replays](qa/effect-plays.tsv) | First impressions, repeatable duels and checks of sound and motion |
