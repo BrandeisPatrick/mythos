@@ -717,3 +717,4 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - A cape wants a light cloth with real weight: too much air and it floats, too stiff and it hangs like a board. Judge it in a run, a stop and a turn.
 - A browser slows a page that is covered by another window. Drive the frames by messages when testing there, or every timing is wrong.
 - Some hosts refuse files over 32 MB or packs that begin like a picture. Cut large files and give every pack a plain header.
+- The small host also stops at 256 MB for a whole page. Store shapes as columns of small steps before zipping them: lands shrink to a third or less without losing a bit, and they open faster. Painted prints can be saved at quality 84; nobody sees it.
