@@ -52,6 +52,8 @@ The redesign the owner asked for on 31 December. Detail, open choices and checks
 - **Recolour a monster by its parts and keep its painting.** Wings, skin, armour and cloth each change as a whole, with all their light and dark. Never by steps of brightness: that leaves blotches.
 - The worlds collide in one ancient world, as a battle royale. **Dominance lies in the centre of the map,** Freedom, Resistance and Sacred around it. The places are 3D maps in the style of Persona 5: dense, graphic, walked through behind a running hero.
 - **The scenes of the open world match.** One world torn into four lands: one way of drawing, one camera behind the hero, the ruler's ivory tower on every horizon. Each land has its own light as well as its own colours. The fusion, synchro and xyz worlds of Arc-V are the school for this; take the idea, never the design.
+- **Places look as good as Persona 4 and 5.** Painted surfaces with wear, light from lamps you can see, thin haze, wet floors, signs, posters and people. Characters stay in flat light and ink, so they stand out. Resistance has a surface, several regions underground and a subway between them.
+- **Every ace earns its entrance.** The faction's summon plays, the ace comes in its own way, and then it stands on the board facing the enemy, never its owner.
 - The present character model and the present art are refused. Show new ones as pictures with options and a marked pick, little text.
 
 ## Decisions with a limited scope
@@ -251,6 +253,9 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 1 Jan | “The open world should be more better graphically . Like persona 4 5 level and similar” | Places get painted surfaces, real light, signs and people. Characters stay flat and inked. |
+| 1 Jan | “Summon could desearve a summon animation and then ace monster come out should facing the enemy”, “Not owner”; “Summon ace may desearve custom animation” | The ace faces the rival. Each ace gets its own entrance after the gate of its faction. |
+| 1 Jan | “Resistant has surface and more underground reagon and subway” | Resistance becomes a surface and four places below it on one subway line. |
 | 1 Jan | “Study art style of fusion dimension and synchro dimension and xyz dimension” | FACTIONS: what the three worlds do well and what we take. Every land gets its own light. |
 | 1 Jan | “Some scene like open map doesn't match”; “Get inspired from arc 5” | Four factions: the open-world scenes are painted anew as one set, and the first 3D maps follow them. |
 | 1 Jan | “Also we want to build persona style 3d maps” | Four factions: places are walkable 3D maps. Prototypes first. |

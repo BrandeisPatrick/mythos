@@ -672,6 +672,13 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - **Light that becomes a body needs the body's outline.** A cloud of sparks alone reads as a cloud. Spread the sparks evenly over the skin, not over the corners of the mesh, let them hang in the air for a moment, and put a faint flat shape of light under them. Then let the details flow in from the feet.
 - **A mechanism looks smooth when everything shares one curve.** Plates that arrive one by one with a bounce look like a machine gun. Let all of them turn out of one point with the same slow start and slow end, half a frame apart.
 
+- **A place needs paint, lamps and people before it needs more shapes.** The same station looked empty as grey boxes with outlines, and alive once its walls had tiles, its windows had somebody behind them and its floor mirrored the signs. Textures laid on from three sides need no unwrapping.
+- **Take the outline off the surroundings.** Ink on every crate makes a place restless. Ink on the figures alone makes them easy to find.
+- **Never tint the blacks.** A little blue in the darkest tones turned the whole Resistance ultramarine. Colour the lamps and leave the blacks neutral, then count the purple again.
+- **Warm lamps on brown wood read as orange.** Keep the wood grey and the lamps pale, and the warmth stays without the colour.
+- **Keep people out of the run.** Place them from the path outwards and look at a picture every second. One bystander near the camera covers half the screen. A light beam is worse: when it crosses the camera the whole picture turns to milk.
+- **Small lamps need no shadow.** Too many lamps with shadows overflow the shadow memory, and other shadows then vanish at random.
+
 ## Unity player checks
 
 - A skinned mesh can be reused for multiple renders in one player frame. Let a frame pass between sampled poses or a moving clip may appear still.

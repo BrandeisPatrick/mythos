@@ -27,7 +27,7 @@ Two kinds of lines stand here. **Decided** is what the owner said, 31 December 2
 11. **The mask is the sign of ritual, and only characters wear it.** Masks are a common feature of Sacred, and its mask is two wings folded over the face. No monster wears one, the ace included. Not taken: a white stag, a crown with a veil of drops. Refused: a plain human face, half white and half blue, with short petals for a crown. Sacred has to be beautiful.
 12. **Resistance breaks the chains.** Two equals are chained to one post and pull apart until it bursts; the ace comes out of the break. Each link left over is one strike back. Not taken: turn the blow back, the fallen stand up, and the first draft with two equals as the ground under the ace.
 13. **An ace is about one third deck, two thirds faction.**
-14. **Drawn in flat light and ink.** Three flat steps of light, dark outlines. This is the way of drawing for the redesign.
+14. **Drawn in flat light and ink.** Three flat steps of light, dark outlines. This is the way of drawing for the redesign. For the places see 42.
 15. **Freedom is built first.**
 16. **Hero and Sports stay out for now and are redesigned later.** Keep their cards, rules and files. Their plain human figures look like the refused character model.
 
@@ -56,6 +56,10 @@ Two kinds of lines stand here. **Decided** is what the owner said, 31 December 2
 39. **The places become 3D maps in the style of Persona.** Dense, graphic places that are walked through, seen from behind a running hero. First prototypes are built in Blender.
 40. **The scenes of the open world match.** They are four lands of one world: the same way of drawing, the same camera behind the hero, and every picture belongs to the land it shows.
 41. **The look of the places learns from the series Arc-V,** from its fusion, synchro and xyz worlds. What we learned is below; the rule about copying stays.
+42. **The places look as good as Persona 4 and 5.** This is about the graphics, not only the layout: surfaces with texture, real light and air, signs, posters and people.
+43. **A summon has its own animation, and the ace then faces the enemy.** First the faction's summon plays. Then the ace stands on the board with its front to the rival and its back to its owner.
+44. **An ace may have an entrance of its own.** After the faction's gate each ace comes in its own way.
+45. **Resistance has a surface, several regions underground and a subway** that ties them together.
 
 Winning strategy and balance come later. Nothing is deleted until the owner has seen the list and said yes.
 
@@ -136,8 +140,27 @@ Candy, Puppet, Pixel, Kitchen and others would change the way they call their ac
 - Each land has its hour: Dominance evening, Freedom sunrise, Resistance night, Sacred noon. Sacred is the only land no string reaches.
 - Camera: about two metres high, the hero in the lower left third, seen from behind, the path leads to one clear goal.
 
-**The first four 3D maps** (proposed)
-- **Resistance, the hideout:** an abandoned station under the city. A train turned into homes, a noodle and burger stall, a workshop for goggles and hoods, crows on the signal bridge, a huge fan with light behind it. Near black and purple; no red awnings or orange lanterns.
+**How an ace comes in** (proposed, for 43 and 44): board, summon of the faction, the ace's own moment seen from the enemy's side, board again with the ace facing the enemy. About nine seconds, few cuts.
+- **Ashkarion, Dominance:** comes down on strings, wrapped in its wings like a cloak. The strings let go, the wings fly open, the sword goes up.
+- **Dawnkeel, Freedom:** rolls out of the speed gate, brakes in the air and locks on while its cannons load.
+- **Kondorath, Resistance:** shoots up out of the picture, dives back from the moon, stops itself with one huge wing beat and screams.
+- **Sylvagrand, Sacred:** light becomes a closed bud, which opens petal by petal. It rears up and roars, and blossoms fly.
+
+**How a place is made** (proposed, for 42)
+- **Characters are drawn, places are painted.** People and monsters keep flat light and ink. Walls, floors and wood get painted textures, wear and dirt, and no outlines. So the figure always stands out.
+- **The light comes from lamps you can see.** One main light for the hour, pools of warm light, thin haze, wet floors that mirror the signs.
+- **Somebody lives here.** Every picture shows people doing something, two or three layers of signs, posters that tell the story, and a few things nobody tidied away.
+- **The path stays clear.** One bright goal at the end, people beside the path and never in front of the camera.
+
+**The first 3D maps** (proposed)
+- **Resistance, a surface and four places below it,** stops of one subway line:
+  - *Luna Park, the surface:* a dead fairground town at night. The street runs through the grin of a giant moon face, past cups and a broken big wheel, to the subway stairs. The lamps and a ring-shaped drone of the ruler search for people.
+  - *Ghost Gate, the subway:* an old tiled platform. The train of the Resistance comes in beside you.
+  - *The Hideout:* an abandoned station. A train turned into homes, a noodle and burger stall, a workshop for goggles, a huge fan with light behind it.
+  - *Pump Hall:* the duel ring of the Resistance, a round platform over dark water between old pumps, with a crowd on the galleries.
+  - *Night Market, deep down:* stalls two floors high, lanterns, a giant burger, a bar built from two trains.
+  - Later stops on the line: Old Arena, Deep Line.
+  - Near black and dark purple everywhere; no red awnings or orange lanterns. Light is warm white and lilac.
 - **Dominance, the court:** steps that climb to the ruler, statues that grow with the rank, strings from the top down to every rank, the puppet theatre, a banquet table for the Candy deck.
 - **Freedom, the racing city:** a deck high above the water, light roads, a pit garage with light bikes, a cafe, a starting gantry, the speed gate at the end.
 - **Sacred, the sky garden:** floating islands, a round library, water that falls into the sky, a sleeping giant beast, the door of folded wings.

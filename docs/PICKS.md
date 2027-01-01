@@ -231,4 +231,6 @@ The third faction was renamed on 1 January: it is called Resistance, and every f
 
 The scenes of the open world shown on 1 January did not match each other. They were painted again as one set, after a study of the three worlds of the reference series: same camera, the ruler's tower on every horizon, and each land with its own hour of the day. Two drafts of that set were dropped by our own count before they were shown as final: a night version of Freedom with 7 percent white, and a Resistance that was 53 percent purple.
 
+The first 3D maps were sent back the same night: the places should look as good as Persona 4 and 5. They were made again with painted surfaces, lamps, signs and people. Resistance grew from one hideout to a surface, a subway and regions below it. The ace now has to face the enemy after its summon, and each ace may enter in its own way.
+
 Still open: whether the ruler commands rank by rank or straight from one hand, and the clothes in detail. The state is in [FACTIONS](FACTIONS.md). The picks choose a direction. Building it in the game has not been approved yet.
