@@ -1,6 +1,6 @@
 # What the owner chose
 
-Every choice of 26 December 2026 to 1 January 2027 that was put before the owner: what was shown, what was taken, what was refused, and the reason where one was given. The rules that follow from them are in [STYLE](STYLE.md), with a diary that goes back to 25 December. One line for each single thing: **[picks.csv](picks.csv)**, 818 entries.
+Every choice of 26 December 2026 to 1 January 2027 that was put before the owner: what was shown, what was taken, what was refused, and the reason where one was given. The rules that follow from them are in [STYLE](STYLE.md), with a diary that goes back to 25 December. One line for each single thing: **[picks.csv](picks.csv)**, 820 entries.
 
 | Round | What was shown | Taken | Refused | Words |
 |---|---|---|---|---|
@@ -223,8 +223,10 @@ The owner identified the countdown and boss arrival as the problem. When offered
 
 ## Four factions, 31 December
 
-Shown on a private page: four drafts of a redesign around four factions, with Blender pictures and short films. Taken: dominance, freedom, defiance and a sacred faction in the sky; white for synchro, black for xyz, light blue and gold for ritual; purple for fusion as an accent, never the main colour and never more than half; a shared pattern for aces only; an ace in its deck's colour and its faction's together; the burger and the cake stay, misfits may go; clothes that tell the worlds apart; worlds that collide; strings as the design of Dominance's open world; the mask as the sign of ritual. Refused: the first way Defiance called its ace, the first masks for Sacred, unity as an idea, purple as the main colour, faction dress on ordinary monsters, the present character model and the present art.
+Shown on a private page: four drafts of a redesign around four factions, with Blender pictures and short films. Taken: dominance, freedom, resistance and a sacred faction in the sky; white for synchro, black for xyz, light blue and gold for ritual; purple for fusion as an accent, never the main colour and never more than half; a shared pattern for aces only; an ace in its deck's colour and its faction's together; the burger and the cake stay, misfits may go; clothes that tell the worlds apart; worlds that collide; strings as the design of Dominance's open world; the mask as the sign of ritual. Refused: the first way Resistance called its ace, the first masks for Sacred, unity as an idea, purple as the main colour, faction dress on ordinary monsters, the present character model and the present art.
 
-Picked from the options the same evening: break the chains for Defiance, two wings folded over the face as Sacred's mask, ivory and gold with a purple accent, white and mint, black and ember, sky blue and gold, aces one third deck and two thirds faction, flat light and ink, Freedom first. Hero and Sports stay out for now and are redesigned later. Sent back: the city on strings, because everybody hung from them. The strings mean that one ruler controls everybody, as a hierarchy.
+Picked from the options the same evening: break the chains for Resistance, two wings folded over the face as Sacred's mask, ivory and gold with a purple accent, white and mint, black and ember, sky blue and gold, aces one third deck and two thirds faction, flat light and ink, Freedom first. Hero and Sports stay out for now and are redesigned later. Sent back: the city on strings, because everybody hung from them. The strings mean that one ruler controls everybody, as a hierarchy.
+
+The third faction was renamed on 1 January: it is called Resistance, and every file follows. The same day its style was set: an underground resistance with dust goggles and, on some, a scarf. The four fighters shown before (Night Crow, Lance Thief, Chain Dancer, Last Prince) are redrawn for it; nobody had been picked.
 
 Still open: whether the ruler commands rank by rank or straight from one hand, and the clothes in detail. The state is in [FACTIONS](FACTIONS.md). The picks choose a direction. Building it in the game has not been approved yet.
