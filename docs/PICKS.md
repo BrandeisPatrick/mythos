@@ -1,6 +1,6 @@
 # What the owner chose
 
-Every choice of 26 December 2026 to 1 January 2027 that was put before the owner: what was shown, what was taken, what was refused, and the reason where one was given. The rules that follow from them are in [STYLE](STYLE.md), with a diary that goes back to 25 December. One line for each single thing: **[picks.csv](picks.csv)**, 848 entries.
+Every choice of 26 December 2026 to 1 January 2027 that was put before the owner: what was shown, what was taken, what was refused, and the reason where one was given. The rules that follow from them are in [STYLE](STYLE.md), with a diary that goes back to 25 December. One line for each single thing: **[picks.csv](picks.csv)**, 852 entries.
 
 | Round | What was shown | Taken | Refused | Words |
 |---|---|---|---|---|
@@ -234,5 +234,7 @@ The scenes of the open world shown on 1 January did not match each other. They w
 The first 3D maps were sent back the same night: the places should look as good as Persona 4 and 5. They were made again with painted surfaces, lamps, signs and people. Resistance grew from one hideout to a surface, a subway and regions below it. The ace now has to face the enemy after its summon, and each ace may enter in its own way.
 
 At midday the owner changed two summons and one land. The X of Resistance moves into the sky and the ace breaks it; the first film of that was sent back for too many changes of camera and made again as one calm shot. Then the owner asked for the ace to come from a dot far away and to land close, and the same shot was built around that. The ace of Freedom gets a longer run through its gate. Freedom itself moves closer to the racing world of 5D's, and very high buildings become its own sign.
+
+In the afternoon two things went out again. The ace of Freedom had turned round at the end to show its face: not needed, its back is fine. And Freedom had two cities: one is enough, a fast metropolis the way people around 2000 imagined the future. The idea of Resistance was confirmed and sharpened to an abandoned amusement park and destroyed cities. Sacred and Dominance were found too similar in their buildings. Three styles for each of the two are on the private page, and no choice has been made yet.
 
 Still open: whether the ruler commands rank by rank or straight from one hand, and the clothes in detail. The state is in [FACTIONS](FACTIONS.md). The picks choose a direction. Building it in the game has not been approved yet.

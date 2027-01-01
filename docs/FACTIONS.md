@@ -11,7 +11,7 @@ Two kinds of lines stand here. **Decided** is what the owner said, 31 December 2
 | Stands for | control, one centre, very powerful | liberation, very high-tech, futuristic | rebellion: looked down on, invaded, fighting back | a higher place, takes no side, heavenly, heroic, very beautiful |
 | Calls its ace by | fusion | synchro, tied to time | xyz: break the chains | ritual |
 | Colour | ivory and gold, purple as the **accent** | white and mint | black and dark purple, no orange, no red | sky blue and gold |
-| Lives in | the seat of power | a racing city of very high towers | a quarter under attack and the tunnels below it | the sky |
+| Lives in | the seat of power | one fast metropolis, the future as people dreamed it around 2000 | an abandoned amusement park in a ruined city, and the tunnels below it | the sky |
 | Wears | the high-ups carry pieces taken from the other worlds | clean racing suits, no sponsor tags | hoods and dust goggles, some a scarf | its characters a mask of two wings folded over the face |
 
 1. **Purple is never the main colour and never more than half.** This holds for the picture, the place, each figure and the ace of Dominance. Purple marks what belongs to the ruler: lining, sash, banner, thread.
@@ -63,9 +63,13 @@ Two kinds of lines stand here. **Decided** is what the owner said, 31 December 2
 46. **The X hangs in the sky.** It locks the night, and the ace flies down and breaks through it.
 47. **The run through the speed gate takes its time.** The way of the ace through the gate is long enough to feel the speed.
 48. **Few changes of camera.** A summon that cuts or swings without need is refused. The monster moves, the camera stays.
-49. **The world of Freedom is closer to 5D's:** a racing world. Take the idea of a rich future city and a poor scrap town that share one racing highway, and of duels fought while riding. The rule about copying stays.
+49. **The world of Freedom is closer to 5D's:** a racing world with one highway, and duels fought while riding. The rule about copying stays. For the city see 53.
 50. **High buildings are the sign of Freedom's open world.** No other land has them.
 51. **The ace of Resistance comes from far to close.** At first it is a dot far away in the sky, it grows, and it lands close to us.
+52. **The ace of Freedom does not turn to us.** In its summon we see it from behind the whole time.
+53. **Freedom is one city, a metropolis of high speed.** It looks the way people around the year 2000 imagined the future. Refused: two cities, a rich one above and a scrap town below.
+54. **Resistance lives in what was left behind:** an abandoned amusement park, abandoned and destroyed cities.
+55. **Every land has its own way to build.** Sacred and Dominance were too similar: both had white marble, columns and domes. Which style each of the two gets is open, see below.
 
 Winning strategy and balance come later. Nothing is deleted until the owner has seen the list and said yes.
 
@@ -78,8 +82,8 @@ What its three worlds do well, and what we take (proposed, studied on 1 January)
 | World there | What makes it work | What we take |
 |---|---|---|
 | Fusion | a fortress academy alone on a crag in a violet sea; strict symmetry; troops in rows, ranks told apart by uniform; mirrors in the sky that watch | Dominance: violet evening with gold walls and long shadows, one axis, rows of officers, mirror shards that show the other lands |
-| Synchro | two cities on top of each other, cold glass towers on plates and a warm crowded town below; race lanes strung like a net; side roads close when a race comes | Freedom: a canyon of very high white towers with one racing highway through it, at sunrise, and the scrap town far below |
-| Xyz | a cheerful city by a bay, turned to grey dust in one day; people live in tents in a ruined arena, under the moon | Resistance: a dead fairground city, tents in a broken arena, moonlight, black and charcoal; purple only on scarf, tents and flags |
+| Synchro | cold glass towers on plates; race lanes strung like a net; side roads close when a race comes | Freedom: a canyon of very high towers with one racing highway through it, at sunrise; its lower town is not taken |
+| Xyz | a cheerful city by a bay, turned to grey dust in one day; people live in tents in a ruined arena, under the moon | Resistance: an abandoned amusement park in a ruined city, moonlight, black and charcoal; purple only on scarf, tents and flags |
 
 The main lesson: each world has **its own light**, not only its own colours.
 
@@ -90,6 +94,8 @@ Shown with pictures on the owner's private page. Ours is marked. Silence is not 
 | Choice | Ours | Other |
 |---|---|---|
 | How the ruler of Dominance reaches everybody | rank by rank: ruler, generals, officers, guards | every string straight from the one hand |
+| Buildings of Dominance | **A, the opera:** the whole palace is a stage, stepped sharp stone fins, curtains, boxes, the ruler in the golden box | B, needles and ribs around one pointed door · C, one gigantic stepped pyramid with one throne |
+| Buildings of Sacred | **C, paper roofs:** wide upswept roofs of white wood and pale paper, hanging bridges, lanterns, still water | A, shells and petals (close to the round houses of Freedom) · B, golden rings and glass spheres with gardens |
 | Sizes on the board | [every monster, today and new](sizes_proposal.csv): dragon 4.4 long, vehicles at most 3.9 | sizes as today |
 
 **One ring, four answers** (proposed as the pattern aces share)
@@ -135,20 +141,26 @@ Candy, Puppet, Pixel, Kitchen and others would change the way they call their ac
 
 **Calling the ace** (proposed)
 - **Dominance:** the order is decided, see 29. Ours: each unit's particles become its own quarter of the ring, in the colour of its world; one of the three may be the rival's. The full ring tips over and hangs above the field as a gate. At the end it stays as a halo.
-- **Freedom:** the meter, the Extra Deck and the gate are decided, see 5. Ours: the meter takes the outermost slot beside the Extra Deck, where the hand never covers it; the dial goes to 12 and the mark is 10; it gains 1 each turn by itself and each unit adds its level; lines of light draw the gate, twelve plates glide out of its middle, a shutter closes it, five start lamps fill above it, and when they change the shutter opens. Behind it lies the highway: the ace rides one unbroken run through a tunnel of light, two gates and a row of rings, and each of them pushes it. Then it shoots out over the field. Afterwards the meter starts again at 0. Still to be said: the mark, the steps, and whether the number should climb or count down.
+- **Freedom:** the meter, the Extra Deck and the gate are decided, see 5. Ours: the meter takes the outermost slot beside the Extra Deck, where the hand never covers it; the dial goes to 12 and the mark is 10; it gains 1 each turn by itself and each unit adds its level; lines of light draw the gate, twelve plates glide out of its middle, a shutter closes it, five start lamps fill above it, and when they change the shutter opens. Behind it lies the highway: the ace flies one unbroken run through the city, two gates and a row of rings, and each of them pushes it. It shoots into the stadium and comes in over our own hand of cards, its back to us the whole time. Afterwards the meter starts again at 0. Still to be said: the mark, the steps, and whether the number should climb or count down.
 - **Resistance:** the X in the sky is decided, see 46. Ours: two units turn into light and shoot up out of the board, and the shadow of an X falls over the field. The two lights draw the chains link by link across the moon, and a round seal with a keyhole locks them. The ace appears as a dot on the moon, grows with every wing beat, strikes the seal, holds for a moment and bursts through. The chains fly apart. It lands right in front of us, in the middle zone, and roars. The camera sits on the side of the enemy, so the ace faces its enemy the whole time.
 - **Sacred:** the door and the light are decided, see 36. Ours: each offering turns into light and becomes one leaf of a round door, and a wing folds over it, like the mask. A seal in the middle turns, the wings swing open, and the light leaves the door. It gathers in the air as the shape of the creature, then the creature becomes solid from the feet up. It is exactly as strong as what was offered. No mask on the monster.
 - **All four** keep the camera calm: the board, one shot for the summon, the board again. On the board the camera of the table does not move.
 
 **One world** (proposed)
 - It was one world once and was torn into four. The ruler in the centre now pulls the lands back together with strings from the ring. So the edges are torn rock, and pieces of ground float in the gaps.
-- The ivory tower with its gold ring stands on every horizon. It is the one thing all lands share.
+- The ruler's palace stands on every horizon. It is the one thing all lands share.
 - Each land has its hour: Dominance evening, Freedom sunrise, Resistance night, Sacred noon. Sacred is the only land no string reaches.
 - Camera: about two metres high, the hero in the lower left third, seen from behind, the path leads to one clear goal.
 
+**Four ways to build** (proposed, for 55). Each land is known by its outline alone.
+- **Dominance, closed and sharp:** steps and fins that point to the one on top. Ivory stone, gold edges, curtains.
+- **Freedom, round and clear:** pill towers, bubbles, capsules, drawn chrome, clear mint plastic, pearl shells, windows with round corners, a monorail in a tube. No balloon animals, no sky blue plastic.
+- **Resistance, left behind:** rides, steel frames, brick, torn track, leaning towers, tents made from what was found.
+- **Sacred, open and light:** you see the sky through every house. Nothing heavy, no marble, no columns, no domes.
+
 **How an ace comes in** (proposed, for 43 and 44): board, summon of the faction, the ace's own moment seen from the enemy's side, board again with the ace facing the enemy. Ten to twelve seconds, three shots at most.
 - **Ashkarion, Dominance:** comes down on strings, wrapped in its wings like a cloak. The strings let go, the wings fly open, the sword goes up.
-- **Dawnkeel, Freedom:** races along the highway behind the gate, through ring after ring, and brakes above the board.
+- **Dawnkeel, Freedom:** races along the highway behind the gate, through ring after ring, and comes in over our cards. It never turns.
 - **Kondorath, Resistance:** comes from a dot far away to a landing right in front of us, breaks the X on the way, brakes with one huge wing beat and screams.
 - **Sylvagrand, Sacred:** light becomes a closed bud, which opens petal by petal. It rears up and roars, and blossoms fly.
 
@@ -160,19 +172,19 @@ Candy, Puppet, Pixel, Kitchen and others would change the way they call their ac
 
 **The first 3D maps** (proposed)
 - **Resistance, a surface and four places below it,** stops of one subway line:
-  - *Luna Park, the surface:* a dead fairground town at night. The street runs through the grin of a giant moon face, past cups and a broken big wheel, to the subway stairs. The lamps and a ring-shaped drone of the ruler search for people.
+  - *Luna Park, the surface:* an abandoned amusement park at night, in the middle of a ruined city. The way runs through the grin of a giant bear, past a broken big wheel, a carousel, bumper cars and a torn coaster, to the subway stairs. Hooded people live between the rides.
   - *Ghost Gate, the subway:* an old tiled platform. The train of the Resistance comes in beside you.
   - *The Hideout:* an abandoned station. A train turned into homes, a noodle and burger stall, a workshop for goggles, a huge fan with light behind it.
   - *Pump Hall:* the duel ring of the Resistance, a round platform over dark water between old pumps, with a crowd on the galleries.
   - *Night Market, deep down:* stalls two floors high, lanterns, a giant burger, a bar built from two trains.
   - Later stops on the line: Old Arena, Deep Line.
   - Near black and dark purple everywhere; no red awnings or orange lanterns. Light is warm white and lilac.
-- **Dominance, the court:** steps that climb to the ruler, statues that grow with the rank, strings from the top down to every rank, the puppet theatre, a banquet table for the Candy deck.
-- **Freedom, the racing world:** two places tied together by one road.
-  - *The Speedway:* a highway between white towers 120 to 420 metres high, bridges between them, a glass tube round the long curve, rings of light, a stadium at the end. Duels are fought on the bike: the hand floats beside the rider as cards of light, and the monsters fly along.
+- **Dominance, the court** (built with the old marble, waits for the choice of a style)**:** steps that climb to the ruler, statues that grow with the rank, strings from the top down to every rank, the puppet theatre, a banquet table for the Candy deck.
+- **Freedom, one city:**
+  - *The Speedway:* a highway between pill towers 120 to 420 metres high, a monorail in a clear tube, capsule cars in the air, a glass tube round the long curve, rings of light, a stadium at the end. Duels are fought on the bike: the hand floats beside the rider as cards of light, and the monsters fly along.
   - *The pit:* a deck with a garage for light bikes, a cafe and a starting gantry.
-  - *The Yard:* the scrap town far below, where riders build their own bikes in old containers. Poor, cheerful, warm lamps.
-- **Sacred, the sky garden:** floating islands, a round library, water that falls into the sky, a sleeping giant beast, the door of folded wings.
+  - *The Plaza:* a round square under the highway, with a bubble as the station, a cafe and games behind clear plastic.
+- **Sacred, the sky garden** (built with the old marble, waits for the choice of a style)**:** floating islands, a round library, water that falls into the sky, a sleeping giant beast, the door of folded wings.
 
 **Colours in numbers** (the picked versions; the exact tones may still move)
 
@@ -191,6 +203,7 @@ Candy, Puppet, Pixel, Kitchen and others would change the way they call their ac
 - Count the main colour too. Freedom: at least four pixels in ten are white. Resistance: purple under a tenth of a place, black and grey carry it.
 - Put two decks of one faction in a row, two small ones and the ace of each. The small ones and their ace must look like one deck, and the two aces like one army.
 - Turn the picture grey. The clothes alone must still tell the four apart.
+- Fill the buildings with black. The outline alone must still tell the four lands apart.
 
 ## Later
 

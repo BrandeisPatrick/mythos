@@ -54,8 +54,10 @@ The redesign the owner asked for on 31 December. Detail, open choices and checks
 - **The scenes of the open world match.** One world torn into four lands: one way of drawing, one camera behind the hero, the ruler's ivory tower on every horizon. Each land has its own light as well as its own colours. The fusion, synchro and xyz worlds of Arc-V are the school for this; take the idea, never the design.
 - **Places look as good as Persona 4 and 5.** Painted surfaces with wear, light from lamps you can see, thin haze, wet floors, signs, posters and people. Characters stay in flat light and ink, so they stand out. Resistance has a surface, several regions underground and a subway between them.
 - **The camera of a summon is calm.** The monster moves, the camera stays. No cut or swing without need.
-- **Freedom is a racing world,** close to the world of 5D's in its idea: one highway for duels while riding, a scrap town below. **Very high buildings are its own sign.**
-- **Every ace earns its entrance.** The faction's summon plays, the ace comes in its own way, and then it stands on the board facing the enemy, never its owner.
+- **Freedom is one city, a racing metropolis,** the future as people around the year 2000 imagined it: pill towers, bubbles, chrome, clear mint plastic. One highway for duels while riding. **Very high buildings are its own sign.** No second city, no scrap town.
+- **Resistance lives in what was left behind:** an abandoned amusement park, abandoned and destroyed cities, the tunnels below.
+- **Every land has its own way to build,** known by its outline alone. Dominance and Sacred must never share marble, columns and domes again.
+- **Every ace earns its entrance.** The faction's summon plays, the ace comes in its own way, and then it stands on the board facing the enemy, never its owner. It does not turn round for us: in Freedom's summon we only see its back.
 - The present character model and the present art are refused. Show new ones as pictures with options and a marked pick, little text.
 
 ## Decisions with a limited scope
@@ -255,6 +257,10 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 1 Jan | “the architecture design for both the sacred and the dominance, it's a little bit too similar” | Every land gets its own way to build. Dominance: stage, needles or pyramid. Sacred: shells, rings or paper roofs. The choice is open. |
+| 1 Jan | “some amusement park, but it's abandoned. Some cities abandoned, some cities being like destroyed” | Resistance: the surface is an abandoned amusement park inside a ruined city. |
+| 1 Jan | “there's no need for two cities, just one city with metropolis and high speed” | Freedom: one fast metropolis as people dreamed it around 2000. The scrap town is gone. |
+| 1 Jan | “There's no need for it to turn. It's okay. We can only see the back of the unit.” | Freedom: the ace keeps its back to us through the whole summon and on the board. |
 | 1 Jan | “Resistance summon should a object from far away to close far away like a dot and land close” | Resistance: the ace is a dot on the moon, grows, breaks the X and lands right in front of us, in one shot. |
 | 1 Jan | “Unique open world design element of speed world is high buildings” | Freedom: a canyon of very high towers. No other land has them. |
 | 1 Jan | “X summon animation feedback too many unnecessary change of camera” | Every summon: one calm shot between the two views of the board. |
