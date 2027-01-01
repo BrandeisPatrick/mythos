@@ -80,6 +80,9 @@ Two kinds of lines stand here. **Decided** is what the owner said, 31 December 2
 63. **Dominance is a citadel over an old town.** The owner's references, in our words: a fortress of warm sandstone that grows out of a steep crag in the sea, very thin high towers, blue-violet slate roofs, an inner garden; round tunnel mouths and a modern harbour at its foot, old stone against new machines; blades of broken sky standing around the island. Below it an old town: plaster houses, roofs of clay tiles up to the horizon, narrow canals with small bridges.
 64. **Resistance lives in a camp inside a dead city.** The owner's references, in our words: rows of long round tents in dark green and violet under lamps on posts; standing shards of towers with bent iron; torn elevated roads that hang in the sky; dust on the ground under a grey sky; a cracked arena under the moon; one bent tower with a spiral around it. This joins the abandoned amusement park (54).
 65. **Next comes a minimum playable version** of the prototype: choose a hero, walk a street, challenge a rival, play one short duel, call the ace, win or lose.
+66. **The open world is a battle royale in days,** like Elden Ring Nightreign: start at the edge, grow stronger, beat a boss each day, move inwards while the worlds fade, meet the final boss in the centre. The rules are in [RUN](RUN.md).
+67. **The four once worked together.** What they shared still stands: one highway through all lands for motorbikes and buses, and the subway.
+68. **A duel stands on open ground in the street,** with monsters of real size in the real space. Every land has a duel station of its own. Refused: a small game table with little figures on it.
 
 Winning strategy and balance come later. Nothing is deleted until the owner has seen the list and said yes.
 

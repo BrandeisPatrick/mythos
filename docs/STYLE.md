@@ -53,6 +53,8 @@ The redesign the owner asked for on 31 December. Detail, open choices and checks
 - **Scenes and pictures come from our own 3D,** made in Blender and shown in Unity. No scene painted by a picture generator, neither in the game nor in a proposal. Polishing a 3D picture further is possible, but only after talking it over with the owner.
 - **Pictures must not look machine-made.** Flat light, ink lines of varying weight, decided shapes. The older glossy paintings are out.
 - **Recolour a monster by its parts and keep its painting.** Wings, skin, armour and cloth each change as a whole, with all their light and dark. Never by steps of brightness: that leaves blotches.
+- **Duels stand in the real space.** Monsters are as big as they are and stand on open ground in the street; a small board is only for choosing. Every land has its own duel station, built for it.
+- **The open world is a run of days:** start at the edge of the map, win better cards, beat a boss each day, go further in while the worlds fade. Details: [RUN](RUN.md).
 - The worlds collide in one ancient world, as a battle royale. **Dominance lies in the centre of the map,** Freedom, Resistance and Sacred around it. The places are 3D maps in the style of Persona 5: dense, graphic, walked through behind a running hero.
 - **The scenes of the open world match.** One world torn into four lands: one way of drawing, one camera behind the hero, the ruler's ivory tower on every horizon. Each land has its own light as well as its own colours. The fusion, synchro and xyz worlds of Arc-V are the school for this; take the idea, never the design.
 - **Places look as good as Persona 4 and 5.** Painted surfaces with wear, light from lamps you can see, thin haze, wet floors, signs, posters and people. Characters stay in flat light and ink, so they stand out. Resistance has a surface, several regions underground and a subway between them.
@@ -265,6 +267,8 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 1 Jan | The open world is a battle royale in days, like Elden Ring Nightreign: from the edge to the centre, a boss each day, the worlds fade, better cards and more decks on the way; highway, buses and subway are left from the time when the four worked together | A new page, [RUN](RUN.md) |
+| 1 Jan | The duel has to be in the street, on open land, the monsters in the real space; a board to select is fine; a dedicated duel station | Four factions: duels in the real space, one station for each land |
 | 1 Jan | Pictures for Resistance: a camp of long round tents at night; a dead city with standing shards, torn roads and dust; a cracked arena under the moon; a bent tower with a spiral | Resistance: a camp inside a dead city, next to the amusement park. |
 | 1 Jan | Pictures for Freedom: city decks in the sea joined by roads on pillars, a race track beside a giant spire, square blocks with flat roofs, a canyon of blue glass with flat teal towers behind, a road at night with lit windows, a toy-like house with a glass tube | Freedom: square, retro tech, blue glass, three distances, roads over the sea, a few pop houses. |
 | 1 Jan | “This is a good reference for dominance style”: a sandstone fortress with violet roofs on a crag, tunnels and a harbour at its foot; an old town of clay roofs and canals | Dominance: a citadel over an old canal town. The opera becomes its crown. |

@@ -245,4 +245,6 @@ Then the owner looked at the built streets and sent pictures. Two lands were tur
 
 The next step is a minimum playable version: one street, one rival, one short duel with an ace.
 
+The first draft of that duel stood on a small game table in the street. Refused: the monsters have to stand in the real space, on open ground, at a duel station made for it. In the same hour the owner told the whole game: a battle royale in days from the edge of the map to its centre. It is written down in [RUN](RUN.md).
+
 Still open: whether the ruler commands rank by rank or straight from one hand, and the clothes in detail. The state is in [FACTIONS](FACTIONS.md). The picks choose a direction. Building the factions into the game itself has not been approved yet.
