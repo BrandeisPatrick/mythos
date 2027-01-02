@@ -19,8 +19,8 @@ namespace Mythos.Prototype
         }
         IEnumerator Run()
         {
-            var a = new List<string>(Environment.GetCommandLineArgs()); int i = a.IndexOf("-shots"); if (i >= 0) { film = true; yield return Shots(a[i + 1], a[i + 2]); Application.Quit(); yield break; }
-            yield return Home();
+            var a = new List<string>(Environment.GetCommandLineArgs()); int i = a.IndexOf("-shots"); if (i >= 0) { film = true; yield return Shots(a[i + 1], a[i + 2]); Application.Quit(); yield break; } i = a.IndexOf("-try"); if (i >= 0) { yield return Try(a[i + 1], a[i + 2]); Application.Quit(); yield break; }
+            yield return Home(); i = a.IndexOf("-friend"); if (i >= 0) yield return FriendRun(a, a[i + 1]);
         }
         void Update() { float dt = Mathf.Min(.05f, Time.deltaTime); Clock += dt; Shader.SetGlobalFloat("_Clock", Clock); if (!film) Tick(dt); }
 
@@ -29,16 +29,39 @@ namespace Mythos.Prototype
         {
             Close(); if (stage) { Destroy(stage); stage = null; } Eye.ResetProjectionMatrix(); Eye.clearFlags = CameraClearFlags.Skybox; Eye.fieldOfView = 47; var mood = Places.Mood(name); Touch.Mood = mood; Land l = null; yield return Land.Load(name, mood, x => l = x, tell); if (!l) yield break; Land = l; Touch.Mood = l.Mood; char who = Places.Hero(name); Walk = l.Ride != null ? new GameObject("Ride").AddComponent<Ride>() : new GameObject("Walk").AddComponent<Walk>(); yield return Walk.Begin(l, who); Walk.Go(.016f);
         }
-        public void Close() { Clear(); rival = null; if (Walk) { Destroy(Walk.gameObject); Walk = null; } if (Land) { Destroy(Land.gameObject); Land = null; } Files.Forget(k => k.StartsWith("tex/") || k.StartsWith("art/")); }
+        public static Color Accent(char c) => Of(c).Accent;
+        public void Close() { if (World.Me) Destroy(World.Me.gameObject); world = null; hero = null; ride2 = null; told = false; Clear(); rival = null; if (Walk) { Destroy(Walk.gameObject); Walk = null; } if (Land) { Destroy(Land.gameObject); Land = null; } Files.Forget(k => k.StartsWith("tex/") || k.StartsWith("art/")); }
 
         // ---- pictures and films for checking: place:s=20,yaw=10,t=0; ...   or  place:film=0-120
         IEnumerator Shots(string what, string dir)
         {
-            Directory.CreateDirectory(dir); int w = 1280, h = 720; var size = Environment.GetEnvironmentVariable("SIZE"); if (!string.IsNullOrEmpty(size)) { var z = size.Split('x'); w = int.Parse(z[0]); h = int.Parse(z[1]); } var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 1 }; Eye.targetTexture = rt; Glass.targetTexture = rt; var pic = new Texture2D(w, h, TextureFormat.RGB24, false); string open = null; int n = 0;
+            Directory.CreateDirectory(dir); var kept = Kept(); int w = 1280, h = 720; var size = Environment.GetEnvironmentVariable("SIZE"); if (!string.IsNullOrEmpty(size)) { var z = size.Split('x'); w = int.Parse(z[0]); h = int.Parse(z[1]); } var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 1 }; if (Application.isBatchMode) { Eye.targetTexture = rt; Glass.targetTexture = rt; } else { Screen.SetResolution(w, h, false); for (int i = 0; i < 20; i++) yield return null; } var pic = new Texture2D(w, h, TextureFormat.RGB24, false); string open = null; int n = 0;
             void Take(string name, bool glass) { Eye.Render(); if (game && game.Board.Eye.enabled) { game.Board.Eye.targetTexture = rt; game.Board.Eye.Render(); game.Board.Eye.targetTexture = null; } if (glass) Glass.Render(); RenderTexture.active = rt; pic.ReadPixels(new Rect(0, 0, w, h), 0, 0); pic.Apply(); RenderTexture.active = null; File.WriteAllBytes(Path.Combine(dir, name), pic.EncodeToPNG()); }
             foreach (var job in what.Split(';'))
             {
                 var j = job.Split(':'); var o = new Dictionary<string, string>(); if (j.Length > 1) foreach (var x in j[1].Split(',')) { var y = x.Split('='); o[y[0]] = y.Length > 1 ? y[1] : "1"; } float G(string k, float d) => o.TryGetValue(k, out var v) ? float.Parse(v, System.Globalization.CultureInfo.InvariantCulture) : d;
+                if (j[0].StartsWith("ui-") && !Application.isBatchMode) { yield return Show(j[0].Substring(3), o); for (int q = 0; q < 12; q++) { Tick(.05f); yield return null; } yield return new WaitForEndOfFrame(); var shot = ScreenCapture.CaptureScreenshotAsTexture(); File.WriteAllBytes(Path.Combine(dir, j[0] + (n++) + ".png"), shot.EncodeToPNG()); Destroy(shot); continue; } // in a window: only so the game's own pages are seen
+                if (j[0].StartsWith("v-")) // the whole world with these parts: v-WFD:x=0,y=2,z=10,yaw=0,pitch=5  or  who=F (the walker stands there, go=seconds of walking)
+                {
+                    if (!World.Me) { Close(); World.Make(); yield return World.Me.Ground(); } var wo = World.Me; foreach (var l in j[0].Substring(2)) { float t1 = Time.realtimeSinceStartup; if (wo.Areas.Exists(q => q.Land == l)) continue; yield return wo.Bring(l); while (Tiles.Waiting > 0 || Files.Waiting > 0) yield return null; Debug.Log("OPEN area " + l + " " + (Time.realtimeSinceStartup - t1).ToString("0.0") + " s"); }
+                    Clock += .5f; Shader.SetGlobalFloat("_Clock", Clock); var at = new Vector3(G("x", 0), G("y", 1.7f), G("z", 0)); if (o.TryGetValue("who", out var wh)) { if (!(Walk is Stroll s0 && s0.Who == wh[0])) { if (Walk) Destroy(Walk.gameObject); var s1 = new GameObject("Stroll").AddComponent<Stroll>(); Walk = s1; yield return s1.Start_(wo, wh[0], at, G("yaw", 0)); } var s = (Stroll)Walk; at.y = wo.Down(at.x, at.z, at.y + 1); s.Put(wo.Near(at), G("yaw", 0)); s.Mount(o.ContainsKey("bike")); s.Auto = o.ContainsKey("auto"); s.CamPitch = G("pitch", 8); s.Turned = 9; s.Stick = Vector2.zero; int nf = (int)(G("go", 0) * 30); var from = s.P; for (int q = 0; q < nf; q++) { s.Stick = new Vector2(G("sx", 0), G("sy", 1)); s.Go(1 / 30f); Clock += 1 / 30f; if (q % 40 == 0) yield return null; } if (nf == 0) for (int q = 0; q < 4; q++) s.Go(.03f); s.CamYaw = G("eye", s.CamYaw); s.Go(.001f); Debug.Log("STROLL at " + s.P + " went " + (s.P - from).magnitude.ToString("0.0")); }
+                    else { Eye.fieldOfView = G("fov", 50); Eye.transform.position = at; Eye.transform.rotation = Quaternion.Euler(G("pitch", 0), G("yaw", 0), 0); } Shader.SetGlobalFloat("_Clock", Clock); wo.Set(wo.LookAt(o.ContainsKey("lx") ? new Vector3(G("lx", 0), 0, G("lz", 0)) : Eye.transform.position)); yield return null; float t2 = Time.realtimeSinceStartup; wo.Draw(); Take(j[0].Substring(0, 2) + (n++).ToString("00") + ".png", false); Debug.Log("FILM " + j[1] + " " + ((Time.realtimeSinceStartup - t2) * 1000).ToString("0") + " ms"); continue;
+                }
+                if (j[0].StartsWith("w-")) // the open world from any point: w-F:x=0,y=2,z=10,yaw=0,pitch=5,fov=50
+                {
+                    if (!World.Me) { Close(); World.Make(); } var wo = World.Me; foreach (var l in j[0].Substring(2)) if (wo.Areas.Find(q => q.Land == l) == null) { var ar = new GameObject("Area " + l).AddComponent<Area>(); ar.transform.SetParent(wo.transform, false); wo.Areas.Add(ar); float t1 = Time.realtimeSinceStartup; yield return ar.Load(l.ToString(), l); while (Tiles.Waiting > 0 || Files.Waiting > 0) yield return null; Debug.Log("OPEN area " + l + " " + (Time.realtimeSinceStartup - t1).ToString("0.0") + " s"); }
+                    wo.Set(Prototype.Look.Of(o.TryGetValue("look", out var lk) ? lk[0] : j[0][2])); Eye.fieldOfView = G("fov", 50); Eye.transform.position = new Vector3(G("x", 0), G("y", 1.7f), G("z", 0)); Eye.transform.rotation = Quaternion.Euler(G("pitch", 0), G("yaw", 0), 0); Clock += .5f; Shader.SetGlobalFloat("_Clock", Clock); yield return null; float t2 = Time.realtimeSinceStartup; wo.Draw(); Take(j[0] + "_" + (n++).ToString("00") + ".png", false); Debug.Log("FILM " + j[1] + " " + ((Time.realtimeSinceStartup - t2) * 1000).ToString("0") + " ms"); continue;
+                }
+                if (j[0].StartsWith("s-")) // the story as it is played: s-F:go=3  s-F:chart=1  s-F:ride=X,at=.5  s-F:duel=1,t=6  s-F:x=..,z=..  (world numbers)
+                {
+                    yield return Kit(); char who = j[0][2]; if (!InWorld || chosen != who) { yield return Tell(who, null, 0); Busy = false; for (int q = 0; q < 400 && world.Areas.Count < System.Linq.Enumerable.Count(world.Lands); q++) yield return new WaitForSecondsRealtime(.25f); } if (station != null) { station.Leave(); yield return null; } if (screen != "world") { Turn("world", WorldHud); yield return null; }
+                    if (o.ContainsKey("x")) { var p = new Vector3(G("x", 0), G("y", 0), G("z", 0)); p.y = world.Down(p.x, p.z, p.y + 1); hero.Put(world.Near(p), G("yaw", 0)); } if (o.ContainsKey("site")) { var q = Sites[(int)G("site", 0)]; var p = world.Out(q.Area, q.At) + Quaternion.Euler(0, world.TurnOf(q.Area) + q.Turn, 0) * new Vector3(0, 0, -5); p.y = world.Down(p.x, p.z, p.y + 1.5f); hero.Put(p, world.TurnOf(q.Area) + q.Turn); } hero.Mount(o.ContainsKey("bike")); hero.Auto = o.ContainsKey("auto"); hero.Turned = 9; hero.CamPitch = G("pitch", 8);
+                    for (float q = 0; q < G("go", 0); q += .04f) { hero.Stick = new Vector2(G("sx", 0), G("sy", 1)); hero.Go(.04f); Clock += .04f; if (crowd) crowd.Go(.04f, hero.P, Eye.transform.position, Eye.transform.forward); if ((int)(q * 25) % 20 == 0) yield return null; } hero.Stick = Vector2.zero;
+                    if (o.ContainsKey("chart")) { OpenChart(); if (o.ContainsKey("far")) { chartWant = chartFar = G("far", 800); chartTo = chartAt = new Vector2(G("cx", 0), G("cz", 0)); } } if (o.TryGetValue("ride", out var rl)) { var to = world.Spots.Find(q => q.Land == rl[0] && q.Kind == (o.ContainsKey("lift") ? "lift" : "sub") && (!o.ContainsKey("lift") || q.At.y > 20)); Travel(to); while (!ride2) yield return null; while (Busy && ride2 && ride2.Part < G("at", .5f)) { Clock += .03f; WorldTick(.03f); yield return null; } }
+                    if (o.ContainsKey("duel")) { for (int q = 0; q < 200 && !waits; q++) { WorldTick(.03f); yield return null; } Defy(); float e = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - e < G("t", 6)) { Tick(Mathf.Min(.05f, Time.deltaTime)); yield return null; } }
+                    else for (int q = 0; q < 50; q++) { Tick(.05f); if (live != null) live(.05f); yield return null; }
+                    Shader.SetGlobalFloat("_Clock", Clock); Canvas.ForceUpdateCanvases(); if (world) world.Draw(chartK > .2f ? 5 : 1); if (ride2) ride2.Paint(); Take(j[0] + (n++).ToString("00") + ".png", true); Debug.Log("FILM story " + (j.Length > 1 ? j[1] : "") + " hero " + hero.P + " people " + (crowd ? crowd.Many : 0)); continue;
+                }
                 if (j[0].StartsWith("ui-")) { yield return Show(j[0].Substring(3), o); for (int q = 0; q < 12; q++) { Tick(.05f); yield return null; } Canvas.ForceUpdateCanvases(); Take(j[0] + (n++) + ".png", true); continue; }
                 float t0 = Time.realtimeSinceStartup; if (open != j[0]) { yield return Open(j[0]); open = j[0]; Debug.Log("OPEN " + j[0] + " " + (Time.realtimeSinceStartup - t0).ToString("0.0") + " s, path " + Land?.Length); } if (!Land) { Debug.LogError("NO LAND " + j[0]); continue; }
                 Walk.S = G("s", 3); Walk.T = G("t", 0); Walk.CamYaw = G("yaw", 0); Walk.CamPitch = G("pitch", 0); Walk.Snap(); var tt = Land.At(Walk.S, out var tan); Walk.Yaw = Mathf.Atan2(tan.x, tan.z) * Mathf.Rad2Deg;
@@ -54,7 +77,7 @@ namespace Mythos.Prototype
                 }
                 Take(j[0] + "_" + (n++).ToString("00") + ".png", o.ContainsKey("glass"));
             }
-            Eye.targetTexture = null; Glass.targetTexture = null; Debug.Log("SHOTS DONE");
+            Kept(kept); Eye.targetTexture = null; Glass.targetTexture = null; Debug.Log("SHOTS DONE");
         }
     }
 

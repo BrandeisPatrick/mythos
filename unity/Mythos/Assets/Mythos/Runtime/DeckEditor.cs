@@ -231,7 +231,7 @@ namespace Mythos
         {
             string deck=draft.Family;
             Backdrop(deck);
-            Fill(new Rect(0,0,w,h),new Color(.02f,.04f,.09f,.48f));
+            Fill(new Rect(0,0,w,h),Tint(new Color(.02f,.04f,.09f,.48f),Opacity(Porcelain,.35f)));
             if(confirmSlot){ConfirmOverwrite();return;}
             if(discardingEdits || slotsVisible){EditorPrompt();return;}
             float side=EditorSide,divide=w-side;

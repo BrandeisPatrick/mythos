@@ -85,7 +85,7 @@ namespace Mythos
                 var r=new Rect(center.x-62,center.y-28,124,56);
                 string amount=(blow[p]>0?"+":"")+blow[p];
                 if(p==0 && blow[p]<0)
-                    Print(Inset(r,-3),Cut.Tag,Opacity(Carbon,.77f*(1-Motion.Ease(t,.72f,1))));
+                    Print(Inset(r,-3),Cut.Tag,Glass(.77f*(1-Motion.Ease(t,.72f,1))));
                 float scale=39-10*t;
                 float opacity=1-Motion.Ease(t,.72f,1);
                 Text(new Rect(r.x+1,r.y+2,r.width,r.height),amount,scale,Opacity(Ink,opacity));
@@ -412,7 +412,7 @@ namespace Mythos
             // Keep the rival controls in the same input order even when a
             // summon replaces the rest of the display between press and release.
             bool rival=!paused && !guided && !log && pileSeat<0 && !confirmEnd && !Dragging &&
-                (busy?playingRival:!match.Human && selected==null && D.Ask==null);
+                (busy?playingRival:!match.Human && selected==null && Asked==null);
             bool readHand=rival && D.Player==1 && ace==null && !extra && !fieldVisible;
             if(!readHand && !CanReadFan)handPreview=null;
             if(Event.current.type==EventType.MouseDown)pressedDuringRival=rival;
@@ -443,6 +443,7 @@ namespace Mythos
             if (fusion!=null) { FusionChoice(); return; }
             if (tribute!=null) { TributeChoice(); return; }
             TableControls(readHand);
+            FriendNews();
             if(paused)PauseOverlay();
             if(sceneCover && Time.unscaledTime-fanStart<.24f)
                 TableCover(1-Motion.Ease(Time.unscaledTime-fanStart,0,.24f));
@@ -499,7 +500,7 @@ namespace Mythos
         {
             TrackDuelDrag();
             bool quick = CanOfferActions();
-            bool drawer = (selected!=null || !busy && D.Ask!=null) && !Dragging;
+            bool drawer = (selected!=null || !busy && Asked!=null) && !Dragging;
             bool clear=pileSeat<0 && !paused && !drawer && !log && !confirmEnd && !Dragging;
             bool inspect=clear && !busy && match.Human;
             bool input=inspect;
@@ -510,7 +511,7 @@ namespace Mythos
             }
             if(!busy && !paused && D.Ask==null)Available();
             hoverTarget=null;
-            if((busy || D.Ask?.Ids==null) && !discarding)Life(0,inspect);
+            if((busy || Asked?.Ids==null) && !discarding)Life(0,inspect);
             Life(1,inspect);
             // A resumed Story may open directly on a response or a mandatory
             // draft. Keep the menu available without answering on the player's behalf.
@@ -580,7 +581,7 @@ namespace Mythos
             if(shown==null)revealOffset=default;
             var rivalHand=shown?[1].Hand??D.Side[1].Hand;
             bool coveringHand=drawer && !quick && DrawerChoices.Count>0 && DrawerChoices[0].Payment!=null;
-            if(!coveringHand && (busy || D.Ask==null) && !guided)
+            if(!coveringHand && (busy || Asked==null) && !guided)
                 for(int i=0;i<rivalHand.Count;i++)
                     if(shown?[1].Flying!=rivalHand[i].Id)GUI.DrawTexture(HandPlace(1,rivalHand,i).box,art.Get("back"));
 
@@ -639,6 +640,8 @@ namespace Mythos
                     if(GUI.color.a>=.01f && !covered)
                     {
                         bool chosen=quick && p==0 && selected==m;
+                        bool light=pale;
+                        pale=false; // the numbers of a monster lie on the table and stay dark
                         if(chosen)
                         {
                             Mark(stats.center.x,stats.yMax+17,28,Glyph.Ready,Gold);
@@ -669,6 +672,7 @@ namespace Mythos
                                 }
                             }
                         }
+                        pale=light;
                     }
                     GUI.color=tint;
                     if(inspect && (p==0?SourceTap(handAbove?default:hit,m,false):Tap(hit))){Select(m,p);return;}
@@ -789,6 +793,7 @@ namespace Mythos
         void PauseOverlay()
         {
             if(abandonRun){AbandonPrompt();return;}
+            if(match.Friendly){FriendMenu();return;}
             Fill(new Rect(0,0,w,h),Opacity(Shade,.42f));
             if(Key(new Rect(w/2-188,h/2-267,376,80),fastAttack?"My attack animations   1.5×":"My attack animations   1×",false,23,Glyph.Attack))
             {ChangeSpeed(true);return;}
@@ -820,7 +825,7 @@ namespace Mythos
         {
             var box=queued?QueuedPreviewBox:HandPreviewBox;
             float x=box.x,y=box.y;
-            Print(box,Cut.Panel,Opacity(Carbon,.78f));
+            Print(box,Cut.Panel,Glass(.78f));
             PaintCard(new Rect(x+16,y+12,53,77),card,mine);
             Text(new Rect(x+82,y+11,224,42),CardName(card,mine),29,White,TextAnchor.MiddleLeft,caps,single:true);
             Mark(x+332,y+32,26,Glyph.Close,Mist);

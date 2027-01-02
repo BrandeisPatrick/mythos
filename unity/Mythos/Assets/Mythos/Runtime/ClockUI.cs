@@ -132,7 +132,7 @@ namespace Mythos
             float width=Mathf.Min(w*.55f,692);
             var panel=new Rect(14,13,width,203+rows*76+(pages?72:0));
             int at=D.Me.Count;
-            Print(panel,Cut.Panel,Opacity(Carbon,.89f));
+            Print(panel,Cut.Panel,Glass(.89f));
             bool locked=windLocked!=null;
             Mark(panel.x+43,panel.y+43,46,locked?Glyph.Lock:Glyph.Hour,Gold);
             Headline(new Rect(panel.x+81,panel.y+12,width-177,57),"Wind   "+at+" / "+FullHour,34,White,TextAnchor.MiddleLeft);

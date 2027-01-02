@@ -65,7 +65,7 @@ namespace Mythos.Prototype
             k = null; land.Move(); land.Mirror(); land.ready = true; tell?.Invoke(1); done(land);
         }
 
-        Material Make(Dictionary<string, object> r, MonoBehaviour host, ref int left, Action got)
+        public Material Make(Dictionary<string, object> r, MonoBehaviour host, ref int left, Action got)
         {
             string kind = r.Str("kind"), tex = r.Str("tex"); Material m;
             void Pic(string slot, string path, bool data, bool clamp) { host.StartCoroutine(Files.Picture(path, data, t => { if (m) m.SetTexture(slot, t); got(); }, clamp)); }

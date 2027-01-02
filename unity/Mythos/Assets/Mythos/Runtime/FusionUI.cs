@@ -249,7 +249,7 @@ namespace Mythos
             }
             else
             {
-                Print(confirm,Cut.Key,Opacity(Carbon,.55f));
+                Print(confirm,Cut.Key,Glass(.55f));
                 Caption(Inset(confirm,8),"Summon",Glyph.Lock,25,Mist);
                 Tap(confirm);
             }

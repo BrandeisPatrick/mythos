@@ -106,6 +106,8 @@ namespace Mythos.Prototype
             all[name] = null; byte[] b = null; yield return Files.Bytes("fig/" + name + ".bytes", x => b = x); if (b == null) { all.Remove(name); done(null); yield break; }
             f = Build(Pack.Open(b)); all[name] = f; done(f);
         }
+        /// <summary>Somebody who has left: the meshes go too.</summary>
+        public static void Drop(Figure f) { if (f == null || !all.ContainsKey(f.Name) && !all.ContainsValue(f)) return; foreach (var k in new List<string>(all.Keys)) if (all[k] == f) all.Remove(k); foreach (var m in f.Frames) if (m) UnityEngine.Object.Destroy(m); if (f.Palette) UnityEngine.Object.Destroy(f.Palette); }
         static Figure Build(Pack k)
         {
             var h = k.Head; int nv = h["nv"].I(), ni = h["ni"].I(), nf = h["frames"].I(); var off = h["off"].List(); Vector3 lo = h["lo"].Vec(), sz = h["sz"].Vec(); var f = new Figure { Name = h.Str("name"), Ink = h["ink"].Vec(1), Low = lo, Size = sz, Frames = new Mesh[nf] };

@@ -228,7 +228,7 @@ namespace Mythos.Rules
         public List<Ev> Land()
         {
             var out_ = new List<Ev>();
-            for (int p = 0; p < 2; p++)
+            foreach (int p in Seats)
             {
                 var s = Side[p];
                 var l = s.Thrown;

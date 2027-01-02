@@ -7,12 +7,17 @@ namespace Mythos
 {
     public sealed partial class MythosGame
     {
-        static readonly Color Ink = new Color32(15, 20, 34, 255);
-        static readonly Color Panel = new Color32(29, 43, 67, 255);
-        static readonly Color Mist = new Color32(197, 210, 232, 255);
-        static readonly Color Gold = new Color32(255, 214, 139, 255);
-        static readonly Color White = new Color32(249, 246, 238, 255);
-        static readonly Color Shade = new Color(0.015f,.024f,.06f,.67f);
+        static Color Ink => Tint(new Color32(15, 20, 34, 255),Porcelain);
+        static Color Panel => Tint(new Color32(29, 43, 67, 255),new Color32(224,230,237,255));
+        static Color Mist => Tint(new Color32(197, 210, 232, 255),MutedInk);
+        static Color Gold => Tint(new Color32(255, 214, 139, 255),new Color32(150,98,28,255));
+        static Color White => Tint(new Color32(249, 246, 238, 255),Slate);
+        static Color Shade => Tint(new Color(0.015f,.024f,.06f,.67f),new Color32(30,47,74,120));
+        // A light page swaps the dark glass for ivory and the light letters for navy. Only the lands ask for it.
+        static bool pale;
+        static Color Tint(Color color,Color light) => pale?light:color;
+        static Color Lettering => Tint(Porcelain,Slate);
+        partial void Daylight(ref bool on);
         float w, h, unit;
         Rect area;
         bool replaceDuel;
@@ -27,7 +32,7 @@ namespace Mythos
 #if DEVELOPMENT_BUILD || UNITY_EDITOR
             if (scanning) return;
 #endif
-            if (!board || decks == null || page==Page.Away) return;
+            if (!board || decks == null || page==Page.Away || Returned) return;
 #if UNITY_WEBGL && !UNITY_EDITOR
             bool offer=page==Page.Home && !replaceDuel && Screen.width>=Screen.height;
             if(downloadsVisible!=offer)
@@ -51,6 +56,7 @@ namespace Mythos
                 GUI.matrix=matrix;
                 return;
             }
+            Daylight(ref pale);
             switch (page)
             {
                 case Page.Home: Cover(false); break;
@@ -62,6 +68,7 @@ namespace Mythos
                 case Page.Lessons: Lessons(); break;
                 case Page.Result: Cover(true); break;
             }
+            pale=false;
             GUI.matrix = matrix;
         }
 
@@ -115,32 +122,36 @@ namespace Mythos
         }
 
         static Color Hex(string html) => ColorUtility.TryParseHtmlString(html, out var c) ? c : White;
-        static Color Tone(string deck) => Hex(DeckInfo(deck).Text("color"));
-        static Color Contrast(string deck) => Hex(DeckInfo(deck).Text("contrast"));
+        static Color Tone(string deck) => Hue(deck,false) ?? Hex(DeckInfo(deck).Text("color"));
+        static Color Contrast(string deck) => Hue(deck,true) ?? Hex(DeckInfo(deck).Text("contrast"));
         static string Method(string deck) => DeckInfo(deck).Text("summon");
         void Crest(Rect rect,string deck) => GUI.DrawTexture(rect,art.Get("crest_" + deck.ToLowerInvariant()),ScaleMode.ScaleToFit);
         void Backdrop(string deck,bool mutedArt=true,bool previewOnly=false)
         {
+            if(Papered(!mutedArt))return;
             var key="lit_"+deck.ToLowerInvariant();
             var screen=new Rect(-area.x/unit,(area.yMax-Screen.height)/unit,Screen.width/unit,Screen.height/unit);
             GUI.DrawTexture(screen,previewOnly?art.Get(key):art.Large(key,this),ScaleMode.ScaleAndCrop);
-            if(mutedArt) Fill(screen,new Color(.022f,.036f,.079f,.73f));
+            if(mutedArt) Fill(screen,Tint(new Color(.022f,.036f,.079f,.73f),Opacity(Porcelain,.88f)));
         }
 
         void Lessons()
         {
             var back=new Rect(-area.x/unit,(area.yMax-Screen.height)/unit,Screen.width/unit,Screen.height/unit);
-            GUI.DrawTexture(back,art.Get("Horizon"),ScaleMode.ScaleAndCrop);
-            Dusk(new Rect(back.x,h*.3f,back.width,back.yMax-h*.3f),1,true);
-            Fill(new Rect(back.x,back.y,back.width,90-back.y),Porcelain);
+            if(!Papered(false))
+            {
+                GUI.DrawTexture(back,art.Get("Horizon"),ScaleMode.ScaleAndCrop);
+                Dusk(new Rect(back.x,h*.3f,back.width,back.yMax-h*.3f),1,true);
+                Fill(new Rect(back.x,back.y,back.width,90-back.y),Porcelain);
+            }
             if(PaperAction(new Rect(18,9,135,71),"Back",Glyph.Back)){Home();return;}
             var guide=new Rect(155,11,200,65);
             Symbol(guide,Glyph.Slash,Hover(guide)?MutedInk:Slate);
-            Caption(Inset(guide,6),"First duel",Glyph.Play,24,White);
+            Caption(Inset(guide,6),"First duel",Glyph.Play,24,pale?Porcelain:White);
             if(Tap(guide)){guided=true;StartGame(false,"Dragon");return;}
             Text(new Rect(359,3,w-715,51),"SUMMON PRACTICE",32,Slate,TextAnchor.MiddleCenter,menuFont,single:true);
             Text(new Rect(359,48,w-715,31),"Slide across your hand to read. Drag up to aim.",20,MutedInk,TextAnchor.MiddleCenter,bold,single:true);
-            if(PaperAction(new Rect(w-267,8,247,72),"All 23 decks",Glyph.Decks))
+            if(PaperAction(new Rect(w-267,8,247,72),decks.Count==23?"All 23 decks":"All decks",Glyph.Decks))
             {OpenDecks(Page.PracticeDeck);return;}
 
             float step=Mathf.Min(372,(w-48)/4);
@@ -156,7 +167,7 @@ namespace Mythos
                 GUI.DrawTexture(portrait,hero,ScaleMode.ScaleToFit);
                 Crest(Square(mid,ground+10,60),deck);
                 Text(new Rect(mid-step/2,ground+41,step,48),Title(deck),33,White,TextAnchor.MiddleCenter,caps,single:true);
-                string how=i switch {
+                string how=PracticeLine(deck) ?? i switch {
                     0=>"Fuse a rider and a dragon.",
                     1=>"Add levels to reach 7.",
                     2=>"Stack two monsters.",
@@ -164,9 +175,9 @@ namespace Mythos
                 };
                 Text(new Rect(hit.x+7,h-133,hit.width-14,52),how,21,White,TextAnchor.UpperCenter,normal,fit:true);
                 var action=new Rect(mid-step*.416f,h-86,step*.832f,60);
-                Symbol(action,Glyph.Slash,Pressed(hit)||Hover(hit)?Tone(deck):Porcelain);
+                Symbol(action,Glyph.Slash,Pressed(hit)||Hover(hit)?Tone(deck):pale?Slate:Porcelain);
                 var button=action;button.xMax-=12;
-                Caption(button,Method(deck),Glyph.Summon,23,Pressed(hit)||Hover(hit)?Contrast(deck):Slate);
+                Caption(button,Method(deck),Glyph.Summon,23,Pressed(hit)||Hover(hit)?Contrast(deck):pale?Porcelain:Slate);
                 if(Tap(hit)){StartGame(false,deck);return;}
             }
         }

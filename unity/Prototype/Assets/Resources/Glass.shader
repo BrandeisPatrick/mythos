@@ -18,7 +18,7 @@ Shader "Mythos/Glass"
             float4 frag(V i) : SV_Target
             {
                 float3 n = normalize(i.n), v = normalize(_WorldSpaceCameraPos - i.wp); float f = 1 - pow(abs(dot(n, v)), .55); float a = lerp(_In, _Rim, f);
-                float3 r = texCUBElod(_EnvCube, float4(reflect(-v, dot(n, v) < 0 ? -n : n), 2)).rgb * _EnvK; float s = saturate((tex2D(_NoiseTex, float2(i.uv.x * .25 + i.wp.y * .02, i.uv.y * .05 - _Clock * .11)).r - .42) * 5);
+                float3 r = Env(reflect(-v, dot(n, v) < 0 ? -n : n), 2); float s = saturate((tex2D(_NoiseTex, float2(i.uv.x * .25 + i.wp.y * .02, i.uv.y * .05 - _Clock * .11)).r - .42) * 5);
                 float3 c = _Col.rgb * (.92 + .28 * s * _Flow) + r * f * .25; a = saturate(a * (1 + (s - .4) * .55 * _Flow));
                 return float4(Air(c, i.wp), a);
             }

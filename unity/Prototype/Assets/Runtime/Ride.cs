@@ -14,7 +14,7 @@ namespace Mythos.Prototype
         readonly List<Bike> bikes = new List<Bike>(); float[] road; float end, steer, fov = 52, shake, boost; Figure bike, mark; Vector3 eyeP; Quaternion eyeR; bool set; const float Half = 5.6f; const int Ribs = 46; readonly List<Object> own = new List<Object>(); static Texture2D fade;
         public float Speed => bikes.Count > 0 ? bikes[0].V : 0;
         public float Boost => boost;
-        static Texture2D Fading { get { if (!fade) { fade = new Texture2D(64, 8, TextureFormat.RGBA32, false, true) { wrapMode = TextureWrapMode.Clamp }; for (int x = 0; x < 64; x++) for (int y = 0; y < 8; y++) { float a = Mathf.Pow(1 - x / 63f, 1.5f) * (.20f + .75f * Mathf.Pow(y / 7f, 6)); fade.SetPixel(x, y, new Color(1, 1, 1, a)); } fade.Apply(false, true); } return fade; } }
+        public static Texture2D Fading { get { if (!fade) { fade = new Texture2D(64, 8, TextureFormat.RGBA32, false, true) { wrapMode = TextureWrapMode.Clamp }; for (int x = 0; x < 64; x++) for (int y = 0; y < 8; y++) { float a = Mathf.Pow(1 - x / 63f, 1.5f) * (.20f + .75f * Mathf.Pow(y / 7f, 6)); fade.SetPixel(x, y, new Color(1, 1, 1, a)); } fade.Apply(false, true); } return fade; } }
         public override IEnumerator Begin(Land land, char who)
         {
             Land = land; Who = who; road = land.Ride; end = (road.Length / 12 - 1) * 2f - 20; yield return Figure.Get("bike", f => bike = f); yield return Figure.Get("bike_mark", f => mark = f); if (bike == null) yield break;

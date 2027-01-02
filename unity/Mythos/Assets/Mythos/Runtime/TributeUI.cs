@@ -87,7 +87,7 @@ namespace Mythos
                     Symbol(ring,Glyph.Ring,picked?Gold:Opacity(White,.69f));
                 }
                 if(picked)Fill(Inset(plate,-3),Gold,5);
-                Fill(plate,Opacity(Carbon,.75f),3);
+                Fill(plate,Glass(.75f),3);
                 BattleStats(plate,card,D.Atk(0,card),D.Def(0,card),false,false,Glyph.None,D.Me.Shield);
                 if(!offered)continue;
                 var badge=Square(point.x+step*.32f,point.y-step*.48f,47);
@@ -127,7 +127,7 @@ namespace Mythos
             }
             else
             {
-                Print(confirm,Cut.Key,Opacity(Carbon,.55f));
+                Print(confirm,Cut.Key,Glass(.55f));
                 Caption(Inset(confirm,8),title,Glyph.Lock,23,Mist);
                 Tap(confirm);
             }

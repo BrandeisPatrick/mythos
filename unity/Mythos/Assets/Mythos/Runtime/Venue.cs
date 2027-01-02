@@ -23,6 +23,9 @@ namespace Mythos
         /// <summary>The words on the key beside the menu, for a venue whose board can be folded away. Null: no such key.</summary>
         public virtual string Fold => null;
         public virtual void Folded() { }
+        /// <summary>A second way out on the page after a duel, and what it prepares before the venue is left. Null: no such way.</summary>
+        public virtual string Other => null;
+        public virtual void Others() { }
         public abstract void Ended(int? winner);
         public abstract void Leave();
     }

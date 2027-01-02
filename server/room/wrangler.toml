@@ -1,0 +1,16 @@
+# The meeting point for duels against a friend. Nothing here is switched on by itself: README.md in this folder says what the owner does once.
+name = "mythos-room"
+main = "worker.js"
+compatibility_date = "2026-09-01"
+workers_dev = true
+
+[observability]
+enabled = false          # no logs: nobody's address or moves are written down
+
+[[durable_objects.bindings]]
+name = "HALL"
+class_name = "RoomHall"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RoomHall"]   # this kind also runs on the free plan; its storage stays empty

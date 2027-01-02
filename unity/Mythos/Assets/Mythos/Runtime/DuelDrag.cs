@@ -38,7 +38,7 @@ namespace Mythos
             GUI.color=Opacity(ink,ink.a*rise);
             panel.y+=12*(1-rise);
             float x=panel.x,y=panel.y;
-            Print(panel,Cut.Panel,Opacity(Carbon,.78f));
+            Print(panel,Cut.Panel,Glass(.78f));
             PaintCard(new Rect(x+16,y+11,63,92),card,mine);
             string type=card.Kind==null?"Monster":Spell(card,mine)?.Trap==true?"Trap":"Spell";
             Text(new Rect(x+94,y+8,306,25),type,19,Mist,TextAnchor.MiddleLeft);
@@ -423,7 +423,7 @@ namespace Mythos
             bool aimed=active && (p==1 || cardPress?.SpellTargets!=null);
             if(aimed)
             {
-                Symbol(Inset(ring,-2.7f),Glyph.Aim,Opacity(Carbon,.91f));
+                Symbol(Inset(ring,-2.7f),Glyph.Aim,Glass(.91f));
                 Symbol(ring,Glyph.Aim,Gold);
             }
             else Symbol(ring,Glyph.Ring,Opacity(White,active?.96f:.39f));
@@ -440,7 +440,7 @@ namespace Mythos
                     var face=ClockFace();
                     Symbol(Inset(face,-6),Glyph.Ring,press.OverDial?Gold:Opacity(White,.73f));
                     var hint=new Rect(face.x-206,face.center.y-27,196,54);
-                    Print(hint,Cut.Tag,Opacity(Carbon,.83f));
+                    Print(hint,Cut.Tag,Glass(.83f));
                     Text(Inset(hint,7),press.OverDial?"Review Wind to "+next:"Wind to "+next,22,press.OverDial?Gold:White,single:true);
                 }
                 for(int z=0;!press.Inspect && !press.OverDial && z<Rule.Zones;z++)
@@ -460,7 +460,7 @@ namespace Mythos
                             Symbol(actor,Glyph.Ring,tint);
                         }
                         var hint=new Rect(badge.x-280,badge.y+17,268,57);
-                        Print(hint,Cut.Tag,Opacity(Carbon,.82f));
+                        Print(hint,Cut.Tag,Glass(.82f));
                         Text(Inset(hint,7),press.Direct?"Direct attack":"Target a monster first",22,tint,single:true);
                     }
                     return;
@@ -488,7 +488,7 @@ namespace Mythos
                         needle || press.SpellTargets!=null ? (aimed.HasValue?"Release to review":"Aim at a marked card") :
                         InsideTable(press)?"Release to inspect":"Drag onto the field";
                     var r=new Rect(Mathf.Clamp(print.center.x-132,12,w-276),Mathf.Max(8,print.y-63),264,58);
-                    Print(r,Cut.Tag,Opacity(Carbon,.75f));
+                    Print(r,Cut.Tag,Glass(.75f));
                     Text(Inset(r,9),action,22,White,single:true);
                 }
             }

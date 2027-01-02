@@ -15,7 +15,7 @@ namespace Mythos
                 Print(header,Cut.Panel,ReadingInk);
                 Crest(Square(header.x+55,header.center.y,68),mine);
                 Crest(Square(header.xMax-55,header.center.y,68),theirs);
-                Text(new Rect(header.x+97,header.y+6,370,39),Venue.Now!=null?Venue.Now.Title:"DAY "+campaign.Day+"    /    "+ShoreLocation().Name.ToUpperInvariant(),
+                Text(new Rect(header.x+97,header.y+6,370,39),match.Friendly?D.First==0?"YOU GO FIRST":"YOUR FRIEND GOES FIRST":Venue.Now!=null?Venue.Now.Title:"DAY "+campaign.Day+"    /    "+ShoreLocation().Name.ToUpperInvariant(),
                     21,Gold,TextAnchor.MiddleCenter,bold,single:true);
                 Text(new Rect(header.x+95,header.y+37,374,56),Title(mine)+"   vs   "+Title(theirs),
                     32,White,TextAnchor.MiddleCenter,menuFont,single:true);
@@ -53,9 +53,12 @@ namespace Mythos
             string deck=D.Winner==1?theirs:mine;
             bool won=guided || D.Winner==0;
             float x=w*.061f,width=Mathf.Min(572,w*.433f),center=w*.715f;
-            Backdrop(deck,false);
-            Dusk(new Rect(0,0,w*.75f,h),1);
-            Dusk(new Rect(0,h-190,w,190),.94f,true);
+            if(!Papered(false))
+            {
+                Backdrop(deck,false);
+                Dusk(new Rect(0,0,w*.75f,h),1);
+                Dusk(new Rect(0,h-190,w,190),.94f,true);
+            }
             Mark(center,h*.481f,Mathf.Min(h*.8f,w*.47f),Glyph.Ring,Opacity(Gold,.25f));
             if(decisive!=null)
             {
@@ -73,7 +76,7 @@ namespace Mythos
             var accent=won?Gold:Mist;
             Mark(x+18,y+24,34,won?Glyph.Trophy:Glyph.Duel,accent);
             Text(new Rect(x+50,y,width-32,47),Title(mine)+"  vs  "+Title(theirs)+"     /     Turn "+D.Turn,23,accent,TextAnchor.MiddleLeft,single:true);
-            Text(new Rect(x,y+43,width+25,116),guided?"Lesson clear":won?"Victory":"Defeat",guided?79:97,White,TextAnchor.MiddleLeft,caps,single:true);
+            Text(new Rect(x,y+43,width+25,116),guided?"Lesson clear":won?"Victory":D.Winner==null?"No winner":"Defeat",guided?79:97,White,TextAnchor.MiddleLeft,caps,single:true);
             Text(new Rect(x,y+170,width,82),finishReason,26,White,TextAnchor.UpperLeft,normal,fit:true);
             if(campaign!=null)
             {
@@ -82,6 +85,7 @@ namespace Mythos
                 { if(campaign.Over)Home();else EnterIsland(); }
                 return;
             }
+            if(match.Friendly){FriendResult(x,y,width);return;}
             string action=guided?"More practice":Practicing?"Practice again":"Rematch";
             if(Primary(new Rect(x,y+267,width,79),action,mine,27,guided?Glyph.Practice:Glyph.Again))
             {
@@ -91,8 +95,10 @@ namespace Mythos
             }
             if(guided && Plain(new Rect(x,y+363,width*.51f,71),"Replay lesson",Glyph.Again))
             { StartGame(false,"Dragon");return; }
-            var home=guided?new Rect(x+width*.56f,y+363,width*.44f,71):new Rect(x,y+363,width,71);
-            if(Plain(home,Venue.Now!=null?Venue.Now.Back:"Home",Venue.Now!=null?Glyph.Marker:Glyph.Home))Home();
+            string other=guided?null:Venue.Now?.Other;
+            if(other!=null && Plain(new Rect(x,y+363,width*.51f,71),other,Glyph.Decks)){Venue.Now.Others();Home();return;}
+            var home=guided||other!=null?new Rect(x+width*.56f,y+363,width*.44f,71):new Rect(x,y+363,width,71);
+            if(Plain(home,Venue.Now!=null?Venue.Now.Back:"Home",Venue.Now!=null && other==null?Glyph.Marker:Glyph.Home))Home();
         }
     }
 }

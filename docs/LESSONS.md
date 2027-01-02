@@ -722,3 +722,13 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - The web setting "WebAssembly 2023" makes the first touch on a phone fail with an error window; a mouse never shows it. Leave it off, and always try a real touch before a page goes out.
 - Files without a version in their address come from the browser's store after an update, and a new page reads an old pack at the wrong places. Ask the server each time, and compare the size.
 - Cards drawn from the game's own 3D match the board by themselves: low camera, strong perspective, a light edge, the place out of focus, a wing or a blade over the frame. A flat vehicle needs a tilt of 20 degrees or more, or it is a line.
+
+## One open world
+
+- Play the built app from the first button to the last before handing it over, in every land. Pictures of single places looked right while the hero of one land stood in a pocket he could not leave.
+- Set nobody down on trust. Count the ground one can reach from there and look further if it is a small circle. A map of floors made from seeds also keeps the pockets the seeds fell into.
+- A page that works can still miss its ground. Read the log for files that could not be loaded, also when the picture at first glance seems fine.
+- Join small pieces by arrays, not one object after the other: twelve minutes became half a minute.
+- One memory-hungry job at a time. The walk map crawled for a quarter of an hour beside three others and took ninety seconds alone.
+- White walls in full sun burn out. Bend the bright end of the curve in the shader of the world instead of darkening every land.
+- People need a loop each of walking, standing and one thing they do. Fifteen of them that move say more than sixty that stand.

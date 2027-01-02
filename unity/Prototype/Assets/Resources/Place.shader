@@ -40,7 +40,7 @@ Shader "Mythos/Place"
                 float3 f0 = lerp(float3(.04,.04,.04), alb, _Metal); float fr = pow(1 - saturate(dot(m, v)), 5); float3 F = f0 + (max(1 - rough, f0) - f0) * fr;
                 float3 h = normalize(v + _SunDir); float al = max(.02, rough * rough), nh = saturate(dot(m, h)), d = nh * nh * (al * al - 1) + 1;
                 c += sun * ndl * F * min(6, al * al / (d * d) * .25 / max(.1, lerp(al, 1, .5)));
-                float3 env = texCUBElod(_EnvCube, float4(reflect(-v, m), rough * 7)).rgb * _EnvK; float lum = dot(L + sun * ndl, float3(.3,.6,.1));
+                float3 env = Env(reflect(-v, m), rough * 7); float lum = dot(L + sun * ndl, float3(.3,.6,.1));
                 c += env * F * saturate(lum * 2.2 + .12) * (1 - rough * .5);
                 return float4(Air(c, i.wp), 1);
             }

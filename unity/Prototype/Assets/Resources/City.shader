@@ -46,8 +46,8 @@ Shader "Mythos/City"
                 }
                 else if (_Sort < 4.5) { alb = _Col.rgb; }
                 else { float3 t = LIN(tex2D(_MainTex, i.uv).rgb); float dark = 1 - saturate(dot(t, float3(.3,.5,.2)) * 1.6); alb = t * _Col.rgb; em = t * _On; shine = .2 + dark * .9; rough = lerp(.5, .14, dark); }
-                float3 sky = texCUBElod(_EnvCube, float4(n, 6)).rgb * _EnvK; float3 c = alb * (sky * .95 + _SunCol.rgb * saturate(dot(n, _SunDir))) + em;
-                float fr2 = .04 + (1 - rough - .04) * pow(1 - nv, 5); c += texCUBElod(_EnvCube, float4(reflect(-v, n), rough * 7)).rgb * _EnvK * fr2 * shine; c += _SunCol.rgb * pow(saturate(dot(n, normalize(v + _SunDir))), 120) * shine * .8;
+                float3 sky = Env(n, 6); float3 c = alb * (sky * .95 + _SunCol.rgb * saturate(dot(n, _SunDir))) + em;
+                float fr2 = .04 + (1 - rough - .04) * pow(1 - nv, 5); c += Env(reflect(-v, n), rough * 7) * fr2 * shine; c += _SunCol.rgb * pow(saturate(dot(n, normalize(v + _SunDir))), 120) * shine * .8;
                 return float4(Air(c, i.wp), 1);
             }
             ENDCG

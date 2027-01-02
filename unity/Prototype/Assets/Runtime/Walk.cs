@@ -6,10 +6,14 @@ namespace Mythos.Prototype
     /// <summary>The hero on foot: runs where the path is free, the camera stays behind and can be turned.</summary>
     public class Walk : MonoBehaviour
     {
-        public Land Land; public float S, T, Yaw, CamYaw, CamPitch; public bool Auto; public char Who = 'X'; public Vector2 Stick; public float AtEnd; Figure run, stand; Transform body; MeshFilter mesh; MeshRenderer draw; Material skinRun, skinStand; float phase, speed, bob, rest = 9, breath; Vector3 eye, aim; bool placed; Soft soft;
+        public Land Land; public float S, T, Yaw, CamYaw, CamPitch; public bool Auto; public char Who = 'X'; public Vector2 Stick; public float AtEnd; protected Figure run, stand; protected Transform body; protected MeshFilter mesh; protected MeshRenderer draw; protected Material skinRun, skinStand; protected float phase, speed, bob, rest = 9, breath; protected Vector3 eye, aim; protected bool placed; protected Soft soft;
         public virtual IEnumerator Begin(Land land, char who)
         {
-            Land = land; Who = who; yield return Figure.Get("run_" + who, f => run = f); yield return Figure.Get("stand_" + who, f => stand = f); yield return Soft.Get(who, transform, x => soft = x); body = new GameObject("Hero").transform; body.SetParent(transform, false); mesh = body.gameObject.AddComponent<MeshFilter>(); draw = body.gameObject.AddComponent<MeshRenderer>(); skinRun = run.Skin(Vector4.zero); skinStand = (stand ?? run).Skin(Vector4.zero); mesh.sharedMesh = run.Frames[0]; draw.sharedMaterial = skinRun; land.Blob(body, .6f); S = land.Mood != null ? land.Mood.Start : 2.2f; T = 0; land.At(S, out var t); Yaw = Mathf.Atan2(t.x, t.z) * Mathf.Rad2Deg; placed = false;
+            Land = land; Who = who; yield return Dress(who); S = land.Mood != null ? land.Mood.Start : 2.2f; T = 0; land.At(S, out var t); Yaw = Mathf.Atan2(t.x, t.z) * Mathf.Rad2Deg; placed = false;
+        }
+        protected IEnumerator Dress(char who)
+        {
+            yield return Figure.Get("run_" + who, f => run = f); yield return Figure.Get("stand_" + who, f => stand = f); yield return Soft.Get(who, transform, x => soft = x); body = new GameObject("Hero").transform; body.SetParent(transform, false); mesh = body.gameObject.AddComponent<MeshFilter>(); draw = body.gameObject.AddComponent<MeshRenderer>(); skinRun = run.Skin(Vector4.zero); skinStand = (stand ?? run).Skin(Vector4.zero); mesh.sharedMesh = run.Frames[0]; draw.sharedMaterial = skinRun; Land.Blob(body, .6f);
         }
         public virtual void Go(float dt)
         {
@@ -28,7 +32,7 @@ namespace Mythos.Prototype
             var to = Post.Value; var d = to - body.position; d.y = 0; float far = d.magnitude; bool moving = far > .06f; speed = moving ? Mathf.MoveTowards(speed, 6.2f, dt * 20) : 0; if (moving) body.position += d / far * Mathf.Min(far, dt * Mathf.Max(1.5f, Mathf.Min(speed, far * 5)));
             Yaw = Mathf.LerpAngle(Yaw, moving && far > .3f ? Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg : PostYaw, 1 - Mathf.Exp(-dt * 10)); Pose(dt, moving, to.y, Vector3.Max(Land.At(S, out _).Light, Vector3.one * .35f));
         }
-        void Pose(float dt, bool moving, float ground, Vector3 light)
+        protected void Pose(float dt, bool moving, float ground, Vector3 light)
         {
             rest = moving ? 0 : rest + dt; phase += dt * 24 * Mathf.Lerp(.55f, 1, speed / 6.2f); body.rotation = Quaternion.Euler(0, Yaw, 0); float mix;
             if (moving) { int i = (int)phase % run.Frames.Length; mix = phase - Mathf.Floor(phase); mesh.sharedMesh = run.Frames[i]; skinRun.SetFloat("_Mix", mix); draw.sharedMaterial = skinRun; }

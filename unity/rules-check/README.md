@@ -4,6 +4,8 @@ Run `npm run unity:test` with .NET 10 on PATH, or put the SDK in `unity/.tools/d
 
 Run the Unity player as well to verify graphics, import settings and platform-specific behavior.
 
+`bash unity/rules-check/line.sh` plays duels between two players over the local relay, without packages and without Unity.
+
 ## Play the four hardest pairings
 
 Run `bash unity/rules-check/matchups/run.sh 1000 314159` for 64,000 games of the Unity rules. Omit both numbers for a quick run of 2,560 games. The arguments are deals per seating order and the starting seed. Run `node unity/tools/export-data.mjs --check` first.

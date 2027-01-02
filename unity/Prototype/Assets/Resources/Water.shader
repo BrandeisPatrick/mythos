@@ -23,8 +23,8 @@ Shader "Mythos/Water"
                 float h = Lines(p), e = .12; float2 g = float2(Lines(p + float2(e,0)) - h, Lines(p + float2(0,e)) - h);
                 float3 m = normalize(n + (abs(n.y) > .5 ? float3(-g.x, 0, -g.y) : float3(-g.x, -g.y, -g.x)) * .55); if (dot(m, v) < 0) m = -m;
                 float3 c = lerp(_Base.rgb, _Shine.rgb, saturate((h - .12) / .63) * _K); float sh = SHADOW_ATTENUATION(i);
-                c *= (_SunCol.rgb * sh * saturate(_SunDir.y) + .55 * texCUBElod(_EnvCube, float4(n, 6)).rgb * _EnvK + .04);
-                float fr = .04 + .96 * pow(1 - saturate(dot(m, v)), 5); c += texCUBElod(_EnvCube, float4(reflect(-v, m), _Rough * 7)).rgb * fr * _EnvK;
+                c *= (_SunCol.rgb * sh * saturate(_SunDir.y) + .55 * Env(n, 6) + .04);
+                float fr = .04 + .96 * pow(1 - saturate(dot(m, v)), 5); c += Env(reflect(-v, m), _Rough * 7) * fr;
                 float s = pow(saturate(dot(m, normalize(v + _SunDir))), 220); c += _SunCol.rgb * s * sh * 2;
                 return float4(Air(c, i.wp), 1);
             }

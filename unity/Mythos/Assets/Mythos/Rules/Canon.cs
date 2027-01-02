@@ -20,6 +20,9 @@ namespace Mythos.Rules
             return Fnv(text.ToString());
         }
 
+        /// The same sum as the one who began sees the table: two devices that seat the duel the other way round write the same one.
+        public static string Shared(Duel d) => Sum(d.First == 0 ? d : d.Mirror());
+
         /// The events as text. Absent, null and false are left out, numbers stay, also 0.
         public static string Events(List<Ev> events)
         {

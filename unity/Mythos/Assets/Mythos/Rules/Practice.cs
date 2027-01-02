@@ -6,6 +6,8 @@ namespace Mythos.Rules
     public static class Practice
     {
         public static readonly string[] Examples = { "Dragon", "Racer", "Fish", "Norse" };
+        /// <summary>Who sits across in a lesson. The lesson itself does not change with it: your cards come from the same seed.</summary>
+        public static System.Func<string,string> Partner = _ => "Kitchen";
         static Move Summon(int id, bool hidden=false) => new Move { A="summon", Id=id, Hidden=hidden };
         static Move Wind(int id) => new Move { A="wind", Id=id };
         static Move Play(int id) => new Move { A="play", Id=id };
@@ -16,7 +18,7 @@ namespace Mythos.Rules
         {
             Session Replay(int seed, params Move[] moves)
             {
-                var s = new Session(deck,"Kitchen",seed);
+                var s = new Session(deck,Partner(deck),seed);
                 void WaitForPlayer()
                 {
                     for (int i=0; i<60 && (!s.Human || s.Game.Ask!=null); i++)

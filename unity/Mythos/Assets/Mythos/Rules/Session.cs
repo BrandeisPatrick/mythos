@@ -5,7 +5,7 @@ using System.Linq;
 namespace Mythos.Rules
 {
     // Keep a seed and a log of choices. Reloading never needs to serialize a live rules object.
-    public sealed class Session
+    public sealed partial class Session
     {
         public readonly Duel Game;
         public readonly string[] Decks;
@@ -22,21 +22,23 @@ namespace Mythos.Rules
             if (legacy && playerList != null) throw new ArgumentException("Older duels use the original deck.");
             PlayerList = playerList;
             var all = Book.Monsters.Where(m => !m.Old).ToList();
-            List<Card> Pack(string name)
-            {
-                var cards = all.FindAll(c => c.Deck == name);
-                if (cards.Count == 0) throw new ArgumentException("Unknown deck");
-                return Deck.Build(cards, name);
-            }
-            var own = playerList == null ? Pack(player) : DeckList.Deal(player,playerList);
-            Game = new Duel(all, own, Pack(rival), seed, Decks) { Choice = true, LegacySkills = legacy };
+            var own = playerList == null ? Pack(all, player) : DeckList.Deal(player,playerList);
+            Game = new Duel(all, own, Pack(all, rival), seed, Decks) { Choice = true, LegacySkills = legacy };
             Game.Minds[0] = Mindset.Ask;
             Game.Minds[1] = Mindset.Computer;
             Game.Begin();
         }
 
+        static List<Card> Pack(List<Monster> all, string name)
+        {
+            var cards = all.FindAll(c => c.Deck == name);
+            if (cards.Count == 0) throw new ArgumentException("Unknown deck");
+            return Deck.Build(cards, name);
+        }
+
         public List<Ev> Step(Move move = null)
         {
+            if (Friendly) return FriendStep(move);
             if (Game.Winner.HasValue || Human != (move != null)) throw new Refused("Wait for your turn.");
             var events = Human ? Game.Do(move) : Mind.Think(Game)?.Invoke() ?? Game.Finish();
             moves.Add(move == null ? "" : MoveText.Write(move));
@@ -47,6 +49,7 @@ namespace Mythos.Rules
         // Rebuild the public chain from the rules so a save during a response behaves the same.
         public List<Ev> DisplayStep(Move move)
         {
+            if(Ending)return Step(); // somebody left: what was still being answered is not played out
             var events=new List<Ev>();
             var chain=Game.Chain;
             if(chain?.When=="spell")events.Add(new Ev("spell",Game.Player,chain.Z){
@@ -55,7 +58,12 @@ namespace Mythos.Rules
                 FromHandId=chain.FromHandIndex.HasValue?chain.Card.Id:(int?)null});
             if(chain!=null)foreach(var link in chain.Links)
                 events.Add(new Ev("snare",link.P,link.FromZone){Kind=link.Kind,When=chain.When});
-            events.AddRange(Step(move));
+            if(Friendly && move==null)
+            {
+                move=Coming();
+                events.AddRange(Step());
+            }
+            else events.AddRange(Step(move));
             // Overflow materials go back to the hand. Annotate their origin
             // for both the live display and the replayed log.
             var split=events.Find(e=>e.E=="destroy" && e.Why=="split");
@@ -156,6 +164,7 @@ namespace Mythos.Rules
 
         public string Save()
         {
+            if(Friendly)throw new NotSupportedException("A duel with a friend is not kept.");
             var head=new List<string> { PlayerList!=null?"3":Game.LegacySkills?"1":"2", Decks[0], Decks[1], Seed.ToString(), Game.Check() };
             if(PlayerList!=null)head.Add(PlayerList);
             return string.Join("\n",head.Concat(moves));

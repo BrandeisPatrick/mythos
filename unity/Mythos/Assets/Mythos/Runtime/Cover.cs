@@ -13,8 +13,8 @@ namespace Mythos
         float meetingUntil;
         Card decisive;
 
-        static readonly Color Line = new Color32(129,151,181,102);
-        static readonly Color Night = new Color32(7,13,27,250);
+        static Color Line => Tint(new Color32(129,151,181,102),new Color32(30,47,74,70));
+        static Color Night => Tint(new Color32(7,13,27,250),Porcelain);
         static Color Opacity(Color color,float alpha) => new Color(color.r,color.g,color.b,alpha);
 
         // The two masks darken the landscape where the words land. Controls stay flat.
@@ -33,6 +33,7 @@ namespace Mythos
 
         void StageLight(string deck)
         {
+            if(Papered(true,deck))return;
             if(!board.LobbyVisible)Backdrop(deck,false,true);
             var matrix=GUI.matrix;
             GUI.matrix=matrix*Matrix4x4.TRS(new Vector3(w,0),Quaternion.Euler(0,0,90),Vector3.one);
@@ -373,7 +374,7 @@ namespace Mythos
             if(lookingAtBox){ReadBox();return;}
             if(Plain(new Rect(12,2,147,88),"Back",Glyph.Back)){ClosePicker();return;}
             string heading=lesson?"Summon practice":browsing?"Collection":player?"My decks":"Choose rival";
-            Text(new Rect(w*.27f,5,w*.46f,73),heading.ToUpperInvariant(),36,Porcelain,TextAnchor.MiddleCenter,menuFont,single:true);
+            Text(new Rect(w*.27f,5,w*.46f,73),heading.ToUpperInvariant(),36,Lettering,TextAnchor.MiddleCenter,menuFont,single:true);
             if(!lesson)
             {
                 Crest(Square(w-265,44,53),equipped);
@@ -391,7 +392,7 @@ namespace Mythos
             float y=h*.32f-56,width=w*.255f,x=w*.04f;
             Crest(Square(x+38,y+40,75),focusDeck);
             Text(new Rect(x+92,y-2,width-76,35),Method(focusDeck).ToUpperInvariant()+"   /   "+SummonGuide.Action(focusDeck),19,Gold,TextAnchor.MiddleLeft,single:true);
-            Text(new Rect(x+92,y+27,width-76,62),Title(focusDeck),45,Porcelain,TextAnchor.MiddleLeft,menuFont,single:true);
+            Text(new Rect(x+92,y+27,width-76,62),Title(focusDeck),45,Lettering,TextAnchor.MiddleLeft,menuFont,single:true);
             Text(new Rect(x,y+100,width+22,90),DeckPlan(focusDeck),23,White,TextAnchor.UpperLeft,normal,fit:true);
             if(Plain(new Rect(x-11,y+185,187,65),"View box",Glyph.Focus,22))
             {lookingAtBox=true;Sound("tap");return;}
@@ -504,7 +505,7 @@ namespace Mythos
                     Fill(badge,Ink,4);
                     Text(badge,page==Page.Browse?"OPEN":"IN USE",17,Gold,TextAnchor.MiddleCenter,menuFont,single:true);
                 }
-                Text(new Rect(x-step*.49f,h-50,step*.98f,36),Title(name),i==0?24:21,i==0?Gold:Porcelain,single:true);
+                Text(new Rect(x-step*.49f,h-50,step*.98f,36),Title(name),i==0?24:21,i==0?Gold:Lettering,single:true);
             }
             float line=h-140;
             if(Plain(Square(61,line,88),"",Glyph.Left))next=-1;

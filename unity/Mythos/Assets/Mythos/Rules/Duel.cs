@@ -33,6 +33,7 @@ namespace Mythos.Rules
         public int Turn, Player;
         public string Phase = "main";       // "main" or "battle"
         public int? Winner;
+        public int First;                   // the side that was dealt first and began; 1 on the screen of whoever goes second against a friend
         public Chain Chain;
         public Ask Ask;
         public Mindset[] Minds = { Mindset.None, Mindset.None };
@@ -45,9 +46,11 @@ namespace Mythos.Rules
         /// For Twin(): nothing is dealt.
         Duel() { }
 
-        /// styles: the names of both decks. Without a seed the clock gives one.
-        public Duel(List<Monster> cards, List<Card> deckA, List<Card> deckB, long? seed = null, string[] styles = null)
+        /// styles: the names of both decks. Without a seed the clock gives one. first: who is dealt first and begins. Two devices that seat the same duel
+        /// the other way round (the decks swapped, first swapped) get the same cards, numbers and throws.
+        public Duel(List<Monster> cards, List<Card> deckA, List<Card> deckB, long? seed = null, string[] styles = null, int first = 0)
         {
+            First = Player = first;
             Cards = new Dictionary<string, Monster>();
             order = new List<string>();
             foreach (var c in cards)
@@ -63,7 +66,7 @@ namespace Mythos.Rules
             };
             Side = new Side[2];
             var decks = new[] { deckA, deckB };
-            for (int i = 0; i < 2; i++)
+            foreach (int i in Seats)
             {
                 string style = styles != null && i < styles.Length ? styles[i] : null;
                 if (style != null && Book.Like.TryGetValue(style, out string other)) style = other;
@@ -71,8 +74,12 @@ namespace Mythos.Rules
                 Side[i].Deck = Shuffle(Numbered(decks[i].Where(c => !c.Extra)));
                 Side[i].Extra = Numbered(decks[i].Where(c => c.Extra)); // fused monsters: open to their owner, never drawn
             }
-            for (int i = 0; i < 2; i++) FirstHand(Side[i], i);
+            foreach (int i in Seats) FirstHand(Side[i], i);
         }
+
+        /// Both sides, whoever began first. Anything that goes through both of them and leaves a trace goes in this order.
+        int[] Seats => seats[First];
+        static readonly int[][] seats = { new[] { 0, 1 }, new[] { 1, 0 } };
 
         /// Copies of these cards, each with a number of its own.
         List<Card> Numbered(IEnumerable<Card> cards)
@@ -107,7 +114,7 @@ namespace Mythos.Rules
                 p.Deck[at[k]] = p.Deck[j];
                 p.Deck[j] = card;
             }
-            p.Hand = Lists.Cut(p.Deck, 0, Rule.Hand + (i == 1 ? Rule.Second : 0)); // whoever goes second starts with one card more
+            p.Hand = Lists.Cut(p.Deck, 0, Rule.Hand + (i != First ? Rule.Second : 0)); // whoever goes second starts with one card more
         }
 
         /// A copy of the duel to try things out on: nobody answers in it, and the rival's set cards are blank, because the thinker does not know them.
@@ -115,7 +122,7 @@ namespace Mythos.Rules
         {
             var c = new Duel
             {
-                LegacySkills=LegacySkills, Cards = Cards, order = order, Turn = Turn, Player = Player, Phase = Phase, Studied = Studied, Rolls = Rolls, Ids = Ids,
+                LegacySkills=LegacySkills, Cards = Cards, order = order, Turn = Turn, Player = Player, First = First, Phase = Phase, Studied = Studied, Rolls = Rolls, Ids = Ids,
                 Minds = new[] { Mindset.Of((d, q) => null), Mindset.Of((d, q) => null) },
                 Rnd = () => 0.9,
                 Side = new Side[2]
@@ -133,6 +140,25 @@ namespace Mythos.Rules
                 s.Back = s.Back.Select(b => own || b == null || b.Up ? b : new Card { Type = "spell", Kind = "blank", Id = b.Id }).ToArray();
                 c.Side[p] = s;
             }
+            return c;
+        }
+
+        /// The same duel with the sides swapped, only to be looked at: the cards and piles are shared, and no move may be made in it.
+        public Duel Mirror()
+        {
+            var c = new Duel
+            {
+                LegacySkills = LegacySkills, Cards = Cards, order = order, Turn = Turn, Player = 1 - Player, First = 1 - First, Phase = Phase, Studied = Studied, Rolls = Rolls, Ids = Ids,
+                Winner = Winner == null ? (int?)null : 1 - Winner, Choice = Choice, Minds = new[] { Minds[1], Minds[0] }, Side = new[] { Side[1], Side[0] }
+            };
+            if (Ask != null) c.Ask = new Ask { P = 1 - Ask.P, When = Ask.When, Kind = Ask.Kind, Z = Ask.Z, T = Ask.T, May = Ask.May, Ids = Ask.Ids };
+            if (Chain != null)
+                c.Chain = new Chain
+                {
+                    When = Chain.When, Z = Chain.Z, T = Chain.T, P = Chain.P == null ? (int?)null : 1 - Chain.P, At = Chain.At, As = Chain.As, Card = Chain.Card, Given = Chain.Given,
+                    FromZone = Chain.FromZone, FromHandIndex = Chain.FromHandIndex, FromHandCount = Chain.FromHandCount,
+                    Links = Chain.Links.Select(x => new Link { P = 1 - x.P, Kind = x.Kind, FromZone = x.FromZone }).ToList()
+                };
             return c;
         }
 

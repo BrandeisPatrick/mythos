@@ -1,0 +1,194 @@
+"""Everything between the cities: the ring road on its pillars, stations, woods, rocks, the causeway to the citadel, the lift to the sky.
+   blender -b -P ways.py -- p5_dir ways_kit.blend nature_kit.blend out.blend ground.bytes"""
+import bpy,sys,os,json,random,struct,gzip
+import numpy as np
+from mathutils import Vector as V,Matrix
+from math import *
+A=sys.argv[sys.argv.index('--')+1:]; HERE=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[HERE,A[0]]; import lay; from kit5 import *
+bpy.ops.wm.read_factory_settings(use_empty=True); S=bpy.context.scene; R=random.Random(5)
+K={}
+for f in A[1:3]:
+    with bpy.data.libraries.load(f) as (a_,b_): b_.collections=list(a_.collections)
+    for c in b_.collections:
+        if c: K[c.name]=c; [setattr(o,'hide_render',False) for o in c.all_objects]
+HEX=dict(leaf_a='#5d9c7c',leaf_b='#8fc59a',leaf_c='#3a6f62',olive_a='#8fa383',olive_b='#b6c3a0',olive_c='#5f7764',dry_a='#b9ad72',dry_b='#8f8a5c',nite_a='#3b3550',nite_b='#574d73',nite_c='#2a2639',sky_a='#bfe3e2',sky_b='#edf6ee',sky_c='#93c8d2',blossom='#ffe9c9',bark='#7a6250',bark_pale='#d9cfbd',bark_nite='#3a3244',rock_warm='#d3bb92',rock_grey='#76748a',rock_white='#e9ebe6',petal_white='#f4f6f0',rock_grey2='#5f5d74',rock_warm2='#bfa57a',rock_white2='#cfd6d6',grass='#86c79a',grass_dry='#c2b67c',grass_nite='#4a4560',grass_sky='#a9d8c0',sand='#ecdcb6',gold='#d9b25a',petal_blue='#7fb6ee',petal_violet='#8d74c9',petal_gold='#f0cf7a')
+P_=dict(way_white=('f_clean',3.2,'#f2f4f0',dict(dirt=.12)),way_grey=('f_clean',3.2,'#c3c9c8',dict(dirt=.22)),way_dark=('f_deck',4,'#59616b',dict(dirt=.22,rough=.6)),way_line=('f_clean',3,'#f8fbf4',dict(dirt=.1)),way_mint=('panel',3,'#35d6b6',dict(dirt=.15)),way_gold=('c_gold',1.5,'#d9b25a',dict(metal=.6,rough=.4)),way_steel=('tech',1.4,'#8d9aa0',dict(dirt=.25,rough=.7)),way_rubber=('panel',2,'#20262b',dict(dirt=.2)),way_red=('panel',2,'#d8574f',dict(dirt=.2)),way_rust=('tech',1.6,'#6a5a5e',dict(dirt=.5)),
+ stone=('block',3.2,'#e6d3ab',dict(dirt=.35)),stone2=('f_wall',1.6,'#cdb892',dict(dirt=.4)),iron=('tech',1.4,'#3a3340',dict(dirt=.25,rough=.7)),rail=('marble',2.4,'#f0e2c2',dict(dirt=.25)),pave=('f_pave',3.6,'#eeeae2',dict(dirt=.14)),pave_d=('f_pave',3.0,'#dcc9a2',dict(dirt=.3)),pave_x=('f_pave',3.0,'#6d6878',dict(dirt=.45)),pave_r=('marble',3.0,'#eef3f0',dict(dirt=.1)),trail=('plaster',5.,'#d9c9a0',dict(dirt=.35)))
+P_.update(RUIN_brick=('brick',5,'#63596c',dict(dirt=.5)),RUIN_chalk=('plaster',6,'#8f88a0',dict(dirt=.5)),RUIN_concrete=('f_wall',9,'#686275',dict(dirt=.6)),RUIN_coral=('plaster',5,'#6e5468',dict(dirt=.5)),RUIN_dust=('f_deck',9,'#4d465a',dict(dirt=.5)),RUIN_iron=('tech',5,'#332f3d',dict(dirt=.4)),RUIN_plaster=('plaster',7,'#746d84',dict(dirt=.6)),RUIN_road=('f_deck',8,'#484353',dict(dirt=.5)),RUIN_rock=('f_wall',18,'#4a4458',dict(dirt=.6)),RUIN_sage=('plaster',5,'#586258',dict(dirt=.5)),RUIN_steel=('tech',6,'#6a6479',dict(dirt=.5)))
+TX=dict(rock=('plaster',5.5,dict(dirt=.35)),leaf=('cloth',3.2,dict(dirt=.0)),bark=('plank',2.2,dict(dirt=.3)),grass=('leaf',5.,dict(dirt=.1)))
+def dress():
+    for m in list(bpy.data.materials):
+        b=m.name.split('.')[0]
+        if b in P_: t,s,c,kw=P_[b]; paint(m,t,s,c,**kw)
+        elif b in HEX: k='rock' if b.startswith(('rock','sand')) else 'bark' if b.startswith('bark') else 'grass' if b.startswith('grass') else 'leaf'; t,s,kw=TX[k]; paint(m,t,s,HEX[b],**kw)
+        elif b=='RUIN_hearth': lit_(m,'#ffb76a',2.6)
+        elif b.startswith('glow'): lit_(m,dict(glow_mint='#3dffc8',glow_white='#fffdf2',glow_warm='#ffdca0',glow_red='#ff6a5c',glow_violet='#b79cff').get(b,'#fffdf2'),2.2)
+        elif b=='water_foam': lit_(m,'#f4fbff',.9)
+        elif 'glass' in b: m['u_kind']='glass'; m['u_col']='#dff4f2'; m['u_a']=.14
+        elif b.startswith('sign') or b in('screen',): paint(m,'panel',2,'#2b5a63')
+        else: print('OTHER',m.name)
+mt=lambda n: bpy.data.materials.get(n) or bpy.data.materials.new(n)
+N={}
+def put(part,x,y,z=0,a=0,s=1):
+    if part not in K: print('NOPART',part) if part not in N else None; N[part]=0; return
+    o=bpy.data.objects.new(part,None); o.instance_type='COLLECTION'; o.instance_collection=K[part]; o.matrix_world=Matrix.Translation((x,y,z))@Matrix.Rotation(radians(a),4,'Z')@Matrix.Scale(s,4); S.collection.objects.link(o); N[part]=N.get(part,0)+1; return o
+def mesh(name,v,f,mi,ms):
+    me=bpy.data.meshes.new(name); me.from_pydata(v,[],f); [me.materials.append(mt(m)) for m in ms]; me.polygons.foreach_set('material_index',mi); me.update(); return link(bpy.data.objects.new(name,me))
+def box(name,x0,x1,y0,y1,z0,z1,m): return mesh(name,[(x,y,z) for z in (z0,z1) for x,y in ((x0,y0),(x1,y0),(x1,y1),(x0,y1))],[(0,3,2,1),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)],[0]*6,[m])
+X,Z,H=lay.ground(); RP,RY,RL=lay.road(H)
+for _ in range(1):      # no hill reaches through the road
+    d=np.full(H.shape,1e9); y_=np.zeros(H.shape)
+    for (a,b),yy in zip(RP[::2],RY[::2]):
+        i0,i1=(int((v+lay.HALF)/lay.STEP) for v in (a-60,a+60)); j0,j1=(int((v+lay.HALF)/lay.STEP) for v in (b-60,b+60)); s=np.s_[max(j0,0):j1,max(i0,0):i1]; q=np.hypot(X[s]-a,Z[s]-b); k=q<d[s]; d[s]=np.where(k,q,d[s]); y_[s]=np.where(k,yy,y_[s])
+    H=np.minimum(H,y_-.14-1.5*lay.sm(22,40,d)*0+lay.sm(15,60,d)*40)
+hg=lambda x,y: float(lay.height(H,x,y))
+# ------------------------------------------------------------------ the dead city: streets, broken towers, the arena, and the rift that runs through it with water at the bottom
+RUIN=os.path.join(os.path.dirname(os.path.dirname(A[1])),'ruinX','RUIN.blend')
+if os.path.exists(RUIN):
+    from mathutils.bvhtree import BVHTree
+    with bpy.data.libraries.load(RUIN) as (a_,b_): b_.objects=[n for n in a_.objects]
+    place=Matrix.Translation((431,60,.0))@Matrix.Rotation(radians(90),4,'Z'); ro=[o for o in b_.objects if o and o.type=='MESH' and not any(k in o.name.lower() for k in ('smoke','dust','moon','sea'))]; v=[];f=[]
+    for o in ro: o.hide_render=False; S.collection.objects.link(o)
+    bpy.context.view_layer.update()
+    for o in ro:
+        w=o.matrix_world.copy(); o.parent=None; o.matrix_world=place@w; o.name='ruin_'+o.name; k=len(v); v+=[place@w@q.co for q in o.data.vertices]; f+=[[k+i for i in q.vertices] for q in o.data.polygons]
+    bv=BVHTree.FromPolygons(v,f); nd=0
+    for j in range(int((-170+lay.HALF)/lay.STEP),int((290+lay.HALF)/lay.STEP)+1):
+        for i in range(int((215+lay.HALF)/lay.STEP),int((650+lay.HALF)/lay.STEP)+1):
+            x,y=i*lay.STEP-lay.HALF,j*lay.STEP-lay.HALF; z=max((h[0].z for h in (bv.ray_cast(V((x+a,y+b,3.5)),V((0,0,-1)),60) for a,b in ((0,0),(2,2),(-2,2),(2,-2),(-2,-2))) if h[0] is not None),default=None)
+            if z is not None: H[j,i]=min(H[j,i],z-1.4 if z<-1 else z-.5); nd+=1
+    print('RUIN parts',len(ro),'ground under it',nd)
+# ------------------------------------------------------------------ the ring road
+pf=json.load(open(os.path.join(os.path.dirname(A[1]),'profile.json'))); OL=pf['outline']; n=len(RP); ds=RL/n; T=np.roll(RP,-1,0)-np.roll(RP,1,0); T/=np.hypot(*T.T)[:,None]; side=np.stack([T[:,1],-T[:,0]],1); s_=np.arange(n)*ds
+stop={l:int(np.argmin(np.hypot(RP[:,0]-x,RP[:,1]-z))) for l,(x,z,_) in lay.STOPS.items()}; gap=lambda i: min(min((i-j)%n,(j-i)%n) for j in stop.values())*ds
+OPEN=22.; prof=[(q[0],q[1],q[2]) for q in OL]; flat=[(q[0],min(q[1],.0) if abs(q[0])>=7.4 else q[1],q[2]) for q in OL]
+v=[];f=[];mi=[];ms=sorted({q[2] for q in OL})
+for i in range(n):
+    P=flat if gap(i)<OPEN else prof
+    v+=[(RP[i,0]+side[i,0]*q[0],RP[i,1]+side[i,1]*q[0],RY[i]+q[1]) for q in P]
+m=len(OL)
+for i in range(n):
+    j=(i+1)%n
+    for k in range(m): k2=(k+1)%m; f.append((i*m+k,i*m+k2,j*m+k2,j*m+k)); mi.append(ms.index(OL[k][2]))
+mesh('ringroad',v,f,mi,ms)
+v=[];f=[]
+def strip(a,b,off,w,z=.012):
+    L=np.linspace(a,b,max(2,int((b-a)/3)+1))
+    for t0,t1 in zip(L,L[1:]):
+        q=[]
+        for t in (t0,t1):
+            i=t/ds; i0=int(floor(i))%n; i1=(i0+1)%n; u=i-floor(i); p=RP[i0]*(1-u)+RP[i1]*u; sd=side[i0]*(1-u)+side[i1]*u; y=RY[i0]*(1-u)+RY[i1]*u; q.append([(p[0]+sd[0]*(off+s*w/2),p[1]+sd[1]*(off+s*w/2),y+z) for s in (-1,1)])
+        k=len(v); v.extend([q[0][0],q[0][1],q[1][1],q[1][0]]); f.append((k,k+1,k+2,k+3))
+for o,w in ((-7.12,.14),(-.13,.1),(.13,.1),(7.12,.14)): strip(0,RL,o,w)
+for c in np.arange(0,RL-3,6):
+    for o in (-3.62,3.62): strip(c,c+3,o,.12)
+mesh('ringlines',v,f,[0]*len(f),['way_line'])
+ang=lambda i: degrees(atan2(T[i,1],T[i,0]))-90
+i=0
+while i<n:
+    g=hg(*RP[i]); y=RY[i]
+    if y-max(g,lay.SEA)>2.6:
+        put('hw_pier_sea' if g<lay.SEA-.5 else 'hw_pier',RP[i,0],RP[i,1],y,ang(i))
+        if y-max(g,lay.SEA-2)>18.4: put('hw_pier',RP[i,0],RP[i,1],y-18.4,ang(i))
+    i+=8
+for k,i in enumerate(range(0,n,13)):
+    if gap(i)>26: s=1 if k%2 else -1; put('hw_lamp',RP[i,0]+side[i,0]*7.75*s,RP[i,1]+side[i,1]*7.75*s,RY[i]+.3,ang(i)+(0 if s>0 else 180))
+for l,j in stop.items():
+    for d in (-1,1): i=(j+int(d*52/ds))%n; put('hw_gantry',*RP[i],RY[i],ang(i)+(0 if d<0 else 180)); i=(j+int(d*90/ds))%n; put('hw_exit_sign',RP[i,0]+side[i,0]*7.0*-d,RP[i,1]+side[i,1]*7.0*-d,RY[i]+.9,ang(i)+(0 if d<0 else 180))
+w_=lay.lands(); dom=w_.argmax(2); gi=lambda x,y:(int(np.clip((y+lay.HALF)/lay.STEP,0,lay.N-1)),int(np.clip((x+lay.HALF)/lay.STEP,0,lay.N-1))); land=lambda x,y:'FDXR'[dom[gi(x,y)]]
+prev=land(*RP[-1]); GATES=[]
+for i in range(n):
+    l=land(*RP[i])
+    if l!=prev and gap(i)>70 and (not GATES or i-GATES[-1]>60): put('hw_gate',*RP[i],RY[i],ang(i)); GATES.append(i)
+    prev=l
+# ------------------------------------------------------------------ the stops: a square beside the road, a station entrance, bikes, a map
+PV=dict(F='pave',D='pave_d',X='pave_x',R='pave_r'); SPOTS=[]
+for l,(x,z,y) in lay.STOPS.items():
+    j=stop[l]; a=ang(j); M=Matrix.Translation((x,z,y))@Matrix.Rotation(radians(a),4,'Z'); sg={'F':-1,'D':-1,'X':1,'R':1}[l]      # the side of the town
+    sd=side[j]; out=dict(F=(-1,0),D=(0,-1),X=(1,0),R=(0,1))[l]; sg=1 if sd[0]*out[0]+sd[1]*out[1]>0 else -1
+    def w(u,t): p=M@V((u*sg,t,0)); return p.x,p.y
+    q=[w(7.3,-34),w(7.3,34),w(26 if l!='F' else 15.5,34),w(26 if l!='F' else 15.5,-34)]; q=q if sg<0 else q; k=[(p[0],p[1],y+.02) for p in q]; area=sum(k[i_][0]*k[(i_+1)%4][1]-k[(i_+1)%4][0]*k[i_][1] for i_ in range(4)); k=k if area>0 else k[::-1]; lo=[(p[0],p[1],y-2.5) for p in k]; mesh('stop_'+l,k+lo,[(0,1,2,3)]+[(i_,i_+4,(i_+1)%4+4,(i_+1)%4) for i_ in range(4)],[0]*5,[PV[l]])
+    if l=='F': q=[w(-7.3,-34),w(-7.3,34),w(-20,34),w(-20,-34)]; k=[(p[0],p[1],y+.02) for p in q]; area=sum(k[i_][0]*k[(i_+1)%4][1]-k[(i_+1)%4][0]*k[i_][1] for i_ in range(4)); k=k if area>0 else k[::-1]; lo=[(p[0],p[1],y-2.5) for p in k]; mesh('stop2_'+l,k+lo,[(0,1,2,3)]+[(i_,i_+4,(i_+1)%4+4,(i_+1)%4) for i_ in range(4)],[0]*5,[PV[l]])
+    u0=11.5 if l=='F' else 15.5; f_=a+(90 if sg>0 else -90)      # the front looks to the road
+    p=w(u0,-22); put('sub_lift',p[0],p[1],y+.02,a+(-90 if sg>0 else 90)); yw=round((180-(a+(-90 if sg>0 else 90)))%360); SPOTS.append(dict(k='sub',l=l,a=yw,p=[round(p[0],1),round(y,2),round(p[1],1)]))
+    p=w(u0,-15); put('st_map',p[0],p[1],y+.02,a+(-90 if sg>0 else 90)); SPOTS.append(dict(k='map',l=l,a=yw,p=[round(p[0],1),round(y,2),round(p[1],1)]))
+    for t in (14,17.4,20.8): p=w(u0-1.5,t); put('bike_stand',p[0],p[1],y+.02,a+(-90 if sg>0 else 90))
+    p=w(u0-1.5,17); SPOTS.append(dict(k='bike',l=l,a=yw,p=[round(p[0],1),round(y,2),round(p[1],1)]))
+    p=w(10.5,28); put('st_stop_bus',p[0],p[1],y+.02,a+(-90 if sg>0 else 90)); SPOTS.append(dict(k='bus',l=l,a=yw,p=[round(p[0],1),round(y,2),round(p[1],1)]))
+    for t in (-30,-8,8,32): p=w(9.2,t); put('st_lamp',p[0],p[1],y+.02,a+(0 if sg<0 else 180))
+# ------------------------------------------------------------------ the causeway from the old town to the citadel: twelve arches
+y0=-280.; y1=-131.; top=-2.78; nA=12; L=(y1-y0)/nA; w=4.6; v=[];f=[];mi=[]; rise=lambda y: top+2.3*(1-((y-(y0+y1)/2)/((y1-y0)/2))**2)
+for k in range(nA):
+    a=y0+k*L; seg=14; r=L*.5-1.1; C=[]
+    for j in range(seg+1):
+        t=pi*j/seg; yy=a+L/2-cos(t)*r; zz=-6.5+sin(t)*min(r,rise(yy)+6.5-.9) ; C.append((yy,zz))
+    out=[(a,-8)]+[(a+1.1,-8)]+C+[(a+L-1.1,-8),(a+L,-8)]
+    for sx in (-1,1):
+        b=len(v); v+=[(sx*w,yy,zz) for yy,zz in out]+[(sx*w,yy,rise(yy)) for yy,zz in out]; m_=len(out)
+        for j in range(m_-1):
+            q=(b+j,b+j+1,b+m_+j+1,b+m_+j); f.append(q if sx>0 else q[::-1]); mi.append(0)
+    b=len(v); v+=[(-w,yy,zz) for yy,zz in out]+[(w,yy,zz) for yy,zz in out]
+    for j in range(len(out)-1): f.append((b+j,b+j+1,b+len(out)+j+1,b+len(out)+j)[::-1]); mi.append(1)
+NS_=40
+for k in range(NS_):
+    a,b_=(y0+(y1-y0)*q/NS_ for q in (k,k+1)); b=len(v); v+=[(-w,a,rise(a)),(w,a,rise(a)),(w,b_,rise(b_)),(-w,b_,rise(b_))]; f.append((b,b+1,b+2,b+3)); mi.append(2)
+    for sx in (-1,1):
+        for (x0,x1,h0,h1,m_) in ((w-.42,w+.06,0,.95,3),(w-.52,w+.16,.95,1.15,3)):
+            xs=sorted((sx*x0,sx*x1)); b=len(v); v+=[(x,y,rise(y)+h) for h in (h0,h1) for x,y in ((xs[0],a),(xs[1],a),(xs[1],b_),(xs[0],b_))]; f+=[(b+4,b+5,b+6,b+7),(b+1,b+2,b+6,b+5),(b+3,b,b+4,b+7)]; mi+=[m_]*3
+mesh('causeway',v,f,mi,['stone','stone2','pave_d','rail'])
+def lantern(x,y,z):
+    for (r,a,b,m_) in ((.10,0,1.5,'iron'),(.34,1.5,1.62,'way_gold'),(.26,1.62,2.32,'glow_warm'),(.38,2.32,2.44,'way_gold'),(.16,2.44,2.74,'way_gold')): box('lan',x-r,x+r,y-r,y+r,z+a,z+b,m_)
+for k in range(nA+1):
+    y=y0+k*L
+    for sx in (-1,1): box('post',sx*w-.45,sx*w+.45,y-.45,y+.45,rise(y)-.2,rise(y)+1.9,'rail'); lantern(sx*w,y,rise(y)+1.9) if k%2==0 else None
+# ------------------------------------------------------------------ the lift to the sky islands
+for i,(z_,yy) in enumerate(((470,7.0),(520,22),(560,40))): put('lift_mast',0,z_,yy-4 if i else yy-2,0,1)
+q=bpy.data.curves.new('rope','CURVE')
+for sx in (-3.1,3.1): v=[];f=[]; P=[(sx,474,10.85),(sx,520,36),(sx,560,54),(sx,589,59.15)]; [v.extend([(x-.04,y,z),(x+.04,y,z),(x,y,z+.06)]) for x,y,z in P]; [f.extend([(k*3+a,k*3+(a+1)%3,k*3+3+(a+1)%3,k*3+3+a) for a in range(3)]) for k in range(3)]; mesh('cable',v,f,[0]*len(f),['way_steel'])
+put('lift_gondola',3.1,530,35.6,90); SPOTS.append(dict(k='lift',l='R',a=180,p=[-3.1,7.1,478])); SPOTS.append(dict(k='lift',l='R',a=0,p=[0,55.4,588.5]))
+box('landing',-7,7,581,590.6,53.6,55.36,'marble'); box('landing',-7.2,7.2,580.8,590.8,54.6,54.9,'way_gold'); [box('lrail',x-.06,x+.06,581,590,55.36,56.4,'rail') for x in (-6.9,6.9)]; [box('lrail2',a_,b_,581,581.12,55.36,56.4,'rail') for a_,b_ in ((-6.9,-4.6),(-1.6,1.6),(4.6,6.9))]; [(box('ltower',x-.3,x+.3,583.4,584,55.36,60.4,'marble'),) for x in (-5.4,5.4)]; box('lbeam',-5.7,5.7,583.3,584.1,60.1,60.7,'way_gold')
+# ------------------------------------------------------------------ nature
+AR=dict(F=(-112,112,-130,200),D=(-142,142,-50,119),X=(-152,152,-118,222),L=(-80,96,-16,232),P=(-74,76,-14,124),R=(-96,96,-18,182))
+def free(x,y,pad=0):
+    for l,(a,b,c,d) in AR.items():
+        if l=='R': continue
+        ax,_,az,t=lay.AREAS[l]; c_,s_2=cos(radians(t)),sin(radians(t)); u=(x-ax)*c_-(y-az)*s_2; v_=(x-ax)*s_2+(y-az)*c_
+        if a-pad<u<b+pad and c-pad<v_<d+pad: return False
+    return True
+def road_d(x,y): return float(np.min(np.hypot(RP[:,0]-x,RP[:,1]-y)))
+def slope(x,y): return hypot(hg(x+3,y)-hg(x-3,y),hg(x,y+3)-hg(x,y-3))/6
+KINDS=dict(F=[('tree_plane_a',3),('tree_plane_b',3),('tree_plane_c',3),('tree_round_a',2),('tree_round_b',2)],D=[('tree_cypress_a',4),('tree_cypress_b',3),('tree_olive_a',4),('tree_olive_b',4),('tree_pine_a',1),('tree_pine_b',1),('tree_pine_c',1)],X=[('tree_dead_a',4),('tree_dead_b',4),('tree_dead_c',4),('tree_nite_a',2),('tree_nite_b',2)],R=[('tree_sky_a',2),('tree_sky_b',2),('tree_sky_c',1),('tree_round_a',3),('tree_round_b',3),('tree_plane_b',2),('tree_gold',1)])
+BUSH=dict(F=['bush_d_a','bush_d_b','bush_d_c'],D=['bush_d_a','bush_d_b','bush_d_c'],X=['bush_x_a','bush_x_b','bush_x_c'],R=['bush_r_a','bush_r_b','bush_d_a']); ROCK=dict(F='rock_r',D='rock_d',X='rock_x',R='rock_r')
+rocks=lambda l: [k for k in K if k.startswith(ROCK[l]) and not k.endswith('_far')] or [k for k in K if k.startswith('rock_') and not k.endswith('_far')]
+TREES=[]; nt=0
+for _ in range(34000):
+    x,y=R.uniform(-900,900),R.uniform(-820,980); g=hg(x,y)
+    if g<-1.6 or not free(x,y,7): continue
+    l=land(x,y); dn=float(lay.fbm(x,y,.012,3,31)); sl=slope(x,y); rd=road_d(x,y)
+    if rd<15 or sl>.62: continue
+    lim=dict(F=.52,D=.56,X=.64,R=.50)[l]
+    if dn<lim-.02 and R.random()>.035: continue
+    if 222<x<640 and -172<y<292 and R.random()>.12: continue
+    if any(hypot(x-a,y-b)<(3.6 if l=='D' else 5.2) for a,b in TREES[-900:]): continue
+    ks=KINDS[l]; k=R.choices([q[0] for q in ks],[q[1] for q in ks])[0]; put(k,x,y,g-.12,R.uniform(0,360),R.uniform(.82,1.28)); TREES.append((x,y)); nt+=1
+    if R.random()<.35: a=R.uniform(0,6.28); put(R.choice(BUSH[l]),x+cos(a)*2.6,y+sin(a)*2.6,hg(x+cos(a)*2.6,y+sin(a)*2.6)-.06,R.uniform(0,360),R.uniform(.8,1.3))
+    if nt>2300: break
+nr=0
+for _ in range(5000):
+    x,y=R.uniform(-900,960),R.uniform(-820,1000); g=hg(x,y)
+    if not -5.6<g or not free(x,y,8) or road_d(x,y)<14: continue
+    l=land(x,y); shore=abs(g+3.6)<1.6; sl=slope(x,y)
+    if not(shore and R.random()<.5 or sl>.55 and R.random()<.45 or R.random()<.015): continue
+    put(R.choice(rocks(l)),x,y,g-.25,R.uniform(0,360),R.uniform(.7,1.9) if not shore else R.uniform(.6,1.5)); nr+=1
+    if nr>620: break
+nc=0
+# islands in the sky round the great one, and clouds
+for k,x,y,z,a,s in (('isle_l',-190,690,62,20,1),('isle_m',176,640,50,130,1.1),('isle_m',-120,560,38,250,.9),('isle_l',230,820,84,200,1.05),('isle_m',-260,850,96,75,1.3),('isle_s',96,548,44,10,1),('isle_s',-60,505,30,160,.9),('isle_s',60,905,70,90,1.3),('isle_m',0,955,92,310,1.2),('isle_s',330,700,66,45,1.2),('isle_s',-340,720,58,200,1.2),('isle_s',140,500,26,60,.8)):
+    put(k,x,y,z,a,s)
+    for j in range({'isle_l':13,'isle_m':7,'isle_s':3}[k]):
+        r={'isle_l':27,'isle_m':15,'isle_s':6.2}[k]*s*sqrt(R.random())*.82; t=R.uniform(0,6.28); put(R.choice(['tree_sky_a','tree_sky_b','tree_sky_c','tree_gold','tree_round_a']),x+cos(t)*r,y+sin(t)*r,z-.05,R.uniform(0,360),R.uniform(.8,1.3)); t+=.5; put(R.choice(BUSH['R']),x+cos(t)*r,y+sin(t)*r,z-.03,R.uniform(0,360),1.1)
+dress(); print('PUT',sum(N.values()),{k:v for k,v in sorted(N.items())}); print('SPOTS',len(SPOTS),'gates',len(GATES),'trees',nt,'rocks',nr,'cliffs',nc)
+bpy.ops.wm.save_as_mainfile(filepath=A[3])
+# ------------------------------------------------------------------ the ground for Unity: heights and how much of each land
+side_=lay.N; h=np.clip(np.round((H+20)*200),0,65535).astype('<u2'); ww=np.round(w_*255).astype('u1'); J=json.dumps(dict(n=side_,step=lay.STEP,half=lay.HALF,sea=lay.SEA,areas=lay.AREAS,spots=SPOTS,stops=lay.STOPS,ring=[[round(float(a),2) for a in (p[0],y,p[1])] for p,y in zip(RP[::2],RY[::2])],ringstep=2*ds,gates=[int(i//2) for i in GATES])).encode(); J+=b' '*((-len(J))%4)
+open(A[4],'wb').write(gzip.compress(struct.pack('<4sI',b'MYG1',len(J))+J+h.tobytes()+(b'\0'*((-h.nbytes)%4))+ww.tobytes(),6)); print('GROUND',os.path.getsize(A[4])//1000,'kB, highest',round(float(H.max())),'road',round(float(RY.min()),1),'..',round(float(RY.max()),1))

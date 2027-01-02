@@ -17,7 +17,7 @@ namespace Mythos
             Eye, Ready, Slash, Chevron, Copy, Pause, Aim, None
         }
         static readonly Color Edge = new Color32(86,106,137,255);
-        static readonly Color Dim = new Color32(145,164,192,255);
+        static Color Dim => Tint(new Color32(145,164,192,255),new Color32(150,161,176,255));
         static Rect Square(float x,float y,float d) => new Rect(x-d/2,y-d/2,d,d);
         static bool Hover(Rect r) => r.Contains(Event.current.mousePosition) && !Application.isMobilePlatform;
         static bool Pressed(Rect r) => r.Contains(Event.current.mousePosition) && Input.GetMouseButton(0);
@@ -102,8 +102,8 @@ namespace Mythos
                 if(filled)InkButton(r,true,down,over);
                 else
                 {
-                    Print(r,Cut.Key,Opacity(down?Edge:over?Slate:Carbon,down?.75f:over?.64f:.49f));
-                    Print(r,Cut.Chips,Opacity(Ice,down?.88f:.50f));
+                    Print(r,Cut.Key,Opacity(down?pale?Panel:Edge:over?pale?Panel:Slate:Carbon,pale?.93f:down?.75f:over?.64f:.49f));
+                    Print(r,Cut.Chips,Opacity(pale?Signal:Ice,down?.88f:.50f));
                 }
                 return r;
             }

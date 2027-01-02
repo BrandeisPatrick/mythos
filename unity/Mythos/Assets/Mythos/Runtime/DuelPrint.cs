@@ -7,10 +7,12 @@ namespace Mythos
     {
         // Shared masks for the duel's ink, edge and paper grain.
         enum Cut { Key, Edge, Life, Gauge, Flag, Tail, Tab, Tag, Arrow, Stub, Slash, Chips, Panel, Solid, Tip, Grain }
-        static readonly Color Carbon=new Color32(9,12,23,255);
-        static readonly Color Signal=new Color32(251,70,71,255);
+        static Color Carbon => Tint(new Color32(9,12,23,255),Porcelain);
+        static Color Signal => Tint(new Color32(251,70,71,255),new Color32(217,163,58,255));
         // Tint only the backing. Icons and type keep their full contrast above the moving field.
-        static Color ReadingInk => Opacity(Carbon,.64f);
+        static Color ReadingInk => Glass(.64f);
+        // White glass needs more body than dark glass over a bright table.
+        static Color Glass(float alpha) => Opacity(Carbon,pale?1-(1-alpha)*(1-alpha):alpha);
 
         void Print(Rect rect,Cut cut,Color color)
         {
@@ -47,9 +49,9 @@ namespace Mythos
         {
             var shadow=r;
             shadow.position+=new Vector2(pressed?1:4,pressed?1:5);
-            Print(shadow,Cut.Edge,light?accent??Signal:Opacity(Carbon,.56f));
+            Print(shadow,Cut.Edge,light?accent??Signal:Glass(.56f));
             Color face=light?White:Carbon,ink=light?Carbon:White;
-            Print(r,Cut.Key,Opacity(face,pressed?.83f:hot?.72f:light?.61f:.56f));
+            Print(r,Cut.Key,Opacity(face,pressed?.83f:hot?.72f:light?pale?.94f:.61f:pale?.84f:.56f));
             Print(new Rect(r.x+r.width*.058f,r.y+r.height*.13f,r.width*.42f,r.height*.71f),Cut.Grain,Opacity(ink,.08f));
             if(pressed||hot)Print(r,Cut.Chips,light?Signal:Gold);
         }
@@ -91,13 +93,13 @@ namespace Mythos
             float x=rect.x,y=rect.y,lift=status.Active?12:0;
             float fraction=Mathf.Clamp01(value/(float)Rule.Life);
             var baseInk=new Rect(x+3,y-4-lift*.65f,rect.width+5,100+lift);
-            Print(baseInk,Cut.Life,Opacity(Carbon,.57f));
+            Print(baseInk,Cut.Life,Glass(.57f));
             Print(new Rect(x+18,y+4,111,76),Cut.Grain,Opacity(White,.07f));
             var badge=Square(x+44,y+44,84);
-            Print(Inset(badge,-4),Cut.Tip,active?White:Opacity(Carbon,.81f));
+            Print(Inset(badge,-4),Cut.Tip,active?White:Glass(.81f));
             Print(badge,Cut.Tip,Carbon);
             Crest(Inset(badge,8),name);
-            if(lost)Print(badge,Cut.Tip,Opacity(Carbon,.55f));
+            if(lost)Print(badge,Cut.Tip,Glass(.55f));
             float since=Time.time-lifeAt[p];
             bool counting=blow[p]!=0 && since>=0 && since<CountTime+.26f;
             var title=counting?(blow[p]>0?"+":"")+blow[p]+" LP":LifeTitle(name,p,match.Decks[0]==match.Decks[1]);
@@ -136,9 +138,9 @@ namespace Mythos
             if(!compact && mine=="Clockwork")y-=15;
             var hit=new Rect(x,y,w-x,compact?89:147);
             bool end=input && !guided;
-            Color stamp=end && !hasMove?Signal:White;
+            Color stamp=end && !hasMove && !pale?Signal:White;
             var top=new Rect(x+14,y,hit.width-10,compact?43:93);
-            Print(top,Cut.Flag,Opacity(Carbon,.58f));
+            Print(top,Cut.Flag,Glass(.58f));
             Print(new Rect(x+40,y+6,hit.width-61,compact?26:67),Cut.Grain,Opacity(White,.07f));
             var lower=new Rect(x,y+(compact?34:77),hit.width+4,compact?51:66);
             // Leave the turn number and phase informational. Give the action
@@ -154,7 +156,7 @@ namespace Mythos
                 Print(under,Cut.Edge,quiet && !hot?Opacity(Mist,.32f):end?Signal:Gold);
             }
             bool light=input && (!quiet || held);
-            Print(lower,Cut.Tail,Opacity(light?hot?Gold:stamp:Carbon,hot?.80f:light?.66f:.53f));
+            Print(lower,Cut.Tail,Opacity(light?hot?Gold:stamp:Carbon,pale?.92f:hot?.80f:light?.66f:.53f));
             bool bonus=Time.time<comebackUntil;
             string phase=bonus?"+1 DRAW":D.Phase=="battle"?"BATTLE":"MAIN";
             if(compact)Headline(new Rect(x+18,y+1,129,34),bonus?"COMEBACK +1":"T"+D.Turn+"  /  "+phase,19,bonus?Gold:White);
@@ -163,7 +165,7 @@ namespace Mythos
                 Text(new Rect(x+34,y+8,133,30),bonus?"COMEBACK":"TURN "+D.Turn,19,bonus?Gold:Mist);
                 Headline(new Rect(x+28,y+31,141,45),phase,bonus?25:30,bonus?Gold:White);
             }
-            string text=answer?"Your choice":input?guided?"Guide":"End turn":
+            string text=answer?"Your choice":!busy && FriendAnswers?"Friend decides":input?guided?"Guide":"End turn":
                 drawing?"Drawing":busy && !playingRival?"Resolving":D.Player==0?"Your turn":"Rival turn";
             Color ink=answer?Gold:light?Carbon:White;
             Headline(new Rect(x+18,lower.y+4,hit.width-(input?56:28),lower.height-8),text,compact?22:26,ink,TextAnchor.MiddleCenter,bold);

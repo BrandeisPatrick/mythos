@@ -106,6 +106,7 @@ namespace Mythos
 #endif
             Book.Load(Resources.Load<TextAsset>("mythos-data").text);
             decks = Book.Data.Texts("walk");
+            Offer(decks);
             board = gameObject.AddComponent<Board>();
             menuFont=Resources.Load<Font>("Oxanium-800");
 #if !UNITY_WEBGL || UNITY_EDITOR
@@ -231,6 +232,7 @@ namespace Mythos
             mine=PlayerPrefs.GetString("deck","Dragon");
             if(!decks.Contains(mine))mine="Dragon";
             var rival=mine=="Kitchen"?"Dragon":"Kitchen";
+            if(!decks.Contains(rival))rival=decks.First(d=>d!=mine);
             theirs=PlayerPrefs.GetString("rival",rival);
             if(!decks.Contains(theirs))theirs=rival;
         }
@@ -252,6 +254,7 @@ namespace Mythos
 
         void Home()
         {
+            LeaveFriend();
             EndPlayback();
             bool leavingWorld=page==Page.Duel || page==Page.Result || page==Page.Island;
             if(leavingWorld)
@@ -279,20 +282,21 @@ namespace Mythos
             if(Venue.Now!=null){Wait();Venue.Now.Leave();}
         }
 
-        void StartGame(bool resume = false, string lesson = null)
+        void StartGame(bool resume = false, string lesson = null, Session friendly = null)
         {
+            if(friendly==null)LeaveFriend();
             // Only publish the restored history after the save and encounter validate.
             var restored=resume?new List<LogLine>():null;
             try
             {
-                match = lesson!=null ? Practice.Open(lesson) : resume ? Session.Load(
+                match = friendly ?? Given() ?? (lesson!=null ? Practice.Open(lesson) : resume ? Session.Load(
 #if DEVELOPMENT_BUILD || UNITY_EDITOR
                     effectSave ??
 #endif
                     (campaign!=null ? campaign.DuelSave : PlayerPrefs.GetString(SaveKey)),
                     (source,before,back,entry)=>Record(entry,before,back,source,restored)) :
                     new Session(mine, theirs, UnityEngine.Random.Range(1, 1000000000),
-                        playerList:campaign!=null?campaign.PlayerList:preview?null:EquippedList(mine));
+                        playerList:campaign!=null?campaign.PlayerList:preview?null:EquippedList(mine)));
                 if(campaign!=null && !campaign.Matches(match))
                     throw new FormatException("Duel does not belong to this island run.");
             }
@@ -371,7 +375,7 @@ namespace Mythos
 
         void Persist()
         {
-            if (Practicing || preview || Venue.Now!=null) return;
+            if (Practicing || preview || Venue.Now!=null || match.Friendly) return;
             if (campaign != null)
             {
                 SaveIsland();
@@ -451,10 +455,11 @@ namespace Mythos
         void Ready()
         {
             nextAction=Time.time+.27f;
-            if (D.Winner != null)
+            if (D.Winner != null || match.Over)
             {
                 handPreview=null;
                 if (campaign != null) ResolveIsland();
+                if (match.Broken!=null)finishReason=match.Broken;
                 Venue.Now?.Ended(D.Winner);
                 page = Page.Result;
                 Sound(D.Winner == 0 ? "win" : "lose");
@@ -534,7 +539,7 @@ namespace Mythos
                     else if (confirmEnd) confirmEnd=false;
                     else if (fieldVisible) LowerHand(false);
                     else if (extra) extra=false;
-                    else if (D.Ask==null || campaign!=null && match.Human) paused=!paused;
+                    else if (Asked==null || campaign!=null && match.Human) paused=!paused;
                 }
                 else if (page!=Page.Home) { SaveIsland(); Home(); }
                 return;
@@ -555,7 +560,7 @@ namespace Mythos
             if (page != Page.Duel || paused || busy || log || pileSeat>=0 || openingTable || Time.unscaledTime<meetingUntil) return;
             // Optional scenery downloads may outlast a turn. The table can use prints
             // for missing rigs, so a slow background fetch cannot hold the rival indefinitely.
-            if(!match.Human && selected==null && Time.time>=nextAction &&
+            if((match.Friendly ? match.Due : !match.Human && selected==null) && Time.time>=nextAction &&
                 (board.Pieces.Active==0 || Time.time-nextAction>.85f))StartCoroutine(Act(null));
         }
 

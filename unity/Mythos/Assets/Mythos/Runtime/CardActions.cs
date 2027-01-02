@@ -370,7 +370,7 @@ namespace Mythos
             try
             {
                 GUI.color = Opacity(saved, saved.a * reveal);
-                Print(details,inHand?Cut.Panel:Cut.Tag,Pressed(details)?Opacity(Carbon,.77f):ReadingInk);
+                Print(details,inHand?Cut.Panel:Cut.Tag,Pressed(details)?Glass(.77f):ReadingInk);
                 if(string.IsNullOrEmpty(actionHint))Caption(details,title,Glyph.Info,d*.32f,White);
                 else
                 {

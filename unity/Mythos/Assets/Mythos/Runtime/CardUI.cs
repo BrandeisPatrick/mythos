@@ -8,9 +8,9 @@ namespace Mythos
 {
     public sealed partial class MythosGame
     {
-        static readonly Color Ice = new Color32(118,218,255,255);
-        static readonly Color Deep = new Color32(10,16,30,246);
-        static readonly Color Muted = new Color32(155,178,208,255);
+        static Color Ice => Tint(new Color32(118,218,255,255),new Color32(36,98,164,255));
+        static Color Deep => Tint(new Color32(10,16,30,246),Porcelain);
+        static Color Muted => Tint(new Color32(155,178,208,255),MutedInk);
         static Color GradeColor(string grade) => grade switch {
             "Common"=>new Color32(222,186,153,255), "Rare"=>Ice,
             "Super Rare"=>new Color32(198,160,255,255), _=>Gold
@@ -333,6 +333,16 @@ namespace Mythos
             if(e.E=="win")
             {
                 text=actor+" won";
+                if(FriendEnd(e.Why) is string end)
+                {
+                    text+="   /   "+end;
+                    if(live)
+                    {
+                        finishPower=null;
+                        decisive=null;
+                        finishReason=end;
+                    }
+                }
                 if(e.Why=="deck")
                 {
                     var ending=p==0?"Your rival ran out of cards.":"You ran out of cards.";
@@ -480,7 +490,7 @@ namespace Mythos
             float width=Mathf.Clamp(w*.71f,848,996),x=(w-width)/2;
             var box=new Rect(x,14,width,h-28);
             float button=Mathf.Clamp(ActionSize(),74,86);
-            Fill(box,Opacity(Carbon,.85f),9);
+            Fill(box,Tint(Opacity(Carbon,.85f),Porcelain),9);
             Mark(x+47,box.y+button*.5f,32,Glyph.Log,Gold);
             Headline(new Rect(x+76,box.y,318,button),"DUEL LOG",30,White,TextAnchor.MiddleLeft);
             if (Key(new Rect(box.xMax-176,box.y,152,button),"Back") || OutsidePopup(box))
