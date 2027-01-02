@@ -17,15 +17,15 @@ Shader "Mythos/World"
             #pragma target 3.5
             #include "World.cginc"
             UNITY_DECLARE_TEX2DARRAY(_Tiles); UNITY_DECLARE_TEX2DARRAY(_Relief);
-            sampler2D _Pal; float4 _Pal_TexelSize, _Lo, _Sz; float _Part, _Calm;
+            sampler2D _Pal; float4 _Pal_TexelSize, _Lo, _Sz; float _Part, _Calm, _Spin;
             struct I { float4 vertex:POSITION; float4 normal:NORMAL; float4 color:COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct V { float4 pos:SV_POSITION; float3 wp:TEXCOORD0; float3 n:TEXCOORD1; float ao:TEXCOORD2; SHADOW_COORDS(3) float3 b:TEXCOORD4; float3 nb:TEXCOORD5; nointerpolation float4 c:TEXCOORD6; nointerpolation float4 s:TEXCOORD7; nointerpolation float4 t:TEXCOORD8; };
             float4 P(float i, float r) { return tex2Dlod(_Pal, float4((i + .5) * _Pal_TexelSize.x, (r + .5) * .25, 0, 0)); }
             V vert(I v)
             {
-                V o; UNITY_SETUP_INSTANCE_ID(v); float i = round(v.vertex.w * 65535); float3 l = v.vertex.xyz * _Sz.xyz + _Lo.xyz; float4 x = P(i, 3); float3 w = mul(unity_ObjectToWorld, float4(l, 1)).xyz;
+                V o; UNITY_SETUP_INSTANCE_ID(v); float i = round(v.vertex.w * 65535); float3 l = v.vertex.xyz * _Sz.xyz + _Lo.xyz; float4 x = P(i, 3); float3 l1 = l, n1 = v.normal.xyz; if (_Spin != 0) { float sa, ca; sincos(_Clock * _Spin + unity_ObjectToWorld._m03, sa, ca); l1.xy = float2(l.x * ca - l.y * sa, l.x * sa + l.y * ca); n1.xy = float2(n1.x * ca - n1.y * sa, n1.x * sa + n1.y * ca); } float3 w = mul(unity_ObjectToWorld, float4(l1, 1)).xyz;
                 if (x.x > 0) { float k = x.x * saturate(l.y * .12 + .1); w.xz += float2(sin(_Clock * 1.1 + w.x * .31 + w.z * .17), cos(_Clock * .9 + w.z * .29)) * k; }
-                v.vertex = float4(mul(unity_WorldToObject, float4(w, 1)).xyz, 1); o.pos = UnityWorldToClipPos(w); o.wp = w; o.nb = v.normal.xyz; o.n = Turned(o.nb); o.b = _Part > .5 ? l + frac(unity_ObjectToWorld._m03_m13_m23 * .137) * 9 : w; o.ao = v.color.r; o.c = P(i, 0); o.s = P(i, 1); o.t = P(i, 2); TRANSFER_SHADOW(o); return o;
+                v.vertex = float4(mul(unity_WorldToObject, float4(w, 1)).xyz, 1); o.pos = UnityWorldToClipPos(w); o.wp = w; o.nb = v.normal.xyz; o.n = Turned(n1); o.b = _Part > .5 ? l + frac(unity_ObjectToWorld._m03_m13_m23 * .137) * 9 : w; o.ao = v.color.r; o.c = P(i, 0); o.s = P(i, 1); o.t = P(i, 2); TRANSFER_SHADOW(o); return o;
             }
             float4 frag(V i) : SV_Target
             {
@@ -57,10 +57,10 @@ Shader "Mythos/World"
             #pragma multi_compile_shadowcaster
             #pragma multi_compile_instancing
             #include "UnityCG.cginc"
-            float4 _Lo, _Sz;
+            float4 _Lo, _Sz; float _Spin, _Clock;
             struct I { float4 vertex:POSITION; float3 normal:NORMAL; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct V { V2F_SHADOW_CASTER; };
-            V vert(I v) { V o; UNITY_SETUP_INSTANCE_ID(v); v.vertex = float4(v.vertex.xyz * _Sz.xyz + _Lo.xyz, 1); o.pos = UnityApplyLinearShadowBias(UnityObjectToClipPos(v.vertex.xyz)); return o; }
+            V vert(I v) { V o; UNITY_SETUP_INSTANCE_ID(v); float3 l = v.vertex.xyz * _Sz.xyz + _Lo.xyz; if (_Spin != 0) { float sa, ca; sincos(_Clock * _Spin + unity_ObjectToWorld._m03, sa, ca); l.xy = float2(l.x * ca - l.y * sa, l.x * sa + l.y * ca); } v.vertex = float4(l, 1); o.pos = UnityApplyLinearShadowBias(UnityObjectToClipPos(v.vertex.xyz)); return o; }
             float4 frag(V i) : SV_Target { return 0; }
             ENDCG
         }

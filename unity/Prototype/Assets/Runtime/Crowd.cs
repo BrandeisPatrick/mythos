@@ -25,7 +25,7 @@ namespace Mythos.Prototype
         /// <summary>The places where somebody stood when the town was drawn.</summary>
         void Spots(Vector3 near)
         {
-            spots.Clear(); foreach (var a in w.Areas) { if (!a.Ready || (a.transform.position - near).sqrMagnitude > 260 * 260) continue; foreach (var o in a.File.Head["men"].List()) { var m = o.Map(); var p = m["p"].List(); var at = w.Out(a.Land, new Vector3(p[0].F(), p[2].F(), p[1].F())); if ((at - near).sqrMagnitude > 70 * 70) continue; spots.Add((at, 180 - m["a"].F() * Mathf.Rad2Deg + w.TurnOf(a.Land))); } }
+            spots.Clear(); foreach (var a in w.Areas) { if (!a.Ready || a.Land != 'W' && (a.transform.position - near).sqrMagnitude > 260 * 260) continue; foreach (var o in a.File.Head["men"].List()) { var m = o.Map(); var p = m["p"].List(); var at = w.Out(a.Land, new Vector3(p[0].F(), p[2].F(), p[1].F())); if ((at - near).sqrMagnitude > 70 * 70) continue; spots.Add((at, 180 - m["a"].F() * Mathf.Rad2Deg + w.TurnOf(a.Land))); } }
         }
         void Drop(Man m) { if (m.Body) Destroy(m.Body); foreach (var s in m.Skins.Values) Destroy(s); }
         void Does(Man m, string what) { if (!m.Kind.Loops.TryGetValue(what, out var f)) { what = m.Kind.Loops.ContainsKey("idle") ? "idle" : "walk"; f = m.Kind.Loops[what]; } if (m.Does == what) return; m.Does = what; if (!m.Skins.TryGetValue(what, out var s)) m.Skins[what] = s = f.Skin(Vector4.zero); m.Draw.sharedMaterial = s; m.Phase = R(0, f.Frames.Length); }

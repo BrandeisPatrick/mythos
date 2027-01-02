@@ -36,11 +36,11 @@ namespace Mythos.Prototype
     /// <summary>All painted surfaces of the world in one stack, so that a house is drawn in one go.</summary>
     public static class Tiles
     {
-        const int Most = 48; static Texture2DArray paint, relief; static readonly Dictionary<string, int> at = new Dictionary<string, int>(); static int size; public static int Waiting;
+        const int Most = 48; static Texture2DArray paint, relief; static readonly Dictionary<string, int> at = new Dictionary<string, int>(); static int size; public static int Waiting; static readonly bool web = Application.platform == RuntimePlatform.WebGLPlayer; static bool late;
         static void Start()
         {
-            size = Boot.Level == 2 ? 1024 : 512; bool dx = SystemInfo.SupportsTextureFormat(TextureFormat.DXT1) && !Application.isMobilePlatform; var f = dx ? TextureFormat.DXT1 : TextureFormat.RGBA32; if (!dx) size = Mathf.Min(size, 512);
-            paint = new Texture2DArray(size, size, Most, f, true, false) { wrapMode = TextureWrapMode.Repeat, anisoLevel = 6 }; relief = new Texture2DArray(size, size, Most, f, true, true) { wrapMode = TextureWrapMode.Repeat, anisoLevel = 2 }; paint.Apply(false, true); relief.Apply(false, true); Shader.SetGlobalTexture("_Tiles", paint); Shader.SetGlobalTexture("_Relief", relief);
+            size = Boot.Level == 2 && !web ? 1024 : 512; bool dx = SystemInfo.SupportsTextureFormat(TextureFormat.DXT1) && !Application.isMobilePlatform; var f = dx ? TextureFormat.DXT1 : TextureFormat.RGBA32; if (!dx) size = Mathf.Min(size, 512);
+            paint = new Texture2DArray(size, size, Most, f, true, false) { wrapMode = TextureWrapMode.Repeat, anisoLevel = 6 }; relief = new Texture2DArray(size, size, Most, f, true, true) { wrapMode = TextureWrapMode.Repeat, anisoLevel = 2 }; if (!web) { paint.Apply(false, true); relief.Apply(false, true); } Shader.SetGlobalTexture("_Tiles", paint); Shader.SetGlobalTexture("_Relief", relief);
         }
         public static int Layer(string name) { if (!paint) { at.Clear(); Start(); } if (at.TryGetValue(name, out int i)) return i; i = at.Count; if (i >= Most) { Debug.LogWarning("TOO MANY SURFACES " + name); return 0; } at[name] = i; Boot.Me.StartCoroutine(Fill(name, i)); return i; }
         static IEnumerator Fill(string name, int i) { Waiting += 2; yield return One("tex/" + name + ".jpg", paint, i, false); yield return One("tex/" + name + "_rh.jpg", relief, i, true); }
@@ -49,10 +49,12 @@ namespace Mythos.Prototype
             byte[] b = null; yield return Files.Bytes(path, x => b = x); if (b != null)
             {
                 var t = new Texture2D(2, 2, TextureFormat.RGB24, false, data); t.LoadImage(b, false); yield return null; var rt = RenderTexture.GetTemporary(size, size, 0, RenderTextureFormat.ARGB32, data ? RenderTextureReadWrite.Linear : RenderTextureReadWrite.Default); Graphics.Blit(t, rt); var was = RenderTexture.active; RenderTexture.active = rt; var q = new Texture2D(size, size, to.format == TextureFormat.DXT1 ? TextureFormat.RGB24 : TextureFormat.RGBA32, true, data); q.ReadPixels(new Rect(0, 0, size, size), 0, 0); q.Apply(true); RenderTexture.active = was; RenderTexture.ReleaseTemporary(rt); yield return null;
-                if (to.format == TextureFormat.DXT1) q.Compress(false); q.Apply(false, true); Graphics.CopyTexture(q, 0, to, i); UnityEngine.Object.Destroy(t); UnityEngine.Object.Destroy(q);
+                if (to.format == TextureFormat.DXT1) q.Compress(false); if (web) { for (int m = 0; m < q.mipmapCount; m++) to.SetPixelData(q.GetPixelData<byte>(m), m, i); if (!late) { late = true; Boot.Me.StartCoroutine(Up()); } } else { q.Apply(false, true); Graphics.CopyTexture(q, 0, to, i); } UnityEngine.Object.Destroy(t); UnityEngine.Object.Destroy(q);
             }
             Waiting--;
         }
+        /// <summary>A browser cannot copy a packed picture into the stack: there the stack is filled here and sent to the card as a whole, a few at a time.</summary>
+        static IEnumerator Up() { yield return new WaitForSecondsRealtime(.25f); late = false; paint.Apply(false, false); yield return null; relief.Apply(false, false); }
     }
 
     /// <summary>One land of the open world: the parts of its kit in three grades, where they stand, and what there is only once.</summary>
@@ -70,7 +72,7 @@ namespace Mythos.Prototype
         static Vector3 V(List<object> q, int i) => new Vector3(q[i].F(), q[i + 1].F(), q[i + 2].F());
         public IEnumerator Load(string name, char land, Action<float> tell = null)
         {
-            Land = land; byte[] b = null; yield return Files.Bytes("world/" + name + ".bytes", x => b = x, v => tell?.Invoke(v * .6f)); if (b == null) { Failed = true; yield break; } var work = Task.Run(() => Pack.Open(b)); while (!work.IsCompleted) yield return null; if (work.IsFaulted) { Debug.LogException(work.Exception); Failed = true; yield break; } var k = File = work.Result; b = null; tell?.Invoke(.68f);
+            Land = land; byte[] b = null; yield return Files.Bytes("world/" + name + ".bytes", x => b = x, v => tell?.Invoke(v * .6f)); if (b == null) { Failed = true; yield break; } Pack k = null; yield return Pack.Opening(b, x => k = x); if (k == null) { Failed = true; yield break; } File = k; b = null; tell?.Invoke(.68f);
             var h = k.Head; var pal = h["pal"].List(); var table = new Texture2D(Mathf.Max(1, pal.Count), 4, TextureFormat.RGBAFloat, false, true) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp }; mine.Add(table);
             for (int i = 0; i < pal.Count; i++)
             {
@@ -81,7 +83,7 @@ namespace Mythos.Prototype
             if (h["sign"].List().Count > 0) Boot.Me.StartCoroutine(Files.Picture("world/signs_" + name + ".png", false, t => { if (sign) sign.SetTexture("_MainTex", t); }, true)); int c0 = 0;
             foreach (var o in h["kit"].List())
             {
-                var q = o.Map(); var p = new Part { Name = q.Str("name") }; Vector3 lo = q["lo"].Vec(), hi = q["hi"].Vec(); p.Mid = (lo + hi) / 2; p.Size = (hi - lo).magnitude; Piece One(List<object> l) { var v = new Piece { Mesh = Build(k, l, 0, false), Block = new MaterialPropertyBlock() }; v.Block.SetVector("_Lo", V(l, 4)); v.Block.SetVector("_Sz", V(l, 7)); v.Block.SetFloat("_Part", 1); return v; }
+                var q = o.Map(); var p = new Part { Name = q.Str("name") }; Vector3 lo = q["lo"].Vec(), hi = q["hi"].Vec(); p.Mid = (lo + hi) / 2; p.Size = (hi - lo).magnitude; Piece One(List<object> l) { var v = new Piece { Mesh = Build(k, l, 0, false), Block = new MaterialPropertyBlock() }; v.Block.SetVector("_Lo", V(l, 4)); v.Block.SetVector("_Sz", V(l, 7)); v.Block.SetFloat("_Part", 1); if (p.Name.StartsWith("blades_")) v.Block.SetFloat("_Spin", p.Name.EndsWith("_a") ? .9f : .5f); return v; }
                 var g = q["l"].List(); for (int j = 0; j < 3; j++) foreach (var l in g[j].List()) p.Grade[j].Add(One(l.List())); foreach (var l in q["g"].List()) p.Glass.Add(One(l.List())); parts.Add(p); if (++c0 % 6 == 0) yield return null;
             }
             var pl = h["place"].List(); int np = pl[0].I(), po = k.At + pl[1].I(); var mine_ = transform.localToWorldMatrix; for (int i = 0; i < np; i++) { float F(int j) => BitConverter.ToSingle(k.Raw, po + i * 24 + j * 4); parts[(int)F(0)].At.Add(mine_ * Matrix4x4.TRS(new Vector3(F(1), F(2), F(3)), Quaternion.Euler(0, -F(4) * Mathf.Rad2Deg, 0), Vector3.one * F(5))); }
@@ -157,6 +159,17 @@ namespace Mythos.Prototype
         public IEnumerator Extra(string name, Vector3 at, System.Action<Area> got) { var a = new GameObject("Extra " + name).AddComponent<Area>(); a.transform.SetParent(transform, false); yield return a.Load(name, 'X'); a.Shift(at); got(a); }
         /// <summary>In a browser only the land you are in is there: the next one comes while you ride to it. An app has the whole world.</summary>
         public static readonly bool OneByOne = Application.platform == RuntimePlatform.WebGLPlayer || System.Environment.GetEnvironmentVariable("AS_WEB") == "1";
+        /// <summary>A browser holds one land; the others stand on the horizon as coarse shapes of a few hundred kilobytes.</summary>
+        public IEnumerator Horizon()
+        {
+            foreach (char c in new List<char>(places.Keys)) { if (c == 'W' || afar.Exists(q => q.Land == c)) continue; var a = new GameObject("Afar " + c).AddComponent<Area>(); a.transform.SetParent(transform, false); a.transform.SetPositionAndRotation(places[c].At, Quaternion.Euler(0, places[c].Turn, 0)); a.Land = c; afar.Add(a); yield return a.Load(c + "_far", c); }
+        } readonly List<Area> afar = new List<Area>();
+        /// <summary>A machine that falls behind draws more coarsely for a while, and finer again when it has air.</summary>
+        public void Pace(float dt)
+        {
+            if (dt > .25f) return; sum += dt; if (++frames < 75) return; float mean = sum / frames; sum = frames = 0; if (mean > .0235f && Coarse < 3) { Coarse++; calm = 0; trust = Mathf.Min(trust * 2, 480); } else if (mean < .0178f) { if (Coarse > 0 && (calm += 1.25f) > trust) { Coarse--; calm = 0; } } else { calm = 0; return; }
+            QualitySettings.shadowDistance = new[] { 45, 60, 95 }[Boot.Level] * Less[Coarse];
+        } public int Coarse; float sum, calm, trust = 8; int frames; static readonly float[] Less = { 1, .75f, .55f, .4f };
         /// <summary>The lands that belong to a place: the nearest one, and what lies right beside it.</summary>
         public List<char> Around(Vector3 p)
         {
@@ -178,7 +191,7 @@ namespace Mythos.Prototype
             if (!any) return; if (!lampMap) { lampMap = new Texture2D(LN, LN, TextureFormat.RGBAHalf, false, true) { wrapMode = TextureWrapMode.Clamp }; }
             var px = new Color[LN * LN]; for (int i = 0; i < px.Length; i++) { float c(int o) { float v = lamp[i * 4 + o]; return Mathf.Sqrt(v / (1 + v * .45f)); } px[i] = new Color(c(0), c(1), c(2), (lamp[i * 4 + 3] > 0 ? lamp[i * 4 + 3] - 20 : 0) / 128); } lampMap.SetPixels(px); lampMap.Apply(false); Shader.SetGlobalTexture("_LampTex", lampMap); Shader.SetGlobalVector("_LampBox", LBox);
         }
-        public void Draw(float all = 1, float fine = 1) { if (water) { var e = Boot.Eye.transform.position; water.position = new Vector3(Mathf.Round(e.x / 16) * 16, Sea, Mathf.Round(e.z / 16) * 16); } foreach (var a in Areas) a.Draw(Boot.Eye, Fine * fine, QualitySettings.shadowDistance, all); } Transform water;
+        public void Draw(float all = 1, float fine = 1) { if (water) { var e = Boot.Eye.transform.position; water.position = new Vector3(Mathf.Round(e.x / 16) * 16, Sea, Mathf.Round(e.z / 16) * 16); } foreach (var a in afar) { bool on = a.Ready && !Has(a.Land); if (a.Ready && a.gameObject.activeSelf != on) a.gameObject.SetActive(on); } foreach (var a in Areas) a.Draw(Boot.Eye, Fine * fine * Less[Coarse], QualitySettings.shadowDistance, all); } Transform water;
         void OnDestroy() { Shader.SetGlobalFloat("_Open", 0); if (sky) Destroy(sky); if (lampMap) Destroy(lampMap); foreach (var o in own) if (o) Destroy(o); if (Me == this) Me = null; }
     }
 }

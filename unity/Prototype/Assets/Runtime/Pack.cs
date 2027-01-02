@@ -50,6 +50,13 @@ namespace Mythos.Prototype
             }
             int n = BitConverter.ToInt32(raw, 4); return new Pack { Head = Json.Read(Encoding.UTF8.GetString(raw, 8, n)).Map(), Raw = raw, At = 8 + n };
         }
+        /// <summary>Opens a pack without a pause in the picture: on a second thread, or where there is none, as in a browser, in small bites.</summary>
+        public static IEnumerator Opening(byte[] gz, Action<Pack> done)
+        {
+            if (!World.OneByOne) { var w = System.Threading.Tasks.Task.Run(() => Open(gz)); while (!w.IsCompleted) yield return null; if (w.IsFaulted) Debug.LogException(w.Exception); done(w.IsFaulted ? null : w.Result); yield break; }
+            var raw = new byte[BitConverter.ToInt32(gz, gz.Length - 4)]; int at = 0; using (var z = new GZipStream(new MemoryStream(gz), CompressionMode.Decompress)) { float t = Time.realtimeSinceStartup; while (at < raw.Length) { int k = z.Read(raw, at, Mathf.Min(1 << 16, raw.Length - at)); if (k <= 0) break; at += k; if (Time.realtimeSinceStartup - t > .005f) { yield return null; t = Time.realtimeSinceStartup; } } }
+            if (at < raw.Length) { Debug.LogWarning("SHORT PACK " + at + " of " + raw.Length); done(null); yield break; } yield return null; int n = BitConverter.ToInt32(raw, 4); done(new Pack { Head = Json.Read(Encoding.UTF8.GetString(raw, 8, n)).Map(), Raw = raw, At = 8 + n });
+        }
         static void Fill(Stream z, byte[] to, int at, int n) { while (n > 0) { int k = z.Read(to, at, n); if (k <= 0) throw new EndOfStreamException(); at += k; n -= k; } }
         /// <summary>The other half of tools/tight.py: numbers of one sort lie side by side as steps, here they go back to their places.</summary>
         static byte[] Loose(Stream z, int size, int head, int runs)

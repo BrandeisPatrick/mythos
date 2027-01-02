@@ -733,5 +733,9 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - Store a repeated piece once. A scene glued together for a quick render gave a city of 82 MB; the same scene with its pieces apart is 13 MB and looks the same.
 - A ride with a fixed length is either too long or too short. Lay its way from changing pieces and let the loading decide when the exit comes.
 - A test of speed needs several runs and its surroundings written down. One slow minute looked like a fault of the newest file and was none.
+- Fill the land between the cities with a few places that say who lives there: a village with a well and a mill, a harbour, a lighthouse. Level the ground under them before trees and rocks are set, and give each square a floor and paths to the doors.
+- The colour of a faction belongs to its own land. The same stall with purple cloth in front of the white city looked like a mistake.
+- A browser is a machine of its own. The Mac app that plays the part of a browser passed every test, and the real one stood still: it has no second thread, it cannot copy packed pictures into a stack, and its depth is coarse from high up. Run `unity/Prototype/tools/web-check.mjs` after every web build.
+- `Assets/Plugins` of the prototype is a link into the live game. Files only the prototype needs go to `Assets/Web`.
 - White walls in full sun burn out. Bend the bright end of the curve in the shader of the world instead of darkening every land.
 - People need a loop each of walking, standing and one thing they do. Fifteen of them that move say more than sixty that stand.

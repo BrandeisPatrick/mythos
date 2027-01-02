@@ -40,7 +40,7 @@ namespace Mythos.Prototype
         /// <summary>The far lands are fetched one after the other, the nearest first. A phone lets go of what lies far behind.</summary>
         IEnumerator Others()
         {
-            var w = world; if (World.OneByOne) yield break; while (w && world == w)
+            var w = world; if (World.OneByOne) { yield return w.Horizon(); yield break; } while (w && world == w)
             {
                 char best = ' '; float near = Level == 0 ? 520 : 1e9f; if (hero && !Hold) { foreach (char l in w.Lands) { if (l == 'W' || w.Areas.Exists(a => a.Land == l)) continue; float d = Flat(w.Place(l), hero.P); if (d < near) { near = d; best = l; } } if (Level == 0) foreach (char l in new List<char>(w.Lands)) if (l != 'W' && w.Has(l) && Flat(w.Place(l), hero.P) > 760) w.Leave(l); }
                 if (best != ' ') yield return w.Bring(best); yield return new WaitForSecondsRealtime(best != ' ' ? .35f : 1.5f);
@@ -51,9 +51,10 @@ namespace Mythos.Prototype
         static readonly Look Chart = Prototype.Look.Of('M');
         void WorldTick(float dt)
         {
-            if (!InWorld) return; Lap(-1); bool duel = station != null, map = screen == "chart"; chartK = Mathf.MoveTowards(chartK, map ? 1 : 0, dt * (map ? 1.5f : 1.9f)); var at = ride2 ? ride2.At : hero.P; hero.Blind = chartK > 0 || ride2 || duel;
+            if (!InWorld) return; if (told && !Busy && !ride2) world.Pace(Time.unscaledDeltaTime); Lap(-1); bool duel = station != null, map = screen == "chart"; chartK = Mathf.MoveTowards(chartK, map ? 1 : 0, dt * (map ? 1.5f : 1.9f)); var at = ride2 ? ride2.At : hero.P; hero.Blind = chartK > 0 || ride2 || duel;
             if (!duel && !ride2) { if (map) { hero.Stick = Vector2.zero; hero.Go(dt); } else Steer(dt); } var look = ride2 ? ride2.Look(world) : world.LookAt(at);
             if (chartK > 0 && !ride2) { float k = Ease(chartK); hero.Blind = false; hero.Go(1e-5f); hero.Blind = true; Vector3 e0 = Eye.transform.position; var q0 = Eye.transform.rotation; float f0 = Eye.fieldOfView; chartFar = Mathf.Lerp(chartFar, chartWant, 1 - Mathf.Exp(-dt * 7)); chartAt = Vector2.Lerp(chartAt, chartTo, 1 - Mathf.Exp(-dt * 8)); float tilt = Mathf.Lerp(50, 64, Mathf.InverseLerp(300, 1900, chartFar)); var q1 = Quaternion.Euler(tilt, 0, 0); var e1 = new Vector3(chartAt.x, 0, chartAt.y) - q1 * Vector3.forward * chartFar; var p = Vector3.Lerp(e0, e1, k * k); p.y = Mathf.Lerp(e0.y, e1.y, k); Eye.transform.position = p; Eye.transform.rotation = Quaternion.Slerp(q0, q1, Mathf.Clamp01(k * 1.25f)); Eye.fieldOfView = Mathf.Lerp(f0, 40, k); look = Prototype.Look.Mix(look, Chart, Mathf.Clamp01(k * 1.4f - .2f)); }
+            Eye.nearClipPlane = Mathf.Max(World.OneByOne ? .16f : .08f, chartK > 0 && !ride2 ? chartFar * .12f * chartK * chartK * chartK : 0);      // from high up the depth needs its precision for the ground
             if (ride2) ride2.Go(dt); Lap(0); world.Set(look); Shader.SetGlobalFloat("_Ride", ride2 && ride2.Train ? 1 : 0); if (!(ride2 && ride2.Under)) world.Draw(chartK > .2f ? (Level == 0 ? 2 : 5) : 1); Lap(1); if (crowd && !ride2) crowd.Go(dt, hero.P, Eye.transform.position, Eye.transform.forward, chartK > .3f || duel); Lap(2); savedAt += dt; if (savedAt > 5) { savedAt = 0; Save(); } if (goal.HasValue && Flat(goal.Value, hero.P) < 9) { goal = null; game?.Cue("tap"); }
             if (World.OneByOne && !duel && !map && !ride2 && told && !Busy) { char n = world.Around(hero.P)[0]; if (!world.Has(n) && Flat(world.Place(n), hero.P) < 400) { StartCoroutine(Through(n)); return; } }
             if (!duel && !ride2 && !siteBusy && told && (siteIn -= dt) < 0) { siteIn = .5f; StartCoroutine(Nearby()); } if (waits && waits.gameObject.activeSelf) waits.Idle(dt, hero.P);
@@ -65,7 +66,11 @@ namespace Mythos.Prototype
         // ---- what lies on the glass while you walk
         static string SignOf(string kind) => kind == "sub" ? "sub" : kind == "bus" ? "bus" : kind == "lift" ? "lift" : kind == "map" ? "map" : kind == "bike" ? "bike" : "pin";
         static string NameOf(World.Spot s) => s.Kind == "sub" ? "Subway" : s.Kind == "bus" ? "Bus" : s.Kind == "lift" ? "Sky lift" : s.Kind == "map" ? "Map" : "Bike";
+#if UNITY_WEBGL && !UNITY_EDITOR
+        [System.Runtime.InteropServices.DllImport("__Internal")] static extern int MythosHasMouse(); static readonly bool Keyed = MythosHasMouse() == 1;
+#else
         static bool Keyed => !Application.isMobilePlatform && !Input.touchSupported;
+#endif
         void Letter(Component on, string k) { if (!Keyed) return; var r = Ui.Box(on.transform, "key", BR, new Vector2(6, -6), new Vector2(26, 26)); Ui.Sheet(r, Ui.Ink, 0, 8); Ui.Word(Ui.Box(r, "k", C0, new Vector2(0, 1), new Vector2(26, 26)), k, 17, Color.white, Ui.Loud, TextAnchor.MiddleCenter); }
         void WorldHud()
         {
@@ -164,7 +169,7 @@ namespace Mythos.Prototype
             for (int i = 0; i < want.Count; i++) for (int go = 0; !world.Has(want[i]); go++) { if (go > 0) { lost = true; yield return new WaitForSecondsRealtime(Mathf.Min(6, go * 2)); } int n = i; yield return world.Bring(want[i], v => { got = Mathf.Max(got, (n + v) / want.Count); }); if (world.Has(want[i])) lost = false; }
             while (Tiles.Waiting > 0) yield return null; got = 1; here = true;
         }
-        bool skip; Vector3 Before(World.Spot s) => s.At + Quaternion.Euler(0, Facing(s), 0) * Vector3.forward * 3.2f; float Facing(World.Spot s) => s.Yaw;
+        bool skip; Vector3 Before(World.Spot s) => s.At + Quaternion.Euler(0, Facing(s), 0) * (s.Land == 'D' && s.Kind == "sub" ? new Vector3(-9, 0, 4.5f) : Vector3.forward * 3.2f); float Facing(World.Spot s) => s.Yaw;
         void RidePage(House to, string kind)
         {
             var f = Frame(); var b = Ui.Band(f, "to", BC, new Vector2(0, 40), new Vector2(380, 72), new Color(1, .99f, .96f, .94f), to.Accent, .2f); var r = (RectTransform)b.transform; var s = Ui.Box(r, "s", ML, new Vector2(36, 0), new Vector2(46, 46)); Ui.Sheet(s, to.Id == 'X' ? H("#2b1a45") : to.Deep, 0, 46); Ui.Sign(Ui.Box(s, "i", C0, Vector2.zero, new Vector2(31, 31)), to.Id.ToString(), Color.white); var name = Ui.Word(Ui.Box(r, "n", ML, new Vector2(100, 1), new Vector2(260, 60)), to.Name, 32, Ui.Ink, Ui.Fine);

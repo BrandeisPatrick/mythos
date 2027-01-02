@@ -17,6 +17,10 @@ The redesign in [FACTIONS](../../docs/FACTIONS.md) as a playable world: one open
 
 **Rides as long as the loading.** `Ride2` in `Story.cs` lays the tunnel for the bike (`V.bytes`) or the subway (`T.bytes`) from changing pieces and ends when `Fetch` has brought the next land. An app keeps the whole world; a browser keeps one land (`World.OneByOne`) and rides into the next one at a stop or at the border. Test it on the Mac with `AS_WEB=1` and a slow line with `AS_SLOW=2` (MB a second).
 
+**The horizon of a browser.** `tools/world/far.py` melts each land into a shape of 0.1 to 2 MB (`F_far.bytes` and so on); `World.Horizon` shows it wherever the land itself is not loaded. Run it after every new pack.
+
+**Short of power.** `World.Pace` draws coarser and throws shorter shadows while the pictures come too slowly, and goes back when they are fast again.
+
 **White pages.** `Runtime/Ui.cs` has the parts: plate with a soft shadow, band with a slanted edge, round button, pill, ink button, pin for the map, loading line. `Home.cs`, `Versus.cs`, `Origin.cs` are the new pages, `Rooms.cs` opens the game's own. In the game, `Visit.cs` is the hook for that; `pale` in `Interface.cs` turns its dark pages white. Without `MYTHOS_LANDS` the game looks as before. `Online.cs` and `Story.cs` are stand-ins with the agreed names.
 
 **Build.** `bash unity/Prototype/build.sh Mac` or `Web`. The player lands in `unity/builds/Prototype/`.
@@ -28,7 +32,7 @@ The redesign in [FACTIONS](../../docs/FACTIONS.md) as a playable world: one open
 `Assets/StreamingAssets` is not in git: it is made from the Blender scenes.
 
 - `tools/land.py` packs one place: shapes, materials, people, and the light of every lamp per corner. Only the sun is live. **Bake one place at a time.** Several at once run out of graphics memory and come out black; the tool now stops when that happens.
-- `tools/world/` makes the open world: `lay.py` says where each land lies, `ways.py` builds what is between them (hills, ring road, stops, the dead city), `out.py` packs one scene into squares, `rides.py` the train and the lift, `plan.py` the map of where one can walk. Run `plan.py` last, after every land has been packed: it needs 7 GB of memory and a minute and a half. `out.py` with `quick` is for trying; leave it away for a better bake.
+- `tools/world/` makes the open world: `lay.py` says where each land lies, `ways.py` builds what is between them (hills, ring road, stops, the dead city, villages, harbours, mills), `out.py` packs one scene into squares, `rides.py` the train and the lift, `plan.py` the map of where one can walk. Run `plan.py` last, after every land has been packed: it needs 7 GB of memory and a minute and a half. `out.py` with `quick` is for trying; leave it away for a better bake.
 - `tools/folk/` makes the people who move: bodies, clothes and short loops, one cast for each land.
 - `tools/marks.py` lists or cuts thin painted marks out of a station's floor without a new bake.
 - `tools/tight.py` packs lands, units and figures to less than half, without loss; `tools/thin.py` does it for pictures. The plain files stay in `unity/builds/Prototype/plain`; `marks.py` reads those.
