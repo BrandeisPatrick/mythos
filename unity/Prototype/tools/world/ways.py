@@ -7,11 +7,12 @@ from math import *
 A=sys.argv[sys.argv.index('--')+1:]; HERE=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[HERE,A[0]]; import lay; from kit5 import *
 bpy.ops.wm.read_factory_settings(use_empty=True); S=bpy.context.scene; R=random.Random(5)
 K={}
-for f in A[1:3]:
+MOUNT=os.path.join(os.path.dirname(A[2]),'MOUNTAIN.blend')
+for f in A[1:3]+[MOUNT]*os.path.exists(MOUNT):
     with bpy.data.libraries.load(f) as (a_,b_): b_.collections=list(a_.collections)
     for c in b_.collections:
         if c: K[c.name]=c; [setattr(o,'hide_render',False) for o in c.all_objects]
-HEX=dict(leaf_a='#5d9c7c',leaf_b='#8fc59a',leaf_c='#3a6f62',olive_a='#8fa383',olive_b='#b6c3a0',olive_c='#5f7764',dry_a='#b9ad72',dry_b='#8f8a5c',nite_a='#3b3550',nite_b='#574d73',nite_c='#2a2639',sky_a='#bfe3e2',sky_b='#edf6ee',sky_c='#93c8d2',blossom='#ffe9c9',bark='#7a6250',bark_pale='#d9cfbd',bark_nite='#3a3244',rock_warm='#d3bb92',rock_grey='#76748a',rock_white='#e9ebe6',petal_white='#f4f6f0',rock_grey2='#5f5d74',rock_warm2='#bfa57a',rock_white2='#cfd6d6',grass='#86c79a',grass_dry='#c2b67c',grass_nite='#4a4560',grass_sky='#a9d8c0',sand='#ecdcb6',gold='#d9b25a',petal_blue='#7fb6ee',petal_violet='#8d74c9',petal_gold='#f0cf7a')
+HEX=dict(rock_sea='#a3aeae',leaf_a='#5d9c7c',leaf_b='#8fc59a',leaf_c='#3a6f62',olive_a='#8fa383',olive_b='#b6c3a0',olive_c='#5f7764',dry_a='#b9ad72',dry_b='#8f8a5c',nite_a='#3b3550',nite_b='#574d73',nite_c='#2a2639',sky_a='#bfe3e2',sky_b='#edf6ee',sky_c='#93c8d2',blossom='#ffe9c9',bark='#7a6250',bark_pale='#d9cfbd',bark_nite='#3a3244',rock_warm='#d3bb92',rock_grey='#76748a',rock_white='#e9ebe6',petal_white='#f4f6f0',rock_grey2='#5f5d74',rock_warm2='#bfa57a',rock_white2='#cfd6d6',grass='#86c79a',grass_dry='#c2b67c',grass_nite='#4a4560',grass_sky='#a9d8c0',sand='#ecdcb6',gold='#d9b25a',petal_blue='#7fb6ee',petal_violet='#8d74c9',petal_gold='#f0cf7a')
 P_=dict(way_white=('f_clean',3.2,'#f2f4f0',dict(dirt=.12)),way_grey=('f_clean',3.2,'#c3c9c8',dict(dirt=.22)),way_dark=('f_deck',4,'#59616b',dict(dirt=.22,rough=.6)),way_line=('f_clean',3,'#f8fbf4',dict(dirt=.1)),way_mint=('panel',3,'#35d6b6',dict(dirt=.15)),way_gold=('c_gold',1.5,'#d9b25a',dict(metal=.6,rough=.4)),way_steel=('tech',1.4,'#8d9aa0',dict(dirt=.25,rough=.7)),way_rubber=('panel',2,'#20262b',dict(dirt=.2)),way_red=('panel',2,'#d8574f',dict(dirt=.2)),way_rust=('tech',1.6,'#6a5a5e',dict(dirt=.5)),
  stone=('block',3.2,'#e6d3ab',dict(dirt=.35)),stone2=('f_wall',1.6,'#cdb892',dict(dirt=.4)),iron=('tech',1.4,'#3a3340',dict(dirt=.25,rough=.7)),rail=('marble',2.4,'#f0e2c2',dict(dirt=.25)),pave=('f_pave',3.6,'#eeeae2',dict(dirt=.14)),pave_d=('f_pave',3.0,'#dcc9a2',dict(dirt=.3)),pave_x=('f_pave',3.0,'#6d6878',dict(dirt=.45)),pave_r=('marble',3.0,'#eef3f0',dict(dirt=.1)),trail=('plaster',5.,'#d9c9a0',dict(dirt=.35)))
 P_.update(RUIN_brick=('brick',5,'#63596c',dict(dirt=.5)),RUIN_chalk=('plaster',6,'#8f88a0',dict(dirt=.5)),RUIN_concrete=('f_wall',9,'#686275',dict(dirt=.6)),RUIN_coral=('plaster',5,'#6e5468',dict(dirt=.5)),RUIN_dust=('f_deck',9,'#4d465a',dict(dirt=.5)),RUIN_iron=('tech',5,'#332f3d',dict(dirt=.4)),RUIN_plaster=('plaster',7,'#746d84',dict(dirt=.6)),RUIN_road=('f_deck',8,'#484353',dict(dirt=.5)),RUIN_rock=('f_wall',18,'#4a4458',dict(dirt=.6)),RUIN_sage=('plaster',5,'#586258',dict(dirt=.5)),RUIN_steel=('tech',6,'#6a6479',dict(dirt=.5)))
@@ -27,6 +28,12 @@ def dress():
         elif 'glass' in b: m['u_kind']='glass'; m['u_col']='#dff4f2'; m['u_a']=.14
         elif b.startswith('sign') or b in('screen',): paint(m,'panel',2,'#2b5a63')
         else: print('OTHER',m.name)
+for n_,c in K.items():      # the cliffs by the sea are pale
+    if n_.startswith('mt_f_') or n_.startswith('sea_'):
+        for o in c.all_objects:
+            if o.type=='MESH':
+                for i,m in enumerate(o.data.materials):
+                    if m and m.name.split('.')[0]=='rock_grey': o.data.materials[i]=bpy.data.materials.get('rock_sea') or bpy.data.materials.new('rock_sea')
 mt=lambda n: bpy.data.materials.get(n) or bpy.data.materials.new(n)
 N={}
 def put(part,x,y,z=0,a=0,s=1):
@@ -179,9 +186,35 @@ for _ in range(5000):
     if not -5.6<g or not free(x,y,8) or road_d(x,y)<14: continue
     l=land(x,y); shore=abs(g+3.6)<1.6; sl=slope(x,y)
     if not(shore and R.random()<.5 or sl>.55 and R.random()<.45 or R.random()<.015): continue
-    put(R.choice(rocks(l)),x,y,g-.25,R.uniform(0,360),R.uniform(.7,1.9) if not shore else R.uniform(.6,1.5)); nr+=1
+    q=R.uniform(.7,1.9) if not shore else R.uniform(.6,1.5); put(R.choice(rocks(l)),x,y,g-.25-min(sl,1.1)*1.7*q,R.uniform(0,360),q); nr+=1
     if nr>620: break
 nc=0
+# rock on the steep sides: walls that look downhill, as high as the slope, with fallen stones at the foot; broken summits; islets in the sea
+CL=[]; KM=lambda l: dict(F='f',D='d',X='x',R='r')[l]
+def down(x,y,r=6): gx,gy=hg(x+r,y)-hg(x-r,y),hg(x,y+r)-hg(x,y-r); n=hypot(gx,gy); return (-gx/n,-gy/n,n/(2*r)) if n>1e-6 else (0,-1,0)
+CAND=[]
+for _ in range(26000):
+    x,y=R.uniform(-900,960),R.uniform(-820,1000); dx,dy,sl=down(x,y)
+    if sl>.78: CAND.append((-sl*R.uniform(.8,1.2),x,y,dx,dy))
+for _,x,y,dx,dy in sorted(CAND):
+    l=land(x,y); rise=hg(x-dx*10,y-dy*10)-hg(x+dx*6,y+dy*6); s=min(1.3,max(.42,rise/15))*R.uniform(.88,1.1); rd=road_d(x,y); fx,fy=x+dx*5*s,y+dy*5*s
+    if hg(fx,fy)<-7 or rd<20+13*s or not free(x,y,16) or any(hypot(x-a,y-b)<13.5*max(s,t)+4 for a,b,t in CL): continue
+    put('mt_%s_wall_%s'%(KM(l),R.choice('ab')),x,y,hg(fx,fy)-1.2,degrees(atan2(dx,-dy))+R.uniform(-9,9),s); CL.append((x,y,s)); nc+=1
+    if R.random()<.5: q=7.5*s; put('mt_%s_scree'%KM(l),x+dx*q,y+dy*q,hg(x+dx*q,y+dy*q)-.5-.5*s,degrees(atan2(dx,-dy))+R.uniform(-20,20),R.uniform(.6,1)*s)
+    if nc>=300: break
+np_=0
+for i in range(2,H.shape[0]-2,3):
+    for j in range(2,H.shape[1]-2,3):
+        h=H[i,j]; x,y=j*lay.STEP-lay.HALF,i*lay.STEP-lay.HALF; r=max(2,int(26/lay.STEP)); W_=H[max(0,i-r):i+r+1,max(0,j-r):j+r+1]
+        if h>34 and h>=W_.max()-.4 and road_d(x,y)>46 and free(x,y,24) and not any(hypot(x-a,y-b)<34 for a,b,t in CL): s=R.uniform(.55,1.0); put('mt_%s_peak'%KM(land(x,y)),x,y,h-6.5*s,R.uniform(0,360),s); CL.append((x,y,s*1.3)); np_+=1
+ni=0
+for _ in range(4000):
+    x,y=R.uniform(-980,1020),R.uniform(-880,620)
+    if hg(x,y)>-9 or road_d(x,y)<60 or not free(x,y,70) or any(hypot(x-a,y-b)<70 for a,b,t in CL): continue
+    s=R.uniform(.35,.95); k='mt_%s_peak'%KM(land(x,y)); put(k,x,y,-4-7*s,R.uniform(0,360),s); CL.append((x,y,1)); ni+=1
+    for _ in range(R.randint(1,3)): t=R.uniform(0,6.28); put(R.choice(rocks(land(x,y))),x+cos(t)*19*s,y+sin(t)*19*s,-5.2,R.uniform(0,360),R.uniform(1,2.4))
+    if ni>=22: break
+print('ROCK walls',nc,'summits',np_,'islets',ni)
 # islands in the sky round the great one, and clouds
 for k,x,y,z,a,s in (('isle_l',-190,690,62,20,1),('isle_m',176,640,50,130,1.1),('isle_m',-120,560,38,250,.9),('isle_l',230,820,84,200,1.05),('isle_m',-260,850,96,75,1.3),('isle_s',96,548,44,10,1),('isle_s',-60,505,30,160,.9),('isle_s',60,905,70,90,1.3),('isle_m',0,955,92,310,1.2),('isle_s',330,700,66,45,1.2),('isle_s',-340,720,58,200,1.2),('isle_s',140,500,26,60,.8)):
     put(k,x,y,z,a,s)

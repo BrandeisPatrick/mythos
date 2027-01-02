@@ -730,5 +730,8 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - A page that works can still miss its ground. Read the log for files that could not be loaded, also when the picture at first glance seems fine.
 - Join small pieces by arrays, not one object after the other: twelve minutes became half a minute.
 - One memory-hungry job at a time. The walk map crawled for a quarter of an hour beside three others and took ninety seconds alone.
+- Store a repeated piece once. A scene glued together for a quick render gave a city of 82 MB; the same scene with its pieces apart is 13 MB and looks the same.
+- A ride with a fixed length is either too long or too short. Lay its way from changing pieces and let the loading decide when the exit comes.
+- A test of speed needs several runs and its surroundings written down. One slow minute looked like a fault of the newest file and was none.
 - White walls in full sun burn out. Bend the bright end of the curve in the shader of the world instead of darkening every land.
 - People need a loop each of walking, standing and one thing they do. Fifteen of them that move say more than sixty that stand.

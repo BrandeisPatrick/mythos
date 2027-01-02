@@ -15,6 +15,8 @@ The redesign in [FACTIONS](../../docs/FACTIONS.md) as a playable world: one open
 
 **The open world.** `World.cs` loads and draws the lands in squares of 48 metres and three grades of detail, `Ground.cs` knows where a foot can stand, `Stroll.cs` is the walker and the light bike, `Crowd.cs` the people around the walker, `Story.cs` the signs, the map on M, the journeys, the duel stations and the saved place. Nobody is set down where there is no way out: every start, arrival and station goes through `World.Open`.
 
+**Rides as long as the loading.** `Ride2` in `Story.cs` lays the tunnel for the bike (`V.bytes`) or the subway (`T.bytes`) from changing pieces and ends when `Fetch` has brought the next land. An app keeps the whole world; a browser keeps one land (`World.OneByOne`) and rides into the next one at a stop or at the border. Test it on the Mac with `AS_WEB=1` and a slow line with `AS_SLOW=2` (MB a second).
+
 **White pages.** `Runtime/Ui.cs` has the parts: plate with a soft shadow, band with a slanted edge, round button, pill, ink button, pin for the map, loading line. `Home.cs`, `Versus.cs`, `Origin.cs` are the new pages, `Rooms.cs` opens the game's own. In the game, `Visit.cs` is the hook for that; `pale` in `Interface.cs` turns its dark pages white. Without `MYTHOS_LANDS` the game looks as before. `Online.cs` and `Story.cs` are stand-ins with the agreed names.
 
 **Build.** `bash unity/Prototype/build.sh Mac` or `Web`. The player lands in `unity/builds/Prototype/`.

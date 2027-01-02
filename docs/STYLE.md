@@ -75,7 +75,8 @@ The redesign the owner asked for on 31 December. Detail, open choices and checks
 - **The cover picture is a scene of our own.** Built in Blender with interesting figures and a place, rendered once and stored as a picture, in several versions to choose from. No dragon that looks generated. Last in the order of work.
 - **One big world you can walk freely.** Story asks for your origin, then you move anywhere. **M or the map sign shows the whole world.** Sections may load on the way, hidden by a ride: motorbike, bus, subway.
 - **Clean before rich.** Finer models, calm surfaces, no noise of grass, leaves or stone pictures. **People move.** Few who walk, talk and work beat many who stand still.
-- **Mac app and phone first.** The web follows when there is a clever way to show the world there; until then it may be simpler or without Story.
+- **Mac app and phone first, and they never show a loading screen.** The web gets the whole world too, one land at a time.
+- **On the web the ride is the loading screen.** You are on the motorbike in a tunnel or in the subway while the next land comes in. The ride is as long as the loading: fast line, short ride. No bar on an empty page.
 - **Every ace earns its entrance.** The faction's summon plays, the ace comes in its own way, and then it stands on the board facing the enemy, never its owner. It does not turn round for us: in Freedom's summon we only see its back.
 - The present character model and the present art are refused. Show new ones as pictures with options and a marked pick, little text.
 
@@ -280,6 +281,7 @@ Historical entries describe their own versions. Use the sections above for curre
 | 1 Jan | A standard duel against the computer or somebody online with a room code; Story is one open world with a map on M, your origin, and rides that hide the loading | Four factions: one big world; [RUN](RUN.md) |
 | 1 Jan | “The human figures in the game are not even moving”, “not clean”, maybe too many of them | Four factions: clean before rich, people move |
 | 1 Jan | “Let's try to do the mobile first, and the MacBook app first” | Four factions: Mac and phone first, the web later |
+| 1 Jan | “Dynamic loading screens”: when you ride a bike and it loads faster, the ride is shorter; the same in the subway. Only the web has loading, the mobile version none | Four factions: the ride is the loading screen |
 | 1 Jan | The dragon on the cover still looks generated; a Blender scene, rendered once and stored | Four factions: the cover picture is a scene of our own |
 | 1 Jan | “The player figure is not needed” | Duels: the two duelists leave the board, the monsters have it alone |
 | 1 Jan | “Wait we already have a good board and game basic rule mechanic in old unity repo why u don't use that” and “We already has a lot of prebuilt animations” | The prototype's small duel is thrown away; the real game runs on the street |

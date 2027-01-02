@@ -12,7 +12,8 @@ namespace Mythos.Prototype
     /// <summary>The program plays itself, in a window: -try "tap:DUEL;wait:1;snap:a;key:down;enter;list" out_dir. A tap goes through the same rays as a finger, so a button that lies under something is found.</summary>
     public partial class Boot
     {
-        public Vector2? Push; // a test holds the stick
+        public Vector2? Push; public bool Hold; // a test holds the stick, or the lands
+        static readonly double[] laps = new double[3]; static long lapAt; static void Lap(int k) { long n = System.Diagnostics.Stopwatch.GetTimestamp(); if (k >= 0) laps[k] += (n - lapAt) * 1000.0 / System.Diagnostics.Stopwatch.Frequency; lapAt = n; } // what each picture costs: hero, world, people
         IEnumerator Try(string steps, string dir)
         {
             Directory.CreateDirectory(dir); var size = Environment.GetEnvironmentVariable("SIZE"); if (!string.IsNullOrEmpty(size)) { var z = size.Split('x'); Screen.SetResolution(int.Parse(z[0]), int.Parse(z[1]), false); } var kept = Kept(); StartCoroutine(Home()); while (Busy || FindObjectsByType<Touchable>().Length == 0) yield return null;
@@ -43,7 +44,10 @@ namespace Mythos.Prototype
                         void Look(string n, Vector3 p) { var t = System.Diagnostics.Stopwatch.StartNew(); var q = world.Open(p, 3); float off = new Vector2(q.x - p.x, q.z - p.z).magnitude; Debug.Log("REACH " + n + " " + p + (off > .8f ? " moved " + off.ToString("0.0") + " m to " + q : " ok") + " " + t.ElapsedMilliseconds + " ms"); }
                         foreach (char l in "FDXR") { var b = BirthOf(l); Look("start " + l, world.Out(b.Area, b.At)); } foreach (var s in world.Spots) Look(s.Kind + " " + s.Land, Before(s)); for (int i = 0; i < Sites.Length; i++) { var q = Sites[i]; var mid = world.Out(q.Area, q.At); Look("station " + i, mid); Look("before " + i, mid + Quaternion.Euler(0, world.TurnOf(q.Area) + q.Turn, 0) * new Vector3(0, 0, -4.5f)); } yield return null; break;
                     }
-                    case "fast": { float t = Time.realtimeSinceStartup; int n0 = Time.frameCount; yield return new WaitForSecondsRealtime(3); Debug.Log("SPEED " + ((Time.frameCount - n0) / (Time.realtimeSinceStartup - t)).ToString("0") + " pictures a second"); break; }
+                    case "road": { var ring = world.Ring; int best = 0; for (int i = 0; i < ring.Length; i++) if ((ring[i] - hero.P).sqrMagnitude < (ring[best] - hero.P).sqrMagnitude) best = i; var to = ring[(best + 3) % ring.Length] - ring[best]; hero.Put(ring[best], Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg); hero.Mount(true); hero.Auto = true; break; }
+                    case "where": Debug.Log("WHERE " + hero.P + " lands " + string.Concat(world.Areas.ConvertAll(q => q.Land.ToString())) + (hero.Rides ? " on the bike" : " on foot")); break;
+                    case "drop": Hold = true; foreach (char l in with) world.Leave(l); yield return null; yield return null; System.GC.Collect(); break;
+                    case "fast": { float t = Time.realtimeSinceStartup; int n0 = Time.frameCount; System.Array.Clear(laps, 0, 3); yield return new WaitForSecondsRealtime(3); int n = Mathf.Max(1, Time.frameCount - n0); Debug.Log("SPEED " + (n / (Time.realtimeSinceStartup - t)).ToString("0") + " pictures a second; of each picture, hero " + (laps[0] / n).ToString("0.0") + " world " + (laps[1] / n).ToString("0.0") + " people " + (laps[2] / n).ToString("0.0") + " ms, " + (Application.isFocused ? "in front" : "behind") + ", lands " + (world ? string.Concat(world.Areas.ConvertAll(q => q.Land + (q.Ready ? "" : "."))) : "")); break; }
                     case "list": Listed(); break;
                     case "snap": { yield return new WaitForEndOfFrame(); var s = ScreenCapture.CaptureScreenshotAsTexture(); File.WriteAllBytes(Path.Combine(dir, with + ".png"), s.EncodeToPNG()); Destroy(s); break; }
                 }

@@ -15,8 +15,8 @@ How one game goes in the open world of the four factions. The owner's words come
 9. **What the four built together still stands.** One highway joins all lands: ride it on your motorbike or take the bus. The subway still runs.
 10. **A duel stands in the street, on open ground.** The monsters are in the real space, at real size. A small board to choose on is fine. Every land has its own **duel station**, a place made for duels.
 11. **Story is this open world.** You choose your origin and move around freely. Press M or the map sign to see the whole world.
-12. **Loading may hide in the journey:** driving, the subway or another way to travel between two sections.
-13. **Mac app and phone first.** The web may get a simpler version, or Story later.
+12. **Loading hides in the journey, on the web only.** The motorbike tunnel or the subway lasts as long as the next land needs. The apps have the whole world at hand and no loading screen.
+13. **Mac app and phone first.** The web gets the same world, one land at a time.
 14. **A single duel needs no story.** The home screen offers it beside Story, against the computer or a friend with a room code.
 
 ## Proposed, waiting for a word

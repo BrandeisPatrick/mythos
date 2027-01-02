@@ -28,21 +28,21 @@ namespace Mythos.Prototype
         IEnumerator Tell(char who, Vector3? at, float yaw)
         {
             telling = true; told = false; chosen = who; var h = Of(who); Turn("load", () => LoadPage(h, HomeOf(who))); if (!film) yield return Uncover(); Busy = true; yield return Wake0(who, at, yaw, v => loaded?.Invoke(v));
-            if (!film) yield return Cover(h.Deep, h.Accent); Turn("world", WorldHud); for (int i = 0; i < 3; i++) { WorldTick(.001f); yield return null; } told = true; StartCoroutine(Others());
+            if (!film) yield return Cover(h.Deep, h.Accent); if (World.OneByOne) { var p = hero.P; float way = hero.Yaw; yield return Rides(h, p, null, false); hero.Mount(false); hero.Put(world.Open(p, 4), way); hero.Blind = false; } Turn("world", WorldHud); for (int i = 0; i < 3; i++) { WorldTick(.001f); yield return null; } told = true; StartCoroutine(Others());
         }
         /// <summary>Ground, roads and the land you stand in; the rest comes while you walk.</summary>
         IEnumerator Wake0(char who, Vector3? at, float yaw, Action<float> tell)
         {
-            Close(); if (stage) { Destroy(stage); stage = null; } Eye.ResetProjectionMatrix(); Eye.clearFlags = CameraClearFlags.Skybox; Eye.fieldOfView = 48; Touch.Mood = new Mood { Vig = .12f, Bloom = .3f }; world = World.Make(); yield return world.Ground(); tell(.3f); var b = BirthOf(who); var p = at ?? world.Out(b.Area, b.At); if (!at.HasValue) yaw = world.TurnOf(b.Area) + b.Yaw; yield return world.Bring('W'); tell(.5f);
-            var near = new List<char>(); foreach (char l in world.Lands) if (l != 'W' && Flat(world.Place(l), p) < 420) near.Add(l); float d = 0; foreach (char l in near) { yield return world.Bring(l); tell(.5f + .3f * ++d / near.Count); } var s = world.Open(p, 4); hero = new GameObject("Hero").AddComponent<Stroll>(); Walk = hero; yield return hero.Start_(world, who, s, yaw); tell(.9f); while (Tiles.Waiting > 0) yield return null; crowd = Crowd.Make(world); world.Set(world.LookAt(hero.P)); hero.Go(.016f); chartK = 0; goal = null; quarter = ""; tell(1);
+            Close(); if (stage) { Destroy(stage); stage = null; } Eye.ResetProjectionMatrix(); Eye.clearFlags = CameraClearFlags.Skybox; Eye.fieldOfView = 48; Touch.Mood = new Mood { Vig = .12f, Bloom = .3f }; world = World.Make(); yield return world.Ground(); tell(.3f); var b = BirthOf(who); var p = at ?? world.Out(b.Area, b.At); if (!at.HasValue) yaw = world.TurnOf(b.Area) + b.Yaw; if (World.OneByOne) { tell(.6f); } else { yield return world.Bring('W'); tell(.5f); }
+            var near = World.OneByOne ? new List<char>() : world.Around(p); float d = 0; foreach (char l in near) { yield return world.Bring(l); tell(.5f + .3f * ++d / near.Count); } var s = world.Open(p, 4); hero = new GameObject("Hero").AddComponent<Stroll>(); Walk = hero; yield return hero.Start_(world, who, s, yaw); tell(.9f); while (Tiles.Waiting > 0) yield return null; crowd = Crowd.Make(world); world.Set(world.LookAt(hero.P)); hero.Go(.016f); chartK = 0; goal = null; quarter = ""; tell(1);
         }
         static float Flat(Vector3 a, Vector3 b) => new Vector2(a.x - b.x, a.z - b.z).magnitude;
         /// <summary>The far lands are fetched one after the other, the nearest first. A phone lets go of what lies far behind.</summary>
         IEnumerator Others()
         {
-            var w = world; while (w && world == w)
+            var w = world; if (World.OneByOne) yield break; while (w && world == w)
             {
-                char best = ' '; float near = Level == 0 ? 520 : 1e9f; if (hero) { foreach (char l in w.Lands) { if (l == 'W' || w.Areas.Exists(a => a.Land == l)) continue; float d = Flat(w.Place(l), hero.P); if (d < near) { near = d; best = l; } } if (Level == 0) foreach (char l in new List<char>(w.Lands)) if (l != 'W' && w.Has(l) && Flat(w.Place(l), hero.P) > 760) w.Leave(l); }
+                char best = ' '; float near = Level == 0 ? 520 : 1e9f; if (hero && !Hold) { foreach (char l in w.Lands) { if (l == 'W' || w.Areas.Exists(a => a.Land == l)) continue; float d = Flat(w.Place(l), hero.P); if (d < near) { near = d; best = l; } } if (Level == 0) foreach (char l in new List<char>(w.Lands)) if (l != 'W' && w.Has(l) && Flat(w.Place(l), hero.P) > 760) w.Leave(l); }
                 if (best != ' ') yield return w.Bring(best); yield return new WaitForSecondsRealtime(best != ' ' ? .35f : 1.5f);
             }
         }
@@ -51,10 +51,11 @@ namespace Mythos.Prototype
         static readonly Look Chart = Prototype.Look.Of('M');
         void WorldTick(float dt)
         {
-            if (!InWorld) return; bool duel = station != null, map = screen == "chart"; chartK = Mathf.MoveTowards(chartK, map ? 1 : 0, dt * (map ? 1.5f : 1.9f)); var at = ride2 ? ride2.At : hero.P; hero.Blind = chartK > 0 || ride2 || duel;
+            if (!InWorld) return; Lap(-1); bool duel = station != null, map = screen == "chart"; chartK = Mathf.MoveTowards(chartK, map ? 1 : 0, dt * (map ? 1.5f : 1.9f)); var at = ride2 ? ride2.At : hero.P; hero.Blind = chartK > 0 || ride2 || duel;
             if (!duel && !ride2) { if (map) { hero.Stick = Vector2.zero; hero.Go(dt); } else Steer(dt); } var look = ride2 ? ride2.Look(world) : world.LookAt(at);
             if (chartK > 0 && !ride2) { float k = Ease(chartK); hero.Blind = false; hero.Go(1e-5f); hero.Blind = true; Vector3 e0 = Eye.transform.position; var q0 = Eye.transform.rotation; float f0 = Eye.fieldOfView; chartFar = Mathf.Lerp(chartFar, chartWant, 1 - Mathf.Exp(-dt * 7)); chartAt = Vector2.Lerp(chartAt, chartTo, 1 - Mathf.Exp(-dt * 8)); float tilt = Mathf.Lerp(50, 64, Mathf.InverseLerp(300, 1900, chartFar)); var q1 = Quaternion.Euler(tilt, 0, 0); var e1 = new Vector3(chartAt.x, 0, chartAt.y) - q1 * Vector3.forward * chartFar; var p = Vector3.Lerp(e0, e1, k * k); p.y = Mathf.Lerp(e0.y, e1.y, k); Eye.transform.position = p; Eye.transform.rotation = Quaternion.Slerp(q0, q1, Mathf.Clamp01(k * 1.25f)); Eye.fieldOfView = Mathf.Lerp(f0, 40, k); look = Prototype.Look.Mix(look, Chart, Mathf.Clamp01(k * 1.4f - .2f)); }
-            if (ride2) ride2.Go(dt); world.Set(look); world.Draw(chartK > .2f ? (Level == 0 ? 2 : 5) : 1); if (crowd && !ride2) crowd.Go(dt, hero.P, Eye.transform.position, Eye.transform.forward, chartK > .3f || duel); savedAt += dt; if (savedAt > 5) { savedAt = 0; Save(); } if (goal.HasValue && Flat(goal.Value, hero.P) < 9) { goal = null; game?.Cue("tap"); }
+            if (ride2) ride2.Go(dt); Lap(0); world.Set(look); Shader.SetGlobalFloat("_Ride", ride2 && ride2.Train ? 1 : 0); if (!(ride2 && ride2.Under)) world.Draw(chartK > .2f ? (Level == 0 ? 2 : 5) : 1); Lap(1); if (crowd && !ride2) crowd.Go(dt, hero.P, Eye.transform.position, Eye.transform.forward, chartK > .3f || duel); Lap(2); savedAt += dt; if (savedAt > 5) { savedAt = 0; Save(); } if (goal.HasValue && Flat(goal.Value, hero.P) < 9) { goal = null; game?.Cue("tap"); }
+            if (World.OneByOne && !duel && !map && !ride2 && told && !Busy) { char n = world.Around(hero.P)[0]; if (!world.Has(n) && Flat(world.Place(n), hero.P) < 400) { StartCoroutine(Through(n)); return; } }
             if (!duel && !ride2 && !siteBusy && told && (siteIn -= dt) < 0) { siteIn = .5f; StartCoroutine(Nearby()); } if (waits && waits.gameObject.activeSelf) waits.Idle(dt, hero.P);
         }
         float siteIn;
@@ -140,11 +141,36 @@ namespace Mythos.Prototype
         void Travel(World.Spot to) { if (Busy || to == null) return; if (to.Kind == "lift" && (to.At - hero.P).sqrMagnitude > 200 * 200) from = null; StartCoroutine(Travels(to)); }
         IEnumerator Travels(World.Spot to)
         {
-            var h = Of(to.Land); Busy = true; if (hero.Rides) hero.Mount(false); yield return Cover(Ui.Paper, h.Accent); bool lift = to.Kind == "lift" && world.Spots.FindAll(q => q.Kind == "lift").Count > 1 && Mathf.Abs(hero.P.x) < 60 && hero.P.z > 400; from = null; chartK = 0; Turn("ride", () => RidePage(h, NameOf(to))); yield return Ride2.Make(world, hero, to, lift, r => ride2 = r); WorldTick(.016f); yield return null; if (ride2) { yield return Uncover(); Busy = true; }
-            var near = new List<char>(); foreach (char l in world.Lands) if (l != 'W' && !world.Areas.Exists(a => a.Land == l) && Flat(world.Place(l), to.At) < 420) near.Add(l); foreach (char l in near) yield return world.Bring(l); skip = false; while (ride2 && !ride2.Done && !skip) yield return null; yield return Cover(Ui.Paper, h.Accent); if (ride2) { ride2.End(); ride2 = null; } hero.Put(world.Open(Before(to), 2), Facing(to)); hero.Blind = false; Turn("world", WorldHud); for (int i = 0; i < 3; i++) { WorldTick(.02f); yield return null; } Save(); yield return Uncover();
+            var h = Of(to.Land); Busy = true; if (hero.Rides) hero.Mount(false); yield return Cover(Ui.Paper, h.Accent); bool lift = to.Kind == "lift" && world.Spots.FindAll(q => q.Kind == "lift").Count > 1 && Mathf.Abs(hero.P.x) < 60 && hero.P.z > 400; from = null; chartK = 0;
+            yield return Rides(h, to.At, to, lift); hero.Put(world.Open(Before(to), 2), Facing(to)); hero.Blind = false; Turn("world", WorldHud); for (int i = 0; i < 3; i++) { WorldTick(.02f); yield return null; } Save(); yield return Uncover();
+        }
+        /// <summary>On the road into a land that is not there yet: the road goes through a tunnel until it is.</summary>
+        IEnumerator Through(char land)
+        {
+            var h = Of(HouseAt(land)); Busy = true; bool rode = hero.Rides; Vector3 p = hero.P; float way = hero.Yaw; yield return Cover(Ui.Paper, h.Accent); yield return Rides(h, world.Place(land), null, false); if (!rode) hero.Mount(false); hero.Put(world.Open(p, 2), way); if (rode) hero.Run(30); hero.Blind = false; Turn("world", WorldHud); for (int i = 0; i < 3; i++) { WorldTick(.02f); yield return null; } Save(); yield return Uncover();
+        }
+        char HouseAt(char land) => land == 'L' || land == 'P' ? 'X' : land;
+        /// <summary>The ride is the loading screen: it is as long as the next land needs, and short when everything is there.</summary>
+        IEnumerator Rides(House h, Vector3 at, World.Spot to, bool lift)
+        {
+            skip = false; got = 0; here = false; lost = false; Turn("ride", () => RidePage(h, to != null ? NameOf(to) : "")); float t0 = Time.realtimeSinceStartup; if (to == null && hero.Bike) hero.Mount(true); yield return Ride2.Make(world, hero, to, lift, h, world.LookAt(at), r => ride2 = r); StartCoroutine(Fetch(at)); WorldTick(.016f); yield return null; yield return Uncover(); Busy = true;
+            while (ride2 && !ride2.Done && !(skip && here)) { ride2.Ahead(got, here); yield return null; } while (!here) yield return null; yield return Cover(Ui.Paper, h.Accent); if (ride2) { ride2.End(); ride2 = null; } Debug.Log("RODE to " + h.Name + ", " + (Time.realtimeSinceStartup - t0).ToString("0.0") + " s");
+        }
+        float got; bool here, lost;
+        /// <summary>Brings the land ahead while the ride goes on. In a browser the land behind is let go first. Without a line it tries again until there is one.</summary>
+        IEnumerator Fetch(Vector3 at)
+        {
+            var want = world.Around(at); if (World.OneByOne) { foreach (char l in new List<char>(world.Lands)) if (l != 'W' && !want.Contains(l)) world.Leave(l); yield return Resources.UnloadUnusedAssets(); if (!world.Has('W')) want.Insert(0, 'W'); }
+            for (int i = 0; i < want.Count; i++) for (int go = 0; !world.Has(want[i]); go++) { if (go > 0) { lost = true; yield return new WaitForSecondsRealtime(Mathf.Min(6, go * 2)); } int n = i; yield return world.Bring(want[i], v => { got = Mathf.Max(got, (n + v) / want.Count); }); if (world.Has(want[i])) lost = false; }
+            while (Tiles.Waiting > 0) yield return null; got = 1; here = true;
         }
         bool skip; Vector3 Before(World.Spot s) => s.At + Quaternion.Euler(0, Facing(s), 0) * Vector3.forward * 3.2f; float Facing(World.Spot s) => s.Yaw;
-        void RidePage(House to, string kind) { var f = Frame(); var b = Ui.Band(f, "to", BC, new Vector2(0, 40), new Vector2(380, 72), new Color(1, .99f, .96f, .94f), to.Accent, .2f); var r = (RectTransform)b.transform; var s = Ui.Box(r, "s", ML, new Vector2(36, 0), new Vector2(46, 46)); Ui.Sheet(s, to.Id == 'X' ? H("#2b1a45") : to.Deep, 0, 46); Ui.Sign(Ui.Box(s, "i", C0, Vector2.zero, new Vector2(31, 31)), to.Id.ToString(), Color.white); Ui.Word(Ui.Box(r, "n", ML, new Vector2(100, 1), new Vector2(260, 60)), to.Name, 32, Ui.Ink, Ui.Fine); Ui.Round(f, "skip", BR, new Vector2(-30, 34), 66, () => skip = true, Ui.White); live = dt => { if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.Space)) skip = true; }; }
+        void RidePage(House to, string kind)
+        {
+            var f = Frame(); var b = Ui.Band(f, "to", BC, new Vector2(0, 40), new Vector2(380, 72), new Color(1, .99f, .96f, .94f), to.Accent, .2f); var r = (RectTransform)b.transform; var s = Ui.Box(r, "s", ML, new Vector2(36, 0), new Vector2(46, 46)); Ui.Sheet(s, to.Id == 'X' ? H("#2b1a45") : to.Deep, 0, 46); Ui.Sign(Ui.Box(s, "i", C0, Vector2.zero, new Vector2(31, 31)), to.Id.ToString(), Color.white); var name = Ui.Word(Ui.Box(r, "n", ML, new Vector2(100, 1), new Vector2(260, 60)), to.Name, 32, Ui.Ink, Ui.Fine);
+            var line = Ui.Box(r, "line", BL, new Vector2(100, 11), new Vector2(230, 4)); Ui.Sheet(line, new Color(.1f, .16f, .28f, .14f), 0, 4); var full = Ui.Box(line, "full", ML, Vector2.zero, new Vector2(0, 4)); Ui.Sheet(full, to.Accent, 0, 4); Ui.Round(f, "skip", BR, new Vector2(-30, 34), 66, () => skip = true, Ui.White); var go = f.Find("skip"); float shown = 0; bool said = false, slow = false;
+            live = dt => { shown = Mathf.MoveTowards(shown, got, dt * 1.6f); slow |= !here && shown < .9f; if (line.gameObject.activeSelf != slow) line.gameObject.SetActive(slow); full.sizeDelta = new Vector2(230 * shown, 4); if (go && go.gameObject.activeSelf != here) go.gameObject.SetActive(here); if (lost != said) { said = lost; name.text = lost ? "Waiting for the net" : to.Name; } if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.Space)) skip = true; };
+        }
     }
 
     /// <summary>Somebody who waits at a duel station and turns to whoever comes.</summary>
@@ -159,19 +185,32 @@ namespace Mythos.Prototype
     /// <summary>A ride between two stops: the subway under the world, or the gondola up to the islands.</summary>
     public class Ride2 : MonoBehaviour
     {
-        World w; Stroll hero; bool lift; float t, long_; Area tube, car; readonly List<(GameObject G, Figure F, Material M, float Speed)> folk = new List<(GameObject, Figure, Material, float)>(); Vector3 a, b; public bool Done => t >= long_; public float Part => t / long_; public Vector3 At => lift ? Vector3.Lerp(a, b, t / long_) : w.Out('D', Vector3.zero); static readonly Vector3 Below = new Vector3(0, -400, 0);
-        public static IEnumerator Make(World w, Stroll hero, World.Spot to, bool lift, Action<Ride2> got)
+        World w; Stroll hero; bool lift, ready, bike; public bool Under => !lift; public bool Train => !lift && !bike; float t, e, ev, stop, ahead, z, x = 3.4f, vx, v = 24; int mouth = -1, last = -1; string crest; Look there; readonly List<string> row = new List<string>(); readonly List<(string, Vector3, float)> lay = new List<(string, Vector3, float)>(); System.Random dice = new System.Random(); Area tube, car; readonly List<(GameObject G, Figure F, Material M, float Speed)> folk = new List<(GameObject, Figure, Material, float)>(); Vector3 a, b; static readonly Vector3 Deep = new Vector3(0, -1500, 0); public float Part => lift ? e : Mathf.Min(t / 6, 1); public bool Done => lift ? ready && e > .992f : bike ? mouth >= 0 && z > mouth * 24 - 2 : stop >= 1; public void Ahead(float part, bool all) { ahead = Mathf.Max(ahead, part); ready = all; } public Vector3 At => lift ? Vector3.Lerp(a, b, e) : w.Out('D', Vector3.zero); static readonly Vector3 Below = new Vector3(0, -400, 0);
+        public static IEnumerator Make(World w, Stroll hero, World.Spot to, bool lift, Boot.House h, Look there, Action<Ride2> got)
         {
-            var r = new GameObject("Ride between").AddComponent<Ride2>(); r.w = w; r.hero = hero; r.lift = lift; r.long_ = lift ? 9 : 8; if (lift) { var lo = w.Spots.Find(s => s.Kind == "lift" && s.At.y < 20); var hi = w.Spots.Find(s => s.Kind == "lift" && s.At.y >= 20); bool up = to == hi; r.a = up ? lo.At : hi.At; r.b = up ? hi.At : lo.At; yield return w.Extra("G", r.a, x => r.car = x); }
-            else { yield return w.Extra("T", Below, x => r.tube = x); yield return w.Extra("C", Below, x => r.car = x); foreach (var (id, x, z, yaw) in new[] { ("man_D_0_idle", 1.05f, 2.6f, -90f), ("man_F_2_idle", -1.05f, -2.4f, 90f), ("man_R_0_idle", 1.0f, -4.1f, -60f), ("man_X_0_idle", -1.05f, 4.6f, 110f) }) { Figure f = null; yield return Figure.Get(id, q => f = q); if (f == null) continue; var g = new GameObject(id); g.transform.SetParent(r.transform, false); g.transform.SetPositionAndRotation(Below + new Vector3(x, .03f, z), Quaternion.Euler(0, yaw, 0)); var s = f.Stand(g.transform, Vector4.zero, out var m); r.folk.Add((g, f, m, .22f)); } }
+            var r = new GameObject("Ride between").AddComponent<Ride2>(); r.w = w; r.hero = hero; r.lift = lift; r.bike = to == null && hero.Bike; r.there = there; r.crest = "rt_crest_" + h.Id; if (r.bike) { yield return w.Extra("V", Vector3.zero, x => r.tube = x); hero.Snap(); r.Go(.001f); while (Tiles.Waiting > 0) yield return null; got(r); yield break; } if (lift) { var lo = w.Spots.Find(s => s.Kind == "lift" && s.At.y < 20); var hi = w.Spots.Find(s => s.Kind == "lift" && s.At.y >= 20); bool up = to == hi; r.a = up ? lo.At : hi.At; r.b = up ? hi.At : lo.At; yield return w.Extra("G", r.a, x => r.car = x); }
+            else { yield return w.Extra("T", Vector3.zero, x => r.tube = x); yield return w.Extra("C", Below, x => r.car = x); foreach (var (id, x, z, yaw) in new[] { ("man_D_0_idle", 1.05f, 2.6f, -90f), ("man_F_2_idle", -1.05f, -2.4f, 90f), ("man_R_0_idle", 1.0f, -4.1f, -60f), ("man_X_0_idle", -1.05f, 4.6f, 110f) }) { Figure f = null; yield return Figure.Get(id, q => f = q); if (f == null) continue; var g = new GameObject(id); g.transform.SetParent(r.transform, false); g.transform.SetPositionAndRotation(Below + new Vector3(x, .03f, z), Quaternion.Euler(0, yaw, 0)); var s = f.Stand(g.transform, Vector4.zero, out var m); r.folk.Add((g, f, m, .22f)); } }
             hero.Put(lift ? r.a : Below + new Vector3(-.25f, .03f, .3f), lift ? 0 : 25); while (Tiles.Waiting > 0) yield return null; got(r);
         }
-        public Look Look(World world) { if (lift) return world.LookAt(At); var k = Prototype.Look.Of('T'); return k; }
+        public Look Look(World world) { if (lift) return world.LookAt(At); if (bike) { var u = Prototype.Look.Of('U'); return mouth < 0 ? u : Prototype.Look.Mix(u, there, Mathf.SmoothStep(0, 1, (z - (mouth * 24 - 70)) / 62)); } return Prototype.Look.Of('T'); }
+        /// <summary>The next piece of the way: never one of the last two again, and every third one belongs to where you go.</summary>
+        string Piece(int i)
+        {
+            while (row.Count <= i) { int n = row.Count; var pool = bike ? new[] { "rt_sea", "rt_hall", "rt_gallery", "rt_works", "rt_plain", "rt_sea" } : new[] { "su_sea", "su_cave", "su_cross", "su_old", "sub_tunnel", "su_cave" }; string p = bike ? n < 3 ? "rt_plain" : n % 3 == 1 ? crest : null : n < 7 ? "sub_tunnel" : null; while (p == null) { p = pool[dice.Next(pool.Length)]; if (n > 1 && (row[n - 1] == p || row[n - 2] == p)) p = null; } row.Add(p); } return row[i];
+        }
+        void Ridden(float dt)
+        {
+            var c = Boot.Eye; float want = Boot.Me.Push?.x ?? Input.GetAxisRaw("Horizontal"); v = Mathf.MoveTowards(v, 46, dt * 12); vx = Mathf.Lerp(vx, (x > 6 && want > 0 || x < -6 && want < 0 ? 0 : want) * 9 + Mathf.Sin(t * .7f) * .5f, 1 - Mathf.Exp(-dt * 5)); x = Mathf.Clamp(x + vx * dt, -6.6f, 6.6f); z += v * dt;
+            if (ready && t > 2.2f && mouth < 0) { mouth = Mathf.CeilToInt((z + 118) / 24); Piece(mouth); row[mouth] = "rt_mouth"; if (mouth > 3) row[mouth - 1] = crest; }
+            int i0 = Mathf.FloorToInt(z / 24 + .5f); lay.Clear(); for (int i = Mathf.Max(0, i0 - 1); i < i0 + 10 && (mouth < 0 || i <= mouth); i++) { var p = Piece(i); lay.Add((p, Deep + Vector3.forward * (i * 24), (p == "rt_hall" || p == "rt_gallery" || p == "rt_works") && i % 2 == 1 ? 180 : 0)); } tube.Lay(lay);
+            hero.Glide(Deep + new Vector3(x, 0, z), vx * 1.2f, vx / 7, v, dt); float far = 4.7f + (v - 24) * .03f; c.transform.position = Deep + new Vector3(x * .80f, 1.95f, z - far); c.transform.rotation = Quaternion.LookRotation(new Vector3(x * .15f, -.35f, far + 9)) * Quaternion.Euler(0, 0, -vx * .45f); c.fieldOfView = 54 + (v - 24) * .3f;
+        }
         public void Go(float dt)
         {
-            t += dt; float u = Mathf.Clamp01(t / long_); var c = Boot.Eye;
-            if (lift) { float e = Mathf.SmoothStep(0, 1, u); var p = Rope(a.y < b.y ? e : 1 - e); car.Shift(p); var way = (b - a); way.y = 0; way.Normalize(); hero.Stand(p + Vector3.up * .28f, Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg, dt); var side = Vector3.Cross(Vector3.up, way); c.transform.position = p - way * (9.5f - u * 2) + side * (6 - u * 9) + Vector3.up * (4.2f - u * 1.5f); c.transform.rotation = Quaternion.LookRotation(p + way * 7 + Vector3.up * 1.2f - c.transform.position); c.fieldOfView = 52; return; }
-            float v = 26 * Mathf.SmoothStep(0, 1, u * 5) * Mathf.SmoothStep(0, 1, (1 - u) * 5); run += v * dt; tube.Shift(Below + Vector3.forward * (-Mathf.Repeat(run, 12))); float rock = Mathf.Sin(run * .52f) * .5f + Mathf.Sin(run * .31f); hero.Stand(Below + new Vector3(-.25f, .03f, .3f), 25, dt); foreach (var (g, f, m, s) in folk) { float q = t * s * f.Frames.Length; int i = (int)q % f.Frames.Length; var mf = g.GetComponentInChildren<MeshFilter>(); mf.sharedMesh = f.Frames[i]; m.SetFloat("_Mix", q - Mathf.Floor(q)); w.Hand.Paint(m, Vector3.one * .32f); }
+            t += dt; if (bike) { Ridden(dt); return; } var c = Boot.Eye; float u;
+            if (lift) { e = Mathf.SmoothDamp(e, ready ? 1 : .06f + .7f * ahead, ref ev, .8f, .21f, dt); u = e; var p = Rope(a.y < b.y ? e : 1 - e); car.Shift(p); var way = (b - a); way.y = 0; way.Normalize(); hero.Stand(p + Vector3.up * .28f, Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg, dt); var side = Vector3.Cross(Vector3.up, way); c.transform.position = p - way * (9.5f - u * 2) + side * (6 - u * 9) + Vector3.up * (4.2f - u * 1.5f); c.transform.rotation = Quaternion.LookRotation(p + way * 7 + Vector3.up * 1.2f - c.transform.position); c.fieldOfView = 52; return; }
+            if (ready && t > 2.8f) stop += dt / 1.7f; u = 1 - Mathf.Exp(-t / 6); v = 26 * Mathf.SmoothStep(0, 1, t / 1.5f) * (1 - Mathf.SmoothStep(0, 1, stop)); run += v * dt; if (stop > 0 && last < 0) { last = Mathf.RoundToInt((run + 22) / 12); for (int i = last - 1; i <= last + 2; i++) { Piece(i + 6); row[i + 6] = "su_pass"; } }
+            int i0 = Mathf.FloorToInt(run / 12); lay.Clear(); for (int i = i0 - 2; i < i0 + 8; i++) lay.Add((Piece(i + 6), Below + new Vector3(0, -.024f, i * 12 - run), 0)); tube.Lay(lay); float rock = Mathf.Sin(run * .52f) * .5f + Mathf.Sin(run * .31f); hero.Stand(Below + new Vector3(-.25f, .03f, .3f), 25, dt); foreach (var (g, f, m, s) in folk) { float q = t * s * f.Frames.Length; int i = (int)q % f.Frames.Length; var mf = g.GetComponentInChildren<MeshFilter>(); mf.sharedMesh = f.Frames[i]; m.SetFloat("_Mix", q - Mathf.Floor(q)); w.Hand.Paint(m, Vector3.one * .32f); }
             c.transform.position = Below + new Vector3(.62f + rock * .006f, 1.72f + rock * .004f, -3.9f + u * .7f); c.transform.rotation = Quaternion.LookRotation(Below + new Vector3(-.28f, 1.22f, 1.6f) - c.transform.position) * Quaternion.Euler(0, 0, rock * .25f); c.fieldOfView = 62;
         }
         static readonly Vector3[] rope = { new Vector3(-3.1f, 7.1f, 474), new Vector3(-3.1f, 32.25f, 520), new Vector3(-3.1f, 50.25f, 560), new Vector3(-3.1f, 55.4f, 589) };

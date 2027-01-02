@@ -884,3 +884,5 @@ Factions,2027-01-01,play,The duel of the prototype,"A small new duel with three 
 Factions,2027-01-01,screen,Player figures in a duel,"Both duelists stand beside the board; no player figure","No player figure",decided,The player figure is not needed
 Factions,2027-01-01,screen,The board in the street,"Always there; can be folded away","Can be folded away",decided,The board scene can be hidden so it shows more space
 Factions,2027-01-01,motion,Hair and capes,"Baked into the walk; simulated live",Simulated live,decided,Improved dynamics of hair of cape
+Factions,2027-01-01,play,Loading on the web,"A loading screen for each land; a ride that lasts as long as the loading; a simpler web version without Story",A ride that lasts as long as the loading,decided,"if you are riding a bike and you're loading faster, then the ride is shorter"
+Factions,2027-01-01,play,Loading in the apps,"The same rides as on the web; no loading screen at all",No loading screen at all,decided,only web version have loading screen

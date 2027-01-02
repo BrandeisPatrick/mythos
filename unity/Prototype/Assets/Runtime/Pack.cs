@@ -77,10 +77,12 @@ namespace Mythos.Prototype
     {
         static readonly Dictionary<string, Texture2D> pics = new Dictionary<string, Texture2D>(); public static float Progress; public static int Waiting;
         static string Url(string p) { var r = Application.streamingAssetsPath + "/" + p; return r.Contains("://") ? r : "file://" + r.Replace(" ", "%20"); }
-        public static IEnumerator Bytes(string path, Action<byte[]> done)
+        static readonly float slow = float.TryParse(Environment.GetEnvironmentVariable("AS_SLOW"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var mb) ? mb : 0; // a test plays a slow line: MB a second
+        public static IEnumerator Bytes(string path, Action<byte[]> done, Action<float> tell = null)
         {
             Waiting++; using var q = UnityWebRequest.Get(Url(path)); var op = q.SendWebRequest();
-            while (!op.isDone) { Progress = q.downloadProgress; yield return null; }
+            while (!op.isDone) { Progress = q.downloadProgress; tell?.Invoke(Mathf.Max(0, Progress)); yield return null; }
+            if (slow > 0 && q.downloadHandler.data != null) { float all = q.downloadHandler.data.Length / 1e6f / slow; for (float t = 0; t < all; t += Time.unscaledDeltaTime) { tell?.Invoke(t / all); yield return null; } }
             Waiting--; if (q.result != UnityWebRequest.Result.Success) { Debug.LogWarning("MISSING " + path + " " + q.error); done(null); } else done(q.downloadHandler.data);
         }
         public static IEnumerator Picture(string path, bool data, Action<Texture2D> done, bool clamp = false, bool mips = true)

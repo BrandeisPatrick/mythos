@@ -20,6 +20,7 @@ namespace Mythos.Prototype
             Snap();
         }
         public override void Snap() { set = false; placed = false; left.Clear(); pace = 0; }
+        public void Run(float v) => pace = v;
         public void Put(Vector3 at, float yaw) { P = at; Yaw = CamYaw = yaw; high = 0; Snap(); }
         /// <summary>Stands in a train or a gondola.</summary>
         public void Stand(Vector3 at, float yaw, float dt) { P = at; Yaw = yaw; body.gameObject.SetActive(true); body.position = at; placed = false; speed = 0; Pose(dt, false, at.y, Vector3.one * .3125f); }
@@ -37,6 +38,14 @@ namespace Mythos.Prototype
             if (pace > .05f) { var go = Quaternion.Euler(0, Yaw, 0) * Vector3.forward * (pace * dt); int n = Mathf.Max(1, Mathf.CeilToInt(go.magnitude / .18f)); for (int i = 0; i < n; i++) if (!Slide(go / n, .42f, out float k)) { pace = Mathf.Min(pace, .6f); break; } else if (k < .9f) pace = Mathf.Lerp(pace, pace * k, dt * 6); }
             speed = pace; bool moving = pace > .5f; body.position = new Vector3(P.x, body.position.y, P.z); Pose(dt, moving, P.y, w.Glow(P)); if (moving && Turned > 1.2f && Mathf.Abs(Stick.x) > .15f && Stick.y > -.3f) CamYaw += Mathf.DeltaAngle(CamYaw, Yaw) * dt * .9f;
         }
+        Vector3 Sit(Vector3 at)
+        {
+            var fw = Vector3.Cross(Quaternion.Euler(0, Yaw, 0) * Vector3.right, up); bike.position = at; bike.rotation = Quaternion.LookRotation(-fw, up); float m = Mathf.Abs(lean), sg = lean >= 0 ? 1 : -1; bike.localScale = new Vector3(sg, 1, 1); if (!skinOn) skin.SetFloat("_Mix", m); Land.Paint(skin, w.Glow(P)); float th = 38.7f * Mathf.Deg2Rad * m; if (skinOn) { Land.Paint(skinOn, w.Glow(P)); foreach (var q in tilt) { q.localPosition = Vector3.up * (.05f * m); q.localRotation = Quaternion.AngleAxis(th * Mathf.Rad2Deg, Vector3.forward); } } for (int i = 0; i < 2; i++) if (mark[i]) { mark[i].localPosition = new Vector3(-.39f * Mathf.Sin(th), .39f * Mathf.Cos(th) + .05f * m, i == 0 ? -.86f : .86f); mark[i].localRotation = Quaternion.AngleAxis(th * Mathf.Rad2Deg, Vector3.forward) * Quaternion.AngleAxis(-wheel / .385f * Mathf.Rad2Deg % 360, Vector3.right); }
+            return fw;
+        }
+        public bool Bike => bike != null;
+        /// <summary>Led along a tunnel: where the bike is and how it leans.</summary>
+        public void Glide(Vector3 at, float yaw, float side, float v, float dt) { P = at; Yaw = yaw; up = Vector3.up; lean = Mathf.Lerp(lean, Mathf.Clamp(side, -1, 1), 1 - Mathf.Exp(-dt * 7)); wheel += v * dt; Trail(at, Sit(at), v); }
         void Roll(float dt)
         {
             bool road = w.Road(P.x, P.z, out _, out _, out float ry) && Mathf.Abs(ry - P.y) < 1, town = w.Plan != null && w.Plan.Here(P.x, P.z) && !road; float top = road ? 44 : town ? 15 : 24; var k = Stick; float gas = k.y > .1f ? k.y : Mathf.Abs(k.x) > .2f && k.y > -.2f ? .45f : 0; pace = k.y < -.2f ? Mathf.MoveTowards(pace, -4, dt * 34) : gas > 0 ? Mathf.Lerp(pace, top * gas, 1 - Mathf.Exp(-dt * (pace > top ? 1.8f : .85f))) : Mathf.MoveTowards(pace, 0, dt * 9);
@@ -44,7 +53,7 @@ namespace Mythos.Prototype
             steer = Mathf.Lerp(steer, turn, 1 - Mathf.Exp(-dt * 7)); Yaw += steer * dt; var f = Quaternion.Euler(0, Yaw, 0) * Vector3.forward; var go = f * (pace * dt); int n = Mathf.Max(1, Mathf.CeilToInt(go.magnitude / .3f));
             for (int i = 0; i < n; i++) { if (!Slide(go / n, .36f, out float kept)) { pace *= .2f; break; } if (kept < .95f) { pace = Mathf.Lerp(pace, pace * kept, .25f); if (w.Road(P.x, P.z, out float s1, out float o1, out _) && Mathf.Abs(o1) > 5.5f) { int q = (int)s1; var d = w.Ring[(q + 1) % w.Ring.Length] - w.Ring[q]; float yy = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; if (Mathf.Abs(Mathf.DeltaAngle(Yaw, yy)) > 90) yy += 180; Yaw = Mathf.LerpAngle(Yaw, yy, dt * 9); } } }
             float a1 = High(P + f * .8f), a0 = High(P - f * .8f); var wantUp = Vector3.Cross(f + Vector3.up * Mathf.Clamp((a1 - a0) / 1.6f, -.8f, .8f), Quaternion.Euler(0, Yaw, 0) * Vector3.right).normalized; up = Vector3.Slerp(up, wantUp, 1 - Mathf.Exp(-dt * 10)); high = set ? Mathf.Lerp(high, P.y, 1 - Mathf.Exp(-dt * 16)) : P.y; var at = new Vector3(P.x, high, P.z); lean = Mathf.Lerp(lean, Mathf.Clamp(steer * v / 620, -1, 1), 1 - Mathf.Exp(-dt * 7)); wheel += pace * dt;
-            var fw = Vector3.Cross(Quaternion.Euler(0, Yaw, 0) * Vector3.right, up); bike.position = at; bike.rotation = Quaternion.LookRotation(-fw, up); float m = Mathf.Abs(lean), sg = lean >= 0 ? 1 : -1; bike.localScale = new Vector3(sg, 1, 1); if (!skinOn) skin.SetFloat("_Mix", m); Land.Paint(skin, w.Glow(P)); float th = 38.7f * Mathf.Deg2Rad * m; if (skinOn) { Land.Paint(skinOn, w.Glow(P)); foreach (var q in tilt) { q.localPosition = Vector3.up * (.05f * m); q.localRotation = Quaternion.AngleAxis(th * Mathf.Rad2Deg, Vector3.forward); } } for (int i = 0; i < 2; i++) if (mark[i]) { mark[i].localPosition = new Vector3(-.39f * Mathf.Sin(th), .39f * Mathf.Cos(th) + .05f * m, i == 0 ? -.86f : .86f); mark[i].localRotation = Quaternion.AngleAxis(th * Mathf.Rad2Deg, Vector3.forward) * Quaternion.AngleAxis(-wheel / .385f * Mathf.Rad2Deg % 360, Vector3.right); }
+            var fw = Sit(at);
             if (Turned > .8f && v > 1) CamYaw = Mathf.LerpAngle(CamYaw, Yaw, 1 - Mathf.Exp(-dt * 2.6f)); Trail(at, fw, v);
         }
         float steer; float High(Vector3 p) => w.Stand(p.x, p.z, P.y, out float h, .6f, .8f) ? h : P.y;
