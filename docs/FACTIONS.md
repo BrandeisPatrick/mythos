@@ -87,6 +87,18 @@ Two kinds of lines stand here. **Decided** is what the owner said, 31 December 2
 70. **No player figure in a duel.** The two duelists walk the streets, but while a duel runs the ground belongs to the monsters. The people who watch stay behind the rails.
 71. **The board can be folded away,** so that more of the street shows. Then only thin outlines of the card places lie on the ground.
 72. **Hair, capes, coats and scarves move by themselves:** they lag in a run, swing past in a stop and wrap in a turn.
+73. **Freedom is dark gray, not white.** High-tech and retro tech, like a New York from the future people once imagined. This replaces the white of the city in 61; people and machines keep white and mint.
+74. **Freedom is a city on the ocean.** In the morning: decks in open water, a lot of sea, joined by roads and bridges. At night: very fancy, neon light everywhere.
+75. **Freedom has a ring to race on,** a big oval like a speedway, inspired by the races of 5D's. The player can drive there. Beside it a show district like Broadway.
+76. **Something happens inside the buildings.** Different events in different houses, in every land.
+77. **Every land has iconic buildings,** landmarks inspired by its genre, in our own design.
+78. **Form and surface are designed together.** Every building gets its materials and painted textures, close to the owner's references.
+79. **The map is round.** Its edge need not be a circle; it may follow the features of the cities. It becomes much bigger and more complex.
+80. **No teleporting, ever.** One walks, or opens the map and lets the hero walk. The map is the world from above in 3D, with the hero moving on it.
+81. **Every ace has its own special animation.** This is a rule and no longer a possibility (44).
+82. **Monsters on the board move while they wait and face the opponent.**
+83. **The redesigned summons belong in the duel itself,** not only in films (46, 47, 51, 52 and the ring of fusion, the door of ritual).
+84. **Plain names for now:** synchro, fusion, XYZ, ritual.
 
 Winning strategy and balance come later. Nothing is deleted until the owner has seen the list and said yes.
 

@@ -739,3 +739,7 @@ All 138 filmed against a small enemy, a huge one and nobody; 13 were right, 85 n
 - `Assets/Plugins` of the prototype is a link into the live game. Files only the prototype needs go to `Assets/Web`.
 - White walls in full sun burn out. Bend the bright end of the curve in the shader of the world instead of darkening every land.
 - People need a loop each of walking, standing and one thing they do. Fifteen of them that move say more than sixty that stand.
+- A reviewed film is not a feature. The four summons were approved as films while the duel kept the old ones, and the difference was written in a small note instead of said aloud. Before a build is handed over, put the list of what was approved beside the list of what can be seen in it.
+- Count the turn of a figure in degrees and look at it from the player's seat. Most monsters stand 52 degrees off the line to the opponent, a good angle for a portrait and a wrong one for a duel.
+- Look whether a tool of that name exists before writing a new one. `tight.py` was almost lost that way.
+- Size on the web is a matter of packing first. Bytes that change slowly are stored as differences and then packed; the same city went from 13 to 3.3 MB without losing a point.

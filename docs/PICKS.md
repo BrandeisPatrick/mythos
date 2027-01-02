@@ -251,4 +251,6 @@ That duel was our own small stand-in, with three lanes and a few rules, and it w
 
 Late that evening the web was settled. It gets the whole world, one land at a time, and the loading is a ride on the motorbike or in the subway that ends when the next land is there. Mac and phone have everything at hand and show no loading screen.
 
+At night the owner played the third build and was not content. The open world looked cheap and did not follow the pictures. The summons reviewed as films were missing in the duel, aces had no animation of their own, monsters looked to the side. The synchro city turns from white to dark gray: a New York on the ocean, neon at night, a ring to race on, a show district. The world becomes round and much bigger, nobody is teleported, and the map shows the hero walking. These points are the work list for the next build.
+
 Still open: whether the ruler commands rank by rank or straight from one hand, and the clothes in detail. The state is in [FACTIONS](FACTIONS.md). The picks choose a direction. Building the factions into the game itself has not been approved yet.

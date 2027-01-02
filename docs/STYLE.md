@@ -40,7 +40,7 @@ What the owner chose and refused, thing by thing, stands in [PICKS](PICKS.md). T
 ## Four factions
 The redesign the owner asked for on 31 December. Detail, open choices and checks: [FACTIONS](FACTIONS.md). Not in the game until approved.
 - **Four worlds, each with its own clothes, place, range of colours and way of calling its ace.** Dominance (fusion): control, one centre, very powerful. Freedom (synchro): liberated, very high-tech, dressed like racing drivers in clean suits without sponsor tags, on light bikes. Resistance (xyz): looked down on, invaded, fighting back from underground, in hoods, with dust goggles and sometimes a scarf. Sacred (ritual): in the sky, takes no side, heavenly, heroic, very beautiful.
-- **Colours.** Freedom white and mint, Resistance black and dark purple, no orange and no red, Sacred sky blue and gold. Dominance is ivory and gold with purple as its accent: **never the main colour, never more than half** of a picture, a place or a figure. Resistance is mostly near black, its purple is dark; that keeps the two apart.
+- **Colours.** Freedom dark gray with mint and neon in its city, white and mint on its people and machines, Resistance black and dark purple, no orange and no red, Sacred sky blue and gold. Dominance is ivory and gold with purple as its accent: **never the main colour, never more than half** of a picture, a place or a figure. Resistance is mostly near black, its purple is dark; that keeps the two apart.
 - **Colour is consistent twice.** Inside a deck all monsters share the deck's colour, the ace too. All aces of a faction share the faction's colours and pattern. So an ace wears both, about a third deck and two thirds faction, and ordinary monsters only their deck's.
 - **Who stays.** Old models that do not fit at all may go. Unique and fun ones such as the burger and the cake stay. Hero and Sports stay out for now and are redesigned later.
 - **Clothes tell the world.** The high-ups of Dominance wear pieces of the other worlds.
@@ -62,22 +62,28 @@ The redesign the owner asked for on 31 December. Detail, open choices and checks
 - **The scenes of the open world match.** One world torn into four lands: one way of drawing, one camera behind the hero, the ruler's ivory tower on every horizon. Each land has its own light as well as its own colours. The fusion, synchro and xyz worlds of Arc-V are the school for this; take the idea, never the design.
 - **Places look as good as Persona 4 and 5.** Painted surfaces with wear, light from lamps you can see, thin haze, wet floors, signs, posters and people. Characters stay in flat light and ink, so they stand out. Resistance has a surface, several regions underground and a subway between them.
 - **The camera of a summon is calm.** The monster moves, the camera stays. No cut or swing without need.
-- **Freedom is one city, a racing metropolis,** the future as people around the year 2000 imagined it: pill towers, bubbles, chrome, clear mint plastic. One highway for duels while riding. **Very high buildings are its own sign.** No second city, no scrap town.
+- **Freedom (synchro) is one city on the ocean, a retro-tech New York.** Dark gray and high-tech, never all white. By day: city decks in open water, much sea between them, joined by roads and bridges. By night: very fancy, neon everywhere. It has a big ring of a race track one can drive on, a show district like Broadway, and its own events inside the buildings. **Very high buildings are its own sign.** No second city, no scrap town.
 - **Resistance lives in what was left behind:** an abandoned amusement park, abandoned and destroyed cities, the tunnels below.
 - **Every land has its own way to build,** known by its outline alone. Two lands never share their stone, their roofs or their arches.
   - **Dominance is a citadel over an old town:** sandstone on a steep crag in the sea, very thin towers, violet slate; tunnel mouths and a modern harbour at its foot; below it canals, plaster houses and clay roofs. The opera, a stage with a curtain, is its crown. It has two maps: one on the surface, one underground.
-  - **Freedom is square and retro tech:** plain blocks with flat roofs full of machines, old computers and tape decks as skyscrapers, blue glass, straight roads on pillars over the sea, one giant spire. No round pill towers.
+  - **Freedom is square and retro tech:** dark gray blocks with flat roofs full of machines, old computers and tape decks as skyscrapers, blue glass, straight roads on pillars over the sea, one giant spire, signs in neon. No round pill towers, no white city.
   - **Resistance lives in what was destroyed:** shards of towers, torn roads in the sky, dust, an abandoned amusement park, a camp of long round tents under lamps.
   - **Sacred is big floating islands close to each other,** joined by bridges, with one great tree and one golden ring. It must not look Japanese: no tile roofs, paper windows, stone lanterns, foxes or pink blossom.
 - **Sacred is calm.** Few things, large and far apart, under much empty sky. Never a sky full of spheres, rings or jewels.
 - **Two ways to play, seen at once on the home screen.** The old left menu stays the model: **Duel, Story, Decks, Tutorial,** with sound and, on the web, Download. A player who does not want the story finds a duel right away: pick a deck, pick an opponent, the computer or a friend with a room code.
 - **White and elegant.** The whole interface takes the white theme of the old home: white ground, dark blue ink, one clear colour for the chosen line. High-level, calm, little text.
 - **The cover picture is a scene of our own.** Built in Blender with interesting figures and a place, rendered once and stored as a picture, in several versions to choose from. No dragon that looks generated. Last in the order of work.
-- **One big world you can walk freely.** Story asks for your origin, then you move anywhere. **M or the map sign shows the whole world.** Sections may load on the way, hidden by a ride: motorbike, bus, subway.
+- **One big world you can walk freely.** Story asks for your origin, then you move anywhere. **Nobody is ever teleported:** walk, or open the map and let the hero walk there alone. **The map (M) is the world itself from above in 3D,** and the hero is seen moving on it. The world is round, its edge may follow the shape of the cities. It is much bigger and more varied than the first one, with several ways to play and different people in it.
+- **A building is a shape and a surface.** Design its material and texture together with its form: concrete, glass, plaster, slate, rust, each painted with wear. A good outline with an empty wall is refused. The places have to match the owner's reference pictures.
+- **Every land has iconic buildings of its own,** landmarks in the spirit of what inspires it, in our own design, and something happens inside them.
+- **On the board a monster is alive and looks at its opponent.** It moves while it waits, and its front points across the table. A monster that looks to the side or off the board is a fault.
+- **Cards feel like a real trading card game.** Art that leaves the frame is special and follows a rule (our proposal: only aces and the highest rarity), never by chance.
+- **What was reviewed has to be in the build.** A film on a page is a promise, not a feature. A test build plays every animation one by one, and the night ends with rounds of playing, noting and repairing.
+- For now the four summons are called by their plain names: synchro, fusion, XYZ, ritual. Real names come later.
 - **Clean before rich.** Finer models, calm surfaces, no noise of grass, leaves or stone pictures. **People move.** Few who walk, talk and work beat many who stand still.
 - **Mac app and phone first, and they never show a loading screen.** The web gets the whole world too, one land at a time.
 - **On the web the ride is the loading screen.** You are on the motorbike in a tunnel or in the subway while the next land comes in. The ride is as long as the loading: fast line, short ride. No bar on an empty page.
-- **Every ace earns its entrance.** The faction's summon plays, the ace comes in its own way, and then it stands on the board facing the enemy, never its owner. It does not turn round for us: in Freedom's summon we only see its back.
+- **Every ace has its own special animation. This is a rule.** A build in which one is missing is not finished. The faction's summon plays, the ace comes in its own way, and then it stands on the board facing the enemy, never its owner. It does not turn round for us: in Freedom's summon we only see its back.
 - The present character model and the present art are refused. Show new ones as pictures with options and a marked pick, little text.
 
 ## Decisions with a limited scope
@@ -277,6 +283,13 @@ Historical entries describe their own versions. Use the sections above for curre
 
 | Date | The word | What it changed |
 |---|---|---|
+| 1 Jan | The redesigned summons were reviewed and “now they're not even reflected” in the build; all aces deserve special animations, “That's a rule, right?” | Four factions: every ace has its own special animation; what was reviewed has to be in the build |
+| 1 Jan | The assets of the open world are “so low quality” and not in line with the pictures sent | Four factions: a building is a shape and a surface; the places have to match the references |
+| 1 Jan | “The synchro dimension is not all white. It's more like a dark gray”, retro tech; New York, “a lot of neon light” at night; in the morning cities on the sea with much water; a ring to race on, a show like Broadway | Freedom: a dark gray city on the ocean. This replaces the white city |
+| 1 Jan | Monsters on the board need idle movement and “should face the opponent” | Four factions: on the board a monster is alive and looks at its opponent |
+| 1 Jan | Some hand cards have art out of the frame, some do not; “make it feel like TCG experiences” | Four factions: art over the frame follows a rule |
+| 1 Jan | “Like, we never teleport”; walk, or open the map and let it walk; the map is a top-down 3D view in which the character moves; much bigger, more complex, round | Four factions: one big world |
+| 1 Jan | “You have to design about the texture too. That's the thing you're missing” | Four factions: a building is a shape and a surface |
 | 1 Jan | “I like the white, elegant, high level theme”; the left menu of the old home with Duel and Story; Tutorial and the web's Download stay | Four factions: two ways to play, white and elegant |
 | 1 Jan | A standard duel against the computer or somebody online with a room code; Story is one open world with a map on M, your origin, and rides that hide the loading | Four factions: one big world; [RUN](RUN.md) |
 | 1 Jan | “The human figures in the game are not even moving”, “not clean”, maybe too many of them | Four factions: clean before rich, people move |

@@ -18,6 +18,9 @@ How one game goes in the open world of the four factions. The owner's words come
 12. **Loading hides in the journey, on the web only.** The motorbike tunnel or the subway lasts as long as the next land needs. The apps have the whole world at hand and no loading screen.
 13. **Mac app and phone first.** The web gets the same world, one land at a time.
 14. **A single duel needs no story.** The home screen offers it beside Story, against the computer or a friend with a room code.
+15. **Nobody is teleported.** One walks, or opens the map and lets the hero walk there alone, seen from above on the way. Motorbike, bus and subway are rides one sees.
+16. **The world is round and much bigger,** with more kinds of places. Its edge may follow the cities.
+17. **There are several ways to play:** the battle royale is one of them, a race on the ring of Freedom another. Different people wait in the world, and buildings have their own events.
 
 ## Proposed, waiting for a word
 

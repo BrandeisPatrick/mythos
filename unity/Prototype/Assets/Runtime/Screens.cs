@@ -56,7 +56,7 @@ namespace Mythos.Prototype
         public void Blink() => StartCoroutine(Blinks()); IEnumerator Blinks() { for (float t = 1; t > 0; t -= Time.deltaTime * 2.2f) { Touch.Fade = t; yield return null; } Touch.Fade = 0; }
         void Bar(House h) // the other rooms, always in the same corner
         {
-            float s = 62, x = -24 - edge.z; foreach (var (sign, to) in new (string, Func<IEnumerator>)[] { ("home", HomePage), ("summon", Summons), ("units", () => Units(chosen, 0)), ("map", Map) }) { if (sign == screen) continue; var f = to; Ui.Round(page, sign, TR, new Vector2(x, -18 - edge.w), s, () => Go(f, h)); x -= s + 14; }
+            float s = 62, x = -24 - edge.z; foreach (var (sign, to) in new (string, Func<IEnumerator>)[] { ("home", HomePage), ("summon", Summons), ("units", () => Units(chosen, 0)) }) { if (sign == screen) continue; var f = to; Ui.Round(page, sign, TR, new Vector2(x, -18 - edge.w), s, () => Go(f, h)); x -= s + 14; }
         }
 
         // ---- the world map

@@ -39,7 +39,7 @@ The redesign in [FACTIONS](../../docs/FACTIONS.md) as a playable world: one open
 - `tools/decks.py` copies the files of the chosen real decks beside the lands; `tools/coats.py` paints their aces in the colours of the faction by the rules in `tools/looks.py`.
 - `tools/screens.sh work_dir` makes the pictures of the white pages from our own 3D: backdrops and big signs (`white.py`), deck crests (`crests.mjs`), the closed box (`cards/boxes.py`), the four heroes without their sticker edge (`clean.py`).
 - `tools/cards/all.sh work_dir` makes the card pictures, deck boxes and the screen after a duel from our own 3D: the monster in a pose (`figures.py`, poses in `jobs.py`), a place of its faction behind it, its edges over the frame (`prints.py`), the boxes (`boxes.py`).
-- `tools/pack.py` bundles the web build for a small host: fewer files, none over 32 MB, all of it under 250 MB. The page asks the server each time whether a stored pack is still right, so an update never mixes old and new files. `tools/links.py` leaves the campaign's island out.
+- `tools/pack.py` bundles the web build for a small host: fewer files, none over 32 MB, all of it under 255 MB. Start it with Blender's python, it needs numpy. `tools/dense.py` packs the meshes a second time, as differences and then with LZMA; `tools/unlz.js` unpacks them beside the page. What was packed once is kept in `unity/builds/Prototype/dense`. The page asks the server each time whether a stored pack is still right, so an update never mixes old and new files. `tools/links.py` leaves the campaign's island out.
 - `tools/figures.py` packs the heroes, the people and the bike, `tools/figures/` their bodies, hair and cloth, which `Runtime/Soft.cs` moves live; the monsters on the unit pages wear the colours of their faction; `tools/pictures.sh` the painted surfaces; `tools/icons.mjs` the signs; `tools/discs.py` the moon.
 - Blender looks along another axis: a point (x, y, z) there is (x, z, y) here, and turning directions are mirrored.
 
@@ -48,6 +48,8 @@ The redesign in [FACTIONS](../../docs/FACTIONS.md) as a playable world: one open
 - The four summons on their own page are films made in Blender. In a duel the game's present summons play.
 - The heroes on the choice screen are pictures of 3D figures in two layers, land and figure, so that the land can drift behind them. Walking figures are simpler.
 - Faces are covered on purpose, see FACTIONS 58.
+- In the browser the page is empty for two or three seconds between Begin and the ride.
+- The stops of the subway and the lift cut to the other place. That has to become a way one sees. The map sets a pin but does not let the hero walk.
 - Nobody can be talked to. One rival waits at each of the six stations. Days, rewards and the shrinking map of [RUN](../../docs/RUN.md) are not built.
 - Eight monsters wear the colours of their faction in a duel, among them the aces of six decks. The others keep their old ones, on the board and on their cards; Topology and Magician have none yet. Spell cards still show the old paintings.
 - Under the lands there is nothing yet: the lower town of Dominance and the tunnels of Resistance are not in the open world.

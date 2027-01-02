@@ -886,3 +886,12 @@ Factions,2027-01-01,screen,The board in the street,"Always there; can be folded 
 Factions,2027-01-01,motion,Hair and capes,"Baked into the walk; simulated live",Simulated live,decided,Improved dynamics of hair of cape
 Factions,2027-01-01,play,Loading on the web,"A loading screen for each land; a ride that lasts as long as the loading; a simpler web version without Story",A ride that lasts as long as the loading,decided,"if you are riding a bike and you're loading faster, then the ride is shorter"
 Factions,2027-01-01,play,Loading in the apps,"The same rides as on the web; no loading screen at all",No loading screen at all,decided,only web version have loading screen
+Factions,2027-01-01,place,The colour of the synchro city,"White and mint; dark gray, high-tech, retro tech",Dark gray,decided,the synchro dimension is not all white. It's more like a dark gray
+Factions,2027-01-01,place,The synchro city,"A racing metropolis; a city on the ocean like New York with neon at night, a race ring and a show district",The city on the ocean,decided,Synchro is a city on the ocean
+Factions,2027-01-01,place,The buildings of the open world,As built on 1 January,None,refused,all the assets in the open world is so low quality
+Factions,2027-01-01,place,The shape of the world,A square map of four lands; a round map,Round,decided,more like a circular map
+Factions,2027-01-01,play,Moving over the map,"Subway and lift with a cut; walking, by hand or alone from the map",Walking,decided,we never teleport
+Factions,2027-01-01,motion,Summons in the duel,The present ones; the four reviewed ones,The four reviewed ones,decided,now they're not even reflected
+Factions,2027-01-01,motion,Aces,A shared entrance; a special animation for each,A special animation for each,decided,all the ace monsters deserves like special animations. That's a rule
+Factions,2027-01-01,motion,Monsters at rest,Turned aside; facing the opponent and moving,Facing the opponent and moving,decided,they also should face the opponent
+Factions,2027-01-01,screen,Art over the frame on hand cards,On some cards by chance; by a rule,By a rule,open,make it feel like TCG experiences
